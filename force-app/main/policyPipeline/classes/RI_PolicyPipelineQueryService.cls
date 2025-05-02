@@ -5,7 +5,7 @@
  * @last modified on  : 05-02-2025
  * @last modified by  : Sankalpa KC
 **/
-@SuppressWarnings('PMD.ApexSOQLInjection, PMD.ApexCRUDViolation)
+@SuppressWarnings('PMD.ApexSOQLInjection, PMD.ApexCRUDViolation')
 public with sharing class RI_PolicyPipelineQueryService {
     /**
      * @description Builds and executes a query for policy pipeline data
@@ -13,8 +13,15 @@ public with sharing class RI_PolicyPipelineQueryService {
      * @return List<VRNA__Policy__c> List of filtered and ordered policies
      */
     public static List<VRNA__Policy__c> queryPolicies(RI_PolicyPipelineExtractorDto params) {
-        // Get filtered tags
+        // Set up the parameters
+        List<String> recordTypes = RI_PolicyPipelineConstants.VALID_RECORD_TYPES;
+        List<String> statuses = RI_PolicyPipelineConstants.VALID_STATUSES;
         Set<String> filteredTags = RI_PolicyPipelineUtils.getFilteredTags(params.tagFilter);
+        Id userId = UserInfo.getUserId();
+        Integer limitSize = params.limitSize;
+        Integer offsetSize = params.offsetSize;
+        String searchPattern = String.isNotBlank(params.searchTerm) ? '%' + String.escapeSingleQuotes(params.searchTerm) + '%' : '';
+        String searchTermExact = String.isNotBlank(params.searchTerm) ? String.escapeSingleQuotes(params.searchTerm) : '';
         
         // Build the base query
         String queryStr = 
@@ -24,14 +31,11 @@ public with sharing class RI_PolicyPipelineQueryService {
             'AND VRNA__Status__c IN :statuses ' +
             'AND CCV_Policy__c = false ' +
             'AND Tag__c IN :filteredTags ' +
-            'AND OwnerId = :userId ';
+            'AND OwnerId = :userId';
         
         // Add search filter to query if search term is provided
         if (String.isNotBlank(params.searchTerm)) {
-            String searchPattern = '%' + String.escapeSingleQuotes(params.searchTerm) + '%';
-            String searchTermExact = String.escapeSingleQuotes(params.searchTerm);
-            
-            queryStr += 'AND (Name LIKE :searchPattern ' +
+            queryStr += ' AND (Name LIKE :searchPattern ' +
                 'OR VRNA__Account__r.Name LIKE :searchPattern ' +
                 'OR VRNA__Account__r.VRNA__Email__c LIKE :searchPattern ' +
                 'OR VRNA__Account__r.Phone LIKE :searchPattern ' +
@@ -40,16 +44,7 @@ public with sharing class RI_PolicyPipelineQueryService {
         }
         
         // Add ordering, limit and offset
-        queryStr += 'ORDER BY CreatedDate DESC LIMIT :limitSize OFFSET :offsetSize';
-        
-        // Set up the parameters
-        List<String> recordTypes = RI_PolicyPipelineConstants.VALID_RECORD_TYPES;
-        List<String> statuses = RI_PolicyPipelineConstants.VALID_STATUSES;
-        Id userId = UserInfo.getUserId();
-        String searchPattern = String.isNotBlank(params.searchTerm) ? '%' + String.escapeSingleQuotes(params.searchTerm) + '%' : '';
-        String searchTermExact = String.isNotBlank(params.searchTerm) ? String.escapeSingleQuotes(params.searchTerm) : '';
-        Integer limitSize = params.limitSize;
-        Integer offsetSize = params.offsetSize;
+        queryStr += ' ORDER BY CreatedDate DESC LIMIT :limitSize OFFSET :offsetSize';
         
         // Execute the query
         List<VRNA__Policy__c> rawPolicies = Database.query(queryStr);
@@ -60,12 +55,18 @@ public with sharing class RI_PolicyPipelineQueryService {
     
     /**
      * @description Counts policies matching filter criteria
-     * @param params RI_PolicyPipelineExtractorDto Parameters for filtering
+     * @param tagFilter String tag filter to apply
+     * @param searchTerm String search term to filter by
      * @return Integer Count of matching policies
      */
-    public static Integer countPolicies(RI_PolicyPipelineExtractorDto params) {
-        // Get filtered tags
-        Set<String> filteredTags = RI_PolicyPipelineUtils.getFilteredTags(params.tagFilter);
+    public static Integer countPolicies(String tagFilter, String searchTerm) {
+        // Set up the parameters
+        List<String> recordTypes = RI_PolicyPipelineConstants.VALID_RECORD_TYPES;
+        List<String> statuses = RI_PolicyPipelineConstants.VALID_STATUSES;
+        Set<String> filteredTags = RI_PolicyPipelineUtils.getFilteredTags(tagFilter);
+        Id userId = UserInfo.getUserId();
+        String searchPattern = String.isNotBlank(searchTerm) ? '%' + String.escapeSingleQuotes(searchTerm) + '%' : '';
+        String searchTermExact = String.isNotBlank(searchTerm) ? String.escapeSingleQuotes(searchTerm) : '';
         
         // Build the query
         String queryStr = 
@@ -75,27 +76,17 @@ public with sharing class RI_PolicyPipelineQueryService {
             'AND VRNA__Status__c IN :statuses ' +
             'AND CCV_Policy__c = false ' +
             'AND Tag__c IN :filteredTags ' +
-            'AND OwnerId = :userId ';
+            'AND OwnerId = :userId';
         
         // Add search filter to query if search term is provided
-        if (String.isNotBlank(params.searchTerm)) {
-            String searchPattern = '%' + String.escapeSingleQuotes(params.searchTerm) + '%';
-            String searchTermExact = String.escapeSingleQuotes(params.searchTerm);
-            
-            queryStr += 'AND (Name LIKE :searchPattern ' +
+        if (String.isNotBlank(searchTerm)) {
+            queryStr += ' AND (Name LIKE :searchPattern ' +
                 'OR VRNA__Account__r.Name LIKE :searchPattern ' +
                 'OR VRNA__Account__r.VRNA__Email__c LIKE :searchPattern ' +
                 'OR VRNA__Account__r.Phone LIKE :searchPattern ' +
                 'OR Id = :searchTermExact ' +
                 'OR VRNA__Account__r.Id = :searchTermExact) ';
         }
-        
-        // Set up the parameters
-        List<String> recordTypes = RI_PolicyPipelineConstants.VALID_RECORD_TYPES;
-        List<String> statuses = RI_PolicyPipelineConstants.VALID_STATUSES;
-        Id userId = UserInfo.getUserId();
-        String searchPattern = String.isNotBlank(params.searchTerm) ? '%' + String.escapeSingleQuotes(params.searchTerm) + '%' : '';
-        String searchTermExact = String.isNotBlank(params.searchTerm) ? String.escapeSingleQuotes(params.searchTerm) : '';
         
         // Execute the query
         return Database.countQuery(queryStr);

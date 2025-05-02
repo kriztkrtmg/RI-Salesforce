@@ -1,0 +1,13 @@
+.search-container {
+    margin-bottom: 1rem;
+}
+
+.clear-button {
+    cursor: pointer;
+}
+
+/* Make the search box focus style more prominent */
+.slds-input:focus {
+    border-color: #1589ee;
+    box-shadow: 0 0 3px #0070d2;
+} 

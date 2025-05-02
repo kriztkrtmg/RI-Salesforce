@@ -12,7 +12,8 @@ export default class PolicyPipelineLandingPage extends LightningElement {
     pageNumber = 1;
     totalRecords = 0;
     totalPages = 0;
-    selectedFilter = null;
+    selectedFilter = '';
+    searchTerm = '';
     stayTunedImageUrl = imageUrl
     // isModalOpen = false;  To be implemented Next Kanban
 
@@ -47,10 +48,12 @@ export default class PolicyPipelineLandingPage extends LightningElement {
 
     async fetchTotalCount() {
         try {
-            const count = await getPolicyPipelineCount({ tagFilter: this.selectedFilter });
+            const count = await getPolicyPipelineCount({tagFilter: this.selectedFilter, searchTerm: this.searchTerm});
             this.totalRecords = count;
+            console.log('Total Records: ', this.totalRecords);  
             this.totalPages = Math.ceil(count / this.pageSize);
         } catch(err) {
+            console.error('Error fetching count:', err);
             throw err;
         }
     }
@@ -58,16 +61,22 @@ export default class PolicyPipelineLandingPage extends LightningElement {
     async loadData() {
         const offset = (this.pageNumber - 1) * this.pageSize;
         try {
-            const data = await getPolicyPipelineData({
+            const params = {
                 limitSize: this.pageSize,
                 offsetSize: offset,
-                tagFilter: this.selectedFilter
-            });    
+                tagFilter: this.selectedFilter,
+                searchTerm: this.searchTerm
+            };
+            
+            console.log('Data params:', JSON.stringify(params));
+            const data = await getPolicyPipelineData({params: params});
+            
+            console.log('Data: ', data);
             this.policies = data.map(policy => {
                 return {
                     ...policy,
-                    email: policy.VRNA__Account__r?.VRNA__Email__c,
-                    phone: policy.VRNA__Account__r?.Phone,
+                    email: policy.VRNA__Account__r.VRNA__Email__c,
+                    phone: policy.VRNA__Account__r.Phone,
                     accountLink: `/lightning/r/Account/${policy.VRNA__Account__r.Id}/view`,
                     accountName: policy.VRNA__Account__r.Name,
                     policyLink: `/lightning/r/VRNA__Policy__c/${policy.Id}/view`,
@@ -75,6 +84,7 @@ export default class PolicyPipelineLandingPage extends LightningElement {
                 };
             });
         } catch (err) {
+            console.error('Error loading data:', err);
             throw err;
         }
     }
@@ -85,6 +95,15 @@ export default class PolicyPipelineLandingPage extends LightningElement {
         await this.init(); // Reload data with new filter
     }
 
+    /**
+     * @description Handles search event from search bar component
+     * @param {CustomEvent} event - Search event with searchTerm
+     */
+    async handleSearch(event) {
+        this.searchTerm = event.detail.searchTerm;
+        this.pageNumber = 1; // Reset to first page when search changes
+        await this.init(); // Reload data with new search term
+    }
 
     // To be implemented Next Kanban
     // handleOpenModal() {

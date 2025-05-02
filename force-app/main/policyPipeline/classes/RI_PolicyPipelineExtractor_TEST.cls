@@ -2,7 +2,7 @@
  * @description       : Test class for Policy Pipeline Extractor
  * @author            : Sankalpa KC
  * @group             : Policy Pipeline
- * @last modified on  : 04-30-2025
+ * @last modified on  : 05-02-2025
  * @last modified by  : Sankalpa KC
 **/
 @isTest
@@ -89,12 +89,31 @@ public class RI_PolicyPipelineExtractor_TEST {
 
         insert policies;
     }
+    
+    /**
+     * @description Creates a DTO with the specified parameters
+     * @param limitSize The limit size for pagination
+     * @param offsetSize The offset size for pagination
+     * @param tagFilter The tag filter to apply
+     * @param searchTerm The search term to apply
+     * @return RI_PolicyPipelineExtractorDto The populated DTO
+     */
+    private static RI_PolicyPipelineExtractorDto createParams(Integer limitSize, Integer offsetSize, String tagFilter, String searchTerm) {
+        RI_PolicyPipelineExtractorDto params = new RI_PolicyPipelineExtractorDto();
+        params.limitSize = limitSize;
+        params.offsetSize = offsetSize;
+        params.tagFilter = tagFilter;
+        params.searchTerm = searchTerm;
+        return params;
+    }
 
     @isTest
     static void testGetPolicyPipelineDataNoFilter() {
         // Act
         Test.startTest();
-        List<VRNA__Policy__c> policies = RI_PolicyPipelineExtractor.getPolicyPipelineData(10, 0, null);
+        List<VRNA__Policy__c> policies = RI_PolicyPipelineExtractor.getPolicyPipelineData(
+            createParams(10, 0, null, null)
+        );
         Test.stopTest();
 
         // Assert
@@ -135,9 +154,15 @@ public class RI_PolicyPipelineExtractor_TEST {
     static void testGetPolicyPipelineDataWithFilter() {
         // Act
         Test.startTest();
-        List<VRNA__Policy__c> freshPolicies = RI_PolicyPipelineExtractor.getPolicyPipelineData(10, 0, FRESH_TAG);
-        List<VRNA__Policy__c> crossSellPolicies = RI_PolicyPipelineExtractor.getPolicyPipelineData(10, 0, CROSS_SELL_TAG);
-        List<VRNA__Policy__c> winBackPolicies = RI_PolicyPipelineExtractor.getPolicyPipelineData(10, 0, WIN_BACK_TAG);
+        List<VRNA__Policy__c> freshPolicies = RI_PolicyPipelineExtractor.getPolicyPipelineData(
+            createParams(10, 0, FRESH_TAG, null)
+        );
+        List<VRNA__Policy__c> crossSellPolicies = RI_PolicyPipelineExtractor.getPolicyPipelineData(
+            createParams(10, 0, CROSS_SELL_TAG, null)
+        );
+        List<VRNA__Policy__c> winBackPolicies = RI_PolicyPipelineExtractor.getPolicyPipelineData(
+            createParams(10, 0, WIN_BACK_TAG, null)
+        );
         Test.stopTest();
 
         // Assert
@@ -161,8 +186,12 @@ public class RI_PolicyPipelineExtractor_TEST {
     static void testGetPolicyPipelineDataPagination() {
         // Act
         Test.startTest();
-        List<VRNA__Policy__c> firstPage = RI_PolicyPipelineExtractor.getPolicyPipelineData(3, 0, null);
-        List<VRNA__Policy__c> secondPage = RI_PolicyPipelineExtractor.getPolicyPipelineData(3, 3, null);
+        List<VRNA__Policy__c> firstPage = RI_PolicyPipelineExtractor.getPolicyPipelineData(
+            createParams(3, 0, null, null)
+        );
+        List<VRNA__Policy__c> secondPage = RI_PolicyPipelineExtractor.getPolicyPipelineData(
+            createParams(3, 3, null, null)
+        );
         Test.stopTest();
 
         // Assert
@@ -183,10 +212,10 @@ public class RI_PolicyPipelineExtractor_TEST {
     static void testGetPolicyPipelineCount() {
         // Act
         Test.startTest();
-        Integer totalCount = RI_PolicyPipelineExtractor.getPolicyPipelineCount(null);
-        Integer freshCount = RI_PolicyPipelineExtractor.getPolicyPipelineCount(FRESH_TAG);
-        Integer crossSellCount = RI_PolicyPipelineExtractor.getPolicyPipelineCount(CROSS_SELL_TAG);
-        Integer winBackCount = RI_PolicyPipelineExtractor.getPolicyPipelineCount(WIN_BACK_TAG);
+        Integer totalCount = RI_PolicyPipelineExtractor.getPolicyPipelineCount(null, null);
+        Integer freshCount = RI_PolicyPipelineExtractor.getPolicyPipelineCount(FRESH_TAG, null);
+        Integer crossSellCount = RI_PolicyPipelineExtractor.getPolicyPipelineCount(CROSS_SELL_TAG, null);
+        Integer winBackCount = RI_PolicyPipelineExtractor.getPolicyPipelineCount(WIN_BACK_TAG,null);
         Test.stopTest();
 
         // Assert
@@ -200,8 +229,10 @@ public class RI_PolicyPipelineExtractor_TEST {
     static void testInvalidTagFilter() {
         // Act
         Test.startTest();
-        List<VRNA__Policy__c> policies = RI_PolicyPipelineExtractor.getPolicyPipelineData(10, 0, 'InvalidTag');
-        Integer count = RI_PolicyPipelineExtractor.getPolicyPipelineCount('InvalidTag');
+        List<VRNA__Policy__c> policies = RI_PolicyPipelineExtractor.getPolicyPipelineData(
+            createParams(10, 0, 'InvalidTag', null)
+        );
+        Integer count = RI_PolicyPipelineExtractor.getPolicyPipelineCount('InvalidTag', null);
         Test.stopTest();
 
         // Assert
@@ -220,7 +251,7 @@ public class RI_PolicyPipelineExtractor_TEST {
 
         // Act
         Test.startTest();
-        List<VRNA__Policy__c> orderedPolicies = RI_PolicyPipelineExtractor.orderPoliciesByTag(unorderedPolicies);
+        List<VRNA__Policy__c> orderedPolicies = RI_PolicyPipelineUtils.orderPoliciesByTag(unorderedPolicies);
         Test.stopTest();
 
         // Assert

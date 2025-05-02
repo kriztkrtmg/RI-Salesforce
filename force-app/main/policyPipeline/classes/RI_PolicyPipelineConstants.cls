@@ -17,7 +17,7 @@ public class RI_PolicyPipelineConstants {
      * @description List of valid record types for pipeline
      */
     public static final List<String> VALID_RECORD_TYPES = new List<String>{
-        'Prospective_PL', 'Prospective_P_C', 
+        'Prospective_PL', 'Prospective_P_C'
     };
 
     /**
