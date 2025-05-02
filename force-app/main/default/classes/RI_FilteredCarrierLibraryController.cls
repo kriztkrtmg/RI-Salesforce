@@ -5,7 +5,7 @@
  * @last modified on  : 05-02-2025
  * @last modified by  : Sumee
  **/
-@SuppressWarnings('PMD.ApexCRUDViolation, PMD.ExcessiveParameterList')
+@SuppressWarnings('PMD.ApexCRUDViolation, PMD.ExcessiveParameterList, PMD.EmptyStatementBlock')
 public with sharing class RI_FilteredCarrierLibraryController {
 
     /**
@@ -73,10 +73,10 @@ public with sharing class RI_FilteredCarrierLibraryController {
         @AuraEnabled public String newBusiness;
 
         /**
-         * Default constructor.
+          * Default constructor required for Lightning component serialization.
          */
         public CarrierAttributeWrapper() {
-            // Default constructor - intentionally left blank
+            // Default constructor - intentionally left blank for framework requirements
         }
 
         /**
