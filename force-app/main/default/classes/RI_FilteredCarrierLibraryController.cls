@@ -2,7 +2,7 @@
  * @description       : Fetch carriers for agent view based on Carrier Attribute Object.
  * @author            : Sumee
  * @group             :
- * @last modified on  : 04-30-2025
+ * @last modified on  : 05-02-2025
  * @last modified by  : Sumee
  **/
 @SuppressWarnings('PMD.ApexCRUDViolation, PMD.ExcessiveParameterList')
@@ -75,7 +75,9 @@ public with sharing class RI_FilteredCarrierLibraryController {
         /**
          * Default constructor.
          */
-        public CarrierAttributeWrapper() {}
+        public CarrierAttributeWrapper() {
+            // Default constructor - intentionally left blank
+        }
 
         /**
          * Parameterized constructor for quick instantiation.

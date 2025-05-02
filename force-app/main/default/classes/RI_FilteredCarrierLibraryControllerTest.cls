@@ -2,7 +2,7 @@
  * @description       : 
  * @author            : Sumee
  * @group             : 
- * @last modified on  : 04-30-2025
+ * @last modified on  : 05-02-2025
  * @last modified by  : Sumee
 **/
 @IsTest
@@ -81,10 +81,13 @@ public class RI_FilteredCarrierLibraryControllerTest {
         String htmlCommission =
             '<p><img src="https://testdomain.com/resource/testWrapperImage.jpg?versionId=WRAPPER_VERSION_ID" /></p>';
 
+        Account carrier = [SELECT Id FROM Account WHERE Name = 'Test Carrier 1' LIMIT 1];
+        Id realCarrierId = carrier.Id;
+
         Test.startTest();
         RI_FilteredCarrierLibraryController.CarrierAttributeWrapper wrapper =
             new RI_FilteredCarrierLibraryController.CarrierAttributeWrapper(
-                '001000000000001',
+                realCarrierId,
                 'Test Carrier',
                 htmlCommission,
                 'https://test.com',
