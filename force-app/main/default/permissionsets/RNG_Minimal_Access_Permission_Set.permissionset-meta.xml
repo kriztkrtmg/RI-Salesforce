@@ -7170,6 +7170,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>VRNA__Policy__c.Detailed_Operation_Descriptions__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>VRNA__Policy__c.Different_carriers_for_base_policies__c</field>
         <readable>true</readable>
     </fieldPermissions>
