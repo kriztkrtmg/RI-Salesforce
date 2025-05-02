@@ -2,157 +2,290 @@ import { LightningElement, api, wire, track } from "lwc";
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
 import initiatePhoneCallToCustomer from "@salesforce/apex/RI_EightByEightCallController.initiatePhoneCallToCustomer";
 import getTaskInfo from "@salesforce/apex/RI_EightByEightCallController.getTaskInfo";
-import { getRecord } from "lightning/uiRecordApi";
+import { getRecord, getFieldValue } from "lightning/uiRecordApi";
+import { refreshApex } from "@salesforce/apex";
 
+// Constants for better organization and maintainability
 const OBJECT_TYPES = {
 	ACCOUNT: "Account",
 	POLICY: "VRNA__Policy__c",
 	TASK: "Task"
 };
 
-const FIELD_MAPPINGS = {
-	ACCOUNT: ["Account.Name", "Account.Normalized_Phone_Number__c"],
-	POLICY: [
-		"VRNA__Policy__c.VRNA__Account__r.Name",
-		"VRNA__Policy__c.VRNA__Account__r.Normalized_Phone_Number__c",
-		"VRNA__Policy__c.VRNA__Status__c"
-	]
+// Field definitions for wired getRecord calls
+const ACCOUNT_FIELDS = {
+	NAME: "Account.Name",
+	NORMALIZED_PHONE: "Account.Normalized_Phone_Number__c"
 };
 
+const POLICY_FIELDS = {
+	ACCOUNT_NAME: "VRNA__Policy__c.VRNA__Account__r.Name",
+	ACCOUNT_NORMALIZED_PHONE: "VRNA__Policy__c.VRNA__Account__r.Normalized_Phone_Number__c",
+	STATUS: "VRNA__Policy__c.VRNA__Status__c"
+};
+
+// Define field mappings for wired getRecord
+const FIELD_MAPPINGS = {
+	ACCOUNT: [ACCOUNT_FIELDS.NAME, ACCOUNT_FIELDS.NORMALIZED_PHONE],
+	POLICY: [POLICY_FIELDS.ACCOUNT_NAME, POLICY_FIELDS.ACCOUNT_NORMALIZED_PHONE, POLICY_FIELDS.STATUS]
+};
+
+// Call purpose options by object type
 const CALL_PURPOSES = {
-	ACCOUNT: [{ label: "Others", value: "Others Call" }],
+	ACCOUNT: [
+		{ label: "General Inquiry", value: "General Inquiry Call" },
+		{ label: "Account Update", value: "Account Update Call" },
+		{ label: "Others", value: "Others" }
+	],
 	POLICY: [
 		{ label: "Quoting", value: "Quoting Call" },
 		{ label: "Proposal", value: "Proposal Call" },
 		{ label: "Risk Review", value: "Risk Review Call" },
 		{ label: "Renewal Review", value: "Renewal Review Call" },
 		{ label: "Cancellation", value: "Cancellation Call" },
-		{ label: "Others", value: "Others Call" }
+		{ label: "Others", value: "Others" }
 	],
-	TASK: [{ label: "Others", value: "Others Call" }]
+	TASK: [
+		{ label: "Follow-up", value: "Follow-up Call" },
+		{ label: "Others", value: "Others" }
+	]
 };
 
+// Status to call purpose mapping
+const STATUS_CALL_PURPOSE_MAP = [
+	{ keyword: "quoting", purpose: "Quoting Call" },
+	{ keyword: "proposal", purpose: "Proposal Call" },
+	{ keyword: "renewal", purpose: "Renewal Review Call" },
+	{ keyword: "cancel", purpose: "Cancellation Call" }
+];
+
+/**
+ * Component for initiating 8x8 calls to customers
+ * @module RI_Invoke8x8Call
+ */
 export default class RI_Invoke8x8Call extends LightningElement {
 	@api recordId;
 	@api objectApiName;
 
+	// Internal record tracking
 	@track accountId;
 	@track policyId;
 	@track taskId;
-	
-	@track contactNumber;
+
+	// Contact or other information
 	@track accountName;
+	@track contactNumber;
 	@track policyStatus;
-	@track callPurpose;
-	@track errorMessage;
 	@track taskType;
+
+	// Call details
+	@track callPurpose;
 	@track callPurposeOptions = [];
 
+	// UI state
+	@track isLoading = true;
 	@track isValidForCall = true;
-	@track isLoading = false;
 	@track showConfirmation = false;
+	@track errorMessage;
 
+	// Wire adaptor results for refreshing
+	_accountWiredResult;
+	_policyWiredResult;
+	_taskWiredResult;
+
+	/**
+	 * Initial component setup
+	 */
 	connectedCallback() {
-		try {
-			this.initializeComponent().then(() => {
-				if (this.taskId) {
-					this.fetchTaskInfo();
-				}
-			});
-		} catch (error) {
-			this.handleError(error, "Error initializing component");
-		}
+		this.initializeComponent();
 	}
 
-	async initializeComponent() {
-		switch (this.objectApiName) {
-			case OBJECT_TYPES.ACCOUNT:
-				this.accountId = this.recordId;
-				this.callPurposeOptions = CALL_PURPOSES.ACCOUNT;
-				break;
+	/**
+	 * Initialize component based on object type
+	 */
+	initializeComponent() {
+		Promise.resolve()
+			.then(() => {
+				// Set up component based on object type
+				switch (this.objectApiName) {
+					case OBJECT_TYPES.ACCOUNT:
+						this.setupForAccount();
+						break;
+					case OBJECT_TYPES.POLICY:
+						this.setupForPolicy();
+						break;
+					case OBJECT_TYPES.TASK:
+						this.setupForTask();
+						break;
+					default:
+						this.handleUnsupportedObject();
+				}
+			})
+			.catch((error) => {
+				this.handleError(error, "Error initializing component");
+			})
+			.finally(() => {
+				this.isLoading = false;
+			});
+	}
 
-			case OBJECT_TYPES.POLICY:
-				this.policyId = this.recordId;
-				this.callPurposeOptions = CALL_PURPOSES.POLICY;
-				break;
+	setupForAccount() {
+		this.accountId = this.recordId;
+		this.callPurposeOptions = CALL_PURPOSES.ACCOUNT;
+		this.callPurpose = "General Inquiry Call"; // Default
+	}
 
-			case OBJECT_TYPES.TASK:
-				this.isValidForCall = false;
-				this.taskId = this.recordId;
-				this.callPurposeOptions = CALL_PURPOSES.TASK;
-				break;
+	setupForPolicy() {
+		this.policyId = this.recordId;
+		this.callPurposeOptions = CALL_PURPOSES.POLICY;
+		// Default call purpose will be set after policy data loads
+	}
 
-			default:
-				this.isValidForCall = false;
-		}
+	setupForTask() {
+		this.taskId = this.recordId;
+		this.callPurposeOptions = CALL_PURPOSES.TASK;
+		this.fetchTaskInfo();
+	}
+
+	handleUnsupportedObject() {
+		this.showToast(
+			"Unsupported Object",
+			`Call functionality is not supported for ${this.objectApiName} records.`,
+			"warning"
+		);
 	}
 
 	fetchTaskInfo() {
 		getTaskInfo({ taskId: this.taskId })
 			.then((data) => {
-				this.taskType = data.taskType;
-				this.callPurposeOptions = [
-					...this.callPurposeOptions,
-					{ label: this.taskType, value: this.taskType + " Call" }
-				];
-				if (data.whatType === OBJECT_TYPES.POLICY) {
-					this.policyId = data.whatId;
-					this.isValidForCall = true;
-				} else if (data.whatType === OBJECT_TYPES.ACCOUNT) {
-					this.accountId = data.whatId;
-					this.isValidForCall = data.isValidForCall;
-				} else {
-					this.isValidForCall = false;
-				}
-
-				this.prefillCallPurpose();
+				this._taskWiredResult = data;
+				this.processTaskInfo(data);
 			})
 			.catch((error) => {
 				this.handleError(error, "Error retrieving task information");
-			});
+			})
+			.finally(() => {});
+	}
+
+	processTaskInfo(data) {
+		this.taskType = data.taskType;
+
+		// Add task type as a call purpose option if not already present
+		if (this.taskType && !this.callPurposeOptions.some((option) => option.value === this.taskType + " Call")) {
+			this.callPurposeOptions = [
+				...this.callPurposeOptions,
+				{ label: this.taskType, value: this.taskType + " Call" }
+			];
+		}
+
+		// Set related record IDs based on task's WhatId
+		if (data.whatType === OBJECT_TYPES.POLICY) {
+			this.policyId = data.whatId;
+		} else if (data.whatType === OBJECT_TYPES.ACCOUNT) {
+			this.accountId = data.whatId;
+			this.isValidForCall = Boolean(data.isValidForCall);
+		} else {
+			this.isValidForCall = false;
+		}
+
+		this.callPurpose = this.taskType + " Call" || "Follow-up Call";
 	}
 
 	@wire(getRecord, { recordId: "$accountId", fields: FIELD_MAPPINGS.ACCOUNT })
-	handleAccountRecord({ error, data }) {
+	wiredAccountRecord(result) {
+		this._accountWiredResult = result;
+		const { data, error } = result;
+
 		if (data) {
-			this.contactNumber = data.fields.Normalized_Phone_Number__c?.value || "";
-			this.accountName = data.fields.Name?.value || "";
-			this.prefillCallPurpose();
+			this.processAccountData(data);
 		} else if (error) {
 			this.handleError(error, "Error loading account data");
 		}
 	}
 
+	processAccountData(data) {
+		this.accountName = getFieldValue(data, ACCOUNT_FIELDS.NAME) || "Customer";
+		this.contactNumber = getFieldValue(data, ACCOUNT_FIELDS.NORMALIZED_PHONE);
+
+		// Set default call purpose if not already set
+		if (!this.callPurpose && this.objectApiName === OBJECT_TYPES.ACCOUNT) {
+			this.callPurpose = "General Inquiry Call";
+		}
+	}
+
 	@wire(getRecord, { recordId: "$policyId", fields: FIELD_MAPPINGS.POLICY })
-	handlePolicyRecord({ error, data }) {
+	wiredPolicyRecord(result) {
+		this._policyWiredResult = result;
+		const { data, error } = result;
+
 		if (data) {
-			const accountData = data.fields.VRNA__Account__r?.value?.fields || {};
-			this.contactNumber = accountData.Normalized_Phone_Number__c?.value || "";
-			this.accountName = accountData.Name?.value || "";
-			this.policyStatus = data.fields.VRNA__Status__c?.value || "";
-			this.prefillCallPurpose();
+			this.processPolicyData(data);
 		} else if (error) {
 			this.handleError(error, "Error loading policy data");
 		}
 	}
 
-	prefillCallPurpose() {
-		if (this.objectApiName === OBJECT_TYPES.POLICY && this.policyStatus) {
-			const status = this.policyStatus.toLowerCase();
-			const statusMap = [
-				{ keyword: "quoting", purpose: "Quoting Call" },
-				{ keyword: "proposal", purpose: "Proposal Call" },
-				{ keyword: "renewal", purpose: "Renewal Review Call" },
-				{ keyword: "cancel", purpose: "Cancellation Call" }
-			];
+	processPolicyData(data) {
+		// Extract account information from policy
+		this.accountName = getFieldValue(data, POLICY_FIELDS.ACCOUNT_NAME) || "Customer";
+		this.contactNumber = getFieldValue(data, POLICY_FIELDS.ACCOUNT_NORMALIZED_PHONE);
+		this.policyStatus = getFieldValue(data, POLICY_FIELDS.STATUS);
 
-			const match = statusMap.find(({ keyword }) => status.includes(keyword));
-			this.callPurpose = match?.purpose || "Others Call";
-		} else if (this.objectApiName === OBJECT_TYPES.TASK && this.taskType) {
-			this.callPurpose = `${this.taskType} Call`;
-		} else {
-			this.callPurpose = "Others Call";
+		// Set call purpose based on policy status if appropriate
+		if (!this.callPurpose && this.objectApiName === OBJECT_TYPES.POLICY) {
+			this.setCallPurposeFromPolicyStatus();
 		}
+	}
+
+	setCallPurposeFromPolicyStatus() {
+		if (!this.policyStatus) {
+			this.callPurpose = "Others";
+			return;
+		}
+
+		const status = this.policyStatus.toLowerCase();
+		for (const { keyword, purpose } of STATUS_CALL_PURPOSE_MAP) {
+			if (status.includes(keyword)) {
+				this.callPurpose = purpose;
+				return;
+			}
+		}
+
+		this.callPurpose = "Others";
+	}
+
+	handleRefresh() {
+		this.isLoading = true;
+
+		// Create promises for each refresh operation
+		const refreshPromises = [];
+
+		// Refresh account data if available
+		if (this._accountWiredResult) {
+			refreshPromises.push(refreshApex(this._accountWiredResult));
+		}
+
+		// Refresh policy data if available
+		if (this._policyWiredResult) {
+			refreshPromises.push(refreshApex(this._policyWiredResult));
+		}
+
+		// Refresh task data if available
+		if (this.taskId) {
+			refreshPromises.push(this.fetchTaskInfo());
+		}
+
+		// Wait for all refresh operations to complete
+		Promise.all(refreshPromises)
+			.then(() => {
+				this.showToast("Refresh Complete", "", "success");
+			})
+			.catch((error) => {
+				this.handleError(error, "Error refreshing data");
+			})
+			.finally(() => {
+				this.isLoading = false;
+			});
 	}
 
 	handleCallClick() {
@@ -168,10 +301,6 @@ export default class RI_Invoke8x8Call extends LightningElement {
 	}
 
 	async handleConfirm() {
-		if (!this.callPurpose) {
-			this.showToast("Error", "Please select a call purpose", "error");
-		}
-
 		this.isLoading = true;
 		try {
 			await initiatePhoneCallToCustomer({
@@ -181,7 +310,7 @@ export default class RI_Invoke8x8Call extends LightningElement {
 
 			this.showToast(
 				"Call Initiated",
-				"Call has been initiated. Please switch to your 8x8 app to proceed.",
+				`Call to ${this.accountName} has been initiated. Please switch to your 8x8 app to proceed.`,
 				"success"
 			);
 		} catch (error) {
@@ -190,6 +319,15 @@ export default class RI_Invoke8x8Call extends LightningElement {
 			this.isLoading = false;
 			this.showConfirmation = false;
 		}
+	}
+
+	get formattedPhoneNumber() {
+		// Basic US phone format - adjust as needed
+		const cleaned = this.contactNumber.replace(/\D/g, "");
+		if (cleaned.length === 10) {
+			return `(${cleaned.slice(0, 3)}) ${cleaned.slice(3, 6)}-${cleaned.slice(6)}`;
+		}
+		return this.contactNumber;
 	}
 
 	get phoneAvailable() {
