@@ -109,3 +109,27 @@ body {
 		height: 200px; /* Smaller image */
 	}
 }
+
+
+.heading-text {
+	flex-grow: 1;
+}
+
+.subtext {
+	font-weight: normal;
+	font-size: 14px;
+	margin-top: 5px;
+}
+
+.go-to-policy-button {
+	white-space: nowrap;
+}
+
+.add-quotes-header {
+	width: 100%;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 1rem;
+	flex-wrap: wrap;
+}

@@ -173,4 +173,9 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(Light
 			field.reportValidity(); // Reset field validity
         });
     }
+
+    // to conditionally show Market Access
+	get showMarketAccessSection() {
+		return this.showMarketAccess && !this.isAddQuotes;
+	}
 }

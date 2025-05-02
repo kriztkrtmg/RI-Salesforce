@@ -2,7 +2,7 @@
   @description       : 
   @author            : Sumee
   @group             : 
-  @last modified on  : 04-30-2025
+  @last modified on  : 05-02-2025
   @last modified by  : Sumee
 -->
 <template>
@@ -10,10 +10,18 @@
   
 	  <!-- Add Quotes Header -->
 	  <template if:true={isAddQuotes}>
-		<div class="header">Add Quotes for {fullAccountName} <br />
+		<div class="add-quotes-header">
+		  <div>
+			<h2 class="header">Add Quotes for {fullAccountName}</h2>
 			<p style="font-weight: normal; font-size: 14px; margin-top: 5px;">
-				Start adding quotes that you've generated!
+			  Start adding quotes that you've generated!
 			</p>
+		  </div>
+			<lightning-button
+			  label="Go to Policy"
+			  onclick={handleGoToPopUpModal}
+			  variant="brand"
+			></lightning-button>
 		</div>
 	  </template>
   
@@ -57,19 +65,6 @@
   
 	  <!-- Add Quotes UI -->
 	  <template if:true={isAddQuotes}>
-		<div class="slds-grid slds-gutters slds-align-right">
-			<div class="slds-col slds-size_1-of-4 slds-text-align_right">
-			  <div style="display: inline-block; white-space: nowrap;" class="slds-m-bottom_x-small">
-				<lightning-button
-				  label="View Policy"
-				  onclick={handleGoToPopUpModal}
-				  variant="brand"
-				></lightning-button>
-			  </div>
-			</div>
-		</div> 
-		<br />
-  
 		<c-ri-_quick-proposal
 		  record-id={policyId}
 		  is-new-business-flow="true"
@@ -121,19 +116,14 @@
 		</section>
 		<div class="slds-backdrop slds-backdrop_open"></div>
 	  </template>
-
-
-	  <!--Market Access Below -->
+  
+	  <!-- Market Access Below -->
 	  <div class="market-access-container">
-	  		<template if:true={showMarketAccess}>
-				<c-quoting-carriers
-					policy-id={policyId}>
-				</c-quoting-carriers>
-			
-				<c-ri-_-market-access-table 
-					policy-id={policyId}>
-				</c-ri-_-market-access-table>
-			</template>
-		</div>
+		<template if:true={showMarketAccessSection}>
+		  <c-quoting-carriers policy-id={policyId}></c-quoting-carriers>
+		  <c-ri-_-market-access-table policy-id={policyId}></c-ri-_-market-access-table>
+		</template>
+	  </div>
+  
 	</div>
   </template>  
