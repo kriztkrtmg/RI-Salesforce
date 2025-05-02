@@ -1,6 +1,5 @@
 @SuppressWarnings('PMD.ApexSOQLInjection')
 public with sharing class RI_RNQ_QueryHelper {
-
 	public static String getCarrierAttributeBaseQuery() {
 		return 'SELECT Carrier__c, Carrier__r.Commission_Percentage__c, Rating__c, Additional_Qualifier_c__c, Appointed_LOBs__c, Rater_Available__c, State__c, Quoting_Carrier_Code__c' +
 			' FROM Carrier_Attribute__c WHERE ';
@@ -60,23 +59,82 @@ public with sharing class RI_RNQ_QueryHelper {
 	public static String getFirstHeaderLabel(String lineOfBusiness) {
 		Question_Display_Screen__mdt qds = null;
 		try {
-            if(Test.isRunningTest()) {
-                qds = RI_TestUtility.createQuestionDisplayHeader(lineOfBusiness);
-            } else {
-                qds = [
+			if (Test.isRunningTest()) {
+				qds = RI_TestUtility.createQuestionDisplayHeader(lineOfBusiness);
+			} else {
+				qds = [
 					SELECT Label, Lob__c, Priority__c
 					FROM Question_Display_Screen__mdt
 					WHERE Lob__c = :lineOfBusiness
 					ORDER BY Priority__c
 					LIMIT 1
 				];
-            }
-            return qds != null ? qds.Label : null;
-        } catch (Exception e) {
-            Logger.error('Error getting first header label: ' + e.getMessage(), e);
-            Logger.saveLog();
-            return null;
-        }
+			}
+			return qds != null ? qds.Label : null;
+		} catch (Exception e) {
+			Logger.error('Error getting first header label: ' + e.getMessage(), e);
+			Logger.saveLog();
+			return null;
+		}
+	}
+
+	public static Id getEmployeeAccountIdOfLoggedInUser() {
+		List<Account> employeeAccount = [
+			SELECT Id
+			FROM Account
+			WHERE
+				VRNA__Producers_User_Record__c = :UserInfo.getUserId()
+				AND RecordType.DeveloperName = 'Employee'
+				AND VRNA__Active_Employee__c = TRUE
+			LIMIT 1
+		];
+
+		if (employeeAccount.isEmpty()) {
+			return null;
+		}
+		return employeeAccount[0].Id;
+	}
+
+	public static List<Request__c> getAppointmentRequests(
+		List<String> carrierAccountIds,
+		String policyType,
+		String quotingState,
+		String employeeAccountId
+	) {
+		if (
+			carrierAccountIds == null ||
+			carrierAccountIds.isEmpty() ||
+			String.isBlank(policyType) ||
+			String.isBlank(quotingState) ||
+			String.isBlank(employeeAccountId)
+		) {
+			return new List<Request__c>();
+		}
+		try {
+			return [
+				SELECT
+					Id,
+					Request_Type__c,
+					Request_Subtype__c,
+					Agent_Name__c,
+					State_Applied_For__c,
+					Target_LOB__c,
+					Carrier_Name__c,
+					Carrier_Appointment_Status__c,
+					Agent__c
+				FROM Request__c
+				WHERE
+					Request_Type__c = 'Carrier Appointment'
+					AND Request_Subtype__c = 'Appointment'
+					AND State_Applied_For__c INCLUDES (:quotingState)
+					AND Target_LOB__c INCLUDES (:policyType)
+					AND Carrier_Name__c IN :carrierAccountIds
+					AND Agent__c = :employeeAccountId
+			];
+		} catch (Exception e) {
+			System.debug('Error in getCarrierAppointmentRequests: ' + e.getMessage());
+			return new List<Request__c>();
+		}
 	}
 
 	/**
@@ -90,25 +148,15 @@ public with sharing class RI_RNQ_QueryHelper {
 		}
 		try {
 			Account account = [
-				SELECT
-					Id,
-					ShippingStreet,
-					ShippingPostalCode,
-					ShippingStateCode
+				SELECT Id, ShippingStreet, ShippingPostalCode, ShippingStateCode
 				FROM Account
 				WHERE Id = :accountId
 			];
 
 			// Build propertyKey with null-safe string concatenation
-			String street = account.ShippingStreet != null
-				? account.ShippingStreet
-				: '';
-			String postal = account.ShippingPostalCode != null
-				? account.ShippingPostalCode
-				: '';
-			String state = account.ShippingStateCode != null
-				? account.ShippingStateCode
-				: '';
+			String street = account.ShippingStreet != null ? account.ShippingStreet : '';
+			String postal = account.ShippingPostalCode != null ? account.ShippingPostalCode : '';
+			String state = account.ShippingStateCode != null ? account.ShippingStateCode : '';
 
 			// generating propertyKey value to match with formula field Unique_Key__c
 			String propertyKey = (street + postal + state).replace(' ', '');
@@ -122,9 +170,9 @@ public with sharing class RI_RNQ_QueryHelper {
 				LIMIT 1
 			];
 
-            if (property != null) {
-                return property.Id;
-            }
+			if (property != null) {
+				return property.Id;
+			}
 		} catch (Exception e) {
 			System.debug('Error in getPropertyAssetFromAccount: ' + e.getMessage());
 		}

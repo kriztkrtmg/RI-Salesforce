@@ -1,10 +1,14 @@
 <template>
     <!-- Loading until we get carrier credential info from enigma service -->
-    <template if:true={isCarrierListLoading}>
-        <c-loading-status
-            is-loading={isCarrierListLoading}>
-        </c-loading-status>
+    <template if:true={isLoading}>
+        <div class="loading-overlay">
+          <c-loading-status
+            is-loading={isLoading}
+            message={loadingMessage}
+          ></c-loading-status>
+        </div>
     </template>
+    
     <!-- loginDataSet will be true after we populated login info in providerData -->
     <template if:true={loginDataSet}>
         <c-quoting-carrier-selection-table
@@ -13,7 +17,8 @@
             selected-rows={selectedProviders}
             columns={columns}
             onrowselection={getSelectedRow}
-            onsetlogin={handleSetLoginControl}>
+            onsetlogin={handleSetLoginControl}
+            onsetrequest={handleSetRequestControl}>
         </c-quoting-carrier-selection-table>
     </template>
     <!-- openSetLogin will be true when any Set Login button is clicked in carrier table's Credentials column-->
@@ -26,5 +31,16 @@
             provider-sub-code-label={subCodeLabel}
             createlogin=true>
         </c-quoting-credential>
+    </template>
+    <!-- setRequest -->
+    <template if:true={openSetRequest}>
+        <c-carrier-appointment-request
+            onsetloading={handleSetLoading}
+            onclosemodal={handleCloseModal}
+            onsaverequest={loadCarrierAppointmentRequests}
+            account-id={carrierAccountId}
+            policy-type={policyType}
+            quoting-state={quotingState}>
+        </c-carrier-appointment-request>
     </template>
 </template>

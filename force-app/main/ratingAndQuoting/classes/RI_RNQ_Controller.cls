@@ -97,94 +97,68 @@ public without sharing class RI_RNQ_Controller {
 		String quotingState
 	) {
 		// Get the Employee Account Id for the logged-in user
-		List<Account> employeeAccounts = [
-			SELECT Id
-			FROM Account
-			WHERE
-				VRNA__Producers_User_Record__c = :UserInfo.getUserId()
-				AND RecordType.DeveloperName = 'Employee'
-				AND VRNA__Active_Employee__c = TRUE
-			LIMIT 1
-		];
+		Id employeeAccountId = RI_RNQ_QueryHelper.getEmployeeAccountIdOfLoggedInUser();
 
-		if (employeeAccounts.isEmpty()) {
+		if (employeeAccountId == null) {
 			return new List<RI_RNQ_AppointmentRequestDto>();
 		}
 
-		Id employeeAccountId = employeeAccounts[0].Id;
-
-		// Query Request__c records with the specified criteria
-		List<Request__c> requests = [
-			SELECT
-				Id,
-				Request_Type__c,
-				Request_Subtype__c,
-				Agent_Name__c,
-				State_Applied_For__c,
-				Target_LOB__c,
-				Carrier_Name__c,
-				Carrier_Appointment_Status__c,
-				Agent__c
-			FROM Request__c
-			WHERE
-				Request_Type__c = 'Carrier Appointment'
-				AND Request_Subtype__c = 'Appointment'
-				AND State_Applied_For__c INCLUDES (:quotingState)
-				AND Target_LOB__c INCLUDES (:policyType)
-				AND Carrier_Name__c IN :carrierAccountIds
-				AND Agent__c = :employeeAccountId
-			ORDER BY CreatedDate DESC
-		];
-
-		// Initialize result list
+		// Initialize result list and build a Map to hold statuses
 		List<RI_RNQ_AppointmentRequestDto> result = new List<RI_RNQ_AppointmentRequestDto>();
+		Map<String, String> carrierStatusMap = new Map<String, String>();
+		Map<String, Boolean> carrierSetRequestMap = new Map<String, Boolean>();
 
-		// Group requests by Carrier_Name__c
-		Map<String, List<Request__c>> requestsByCarrier = new Map<String, List<Request__c>>();
-		for (Request__c req : requests) {
-			if (!requestsByCarrier.containsKey(req.Carrier_Name__c)) {
-				requestsByCarrier.put(req.Carrier_Name__c, new List<Request__c>());
-			}
-			requestsByCarrier.get(req.Carrier_Name__c).add(req);
+		// Set default values for all carriers upfront
+		for (String carrierId : carrierAccountIds) {
+			carrierStatusMap.put(carrierId, 'Request Now');
+			carrierSetRequestMap.put(carrierId, true);
 		}
 
-		// Calculate status for each carrier
+		// Process requests to find highest priority status for each carrier
+		List<Request__c> requests = RI_RNQ_QueryHelper.getAppointmentRequests(
+			carrierAccountIds,
+			policyType,
+			quotingState,
+			employeeAccountId
+		);
+
+		// Single loop through requests to determine status
+		for (Request__c req : requests) {
+			String carrierId = req.Carrier_Name__c;
+			String mappedStatus = RI_RNQ_Config.APPOINTMENT_STATUS_MAPPING.get(req.Carrier_Appointment_Status__c);
+
+			// Appointed is highest priority - if found, set and skip remaining requests for this carrier
+			if (mappedStatus == 'Appointed') {
+				carrierStatusMap.put(carrierId, 'Appointed');
+				carrierSetRequestMap.put(carrierId, false);
+			}
+			// In Progress is medium priority - set only if not already Appointed
+			else if (mappedStatus == 'In Progress' && carrierStatusMap.get(carrierId) != 'Appointed') {
+				carrierStatusMap.put(carrierId, 'In Progress');
+				carrierSetRequestMap.put(carrierId, false);
+			}
+		}
+
+		// Create DTOs from the processed data
 		for (String carrierId : carrierAccountIds) {
 			RI_RNQ_AppointmentRequestDto dto = new RI_RNQ_AppointmentRequestDto();
 			dto.carrierAccountId = carrierId;
-			dto.appointmentStatus = 'Request Appointment';
-			dto.setAppointment = true;
-
-			if (requestsByCarrier.containsKey(carrierId)) {
-				List<Request__c> carrierRequests = requestsByCarrier.get(carrierId);
-				Boolean hasAppointed = false;
-				Boolean hasInProgress = false;
-
-				for (Request__c req : carrierRequests) {
-					String mappedStatus = RI_RNQ_Config.APPOINTMENT_STATUS_MAPPING.get(
-						req.Carrier_Appointment_Status__c
-					);
-					if (mappedStatus == 'Appointed') {
-						hasAppointed = true;
-						break; // If we find an Appointed status, we can stop checking
-					} else if (mappedStatus == 'In Progress') {
-						hasInProgress = true;
-					}
-				}
-
-				// Set the final status based on the priority: Appointed > In Progress > Request Appointment
-				if (hasAppointed) {
-					dto.appointmentStatus = 'Appointed';
-					dto.setAppointment = false;
-				} else if (hasInProgress) {
-					dto.appointmentStatus = 'In Progress';
-					dto.setAppointment = false;
-				}
-			}
-
+			dto.appointmentStatus = carrierStatusMap.get(carrierId);
+			dto.setRequest = carrierSetRequestMap.get(carrierId);
 			result.add(dto);
 		}
 
 		return result;
+	}
+
+	@AuraEnabled
+	public static Id createAppointmentRequestRecord(RI_RNQ_RequestObjectDto requestData) {
+		try {
+			Request__c appointmentRequest = RI_RNQ_Service.appointmentRequestRecordBuilder(requestData);
+			insert appointmentRequest;
+			return appointmentRequest.Id;
+		} catch (DMLException dmle) {
+			throw new AuraHandledException('Failed to create appointment request. Please try again later.');
+		}
 	}
 }

@@ -62,16 +62,11 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
 
     @wire(hasBackOfficePermission)
     wiredBackOfficePermission({ error, data }) {
-        console.log('wiredBackOfficePermission - data:', data);
-        console.log('wiredBackOfficePermission - error:', error);
-        
         // Only update if we have a definitive value
         if (data !== undefined) {
             this.hideAppointment = data;
-            console.log('Setting hideAppointment to:', this.hideAppointment);
         } else if (error) {
-            this.hideAppointment = false; // Show column on error
-            console.log('Error occurred, setting hideAppointment to false');
+            this.hideAppointment = false;
         }
     }
 

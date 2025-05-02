@@ -21,13 +21,13 @@ public class RI_RNQ_Config {
 		'Initiated' => 'In Progress',
 		'Not Started' => 'In Progress',
 		
-		'Applied for Termination' => 'Request Appointment',
-		'Completed; Terminated' => 'Request Appointment',
-		'Disregarded Request' => 'Request Appointment',
-		'Internal Error Received While Applying' => 'Request Appointment',
-		'No Response' => 'Request Appointment',
-		'Not Applied' => 'Request Appointment',
-		'Rejected' => 'Request Appointment',
-		'Suspended' => 'Request Appointment'
+		'Applied for Termination' => 'Request Now',
+		'Completed; Terminated' => 'Request Now',
+		'Disregarded Request' => 'Request Now',
+		'Internal Error Received While Applying' => 'Request Now',
+		'No Response' => 'Request Now',
+		'Not Applied' => 'Request Now',
+		'Rejected' => 'Request Now',
+		'Suspended' => 'Request Now'
 	};
 }

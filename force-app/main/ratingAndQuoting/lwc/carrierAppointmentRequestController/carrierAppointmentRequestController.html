@@ -1,5 +1,14 @@
 <template>
-    <div class="slds-text-body_regular">
-        {recordstatus}
-    </div>
-</template> 
+    <template if:true={setRequest}>
+        <div class="slds-text-body_regular slds-grid slds-grid_vertical-align-center request-appointment" onclick={handleAppointmentRequest}>
+            <lightning-icon icon-name='utility:new' size="x-small" class="slds-m-right_x-small"></lightning-icon>
+            <span>{recordStatus}</span>
+        </div>
+    </template>
+    <template if:false={setRequest}>
+        <div class="slds-text-body_regular slds-grid slds-grid_vertical-align-center">
+            <lightning-icon icon-name={statusIcon} size="x-small" class="slds-m-right_x-small"></lightning-icon>
+            <span>{recordStatus}</span>
+        </div>
+    </template>
+</template>

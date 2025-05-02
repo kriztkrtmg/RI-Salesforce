@@ -60,9 +60,9 @@ const APPOINTMENT_COLUMN = {
     fieldName: 'appointmentAction',
     type: 'appointmentActionButton',
     typeAttributes: {
-        action: { fieldName: 'setAppointment'},
-        recordid : { fieldName : 'carrierAccountId'},
-        recordstatus : { fieldName : 'appointmentStatus'}
+        action: { fieldName: 'setRequest'},
+        accountId : { fieldName : 'carrierAccountId'},
+        recordStatus : { fieldName : 'appointmentStatus'}
     },
     cellAttributes: {
         style: "background-color: #FFFFFF",
@@ -84,14 +84,17 @@ export default class QuotingCarrierSelectionController extends LightningElement 
     }
 
     @track providerData = []; // validCarriers from quotingCarriers lwc
-
+    @track carrierAccountId;
     selectedProviderId;
     selectedProviderName;
     subCodeLabel;
     openSetLogin = false;
-    isCarrierListLoading;
+    openSetRequest = false;
+    isLoading;
+    loadingMessage = 'Loading carriers...';
 
     @api policyType;
+    @api policyId;
     @api quotingState;
     @api hideAppointment;
 
@@ -100,15 +103,11 @@ export default class QuotingCarrierSelectionController extends LightningElement 
         return this.providerData;
     }
     set providerOptions(value){
-        console.log('Setting providerOptions, hideAppointment:', this.hideAppointment);
         this.providerData = value.map(provider => ({...provider}));
         if (Array.isArray(this.providerData) && this.providerData.length > 0){
             if(!this.hideAppointment){
-                console.log('Loading carrier appointment requests - hideAppointment is false');
                 this.loadCarrierAppointmentRequests();
-            } else {
-                console.log('Skipping carrier appointment requests - hideAppointment is true');
-            }
+            };
             this.loadCarrierData();
         }
     }
@@ -140,7 +139,7 @@ export default class QuotingCarrierSelectionController extends LightningElement 
                     return {
                         ...provider,
                         appointmentStatus: appointmentInfo.appointmentStatus,
-                        setAppointment: appointmentInfo.setAppointment
+                        setRequest: appointmentInfo.setRequest
                     };
                 }
                 return provider;
@@ -156,7 +155,7 @@ export default class QuotingCarrierSelectionController extends LightningElement 
      * We just reused the existing code since we're planning to discontinue enigma service soon.
      */
     loadCarrierData(){
-        this.isCarrierListLoading = true;
+        this.isLoading = true;
         // Get all the credentials for carriers from enigma service of logged in user
         getCarriersListForCredentials()
         .then(result => {
@@ -196,8 +195,7 @@ export default class QuotingCarrierSelectionController extends LightningElement 
             }));
         }).finally(() => {
             // Now we are okay to show the carrier table, so loading is set to false.
-            this.isCarrierListLoading = false;
-            console.log("Final stage : ", this.providerData);
+            this.isLoading = false;
         });
         
     }
@@ -213,6 +211,17 @@ export default class QuotingCarrierSelectionController extends LightningElement 
         this.subCodeLabel = this.getSubCodeLabel(event.detail.recordid);
     }
 
+    handleSetRequestControl(event){
+        this.openSetRequest = true;
+        this.carrierAccountId = event.detail.accountId;
+    }
+
+    handleSetLoading(){
+        this.openSetRequest = false;
+        this.isLoading = true;
+        this.loadingMessage = 'Requesting appointment...';
+    }
+
     // Provides sub code label info. this.subCodeLabel will be filled or null
     getSubCodeLabel(recordid){
         let index = this.providerData.findIndex(p=>p.id==recordid);
@@ -222,6 +231,8 @@ export default class QuotingCarrierSelectionController extends LightningElement 
     // Dispatched from quotingCredential lwc when modal is closed
     handleCloseModal(){
         this.openSetLogin = false;
+        this.openSetRequest = false;
+        this.isLoading = false;
     }
 
 }

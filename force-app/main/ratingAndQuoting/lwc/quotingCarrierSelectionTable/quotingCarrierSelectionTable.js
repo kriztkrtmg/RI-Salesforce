@@ -19,7 +19,7 @@ export default class QuotingCarrierSelectionTable extends LightningDatatable {
         },
         appointmentActionButton: {
             template: carrierAppointmentRequestAction,
-            typeAttributes: ['action', 'recordid', 'recordstatus']
+            typeAttributes: ['action', 'accountId', 'recordStatus']
         },
         credentialActionButton: {
             template: carrierCredentialActions,

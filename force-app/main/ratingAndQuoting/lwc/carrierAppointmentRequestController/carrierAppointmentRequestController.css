@@ -1,0 +1,9 @@
+.request-appointment{
+    cursor: pointer;
+    color: #0070d2; /* Salesforce blue */
+    text-decoration: underline;
+}
+
+.request-appointment:hover {
+    text-decoration: none;
+}

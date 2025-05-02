@@ -1,5 +1,4 @@
 public class RI_RNQ_Service {
-
 	private static Renegade_Org_Settings__c settings;
 	/**
 	 * Retrieves all the documents from md_line_of_business collection based on lineOfBusinessCode and stateCode
@@ -8,7 +7,7 @@ public class RI_RNQ_Service {
 	 */
 	public static List<RI_LOBCarrier> getLOBCarriers(String lineOfBusinessCode, String stateCode) {
 		String carriersEndpoint =
-			getSettings().Renegade_Base_URL__c + 
+			getSettings().Renegade_Base_URL__c +
 			String.format(RI_RNQ_Config.PHOENIX_LOB_URL, new List<Object>{ lineOfBusinessCode });
 
 		if (String.isNotBlank(stateCode)) {
@@ -58,14 +57,31 @@ public class RI_RNQ_Service {
 		quoteRequest.Source__c = requestData.source;
 		quoteRequest.Status__c = requestData.status;
 		quoteRequest.Carrier_Codes__c = String.join(requestData.carrierCodes, ',');
-        // Setting Last_Stage__c based on first header label of provide lineOfBusiness
+		// Setting Last_Stage__c based on first header label of provide lineOfBusiness
 		quoteRequest.Last_Stage__c =
 			'Q&A: ' + RI_RNQ_QueryHelper.getFirstHeaderLabel(quoteRequest.Line_of_Business_Type__c);
-	
+
 		// Extracting Property__c asset record Id incase of HOME lob
-		if(requestData.lobType == 'HOME'){
+		if (requestData.lobType == 'HOME') {
 			quoteRequest.Property__c = RI_RNQ_QueryHelper.getPropertyAssetFromAccount(accountId);
 		}
-        return quoteRequest;
-    }
+		return quoteRequest;
+	}
+
+	public static Request__c appointmentRequestRecordBuilder(RI_RNQ_RequestObjectDto requestData) {
+		Request__c appointmentRequest = new Request__c();
+		appointmentRequest.Why_do_you_need_this_carrier__c = requestData.whyDoYouNeedThisCarrier;
+		appointmentRequest.Type_of_target_client__c = requestData.typeOfTargetClient;
+		appointmentRequest.Targeting_any_specific_area__c = requestData.targetingAnySpecificArea;
+		appointmentRequest.Target_LOB__c = requestData.policyType;
+		appointmentRequest.State_Applied_For__c = requestData.stateAppliedFor;
+		appointmentRequest.Carrier_Name__c = requestData.carrierName;
+		appointmentRequest.Request_Type__c = 'Carrier Appointment';
+		appointmentRequest.Request_Subtype__c = 'Appointment';
+		appointmentRequest.Priority__c = 'Medium';
+		appointmentRequest.Carrier_Appointment_Status__c = 'Not Started';
+		appointmentRequest.Agent_Name__c = UserInfo.getUserId();
+		appointmentRequest.Agent__c = RI_RNQ_QueryHelper.getEmployeeAccountIdOfLoggedInUser();
+		return appointmentRequest;
+	}
 }
