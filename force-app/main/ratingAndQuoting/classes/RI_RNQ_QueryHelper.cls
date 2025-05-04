@@ -78,65 +78,6 @@ public with sharing class RI_RNQ_QueryHelper {
 		}
 	}
 
-	public static Id getEmployeeAccountIdOfLoggedInUser() {
-		List<Account> employeeAccount = [
-			SELECT Id
-			FROM Account
-			WHERE
-				VRNA__Producers_User_Record__c = :UserInfo.getUserId()
-				AND RecordType.DeveloperName = 'Employee'
-				AND VRNA__Active_Employee__c = TRUE
-			LIMIT 1
-		];
-
-		if (employeeAccount.isEmpty()) {
-			return null;
-		}
-		return employeeAccount[0].Id;
-	}
-
-	public static List<Request__c> getAppointmentRequests(
-		List<String> carrierAccountIds,
-		String policyType,
-		String quotingState,
-		String employeeAccountId
-	) {
-		if (
-			carrierAccountIds == null ||
-			carrierAccountIds.isEmpty() ||
-			String.isBlank(policyType) ||
-			String.isBlank(quotingState) ||
-			String.isBlank(employeeAccountId)
-		) {
-			return new List<Request__c>();
-		}
-		try {
-			return [
-				SELECT
-					Id,
-					Request_Type__c,
-					Request_Subtype__c,
-					Agent_Name__c,
-					State_Applied_For__c,
-					Target_LOB__c,
-					Carrier_Name__c,
-					Carrier_Appointment_Status__c,
-					Agent__c
-				FROM Request__c
-				WHERE
-					Request_Type__c = 'Carrier Appointment'
-					AND Request_Subtype__c = 'Appointment'
-					AND State_Applied_For__c INCLUDES (:quotingState)
-					AND Target_LOB__c INCLUDES (:policyType)
-					AND Carrier_Name__c IN :carrierAccountIds
-					AND Agent__c = :employeeAccountId
-			];
-		} catch (Exception e) {
-			System.debug('Error in getCarrierAppointmentRequests: ' + e.getMessage());
-			return new List<Request__c>();
-		}
-	}
-
 	/**
 	 * Retrives Property__c asset recordId from the Account
 	 * @param accountId - Record Id of account
@@ -177,5 +118,110 @@ public with sharing class RI_RNQ_QueryHelper {
 			System.debug('Error in getPropertyAssetFromAccount: ' + e.getMessage());
 		}
 		return null;
+	}
+
+	/**
+	 * Retrives employee account Id of the user Id
+	 * @param userId - Id of the user
+	 * @return Id of the employee account
+	 */
+	public static Id getEmployeeAccountIdOfUser(Id userId) {
+		if (userId == null) {
+			return null;
+		}
+		List<Account> employeeAccount = [
+			SELECT Id
+			FROM Account
+			WHERE
+				VRNA__Producers_User_Record__c = :userId
+				AND RecordType.DeveloperName = 'Employee'
+				AND VRNA__Active_Employee__c = TRUE
+			LIMIT 1
+		];
+
+		if (employeeAccount.isEmpty()) {
+			return null;
+		}
+		return employeeAccount[0].Id;
+	}
+
+	/**
+	 * Retrives carrier appointment requests from the carrier account ids, policy type, risk state and employee account id
+	 * @param carrierAccountIds - List of carrier account ids
+	 * @param policyType - Policy type
+	 * @param quotingState - Risk state
+	 * @param employeeAccountId - Id of the employee account
+	 * @return List of carrier appointment requests
+	 */
+	public static List<Request__c> getAppointmentRequests(
+		List<String> carrierAccountIds,
+		String policyType,
+		String quotingState,
+		String employeeAccountId
+	) {
+		if (
+			carrierAccountIds == null ||
+			carrierAccountIds.isEmpty() ||
+			String.isBlank(policyType) ||
+			String.isBlank(quotingState) ||
+			String.isBlank(employeeAccountId)
+		) {
+			return new List<Request__c>();
+		}
+		try {
+			return [
+				SELECT
+					Id,
+					Request_Type__c,
+					Request_Subtype__c,
+					State_Applied_For__c,
+					Target_LOB__c,
+					Carrier_Name__c,
+					Carrier_Appointment_Status__c,
+					Agent__c
+				FROM Request__c
+				WHERE
+					Request_Type__c = 'Carrier Appointment'
+					AND Request_Subtype__c = 'Appointment'
+					AND State_Applied_For__c INCLUDES (:quotingState)
+					AND Target_LOB__c INCLUDES (:policyType)
+					AND Carrier_Name__c IN :carrierAccountIds
+					AND Agent__c = :employeeAccountId
+			];
+		} catch (Exception e) {
+			System.debug('Error in getCarrierAppointmentRequests: ' + e.getMessage());
+			return new List<Request__c>();
+		}
+	}
+
+	/**
+	 * Retrives permission set Id from the permission set name
+	 * @param permissionSetName - Name of the permission set
+	 * @return Id of the permission set
+	 */
+	public static Id getPermissionSetId(String permissionSetName) {
+		try {
+			return [SELECT Id FROM PermissionSet WHERE Name = :permissionSetName LIMIT 1].Id;
+		} catch (Exception e) {
+			return null;
+		}
+	}
+
+	/**
+	 * Retrives permission set assignment from the assignee Id and permission set Id
+	 * @param assigneeId - Id of the assignee
+	 * @param permissionSetId - Id of the permission set
+	 * @return List of permission set assignments
+	 */
+	public static List<PermissionSetAssignment> getPermissionSetAssignment(Id assigneeId, Id permissionSetId) {
+		if (assigneeId == null || permissionSetId == null) {
+			return new List<PermissionSetAssignment>();
+		}
+		return [
+			SELECT Id
+			FROM PermissionSetAssignment
+			WHERE AssigneeId = :assigneeId AND PermissionSetId = :permissionSetId
+			LIMIT 1
+		];
 	}
 }

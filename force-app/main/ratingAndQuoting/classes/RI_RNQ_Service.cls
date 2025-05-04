@@ -69,19 +69,20 @@ public class RI_RNQ_Service {
 	}
 
 	public static Request__c appointmentRequestRecordBuilder(RI_RNQ_RequestObjectDto requestData) {
-		Request__c appointmentRequest = new Request__c();
-		appointmentRequest.Why_do_you_need_this_carrier__c = requestData.whyDoYouNeedThisCarrier;
-		appointmentRequest.Type_of_target_client__c = requestData.typeOfTargetClient;
-		appointmentRequest.Targeting_any_specific_area__c = requestData.targetingAnySpecificArea;
-		appointmentRequest.Target_LOB__c = requestData.policyType;
-		appointmentRequest.State_Applied_For__c = requestData.stateAppliedFor;
-		appointmentRequest.Carrier_Name__c = requestData.carrierName;
-		appointmentRequest.Request_Type__c = 'Carrier Appointment';
-		appointmentRequest.Request_Subtype__c = 'Appointment';
-		appointmentRequest.Priority__c = 'Medium';
-		appointmentRequest.Carrier_Appointment_Status__c = 'Not Started';
-		appointmentRequest.Agent_Name__c = UserInfo.getUserId();
-		appointmentRequest.Agent__c = RI_RNQ_QueryHelper.getEmployeeAccountIdOfLoggedInUser();
-		return appointmentRequest;
+		Id loggedInUserId = UserInfo.getUserId();
+		Request__c request = new Request__c();
+		request.Why_do_you_need_this_carrier__c = requestData.whyDoYouNeedThisCarrier;
+		request.Type_of_target_client__c = requestData.typeOfTargetClient;
+		request.Targeting_any_specific_area__c = requestData.targetingAnySpecificArea;
+		request.Target_LOB__c = requestData.policyType;
+		request.State_Applied_For__c = requestData.stateAppliedFor;
+		request.Carrier_Name__c = requestData.carrierName;
+		request.Request_Type__c = 'Carrier Appointment';
+		request.Request_Subtype__c = 'Appointment';
+		request.Priority__c = 'Medium';
+		request.Carrier_Appointment_Status__c = 'Not Started';
+		request.Agent_Name__c = loggedInUserId;
+		request.Agent__c = RI_RNQ_QueryHelper.getEmployeeAccountIdOfUser(loggedInUserId);
+		return request;
 	}
 }

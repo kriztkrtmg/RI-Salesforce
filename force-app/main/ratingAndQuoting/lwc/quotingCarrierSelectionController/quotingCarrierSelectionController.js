@@ -74,9 +74,8 @@ export default class QuotingCarrierSelectionController extends LightningElement 
     loginDataSet = false;
 
     get columns() {
-        console.log("We are here in columns section: ", this.hideAppointment);
         let cols = [...COLUMNS];
-        // Use custom criteria for showing APPOINTMENT_COLUMN
+        // Use custom criteria for showing APPOINTMENT_COLUMN in second position
         if (!this.hideAppointment) {
             cols.splice(1, 0, APPOINTMENT_COLUMN);
         }
@@ -105,10 +104,10 @@ export default class QuotingCarrierSelectionController extends LightningElement 
     set providerOptions(value){
         this.providerData = value.map(provider => ({...provider}));
         if (Array.isArray(this.providerData) && this.providerData.length > 0){
+            this.loadCarrierData();
             if(!this.hideAppointment){
                 this.loadCarrierAppointmentRequests();
             };
-            this.loadCarrierData();
         }
     }
 
@@ -120,6 +119,7 @@ export default class QuotingCarrierSelectionController extends LightningElement 
     }
 
     loadCarrierAppointmentRequests(){
+        this.isLoading = true;
         getCarrierAppointmentRequests({
             carrierAccountIds: this.providerData.map(provider => provider.carrierAccountId),
             policyType: this.policyType,
@@ -147,6 +147,9 @@ export default class QuotingCarrierSelectionController extends LightningElement 
         })
         .catch(error => {
             console.error('Error loading carrier requests:', error);
+        })
+        .finally(() => {
+            this.isLoading = false;
         });
     }
 
@@ -156,6 +159,7 @@ export default class QuotingCarrierSelectionController extends LightningElement 
      */
     loadCarrierData(){
         this.isLoading = true;
+        this.loadingMessage = 'Loading carriers...';
         // Get all the credentials for carriers from enigma service of logged in user
         getCarriersListForCredentials()
         .then(result => {
@@ -193,8 +197,8 @@ export default class QuotingCarrierSelectionController extends LightningElement 
                 mode: "sticky",
                 duration: 3000
             }));
-        }).finally(() => {
-            // Now we are okay to show the carrier table, so loading is set to false.
+        })
+        .finally(() => {
             this.isLoading = false;
         });
         
@@ -216,10 +220,21 @@ export default class QuotingCarrierSelectionController extends LightningElement 
         this.carrierAccountId = event.detail.accountId;
     }
 
+    handleSaveRequest(){
+        this.showToast('Success', 'Request has been successfully created.', 'success');
+        this.loadCarrierAppointmentRequests();
+    }
+
     handleSetLoading(){
         this.openSetRequest = false;
         this.isLoading = true;
         this.loadingMessage = 'Requesting appointment...';
+    }
+
+    // Dispatched from quotingCredential lwc when modal is closed
+    handleCloseModal(){
+        this.openSetLogin = false;
+        this.openSetRequest = false;
     }
 
     // Provides sub code label info. this.subCodeLabel will be filled or null
@@ -228,11 +243,12 @@ export default class QuotingCarrierSelectionController extends LightningElement 
         return this.providerData.at(index).subCodeLabel;
     }
 
-    // Dispatched from quotingCredential lwc when modal is closed
-    handleCloseModal(){
-        this.openSetLogin = false;
-        this.openSetRequest = false;
-        this.isLoading = false;
+    showToast(title, message, variant){
+        this.dispatchEvent(new ShowToastEvent({
+            title: title,
+            message: message,
+            variant: variant
+        }));
     }
 
 }

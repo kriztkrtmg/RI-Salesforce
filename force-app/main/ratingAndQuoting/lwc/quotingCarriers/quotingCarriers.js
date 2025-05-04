@@ -291,18 +291,35 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
         // Check carrierSelector class in html to get providerOptions (carriers)
         const providerOptions = this.template.querySelector('.carrierSelector').providerOptions;
         let credentialsSet = true;
+        let appointmentRequestSet = true;
         providerOptions.forEach(provider => {
-            if(this.selectedCarrierCodes.includes(provider.carrierCode) && provider.setlogin){
-                // setLogin = true means there is no login information yet
-                credentialsSet = false;
-            }
+            if(this.selectedCarrierCodes.includes(provider.carrierCode)){
+                if(provider.setlogin){
+                    credentialsSet = false;
+                }
+                if(provider.appointmentStatus && provider.appointmentStatus !== 'Appointed'){
+                    appointmentRequestSet = false;
+                }
+            };
         });
+         // If any one of selected carriers doesn't have carrier appointment
+        if(!appointmentRequestSet){
+            this.dispatchEvent(
+                new ShowToastEvent({
+                    title: "Carrier Appointment Required",
+                    message: "Carrier appointment is required for all the selected carriers.",
+                    variant: "warning",
+                    mode: "dismissable"
+                })
+            );
+            return false;
+        }
         // If any one of selected carriers doesn't have credentials set
         if(!credentialsSet){
             this.dispatchEvent(
                 new ShowToastEvent({
                     title: "Set Credentials",
-                    message: "Please set login credentials for all the Selected Carriers",
+                    message: "Please set login credentials for all the selected carriers.",
                     variant: "warning",
                     mode: "dismissable"
                 })

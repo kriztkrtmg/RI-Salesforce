@@ -75,21 +75,21 @@ public without sharing class RI_RNQ_Controller {
 	 */
 	@AuraEnabled(cacheable=true)
 	public static Boolean hasBackOfficePermission() {
-		Id psId;
-		try {
-			psId = [SELECT Id FROM PermissionSet WHERE Name = 'RNG_Back_Office_Permission' LIMIT 1].Id;
-		} catch (Exception e) {
+		Id permissionSetId = RI_RNQ_QueryHelper.getPermissionSetId('RNG_Back_Office_Permission');
+		if (permissionSetId == null) {
 			return false;
 		}
-		List<PermissionSetAssignment> psa = [
-			SELECT Id
-			FROM PermissionSetAssignment
-			WHERE AssigneeId = :UserInfo.getUserId() AND PermissionSetId = :psId
-			LIMIT 1
-		];
-		return !psa.isEmpty();
+		List<PermissionSetAssignment> permissionSetAssignment = RI_RNQ_QueryHelper.getPermissionSetAssignment(UserInfo.getUserId(), permissionSetId);
+		return !permissionSetAssignment.isEmpty();
 	}
 
+	/**
+	 * Method to get carrier appointment statuses
+	 * @param carrierAccountIds - List of carrier account ids
+	 * @param policyType - Policy type
+	 * @param quotingState - Risk state
+	 * @return List of RI_RNQ_AppointmentRequestDto (holds logic to request appointment or not)
+	 */
 	@AuraEnabled
 	public static List<RI_RNQ_AppointmentRequestDto> getCarrierAppointmentRequests(
 		List<String> carrierAccountIds,
@@ -97,14 +97,12 @@ public without sharing class RI_RNQ_Controller {
 		String quotingState
 	) {
 		// Get the Employee Account Id for the logged-in user
-		Id employeeAccountId = RI_RNQ_QueryHelper.getEmployeeAccountIdOfLoggedInUser();
+		Id employeeAccountId = RI_RNQ_QueryHelper.getEmployeeAccountIdOfUser(UserInfo.getUserId());
 
 		if (employeeAccountId == null) {
 			return new List<RI_RNQ_AppointmentRequestDto>();
 		}
 
-		// Initialize result list and build a Map to hold statuses
-		List<RI_RNQ_AppointmentRequestDto> result = new List<RI_RNQ_AppointmentRequestDto>();
 		Map<String, String> carrierStatusMap = new Map<String, String>();
 		Map<String, Boolean> carrierSetRequestMap = new Map<String, Boolean>();
 
@@ -114,7 +112,6 @@ public without sharing class RI_RNQ_Controller {
 			carrierSetRequestMap.put(carrierId, true);
 		}
 
-		// Process requests to find highest priority status for each carrier
 		List<Request__c> requests = RI_RNQ_QueryHelper.getAppointmentRequests(
 			carrierAccountIds,
 			policyType,
@@ -122,17 +119,20 @@ public without sharing class RI_RNQ_Controller {
 			employeeAccountId
 		);
 
-		// Single loop through requests to determine status
+		// Loop through requests to determine status
 		for (Request__c req : requests) {
 			String carrierId = req.Carrier_Name__c;
-			String mappedStatus = RI_RNQ_Config.APPOINTMENT_STATUS_MAPPING.get(req.Carrier_Appointment_Status__c);
+			
+			// If carrier already has 'Appointed' status, skip further processing for this carrier
+			if (carrierStatusMap.get(carrierId) == 'Appointed') {
+				continue;
+			}
 
-			// Appointed is highest priority - if found, set and skip remaining requests for this carrier
+			String mappedStatus = RI_RNQ_Config.APPOINTMENT_STATUS_MAPPING.get(req.Carrier_Appointment_Status__c);
 			if (mappedStatus == 'Appointed') {
 				carrierStatusMap.put(carrierId, 'Appointed');
 				carrierSetRequestMap.put(carrierId, false);
 			}
-			// In Progress is medium priority - set only if not already Appointed
 			else if (mappedStatus == 'In Progress' && carrierStatusMap.get(carrierId) != 'Appointed') {
 				carrierStatusMap.put(carrierId, 'In Progress');
 				carrierSetRequestMap.put(carrierId, false);
@@ -140,6 +140,7 @@ public without sharing class RI_RNQ_Controller {
 		}
 
 		// Create DTOs from the processed data
+		List<RI_RNQ_AppointmentRequestDto> result = new List<RI_RNQ_AppointmentRequestDto>();
 		for (String carrierId : carrierAccountIds) {
 			RI_RNQ_AppointmentRequestDto dto = new RI_RNQ_AppointmentRequestDto();
 			dto.carrierAccountId = carrierId;
@@ -151,6 +152,11 @@ public without sharing class RI_RNQ_Controller {
 		return result;
 	}
 
+	/**
+	 * Method to create appointment request record
+	 * @param requestData - Request data (RI_RNQ_RequestObjectDto)
+	 * @return Id of created appointment request record (Request__c)
+	 */
 	@AuraEnabled
 	public static Id createAppointmentRequestRecord(RI_RNQ_RequestObjectDto requestData) {
 		try {

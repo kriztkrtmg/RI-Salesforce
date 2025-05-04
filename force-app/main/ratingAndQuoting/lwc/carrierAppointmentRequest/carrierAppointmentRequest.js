@@ -62,10 +62,9 @@ export default class CarrierAppointmentRequest extends LightningElement {
         createAppointmentRequestRecord({requestData: payload})
         .then(requestId => {
             this.dispatchEvent(new CustomEvent('saverequest'));
-            this.showToast('Success', 'Request has been successfully created.', 'success');
         })
         .catch(error => {
-            this.showToast('Error', 'Failed to create appointment request. Please try again later.', 'error');
+            console.error('Error creating appointment request:', error);
         })
         .finally(() => {
             this.handleCloseModal();

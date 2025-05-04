@@ -8,7 +8,13 @@
           ></c-loading-status>
         </div>
     </template>
-    
+    <!-- <template if:true={isLoading}>
+        <div class="loading-overlay">
+          <c-loading-status
+            is-loading={isLoading}
+          ></c-loading-status>
+        </div>
+    </template> -->
     <!-- loginDataSet will be true after we populated login info in providerData -->
     <template if:true={loginDataSet}>
         <c-quoting-carrier-selection-table
@@ -37,7 +43,7 @@
         <c-carrier-appointment-request
             onsetloading={handleSetLoading}
             onclosemodal={handleCloseModal}
-            onsaverequest={loadCarrierAppointmentRequests}
+            onsaverequest={handleSaveRequest}
             account-id={carrierAccountId}
             policy-type={policyType}
             quoting-state={quotingState}>
