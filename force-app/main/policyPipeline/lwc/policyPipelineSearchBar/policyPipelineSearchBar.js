@@ -2,7 +2,7 @@
  * @description       : Search bar component for policy pipeline 
  * @author            : Sankalpa KC
  * @group             : Policy Pipeline
- * @last modified on  : 05-02-2025
+ * @last modified on  : 05-05-2025
  * @last modified by  : Sankalpa KC
  **/
 import { LightningElement, api } from 'lwc';
@@ -19,7 +19,7 @@ export default class PolicyPipelineSearchBar extends LightningElement {
      * @description Handles key up event in search input with debounce
      * @param {Event} event - KeyUp event from input
      */
-    handleSearchKeyUp(event) {
+    handleSearch(event) {
         const value = event.target.value;
         
         // Clear any existing timeout

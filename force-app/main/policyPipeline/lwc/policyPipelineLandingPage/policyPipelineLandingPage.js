@@ -15,7 +15,7 @@ export default class PolicyPipelineLandingPage extends LightningElement {
     selectedFilter = '';
     searchTerm = '';
     stayTunedImageUrl = imageUrl
-    // isModalOpen = false;  To be implemented Next Kanban
+    isModalOpen = false;  
 
     connectedCallback() {
         this.init();
@@ -50,7 +50,6 @@ export default class PolicyPipelineLandingPage extends LightningElement {
         try {
             const count = await getPolicyPipelineCount({tagFilter: this.selectedFilter, searchTerm: this.searchTerm});
             this.totalRecords = count;
-            console.log('Total Records: ', this.totalRecords);  
             this.totalPages = Math.ceil(count / this.pageSize);
         } catch(err) {
             console.error('Error fetching count:', err);
@@ -68,10 +67,7 @@ export default class PolicyPipelineLandingPage extends LightningElement {
                 searchTerm: this.searchTerm
             };
             
-            console.log('Data params:', JSON.stringify(params));
             const data = await getPolicyPipelineData({params: params});
-            
-            console.log('Data: ', data);
             this.policies = data.map(policy => {
                 return {
                     ...policy,
@@ -105,14 +101,13 @@ export default class PolicyPipelineLandingPage extends LightningElement {
         await this.init(); // Reload data with new search term
     }
 
-    // To be implemented Next Kanban
-    // handleOpenModal() {
-    //     this.isModalOpen = true;
-    // }
+    handleOpenModal() {
+        this.isModalOpen = true;
+    }
 
-    // handleCloseModal() {
-    //     this.isModalOpen = false;
-    // }
+    handleCloseModal() {
+        this.isModalOpen = false;
+    }
 
     get isPreviousPageDisabled() {
         return this.pageNumber <= 1 || this.loading;

@@ -2,31 +2,31 @@
   @description       : Search bar component for policy pipeline
   @author            : Sankalpa KC
   @group             : Policy Pipeline
-  @last modified on  : 05-02-2025
+  @last modified on  : 05-05-2025
   @last modified by  : Sankalpa KC
 -->
 <template>
-    <div class="slds-form-element search-container">
-        <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_left-right">
-            <lightning-icon icon-name="utility:search" size="x-small" class="slds-icon slds-input__icon slds-input__icon_left"></lightning-icon>
+    <div class="search-container">
+        <div class="search-input-wrapper">
+            <lightning-icon icon-name="utility:search" size="x-small" class="search-icon"></lightning-icon>
             <input 
                 type="search" 
-                class="slds-input" 
+                class="search-input" 
                 placeholder="Search by name, email, phone, or ID" 
                 value={searchTerm}
-                onkeyup={handleSearchKeyUp}
+                onkeyup={handleSearch}
             />
             <template if:true={searchTerm}>
-                <lightning-button-icon 
-                    icon-name="utility:clear" 
-                    variant="bare" 
-                    size="small" 
-                    alternative-text="Clear" 
-                    title="Clear" 
-                    onclick={handleClearSearch}
-                    class="slds-input__icon slds-input__icon_right clear-button"
-                ></lightning-button-icon>
+                <div class="clear-button-wrapper">
+                    <lightning-button
+                        icon-name="utility:clear" 
+                        variant="base" 
+                        title="Clear" 
+                        onclick={handleClearSearch}
+                        class="clear-button"
+                    ></lightning-button>
+                </div>
             </template>
         </div>
     </div>
-</template> 
+</template>
