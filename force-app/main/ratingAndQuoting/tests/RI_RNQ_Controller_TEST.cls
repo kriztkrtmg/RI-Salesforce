@@ -1,202 +1,239 @@
 @isTest
 public class RI_RNQ_Controller_TEST {
-    
-    @TestSetup
-    static void setupData() {
-
-        Account acct = RI_TestUtility.createAccount('Test Account1');
-        Account carrierAcct = RI_TestUtility.createCarrierAccount('Carrier Account');
+	@TestSetup
+	static void setupData() {
+		Account acct = RI_TestUtility.createAccount('Test Account1');
+		Account carrierAcct = RI_TestUtility.createCarrierAccount('Carrier Account');
 		Account employeeAcct = RI_TestUtility.createEmployeeAccount('Employee Account', UserInfo.getUserId());
 		List<Account> accounts = new List<Account>{ acct, carrierAcct, employeeAcct };
 		insert accounts;
-        
-        AcctSeed__Billing_Format__c billingFormat = RI_TestUtility.createBillingFormat();
+
+		AcctSeed__Billing_Format__c billingFormat = RI_TestUtility.createBillingFormat();
 		insert billingFormat;
 
 		AcctSeed__GL_Account__c bankAccount = RI_TestUtility.createBankAccount();
 		insert bankAccount;
 
 		AcctSeed__Ledger__c ledger = RI_TestUtility.createLedger(billingFormat.Id, bankAccount.Id);
-        ledger.Name = 'Renegade Insurance LLC';
+		ledger.Name = 'Renegade Insurance LLC';
 		insert ledger;
-        
-        AcctSeed__Accounting_Variable__c av1 = RI_TestUtility.createAccountingVariable('Renegade Insurance LLC', 'GL Account Variable 1');
-        AcctSeed__Accounting_Variable__c av2 = RI_TestUtility.createAccountingVariable('Platform', 'GL Account Variable 2');
-        List<AcctSeed__Accounting_Variable__c> accountingVariablesToInsert = new List<AcctSeed__Accounting_Variable__c>{ av1, av2 };
-        insert accountingVariablesToInsert;
-        
-        VRNA__Policy__c policy = RI_TestUtility.createPolicy(acct.Id, 'Quoting', false);
-        policy.VRNA__Expiration_Date__c = Date.today().addDays(10);
-        policy.VRNA__House__c = true;
-        policy.VRNA__Agency__c = 'Renegade Insurance LLC';
-        policy.VRNA__Branch__c = 'Platform';
-        insert policy;
-        
-        Request__c request = RI_TestUtility.createCarrierAppointmentRequest('GA', 'Homeowners', carrierAcct.Id, employeeAcct.Id);
-        request.Carrier_Appointment_Status__c = 'Not Started';
-        insert request;
-    }
-    
-    @isTest
-    static void testGetLobFromPolicyType() {
-        String result = RI_RNQ_Controller.getLobFromPolicyType('Homeowners');
-        System.assertEquals('HOME', result, 'Expected LOB for Homeowners to be HOME');
-    }
-    
-    @isTest
-    static void testGetCarriersForStateAndLOB() {
-        Renegade_Org_Settings__c settings = new Renegade_Org_Settings__c(
-            Renegade_Base_URL__c = 'https://test.renegade.com'
-        );
-        insert settings;
 
-        Test.setMock(HttpCalloutMock.class, new RI_RNQ_ApiMock.CarrierHttpMock());
+		AcctSeed__Accounting_Variable__c av1 = RI_TestUtility.createAccountingVariable(
+			'Renegade Insurance LLC',
+			'GL Account Variable 1'
+		);
+		AcctSeed__Accounting_Variable__c av2 = RI_TestUtility.createAccountingVariable(
+			'Platform',
+			'GL Account Variable 2'
+		);
+		List<AcctSeed__Accounting_Variable__c> accountingVariablesToInsert = new List<AcctSeed__Accounting_Variable__c>{
+			av1,
+			av2
+		};
+		insert accountingVariablesToInsert;
 
-        Test.startTest();
-        List<RI_CarrierWrapper> carriers = RI_RNQ_Controller.getCarriersForStateAndLOB('HOME', 'FL');
-        Test.stopTest();
+		VRNA__Policy__c policy = RI_TestUtility.createPolicy(acct.Id, 'Quoting', false);
+		policy.VRNA__Expiration_Date__c = Date.today().addDays(10);
+		policy.VRNA__House__c = true;
+		policy.VRNA__Agency__c = 'Renegade Insurance LLC';
+		policy.VRNA__Branch__c = 'Platform';
+		insert policy;
 
-        System.assertEquals(2, carriers.size(), 'Should return 2 carriers');
-    }
-    
-    @isTest
-    static void testGetCarrierAttribute() {
-        RI_RNQ_CarrierAttributeDto dto = RI_TestUtility.createCarrierAttributeDto();
-        
-        Test.startTest();
-        List<Carrier_Attribute__c> result = RI_RNQ_Controller.getCarrierAttribute(dto);
-        Test.stopTest();
-        
-        System.assertEquals(0, result.size(), 'Expected no carrier attributes to be returned');
-    }
-    
-    @isTest
-    static void testSavePolicyEffectiveDate() {
-        VRNA__Policy__c policy = [SELECT Id, VRNA__Agency__c, VRNA__Branch__c FROM VRNA__Policy__c LIMIT 1];
-        
-        Test.startTest();
-        RI_RNQ_Controller.savePolicyEffectiveDate(policy.Id, Date.today());
-        Test.stopTest();
+		Request__c request = RI_TestUtility.createCarrierAppointmentRequest(
+			'GA',
+			'Homeowners',
+			carrierAcct.Id,
+			employeeAcct.Id
+		);
+		request.Carrier_Appointment_Status__c = 'Not Started';
+		insert request;
+	}
 
-        VRNA__Policy__c updated = [SELECT VRNA__Effective_Date__c FROM VRNA__Policy__c WHERE Id = :policy.Id];
-        System.assertEquals(Date.today(), updated.VRNA__Effective_Date__c);
-    }
-    
-    @isTest
-    static void testCreateQuoteRequestRecord() {
-        Account acct = [SELECT Id FROM Account WHERE Name = 'Test Account1' LIMIT 1];
-        VRNA__Policy__c policy = [SELECT Id, VRNA__Policy_Type__c FROM VRNA__Policy__c LIMIT 1];
-        RI_RNQ_QuoteRequestDto dto = RI_TestUtility.createQuoteRequestDto(policy);
-        
-        Test.startTest();
-        Id qrId = RI_RNQ_Controller.createQuoteRequestRecord(dto, acct.Id);
-        Test.stopTest();
-        
-        System.assertNotEquals(null, qrId, 'Quote_Request__c record should be created.');   
-    }
-    
-    @isTest
-    static void testCreateAppointmentRequestRecord(){
-        Account carrierAcct = [
+	@isTest
+	static void testGetLobFromPolicyType() {
+		String result = RI_RNQ_Controller.getLobFromPolicyType('Homeowners');
+		System.assertEquals('HOME', result, 'Expected LOB for Homeowners to be HOME');
+	}
+
+	@isTest
+	static void testGetCarriersForStateAndLOB() {
+		Renegade_Org_Settings__c settings = new Renegade_Org_Settings__c(
+			Renegade_Base_URL__c = 'https://test.renegade.com'
+		);
+		insert settings;
+
+		Test.setMock(HttpCalloutMock.class, new RI_RNQ_ApiMock.CarrierHttpMock());
+
+		Test.startTest();
+		List<RI_CarrierWrapper> carriers = RI_RNQ_Controller.getCarriersForStateAndLOB('HOME', 'FL');
+		Test.stopTest();
+
+		System.assertEquals(2, carriers.size(), 'Should return 2 carriers');
+	}
+
+	@isTest
+	static void testGetCarrierAttribute() {
+		RI_RNQ_CarrierAttributeDto dto = RI_TestUtility.createCarrierAttributeDto();
+
+		Test.startTest();
+		List<Carrier_Attribute__c> result = RI_RNQ_Controller.getCarrierAttribute(dto);
+		Test.stopTest();
+
+		System.assertEquals(0, result.size(), 'Expected no carrier attributes to be returned');
+	}
+
+	@isTest
+	static void testSavePolicyEffectiveDate() {
+		VRNA__Policy__c policy = [SELECT Id, VRNA__Agency__c, VRNA__Branch__c FROM VRNA__Policy__c LIMIT 1];
+
+		Test.startTest();
+		RI_RNQ_Controller.savePolicyEffectiveDate(policy.Id, Date.today());
+		Test.stopTest();
+
+		VRNA__Policy__c updated = [SELECT VRNA__Effective_Date__c FROM VRNA__Policy__c WHERE Id = :policy.Id];
+		System.assertEquals(Date.today(), updated.VRNA__Effective_Date__c);
+	}
+
+	@isTest
+	static void testCreateQuoteRequestRecord() {
+		Account acct = [SELECT Id FROM Account WHERE Name = 'Test Account1' LIMIT 1];
+		VRNA__Policy__c policy = [SELECT Id, VRNA__Policy_Type__c FROM VRNA__Policy__c LIMIT 1];
+		RI_RNQ_QuoteRequestDto dto = RI_TestUtility.createQuoteRequestDto(policy);
+
+		Test.startTest();
+		Id qrId = RI_RNQ_Controller.createQuoteRequestRecord(dto, acct.Id);
+		Test.stopTest();
+
+		System.assertNotEquals(null, qrId, 'Quote_Request__c record should be created.');
+	}
+
+	@isTest
+	static void testCreateAppointmentRequestRecord() {
+		Account carrierAcct = [
 			SELECT Id
 			FROM Account
 			WHERE RecordType.DeveloperName = 'Carrier_Broker_Billing_Company'
 			LIMIT 1
 		];
-        RI_RNQ_RequestObjectDto dto = RI_TestUtility.createAppointmentRequestDto(carrierAcct.Id);
-        
-        Test.startTest();
-        Id requestId = RI_RNQ_Controller.createAppointmentRequestRecord(dto);
-        Test.stopTest();
-        
-        System.assertNotEquals(null, requestId, 'Quote_Request__c record should be created.');
-    }
-    
-    @isTest
-    static void testHasBackOfficePermissionTrue(){
-        Id permissionSetId = RI_RNQ_QueryHelper.getPermissionSetId('RNG_Back_Office_Permission');
-        
-        PermissionSetAssignment addPermission = new PermissionSetAssignment();
-        addPermission.AssigneeId = UserInfo.getUserId();
-        addPermission.PermissionSetId = permissionSetId;
-        insert addPermission;
-        
-        Test.startTest();
-        Boolean hasPermission = RI_RNQ_Controller.hasBackOfficePermission();
-        Test.stopTest();
-        
-        System.assertEquals(true, hasPermission, 'Expecting RNG_Back_Office_Permission assignment to User.');
-    }
-    
-    @isTest
-    static void testHasBackOfficePermissionFalse(){
-        
-        Test.startTest();
-        Boolean hasPermission = RI_RNQ_Controller.hasBackOfficePermission();
-        Test.stopTest();
-        
-        System.assertEquals(false, hasPermission, 'Expecting RNG_Back_Office_Permission assignment to User.');
-    }
-    
-    @isTest
-    static void testGetCarrierAppointmentRequests(){
-        
-        Account carrierAcct = [
+		RI_RNQ_RequestObjectDto dto = RI_TestUtility.createAppointmentRequestDto(carrierAcct.Id);
+
+		Test.startTest();
+		Id requestId = RI_RNQ_Controller.createAppointmentRequestRecord(dto);
+		Test.stopTest();
+
+		System.assertNotEquals(null, requestId, 'Quote_Request__c record should be created.');
+	}
+
+	@isTest
+	static void testHasBackOfficePermissionTrue() {
+		Id permissionSetId = RI_RNQ_QueryHelper.getPermissionSetId('RNG_Back_Office_Permission');
+
+		PermissionSetAssignment addPermission = new PermissionSetAssignment();
+		addPermission.AssigneeId = UserInfo.getUserId();
+		addPermission.PermissionSetId = permissionSetId;
+		insert addPermission;
+
+		Test.startTest();
+		Boolean hasPermission = RI_RNQ_Controller.hasBackOfficePermission();
+		Test.stopTest();
+
+		System.assertEquals(true, hasPermission, 'Expecting RNG_Back_Office_Permission assignment to User.');
+	}
+
+	@isTest
+	static void testHasBackOfficePermissionFalse() {
+		Test.startTest();
+		Boolean hasPermission = RI_RNQ_Controller.hasBackOfficePermission();
+		Test.stopTest();
+
+		System.assertEquals(false, hasPermission, 'Expecting RNG_Back_Office_Permission assignment to User.');
+	}
+
+	@isTest
+	static void testGetCarrierAppointmentRequests() {
+		Account carrierAcct = [
 			SELECT Id
 			FROM Account
 			WHERE RecordType.DeveloperName = 'Carrier_Broker_Billing_Company'
 			LIMIT 1
 		];
-        
-        Test.startTest();
-        List<RI_RNQ_AppointmentRequestDto> carrierAppointmentRequests = RI_RNQ_Controller.getCarrierAppointmentRequests(new List<String>{carrierAcct.Id}, 'Homeowners', 'GA');
-        Test.stopTest();
-        
-        System.assertEquals(1, carrierAppointmentRequests.size(), 'Expected one RI_RNQ_AppointmentRequestDto record');
-        System.assertEquals('In Progress', carrierAppointmentRequests[0].appointmentStatus, 'Appointment status should be In Progress if Request record is present & status is Not Started');
-        System.assertEquals(false, carrierAppointmentRequests[0].setRequest, 'set request flag must be false for In Progress appointment status.');
-    }
-    
-    @isTest
-    static void testGetCarrierAppointmentRequestsAppointed(){
-        
-        List<Account> accounts = [
-            SELECT Id, RecordType.DeveloperName
-            FROM Account
-            WHERE RecordType.DeveloperName IN ('Carrier_Broker_Billing_Company', 'Employee')
-        ];
-        
-        Account carrierAcct;
-    	Account employeeAcct;
-        
-        for (Account acct : accounts) {
-            if (acct.RecordType.DeveloperName == 'Carrier_Broker_Billing_Company') {
-                carrierAcct = acct;
-            } else if (acct.RecordType.DeveloperName == 'Employee') {
-                employeeAcct = acct;
-            }
-        }
-        
-        // Safety check
-        System.assertNotEquals(null, carrierAcct, 'Carrier account not found');
-        System.assertNotEquals(null, employeeAcct, 'Employee account not found');
-        
-        Request__c request = [SELECT Id, Carrier_Appointment_Status__c, Status__c FROM Request__c LIMIT 1];
-        request.Status__c = 'Closed';
-        request.Carrier_Appointment_Status__c = 'Completed; Appointed';
-        update request;
-        
-        Request__c request2 = RI_TestUtility.createCarrierAppointmentRequest('GA', 'Homeowners', carrierAcct.Id, employeeAcct.Id);
-        request2.Carrier_Appointment_Status__c = 'Not Started';
-        insert request2;
-        
-        Test.startTest();
-        List<RI_RNQ_AppointmentRequestDto> carrierAppointmentRequests = RI_RNQ_Controller.getCarrierAppointmentRequests(new List<String>{carrierAcct.Id}, 'Homeowners', 'GA');
-        Test.stopTest();
-        
-        System.assertEquals(1, carrierAppointmentRequests.size(), 'Expected one RI_RNQ_AppointmentRequestDto record');
-        System.assertEquals('Appointed', carrierAppointmentRequests[0].appointmentStatus, 'Appointment status should be Appointed for Completed; Appointed carrier appointment status');
-        System.assertEquals(false, carrierAppointmentRequests[0].setRequest, 'No need to set request for already appointed carrier.');
-    }
 
+		Test.startTest();
+		List<RI_RNQ_AppointmentRequestDto> carrierAppointmentRequests = RI_RNQ_Controller.getCarrierAppointmentRequests(
+			new List<String>{ carrierAcct.Id },
+			'Homeowners',
+			'GA'
+		);
+		Test.stopTest();
+
+		System.assertEquals(1, carrierAppointmentRequests.size(), 'Expected one RI_RNQ_AppointmentRequestDto record');
+		System.assertEquals(
+			'In Progress',
+			carrierAppointmentRequests[0].appointmentStatus,
+			'Appointment status should be In Progress if Request record is present & status is Not Started'
+		);
+		System.assertEquals(
+			false,
+			carrierAppointmentRequests[0].setRequest,
+			'set request flag must be false for In Progress appointment status.'
+		);
+	}
+
+	@isTest
+	static void testGetCarrierAppointmentRequestsAppointed() {
+		List<Account> accounts = [
+			SELECT Id, RecordType.DeveloperName
+			FROM Account
+			WHERE RecordType.DeveloperName IN ('Carrier_Broker_Billing_Company', 'Employee')
+		];
+
+		Account carrierAcct;
+		Account employeeAcct;
+
+		for (Account acct : accounts) {
+			if (acct.RecordType.DeveloperName == 'Carrier_Broker_Billing_Company') {
+				carrierAcct = acct;
+			} else if (acct.RecordType.DeveloperName == 'Employee') {
+				employeeAcct = acct;
+			}
+		}
+
+		// Safety check
+		System.assertNotEquals(null, carrierAcct, 'Carrier account not found');
+		System.assertNotEquals(null, employeeAcct, 'Employee account not found');
+
+		Request__c request = [SELECT Id, Carrier_Appointment_Status__c, Status__c FROM Request__c LIMIT 1];
+		request.Status__c = 'Closed';
+		request.Carrier_Appointment_Status__c = 'Completed; Appointed';
+		update request;
+
+		Request__c request2 = RI_TestUtility.createCarrierAppointmentRequest(
+			'GA',
+			'Homeowners',
+			carrierAcct.Id,
+			employeeAcct.Id
+		);
+		request2.Carrier_Appointment_Status__c = 'Not Started';
+		insert request2;
+
+		Test.startTest();
+		List<RI_RNQ_AppointmentRequestDto> carrierAppointmentRequests = RI_RNQ_Controller.getCarrierAppointmentRequests(
+			new List<String>{ carrierAcct.Id },
+			'Homeowners',
+			'GA'
+		);
+		Test.stopTest();
+
+		System.assertEquals(1, carrierAppointmentRequests.size(), 'Expected one RI_RNQ_AppointmentRequestDto record');
+		System.assertEquals(
+			'Appointed',
+			carrierAppointmentRequests[0].appointmentStatus,
+			'Appointment status should be Appointed for Completed; Appointed carrier appointment status'
+		);
+		System.assertEquals(
+			false,
+			carrierAppointmentRequests[0].setRequest,
+			'No need to set request for already appointed carrier.'
+		);
+	}
 }
