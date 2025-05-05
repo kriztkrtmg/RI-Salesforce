@@ -6,7 +6,7 @@ export default class Ri_NewBusinessFlowOutreachLandingPage extends NavigationMix
 	@api policyId;
 	imageUrl = imageUrl;
 	exploreMarketsImageUrl = "https://s3.us-east-1.amazonaws.com/ri.sage-image/new_business/explore_markets_sample.png";
-	@api email;
+	@api emailParameter;
 	@api policyType;
 
 	handleGoToPolicyPage() {

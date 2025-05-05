@@ -815,6 +815,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>High_Premium_Value</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>High_Risk_Location</fullName>
             <default>false</default>
         </values>
@@ -1051,6 +1055,10 @@
         </values>
         <values>
             <fullName>Florida United Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Galaxy Quote LLC</fullName>
             <default>false</default>
         </values>
         <values>

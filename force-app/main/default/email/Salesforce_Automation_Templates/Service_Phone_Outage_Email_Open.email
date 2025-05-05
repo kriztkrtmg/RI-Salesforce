@@ -58,9 +58,9 @@
         </style>
         <![endif]-->
     <!--[if !mso]><!-->
-    <link href="https://insured.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css"> </link>
+    <link href="https://customer.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css"> </link>
     <style type="text/css">
-        @import url(https://insured.renegadeinsurance.com/fonts/index.css);
+        @import url(https://customer.renegadeinsurance.com/fonts/index.css);
     </style>
     <!--<![endif]-->
     <style type="text/css">
@@ -131,9 +131,9 @@
     <style type="text/css">
         @font-face {
             font-family: "NoirNo1";
-            src: url("https://insured.renegadeinsurance.com/fonts/noirno1.woff2") format("woff2"),
-            url("https://insured.renegadeinsurance.com/fonts/noirno1.woff") format("woff"),
-            url("https://insured.renegadeinsurance.com/fonts/noirno1.ttf") format("ttf");
+            src: url("https://customer.renegadeinsurance.com/fonts/noirno1.woff2") format("woff2"),
+            url("https://customer.renegadeinsurance.com/fonts/noirno1.woff") format("woff"),
+            url("https://customer.renegadeinsurance.com/fonts/noirno1.ttf") format("ttf");
             font-weight: 400;
             font-style: normal;
             font-display: swap;
@@ -194,7 +194,7 @@
                                             <td align="left" style="font-size:0px;padding:10px 25px;padding-bottom:16px;word-break:break-word;">
                                                 <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
                                                     We apologize for any inconvenience and appreciate your patience.<br/>
-                                                    If you prefer, you can also connect with us via our <a href="https://insured.renegadeinsurance.com/auth/login?utm_source=website" style="color:#0066cc;text-decoration:underline;">customer portal</a>.
+                                                    If you prefer, you can also connect with us via our <a href="https://customer.renegadeinsurance.com/auth/login?utm_source=website" style="color:#0066cc;text-decoration:underline;">customer portal</a>.
                                                 </div>
                                             </td>
                                         </tr>

@@ -2,7 +2,7 @@
  * @description       : 
  * @author            : Binod
  * @group             : 
- * @last modified on  : 03-27-2025
+ * @last modified on  : 04-29-2025
  * @last modified by  : Sumee
 **/
 @IsTest
@@ -178,4 +178,78 @@ public class RI_OutreachFormService_TEST {
         System.assertEquals('Personal', outreachRecord.Insurance_Type__c, 'Insurance Type should be Personal.');
         System.assertEquals(testPolicy.VRNA__Account__c, outreachRecord.Account__c, 'Account ID should match.');
     }
+
+	@isTest
+	static void testCreateOutreachAndGetLatestContactEmail() {
+    	// Step 1: Create test data
+    	Account testAccount = RI_TestUtility.createAccount('Test Account');
+    	insert testAccount;
+
+    	// Step 2: Create contacts using the test utility
+    	Contact oldContact = RI_TestUtility.createContact(); // old contact
+    	oldContact.FirstName = 'Old';
+    	oldContact.LastName = 'Contact';
+    	oldContact.Email = 'old@example.com';
+    	oldContact.AccountId = testAccount.Id;
+    	insert oldContact; // Insert old contact
+
+    	Contact newContact = RI_TestUtility.createContact(); // new contact
+    	newContact.FirstName = 'New';
+    	newContact.LastName = 'Contact';
+    	newContact.Email = 'test@country.com1';
+    	newContact.AccountId = testAccount.Id;
+    	insert newContact; // Insert new contact
+
+		// Account has a VRNA__Email__c populated but no contact email
+		Account accountWithEmail = new Account(Name = 'Account with Email', VRNA__Email__c = 'accountemail@example.com');
+		insert accountWithEmail;
+		
+		// Simulate contacts but leave email null
+		Contact contactWithoutEmail = new Contact(FirstName = 'No', LastName = 'Email', AccountId = accountWithEmail.Id);
+		insert contactWithoutEmail;
+
+		// Account with no email
+		Account accountNoEmail = new Account(Name = 'No Email Account');
+		insert accountNoEmail;
+	
+		Contact contactNoEmail = new Contact(FirstName = 'No', LastName = 'Email', AccountId = accountNoEmail.Id);
+		insert contactNoEmail;
+
+    	// Create a Policy linked to the Account
+    	VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, null, false);
+    	insert testPolicy;
+
+    	// Step 2: Call createOutreach
+    	Test.startTest();
+    	RI_OutreachFormService.createOutreach('HOME', 'Personal', testPolicy.Id);
+		String latestEmail = RI_OutreachFormService.getLatestContactEmail(testAccount.Id);
+		String latestEmailWithEmailAccount = RI_OutreachFormService.getLatestContactEmail(accountWithEmail.Id);
+		String latestEmailNoContact = RI_OutreachFormService.getLatestContactEmail(accountNoEmail.Id); // No email case
+    	Test.stopTest();
+
+    	// Step 3: Verify the Outreach record was created
+    	Outreach__c outreachRecord = [
+        SELECT Id, Account__c, Product_Type__c, Insurance_Type__c, Contact__c 
+        FROM Outreach__c 
+        WHERE Account__c = :testPolicy.VRNA__Account__c 
+        LIMIT 1
+    	];
+
+    	System.assertNotEquals(null, outreachRecord, 'Outreach record should be created.');
+		System.assertEquals('HOME', outreachRecord.Product_Type__c, 'Product Type should be HOME.');
+		System.assertEquals('Personal', outreachRecord.Insurance_Type__c, 'Insurance Type should be Personal.');
+		System.assertEquals(testPolicy.VRNA__Account__c, outreachRecord.Account__c, 'Account ID should match.');
+
+		// Not asserting exact contact ID — just verifying one that was linked
+		System.assertNotEquals(null, outreachRecord.Contact__c, 'Outreach should be linked to a contact.');
+
+    	// Assert that the latest email is correct
+    	System.assertEquals('test@country.com1', latestEmail, 'The latest contact email should match the one provided.');
+
+		// Assert that the latest email with an account-specific email (VRNA__Email__c) is correct
+		System.assertEquals('accountemail@example.com', latestEmailWithEmailAccount, 'The account email should be returned when no contact email exists.');
+
+		// Assert that the latest email for a contact with no email (and no account email) is null
+		System.assertEquals(null, latestEmailNoContact, 'The latest contact email should be null when there is no contact email and no account email.');
+	}
 }
