@@ -129,20 +129,21 @@ public with sharing class RI_RNQ_QueryHelper {
 		if (userId == null) {
 			return null;
 		}
-		List<Account> employeeAccount = [
-			SELECT Id
-			FROM Account
-			WHERE
-				VRNA__Producers_User_Record__c = :userId
-				AND RecordType.DeveloperName = 'Employee'
-				AND VRNA__Active_Employee__c = TRUE
-			LIMIT 1
-		];
-
-		if (employeeAccount.isEmpty()) {
+		try{
+			List<Account> employeeAccount = [
+				SELECT Id
+				FROM Account
+				WHERE
+					VRNA__Producers_User_Record__c = :userId
+					AND RecordType.DeveloperName = 'Employee'
+					AND VRNA__Active_Employee__c = TRUE
+				LIMIT 1
+			];
+			return employeeAccount[0].Id;
+		} catch (Exception e) {
+			System.debug('Error in getEmployeeAccountIdOfUser: ' + e.getMessage());
 			return null;
 		}
-		return employeeAccount[0].Id;
 	}
 
 	/**

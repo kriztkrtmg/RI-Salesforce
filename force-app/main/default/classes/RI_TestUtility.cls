@@ -946,6 +946,39 @@ public class RI_TestUtility {
     }
 
 	@TestVisible
+    static RI_RNQ_RequestObjectDto createAppointmentRequestDto(String carrierName){
+        RI_RNQ_RequestObjectDto dto = new RI_RNQ_RequestObjectDto();
+        dto.carrierName = carrierName;
+        dto.whyDoYouNeedThisCarrier = 'test';
+        dto.typeOfTargetClient = 'test';
+        dto.targetingAnySpecificArea = 'test';
+        dto.stateAppliedFor = 'GA';
+        dto.policyType = 'Homeowners';
+        return dto;
+    }
+
+	@TestVisible
+    static Request__c createCarrierAppointmentRequest(String state, String policyType, String carrierName, String agent){
+        Request__c request = new Request__c();
+        request.Request_Type__c = 'Carrier Appointment';
+        request.Request_Subtype__c = 'Appointment';
+        request.State_Applied_For__c = state;
+        request.Target_LOB__c = policyType;
+        request.Carrier_Name__c = carrierName; // Carrier Account Id
+        request.Agent__c = agent; //Employee Acccount Id
+		request.Carrier_Appointment_Status__c = 'Not Started';
+        return request;
+    }
+
+	@TestVisible
+	static PermissionSetAssignment createPermissionSetAssignment(Id assigneeId, Id permissionSetId){
+		PermissionSetAssignment psa = new PermissionSetAssignment();
+		psa.AssigneeId = assigneeId;
+		psa.PermissionSetId = permissionSetId;
+		return psa;
+	}
+
+	@TestVisible
 	static RI_GoogleApiResponseClasses.GoogleDetailsResponse getMockedDetailsResponse() {
 		RI_GoogleApiResponseClasses.AddressComponent postalCode = new RI_GoogleApiResponseClasses.AddressComponent();
 		postalCode.types = new List<String>{ 'postal_code' };
