@@ -188,6 +188,46 @@
                 <identifier>RecordInteraction_Finished_Time_cField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Account__c</fieldItem>
+                <identifier>RecordAccount_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Policy__c</fieldItem>
+                <identifier>RecordPolicy_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Task_Id__c</fieldItem>
+                <identifier>RecordTask_Id_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Call_Purpose__c</fieldItem>
+                <identifier>RecordCall_Purpose_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-fa94248b-c475-49a3-a7ae-853d86b5f065</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -340,6 +380,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.CSAT_Score__c</fieldItem>
                 <identifier>RecordCSAT_Score_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Call_Quality_Response__c</fieldItem>
+                <identifier>RecordCall_Quality_Response_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-141c5085-9504-46e7-ba4f-0d178c690fed</name>
