@@ -62,8 +62,13 @@ public class RI_OutreachPostRequest {
 		postRequest.contact = mapLeadToContact(account, vrnaContact);
 		postRequest.type = outreach.Insurance_Type__c;
 		postRequest.templates = new List<String>(outreach.Product_Type__c.split(';'));
-		postRequest.parentId = account.Id;
-		postRequest.parentType = 'ACCOUNT';
+		if (outreach.Policy__c != null) {
+			postRequest.parentId = outreach.Policy__c;
+			postRequest.parentType = 'POLICY';
+		} else {
+			postRequest.parentId = account.Id;
+			postRequest.parentType = 'ACCOUNT';
+		}
 		postRequest.outreachRequestId = outreach.Id;
 		postRequest.flowType = outreach.FlowType__c;
 
