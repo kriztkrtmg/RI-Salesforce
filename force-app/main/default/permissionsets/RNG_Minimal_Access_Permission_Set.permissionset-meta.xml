@@ -3465,11 +3465,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>Call_Log__c.Call_Quality_Response__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
         <field>Call_Log__c.Call_Reason_Automated__c</field>
         <readable>true</readable>
     </fieldPermissions>

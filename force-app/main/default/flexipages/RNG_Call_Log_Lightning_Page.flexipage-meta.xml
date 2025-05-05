@@ -382,16 +382,6 @@
                 <identifier>RecordCSAT_Score_cField</identifier>
             </fieldInstance>
         </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Call_Quality_Response__c</fieldItem>
-                <identifier>RecordCall_Quality_Response_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
         <name>Facet-141c5085-9504-46e7-ba4f-0d178c690fed</name>
         <type>Facet</type>
     </flexiPageRegions>

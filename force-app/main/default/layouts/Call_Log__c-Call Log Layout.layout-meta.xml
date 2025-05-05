@@ -147,10 +147,6 @@
                 <behavior>Edit</behavior>
                 <field>CSAT_Score__c</field>
             </layoutItems>
-            <layoutItems>
-                <behavior>Edit</behavior>
-                <field>Call_Quality_Response__c</field>
-            </layoutItems>
         </layoutColumns>
         <style>TwoColumnsTopToBottom</style>
     </layoutSections>
