@@ -2,28 +2,45 @@
  * @description       : Utility class for Policy Pipeline operations
  * @author            : Sankalpa KC
  * @group             : 
- * @last modified on  : 05-02-2025
+ * @last modified on  : 05-05-2025
  * @last modified by  : Sankalpa KC
 **/
 public class RI_PolicyPipelineUtils {
-    /**
-     * @description Get tags to filter by based on input tag filter
-     * @param tagFilter String tag filter value, if blank returns all valid tags
-     * @return Set<String> Set of tags to filter by
+     /**
+     * @description Filter values from an input array against a list of valid values
+     * @param inputValues String[] Array of input values to filter
+     * @param validValues List<String> List of valid values
+     * @return Set<String> Set of filtered values or all valid values if no filter applied
      */
-    public static Set<String> getFilteredTags(String tagFilter) {
-        return String.isNotBlank(tagFilter) 
-            ? new Set<String>{tagFilter} 
-            : new Set<String>(RI_PolicyPipelineConstants.VALID_TAG_TYPES);
+    public static Set<String> getFilteredValues(String[] inputValues, List<String> validValues) {
+        if (inputValues != null && !inputValues.isEmpty()) {
+            // Create a set of valid values for quick lookup
+            Set<String> validValuesSet = new Set<String>(validValues);
+            
+            // Create a set to store filtered values
+            Set<String> filteredValues = new Set<String>();
+            
+            // Only keep values that are in the valid values set
+            for (String value : inputValues) {
+                if (validValuesSet.contains(value)) {
+                    filteredValues.add(value);
+                }
+            }
+            
+            // If we filtered out all values, return all valid values
+            return !filteredValues.isEmpty() ? filteredValues : new Set<String>(validValues);
+        }
+        
+        // If no filter provided, return all valid values
+        return new Set<String>(validValues);
     }
-    
     /**
-     * @description Check if a specific tag filter is being applied
-     * @param tagFilter String tag filter value
-     * @return Boolean True if specific filter applied, false otherwise
+     * @description Check if a filter is being applied (has any values)
+     * @param filterValues String[] array of filter values
+     * @return Boolean True if filter has values, false otherwise
      */
-    public static Boolean isTagFiltered(String tagFilter) {
-        return String.isNotBlank(tagFilter);
+    public static Boolean isFiltered(String[] filterValues) {
+        return (filterValues != null && !filterValues.isEmpty());
     }
     
     /**
@@ -55,4 +72,6 @@ public class RI_PolicyPipelineUtils {
 
         return ordered;
     }
+
+   
 } 

@@ -1,4 +1,4 @@
-import { LightningElement } from 'lwc';
+import { LightningElement, track } from 'lwc';
 import getPolicyPipelineData from '@salesforce/apex/RI_PolicyPipelineExtractor.getPolicyPipelineData';
 import getPolicyPipelineCount from '@salesforce/apex/RI_PolicyPipelineExtractor.getPolicyPipelineCount';
 import hasPermission from "@salesforce/customPermission/RNG_Beta_User_Visibility";
@@ -12,10 +12,25 @@ export default class PolicyPipelineLandingPage extends LightningElement {
     pageNumber = 1;
     totalRecords = 0;
     totalPages = 0;
-    selectedFilter = '';
-    searchTerm = '';
     stayTunedImageUrl = imageUrl
     isModalOpen = false;  
+    @track activeFilterSections = [];
+    @track filters = {
+        limitSize: null,
+        offsetSize: null,
+        searchTerm: '',
+        tagFilter: [],
+        lobFilter: [],
+        statusFilter: [],
+        addedDateFromFilter: '',
+        addedDateToFilter: '',
+        expirationDateFromFilter: '',
+        expirationDateToFilter: '',
+        effectiveDateFromFilter: '',
+        effectiveDateToFilter: '',
+        initialPremiumMinimumFilter: '',
+        initialPremiumMaximumFilter: '',
+    };
 
     connectedCallback() {
         this.init();
@@ -25,6 +40,15 @@ export default class PolicyPipelineLandingPage extends LightningElement {
     get hasBetaPermission(){
         return hasPermission;
     }
+    
+    /**
+     * @description Handles active sections change event from filter component
+     * @param {CustomEvent} event - Event with active sections detail
+     */
+    handleActiveSectionsChange(event) {
+        this.activeFilterSections = event.detail.activeSections;
+    }
+    
     /**
      * @description Initializes component by loading policy data and count
      * Handles loading state and error handling
@@ -48,7 +72,25 @@ export default class PolicyPipelineLandingPage extends LightningElement {
 
     async fetchTotalCount() {
         try {
-            const count = await getPolicyPipelineCount({tagFilter: this.selectedFilter, searchTerm: this.searchTerm});
+            const countParams = {
+                searchTerm: this.filters.searchTerm,
+                tagFilter: this.filters.tagFilter,
+                lobFilter: this.filters.lobFilter,
+                statusFilter: this.filters.statusFilter,
+                addedDateFromFilter: this.filters.addedDateFromFilter,
+                addedDateToFilter: this.filters.addedDateToFilter,
+                expirationDateFromFilter: this.filters.expirationDateFromFilter,
+                expirationDateToFilter: this.filters.expirationDateToFilter,
+                effectiveDateFromFilter: this.filters.effectiveDateFromFilter,
+                effectiveDateToFilter: this.filters.effectiveDateToFilter,
+                initialPremiumMinimumFilter: this.filters.initialPremiumMinimumFilter,
+                initialPremiumMaximumFilter: this.filters.initialPremiumMaximumFilter
+            };
+            console.log('countParams', JSON.stringify(countParams));
+            const count = await getPolicyPipelineCount({
+                params: countParams
+            });
+            console.log('count', count);
             this.totalRecords = count;
             this.totalPages = Math.ceil(count / this.pageSize);
         } catch(err) {
@@ -63,11 +105,22 @@ export default class PolicyPipelineLandingPage extends LightningElement {
             const params = {
                 limitSize: this.pageSize,
                 offsetSize: offset,
-                tagFilter: this.selectedFilter,
-                searchTerm: this.searchTerm
+                tagFilter: this.filters.tagFilter,
+                searchTerm: this.filters.searchTerm,
+                lobFilter: this.filters.lobFilter,
+                statusFilter: this.filters.statusFilter,
+                addedDateFromFilter: this.filters.addedDateFromFilter,
+                addedDateToFilter: this.filters.addedDateToFilter,
+                expirationDateFromFilter: this.filters.expirationDateFromFilter,
+                expirationDateToFilter: this.filters.expirationDateToFilter,
+                effectiveDateFromFilter: this.filters.effectiveDateFromFilter,
+                effectiveDateToFilter: this.filters.effectiveDateToFilter,
+                initialPremiumMinimumFilter: this.filters.initialPremiumMinimumFilter,
+                initialPremiumMaximumFilter: this.filters.initialPremiumMaximumFilter
             };
-            
+            console.log('params', JSON.stringify(params));
             const data = await getPolicyPipelineData({params: params});
+            console.log('data', data);
             this.policies = data.map(policy => {
                 return {
                     ...policy,
@@ -85,20 +138,55 @@ export default class PolicyPipelineLandingPage extends LightningElement {
         }
     }
 
-    async handleFilterChange(event) {
-        this.selectedFilter = event.detail.filter;
+    async handleQuickFilterChange(event) {
+        // Update the tagFilter with the array of filters from the quick filter component
+        this.filters.tagFilter = event.detail.filter || [];
         this.pageNumber = 1; // Reset to first page when filter changes
         await this.init(); // Reload data with new filter
     }
+
+    async handleFilterChange(event) {
+        // Update filters object with new filter values from event
+        const filterChanges = event.detail;
+        Object.keys(filterChanges).forEach(key => {
+            this.filters[key] = filterChanges[key];
+        });
+        this.pageNumber = 1; // Reset to first page when filter changes
+        await this.init(); // Reload data with new filter
+    }
+
+    async handleResetFilters() {
+        this.filters = {
+            limitSize: null,
+            offsetSize: null,
+            searchTerm: '',
+            tagFilter: [],
+            lobFilter: [],
+            statusFilter: [],
+            addedDateFromFilter: '',
+            addedDateToFilter: '',
+            expirationDateFromFilter: '',
+            expirationDateToFilter: '',
+            effectiveDateFromFilter: '',
+            effectiveDateToFilter: '',
+            initialPremiumMinimumFilter: '',
+            initialPremiumMaximumFilter: ''
+        };
+        this.pageNumber = 1; // Reset to first page when filter changes
+        await this.init(); // Reload data with new filter
+    }
+    
 
     /**
      * @description Handles search event from search bar component
      * @param {CustomEvent} event - Search event with searchTerm
      */
     async handleSearch(event) {
-        this.searchTerm = event.detail.searchTerm;
+        console.log('Search event received:', JSON.stringify(event.detail));
+        this.filters.searchTerm = event.detail.searchTerm;
+        console.log('searchTerm set to:', this.filters.searchTerm);
         this.pageNumber = 1; // Reset to first page when search changes
-        await this.init(); // Reload data with new search term
+        await this.init(); // Reload data with new filter
     }
 
     handleOpenModal() {
@@ -106,6 +194,7 @@ export default class PolicyPipelineLandingPage extends LightningElement {
     }
 
     handleCloseModal() {
+        console.log('handleCloseModal called');
         this.isModalOpen = false;
     }
 

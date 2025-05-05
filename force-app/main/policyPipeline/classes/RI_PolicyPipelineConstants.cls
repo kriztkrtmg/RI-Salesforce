@@ -2,7 +2,7 @@
  * @description       : Constants class for Policy Pipeline
  * @author            : Sankalpa KC
  * @group             : 
- * @last modified on  : 05-02-2025
+ * @last modified on  : 05-05-2025
  * @last modified by  : Sankalpa KC
 **/
 public class RI_PolicyPipelineConstants {
@@ -17,7 +17,14 @@ public class RI_PolicyPipelineConstants {
      * @description List of valid record types for pipeline
      */
     public static final List<String> VALID_RECORD_TYPES = new List<String>{
-        'Prospective_PL', 'Prospective_P_C'
+        'Prospective_PL', 'Prospective_P_C', 'Prospective_Basic_Benefits'
+    };
+
+    /**
+     * @description List of valid LOBs for pipeline
+     */
+    public static final List<String> VALID_LOBS = new List<String>{
+        'Personal', 'Commercial', 'Trucking', 'Benefits'
     };
 
     /**
@@ -32,4 +39,5 @@ public class RI_PolicyPipelineConstants {
         'Id, CreatedDate, Name, VRNA__Status__c, VRNA__Effective_Date__c, ' +
         'VRNA__Initial_Premium_Amount__c, VRNA__Account__r.Id, VRNA__Account__r.Name, ' +
         'VRNA__Account__r.VRNA__Email__c, VRNA__Account__r.Phone, Tag__c';
+        
 } 

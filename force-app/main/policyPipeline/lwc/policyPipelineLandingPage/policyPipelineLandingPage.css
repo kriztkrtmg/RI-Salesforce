@@ -53,6 +53,7 @@
     align-items: center;
     gap: 1rem;
     margin-top: 0.5rem;
+    padding: 0 0.5rem;
 }
 .filter-button{
     height: 32px;

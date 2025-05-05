@@ -52,8 +52,9 @@
 }
 
 .clear-button {
-    --sds-c-button-text-color: #706e6b;
     --sds-c-button-color-background: transparent;
+    --sds-c-button-text-color-hover: none;
+    --sds-c-button-color-border-hover: none;
     min-width: 24px;
     width: 24px;
     height: 24px;

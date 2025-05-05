@@ -2,7 +2,7 @@
  * @description       : Test class for Policy Pipeline Extractor
  * @author            : Sankalpa KC
  * @group             : Policy Pipeline
- * @last modified on  : 05-02-2025
+ * @last modified on  : 05-05-2025
  * @last modified by  : Sankalpa KC
 **/
 @isTest
@@ -94,7 +94,7 @@ public class RI_PolicyPipelineExtractor_TEST {
      * @description Creates a DTO with the specified parameters
      * @param limitSize The limit size for pagination
      * @param offsetSize The offset size for pagination
-     * @param tagFilter The tag filter to apply
+     * @param tagFilter The tag filter to apply, can be a single tag or null
      * @param searchTerm The search term to apply
      * @return RI_PolicyPipelineExtractorDto The populated DTO
      */
@@ -102,7 +102,7 @@ public class RI_PolicyPipelineExtractor_TEST {
         RI_PolicyPipelineExtractorDto params = new RI_PolicyPipelineExtractorDto();
         params.limitSize = limitSize;
         params.offsetSize = offsetSize;
-        params.tagFilter = tagFilter;
+        params.tagFilter = tagFilter != null ? new String[]{tagFilter} : null;
         params.searchTerm = searchTerm;
         return params;
     }
@@ -212,10 +212,26 @@ public class RI_PolicyPipelineExtractor_TEST {
     static void testGetPolicyPipelineCount() {
         // Act
         Test.startTest();
-        Integer totalCount = RI_PolicyPipelineExtractor.getPolicyPipelineCount(null, null);
-        Integer freshCount = RI_PolicyPipelineExtractor.getPolicyPipelineCount(FRESH_TAG, null);
-        Integer crossSellCount = RI_PolicyPipelineExtractor.getPolicyPipelineCount(CROSS_SELL_TAG, null);
-        Integer winBackCount = RI_PolicyPipelineExtractor.getPolicyPipelineCount(WIN_BACK_TAG,null);
+        
+        // Create count DTO with no filters
+        RI_PolicyPipelineExtractorDto nullParams = new RI_PolicyPipelineExtractorDto();
+        Integer totalCount = RI_PolicyPipelineExtractor.getPolicyPipelineCount(nullParams);
+        
+        // Create count DTO with Fresh tag filter
+        RI_PolicyPipelineExtractorDto freshParams = new RI_PolicyPipelineExtractorDto();
+        freshParams.tagFilter = new String[]{FRESH_TAG};
+        Integer freshCount = RI_PolicyPipelineExtractor.getPolicyPipelineCount(freshParams);
+        
+        // Create count DTO with Cross-sell tag filter
+        RI_PolicyPipelineExtractorDto crossSellParams = new RI_PolicyPipelineExtractorDto();
+        crossSellParams.tagFilter = new String[]{CROSS_SELL_TAG};
+        Integer crossSellCount = RI_PolicyPipelineExtractor.getPolicyPipelineCount(crossSellParams);
+        
+        // Create count DTO with Win-back tag filter
+        RI_PolicyPipelineExtractorDto winBackParams = new RI_PolicyPipelineExtractorDto();
+        winBackParams.tagFilter = new String[]{WIN_BACK_TAG};
+        Integer winBackCount = RI_PolicyPipelineExtractor.getPolicyPipelineCount(winBackParams);
+        
         Test.stopTest();
 
         // Assert
@@ -229,10 +245,17 @@ public class RI_PolicyPipelineExtractor_TEST {
     static void testInvalidTagFilter() {
         // Act
         Test.startTest();
+        
+        // Create DTO with invalid tag filter for policies
         List<VRNA__Policy__c> policies = RI_PolicyPipelineExtractor.getPolicyPipelineData(
             createParams(10, 0, 'InvalidTag', null)
         );
-        Integer count = RI_PolicyPipelineExtractor.getPolicyPipelineCount('InvalidTag', null);
+        
+        // Create count DTO with invalid tag filter
+        RI_PolicyPipelineExtractorDto invalidTagParams = new RI_PolicyPipelineExtractorDto();
+        invalidTagParams.tagFilter = new String[]{'InvalidTag'};
+        Integer count = RI_PolicyPipelineExtractor.getPolicyPipelineCount(invalidTagParams);
+        
         Test.stopTest();
 
         // Assert
@@ -267,6 +290,35 @@ public class RI_PolicyPipelineExtractor_TEST {
         }
         for(Integer i = 0; i < 2; i++) {
             System.assertEquals(WIN_BACK_TAG, orderedPolicies[currentIndex++].Tag__c, 'Should be Win-back policy');
+        }
+    }
+
+    @isTest
+    static void testMultipleTagFilters() {
+        // Act
+        Test.startTest();
+        
+        // Create extractor DTO with multiple tag filters
+        RI_PolicyPipelineExtractorDto params = new RI_PolicyPipelineExtractorDto();
+        params.limitSize = 10;
+        params.offsetSize = 0;
+        params.tagFilter = new String[]{FRESH_TAG, CROSS_SELL_TAG};
+        List<VRNA__Policy__c> policies = RI_PolicyPipelineExtractor.getPolicyPipelineData(params);
+        
+        // Create count DTO with multiple tag filters
+        RI_PolicyPipelineExtractorDto countParams = new RI_PolicyPipelineExtractorDto();
+        countParams.tagFilter = new String[]{FRESH_TAG, CROSS_SELL_TAG};
+        Integer count = RI_PolicyPipelineExtractor.getPolicyPipelineCount(countParams);
+        
+        Test.stopTest();
+
+        // Assert
+        System.assertEquals(4, policies.size(), 'Should return policies with Fresh and Cross-sell tags');
+        System.assertEquals(4, count, 'Count should match the number of Fresh and Cross-sell policies');
+        
+        // Verify only Fresh and Cross-sell policies are returned
+        for(VRNA__Policy__c pol : policies) {
+            System.assert(pol.Tag__c == FRESH_TAG || pol.Tag__c == CROSS_SELL_TAG, 'Policy should have either Fresh or Cross-sell tag');
         }
     }
 }

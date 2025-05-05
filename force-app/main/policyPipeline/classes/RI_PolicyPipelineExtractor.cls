@@ -2,7 +2,7 @@
  * @description       : Main entry point for Policy Pipeline data extraction 
  * @author            : Sankalpa KC
  * @group             : 
- * @last modified on  : 05-02-2025
+ * @last modified on  : 05-05-2025
  * @last modified by  : Sankalpa KC
 **/
 public without sharing class RI_PolicyPipelineExtractor {
@@ -14,7 +14,6 @@ public without sharing class RI_PolicyPipelineExtractor {
     @AuraEnabled
     public static List<VRNA__Policy__c> getPolicyPipelineData(RI_PolicyPipelineExtractorDto params) {
         try {
-          
             return RI_PolicyPipelineQueryService.queryPolicies(params);
         } catch (Exception e) {
             throw new AuraHandledException('Error loading policies: ' + e.getMessage());
@@ -22,16 +21,15 @@ public without sharing class RI_PolicyPipelineExtractor {
     }
     
     /**
-     * @description Gets total count of policies matching filter criteria and optional search string
-     * @param tagFilter String tag filter to apply
-     * @param searchTerm String search term to filter by
+     * @description Gets total count of policies matching filter criteria
+     * @param params RI_PolicyPipelineCountDto DTO containing all filtering parameters
      * @return Integer Total count of matching policies
      */
     @AuraEnabled
-    public static Integer getPolicyPipelineCount(String tagFilter, String searchTerm) {
+    public static Integer getPolicyPipelineCount(RI_PolicyPipelineExtractorDto params) {
         // Count policies using service
         try{
-        return RI_PolicyPipelineQueryService.countPolicies(tagFilter, searchTerm);
+            return RI_PolicyPipelineQueryService.countPolicies(params);
         }catch(Exception e){
             throw new AuraHandledException('Error counting policies: ' + e.getMessage());
         }

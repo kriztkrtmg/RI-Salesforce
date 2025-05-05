@@ -18,7 +18,7 @@
                 <!--  Search Bar, Filter Button, Quick Filters, -->
           <div class="search-filter-container">
              <c-policy-pipeline-search-bar
-                search-term={searchTerm}
+                search-term={filters.searchTerm}
                 onsearch={handleSearch}
                 class="search-bar"
                 ></c-policy-pipeline-search-bar>
@@ -32,17 +32,17 @@
                 ></lightning-button>
              <lightning-button
                 label="Reset Filters"
-                onclick={handleCloseModal}
+                onclick={handleResetFilters}
                 isopen=""
                 variant="destructive-text"
                 class="filter-button"
                 ></lightning-button>
           </div>
           <div class="quick-filters-container">
-             <c-policy-pipeline-filters 
-                selected-filter={selectedFilter}
-                onfilterchange={handleFilterChange}
-                ></c-policy-pipeline-filters>
+             <c-policy-pipeline-quick-filters 
+                selected-quick-filter={filters.tagFilter}
+                onquickfilterchange={handleQuickFilterChange}
+                ></c-policy-pipeline-quick-filters>
           </div>
           <!-- Content -->
           <template if:true={policies}>
@@ -70,11 +70,14 @@
              </div>
           </template>
           <!-- Filter Modal-->
-          <c-sliding-modal is-open={isModalOpen} onclose={handleCloseModal}>
-             <div class="slds-p-around_medium">
-                 <h3 class="slds-text-heading_small">Policy Information</h3>
-                 <p>This is where you can add your modal content.</p>
-             </div>
+          <c-sliding-modal is-open={isModalOpen} onclosemodal={handleCloseModal}>
+             <c-policy-pipeline-filters 
+                filters={filters} 
+                active-filter-sections={activeFilterSections}
+                onfilterchange={handleFilterChange}
+                onclosemodal={handleCloseModal}
+                onactivesectionschange={handleActiveSectionsChange}>
+             </c-policy-pipeline-filters>
              </c-sliding-modal>
        </div>
 
