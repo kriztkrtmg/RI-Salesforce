@@ -3460,6 +3460,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Call_Log__c.Call_Purpose__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Call_Log__c.Call_Reason_Automated__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -3565,6 +3570,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Call_Log__c.Policy__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Call_Log__c.Queue_Name__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -3596,6 +3606,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Call_Log__c.Tags__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Call_Log__c.Task_Id__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
