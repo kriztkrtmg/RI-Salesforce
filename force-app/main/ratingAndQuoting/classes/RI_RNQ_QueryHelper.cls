@@ -1,4 +1,4 @@
-@SuppressWarnings('PMD.ApexSOQLInjection')
+@SuppressWarnings('PMD.ApexSOQLInjection','PMD.ExcessiveParameterList')
 public with sharing class RI_RNQ_QueryHelper {
 	public static String getCarrierAttributeBaseQuery() {
 		return 'SELECT Carrier__c, Carrier__r.Commission_Percentage__c, Rating__c, Additional_Qualifier_c__c, Appointed_LOBs__c, Rater_Available__c, State__c, Quoting_Carrier_Code__c' +
