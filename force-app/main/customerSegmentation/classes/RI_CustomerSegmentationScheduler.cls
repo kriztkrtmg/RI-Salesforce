@@ -175,18 +175,7 @@ public class RI_CustomerSegmentationScheduler implements Database.Batchable<SObj
 			latestExpiration = getLaterDate(latestExpiration, p.VRNA__Expiration_Date__c);
 
 			if (p.VRNA__Annualized_Premium__c != null) {
-				if (p.Policy_Term__c != null && p.Policy_Term__c != '' && p.Policy_Term__c != 'Other') {
-					try {
-						Integer policyTerm = Integer.valueOf(p.Policy_Term__c);
-						if (policyTerm > 0) {
-							totalPremium += (p.VRNA__Annualized_Premium__c / policyTerm) * 12;
-						}
-					} catch (Exception ex) {
-						Logger.error('Error while parsing policy term: ' + ex.getMessage());
-					}
-				} else {
-					totalPremium += p.VRNA__Annualized_Premium__c;
-				}
+				totalPremium += calculateTotalPremium(p);
 				validPolicies++;
 			}
 		}
@@ -199,6 +188,23 @@ public class RI_CustomerSegmentationScheduler implements Database.Batchable<SObj
 		Decimal averagePremium = validPolicies > 0 ? totalPremium / validPolicies : 0;
 
 		return new PolicyMetrics(retentionYears, averagePremium, validPolicies);
+	}
+
+	/**
+	 * Helper to calculate total premium from policies.
+	 */
+	private Decimal calculateTotalPremium(VRNA__Policy__c policy) {
+		if (policy.Policy_Term__c != null && policy.Policy_Term__c != '' && policy.Policy_Term__c != 'Other') {
+			try {
+				Integer policyTerm = Integer.valueOf(policy.Policy_Term__c);
+				if (policyTerm > 0) {
+					return (policy.VRNA__Annualized_Premium__c / policyTerm) * 12;
+				}
+			} catch (Exception ex) {
+				Logger.error('Error while parsing policy term: ' + ex.getMessage());
+			}
+		}
+		return policy.VRNA__Annualized_Premium__c;
 	}
 
 	/**

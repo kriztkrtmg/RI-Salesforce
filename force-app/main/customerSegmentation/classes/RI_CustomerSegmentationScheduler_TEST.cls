@@ -43,17 +43,7 @@ public class RI_CustomerSegmentationScheduler_TEST {
 	}
 
 	static List<VRNA__Policy__c> createAccountsAndPolicies() {
-		List<Account> accounts = new List<Account>();
-		for (Integer i = 0; i < 10; i++) {
-			String randomSuffix = String.valueOf(Crypto.getRandomInteger()).replace('-', '').substring(0, 6);
-			Account acc = RI_TestUtility.createAccount('Test Account ' + i);
-			acc.VRNA__Email__c = 'user' + randomSuffix + '@testmail.com';
-			acc.VRNA__Total_In_Force_PL_Policies__c = 0; // can be updated later
-			acc.Phone = '+1-555-' + String.valueOf(Math.mod(Crypto.getRandomInteger(), 9000) + 1000);
-
-			accounts.add(acc);
-		}
-
+		List<Account> accounts = addAccounts();
 		carrierAccount = RI_TestUtility.createCarrierAccount('Carrier Account');
 		accounts.add(carrierAccount);
 
@@ -167,6 +157,20 @@ public class RI_CustomerSegmentationScheduler_TEST {
 		insert policies;
 
 		return policies;
+	}
+
+	static List<Account> addAccounts() {
+		List<Account> accounts = new List<Account>();
+		for (Integer i = 0; i < 10; i++) {
+			String randomSuffix = String.valueOf(Crypto.getRandomInteger()).replace('-', '').substring(0, 6);
+			Account acc = RI_TestUtility.createAccount('Test Account ' + i);
+			acc.VRNA__Email__c = 'user' + randomSuffix + '@testmail.com';
+			acc.VRNA__Total_In_Force_PL_Policies__c = 0; // can be updated later
+			acc.Phone = '+1-555-' + String.valueOf(Math.mod(Crypto.getRandomInteger(), 9000) + 1000);
+
+			accounts.add(acc);
+		}
+		return accounts;
 	}
 
 	static void createProposedCarriers(List<VRNA__Policy__c> policies) {
