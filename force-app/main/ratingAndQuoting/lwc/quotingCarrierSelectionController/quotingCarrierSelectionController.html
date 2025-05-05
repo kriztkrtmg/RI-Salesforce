@@ -8,13 +8,6 @@
           ></c-loading-status>
         </div>
     </template>
-    <!-- <template if:true={isLoading}>
-        <div class="loading-overlay">
-          <c-loading-status
-            is-loading={isLoading}
-          ></c-loading-status>
-        </div>
-    </template> -->
     <!-- loginDataSet will be true after we populated login info in providerData -->
     <template if:true={loginDataSet}>
         <c-quoting-carrier-selection-table
@@ -38,7 +31,7 @@
             createlogin=true>
         </c-quoting-credential>
     </template>
-    <!-- setRequest -->
+    <!-- openSetRequest will be true when any 'Request Now' is clicked in carrier table's Appointment Status column-->
     <template if:true={openSetRequest}>
         <c-carrier-appointment-request
             onsetloading={handleSetLoading}

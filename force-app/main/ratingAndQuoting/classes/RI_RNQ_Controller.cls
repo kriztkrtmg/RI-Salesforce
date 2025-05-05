@@ -125,6 +125,7 @@ public without sharing class RI_RNQ_Controller {
 			
 			// If carrier already has 'Appointed' status, skip further processing for this carrier
 			if (carrierStatusMap.get(carrierId) == 'Appointed') {
+				carrierSetRequestMap.put(carrierId, false);
 				continue;
 			}
 
