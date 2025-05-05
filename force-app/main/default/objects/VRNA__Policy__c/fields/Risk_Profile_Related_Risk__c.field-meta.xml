@@ -23,6 +23,11 @@
                 <label>Change in Risk Profile</label>
             </value>
             <value>
+                <fullName>High_Premium_Value</fullName>
+                <default>false</default>
+                <label>High Premium Value</label>
+            </value>
+            <value>
                 <fullName>High_Risk_Location</fullName>
                 <default>false</default>
                 <label>High-Risk Location</label>
