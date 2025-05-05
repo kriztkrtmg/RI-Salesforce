@@ -21,7 +21,11 @@ public class RI_CustomerSegmentationScheduler implements Database.Batchable<SObj
 			[
 				SELECT Id, Customer_Segmentation_Cross_Sell_Count__c
 				FROM Account
-				WHERE VRNA__Total_In_Force_CL_Policies__c > 0 OR VRNA__Total_In_Force_PL_Policies__c > 0
+				WHERE
+					(VRNA__Total_In_Force_CL_Policies__c > 0
+					OR VRNA__Total_In_Force_PL_Policies__c > 0
+					OR VRNA__Total_In_Force_LOBs__c > 0)
+					AND RecordType.DeveloperName IN ('Individual_Account_Customer', 'Business_Account_Customer')
 			]
 		);
 	}
@@ -53,23 +57,25 @@ public class RI_CustomerSegmentationScheduler implements Database.Batchable<SObj
 			SELECT
 				Id,
 				VRNA__Account__c,
-				VRNA__Current_Annual_Premium__c,
+				VRNA__Annualized_Premium__c,
 				VRNA__Effective_Date__c,
 				VRNA__Expiration_Date__c,
 				VRNA__Date_First_Written__c,
 				VRNA__Policy_Number__c,
 				RecordType.Name,
-				VRNA__Status__c
+				VRNA__Status__c,
+				Policy_Term__c
 			FROM VRNA__Policy__c
 			WHERE
 				VRNA__Account__c IN :accountIds
 				AND RecordType.Name LIKE '%Written%'
-				AND VRNA__Status__c IN ('New', 'Renewal', 'Expired')
+				AND VRNA__Status__c IN ('New', 'Renewal', 'Expired', 'Pending Cancellation')
 				AND VRNA__Effective_Date__c != NULL
 				AND VRNA__Expiration_Date__c != NULL
 				AND VRNA__Date_First_Written__c != NULL
 				AND VRNA__Policy_Number__c != NULL
 				AND VRNA__LOBs_Parent_Policy__c = NULL
+				AND CCV_Policy__c = FALSE
 		];
 	}
 
@@ -82,7 +88,7 @@ public class RI_CustomerSegmentationScheduler implements Database.Batchable<SObj
 			SELECT
 				Id,
 				VRNA__Account__c,
-				VRNA__Current_Annual_Premium__c,
+				VRNA__Annualized_Premium__c,
 				VRNA__Effective_Date__c,
 				VRNA__Expiration_Date__c,
 				VRNA__Date_First_Written__c,
@@ -168,8 +174,19 @@ public class RI_CustomerSegmentationScheduler implements Database.Batchable<SObj
 			earliestWritten = getEarlierDate(earliestWritten, p.VRNA__Date_First_Written__c);
 			latestExpiration = getLaterDate(latestExpiration, p.VRNA__Expiration_Date__c);
 
-			if (p.VRNA__Current_Annual_Premium__c != null) {
-				totalPremium += p.VRNA__Current_Annual_Premium__c;
+			if (p.VRNA__Annualized_Premium__c != null) {
+				if (p.Policy_Term__c != null && p.Policy_Term__c != '' && p.Policy_Term__c != 'Other') {
+					try {
+						Integer policyTerm = Integer.valueOf(p.Policy_Term__c);
+						if (policyTerm > 0) {
+							totalPremium += (p.VRNA__Annualized_Premium__c / policyTerm) * 12;
+						}
+					} catch (Exception ex) {
+						Logger.error('Error while parsing policy term: ' + ex.getMessage());
+					}
+				} else {
+					totalPremium += p.VRNA__Annualized_Premium__c;
+				}
 				validPolicies++;
 			}
 		}
@@ -187,15 +204,15 @@ public class RI_CustomerSegmentationScheduler implements Database.Batchable<SObj
 	/**
 	 * Helper to get the earlier of two dates.
 	 */
-	private Date getEarlierDate(Date current, Date candidate) {
-		return (candidate != null && (current == null || candidate < current)) ? candidate : current;
+	private Date getEarlierDate(Date earliest, Date candidate) {
+		return (candidate != null && (earliest == null || candidate < earliest)) ? candidate : earliest;
 	}
 
 	/**
 	 * Helper to get the later of two dates.
 	 */
-	private Date getLaterDate(Date current, Date candidate) {
-		return (candidate != null && (current == null || candidate > current)) ? candidate : current;
+	private Date getLaterDate(Date latest, Date candidate) {
+		return (candidate != null && (latest == null || candidate > latest)) ? candidate : latest;
 	}
 
 	/**
@@ -319,7 +336,12 @@ public class RI_CustomerSegmentationScheduler implements Database.Batchable<SObj
 
 	// Schedulable method
 	public void execute(SchedulableContext sc) {
-		RI_CustomerSegmentationScheduler batch = new RI_CustomerSegmentationScheduler();
-		Database.executeBatch(batch, 200);
+		try {
+			RI_CustomerSegmentationScheduler batch = new RI_CustomerSegmentationScheduler();
+			Database.executeBatch(batch, 200);
+		} catch (Exception e) {
+			Logger.error(e.getMessage());
+			Logger.saveLog();
+		}
 	}
 }

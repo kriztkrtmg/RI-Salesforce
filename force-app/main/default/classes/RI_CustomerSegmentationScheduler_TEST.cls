@@ -57,6 +57,13 @@ public class RI_CustomerSegmentationScheduler_TEST {
 		carrierAccount = RI_TestUtility.createCarrierAccount('Carrier Account');
 		accounts.add(carrierAccount);
 
+		String randomSuffix = String.valueOf(Crypto.getRandomInteger()).replace('-', '').substring(0, 6);
+
+		Account accountWithoutPolicy = RI_TestUtility.createAccount('Account Without Policy');
+		accountWithoutPolicy.VRNA__Email__c = '1user' + randomSuffix + '@test1mail.com';
+		accountWithoutPolicy.Phone = '+1-666-' + String.valueOf(Math.mod(Crypto.getRandomInteger(), 9000) + 1000);
+		accounts.add(accountWithoutPolicy);
+
 		insert accounts;
 
 		List<Decimal> premiums = new List<Decimal>{
@@ -118,9 +125,9 @@ public class RI_CustomerSegmentationScheduler_TEST {
 
 		for (Integer i = 0; i < 10; i++) {
 			Account acc = accounts[i];
-			String randomSuffix = String.valueOf(Crypto.getRandomInteger()).replace('-', '').substring(0, 6);
+			String randomSuffix2 = String.valueOf(Crypto.getRandomInteger()).replace('-', '').substring(0, 6);
 			VRNA__Policy__c policy = RI_TestUtility.createPolicy(acc.Id, null, false);
-			policy.VRNA__Policy_Number__c = 'POL-' + String.valueOf(10034 + randomSuffix);
+			policy.VRNA__Policy_Number__c = 'POL-' + String.valueOf(10034 + randomSuffix2);
 			policy.VRNA__Effective_Date__c = effectiveDates[i];
 			policy.VRNA__Expiration_Date__c = expirationDates[i];
 			policy.VRNA__Date_First_Written__c = effectiveDates[i].addDays(13);
@@ -249,6 +256,16 @@ public class RI_CustomerSegmentationScheduler_TEST {
 			);
 		}
 
+		Account sampleAcc3 = [
+			SELECT
+				Customer_Segmentation_Life_Time_Value__c,
+				Customer_Segmentation_Policy_Density__c,
+				Customer_Segmentation_Annual_Premium__c
+			FROM Account
+			WHERE Name = 'Account Without Policy'
+			LIMIT 1
+		];
+
 		System.assertNotEquals(null, sampleAcc.Customer_Segmentation_Annual_Premium__c, 'Premium should be calculated');
 		System.assertNotEquals(null, sampleAcc.Customer_Segmentation_Life_Time_Value__c, 'LTV should be calculated');
 		System.assertNotEquals(null, sampleAcc.Customer_Segmentation_Policy_Density__c, 'Policy density should be set');
@@ -261,6 +278,18 @@ public class RI_CustomerSegmentationScheduler_TEST {
 			null,
 			sampleAcc.Customer_Segmentation_Crosssell_Category__c,
 			'Policy cross sell category should be set'
+		);
+
+		System.assertEquals(
+			null,
+			sampleAcc3.Customer_Segmentation_Annual_Premium__c,
+			'Premium should not be calculated'
+		);
+		System.assertEquals(null, sampleAcc3.Customer_Segmentation_Life_Time_Value__c, 'LTV should not be calculated');
+		System.assertEquals(
+			null,
+			sampleAcc3.Customer_Segmentation_Policy_Density__c,
+			'Policy density should not be set'
 		);
 	}
 }

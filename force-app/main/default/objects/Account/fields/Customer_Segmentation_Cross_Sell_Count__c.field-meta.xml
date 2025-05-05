@@ -4,7 +4,7 @@
     <description>Store the total count of cross sells policies in the account.</description>
     <externalId>false</externalId>
     <label>Cross-sell Potential Score</label>
-    <precision>18</precision>
+    <precision>4</precision>
     <required>false</required>
     <scale>0</scale>
     <trackHistory>false</trackHistory>

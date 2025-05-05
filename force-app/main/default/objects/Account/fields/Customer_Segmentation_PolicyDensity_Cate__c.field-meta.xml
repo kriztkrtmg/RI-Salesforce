@@ -17,7 +17,7 @@
             </value>
             <value>
                 <fullName>Moderate</fullName>
-                <default>false</default>
+                <default>true</default>
                 <label>Moderate</label>
             </value>
             <value>
