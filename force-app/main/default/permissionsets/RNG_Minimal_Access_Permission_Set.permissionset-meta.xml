@@ -7040,6 +7040,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>VRNA__Policy__c.Post_Bind_Inspection_Required__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>VRNA__Policy__c.Any_excluded_drivers__c</field>
         <readable>true</readable>
     </fieldPermissions>
