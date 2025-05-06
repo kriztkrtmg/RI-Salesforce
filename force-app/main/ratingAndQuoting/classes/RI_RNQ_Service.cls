@@ -81,6 +81,7 @@ public class RI_RNQ_Service {
 		request.Request_Subtype__c = 'Appointment';
 		request.Priority__c = 'Medium';
 		request.Carrier_Appointment_Status__c = 'Not Started';
+		request.Creation_Source__c = 'Carrier Page';
 		request.Agent_Name__c = loggedInUserId;
 		request.Agent__c = RI_RNQ_QueryHelper.getEmployeeAccountIdOfUser(loggedInUserId);
 		return request;
