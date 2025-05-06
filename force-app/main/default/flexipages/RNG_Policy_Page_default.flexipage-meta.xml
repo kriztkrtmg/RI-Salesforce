@@ -1031,6 +1031,16 @@
                 </visibilityRule>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Detailed_Operation_Descriptions__c</fieldItem>
+                <identifier>RecordDetailed_Operation_Descriptions__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-f63891c6-bdfc-4ed8-84b0-7b982d12dc18</name>
         <type>Facet</type>
     </flexiPageRegions>
