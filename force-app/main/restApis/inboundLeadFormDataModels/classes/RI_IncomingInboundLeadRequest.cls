@@ -1,7 +1,7 @@
 // This is a wrapper for the Incoming Inbound Lead Request coming from
 // Insured API
 @SuppressWarnings(
-	'PMD.VariableNamingConventions,PMD.ExcessivePublicCount,PMD.CognitiveComplexity,PMD.NcssMethodCount,PMD.TooManyFields,PMD.OneDeclarationPerLine'
+	'PMD.VariableNamingConventions,PMD.ExcessivePublicCount,PMD.CognitiveComplexity,PMD.NcssMethodCount,PMD.TooManyFields,PMD.OneDeclarationPerLine,PMD.ExcessiveParameterList'
 )
 public without sharing class RI_IncomingInboundLeadRequest {
 	private static final String INSURANCE_TYPE_PERSONAL = 'PERSONAL';
@@ -389,7 +389,10 @@ public without sharing class RI_IncomingInboundLeadRequest {
 						}
 						when 'TRUCKING' {
 							if (opportunityDetail.trucking != null) {
-								hasAssets = true;
+								handleTruckingDrivers(opportunityDetail.trucking.drivers, account, objectsToInsert, hasAssets);
+								handleTruckingVehicles(opportunityDetail.trucking.vehicles, account, objectsToInsert, hasAssets);
+								mapTruckingAccountFields(opportunityDetail.trucking, account);
+								mapTruckCoverage(opportunityDetail.trucking.truckCoverage, account);
 							}
 						}
 						when 'BUSINESS_OWNERS_POLICY',
@@ -449,6 +452,12 @@ public without sharing class RI_IncomingInboundLeadRequest {
 			: false;
 		driver.First_Name__c = String.isNotBlank(autoDriver.firstName) ? autoDriver.firstName : '';
 		driver.Last_Name__c = String.isNotBlank(autoDriver.lastName) ? autoDriver.lastName : '';
+		if (autoDriver.yearsOfExperience != null) {
+			driver.Years_Experience__c = autoDriver.yearsOfExperience;
+		}
+		if (String.isNotBlank(autoDriver.hiredDate)) {
+			driver.Date_of_Hire__c = RI_Utils.convertEpochStringToDateWithTimeReset(autoDriver.hiredDate);
+		}
 		return driver;
 	}
 
@@ -459,6 +468,9 @@ public without sharing class RI_IncomingInboundLeadRequest {
 		vehicle.Make__c = String.isNotBlank(autoVehicle.make) ? autoVehicle.make : '';
 		vehicle.Year__c = String.isNotBlank(autoVehicle.year) ? autoVehicle.year : '';
 		vehicle.Model__c = String.isNotBlank(autoVehicle.model) ? autoVehicle.model : '';
+		if (autoVehicle.value != null) {
+			vehicle.Value__c = autoVehicle.value;
+		}
 		if (String.isNotBlank(autoVehicle.vehicleUsageCode)) {
 			vehicle.Vehicle_Usage_Code__c = autoVehicle.vehicleUsageCode;
 		}
@@ -753,6 +765,62 @@ public without sharing class RI_IncomingInboundLeadRequest {
 			if (!vehiclesToUpdate.isEmpty()) {
 				update vehiclesToUpdate;
 			}
+		}
+	}
+
+	private void handleTruckingDrivers(List<RI_Driver> drivers, Account account, List<SObject> objectsToInsert, Boolean hasAssets) {
+		if (drivers != null && !drivers.isEmpty()) {
+			for (RI_Driver truckingDriver : drivers) {
+				Driver__c driver = mapDriver(truckingDriver);
+				driver.Account__c = account.Id;
+				objectsToInsert.add(driver);
+			}
+			hasAssets = true;
+		}
+	}
+	
+	private void handleTruckingVehicles(List<RI_Vehicle> vehicles, Account account, List<SObject> objectsToInsert, Boolean hasAssets) {
+		if (vehicles != null && !vehicles.isEmpty()) {
+			for (RI_Vehicle truckingVehicle : vehicles) {
+				Vehicle__c vehicle = mapVehicle(truckingVehicle);
+				vehicle.Account__c = account.Id;
+				objectsToInsert.add(vehicle);
+			}
+			hasAssets = true;
+		}
+	}
+	
+	private void mapTruckingAccountFields(RI_TruckingOpportunity trucking, Account account) {
+		if (trucking.driverLicenseNumber != null) {
+			account.VRNA__Drivers_License__c = trucking.driverLicenseNumber;
+		}
+		if (trucking.driverLicenseState != null) {
+			account.VRNA__License_State__c = trucking.driverLicenseState;
+		}
+		if (String.isNotBlank(trucking.fein)) {
+			account.VRNA__Federal_TaxID__c = trucking.fein;
+		}
+	}
+	
+	private void mapTruckCoverage(RI_TruckingOpportunity.RI_TruckCoverage coverage, Account account) {
+	
+		if (String.isNotBlank(coverage.radiusOfOperation)) {
+			account.Radius_of_Operation__c = coverage.radiusOfOperation;
+		}
+		if (String.isNotBlank(coverage.commoditiesHauled)) {
+			account.Commodities_Hauled__c = coverage.commoditiesHauled;
+		}
+		if (coverage.motorTruckCargoLimit != null) {
+			account.Motor_Truck_Cargo_Limit__c = coverage.motorTruckCargoLimit;
+		}
+		if (coverage.trailerInterchangeLimit != null) {
+			account.Trailer_Interchange_Limit__c = coverage.trailerInterchangeLimit;
+		}
+		if (coverage.nonOwnedTrailerLimit != null) {
+			account.Non_Owned_Trailer_Limit__c = coverage.nonOwnedTrailerLimit;
+		}
+		if (coverage.generalLiabilityCoverage != null) {
+			account.General_Liability__c = coverage.generalLiabilityCoverage;
 		}
 	}
 
