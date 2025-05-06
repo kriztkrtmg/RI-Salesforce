@@ -418,8 +418,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Number_of_Years_in_Business__c</fieldItem>
-                <identifier>RecordNumber_of_Years_in_Business_cField</identifier>
+                <fieldItem>Record.VRNA__Date_Business_Started__c</fieldItem>
+                <identifier>RecordVRNA__Date_Business_Started_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -472,8 +472,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.FEIN_Tax__c</fieldItem>
-                <identifier>RecordFEIN_Tax_cField</identifier>
+                <fieldItem>Record.VRNA__Federal_TaxID__c</fieldItem>
+                <identifier>RecordVRNA__Federal_TaxID_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -2526,8 +2526,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Number_of_Years_in_Business__c</fieldItem>
-                <identifier>RecordNumber_of_Years_in_Business_cField2</identifier>
+                <fieldItem>Record.VRNA__Date_Business_Started__c</fieldItem>
+                <identifier>RecordVRNA__Date_Business_Started_cField2</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -2580,8 +2580,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.FEIN_Tax__c</fieldItem>
-                <identifier>RecordFEIN_Tax_cField2</identifier>
+                <fieldItem>Record.VRNA__Federal_TaxID__c</fieldItem>
+                <identifier>RecordVRNA__Federal_TaxID_cField2</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>

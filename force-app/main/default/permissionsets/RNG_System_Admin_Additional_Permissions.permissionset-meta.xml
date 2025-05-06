@@ -442,11 +442,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Account.FEIN_Tax__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>Account.General_Liability__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -463,11 +458,6 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.Non_Owned_Trailer_Limit__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Account.Number_of_Years_in_Business__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -1301,7 +1291,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>Account.VRNA__Date_Business_Started__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -1376,7 +1366,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>Account.VRNA__Federal_TaxID__c</field>
         <readable>true</readable>
     </fieldPermissions>
