@@ -209,6 +209,7 @@ private class RI_TruckingIntakeService_TEST {
         System.assertEquals(null, result.get('policyId'), 'PolicyId should be null');
     }
 
+    @SuppressWarnings('PMD.AvoidHardcodingId')
     @isTest
     static void testUpdateAccountAndAddRelatedInvalidAccount() {
         // Prepare invalid account ID
