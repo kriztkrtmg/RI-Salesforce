@@ -1,0 +1,168 @@
+<!--
+  @description       : Filter component for Renewal Pipeline
+  @author            : Sumee
+  @group             : Renewal Pipeline
+  @last modified on  : 05-06-2025
+  @last modified by  : Sumee
+-->
+<template>
+    <h2 class="slds-text-heading_medium slds-m-bottom_medium"><strong>Apply Filters:</strong></h2>
+
+    <lightning-accordion allow-multiple-sections-open
+                         onsectiontoggle={handleSectionToggle}
+                         active-section-name={activeFilterSections}>
+
+        <!-- Tag Filter -->
+        <lightning-accordion-section name="tag" label="Renewal Tag">
+            <lightning-dual-listbox
+                name="tagFilter"
+                label="Select Renewal Tags"
+                source-label="Available"
+                selected-label="Selected"
+                options={tagOptions}
+                value={localFilters.tagFilter}
+                onchange={handleFilterChange}>
+            </lightning-dual-listbox>
+        </lightning-accordion-section>
+
+        <!-- Line of Business Filter -->
+        <lightning-accordion-section name="lob" label="Line of Business">
+            <lightning-dual-listbox
+                name="lobFilter"
+                label="Select Line of Business"
+                source-label="Available"
+                selected-label="Selected"
+                options={lobOptions}
+                value={localFilters.lobFilter}
+                onchange={handleFilterChange}>
+            </lightning-dual-listbox>
+        </lightning-accordion-section>
+
+        <!-- Added Date (Created Date) Filter -->
+        <lightning-accordion-section name="addedDate" label="Added Date">
+            <div class="slds-grid slds-gutters">
+                <div class="slds-col">
+                    <lightning-input 
+                        type="date" 
+                        name="addedDateFromFilter"
+                        label="From" 
+                        value={localFilters.addedDateFromFilter}
+                        onchange={handleFilterChange}>
+                    </lightning-input>
+                </div>
+                <div class="slds-col">
+                    <lightning-input 
+                        type="date" 
+                        name="addedDateToFilter" 
+                        label="To" 
+                        value={localFilters.addedDateToFilter}
+                        onchange={handleFilterChange}>
+                    </lightning-input>
+                </div>
+            </div>
+        </lightning-accordion-section>
+
+        <!-- Effective Date Filter -->
+        <lightning-accordion-section name="effectiveDate" label="Effective Date">
+            <div class="slds-grid slds-gutters">
+                <div class="slds-col">
+                    <lightning-input 
+                        type="date" 
+                        name="effectiveDateFromFilter" 
+                        label="From" 
+                        value={localFilters.effectiveDateFromFilter}
+                        onchange={handleFilterChange}>
+                    </lightning-input>
+                </div>
+                <div class="slds-col">
+                    <lightning-input 
+                        type="date" 
+                        name="effectiveDateToFilter" 
+                        label="To" 
+                        value={localFilters.effectiveDateToFilter}
+                        onchange={handleFilterChange}>
+                    </lightning-input>
+                </div>
+            </div>
+        </lightning-accordion-section>
+
+        <!-- Expiration Date Filter -->
+        <lightning-accordion-section name="expirationDate" label="Expiration Date">
+            <div class="slds-grid slds-gutters">
+                <div class="slds-col">
+                    <lightning-input 
+                        type="date" 
+                        name="expirationDateFromFilter" 
+                        label="From" 
+                        value={localFilters.expirationDateFromFilter}
+                        onchange={handleFilterChange}>
+                    </lightning-input>
+                </div>
+                <div class="slds-col">
+                    <lightning-input 
+                        type="date" 
+                        name="expirationDateToFilter" 
+                        label="To" 
+                        value={localFilters.expirationDateToFilter}
+                        onchange={handleFilterChange}>
+                    </lightning-input>
+                </div>
+            </div>
+        </lightning-accordion-section>
+
+        <!-- Status Filter -->
+        <lightning-accordion-section name="status" label="Status">
+            <lightning-dual-listbox
+                name="statusFilter"
+                label="Select Policy Status"
+                source-label="Available"
+                selected-label="Selected"
+                options={statusOptions}
+                value={localFilters.statusFilter}
+                onchange={handleFilterChange}>
+            </lightning-dual-listbox>
+        </lightning-accordion-section>
+
+        <!-- Premium Range Filter -->
+        <lightning-accordion-section name="premium" label="Premium">
+            <div class="slds-grid slds-gutters">
+                <div class="slds-col">
+                    <lightning-input 
+                        type="number" 
+                        name="initialPremiumMinimumFilter" 
+                        label="Minimum Premium" 
+                        formatter="currency"
+                        value={localFilters.initialPremiumMinimumFilter}
+                        onchange={handleFilterChange}>
+                    </lightning-input>
+                </div>
+                <div class="slds-col">
+                    <lightning-input 
+                        type="number" 
+                        name="initialPremiumMaximumFilter" 
+                        label="Maximum Premium" 
+                        formatter="currency"
+                        value={localFilters.initialPremiumMaximumFilter}
+                        onchange={handleFilterChange}>
+                    </lightning-input>
+                </div>
+            </div>
+        </lightning-accordion-section>
+    </lightning-accordion>
+
+    <!-- Filter Action Buttons -->
+    <div class="filter-button-container slds-m-top_medium">
+        <lightning-button 
+            variant="neutral" 
+            label="Reset Filters" 
+            title="Reset Filters" 
+            onclick={handleResetFilters}>
+        </lightning-button>
+        <lightning-button 
+            variant="success" 
+            label="Update" 
+            title="Update Filters" 
+            onclick={handleApplyFilters}>
+        </lightning-button>
+    </div>
+</template>

@@ -1,0 +1,180 @@
+import { LightningElement, track } from 'lwc';
+import getRenewalPipelineData from '@salesforce/apex/RI_RenewalPipelineExtractor.getRenewalPipelineData';
+import getRenewalPipelineCount from '@salesforce/apex/RI_RenewalPipelineExtractor.getRenewalPipelineCount';
+import hasPermission from "@salesforce/customPermission/RNG_Beta_User_Visibility";
+import imageUrl from "@salesforce/resourceUrl/RI_Stay_Tuned";
+
+export default class RenewalPipelineLandingPage extends LightningElement {
+    policies = [];
+    error;
+    loading = true;
+    pageSize = 25;
+    pageNumber = 1;
+    totalRecords = 0;
+    totalPages = 0;
+    stayTunedImageUrl = imageUrl;
+    isModalOpen = false;
+    
+    @track activeFilterSections = [];
+    @track filters = {
+        limitSize: null,
+        offsetSize: null,
+        searchTerm: '',
+        tagFilter: [],
+        lobFilter: [],
+        statusFilter: [],
+        addedDateFromFilter: '',
+        addedDateToFilter: '',
+        expirationDateFromFilter: '',
+        expirationDateToFilter: '',
+        effectiveDateFromFilter: '',
+        effectiveDateToFilter: '',
+        initialPremiumMinimumFilter: '',
+        initialPremiumMaximumFilter: ''
+    };
+
+    connectedCallback() {
+        this.init();
+    }
+
+    get hasBetaPermission() {
+        return hasPermission;
+    }
+
+    handleActiveSectionsChange(event) {
+        this.activeFilterSections = event.detail.activeSections;
+    }
+
+    async init() {
+        this.loading = true;
+        this.error = null;
+        try {
+            await Promise.all([
+                this.fetchTotalCount(),
+                this.loadData()
+            ]);
+        } catch (err) {
+            this.error = err;
+            this.policies = [];
+        } finally {
+            this.loading = false;
+        }
+    }
+
+    async fetchTotalCount() {
+        try {
+            const countParams = { ...this.filters };
+            const count = await getRenewalPipelineCount({ params: countParams });
+            this.totalRecords = count;
+            this.totalPages = Math.ceil(count / this.pageSize);
+        } catch (err) {
+            console.error('Error fetching count:', err);
+            throw err;
+        }
+    }
+
+    async loadData() {
+        const offset = (this.pageNumber - 1) * this.pageSize;
+        try {
+            const params = { ...this.filters, limitSize: this.pageSize, offsetSize: offset };
+            const data = await getRenewalPipelineData({ params });
+            this.policies = data.map(policy => ({
+                ...policy,
+                email: policy.VRNA__Account__r?.VRNA__Email__c,
+                phone: policy.VRNA__Account__r?.Phone,
+                accountLink: `/lightning/r/Account/${policy.VRNA__Account__r?.Id}/view`,
+                accountName: policy.VRNA__Account__r?.Name,
+                policyLink: `/lightning/r/VRNA__Policy__c/${policy.Id}/view`,
+                tag: policy.Renewal_Tag__c
+            }));
+        } catch (err) {
+            console.error('Error loading data:', err);
+            throw err;
+        }
+    }
+
+    async handleQuickFilterChange(event) {
+        this.filters.tagFilter = event.detail.filter || [];
+        this.pageNumber = 1;
+        await this.init();
+    }
+
+    async handleFilterChange(event) {
+        Object.assign(this.filters, event.detail);
+        this.pageNumber = 1;
+        await this.init();
+    }
+
+    async handleResetFilters() {
+        this.filters = {
+            limitSize: null,
+            offsetSize: null,
+            searchTerm: '',
+            tagFilter: [],
+            lobFilter: [],
+            statusFilter: [],
+            addedDateFromFilter: '',
+            addedDateToFilter: '',
+            expirationDateFromFilter: '',
+            expirationDateToFilter: '',
+            effectiveDateFromFilter: '',
+            effectiveDateToFilter: '',
+            initialPremiumMinimumFilter: '',
+            initialPremiumMaximumFilter: ''
+        };
+        this.pageNumber = 1;
+        await this.init();
+    }
+
+    async handleSearch(event) {
+        this.filters.searchTerm = event.detail.searchTerm;
+        this.pageNumber = 1;
+        await this.init();
+    }
+
+    handleOpenModal() {
+        this.isModalOpen = true;
+    }
+
+    handleCloseModal() {
+        this.isModalOpen = false;
+    }
+
+    get isPreviousPageDisabled() {
+        return this.pageNumber <= 1 || this.loading;
+    }
+
+    get isNextPageDisabled() {
+        return this.pageNumber >= this.totalPages || this.loading;
+    }
+
+    async handlePreviousPage() {
+        if (!this.isPreviousPageDisabled) {
+            this.loading = true;
+            try {
+                this.pageNumber--;
+                await this.loadData();
+            } catch (err) {
+                this.error = err;
+                this.policies = [];
+            } finally {
+                this.loading = false;
+            }
+        }
+    }
+
+    async handleNextPage() {
+        if (!this.isNextPageDisabled) {
+            this.loading = true;
+            try {
+                this.pageNumber++;
+                await this.loadData();
+            } catch (err) {
+                this.error = err;
+                this.policies = [];
+            } finally {
+                this.loading = false;
+            }
+        }
+    }
+}
