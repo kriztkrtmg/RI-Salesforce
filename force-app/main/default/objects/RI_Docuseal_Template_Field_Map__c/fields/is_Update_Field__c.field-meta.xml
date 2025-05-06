@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
-    <fullName>is_Update_Field__c</fullName>
+    <fullName>Is_Update_Field__c</fullName>
     <defaultValue>false</defaultValue>
     <description>To be used when the incoming field set needs an update in an existing object</description>
     <externalId>false</externalId>

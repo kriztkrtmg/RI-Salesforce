@@ -72,10 +72,10 @@ public with sharing class RI_DocuSealHelper {
             throw new AuraHandledException('Insufficient access to Docuseal template field mappings');
         }
         List<RI_Docuseal_Template_Field_Map__c> fieldMappings = [
-            SELECT Template_Field__c, SF_Field_Name__c 
+            SELECT Template_Field__c, SF_Field_Name__c , Is_Update_Field__c, Is_Insert_Field__c
             FROM RI_Docuseal_Template_Field_Map__c 
             WHERE SF_Object_Name__c = :objectApiName 
-            AND is_Active__c = true
+            AND Is_Active__c = true
         ];
 
         if (fieldMappings != null && !fieldMappings.isEmpty()) {
