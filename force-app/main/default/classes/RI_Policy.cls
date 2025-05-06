@@ -148,10 +148,10 @@ public with sharing class RI_Policy {
             VRNA__Policy__c oldPolicy = oldMap != null ? oldMap.get(policy.Id) : null;
             if (oldMap == null || (oldPolicy != null && policy.VRNA__Status__c != oldPolicy.VRNA__Status__c)) {
                 switch on policy.VRNA__Status__c {
-                    when 'Cancelled' {
+                    when 'Cancelled', 'Flat Cancelled' {
                         policy.Lost_Date__c = policy.VRNA__Cancellation_Date__c;
                     }
-                    when 'Not Written (Not Sold)', 'Flat Cancelled' {
+                    when 'Not Written (Not Sold)' {
                         policy.Lost_Date__c = policy.VRNA__Expiration_Date__c;
                     }
                 }
