@@ -1,7 +1,7 @@
 /**
  * @description       : Controller for the users to submit e-Sign requests
  * @author            : Arijeet
- * @last modified on  : 03-24-2025
+ * @last modified on  : 05-06-2025
 **/
 @SuppressWarnings( 'PMD.NcssMethodCount, PMD.CognitiveComplexity' )
 public with sharing class RI_DocuSealSubmissionController {
@@ -166,19 +166,21 @@ public with sharing class RI_DocuSealSubmissionController {
                 result = [SELECT Id, Recipient_Name__c, Recipient_Email__c, 
                     Completed_Form_URL__c,  Status__c, Document_Type__c , 
                     Completed_At__c, Declined_At__c, Sent_At__c, Opened_At__c, 
-                    Decline_Reason__c, Submission_ID__c, Completed_Document_URL__c
+                    Decline_Reason__c, Submission_ID__c, Completed_Document_URL__c,
+                    CreatedDate
                     FROM ESign_Submission__c 
                     WHERE Linked_Account__c = :parentId
-                    ORDER BY Sent_At__c DESC];
+                    ORDER BY CreatedDate DESC];
             }
             else if(parentId.startsWith('a0W')){
                 result = [SELECT Id, Recipient_Name__c, Recipient_Email__c, 
                     Completed_Form_URL__c,  Status__c, Document_Type__c , 
                     Completed_At__c, Declined_At__c, Sent_At__c, Opened_At__c, 
-                    Decline_Reason__c, Submission_ID__c, Completed_Document_URL__c
+                    Decline_Reason__c, Submission_ID__c, Completed_Document_URL__c,
+                    CreatedDate
                     FROM ESign_Submission__c 
                     WHERE Linked_Policy__c = :parentId 
-                    ORDER BY Sent_At__c DESC];
+                    ORDER BY CreatedDate DESC];
             }
             else {
                 throw new AuraHandledException('Error fetching submission records for '+ parentId);
