@@ -38,7 +38,8 @@ public with sharing class RI_RenewalPreparationFormScheduler implements Database
 				FROM VRNA__Policy__c
 				WHERE
 					((VRNA__Expiration_Date__c = :Date.today().addDays(60)
-					AND VRNA__Department__c = 'Personal')
+					AND (VRNA__Department__c = 'Personal'
+					OR VRNA__Department__c = 'Trucking'))
 					OR (VRNA__Expiration_Date__c = :Date.today().addDays(90)
 					AND VRNA__Department__c = 'Commercial'))
 					AND VRNA__Status__c NOT IN ('Cancelled', 'Not Written (Not Sold)', 'Flat Cancelled', 'Non-Renewed')
@@ -95,7 +96,7 @@ public with sharing class RI_RenewalPreparationFormScheduler implements Database
 			outreach.Account__c = accId;
 			outreach.Policy__c = policy.Id;
 			outreach.Contact__c = accountMap.get(accId).Id;
-			outreach.Product_Type__c = policy.VRNA__Policy_Type__c;
+			outreach.Product_Type__c = 'RENEWAL_PREPARATION';
 			outreach.Insurance_Type__c = policy.VRNA__Department__c;
 			outreach.FlowType__c = 'RENEWAL_PREPARATION';
 
