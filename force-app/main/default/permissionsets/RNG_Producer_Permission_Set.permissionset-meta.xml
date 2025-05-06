@@ -1162,11 +1162,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Agent_Carrier_Credential__c.Line_of_Business__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>Agent_Carrier_Credential__c.Password__c</field>
         <readable>true</readable>
     </fieldPermissions>
