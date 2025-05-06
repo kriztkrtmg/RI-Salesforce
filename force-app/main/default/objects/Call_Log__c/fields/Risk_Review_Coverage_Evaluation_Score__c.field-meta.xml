@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
-    <fullName>Risk_Review_and_Coverage_Evaluation_Score__c</fullName>
+    <fullName>Risk_Review_Coverage_Evaluation_Score__c</fullName>
     <description>The score for risk review and coverage evaluation.</description>
     <externalId>false</externalId>
-    <label>Risk Review and Coverage Evaluation Score</label>
+    <label>Risk Review/Coverage Evaluation Score</label>
     <precision>1</precision>
     <required>false</required>
     <scale>0</scale>

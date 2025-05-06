@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
-    <fullName>Risk_Review_and_Coverage_Evaluation_Comments__c</fullName>
-    <description>Comments about how risk and coverage were assessed.</description>
+    <fullName>RM_Decision_and_Explanation_Comments__c</fullName>
+    <description>Comments about how clearly the agent explained the remarketing decision.</description>
     <externalId>false</externalId>
-    <label>Risk Review and Coverage Evaluation Comments</label>
+    <label>RM Decision and Explanation Comments</label>
     <length>32768</length>
     <trackTrending>false</trackTrending>
     <type>LongTextArea</type>
