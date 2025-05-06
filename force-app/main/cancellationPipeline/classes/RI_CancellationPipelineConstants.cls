@@ -1,0 +1,43 @@
+/**
+ * @description       : Constants class for Cancellation Pipeline
+ * @author            : Sankalpa KC
+ * @group             : Cancellation Pipeline
+ * @last modified on  : 05-06-2025
+ * @last modified by  : Sankalpa KC
+**/
+public class RI_CancellationPipelineConstants {
+    /**
+     * @description List of valid policy statuses for cancellation pipeline
+     */
+    public static final List<String> VALID_STATUSES = new List<String>{
+        'Flat Cancelled', 'Cancelled', 'Pending Cancellation'
+    };
+    
+    /**
+     * @description List of valid record types for cancellation pipeline
+     */
+    public static final List<String> VALID_RECORD_TYPES = new List<String>{
+        'Written_PL', 'Written_P_and_C', 'Written_Benefits'
+    };
+
+    /**
+     * @description List of valid LOBs for cancellation pipeline
+     */
+    public static final List<String> VALID_LOBS = new List<String>{
+        'Personal', 'Commercial', 'Trucking', 'Benefits'
+    };
+
+    /**
+     * @description List of valid tag types for cancellation pipeline tags, ordered by priority
+     */
+    public static final List<String> VALID_TAG_TYPES = new List<String>{'Notice Received','Engaging', 'Saved', 'Lost' };
+
+    /**
+     * @description Query fields for cancellation pipeline
+     */
+    public static final String POLICY_QUERY_FIELDS = 
+        'Id, Name, VRNA__Status__c, VRNA__Effective_Date__c, VRNA__Cancellation_Date__c, ' +
+        'Lost_Reason__c, Risk_Category__c, VRNA__Initial_Premium_Amount__c, ' +
+        'VRNA__Account__r.VRNA__Email__c, VRNA__Account__r.Phone, Cancellation_Tag__c, Superseded_By_Deep_Link__c, VRNA__Superseded_By__r.VRNA__Status__c ';
+        
+} 

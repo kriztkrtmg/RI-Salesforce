@@ -1,0 +1,43 @@
+<!--
+  @description       : Quick filters component for cancellation pipeline
+  @author            : Sankalpa KC
+  @group             : Cancellation Pipeline
+  @last modified on  : 05-06-2025
+  @last modified by  : Sankalpa KC
+-->
+<template>
+    <div class="filters-wrapper">
+            <div class="filter-label">
+                Quick Filters:
+            </div>
+            <div class="filters-container">
+                    <template for:each={filterButtons} for:item="filter">
+                        <button 
+                            key={filter.value}
+                            class="filter-button" 
+                            style={filter.style}
+                            data-value={filter.value}
+                            onclick={handleFilterClick}
+                        >
+                            {filter.label}
+                        </button>
+                    </template>
+                    <div class="icon-wrapper">
+                        <lightning-icon 
+                            icon-name="utility:info" 
+                            alternative-text="Info" 
+                            size="x-small" 
+                            class="info-icon"
+                        ></lightning-icon>
+                        <div class="tooltip">
+                            <h3>How do Tags work?</h3>
+                            <p><strong>Notice Received:</strong> Policies that are pending cancellation but haven't been engaged with yet.</p>
+                            <p><strong>Engaging:</strong> Policies in pending cancellation that we're actively working with (customer contact has been made).</p>
+                            <p><strong>Saved:</strong> Previously cancelled policies that have been successfully renewed or replaced with a new policy.</p>
+                            <p><strong>Lost:</strong> Cancelled policies that were not renewed or were replaced with a policy that was also cancelled.</p>
+                            <p><strong>Cancelled:</strong> Policies cancelled within the last 30 days that don't fall under Saved or Lost categories.</p>
+                        </div>
+                    </div>
+            </div>
+    </div>
+</template> 
