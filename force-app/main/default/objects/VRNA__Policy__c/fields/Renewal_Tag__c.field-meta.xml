@@ -27,8 +27,7 @@ The first matching condition in the order above is returned. Blank if none match
                     IF(
                         AND(
                             ISPICKVAL(VRNA__Status__c, "Expired"),
-                            VRNA__Expiration_Date__c &gt;= (TODAY() - 30),
-                            VRNA__Expiration_Date__c &lt;= TODAY()
+                            VRNA__Expiration_Date__c &gt;= (TODAY() - 30)
                         ),
                         "Post Expiry",
                         IF(

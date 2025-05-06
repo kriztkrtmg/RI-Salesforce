@@ -18,7 +18,7 @@ public class RI_RenewalPipelineConstants {
      * @description List of valid record types for renewal pipeline
      */
     public static final List<String> VALID_RECORD_TYPES = new List<String>{
-        'Written_Benefits', 'Written_P_and_C', 'Written_PL', 'Written_PL_LOB', 'Written_CL_PL_LOB'
+        'Written_Benefits', 'Written_P_and_C', 'Written_PL'
     };
 
     /**

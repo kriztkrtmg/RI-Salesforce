@@ -41,10 +41,17 @@ export default class RenewalPipelineLandingPage extends LightningElement {
         return hasPermission;
     }
 
+    /**
+     * @description Handles the active sections change event
+     * @param {Event} event - The event object
+     */
     handleActiveSectionsChange(event) {
         this.activeFilterSections = event.detail.activeSections;
     }
 
+    /**
+     * @description Initializes the component
+     */
     async init() {
         this.loading = true;
         this.error = null;
@@ -77,7 +84,7 @@ export default class RenewalPipelineLandingPage extends LightningElement {
         const offset = (this.pageNumber - 1) * this.pageSize;
         try {
             const params = { ...this.filters, limitSize: this.pageSize, offsetSize: offset };
-            const data = await getRenewalPipelineData({ params });
+            const data = await getRenewalPipelineData({params: params });
             this.policies = data.map(policy => ({
                 ...policy,
                 email: policy.VRNA__Account__r?.VRNA__Email__c,
@@ -94,13 +101,17 @@ export default class RenewalPipelineLandingPage extends LightningElement {
     }
 
     async handleQuickFilterChange(event) {
-        this.filters.tagFilter = event.detail.filter || [];
+        console.log('handleQuickFilterChange filters:', event.detail.filters);
+        this.filters.tagFilter = event.detail.filters || [];
         this.pageNumber = 1;
         await this.init();
     }
 
     async handleFilterChange(event) {
-        Object.assign(this.filters, event.detail);
+        const filterChanges = event.detail;
+        Object.keys(filterChanges).forEach(key => {
+            this.filters[key] = filterChanges[key];
+        });
         this.pageNumber = 1;
         await this.init();
     }

@@ -1,8 +1,17 @@
-import { LightningElement, api } from 'lwc';
+import { LightningElement, api, track } from 'lwc';
 import { tagColors } from 'c/renewalPipelineUtilis';
 
 export default class RenewalPipelineQuickFilters extends LightningElement {
-    @api selectedFilter;
+    @api 
+    get selectedQuickFilter() {
+        return this._selectedFilters;
+    }
+    set selectedQuickFilter(value) {
+        // Handle both array and single string values for backward compatibility
+        this._selectedFilters = Array.isArray(value) ? value : (value ? [value] : []);
+    }
+
+    @track _selectedFilters = [];
 
     filters = [
         {
@@ -44,7 +53,7 @@ export default class RenewalPipelineQuickFilters extends LightningElement {
     get filterButtons() {
         return this.filters.map(filter => ({
             ...filter,
-            style: this.selectedFilter === filter.value 
+            style: this._selectedFilters.includes(filter.value) 
                 ? `background-color: ${filter.color}; color: white;` 
                 : ''
         }));
@@ -57,11 +66,19 @@ export default class RenewalPipelineQuickFilters extends LightningElement {
      */
     handleFilterClick(event) {
         const selectedValue = event.currentTarget.dataset.value;
-        const newFilter = this.selectedFilter === selectedValue ? null : selectedValue;
+        let newFilters = [...this._selectedFilters];
 
-        const filterEvent = new CustomEvent('filterchange', {
-            detail: { filter: newFilter }
+        if (newFilters.includes(selectedValue)) {
+            // Remove the filter if it's already selected
+            newFilters = newFilters.filter(filter => filter !== selectedValue);
+        } else {
+            // Add the filter if it's not already selected
+            newFilters.push(selectedValue);
+        }
+
+        const quickFilterEvent = new CustomEvent('quickfilterchange', {
+            detail: { filters: newFilters }
         });
-        this.dispatchEvent(filterEvent);
+        this.dispatchEvent(quickFilterEvent);
     }
 }

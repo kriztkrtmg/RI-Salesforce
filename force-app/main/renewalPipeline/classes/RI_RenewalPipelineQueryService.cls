@@ -37,20 +37,15 @@ public with sharing class RI_RenewalPipelineQueryService {
             'SELECT ' + RI_RenewalPipelineConstants.POLICY_QUERY_FIELDS + ' ' +
             'FROM VRNA__Policy__c ' +
             'WHERE RecordType.DeveloperName IN :recordTypes ' +
-            'AND ( ' +
-            '   (VRNA__Status__c = \'New\' AND VRNA__Expiration_Date__c <= NEXT_N_DAYS:60) ' +
-            '   OR (VRNA__Status__c = \'Expired\' AND VRNA__Expiration_Date__c >= LAST_N_DAYS:30) ' +
-            '   OR VRNA__Status__c = \'Non-Renewed\' ' +
-            ') ' +
+            'AND VRNA__Status__c IN :filteredStatuses ' +
             'AND CCV_Policy__c = false ' +
-            'AND (VRNA__Superseded_By__r.VRNA__Status__c = null OR VRNA__Superseded_By__r.VRNA__Status__c != \'Renewed\') ' +
+            'AND Renewal_Tag__c IN :filteredTags ' +
             'AND OwnerId = :userId';
 
         // Add LOB filter if specified
         if (!filteredLobs.isEmpty() && filteredLobs.size() < RI_PolicyPipelineConstants.VALID_LOBS.size()) {
             queryStr += ' AND VRNA__Department__c IN :filteredLobs';
         }
-        
         // Add date range filters
         if (String.isNotBlank(params.addedDateFromFilter)) {
             Date addedDateFrom = Date.valueOf(params.addedDateFromFilter);
@@ -134,13 +129,9 @@ public with sharing class RI_RenewalPipelineQueryService {
             'SELECT COUNT() ' +
             'FROM VRNA__Policy__c ' +
             'WHERE RecordType.DeveloperName IN :recordTypes ' +
-            'AND ( ' +
-            '   (VRNA__Status__c = \'New\' AND VRNA__Expiration_Date__c <= NEXT_N_DAYS:60) ' +
-            '   OR (VRNA__Status__c = \'Expired\' AND VRNA__Expiration_Date__c >= LAST_N_DAYS:30) ' +
-            '   OR VRNA__Status__c = \'Non-Renewed\' ' +
-            ') ' +
+            'AND VRNA__Status__c IN :filteredStatuses ' +
             'AND CCV_Policy__c = false ' +
-            'AND (VRNA__Superseded_By__r.VRNA__Status__c = null OR VRNA__Superseded_By__r.VRNA__Status__c != \'Renewed\') ' +
+            'AND Renewal_Tag__c IN :filteredTags ' +
             'AND OwnerId = :userId';
 
         // Add LOB filter if specified
