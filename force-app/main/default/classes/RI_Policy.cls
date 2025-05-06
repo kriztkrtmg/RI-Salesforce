@@ -1,10 +1,3 @@
-/**
- * @description       : 
- * @author            : ChangeMeIn@UserSettingsUnder.SFDoc
- * @group             : 
- * @last modified on  : 05-07-2025
- * @last modified by  : ChangeMeIn@UserSettingsUnder.SFDoc
-**/
 @SuppressWarnings('PMD.EmptyStatementBlock, PMD.CognitiveComplexity, PMD.ApexCRUDViolation')
 public with sharing class RI_Policy {
 	public static Boolean bypassOfferingCreationTrigger = false;
@@ -35,7 +28,6 @@ public with sharing class RI_Policy {
 			RI_Policy_UpdateDuplicateIdentifier.handleDuplicateIdentifier(current);
 			updateParentPackageIdOnChildPolicies(current);
 			updatePolicyLostDate(current, null);
-			updatePolicyLostDate(current, null);
 			RI_PolicyRiskFlagging.evaluateAndFlagPaymentRelatedRisk(current);
 		}
 	}
@@ -59,7 +51,6 @@ public with sharing class RI_Policy {
 		public void handle(VRNA__Policy__c[] history, VRNA__Policy__c[] current) {
 			Map<Id, VRNA__Policy__c> historyMap = new Map<Id, VRNA__Policy__c>(history);
 			updatePolicyStatus(history, current);
-			updatePolicyLostDate(current, historyMap);
 			updatePolicyLostDate(current, historyMap);
 			RI_Policy_UpdateDuplicateIdentifier.handleDuplicateIdentifier(current);
 			RI_Policy_CCV.handleCCVPolicy(current, historyMap);

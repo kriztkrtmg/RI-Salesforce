@@ -2,8 +2,8 @@
  * @description       : Test class for Policy Pipeline Extractor
  * @author            : Sankalpa KC
  * @group             : Policy Pipeline
- * @last modified on  : 05-07-2025
- * @last modified by  : ChangeMeIn@UserSettingsUnder.SFDoc
+ * @last modified on  : 04-30-2025
+ * @last modified by  : Sankalpa KC
 **/
 @isTest
 public class RI_PolicyPipelineExtractor_TEST {
