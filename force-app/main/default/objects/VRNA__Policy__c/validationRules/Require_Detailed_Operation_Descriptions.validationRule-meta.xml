@@ -5,7 +5,7 @@
     <description>Validate if Detailed Operation Descriptions is present for written commercial &amp; trucking policies.</description>
     <errorConditionFormula>AND(
   RecordTypeId &lt;&gt; PRIORVALUE(RecordTypeId),
-  BEGINS($RecordType.Name, &quot;Written CL&quot;),
+  $RecordType.Name = &quot;Written CL&quot;,
   OR(
     ISPICKVAL(VRNA__Department__c, &quot;Commercial&quot;),
     ISPICKVAL(VRNA__Department__c, &quot;Trucking&quot;)
