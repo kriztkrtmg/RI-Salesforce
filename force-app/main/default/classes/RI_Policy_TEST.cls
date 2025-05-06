@@ -218,8 +218,8 @@ public class RI_Policy_TEST {
        // Query the updated policy
         VRNA__Policy__c updatedPolicy = [SELECT Id, Lost_Date__c, VRNA__Expiration_Date__c FROM VRNA__Policy__c WHERE Id = :policy.Id];
 
-       // Assert that Lost Date is set to Expiration Date
-        System.assertEquals(policy.VRNA__Expiration_Date__c,updatedPolicy.Lost_Date__c,'Lost Date should be set to Expiration Date.');
+       // Assert that Lost Date is set to Cancellation Date
+        System.assertEquals(policy.VRNA__Cancellation_Date__c,updatedPolicy.Lost_Date__c,'Lost Date should be set to Cancellation Date.');
     }
     @isTest
     static void testFlatCancelWithoutCancellationDate() {
