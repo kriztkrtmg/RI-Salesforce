@@ -20,18 +20,22 @@ const COLUMNS = [
         type: 'url',
         typeAttributes: { label: { fieldName: 'Name' }, target: '_blank' }
     },
-    { label: 'Status', fieldName: 'VRNA__Status__c' },
+    { label: 'Status', fieldName: 'VRNA__Status__c', type: 'text' },
     { 
         label: 'Issuing Carrier', 
         fieldName: 'VRNA__Issuing_Carrier__c',
-        type: 'issuingCarrierLink',
-        typeAttributes: { label: { fieldName: 'VRNA__Issuing_Carrier__c' }, target: '_blank' }
+        type: 'text'
     },
     { label: 'Premium', fieldName: 'VRNA__Initial_Premium_Amount__c', type: 'currency', cellAttributes:{
         alignment:'left'
     } },
     { label: 'Policy Number', fieldName: 'VRNA__Policy_Number__c', type: 'text' },
-    { label: 'Renewal Shell', fieldName: 'Superseded_By_Deep_Link__c', type: 'text' },
+    { 
+        label: 'Renewal Shell', 
+        fieldName: 'Superseded_By_Deep_Link__c', 
+        type: 'renewalShellLink',
+        typeAttributes: { label: { fieldName: 'Superseded_By_Deep_Link__c' }, target: '_blank' }
+    },
     { label: 'Renewal Premium', fieldName: 'VRNA__Superseded_By__r.VRNA__Initial_Premium_Amount__c', type: 'currency', cellAttributes:{
         alignment:'left'
     } },
