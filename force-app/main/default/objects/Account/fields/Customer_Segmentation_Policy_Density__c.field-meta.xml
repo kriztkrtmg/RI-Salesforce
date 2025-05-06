@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Customer_Segmentation_Policy_Density__c</fullName>
+    <description
+	>Higher policy density may indicates a stronger customer relationship, often tied to bundling multiple products.</description>
+    <externalId>false</externalId>
+    <label>Policy Density</label>
+    <precision>4</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackHistory>false</trackHistory>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>
