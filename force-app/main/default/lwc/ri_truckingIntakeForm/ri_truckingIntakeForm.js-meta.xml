@@ -6,10 +6,17 @@
     <description>Form for collecting trucking business information and creating policies and associated assets</description>
     <targets>
         <target>lightning__RecordPage</target>
+        <target>lightning__RecordAction</target>
     </targets>
     <targetConfigs>
         <targetConfig targets="lightning__RecordPage">
             <property name="recordId" type="String" label="Record ID" description="The ID of the account record" />
+        </targetConfig>
+        <targetConfig targets="lightning__RecordAction">
+            <objects>
+                <object>Account</object>
+            </objects>
+            <actionType>ScreenAction</actionType>
         </targetConfig>
     </targetConfigs>
 </LightningComponentBundle>

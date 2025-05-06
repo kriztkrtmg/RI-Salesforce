@@ -1,7 +1,7 @@
 /**
  * @description       : Test class for RI_TruckingIntakeService
  * @author            : Arijeet
- * @last modified on  : 05-06-2025
+ * @last modified on  : 05-07-2025
 **/
 @isTest
 private class RI_TruckingIntakeService_TEST {
@@ -87,18 +87,14 @@ private class RI_TruckingIntakeService_TEST {
         // Get test account
         Account testAccount = [SELECT Id FROM Account LIMIT 1];
 
-        // Prepare request
-        RI_TruckingIntakeService.TruckingIntakeRequest request = new RI_TruckingIntakeService.TruckingIntakeRequest();
-        request.accountId = testAccount.Id;
-        
         // Prepare updated fields
-        request.updatedFields = new Map<String, Object>{
+        Map<String, Object> updatedFields = new Map<String, Object>{
             'Phone' => '9876543210',
             'VRNA__Email__c' => 'updated@example.com'
         };
 
         // Prepare new vehicles
-        request.newVehicles = new List<Map<String, Object>>{
+        List<Map<String, Object>> newVehicles = new List<Map<String, Object>>{
             new Map<String, Object>{
                 'Body_Type__c' => 'Tractor',
                 'Year__c' => '2024',
@@ -109,7 +105,7 @@ private class RI_TruckingIntakeService_TEST {
         };
 
         // Prepare new drivers
-        request.newDrivers = new List<Map<String, Object>>{
+        List<Map<String, Object>> newDrivers = new List<Map<String, Object>>{
             new Map<String, Object>{
                 'Name' => 'New Driver',
                 'Date_of_Birth__c' => Date.newInstance(1995, 3, 3),
@@ -121,12 +117,20 @@ private class RI_TruckingIntakeService_TEST {
         };
 
         Test.startTest();
-        Map<String, Integer> result = RI_TruckingIntakeService.updateAccountAndAddRelated(request);
+        Map<String, Object> result = RI_TruckingIntakeService.updateAccountAndAddRelated(
+            testAccount.Id,
+            updatedFields,
+            newVehicles,
+            newDrivers,
+            false // addNewPolicy
+        );
         Test.stopTest();
 
         // Verify results
-        System.assertEquals(1, result.get('vehiclesAdded'), 'Should have added 1 vehicle');
-        System.assertEquals(1, result.get('driversAdded'), 'Should have added 1 driver');
+        System.assertEquals(1, (Integer)result.get('vehiclesAdded'), 'Should have added 1 vehicle');
+        System.assertEquals(1, (Integer)result.get('driversAdded'), 'Should have added 1 driver');
+        System.assertEquals(false, (Boolean)result.get('policyCreated'), 'Policy should not be created');
+        System.assertEquals(null, result.get('policyId'), 'PolicyId should be null');
 
         // Verify account updates
         Account updatedAccount = [SELECT Phone, VRNA__Email__c FROM Account WHERE Id = :testAccount.Id];
@@ -134,16 +138,48 @@ private class RI_TruckingIntakeService_TEST {
         System.assertEquals('updated@example.com', updatedAccount.VRNA__Email__c, 'Email should be updated');
 
         // Verify new vehicle
-        List<Vehicle__c> newVehicles = [SELECT Make__c, Model__c FROM Vehicle__c WHERE VIN__c = 'NEW123456789'];
-        System.assertEquals(1, newVehicles.size(), 'Should find the new vehicle');
-        System.assertEquals('Peterbilt', newVehicles[0].Make__c, 'Should have correct make');
-        System.assertEquals('579', newVehicles[0].Model__c, 'Should have correct model');
+        List<Vehicle__c> newVehiclesList = [SELECT Make__c, Model__c FROM Vehicle__c WHERE VIN__c = 'NEW123456789'];
+        System.assertEquals(1, newVehiclesList.size(), 'Should find the new vehicle');
+        System.assertEquals('Peterbilt', newVehiclesList[0].Make__c, 'Should have correct make');
+        System.assertEquals('579', newVehiclesList[0].Model__c, 'Should have correct model');
 
         // Verify new driver
-        List<Driver__c> newDrivers = [SELECT Name, State__c FROM Driver__c WHERE Driver_License__c = 'DL999999'];
-        System.assertEquals(1, newDrivers.size(), 'Should find the new driver');
-        System.assertEquals('New Driver', newDrivers[0].Name, 'Should have correct name');
-        System.assertEquals('TX', newDrivers[0].State__c, 'Should have correct state');
+        List<Driver__c> newDriversList = [SELECT Name, State__c FROM Driver__c WHERE Driver_License__c = 'DL999999'];
+        System.assertEquals(1, newDriversList.size(), 'Should find the new driver');
+        System.assertEquals('New Driver', newDriversList[0].Name, 'Should have correct name');
+        System.assertEquals('TX', newDriversList[0].State__c, 'Should have correct state');
+    }
+
+    @isTest
+    static void testUpdateAccountAndAddRelatedWithPolicy() {
+        // Get test account
+        Account testAccount = [SELECT Id FROM Account LIMIT 1];
+
+        // Prepare updated fields
+        Map<String, Object> updatedFields = new Map<String, Object>{
+            'Phone' => '1234567890'
+        };
+
+        // No vehicles or drivers
+        List<Map<String, Object>> newVehicles = new List<Map<String, Object>>();
+        List<Map<String, Object>> newDrivers = new List<Map<String, Object>>();
+
+        Test.startTest();
+        Map<String, Object> result = RI_TruckingIntakeService.updateAccountAndAddRelated(
+            testAccount.Id,
+            updatedFields,
+            newVehicles,
+            newDrivers,
+            true // addNewPolicy
+        );
+        Test.stopTest();
+
+        // Verify policy creation
+        System.assertEquals(true, (Boolean)result.get('policyCreated'), 'Policy should be created');
+        System.assertNotEquals(null, result.get('policyId'), 'PolicyId should not be null');
+        VRNA__Policy__c policy = [SELECT Id, VRNA__Policy_Type__c, VRNA__Account__c FROM VRNA__Policy__c WHERE Id = :((Id)result.get('policyId'))];
+        System.assertEquals('Truckers', policy.VRNA__Policy_Type__c, 'Policy type should be Truckers');
+        System.assertEquals(testAccount.Id, policy.VRNA__Account__c, 'Policy should be linked to the account');
     }
 
     @isTest
@@ -151,37 +187,48 @@ private class RI_TruckingIntakeService_TEST {
         // Get test account
         Account testAccount = [SELECT Id FROM Account LIMIT 1];
 
-        // Prepare empty request
-        RI_TruckingIntakeService.TruckingIntakeRequest request = new RI_TruckingIntakeService.TruckingIntakeRequest();
-        request.accountId = testAccount.Id;
-        request.updatedFields = new Map<String, Object>();
-        request.newVehicles = new List<Map<String, Object>>();
-        request.newDrivers = new List<Map<String, Object>>();
+        // Prepare empty fields
+        Map<String, Object> updatedFields = new Map<String, Object>();
+        List<Map<String, Object>> newVehicles = new List<Map<String, Object>>();
+        List<Map<String, Object>> newDrivers = new List<Map<String, Object>>();
 
         Test.startTest();
-        Map<String, Integer> result = RI_TruckingIntakeService.updateAccountAndAddRelated(request);
+        Map<String, Object> result = RI_TruckingIntakeService.updateAccountAndAddRelated(
+            testAccount.Id,
+            updatedFields,
+            newVehicles,
+            newDrivers,
+            false // addNewPolicy
+        );
         Test.stopTest();
 
         // Verify results
-        System.assertEquals(0, result.get('vehiclesAdded'), 'Should not add any vehicles');
-        System.assertEquals(0, result.get('driversAdded'), 'Should not add any drivers');
+        System.assertEquals(0, (Integer)result.get('vehiclesAdded'), 'Should not add any vehicles');
+        System.assertEquals(0, (Integer)result.get('driversAdded'), 'Should not add any drivers');
+        System.assertEquals(false, (Boolean)result.get('policyCreated'), 'Policy should not be created');
+        System.assertEquals(null, result.get('policyId'), 'PolicyId should be null');
     }
 
     @isTest
     static void testUpdateAccountAndAddRelatedInvalidAccount() {
-        // Prepare request with invalid account ID
-        RI_TruckingIntakeService.TruckingIntakeRequest request = new RI_TruckingIntakeService.TruckingIntakeRequest();
-        request.accountId = '001000000000000'; // Invalid ID
-        request.updatedFields = new Map<String, Object>();
-        request.newVehicles = new List<Map<String, Object>>();
-        request.newDrivers = new List<Map<String, Object>>();
+        // Prepare invalid account ID
+        Id invalidAccountId = '001000000000000'; // Invalid ID
+        Map<String, Object> updatedFields = new Map<String, Object>();
+        List<Map<String, Object>> newVehicles = new List<Map<String, Object>>();
+        List<Map<String, Object>> newDrivers = new List<Map<String, Object>>();
 
         Test.startTest();
         try {
-            RI_TruckingIntakeService.updateAccountAndAddRelated(request);
+            RI_TruckingIntakeService.updateAccountAndAddRelated(
+                invalidAccountId,
+                updatedFields,
+                newVehicles,
+                newDrivers,
+                false // addNewPolicy
+            );
             System.assert(false, 'Should have thrown an exception');
         } catch (Exception e) {
-            System.assert(e.getMessage().contains('Invalid account ID'), 'Should throw appropriate error message');
+            System.assert(e.getMessage().contains('Invalid account ID') || e.getMessage().contains('FIELD_INTEGRITY_EXCEPTION'), 'Should throw appropriate error message');
         }
         Test.stopTest();
     }

@@ -1,182 +1,208 @@
 import { LightningElement, api, track } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
-import createPolicy from '@salesforce/apex/RI_TruckingIntakeService.createPolicy';
+import getRelatedRecords from '@salesforce/apex/RI_TruckingIntakeService.getRelatedRecords';
+import updateAccount from '@salesforce/apex/RI_TruckingIntakeService.updateAccountAndAddRelated';
 
 export default class RiTruckingIntakeForm extends LightningElement {
-    @api recordId; // Account Id
-    
-    // Business & Contact Information
-    @track submissionDate = new Date().toISOString().split('T')[0];
-    @track businessName = '';
-    @track dba = '';
-    @track phoneNumber = '';
-    @track terminalAddress = '';
-    @track mailingAddress = '';
-    @track yearsInBusiness = '';
-
-    // Owner & Identification Details
-    @track dotNumber = '';
-    @track mcNumber = '';
-    @track ownerName = '';
-    @track ownerDob = '';
-    @track feinTaxId = '';
-    @track ownerPhoneNumber = '';
-    @track ownerAddress = '';
-    @track ownerYearsExperience = '';
-    @track ownerLicenseNumber = '';
-    @track ownerLicenseState = '';
-
-    // Vehicle Information
-    @track selectedVehicleType = '';
-    @track showVehicleForm = false;
-    @track vehicleYear = '';
-    @track vehicleMake = '';
-    @track vehicleModel = '';
-    @track vehicleVin = '';
-    @track vehicleValue = '';
+    @api recordId;
     @track vehicles = [];
-
-    // Driver Information
-    @track driverName = '';
-    @track driverDob = '';
-    @track driverDoh = '';
-    @track driverLicenseNumber = '';
-    @track driverLicenseState = '';
-    @track driverYearsExperience = '';
     @track drivers = [];
+    @track vehicleFormFields = {};
+    @track driverFormFields = {};
+    @track addNewPolicy = false;
+    nextVehicleId = 1;
+    nextDriverId = 1;
+    @track isLoading = false;
 
-    // Coverage & Insurance Details
-    @track radiusOfOperation = '';
-    @track unlimitedCoverage = false;
-    @track motorTruckCargoLimit = '';
-    @track commoditiesHauled = '';
-    @track trailerInterchangeLimit = '';
-    @track nonOwnedTrailerLimit = '';
-    @track generalLiabilityCoverage = '';
-
-    // State options for dropdowns
-    stateOptions = [
-        { label: 'Alabama', value: 'AL' },
-        { label: 'Alaska', value: 'AK' },
-        // Add all other states...
-    ];
-
-    // Vehicle type options
-    vehicleTypeOptions = [
-        { label: 'Tractors or Box Trucks', value: 'Tractors' },
-        { label: 'Trailer', value: 'Trailer' }
-    ];
-
-    handleVehicleTypeChange(event) {
-        this.selectedVehicleType = event.detail.value;
-        this.showVehicleForm = true;
-    }
-
-    addVehicleForm() {
-        const vehicle = {
-            type: this.selectedVehicleType,
-            year: this.vehicleYear,
-            make: this.vehicleMake,
-            model: this.vehicleModel,
-            vin: this.vehicleVin,
-            value: this.vehicleValue
-        };
-        this.vehicles.push(vehicle);
-        
-        // Reset form
-        this.vehicleYear = '';
-        this.vehicleMake = '';
-        this.vehicleModel = '';
-        this.vehicleVin = '';
-        this.vehicleValue = '';
-    }
-
-    addDriverForm() {
-        const driver = {
-            name: this.driverName,
-            dob: this.driverDob,
-            doh: this.driverDoh,
-            licenseNumber: this.driverLicenseNumber,
-            licenseState: this.driverLicenseState,
-            yearsExperience: this.driverYearsExperience
-        };
-        this.drivers.push(driver);
-        
-        // Reset form
-        this.driverName = '';
-        this.driverDob = '';
-        this.driverDoh = '';
-        this.driverLicenseNumber = '';
-        this.driverLicenseState = '';
-        this.driverYearsExperience = '';
-    }
-
-    handleSubmit() {
-        // Validate required fields
-        if (!this.validateForm()) {
-            return;
+    connectedCallback() {
+        if (this.recordId) {
+            this.loadRelatedRecords();
         }
+    }
 
-        const policyData = {
-            accountId: this.recordId,
-            businessInfo: {
-                businessName: this.businessName,
-                dba: this.dba,
-                phoneNumber: this.phoneNumber,
-                terminalAddress: this.terminalAddress,
-                mailingAddress: this.mailingAddress,
-                yearsInBusiness: this.yearsInBusiness
-            },
-            ownerInfo: {
-                dotNumber: this.dotNumber,
-                mcNumber: this.mcNumber,
-                ownerName: this.ownerName,
-                ownerDob: this.ownerDob,
-                feinTaxId: this.feinTaxId,
-                ownerPhoneNumber: this.ownerPhoneNumber,
-                ownerAddress: this.ownerAddress,
-                ownerYearsExperience: this.ownerYearsExperience,
-                ownerLicenseNumber: this.ownerLicenseNumber,
-                ownerLicenseState: this.ownerLicenseState
-            },
-            vehicles: this.vehicles,
-            drivers: this.drivers,
-            coverageInfo: {
-                radiusOfOperation: this.radiusOfOperation,
-                unlimitedCoverage: this.unlimitedCoverage,
-                motorTruckCargoLimit: this.motorTruckCargoLimit,
-                commoditiesHauled: this.commoditiesHauled,
-                trailerInterchangeLimit: this.trailerInterchangeLimit,
-                nonOwnedTrailerLimit: this.nonOwnedTrailerLimit,
-                generalLiabilityCoverage: this.generalLiabilityCoverage
-            }
-        };
+    loadRelatedRecords() {
+        getRelatedRecords({ accountId: this.recordId })
+            .then(result => {
+                // Add existing vehicles with temporary IDs
+                const existingVehicles = result.vehicles.map(vehicle => ({
+                    ...vehicle,
+                    id: `vehicle-${this.nextVehicleId++}`
+                }));
+                this.vehicles = [...existingVehicles];
 
-        createPolicy({ policyData: policyData })
-            .then(() => {
-                this.showToast('Success', 'Policy created successfully', 'success');
-                // Reset form or navigate away
+                // Add existing drivers with temporary IDs
+                const existingDrivers = result.drivers.map(driver => ({
+                    ...driver,
+                    id: `driver-${this.nextDriverId++}`
+                }));
+                this.drivers = [...existingDrivers];
             })
             .catch(error => {
-                this.showToast('Error', error.body.message, 'error');
+                this.dispatchEvent(
+                    new ShowToastEvent({
+                        title: 'Error loading related records',
+                        message: error.body.message,
+                        variant: 'error'
+                    })
+                );
             });
     }
 
-    handleCancel() {
-        // Reset form or navigate away
+    handleVehicleSubmit(event) {
+        event.preventDefault();
+        const fields = event.detail.fields;
+        
+        // Check if at least one field has a value
+        const hasValues = Object.values(fields).some(value => value !== null && value !== '');
+        
+        if (!hasValues) {
+            this.dispatchEvent(
+                new ShowToastEvent({
+                    title: 'Error',
+                    message: 'Please fill in at least one field for the vehicle',
+                    variant: 'error'
+                })
+            );
+            return;
+        }
+        
+        // Create a new vehicle object with a unique ID
+        const vehicle = {
+            id: `vehicle-${this.nextVehicleId++}`,
+            ...fields
+        };
+        
+        // Add to vehicles array
+        this.vehicles = [...this.vehicles, vehicle];
+        
+        // Reset all fields in the Vehicles tab
+        const vehicleTab = this.template.querySelector('lightning-tab[label="Vehicles"]');
+        if (vehicleTab) {
+            const inputFields = vehicleTab.querySelectorAll('lightning-input-field');
+            inputFields.forEach(field => {
+                field.value = null;
+                field.reportValidity();
+            });
+        }
     }
 
-    validateForm() {
-        // Add validation logic here
-        return true;
+    handleDriverSubmit(event) {
+        event.preventDefault();
+        const fields = event.detail.fields;
+        
+        // Check if at least one field has a value
+        const hasValues = Object.values(fields).some(value => value !== null && value !== '');
+        
+        if (!hasValues) {
+            this.dispatchEvent(
+                new ShowToastEvent({
+                    title: 'Error',
+                    message: 'Please fill in at least one field for the driver',
+                    variant: 'error'
+                })
+            );
+            return;
+        }
+        
+        // Create a new driver object with a unique ID
+        const driver = {
+            id: `driver-${this.nextDriverId++}`,
+            ...fields
+        };
+        
+        // Add to drivers array
+        this.drivers = [...this.drivers, driver];
+        
+        // Reset all fields in the Drivers tab
+        const driverTab = this.template.querySelector('lightning-tab[label="Drivers"]');
+        if (driverTab) {
+            const inputFields = driverTab.querySelectorAll('lightning-input-field');
+            inputFields.forEach(field => {
+                field.value = null;
+                field.reportValidity();
+            });
+        }
     }
 
-    showToast(title, message, variant) {
-        const event = new ShowToastEvent({
-            title: title,
-            message: message,
-            variant: variant
-        });
-        this.dispatchEvent(event);
+    removeVehicle(event) {
+        const vehicleId = event.target.dataset.id;
+        this.vehicles = this.vehicles.filter(vehicle => vehicle.id !== vehicleId);
+    }
+
+    removeDriver(event) {
+        const driverId = event.target.dataset.id;
+        this.drivers = this.drivers.filter(driver => driver.id !== driverId);
+    }
+
+    handleSubmit(event) {
+        event.preventDefault();
+        this.isLoading = true;
+        const fields = event.detail.fields;
+        // Prepare the request object for Apex
+        const request = {
+            accountId: this.recordId,
+            updatedFields: fields,
+            newVehicles: this.vehicles
+                .filter(vehicle => !vehicle.Id)
+                .map(vehicle => {
+                    const { ...vehicleWithoutId } = vehicle;
+                    delete vehicleWithoutId.id;
+                    return vehicleWithoutId;
+                }),
+            newDrivers: this.drivers
+                .filter(driver => !driver.Id)
+                .map(driver => {
+                    const { ...driverWithoutId } = driver;
+                    delete driverWithoutId.id;
+                    return driverWithoutId;
+                }),
+            addNewPolicy: this.addNewPolicy
+        };
+        console.log('@@request: ', JSON.stringify(request));
+        updateAccount(request)
+            .then(result => {
+                let msg = `Saved! Vehicles added: ${result.vehiclesAdded}, Drivers added: ${result.driversAdded}`;
+                if (this.addNewPolicy) {
+                    msg += ', Policy added!';
+                }
+                this.dispatchEvent(
+                    new ShowToastEvent({
+                        title: 'Success',
+                        message: msg,
+                        variant: 'success'
+                    })
+                );
+                this.dispatchEvent(
+                    new CustomEvent('close')
+                );
+                this.loadRelatedRecords(); // Refresh the lists
+                this.isLoading = false;
+            })
+            .catch(error => {
+                let message = 'Unknown error';
+                // Check for DML field errors
+                if (error.body && error.body.output && error.body.output.fieldErrors) {
+                    // Collect all field error messages
+                    message = Object.values(error.body.output.fieldErrors)
+                        .map(fieldErrArr => fieldErrArr.map(e => e.message).join(', '))
+                        .join(', ');
+                } else if (error.body && error.body.message) {
+                    message = error.body.message;
+                } else if (error.message) {
+                    message = error.message;
+                }
+                this.dispatchEvent(
+                    new ShowToastEvent({
+                        title: 'Error saving details',
+                        message,
+                        variant: 'error'
+                    })
+                );
+                this.isLoading = false;
+            });
+    }
+
+    handleToggleChange(event) {
+        this.addNewPolicy = event.target.checked;
     }
 }
