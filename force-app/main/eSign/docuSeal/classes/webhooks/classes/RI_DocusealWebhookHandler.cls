@@ -1,10 +1,10 @@
 /**
  * @description       : Handler to accept the webhook calls from docusel
  * @author            : Arijeet
- * @last modified on  : 05-05-2025
+ * @last modified on  : 05-06-2025
 **/
 @SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
-@RestResource(urlMapping='/api/webhooks')
+@RestResource(urlMapping='/api/webhooks/docuseal')
 global without sharing class RI_DocusealWebhookHandler {
     private static final String SLUG_HOST = 'https://docuseal.com/s/';
     private static final String AUTH_KEY = 'Auth-Key';
