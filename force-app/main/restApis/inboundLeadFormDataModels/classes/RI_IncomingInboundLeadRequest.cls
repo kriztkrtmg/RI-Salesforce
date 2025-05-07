@@ -87,11 +87,21 @@ public without sharing class RI_IncomingInboundLeadRequest {
 		return insertedAccount;
 	}
 
-	public Account updateAccount() {
+	public Account updateLead() {
 		Account account;
 
-		if (String.isNotBlank(leadId)) {
-			account = RI_AccountHelper.getAccountByAccountId(leadId);
+		if (leadId != null) {
+			Schema.SObjectType sObjectType = ((Id) leadId).getSObjectType();
+
+			if (sObjectType.equals(Schema.Account.SObjectType)) {
+				account = RI_AccountHelper.getAccountByAccountId(leadId);
+			} else if (sObjectType.equals(VRNA__Policy__c.SObjectType)) {
+				account = RI_AccountHelper.getAccountByPolicyId(leadId);
+			} else {
+				throw new InboundLeadRequestException(
+					'Unsupported record type for leadId: ' + sObjectType.getDescribe().getName()
+				);
+			}
 		} else {
 			throw new InboundLeadRequestException(ACCOUNT_MISSING_MESSAGE);
 		}
@@ -103,6 +113,12 @@ public without sharing class RI_IncomingInboundLeadRequest {
 		if (flowType == 'AGENT_ACQUISITION') {
 			account = RI_AgentAcquisitionMapper.mapAgentAcquisitionForm(account, this);
 			if (String.isNotBlank(outreachRequestId)) {
+				updateOutreachRequest();
+			}
+			return account;
+		} else if (flowType == 'RENEWAL_PREPARATION') {
+			Risk_Profile__c riskProfile = RI_RiskProfileMapper.mapRiskProfileFromOpportunity(leadId, this);
+			if (String.isNotBlank(outreachRequestId) && riskProfile != null) {
 				updateOutreachRequest();
 			}
 			return account;
