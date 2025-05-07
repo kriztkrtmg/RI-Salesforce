@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Commodities_Hauled__c</fullName>
+    <description>Specifies the types of goods or materials regularly transported by the insured’s commercial vehicles. This information helps assess the risk profile based on the nature of the cargo (e.g., hazardous materials, perishables, electronics).</description>
+    <externalId>false</externalId>
+    <label>Commodities Hauled</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>TextArea</type>
+</CustomField>
