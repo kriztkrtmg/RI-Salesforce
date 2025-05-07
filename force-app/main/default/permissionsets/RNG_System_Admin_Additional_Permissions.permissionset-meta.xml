@@ -2532,6 +2532,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Call_Log__c.Call_Status__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Call_Log__c.Channel_Id__c</field>
         <readable>true</readable>
     </fieldPermissions>
