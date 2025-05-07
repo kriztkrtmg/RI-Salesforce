@@ -25,16 +25,10 @@ public class RI_FilteredCarrierLibraryControllerTest {
 
         // Create Carrier Attributes using utility methods
         Carrier_Attribute__c carrierAttr1 = RI_TestUtility.createCarrierAttribute(testCarrier1.Id, 'ALLSTATE', 'Personal Auto', 'TX');
-        carrierAttr1.Appointed_LOBs__c = 'Personal Auto';
-        carrierAttr1.Additional_Qualifier_c__c = 'Personal';
-        carrierAttr1.State__c = 'TX';
         carrierAttr1.Rating__c = 'Accepting';
 
 
         Carrier_Attribute__c carrierAttr2 = RI_TestUtility.createCarrierAttribute(testCarrier2.Id, 'TRAVELERS', 'Personal Auto', 'CA');
-        carrierAttr2.Appointed_LOBs__c = 'Personal Auto';
-        carrierAttr2.Additional_Qualifier_c__c = 'Personal';
-        carrierAttr2.State__c = 'CA';
         carrierAttr2.Rating__c = 'Not Accepting'; 
 
         insert new List<Carrier_Attribute__c>{carrierAttr1, carrierAttr2};
