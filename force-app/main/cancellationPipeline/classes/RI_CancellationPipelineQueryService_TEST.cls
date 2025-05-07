@@ -139,11 +139,7 @@ private class RI_CancellationPipelineQueryService_TEST {
     static void queryPoliciesWithAllFilters() {
         // First, query to verify tags on policies
         List<VRNA__Policy__c> allPolicies = [SELECT Id, Cancellation_Tag__c, VRNA__Status__c, Risk_Review_Call_Outcome_Logged__c FROM VRNA__Policy__c];
-        for(VRNA__Policy__c policy : allPolicies) {
-            System.debug('Policy ' + policy.Id + ' - Tag: ' + policy.Cancellation_Tag__c + 
-                         ', Status: ' + policy.VRNA__Status__c + 
-                         ', Call Outcome: ' + policy.Risk_Review_Call_Outcome_Logged__c);
-        }
+        
         
         // Setup - use specific tag filter
         RI_CancellationPipelineExtractorDto params = new ParamsBuilder()
@@ -159,14 +155,6 @@ private class RI_CancellationPipelineQueryService_TEST {
         Test.startTest();
         List<VRNA__Policy__c> policies = RI_CancellationPipelineQueryService.queryPolicies(params);
         Test.stopTest();
-        
-        // Debug output
-        System.debug('Policies found: ' + policies.size());
-        for(VRNA__Policy__c policy : policies) {
-            System.debug('Policy: ' + policy.Id + 
-                         ', Status: ' + policy.VRNA__Status__c + 
-                         ', Tag: ' + policy.Cancellation_Tag__c);
-        }
         
         // Check that we get a Notice Received policy
         System.assert(!policies.isEmpty(), 'Should return at least one matching policy');
@@ -204,11 +192,8 @@ private class RI_CancellationPipelineQueryService_TEST {
         // Execute
         Test.startTest();
         Integer count = RI_CancellationPipelineQueryService.countPolicies(params);
-        Test.stopTest();
-        
-        // Debug output
-        System.debug('Policies count: ' + count);
-        
+        Test.stopTest();       
+
         // Verify
         System.assert(count > 0, 'Should count at least one matching policy');
     }
@@ -240,15 +225,7 @@ private class RI_CancellationPipelineQueryService_TEST {
         List<VRNA__Policy__c> filteredPolicies = RI_CancellationPipelineQueryService.queryPolicies(params);
         Test.stopTest();
         
-        // Debug output
-        System.debug('Policies with date range filters: ' + filteredPolicies.size());
-        for(VRNA__Policy__c policy : filteredPolicies) {
-            System.debug('Policy: ' + policy.Id + 
-                        ', Effective: ' + policy.VRNA__Effective_Date__c + 
-                        ', Expiration: ' + policy.VRNA__Expiration_Date__c);
-        }
-        
-        // Verify - we should find policies that match both filters
+        // Verify 
         System.assert(!filteredPolicies.isEmpty(), 'Should return policies matching both effective and expiration date filters');
     }
 }

@@ -95,12 +95,10 @@ public class RI_CancellationPipelineUtils {
             if (String.isNotBlank(params.cancellationDateFromFilter)) {
                 Date cancellationDateFrom = Date.valueOf(params.cancellationDateFromFilter);
                 conditions += ' AND VRNA__Cancellation_Date__c >= ' + formatDateLiteral(cancellationDateFrom);
-                System.debug('cancellationDateFrom: ' + cancellationDateFrom);
             }
             if (String.isNotBlank(params.cancellationDateToFilter)) {
                 Date cancellationDateTo = Date.valueOf(params.cancellationDateToFilter);
                 conditions += ' AND VRNA__Cancellation_Date__c <= ' + formatDateLiteral(cancellationDateTo);
-                System.debug('cancellationDateTo: ' + cancellationDateTo);
             }
         } else {
             conditions += ' AND (Cancellation_Tag__c != \'Notice Received\' OR (VRNA__Cancellation_Date__c >= TODAY AND VRNA__Cancellation_Date__c <= NEXT_N_DAYS:30)) ';

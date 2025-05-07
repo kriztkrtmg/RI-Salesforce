@@ -2,7 +2,7 @@
  * @description       : Service class for policy pipeline query operations
  * @author            : Sankalpa KC
  * @group             : 
- * @last modified on  : 05-05-2025
+ * @last modified on  : 05-07-2025
  * @last modified by  : Sankalpa KC
 **/
 @SuppressWarnings('PMD.ApexSOQLInjection, PMD.ApexCRUDViolation')
@@ -25,11 +25,7 @@ public with sharing class RI_PolicyPipelineQueryService {
         // Get the limit and offset size
         Integer limitSize = params.limitSize;
         Integer offsetSize = params.offsetSize;
-        // Get the search pattern
-        String searchPattern = String.isNotBlank(params.searchTerm) ? '%' + String.escapeSingleQuotes(params.searchTerm) + '%' : '';
-        String exactSearchPattern = String.isNotBlank(params.searchTerm) ? String.escapeSingleQuotes(params.searchTerm) : '';
-        
-        // Build the base query
+
         String queryStr = 
             'SELECT ' + RI_PolicyPipelineConstants.POLICY_QUERY_FIELDS + ' ' +
             'FROM VRNA__Policy__c ' +
@@ -39,64 +35,13 @@ public with sharing class RI_PolicyPipelineQueryService {
             'AND Tag__c IN :filteredTags ' +
             'AND OwnerId = :userId';
         
-        // Add LOB filter if specified
-        if (!filteredLobs.isEmpty() && filteredLobs.size() < RI_PolicyPipelineConstants.VALID_LOBS.size()) {
-            queryStr += ' AND VRNA__Department__c IN :filteredLobs';
-        }
-        
-        // Add date range filters
-        if (String.isNotBlank(params.addedDateFromFilter)) {
-            Date addedDateFrom = Date.valueOf(params.addedDateFromFilter);
-            queryStr += ' AND CreatedDate >= :addedDateFrom';
-        }
-        
-        if (String.isNotBlank(params.addedDateToFilter)) {
-            Date addedDateTo = Date.valueOf(params.addedDateToFilter);
-            queryStr += ' AND CreatedDate <= :addedDateTo';
-        }
-        
-        if (String.isNotBlank(params.expirationDateFromFilter)) {
-            Date expirationDateFrom = Date.valueOf(params.expirationDateFromFilter);
-            queryStr += ' AND VRNA__Expiration_Date__c >= :expirationDateFrom';
-        }
-        
-        if (String.isNotBlank(params.expirationDateToFilter)) {
-            Date expirationDateTo = Date.valueOf(params.expirationDateToFilter);
-            queryStr += ' AND VRNA__Expiration_Date__c <= :expirationDateTo';
-        }
-        
-        if (String.isNotBlank(params.effectiveDateFromFilter)) {
-            Date effectiveDateFrom = Date.valueOf(params.effectiveDateFromFilter);
-            queryStr += ' AND VRNA__Effective_Date__c >= :effectiveDateFrom';
-        }
-        
-        if (String.isNotBlank(params.effectiveDateToFilter)) {
-            Date effectiveDateTo = Date.valueOf(params.effectiveDateToFilter);
-            queryStr += ' AND VRNA__Effective_Date__c <= :effectiveDateTo';
-        }
-        
-        // Add premium range filters
-        if (String.isNotBlank(params.initialPremiumMinimumFilter)) {
-            Decimal premiumMin = Decimal.valueOf(params.initialPremiumMinimumFilter);
-            queryStr += ' AND VRNA__Initial_Premium_Amount__c >= :premiumMin';
-        }
-        
-        if (String.isNotBlank(params.initialPremiumMaximumFilter)) {
-            Decimal premiumMax = Decimal.valueOf(params.initialPremiumMaximumFilter);
-            queryStr += ' AND VRNA__Initial_Premium_Amount__c <= :premiumMax';
-        }
-        
-        // Add search filter to query if search term is provided
-        if (String.isNotBlank(params.searchTerm)) {
-            queryStr += ' AND (Name LIKE :searchPattern ' +
-                'OR VRNA__Account__r.Name LIKE :searchPattern ' +
-                'OR VRNA__Account__r.VRNA__Email__c LIKE :searchPattern ' +
-                'OR VRNA__Account__r.Phone LIKE :searchPattern ' +
-                'OR Id = :exactSearchPattern ' +
-                'OR VRNA__Account__r.Id = :exactSearchPattern) ';
-        }
-        
-        // Add ordering, limit and offset
+        queryStr += RI_PolicyPipelineUtils.buildDateFilterConditions(params);
+        queryStr += RI_PolicyPipelineUtils.buildLobFilterConditions(filteredLobs);
+        queryStr += RI_PolicyPipelineUtils.buildPremiumFilterConditions(
+            params.initialPremiumMinimumFilter,
+            params.initialPremiumMaximumFilter
+        );
+        queryStr += RI_PolicyPipelineUtils.buildSearchConditions(params.searchTerm);
         queryStr += ' ORDER BY CreatedDate DESC LIMIT :limitSize OFFSET :offsetSize';
         
         // Execute the query
@@ -122,9 +67,7 @@ public with sharing class RI_PolicyPipelineQueryService {
         // Get the current user's ID
         Id userId = UserInfo.getUserId();
         // Get the search pattern
-        String searchPattern = String.isNotBlank(params.searchTerm) ? '%' + String.escapeSingleQuotes(params.searchTerm) + '%' : '';
-        String exactSearchPattern = String.isNotBlank(params.searchTerm) ? String.escapeSingleQuotes(params.searchTerm) : '';
-        // Build the query
+       
         String queryStr = 
             'SELECT COUNT() ' +
             'FROM VRNA__Policy__c ' +
@@ -134,62 +77,13 @@ public with sharing class RI_PolicyPipelineQueryService {
             'AND Tag__c IN :filteredTags ' +
             'AND OwnerId = :userId ';
         
-        // Add LOB filter if specified
-        if (!filteredLobs.isEmpty() && filteredLobs.size() < RI_PolicyPipelineConstants.VALID_LOBS.size()) {
-            queryStr += ' AND VRNA__Department__c IN :filteredLobs';
-        }
-        
-        // Add date range filters
-        if (String.isNotBlank(params.addedDateFromFilter)) {
-            Date addedDateFrom = Date.valueOf(params.addedDateFromFilter);
-            queryStr += ' AND CreatedDate >= :addedDateFrom';
-        }
-        
-        if (String.isNotBlank(params.addedDateToFilter)) {
-            Date addedDateTo = Date.valueOf(params.addedDateToFilter);
-            queryStr += ' AND CreatedDate <= :addedDateTo';
-        }
-        
-        if (String.isNotBlank(params.expirationDateFromFilter)) {
-            Date expirationDateFrom = Date.valueOf(params.expirationDateFromFilter);
-            queryStr += ' AND VRNA__Expiration_Date__c >= :expirationDateFrom';
-        }
-        
-        if (String.isNotBlank(params.expirationDateToFilter)) {
-            Date expirationDateTo = Date.valueOf(params.expirationDateToFilter);
-            queryStr += ' AND VRNA__Expiration_Date__c <= :expirationDateTo';
-        }
-        
-        if (String.isNotBlank(params.effectiveDateFromFilter)) {
-            Date effectiveDateFrom = Date.valueOf(params.effectiveDateFromFilter);
-            queryStr += ' AND VRNA__Effective_Date__c >= :effectiveDateFrom';
-        }
-        
-        if (String.isNotBlank(params.effectiveDateToFilter)) {
-            Date effectiveDateTo = Date.valueOf(params.effectiveDateToFilter);
-            queryStr += ' AND VRNA__Effective_Date__c <= :effectiveDateTo';
-        }
-        
-        // Add premium range filters
-        if (String.isNotBlank(params.initialPremiumMinimumFilter)) {
-            Decimal premiumMin = Decimal.valueOf(params.initialPremiumMinimumFilter);
-            queryStr += ' AND VRNA__Initial_Premium_Amount__c >= :premiumMin';
-        }
-        
-        if (String.isNotBlank(params.initialPremiumMaximumFilter)) {
-            Decimal premiumMax = Decimal.valueOf(params.initialPremiumMaximumFilter);
-            queryStr += ' AND VRNA__Initial_Premium_Amount__c <= :premiumMax';
-        }
-        
-        // Add search filter to query if search term is provided
-        if (String.isNotBlank(params.searchTerm)) {
-            queryStr += ' AND (Name LIKE :searchPattern ' +
-                'OR VRNA__Account__r.Name LIKE :searchPattern ' +
-                'OR VRNA__Account__r.VRNA__Email__c LIKE :searchPattern ' +
-                'OR VRNA__Account__r.Phone LIKE :searchPattern ' +
-                'OR Id = :exactSearchPattern ' +
-                'OR VRNA__Account__r.Id = :exactSearchPattern) ';
-        }
+        queryStr += RI_PolicyPipelineUtils.buildDateFilterConditions(params);
+        queryStr += RI_PolicyPipelineUtils.buildLobFilterConditions(filteredLobs);
+        queryStr += RI_PolicyPipelineUtils.buildPremiumFilterConditions(
+            params.initialPremiumMinimumFilter,
+            params.initialPremiumMaximumFilter
+        );
+        queryStr += RI_PolicyPipelineUtils.buildSearchConditions(params.searchTerm);
         
         // Execute the query
         return Database.countQuery(queryStr);
