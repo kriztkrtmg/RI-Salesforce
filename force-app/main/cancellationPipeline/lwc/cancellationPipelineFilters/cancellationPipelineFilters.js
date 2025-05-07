@@ -35,6 +35,7 @@ export default class CancellationPipelineFilters extends LightningElement {
         this.dispatchEvent(activeSectionsChangedEvent);
     }
     
+    @api
     resetLocalFilters() {
         if (this.filters) {
             this.localFilters = {
@@ -49,8 +50,11 @@ export default class CancellationPipelineFilters extends LightningElement {
                 addedDateFromFilter: this.filters.addedDateFromFilter || '',
                 addedDateToFilter: this.filters.addedDateToFilter || '',
                 initialPremiumMinimumFilter: this.filters.initialPremiumMinimumFilter || '',
-                initialPremiumMaximumFilter: this.filters.initialPremiumMaximumFilter || ''
+                initialPremiumMaximumFilter: this.filters.initialPremiumMaximumFilter || '',
+                cancellationDateFromFilter: this.filters.cancellationDateFromFilter || '',
+                cancellationDateToFilter: this.filters.cancellationDateToFilter || ''
             };
+            console.log('Local filters reset in filter component:', JSON.stringify(this.localFilters));
         }
     }
     
@@ -71,6 +75,9 @@ export default class CancellationPipelineFilters extends LightningElement {
     }
     
     handleApplyFilters() {
+        // Add console log to debug filter values
+        console.log('Applying filters:', JSON.stringify(this.localFilters));
+        
         // Dispatch a single event with all filter changes
         const filterChangeEvent = new CustomEvent('filterchange', {
             detail: this.localFilters
@@ -96,8 +103,15 @@ export default class CancellationPipelineFilters extends LightningElement {
             addedDateFromFilter: '',
             addedDateToFilter: '',
             initialPremiumMinimumFilter: '',
-            initialPremiumMaximumFilter: ''
+            initialPremiumMaximumFilter: '',
+            cancellationDateFromFilter: '',
+            cancellationDateToFilter: ''
         };
+        
+        // Log reset filter values
+        console.log('Reset filters:', JSON.stringify(this.localFilters));
+        
+        // Make sure to call handleApplyFilters to dispatch the event with reset values
         this.handleApplyFilters();
     }
 }

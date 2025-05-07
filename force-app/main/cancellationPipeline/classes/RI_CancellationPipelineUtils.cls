@@ -1,12 +1,13 @@
 /**
- * @description       : Utility class for Cancellation Pipeline operations
+ * @description       : 
  * @author            : Sankalpa KC
- * @group             :         
- * @last modified on  : 05-06-2025
+ * @group             : 
+ * @last modified on  : 05-07-2025
  * @last modified by  : Sankalpa KC
 **/
 public class RI_CancellationPipelineUtils {
-     /**
+    
+    /**
      * @description Filter values from an input array against a list of valid values
      * @param inputValues String[] Array of input values to filter
      * @param validValues List<String> List of valid values
@@ -34,6 +35,7 @@ public class RI_CancellationPipelineUtils {
         // If no filter provided, return all valid values
         return new Set<String>(validValues);
     }
+
     /**
      * @description Check if a filter is being applied (has any values)
      * @param filterValues String[] array of filter values
@@ -73,5 +75,138 @@ public class RI_CancellationPipelineUtils {
         return ordered;
     }
 
-   
-} 
+    /**
+     * @description Formats a Date value into a string literal for use in dynamic SOQL queries
+     * @param dt Date The date value to format
+     * @return String The formatted date literal, either 'NULL' if date is null or the date wrapped in single quotes
+     */
+    private static String formatDateLiteral(Date dt) {
+        return String.valueOf(dt) ;
+    }
+
+    /**
+     * @description Builds date filter conditions for the query
+     * @param params RI_CancellationPipelineExtractorDto Parameters containing date filters
+     * @return String Date filter conditions
+     */
+    public static String buildDateFilterConditions(RI_CancellationPipelineExtractorDto params) {
+        String conditions = '';
+        if (String.isNotBlank(params.cancellationDateFromFilter) || String.isNotBlank(params.cancellationDateToFilter)) {
+            if (String.isNotBlank(params.cancellationDateFromFilter)) {
+                Date cancellationDateFrom = Date.valueOf(params.cancellationDateFromFilter);
+                conditions += ' AND VRNA__Cancellation_Date__c >= ' + formatDateLiteral(cancellationDateFrom);
+                System.debug('cancellationDateFrom: ' + cancellationDateFrom);
+            }
+            if (String.isNotBlank(params.cancellationDateToFilter)) {
+                Date cancellationDateTo = Date.valueOf(params.cancellationDateToFilter);
+                conditions += ' AND VRNA__Cancellation_Date__c <= ' + formatDateLiteral(cancellationDateTo);
+                System.debug('cancellationDateTo: ' + cancellationDateTo);
+            }
+        } else {
+            conditions += ' AND (Cancellation_Tag__c != \'Notice Received\' OR (VRNA__Cancellation_Date__c >= TODAY AND VRNA__Cancellation_Date__c <= NEXT_N_DAYS:30)) ';
+        }
+        return conditions;
+    }
+
+    /**
+     * @description Builds search conditions for the query
+     * @param searchTerm String Search term to filter by
+     * @return String Search conditions
+     */
+    public static String buildSearchConditions(String searchTerm) {
+        if (String.isBlank(searchTerm)) {
+            return '';
+        }
+        
+        String searchPattern = '%' + String.escapeSingleQuotes(searchTerm) + '%';
+        String exactSearchPattern = String.escapeSingleQuotes(searchTerm);
+        String conditions = ' AND (Name LIKE \'' + searchPattern + '\' ' +
+            'OR VRNA__Account__r.Name LIKE \'' + searchPattern + '\' ' +
+            'OR VRNA__Account__r.VRNA__Email__c LIKE \'' + searchPattern + '\' ' +
+            'OR VRNA__Account__r.Phone LIKE \'' + searchPattern + '\' ';
+        // Inline Salesforce Id validation
+        if (searchTerm != null && (searchTerm.length() == 15 || searchTerm.length() == 18) && Pattern.matches('^[a-zA-Z0-9]+$', searchTerm)) {
+            conditions += 'OR Id = \'' + exactSearchPattern + '\' ' +
+                          'OR VRNA__Account__r.Id = \'' + exactSearchPattern + '\' ';
+        }
+        conditions += ') ';
+        return conditions;
+    }
+
+    /**
+     * @description Builds LOB filter conditions for the query
+     * @param filteredLobs Set<String> Filtered LOB values
+     * @return String LOB filter conditions
+     */
+    public static String buildLobFilterConditions(Set<String> filteredLobs) {
+        if (filteredLobs.isEmpty() || filteredLobs.size() >= RI_CancellationPipelineConstants.VALID_LOBS.size()) {
+            return '';
+        }
+        return ' AND VRNA__Department__c IN (\'' + String.join(new List<String>(filteredLobs), '\',\'') + '\')';
+    }
+
+    /**
+     * @description Builds premium range filter conditions for the query
+     * @param minPremium String Minimum premium value
+     * @param maxPremium String Maximum premium value
+     * @return String Premium range filter conditions
+     */
+    public static String buildPremiumFilterConditions(String minPremium, String maxPremium) {
+        String conditions = '';
+        
+        if (String.isNotBlank(minPremium)) {
+            Decimal premiumMin = Decimal.valueOf(minPremium);
+            conditions += ' AND VRNA__Initial_Premium_Amount__c >= ' + String.valueOf(premiumMin);
+        }
+        
+        if (String.isNotBlank(maxPremium)) {
+            Decimal premiumMax = Decimal.valueOf(maxPremium);
+            conditions += ' AND VRNA__Initial_Premium_Amount__c <= ' + String.valueOf(premiumMax);
+        }
+        
+        return conditions;
+    }
+
+    /**
+     * @description Builds additional date filter conditions for the query
+     * @param params RI_CancellationPipelineExtractorDto Parameters containing date filters
+     * @return String Additional date filter conditions
+     */
+    public static String buildAdditionalDateFilterConditions(RI_CancellationPipelineExtractorDto params) {
+        String conditions = '';
+        
+        if (String.isNotBlank(params.addedDateFromFilter)) {
+            String addedDateFrom = params.addedDateFromFilter + 'T00:00:00Z';
+            // CreatedDate is a DateTime field, so don't use quotes
+            conditions += ' AND CreatedDate >= ' + addedDateFrom;
+        }
+        
+        if (String.isNotBlank(params.addedDateToFilter)) {
+            String addedDateTo = params.addedDateToFilter + 'T23:59:59Z';
+            // CreatedDate is a DateTime field, so don't use quotes
+            conditions += ' AND CreatedDate <= ' + addedDateTo;
+        }
+        
+        if (String.isNotBlank(params.expirationDateFromFilter)) {
+            Date expirationDateFrom = Date.valueOf(params.expirationDateFromFilter);
+            conditions += ' AND VRNA__Expiration_Date__c >= ' + formatDateLiteral(expirationDateFrom);
+        }
+        
+        if (String.isNotBlank(params.expirationDateToFilter)) {
+            Date expirationDateTo = Date.valueOf(params.expirationDateToFilter);
+            conditions += ' AND VRNA__Expiration_Date__c <= ' + formatDateLiteral(expirationDateTo);
+        }
+        
+        if (String.isNotBlank(params.effectiveDateFromFilter)) {
+            Date effectiveDateFrom = Date.valueOf(params.effectiveDateFromFilter);
+            conditions += ' AND VRNA__Effective_Date__c >= ' + formatDateLiteral(effectiveDateFrom);
+        }
+        
+        if (String.isNotBlank(params.effectiveDateToFilter)) {
+            Date effectiveDateTo = Date.valueOf(params.effectiveDateToFilter);
+            conditions += ' AND VRNA__Effective_Date__c <= ' + formatDateLiteral(effectiveDateTo);
+        }
+        
+        return conditions;
+    }
+}
