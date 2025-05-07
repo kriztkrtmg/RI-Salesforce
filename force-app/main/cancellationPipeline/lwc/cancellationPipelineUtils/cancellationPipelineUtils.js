@@ -1,7 +1,7 @@
 export const tagColors = {
-	"Notice Received": "#3BB159",
+	"Notice Received": "#FFCC00",
 	"Engaging": "#9747FF",
-	"Saved": "#FFCC00",
+	"Saved": "#3BB159",
 	"Lost": "#FF3B30",
 	"Cancelled": "#30A2FF"
 };
