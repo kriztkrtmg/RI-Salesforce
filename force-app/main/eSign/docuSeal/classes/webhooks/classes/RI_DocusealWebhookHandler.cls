@@ -1,10 +1,10 @@
 /**
  * @description       : Handler to accept the webhook calls from docusel
  * @author            : Arijeet
- * @last modified on  : 03-24-2025
+ * @last modified on  : 05-06-2025
 **/
 @SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
-@RestResource(urlMapping='/api/webhooks')
+@RestResource(urlMapping='/api/webhooks/docuseal')
 global without sharing class RI_DocusealWebhookHandler {
     private static final String SLUG_HOST = 'https://docuseal.com/s/';
     private static final String AUTH_KEY = 'Auth-Key';
@@ -110,7 +110,10 @@ global without sharing class RI_DocusealWebhookHandler {
         'Property Appraisers Office File'=> 'PAOFFILE',
         'Permits'=> 'PERMITS',
         'Cancellation'=> 'CANCELL',
-        'AOR'=> 'AOR'
+        'AOR'=> 'AOR',
+        'Personal Property Insurance Coverage Acknowledgement'=> 'WAIVER',
+        'CL Insurance Application Review & Acknowledgement'=> 'WAIVER',
+        'Auto Policy Coverage Acknowledgement'=> 'WAIVER'
     };
 
 
@@ -215,7 +218,7 @@ global without sharing class RI_DocusealWebhookHandler {
 
         private void handleSubmissionCreated() {
             try {
-                if (!isAgencySubmission()) {return;}
+                if (!isApiSubmission()) {return;}
                 
                 for(SubmissionDetails recipient : payload.data.submitters) {
                     //Overriding the value as this is the crrect value to be used later
@@ -225,19 +228,20 @@ global without sharing class RI_DocusealWebhookHandler {
                 }
             } catch(Exception e) {
                 Logger.error('Error processing submission.created event: ' + e.getMessage());
+                Logger.saveLog();
             }
         }
 
-        private Boolean isAgencySubmission() {
+        private Boolean isApiSubmission() {
             if(Test.isRunningTest()){
                 return true;
             }
-            return (payload.data.source == 'api') && 
-                   (payload.data.template.name == 'FDD' || payload.data.template.name == 'NDA');
+            return (payload.data.source == 'api');
         }
 
         private void processRecipient(SubmissionDetails recipient) {
-            insertESignSubmissions(recipient, payload.data.template.name, true);
+            Boolean isAccount = recipient.external_id.startsWith('001');
+            insertESignSubmissions(recipient, payload.data.template.name, isAccount);
         }
 
         private void handleFormViewed() {

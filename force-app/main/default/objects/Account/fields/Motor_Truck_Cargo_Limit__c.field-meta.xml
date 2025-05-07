@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Motor_Truck_Cargo_Limit__c</fullName>
+    <description>Indicates the maximum coverage limit for goods or cargo being transported by the insured. This limit defines the insurer’s liability in case of cargo loss or damage due to events like theft, fire, collision, or accident during transit.</description>
+    <externalId>false</externalId>
+    <label>Motor Truck Cargo Limit</label>
+    <precision>15</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Currency</type>
+</CustomField>
