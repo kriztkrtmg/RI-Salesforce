@@ -5,8 +5,11 @@
         <description>Check Issuing carrier is Orion or Other</description>
         <name>Check_issuing_carrier</name>
         <label>Check issuing carrier</label>
-        <locationX>578</locationX>
+        <locationX>644</locationX>
         <locationY>252</locationY>
+        <defaultConnector>
+            <targetReference>Send_Email_or_SMS_except_Orion</targetReference>
+        </defaultConnector>
         <defaultConnectorLabel>Other</defaultConnectorLabel>
         <rules>
             <name>Orion_180</name>
@@ -36,6 +39,35 @@
                 <targetReference>Should_send_Email_or_SMS</targetReference>
             </connector>
             <label>Orion 180</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Send_Email_or_SMS_except_Orion</name>
+        <label>Send Email or SMS except Orion</label>
+        <locationX>974</locationX>
+        <locationY>360</locationY>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Email_Except_Orion</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Days_Effective__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <numberValue>7.0</numberValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Post_Bind_Inspection_Required__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Yes</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Assign_Email_to_be_Sent_except_Orion</targetReference>
+            </connector>
+            <label>Email</label>
         </rules>
     </decisions>
     <decisions>
@@ -131,6 +163,22 @@
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <recordUpdates>
+        <name>Assign_Email_to_be_Sent_except_Orion</name>
+        <label>Assign Email to be Sent except Orion</label>
+        <locationX>842</locationX>
+        <locationY>468</locationY>
+        <connector>
+            <targetReference>Send_Email_SMS</targetReference>
+        </connector>
+        <inputAssignments>
+            <field>Email_To_Be_Sent__c</field>
+            <value>
+                <stringValue>Inspection_Email_Except_Orion</stringValue>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+    <recordUpdates>
         <name>Assign_SMS_to_be_sent</name>
         <label>Assign SMS and Email to sent</label>
         <locationX>314</locationX>
@@ -153,7 +201,7 @@
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
-        <locationX>452</locationX>
+        <locationX>518</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Check_issuing_carrier</targetReference>
@@ -240,7 +288,7 @@
         <schedule>
             <frequency>Daily</frequency>
             <startDate>2025-04-28</startDate>
-            <startTime>00:00:00.000Z</startTime>
+            <startTime>12:00:00.000Z</startTime>
         </schedule>
         <triggerType>Scheduled</triggerType>
     </start>
@@ -248,8 +296,8 @@
     <subflows>
         <name>Send_Email_SMS</name>
         <label>Send Email/SMS</label>
-        <locationX>314</locationX>
-        <locationY>660</locationY>
+        <locationX>644</locationX>
+        <locationY>744</locationY>
         <flowName>Email_SMS_Automation_Send_Email_and_SMS_Subflow</flowName>
         <inputAssignments>
             <name>ccEmailAddress</name>
