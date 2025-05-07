@@ -101,6 +101,7 @@ export default class RiSubmissionHistoryViewer extends LightningElement {
         if (submission.Declined_At__c) return submission.Declined_At__c;
         if (submission.Completed_At__c) return submission.Completed_At__c;
         if (submission.Opened_At__c) return submission.Opened_At__c;
+        if (submission.Status__c === 'Awaiting') return submission.CreatedDate;
         return submission.Sent_At__c;
     }
 
