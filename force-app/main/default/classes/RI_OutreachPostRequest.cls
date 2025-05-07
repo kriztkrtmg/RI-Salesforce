@@ -1,5 +1,5 @@
 @SuppressWarnings('PMD.ExcessivePublicCount')
-public class RI_OutreachPostRequest {
+public with sharing class RI_OutreachPostRequest {
 	public Agent agent;
 	public ContactInfo contact;
 	public String type;
