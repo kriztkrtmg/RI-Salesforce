@@ -2,7 +2,7 @@
   @description       : 
   @author            : Sumee
   @group             : 
-  @last modified on  : 04-30-2025
+  @last modified on  : 05-07-2025
   @last modified by  : Sumee
 -->
 <template>
@@ -10,14 +10,13 @@
   <template if:true={showHeaderInfo}>
 
     <div class="carrier-available-info">
-      <div class="carrier-info-container">
+      <div class="carrier-info-container" onclick={handleToggleIcon}>
         <span>
           <strong>{carrierData.length} more carriers available on the Carrier Library</strong> – Click here to explore carriers available in Renegade to write this business!
         </span>
         <lightning-button-icon
             icon-name={toggleIconClass}
             alternative-text="Toggle"
-            onclick={handleToggleIcon}
             class="toggle-icon-button">
         </lightning-button-icon>
       </div>

@@ -2,7 +2,7 @@
  * @description       : 
  * @author            : Sumee
  * @group             : 
- * @last modified on  : 04-30-2025
+ * @last modified on  : 05-07-2025
  * @last modified by  : Sumee
 **/
 @SuppressWarnings('PMD.ExcessiveParameterList, VariableNamingConventions')
@@ -797,22 +797,6 @@ public class RI_TestUtility {
 		carrierAttribute.Rater_Available__c = true;
 		carrierAttribute.Additional_Qualifier_c__c = 'Personal';
 		return carrierAttribute;
-	}
-
-	@TestVisible
-	public static Carrier_Attribute__c createBasicCarrierAttribute(
-    	Id accountId,
-    	String lob,
-    	String department,
-    	String state
-	) {
-    	Carrier_Attribute__c carrierAttribute = new Carrier_Attribute__c();
-    	carrierAttribute.Carrier__c = accountId;
-    	carrierAttribute.Appointed_LOBs__c = lob;
-    	carrierAttribute.Additional_Qualifier_c__c = department;
-    	carrierAttribute.State__c = state;
-    	carrierAttribute.Rater_Available__c = true;
-    	return carrierAttribute;
 	}
 
 	@TestVisible
