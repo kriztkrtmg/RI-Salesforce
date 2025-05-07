@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Driving_frequency_change__c</fullName>
+    <description>Do you drive more or less than before?</description>
+    <externalId>false</externalId>
+    <label>Driving frequency change</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>More</fullName>
+                <default>false</default>
+                <label>More</label>
+            </value>
+            <value>
+                <fullName>Less</fullName>
+                <default>false</default>
+                <label>Less</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
