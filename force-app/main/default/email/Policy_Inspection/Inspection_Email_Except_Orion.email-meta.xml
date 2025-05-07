@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>59.0</apiVersion>
+    <available>true</available>
+    <description>Automated email template sent to home insurance policyholders (excluding Orion) notifying them of a scheduled property inspection with carrier and contact details.</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>Inspection Email Except Orion</name>
+    <style>none</style>
+    <subject>Important: Upcoming Home Insurance Property Inspection</subject>
+    <type>visualforce</type>
+    <uiType>Aloha</uiType>
+</EmailTemplate>
