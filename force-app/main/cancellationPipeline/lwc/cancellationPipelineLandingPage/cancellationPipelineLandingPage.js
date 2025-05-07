@@ -90,11 +90,9 @@ export default class CancellationPipelineLandingPage extends LightningElement {
                 initialPremiumMinimumFilter: this.filters.initialPremiumMinimumFilter,
                 initialPremiumMaximumFilter: this.filters.initialPremiumMaximumFilter
             };
-            console.log('countParams', JSON.stringify(countParams));
             const count = await getCancellationPipelineCount({
                 params: countParams
             });
-            console.log('count', count);
             this.totalRecords = count;
             this.totalPages = Math.ceil(count / this.pageSize);
         } catch(err) {
@@ -124,9 +122,7 @@ export default class CancellationPipelineLandingPage extends LightningElement {
                 initialPremiumMinimumFilter: this.filters.initialPremiumMinimumFilter,
                 initialPremiumMaximumFilter: this.filters.initialPremiumMaximumFilter
             };
-            console.log('params', JSON.stringify(params));
             const data = await getCancellationPipelineData({params: params});
-            console.log('data', data);
             this.policies = data.map(policy => {
                 return {
                     ...policy,
@@ -181,17 +177,7 @@ export default class CancellationPipelineLandingPage extends LightningElement {
             cancellationDateFromFilter: '',
             cancellationDateToFilter: ''
         };
-        
-        console.log('Filters reset in parent component:', JSON.stringify(this.filters));
-        
-        // Force filter component to refresh if modal is open
-        if (this.isModalOpen) {
-            const filterComponent = this.template.querySelector('c-cancellation-pipeline-filters');
-            if (filterComponent) {
-                filterComponent.resetLocalFilters();
-            }
-        }
-        
+                
         this.pageNumber = 1; // Reset to first page when filter changes
         await this.init(); // Reload data with new filter
     }
@@ -202,9 +188,7 @@ export default class CancellationPipelineLandingPage extends LightningElement {
      * @param {CustomEvent} event - Search event with searchTerm
      */
     async handleSearch(event) {
-        console.log('Search event received:', JSON.stringify(event.detail));
         this.filters.searchTerm = event.detail.searchTerm;
-        console.log('searchTerm set to:', this.filters.searchTerm);
         this.pageNumber = 1; // Reset to first page when search changes
         await this.init(); // Reload data with new filter
     }
@@ -214,7 +198,6 @@ export default class CancellationPipelineLandingPage extends LightningElement {
     }
 
     handleCloseModal() {
-        console.log('handleCloseModal called');
         this.isModalOpen = false;
     }
 

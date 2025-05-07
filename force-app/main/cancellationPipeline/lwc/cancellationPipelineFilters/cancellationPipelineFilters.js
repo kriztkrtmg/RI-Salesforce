@@ -54,7 +54,6 @@ export default class CancellationPipelineFilters extends LightningElement {
                 cancellationDateFromFilter: this.filters.cancellationDateFromFilter || '',
                 cancellationDateToFilter: this.filters.cancellationDateToFilter || ''
             };
-            console.log('Local filters reset in filter component:', JSON.stringify(this.localFilters));
         }
     }
     
@@ -74,10 +73,7 @@ export default class CancellationPipelineFilters extends LightningElement {
         }
     }
     
-    handleApplyFilters() {
-        // Add console log to debug filter values
-        console.log('Applying filters:', JSON.stringify(this.localFilters));
-        
+    handleApplyFilters() {        
         // Dispatch a single event with all filter changes
         const filterChangeEvent = new CustomEvent('filterchange', {
             detail: this.localFilters
@@ -106,12 +102,7 @@ export default class CancellationPipelineFilters extends LightningElement {
             initialPremiumMaximumFilter: '',
             cancellationDateFromFilter: '',
             cancellationDateToFilter: ''
-        };
-        
-        // Log reset filter values
-        console.log('Reset filters:', JSON.stringify(this.localFilters));
-        
-        // Make sure to call handleApplyFilters to dispatch the event with reset values
+        };        
         this.handleApplyFilters();
     }
 }
