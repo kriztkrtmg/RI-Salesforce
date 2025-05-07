@@ -6,6 +6,7 @@ import getCarrierAttribute from '@salesforce/apex/RI_RNQ_Controller.getCarrierAt
 import getLobFromPolicyType from '@salesforce/apex/RI_RNQ_Controller.getLobFromPolicyType';
 import createQuoteRequestRecord from '@salesforce/apex/RI_RNQ_Controller.createQuoteRequestRecord';
 import getCarriersForStateAndLOB from '@salesforce/apex/RI_RNQ_Controller.getCarriersForStateAndLOB';
+import hasBackOfficePermission from '@salesforce/apex/RI_RNQ_Controller.hasBackOfficePermission';
 
 const QUICK_QUOTE_INFO = 'Default values (e.g., coverage limits, deductibles) are used for a faster quote. Turn it off to customize fields for a more accurate, personalized quote.';
 
@@ -31,6 +32,7 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
     @track validCarriers = []; // This is quotingCarrierList filtered with carrier Attributes records
     @track selectedCarrierCodes = []; // Stores list of carrierCodes
     @track confirmEffectiveDate = false;
+    @track hideAppointment = true; // Default to true (hide column) until we know for sure
 
     quotingState; //Policy Risk State - VRNA__Policy_Issuing_State_picklist__c
     policyType; // VRNA__Policy_Type__c
@@ -55,6 +57,16 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
 
         } else if (error) {
             console.error('Error loading policy record.', error);
+        }
+    }
+
+    @wire(hasBackOfficePermission)
+    wiredBackOfficePermission({ error, data }) {
+        // Only update if we have a definitive value
+        if (data !== undefined) {
+            this.hideAppointment = data;
+        } else if (error) {
+            this.hideAppointment = false;
         }
     }
 
@@ -279,18 +291,35 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
         // Check carrierSelector class in html to get providerOptions (carriers)
         const providerOptions = this.template.querySelector('.carrierSelector').providerOptions;
         let credentialsSet = true;
+        let appointmentRequestSet = true;
         providerOptions.forEach(provider => {
-            if(this.selectedCarrierCodes.includes(provider.carrierCode) && provider.setlogin){
-                // setLogin = true means there is no login information yet
-                credentialsSet = false;
-            }
+            if(this.selectedCarrierCodes.includes(provider.carrierCode)){
+                if(provider.setlogin){
+                    credentialsSet = false;
+                }
+                if(provider.appointmentStatus && provider.appointmentStatus !== 'Appointed'){
+                    appointmentRequestSet = false;
+                }
+            };
         });
+         // If any one of selected carriers doesn't have carrier appointment
+        if(!appointmentRequestSet){
+            this.dispatchEvent(
+                new ShowToastEvent({
+                    title: "Carrier Appointment Required",
+                    message: "Carrier appointment is required for all the selected carriers.",
+                    variant: "warning",
+                    mode: "dismissable"
+                })
+            );
+            return false;
+        }
         // If any one of selected carriers doesn't have credentials set
         if(!credentialsSet){
             this.dispatchEvent(
                 new ShowToastEvent({
                     title: "Set Credentials",
-                    message: "Please set login credentials for all the Selected Carriers",
+                    message: "Please set login credentials for all the selected carriers.",
                     variant: "warning",
                     mode: "dismissable"
                 })
