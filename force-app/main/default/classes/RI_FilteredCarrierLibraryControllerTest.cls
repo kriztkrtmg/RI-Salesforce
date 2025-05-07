@@ -50,7 +50,7 @@ public class RI_FilteredCarrierLibraryControllerTest {
 			'TX',
 			'Personal Auto',
 			'Personal',
-			false
+			'No'
 		);
 		Test.stopTest();
 
@@ -72,7 +72,7 @@ public class RI_FilteredCarrierLibraryControllerTest {
 			'NY',
 			'Life',
 			'Health',
-			false
+			'No'
 		);
 		Test.stopTest();
 
@@ -86,7 +86,7 @@ public class RI_FilteredCarrierLibraryControllerTest {
 			null,
 			null,
 			null,
-			false
+			null
 		);
 		Test.stopTest();
 
