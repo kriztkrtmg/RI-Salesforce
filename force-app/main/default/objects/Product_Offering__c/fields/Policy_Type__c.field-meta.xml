@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Policy_Type__c</fullName>
     <externalId>false</externalId>
@@ -24,6 +24,41 @@
                 <fullName>Flood</fullName>
                 <default>false</default>
                 <label>Flood</label>
+            </value>
+            <value>
+                <fullName>Earthquake</fullName>
+                <default>false</default>
+                <label>Earthquake</label>
+            </value>
+            <value>
+                <fullName>Pet</fullName>
+                <default>false</default>
+                <label>Pet</label>
+            </value>
+            <value>
+                <fullName>Worker’s Compensation</fullName>
+                <default>false</default>
+                <label>Worker’s Compensation</label>
+            </value>
+            <value>
+                <fullName>Cyber</fullName>
+                <default>false</default>
+                <label>Cyber</label>
+            </value>
+            <value>
+                <fullName>Commercial Auto</fullName>
+                <default>false</default>
+                <label>Commercial Auto</label>
+            </value>
+            <value>
+                <fullName>Property and Business Interruption</fullName>
+                <default>false</default>
+                <label>Property and Business Interruption</label>
+            </value>
+            <value>
+                <fullName>Umbrella</fullName>
+                <default>false</default>
+                <label>Umbrella</label>
             </value>
         </valueSetDefinition>
     </valueSet>
