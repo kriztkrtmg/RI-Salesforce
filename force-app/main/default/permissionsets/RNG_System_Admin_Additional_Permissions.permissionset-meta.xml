@@ -4817,6 +4817,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Task.Preferred_Contact_Date__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Task.Received_Non_Renewal_on_Current_Term__c</field>
         <readable>true</readable>
     </fieldPermissions>

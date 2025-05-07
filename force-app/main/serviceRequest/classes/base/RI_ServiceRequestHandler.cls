@@ -145,6 +145,10 @@
         newTask.ActivityDate = Date.today().addDays(assignmentInfo.slaHours / 24);
         newTask.OwnerId = ownerId;
 
+        if (requestDto.preferredContactDate != null) {
+            newTask.Preferred_Contact_Date__c = requestDto.preferredContactDate;
+        }
+
         return newTask;
     }
 
