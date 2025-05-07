@@ -23,7 +23,7 @@ const COLUMNS = [
     { label: 'Status', fieldName: 'VRNA__Status__c', type: 'text' },
     { 
         label: 'Issuing Carrier', 
-        fieldName: 'VRNA__Issuing_Carrier__c',
+        fieldName: 'issuingCarrier',
         type: 'text'
     },
     { label: 'Premium', fieldName: 'VRNA__Initial_Premium_Amount__c', type: 'currency', cellAttributes:{
@@ -32,17 +32,17 @@ const COLUMNS = [
     { label: 'Policy Number', fieldName: 'VRNA__Policy_Number__c', type: 'text' },
     { 
         label: 'Renewal Shell', 
-        fieldName: 'Superseded_By_Deep_Link__c', 
-        type: 'renewalShellLink',
-        typeAttributes: { label: { fieldName: 'Superseded_By_Deep_Link__c' }, target: '_blank' }
+        fieldName: 'renewalShellLink', 
+        type: 'url',
+        typeAttributes: { label: 'View' , target: '_blank'  }
     },
-    { label: 'Renewal Premium', fieldName: 'VRNA__Superseded_By__r.VRNA__Initial_Premium_Amount__c', type: 'currency', cellAttributes:{
+    { label: 'Renewal Premium', fieldName: 'supersededByPremium', type: 'currency', cellAttributes:{
         alignment:'left'
     } },
-    { label: 'Renewal Shell Status', fieldName: 'VRNA__Superseded_By__r.VRNA__Status__c', type: 'Picklist' },
+    { label: 'Renewal Shell Status', fieldName: 'supersededByStatus', type: 'Picklist' },
     { label: 'Email', fieldName: 'email', type:'email' },
     { label: 'Phone', fieldName: 'phone', type:'phone' },
-    { label: 'Expiration Date', fieldName: 'VRNA__Expiration_Date__c', type: 'date' }
+    { label: 'Expiration Date', fieldName: 'expirationDate', type: 'date' }
 ];
 
 export default class PolicyPipelineTable extends LightningElement {

@@ -89,10 +89,13 @@ export default class RenewalPipelineLandingPage extends LightningElement {
                 ...policy,
                 email: policy.VRNA__Account__r?.VRNA__Email__c,
                 phone: policy.VRNA__Account__r?.Phone,
-                accountLink: `/lightning/r/Account/${policy.VRNA__Account__r?.Id}/view`,
-                accountName: policy.VRNA__Account__r?.Name,
+                expirationDate: policy.VRNA__Expiration_Date__c,
+                issuingCarrier: policy.VRNA__Issuing_Carrier__r.Name,
                 policyLink: `/lightning/r/VRNA__Policy__c/${policy.Id}/view`,
-                tag: policy.Renewal_Tag__c
+                renewalShellLink: policy.Superseded_By_Deep_Link__c,
+                tag: policy.Renewal_Tag__c,
+                supersededByStatus: policy.VRNA__Superseded_By__r && policy.VRNA__Superseded_By__r.VRNA__Status__c ? policy.VRNA__Superseded_By__r.VRNA__Status__c : '',
+                supersededByPremium: policy.VRNA__Superseded_By__r && policy.VRNA__Superseded_By__r.VRNA__Initial_Premium_Amount__c ? policy.VRNA__Superseded_By__r.VRNA__Initial_Premium_Amount__c : ''
             }));
         } catch (err) {
             console.error('Error loading data:', err);
