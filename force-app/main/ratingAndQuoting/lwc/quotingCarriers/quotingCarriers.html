@@ -1,7 +1,7 @@
 <template>
   <!-- showHeaderInfo will be true only if we have carriers available for rater -->
   <template if:true={showHeaderInfo}>
-    <div class="carrier-available-info">
+    <div class="carrier-available-info" onclick={handleToggleIcon}>
       <div>
         <strong>{validCarriers.length} carriers Available on the Rater</strong> - Start Quoting!
       </div>
@@ -9,7 +9,6 @@
         <lightning-button-icon
           icon-name={toggleIconClass}
           alternative-text="toggle"
-          onclick={handleToggleIcon}
           class="toggle-icon-button">
         </lightning-button-icon>
       </div>
@@ -36,6 +35,10 @@
     <div>
       <c-quoting-carrier-selection-controller
         class="carrierSelector"
+        policy-type={policyType}
+        policy-id={policyId}
+        quoting-state={quotingState}
+        hide-appointment={hideAppointment}
         provider-options={validCarriers}
         selected-providers={selectedCarrierCodes}
         onselected={handleCarrierSelection}>

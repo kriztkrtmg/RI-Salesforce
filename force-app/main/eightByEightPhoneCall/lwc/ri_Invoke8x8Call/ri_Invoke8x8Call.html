@@ -1,47 +1,100 @@
 <template>
-    <lightning-card title="Call Insured" icon-name="standard:voice_call">
-        <div class="slds-m-around_medium">
-            <template if:true={isLoading}>
-                <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
-            </template>
+	<lightning-card title="Call Insured" icon-name="standard:voice_call">
+		<!-- Card Actions -->
+		<div slot="actions">
+			<lightning-button-icon icon-name="utility:refresh" variant="border-filled" alternative-text="Refresh"
+				title="Refresh" onclick={handleRefresh} disabled={isLoading}>
+			</lightning-button-icon>
+		</div>
 
-            <template if:false={showConfirmation}>
-                <template if:true={phoneAvailable}>
-                    <p class="slds-m-bottom_medium">
-                        Click here to connect via phone with
-                        <strong> {accountName}</strong>.
-                    </p>
-                    <lightning-button variant="brand" label="Initiate Call To Insured" icon-name="utility:outbound_call"
-                        title="Initiate Call To Insured" onclick={handleCallClick} class="slds-m-top_small">
-                    </lightning-button>
-                </template>
-                <template if:false={phoneAvailable}>
-                    <div class="slds-text-color_error">
-                        <p>Unable to initiate call. No valid phone number is available for this account.</p>
-                    </div>
-                </template>
-            </template>
+		<!-- Spinner -->
+		<template if:true={isLoading}>
+			<div class="slds-is-relative">
+				<lightning-spinner alternative-text="Loading" size="medium" variant="brand"></lightning-spinner>
+			</div>
+		</template>
 
-            <template if:true={showConfirmation}>
-                <div class="slds-box slds-theme_default">
-                    <p class="slds-text-heading_small slds-m-bottom_medium">Confirm Call</p>
-                    <lightning-combobox name="callPurpose" label="Call Purpose" value={callPurpose}
-                        placeholder="Select Call Purpose" options={callPurposeOptions}
-                        onchange={handleCallPurposeChange} class="slds-m-top_medium">
-                    </lightning-combobox>
-                    <br />
-                    <p>Are you sure you want to initiate a call to {accountName}?</p>
+		<!-- Main Content -->
+		<div class="slds-m-around_medium">
+			<!-- Supported Record -->
+			<template if:true={isValidForCall}>
+				<!-- Call Panel -->
+				<template if:false={showConfirmation}>
+					<template if:true={phoneAvailable}>
+						<div class="slds-grid slds-grid_vertical">
+							<div class="slds-m-bottom_medium">
+								<p>Click below to connect via phone with insured:</p>
 
-                    <div class="slds-grid slds-grid_align-end slds-m-top_medium">
-                        <lightning-button variant="neutral" label="Cancel" title="Cancel" onclick={handleCancel}
-                            class="slds-m-right_x-small">
-                        </lightning-button>
-                        <lightning-button variant="brand" label="Confirm Call" title="Confirm Call"
-                            onclick={handleConfirm}>
-                        </lightning-button>
-                    </div>
-                </div>
-            </template>
-        </div>
-    </lightning-card>
+								<p class="slds-text-body_small slds-m-top_x-small">
+									<lightning-icon icon-name="standard:avatar" size="xx-small"
+										class="slds-m-right_xx-small">
+									</lightning-icon>
+									Account: <strong>{accountName}</strong>
+								</p>
+
+								<p class="slds-text-body_small slds-m-top_x-small">
+									<lightning-icon icon-name="standard:call" size="xx-small"
+										class="slds-m-right_xx-small">
+									</lightning-icon>
+									Phone: <strong>{formattedPhoneNumber}</strong>
+								</p>
+							</div>
+
+							<div class="slds-align_absolute-left">
+								<lightning-button variant="brand" label="Initiate Call To Insured"
+									icon-name="utility:outbound_call" title="Initiate Call To Insured"
+									onclick={handleCallClick} class="slds-m-top_small"
+									aria-label="Initiate phone call to {accountName}">
+								</lightning-button>
+							</div>
+						</div>
+					</template>
+
+					<!-- No Phone Available -->
+					<template if:false={phoneAvailable}>
+						<div class="slds-text-color_error">
+							<p>Unable to initiate call. No valid phone number is available for this account.</p>
+						</div>
+					</template>
+				</template>
+
+				<!-- Call Confirmation -->
+				<template if:true={showConfirmation}>
+					<div class="slds-box slds-theme_default">
+						<p class="slds-text-heading_small slds-m-bottom_medium">Confirm Call</p>
+
+						<lightning-combobox name="callPurpose" label="Call Purpose" value={callPurpose}
+							placeholder="Select Call Purpose" options={callPurposeOptions}
+							onchange={handleCallPurposeChange} class="slds-m-top_medium">
+						</lightning-combobox>
+
+						<p class="slds-m-top_medium">
+							Are you sure you want to initiate a call to <strong> {accountName}</strong>?
+						</p>
+
+						<div class="slds-grid slds-grid_align-end slds-m-top_medium">
+							<lightning-button variant="neutral" label="Cancel" title="Cancel" onclick={handleCancel}
+								class="slds-m-right_x-small">
+							</lightning-button>
+
+							<lightning-button variant="brand" label="Confirm Call" title="Confirm Call"
+								onclick={handleConfirm}>
+							</lightning-button>
+						</div>
+					</div>
+				</template>
+			</template>
+
+			<!-- Unsupported Record -->
+			<template if:false={isValidForCall}>
+				<div class="slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_warning" role="alert">
+					<span class="slds-assistive-text">Warning</span>
+					<lightning-icon icon-name="utility:warning" alternative-text="Warning" size="small"
+						class="slds-m-right_x-small">
+					</lightning-icon>
+					<h2>Call Insured functionality is not available for this record type.</h2>
+				</div>
+			</template>
+		</div>
+	</lightning-card>
 </template>

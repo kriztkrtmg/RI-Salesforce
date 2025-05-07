@@ -1,5 +1,4 @@
 public without sharing class RI_RNQ_Controller {
-	
 	@AuraEnabled(cacheable=true)
 	public static String getLobFromPolicyType(String policyType) {
 		return RI_RNQ_Config.POLICY_TYPE_LOB_MAPPING.get(policyType);
@@ -12,7 +11,6 @@ public without sharing class RI_RNQ_Controller {
 	 */
 	@AuraEnabled
 	public static List<RI_CarrierWrapper> getCarriersForStateAndLOB(String lobType, String stateCode) {
-
 		List<RI_LOBCarrier> lobCarriers = RI_RNQ_Service.getLOBCarriers(lobType, stateCode);
 		List<RI_CarrierWrapper> allCarriers = RI_LOBCarrier.convertToCarrierWrapper(lobCarriers);
 
@@ -34,7 +32,6 @@ public without sharing class RI_RNQ_Controller {
 	// Method that returns Carrier_Attribute__c records based on filterSet
 	@AuraEnabled
 	public static List<Carrier_Attribute__c> getCarrierAttribute(RI_RNQ_CarrierAttributeDto filterSet) {
-		
 		// Generic base query
 		String baseQuery = RI_RNQ_QueryHelper.getCarrierAttributeBaseQuery();
 
@@ -50,10 +47,10 @@ public without sharing class RI_RNQ_Controller {
 	@AuraEnabled
 	public static void savePolicyEffectiveDate(Id policyId, Date effectiveDate) {
 		try {
-            VRNA__Policy__c updatePolicy = new VRNA__Policy__c(Id = policyId, VRNA__Effective_Date__c = effectiveDate);
+			VRNA__Policy__c updatePolicy = new VRNA__Policy__c(Id = policyId, VRNA__Effective_Date__c = effectiveDate);
 			update updatePolicy;
 		} catch (Exception e) {
-            throw new AuraHandledException('Failed to update the policy effective date.');
+			throw new AuraHandledException('Failed to update the policy effective date.');
 		}
 	}
 
@@ -65,11 +62,110 @@ public without sharing class RI_RNQ_Controller {
 	@AuraEnabled
 	public static Id createQuoteRequestRecord(RI_RNQ_QuoteRequestDto requestData, string accountId) {
 		try {
-            Quote_Request__c quoteRequest = RI_RNQ_Service.quoteRequestRecordBuilder(requestData, accountId);
+			Quote_Request__c quoteRequest = RI_RNQ_Service.quoteRequestRecordBuilder(requestData, accountId);
 			insert quoteRequest;
-            return quoteRequest.Id;
+			return quoteRequest.Id;
 		} catch (DMLException dmle) {
-            throw new AuraHandledException('Failed to create quote request. Please try again later.');
+			throw new AuraHandledException('Failed to create quote request. Please try again later.');
+		}
+	}
+
+	/**
+	 * Returns true if the current user has the RNG_Back_Office_Permission permission set
+	 */
+	@AuraEnabled(cacheable=true)
+	public static Boolean hasBackOfficePermission() {
+		Id permissionSetId = RI_RNQ_QueryHelper.getPermissionSetId('RNG_Back_Office_Permission');
+		if (permissionSetId == null) {
+			return false;
+		}
+		List<PermissionSetAssignment> permissionSetAssignment = RI_RNQ_QueryHelper.getPermissionSetAssignment(UserInfo.getUserId(), permissionSetId);
+		return !permissionSetAssignment.isEmpty();
+	}
+
+	/**
+	 * Method to get carrier appointment statuses
+	 * @param carrierAccountIds - List of carrier account ids
+	 * @param policyType - Policy type
+	 * @param quotingState - Risk state
+	 * @return List of RI_RNQ_AppointmentRequestDto (holds logic to request appointment or not)
+	 */
+	@AuraEnabled
+	public static List<RI_RNQ_AppointmentRequestDto> getCarrierAppointmentRequests(
+		List<String> carrierAccountIds,
+		String policyType,
+		String quotingState
+	) {
+		// Get the Employee Account Id for the logged-in user
+		Id employeeAccountId = RI_RNQ_QueryHelper.getEmployeeAccountIdOfUser(UserInfo.getUserId());
+
+		if (employeeAccountId == null) {
+			return new List<RI_RNQ_AppointmentRequestDto>();
+		}
+
+		Map<String, String> carrierStatusMap = new Map<String, String>();
+		Map<String, Boolean> carrierSetRequestMap = new Map<String, Boolean>();
+
+		// Set default values for all carriers upfront
+		for (String carrierId : carrierAccountIds) {
+			carrierStatusMap.put(carrierId, 'Request Now');
+			carrierSetRequestMap.put(carrierId, true);
+		}
+
+		List<Request__c> requests = RI_RNQ_QueryHelper.getAppointmentRequests(
+			carrierAccountIds,
+			policyType,
+			quotingState,
+			employeeAccountId
+		);
+
+		// Loop through requests to determine status
+		for (Request__c req : requests) {
+			String carrierId = req.Carrier_Name__c;
+			
+			// If carrier already has 'Appointed' status, skip further processing for this carrier
+			if (carrierStatusMap.get(carrierId) == 'Appointed') {
+				carrierSetRequestMap.put(carrierId, false);
+				continue;
+			}
+
+			String mappedStatus = RI_RNQ_Config.APPOINTMENT_STATUS_MAPPING.get(req.Carrier_Appointment_Status__c);
+			if (mappedStatus == 'Appointed') {
+				carrierStatusMap.put(carrierId, 'Appointed');
+				carrierSetRequestMap.put(carrierId, false);
+			}
+			else if (mappedStatus == 'In Progress' && carrierStatusMap.get(carrierId) != 'Appointed') {
+				carrierStatusMap.put(carrierId, 'In Progress');
+				carrierSetRequestMap.put(carrierId, false);
+			}
+		}
+
+		// Create DTOs from the processed data
+		List<RI_RNQ_AppointmentRequestDto> result = new List<RI_RNQ_AppointmentRequestDto>();
+		for (String carrierId : carrierAccountIds) {
+			RI_RNQ_AppointmentRequestDto dto = new RI_RNQ_AppointmentRequestDto();
+			dto.carrierAccountId = carrierId;
+			dto.appointmentStatus = carrierStatusMap.get(carrierId);
+			dto.setRequest = carrierSetRequestMap.get(carrierId);
+			result.add(dto);
+		}
+
+		return result;
+	}
+
+	/**
+	 * Method to create appointment request record
+	 * @param requestData - Request data (RI_RNQ_RequestObjectDto)
+	 * @return Id of created appointment request record (Request__c)
+	 */
+	@AuraEnabled
+	public static Id createAppointmentRequestRecord(RI_RNQ_RequestObjectDto requestData) {
+		try {
+			Request__c appointmentRequest = RI_RNQ_Service.appointmentRequestRecordBuilder(requestData);
+			insert appointmentRequest;
+			return appointmentRequest.Id;
+		} catch (DMLException dmle) {
+			throw new AuraHandledException('Failed to create appointment request. Please try again later.');
 		}
 	}
 }

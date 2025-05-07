@@ -2,10 +2,12 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Trailer_Interchange_Limit__c</fullName>
     <description>Defines the coverage limit for trailers owned by others but in the insured’s possession under a trailer interchange agreement. This coverage protects against physical damage to non-owned trailers while they are being used in the course of the insured’s trucking operations.</description>
-    <defaultValue>false</defaultValue>
+    <defaultValue>0</defaultValue>
     <externalId>false</externalId>
     <label>Trailer Interchange Limit</label>
+    <precision>15</precision>
+    <required>false</required>
+    <scale>0</scale>
     <trackHistory>false</trackHistory>
-    <trackTrending>false</trackTrending>
-    <type>Checkbox</type>
+    <type>Currency</type>
 </CustomField>

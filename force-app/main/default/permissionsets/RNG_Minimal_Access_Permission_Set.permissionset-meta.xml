@@ -241,6 +241,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_FilteredCarrierLibraryController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_GoalSettingHelper</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -1411,6 +1415,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.Branch__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.Branch_Phones__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -3616,6 +3625,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Call_Log__c.Call_Recording_Link__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Call_Log__c.Call_Status__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -5980,6 +5994,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Request__c.Creation_Source__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Request__c.Date_Time_Closed__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -6336,6 +6355,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Task.Payment_Received__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Task.Preferred_Contact_Date__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

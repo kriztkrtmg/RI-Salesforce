@@ -1,5 +1,6 @@
 import { LightningElement, track, api } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import getCarrierAppointmentRequests from "@salesforce/apex/RI_RNQ_Controller.getCarrierAppointmentRequests";
 import getCarriersListForCredentials from "@salesforce/apex/RI_QuotingCredsController.getCarriersListForCredentials";
 
 const COLUMNS = [
@@ -54,17 +55,47 @@ const COLUMNS = [
     
 ];
 
+const APPOINTMENT_COLUMN = {
+    label: 'Appointment Status',
+    fieldName: 'appointmentAction',
+    type: 'appointmentActionButton',
+    typeAttributes: {
+        action: { fieldName: 'setRequest'},
+        accountId : { fieldName : 'carrierAccountId'},
+        recordStatus : { fieldName : 'appointmentStatus'}
+    },
+    cellAttributes: {
+        style: "background-color: #FFFFFF",
+    },
+    hideDefaultActions: true
+}
+
 export default class QuotingCarrierSelectionController extends LightningElement {
-    columns = COLUMNS; // Fully customized column properties configuration
     loginDataSet = false;
 
-    @track providerData = []; // validCarriers from quotingCarriers lwc
+    get columns() {
+        let cols = [...COLUMNS];
+        // Use custom criteria for showing APPOINTMENT_COLUMN in second position
+        if (!this.hideAppointment) {
+            cols.splice(1, 0, APPOINTMENT_COLUMN);
+        }
+        return cols;
+    }
 
+    @track providerData = []; // validCarriers from quotingCarriers lwc
+    @track carrierAccountId;
     selectedProviderId;
     selectedProviderName;
     subCodeLabel;
     openSetLogin = false;
-    isCarrierListLoading;
+    openSetRequest = false;
+    isLoading;
+    loadingMessage = 'Loading carriers...';
+
+    @api policyType;
+    @api policyId;
+    @api quotingState;
+    @api hideAppointment;
 
     @api
     get providerOptions(){
@@ -74,6 +105,9 @@ export default class QuotingCarrierSelectionController extends LightningElement 
         this.providerData = value.map(provider => ({...provider}));
         if (Array.isArray(this.providerData) && this.providerData.length > 0){
             this.loadCarrierData();
+            if(!this.hideAppointment){
+                this.loadCarrierAppointmentRequests();
+            };
         }
     }
 
@@ -84,12 +118,48 @@ export default class QuotingCarrierSelectionController extends LightningElement 
         this.dispatchEvent(new CustomEvent('selected', {detail: selectedRows}));
     }
 
+    loadCarrierAppointmentRequests(){
+        this.isLoading = true;
+        getCarrierAppointmentRequests({
+            carrierAccountIds: this.providerData.map(provider => provider.carrierAccountId),
+            policyType: this.policyType,
+            quotingState: this.quotingState
+        })
+        .then(result => {
+            // Create a map of carrierAccountId to appointment info for easier lookup
+            const appointmentMap = new Map();
+            result.forEach(appointment => {
+                appointmentMap.set(appointment.carrierAccountId, appointment);
+            });
+
+            // Update providerData with appointment information
+            this.providerData = this.providerData.map(provider => {
+                const appointmentInfo = appointmentMap.get(provider.carrierAccountId);
+                if (appointmentInfo) {
+                    return {
+                        ...provider,
+                        appointmentStatus: appointmentInfo.appointmentStatus,
+                        setRequest: appointmentInfo.setRequest
+                    };
+                }
+                return provider;
+            });
+        })
+        .catch(error => {
+            console.error('Error loading carrier requests:', error);
+        })
+        .finally(() => {
+            this.isLoading = false;
+        });
+    }
+
     /**
      * To summarize, this function is responsible for getting credential information from enigma service.
      * We just reused the existing code since we're planning to discontinue enigma service soon.
      */
     loadCarrierData(){
-        this.isCarrierListLoading = true;
+        this.isLoading = true;
+        this.loadingMessage = 'Loading carriers...';
         // Get all the credentials for carriers from enigma service of logged in user
         getCarriersListForCredentials()
         .then(result => {
@@ -127,9 +197,9 @@ export default class QuotingCarrierSelectionController extends LightningElement 
                 mode: "sticky",
                 duration: 3000
             }));
-        }).finally(() => {
-            // Now we are okay to show the carrier table, so loading is set to false.
-            this.isCarrierListLoading = false;
+        })
+        .finally(() => {
+            this.isLoading = false;
         });
         
     }
@@ -145,15 +215,40 @@ export default class QuotingCarrierSelectionController extends LightningElement 
         this.subCodeLabel = this.getSubCodeLabel(event.detail.recordid);
     }
 
+    handleSetRequestControl(event){
+        this.openSetRequest = true;
+        this.carrierAccountId = event.detail.accountId;
+    }
+
+    handleSaveRequest(){
+        this.showToast('Success', 'Request has been successfully created.', 'success');
+        this.loadCarrierAppointmentRequests();
+    }
+
+    handleSetLoading(){
+        this.openSetRequest = false;
+        this.isLoading = true;
+        this.loadingMessage = 'Requesting appointment...';
+    }
+
+    // Dispatched from quotingCredential lwc when modal is closed
+    handleCloseModal(){
+        this.openSetLogin = false;
+        this.openSetRequest = false;
+    }
+
     // Provides sub code label info. this.subCodeLabel will be filled or null
     getSubCodeLabel(recordid){
         let index = this.providerData.findIndex(p=>p.id==recordid);
         return this.providerData.at(index).subCodeLabel;
     }
 
-    // Dispatched from quotingCredential lwc when modal is closed
-    handleCloseModal(){
-        this.openSetLogin = false;
+    showToast(title, message, variant){
+        this.dispatchEvent(new ShowToastEvent({
+            title: title,
+            message: message,
+            variant: variant
+        }));
     }
 
 }

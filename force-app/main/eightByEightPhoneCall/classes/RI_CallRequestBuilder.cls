@@ -32,7 +32,7 @@ public with sharing class RI_CallRequestBuilder {
 	 * @description
 	 * Builds a call request DTO with all necessary information.
 	 *
-	 * @param recordId - ID of the Policy or Task record
+	 * @param recordId - ID of the Policy, Account, or Task record
 	 * @param callSource - Source/purpose of the call
 	 * @return RI_CallRequestDTO - Populated call request object
 	 *
@@ -41,36 +41,84 @@ public with sharing class RI_CallRequestBuilder {
 	public static RI_CallRequestDTO buildCallRequest(Id recordId, String callSource) {
 		RI_CallRequestDTO request = new RI_CallRequestDTO();
 
-		// Get agent ID for current user
+		// Set agent ID for current user
+		setAgentId(request);
+
+		// Set the call source
+		request.callSource = callSource;
+
+		// Process the record based on its type
+		Schema.SObjectType objectType = recordId.getSObjectType();
+
+		if (objectType == Schema.Task.SObjectType) {
+			processTaskRecord(recordId, request);
+		} else if (objectType == Schema.VRNA__Policy__c.SObjectType) {
+			processPolicyRecord(recordId, request);
+		} else if (objectType == Schema.Account.SObjectType) {
+			processAccountRecord(recordId, request);
+		} else {
+			throwException('Call Functionality is only available for Accounts, Policies and Tasks.');
+		}
+
+		return request;
+	}
+
+	/**
+	 * @description
+	 * Sets the agent ID for the current user in the request
+	 *
+	 * @param request - The call request object to update
+	 * @throws AuraHandledException - if agent ID is not found
+	 */
+	private static void setAgentId(RI_CallRequestDTO request) {
 		User currentUser = [SELECT Eightx8_Agent_ID__c FROM User WHERE Id = :UserInfo.getUserId() LIMIT 1];
 		if (String.isBlank(currentUser.Eightx8_Agent_ID__c)) {
-			String msg = 'Agent ID not found. Please contact Product Support Team.';
-			AuraHandledException e = new AuraHandledException(msg);
-			e.setMessage(msg);
-			throw e;
+			throwException('Agent ID not found. Please contact Product Support Team.');
 		}
 		request.agentId = currentUser.Eightx8_Agent_ID__c;
+	}
 
-		// Determine if this is a Task-based call or directly from Policy
-		if (recordId.getSObjectType() == Schema.Task.SObjectType) {
-			request.taskId = recordId;
+	/**
+	 * @description
+	 * Processes a Task record for call initiation
+	 *
+	 * @param taskId - ID of the Task record
+	 * @param request - The call request object to update
+	 * @throws AuraHandledException - if processing fails
+	 */
+	private static void processTaskRecord(Id taskId, RI_CallRequestDTO request) {
+		request.taskId = taskId;
 
-			// Retrieve WhatId from Task
-			Task taskRecord = [SELECT WhatId FROM Task WHERE Id = :recordId LIMIT 1];
+		// Retrieve WhatId from Task
+		Task taskRecord = [SELECT WhatId FROM Task WHERE Id = :taskId LIMIT 1];
 
-			if (taskRecord.WhatId != null && taskRecord.WhatId.getSObjectType() == Schema.VRNA__Policy__c.SObjectType) {
-				request.policyId = taskRecord.WhatId;
-			} else {
-				String msg = 'Call initiation failed: the selected task is not related to a policy.';
-				AuraHandledException e = new AuraHandledException(msg);
-				e.setMessage(msg);
-				throw e;
-			}
-		} else {
-			request.policyId = recordId;
+		if (taskRecord.WhatId == null) {
+			throwException('Call initiation failed: the selected task is not related to a record.');
 		}
 
-		// Retrieve policy and account details in a single query to reduce SOQL usage
+		Schema.SObjectType whatType = taskRecord.WhatId.getSObjectType();
+
+		if (whatType == Schema.VRNA__Policy__c.SObjectType) {
+			processPolicyRecord(taskRecord.WhatId, request);
+		} else if (whatType == Schema.Account.SObjectType) {
+			processAccountRecord(taskRecord.WhatId, request);
+		} else {
+			throwException('Call initiation failed: the selected task is not related to a policy or account.');
+		}
+	}
+
+	/**
+	 * @description
+	 * Processes a Policy record for call initiation
+	 *
+	 * @param policyId - ID of the Policy record
+	 * @param request - The call request object to update
+	 * @throws AuraHandledException - if processing fails
+	 */
+	private static void processPolicyRecord(Id policyId, RI_CallRequestDTO request) {
+		request.policyId = policyId;
+
+		// Query policy with account details
 		VRNA__Policy__c policy = [
 			SELECT
 				Id,
@@ -80,33 +128,95 @@ public with sharing class RI_CallRequestBuilder {
 				VRNA__Account__r.Name,
 				VRNA__Account__r.Normalized_Phone_Number__c
 			FROM VRNA__Policy__c
-			WHERE Id = :request.policyId
+			WHERE Id = :policyId
 			LIMIT 1
 		];
 
 		request.accountId = policy.VRNA__Account__c;
 		request.callerId = '1' + policy.Agency_Phones__c;
-		request.callSource = callSource;
-
-		if (String.isBlank(policy.VRNA__Account__r.Normalized_Phone_Number__c)) {
-			String msg = 'Phone number not found for the account. Call cannot be initiated.';
-			AuraHandledException e = new AuraHandledException(msg);
-			e.setMessage(msg);
-			throw e;
-		}
-		request.contactNumber = policy.VRNA__Account__r.Normalized_Phone_Number__c;
 		request.accountName = policy.VRNA__Account__r.Name;
 
-		// Get queue ID based on branch
-		String queueId = BRANCH_TO_QUEUE_MAP.get(policy.VRNA__Branch__c);
+		// Validate phone number
+		if (String.isBlank(policy.VRNA__Account__r.Normalized_Phone_Number__c)) {
+			throwException('Phone number not found for the account. Call cannot be initiated.');
+		}
+		request.contactNumber = policy.VRNA__Account__r.Normalized_Phone_Number__c;
+
+		// Set queue ID based on branch
+		setQueueId(policy.VRNA__Branch__c, request);
+	}
+
+	/**
+	 * @description
+	 * Processes an Account record for call initiation
+	 *
+	 * @param accountId - ID of the Account record
+	 * @param request - The call request object to update
+	 * @throws AuraHandledException - if processing fails
+	 */
+	private static void processAccountRecord(Id accountId, RI_CallRequestDTO request) {
+		request.accountId = accountId;
+
+		// Get valid record type ids once
+		Map<String, Schema.RecordTypeInfo> recordTypesByDevName = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName();
+		Set<Id> validAccountRecordTypeIds = new Set<Id>{
+			recordTypesByDevName.get('Business_Account_Customer').getRecordTypeId(),
+			recordTypesByDevName.get('Business_Account_Suspect_Prospect').getRecordTypeId(),
+			recordTypesByDevName.get('Individual_Account_Customer').getRecordTypeId(),
+			recordTypesByDevName.get('Individual_Account_Suspect_Prospect').getRecordTypeId()
+		};
+
+		// Query account details
+		Account account = [
+			SELECT Id, RecordTypeId, Branch_Phones__c, Branch__c, Name, Normalized_Phone_Number__c
+			FROM Account
+			WHERE Id = :accountId
+			LIMIT 1
+		];
+
+		if (!validAccountRecordTypeIds.contains(account.RecordTypeId)) {
+			throwException('Call Insured functionality is not available for this account type.');
+		}
+
+		request.callerId = '1' + account.Branch_Phones__c;
+		request.accountName = account.Name;
+
+		// Validate phone number
+		if (String.isBlank(account.Normalized_Phone_Number__c)) {
+			throwException('Phone number not found for the account. Call cannot be initiated.');
+		}
+		request.contactNumber = account.Normalized_Phone_Number__c;
+
+		// Set queue ID based on branch
+		setQueueId(account.Branch__c, request);
+	}
+
+	/**
+	 * @description
+	 * Sets the queue ID based on the branch name
+	 *
+	 * @param branch - The branch name
+	 * @param request - The call request object to update
+	 * @throws AuraHandledException - if branch is not on 8x8 platform
+	 */
+	private static void setQueueId(String branch, RI_CallRequestDTO request) {
+		String queueId = BRANCH_TO_QUEUE_MAP.get(branch);
 		if (String.isBlank(queueId)) {
-			String msg = 'This functionality is only available for users on the 8x8 platform.';
-			AuraHandledException e = new AuraHandledException(msg);
-			e.setMessage(msg);
-			throw e;
+			throwException('This functionality is only available for users on the 8x8 platform.');
 		}
 		request.queueId = queueId;
+	}
 
-		return request;
+	/**
+	 * @description
+	 * Helper method to throw consistent exceptions
+	 *
+	 * @param message - The error message
+	 * @throws AuraHandledException - with the provided message
+	 */
+	private static void throwException(String message) {
+		AuraHandledException e = new AuraHandledException(message);
+		e.setMessage(message);
+		throw e;
 	}
 }

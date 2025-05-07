@@ -58,7 +58,8 @@ public class RI_EightByEightCallController_TEST {
 	}
 
 	@isTest
-	static void testGetTaskInfo() {
+	static void testGetTaskInfoWithPolicyWhatId() {
+		// Create test data
 		Account acc = RI_TestUtility.createAccount('Test Account');
 		acc.Agency__c = 'Renegade Insurance';
 		acc.Branch__c = 'HIG Insurance';
@@ -71,35 +72,119 @@ public class RI_EightByEightCallController_TEST {
 		insert policy;
 
 		// Create a Task related to the policy
-		Task taskOne = RI_TestUtility.createTask(policy.Id);
-		taskOne.Type = 'Test Task Type';
-		insert taskOne;
-
-		Task taskTwo = RI_TestUtility.createTask(acc.Id);
-		taskTwo.Type = 'Test Task Type';
-		insert taskTwo;
+		Task policyTask = RI_TestUtility.createTask(policy.Id);
+		policyTask.Type = 'Policy Review';
+		insert policyTask;
 
 		// Call the method under test
 		Test.startTest();
-		Map<String, Object> taskInfoMapOne = RI_EightByEightCallController.getTaskInfo(taskOne.Id);
-		Map<String, Object> taskInfoMapTwo = RI_EightByEightCallController.getTaskInfo(taskTwo.Id);
+		Map<String, Object> taskInfo = RI_EightByEightCallController.getTaskInfo(policyTask.Id);
 		Test.stopTest();
 
 		// Verify the result
+		System.assertEquals(policy.Id, taskInfo.get('whatId'), 'The returned whatId should match the Policy Id');
+		System.assertEquals('VRNA__Policy__c', taskInfo.get('whatType'), 'The whatType should be VRNA__Policy__c');
+		System.assertEquals(true, taskInfo.get('isValidForCall'), 'Policy tasks should be valid for call');
+		System.assertEquals('Policy Review', taskInfo.get('taskType'), 'Task type should match');
+	}
+
+	@isTest
+	static void testGetTaskInfoWithValidAccountType() {
+		// Create a Account with valid record type
+		Account acc = RI_TestUtility.createAccount('Test Account');
+		acc.Agency__c = 'Renegade Insurance';
+		acc.Branch__c = 'HIG Insurance';
+		acc.Phone = '9877654321';
+		insert acc;
+
+		// Create a Task related to the account
+		Task accountTask = RI_TestUtility.createTask(acc.Id);
+		accountTask.Type = 'Account Review';
+		insert accountTask;
+
+		// Call the method under test
+		Test.startTest();
+		Map<String, Object> taskInfo = RI_EightByEightCallController.getTaskInfo(accountTask.Id);
+		Test.stopTest();
+
+		// Verify the result
+		System.assertEquals(acc.Id, taskInfo.get('whatId'), 'The returned whatId should match the Account Id');
+		System.assertEquals('Account', taskInfo.get('whatType'), 'The whatType should be Account');
+		System.assertEquals(true, taskInfo.get('isValidForCall'), 'Valid Account tasks should be valid for call');
+		System.assertEquals('Account Review', taskInfo.get('taskType'), 'Task type should match');
+	}
+
+	@isTest
+	static void testGetTaskInfoWithInvalidAccountType() {
+		// Create an Account with invalid record type for calls
+		Account invalidAcc = RI_TestUtility.createCarrierAccount('Test Carrier');
+		insert invalidAcc;
+
+		// Create a Task related to the account
+		Task accountTask = RI_TestUtility.createTask(invalidAcc.Id);
+		accountTask.Type = 'Account Review';
+		insert accountTask;
+
+		// Call the method under test
+		Test.startTest();
+		Map<String, Object> taskInfo = RI_EightByEightCallController.getTaskInfo(accountTask.Id);
+		Test.stopTest();
+
+		// Verify the result
+		System.assertEquals(invalidAcc.Id, taskInfo.get('whatId'), 'The returned whatId should match the Account Id');
+		System.assertEquals('Account', taskInfo.get('whatType'), 'The whatType should be Account');
 		System.assertEquals(
-			policy.Id,
-			taskInfoMapOne.get('policyId'),
-			'The returned WhatId should match the test Policy Id.'
+			false,
+			taskInfo.get('isValidForCall'),
+			'Invalid Account type tasks should not be valid for call'
 		);
-		System.assertEquals(
-			'Test Task Type',
-			taskInfoMapOne.get('taskType'),
-			'The returned Task Type should match to that of the test task.'
-		);
+		System.assertEquals('Account Review', taskInfo.get('taskType'), 'Task type should match');
+	}
+
+	@isTest
+	static void testGetTaskInfoWithOtherObjectWhatId() {
+		// Create an Opportunity or other object that's not Policy or Account
+		Opportunity opp = RI_TestUtility.createOpportunity();
+
+		// Create a Task related to that object
+		Task otherTask = RI_TestUtility.createTask(opp.Id);
+		otherTask.Type = 'Other Review';
+		insert otherTask;
+
+		// Call the method under test
+		Test.startTest();
+		Map<String, Object> taskInfo = RI_EightByEightCallController.getTaskInfo(otherTask.Id);
+		Test.stopTest();
+
+		// Verify the result
+		System.assertEquals(opp.Id, taskInfo.get('whatId'), 'The returned whatId should match the Opportunity Id');
 		System.assertEquals(
 			null,
-			taskInfoMapTwo.get('policyId'),
-			'The returned WhatId should be null, as the task is associated to an account.'
+			taskInfo.get('whatType'),
+			'The whatType should be null for non-Policy/Account objects'
+		);
+		System.assertEquals(false, taskInfo.get('isValidForCall'), 'Other object tasks should not be valid for call');
+		System.assertEquals('Other Review', taskInfo.get('taskType'), 'Task type should match');
+	}
+
+	@isTest
+	static void testGetTaskInfoWithNullWhatId() {
+		// Create a Task with null WhatId
+		Task otherTask = RI_TestUtility.createTask(null);
+		insert otherTask;
+
+		// Call the method under test
+		Test.startTest();
+		Map<String, Object> taskInfo = RI_EightByEightCallController.getTaskInfo(otherTask.Id);
+		Test.stopTest();
+
+		// Verify the result
+		System.assertEquals(null, taskInfo.get('whatId'), 'The returned whatId should be null');
+		System.assertEquals(null, taskInfo.get('whatType'), 'The whatType should be null');
+		System.assertEquals(
+			false,
+			taskInfo.get('isValidForCall'),
+			'Tasks with null WhatId should not be valid for call'
 		);
 	}
 

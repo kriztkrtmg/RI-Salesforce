@@ -2,6 +2,7 @@ import LightningDatatable from 'lightning/datatable';
 import carrierInfo from './carrierInfo.html';
 import commissionInfo from './commissionInfo.html';
 import carrierCredentialActions from './carrierCredentialActions.html';
+import carrierAppointmentRequestAction from './carrierAppointmentRequestAction.html';
 
 // This lwc is customization on top of standard LightningDatatable
 export default class QuotingCarrierSelectionTable extends LightningDatatable {
@@ -15,6 +16,10 @@ export default class QuotingCarrierSelectionTable extends LightningDatatable {
         carrierInfoType: {
             template: carrierInfo,
             typeAttributes: ['imageurlvalue', 'carriernamevalue']
+        },
+        appointmentActionButton: {
+            template: carrierAppointmentRequestAction,
+            typeAttributes: ['action', 'accountId', 'recordStatus']
         },
         credentialActionButton: {
             template: carrierCredentialActions,

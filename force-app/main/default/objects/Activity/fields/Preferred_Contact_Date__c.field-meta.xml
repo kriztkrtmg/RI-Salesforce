@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Preferred_Contact_Date__c</fullName>
+    <description>User input date on which they can be contacted</description>
+    <externalId>false</externalId>
+    <label>Preferred Contact Date</label>
+    <required>false</required>
+    <type>Date</type>
+</CustomField>

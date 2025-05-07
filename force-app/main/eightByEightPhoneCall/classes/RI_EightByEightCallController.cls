@@ -30,23 +30,65 @@ public with sharing class RI_EightByEightCallController {
 	}
 
 	/**
-	 * Retrieves the Policy ID (if the Task is linked to a VRNA__Policy__c record) and Task Type.
+	 * @description
+	 * Retrieves the associated record information and Type for a Task.
 	 *
-	 * @param taskId The Id of the Task to fetch.
-	 * @return A map containing 'policyId' (nullable) and 'taskType'.
-	 * @throws AuraHandledException if the Task is not found.
+	 * @param taskId The Id of the Task to fetch information for
+	 * @return Map<String, Object> containing whatId, whatType, isValidForCall, and taskType
+	 * @throws AuraHandledException if the Task is not found or there's an error in processing
 	 */
 	@AuraEnabled
 	public static Map<String, Object> getTaskInfo(Id taskId) {
 		try {
-			Task task = [SELECT WhatId, Type FROM Task WHERE Id = :taskId];
+			// Initialize default result values
+			Id whatId = null;
+			String whatType = null;
+			Boolean isValidForCall = false;
+			String taskType = null;
 
-			Id policyId = (task.WhatId != null &&
-				task.WhatId.getSObjectType() == Schema.VRNA__Policy__c.SObjectType)
-				? task.WhatId
-				: null;
+			// Query task with a null check to avoid null pointer exceptions
+			Task task = [SELECT WhatId, Type FROM Task WHERE Id = :taskId LIMIT 1];
+			taskType = task.Type;
+			whatId = task.WhatId;
 
-			return new Map<String, Object>{ 'policyId' => policyId, 'taskType' => task.Type };
+			// Only proceed with validation if WhatId exists
+			if (whatId != null) {
+				// Get SObject Type from the Id prefix
+				Schema.SObjectType whatObjectType = whatId.getSObjectType();
+
+				// Handle Policy object
+				if (whatObjectType == Schema.VRNA__Policy__c.SObjectType) {
+					whatType = 'VRNA__Policy__c';
+					isValidForCall = true;
+				}
+				// Handle Account object
+				else if (whatObjectType == Schema.Account.SObjectType) {
+					whatType = 'Account';
+
+					// Get valid record type ids once
+					Map<String, Schema.RecordTypeInfo> recordTypesByDevName = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName();
+					Set<Id> validAccountRecordTypeIds = new Set<Id>{
+						recordTypesByDevName.get('Business_Account_Customer').getRecordTypeId(),
+						recordTypesByDevName.get('Business_Account_Suspect_Prospect').getRecordTypeId(),
+						recordTypesByDevName.get('Individual_Account_Customer').getRecordTypeId(),
+						recordTypesByDevName.get('Individual_Account_Suspect_Prospect').getRecordTypeId()
+					};
+
+					// Query the account record type and check if it's valid
+					String accountRecordTypeId = [SELECT RecordTypeId FROM Account WHERE Id = :whatId LIMIT 1]
+					.RecordTypeId;
+					isValidForCall = validAccountRecordTypeIds.contains(accountRecordTypeId);
+				}
+				// For any other object type, leave default values (null and false)
+			}
+
+			// Return the result map
+			return new Map<String, Object>{
+				'whatId' => whatId,
+				'whatType' => whatType,
+				'isValidForCall' => isValidForCall,
+				'taskType' => taskType
+			};
 		} catch (Exception e) {
 			Logger.error('Error fetching task info: ' + e.getMessage());
 			Logger.saveLog();

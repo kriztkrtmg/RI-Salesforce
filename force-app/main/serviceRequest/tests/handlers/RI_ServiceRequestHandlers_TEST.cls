@@ -213,4 +213,28 @@ private class RI_ServiceRequestHandlers_TEST {
         System.assertEquals('1HGCM82633A123456', vehicles[0].VIN__c, 'Vehicle VIN should match');
         System.assertEquals('2023', vehicles[0].Year__c, 'Vehicle year should be 2023');
     }
+
+    @isTest
+    static void testProcessRequestCreatesTaskForRenewalReview() {
+        VRNA__Policy__c policy = [SELECT Id, Name FROM VRNA__Policy__c LIMIT 1];
+
+        RI_ServiceRequestDto dto = new RI_ServiceRequestDto();
+        dto.associatedId = policy.Id;
+        dto.serviceType = 'Renewals Related';
+        dto.serviceSubType = 'Renewal Review';
+        dto.additionalDetails = 'Please proceed for the reviewing my Policy Renewal';
+        dto.preferredContactDate = Date.newInstance(2025, 5, 15);
+
+        RI_ServiceRequestHandler handler = RI_ServiceRequestHandlerFactory.createHandler(dto.serviceType, dto.serviceSubType);
+
+        Test.startTest();
+        String taskId = handler.processRequest(dto);
+        Test.stopTest();
+
+        Task createdTask = [SELECT Id, Subject, Type, OwnerId, Policy__c FROM Task WHERE Id = :taskId];
+        System.assertEquals('SR - Renewals Related/Renewal Review : ' + policy.Name, createdTask.Subject, 'Subject Mismatch');
+        System.assertEquals('Service Request - Renewals Related', createdTask.Type, 'Type Mismatch');
+        System.assertEquals(policy.Id, createdTask.Policy__c, 'Policy Mismatch');
+        System.assertNotEquals(null, createdTask.OwnerId, 'Owner Id cannot be null');
+    }
 }
