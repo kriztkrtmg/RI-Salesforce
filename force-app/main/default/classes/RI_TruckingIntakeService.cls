@@ -46,27 +46,8 @@ public with sharing class RI_TruckingIntakeService {
         Account acc = new Account(Id = accountId);
         Map<String, Schema.SObjectField> fieldMap = Schema.sObjectType.Account.fields.getMap();
 
-        for (String key : updatedFields.keySet()) {
-            Object value = updatedFields.get(key);
-            if (value == null) {continue;}
+        setFieldsFromMap(acc, updatedFields, fieldMap);
 
-            // Get field type
-            Schema.DescribeFieldResult fieldDesc = fieldMap.get(key).getDescribe();
-            Schema.DisplayType fieldType = fieldDesc.getType();
-
-            // Convert value based on field type
-            if (fieldType == Schema.DisplayType.DATE) {
-                acc.put(key, Date.valueOf((String)value));
-            } else if (fieldType == Schema.DisplayType.DATETIME) {
-                acc.put(key, Datetime.valueOf((String)value));
-            } else if (fieldType == Schema.DisplayType.INTEGER) {
-                acc.put(key, Integer.valueOf((String)value));
-            } else if (fieldType == Schema.DisplayType.DOUBLE || fieldType == Schema.DisplayType.CURRENCY || fieldType == Schema.DisplayType.PERCENT) {
-                acc.put(key, Double.valueOf((String)value));
-            } else {
-                acc.put(key, value);
-            }
-        }
         try {
             update acc;
         } catch (DmlException e) {
@@ -88,9 +69,8 @@ public with sharing class RI_TruckingIntakeService {
         List<Vehicle__c> vehiclesToInsert = new List<Vehicle__c>();
         for (Map<String, Object> v : vehicles) {
             Vehicle__c veh = new Vehicle__c(Account__c = accountId);
-            for (String key : v.keySet()) {
-                veh.put(key, v.get(key));
-            }
+            Map<String, Schema.SObjectField> fieldMap = Schema.SObjectType.Vehicle__c.fields.getMap();
+            setFieldsFromMap(veh, v, fieldMap);
             vehiclesToInsert.add(veh);
         }
         try {
@@ -115,9 +95,8 @@ public with sharing class RI_TruckingIntakeService {
         List<Driver__c> driversToInsert = new List<Driver__c>();
         for (Map<String, Object> d : drivers) {
             Driver__c drv = new Driver__c(Account__c = accountId);
-            for (String key : d.keySet()) {
-                drv.put(key, d.get(key));
-            }
+            Map<String, Schema.SObjectField> fieldMap = Schema.SObjectType.Driver__c.fields.getMap();
+            setFieldsFromMap(drv, d, fieldMap);
             driversToInsert.add(drv);
         }
         try {
@@ -197,6 +176,27 @@ public with sharing class RI_TruckingIntakeService {
             throw e;
         } catch (Exception e) {
             throw new AuraHandledException(e.getMessage());
+        }
+    }
+
+    private static void setFieldsFromMap(SObject sObj, Map<String, Object> inputMap, Map<String, Schema.SObjectField> fieldMap) {
+        for (String key : inputMap.keySet()) {
+            if (!fieldMap.containsKey(key)) {continue;}
+            Object value = inputMap.get(key);
+            if (value == null) {continue;}
+            Schema.DescribeFieldResult fieldDesc = fieldMap.get(key).getDescribe();
+            Schema.DisplayType fieldType = fieldDesc.getType();
+            if (fieldType == Schema.DisplayType.DATE) {
+                sObj.put(key, Date.valueOf((String)value));
+            } else if (fieldType == Schema.DisplayType.DATETIME) {
+                sObj.put(key, Datetime.valueOf((String)value));
+            } else if (fieldType == Schema.DisplayType.INTEGER) {
+                sObj.put(key, Integer.valueOf((String)value));
+            } else if (fieldType == Schema.DisplayType.DOUBLE || fieldType == Schema.DisplayType.CURRENCY || fieldType == Schema.DisplayType.PERCENT) {
+                sObj.put(key, Double.valueOf((String)value));
+            } else {
+                sObj.put(key, value);
+            }
         }
     }
 } 

@@ -1,4 +1,5 @@
 import { LightningElement, api, track } from 'lwc';
+import { CloseActionScreenEvent } from 'lightning/actions';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getRelatedRecords from '@salesforce/apex/RI_TruckingIntakeService.getRelatedRecords';
 import updateAccount from '@salesforce/apex/RI_TruckingIntakeService.updateAccountAndAddRelated';
@@ -172,9 +173,7 @@ export default class RiTruckingIntakeForm extends LightningElement {
                         variant: 'success'
                     })
                 );
-                this.dispatchEvent(
-                    new CustomEvent('close')
-                );
+                this.dispatchEvent(new CloseActionScreenEvent());
                 this.loadRelatedRecords(); // Refresh the lists
                 this.isLoading = false;
             })
