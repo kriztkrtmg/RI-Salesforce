@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Is_Insert_Field__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>To be used when the incoming field-set needs an insert in an object</description>
+    <externalId>false</externalId>
+    <label>isInsertField</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

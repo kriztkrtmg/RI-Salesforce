@@ -17,6 +17,17 @@
         </values>
     </picklistValues>
     <picklistValues>
+        <picklist>Post_Bind_Inspection_Required__c</picklist>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
         <picklist>Rate_Increase_Reason__c</picklist>
         <values>
             <fullName>Not Applicable</fullName>
@@ -887,6 +898,10 @@
         </values>
         <values>
             <fullName>Change_in_Risk_Profile</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>High_Premium_Value</fullName>
             <default>false</default>
         </values>
         <values>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Final_Score_5_Scale__c</fullName>
+    <description>The weighted final score for the call evaluation (out of 5), rounded to 2 decimal places.</description>
+    <externalId>false</externalId>
+    <label>Final Score (5 Scale)</label>
+    <precision>3</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>
