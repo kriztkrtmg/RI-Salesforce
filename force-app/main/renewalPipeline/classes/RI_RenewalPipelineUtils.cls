@@ -2,7 +2,7 @@
  * @description       : Utility class for Renewal Pipeline operations
  * @author            : Sumee
  * @group             : 
- * @last modified on  : 05-06-2025
+ * @last modified on  : 05-07-2025
  * @last modified by  : Sumee
 **/
 public class RI_RenewalPipelineUtils {
@@ -73,5 +73,132 @@ public class RI_RenewalPipelineUtils {
         }
 
         return ordered;
+    }
+
+    /**
+     * @description Builds date range filter conditions for the query
+     * @param params RI_RenewalPipelineExtractorDto containing date filter parameters
+     * @return String SOQL conditions for date range filters
+     */
+    public static String buildDateRangeFilter(RI_RenewalPipelineExtractorDto params) {
+        String filterStr = '';
+        
+        if (String.isNotBlank(params.addedDateFromFilter)) {
+            Date addedDateFrom = Date.valueOf(params.addedDateFromFilter);
+            filterStr += ' AND CreatedDate >= :addedDateFrom';
+        }
+        
+        if (String.isNotBlank(params.addedDateToFilter)) {
+            Date addedDateTo = Date.valueOf(params.addedDateToFilter);
+            filterStr += ' AND CreatedDate <= :addedDateTo';
+        }
+        
+        if (String.isNotBlank(params.expirationDateFromFilter)) {
+            Date expirationDateFrom = Date.valueOf(params.expirationDateFromFilter);
+            filterStr += ' AND VRNA__Expiration_Date__c >= :expirationDateFrom';
+        }
+        
+        if (String.isNotBlank(params.expirationDateToFilter)) {
+            Date expirationDateTo = Date.valueOf(params.expirationDateToFilter);
+            filterStr += ' AND VRNA__Expiration_Date__c <= :expirationDateTo';
+        }
+        
+        if (String.isNotBlank(params.effectiveDateFromFilter)) {
+            Date effectiveDateFrom = Date.valueOf(params.effectiveDateFromFilter);
+            filterStr += ' AND VRNA__Effective_Date__c >= :effectiveDateFrom';
+        }
+        
+        if (String.isNotBlank(params.effectiveDateToFilter)) {
+            Date effectiveDateTo = Date.valueOf(params.effectiveDateToFilter);
+            filterStr += ' AND VRNA__Effective_Date__c <= :effectiveDateTo';
+        }
+        
+        return filterStr;
+    }
+
+    /**
+     * @description Builds premium range filter conditions for the query
+     * @param minPremium String Minimum premium value
+     * @param maxPremium String Maximum premium value
+     * @return String SOQL conditions for premium range filters
+     */
+    public static String buildPremiumFilterConditions(String minPremium, String maxPremium) {
+        String filterStr = '';
+        
+        if (String.isNotBlank(minPremium)) {
+            try {
+                Decimal premiumMin = Decimal.valueOf(minPremium);
+                filterStr += ' AND VRNA__Initial_Premium_Amount__c >= :premiumMin';
+            } catch (Exception e) {
+                // Log error or handle invalid number format
+                System.debug(LoggingLevel.ERROR, 'Invalid minimum premium value: ' + minPremium);
+            }
+        }
+        
+        if (String.isNotBlank(maxPremium)) {
+            try {
+                Decimal premiumMax = Decimal.valueOf(maxPremium);
+                filterStr += ' AND VRNA__Initial_Premium_Amount__c <= :premiumMax';
+            } catch (Exception e) {
+                // Log error or handle invalid number format
+                System.debug(LoggingLevel.ERROR, 'Invalid maximum premium value: ' + maxPremium);
+            }
+        }
+        
+        return filterStr;
+    }
+
+    /**
+     * @description Builds tag filter conditions for the query
+     * @param filteredTags Set<String> Set of filtered tag values
+     * @return String SOQL conditions for tag filters
+     */
+    public static String buildTagFilter(Set<String> filteredTags) {
+        if (filteredTags == null || filteredTags.isEmpty()) {
+            return '';
+        }
+        return ' AND Renewal_Tag__c IN :filteredTags';
+    }
+
+    /**
+     * @description Builds status filter conditions for the query
+     * @param filteredStatuses Set<String> Set of filtered status values
+     * @return String SOQL conditions for status filters
+     */
+    public static String buildStatusFilter(Set<String> filteredStatuses) {
+        if (filteredStatuses == null || filteredStatuses.isEmpty()) {
+            return '';
+        }
+        return ' AND VRNA__Status__c IN :filteredStatuses';
+    }
+
+    /**
+     * @description Builds LOB (Line of Business) filter conditions for the query
+     * @param filteredLobs Set<String> Set of filtered LOB values
+     * @return String SOQL conditions for LOB filters
+     */
+    public static String buildLOBFilter(Set<String> filteredLobs) {
+        if (filteredLobs == null || filteredLobs.isEmpty()) {
+            return '';
+        }
+        return ' AND VRNA__Department__c IN :filteredLobs';
+    }
+
+    /**
+     * @description Builds search conditions for the query
+     * @param searchTerm String Search term to filter by
+     * @return String SOQL conditions for search filters
+     */
+    public static String buildSearchConditions(String searchTerm) {
+        if (String.isBlank(searchTerm)) {
+            return '';
+        }
+        
+        // Escape single quotes and add wildcards
+        String escapedSearchTerm = String.escapeSingleQuotes(searchTerm) + '%';
+        
+        return ' AND (Name LIKE :escapedSearchTerm ' +
+               'OR VRNA__Policy_Number__c LIKE :escapedSearchTerm ' +
+               'OR VRNA__Account__r.Name LIKE :escapedSearchTerm)';
     }
 }

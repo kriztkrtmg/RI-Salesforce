@@ -5,25 +5,26 @@
  * @last modified on  : 05-07-2025
  * @last modified by  : Sumee
 **/
+@SuppressWarnings( 'PMD.ExcessivePublicCount' )
 public class RI_RenewalPipelineExtractorDto  {
     @AuraEnabled public Integer limitSize { get; set; }
     @AuraEnabled public Integer offsetSize { get; set; }
 
-    @AuraEnabled String searchTerm { get; set; }
+    @AuraEnabled public String searchTerm { get; set; }
 
-    @AuraEnabled String[] tagFilter { get; set; }
-    @AuraEnabled String[] lobFilter { get; set; }
-    @AuraEnabled String[] statusFilter { get; set; }
+    @AuraEnabled public String[] tagFilter { get; set; }
+    @AuraEnabled public String[] lobFilter { get; set; }
+    @AuraEnabled public String[] statusFilter { get; set; }
 
-    @AuraEnabled String addedDateFromFilter { get; set; }
-    @AuraEnabled String addedDateToFilter { get; set; }
+    @AuraEnabled public String addedDateFromFilter { get; set; }
+    @AuraEnabled public String addedDateToFilter { get; set; }
 
-    @AuraEnabled String expirationDateFromFilter { get; set; }
-    @AuraEnabled String expirationDateToFilter { get; set; }
+    @AuraEnabled public String expirationDateFromFilter { get; set; }
+    @AuraEnabled public String expirationDateToFilter { get; set; }
 
-    @AuraEnabled String effectiveDateFromFilter { get; set; }
-    @AuraEnabled String effectiveDateToFilter { get; set; }
+    @AuraEnabled public String effectiveDateFromFilter { get; set; }
+    @AuraEnabled public String effectiveDateToFilter { get; set; }
 
-    @AuraEnabled String initialPremiumMinimumFilter { get; set; }
-    @AuraEnabled String initialPremiumMaximumFilter { get; set; }
+    @AuraEnabled public String initialPremiumMinimumFilter { get; set; }
+    @AuraEnabled public String initialPremiumMaximumFilter { get; set; }
 }
