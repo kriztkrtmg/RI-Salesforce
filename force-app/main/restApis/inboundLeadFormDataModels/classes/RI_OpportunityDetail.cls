@@ -15,6 +15,8 @@ public with sharing class RI_OpportunityDetail {
 
 	public AgentAcquisition agentAcquisition;
 
+	public RenewalPreparation renewalPreparation;
+
 	public class AgentAcquisition {
 		public String firstName;
 		public String middleName;
@@ -68,5 +70,24 @@ public with sharing class RI_OpportunityDetail {
 
 	public class Property {
 		public RI_Address address;
+	}
+
+	public class RenewalPreparation {
+		public Boolean recentClaim;
+		public Boolean changeInUser;
+		public Boolean changeInPrice;
+		public Boolean changeInVehicle;
+		public String driveMoreOrLess;
+		public Boolean recentTrafficViolation;
+		public Boolean roadsideRentalReimbursement;
+		public Boolean vehicleForDelivery;
+		public Boolean youthfulDriver;
+		public Boolean usageBasedInsurance;
+		public Boolean renovationsInLast12Months;
+		public Boolean newValuablesAdded;
+		public Boolean updatedSafetyFeatures;
+		public Boolean rentedProperty;
+		public Boolean smartHomeDevices;
+		public Boolean interestedInFloodEarthquakeServiceLine;
 	}
 }
