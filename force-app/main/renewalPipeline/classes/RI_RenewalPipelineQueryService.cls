@@ -5,7 +5,7 @@
  * @last modified on  : 05-06-2025
  * @last modified by  : Sumee
 **/
-@SuppressWarnings('PMD.ApexSOQLInjection, PMD.ApexCRUDViolation')
+@SuppressWarnings('PMD.ApexSOQLInjection, PMD.ApexCRUDViolation, PMD.CognitiveComplexity, PMD.NcssMethodCount, PMD.ExcessivePublicCount')
 public with sharing class RI_RenewalPipelineQueryService {
     /**
      * @description Builds and executes a query for renewal pipeline data

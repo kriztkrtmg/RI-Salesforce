@@ -39,7 +39,7 @@ public class RI_RenewalPipelineConstants {
      * @description Query fields for renewal pipeline
      */
     public static final String POLICY_QUERY_FIELDS = 
-    'Id, Name, CreatedDate, VRNA__Status__c, VRNA__Effective_Date__c, VRNA__Expiration_Date__c, ' +
+    'Id, Name, VRNA__Status__c, VRNA__Effective_Date__c, VRNA__Expiration_Date__c, ' +
     'VRNA__Initial_Premium_Amount__c, VRNA__Superseded_By__r.VRNA__Initial_Premium_Amount__c, VRNA__Policy_Number__c, ' +
     'Superseded_By_Deep_Link__c, VRNA__Superseded_By__r.VRNA__Status__c, ' +
     'VRNA__Issuing_Carrier__c, Risk_Category__c, Renewal_Tag__c, ' +
