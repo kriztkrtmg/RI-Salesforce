@@ -2,7 +2,7 @@
  * @description       : Service class for Renewal Pipeline query operations
  * @author            : Sumee
  * @group             : 
- * @last modified on  : 05-06-2025
+ * @last modified on  : 05-07-2025
  * @last modified by  : Sumee
 **/
 @SuppressWarnings('PMD.ApexSOQLInjection, PMD.ApexCRUDViolation, PMD.CognitiveComplexity, PMD.NcssMethodCount, PMD.ExcessivePublicCount')
@@ -43,7 +43,7 @@ public with sharing class RI_RenewalPipelineQueryService {
             'WHERE RecordType.DeveloperName IN :recordTypes ' +
             'AND CCV_Policy__c = false ' +
             'AND (VRNA__Superseded_By__r.VRNA__Status__c != \'Renewal\' OR VRNA__Superseded_By__r.VRNA__Status__c = null) ' +
-            'AND OwnerId = :userId ' +
+            'AND (OwnerId = :userId OR VRNA__Account_Manager__c = :userId) ' +
             'AND ( ' + // Start of inclusion criteria
                 // Written record type AND status New AND expiration within 60 days
                 '(VRNA__Status__c = \'New\' AND VRNA__Expiration_Date__c >= :today AND VRNA__Expiration_Date__c <= :sixtyDaysFromNow) ' +
@@ -159,7 +159,7 @@ public with sharing class RI_RenewalPipelineQueryService {
             'WHERE RecordType.DeveloperName IN :recordTypes ' +
             'AND CCV_Policy__c = false ' +
             'AND (VRNA__Superseded_By__r.VRNA__Status__c != \'Renewal\' OR VRNA__Superseded_By__r.VRNA__Status__c = null) ' +
-            'AND OwnerId = :userId ' +
+            'AND (OwnerId = :userId OR VRNA__Account_Manager__c = :userId) ' +
             'AND ( ' + // Start of inclusion criteria
                 //  Written record type AND status New AND expiration within 60 days
                 '(VRNA__Status__c = \'New\' AND VRNA__Expiration_Date__c >= :today AND VRNA__Expiration_Date__c <= :sixtyDaysFromNow) ' +
