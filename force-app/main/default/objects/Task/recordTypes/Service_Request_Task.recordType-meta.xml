@@ -368,6 +368,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Renewal Review</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Request Renewal Quote</fullName>
             <default>false</default>
         </values>
