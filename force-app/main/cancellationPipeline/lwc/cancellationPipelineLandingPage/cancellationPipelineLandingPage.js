@@ -181,6 +181,17 @@ export default class CancellationPipelineLandingPage extends LightningElement {
             cancellationDateFromFilter: '',
             cancellationDateToFilter: ''
         };
+        
+        console.log('Filters reset in parent component:', JSON.stringify(this.filters));
+        
+        // Force filter component to refresh if modal is open
+        if (this.isModalOpen) {
+            const filterComponent = this.template.querySelector('c-cancellation-pipeline-filters');
+            if (filterComponent) {
+                filterComponent.resetLocalFilters();
+            }
+        }
+        
         this.pageNumber = 1; // Reset to first page when filter changes
         await this.init(); // Reload data with new filter
     }
