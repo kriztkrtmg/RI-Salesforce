@@ -1,7 +1,7 @@
 // This is a wrapper for the Incoming Inbound Lead Request coming from
 // Insured API
 @SuppressWarnings(
-	'PMD.VariableNamingConventions,PMD.ExcessivePublicCount,PMD.CognitiveComplexity,PMD.NcssMethodCount,PMD.TooManyFields,PMD.OneDeclarationPerLine,PMD.ExcessiveParameterList'
+	'PMD.VariableNamingConventions,PMD.ExcessivePublicCount,PMD.CognitiveComplexity,PMD.NcssMethodCount,PMD.TooManyFields,PMD.OneDeclarationPerLine'
 )
 public without sharing class RI_IncomingInboundLeadRequest {
 	private static final String INSURANCE_TYPE_PERSONAL = 'PERSONAL';
@@ -369,8 +369,8 @@ public without sharing class RI_IncomingInboundLeadRequest {
 									Vehicle__c vehicle = mapVehicle(autoVehicle);
 									vehicle.Account__c = account.Id;
 									objectsToInsert.add(vehicle);
-									hasAssets = true;
 								}
+								hasAssets = true;
 								hasAuto = true;
 							}
 						}
@@ -389,10 +389,11 @@ public without sharing class RI_IncomingInboundLeadRequest {
 						}
 						when 'TRUCKING' {
 							if (opportunityDetail.trucking != null) {
-								handleTruckingDrivers(opportunityDetail.trucking.drivers, account, objectsToInsert, hasAssets);
-								handleTruckingVehicles(opportunityDetail.trucking.vehicles, account, objectsToInsert, hasAssets);
+								handleTruckingDrivers(opportunityDetail.trucking.drivers, account, objectsToInsert);
+								handleTruckingVehicles(opportunityDetail.trucking.vehicles, account, objectsToInsert);
 								mapTruckingAccountFields(opportunityDetail.trucking, account);
 								mapTruckCoverage(opportunityDetail.trucking.truckCoverage, account);
+								hasAssets = true;
 							}
 						}
 						when 'BUSINESS_OWNERS_POLICY',
@@ -768,25 +769,23 @@ public without sharing class RI_IncomingInboundLeadRequest {
 		}
 	}
 
-	private void handleTruckingDrivers(List<RI_Driver> drivers, Account account, List<SObject> objectsToInsert, Boolean hasAssets) {
+	private void handleTruckingDrivers(List<RI_Driver> drivers, Account account, List<SObject> objectsToInsert) {
 		if (drivers != null && !drivers.isEmpty()) {
 			for (RI_Driver truckingDriver : drivers) {
 				Driver__c driver = mapDriver(truckingDriver);
 				driver.Account__c = account.Id;
 				objectsToInsert.add(driver);
 			}
-			hasAssets = true;
 		}
 	}
 	
-	private void handleTruckingVehicles(List<RI_Vehicle> vehicles, Account account, List<SObject> objectsToInsert, Boolean hasAssets) {
+	private void handleTruckingVehicles(List<RI_Vehicle> vehicles, Account account, List<SObject> objectsToInsert) {
 		if (vehicles != null && !vehicles.isEmpty()) {
 			for (RI_Vehicle truckingVehicle : vehicles) {
 				Vehicle__c vehicle = mapVehicle(truckingVehicle);
 				vehicle.Account__c = account.Id;
 				objectsToInsert.add(vehicle);
 			}
-			hasAssets = true;
 		}
 	}
 	
