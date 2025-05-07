@@ -8,6 +8,7 @@ public class RI_OutreachPostRequest {
 	public String outreachRequestId;
 	public List<String> templates;
 	public String flowType;
+	public String policyType;
 
 	public RI_OutreachPostRequest() {
 		agent = new Agent();
@@ -63,6 +64,13 @@ public class RI_OutreachPostRequest {
 		postRequest.type = outreach.Insurance_Type__c;
 		postRequest.templates = new List<String>(outreach.Product_Type__c.split(';'));
 		if (outreach.Policy__c != null) {
+			VRNA__Policy__c policy = [
+				SELECT VRNA__Policy_Type__c
+				FROM VRNA__Policy__c
+				WHERE Id = :outreach.Policy__c
+				LIMIT 1
+			];
+			postRequest.policyType = policy.VRNA__Policy_Type__c;
 			postRequest.parentId = outreach.Policy__c;
 			postRequest.parentType = 'POLICY';
 		} else {

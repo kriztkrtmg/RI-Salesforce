@@ -2,7 +2,7 @@
  * @description       : Helper calss for Accounts
  * @author            : Binod
  * @last modified on  : 04-04-2025
-**/
+ **/
 @SuppressWarnings('PMD.ApexSOQLInjection')
 public without sharing class RI_AccountSelector {
 	@TestVisible
@@ -69,6 +69,28 @@ public without sharing class RI_AccountSelector {
 			'WHERE RecordType.DeveloperName LIKE \'%Written%\')';
 
 		return Database.query(query);
+	}
+
+	/**
+	 * @description Fetches the Account associated with a given Policy ID.
+	 * @param policyId The ID of the VRNA__Policy__c record.
+	 * @return A list of Account records (should be size 0 or 1).
+	 */
+	public static List<Account> getAccountByPolicyId(Id policyId) {
+		if (Schema.sObjectType.Account.isAccessible() && Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
+			Id accountId = [
+				SELECT VRNA__Account__c
+				FROM VRNA__Policy__c
+				WHERE Id = :policyId
+				LIMIT 1
+			]
+			.VRNA__Account__c;
+
+			// Build and run the dynamic SOQL
+			String query = 'SELECT ' + String.join(fieldList, ',') + ' FROM Account WHERE Id = :accountId';
+			return Database.query(query);
+		}
+		return null;
 	}
 
 	static List<Account> queryData(String query) {
