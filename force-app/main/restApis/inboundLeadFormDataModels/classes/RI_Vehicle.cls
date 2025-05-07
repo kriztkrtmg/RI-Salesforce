@@ -12,7 +12,7 @@ public with sharing class RI_Vehicle {
 	public VehicleAttributes attributes;
 	public String primaryDriverId;
 	public String vehicleId;
-	public String value;
+	public Decimal value;
 
 	public class VehicleAddress {
 		public String line1, line2, city, county, stateCode, zipCode, formattedAddress, countryCode;

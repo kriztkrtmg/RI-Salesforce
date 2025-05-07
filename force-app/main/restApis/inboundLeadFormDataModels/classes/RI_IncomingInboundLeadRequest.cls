@@ -800,6 +800,12 @@ public without sharing class RI_IncomingInboundLeadRequest {
 		if (String.isNotBlank(trucking.fein)) {
 			account.VRNA__Federal_TaxID__c = trucking.fein;
 		}
+		if (String.isNotBlank(trucking.dotNumber)) {
+			account.DOT_Number__c = trucking.dotNumber;
+		}
+		if (String.isNotBlank(trucking.motorCarrierNumber)) {
+			account.MC_Number__c = trucking.motorCarrierNumber;
+		}
 	}
 	
 	private void mapTruckCoverage(RI_TruckingOpportunity.RI_TruckCoverage coverage, Account account) {
