@@ -48,16 +48,17 @@ const COLUMNS = [
 			style: "background-color: #FFFFFF"
 		},
 		hideDefaultActions: true
-	},
-	{
-		label: "Rater Available",
-		fieldName: "raterAvailable",
-		cellAttributes: {
-			style: { fieldName: "raterStyle" }
-		},
-		hideDefaultActions: true
 	}
 ];
+
+const RATER_AVAILABLE_COLUMNS = {
+	label: "Rater Available",
+	fieldName: "raterAvailable",
+	cellAttributes: {
+		style: { fieldName: "raterStyle" }
+	},
+	hideDefaultActions: true
+}
 
 export default class Ri_MarketAccessTable extends LightningElement {
 	@api recordId;
@@ -66,7 +67,13 @@ export default class Ri_MarketAccessTable extends LightningElement {
 	@track showHeaderInfo = false;
 	@track showCarriers = false;
 
-	columns = COLUMNS;
+	get columns() {
+		let cols = this.columns;
+		if (this.raterAvailable) {
+			cols.push(RATER_AVAILABLE_COLUMNS);
+		}
+		return cols;
+	}
 
 	policyDepartment;
 	riskState;
