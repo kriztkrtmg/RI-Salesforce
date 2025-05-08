@@ -13,7 +13,7 @@ private class RI_RiskProfileMapper_TEST {
 	@isTest
 	static void testMapRiskProfileFromOpportunityInsert() {
         // Query Account
-		Id accId = [SELECT Id FROM Account WHERE Name = 'Test Account' LIMIT 1].Id;
+        Id accId = [SELECT Id FROM Account WHERE Name = 'Test Account' LIMIT 1].Id;
         
         // Query Policy
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c WHERE VRNA__Account__c = :accId LIMIT 1];
@@ -76,8 +76,8 @@ private class RI_RiskProfileMapper_TEST {
 	@isTest
 	static void testMapRiskProfileFromOpportunityUpdate() {
         // Query Account
-		Id accId = [SELECT Id FROM Account WHERE Name = 'Test Account' LIMIT 1].Id;
-        
+        Id accId = [SELECT Id FROM Account WHERE Name = 'Test Account' LIMIT 1].Id;
+
         // Query Policy
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c WHERE VRNA__Account__c = :accId LIMIT 1];
 
