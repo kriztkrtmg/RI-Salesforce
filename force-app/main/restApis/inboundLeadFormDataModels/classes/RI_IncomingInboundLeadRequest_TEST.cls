@@ -104,7 +104,7 @@ private class RI_IncomingInboundLeadRequest_TEST {
 		request.leadId = account.Id;
 
 		Test.startTest();
-		Account updatedAccount = request.updateAccount();
+		Account updatedAccount = request.updateLead();
 		Test.stopTest();
 
 		System.assertEquals(
