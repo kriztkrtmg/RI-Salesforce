@@ -32,7 +32,8 @@ public class RI_PolicyRenewalReminderScheduler implements Database.Batchable<SOb
 				FROM VRNA__Policy__c
 				WHERE
 					((VRNA__Expiration_Date__c = :Date.today().addDays(60)
-					AND VRNA__Department__c = 'Personal')
+					AND (VRNA__Department__c = 'Personal'
+					OR VRNA__Department__c = 'Trucking'))
 					OR (VRNA__Expiration_Date__c = :Date.today().addDays(90)
 					AND VRNA__Department__c = 'Commercial'))
 					AND VRNA__Status__c NOT IN ('Cancelled', 'Not Written (Not Sold)', 'Flat Cancelled', 'Non-Renewed')

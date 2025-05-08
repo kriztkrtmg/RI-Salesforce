@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Rent_out_property_or_investments__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Rent out property or investment homes?</description>
+    <externalId>false</externalId>
+    <label>Rent out property or investment homes?</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>
