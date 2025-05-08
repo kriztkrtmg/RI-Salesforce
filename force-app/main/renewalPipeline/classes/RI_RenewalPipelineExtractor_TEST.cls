@@ -82,7 +82,7 @@ public class RI_RenewalPipelineExtractor_TEST {
         testAccount.Branch__c = 'Platform';
         insert testAccount;
         // Get Record Types
-        Id WrittenPL = RI_TestUtility.POLICY_PERSONAL_WRITTEN_ID;
+        Id writtenPL = RI_TestUtility.POLICY_PERSONAL_WRITTEN_ID;
 
         // Create Policy with status Pre-Qualification but DON'T insert yet
         VRNA__Policy__c preQualPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
@@ -104,8 +104,8 @@ public class RI_RenewalPipelineExtractor_TEST {
         insert carrier;
 
 
-        // Assign RecordTypeId before inserting — assume WrittenPL is already defined
-        preQualPolicy.RecordTypeId = WrittenPL;
+        // Assign RecordTypeId before inserting — assume writtenPL is already defined
+        preQualPolicy.RecordTypeId = writtenPL;
         preQualPolicy.VRNA__Policy_Type__c = 'Homeowners';
         preQualPolicy.VRNA__Expiration_Date__c = System.today().addDays(10);
         preQualPolicy.VRNA__Agency__c = 'Renegade Insurance LLC';
