@@ -2,7 +2,7 @@
     * @description       : Service class for cancellation pipeline query operations
     * @author            : Sankalpa KC
     * @group             : 
-    * @last modified on  : 05-07-2025
+    * @last modified on  : 05-08-2025
     * @last modified by  : Sankalpa KC
     **/
     @SuppressWarnings('PMD.ApexSOQLInjection, PMD.ApexCRUDViolation')
@@ -30,7 +30,7 @@
                              'AND VRNA__Status__c IN :filteredStatuses ' +
                              'AND CCV_Policy__c = false ' +
                              'AND Cancellation_Tag__c IN :filteredTags ' +
-                             'AND (OwnerId = :userId OR VRNA__Account_Manager__c = :userId) ';
+                             'AND (OwnerId = :userId OR VRNA__Account_Manager__c = :userId OR Customer_Service_Representative__c = :userId OR VRNA__Primary_Producer__c = :userId) ';
             queryStr += RI_CancellationPipelineUtils.buildDateFilterConditions(params);
             queryStr += RI_CancellationPipelineUtils.buildAdditionalDateFilterConditions(params);
             queryStr += RI_CancellationPipelineUtils.buildLobFilterConditions(filteredLobs);

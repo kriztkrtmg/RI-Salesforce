@@ -65,6 +65,14 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_CancellationPipelineExtractor</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_CancellationPipelineExtractorDto</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_CallLogController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -514,6 +522,10 @@
     </classAccesses>
     <classAccesses>
         <apexClass>RI_PolicyPipelineExtractor</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_PolicyPipelineExtractorDto</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>

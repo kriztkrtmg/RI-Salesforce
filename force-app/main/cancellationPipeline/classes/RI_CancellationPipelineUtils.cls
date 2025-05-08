@@ -2,7 +2,7 @@
  * @description       : 
  * @author            : Sankalpa KC
  * @group             : 
- * @last modified on  : 05-07-2025
+ * @last modified on  : 05-08-2025
  * @last modified by  : Sankalpa KC
 **/
 public class RI_CancellationPipelineUtils {
@@ -119,6 +119,7 @@ public class RI_CancellationPipelineUtils {
         String searchPattern = '%' + String.escapeSingleQuotes(searchTerm) + '%';
         String exactSearchPattern = String.escapeSingleQuotes(searchTerm);
         String conditions = ' AND (Name LIKE \'' + searchPattern + '\' ' +
+            'OR VRNA__Policy_Number__c LIKE \'' + searchPattern + '\' ' +
             'OR VRNA__Account__r.Name LIKE \'' + searchPattern + '\' ' +
             'OR VRNA__Account__r.VRNA__Email__c LIKE \'' + searchPattern + '\' ' +
             'OR VRNA__Account__r.Phone LIKE \'' + searchPattern + '\' ';
