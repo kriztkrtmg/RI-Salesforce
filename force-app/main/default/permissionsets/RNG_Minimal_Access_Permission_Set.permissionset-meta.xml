@@ -1927,7 +1927,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>Account.Residence_Address__c</field>
         <readable>true</readable>
     </fieldPermissions>

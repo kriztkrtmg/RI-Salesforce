@@ -40,7 +40,15 @@ public without sharing class RI_IncomingInboundLeadRequest {
 
 	public RI_ContactInfo contact;
 	public List<RI_OpportunityDetail> opportunities = new List<RI_OpportunityDetail>();
-	public String agentEmail, businessName, insuranceType, insuredFormId, leadId, leadDetailsLink, flowType;
+	public String agentEmail,
+		businessName,
+		insuranceType,
+		insuredFormId,
+		leadId,
+		leadDetailsLink,
+		flowType,
+		email,
+		phoneNumber;
 	public String outreachRequestId;
 
 	//Commercial specific attributes
@@ -67,15 +75,15 @@ public without sharing class RI_IncomingInboundLeadRequest {
 		Inbound_Lead_Form__c inboundLeadForm = mapInboundLeadForm(account);
 		User agentUser = mapAccountOwner(account, inboundLeadForm);
 
+		if (null != contact) {
+			mapAccount(account, agentUser);
+		}
+
 		if (String.isNotBlank(businessName) && insuranceType != INSURANCE_TYPE_PERSONAL) {
 			account.Name = businessName;
 			mapBusiness(account);
 		} else {
 			account.Name = contact.firstName + ' ' + contact.lastName;
-		}
-
-		if (null != contact) {
-			mapAccount(account, agentUser);
 		}
 
 		if (null != opportunities && opportunities.size() != 0) {
@@ -142,15 +150,15 @@ public without sharing class RI_IncomingInboundLeadRequest {
 		Inbound_Lead_Form__c inboundLeadForm = mapInboundLeadForm(account);
 		User agentUser = mapAccountOwner(account, inboundLeadForm);
 
+		if (null != contact) {
+			mapAccount(account, agentUser);
+		}
+
 		if (String.isNotBlank(businessName) && insuranceType != INSURANCE_TYPE_PERSONAL) {
 			account.Name = businessName;
 			mapBusiness(account);
 		} else {
 			account.Name = contact.firstName + ' ' + contact.lastName;
-		}
-
-		if (null != contact) {
-			mapAccount(account, agentUser);
 		}
 
 		mapAssets(account);
@@ -338,6 +346,12 @@ public without sharing class RI_IncomingInboundLeadRequest {
 
 		if (naicsCode != null && String.isNotBlank(naicsCode.code)) {
 			account.VRNA__NAICS_Code__c = naicsCode.code;
+		}
+		if (email != null) {
+			account.VRNA__Email__c = email;
+		}
+		if (phoneNumber != null) {
+			account.Phone = phoneNumber;
 		}
 	}
 
@@ -794,7 +808,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
 			}
 		}
 	}
-	
+
 	private void handleTruckingVehicles(List<RI_Vehicle> vehicles, Account account, List<SObject> objectsToInsert) {
 		if (vehicles != null && !vehicles.isEmpty()) {
 			for (RI_Vehicle truckingVehicle : vehicles) {
@@ -804,7 +818,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
 			}
 		}
 	}
-	
+
 	private void mapTruckingAccountFields(RI_TruckingOpportunity trucking, Account account) {
 		if (trucking.driverLicenseNumber != null) {
 			account.VRNA__Drivers_License__c = trucking.driverLicenseNumber;
@@ -826,16 +840,14 @@ public without sharing class RI_IncomingInboundLeadRequest {
 			account.ShippingCity = trucking.physicalAddress.city;
 			account.ShippingStateCode = trucking.physicalAddress.stateCode;
 			account.ShippingPostalCode = trucking.physicalAddress.zipCode;
-			account.ShippingCountryCode = 
-				String.isNotBlank(trucking.physicalAddress.countryCode) 
-				? trucking.physicalAddress.countryCode 
+			account.ShippingCountryCode = String.isNotBlank(trucking.physicalAddress.countryCode)
+				? trucking.physicalAddress.countryCode
 				: 'US';
 			account.Mailing_County__c = trucking.physicalAddress.county;
 		}
 	}
-	
+
 	private void mapTruckCoverage(RI_TruckingOpportunity.RI_TruckCoverage coverage, Account account) {
-	
 		if (String.isNotBlank(coverage.radiusOfOperation)) {
 			account.Radius_of_Operation__c = coverage.radiusOfOperation;
 		}
