@@ -75,7 +75,7 @@ public with sharing class RI_PolicyPipelineQueryService {
             'AND VRNA__Status__c IN :filteredStatuses ' +
             'AND CCV_Policy__c = false ' +
             'AND Tag__c IN :filteredTags ' +
-            'AND OwnerId = :userId ';
+            'AND (OwnerId = :userId OR VRNA__Account_Manager__c = :userId OR Customer_Service_Representative__c = :userId OR VRNA__Primary_Producer__c = :userId) ';
         
         queryStr += RI_PolicyPipelineUtils.buildDateFilterConditions(params);
         queryStr += RI_PolicyPipelineUtils.buildLobFilterConditions(filteredLobs);
