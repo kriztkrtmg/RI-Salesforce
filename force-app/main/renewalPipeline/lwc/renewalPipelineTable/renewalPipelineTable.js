@@ -5,7 +5,7 @@ const COLUMNS = [
         label: 'Tag',
         fieldName: 'tag',
         type: 'customTag',
-        initialWidth: 150,
+        initialWidth: 200,
         typeAttributes: {
             tagValue: { fieldName: 'tag' }
         }
