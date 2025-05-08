@@ -46,7 +46,9 @@
 
 .launch-rater{
   display: flex;
-  justify-content: center;
+  justify-content: end;
   align-items: center;
   padding: 0.25rem 0rem;
+  --slds-c-button-brand-color-background: #232A40;
+  --slds-c-button-brand-color-background-hover: #5C698C;
 }

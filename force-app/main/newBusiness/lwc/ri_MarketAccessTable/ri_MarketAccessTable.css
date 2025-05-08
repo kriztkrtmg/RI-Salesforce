@@ -16,3 +16,7 @@
     --slds-c-button-radius-border: 50%;
     margin-left: 1rem;
 }
+
+.carriers-container {
+    height: 350px; /* You can adjust this value as needed */
+}
