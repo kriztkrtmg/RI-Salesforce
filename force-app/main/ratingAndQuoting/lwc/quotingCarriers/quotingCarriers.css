@@ -7,6 +7,10 @@
   justify-content: space-between;
 }
 
+.carrier-available-info:hover{
+  cursor: pointer;
+}
+
 :host .toggle-icon-button{
   --slds-c-button-radius-border: 50%;
 }

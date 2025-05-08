@@ -1,3 +1,10 @@
+/**
+ * @description       : 
+ * @author            : Sumee
+ * @group             : 
+ * @last modified on  : 05-07-2025
+ * @last modified by  : Sumee
+**/
 @SuppressWarnings('PMD.ExcessiveParameterList, VariableNamingConventions')
 @IsTest
 public class RI_TestUtility {
@@ -581,15 +588,15 @@ public class RI_TestUtility {
 		ledger.AcctSeed__Default_Billing_Format__c = billingFormat;
 		return ledger;
 	}
-    
-    @TestVisible
-    static AcctSeed__Accounting_Variable__c createAccountingVariable(String name, String type) {
-        AcctSeed__Accounting_Variable__c av = new AcctSeed__Accounting_Variable__c();
-        av.Name = name;
-        av.AcctSeed__Active__c = true;
-        av.AcctSeed__Type__c = type;
-        return av;
-    }
+
+	@TestVisible
+	static AcctSeed__Accounting_Variable__c createAccountingVariable(String name, String type) {
+		AcctSeed__Accounting_Variable__c av = new AcctSeed__Accounting_Variable__c();
+		av.Name = name;
+		av.AcctSeed__Active__c = true;
+		av.AcctSeed__Type__c = type;
+		return av;
+	}
 
 	@TestVisible
 	static AcctSeed__Billing__c createBilling(
@@ -724,66 +731,70 @@ public class RI_TestUtility {
 		);
 		return location;
 	}
-    
+
 	/*
 	Creation of schedules containing mortgagee information
 	*/
-    @TestVisible
-    static VRNA__PL_Schedule__c createPLMortgagee(Id policyId, Boolean mortgagee, Integer rank, String name) {
-        return new VRNA__PL_Schedule__c(
-            VRNA__Policy__c = policyId,
-            RecordTypeId = RI_Utils.getRecordTypeIdByDevName('VRNA__PL_Schedule__c', 'PL_Additional_Interest'),
-            VRNA__Mortgagee__c = mortgagee,
-            VRNA__Rank__c = rank,
-            VRNA__Full_Name__c = name,
-            VRNA__Address_Line_1__c = '123 Main St',
-            VRNA__City__c = 'Austin',
-            VRNA__State__c = 'TX',
-            VRNA__Zip_Code__c = '73301'
-        );
-    }
-    
-    @TestVisible
-    public static Quote_Lob_Mapper__mdt createQuoteLobMapper(String policyType) {
-        Quote_Lob_Mapper__mdt record = new Quote_Lob_Mapper__mdt();
-        Map<String, String> lobMapper = new Map<String, String>{
-            'Homeowners' => 'HOME',
-            'Personal Auto' => 'AUTO',
-            'Flood' => 'FLOOD'
-        };
-        record.DeveloperName = 'TEST_MAPPER';
-        record.MasterLabel = 'Test Mapper';
-        record.Policy_Type__c = policyType;
-        
-        if (lobMapper.containsKey(policyType)) {
-        	record.Line_of_Business__c = lobMapper.get(policyType);
-    	}
-        return record;
-    }
+	@TestVisible
+	static VRNA__PL_Schedule__c createPLMortgagee(Id policyId, Boolean mortgagee, Integer rank, String name) {
+		return new VRNA__PL_Schedule__c(
+			VRNA__Policy__c = policyId,
+			RecordTypeId = RI_Utils.getRecordTypeIdByDevName('VRNA__PL_Schedule__c', 'PL_Additional_Interest'),
+			VRNA__Mortgagee__c = mortgagee,
+			VRNA__Rank__c = rank,
+			VRNA__Full_Name__c = name,
+			VRNA__Address_Line_1__c = '123 Main St',
+			VRNA__City__c = 'Austin',
+			VRNA__State__c = 'TX',
+			VRNA__Zip_Code__c = '73301'
+		);
+	}
 
 	@TestVisible
-    public static Question_Display_Screen__mdt createQuestionDisplayHeader(String lob) {
-        
-		Set<String> validLobs = new Set<String>{'HOME', 'AUTO', 'FLOOD'};
+	public static Quote_Lob_Mapper__mdt createQuoteLobMapper(String policyType) {
+		Quote_Lob_Mapper__mdt record = new Quote_Lob_Mapper__mdt();
+		Map<String, String> lobMapper = new Map<String, String>{
+			'Homeowners' => 'HOME',
+			'Personal Auto' => 'AUTO',
+			'Flood' => 'FLOOD'
+		};
+		record.DeveloperName = 'TEST_MAPPER';
+		record.MasterLabel = 'Test Mapper';
+		record.Policy_Type__c = policyType;
+
+		if (lobMapper.containsKey(policyType)) {
+			record.Line_of_Business__c = lobMapper.get(policyType);
+		}
+		return record;
+	}
+
+	@TestVisible
+	public static Question_Display_Screen__mdt createQuestionDisplayHeader(String lob) {
+		Set<String> validLobs = new Set<String>{ 'HOME', 'AUTO', 'FLOOD' };
 		if (!validLobs.contains(lob)) {
 			return null;
 		}
-		
+
 		Question_Display_Screen__mdt record = new Question_Display_Screen__mdt();
-        record.DeveloperName = 'TEST_HEADER';
-        record.MasterLabel = 'Test Header';
-        record.Label = 'Test Header';
-        record.API_Name__c = 'FIRST_HEADER';
+		record.DeveloperName = 'TEST_HEADER';
+		record.MasterLabel = 'Test Header';
+		record.Label = 'Test Header';
+		record.API_Name__c = 'FIRST_HEADER';
 		record.Priority__c = 1;
 		record.LOB__c = lob;
 		record.Quick_Quote__c = true;
-        return record;
-    }
-    
-    @TestVisible
-    public static Carrier_Attribute__c createCarrierAttribute(Id accountId, String quotingCarrierCode, String policyType, String quotingState){
-        Carrier_Attribute__c carrierAttribute = new Carrier_Attribute__c();
-        carrierAttribute.Carrier__c = accountId;
+		return record;
+	}
+
+	@TestVisible
+	public static Carrier_Attribute__c createCarrierAttribute(
+		Id accountId,
+		String quotingCarrierCode,
+		String policyType,
+		String quotingState
+	) {
+		Carrier_Attribute__c carrierAttribute = new Carrier_Attribute__c();
+		carrierAttribute.Carrier__c = accountId;
 		carrierAttribute.Quoting_Carrier_Code__c = quotingCarrierCode;
 		carrierAttribute.Appointed_LOBs__c = policyType;
 		carrierAttribute.State__c = quotingState;
@@ -924,30 +935,68 @@ public class RI_TestUtility {
 		quoteRequest.Transaction_Id__c = 'Trans12345';
 		return quoteRequest;
 	}
-    
-    @TestVisible
-    static RI_RNQ_CarrierAttributeDto createCarrierAttributeDto(){
-        RI_RNQ_CarrierAttributeDto dto = new RI_RNQ_CarrierAttributeDto();
-        dto.stateCode = 'GA';
-        dto.policyType = 'Homeowners';
-        dto.policyDepartment = 'Personal';
-        dto.raterAvailable = true;
-        dto.carrierCodes = new List<String>{ 'SAFECO', 'TRAVELERS' };
+
+	@TestVisible
+	static RI_RNQ_CarrierAttributeDto createCarrierAttributeDto() {
+		RI_RNQ_CarrierAttributeDto dto = new RI_RNQ_CarrierAttributeDto();
+		dto.stateCode = 'GA';
+		dto.policyType = 'Homeowners';
+		dto.policyDepartment = 'Personal';
+		dto.raterAvailable = true;
+		dto.carrierCodes = new List<String>{ 'SAFECO', 'TRAVELERS' };
 		return dto;
-    }
-    
-    @TestVisible
-    static RI_RNQ_QuoteRequestDto createQuoteRequestDto(VRNA__Policy__c policy){
-        RI_RNQ_QuoteRequestDto dto = new RI_RNQ_QuoteRequestDto();
-        dto.department = 'Personal';
-        dto.policyId = policy.Id;
-        dto.policyType = policy.VRNA__Policy_Type__c;
-        dto.quotingState = 'GA';
-        dto.quickQuote = true;
-        dto.lobType = RI_RNQ_Config.POLICY_TYPE_LOB_MAPPING.get(policy.VRNA__Policy_Type__c);
-        dto.carrierCodes = new List<String>{ 'SAFECO', 'TRAVELERS' };
-        return dto;
-    }
+	}
+
+	@TestVisible
+	static RI_RNQ_QuoteRequestDto createQuoteRequestDto(VRNA__Policy__c policy) {
+		RI_RNQ_QuoteRequestDto dto = new RI_RNQ_QuoteRequestDto();
+		dto.department = 'Personal';
+		dto.policyId = policy.Id;
+		dto.policyType = policy.VRNA__Policy_Type__c;
+		dto.quotingState = 'GA';
+		dto.quickQuote = true;
+		dto.lobType = RI_RNQ_Config.POLICY_TYPE_LOB_MAPPING.get(policy.VRNA__Policy_Type__c);
+		dto.carrierCodes = new List<String>{ 'SAFECO', 'TRAVELERS' };
+		return dto;
+	}
+
+	@TestVisible
+	static RI_RNQ_RequestObjectDto createAppointmentRequestDto(String carrierName) {
+		RI_RNQ_RequestObjectDto dto = new RI_RNQ_RequestObjectDto();
+		dto.carrierName = carrierName;
+		dto.whyDoYouNeedThisCarrier = 'test';
+		dto.typeOfTargetClient = 'test';
+		dto.targetingAnySpecificArea = 'test';
+		dto.stateAppliedFor = 'GA';
+		dto.policyType = 'Homeowners';
+		return dto;
+	}
+
+	@TestVisible
+	static Request__c createCarrierAppointmentRequest(
+		String state,
+		String policyType,
+		String carrierName,
+		String agent
+	) {
+		Request__c request = new Request__c();
+		request.Request_Type__c = 'Carrier Appointment';
+		request.Request_Subtype__c = 'Appointment';
+		request.State_Applied_For__c = state;
+		request.Target_LOB__c = policyType;
+		request.Carrier_Name__c = carrierName; // Carrier Account Id
+		request.Agent__c = agent; //Employee Acccount Id
+		request.Carrier_Appointment_Status__c = 'Not Started';
+		return request;
+	}
+
+	@TestVisible
+	static PermissionSetAssignment createPermissionSetAssignment(Id assigneeId, Id permissionSetId) {
+		PermissionSetAssignment psa = new PermissionSetAssignment();
+		psa.AssigneeId = assigneeId;
+		psa.PermissionSetId = permissionSetId;
+		return psa;
+	}
 
 	@TestVisible
 	static RI_GoogleApiResponseClasses.GoogleDetailsResponse getMockedDetailsResponse() {
@@ -1256,6 +1305,17 @@ public class RI_TestUtility {
 		);
 		insert coverage;
 		return coverage;
+	}
+
+	@TestVisible
+	static Opportunity createOpportunity() {
+		Opportunity opp = new Opportunity(
+			Name = 'Test Opportunity',
+			StageName = 'Prospecting',
+			CloseDate = Date.today().addDays(30)
+		);
+		insert opp;
+		return opp;
 	}
 
 	@TestVisible

@@ -162,6 +162,16 @@
                 <identifier>RecordSummary_cField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Call_Status__c</fieldItem>
+                <identifier>RecordCall_Status_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-f869337a-6d72-4d09-8c4a-3e770de1dcb4</name>
         <type>Facet</type>
     </flexiPageRegions>

@@ -9,4 +9,25 @@ public class RI_RNQ_Config {
 		'Personal Auto' => 'AUTO',
 		'Flood' => 'FLOOD'
 	};
+
+	public static final Map<String, String> APPOINTMENT_STATUS_MAPPING = new Map<String, String>{
+		
+		'Completed; Appointed' => 'Appointed',
+		'Completed; Just in Time Appointment' => 'Appointed',
+		'Completed; Login Only Sent' => 'Appointed',
+
+		'Applied' => 'In Progress',
+		'Followed Up' => 'In Progress',
+		'Initiated' => 'In Progress',
+		'Not Started' => 'In Progress',
+		
+		'Applied for Termination' => 'Request Now',
+		'Completed; Terminated' => 'Request Now',
+		'Disregarded Request' => 'Request Now',
+		'Internal Error Received While Applying' => 'Request Now',
+		'No Response' => 'Request Now',
+		'Not Applied' => 'Request Now',
+		'Rejected' => 'Request Now',
+		'Suspended' => 'Request Now'
+	};
 }

@@ -96,6 +96,11 @@
                 <default>false</default>
                 <label>Remove Driver</label>
             </value>
+            <value>
+                <fullName>Renewal Review</fullName>
+                <default>false</default>
+                <label>Renewal Review</label>
+            </value>
         </valueSetDefinition>
         <valueSettings>
             <controllingFieldValue>Policy Payment Inquiry</controllingFieldValue>
@@ -123,6 +128,10 @@
         <valueSettings>
             <controllingFieldValue>Renewals Related</controllingFieldValue>
             <valueName>Changes to Renewal Terms</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renewals Related</controllingFieldValue>
+            <valueName>Renewal Review</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Add / Remove Vehicles</controllingFieldValue>

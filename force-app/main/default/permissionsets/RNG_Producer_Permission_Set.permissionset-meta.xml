@@ -237,6 +237,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_FilteredCarrierLibraryController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_GoalSettingHelper</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -5893,6 +5897,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Request__c.Code__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Request__c.Creation_Source__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

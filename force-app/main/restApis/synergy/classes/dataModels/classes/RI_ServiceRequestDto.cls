@@ -10,6 +10,7 @@ public class RI_ServiceRequestDto {
     public Date cancellationDate { get; set; }
     public List<String> vehicleIdsToRemove { get; set; }
     public List<String> driverIdsToRemove { get; set; }
+    public Date preferredContactDate { get; set; }
 
     public class DriverWrapper {
         public String firstName { get; set; }

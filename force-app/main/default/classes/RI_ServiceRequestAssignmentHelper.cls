@@ -57,6 +57,7 @@ public class RI_ServiceRequestAssignmentHelper {
             addRule('Renewals Related', 'Request Renewal Quote', 'High', 'AM', 24);
             addRule('Renewals Related', 'Current Renewal Status', 'High', 'CSR', 24);
             addRule('Renewals Related', 'Changes to Renewal Terms', 'High', 'AM', 24);
+            addRule('Renewals Related', 'Renewal Review', 'High', 'AM', 24);
             addRule('Add / Remove Vehicles', 'Add Vehicle', 'High', 'CSR', 24);
             addRule('Add / Remove Drivers', 'Add Driver', 'High', 'CSR', 24);
             addRule('Cancellation', 'Request to Reinstate', 'High', 'CSR', 24);

@@ -54,4 +54,10 @@ private class RI_ServiceRequestHandlerFactory_TEST {
         RI_ServiceRequestHandler handler = RI_ServiceRequestHandlerFactory.createHandler('Unknown Type', 'Add Driver');
         System.assert(handler instanceof RI_DefaultServiceRequestHandler, 'Should return default handler');
     }
+
+    @isTest
+    static void testReviewRenewalDefaultHandler() {
+        RI_ServiceRequestHandler handler = RI_ServiceRequestHandlerFactory.createHandler('Renewals Related', 'Renewal Review');
+        System.assert(handler instanceof RI_DefaultServiceRequestHandler, 'Should return default handler');
+    }
 }

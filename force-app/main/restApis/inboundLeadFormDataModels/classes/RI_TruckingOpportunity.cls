@@ -5,4 +5,16 @@
 public with sharing class RI_TruckingOpportunity {
 	public String dotNumber, motorCarrierNumber;
 	public Integer numberOfTrucks, numberOfTrailers;
+	public String driverLicenseNumber, driverLicenseState, fein;
+
+	public RI_TruckCoverage truckCoverage;
+
+	public List<RI_Driver> drivers;
+	public List<RI_Vehicle> vehicles;
+
+	public class RI_TruckCoverage {
+		public Decimal motorTruckCargoLimit, trailerInterchangeLimit, nonOwnedTrailerLimit;
+		public String commoditiesHauled, radiusOfOperation;
+		public Boolean generalLiabilityCoverage;
+	}
 }
