@@ -1,14 +1,22 @@
 @isTest
 private class RI_RiskProfileMapper_TEST {
+    @testSetup
+    private static void setupTestData() {            
+        // Create testAccount
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
+        insert testAccount;
+        
+        // Create  Policy 
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(testAccount.Id, null, false);
+        insert policy;    
+    }
 	@isTest
 	static void testMapRiskProfileFromOpportunityInsert() {
-		// Create a test Account
-		Account testAccount = RI_TestUtility.createAccount('Test Account');
-		insert testAccount;
-
-		// Create test policy
-		VRNA__Policy__c policy = RI_TestUtility.createPolicy(testAccount.Id, null, false);
-		insert policy;
+        // Query Account
+		Id accId = [SELECT Id FROM Account WHERE Name = 'Test Account' LIMIT 1].Id;
+        
+        // Query Policy
+        VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c WHERE VRNA__Account__c = :accId LIMIT 1];
 
 		// Create RenewalPreparation mock
 		RI_OpportunityDetail.RenewalPreparation renewal = new RI_OpportunityDetail.RenewalPreparation();
@@ -67,13 +75,11 @@ private class RI_RiskProfileMapper_TEST {
 
 	@isTest
 	static void testMapRiskProfileFromOpportunityUpdate() {
-		// Create a test Account
-		Account testAccount = RI_TestUtility.createAccount('Test Account');
-		insert testAccount;
-
-		// Create test policy
-		VRNA__Policy__c policy = RI_TestUtility.createPolicy(testAccount.Id, null, false);
-		insert policy;
+        // Query Account
+		Id accId = [SELECT Id FROM Account WHERE Name = 'Test Account' LIMIT 1].Id;
+        
+        // Query Policy
+        VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c WHERE VRNA__Account__c = :accId LIMIT 1];
 
 		Risk_Profile__c existingProfile = new Risk_Profile__c(Policy__c = policy.Id);
 		insert existingProfile;
