@@ -14,7 +14,6 @@ const LABEL_MAP = {
 
 export default class QuotingEffectiveDate extends LightningElement {
     @api policyId;
-    @api effectiveDate;
 
     @api
     set lobType(value){
@@ -28,6 +27,15 @@ export default class QuotingEffectiveDate extends LightningElement {
 
     lobWarning;
     todaysDate = TODAY_DATE;
+
+    @api
+    set effectiveDate(value){
+        this._effectiveDate = value || TODAY_DATE;
+    };
+    get effectiveDate(){
+        return this._effectiveDate;
+    }
+    _effectiveDate;
 
     // Dynamically setting the warning message based on lobType
     _setLobMessage(){
@@ -47,7 +55,7 @@ export default class QuotingEffectiveDate extends LightningElement {
         if(valid){
             this.dispatchEvent(new CustomEvent('setloading'));
             // Update effective date of policy.
-            savePolicyEffectiveDate({policyId: this.policyId, effectiveDate: this.effectiveDate})
+            savePolicyEffectiveDate({policyId: this.policyId, effectiveDate: this._effectiveDate})
             .then(() => {
                 this.dispatchEvent(new CustomEvent('dateconfirmed'));
             })
@@ -65,7 +73,7 @@ export default class QuotingEffectiveDate extends LightningElement {
         let valid = false;
         valid = this.checkDateValidity(event.target);
         if(valid){
-            this.effectiveDate = event.detail.value;
+            this._effectiveDate = event.detail.value;
         }
     }
 

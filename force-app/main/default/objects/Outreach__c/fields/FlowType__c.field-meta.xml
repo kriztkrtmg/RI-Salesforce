@@ -20,6 +20,11 @@
                 <default>false</default>
                 <label>AGENT_ACQUISITION_FORM</label>
             </value>
+            <value>
+                <fullName>RENEWAL_PREPARATION</fullName>
+                <default>false</default>
+                <label>RENEWAL_PREPARATION</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>
