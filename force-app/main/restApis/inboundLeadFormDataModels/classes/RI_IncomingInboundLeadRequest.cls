@@ -821,6 +821,17 @@ public without sharing class RI_IncomingInboundLeadRequest {
 		if (String.isNotBlank(trucking.motorCarrierNumber)) {
 			account.MC_Number__c = trucking.motorCarrierNumber;
 		}
+		if (trucking.physicalAddress != null) {
+			account.ShippingStreet = trucking.physicalAddress.line1;
+			account.ShippingCity = trucking.physicalAddress.city;
+			account.ShippingStateCode = trucking.physicalAddress.stateCode;
+			account.ShippingPostalCode = trucking.physicalAddress.zipCode;
+			account.ShippingCountryCode = 
+				String.isNotBlank(trucking.physicalAddress.countryCode) 
+				? trucking.physicalAddress.countryCode 
+				: 'US';
+			account.Mailing_County__c = trucking.physicalAddress.county;
+		}
 	}
 	
 	private void mapTruckCoverage(RI_TruckingOpportunity.RI_TruckCoverage coverage, Account account) {
