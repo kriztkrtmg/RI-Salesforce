@@ -19,6 +19,7 @@ const COLUMNS = [
         label: 'Policy Name',
         fieldName: 'policyLink',
         type: 'url',
+        wrapText: true,
         typeAttributes: { label: { fieldName: 'Name' }, target: '_blank' }
     },
     { label: 'Added Date', fieldName: 'CreatedDate', type: 'date' },

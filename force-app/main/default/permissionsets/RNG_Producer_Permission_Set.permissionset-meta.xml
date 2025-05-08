@@ -65,6 +65,27 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_CancellationPipelineExtractor</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_CancellationPipelineExtractorDto</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_CancellationPipelineQueryService</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_CancellationPipelineUtils</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_CancellationPipelineConstants</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+   
+    <classAccesses>
         <apexClass>RI_CallLogController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -514,6 +535,22 @@
     </classAccesses>
     <classAccesses>
         <apexClass>RI_PolicyPipelineExtractor</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_PolicyPipelineExtractorDto</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_PolicyPipelineQueryService</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_PolicyPipelineUtils</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_PolicyPipelineConstants</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
