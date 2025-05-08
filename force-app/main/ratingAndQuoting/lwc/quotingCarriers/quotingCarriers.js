@@ -24,7 +24,7 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
     @api policyId; // This lwc only requires VRNA__Policy__c record Id
     @track isLoading = false; // For loading animation
     @track showHeaderInfo = false; // Controller to show header container - check html for details
-    @track showCarriers = false; // Controller to show or hide carrier list table
+    @track showCarriers = true; // Controller to show or hide carrier list table
     quickQuoteInfo = QUICK_QUOTE_INFO;
     quickQuote = true; // Setting quickquote toggle button checked by default
     

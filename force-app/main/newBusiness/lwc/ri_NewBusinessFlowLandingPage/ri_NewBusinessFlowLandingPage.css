@@ -65,6 +65,7 @@ body {
 	display: flex;
 	justify-content: flex-end; /* Aligns button to the right */
 	margin-top: 20px; /* Spacing */
+	--slds-c-button-brand-color-background: #232A40;
 }
 
 .full-size-image {
@@ -81,6 +82,7 @@ body {
 
 .market-access-container{
 	display: flex;
+	width: 100%;
 	flex-direction: column;
 	gap: 20px;
 }
