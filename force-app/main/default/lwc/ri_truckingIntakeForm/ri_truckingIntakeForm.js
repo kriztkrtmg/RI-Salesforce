@@ -5,7 +5,6 @@ import getRelatedRecords from '@salesforce/apex/RI_TruckingIntakeService.getRela
 import updateAccount from '@salesforce/apex/RI_TruckingIntakeService.updateAccountAndAddRelated';
 
 export default class RiTruckingIntakeForm extends LightningElement {
-    @api recordId;
     @track vehicles = [];
     @track drivers = [];
     @track vehicleFormFields = {};
@@ -15,8 +14,14 @@ export default class RiTruckingIntakeForm extends LightningElement {
     nextDriverId = 1;
     @track isLoading = false;
 
-    connectedCallback() {
-        if (this.recordId) {
+    _recordId;
+    @api
+    get recordId() {
+        return this._recordId;
+    }
+    set recordId(value) {
+        this._recordId = value;
+        if (value) {
             this.loadRelatedRecords();
         }
     }
@@ -25,17 +30,34 @@ export default class RiTruckingIntakeForm extends LightningElement {
         getRelatedRecords({ accountId: this.recordId })
             .then(result => {
                 // Add existing vehicles with temporary IDs
-                const existingVehicles = result.vehicles.map(vehicle => ({
-                    ...vehicle,
-                    id: `vehicle-${this.nextVehicleId++}`
-                }));
+                const existingVehicles = result.vehicles.map(vehicle => {
+                    return {
+                        ...vehicle,
+                        id: `vehicle-${this.nextVehicleId++}`,
+                        Body_Type__c: vehicle.Body_Type__c,
+                        Year__c: vehicle.Year__c,
+                        Make__c: vehicle.Make__c,
+                        Model__c: vehicle.Model__c,
+                        VIN__c: vehicle.VIN__c,
+                        Value__c: vehicle.Value__c
+                    };
+                });
                 this.vehicles = [...existingVehicles];
 
                 // Add existing drivers with temporary IDs
-                const existingDrivers = result.drivers.map(driver => ({
-                    ...driver,
-                    id: `driver-${this.nextDriverId++}`
-                }));
+                const existingDrivers = result.drivers.map(driver => {
+                    return {
+                        ...driver,
+                        id: `driver-${this.nextDriverId++}`,
+                        First_Name__c: driver.First_Name__c,
+                        Last_Name__c: driver.Last_Name__c,
+                        Date_of_Birth__c: driver.Date_of_Birth__c,
+                        Date_of_Hire__c: driver.Date_of_Hire__c,
+                        Driver_License__c: driver.Driver_License__c,
+                        State__c: driver.State__c,
+                        Years_Experience__c: driver.Years_Experience__c
+                    };
+                });
                 this.drivers = [...existingDrivers];
             })
             .catch(error => {

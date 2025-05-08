@@ -1,7 +1,7 @@
 /**
  * @description       : Service class for trucking intake operations
  * @author            : Arijeet
- * @last modified on  : 05-07-2025
+ * @last modified on  : 05-08-2025
 **/
 public with sharing class RI_TruckingIntakeService {
 
@@ -16,15 +16,14 @@ public with sharing class RI_TruckingIntakeService {
         
         // Query vehicles
         result.put('vehicles', [
-            SELECT Id, Body_Type__c, Year__c, Make__c, Model__c, VIN__c
-            // , Value__c
+            SELECT Id, Body_Type__c, Year__c, Make__c, Model__c, VIN__c, Value__c
             FROM Vehicle__c
             WHERE Account__c = :accountId
         ]);
         
         // Query drivers
         result.put('drivers', [
-            SELECT Id, Name, Date_of_Birth__c, Date_of_Hire__c, 
+            SELECT Id, First_Name__c, Last_Name__c, Date_of_Birth__c, Date_of_Hire__c, 
             Driver_License__c, State__c, Years_Experience__c
             FROM Driver__c
             WHERE Account__c = :accountId
@@ -193,7 +192,11 @@ public with sharing class RI_TruckingIntakeService {
             } else if (fieldType == Schema.DisplayType.INTEGER) {
                 sObj.put(key, Integer.valueOf((String)value));
             } else if (fieldType == Schema.DisplayType.DOUBLE || fieldType == Schema.DisplayType.CURRENCY || fieldType == Schema.DisplayType.PERCENT) {
-                sObj.put(key, Double.valueOf((String)value));
+                if (value instanceof Decimal) {
+                    sObj.put(key, value);
+                } else {
+                    sObj.put(key, Decimal.valueOf((String)value));
+                }
             } else {
                 sObj.put(key, value);
             }
