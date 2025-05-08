@@ -31,7 +31,7 @@ The first matching condition in the order above is returned. Blank if none match
                         ),
                         "Post Expiry",
                         IF(
-                            INCLUDES(Risk_Profile_Related_Risk__c, "No Cross-Sell products"),
+                            INCLUDES(Risk_Profile_Related_Risk__c, "No Cross-Sell Products"),
                             "Cross Sell Opportunities",
                             IF(
                                 OR(
@@ -42,7 +42,7 @@ The first matching condition in the order above is returned. Blank if none match
                                     ISPICKVAL(Risk_Category__c, "None"),
                                     ISPICKVAL(Risk_Category__c, "Moderate"),
                                     ISPICKVAL(Risk_Category__c, "Low"),
-                                    NOT(INCLUDES(Risk_Profile_Related_Risk__c, "No Cross-Sell products"))
+                                    NOT(INCLUDES(Risk_Profile_Related_Risk__c, "No Cross-Sell Products"))
                                 ),
                                 "Expiring Soon",
                                 ""
