@@ -62,14 +62,14 @@ const RATER_AVAILABLE_COLUMNS = {
 
 export default class Ri_MarketAccessTable extends LightningElement {
 	@api recordId;
-	@api raterAvailable;
+	@api raterAvailable; // This will be string true or false
 	@track carrierData = [];
 	@track showHeaderInfo = false;
 	@track showCarriers = false;
 
 	get columns() {
 		let cols = [...COLUMNS];
-		if (this.raterAvailable) {
+		if (String(this.raterAvailable).toLowerCase() === "true") {
 			cols.push(RATER_AVAILABLE_COLUMNS);
 		}
 		return cols;
