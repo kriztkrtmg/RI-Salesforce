@@ -41,7 +41,7 @@ public with sharing class RI_RenewalPipelineQueryService {
             'WHERE RecordType.DeveloperName IN :recordTypes ' +
             'AND CCV_Policy__c = false ' +
             'AND (VRNA__Superseded_By__r.VRNA__Status__c != \'Renewal\' OR VRNA__Superseded_By__r.VRNA__Status__c = null) ' +
-            'AND (OwnerId = :userId OR VRNA__Account_Manager__c = :userId) ' +
+            'AND (OwnerId = :userId OR VRNA__Account_Manager__c = :userId OR Customer_Service_Representative__c =: userId OR VRNA__Primary_Producer__c = :userId) ' +
             'AND ( ' + // Start of inclusion criteria
                 // Written record type AND status New AND expiration within 60 days
                 '(VRNA__Status__c = \'New\' AND VRNA__Expiration_Date__c >= :TODAY AND VRNA__Expiration_Date__c <= :SIXTY_DAYS_FROM_NOW) ' +
@@ -95,7 +95,7 @@ public with sharing class RI_RenewalPipelineQueryService {
             'WHERE RecordType.DeveloperName IN :recordTypes ' +
             'AND CCV_Policy__c = false ' +
             'AND (VRNA__Superseded_By__r.VRNA__Status__c != \'Renewal\' OR VRNA__Superseded_By__r.VRNA__Status__c = null) ' +
-            'AND (OwnerId = :userId OR VRNA__Account_Manager__c = :userId) ' +
+            'AND (OwnerId = :userId OR VRNA__Account_Manager__c = :userId OR Customer_Service_Representative__c =: userId OR VRNA__Primary_Producer__c = :userId) ' +
             'AND ( ' + // Start of inclusion criteria
                 //  Written record type AND status New AND expiration within 60 days
                 '(VRNA__Status__c = \'New\' AND VRNA__Expiration_Date__c >= :TODAY AND VRNA__Expiration_Date__c <= :SIXTY_DAYS_FROM_NOW) ' +
