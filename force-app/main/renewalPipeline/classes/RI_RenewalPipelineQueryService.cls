@@ -41,6 +41,9 @@ public with sharing class RI_RenewalPipelineQueryService {
             'WHERE RecordType.DeveloperName IN :recordTypes ' +
             'AND CCV_Policy__c = false ' +
             'AND (VRNA__Superseded_By__r.VRNA__Status__c != \'Renewal\' OR VRNA__Superseded_By__r.VRNA__Status__c = null) ' +
+            'AND (VRNA__Status__c IN :filteredStatuses) ' +
+            'AND (VRNA__Department__c IN :filteredLobs) ' +
+            'AND (Renewal_Tag__c IN :filteredTags) ' +
             'AND (OwnerId = :userId OR VRNA__Account_Manager__c = :userId OR Customer_Service_Representative__c =: userId OR VRNA__Primary_Producer__c = :userId) ' +
             'AND ( ' + // Start of inclusion criteria
                 // Written record type AND status New AND expiration within 60 days
@@ -53,8 +56,7 @@ public with sharing class RI_RenewalPipelineQueryService {
                 '(VRNA__Status__c = \'Non-Renewed\') ' +
             ') ';
 
-        queryStr += RI_RenewalPipelineUtils.buildTagFilter(filteredTags);
-        queryStr += RI_RenewalPipelineUtils.buildStatusFilter(filteredStatuses);
+
         queryStr += RI_RenewalPipelineUtils.buildLOBFilter(filteredLobs);
         
         // Handle date range filter
@@ -95,6 +97,9 @@ public with sharing class RI_RenewalPipelineQueryService {
             'WHERE RecordType.DeveloperName IN :recordTypes ' +
             'AND CCV_Policy__c = false ' +
             'AND (VRNA__Superseded_By__r.VRNA__Status__c != \'Renewal\' OR VRNA__Superseded_By__r.VRNA__Status__c = null) ' +
+            'AND (VRNA__Status__c IN :filteredStatuses) ' +
+            'AND (VRNA__Department__c IN :filteredLobs) ' +
+            'AND (Renewal_Tag__c IN :filteredTags) ' +
             'AND (OwnerId = :userId OR VRNA__Account_Manager__c = :userId OR Customer_Service_Representative__c =: userId OR VRNA__Primary_Producer__c = :userId) ' +
             'AND ( ' + // Start of inclusion criteria
                 //  Written record type AND status New AND expiration within 60 days
@@ -107,8 +112,6 @@ public with sharing class RI_RenewalPipelineQueryService {
                 '(VRNA__Status__c = \'Non-Renewed\') ' +
             ') ';
 
-        queryStr += RI_RenewalPipelineUtils.buildTagFilter(filteredTags);
-        queryStr += RI_RenewalPipelineUtils.buildStatusFilter(filteredStatuses);
         queryStr += RI_RenewalPipelineUtils.buildLOBFilter(filteredLobs);
         
         // Handle date range filter

@@ -148,30 +148,6 @@ public class RI_RenewalPipelineUtils {
     }
 
     /**
-     * @description Builds tag filter conditions for the query
-     * @param filteredTags Set<String> Set of filtered tag values
-     * @return String SOQL conditions for tag filters
-     */
-    public static String buildTagFilter(Set<String> filteredTags) {
-        if (filteredTags == null || filteredTags.isEmpty()) {
-            return '';
-        }
-        return ' AND Renewal_Tag__c IN :filteredTags';
-    }
-
-    /**
-     * @description Builds status filter conditions for the query
-     * @param filteredStatuses Set<String> Set of filtered status values
-     * @return String SOQL conditions for status filters
-     */
-    public static String buildStatusFilter(Set<String> filteredStatuses) {
-        if (filteredStatuses == null || filteredStatuses.isEmpty()) {
-            return '';
-        }
-        return ' AND VRNA__Status__c IN :filteredStatuses';
-    }
-
-    /**
      * @description Builds LOB (Line of Business) filter conditions for the query
      * @param filteredLobs Set<String> Set of filtered LOB values
      * @return String SOQL conditions for LOB filters
@@ -180,7 +156,7 @@ public class RI_RenewalPipelineUtils {
         if (filteredLobs == null || filteredLobs.isEmpty()) {
             return '';
         }
-        return ' AND VRNA__Department__c IN :filteredLobs';
+        return ' AND VRNA__Department__c IN (\'' + String.join(new List<String>(filteredLobs), '\',\'') + '\')';
     }
 
     /**
@@ -193,20 +169,19 @@ public class RI_RenewalPipelineUtils {
             return '';
         }
         
-        // Escape single quotes and add wildcards
-        String escapedSearchTerm = String.escapeSingleQuotes(searchTerm) + '%';
-        
-        // Check if the search term looks like an ID (15 or 18 characters)
-        String idCondition = '';
-        if (searchTerm.length() == 15 || searchTerm.length() == 18) {
-            idCondition = ' OR Id = \'' + String.escapeSingleQuotes(searchTerm) + '\'';
+        String searchPattern = '%' + String.escapeSingleQuotes(searchTerm) + '%';
+        String exactSearchPattern = String.escapeSingleQuotes(searchTerm);
+        String conditions = ' AND (Name LIKE \'' + searchPattern + '\' ' +
+            'OR VRNA__Policy_Number__c LIKE \'' + searchPattern + '\' ' +
+            'OR VRNA__Account__r.Name LIKE \'' + searchPattern + '\' ' +
+            'OR VRNA__Account__r.VRNA__Email__c LIKE \'' + searchPattern + '\' ' +
+            'OR VRNA__Account__r.Phone LIKE \'' + searchPattern + '\' ';
+        // Inline Salesforce Id validation
+        if (searchTerm != null && (searchTerm.length() == 15 || searchTerm.length() == 18) && Pattern.matches('^[a-zA-Z0-9]+$', searchTerm)) {
+            conditions += 'OR Id = \'' + exactSearchPattern + '\' ' +
+                          'OR VRNA__Account__r.Id = \'' + exactSearchPattern + '\' ';
         }
-        
-        return ' AND (Name LIKE \'' + escapedSearchTerm + '\' ' +
-               'OR VRNA__Policy_Number__c LIKE \'' + escapedSearchTerm + '\' ' +
-               'OR VRNA__Account__r.Name LIKE \'' + escapedSearchTerm + '\' ' +
-               'OR VRNA__Account__r.Phone LIKE \'' + escapedSearchTerm + '\' ' +
-               'OR VRNA__Account__r.VRNA__Email__c LIKE \'' + escapedSearchTerm + '\'' +
-               idCondition + ')';
+        conditions += ') ';
+        return conditions;
     }
 }
