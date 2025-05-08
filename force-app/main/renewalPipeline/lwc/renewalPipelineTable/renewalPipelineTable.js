@@ -5,6 +5,7 @@ const COLUMNS = [
         label: 'Tag',
         fieldName: 'tag',
         type: 'customTag',
+        initialWidth: 150,
         typeAttributes: {
             tagValue: { fieldName: 'tag' }
         }
@@ -12,12 +13,14 @@ const COLUMNS = [
     {
         label: 'Risk Category',
         fieldName: 'Risk_Category__c',
-        type: 'Picklist'
+        type: 'Picklist',
+        initialWidth: 80
     },
     {
         label: 'Policy',
         fieldName: 'policyLink',
         type: 'url',
+        wrapText: true,
         typeAttributes: { label: { fieldName: 'Name' }, target: '_blank' }
     },
     { label: 'Status', fieldName: 'VRNA__Status__c', type: 'text' },
@@ -26,7 +29,7 @@ const COLUMNS = [
         fieldName: 'issuingCarrier',
         type: 'text'
     },
-    { label: 'Premium', fieldName: 'VRNA__Initial_Premium_Amount__c', type: 'currency', cellAttributes:{
+    { label: 'Premium', fieldName: 'VRNA__Initial_Premium_Amount__c', type: 'currency', initialWidth: 75, cellAttributes:{
         alignment:'left'
     } },
     { label: 'Policy Number', fieldName: 'VRNA__Policy_Number__c', type: 'text' },
@@ -34,14 +37,14 @@ const COLUMNS = [
         label: 'Renewal Shell', 
         fieldName: 'renewalShellLink', 
         type: 'url',
-        typeAttributes: { label: 'View' , target: '_blank'  }
+        typeAttributes: { label: 'View' , target: '_blank', initialWidth: 50 }
     },
     { label: 'Renewal Premium', fieldName: 'supersededByPremium', type: 'currency', cellAttributes:{
         alignment:'left'
     } },
     { label: 'Renewal Shell Status', fieldName: 'supersededByStatus', type: 'Picklist' },
-    { label: 'Email', fieldName: 'email', type:'email' },
-    { label: 'Phone', fieldName: 'phone', type:'phone' },
+    { label: 'Email', fieldName: 'email', type:'email', initialWidth: 90 },
+    { label: 'Phone', fieldName: 'phone', type:'phone', initialWidth: 90 },
     { label: 'Expiration Date', fieldName: 'expirationDate', type: 'date' }
 ];
 

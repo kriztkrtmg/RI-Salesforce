@@ -2,7 +2,7 @@
  * @description       : Service class for renewal pipeline query operations
  * @author            : Sumee
  * @group             : 
- * @last modified on  : 05-07-2025
+ * @last modified on  : 05-08-2025
  * @last modified by  : Sumee
 **/
 @SuppressWarnings('PMD.ApexSOQLInjection, PMD.ApexCRUDViolation')
@@ -56,9 +56,15 @@ public with sharing class RI_RenewalPipelineQueryService {
         queryStr += RI_RenewalPipelineUtils.buildTagFilter(filteredTags);
         queryStr += RI_RenewalPipelineUtils.buildStatusFilter(filteredStatuses);
         queryStr += RI_RenewalPipelineUtils.buildLOBFilter(filteredLobs);
-        queryStr += RI_RenewalPipelineUtils.buildDateRangeFilter(params);
-        queryStr += RI_RenewalPipelineUtils.buildPremiumFilterConditions(params.initialPremiumMinimumFilter, params.initialPremiumMaximumFilter);
-
+        
+        // Handle date range filter
+        String dateFilterConditions = RI_RenewalPipelineUtils.buildDateRangeFilterConditions(params);
+        queryStr += dateFilterConditions;
+        
+        // Handle premium filter
+        String premiumFilterConditions = RI_RenewalPipelineUtils.buildPremiumFilterConditions(params.initialPremiumMinimumFilter, params.initialPremiumMaximumFilter);
+        queryStr += premiumFilterConditions;
+        
         queryStr += RI_RenewalPipelineUtils.buildSearchConditions(params.searchTerm);
         queryStr += ' ORDER BY VRNA__Expiration_Date__c ASC LIMIT :limitSize OFFSET :offsetSize';
         
@@ -104,8 +110,15 @@ public with sharing class RI_RenewalPipelineQueryService {
         queryStr += RI_RenewalPipelineUtils.buildTagFilter(filteredTags);
         queryStr += RI_RenewalPipelineUtils.buildStatusFilter(filteredStatuses);
         queryStr += RI_RenewalPipelineUtils.buildLOBFilter(filteredLobs);
-        queryStr += RI_RenewalPipelineUtils.buildDateRangeFilter(params);
-        queryStr += RI_RenewalPipelineUtils.buildPremiumFilterConditions(params.initialPremiumMinimumFilter, params.initialPremiumMaximumFilter);
+        
+        // Handle date range filter
+        String dateFilterConditions = RI_RenewalPipelineUtils.buildDateRangeFilterConditions(params);
+        queryStr += dateFilterConditions;
+        
+        // Handle premium filter
+        String premiumFilterConditions = RI_RenewalPipelineUtils.buildPremiumFilterConditions(params.initialPremiumMinimumFilter, params.initialPremiumMaximumFilter);
+        queryStr += premiumFilterConditions;
+        
         queryStr += RI_RenewalPipelineUtils.buildSearchConditions(params.searchTerm);
         
         return Database.countQuery(queryStr);

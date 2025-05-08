@@ -2,7 +2,7 @@
  * @description       : Utility class for Renewal Pipeline operations
  * @author            : Sumee
  * @group             : 
- * @last modified on  : 05-07-2025
+ * @last modified on  : 05-08-2025
  * @last modified by  : Sumee
 **/
 public class RI_RenewalPipelineUtils {
@@ -76,76 +76,75 @@ public class RI_RenewalPipelineUtils {
     }
 
     /**
+     * @description Formats a Date value into a string literal for use in dynamic SOQL queries
+     * @param dt Date The date value to format
+     * @return String The formatted date literal
+     */
+    private static String formatDateLiteral(Date dt) {
+        return String.valueOf(dt);
+    }
+
+    /**
      * @description Builds date range filter conditions for the query
      * @param params RI_RenewalPipelineExtractorDto containing date filter parameters
      * @return String SOQL conditions for date range filters
      */
-    public static String buildDateRangeFilter(RI_RenewalPipelineExtractorDto params) {
-        String filterStr = '';
+    public static String buildDateRangeFilterConditions(RI_RenewalPipelineExtractorDto params) {
+        String conditions = '';
         
         if (String.isNotBlank(params.addedDateFromFilter)) {
-            Date addedDateFrom = Date.valueOf(params.addedDateFromFilter);
-            filterStr += ' AND CreatedDate >= :addedDateFrom';
+            String addedDateFrom = params.addedDateFromFilter + 'T00:00:00Z';
+            conditions += ' AND CreatedDate >= ' + addedDateFrom;
         }
         
         if (String.isNotBlank(params.addedDateToFilter)) {
-            Date addedDateTo = Date.valueOf(params.addedDateToFilter);
-            filterStr += ' AND CreatedDate <= :addedDateTo';
+            String addedDateTo = params.addedDateToFilter + 'T00:00:00Z';
+            conditions += ' AND CreatedDate < ' + addedDateTo;
         }
         
         if (String.isNotBlank(params.expirationDateFromFilter)) {
             Date expirationDateFrom = Date.valueOf(params.expirationDateFromFilter);
-            filterStr += ' AND VRNA__Expiration_Date__c >= :expirationDateFrom';
+            conditions += ' AND VRNA__Expiration_Date__c >= ' + formatDateLiteral(expirationDateFrom);
         }
         
         if (String.isNotBlank(params.expirationDateToFilter)) {
             Date expirationDateTo = Date.valueOf(params.expirationDateToFilter);
-            filterStr += ' AND VRNA__Expiration_Date__c <= :expirationDateTo';
+            conditions += ' AND VRNA__Expiration_Date__c <= ' + formatDateLiteral(expirationDateTo);
         }
         
         if (String.isNotBlank(params.effectiveDateFromFilter)) {
             Date effectiveDateFrom = Date.valueOf(params.effectiveDateFromFilter);
-            filterStr += ' AND VRNA__Effective_Date__c >= :effectiveDateFrom';
+            conditions += ' AND VRNA__Effective_Date__c >= ' + formatDateLiteral(effectiveDateFrom);
         }
         
         if (String.isNotBlank(params.effectiveDateToFilter)) {
             Date effectiveDateTo = Date.valueOf(params.effectiveDateToFilter);
-            filterStr += ' AND VRNA__Effective_Date__c <= :effectiveDateTo';
+            conditions += ' AND VRNA__Effective_Date__c <= ' + formatDateLiteral(effectiveDateTo);
         }
         
-        return filterStr;
+        return conditions;
     }
 
     /**
      * @description Builds premium range filter conditions for the query
      * @param minPremium String Minimum premium value
      * @param maxPremium String Maximum premium value
-     * @return String SOQL conditions for premium range filters
+     * @return Map<String, Object> Map containing the filter string and bind variables
      */
     public static String buildPremiumFilterConditions(String minPremium, String maxPremium) {
-        String filterStr = '';
+        String conditions = '';
         
         if (String.isNotBlank(minPremium)) {
-            try {
-                Decimal premiumMin = Decimal.valueOf(minPremium);
-                filterStr += ' AND VRNA__Initial_Premium_Amount__c >= :premiumMin';
-            } catch (Exception e) {
-                // Log error or handle invalid number format
-                System.debug(LoggingLevel.ERROR, 'Invalid minimum premium value: ' + minPremium);
-            }
+            Decimal premiumMin = Decimal.valueOf(minPremium);
+            conditions += ' AND VRNA__Initial_Premium_Amount__c >= ' + String.valueOf(premiumMin);
         }
         
         if (String.isNotBlank(maxPremium)) {
-            try {
-                Decimal premiumMax = Decimal.valueOf(maxPremium);
-                filterStr += ' AND VRNA__Initial_Premium_Amount__c <= :premiumMax';
-            } catch (Exception e) {
-                // Log error or handle invalid number format
-                System.debug(LoggingLevel.ERROR, 'Invalid maximum premium value: ' + maxPremium);
-            }
+            Decimal premiumMax = Decimal.valueOf(maxPremium);
+            conditions += ' AND VRNA__Initial_Premium_Amount__c <= ' + String.valueOf(premiumMax);
         }
         
-        return filterStr;
+        return conditions; 
     }
 
     /**
@@ -197,8 +196,17 @@ public class RI_RenewalPipelineUtils {
         // Escape single quotes and add wildcards
         String escapedSearchTerm = String.escapeSingleQuotes(searchTerm) + '%';
         
-        return ' AND (Name LIKE :escapedSearchTerm ' +
-               'OR VRNA__Policy_Number__c LIKE :escapedSearchTerm ' +
-               'OR VRNA__Account__r.Name LIKE :escapedSearchTerm)';
+        // Check if the search term looks like an ID (15 or 18 characters)
+        String idCondition = '';
+        if (searchTerm.length() == 15 || searchTerm.length() == 18) {
+            idCondition = ' OR Id = \'' + String.escapeSingleQuotes(searchTerm) + '\'';
+        }
+        
+        return ' AND (Name LIKE \'' + escapedSearchTerm + '\' ' +
+               'OR VRNA__Policy_Number__c LIKE \'' + escapedSearchTerm + '\' ' +
+               'OR VRNA__Account__r.Name LIKE \'' + escapedSearchTerm + '\' ' +
+               'OR VRNA__Account__r.Phone LIKE \'' + escapedSearchTerm + '\' ' +
+               'OR VRNA__Account__r.VRNA__Email__c LIKE \'' + escapedSearchTerm + '\'' +
+               idCondition + ')';
     }
 }
