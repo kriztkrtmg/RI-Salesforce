@@ -3,7 +3,7 @@
  * @author            : Sumee
  * @group             : 
  * @last modified on  : 05-07-2025
- * @last modified by  : Sumee
+ * @last modified by  : Sankalpa KC
 **/
 @SuppressWarnings('PMD.ExcessiveParameterList, VariableNamingConventions')
 @IsTest
@@ -45,6 +45,10 @@ public class RI_TestUtility {
 	@TestVisible
 	static final Id POLICY_COMMERCIAL_RT_ID = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName()
 		.get('Prospective_P_C')
+		.getRecordTypeId();
+	@TestVisible
+	static final Id POLICY_BASIC_BENEFITS_RT_ID = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName()
+		.get('Prospective_Basic_Benefits')
 		.getRecordTypeId();
 	@TestVisible
 	public static final Id POLICY_REMARKET = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName()

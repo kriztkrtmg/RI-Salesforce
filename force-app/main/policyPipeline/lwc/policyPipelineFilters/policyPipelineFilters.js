@@ -1,61 +1,105 @@
-import { LightningElement, api } from 'lwc';
-import { tagColors } from 'c/policyPipelineUtils';
+import { LightningElement, api, track } from 'lwc';
 
 export default class PolicyPipelineFilters extends LightningElement {
-    @api selectedFilter;
-    filters = [
-        {
-            label: 'Fresh',
-            value: 'Fresh', 
-            color: tagColors['Fresh']
-        },
-        {
-            label: 'Cross-sell',
-            value: 'Cross-sell',
-            color: tagColors['Cross-sell']
-        },
-        {
-            label: 'Win-back',
-            value: 'Win-back',
-            color: tagColors['Win-back']
-        },
-        {
-            label: 'Late',
-            value: 'Late',
-            color: tagColors['Late']
-        },
-        {
-            label: 'Follow-up',
-            value: 'Follow-up',
-            color: tagColors['Follow-up']
-        }
+    @api filters;
+    @api activeFilterSections = []; // Controlled by parent component
+    @track localFilters = {};
+
+    // Define options directly in the component
+    lobOptions = [
+        { label: 'Personal', value: 'Personal' },
+        { label: 'Commercial', value: 'Commercial' },
+        { label: 'Trucking', value: 'Trucking' },
+        { label: 'Benefits', value: 'Benefits' }
     ];
-
-    /**
-     * @description Getter that returns filter buttons with styling based on selection state
-     * @returns {Array} Array of filter objects with added style property
-     */
-    get filterButtons() {
-        return this.filters.map(filter => ({
-            ...filter,
-            style: this.selectedFilter === filter.value 
-                ? `background-color: ${filter.color}; color: white;` 
-                : ''
-        }));
+    
+    statusOptions = [
+        { label: 'Pre-Qualification', value: 'Pre-Qualification' },
+        { label: 'Quoting', value: 'Quoting' },
+        { label: 'Submission to Carrier(s)', value: 'Submission to Carrier(s)' },
+        { label: 'Proposal', value: 'Proposal' },
+        { label: 'Pending', value: 'Pending' },
+        { label: 'Not Written (Not Sold)', value: 'Not Written (Not Sold)' }
+    ];
+    
+    connectedCallback() {
+        // Initialize localFilters with current filter values
+        this.resetLocalFilters();
     }
-
-    /**
-     * @description Handles filter button click events
-     * @param {Event} event - Click event from filter button
-     * Toggles filter on/off and dispatches filterchange event with new filter value
-     */
-    handleFilterClick(event) {
-        const selectedValue = event.currentTarget.dataset.value;
-        const newFilter = this.selectedFilter === selectedValue ? null : selectedValue;
-        
-        const filterEvent = new CustomEvent('filterchange', {
-            detail: { filter: newFilter }
+    
+    handleSectionToggle(event) {
+        // Dispatch event to the parent to update active sections
+        const activeSectionsChangedEvent = new CustomEvent('activesectionschange', {
+            detail: {
+                activeSections: event.detail.openSections
+            }
         });
-        this.dispatchEvent(filterEvent);
+        this.dispatchEvent(activeSectionsChangedEvent);
     }
-} 
+    
+    resetLocalFilters() {
+        if (this.filters) {
+            this.localFilters = {
+                searchTerm: this.filters.searchTerm || '',
+                tagFilter: [...(this.filters.tagFilter || [])],
+                lobFilter: [...(this.filters.lobFilter || [])],
+                statusFilter: [...(this.filters.statusFilter || [])],
+                effectiveDateFromFilter: this.filters.effectiveDateFromFilter || '',
+                effectiveDateToFilter: this.filters.effectiveDateToFilter || '',
+                expirationDateFromFilter: this.filters.expirationDateFromFilter || '',
+                expirationDateToFilter: this.filters.expirationDateToFilter || '',
+                addedDateFromFilter: this.filters.addedDateFromFilter || '',
+                addedDateToFilter: this.filters.addedDateToFilter || '',
+                initialPremiumMinimumFilter: this.filters.initialPremiumMinimumFilter || '',
+                initialPremiumMaximumFilter: this.filters.initialPremiumMaximumFilter || ''
+            };
+        }
+    }
+    
+    // Single handler for all filter changes
+    handleFilterChange(event) {
+        const fieldName = event.target.name || event.target.dataset.field;
+        let fieldValue = event.target.value;
+        
+        // Special handling for dual-listbox components
+        if (event.detail && (fieldName === 'lobFilter' || fieldName === 'statusFilter')) {
+            fieldValue = event.detail.value;
+        }
+        
+        // Update the local filter value
+        if (fieldName) {
+            this.localFilters[fieldName] = fieldValue;
+        }
+    }
+    
+    handleApplyFilters() {
+        // Dispatch a single event with all filter changes
+        const filterChangeEvent = new CustomEvent('filterchange', {
+            detail: this.localFilters
+        });
+        
+        this.dispatchEvent(filterChangeEvent);
+        
+        // Dispatch an event to close the modal after applying filters
+        this.dispatchEvent(new CustomEvent('closemodal'));
+    }
+    
+    handleResetFilters() {
+        // Reset local filters to empty values
+        this.localFilters = {
+            searchTerm: '',
+            tagFilter: [],
+            lobFilter: [],
+            statusFilter: [],
+            effectiveDateFromFilter: '',
+            effectiveDateToFilter: '',
+            expirationDateFromFilter: '',
+            expirationDateToFilter: '',
+            addedDateFromFilter: '',
+            addedDateToFilter: '',
+            initialPremiumMinimumFilter: '',
+            initialPremiumMaximumFilter: ''
+        };
+        this.handleApplyFilters();
+    }
+}

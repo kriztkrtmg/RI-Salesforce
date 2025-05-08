@@ -4,6 +4,13 @@
     flex-direction: column;
 }
 
+.quick-filters-container {
+    display: flex;
+    width: 60%;
+    justify-content: space-between;
+    align-items: center;
+}
+
 .opportunities-heading {
     padding: 1rem;
     margin-bottom: 0.5rem;
@@ -39,4 +46,15 @@
     width: 800px; 
     height: auto; 
 }
-
+.search-filter-container{
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 0.5rem;
+    padding: 0 0.5rem;
+}
+.filter-button{
+    height: 32px;
+}

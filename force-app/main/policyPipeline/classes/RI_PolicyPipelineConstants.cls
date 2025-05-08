@@ -1,0 +1,43 @@
+/**
+ * @description       : Constants class for Policy Pipeline
+ * @author            : Sankalpa KC
+ * @group             : 
+ * @last modified on  : 05-05-2025
+ * @last modified by  : Sankalpa KC
+**/
+public class RI_PolicyPipelineConstants {
+    /**
+     * @description List of valid policy statuses for pipeline
+     */
+    public static final List<String> VALID_STATUSES = new List<String>{
+        'Pre-Qualification', 'Quoting', 'Submission to Carrier(s)', 'Proposal', 'Pending','Not Written (Not Sold)'
+    };
+    
+    /**
+     * @description List of valid record types for pipeline
+     */
+    public static final List<String> VALID_RECORD_TYPES = new List<String>{
+        'Prospective_PL', 'Prospective_P_C', 'Prospective_Basic_Benefits'
+    };
+
+    /**
+     * @description List of valid LOBs for pipeline
+     */
+    public static final List<String> VALID_LOBS = new List<String>{
+        'Personal', 'Commercial', 'Trucking', 'Benefits'
+    };
+
+    /**
+     * @description List of valid tag types for policy tags, ordered by priority
+     */
+    public static final List<String> VALID_TAG_TYPES = new List<String>{'Fresh','Cross-sell', 'Follow-up', 'Win-back', 'Late'};
+
+    /**
+     * @description Query fields for policy pipeline
+     */
+    public static final String POLICY_QUERY_FIELDS = 
+        'Id, CreatedDate, Name, VRNA__Status__c, VRNA__Effective_Date__c, ' +
+        'VRNA__Initial_Premium_Amount__c, VRNA__Account__r.Id, VRNA__Account__r.Name, ' +
+        'VRNA__Account__r.VRNA__Email__c, VRNA__Account__r.Phone, Tag__c';
+        
+} 
