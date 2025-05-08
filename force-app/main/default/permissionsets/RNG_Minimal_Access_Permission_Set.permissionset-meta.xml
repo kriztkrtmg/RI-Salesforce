@@ -73,6 +73,18 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_CancellationPipelineQueryService</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_CancellationPipelineUtils</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_CancellationPipelineConstants</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_CallLogController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -538,6 +550,18 @@
     </classAccesses>
     <classAccesses>
         <apexClass>RI_PolicyPipelineExtractorDto</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_PolicyPipelineQueryService</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_PolicyPipelineUtils</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_PolicyPipelineConstants</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
@@ -7480,6 +7504,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.Cancellation_Request_Submitted__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.Cancellation_Task_Status__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

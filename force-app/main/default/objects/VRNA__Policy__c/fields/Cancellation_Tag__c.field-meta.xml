@@ -14,7 +14,10 @@ The formula evaluates conditions in this precise order. If none match, the field
     <formula>IF(
     ISPICKVAL(VRNA__Status__c, &quot;Pending Cancellation&quot;),
     IF(
-        ISPICKVAL(Risk_Review_Call_Outcome_Logged__c, &quot;Connected&quot;),
+        OR(
+            Cancellation_Task_Status__c = &quot;In Progress&quot;,
+            ISPICKVAL(Risk_Review_Call_Outcome_Logged__c, &quot;Connected&quot;)
+        ),
         &quot;Engaging&quot;,
         &quot;Notice Received&quot;
     ),
@@ -22,7 +25,10 @@ The formula evaluates conditions in this precise order. If none match, the field
 
         ISPICKVAL(VRNA__Status__c, &quot;Save Pending Cancellation&quot;),
         IF(
-            ISPICKVAL(Risk_Review_Call_Outcome_Logged__c, &quot;Connected&quot;),
+            OR(
+                Cancellation_Task_Status__c = &quot;In Progress&quot;,
+                ISPICKVAL(Risk_Review_Call_Outcome_Logged__c, &quot;Connected&quot;)
+            ),
             &quot;Engaging&quot;,
             &quot;&quot;
         ),
