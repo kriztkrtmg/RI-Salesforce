@@ -68,7 +68,7 @@ export default class Ri_MarketAccessTable extends LightningElement {
 	@track showCarriers = false;
 
 	get columns() {
-		let cols = this.columns;
+		let cols = [...COLUMNS];
 		if (this.raterAvailable) {
 			cols.push(RATER_AVAILABLE_COLUMNS);
 		}
