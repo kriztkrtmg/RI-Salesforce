@@ -6,31 +6,28 @@
   @last modified by  : Sumee
 -->
 <template>
-  <!-- Header with toggle and availability text -->
-  <template if:true={showHeaderInfo}>
+	<!-- Header with toggle and availability text -->
+	<template if:true={showHeaderInfo}>
+		<div class="carrier-available-info">
+			<div class="carrier-info-container" onclick={handleToggleIcon}>
+				<span>
+					<strong>{carrierData.length} carrier(s) ready to write this business</strong> – Explore your
+					options!
+				</span>
+				<lightning-button-icon icon-name={toggleIconClass} alternative-text="Toggle" class="toggle-icon-button">
+				</lightning-button-icon>
+			</div>
+		</div>
+	</template>
 
-    <div class="carrier-available-info">
-      <div class="carrier-info-container" onclick={handleToggleIcon}>
-        <span>
-          <strong>{carrierData.length} more carriers available on the Carrier Library</strong> – Click here to explore carriers available in Renegade to write this business!
-        </span>
-        <lightning-button-icon
-            icon-name={toggleIconClass}
-            alternative-text="Toggle"
-            class="toggle-icon-button">
-        </lightning-button-icon>
-      </div>
-    </div>    
-  </template>
-  
-
-  <!-- Table is conditionally shown -->
-  <div class={showCarriersClass}>
-      <c-ri-_-market-access-carrier-table
-          key-field="carrierId"
-          data={carrierData}
-          columns={columns}
-          hide-checkbox-column="true">
-      </c-ri-_-market-access-carrier-table>
-  </div>
+	<!-- Table is conditionally shown -->
+	<div class={showCarriersClass}>
+		<c-ri-_-market-access-carrier-table
+			key-field="carrierId"
+			data={carrierData}
+			columns={columns}
+			hide-checkbox-column="true"
+		>
+		</c-ri-_-market-access-carrier-table>
+	</div>
 </template>
