@@ -1,0 +1,13 @@
+<template>
+    <div class="slds-p-around_medium">
+        <!-- Show spinner when loading -->
+        <template if:true={isLoading}>
+            <div class="slds-align_absolute-center">
+                <lightning-spinner alternative-text="Processing" size="medium"></lightning-spinner>
+                <div class="slds-p-left_medium">
+                    Processing Trucking Form...
+                </div>
+            </div>
+        </template>
+    </div>
+</template>

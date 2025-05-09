@@ -54,8 +54,8 @@
 		</div>
 		<br/>
 
-		<template if:true={documents.length}>
-			<lightning-datatable key-field="docId" data={documents} columns={columns} onrowaction={handleRowAction}>
+		<template if:true={filteredDocuments.length}>
+			<lightning-datatable key-field="docId" data={filteredDocuments} columns={columns} onrowaction={handleRowAction}>
 			</lightning-datatable>
 			<!-- Passing the state to the child component -->
 		</template>
@@ -63,7 +63,7 @@
 		<template if:true={error}>
 			<div class="slds-text-color_error slds-m-around_medium">{error.body.message}</div>
 		</template>
-		<template if:false={documents.length}>
+		<template if:false={filteredDocuments.length}>
 			<div class="slds-text-body_regular slds-m-around_medium">No documents found.</div>
 		</template>
 	</lightning-card>
