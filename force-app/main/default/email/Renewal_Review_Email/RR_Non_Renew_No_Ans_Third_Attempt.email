@@ -1,0 +1,117 @@
+<messaging:emailTemplate subject="URGENT - 3rd request regarding upcoming non-renewal of insurance" recipientType="Contact" relatedToType="VRNA__Policy__c">
+    <messaging:htmlEmailBody>
+        <html>
+
+        <head>
+            <title>URGENT - THIRD ATTEMPT regarding upcoming non-renewal of insurance</title>
+
+            <!-- External font import -->
+            <link href="https://customer.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css" />
+
+            <!-- CSS Style -->
+            <style type="text/css">
+                /* Main Container */
+                .email-container {
+                    background-color: white;
+                    max-width: 600px;
+                    margin: 0 auto;
+                    padding: 0;
+                }
+
+                /* Email Body Table */
+                .email-table {
+                    width: 100%;
+                    border-collapse: collapse;
+                }
+
+                /* Email Body Content */
+                .email-content {
+                    padding: 10px 25px;
+                    word-break: break-word;
+                }
+
+                /* Text Content */
+                .email-text {
+                    font-family: 'NoirNo1', sans-serif;
+                    font-size: 14px;
+                    font-weight: 400;
+                    line-height: 1.6;
+                    color: black;
+                    text-align: left;
+                    margin: 0;
+                    /* Avoid removing if margin reset is critical */
+                }
+            </style>
+        </head>
+
+        <body style="word-spacing: normal; background-color: #d7dde5;">
+            <!-- Renegade Logo-->
+            <div>
+                <c:riEmailHeader />
+            </div>
+        
+            <!-- Email Body-->
+            <div class="email-container">
+                <table role="presentation" class="email-table">
+                    <tbody>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text"> Dear {!recipient.FirstName}, </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text">
+                                    I have been unable to reach you again by phone or email, so I wanted to send you a quick email in addition to the voicemail
+                                    I just left you.
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text">
+                                    Please be advised this is a 3rd attempt to reach you concerning your upcoming policy non-renewal. We strive to provide you
+                                    with excellent service and care and want to ensure you are getting the appropriate coverage for this
+                                    upcoming term. If you already have other coverage in place, or need further assistance, please call me
+                                    immediately at
+                                    <a href="tel:{!relatedTo.Agency_Phones__c}">{!relatedTo.Agency_Phones__c}</a>
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text">
+                                    Also, if you would like to see how we can save you money on other lines of insurance, feel free to click
+                                    <a href="https://customer.renegadeinsurance.com/auth/login?redirect_url=/app/requests&utm_source=email" target="_blank">here</a> for a no-obligation quote request. We offer an array of insurance products that may benefit
+                                    you, your loved ones, your friends and neighbors! We value your referrals!
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text">
+                                    As always, we are always just a phone call or email away should you have questions or concerns about your coverage. Thank
+                                    you and have a wonderful day!
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text">
+                                    <c:emailSignature policyIdentifier="{!null}" />
+                                </p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        
+            <!-- Renegade Footer -->
+            <div>
+                <c:riEmailFooter />
+            </div>
+        </body>
+
+        </html>
+    </messaging:htmlEmailBody>
+</messaging:emailTemplate>
