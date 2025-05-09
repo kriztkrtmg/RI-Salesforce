@@ -5,11 +5,6 @@
     <description>If the client doesn&apos;t answer the Renewal Review call, we send a follow-up email for initail call</description>
     <encodingKey>UTF-8</encodingKey>
     <name>Renewal Review Call Non Renewing No Answer Initial Call</name>
-    <packageVersions>
-        <majorNumber>1</majorNumber>
-        <minorNumber>922</minorNumber>
-        <namespace>VRNA</namespace>
-    </packageVersions>
     <style>none</style>
     <subject>URGENT- Upcoming non-renewal of insurance</subject>
     <type>visualforce</type>
