@@ -180,7 +180,6 @@ export default class RiTruckingIntakeForm extends LightningElement {
                 }),
             addNewPolicy: this.addNewPolicy
         };
-        console.log('@@request: ', JSON.stringify(request));
         updateAccount(request)
             .then(result => {
                 let msg = `Saved! Vehicles added: ${result.vehiclesAdded}, Drivers added: ${result.driversAdded}`;
