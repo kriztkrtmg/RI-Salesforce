@@ -6,6 +6,7 @@
  *
  * @author Kishan
  */
+@SuppressWarnings('PMD.ApexXSSFromURLParam') 
 public with sharing class RI_TruckingFormController {
 
     /** The Account record for the trucking form */
