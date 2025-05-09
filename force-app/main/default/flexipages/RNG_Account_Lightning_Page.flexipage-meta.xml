@@ -4322,6 +4322,12 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
+                <componentName>ri_Invoke8x8Call</componentName>
+                <identifier>c_ri_Invoke8x8Call</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
                 <componentInstanceProperties>
                     <name>fieldApiName</name>
                     <value>Sticky_Notes__c</value>

@@ -549,6 +549,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_OutreachLinkToPolicy</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_PolicyPipelineExtractorDto</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -7608,6 +7612,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>VRNA__Policy__c.Days_Effective__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>VRNA__Policy__c.Outreach_URL__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

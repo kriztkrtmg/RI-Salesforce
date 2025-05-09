@@ -136,7 +136,7 @@ public with sharing class RI_RenewalPreparationFormScheduler implements Database
 		Logger.info('RI_RenewalPreparationFormScheduler Batch Completed');
 		// Schedule the RI_PolicyRenewalReminderScheduler to run 30 minutes from now
 		String jobName = 'RI_PolicyRenewalReminderSchedulerJob';
-		Datetime futureTime = Datetime.now().addMinutes(30);
+		Datetime futureTime = Datetime.now().addHours(3);
 		String cronExp = String.format(
 			'{0} {1} {2} {3} {4} ? {5}',
 			new List<String>{
