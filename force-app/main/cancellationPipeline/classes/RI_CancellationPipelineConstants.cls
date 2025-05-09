@@ -38,6 +38,6 @@ public class RI_CancellationPipelineConstants {
     public static final String POLICY_QUERY_FIELDS = 
         'Id, Name, VRNA__Status__c, VRNA__Effective_Date__c, VRNA__Cancellation_Date__c, ' +
         'Lost_Reason__c, Risk_Category__c, VRNA__Initial_Premium_Amount__c, ' +
-        'VRNA__Account__r.VRNA__Email__c, VRNA__Account__r.Phone, Cancellation_Tag__c, Superseded_By_Deep_Link__c, VRNA__Superseded_By__r.VRNA__Status__c ';
+        'VRNA__Account__r.VRNA__Email__c, VRNA__Account__r.Phone, Cancellation_Tag__c, Superseded_By_Deep_Link__c, VRNA__Superseded_By__r.VRNA__Status__c, VRNA__Superseded_By__r.CCV_Policy__c ';
         
 } 
