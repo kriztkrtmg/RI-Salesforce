@@ -6,9 +6,9 @@
         non-renewal; reiterates purpose of contact, provides direct AM communication channel, and
         offers a cross-sale opportunity link.</description>
     <encodingKey>UTF-8</encodingKey>
-    <name>Renewal Review Non Renewal No Answer Third Attempt</name>
+    <name>Renewal Review Call - NON-RENEWING - No Answer 3rd attempt</name>
     <style>none</style>
-    <subject>URGENT - THIRD REQUEST regarding upcoming non-renewal of insurance</subject>
+    <subject>URGENT - 3ʳᵈ request regarding upcoming non-renewal of insurance</subject>
     <type>visualforce</type>
     <uiType>Aloha</uiType>
 </EmailTemplate>

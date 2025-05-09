@@ -1,9 +1,9 @@
-<messaging:emailTemplate subject="URGENT - THIRD REQUEST regarding upcoming non-renewal of insurance" recipientType="Contact" relatedToType="VRNA__Policy__c">
+<messaging:emailTemplate subject="URGENT - 3ʳᵈ request regarding upcoming non-renewal of insurance" recipientType="Contact" relatedToType="VRNA__Policy__c">
     <messaging:htmlEmailBody>
         <html>
 
         <head>
-            <title>URGENT - THIRD REQUEST regarding upcoming non-renewal of insurance</title>
+            <title>URGENT - 3ʳᵈ request regarding upcoming non-renewal of insurance</title>
 
             <!-- External font import -->
             <link href="https://customer.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css" />
