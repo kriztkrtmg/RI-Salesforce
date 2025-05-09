@@ -1,7 +1,7 @@
 /**
  * @description       : Service class for trucking intake operations
  * @author            : Arijeet
- * @last modified on  : 05-08-2025
+ * @last modified on  : 05-09-2025
 **/
 public with sharing class RI_TruckingIntakeService {
 
@@ -185,20 +185,27 @@ public with sharing class RI_TruckingIntakeService {
             if (value == null) {continue;}
             Schema.DescribeFieldResult fieldDesc = fieldMap.get(key).getDescribe();
             Schema.DisplayType fieldType = fieldDesc.getType();
-            if (fieldType == Schema.DisplayType.DATE) {
-                sObj.put(key, Date.valueOf((String)value));
-            } else if (fieldType == Schema.DisplayType.DATETIME) {
-                sObj.put(key, Datetime.valueOf((String)value));
-            } else if (fieldType == Schema.DisplayType.INTEGER) {
-                sObj.put(key, Integer.valueOf((String)value));
-            } else if (fieldType == Schema.DisplayType.DOUBLE || fieldType == Schema.DisplayType.CURRENCY || fieldType == Schema.DisplayType.PERCENT) {
-                if (value instanceof Decimal) {
-                    sObj.put(key, value);
-                } else {
-                    sObj.put(key, Decimal.valueOf((String)value));
+
+            switch on fieldType {
+                when Schema.DisplayType.DATE {
+                    sObj.put(key, Date.valueOf((String)value));
                 }
-            } else {
-                sObj.put(key, value);
+                when Schema.DisplayType.DATETIME {
+                    sObj.put(key, Datetime.valueOf((String)value));
+                }
+                when Schema.DisplayType.INTEGER {
+                    sObj.put(key, Integer.valueOf((String)value));
+                }
+                when Schema.DisplayType.DOUBLE, Schema.DisplayType.CURRENCY, Schema.DisplayType.PERCENT {
+                    if (value instanceof Decimal) {
+                        sObj.put(key, value);
+                    } else {
+                        sObj.put(key, Decimal.valueOf((String)value));
+                    }
+                }
+                when else {
+                    sObj.put(key, value);
+                }
             }
         }
     }
