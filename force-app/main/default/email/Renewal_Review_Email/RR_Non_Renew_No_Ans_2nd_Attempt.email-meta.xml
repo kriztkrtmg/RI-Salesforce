@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>61.0</apiVersion>
+    <available>true</available>
+    <description>Renewal Review Call – NON-RENEWING - No Answer 2nd attempt</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>Renewal Review Call – NON-RENEWING - No Answer 2nd attempt</name>
+    <style>none</style>
+    <subject>URGENT - 2ⁿᵈ request regarding upcoming non-renewal of insurance</subject>
+    <type>visualforce</type>
+    <uiType>Aloha</uiType>
+</EmailTemplate>
