@@ -129,8 +129,11 @@ export default class CancellationPipelineLandingPage extends LightningElement {
                     email: policy.VRNA__Account__r.VRNA__Email__c,
                     phone: policy.VRNA__Account__r.Phone,
                     policyLink: `/lightning/r/VRNA__Policy__c/${policy.Id}/view`,
+                    Superseded_By_Deep_Link__c: policy.VRNA__Superseded_By__r && !policy.VRNA__Superseded_By__r.CCV_Policy__c
+                        ? policy.Superseded_By_Deep_Link__c
+                        : '',
                     tag: policy.Cancellation_Tag__c,
-                    supersededByStatus: policy.VRNA__Superseded_By__r && policy.VRNA__Superseded_By__r.VRNA__Status__c 
+                    supersededByStatus: policy.VRNA__Superseded_By__r && policy.VRNA__Superseded_By__r.VRNA__Status__c && !policy.VRNA__Superseded_By__r.CCV_Policy__c
                         ? policy.VRNA__Superseded_By__r.VRNA__Status__c 
                         : ''
                 };
