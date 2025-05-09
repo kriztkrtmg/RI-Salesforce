@@ -1,4 +1,4 @@
-<messaging:emailTemplate subject="URGENT - 2nd request regarding upcoming non-renewal of insurance" recipientType="Contact" relatedToType="VRNA__Policy__c">
+<messaging:emailTemplate subject="URGENT - 2ⁿᵈ request regarding upcoming non-renewal of insurance" recipientType="Contact" relatedToType="VRNA__Policy__c">
 <messaging:htmlEmailBody>
         <html>
 
