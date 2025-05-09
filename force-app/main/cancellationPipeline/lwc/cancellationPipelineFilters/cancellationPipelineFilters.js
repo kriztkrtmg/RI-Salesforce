@@ -15,7 +15,7 @@ export default class CancellationPipelineFilters extends LightningElement {
     
     statusOptions = [
         { label: 'Pending Cancellation', value: 'Pending Cancellation' },
-        { label: 'Save Pending Cancellation', value: 'Save Pending Cancellation' },
+        { label: 'Flat Cancelled', value: 'Flat Cancelled' },
         { label: 'Cancelled', value: 'Cancelled' }
        
     ];
