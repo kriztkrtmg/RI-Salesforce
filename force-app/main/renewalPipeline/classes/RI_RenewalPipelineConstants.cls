@@ -2,7 +2,7 @@
  * @description       : Constants class for Renewal Pipeline
  * @author            : Sumee
  * @group             : 
- * @last modified on  : 05-08-2025
+ * @last modified on  : 05-09-2025
  * @last modified by  : Sumee
 **/
 public class RI_RenewalPipelineConstants {
@@ -41,7 +41,7 @@ public class RI_RenewalPipelineConstants {
     public static final String POLICY_QUERY_FIELDS = 
     'Id, Name, VRNA__Status__c, VRNA__Effective_Date__c, VRNA__Expiration_Date__c, ' +
     'VRNA__Initial_Premium_Amount__c, VRNA__Superseded_By__r.VRNA__Initial_Premium_Amount__c, VRNA__Policy_Number__c, ' +
-    'Superseded_By_Deep_Link__c, VRNA__Superseded_By__r.VRNA__Status__c, ' +
+    'Superseded_By_Deep_Link__c, VRNA__Superseded_By__r.VRNA__Status__c, VRNA__Superseded_By__r.CCV_Policy__c, ' +
     'VRNA__Issuing_Carrier__r.Name, Risk_Category__c, Renewal_Tag__c, VRNA__Department__c, ' +
     'VRNA__Account__r.Id, VRNA__Account__r.Name, VRNA__Account__r.VRNA__Email__c, VRNA__Account__r.Phone';
 }

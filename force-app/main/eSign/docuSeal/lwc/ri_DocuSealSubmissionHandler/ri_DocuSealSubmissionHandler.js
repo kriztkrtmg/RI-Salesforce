@@ -550,11 +550,11 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
             if (submitter.role === 'Agent') {
                 submitter.email = this.currentUserEmail;
                 submitter.name = this.currentUserName;
-                submitter.phone = this.currentUserPhone;
+                submitter.phone = this.getFormattedPhoneNumber(this.currentUserPhone);
             } else if (submitter.role === 'Recipient') {
                 submitter.email = this.recipientEmail;
                 submitter.name = this.recipientName;
-                submitter.phone = this.recipientPhone;
+                submitter.phone = this.getFormattedPhoneNumber(this.recipientPhone);
             }
 
             submitter.fields.forEach((field, fieldIndex) => {

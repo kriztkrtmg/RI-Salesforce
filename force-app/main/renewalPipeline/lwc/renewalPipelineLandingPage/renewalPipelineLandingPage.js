@@ -61,7 +61,7 @@ export default class RenewalPipelineLandingPage extends LightningElement {
                 this.loadData()
             ]);
         } catch (err) {
-            this.error = err;
+            this.error = (err && err.body && err.body.message) || (err && err.message) || 'An error occurred while loading data';
             this.policies = [];
         } finally {
             this.loading = false;
@@ -75,7 +75,7 @@ export default class RenewalPipelineLandingPage extends LightningElement {
             this.totalRecords = count;
             this.totalPages = Math.ceil(count / this.pageSize);
         } catch (err) {
-            console.error('Error fetching count:', err);
+            console.error('Error fetching count:', (err && err.body && err.body.message) || (err && err.message) || 'An error occurred while fetching count');
             throw err;
         }
     }
@@ -92,13 +92,18 @@ export default class RenewalPipelineLandingPage extends LightningElement {
                 expirationDate: policy.VRNA__Expiration_Date__c,
                 issuingCarrier: policy.VRNA__Issuing_Carrier__r.Name,
                 policyLink: `/lightning/r/VRNA__Policy__c/${policy.Id}/view`,
-                renewalShellLink: policy.Superseded_By_Deep_Link__c,
+                Superseded_By_Deep_Link__c: policy.VRNA__Superseded_By__r && !policy.VRNA__Superseded_By__r.CCV_Policy__c
+                        ? policy.Superseded_By_Deep_Link__c
+                        : '',
+                renewalShellLink: policy.VRNA__Superseded_By__r && !policy.VRNA__Superseded_By__r.CCV_Policy__c
+                        ? policy.Superseded_By_Deep_Link__c
+                        : '',
                 tag: policy.Renewal_Tag__c,
-                supersededByStatus: policy.VRNA__Superseded_By__r && policy.VRNA__Superseded_By__r.VRNA__Status__c ? policy.VRNA__Superseded_By__r.VRNA__Status__c : '',
-                supersededByPremium: policy.VRNA__Superseded_By__r && policy.VRNA__Superseded_By__r.VRNA__Initial_Premium_Amount__c ? policy.VRNA__Superseded_By__r.VRNA__Initial_Premium_Amount__c : ''
+                supersededByStatus: policy.VRNA__Superseded_By__r && policy.VRNA__Superseded_By__r.VRNA__Status__c && !policy.VRNA__Superseded_By__r.CCV_Policy__c ? policy.VRNA__Superseded_By__r.VRNA__Status__c : '',
+                supersededByPremium: policy.VRNA__Superseded_By__r && policy.VRNA__Superseded_By__r.VRNA__Initial_Premium_Amount__c && !policy.VRNA__Superseded_By__r.CCV_Policy__c ? policy.VRNA__Superseded_By__r.VRNA__Initial_Premium_Amount__c : ''
             }));
         } catch (err) {
-            console.error('Error loading data:', err);
+            console.error('Error loading data:', (err && err.message) || (err && err.body && err.body.message) ||  err);
             throw err;
         }
     }
@@ -169,7 +174,7 @@ export default class RenewalPipelineLandingPage extends LightningElement {
                 this.pageNumber--;
                 await this.loadData();
             } catch (err) {
-                this.error = err;
+                this.error = (err && err.body && err.body.message) || (err && err.message) || 'An error occurred while loading data';
                 this.policies = [];
             } finally {
                 this.loading = false;
@@ -184,7 +189,7 @@ export default class RenewalPipelineLandingPage extends LightningElement {
                 this.pageNumber++;
                 await this.loadData();
             } catch (err) {
-                this.error = err;
+                this.error = (err && err.body && err.body.message) || (err && err.message) || 'An error occurred while loading data';
                 this.policies = [];
             } finally {
                 this.loading = false;
