@@ -3,6 +3,7 @@
  * @author            : Arijeet
  * @last modified on  : 05-09-2025
 **/
+@SuppressWarnings( 'PMD.CognitiveComplexity')
 public with sharing class RI_TruckingIntakeService {
 
     /**
