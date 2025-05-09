@@ -88,7 +88,10 @@ public without sharing class RI_PolicySelector {
 		'Customer_Service_Representative__r.IsActive',
 		'Renewal_Summary__c',
 		'Comparison_Summary__c',
-		'Policy_Summary__c'
+		'Policy_Summary__c',
+		'VRNA__Superseded_By__c',
+		'VRNA__Superseded_By__r.VRNA__Status__c',
+		'VRNA__Superseded_By__r.RecordType.Name'
 	};
 
 	public static RI_PolicyDetailsResponse getPoliciesByPolicyNumber(String policyNumber) {

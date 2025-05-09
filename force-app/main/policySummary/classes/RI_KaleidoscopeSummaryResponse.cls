@@ -1,7 +1,7 @@
 /**
  * Response wrapper for Kaleidoscope policy summary.
  */
-@SuppressWarnings('PMD.FieldNamingConventions')
+@SuppressWarnings('PMD.FieldNamingConventions,  PMD.VariableNamingConventions')
 public class RI_KaleidoscopeSummaryResponse {
 	public Integer status;
 	public String message;

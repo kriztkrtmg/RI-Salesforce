@@ -1,7 +1,7 @@
 /**
  * Class representing the structure of the Kaleidoscope authentication response.
  */
-@SuppressWarnings('PMD.FieldNamingConventions')
+@SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
 public class RI_KaleidoscopeAuthResponse {
 	public Integer status;
 	public String message;
