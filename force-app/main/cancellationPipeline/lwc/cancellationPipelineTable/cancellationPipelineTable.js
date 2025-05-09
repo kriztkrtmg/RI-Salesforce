@@ -33,12 +33,12 @@ const COLUMNS = [
     },
     { label: 'Email', fieldName: 'email', type:'email', initialWidth: 90 },
     { label: 'Phone', fieldName: 'phone', type:'phone', initialWidth: 90 },
-    { label: 'Superseded By', 
+    { label: 'Renewal Shell', 
         fieldName: 'Superseded_By_Deep_Link__c', 
         type: 'url', 
         initialWidth: 50,
         typeAttributes: { label: 'View', target: '_blank' } },
-    { label: 'Superseded Policy Status', fieldName: 'supersededByStatus' }
+    { label: 'Renewal Shell Status', fieldName: 'supersededByStatus' }
 ];
 
 export default class PolicyPipelineTable extends LightningElement {
