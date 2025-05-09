@@ -98,13 +98,13 @@ export default class RiTruckingIntakeForm extends LightningElement {
         // Add to vehicles array
         this.vehicles = [...this.vehicles, vehicle];
         
-        // Reset all fields in the Vehicles tab
-        const vehicleTab = this.template.querySelector('lightning-tab[label="Vehicles"]');
-        if (vehicleTab) {
-            const inputFields = vehicleTab.querySelectorAll('lightning-input-field');
+        // Reset all fields in the Vehicles form
+        const vehicleForm = this.template.querySelector('lightning-record-edit-form[data-id="vehicleForm"]');
+        if (vehicleForm) {
+            const inputFields = vehicleForm.querySelectorAll('lightning-input-field');
             inputFields.forEach(field => {
-                field.value = null;
-                field.reportValidity();
+                field.reset();
+
             });
         }
     }
@@ -137,12 +137,11 @@ export default class RiTruckingIntakeForm extends LightningElement {
         this.drivers = [...this.drivers, driver];
         
         // Reset all fields in the Drivers tab
-        const driverTab = this.template.querySelector('lightning-tab[label="Drivers"]');
-        if (driverTab) {
-            const inputFields = driverTab.querySelectorAll('lightning-input-field');
+        const driverForm = this.template.querySelector('lightning-record-edit-form[data-id="driverForm"]');
+        if (driverForm) {
+            const inputFields = driverForm.querySelectorAll('lightning-input-field');
             inputFields.forEach(field => {
-                field.value = null;
-                field.reportValidity();
+                field.reset();
             });
         }
     }
