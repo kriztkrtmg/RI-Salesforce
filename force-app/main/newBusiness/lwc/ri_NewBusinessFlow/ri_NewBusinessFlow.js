@@ -1,5 +1,7 @@
 import { LightningElement } from "lwc";
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
+import hasPermission from "@salesforce/customPermission/RNG_Beta_User_Visibility";
+import imageUrl from "@salesforce/resourceUrl/RI_Stay_Tuned";
 
 export default class Ri_NewBusinessFlow extends LightningElement {
 	selectedLOB = "";
@@ -9,6 +11,7 @@ export default class Ri_NewBusinessFlow extends LightningElement {
 	isExistingAccount = false;
 	isNextButtonClicked = false;
 	esignImageUrl = "https://s3.us-east-1.amazonaws.com/ri.sage-image/new_business/esign_sample.png";
+	stayTunedImageUrl = imageUrl;
 
 	insuredAccountFilterCriteria = {
 		criteria: [
@@ -42,6 +45,10 @@ export default class Ri_NewBusinessFlow extends LightningElement {
 			{ label: "Commercial", value: "Commercial" }
 		];
 	}
+
+	get hasBetaPermission() {
+        return hasPermission;
+    }
 
 	handleFieldChange(event) {
         const { name, value } = event.target;
