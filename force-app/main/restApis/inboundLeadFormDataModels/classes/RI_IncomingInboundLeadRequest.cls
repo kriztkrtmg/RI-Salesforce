@@ -499,6 +499,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
 		vehicle.Make__c = String.isNotBlank(autoVehicle.make) ? autoVehicle.make : '';
 		vehicle.Year__c = String.isNotBlank(autoVehicle.year) ? autoVehicle.year : '';
 		vehicle.Model__c = String.isNotBlank(autoVehicle.model) ? autoVehicle.model : '';
+		vehicle.Vehicle_Type__c = String.isNotBlank(autoVehicle.vehicleTypeCode) ? autoVehicle.vehicleTypeCode : '';
 		if (autoVehicle.value != null) {
 			vehicle.Value__c = autoVehicle.value;
 		}
