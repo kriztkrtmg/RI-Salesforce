@@ -187,16 +187,16 @@ public with sharing class RI_TruckingIntakeService {
             Schema.DisplayType fieldType = fieldDesc.getType();
 
             switch on fieldType {
-                when Schema.DisplayType.DATE {
+                when DATE {
                     sObj.put(key, Date.valueOf((String)value));
                 }
-                when Schema.DisplayType.DATETIME {
+                when DATETIME {
                     sObj.put(key, Datetime.valueOf((String)value));
                 }
-                when Schema.DisplayType.INTEGER {
+                when INTEGER {
                     sObj.put(key, Integer.valueOf((String)value));
                 }
-                when Schema.DisplayType.DOUBLE, Schema.DisplayType.CURRENCY, Schema.DisplayType.PERCENT {
+                when DOUBLE, CURRENCY, PERCENT {
                     if (value instanceof Decimal) {
                         sObj.put(key, value);
                     } else {
