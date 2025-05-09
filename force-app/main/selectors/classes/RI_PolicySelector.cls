@@ -91,7 +91,8 @@ public without sharing class RI_PolicySelector {
 		'Policy_Summary__c',
 		'VRNA__Superseded_By__c',
 		'VRNA__Superseded_By__r.VRNA__Status__c',
-		'VRNA__Superseded_By__r.RecordType.Name'
+		'VRNA__Superseded_By__r.RecordType.Name',
+		'VRNA__Superseded_By__r.VRNA__Annualized_Premium__c'
 	};
 
 	public static RI_PolicyDetailsResponse getPoliciesByPolicyNumber(String policyNumber) {

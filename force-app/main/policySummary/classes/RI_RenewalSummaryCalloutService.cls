@@ -9,7 +9,7 @@ public with sharing class RI_RenewalSummaryCalloutService {
 	 *
 	 * @param summaryRequestBodies Map of policy Ids to their structured data (as JSON).
 	 */
-	public static final String COMPARE_URI = 'api/v1/docuparser/compare';
+	public static final String COMPARE_URI = 'api/v1/docuparser/policydifferences';
 	public static final String ERROR_MESSAGE = 'Token could not be generated';
 
 	public static RI_KaleidoscopeSummaryResponse.Data callOut(String requestBody) {
