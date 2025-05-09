@@ -1,7 +1,7 @@
 import { LightningElement, api, track } from 'lwc';
 import { CloseActionScreenEvent } from 'lightning/actions';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
-import sendToDocuSeal from '@salesforce/apex/TruckingFormController.sendToDocuSeal';
+import sendToDocuSeal from '@salesforce/apex/RI_TruckingFormController.sendToDocuSeal';
 
 export default class GenerateTruckingForm extends LightningElement {
     @api recordId;
