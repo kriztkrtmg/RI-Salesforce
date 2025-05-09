@@ -1,9 +1,9 @@
-<messaging:emailTemplate subject="URGENT - 3rd request regarding upcoming non-renewal of insurance" recipientType="Contact" relatedToType="VRNA__Policy__c">
+<messaging:emailTemplate subject="URGENT - THIRD REQUEST regarding upcoming non-renewal of insurance" recipientType="Contact" relatedToType="VRNA__Policy__c">
     <messaging:htmlEmailBody>
         <html>
 
         <head>
-            <title>URGENT - THIRD ATTEMPT regarding upcoming non-renewal of insurance</title>
+            <title>URGENT - THIRD REQUEST regarding upcoming non-renewal of insurance</title>
 
             <!-- External font import -->
             <link href="https://customer.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css" />
@@ -70,7 +70,7 @@
                         <tr>
                             <td class="email-content">
                                 <p class="email-text">
-                                    Please be advised this is a 3rd attempt to reach you concerning your upcoming policy non-renewal. We strive to provide you
+                                    Please be advised this is a 3<sup>rd</sup> attempt to reach you concerning your upcoming policy non-renewal. We strive to provide you
                                     with excellent service and care and want to ensure you are getting the appropriate coverage for this
                                     upcoming term. If you already have other coverage in place, or need further assistance, please call me
                                     immediately at
