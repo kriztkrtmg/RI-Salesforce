@@ -129,6 +129,12 @@
                 <identifier>c_ri_Invoke8x8Call</identifier>
             </componentInstance>
         </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>VRNA:auditTrail</componentName>
+                <identifier>VRNA_auditTrail</identifier>
+            </componentInstance>
+        </itemInstances>
         <name>sidebar</name>
         <type>Region</type>
     </flexiPageRegions>
