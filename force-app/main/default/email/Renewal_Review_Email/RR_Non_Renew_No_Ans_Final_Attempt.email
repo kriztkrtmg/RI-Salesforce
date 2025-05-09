@@ -83,7 +83,7 @@
                             <td class="email-content">
                                 <p class="email-text">
                                     Also, if you would like to see how we can save you money on other lines of insurance, feel free to click
-                                    <a href="https://customer.renegadeinsurance.com/auth/login?redirect_url=/app/requests&utm_source=email" target="_blank">here</a>
+                                    <strong><a href="https://customer.renegadeinsurance.com/auth/login?redirect_url=/app/requests&utm_source=email" target="_blank">here</a></strong>
                                     for a no-obligation quote request. We offer an array of insurance products that may benefit you, your loved ones, your friends
                                     and neighbors! We value your referrals!
                                 </p>
