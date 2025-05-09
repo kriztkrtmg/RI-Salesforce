@@ -98,6 +98,11 @@
                 <label>Peacock Insurance Agency</label>
             </value>
             <value>
+                <fullName>Lauderdale Lakes</fullName>
+                <default>false</default>
+                <label>Lauderdale Lakes</label>
+            </value>
+            <value>
                 <fullName>Savannah</fullName>
                 <default>false</default>
                 <label>Savannah</label>
@@ -190,6 +195,10 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance</controllingFieldValue>
             <valueName>Durbin Creek Insurance</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance</controllingFieldValue>
+            <valueName>Lauderdale Lakes</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
