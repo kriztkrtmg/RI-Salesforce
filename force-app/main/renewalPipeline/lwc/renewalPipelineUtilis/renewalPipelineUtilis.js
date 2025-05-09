@@ -1,8 +1,8 @@
 export const tagColors = {
-	"Critical": "#3BB159",
+	"Critical": "#FF0000",
 	"High Risk": "#9747FF",
 	"High Premium Value": "#FFCC00",
-	"Post Expiry": "#FF3B30",
-	"Cross Sell Opportunities": "#30A2FF",
+	"Post Expiry": "#0000FF",
+	"Cross Sell Opportunities": "#3BB159",
 	"Expiring Soon": "#FF9900"
 };
