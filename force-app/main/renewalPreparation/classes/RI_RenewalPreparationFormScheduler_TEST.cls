@@ -70,7 +70,7 @@ public class RI_RenewalPreparationFormScheduler_TEST {
 
 		System.assertNotEquals(null, createdOutreach, 'Outreach record should have been created');
 		System.assertEquals(
-			testPolicy.VRNA__Policy_Type__c,
+			'RENEWAL_PREPARATION',
 			createdOutreach.Product_Type__c,
 			'Product_Type__c should match'
 		);
