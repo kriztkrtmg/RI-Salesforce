@@ -104,6 +104,11 @@
                 <label>Peacock Insurance Agency</label>
             </value>
             <value>
+                <fullName>Renegade Lauderdale Lakes</fullName>
+                <default>false</default>
+                <label>Renegade Lauderdale Lakes</label>
+            </value>
+            <value>
                 <fullName>Robert Brownlie Agency</fullName>
                 <default>false</default>
                 <label>Robert Brownlie Agency</label>
@@ -193,6 +198,10 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance</controllingFieldValue>
             <valueName>Peacock Insurance Agency</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance</controllingFieldValue>
+            <valueName>Renegade Lauderdale Lakes</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance</controllingFieldValue>
