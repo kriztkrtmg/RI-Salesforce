@@ -24,11 +24,11 @@ public with sharing class RI_KaleidoscopeHTTPService {
 
 		// Check value is there in Cache
 		if (Cache.Org.contains(cacheKey)) {
-			System.debug('Token found in org cache.');
+			Logger.debug('Token found in org cache.');
 			return (String) Cache.Org.get(cacheKey);
 		}
 
-		System.debug('No token in cache. Attempting to retrieve credentials...');
+		Logger.debug('No token in cache. Attempting to retrieve credentials...');
 
 		JSONGenerator gen = JSON.createGenerator(true);
 		gen.writeStartObject();
@@ -39,7 +39,7 @@ public with sharing class RI_KaleidoscopeHTTPService {
 
 		HttpResponse response = sendHttpRequest(settings.url__c + TOKEN_URL, body);
 
-		System.debug('Received token response. Status code: ' + response.getStatusCode());
+		Logger.debug('Received token response. Status code: ' + response.getStatusCode());
 
 		if (response.getStatusCode() == 200 && response.getBody() != null) {
 			try {
@@ -50,7 +50,7 @@ public with sharing class RI_KaleidoscopeHTTPService {
 				String token = tokenResponse.data.access_token;
 
 				if (token != null) {
-					System.debug('Token successfully retrieved. Caching for 3000 seconds.');
+					Logger.debug('Token successfully retrieved. Caching for 3000 seconds.');
 					Cache.Org.put(cacheKey, token, 3000);
 					return token;
 				} else {
@@ -94,12 +94,12 @@ public with sharing class RI_KaleidoscopeHTTPService {
 			httpRequest.setHeader('Content-Type', APPLICATION_JSON_TYPE);
 		}
 
-		System.debug('Sending HTTP request to ' + url + ' with body: ' + body);
+		Logger.debug('Sending HTTP request to ' + url);
 
 		Http http = new Http();
 		HttpResponse res = http.send(httpRequest);
 
-		System.debug('HTTP response status: ' + res.getStatusCode() + ' | body: ' + res.getBody());
+		Logger.debug('HTTP response for token status: ' + res.getStatusCode());
 		return res;
 	}
 }

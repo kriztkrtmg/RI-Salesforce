@@ -10,28 +10,11 @@ public with sharing class RI_RenewalSummaryCalloutService {
 	 * @param summaryRequestBodies Map of policy Ids to their structured data (as JSON).
 	 */
 	public static final String COMPARE_URI = 'api/v1/docuparser/policydifferences';
-	public static final String ERROR_MESSAGE = 'Token could not be generated';
 
-	public static RI_KaleidoscopeSummaryResponse.Data callOut(String requestBody) {
+	public static RI_KaleidoscopeSummaryResponse.Data callOut(String requestBody, RI_Kaleidoscope_Creds__c settings) {
 		Logger.info('Renewal Summary Request Bodies: ' + requestBody);
 		String token;
-		RI_Kaleidoscope_Creds__c settings;
 		try {
-			settings = RI_Kaleidoscope_Creds__c.getOrgDefaults();
-			if (
-				settings == null ||
-				String.isBlank(settings.username__c) ||
-				String.isBlank(settings.password__c) ||
-				String.isBlank(settings.url__c)
-			) {
-				Logger.error(
-					'Missing credentials in RI_Kaleidoscope_Creds__c. username__c=' +
-						settings?.username__c +
-						', password__c=' +
-						settings?.password__c
-				);
-				throw new AuraHandledException(ERROR_MESSAGE);
-			}
 			token = RI_KaleidoscopeHTTPService.getToken(settings);
 			if (token == null) {
 				return null;

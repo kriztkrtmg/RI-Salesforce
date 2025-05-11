@@ -7,6 +7,7 @@
 public class RI_RenewalSummaryScheduler implements Database.Batchable<SObject>, Database.Stateful, Schedulable, Database.AllowsCallouts {
 	List<VRNA__Policy__c> policiesToUpdate = new List<VRNA__Policy__c>();
 	private Set<Id> policyIds;
+	public static final String ERROR_MESSAGE = 'Token could not be generated';
 
 	/**
 	 * Constructor to accept a Set of Policy Ids
@@ -38,16 +39,33 @@ public class RI_RenewalSummaryScheduler implements Database.Batchable<SObject>, 
 
 		Map<String, List<String>> requestBody = new Map<String, List<String>>();
 
+		RI_Kaleidoscope_Creds__c settings = RI_Kaleidoscope_Creds__c.getOrgDefaults();
+		if (
+			settings == null ||
+			String.isBlank(settings.username__c) ||
+			String.isBlank(settings.password__c) ||
+			String.isBlank(settings.url__c)
+		) {
+			Logger.error(
+				'Missing credentials in RI_Kaleidoscope_Creds__c. username__c=' +
+					settings?.username__c +
+					', password__c=' +
+					settings?.password__c
+			);
+			throw new AuraHandledException(ERROR_MESSAGE);
+		}
+
 		for (VRNA__Policy__c policy : (List<VRNA__Policy__c>) policies) {
 			if (policy.Id != policy.VRNA__Prior_Expired_Policy__c) {
 				List<String> policyList = new List<String>();
-				policyList.add(policy.Id);
 				policyList.add(policy.VRNA__Prior_Expired_Policy__c);
+				policyList.add(policy.Id);
 				requestBody.put('policy_ids', policyList);
 				String requestBodyString = JSON.serializePretty(requestBody);
 
 				RI_KaleidoscopeSummaryResponse.Data response = RI_RenewalSummaryCalloutService.callOut(
-					requestBodyString
+					requestBodyString,
+					settings
 				);
 				Logger.info('RI_PolicySummaryScheduler: Received ' + response + ' response(s) from Kaleidoscope.');
 
@@ -84,6 +102,6 @@ public class RI_RenewalSummaryScheduler implements Database.Batchable<SObject>, 
 
 	// Schedulable method
 	public void execute(SchedulableContext sc) {
-		Database.executeBatch(this, 200);
+		Database.executeBatch(this, 100);
 	}
 }

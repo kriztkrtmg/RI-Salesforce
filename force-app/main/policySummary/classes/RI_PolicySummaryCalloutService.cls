@@ -10,30 +10,16 @@ public with sharing class RI_PolicySummaryCalloutService {
 	 * @param summaryRequestBodies Map of policy Ids to their structured data (as JSON).
 	 */
 	public static final String SUMMARY_URI = 'api/v1/docuparser/summary';
-	public static final String ERROR_MESSAGE = 'Token could not be generated';
 
-	public static List<RI_KaleidoscopeSummaryResponse.Data> callOut(Map<Id, String> summaryRequestBodies) {
-		System.debug('Final Summary Request Bodies: ' + summaryRequestBodies.size());
+	public static List<RI_KaleidoscopeSummaryResponse.Data> callOut(
+		Map<Id, String> summaryRequestBodies,
+		RI_Kaleidoscope_Creds__c settings
+	) {
+		Logger.debug('Final Summary Request Bodies: ' + summaryRequestBodies.size());
 
 		List<RI_KaleidoscopeSummaryResponse.Data> responses = new List<RI_KaleidoscopeSummaryResponse.Data>();
 		String token;
-		RI_Kaleidoscope_Creds__c settings;
 		try {
-			settings = RI_Kaleidoscope_Creds__c.getOrgDefaults();
-			if (
-				settings == null ||
-				String.isBlank(settings.username__c) ||
-				String.isBlank(settings.password__c) ||
-				String.isBlank(settings.url__c)
-			) {
-				Logger.error(
-					'Missing credentials in RI_Kaleidoscope_Creds__c. username__c=' +
-						settings?.username__c +
-						', password__c=' +
-						settings?.password__c
-				);
-				throw new AuraHandledException(ERROR_MESSAGE);
-			}
 			token = RI_KaleidoscopeHTTPService.getToken(settings);
 			if (token == null) {
 				return responses;
@@ -80,7 +66,6 @@ public with sharing class RI_PolicySummaryCalloutService {
 			}
 		}
 
-		Logger.saveLog();
 		return responses;
 	}
 }
