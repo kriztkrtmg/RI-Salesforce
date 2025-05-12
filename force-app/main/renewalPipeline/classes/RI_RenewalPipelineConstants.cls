@@ -2,7 +2,7 @@
  * @description       : Constants class for Renewal Pipeline
  * @author            : Sumee
  * @group             : 
- * @last modified on  : 05-09-2025
+ * @last modified on  : 05-12-2025
  * @last modified by  : Sumee
 **/
 public class RI_RenewalPipelineConstants {
@@ -43,5 +43,8 @@ public class RI_RenewalPipelineConstants {
     'VRNA__Initial_Premium_Amount__c, VRNA__Superseded_By__r.VRNA__Initial_Premium_Amount__c, VRNA__Policy_Number__c, ' +
     'Superseded_By_Deep_Link__c, VRNA__Superseded_By__r.VRNA__Status__c, VRNA__Superseded_By__r.CCV_Policy__c, ' +
     'VRNA__Issuing_Carrier__r.Name, Risk_Category__c, Renewal_Tag__c, VRNA__Department__c, ' +
+    'Coverage_Related_Risk__c, Risk_Profile_Related_Risk__c, Carrier_Related_Risk__c, ' +
+    'Claims_Related_Risk__c, Documents_Related_Risk__c, Engagement_Related_Risk__c, ' +
+    'Payment_Related_Risk__c, People_Related_Risk__c, ' +
     'VRNA__Account__r.Id, VRNA__Account__r.Name, VRNA__Account__r.VRNA__Email__c, VRNA__Account__r.Phone';
 }
