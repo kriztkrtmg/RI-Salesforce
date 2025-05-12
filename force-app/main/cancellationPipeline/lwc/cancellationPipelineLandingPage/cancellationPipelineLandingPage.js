@@ -126,16 +126,27 @@ export default class CancellationPipelineLandingPage extends LightningElement {
             this.policies = data.map(policy => {
                 return {
                     ...policy,
-                    email: policy.VRNA__Account__r.VRNA__Email__c,
-                    phone: policy.VRNA__Account__r.Phone,
-                    policyLink: `/lightning/r/VRNA__Policy__c/${policy.Id}/view`,
-                    Superseded_By_Deep_Link__c: policy.VRNA__Superseded_By__r && !policy.VRNA__Superseded_By__r.CCV_Policy__c
+                    email: policy?.VRNA__Account__r?.VRNA__Email__c || '',
+                    phone: policy?.VRNA__Account__r?.Phone || '',
+                    policyLink: policy?.Id ? `/lightning/r/VRNA__Policy__c/${policy.Id}/view` : '',
+                    Superseded_By_Deep_Link__c: policy?.VRNA__Superseded_By__r && 
+                                               !policy?.VRNA__Superseded_By__r?.CCV_Policy__c &&
+                                               policy?.Superseded_By_Deep_Link__c
                         ? policy.Superseded_By_Deep_Link__c
                         : '',
-                    tag: policy.Cancellation_Tag__c,
-                    supersededByStatus: policy.VRNA__Superseded_By__r && policy.VRNA__Superseded_By__r.VRNA__Status__c && !policy.VRNA__Superseded_By__r.CCV_Policy__c
+                    tag: policy?.Cancellation_Tag__c || '',
+                    supersededByStatus: policy?.VRNA__Superseded_By__r && 
+                                       policy?.VRNA__Superseded_By__r?.VRNA__Status__c && 
+                                       !policy?.VRNA__Superseded_By__r?.CCV_Policy__c
                         ? policy.VRNA__Superseded_By__r.VRNA__Status__c 
-                        : ''
+                        : '',
+                    Name: policy?.Name || '',
+                    VRNA__Status__c: policy?.VRNA__Status__c || '',
+                    VRNA__Effective_Date__c: policy?.VRNA__Effective_Date__c || null,
+                    VRNA__Cancellation_Date__c: policy?.VRNA__Cancellation_Date__c || null,
+                    Risk_Category__c: policy?.Risk_Category__c || '',
+                    Lost_Reason__c: policy?.Lost_Reason__c || '',
+                    VRNA__Initial_Premium_Amount__c: policy?.VRNA__Initial_Premium_Amount__c || 0
                 };
             });
         } catch (err) {

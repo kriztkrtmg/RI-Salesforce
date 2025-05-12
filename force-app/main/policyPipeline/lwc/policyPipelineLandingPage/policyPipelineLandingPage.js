@@ -120,12 +120,17 @@ export default class PolicyPipelineLandingPage extends LightningElement {
             this.policies = data.map(policy => {
                 return {
                     ...policy,
-                    email: policy.VRNA__Account__r.VRNA__Email__c,
-                    phone: policy.VRNA__Account__r.Phone,
-                    accountLink: `/lightning/r/Account/${policy.VRNA__Account__r.Id}/view`,
-                    accountName: policy.VRNA__Account__r.Name,
-                    policyLink: `/lightning/r/VRNA__Policy__c/${policy.Id}/view`,
-                    tag: policy.Tag__c
+                    email: policy?.VRNA__Account__r?.VRNA__Email__c || '',
+                    phone: policy?.VRNA__Account__r?.Phone || '',
+                    accountLink: policy?.VRNA__Account__r?.Id ? `/lightning/r/Account/${policy.VRNA__Account__r.Id}/view` : '',
+                    accountName: policy?.VRNA__Account__r?.Name || '',
+                    policyLink: policy?.Id ? `/lightning/r/VRNA__Policy__c/${policy.Id}/view` : '',
+                    tag: policy?.Tag__c || '',
+                    Name: policy?.Name || '',
+                    CreatedDate: policy?.CreatedDate || null,
+                    VRNA__Status__c: policy?.VRNA__Status__c || '',
+                    VRNA__Effective_Date__c: policy?.VRNA__Effective_Date__c || null,
+                    VRNA__Initial_Premium_Amount__c: policy?.VRNA__Initial_Premium_Amount__c || 0
                 };
             });
         } catch (err) {
