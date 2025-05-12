@@ -2,7 +2,7 @@
     * @description       : Service class for cancellation pipeline query operations
     * @author            : Sankalpa KC
     * @group             : 
-    * @last modified on  : 05-08-2025
+    * @last modified on  : 05-12-2025
     * @last modified by  : Sankalpa KC
     **/
     @SuppressWarnings('PMD.ApexSOQLInjection, PMD.ApexCRUDViolation')
@@ -39,11 +39,12 @@
                 params.initialPremiumMaximumFilter
             );
             queryStr += RI_CancellationPipelineUtils.buildSearchConditions(params.searchTerm);
-            queryStr += ' ORDER BY VRNA__Cancellation_Date__c DESC LIMIT :limitSize OFFSET :offsetSize';
+            queryStr += ' ORDER BY Cancellation_Tag_Priority__c ASC, VRNA__Cancellation_Date__c DESC';
+            queryStr += ' LIMIT :limitSize OFFSET :offsetSize';
             
             // Execute query and return results
             List<VRNA__Policy__c> rawPolicies = Database.query(queryStr);
-            return RI_CancellationPipelineUtils.isFiltered(params.tagFilter) ? rawPolicies : RI_CancellationPipelineUtils.orderPoliciesByTag(rawPolicies);
+            return RI_CancellationPipelineUtils.orderPoliciesByTag(rawPolicies);
         }
         
         /**
