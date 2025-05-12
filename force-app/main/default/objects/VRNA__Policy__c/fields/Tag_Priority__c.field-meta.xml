@@ -1,21 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Tag_Priority__c</fullName>
-    <description>Maps the Tag__c formula field to a numeric sort order for use in custom SOQL sorting. The numeric values define the priority of tags as follows in ASCENDING ORDER, with smaller values having the higher priority:
-
-1 = Fresh
-
-2 = Cross-sell
-
-3 = Follow-up
-
-4 = Win-back
-
-5 = Late
-
-6 = Other or blank
-
-Any tag not explicitly listed is assigned the default value 6, ensuring unrecognized or blank tags appear last in ascending order.</description>
+    <description>Assigns a numeric sort order to Tag__c (1=Fresh, 2=Cross-sell, 3=Follow-up, 4=Win-back, 5=Late, 6=Other/blank).</description>
     <externalId>false</externalId>
     <formula>CASE(
     Tag__c,
@@ -28,9 +14,9 @@ Any tag not explicitly listed is assigned the default value 6, ensuring unrecogn
 )</formula>
     <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
     <label>Tag_Priority</label>
-    <precision>18</precision>
+    <precision>2</precision>
     <required>false</required>
-    <scale>2</scale>
+    <scale>0</scale>
     <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>
     <type>Number</type>

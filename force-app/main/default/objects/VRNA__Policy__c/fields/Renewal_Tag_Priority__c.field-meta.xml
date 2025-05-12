@@ -1,23 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Renewal_Tag_Priority__c</fullName>
-    <description>Maps the Renewal_Tag__c formula field to a numeric sort order for use in custom SOQL sorting. The numeric values define the priority of renewal tags as follows in ASCENDING ORDER, with smaller values having the higher priority:
-
-1 = Critical
-
-2 = High Risk
-
-3 = High Premium Value
-
-4 = Post Expiry
-
-5 = Cross Sell Opportunities
-
-6 = Expiring Soon
-
-7 = Other or blank
-
-This field ensures consistent sorting in reports and queries, with undefined or blank tags placed last.</description>
+    <description>Assigns a numeric sort order to Renewal_Tag__c (1=Critical, 2=High Risk, 3=High Premium Value, 4=Post Expiry, 5=Cross Sell Opportunities, 6=Expiring Soon, 7=Other/blank).</description>
     <externalId>false</externalId>
     <formula>CASE(
     Renewal_Tag__c,
@@ -31,9 +15,9 @@ This field ensures consistent sorting in reports and queries, with undefined or 
 )</formula>
     <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
     <label>Renewal Tag Priority</label>
-    <precision>18</precision>
+    <precision>2</precision>
     <required>false</required>
-    <scale>2</scale>
+    <scale>0</scale>
     <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>
     <type>Number</type>
