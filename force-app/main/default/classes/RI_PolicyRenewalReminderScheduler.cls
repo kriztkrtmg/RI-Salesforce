@@ -39,6 +39,8 @@ public class RI_PolicyRenewalReminderScheduler implements Database.Batchable<SOb
 					AND VRNA__Status__c NOT IN ('Cancelled', 'Not Written (Not Sold)', 'Flat Cancelled', 'Non-Renewed')
 					AND RecordType.DeveloperName IN ('Written_P_and_C', 'Written_PL')
 					AND VRNA__Account_Manager__c != NULL
+					AND CCV_Policy__c = FALSE
+					AND VRNA__Account__r.Automated_Insured_Communication__c = TRUE
 			]
 		);
 	}
