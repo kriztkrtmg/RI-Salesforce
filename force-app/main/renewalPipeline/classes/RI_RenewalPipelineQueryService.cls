@@ -41,10 +41,7 @@ public with sharing class RI_RenewalPipelineQueryService {
             'WHERE RecordType.DeveloperName IN :recordTypes ' +
             'AND CCV_Policy__c = false ' +
             'AND (VRNA__Superseded_By__r.VRNA__Status__c = null ' +
-            'OR (VRNA__Superseded_By__r.VRNA__Status__c != \'Renewal\' ' +
-            'AND VRNA__Superseded_By__r.VRNA__Status__c != \'Cancelled\' ' +
-            'AND VRNA__Superseded_By__r.VRNA__Status__c != \'Flat Cancelled\' ' +
-            'AND VRNA__Superseded_By__r.VRNA__Status__c != \'Pending Cancellation\')) ' +
+            'OR VRNA__Superseded_By__r.VRNA__Status__c NOT IN (\'Renewal\', \'Cancelled\', \'Flat Cancelled\', \'Pending Cancellation\')) ' +
             'AND (VRNA__Status__c != \'Not Written (Not Sold)\') ' +
             'AND (VRNA__Status__c IN :filteredStatuses) ' +
             'AND (VRNA__Department__c IN :filteredLobs) ' +
@@ -102,10 +99,7 @@ public with sharing class RI_RenewalPipelineQueryService {
             'WHERE RecordType.DeveloperName IN :recordTypes ' +
             'AND CCV_Policy__c = false ' +
             'AND (VRNA__Superseded_By__r.VRNA__Status__c = null ' +
-            'OR (VRNA__Superseded_By__r.VRNA__Status__c != \'Renewal\' ' +
-            'AND VRNA__Superseded_By__r.VRNA__Status__c != \'Cancelled\' ' +
-            'AND VRNA__Superseded_By__r.VRNA__Status__c != \'Flat Cancelled\' ' +
-            'AND VRNA__Superseded_By__r.VRNA__Status__c != \'Pending Cancellation\')) ' +
+            'OR VRNA__Superseded_By__r.VRNA__Status__c NOT IN (\'Renewal\', \'Cancelled\', \'Flat Cancelled\', \'Pending Cancellation\')) ' +
             'AND (VRNA__Status__c != \'Not Written (Not Sold)\') ' +
             'AND (VRNA__Status__c IN :filteredStatuses) ' +
             'AND (VRNA__Department__c IN :filteredLobs) ' +
