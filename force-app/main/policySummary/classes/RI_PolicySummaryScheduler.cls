@@ -6,7 +6,6 @@
  */
 @SuppressWarnings('PMD.ExcessiveParameterList, PMD.CognitiveComplexity')
 public class RI_PolicySummaryScheduler implements Database.Batchable<SObject>, Database.Stateful, Schedulable, Database.AllowsCallouts {
-	Map<Id, String> summaryRequestBodies = new Map<Id, String>();
 	private Set<Id> policyIds;
 	public static final String ERROR_MESSAGE = 'Token could not be generated';
 
@@ -99,7 +98,11 @@ public class RI_PolicySummaryScheduler implements Database.Batchable<SObject>, D
 	 */
 	public void execute(Database.BatchableContext bc, List<SObject> policyList) {
 		System.debug('Executing batch for ' + policyList.size() + ' policies');
-		summaryRequestBodies = getPolicyDetailsByPolicies((List<VRNA__Policy__c>) policyList);
+		Map<Id, String> summaryRequestBodies = getPolicyDetailsByPolicies((List<VRNA__Policy__c>) policyList);
+
+		if (summaryRequestBodies.size() > 0) {
+			performCallouts(summaryRequestBodies);
+		}
 	}
 
 	public static Map<Id, String> getPolicyDetailsByPolicies(List<VRNA__Policy__c> policies) {
@@ -769,10 +772,10 @@ public class RI_PolicySummaryScheduler implements Database.Batchable<SObject>, D
 
 		// Get the SObject type and the fields for this object
 		SObjectType sobjectType = obj.getSObjectType();
-		Map<String, Schema.SObjectField> fieldsMap = sobjectType.getDescribe().fields.getMap();
+		Map<String, Object> populated = obj.getPopulatedFieldsAsMap();
 
 		// Iterate over all fields in the object
-		for (String fieldName : fieldsMap.keySet()) {
+		for (String fieldName : populated.keySet()) {
 			// Process only custom fields (those ending with '__c')
 			if (fieldName.endsWith('__c')) {
 				try {
@@ -803,13 +806,11 @@ public class RI_PolicySummaryScheduler implements Database.Batchable<SObject>, D
 	 * This method logs the summary request payloads, performs an external callout to the Kaleidoscope
 	 * API to retrieve policy summaries, and updates the corresponding policy records in Salesforce
 	 * with the retrieved human-readable summaries.
-	 *
-	 * @param BC Database.BatchableContext object that provides context about the batch job.
-	 */
-	public void finish(Database.BatchableContext bc) {
+	 *	 */
+	public void performCallouts(Map<Id, String> summaryRequestBodies) {
 		// Log the request bodies used in the callout
 		Logger.info(
-			'RI_PolicySummaryScheduler: Calling policies with summary request bodies -> ' + summaryRequestBodies
+			'RI_PolicySummaryScheduler: Calling policies with summary request bodies -> ' + summaryRequestBodies.size()
 		);
 
 		RI_Kaleidoscope_Creds__c settings = RI_Kaleidoscope_Creds__c.getOrgDefaults();
@@ -867,8 +868,10 @@ public class RI_PolicySummaryScheduler implements Database.Batchable<SObject>, D
 		} else {
 			Logger.warn('RI_PolicySummaryScheduler: No responses received from Kaleidoscope.');
 		}
+	}
 
-		// Persist the log entry
+	public void finish(Database.BatchableContext bc) {
+		Logger.info('RI_PolicySummaryScheduler: Finished batch execution.');
 		Logger.saveLog();
 	}
 
