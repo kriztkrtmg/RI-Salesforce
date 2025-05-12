@@ -2,8 +2,8 @@
  * @description       : Service class for renewal pipeline query operations
  * @author            : Sumee
  * @group             : 
- * @last modified on  : 05-08-2025
- * @last modified by  : Sumee
+ * @last modified on  : 05-12-2025
+ * @last modified by  : Sankalpa KC
 **/
 @SuppressWarnings('PMD.ApexSOQLInjection, PMD.ApexCRUDViolation')
 public with sharing class RI_RenewalPipelineQueryService {
@@ -68,11 +68,12 @@ public with sharing class RI_RenewalPipelineQueryService {
         queryStr += premiumFilterConditions;
         
         queryStr += RI_RenewalPipelineUtils.buildSearchConditions(params.searchTerm);
-        queryStr += ' ORDER BY VRNA__Expiration_Date__c ASC LIMIT :limitSize OFFSET :offsetSize';
+        queryStr += ' ORDER BY Renewal_Tag_Priority__c ASC, VRNA__Expiration_Date__c ASC';
+        queryStr += ' LIMIT :limitSize OFFSET :offsetSize';
         
         // Execute query and return results
         List<VRNA__Policy__c> rawRenewals = Database.query(queryStr);
-        return RI_RenewalPipelineUtils.isFiltered(params.tagFilter) ? rawRenewals : RI_RenewalPipelineUtils.orderPoliciesByTag(rawRenewals);
+        return RI_RenewalPipelineUtils.orderPoliciesByTag(rawRenewals);
     }
 
     /**
