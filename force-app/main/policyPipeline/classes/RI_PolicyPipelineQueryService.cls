@@ -2,7 +2,7 @@
  * @description       : Service class for policy pipeline query operations
  * @author            : Sankalpa KC
  * @group             : 
- * @last modified on  : 05-08-2025
+ * @last modified on  : 05-12-2025
  * @last modified by  : Sankalpa KC
 **/
 @SuppressWarnings('PMD.ApexSOQLInjection, PMD.ApexCRUDViolation')
@@ -42,13 +42,14 @@ public with sharing class RI_PolicyPipelineQueryService {
             params.initialPremiumMaximumFilter
         );
         queryStr += RI_PolicyPipelineUtils.buildSearchConditions(params.searchTerm);
-        queryStr += ' ORDER BY CreatedDate DESC LIMIT :limitSize OFFSET :offsetSize';
+        queryStr += ' ORDER BY Tag_Priority__c ASC, CreatedDate DESC';
+        queryStr += ' LIMIT :limitSize OFFSET :offsetSize';
         
         // Execute the query
         List<VRNA__Policy__c> rawPolicies = Database.query(queryStr);
         
         // Return filtered or ordered policies -- If filter is applied, return filtered policies, else filtering is not needed
-        return RI_PolicyPipelineUtils.isFiltered(params.tagFilter) ? rawPolicies : RI_PolicyPipelineUtils.orderPoliciesByTag(rawPolicies);
+        return RI_PolicyPipelineUtils.orderPoliciesByTag(rawPolicies);
     }
     
     /**
