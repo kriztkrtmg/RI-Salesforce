@@ -133,7 +133,7 @@ public class RI_PolicySummaryScheduler implements Database.Batchable<SObject>, D
 		Map<Id, List<VRNA__Change_Request_Endorsement__c>> policyToEndorsement = getPolicyToEndorsement(policyIds);
 		System.debug('Retrieved endorsement: ' + policyToEndorsement.size());
 
-		Map<Id, String> requestBody = updatePolicyDetails(
+		Map<Id, String> requestBody = getRequestBody(
 			responseMap,
 			policyToSchedules,
 			policyToCoverages,
@@ -577,7 +577,7 @@ public class RI_PolicySummaryScheduler implements Database.Batchable<SObject>, D
 	 * @param policyToSchedules - The map of policy Ids to their associated schedules.
 	 * @param policyToCoverages - The map of policy Ids to their associated coverage options.
 	 */
-	private static Map<Id, String> updatePolicyDetails(
+	private static Map<Id, String> getRequestBody(
 		Map<Id, RI_PolicyDetailsResponse> responseMap,
 		Map<Id, List<VRNA__PL_Schedule__c>> policyToSchedules,
 		Map<Id, List<VRNA__PL_Coverage_Options__c>> policyToCoverages,
@@ -861,7 +861,12 @@ public class RI_PolicySummaryScheduler implements Database.Batchable<SObject>, D
 			// Perform DML update on valid policy records
 			if (!policiesToUpdate.isEmpty()) {
 				Logger.info('RI_PolicySummaryScheduler: Updating ' + policiesToUpdate.size() + ' policy record(s).');
-				Database.update(policiesToUpdate, false);
+				List<Database.SaveResult> results = Database.update(policiesToUpdate, false);
+				for (Database.SaveResult result : results) {
+					if (!result.isSuccess()) {
+						Logger.error('RI_PolicySummaryScheduler: Failed to save record. Errors: ' + result.getErrors());
+					}
+				}
 			} else {
 				Logger.info('RI_PolicySummaryScheduler: No valid policies to update.');
 			}
