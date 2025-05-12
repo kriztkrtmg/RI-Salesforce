@@ -85,7 +85,14 @@ public without sharing class RI_PolicySelector {
 		'VRNA__Postal_Code__c',
 		'VRNA__Annualized_Premium__c',
 		'Customer_Service_Representative__r.Name',
-		'Customer_Service_Representative__r.IsActive'
+		'Customer_Service_Representative__r.IsActive',
+		'Renewal_Summary__c',
+		'Comparison_Summary__c',
+		'Policy_Summary__c',
+		'VRNA__Superseded_By__c',
+		'VRNA__Superseded_By__r.VRNA__Status__c',
+		'VRNA__Superseded_By__r.RecordType.Name',
+		'VRNA__Superseded_By__r.VRNA__Annualized_Premium__c'
 	};
 
 	public static RI_PolicyDetailsResponse getPoliciesByPolicyNumber(String policyNumber) {
@@ -498,9 +505,9 @@ public without sharing class RI_PolicySelector {
 					String.join(fieldListToGetPolicyDetailsForPolicyNumber, ', ') +
 					' FROM VRNA__PL_Schedule__c WHERE ID IN :scheduleIds ' +
 					'ORDER BY CreatedDate DESC';
-			
+
 				schedules = Database.query(policyQuery);
-			}			
+			}
 		}
 
 		if (!schedules.isEmpty()) {
