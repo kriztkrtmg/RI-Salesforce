@@ -20,6 +20,7 @@ export default class DocumentList extends LightningElement {
 	@track documentType = null;
 	@track searchKeyword = null;
 	@track documentTypeOptions = [];
+	@track filteredDocuments = [];
 	@api isLoading = false; 
     @api isSuccess = false; 
     @api isError = false;
@@ -73,12 +74,13 @@ export default class DocumentList extends LightningElement {
 		}
 	}
 
-	@wire(getUploadedDocuments, { recordId: "$recordId", genCode: "$documentType", keyword: "$searchKeyword" })
+	@wire(getUploadedDocuments, { recordId: "$recordId", genCode: "$documentType" })
 	wiredDocuments(result) {
 		this.wiredDocumentResult = result;
 		const { error, data } = result;
 		if (data) {
 			this.documents = data.map((doc) => ({ ...doc }));
+			this.handleSearch()
 			this.error = undefined;
 		} else if (error || data == null) {
 			this.documents = [];
@@ -153,8 +155,20 @@ export default class DocumentList extends LightningElement {
 		return refreshApex(this.wiredDocumentResult);
 	}
 
+
 	handleSearch() {
-		return refreshApex(this.wiredDocumentResult);
+		if(!this.searchKeyword){
+			this.filteredDocuments = this.documents;
+		}
+		else{
+			const searchKeywordLowercase = this.searchKeyword.toLowerCase();
+			this.filteredDocuments = this.documents.filter(
+				(doc) => {
+					return doc.fileName.toLowerCase().includes(searchKeywordLowercase)
+					|| doc.description.toLowerCase().includes(searchKeywordLowercase)
+					|| doc.notes.toLowerCase().includes(searchKeywordLowercase)}
+			);
+		}
 	}
 
 	handleDocumentTypeChange(event) {
@@ -164,9 +178,7 @@ export default class DocumentList extends LightningElement {
 
 	handleKeywordChange(event) {
 		this.searchKeyword = event.target.value;
-		if (!event.target.value || event.target.value =='')
-			this.searchKeyword = null;
-		return refreshApex(this.wiredDocumentResult);
+		this.handleSearch();
 	}
 
 

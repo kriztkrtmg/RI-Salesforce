@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>61.0</apiVersion>
+    <available>true</available>
+    <description>Follow-up email after final unanswered Renewal Review call regarding policy
+        non-renewal; reiterates purpose of contact, provides direct AM communication channel, and
+        offers a cross-sale opportunity link.</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>Renewal Review No Answer FINAL</name>
+    <style>none</style>
+    <subject>URGENT - FINAL ATTEMPT regarding upcoming non-renewal of insurance</subject>
+    <type>visualforce</type>
+    <uiType>Aloha</uiType>
+</EmailTemplate>
