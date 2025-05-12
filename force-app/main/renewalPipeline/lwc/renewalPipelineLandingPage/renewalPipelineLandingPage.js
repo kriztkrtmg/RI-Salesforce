@@ -8,7 +8,7 @@ export default class RenewalPipelineLandingPage extends LightningElement {
 	policies = [];
 	error;
 	loading = true;
-	pageSize = 25;
+	pageSize = 100;
 	pageNumber = 1;
 	totalRecords = 0;
 	totalPages = 0;
