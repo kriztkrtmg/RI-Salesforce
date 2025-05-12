@@ -34,7 +34,16 @@ public with sharing class RI_RenewalPreparationFormScheduler implements Database
 
 		return Database.getQueryLocator(
 			[
-				SELECT Id, Name, VRNA__Account__c, VRNA__Account__r.Id, VRNA__Department__c, VRNA__Policy_Type__c
+				SELECT
+					Id,
+					Name,
+					VRNA__Account__c,
+					VRNA__Account__r.Id,
+					VRNA__Department__c,
+					VRNA__Policy_Type__c,
+					VRNA__Account_Manager__c,
+					VRNA__Primary_Producer__c,
+					VRNA__House__c
 				FROM VRNA__Policy__c
 				WHERE
 					((VRNA__Expiration_Date__c = :Date.today().addDays(60)
@@ -45,6 +54,8 @@ public with sharing class RI_RenewalPreparationFormScheduler implements Database
 					AND VRNA__Status__c NOT IN ('Cancelled', 'Not Written (Not Sold)', 'Flat Cancelled', 'Non-Renewed')
 					AND RecordType.DeveloperName IN ('Written_P_and_C', 'Written_PL')
 					AND VRNA__Account_Manager__c != NULL
+					AND CCV_Policy__c = FALSE
+					AND VRNA__Account__r.Automated_Insured_Communication__c = TRUE
 			]
 		);
 	}
