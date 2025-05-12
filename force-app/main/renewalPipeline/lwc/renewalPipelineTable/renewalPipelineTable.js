@@ -7,7 +7,18 @@ const COLUMNS = [
         type: 'customTag',
         initialWidth: 200,
         typeAttributes: {
-            tagValue: { fieldName: 'tag' }
+            tagValue: { fieldName: 'tag' },
+            riskCategory: { fieldName: 'Risk_Category__c' },
+            coverageRelatedRisk: { fieldName: 'Coverage_Related_Risk__c' },
+            riskProfileRelatedRisk: { fieldName: 'Risk_Profile_Related_Risk__c' },
+            carrierRelatedRisk: { fieldName: 'Carrier_Related_Risk__c' },
+            claimsRelatedRisk: { fieldName: 'Claims_Related_Risk__c' },
+            documentsRelatedRisk: { fieldName: 'Documents_Related_Risk__c' },
+            engagementRelatedRisk: { fieldName: 'Engagement_Related_Risk__c' },
+            paymentRelatedRisk: { fieldName: 'Payment_Related_Risk__c' },
+            peopleRelatedRisk: { fieldName: 'People_Related_Risk__c' },
+            status: { fieldName: 'VRNA__Status__c' },
+            expirationDate: { fieldName: 'VRNA__Expiration_Date__c' }
         }
     },
     {
