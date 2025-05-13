@@ -416,6 +416,11 @@
             <fullName>Chargeback or Fraudulent Transaction</fullName>
             <default>false</default>
         </values>
+        <value>
+            <fullName>Change of Agent</fullName>
+            <default>false</default>
+            <label>Change of Agent</label>
+        </value>
         <values>
             <fullName>Contents Sold%2FOut of Business%2FRisk Covered is Sold</fullName>
             <default>false</default>
