@@ -1,6 +1,6 @@
 import { LightningElement, api, wire } from 'lwc';
 import { tagColors } from 'c/renewalPipelineUtilis';
-import getPicklistLabels from '@salesforce/apex/RI_RiskPicklistLabelController.getPicklistLabels';
+import getPicklistLabels from '@salesforce/apex/RI_Utils.getPicklistLabels';
 
 const FIELD_API_NAMES = [
     'Coverage_Related_Risk__c',
