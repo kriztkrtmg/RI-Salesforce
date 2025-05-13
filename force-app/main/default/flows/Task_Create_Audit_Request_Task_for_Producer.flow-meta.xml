@@ -111,7 +111,7 @@
             <assignToReference>Record_Variable_Task.Description</assignToReference>
             <operator>Assign</operator>
             <value>
-                <elementReference>$Record.Description</elementReference>
+                <elementReference>$Record.Comments__c</elementReference>
             </value>
         </assignmentItems>
         <assignmentItems>
