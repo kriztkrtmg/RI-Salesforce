@@ -2,8 +2,8 @@
  * @description       : Service class for renewal pipeline query operations
  * @author            : Sumee
  * @group             : 
- * @last modified on  : 05-12-2025
- * @last modified by  : Sankalpa KC
+ * @last modified on  : 05-13-2025
+ * @last modified by  : Sumee
 **/
 @SuppressWarnings('PMD.ApexSOQLInjection, PMD.ApexCRUDViolation')
 public with sharing class RI_RenewalPipelineQueryService {
@@ -40,7 +40,8 @@ public with sharing class RI_RenewalPipelineQueryService {
             'FROM VRNA__Policy__c ' +
             'WHERE RecordType.DeveloperName IN :recordTypes ' +
             'AND CCV_Policy__c = false ' +
-            'AND (VRNA__Superseded_By__r.VRNA__Status__c = null ' +
+            'AND (VRNA__Superseded_By__r.CCV_Policy__c = true ' +
+            'OR VRNA__Superseded_By__r.VRNA__Status__c = null ' +
             'OR VRNA__Superseded_By__r.VRNA__Status__c NOT IN (\'Renewal\', \'Cancelled\', \'Flat Cancelled\', \'Pending Cancellation\')) ' +
             'AND (VRNA__Status__c != \'Not Written (Not Sold)\') ' +
             'AND (VRNA__Status__c IN :filteredStatuses) ' +
@@ -99,7 +100,8 @@ public with sharing class RI_RenewalPipelineQueryService {
             'FROM VRNA__Policy__c ' +
             'WHERE RecordType.DeveloperName IN :recordTypes ' +
             'AND CCV_Policy__c = false ' +
-            'AND (VRNA__Superseded_By__r.VRNA__Status__c = null ' +
+            'AND (VRNA__Superseded_By__r.CCV_Policy__c = true ' +
+            'OR VRNA__Superseded_By__r.VRNA__Status__c = null ' +
             'OR VRNA__Superseded_By__r.VRNA__Status__c NOT IN (\'Renewal\', \'Cancelled\', \'Flat Cancelled\', \'Pending Cancellation\')) ' +
             'AND (VRNA__Status__c != \'Not Written (Not Sold)\') ' +
             'AND (VRNA__Status__c IN :filteredStatuses) ' +
