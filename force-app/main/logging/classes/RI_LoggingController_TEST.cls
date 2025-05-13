@@ -103,8 +103,8 @@ private class RI_LoggingController_TEST {
 	@isTest
 	static void testFetchLogsWithDateRange() {
 		Test.startTest();
-		Date startDate = Date.today().addDays(-1);
-		Date endDate = Date.today().addDays(1);
+		Date startDate = Date.today().addDays(-3);
+		Date endDate = Date.today().addDays(2);
 
 		RI_LoggingController.LogResponse response = RI_LoggingController.fetchLogs(
 			null,
