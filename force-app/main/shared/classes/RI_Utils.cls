@@ -1,9 +1,9 @@
 /**
  * @description       :
  * @author            : Binod M
- * @last modified by  : Sandeep S
+ * @last modified by  : Sumee
  * @group             :
- * @last modified on  : 22-04-2025
+ * @last modified on  : 05-13-2025
  **/
 
 // Generic Utils class for shared Utility Methods
@@ -294,4 +294,32 @@ public with sharing class RI_Utils {
 	
 		return rtMap.get(developerName).getRecordTypeId();
 	}	
+
+	/**
+	 * @description Retrieves picklist labels for specified fields of an sObject
+	 * @param sObjectName The API name of the sObject (e.g., 'Account', 'VRNA__Policy__c')
+	 * @param fieldApiNames List of field API names to get picklist labels for
+	 * @return Map<String, Map<String, String>> A map where the outer key is the field API name and the inner map contains value to label mappings
+	 * @example
+	 * Map<String, Map<String, String>> labels = RI_Utils.getPicklistLabels('VRNA__Policy__c', new List<String>{'Status__c', 'Type__c'});
+	 */
+	@AuraEnabled(cacheable=true)
+	public static Map<String, Map<String, String>> getPicklistLabels(String sObjectName, List<String> fieldApiNames) {
+		Map<String, Map<String, String>> result = new Map<String, Map<String, String>>();
+		Schema.SObjectType sType = Schema.getGlobalDescribe().get(sObjectName);
+		if (sType == null) {
+			return result;
+		}
+		Schema.DescribeSObjectResult describeResult = sType.getDescribe();
+
+		for (String fieldApiName : fieldApiNames) {
+			Map<String, String> valueToLabel = new Map<String, String>();
+			Schema.DescribeFieldResult fieldDescribe = describeResult.fields.getMap().get(fieldApiName).getDescribe();
+			for (Schema.PicklistEntry entry : fieldDescribe.getPicklistValues()) {
+				valueToLabel.put(entry.getValue(), entry.getLabel());
+			}
+			result.put(fieldApiName, valueToLabel);
+		}
+		return result;
+	}
 }
