@@ -11,7 +11,9 @@ public with sharing class RI_RiskPicklistLabelController {
         Map<String, Map<String, String>> result = new Map<String, Map<String, String>>();
         String sObjectName = 'VRNA__Policy__c';
         Schema.SObjectType sType = Schema.getGlobalDescribe().get(sObjectName);
-        if (sType == null) return result;
+        if (sType == null) {
+            return result;
+        }
         Schema.DescribeSObjectResult describeResult = sType.getDescribe();
 
         for (String fieldApiName : fieldApiNames) {
