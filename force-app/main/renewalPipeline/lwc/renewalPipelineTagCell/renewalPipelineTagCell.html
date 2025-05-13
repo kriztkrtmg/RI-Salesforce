@@ -2,7 +2,7 @@
   @description       : Tag cell component for Renewal Pipeline
   @author            : Sumee
   @group             : 
-  @last modified on  : 05-12-2025
+  @last modified on  : 05-13-2025
   @last modified by  : Sumee
 -->
 <template>
@@ -13,7 +13,7 @@
         <template if:true={showTooltip}>
             <div class="tooltip">
                 <div class="tooltip-content">
-                    <h1>Risk Flag</h1>
+                    <h1>At Risk due to:</h1>
                     <ul>
                         <template for:each={tooltipContent} for:item="item">
                             <li key={item.label}>

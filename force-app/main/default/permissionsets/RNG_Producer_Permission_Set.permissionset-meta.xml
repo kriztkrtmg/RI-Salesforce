@@ -878,6 +878,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_RiskPicklistLabelController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_RNQ_Controller</apexClass>
         <enabled>true</enabled>
     </classAccesses>
