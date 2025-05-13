@@ -43,10 +43,13 @@ private class RI_PolicySummaryScheduler_TEST {
 		insert account;
 
 		VRNA__Policy__c policy = RI_TestUtility.createPolicy(account.Id, null, false);
+		policy.VRNA__Effective_Date__c = Date.today().addDays(-10);
+		policy.VRNA__Expiration_Date__c = Date.today().addDays(355);
 		policy.VRNA__Policy_Type__c = 'Personal Auto';
 		insert policy;
 
 		VRNA__Change_Request_Endorsement__c policyChange = RI_TestUtility.createEndorsement(policy.Id);
+		policyChange.VRNA__Endorsement_Effective_Date__c = Date.today().addDays(5);
 		insert policyChange;
 
 		VRNA__PL_Vehicle__c vehicle = RI_TestUtility.createPLVehicleSchedule(policy.Id, null);

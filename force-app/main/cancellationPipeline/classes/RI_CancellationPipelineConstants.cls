@@ -2,7 +2,7 @@
  * @description       : Constants class for Cancellation Pipeline
  * @author            : Sankalpa KC
  * @group             : Cancellation Pipeline
- * @last modified on  : 05-07-2025
+ * @last modified on  : 05-13-2025
  * @last modified by  : Sankalpa KC
 **/
 public class RI_CancellationPipelineConstants {
@@ -30,7 +30,7 @@ public class RI_CancellationPipelineConstants {
     /**
      * @description List of valid tag types for cancellation pipeline tags, ordered by priority
      */
-    public static final List<String> VALID_TAG_TYPES = new List<String>{'Notice Received','Engaging', 'Saved', 'Lost', 'Cancelled' };
+    public static final List<String> VALID_TAG_TYPES = new List<String>{'Early Cancellation' ,'Notice Received','Engaging', 'Cancelled', 'Saved', 'Lost' };
 
     /**
      * @description Query fields for cancellation pipeline
