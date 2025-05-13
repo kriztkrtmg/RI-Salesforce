@@ -456,6 +456,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Change of Agent</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Chargeback or Fraudulent Transaction</fullName>
             <default>false</default>
         </values>
