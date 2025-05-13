@@ -42,14 +42,26 @@ public with sharing class RI_FilteredCarrierLibraryController {
 				Additional_Qualifier_c__c LIKE :department
 				AND Appointed_LOBs__c = :policyType
 				AND State__c = :riskState
+				AND Rating__c != 'Not Accepting'
 				AND (Rater_Available__c = :raterAvailable
 				OR Rater_Available__c = FALSE)
+			ORDER BY
+				Rating__c DESC
 		];
+
+		// Map to hold the Carrier_Attribute__c per Carrier__c
+		Map<Id, Carrier_Attribute__c> uniqueCarriers = new Map<Id, Carrier_Attribute__c>();
+		for (Carrier_Attribute__c ca : carrierAttributes) {
+			Carrier_Attribute__c existing = uniqueCarriers.get(ca.Carrier__c);
+			if (existing == null || (!existing.Rater_Available__c && ca.Rater_Available__c)) {
+				uniqueCarriers.put(ca.Carrier__c, ca);
+			}
+		}
 
 		List<CarrierAttributeWrapper> results = new List<CarrierAttributeWrapper>();
 
 		// Iterate over the result and populate wrapper list
-		for (Carrier_Attribute__c ca : carrierAttributes) {
+		for (Carrier_Attribute__c ca : uniqueCarriers.values()) {
 			CarrierAttributeWrapper carrierWrapper = new CarrierAttributeWrapper();
 			carrierWrapper.carrierId = ca.Carrier__c;
 			carrierWrapper.carrierName = ca.Carrier__r?.Name;
