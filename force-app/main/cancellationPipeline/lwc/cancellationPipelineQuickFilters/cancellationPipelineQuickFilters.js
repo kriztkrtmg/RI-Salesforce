@@ -12,8 +12,12 @@ export default class CancellationPipelineQuickFilters extends LightningElement {
     }
     
     @track _selectedFilters = [];
-    
     filters = [
+        {
+            label: 'Early Cancellation',
+            value: 'Early Cancellation', 
+            color: tagColors['Early Cancellation']
+        },
         {
             label: 'Notice Received',
             value: 'Notice Received', 

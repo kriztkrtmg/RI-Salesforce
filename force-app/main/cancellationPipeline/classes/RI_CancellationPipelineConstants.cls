@@ -30,7 +30,7 @@ public class RI_CancellationPipelineConstants {
     /**
      * @description List of valid tag types for cancellation pipeline tags, ordered by priority
      */
-    public static final List<String> VALID_TAG_TYPES = new List<String>{'Notice Received','Engaging', 'Cancelled', 'Saved', 'Lost' };
+    public static final List<String> VALID_TAG_TYPES = new List<String>{'Early Cancellation' ,'Notice Received','Engaging', 'Cancelled', 'Saved', 'Lost' };
 
     /**
      * @description Query fields for cancellation pipeline
