@@ -18,5 +18,6 @@
 }
 
 .carriers-container {
-    height: 350px; /* You can adjust this value as needed */
+    max-height: 350px;
+    overflow-y: auto;
 }
