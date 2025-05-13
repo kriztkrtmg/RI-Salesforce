@@ -127,6 +127,11 @@
                 <default>false</default>
                 <label>Robert Brownlie Agency</label>
             </value>
+            <value>
+                <fullName>Windi Attales</fullName>
+                <default>false</default>
+                <label>Windi Attales</label>
+            </value>
         </valueSetDefinition>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance</controllingFieldValue>
@@ -219,6 +224,10 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Robert Brownlie Agency</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Windi Attales</valueName>
         </valueSettings>
     </valueSet>
 </CustomField>
