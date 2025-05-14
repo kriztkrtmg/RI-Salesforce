@@ -9,9 +9,14 @@ public with sharing class RI_RenewalSummaryCalloutService {
 	 *
 	 * @param summaryRequestBodies Map of policy Ids to their structured data (as JSON).
 	 */
-	public static final String COMPARE_URI = 'api/v1/docuparser/policydifferences';
+	public static final String RENEWAL_URI = 'api/v1/docuparser/policydifferences';
+	public static final String COMPARE_URI = 'api/v1/docuparser/policydifferences/compare';
 
-	public static RI_KaleidoscopeSummaryResponse.Data callOut(String requestBody, RI_Kaleidoscope_Creds__c settings) {
+	public static RI_KaleidoscopeSummaryResponse.Data callOut(
+		String requestBody,
+		RI_Kaleidoscope_Creds__c settings,
+		String summaryType
+	) {
 		Logger.info('Renewal Summary Request Bodies: ' + requestBody);
 		String token;
 		try {
@@ -27,7 +32,7 @@ public with sharing class RI_RenewalSummaryCalloutService {
 		Http http = new Http();
 
 		HttpRequest req = new HttpRequest();
-		req.setEndpoint(settings.url__c + COMPARE_URI);
+		req.setEndpoint(settings.url__c + (summaryType == 'RENEWAL' ? RENEWAL_URI : COMPARE_URI));
 		req.setMethod('POST');
 		req.setHeader('Content-Type', 'application/json');
 		req.setHeader('Authorization', 'Bearer ' + token);
