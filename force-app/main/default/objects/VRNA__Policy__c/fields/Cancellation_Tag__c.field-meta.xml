@@ -1,77 +1,67 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Cancellation_Tag__c</fullName>
-    <description>Tags policies in the cancellation pipeline based on conditions:
+    <description>Categorizes policies in the cancellation pipeline:
 
-1. Early Cancellation - For policies with &quot;Cancelled&quot; status where the cancellation date is less than 31 days after the effective date.
-2. Notice Received - For policies with &quot;Pending Cancellation&quot; status that don&apos;t meet the &quot;Engaging&quot; criteria.
-3. Engaging - For policies with &quot;Pending Cancellation&quot; or &quot;Save Pending Cancellation&quot; status that have a &quot;Connected&quot; call outcome.
-4. Saved - For policies with &quot;Cancelled&quot; or &quot;Flat Cancelled&quot; status with a superseding policy with &quot;Renewal&quot; or &quot;New&quot; status.
-5. Lost - For policies with &quot;Cancelled&quot; or &quot;Flat Cancelled&quot; status with a superseding policy with &quot;Not Written (Not Sold)&quot; or &quot;Cancelled&quot; status.
-6. Cancelled - For policies with &quot;Cancelled&quot; or &quot;Flat Cancelled&quot; status with a cancellation date within the past 30 days that don&apos;t fall under Saved or Lost.
+1. Notice Received - Pending cancellation with no engagement
+2. Engaging - Pending cancellation with active Call outcome logged as “Connected” Or task status is “In Progress”
+3. Saved - Cancelled/Flat Cancelled with superseding Renewal/New/Pending Cancellation policy
+4. Lost - Cancelled/Flat Cancelled with superseding Not Written/Cancelled/Flat Cancelled policy
+5. Early Cancellation - Cancelled/Flat Cancelled within 30 days of effective date (and today within 30 days)
+6. Cancelled - Recent cancellations (Cancelled/Flat Cancelled) in the last 30 days, not in above categories
 
-The formula evaluates conditions in this precise order. If none match, the field returns a blank value.</description>
+Evaluates in this order. Returns blank if no match.</description>
     <externalId>false</externalId>
     <formula>IF(
-            ISPICKVAL(VRNA__Status__c, &quot;Cancelled&quot;) &amp;&amp; VRNA__Cancellation_Date__c &lt; (VRNA__Effective_Date__c + 31),
-            &quot;Early Cancellation&quot;,
+    ISPICKVAL(VRNA__Status__c, &quot;Pending Cancellation&quot;),
+    IF(
+        OR(
+            ISPICKVAL(Risk_Review_Call_Outcome_Logged__c, &quot;Connected&quot;),
+            Cancellation_Task_Status__c = &quot;In Progress&quot;
+        ),
+        &quot;Engaging&quot;,
+        &quot;Notice Received&quot;
+    ),
+    IF(
+        OR(
+            ISPICKVAL(VRNA__Status__c, &quot;Cancelled&quot;),
+            ISPICKVAL(VRNA__Status__c, &quot;Flat Cancelled&quot;)
+        ),
+        IF(
+            NOT(ISBLANK(VRNA__Superseded_By__c)),
             IF(
-                ISPICKVAL(VRNA__Status__c, &quot;Pending Cancellation&quot;),
+                OR(
+                    ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, &quot;Renewal&quot;),
+                    ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, &quot;New&quot;),
+                    ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, &quot;Pending Cancellation&quot;)
+                ),
+                &quot;Saved&quot;,
                 IF(
                     OR(
-                        Cancellation_Task_Status__c = &quot;In Progress&quot;,
-                        ISPICKVAL(Risk_Review_Call_Outcome_Logged__c, &quot;Connected&quot;)
+                        ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, &quot;Not Written (Not Sold)&quot;),
+                        ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, &quot;Cancelled&quot;),
+                        ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, &quot;Flat Cancelled&quot;)
                     ),
-                    &quot;Engaging&quot;,
-                    &quot;Notice Received&quot;
+                    &quot;Lost&quot;,
+                    &quot;&quot;
+                )
+            ),
+            IF(
+                AND(
+                    VRNA__Cancellation_Date__c &lt;= (VRNA__Effective_Date__c + 30),
+                    TODAY() &lt;= (VRNA__Effective_Date__c + 30)
                 ),
+                &quot;Early Cancellation&quot;,
                 IF(
-                    ISPICKVAL(VRNA__Status__c, &quot;Save Pending Cancellation&quot;),
-                    IF(
-                        OR(
-                            Cancellation_Task_Status__c = &quot;In Progress&quot;,
-                            ISPICKVAL(Risk_Review_Call_Outcome_Logged__c, &quot;Connected&quot;)
-                        ),
-                        &quot;Engaging&quot;,
-                        &quot;&quot;
-                    ),
-                    IF(
-                        OR(
-                            ISPICKVAL(VRNA__Status__c, &quot;Cancelled&quot;),
-                            ISPICKVAL(VRNA__Status__c, &quot;Flat Cancelled&quot;)
-                        ),
-                        IF(
-                            NOT(ISBLANK(VRNA__Superseded_By__c)),
-                            IF(
-                                OR(
-                                    ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, &quot;Renewal&quot;),
-                                    ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, &quot;New&quot;)
-                                ),
-                                &quot;Saved&quot;,
-                                IF(
-                                    OR(
-                                        ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, &quot;Not Written (Not Sold)&quot;),
-                                        ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, &quot;Cancelled&quot;)
-                                    ),
-                                    &quot;Lost&quot;,
-                                    IF(
-                                        VRNA__Cancellation_Date__c &gt;= TODAY() - 30,
-                                        &quot;Cancelled&quot;,
-                                        &quot;&quot;
-                                    )
-                                )
-                            ),
-                            IF(
-                                VRNA__Cancellation_Date__c &gt;= TODAY() - 30,
-                                &quot;Cancelled&quot;,
-                                &quot;&quot;
-                            )
-                        ),
-                        &quot;&quot;
-                    )
+                    VRNA__Cancellation_Date__c &gt;= TODAY() - 30,
+                    &quot;Cancelled&quot;,
+                    &quot;&quot;
                 )
             )
-        )</formula>
+        ),
+        &quot;&quot;
+    )
+)</formula>
     <label>Cancellation Tag</label>
     <required>false</required>
     <trackHistory>false</trackHistory>
