@@ -16,15 +16,19 @@ public with sharing class RI_Coverage_Extractor {
             }
 
             Set<String> fields = sObjectNameAndRespectiveFields.get(sObjectName);
+            Set<String> escapedFields = new Set<String>();
+            for(String field : fields) {
+                escapedFields.add(String.escapeSingleQuotes(field));
+            }
 
             try {
                 if (!Schema.getGlobalDescribe().containsKey(sObjectName)) {
                     continue;
                 }
-                String query = 'SELECT ' + String.join(fields, ',') + ' FROM ' + sObjectName +
+                String query = 'SELECT ' + String.join(escapedFields, ',') + ' FROM ' + String.escapeSingleQuotes(sObjectName) +
                               ' WHERE VRNA__Policy__c = :policyId LIMIT 1';
 
-                SObject record = Database.query(query);
+                SObject record = Database.query(String.escapeSingleQuotes(query));
 
                 if (record != null) {
                     // Get field-value pairs from SObject
