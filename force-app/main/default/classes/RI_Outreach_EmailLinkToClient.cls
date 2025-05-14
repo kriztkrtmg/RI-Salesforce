@@ -40,7 +40,7 @@ public with sharing class RI_Outreach_EmailLinkToClient {
 				outreach.Status__c != 'SENT' ||
 				oldOutreachMap.get(outreach.Id).Status__c != 'CREATED' ||
 				String.isBlank(outreach.Outreach_URL__c) ||
-				outreach.FlowType__c != 'RENEWAL_PREPARATION'
+				outreach.FlowType__c == 'RENEWAL_PREPARATION'
 			) {
 				continue;
 			}
