@@ -12,7 +12,7 @@ private class RI_RenewalSummaryScheduler_TEST {
 				res.setBody(
 					'{"status":200,"message":"Token generated successfully","timestamp":"2025-05-09T14:46:55.770009Z","data":{"access_token":"dummy_token","token_type":"bearer"}}'
 				);
-			} else if (req.getEndpoint().contains('/policydifferences')) {
+			} else if (req.getEndpoint().contains('/policydifferences') || req.getEndpoint().contains('/policydifferences/compare')) {
 				res.setStatusCode(200);
 				res.setBody(
 					'{"status":200,"message":"Summary already exists","timestamp":"2025-05-08T17:21:27.227851Z","data":{"policy_id":"' +
@@ -37,7 +37,7 @@ private class RI_RenewalSummaryScheduler_TEST {
 	}
 
 	@IsTest
-	static void testBatchExecution() {
+	static void testBatchExecutionRenewal() {
 		Account account = RI_TestUtility.createAccount('Test Account');
 
 		RI_Kaleidoscope_Creds__c setting = new RI_Kaleidoscope_Creds__c(
@@ -57,7 +57,7 @@ private class RI_RenewalSummaryScheduler_TEST {
 		Test.setMock(HttpCalloutMock.class, new CompositeCalloutMock(currentPolicy.Id));
 		Test.startTest();
 		Set<Id> policyIds = new Set<Id>{ currentPolicy.Id };
-		RI_RenewalSummaryScheduler scheduler = new RI_RenewalSummaryScheduler(policyIds);
+		RI_RenewalSummaryScheduler scheduler = new RI_RenewalSummaryScheduler(policyIds, 'RENEWAL');
 		Database.executeBatch(scheduler, 1);
 		Test.stopTest();
 
@@ -66,6 +66,39 @@ private class RI_RenewalSummaryScheduler_TEST {
 			'Policy 429268923 (Allstate)',
 			updatedPolicy.Renewal_Summary__c,
 			'Renewal Summary should be set'
+		);
+	}
+
+	@IsTest
+	static void testBatchExecutionCompare() {
+		Account account = RI_TestUtility.createAccount('Test Account');
+
+		RI_Kaleidoscope_Creds__c setting = new RI_Kaleidoscope_Creds__c(
+			url__c = 'https://api.example.com',
+			username__c = 'user',
+			password__c = 'user'
+		);
+		insert setting;
+
+		VRNA__Policy__c priorPolicy = RI_TestUtility.createPolicy(account.Id, null, false);
+		insert priorPolicy;
+
+		VRNA__Policy__c currentPolicy = RI_TestUtility.createPolicy(account.Id, null, false);
+		currentPolicy.VRNA__Prior_Expired_Policy__c = priorPolicy.Id;
+		insert currentPolicy;
+		// Register the composite mock
+		Test.setMock(HttpCalloutMock.class, new CompositeCalloutMock(currentPolicy.Id));
+		Test.startTest();
+		Set<Id> policyIds = new Set<Id>{ currentPolicy.Id };
+		RI_RenewalSummaryScheduler scheduler = new RI_RenewalSummaryScheduler(policyIds, 'COMPARE');
+		Database.executeBatch(scheduler, 1);
+		Test.stopTest();
+
+		VRNA__Policy__c updatedPolicy = [SELECT Comparison_Summary__c FROM VRNA__Policy__c WHERE Id = :currentPolicy.Id];
+		System.assertEquals(
+			'Policy 429268923 (Allstate)',
+			updatedPolicy.Comparison_Summary__c,
+			'Comparison Summary should be set'
 		);
 	}
 
@@ -92,7 +125,7 @@ private class RI_RenewalSummaryScheduler_TEST {
 
 		Test.startTest();
 		Set<Id> policyIds = new Set<Id>{ currentPolicy.Id };
-		RI_RenewalSummaryScheduler scheduler = new RI_RenewalSummaryScheduler(policyIds);
+		RI_RenewalSummaryScheduler scheduler = new RI_RenewalSummaryScheduler(policyIds, 'RENEWAL');
 		Database.executeBatch(scheduler, 1);
 		Test.stopTest();
 
@@ -125,7 +158,7 @@ private class RI_RenewalSummaryScheduler_TEST {
 		String jobId = System.schedule(
 			'Test Renewal Summary Job',
 			'0 0 0 1 1 ? 2050',
-			new RI_RenewalSummaryScheduler(policyIds)
+			new RI_RenewalSummaryScheduler(policyIds, 'RENEWAL')
 		);
 		Test.stopTest();
 
