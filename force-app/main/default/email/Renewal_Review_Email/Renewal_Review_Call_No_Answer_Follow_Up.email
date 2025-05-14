@@ -94,7 +94,7 @@
                             <td class="email-content">
                                 <p class="email-text">
 Please be advised this is a final attempt to reach you concerning the upcoming renewal of your policy. We strive to provide you with excellent service and care and want to ensure you are getting the appropriate coverage for this upcoming term. If you already have other coverage in place, or need further assistance, please call me immediately at
-                                    <a href="tel:{!relatedTo.Agency_Phones__c}">{!relatedTo.Agency_Phones__c}</a>
+                                    <a href="tel:{!relatedTo.Agency_Phones__c}">{!relatedTo.Agency_Phones__c}</a>.
                                 </p>
                             </td>
                         </tr>
