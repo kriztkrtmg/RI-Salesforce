@@ -18,6 +18,9 @@ public with sharing class RI_Coverage_Extractor {
             Set<String> fields = sObjectNameAndRespectiveFields.get(sObjectName);
 
             try {
+                if (!Schema.getGlobalDescribe().containsKey(sObjectName)) {
+                    continue;
+                }
                 String query = 'SELECT ' + String.join(fields, ',') + ' FROM ' + sObjectName +
                               ' WHERE VRNA__Policy__c = :policyId LIMIT 1';
 

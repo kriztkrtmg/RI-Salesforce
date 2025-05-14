@@ -2,7 +2,7 @@
 public class RI_CoverageMapperUtility_TEST {
     
     @isTest
-    static void testTransformSalesforceToQuotingToolValue_PercentageType() {
+    static void testTransformSalesforceToQuotingToolValuePercentageType() {
         // Setup
         Map<String, RI_QuestionWrapper> questionMap = new Map<String, RI_QuestionWrapper>();
         
@@ -28,7 +28,7 @@ public class RI_CoverageMapperUtility_TEST {
     }
     
     @isTest
-    static void testTransformSalesforceToQuotingToolValue_ListType() {
+    static void testTransformSalesforceToQuotingToolValueListType() {
         // Setup
         Map<String, RI_QuestionWrapper> questionMap = new Map<String, RI_QuestionWrapper>();
         RI_QuestionWrapper questionWrapper = new RI_QuestionWrapper();
@@ -56,7 +56,7 @@ public class RI_CoverageMapperUtility_TEST {
     }
     
     @isTest
-    static void testTransformSalesforceToQuotingToolValue_BooleanType() {
+    static void testTransformSalesforceToQuotingToolValueBooleanType() {
         // Setup
         Map<String, RI_QuestionWrapper> questionMap = new Map<String, RI_QuestionWrapper>();
         RI_QuestionWrapper questionWrapper = new RI_QuestionWrapper();
@@ -77,7 +77,7 @@ public class RI_CoverageMapperUtility_TEST {
     }
     
     @isTest
-    static void testTransformSalesforceToQuotingToolValue_CurrencyType() {
+    static void testTransformSalesforceToQuotingToolValueCurrencyType() {
         // Setup
         Map<String, RI_QuestionWrapper> questionMap = new Map<String, RI_QuestionWrapper>();
         RI_QuestionWrapper questionWrapper = new RI_QuestionWrapper();
@@ -94,7 +94,7 @@ public class RI_CoverageMapperUtility_TEST {
     }
     
     @isTest
-    static void testHandlePercentageType_WithMaxMinValues() {
+    static void testHandlePercentageTypeWithMaxMinValues() {
         // Setup
         Map<String, RI_QuestionWrapper> questionMap = new Map<String, RI_QuestionWrapper>();
         

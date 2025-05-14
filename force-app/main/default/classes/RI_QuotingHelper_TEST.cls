@@ -360,7 +360,7 @@ private class RI_QuotingHelper_TEST {
     }
 
     @IsTest
-    static void testSetCoveragePrefilledToTrue_NoUpdatePermission() {
+    static void testSetCoveragePrefilledToTrueNoUpdatePermission() {
         // Setup
         Account account = RI_TestUtility.createAccount('Test Account');
         insert account;
@@ -460,7 +460,7 @@ private class RI_QuotingHelper_TEST {
     }
 
     @IsTest
-    static void testPreFillCoverageValues_EmptyQuestions() {
+    static void testPreFillCoverageValuesEmptyQuestions() {
         // Setup
         Account account = RI_TestUtility.createAccount('Test Account');
         insert account;
@@ -486,7 +486,7 @@ private class RI_QuotingHelper_TEST {
     }
 
     @IsTest
-    static void testPreFillCoverageValues_NoCoverageValues() {
+    static void testPreFillCoverageValuesNoCoverageValues() {
         // Setup
         Account account = RI_TestUtility.createAccount('Test Account');
         insert account;
@@ -519,6 +519,7 @@ private class RI_QuotingHelper_TEST {
         System.assertEquals(false, updatedQuoteRequest.Is_coverage_prefilled__c, 'Coverage prefilled flag should remain false for no coverage values');
     }
 
+    @SuppressWarnings('PMD.ExcessiveParameterList')
     // Mock classes for testing
     private class RI_Coverage_ExtractorMock implements System.StubProvider {
         private Map<String, String> coverageValues;
@@ -535,7 +536,7 @@ private class RI_QuotingHelper_TEST {
             return null;
         }
     }
-
+    @SuppressWarnings('PMD.ExcessiveParameterList')
     private class RI_SobjectToQuotingToolCoverageRuleMock implements System.StubProvider {
         private Map<String, String> mappingRule;
 
@@ -551,7 +552,8 @@ private class RI_QuotingHelper_TEST {
             return null;
         }
     }
-
+    
+    @SuppressWarnings('PMD.ExcessiveParameterList')
     private class RI_CoverageMapperUtilityMock implements System.StubProvider {
         public Object handleMethodCall(Object stubbedObject, String stubbedMethodName, 
             Type returnType, List<Type> listOfParamTypes, List<Object> listOfArgs) {
