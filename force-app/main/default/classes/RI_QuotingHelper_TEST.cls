@@ -333,4 +333,233 @@ private class RI_QuotingHelper_TEST {
         System.assertEquals(false, returnedObject, 'Object is formatted as a date.');
     }
 
+    @IsTest
+    static void testSetCoveragePrefilledToTrue() {
+        // Setup
+        Account account = RI_TestUtility.createAccount('Test Account');
+        insert account;
+        
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.VRNA__Account__c = account.Id;
+        policy.VRNA__Policy_Type__c = 'Accident';
+        insert policy;
+
+        Quote_Request__c quoteRequest = new Quote_Request__c();
+        quoteRequest.Policy__c = policy.Id;
+        quoteRequest.Is_coverage_prefilled__c = false;
+        insert quoteRequest;
+
+        // Test
+        Test.startTest();
+        RI_QuotingHelper.setCoveragePrefilledToTrue(quoteRequest);
+        Test.stopTest();
+
+        // Verify
+        Quote_Request__c updatedQuoteRequest = [SELECT Id, Is_coverage_prefilled__c FROM Quote_Request__c WHERE Id = :quoteRequest.Id];
+        System.assertEquals(true, updatedQuoteRequest.Is_coverage_prefilled__c, 'Coverage prefilled flag should be set to true');
+    }
+
+    @IsTest
+    static void testSetCoveragePrefilledToTrue_NoUpdatePermission() {
+        // Setup
+        Account account = RI_TestUtility.createAccount('Test Account');
+        insert account;
+        
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.VRNA__Account__c = account.Id;
+        policy.VRNA__Policy_Type__c = 'Accident';
+        insert policy;
+
+        Quote_Request__c quoteRequest = new Quote_Request__c();
+        quoteRequest.Policy__c = policy.Id;
+        quoteRequest.Is_coverage_prefilled__c = false;
+        insert quoteRequest;
+
+        // Create a user without update permissions
+        Profile p = [SELECT Id FROM Profile WHERE Name = 'Standard User'];
+        User u = new User(
+            Username = 'testuser@testorg.com',
+            Email = 'testuser@testorg.com',
+            LastName = 'Testing',
+            Alias = 'tuser',
+            EmailEncodingKey = 'UTF-8',
+            LanguageLocaleKey = 'en_US',
+            LocaleSidKey = 'en_US',
+            TimeZoneSidKey = 'America/Los_Angeles',
+            ProfileId = p.Id
+        );
+        insert u;
+
+        // Test
+        Test.startTest();
+        System.runAs(u) {
+            RI_QuotingHelper.setCoveragePrefilledToTrue(quoteRequest);
+        }
+        Test.stopTest();
+
+        // Verify
+        Quote_Request__c updatedQuoteRequest = [SELECT Id, Is_coverage_prefilled__c FROM Quote_Request__c WHERE Id = :quoteRequest.Id];
+        System.assertEquals(false, updatedQuoteRequest.Is_coverage_prefilled__c, 'Coverage prefilled flag should remain false due to insufficient permissions');
+    }
+
+    @IsTest
+    static void testPreFillCoverageValues() {
+        // Setup
+        Account account = RI_TestUtility.createAccount('Test Account');
+        insert account;
+        
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.VRNA__Account__c = account.Id;
+        policy.VRNA__Policy_Type__c = 'Accident';
+        insert policy;
+
+        Quote_Request__c quoteRequest = new Quote_Request__c();
+        quoteRequest.Policy__c = policy.Id;
+        quoteRequest.Is_coverage_prefilled__c = false;
+        insert quoteRequest;
+
+        // Create test questions
+        List<RI_QuestionWrapper> questions = new List<RI_QuestionWrapper>();
+        RI_QuestionWrapper question1 = new RI_QuestionWrapper();
+        question1.questionId = 'TEST_QUESTION_1';
+        question1.inputType = 'CURRENCY';
+        questions.add(question1);
+
+        RI_QuestionWrapper question2 = new RI_QuestionWrapper();
+        question2.questionId = 'TEST_QUESTION_2';
+        question2.inputType = 'BOOLEAN';
+        questions.add(question2);
+
+        // Mock coverage values
+        Map<String, String> mockCoverageValues = new Map<String, String>{
+            'TEST_FIELD_1' => '1000',
+            'TEST_FIELD_2' => 'YES'
+        };
+
+        // Mock coverage mapping rule
+        Map<String, String> mockCoverageMappingRule = new Map<String, String>{
+            'TEST_FIELD_1' => 'TEST_QUESTION_1',
+            'TEST_FIELD_2' => 'TEST_QUESTION_2'
+        };
+
+        // Set up mocks
+        Test.setMock(RI_Coverage_Extractor.class, new RI_Coverage_ExtractorMock(mockCoverageValues));
+        Test.setMock(RI_SobjectToQuotingToolCoverageRule.class, new RI_SobjectToQuotingToolCoverageRuleMock(mockCoverageMappingRule));
+        Test.setMock(RI_CoverageMapperUtility.class, new RI_CoverageMapperUtilityMock());
+
+        // Test
+        Test.startTest();
+        RI_QuotingHelper.preFillCoverageValues(quoteRequest, questions);
+        Test.stopTest();
+
+        // Verify
+        Quote_Request__c updatedQuoteRequest = [SELECT Id, Is_coverage_prefilled__c FROM Quote_Request__c WHERE Id = :quoteRequest.Id];
+        System.assertEquals(true, updatedQuoteRequest.Is_coverage_prefilled__c, 'Coverage prefilled flag should be set to true');
+        System.assertEquals('1000', questions[0].answer, 'First question should be prefilled with coverage value');
+        System.assertEquals('true', questions[1].answer, 'Second question should be prefilled with coverage value');
+    }
+
+    @IsTest
+    static void testPreFillCoverageValues_EmptyQuestions() {
+        // Setup
+        Account account = RI_TestUtility.createAccount('Test Account');
+        insert account;
+        
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.VRNA__Account__c = account.Id;
+        policy.VRNA__Policy_Type__c = 'Accident';
+        insert policy;
+
+        Quote_Request__c quoteRequest = new Quote_Request__c();
+        quoteRequest.Policy__c = policy.Id;
+        quoteRequest.Is_coverage_prefilled__c = false;
+        insert quoteRequest;
+
+        // Test
+        Test.startTest();
+        RI_QuotingHelper.preFillCoverageValues(quoteRequest, null);
+        Test.stopTest();
+
+        // Verify
+        Quote_Request__c updatedQuoteRequest = [SELECT Id, Is_coverage_prefilled__c FROM Quote_Request__c WHERE Id = :quoteRequest.Id];
+        System.assertEquals(false, updatedQuoteRequest.Is_coverage_prefilled__c, 'Coverage prefilled flag should remain false for null questions');
+    }
+
+    @IsTest
+    static void testPreFillCoverageValues_NoCoverageValues() {
+        // Setup
+        Account account = RI_TestUtility.createAccount('Test Account');
+        insert account;
+        
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.VRNA__Account__c = account.Id;
+        policy.VRNA__Policy_Type__c = 'Accident';
+        insert policy;
+
+        Quote_Request__c quoteRequest = new Quote_Request__c();
+        quoteRequest.Policy__c = policy.Id;
+        quoteRequest.Is_coverage_prefilled__c = false;
+        insert quoteRequest;
+
+        List<RI_QuestionWrapper> questions = new List<RI_QuestionWrapper>();
+        RI_QuestionWrapper question = new RI_QuestionWrapper();
+        question.questionId = 'TEST_QUESTION';
+        questions.add(question);
+
+        // Mock empty coverage values
+        Test.setMock(RI_Coverage_Extractor.class, new RI_Coverage_ExtractorMock(new Map<String, String>()));
+
+        // Test
+        Test.startTest();
+        RI_QuotingHelper.preFillCoverageValues(quoteRequest, questions);
+        Test.stopTest();
+
+        // Verify
+        Quote_Request__c updatedQuoteRequest = [SELECT Id, Is_coverage_prefilled__c FROM Quote_Request__c WHERE Id = :quoteRequest.Id];
+        System.assertEquals(false, updatedQuoteRequest.Is_coverage_prefilled__c, 'Coverage prefilled flag should remain false for no coverage values');
+    }
+
+    // Mock classes for testing
+    private class RI_Coverage_ExtractorMock implements System.StubProvider {
+        private Map<String, String> coverageValues;
+
+        public RI_Coverage_ExtractorMock(Map<String, String> coverageValues) {
+            this.coverageValues = coverageValues;
+        }
+
+        public Object handleMethodCall(Object stubbedObject, String stubbedMethodName, 
+            Type returnType, List<Type> listOfParamTypes, List<Object> listOfArgs) {
+            if (stubbedMethodName == 'getCoverageValues') {
+                return coverageValues;
+            }
+            return null;
+        }
+    }
+
+    private class RI_SobjectToQuotingToolCoverageRuleMock implements System.StubProvider {
+        private Map<String, String> mappingRule;
+
+        public RI_SobjectToQuotingToolCoverageRuleMock(Map<String, String> mappingRule) {
+            this.mappingRule = mappingRule;
+        }
+
+        public Object handleMethodCall(Object stubbedObject, String stubbedMethodName, 
+            Type returnType, List<Type> listOfParamTypes, List<Object> listOfArgs) {
+            if (stubbedMethodName == 'getFullCoverageFieldsToQuotingToolMappingRule') {
+                return mappingRule;
+            }
+            return null;
+        }
+    }
+
+    private class RI_CoverageMapperUtilityMock implements System.StubProvider {
+        public Object handleMethodCall(Object stubbedObject, String stubbedMethodName, 
+            Type returnType, List<Type> listOfParamTypes, List<Object> listOfArgs) {
+            if (stubbedMethodName == 'transformSalesforceToQuotingToolValue') {
+                return listOfArgs[0]; // Return the input value as is
+            }
+            return null;
+        }
+    }
+
 }

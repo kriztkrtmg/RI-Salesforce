@@ -98,12 +98,206 @@ public without sharing class RI_QuotingHelper {
                 List<RI_QuestionWrapper> availableFollowupQuestions = RI_QuotingQuestionHelper.getFollowUpQuestion(quoteRequest.Id, category, followupQuestions, selectedAssetId, false, selectedFormQuestions);
                 questions.addAll(prepopulateQuestionWrappers(quoteRequest, category, availableFollowupQuestions, selectedAssetId, selectedFormQuestions));
             }
+
+            if( !quoteRequest.Is_Cloned__c && 
+                !quoteRequest.Is_coverage_prefilled__c && 
+                (category == RI_QuestionCategoryType.SAGE_COVERAGE.name() || category == RI_QuestionCategoryType.SAGE_COVERAGE_HOME.name())
+            ){
+                Logger.debug('PREFILL COVERAGE VALUES: started to preFillCoverageValues');
+                preFillCoverageValues(quoteRequest, questions);
+                Logger.debug('PREFILL COVERAGE VALUES: finished to preFillCoverageValues');
+                Logger.saveLog();
+            }
+
         } catch(Exception dmle){
             Logger.error(dmle.getMessage(), dmle);
             Logger.saveLog();
             throw new AuraHandledException(ERROR_MESSAGE + Logger.getTransactionId());
         }
         return questions;
+    }
+
+    public static void setCoveragePrefilledToTrue(Quote_Request__c quoteRequest) {
+        if (Schema.sObjectType.Quote_Request__c.isUpdateable() && 
+        Schema.sObjectType.Quote_Request__c.fields.Is_coverage_prefilled__c.isUpdateable()) {
+            update new Quote_Request__c(Id = quoteRequest.Id, Is_coverage_prefilled__c = true);
+        }else {
+            Logger.error('PREFILL COVERAGE VALUES: Cannot update Quote_Request__c.Is_coverage_prefilled__c');
+            Logger.saveLog();
+        }
+    }
+
+    public static void preFillCoverageValues(Quote_Request__c quoteRequest, List<RI_QuestionWrapper> questions) {
+        if (questions == null || questions.isEmpty()){
+            return;
+        }
+    
+        Map<String, String> coverageValues = RI_Coverage_Extractor.getCoverageValues(quoteRequest.Policy__c);
+        if (coverageValues == null || coverageValues.isEmpty()){
+            Logger.warn('PREFILL COVERAGE VALUES: No coverage value to prefill');
+            Logger.saveLog();
+            return;
+        }
+
+        System.debug('coverageValues: ' + JSON.serialize(coverageValues));
+    
+        Map<String, String> coverageMappingRule = RI_SobjectToQuotingToolCoverageRule.getFullCoverageFieldsToQuotingToolMappingRule();
+        Map<String, RI_QuestionWrapper> questionMap = createQuestionMap(questions);
+        
+        Boolean isCoveragePrefilled = processCoverageValues(
+            coverageValues, 
+            coverageMappingRule, 
+            questionMap
+        );
+
+        if (isCoveragePrefilled) {
+            handleSuccessfulPrefill(quoteRequest);
+        }
+    }
+
+    private static Map<String, String> getCoverageValues(Id policyId) {
+        return RI_Coverage_Extractor.getCoverageValues(policyId);
+    }
+
+    private static void logNoCoverageValues() {
+        Logger.warn('PREFILL COVERAGE VALUES: No coverage value to prefill');
+        Logger.saveLog();
+    }
+
+    private static Map<String, RI_QuestionWrapper> createQuestionMap(List<RI_QuestionWrapper> questions) {
+        Map<String, RI_QuestionWrapper> questionMap = new Map<String, RI_QuestionWrapper>();
+        for (RI_QuestionWrapper q : questions) {
+            questionMap.put(q.questionId, q);
+        }
+        return questionMap;
+    }
+
+    private static Boolean processCoverageValues(
+        Map<String, String> coverageValues,
+        Map<String, String> coverageMappingRule,
+        Map<String, RI_QuestionWrapper> questionMap
+    ) {
+        Set<String> alreadyProcessedFields = new Set<String>();
+        Boolean isCoveragePrefilled = false;
+
+        // Get all dependent question IDs
+        Set<String> dependentQuestionIds = new Set<String>(RI_CoverageMapperUtility.getAllDependentQuestionIds());
+        
+        // First process dependent questions
+        for (String salesforceField : coverageValues.keySet()) {
+            if (alreadyProcessedFields.contains(salesforceField)) {
+                continue;
+            }
+
+            String sanitizedField = RI_SobjectToQuotingToolCoverageRule.sanitizeKey(salesforceField);
+            if (!coverageMappingRule.containsKey(sanitizedField)) {
+                continue;
+            }
+
+            String quotingToolQuestionId = coverageMappingRule.get(sanitizedField);
+            if (!dependentQuestionIds.contains(quotingToolQuestionId)) {
+                continue;
+            }
+
+            isCoveragePrefilled |= processField(
+                salesforceField,
+                sanitizedField,
+                coverageValues,
+                coverageMappingRule,
+                questionMap,
+                alreadyProcessedFields
+            );
+        }
+
+        // Then process remaining questions
+        for (String salesforceField : coverageValues.keySet()) {
+            if (alreadyProcessedFields.contains(salesforceField)) {
+                continue;
+            }
+
+            String sanitizedField = RI_SobjectToQuotingToolCoverageRule.sanitizeKey(salesforceField);
+            if (!coverageMappingRule.containsKey(sanitizedField)) {
+                continue;
+            }
+
+            String quotingToolQuestionId = coverageMappingRule.get(sanitizedField);
+            if (dependentQuestionIds.contains(quotingToolQuestionId)) {
+                continue;
+            }
+
+            isCoveragePrefilled |= processField(
+                salesforceField,
+                sanitizedField,
+                coverageValues,
+                coverageMappingRule,
+                questionMap,
+                alreadyProcessedFields
+            );
+        }
+
+        return isCoveragePrefilled;
+    }
+
+    private static Boolean processField(
+        String salesforceField,
+        String sanitizedField,
+        Map<String, String> coverageValues,
+        Map<String, String> coverageMappingRule,
+        Map<String, RI_QuestionWrapper> questionMap,
+        Set<String> alreadyProcessedFields
+    ) {
+        String quotingToolQuestionId = coverageMappingRule.get(sanitizedField);
+        RI_QuestionWrapper questionDetailToPrefill = questionMap.get(quotingToolQuestionId);
+
+        if (questionDetailToPrefill == null) {
+            return false;
+        }
+
+        String prefillValue = getPrefillValue(salesforceField, sanitizedField, coverageValues, alreadyProcessedFields);
+        String transformedValue = RI_CoverageMapperUtility.transformSalesforceToQuotingToolValue(
+            prefillValue,
+            quotingToolQuestionId,
+            questionMap
+        );
+
+        questionDetailToPrefill.answer = transformedValue;
+        return true;
+    }
+
+    private static String getPrefillValue(
+        String salesforceField,
+        String sanitizedField,
+        Map<String, String> coverageValues,
+        Set<String> alreadyProcessedFields
+    ) {
+        if (!sanitizedField.contains(',')) {
+            alreadyProcessedFields.add(salesforceField);
+            return coverageValues.get(salesforceField);
+        }
+
+        return getComplexPrefillValue(sanitizedField, coverageValues, alreadyProcessedFields);
+    }
+
+    private static String getComplexPrefillValue(
+        String sanitizedField,
+        Map<String, String> coverageValues,
+        Set<String> alreadyProcessedFields
+    ) {
+        String[] complexKeyFields = sanitizedField.split(',');
+        String prefillValue = '';
+        
+        for (String singleKey : complexKeyFields) {
+            prefillValue += coverageValues.get(singleKey) + ',';
+            alreadyProcessedFields.add(singleKey);
+        }
+        
+        return prefillValue.substringBeforeLast(',');
+    }
+
+    private static void handleSuccessfulPrefill(Quote_Request__c quoteRequest) {
+        Logger.debug('PREFILL COVERAGE VALUES: isCoveragePrefilled: true');
+        setCoveragePrefilledToTrue(quoteRequest);
+        Logger.saveLog();
     }
 
     private static void setAnswerToObjectMap(Quote_Request__c quoteRequest, Map<String, Object> policyData, Map<String, Set<String>> objectToFieldList, 
