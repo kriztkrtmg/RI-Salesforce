@@ -42,8 +42,7 @@ public with sharing class RI_RenewalPipelineQueryService {
             'AND CCV_Policy__c = false ' +
             'AND (VRNA__Superseded_By__r.CCV_Policy__c = true ' +
             'OR VRNA__Superseded_By__c = null ' +
-            'OR VRNA__Superseded_By__r.VRNA__Status__c NOT IN (\'Renewal\', \'Cancelled\', \'Flat Cancelled\', \'Pending Cancellation\')) ' +
-            'AND (VRNA__Status__c != \'Not Written (Not Sold)\') ' +
+            'OR VRNA__Superseded_By__r.VRNA__Status__c NOT IN (\'Renewal\', \'Cancelled\', \'Flat Cancelled\', \'Pending Cancellation\', \'Not Written (Not Sold)\')) ' +
             'AND (VRNA__Status__c IN :filteredStatuses) ' +
             'AND (VRNA__Department__c IN :filteredLobs) ' +
             'AND (Renewal_Tag__c IN :filteredTags) ' +
@@ -57,6 +56,16 @@ public with sharing class RI_RenewalPipelineQueryService {
                 'OR ' +
                 // Written record type AND status Non-Renewed
                 '(VRNA__Status__c = \'Non-Renewed\') ' +
+                'OR ' +
+                // Superseding policy with Renewal status and expiration within 60 days
+                '(VRNA__Status__c = \'Renewal\' AND VRNA__Expiration_Date__c >= :TODAY AND VRNA__Expiration_Date__c <= :SIXTY_DAYS_FROM_NOW) ' +
+            ') ' +
+            'AND ( ' + // Start of exclusion criteria for original policies
+                // Exclude original policies that have a superseding renewal policy within 60 days
+                'NOT (VRNA__Status__c IN (\'New\', \'Expired\', \'Non-Renewed\') ' +
+                'AND VRNA__Superseded_By__r.VRNA__Status__c = \'Renewal\' ' +
+                'AND VRNA__Superseded_By__r.VRNA__Expiration_Date__c >= :TODAY ' +
+                'AND VRNA__Superseded_By__r.VRNA__Expiration_Date__c <= :SIXTY_DAYS_FROM_NOW) ' +
             ') ';
 
 
@@ -102,8 +111,7 @@ public with sharing class RI_RenewalPipelineQueryService {
             'AND CCV_Policy__c = false ' +
             'AND (VRNA__Superseded_By__r.CCV_Policy__c = true ' +
             'OR VRNA__Superseded_By__c = null ' +
-            'OR VRNA__Superseded_By__r.VRNA__Status__c NOT IN (\'Renewal\', \'Cancelled\', \'Flat Cancelled\', \'Pending Cancellation\')) ' +
-            'AND (VRNA__Status__c != \'Not Written (Not Sold)\') ' +
+            'OR VRNA__Superseded_By__r.VRNA__Status__c NOT IN (\'Renewal\', \'Cancelled\', \'Flat Cancelled\', \'Pending Cancellation\', \'Not Written (Not Sold)\')) ' +
             'AND (VRNA__Status__c IN :filteredStatuses) ' +
             'AND (VRNA__Department__c IN :filteredLobs) ' +
             'AND (Renewal_Tag__c IN :filteredTags) ' +
@@ -117,6 +125,16 @@ public with sharing class RI_RenewalPipelineQueryService {
                 'OR ' +
                 //  Written record type AND status Non-Renewed
                 '(VRNA__Status__c = \'Non-Renewed\') ' +
+                'OR ' +
+                // Superseding policy with Renewal status and expiration within 60 days
+                '(VRNA__Status__c = \'Renewal\' AND VRNA__Expiration_Date__c >= :TODAY AND VRNA__Expiration_Date__c <= :SIXTY_DAYS_FROM_NOW) ' +
+            ') ' +
+            'AND ( ' + // Start of exclusion criteria for original policies
+                // Exclude original policies that have a superseding renewal policy within 60 days
+                'NOT (VRNA__Status__c IN (\'New\', \'Expired\', \'Non-Renewed\') ' +
+                'AND VRNA__Superseded_By__r.VRNA__Status__c = \'Renewal\' ' +
+                'AND VRNA__Superseded_By__r.VRNA__Expiration_Date__c >= :TODAY ' +
+                'AND VRNA__Superseded_By__r.VRNA__Expiration_Date__c <= :SIXTY_DAYS_FROM_NOW) ' +
             ') ';
 
         queryStr += RI_RenewalPipelineUtils.buildLOBFilter(filteredLobs);
