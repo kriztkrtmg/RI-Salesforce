@@ -4,9 +4,9 @@
     <available>true</available>
     <description>This email template follows up on a second call attempt for a Renewal Review, reaffirms the purpose of the call, offers another communication channel with the Account Manager, and introduces a cross-sale opportunity with a hyperlink for additional business inquiries.</description>
     <encodingKey>UTF-8</encodingKey>
-    <name>Renewal Review Call - No Answer Second Call</name>
+    <name>Renewal Review No Answer Second attempt</name>
     <style>none</style>
-    <subject>URGENT - 2nd request regarding upcoming non-renewal of insurance</subject>
+    <subject>URGENT - 2ⁿᵈ  request regarding upcoming renewal of insurance</subject>
     <type>visualforce</type>
     <uiType>Aloha</uiType>
 </EmailTemplate>

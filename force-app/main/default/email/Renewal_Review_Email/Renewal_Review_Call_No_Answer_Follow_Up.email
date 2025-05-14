@@ -1,4 +1,4 @@
-<messaging:emailTemplate subject="FINAL ATTEMPT regarding upcoming non-renewal of insurance"
+<messaging:emailTemplate subject="FINAL ATTEMPT regarding upcoming renewal of insurance"
     recipientType="Contact" relatedToType="VRNA__Policy__c">
     <messaging:htmlEmailBody >
         <html>
@@ -79,32 +79,41 @@
                     <tbody>
                         <tr>
                             <td class="email-content">
-                                <p class="email-text"> Dear {!recipient.FirstName}, </p>
+                                <p class="email-text">Dear {!recipient.FirstName}, </p>
                             </td>
                         </tr>
                         <tr>
                             <td class="email-content">
                                 <p class="email-text">
-                                    I have been unable to reach you again by phone or email, so I wanted to send you a quick email in addition to the voicemail I just left you. <br /><br />
-                                        Please be advised this is a final attempt to reach you concerning your upcoming policy non-renewal. We strive to provide you with excellent service and care and want to ensure you are getting the appropriate coverage for this upcoming term. If you already have other coverage in place, or need further assistance, please call me immediately at 
-                                            {!IF(
-                                        NOT(ISBLANK(relatedTo.VRNA__Primary_Producer__r.MobilePhone)), 
-                                        relatedTo.VRNA__Primary_Producer__r.MobilePhone, 
-                                        IF(
-                                            NOT(ISBLANK(relatedTo.VRNA__Primary_Producer__r.Phone)), 
-                                            relatedTo.VRNA__Primary_Producer__r.Phone, 
-                                            relatedTo.Agency_Phones__c
-                                        )
-                                        )}.
-                                    <br /><br />
-                                        We offer an array of insurance products that may benefit you, your loved ones, your friends, and neighbors! We value your referrals!
-                                    <br /><br />
-                                    As always, we are always just a phone call or email away should you have questions or concerns about your coverage. Thank you and have a wonderful day! 
+                                    I have been unable to reach you again by phone or email, so I wanted to send you a quick email in addition to the voicemail
+                                    I just left you.
                                 </p>
                             </td>
                         </tr>
                         <tr>
                             <td class="email-content">
+                                <p class="email-text">
+Please be advised this is a final attempt to reach you concerning the upcoming renewal of your policy. We strive to provide you with excellent service and care and want to ensure you are getting the appropriate coverage for this upcoming term. If you already have other coverage in place, or need further assistance, please call me immediately at
+                                    <a href="tel:{!relatedTo.Agency_Phones__c}">{!relatedTo.Agency_Phones__c}</a>
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text">
+                                    Also, if you would like to see how we can save you money on other lines of insurance, feel free to click
+                                <strong> <a href="https://customer.renegadeinsurance.com/auth/login?utm_source=email" target="_blank">here</a></strong>
+                                    for a no-obligation quote request. We offer an array of insurance products that may benefit you, your loved ones, your friends
+                                    and neighbors! We value your referrals!
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text">
+                                    As always, we are always just a phone call or email away should you have questions or concerns about your coverage. Thank
+                                    you and have a wonderful day!
+                                </p>
                             </td>
                         </tr>
                         <tr>
