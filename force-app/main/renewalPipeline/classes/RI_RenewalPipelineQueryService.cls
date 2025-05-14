@@ -2,8 +2,8 @@
  * @description       : Service class for renewal pipeline query operations
  * @author            : Sumee
  * @group             : 
- * @last modified on  : 05-12-2025
- * @last modified by  : Sankalpa KC
+ * @last modified on  : 05-13-2025
+ * @last modified by  : Sumee
 **/
 @SuppressWarnings('PMD.ApexSOQLInjection, PMD.ApexCRUDViolation')
 public with sharing class RI_RenewalPipelineQueryService {
@@ -56,8 +56,17 @@ public with sharing class RI_RenewalPipelineQueryService {
                 'OR ' +
                 // Written record type AND status Non-Renewed
                 '(VRNA__Status__c = \'Non-Renewed\') ' +
+                'OR ' +
+                // Superseding policy with Renewal status and expiration within 60 days
+                '(VRNA__Status__c = \'Renewal\' AND VRNA__Expiration_Date__c >= :TODAY AND VRNA__Expiration_Date__c <= :SIXTY_DAYS_FROM_NOW) ' +
+            ') ' +
+            'AND ( ' + // Start of exclusion criteria for original policies
+                // Exclude original policies that have a superseding renewal policy within 60 days
+                'NOT (VRNA__Status__c IN (\'New\', \'Expired\', \'Non-Renewed\') ' +
+                'AND VRNA__Superseded_By__r.VRNA__Status__c = \'Renewal\' ' +
+                'AND VRNA__Superseded_By__r.VRNA__Expiration_Date__c >= :TODAY ' +
+                'AND VRNA__Superseded_By__r.VRNA__Expiration_Date__c <= :SIXTY_DAYS_FROM_NOW) ' +
             ') ';
-
 
         queryStr += RI_RenewalPipelineUtils.buildLOBFilter(filteredLobs);
         
@@ -115,6 +124,16 @@ public with sharing class RI_RenewalPipelineQueryService {
                 'OR ' +
                 //  Written record type AND status Non-Renewed
                 '(VRNA__Status__c = \'Non-Renewed\') ' +
+                'OR ' +
+                // Superseding policy with Renewal status and expiration within 60 days
+                '(VRNA__Status__c = \'Renewal\' AND VRNA__Expiration_Date__c >= :TODAY AND VRNA__Expiration_Date__c <= :SIXTY_DAYS_FROM_NOW) ' +
+            ') ' +
+            'AND ( ' + // Start of exclusion criteria for original policies
+                // Exclude original policies that have a superseding renewal policy within 60 days
+                'NOT (VRNA__Status__c IN (\'New\', \'Expired\', \'Non-Renewed\') ' +
+                'AND VRNA__Superseded_By__r.VRNA__Status__c = \'Renewal\' ' +
+                'AND VRNA__Superseded_By__r.VRNA__Expiration_Date__c >= :TODAY ' +
+                'AND VRNA__Superseded_By__r.VRNA__Expiration_Date__c <= :SIXTY_DAYS_FROM_NOW) ' +
             ') ';
 
         queryStr += RI_RenewalPipelineUtils.buildLOBFilter(filteredLobs);
