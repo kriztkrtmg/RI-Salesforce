@@ -148,13 +148,13 @@ public class RI_RenewalSummaryScheduler implements Database.Batchable<SObject>, 
 		Logger.info('Received response: ' + response);
 
 		if (response != null) {
-			VRNA__Policy__c policy = new VRNA__Policy__c(Id = policy.Id);
+			VRNA__Policy__c updatePolicy = new VRNA__Policy__c(Id = policy.Id);
 			if (summaryType == TYPE_RENEWAL) {
-				policy.Renewal_Summary__c = response.comparison_result;
+				updatePolicy.Renewal_Summary__c = response.comparison_result;
 			} else {
-				policy.Comparison_Summary__c = response.comparison_result;
+				updatePolicy.Comparison_Summary__c = response.comparison_result;
 			}
-			policiesToUpdate.add(policy);
+			policiesToUpdate.add(updatePolicy);
 		}
 	}
 }
