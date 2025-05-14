@@ -4,7 +4,7 @@
     <available>true</available>
     <description>Final attempt renewal review template sent after no response, reiterating the purpose of the call, providing another communication channel with the Account Manager, and offering a cross-sale opportunity.</description>
     <encodingKey>UTF-8</encodingKey>
-    <name>Renewal Review No Answer FINAL</name>
+    <name>Renewal Review No Answer FINAL Call</name>
     <style>none</style>
     <subject>FINAL ATTEMPT regarding upcoming renewal of insurance</subject>
     <type>visualforce</type>
