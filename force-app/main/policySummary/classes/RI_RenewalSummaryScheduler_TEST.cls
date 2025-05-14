@@ -12,7 +12,7 @@ private class RI_RenewalSummaryScheduler_TEST {
 				res.setBody(
 					'{"status":200,"message":"Token generated successfully","timestamp":"2025-05-09T14:46:55.770009Z","data":{"access_token":"dummy_token","token_type":"bearer"}}'
 				);
-			} else if (req.getEndpoint().contains('/policydifferences') || req.getEndpoint().contains('/policydifferences/compare')) {
+			} else if (req.getEndpoint().contains('/policydifferences') || req.getEndpoint().contains('/compare')) {
 				res.setStatusCode(200);
 				res.setBody(
 					'{"status":200,"message":"Summary already exists","timestamp":"2025-05-08T17:21:27.227851Z","data":{"policy_id":"' +
@@ -94,7 +94,11 @@ private class RI_RenewalSummaryScheduler_TEST {
 		Database.executeBatch(scheduler, 1);
 		Test.stopTest();
 
-		VRNA__Policy__c updatedPolicy = [SELECT Comparison_Summary__c FROM VRNA__Policy__c WHERE Id = :currentPolicy.Id];
+		VRNA__Policy__c updatedPolicy = [
+			SELECT Comparison_Summary__c
+			FROM VRNA__Policy__c
+			WHERE Id = :currentPolicy.Id
+		];
 		System.assertEquals(
 			'Policy 429268923 (Allstate)',
 			updatedPolicy.Comparison_Summary__c,
