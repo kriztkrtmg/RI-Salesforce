@@ -164,7 +164,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Missing_High_Premium_Value_Risk_Flagged</targetReference>
+                <targetReference>High_Premium_Value_Risk_Flagged</targetReference>
             </connector>
             <label>Valid</label>
         </rules>
@@ -202,8 +202,8 @@
         </rules>
     </decisions>
     <decisions>
-        <name>Missing_High_Premium_Value_Risk_Flagged</name>
-        <label>Missing High Premium Value Risk Flagged</label>
+        <name>High_Premium_Value_Risk_Flagged</name>
+        <label>High Premium Value Risk Flagged?</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
         <defaultConnector>
@@ -398,7 +398,5 @@
         <name>riskProfileRelatedRisks</name>
         <dataType>String</dataType>
         <isCollection>false</isCollection>
-        <isInput>true</isInput>
-        <isOutput>true</isOutput>
     </variables>
 </Flow>
