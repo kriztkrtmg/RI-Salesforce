@@ -1,4 +1,4 @@
-<messaging:emailTemplate subject="URGENT - 2ⁿᵈ  request regarding upcoming renewal of insurance"
+<messaging:emailTemplate subject="URGENT - 2ⁿᵈ request regarding upcoming renewal of insurance"
     recipientType="Contact" relatedToType="VRNA__Policy__c">
     <messaging:htmlEmailBody >
         <html>
@@ -89,7 +89,7 @@
                                     I had called and left you a voicemail and email previously about the upcoming renewal of your policy. We strive to provide you with excellent service and care and want to ensure you are getting the appropriate coverage for this upcoming term. Time is running out, so please call me at
                                     <a href="tel:{!relatedTo.Agency_Phones__c}">{!relatedTo.Agency_Phones__c}</a>
                                     or reply to this email advising me what time works best for you, and I will do everything I can to accommodate your request.
-                                <br /><br />Also, if you would like to see how we can save you money on other lines of insurance, feel free to click <strong> <a href="https://customer.renegadeinsurance.com/auth/login?utm_source=email" target="_blank">here</a></strong> for a no-obligation quote request. We offer an array of insurance products that may benefit you, your loved ones, your friends and neighbors! We value your referrals!
+                                <br /><br />Also, if you would like to see how we can save you money on other lines of insurance, feel free to click <strong> <a href="https://customer.renegadeinsurance.com/auth/login?utm_source=email" target="_blank">HERE</a></strong> for a no-obligation quote request. We offer an array of insurance products that may benefit you, your loved ones, your friends and neighbors! We value your referrals!
                                     <br /><br />
                                     As always, we are always just a phone call or email away should you have questions or concerns about your coverage. Thank you again for your continued business, and for your trust. Have a wonderful day! 
                                 </p>
