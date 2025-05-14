@@ -14,7 +14,7 @@ public with sharing class RI_LOBHelper {
         lobMap.put('RENTER', 'Renters');
         lobMap.put('PET', 'Pet Insurance');
         lobMap.put('CONDO', 'Condominium');
-        lobMap.put('TRUCKING', 'Business Automobile');
+        lobMap.put('TRUCKING', 'Truckers');
         lobMap.put('BUSINESS_OWNERS_POLICY', 'Business Owners');
         lobMap.put('GENERAL_LIABILITY', 'General Liability');
         lobMap.put('PROPERTY', 'Commercial Property');
