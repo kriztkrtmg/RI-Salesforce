@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
-    <apiVersion>64.0</apiVersion>
+    <apiVersion>61.0</apiVersion>
     <assignments>
         <name>Add_All_Other_Risk_Profile_Related_Risk_Flags_to_a_Variable</name>
         <label>Add All Other Risk Profile Related Risk Flags to a Variable</label>
