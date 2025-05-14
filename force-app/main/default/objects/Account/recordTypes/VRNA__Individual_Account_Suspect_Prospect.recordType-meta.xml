@@ -466,7 +466,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>price_alert</fullName>
+            <fullName>price-alert</fullName>
             <default>false</default>
         </values>
         <values>
@@ -474,7 +474,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>why_price_alert</fullName>
+            <fullName>why-price-alert</fullName>
             <default>false</default>
         </values>
     </picklistValues>

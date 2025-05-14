@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Asset_Type__c</fullName>
+    <description>Policy created during Onboarding flow (i.e. Creation Source = &quot;Onboarding Flow&quot;) may have Asset tied to the policy shells. Different assets may be responsible for creation of policy shells of same policy type which can make it trivial to track.</description>
+    <label>Asset Type</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetName>Asset_Type</valueSetName>
+    </valueSet>
+</CustomField>

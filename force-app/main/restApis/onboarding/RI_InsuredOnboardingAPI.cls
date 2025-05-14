@@ -11,7 +11,6 @@ global with sharing class RI_InsuredOnboardingAPI {
             
             RI_InsuredOnboardingService.processRequest(requestBody);
             
-            RI_InsuredOnboardingService.logRequest(requestBody);
             RI_SuccessResponse successResponse = new RI_SuccessResponse(
                 RI_ResponseCode.OK
             );

@@ -7,49 +7,7 @@
     <type>MultiselectPicklist</type>
     <valueSet>
         <restricted>true</restricted>
-        <valueSetDefinition>
-            <sorted>false</sorted>
-            <value>
-                <fullName>Car</fullName>
-                <default>false</default>
-                <label>Car</label>
-            </value>
-            <value>
-                <fullName>Second Home</fullName>
-                <default>false</default>
-                <label>Second Home</label>
-            </value>
-            <value>
-                <fullName>Valuable Items</fullName>
-                <default>false</default>
-                <label>Valuable Items</label>
-            </value>
-            <value>
-                <fullName>Condo</fullName>
-                <default>false</default>
-                <label>Condo</label>
-            </value>
-            <value>
-                <fullName>Jewelry</fullName>
-                <default>false</default>
-                <label>Jewelry</label>
-            </value>
-            <value>
-                <fullName>Watercraft or Toys</fullName>
-                <default>false</default>
-                <label>Watercraft or Toys</label>
-            </value>
-            <value>
-                <fullName>Tenants/Employees</fullName>
-                <default>false</default>
-                <label>Tenants/Employees</label>
-            </value>
-            <value>
-                <fullName>Business</fullName>
-                <default>false</default>
-                <label>Business</label>
-            </value>
-        </valueSetDefinition>
+        <valueSetName>Asset_Type</valueSetName>
     </valueSet>
     <visibleLines>4</visibleLines>
 </CustomField>

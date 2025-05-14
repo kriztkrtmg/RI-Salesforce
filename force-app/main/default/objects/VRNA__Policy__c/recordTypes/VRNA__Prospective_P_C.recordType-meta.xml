@@ -17,6 +17,41 @@
         </values>
     </picklistValues>
     <picklistValues>
+        <picklist>Asset_Type__c</picklist>
+        <values>
+            <fullName>Business</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Car</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Condo</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Jewelry</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Second Home</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Tenants%2FEmployees</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Valuable Items</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Watercraft or Toys</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
         <picklist>Agent_of_Record__c</picklist>
         <values>
             <fullName>Mid-Term AOR</fullName>

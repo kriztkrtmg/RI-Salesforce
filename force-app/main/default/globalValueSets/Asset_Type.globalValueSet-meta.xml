@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GlobalValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customValue>
+        <fullName>Car</fullName>
+        <default>false</default>
+        <label>Car</label>
+    </customValue>
+    <customValue>
+        <fullName>Second Home</fullName>
+        <default>false</default>
+        <label>Second Home</label>
+    </customValue>
+    <customValue>
+        <fullName>Valuable Items</fullName>
+        <default>false</default>
+        <label>Valuable Items</label>
+    </customValue>
+    <customValue>
+        <fullName>Condo</fullName>
+        <default>false</default>
+        <label>Condo</label>
+    </customValue>
+    <customValue>
+        <fullName>Jewelry</fullName>
+        <default>false</default>
+        <label>Jewelry</label>
+    </customValue>
+    <customValue>
+        <fullName>Watercraft or Toys</fullName>
+        <default>false</default>
+        <label>Watercraft or Toys</label>
+    </customValue>
+    <customValue>
+        <fullName>Tenants/Employees</fullName>
+        <default>false</default>
+        <label>Tenants/Employees</label>
+    </customValue>
+    <customValue>
+        <fullName>Business</fullName>
+        <default>false</default>
+        <label>Business</label>
+    </customValue>
+    <masterLabel>Asset Type</masterLabel>
+    <sorted>false</sorted>
+</GlobalValueSet>
