@@ -4,8 +4,8 @@
     <assignments>
         <name>Add_All_Other_Risk_Profile_Related_Risk_Flags_to_a_Variable</name>
         <label>Add All Other Risk Profile Related Risk Flags to a Variable</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
+        <locationX>578</locationX>
+        <locationY>576</locationY>
         <assignmentItems>
             <assignToReference>riskProfileRelatedRisks</assignToReference>
             <operator>Add</operator>
@@ -34,8 +34,8 @@
     <assignments>
         <name>Add_High_Premium_Value_Risk_Flag_to_a_Variable</name>
         <label>Add High Premium Value Risk Flag to a Variable</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
+        <locationX>314</locationX>
+        <locationY>576</locationY>
         <assignmentItems>
             <assignToReference>riskProfileRelatedRisks</assignToReference>
             <operator>Add</operator>
@@ -50,8 +50,8 @@
     <assignments>
         <name>Assign_the_existing_Risk_Profile_Related_Risk_Flags_to_a_Variable</name>
         <label>Assign the existing Risk Profile Related Risk Flags to a Variable</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
+        <locationX>50</locationX>
+        <locationY>468</locationY>
         <assignmentItems>
             <assignToReference>riskProfileRelatedRisks</assignToReference>
             <operator>Add</operator>
@@ -64,10 +64,35 @@
         </connector>
     </assignments>
     <decisions>
+        <name>High_Premium_Value_Risk_Flagged</name>
+        <label>High Premium Value Risk Flagged?</label>
+        <locationX>248</locationX>
+        <locationY>360</locationY>
+        <defaultConnector>
+            <targetReference>Is_Risk_Profile_Related_Risks_Empty</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Risk_Profile_Related_Risk__c</leftValueReference>
+                <operator>Contains</operator>
+                <rightValue>
+                    <stringValue>High_Premium_Value</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Assign_the_existing_Risk_Profile_Related_Risk_Flags_to_a_Variable</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
         <name>Is_Flagging_Criteria_Valid</name>
         <label>Is Flagging Criteria Valid?</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
+        <locationX>545</locationX>
+        <locationY>252</locationY>
         <defaultConnectorLabel>Invalid</defaultConnectorLabel>
         <rules>
             <name>Valid</name>
@@ -172,8 +197,8 @@
     <decisions>
         <name>Is_Risk_Profile_Related_Risks_Empty</name>
         <label>Is Risk Profile Related Risks Empty?</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
+        <locationX>446</locationX>
+        <locationY>468</locationY>
         <defaultConnector>
             <targetReference>Add_All_Other_Risk_Profile_Related_Risk_Flags_to_a_Variable</targetReference>
         </defaultConnector>
@@ -199,31 +224,6 @@
                 <targetReference>Add_High_Premium_Value_Risk_Flag_to_a_Variable</targetReference>
             </connector>
             <label>Empty</label>
-        </rules>
-    </decisions>
-    <decisions>
-        <name>High_Premium_Value_Risk_Flagged</name>
-        <label>High Premium Value Risk Flagged?</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <defaultConnector>
-            <targetReference>Is_Risk_Profile_Related_Risks_Empty</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>No</defaultConnectorLabel>
-        <rules>
-            <name>Yes</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>$Record.Risk_Profile_Related_Risk__c</leftValueReference>
-                <operator>Contains</operator>
-                <rightValue>
-                    <stringValue>High_Premium_Value</stringValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Assign_the_existing_Risk_Profile_Related_Risk_Flags_to_a_Variable</targetReference>
-            </connector>
-            <label>Yes</label>
         </rules>
     </decisions>
     <environments>Default</environments>
@@ -256,8 +256,8 @@
     <recordUpdates>
         <name>Update_the_Policy_s_Risk_Profile_Related_Risk</name>
         <label>Update the Policy&apos;s Risk Profile Related Risk</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
+        <locationX>248</locationX>
+        <locationY>852</locationY>
         <inputAssignments>
             <field>Risk_Profile_Related_Risk__c</field>
             <value>
@@ -267,7 +267,7 @@
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
-        <locationX>0</locationX>
+        <locationX>419</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Is_Flagging_Criteria_Valid</targetReference>
@@ -398,5 +398,7 @@
         <name>riskProfileRelatedRisks</name>
         <dataType>String</dataType>
         <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
     </variables>
 </Flow>
