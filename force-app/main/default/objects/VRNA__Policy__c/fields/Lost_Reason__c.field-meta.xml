@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Lost_Reason__c</fullName>
     <description
@@ -46,6 +46,11 @@
                 <fullName>Chargeback or Fraudulent Transaction</fullName>
                 <default>false</default>
                 <label>Chargeback or Fraudulent Transaction</label>
+            </value>
+            <value>
+                <fullName>Change of Agent</fullName>
+                <default>false</default>
+                <label>Change of Agent</label>
             </value>
             <value>
                 <fullName>Contents Sold/Out of Business/Risk Covered is Sold</fullName>
