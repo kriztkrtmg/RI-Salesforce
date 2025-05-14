@@ -6425,6 +6425,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Task.Comments__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Task.Compliance_Audit__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -7450,6 +7455,21 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>VRNA__Policy__c.Comparison_Summary__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.Policy_Summary__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.Renewal_Summary__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>VRNA__Policy__c.AOR_Date__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -7994,6 +8014,11 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>false</editable>
+        <field>VRNA__Policy__c.Renewal_Tag_Priority__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.Requote_Justification_Logged__c</field>
         <readable>true</readable>
@@ -8071,6 +8096,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>VRNA__Policy__c.Tag__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>VRNA__Policy__c.Tag_Priority__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -8326,6 +8356,16 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.VRNA__Cancellation_Reason__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>VRNA__Policy__c.Cancellation_Tag__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>VRNA__Policy__c.Cancellation_Tag_Priority__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

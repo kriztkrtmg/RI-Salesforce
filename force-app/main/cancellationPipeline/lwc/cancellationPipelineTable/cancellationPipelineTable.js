@@ -5,7 +5,7 @@ const COLUMNS = [
         label: 'Tag',
         fieldName: 'tag',
         type: 'customTag',
-        initialWidth: 150,
+        initialWidth: 160,
         typeAttributes: {
             tagValue: { fieldName: 'tag' }
         }
@@ -21,10 +21,10 @@ const COLUMNS = [
         }
     },
     { label: 'Status', fieldName: 'VRNA__Status__c' },
-    { label: 'Effective Date', fieldName: 'VRNA__Effective_Date__c', type: 'date'  },
-    { label: 'Cancellation Date', fieldName: 'VRNA__Cancellation_Date__c', type: 'date' },
+    { label: 'Effective Date', fieldName: 'VRNA__Effective_Date__c', type: 'date', initialWidth: 100 },
+    { label: 'Cancellation Date', fieldName: 'VRNA__Cancellation_Date__c', type: 'date', initialWidth: 100 },
     { label: 'Risk Category', fieldName: 'Risk_Category__c', initialWidth: 80 },
-    { label: 'Lost Reason', fieldName: 'Lost_Reason__c' },
+    { label: 'Lost Reason', fieldName: 'Lost_Reason__c', wrapText: true },
     { label: 'Premium', fieldName: 'VRNA__Initial_Premium_Amount__c', type: 'currency',
         initialWidth: 75,
         cellAttributes:{
@@ -36,7 +36,7 @@ const COLUMNS = [
     { label: 'Renewal Shell', 
         fieldName: 'Superseded_By_Deep_Link__c', 
         type: 'url', 
-        initialWidth: 50,
+        initialWidth: 70,
         typeAttributes: { label: 'View', target: '_blank' } },
     { label: 'Renewal Shell Status', fieldName: 'supersededByStatus' }
 ];

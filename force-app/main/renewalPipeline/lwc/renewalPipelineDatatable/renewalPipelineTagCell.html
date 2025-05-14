@@ -1,5 +1,16 @@
 <template>
     <c-renewal-pipeline-tag-cell
-        tag-value={typeAttributes.tagValue}>
+        tag-value={typeAttributes.tagValue}
+        risk-category={typeAttributes.riskCategory}
+        coverage-related-risk={typeAttributes.coverageRelatedRisk}
+        risk-profile-related-risk={typeAttributes.riskProfileRelatedRisk}
+        carrier-related-risk={typeAttributes.carrierRelatedRisk}
+        claims-related-risk={typeAttributes.claimsRelatedRisk}
+        documents-related-risk={typeAttributes.documentsRelatedRisk}
+        engagement-related-risk={typeAttributes.engagementRelatedRisk}
+        payment-related-risk={typeAttributes.paymentRelatedRisk}
+        people-related-risk={typeAttributes.peopleRelatedRisk}
+        status={typeAttributes.status}
+        expiration-date={typeAttributes.expirationDate}>
     </c-renewal-pipeline-tag-cell>
 </template>

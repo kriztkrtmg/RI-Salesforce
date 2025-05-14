@@ -456,6 +456,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Change of Agent</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Chargeback or Fraudulent Transaction</fullName>
             <default>false</default>
         </values>
@@ -1143,6 +1147,10 @@
         </values>
         <values>
             <fullName>Savannah</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Windi Attales</fullName>
             <default>false</default>
         </values>
     </picklistValues>

@@ -476,6 +476,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Change of Agent</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Contents Sold%2FOut of Business%2FRisk Covered is Sold</fullName>
             <default>false</default>
         </values>
@@ -1096,6 +1100,10 @@
         </values>
         <values>
             <fullName>Savannah</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Windi Attales</fullName>
             <default>false</default>
         </values>
     </picklistValues>

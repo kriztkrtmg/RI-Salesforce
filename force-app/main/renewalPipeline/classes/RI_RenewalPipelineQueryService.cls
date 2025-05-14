@@ -2,7 +2,7 @@
  * @description       : Service class for renewal pipeline query operations
  * @author            : Sumee
  * @group             : 
- * @last modified on  : 05-08-2025
+ * @last modified on  : 05-14-2025
  * @last modified by  : Sumee
 **/
 @SuppressWarnings('PMD.ApexSOQLInjection, PMD.ApexCRUDViolation')
@@ -40,7 +40,10 @@ public with sharing class RI_RenewalPipelineQueryService {
             'FROM VRNA__Policy__c ' +
             'WHERE RecordType.DeveloperName IN :recordTypes ' +
             'AND CCV_Policy__c = false ' +
-            'AND (VRNA__Superseded_By__r.VRNA__Status__c != \'Renewal\' OR VRNA__Superseded_By__r.VRNA__Status__c = null) ' +
+            'AND (VRNA__Superseded_By__r.CCV_Policy__c = true ' +
+            'OR VRNA__Superseded_By__c = null ' +
+            'OR VRNA__Superseded_By__r.VRNA__Status__c NOT IN (\'Renewal\', \'Cancelled\', \'Flat Cancelled\', \'Pending Cancellation\')) ' +
+            'AND (VRNA__Status__c != \'Not Written (Not Sold)\') ' +
             'AND (VRNA__Status__c IN :filteredStatuses) ' +
             'AND (VRNA__Department__c IN :filteredLobs) ' +
             'AND (Renewal_Tag__c IN :filteredTags) ' +
@@ -68,11 +71,12 @@ public with sharing class RI_RenewalPipelineQueryService {
         queryStr += premiumFilterConditions;
         
         queryStr += RI_RenewalPipelineUtils.buildSearchConditions(params.searchTerm);
-        queryStr += ' ORDER BY VRNA__Expiration_Date__c ASC LIMIT :limitSize OFFSET :offsetSize';
+        queryStr += ' ORDER BY Renewal_Tag_Priority__c ASC, VRNA__Expiration_Date__c ASC';
+        queryStr += ' LIMIT :limitSize OFFSET :offsetSize';
         
         // Execute query and return results
         List<VRNA__Policy__c> rawRenewals = Database.query(queryStr);
-        return RI_RenewalPipelineUtils.isFiltered(params.tagFilter) ? rawRenewals : RI_RenewalPipelineUtils.orderPoliciesByTag(rawRenewals);
+        return RI_RenewalPipelineUtils.orderPoliciesByTag(rawRenewals);
     }
 
     /**
@@ -96,7 +100,10 @@ public with sharing class RI_RenewalPipelineQueryService {
             'FROM VRNA__Policy__c ' +
             'WHERE RecordType.DeveloperName IN :recordTypes ' +
             'AND CCV_Policy__c = false ' +
-            'AND (VRNA__Superseded_By__r.VRNA__Status__c != \'Renewal\' OR VRNA__Superseded_By__r.VRNA__Status__c = null) ' +
+            'AND (VRNA__Superseded_By__r.CCV_Policy__c = true ' +
+            'OR VRNA__Superseded_By__c = null ' +
+            'OR VRNA__Superseded_By__r.VRNA__Status__c NOT IN (\'Renewal\', \'Cancelled\', \'Flat Cancelled\', \'Pending Cancellation\')) ' +
+            'AND (VRNA__Status__c != \'Not Written (Not Sold)\') ' +
             'AND (VRNA__Status__c IN :filteredStatuses) ' +
             'AND (VRNA__Department__c IN :filteredLobs) ' +
             'AND (Renewal_Tag__c IN :filteredTags) ' +
