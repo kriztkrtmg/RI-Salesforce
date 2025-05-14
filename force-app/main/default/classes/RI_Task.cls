@@ -70,6 +70,7 @@ public with sharing class RI_Task{
                 updatePartnerOnTaskInsertOrDelete(this.newList);
             } else if (Trigger.isUpdate){
                 updatePartnerOnTaskUpdate();
+                updateCancellationTaskStatus(this.newLIst, this.oldMap);
                 
             }
             //  else if (Trigger.isDelete){
@@ -147,6 +148,55 @@ public with sharing class RI_Task{
         } catch (Exception e){
             Logger.info(e.getMessage());
             Logger.saveLog();
+        }
+    }
+
+    /**
+ * Updates the Cancellation_Task_Status__c field on related VRNA__Policy__c records
+ * when a Task of type 'Save Cancellation' has its Status changed from 'Not Started'.
+ *
+ * This method is intended to be called from a trigger's after update context.
+ * 
+ * @param newList The list of Task records after update.
+ * @param oldMap  A map of Task Ids to their previous state (before update).
+ */
+    public void updateCancellationTaskStatus(List<Task> newList, Map<Id, Task> oldMap) {
+        // Store IDs of policies related to updated tasks that meet the criteria
+        Set<Id> policyIdsToUpdate = new Set<Id>();
+
+        // Iterate over updated tasks
+        for (Task task : newList) {
+            Task oldTask = oldMap.get(task.Id);
+
+            // Check if task is of type 'Save Cancellation' and status has changed from 'Not Started'
+            Boolean isCancellationType = task.Type == 'Save Cancellation';
+            Boolean statusChangedFromNotStarted = oldTask.Status == 'Not Started' && task.Status != 'Not Started';
+
+            if (isCancellationType && statusChangedFromNotStarted) {
+                policyIdsToUpdate.add(task.WhatId);
+            }
+        }
+
+        // If any related policies need updates, query and update them
+        if (!policyIdsToUpdate.isEmpty()) {
+            List<VRNA__Policy__c> policiesToUpdate = [
+                SELECT Id, Cancellation_Task_Status__c
+                FROM VRNA__Policy__c
+                WHERE Id IN :policyIdsToUpdate
+            ];
+
+            // Set the status to 'In Progress'
+            for (VRNA__Policy__c policy : policiesToUpdate) {
+                policy.Cancellation_Task_Status__c = 'In Progress';
+            }
+
+            // Attempt to update the policies and handle any exceptions gracefully
+            try {
+                update policiesToUpdate;
+            } catch (Exception e) {
+                Logger.info('Error updating policies Cancellation_Task_Status__c: ' + e.getMessage());
+                Logger.saveLog();
+            }
         }
     }
 
