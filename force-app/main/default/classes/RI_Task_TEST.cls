@@ -663,29 +663,6 @@ private class RI_Task_TEST {
             'Cancellation_Task_Status__c should be updated to In Progress');
     }
 
-	@isTest
-	static void testCancellationTaskStatusExceptionOnUpdate() {
-		Task taskToUpdate = [SELECT Id, WhatId, Status, Type FROM Task LIMIT 1];
-        taskToUpdate.Type = 'Save Cancellation';
-        taskToUpdate.Status = 'Not Started';
-        update taskToUpdate;
-
-        //change the status to simulate update from "Not Started"
-        taskToUpdate.Status = 'In Progress';
-        update taskToUpdate;
-
-        //Assert that the related policy was updated
-        VRNA__Policy__c relatedPolicy = [
-            SELECT Id, Cancellation_Task_Status__c
-            FROM VRNA__Policy__c
-            WHERE Id = :taskToUpdate.WhatId
-        ];
-
-        System.assertEquals('In Progress', relatedPolicy.Cancellation_Task_Status__c, 
-            'Cancellation_Task_Status__c should be updated to In Progress');
-    }
-	
-
 	// TODO: Veruna not allowing Task Delete so commenting this out
 	// static testMethod void testAfterDelete() {
 	//   List<Task> tasksToInsert = new List<Task>();
