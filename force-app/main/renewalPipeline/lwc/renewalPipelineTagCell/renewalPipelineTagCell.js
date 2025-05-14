@@ -13,6 +13,7 @@ const FIELD_API_NAMES = [
     'People_Related_Risk__c'
 ];
 
+const SOBJECT_NAME = 'VRNA__Policy__c';
 export default class RenewalPipelineTagCell extends LightningElement {
     @api tagValue;
     @api riskCategory;
@@ -30,7 +31,7 @@ export default class RenewalPipelineTagCell extends LightningElement {
 
     picklistLabelMap = {};
 
-    @wire(getPicklistLabels, { fieldApiNames: FIELD_API_NAMES })
+    @wire(getPicklistLabels, { sObjectName: SOBJECT_NAME, fieldApiNames: FIELD_API_NAMES })
     wiredLabels({ error, data }) {
         if (data) {
             this.picklistLabelMap = data;
