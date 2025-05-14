@@ -7,20 +7,25 @@
 private class RI_NaicsLookupController_TEST {
     @testSetup
     static void setup() {
+        List<User> testUsers = new List<User>();
+
         // Create test user with RNG Producer profile
         Id profileId = [SELECT Id FROM Profile WHERE Name = 'RNG Producer'].Id;
         User user = RI_TestUtility.createUser('Test', 'UserA', profileId);
         user.Username = 'test.user.a@yopmail.com';
         user.Email = 'test.user.a@yopmail.com';
         user.Id = null;
-        insert user;
+        testUsers.add(user);
 
         // Create test user without permissions
         User userNoPerms = RI_TestUtility.createUser('Test', 'UserB', profileId);
         userNoPerms.Username = 'test.user.b@yopmail.com';
         userNoPerms.Email = 'test.user.b@yopmail.com';
         userNoPerms.Id = null;
-        insert userNoPerms;
+        testUsers.add(userNoPerms);
+
+        // Insert both users in a single DML operation
+        insert testUsers;
 
         // 2. Assign the permission set (setup object)
         Id permSetId = [SELECT Id FROM PermissionSet WHERE Name = 'RNG_Minimal_Access_Permission_Set' LIMIT 1].Id;
@@ -29,12 +34,13 @@ private class RI_NaicsLookupController_TEST {
         // 3. Insert non-setup objects as the test user
         System.runAs(user) {
             // Create test Account
-            Account a = RI_TestUtility.createAccount('Test Account');
-            insert a;
+            Account testAccount = RI_TestUtility.createAccount('Test Account');
+            insert testAccount;
             
             // Create test NAICS code
-            VRNA__SIC_NAICS_Code__c n = new VRNA__SIC_NAICS_Code__c(Name = '123456', VRNA__Description__c = 'Test NAICS Description');
-            insert n;
+            VRNA__SIC_NAICS_Code__c testNAICLookup = new VRNA__SIC_NAICS_Code__c(Name = '123456', 
+                VRNA__Description__c = 'Test NAICS Description');
+            insert testNAICLookup;
         }
     }
 
