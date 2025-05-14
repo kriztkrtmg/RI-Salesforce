@@ -1,9 +1,9 @@
 /**
  * @description       :
  * @author            : Binod M
- * @last modified by  : Sandeep S
+ * @last modified by  : Sumee
  * @group             :
- * @last modified on  : 22-04-2025
+ * @last modified on  : 05-13-2025
  **/
 @SuppressWarnings('PMD.MethodNamingConventions')
 @IsTest
@@ -383,5 +383,29 @@ private class RI_Utils_TEST {
     
         // Assert
         System.assertEquals(null, rtId, 'Expected null when both sObject and record type name are invalid.');
+    }
+
+    @IsTest
+    static void testGetPicklistLabels() {
+        // Test with Account object and standard picklist fields
+        List<String> fieldApiNames = new List<String>{
+            'Type',
+            'Industry'
+        };
+
+        // Call the method
+        Test.startTest();
+        Map<String, Map<String, String>> result = RI_Utils.getPicklistLabels('Account', fieldApiNames);
+        Test.stopTest();
+
+        // Assert the result is not null and has the correct number of fields
+        System.assertNotEquals(null, result, 'Result should not be null');
+        System.assertEquals(fieldApiNames.size(), result.size(), 'Should return a map entry for each field');
+
+        // Check that each field has a map (even if empty)
+        for (String fieldApi : fieldApiNames) {
+            System.assert(result.containsKey(fieldApi), 'Result should contain field: ' + fieldApi);
+            System.assertNotEquals(null, result.get(fieldApi), 'Field map should not be null for: ' + fieldApi);
+        }
     }
 }

@@ -1,107 +1,160 @@
 /**
- * Start method for batch processing. It returns a query locator to fetch the list of policies.
- *
- * @param batchableContext - Context for the batch job execution.
- * @return Database.QueryLocator - The query locator used to fetch the data.
+ * @description Batch class to process policy renewal or comparison summaries
+ * This class handles both renewal and comparison summary generation by calling an external API
+ * and updating policy records with the results
  */
 public class RI_RenewalSummaryScheduler implements Database.Batchable<SObject>, Database.Stateful, Schedulable, Database.AllowsCallouts {
-	List<VRNA__Policy__c> policiesToUpdate = new List<VRNA__Policy__c>();
 	private Set<Id> policyIds;
-	public static final String ERROR_MESSAGE = 'Token could not be generated';
+	private String summaryType;
+	private List<VRNA__Policy__c> policiesToUpdate = new List<VRNA__Policy__c>();
+
+	// Constants for summary types
+	private static final String TYPE_RENEWAL = 'RENEWAL';
+	private static final String TYPE_COMPARE = 'COMPARE';
 
 	/**
-	 * Constructor to accept a Set of Policy Ids
-	 * @param policyIds Set of VRNA__Policy__c Ids to include in the batch processing
+	 * @description Constructor to initialize batch with policy IDs and summary type
+	 * @param policyIds Set of policy IDs to be processed
+	 * @param summaryType Type of summary to generate (RENEWAL or COMPARE)
 	 */
-	public RI_RenewalSummaryScheduler(Set<Id> policyIds) {
+	public RI_RenewalSummaryScheduler(Set<Id> policyIds, String summaryType) {
 		this.policyIds = policyIds;
-	}
-
-	public Database.QueryLocator start(Database.BatchableContext batchableContext) {
-		System.debug('Batch Start Method Invoked');
-		return Database.getQueryLocator(
-			[
-				SELECT Id, VRNA__Prior_Expired_Policy__c
-				FROM VRNA__Policy__c
-				WHERE Id IN :policyIds AND VRNA__Prior_Expired_Policy__c != NULL
-			]
-		);
+		this.summaryType = summaryType;
 	}
 
 	/**
-	 * Executes the batch process. This method will be called after fetching the data in the start method.
+	 * @description Start method for batch processing
+	 * Returns a query locator to fetch policies with prior expired policies
 	 *
-	 * @param bc - The context of the batch execution.
-	 * @param policies - The list of policies to be processed.
+	 * @param bc Batchable context
+	 * @return Database.QueryLocator Query locator for policies that need processing
 	 */
-	public void execute(Database.BatchableContext bc, List<SObject> policies) {
-		System.debug('Executing batch for ' + policies.size() + ' policies');
+	public Database.QueryLocator start(Database.BatchableContext bc) {
+		System.debug('Batch Start Method Invoked');
 
-		Map<String, List<String>> requestBody = new Map<String, List<String>>();
-
-		RI_Kaleidoscope_Creds__c settings = RI_Kaleidoscope_Creds__c.getOrgDefaults();
-		if (
-			settings == null ||
-			String.isBlank(settings.username__c) ||
-			String.isBlank(settings.password__c) ||
-			String.isBlank(settings.url__c)
-		) {
-			Logger.error(
-				'Missing credentials in RI_Kaleidoscope_Creds__c. username__c=' +
-					settings?.username__c +
-					', password__c=' +
-					settings?.password__c
+		if (summaryType == TYPE_RENEWAL || summaryType == TYPE_COMPARE) {
+			return Database.getQueryLocator(
+				[
+					SELECT Id, VRNA__Prior_Expired_Policy__c
+					FROM VRNA__Policy__c
+					WHERE Id IN :policyIds AND VRNA__Prior_Expired_Policy__c != NULL
+				]
 			);
-			throw new AuraHandledException(ERROR_MESSAGE);
+		}
+		return Database.getQueryLocator('SELECT Id FROM VRNA__Policy__c WHERE Id = null'); // Avoid returning null
+	}
+
+	/**
+	 * @description Execute method to process a batch of policies
+	 * Processes each policy by making callouts to external service
+	 *
+	 * @param bc Batchable context
+	 * @param scope List of policies to process in this batch
+	 */
+	public void execute(Database.BatchableContext bc, List<SObject> scope) {
+		System.debug('Executing batch for ' + scope.size() + ' policies');
+		if (scope == null || scope.isEmpty()) {
+			return;
 		}
 
-		for (VRNA__Policy__c policy : (List<VRNA__Policy__c>) policies) {
-			if (policy.Id != policy.VRNA__Prior_Expired_Policy__c) {
-				List<String> policyList = new List<String>();
-				policyList.add(policy.VRNA__Prior_Expired_Policy__c);
-				policyList.add(policy.Id);
-				requestBody.put('policy_ids', policyList);
-				String requestBodyString = JSON.serializePretty(requestBody);
+		RI_Kaleidoscope_Creds__c settings = getCredentials();
+		if (settings == null) {
+			return;
+		}
 
-				RI_KaleidoscopeSummaryResponse.Data response = RI_RenewalSummaryCalloutService.callOut(
-					requestBodyString,
-					settings
-				);
-				Logger.info('RI_PolicySummaryScheduler: Received ' + response + ' response(s) from Kaleidoscope.');
-
-				if (response != null) {
-					policiesToUpdate.add(
-						new VRNA__Policy__c(Id = policy.Id, Renewal_Summary__c = response.comparison_result)
-					);
-				}
-			}
+		for (VRNA__Policy__c policy : (List<VRNA__Policy__c>) scope) {
+			processPolicy(policy, settings);
 		}
 	}
 
 	/**
-	 * Final method executed after all batches have been processed.
+	 * @description Final method to update records after batch completes
+	 * Updates all policies with the generated summaries and logs results
 	 *
-	 * This method logs the summary request payloads, performs an external callout to the Kaleidoscope
-	 * API to retrieve policy summaries, and updates the corresponding policy records in Salesforce
-	 * with the retrieved human-readable summaries.
-	 *
-	 * @param BC Database.BatchableContext object that provides context about the batch job.
+	 * @param bc Batchable context
 	 */
 	public void finish(Database.BatchableContext bc) {
-		// Perform DML update on valid policy records
 		if (!policiesToUpdate.isEmpty()) {
-			Logger.info('RI_RenewalSummaryScheduler: Updating ' + policiesToUpdate.size() + ' policy record(s).');
+			Logger.info('Updating ' + policiesToUpdate.size() + ' policy record(s).');
 			Database.update(policiesToUpdate, false);
 		} else {
-			Logger.info('RI_RenewalSummaryScheduler: No valid policies to update.');
+			Logger.info('No valid policies to update.');
 		}
-
-		// Persist the log entry
 		Logger.saveLog();
 	}
 
-	// Schedulable method
+	/**
+	 * @description Schedulable entry point for scheduled execution
+	 * Implements the Schedulable interface to allow scheduling of this batch
+	 *
+	 * @param sc Schedulable context
+	 */
 	public void execute(SchedulableContext sc) {
 		Database.executeBatch(this, 100);
+	}
+
+	/**
+	 * @description Retrieves API credentials from custom settings
+	 * Validates that all required fields are present
+	 *
+	 * @return RI_Kaleidoscope_Creds__c Credential settings object or null if invalid
+	 */
+	private RI_Kaleidoscope_Creds__c getCredentials() {
+		RI_Kaleidoscope_Creds__c creds = RI_Kaleidoscope_Creds__c.getOrgDefaults();
+
+		if (
+			creds == null ||
+			String.isBlank(creds.username__c) ||
+			String.isBlank(creds.password__c) ||
+			String.isBlank(creds.url__c)
+		) {
+			Logger.error(
+				'Missing credentials: username=' +
+					creds?.username__c +
+					', password=' +
+					creds?.password__c +
+					', url=' +
+					creds?.url__c
+			);
+			return null;
+		}
+		return creds;
+	}
+
+	/**
+	 * @description Processes an individual policy by making a callout to external service
+	 * Builds the request body, makes the callout, and prepares the policy for update
+	 * Skips self-referential policies (where policy ID equals prior policy ID)
+	 *
+	 * @param policy The policy to process
+	 * @param creds API credentials to use for the callout
+	 */
+	private void processPolicy(VRNA__Policy__c policy, RI_Kaleidoscope_Creds__c creds) {
+		if (policy.Id == policy.VRNA__Prior_Expired_Policy__c) {
+			return;
+		}
+
+		Map<String, List<String>> requestBody = new Map<String, List<String>>{
+			'policy_ids' => new List<String>{ policy.VRNA__Prior_Expired_Policy__c, policy.Id }
+		};
+
+		String requestBodyString = JSON.serializePretty(requestBody);
+		RI_KaleidoscopeSummaryResponse.Data response = RI_RenewalSummaryCalloutService.callOut(
+			requestBodyString,
+			creds,
+			summaryType
+		);
+
+		Logger.info('Received response: ' + response);
+
+		if (response != null) {
+			VRNA__Policy__c policy = new VRNA__Policy__c(Id = policy.Id);
+			if (summaryType == TYPE_RENEWAL) {
+				policy.Renewal_Summary__c = response.comparison_result;
+			} else {
+				policy.Comparison_Summary__c = response.comparison_result;
+			}
+			policiesToUpdate.add(policy);
+		}
 	}
 }

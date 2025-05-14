@@ -52,7 +52,7 @@ const COLUMNS = [
 ];
 
 const RATER_AVAILABLE_COLUMNS = {
-	label: "Rater Available",
+	label: "Renegade Rater",
 	fieldName: "raterAvailable",
 	cellAttributes: {
 		style: { fieldName: "raterStyle" }
