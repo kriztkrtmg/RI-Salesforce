@@ -1,0 +1,114 @@
+.custom-card {
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 4px 24px 0 rgba(0,0,0,0.10);
+    padding: 1.5rem 3rem;
+    width: 380px;         /* Set fixed width */
+    height: 500px;        /* Set fixed height */
+    margin: auto;
+}
+
+
+.logo-bg {
+    background: #F3F4F6;
+    border-radius: 12px;
+    width: 72px;
+    height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 1.5rem;
+}
+
+.carrier-logo {
+    max-width: 72px;
+    max-height: 72px;
+    object-fit: contain;
+}
+
+.carrier-name {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #22223B;
+    margin-right: 0.2 rem;
+    text-align: left;
+}
+
+.external-link {
+    margin-left: 0.25rem;
+    vertical-align: middle;
+}
+
+
+.states-list {
+    text-align: left !important;
+}
+
+.state-row {
+    font-size: 1rem;
+    color: #22223B;
+    margin-bottom: 0.25rem;
+    text-align: left;
+    
+}
+
+.state-code {
+    font-weight: 700;
+    margin-right: 0.5rem;
+}
+
+.state-policies {
+    color: #6B7280;
+}
+
+.more-link {
+    color: #22223B;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 0.25rem;
+    margin-bottom: 0.5rem;
+    display: inline-block;
+}
+
+.divider {
+    border: none;
+    border-top: 1px solid #E5E7EB;
+    margin: 1rem 0;
+}
+
+.btn-outline {
+    border: 2px solid #22223B;
+    background: #fff;
+    color: #22223B;
+    border-radius: 8px;
+    padding: 0.5rem 1.5rem;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.btn-outline:hover {
+    background: #F3F4F6;
+}
+
+.btn-brand {
+    background: #22223B;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 0.5rem 1.5rem;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.btn-brand:hover {
+    background: #393A4A;
+}
+
+.states-list {
+    width: 100%;
+    text-align: left !important;
+}

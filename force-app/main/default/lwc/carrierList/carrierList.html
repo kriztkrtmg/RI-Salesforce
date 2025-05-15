@@ -1,0 +1,13 @@
+<template>
+    <div class="card-grid">
+        <template for:each={carriers} for:item="carrier">
+            <div key={carrier.carrierCode} class="card-grid-item">
+                <c-carrier-card 
+                    carrier={carrier}
+                    onviewdetails={handleViewDetails}
+                    onsetlogin={handleSetLogin}>
+                </c-carrier-card>
+            </div>
+        </template>
+    </div>
+</template> 

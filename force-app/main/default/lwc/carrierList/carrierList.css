@@ -1,0 +1,12 @@
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 2rem;
+    padding: 2rem;
+    justify-items: center;
+}
+
+.card-grid-item {
+    width: 100%;
+    max-width: 420px;
+} 
