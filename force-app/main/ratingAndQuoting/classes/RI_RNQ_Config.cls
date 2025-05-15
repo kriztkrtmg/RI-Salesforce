@@ -1,6 +1,7 @@
 public class RI_RNQ_Config {
 
 	public static final String PHOENIX_LOB_URL = '/phoenix/api/v2/line-of-business/{0}/carriers';
+	public static final String PHOENIX_LOB_ALL_CARRIERS_URL = '/phoenix/api/v2/line-of-business/carriers';
 	public static final String STATE_PARAMS = '?stateOrProvinceCode=';
 	public static final List<String> INTEGRATION_TYPES = new List<String>{ 'EZLYNX', 'DIRECT' };
 
