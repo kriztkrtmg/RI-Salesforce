@@ -2,7 +2,7 @@
  * @description       : Test class for Cancellation Pipeline Extractor
  * @author            : Sankalpa KC
  * @group             : Cancellation Pipeline
- * @last modified on  : 05-07-2025
+ * @last modified on  : 05-15-2025
  * @last modified by  : Sankalpa KC
 **/
 @isTest
@@ -29,8 +29,24 @@ public class RI_CancellationPipelineExtractor_TEST {
     
     @testSetup
     static void setupTestData() {
+
+        
+        AcctSeed__Billing_Format__c billingFormat = RI_TestUtility.createBillingFormat();
+        insert billingFormat;
+        
+        AcctSeed__GL_Account__c bankAccount = RI_TestUtility.createBankAccount();
+        insert bankAccount;
+        
+        // Create Ledger record with the same name as the Agency used on policies
+        AcctSeed__Ledger__c ledger = RI_TestUtility.createLedger(billingFormat.Id, bankAccount.Id);
+        ledger.Name = 'Renegade Insurance LLC'; // Match with Agency name
+        insert ledger;
+
         // Create test Account
+
         Account testAccount = RI_TestUtility.createAccount('TestAccount One');
+        testAccount.Agency__c = 'Renegade Insurance LLC'; // Match the agency with the ledger name
+        testAccount.Branch__c = 'Platform';
         insert testAccount;
 
         Id writtenPL = RI_TestUtility.POLICY_PERSONAL_WRITTEN_ID;

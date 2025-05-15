@@ -2,11 +2,37 @@
  * @description       : Service class for policy pipeline query operations
  * @author            : Sankalpa KC
  * @group             : 
- * @last modified on  : 05-12-2025
+ * @last modified on  : 05-15-2025
  * @last modified by  : Sankalpa KC
 **/
 @SuppressWarnings('PMD.ApexSOQLInjection, PMD.ApexCRUDViolation')
 public with sharing class RI_PolicyPipelineQueryService {
+    private static Id userId;
+    private static Profile userProfile;
+        
+    /**
+    * Get the current user's ID (cached)
+    */
+    private static Id getUserId() {
+        if (userId == null) {
+            userId = UserInfo.getUserId();
+        }
+        return userId;
+    }
+        
+    /**
+    * Get the current user's profile (cached)
+    */
+    private static Profile getUserProfile() {
+        if (userProfile == null) {
+            userProfile = [SELECT Id, Name FROM Profile WHERE Id = :UserInfo.getProfileId()];
+        }
+        return userProfile;
+    }
+
+
+
+
     /**
      * @description Builds and executes a query for policy pipeline data
      * @param params RI_PolicyPipelineExtractorDto Parameters for filtering and pagination
@@ -21,7 +47,8 @@ public with sharing class RI_PolicyPipelineQueryService {
         Set<String> filteredLobs = RI_PolicyPipelineUtils.getFilteredValues(params.lobFilter, RI_PolicyPipelineConstants.VALID_LOBS);
         Set<String> filteredStatuses = RI_PolicyPipelineUtils.getFilteredValues(params.statusFilter, RI_PolicyPipelineConstants.VALID_STATUSES);
         // Get the current user's ID
-        Id userId = UserInfo.getUserId();
+        Id currentUserId = getUserId();
+        Profile currentUserProfile = getUserProfile();
         // Get the limit and offset size
         Integer limitSize = params.limitSize;
         Integer offsetSize = params.offsetSize;
@@ -32,9 +59,11 @@ public with sharing class RI_PolicyPipelineQueryService {
             'WHERE RecordType.DeveloperName IN :recordTypes ' +
             'AND VRNA__Status__c IN :filteredStatuses ' +
             'AND CCV_Policy__c = false ' +
-            'AND Tag__c IN :filteredTags ' +
-            'AND (OwnerId = :userId OR VRNA__Account_Manager__c = :userId OR Customer_Service_Representative__c = :userId OR VRNA__Primary_Producer__c = :userId) ';
-        
+            'AND Tag__c IN :filteredTags ';
+
+        if(currentUserProfile.Name != 'System Administrator'){
+            queryStr += 'AND (OwnerId = :currentUserId OR VRNA__Account_Manager__c = :currentUserId OR Customer_Service_Representative__c = :currentUserId OR VRNA__Primary_Producer__c = :currentUserId) ';
+        }
         queryStr += RI_PolicyPipelineUtils.buildDateFilterConditions(params);
         queryStr += RI_PolicyPipelineUtils.buildLobFilterConditions(filteredLobs);
         queryStr += RI_PolicyPipelineUtils.buildPremiumFilterConditions(
@@ -66,8 +95,8 @@ public with sharing class RI_PolicyPipelineQueryService {
         Set<String> filteredLobs = RI_PolicyPipelineUtils.getFilteredValues(params.lobFilter, RI_PolicyPipelineConstants.VALID_LOBS);
         Set<String> filteredStatuses = RI_PolicyPipelineUtils.getFilteredValues(params.statusFilter, RI_PolicyPipelineConstants.VALID_STATUSES);
         // Get the current user's ID
-        Id userId = UserInfo.getUserId();
-        // Get the search pattern
+        Id currentUserId = getUserId();
+        Profile currentUserProfile = getUserProfile();
        
         String queryStr = 
             'SELECT COUNT() ' +
@@ -75,9 +104,12 @@ public with sharing class RI_PolicyPipelineQueryService {
             'WHERE RecordType.DeveloperName IN :recordTypes ' +
             'AND VRNA__Status__c IN :filteredStatuses ' +
             'AND CCV_Policy__c = false ' +
-            'AND Tag__c IN :filteredTags ' +
-            'AND (OwnerId = :userId OR VRNA__Account_Manager__c = :userId OR Customer_Service_Representative__c = :userId OR VRNA__Primary_Producer__c = :userId) ';
-        
+            'AND Tag__c IN :filteredTags ';
+
+        if(currentUserProfile.Name != 'System Administrator'){
+            queryStr += 'AND (OwnerId = :currentUserId OR VRNA__Account_Manager__c = :currentUserId OR Customer_Service_Representative__c = :currentUserId OR VRNA__Primary_Producer__c = :currentUserId) ';
+        }
+
         queryStr += RI_PolicyPipelineUtils.buildDateFilterConditions(params);
         queryStr += RI_PolicyPipelineUtils.buildLobFilterConditions(filteredLobs);
         queryStr += RI_PolicyPipelineUtils.buildPremiumFilterConditions(
