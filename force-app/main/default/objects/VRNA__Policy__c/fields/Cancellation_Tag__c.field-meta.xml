@@ -19,15 +19,15 @@ Evaluates in this order. Returns blank if no match.</description>
         ISPICKVAL(VRNA__Status__c, &quot;Flat Cancelled&quot;)
     ),
     IF(
-        AND(
-            NOT(ISBLANK(VRNA__Superseded_By__c)),
-            NOT(VRNA__Superseded_By__r.CCV_Policy__c)
-        ),
+        NOT(ISBLANK(VRNA__Superseded_By__c)),
         IF( 
-            OR(
-                ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, &quot;Renewal&quot;),
-                ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, &quot;New&quot;),
-                ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, &quot;Pending Cancellation&quot;)
+            AND(
+                OR(
+                    ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, &quot;Renewal&quot;),
+                    ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, &quot;New&quot;),
+                    ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, &quot;Pending Cancellation&quot;)
+                ),
+                NOT(VRNA__Superseded_By__r.CCV_Policy__c)
             ),
             &quot;Saved&quot;,
             IF(
