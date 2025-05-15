@@ -1,15 +1,29 @@
+/**
+ * @description This class manages the mapping between Salesforce object fields and quoting tool coverage rules.
+ * It provides functionality to map coverage fields from different Salesforce objects (PL Coverage and PL Vehicle Coverage)
+ * to their corresponding quoting tool identifiers.
+ * 
+ * @author Tridev Rai
+ * @since 2025-05-15
+ * @lastModified 2025-05-15
+ */
 public with sharing class RI_SobjectToQuotingToolCoverageRule {
-    // salesforce object names
+    /** @description Salesforce object name for PL Coverage */
     public static final String PL_COVERAGE = 'VRNA__PL_Coverage_Options__c';
+    
+    /** @description Salesforce object name for PL Vehicle Coverage */
     public static final String PL_VEHICLE_COVERAGE = 'VRNA__PL_Vehicle__c';
 
-    // salesforce object specific fields to quoting tool coverage rule mapping.
+    /** @description Mapping of PL Coverage fields to their corresponding quoting tool identifiers */
     public static final Map<String,String> PL_COVERAGE_TO_QUOTING_TOOL_MAPPING_RULE = new Map<String,String>();
+    
+    /** @description Mapping of PL Vehicle Coverage fields to their corresponding quoting tool identifiers */
     public static final Map<String,String> PL_VEHICLE_COVERAGE_TO_QUOTING_TOOL_MAPPING_RULE = new Map<String,String>();
 
-    // salesforce object specific fields to quoting tool coverage rule mapping.
+    /** @description Complete mapping of all Salesforce coverage fields to their quoting tool identifiers */
     public static final Map<String,Map<String,String>> FULL_SF_COVERAGE_TO_QUOTING_TOOL_MAPPING_RULE = new Map<String,Map<String,String>>();
     
+    /** @description Mapping of complex keys that require special handling due to interdependencies */
     public static final Map<String,String> COMPLEX_KEYS = new Map<String,String>();
 
     
@@ -51,6 +65,10 @@ public with sharing class RI_SobjectToQuotingToolCoverageRule {
     }
 
 
+    /**
+     * @description Retrieves a map of Salesforce object names and their respective coverage fields.
+     * @return Map<String,Set<String>> A map where keys are Salesforce object names and values are sets of field names.
+     */
     public static Map<String,Set<String>> getSObjectNameAndRespectiveFields(){
         Map<String,Set<String>> sObjectNameAndRespectiveFields = new Map<String,Set<String>>();
         for(String sObjectName : FULL_SF_COVERAGE_TO_QUOTING_TOOL_MAPPING_RULE.keySet()){
@@ -60,6 +78,10 @@ public with sharing class RI_SobjectToQuotingToolCoverageRule {
     }
 
 
+    /**
+     * @description Retrieves a complete mapping of all coverage fields to their quoting tool identifiers.
+     * @return Map<String,String> A map where keys are field names and values are quoting tool identifiers.
+     */
     public static Map<String,String> getFullCoverageFieldsToQuotingToolMappingRule(){
         Map<String,String> fullCoverageFieldsToQuotingToolMappingRule = new Map<String,String>();
         for(String sObjectName : FULL_SF_COVERAGE_TO_QUOTING_TOOL_MAPPING_RULE.keySet()){
@@ -68,6 +90,12 @@ public with sharing class RI_SobjectToQuotingToolCoverageRule {
         return fullCoverageFieldsToQuotingToolMappingRule;
     }
 
+    /**
+     * @description Sanitizes a field key by checking if it's part of a complex key mapping.
+     * Complex keys are fields that need to be handled together due to interdependencies.
+     * @param key The field key to sanitize
+     * @return String The sanitized key, which may be a comma-separated list of related fields
+     */
     public static String sanitizeKey(String key){
         if(COMPLEX_KEYS.containsKey(key)){
             return COMPLEX_KEYS.get(key);
