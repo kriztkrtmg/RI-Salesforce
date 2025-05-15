@@ -21,7 +21,7 @@ public with sharing class RI_PolicyPipelineQueryService {
         Set<String> filteredLobs = RI_PolicyPipelineUtils.getFilteredValues(params.lobFilter, RI_PolicyPipelineConstants.VALID_LOBS);
         Set<String> filteredStatuses = RI_PolicyPipelineUtils.getFilteredValues(params.statusFilter, RI_PolicyPipelineConstants.VALID_STATUSES);
         // Get the current user's ID
-        Id currentUserId = UserInfo.getUserId();
+        Id userId = UserInfo.getUserId();
         String profile = RI_Utils.getUserProfileName();
         // Get the limit and offset size
         Integer limitSize = params.limitSize;
@@ -36,7 +36,7 @@ public with sharing class RI_PolicyPipelineQueryService {
             'AND Tag__c IN :filteredTags ';
 
         if(profile != 'System Administrator'){
-            queryStr += 'AND (OwnerId = :currentUserId OR VRNA__Account_Manager__c = :currentUserId OR Customer_Service_Representative__c = :currentUserId OR VRNA__Primary_Producer__c = :currentUserId) ';
+            queryStr += 'AND (OwnerId = :userId OR VRNA__Account_Manager__c = :userId OR Customer_Service_Representative__c = :userId OR VRNA__Primary_Producer__c = :userId) ';
         }
         queryStr += RI_PolicyPipelineUtils.buildDateFilterConditions(params);
         queryStr += RI_PolicyPipelineUtils.buildLobFilterConditions(filteredLobs);
@@ -69,7 +69,7 @@ public with sharing class RI_PolicyPipelineQueryService {
         Set<String> filteredLobs = RI_PolicyPipelineUtils.getFilteredValues(params.lobFilter, RI_PolicyPipelineConstants.VALID_LOBS);
         Set<String> filteredStatuses = RI_PolicyPipelineUtils.getFilteredValues(params.statusFilter, RI_PolicyPipelineConstants.VALID_STATUSES);
         // Get the current user's ID
-        Id currentUserId = UserInfo.getUserId();
+        Id userId = UserInfo.getUserId();
         String profile = RI_Utils.getUserProfileName();
        
         String queryStr = 
@@ -81,7 +81,7 @@ public with sharing class RI_PolicyPipelineQueryService {
             'AND Tag__c IN :filteredTags ';
 
         if(profile != 'System Administrator'){
-            queryStr += 'AND (OwnerId = :currentUserId OR VRNA__Account_Manager__c = :currentUserId OR Customer_Service_Representative__c = :currentUserId OR VRNA__Primary_Producer__c = :currentUserId) ';
+            queryStr += 'AND (OwnerId = :userId OR VRNA__Account_Manager__c = :userId OR Customer_Service_Representative__c = :userId OR VRNA__Primary_Producer__c = :userId) ';
         }
 
         queryStr += RI_PolicyPipelineUtils.buildDateFilterConditions(params);

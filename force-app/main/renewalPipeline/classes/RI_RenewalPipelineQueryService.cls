@@ -27,7 +27,7 @@ public with sharing class RI_RenewalPipelineQueryService {
         Set<String> filteredStatuses = RI_RenewalPipelineUtils.getFilteredValues(params.statusFilter, RI_RenewalPipelineConstants.VALID_STATUSES);
 
         // Get the current user's ID
-        Id currentUserId = UserInfo.getUserId();
+        Id userId = UserInfo.getUserId();
         String profile = RI_Utils.getUserProfileName();
 
         // Set up the limit and offset
@@ -47,7 +47,7 @@ public with sharing class RI_RenewalPipelineQueryService {
             'AND (VRNA__Department__c IN :filteredLobs) ' +
             'AND (Renewal_Tag__c IN :filteredTags) ';
             if(profile != 'System Administrator'){
-                queryStr += 'AND (OwnerId = :currentUserId OR VRNA__Account_Manager__c = :currentUserId OR Customer_Service_Representative__c =: currentUserId OR VRNA__Primary_Producer__c = :currentUserId) ';
+                queryStr += 'AND (OwnerId = :userId OR VRNA__Account_Manager__c = :userId OR Customer_Service_Representative__c =: userId OR VRNA__Primary_Producer__c = :userId) ';
             }
             queryStr += 'AND ( ' + // Start of inclusion criteria
                 // Written record type AND status New AND expiration within 60 days
@@ -103,7 +103,7 @@ public with sharing class RI_RenewalPipelineQueryService {
         Set<String> filteredStatuses = RI_RenewalPipelineUtils.getFilteredValues(params.statusFilter, RI_RenewalPipelineConstants.VALID_STATUSES);
 
         // Get the current user's ID
-        Id currentUserId = UserInfo.getUserId();
+        Id userId = UserInfo.getUserId();
         String profile = RI_Utils.getUserProfileName();
 
         // Base query with common conditions
@@ -119,7 +119,7 @@ public with sharing class RI_RenewalPipelineQueryService {
             'AND (VRNA__Department__c IN :filteredLobs) ' +
             'AND (Renewal_Tag__c IN :filteredTags) ';
             if(profile != 'System Administrator'){  
-                queryStr += 'AND (OwnerId = :currentUserId OR VRNA__Account_Manager__c = :currentUserId OR Customer_Service_Representative__c =: currentUserId OR VRNA__Primary_Producer__c = :currentUserId) ';
+                queryStr += 'AND (OwnerId = :userId OR VRNA__Account_Manager__c = :userId OR Customer_Service_Representative__c =: userId OR VRNA__Primary_Producer__c = :userId) ';
             }
             queryStr += 'AND ( ' + // Start of inclusion criteria
                 //  Written record type AND status New AND expiration within 60 days

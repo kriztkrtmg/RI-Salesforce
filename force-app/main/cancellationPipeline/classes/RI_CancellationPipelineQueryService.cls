@@ -19,7 +19,7 @@
             Set<String> filteredLobs = RI_CancellationPipelineUtils.getFilteredValues(params.lobFilter, RI_CancellationPipelineConstants.VALID_LOBS);
             Set<String> filteredStatuses = RI_CancellationPipelineUtils.getFilteredValues(params.statusFilter, RI_CancellationPipelineConstants.VALID_STATUSES);
             
-            Id currentUserId = UserInfo.getUserId();
+            Id userId = UserInfo.getUserId();
             String profile = RI_Utils.getUserProfileName();
 
             Integer limitSize = params.limitSize != null ? params.limitSize : 25; // Default to 25 if null
@@ -34,7 +34,7 @@
                              'AND Cancellation_Tag__c IN :filteredTags ';
 
             if(profile != 'System Administrator'){
-                queryStr += 'AND (OwnerId = :currentUserId OR VRNA__Account_Manager__c = :currentUserId OR Customer_Service_Representative__c = :currentUserId OR VRNA__Primary_Producer__c = :currentUserId) ';
+                queryStr += 'AND (OwnerId = :userId OR VRNA__Account_Manager__c = :userId OR Customer_Service_Representative__c = :userId OR VRNA__Primary_Producer__c = :userId) ';
             }
             queryStr += RI_CancellationPipelineUtils.buildDateFilterConditions(params);
             queryStr += RI_CancellationPipelineUtils.buildAdditionalDateFilterConditions(params);
@@ -64,7 +64,7 @@
             Set<String> filteredLobs = RI_CancellationPipelineUtils.getFilteredValues(params.lobFilter, RI_CancellationPipelineConstants.VALID_LOBS);
             Set<String> filteredStatuses = RI_CancellationPipelineUtils.getFilteredValues(params.statusFilter, RI_CancellationPipelineConstants.VALID_STATUSES);
             
-            Id currentUserId = UserInfo.getUserId();
+            Id userId = UserInfo.getUserId();
             String profile = RI_Utils.getUserProfileName();
             
             // Build query
@@ -75,7 +75,7 @@
                              'AND Cancellation_Tag__c IN :filteredTags ';
                              
             if(profile != 'System Administrator'){
-                queryStr += 'AND (OwnerId = :currentUserId OR VRNA__Account_Manager__c = :currentUserId OR Customer_Service_Representative__c = :currentUserId OR VRNA__Primary_Producer__c = :currentUserId) ';
+                queryStr += 'AND (OwnerId = :userId OR VRNA__Account_Manager__c = :userId OR Customer_Service_Representative__c = :userId OR VRNA__Primary_Producer__c = :userId) ';
             }
             
             queryStr += RI_CancellationPipelineUtils.buildDateFilterConditions(params);
