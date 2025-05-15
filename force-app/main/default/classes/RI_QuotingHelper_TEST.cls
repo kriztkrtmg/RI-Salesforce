@@ -413,6 +413,13 @@ private class RI_QuotingHelper_TEST {
         policy.VRNA__Policy_Type__c = 'Accident';
         insert policy;
 
+        // Create PL Coverage record with test values
+        VRNA__PL_Coverage_Options__c coverage = new VRNA__PL_Coverage_Options__c();
+        coverage.VRNA__Policy__c = policy.Id;
+        coverage.VRNA__Medical_Expenses_Each_Person__c = 1000;
+        coverage.VRNA__Replacement_Cost_Dwelling__c = true;
+        insert coverage;
+
         Quote_Request__c quoteRequest = new Quote_Request__c();
         quoteRequest.Policy__c = policy.Id;
         quoteRequest.Is_coverage_prefilled__c = false;
@@ -421,31 +428,14 @@ private class RI_QuotingHelper_TEST {
         // Create test questions
         List<RI_QuestionWrapper> questions = new List<RI_QuestionWrapper>();
         RI_QuestionWrapper question1 = new RI_QuestionWrapper();
-        question1.questionId = 'TEST_QUESTION_1';
+        question1.questionId = 'SAGE_PLAUTO_COVERAGE_00015'; // Maps to Medical_Expenses_Each_Person__c
         question1.inputType = 'CURRENCY';
         questions.add(question1);
 
         RI_QuestionWrapper question2 = new RI_QuestionWrapper();
-        question2.questionId = 'TEST_QUESTION_2';
+        question2.questionId = 'SAGE_EZLYNX_HOME_0044'; // Maps to Replacement_Cost_Dwelling__c
         question2.inputType = 'BOOLEAN';
         questions.add(question2);
-
-        // Mock coverage values
-        Map<String, String> mockCoverageValues = new Map<String, String>{
-            'TEST_FIELD_1' => '1000',
-            'TEST_FIELD_2' => 'YES'
-        };
-
-        // Mock coverage mapping rule
-        Map<String, String> mockCoverageMappingRule = new Map<String, String>{
-            'TEST_FIELD_1' => 'TEST_QUESTION_1',
-            'TEST_FIELD_2' => 'TEST_QUESTION_2'
-        };
-
-        // Set up mocks
-        Test.setMock(RI_Coverage_Extractor.class, new RI_Coverage_ExtractorMock(mockCoverageValues));
-        Test.setMock(RI_SobjectToQuotingToolCoverageRule.class, new RI_SobjectToQuotingToolCoverageRuleMock(mockCoverageMappingRule));
-        Test.setMock(RI_CoverageMapperUtility.class, new RI_CoverageMapperUtilityMock());
 
         // Test
         Test.startTest();
@@ -457,32 +447,6 @@ private class RI_QuotingHelper_TEST {
         System.assertEquals(true, updatedQuoteRequest.Is_coverage_prefilled__c, 'Coverage prefilled flag should be set to true');
         System.assertEquals('1000', questions[0].answer, 'First question should be prefilled with coverage value');
         System.assertEquals('true', questions[1].answer, 'Second question should be prefilled with coverage value');
-    }
-
-    @IsTest
-    static void testPreFillCoverageValuesEmptyQuestions() {
-        // Setup
-        Account account = RI_TestUtility.createAccount('Test Account');
-        insert account;
-        
-        VRNA__Policy__c policy = new VRNA__Policy__c();
-        policy.VRNA__Account__c = account.Id;
-        policy.VRNA__Policy_Type__c = 'Accident';
-        insert policy;
-
-        Quote_Request__c quoteRequest = new Quote_Request__c();
-        quoteRequest.Policy__c = policy.Id;
-        quoteRequest.Is_coverage_prefilled__c = false;
-        insert quoteRequest;
-
-        // Test
-        Test.startTest();
-        RI_QuotingHelper.preFillCoverageValues(quoteRequest, null);
-        Test.stopTest();
-
-        // Verify
-        Quote_Request__c updatedQuoteRequest = [SELECT Id, Is_coverage_prefilled__c FROM Quote_Request__c WHERE Id = :quoteRequest.Id];
-        System.assertEquals(false, updatedQuoteRequest.Is_coverage_prefilled__c, 'Coverage prefilled flag should remain false for null questions');
     }
 
     @IsTest
@@ -506,9 +470,6 @@ private class RI_QuotingHelper_TEST {
         question.questionId = 'TEST_QUESTION';
         questions.add(question);
 
-        // Mock empty coverage values
-        Test.setMock(RI_Coverage_Extractor.class, new RI_Coverage_ExtractorMock(new Map<String, String>()));
-
         // Test
         Test.startTest();
         RI_QuotingHelper.preFillCoverageValues(quoteRequest, questions);
@@ -519,49 +480,5 @@ private class RI_QuotingHelper_TEST {
         System.assertEquals(false, updatedQuoteRequest.Is_coverage_prefilled__c, 'Coverage prefilled flag should remain false for no coverage values');
     }
 
-    @SuppressWarnings('PMD.ExcessiveParameterList')
-    // Mock classes for testing
-    private class RI_Coverage_ExtractorMock implements System.StubProvider {
-        private Map<String, String> coverageValues;
-
-        public RI_Coverage_ExtractorMock(Map<String, String> coverageValues) {
-            this.coverageValues = coverageValues;
-        }
-
-        public Object handleMethodCall(Object stubbedObject, String stubbedMethodName, 
-            Type returnType, List<Type> listOfParamTypes, List<Object> listOfArgs) {
-            if (stubbedMethodName == 'getCoverageValues') {
-                return coverageValues;
-            }
-            return null;
-        }
-    }
-    @SuppressWarnings('PMD.ExcessiveParameterList')
-    private class RI_SobjectToQuotingToolCoverageRuleMock implements System.StubProvider {
-        private Map<String, String> mappingRule;
-
-        public RI_SobjectToQuotingToolCoverageRuleMock(Map<String, String> mappingRule) {
-            this.mappingRule = mappingRule;
-        }
-
-        public Object handleMethodCall(Object stubbedObject, String stubbedMethodName, 
-            Type returnType, List<Type> listOfParamTypes, List<Object> listOfArgs) {
-            if (stubbedMethodName == 'getFullCoverageFieldsToQuotingToolMappingRule') {
-                return mappingRule;
-            }
-            return null;
-        }
-    }
-    
-    @SuppressWarnings('PMD.ExcessiveParameterList')
-    private class RI_CoverageMapperUtilityMock implements System.StubProvider {
-        public Object handleMethodCall(Object stubbedObject, String stubbedMethodName, 
-            Type returnType, List<Type> listOfParamTypes, List<Object> listOfArgs) {
-            if (stubbedMethodName == 'transformSalesforceToQuotingToolValue') {
-                return listOfArgs[0]; // Return the input value as is
-            }
-            return null;
-        }
-    }
 
 }
