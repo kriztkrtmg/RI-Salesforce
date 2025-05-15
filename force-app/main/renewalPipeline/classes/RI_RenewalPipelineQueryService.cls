@@ -7,28 +7,6 @@
 **/
 @SuppressWarnings('PMD.ApexSOQLInjection, PMD.ApexCRUDViolation')
 public with sharing class RI_RenewalPipelineQueryService {
-    private static Id userId;
-    private static Profile userProfile;
-        
-    /**
-    * Get the current user's ID (cached)
-    */
-    private static Id getUserId() {
-        if (userId == null) {
-            userId = UserInfo.getUserId();
-        }
-        return userId;
-    }
-        
-    /**
-    * Get the current user's profile (cached)
-    */
-    private static Profile getUserProfile() {
-        if (userProfile == null) {
-            userProfile = [SELECT Id, Name FROM Profile WHERE Id = :UserInfo.getProfileId()];
-        }
-        return userProfile;
-    }
     private static final Date TODAY = Date.today();
     private static final Date SIXTY_DAYS_FROM_NOW = TODAY.addDays(60);
     private static final Date THIRTY_DAYS_AGO = TODAY.addDays(-30);
@@ -49,8 +27,8 @@ public with sharing class RI_RenewalPipelineQueryService {
         Set<String> filteredStatuses = RI_RenewalPipelineUtils.getFilteredValues(params.statusFilter, RI_RenewalPipelineConstants.VALID_STATUSES);
 
         // Get the current user's ID
-        Id currentUserId = getUserId();
-        Profile currentUserProfile = getUserProfile();
+        Id currentUserId = UserInfo.getUserId();
+        String profile = RI_Utils.getUserProfileName();
 
         // Set up the limit and offset
         Integer limitSize = params.limitSize;
@@ -68,7 +46,7 @@ public with sharing class RI_RenewalPipelineQueryService {
             'AND (VRNA__Status__c IN :filteredStatuses) ' +
             'AND (VRNA__Department__c IN :filteredLobs) ' +
             'AND (Renewal_Tag__c IN :filteredTags) ';
-            if(currentUserProfile.Name != 'System Administrator'){
+            if(profile != 'System Administrator'){
                 queryStr += 'AND (OwnerId = :currentUserId OR VRNA__Account_Manager__c = :currentUserId OR Customer_Service_Representative__c =: currentUserId OR VRNA__Primary_Producer__c = :currentUserId) ';
             }
             queryStr += 'AND ( ' + // Start of inclusion criteria
@@ -125,8 +103,8 @@ public with sharing class RI_RenewalPipelineQueryService {
         Set<String> filteredStatuses = RI_RenewalPipelineUtils.getFilteredValues(params.statusFilter, RI_RenewalPipelineConstants.VALID_STATUSES);
 
         // Get the current user's ID
-        Id currentUserId = getUserId();
-        Profile currentUserProfile = getUserProfile();
+        Id currentUserId = UserInfo.getUserId();
+        String profile = RI_Utils.getUserProfileName();
 
         // Base query with common conditions
         String queryStr = 
@@ -140,7 +118,7 @@ public with sharing class RI_RenewalPipelineQueryService {
             'AND (VRNA__Status__c IN :filteredStatuses) ' +
             'AND (VRNA__Department__c IN :filteredLobs) ' +
             'AND (Renewal_Tag__c IN :filteredTags) ';
-            if(currentUserProfile.Name != 'System Administrator'){  
+            if(profile != 'System Administrator'){  
                 queryStr += 'AND (OwnerId = :currentUserId OR VRNA__Account_Manager__c = :currentUserId OR Customer_Service_Representative__c =: currentUserId OR VRNA__Primary_Producer__c = :currentUserId) ';
             }
             queryStr += 'AND ( ' + // Start of inclusion criteria
