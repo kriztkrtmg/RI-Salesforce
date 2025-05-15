@@ -1,3 +1,12 @@
+/**
+ * @description Utility class for mapping and transforming coverage values between Salesforce and the quoting tool.
+ * Provides functionality to handle different data types (percentage, list, currency, boolean) and their transformations.
+ * Includes special handling for dependent questions and nearest value matching.
+ * 
+ * @author Tridev Rai
+ * @since 2025-05-15
+ * @lastModified 2025-05-15
+ */
 public with sharing class RI_CoverageMapperUtility {
     // param: prefill value
     // param: questionId
@@ -5,6 +14,10 @@ public with sharing class RI_CoverageMapperUtility {
     // calculated: dependentQuestionWrapper => for Percentage fields
     // static map: questionId => Dependent Question Wrapper.
 
+    /**
+     * @description Enum representing different Salesforce data types that need special handling
+     * in the transformation process between Salesforce and the quoting tool.
+     */
     public enum SF_DATA_TYPE {
         PERCENTAGE_TYPE,
         LIST_TYPE,
@@ -12,6 +25,7 @@ public with sharing class RI_CoverageMapperUtility {
         BOOLEAN_TYPE // @TODO: Need further requirements to handle Boolean type
     }
 
+    /** @description Map storing dependent question relationships for special handling cases */
     public static final Map<String, String> DEPENDENT_QUESTION_MAP = new Map<String, String>();
 
     static {
@@ -19,11 +33,21 @@ public with sharing class RI_CoverageMapperUtility {
         DEPENDENT_QUESTION_MAP.put(SF_DATA_TYPE.PERCENTAGE_TYPE.name(), 'SAGEPLHOME0106');
     }
 
+    /**
+     * @description Retrieves all dependent question IDs from the mapping.
+     * @return List<String> List of all dependent question IDs
+     */
     public static List<String> getAllDependentQuestionIds() {
         return DEPENDENT_QUESTION_MAP.values();
     }
 
-
+    /**
+     * @description Transforms a Salesforce value to a quoting tool compatible value based on the question type.
+     * @param prefillValue The original value from Salesforce
+     * @param questionId The ID of the question being transformed
+     * @param questionMap Map containing all question wrappers
+     * @return String The transformed value compatible with the quoting tool
+     */
     public static String transformSalesforceToQuotingToolValue(String prefillValue, String questionId, Map<String, RI_QuestionWrapper> questionMap) {
         RI_QuestionWrapper questionWrapperToPrefill = questionMap.get(questionId);
         
@@ -55,6 +79,12 @@ public with sharing class RI_CoverageMapperUtility {
         }
     }
 
+    /**
+     * @description Handles transformation of list-type values, finding the nearest matching choice.
+     * @param prefillValue The original value to match
+     * @param questionWrapperToPrefill The question wrapper containing the available choices
+     * @return String The matched or nearest matching choice value
+     */
     public static String handleListType(String prefillValue,RI_QuestionWrapper questionWrapperToPrefill) {
         List<RI_ChoiceWrapper> choices = questionWrapperToPrefill.choices;
 
@@ -73,6 +103,11 @@ public with sharing class RI_CoverageMapperUtility {
         return findNearestChoice(prefillValue, choicesValues);
     }
 
+    /**
+     * @description Handles transformation of boolean-type values.
+     * @param prefillValue The original value to transform
+     * @return String The transformed boolean value ('true' or 'false')
+     */
     public static String handleBooleanType(String prefillValue) {
         //@TODO: Need further requirements for Boolean type
         List<String> trueValues = new List<String>{'true','yes','1'};
@@ -86,7 +121,13 @@ public with sharing class RI_CoverageMapperUtility {
         return null;
     }
 
-
+    /**
+     * @description Finds the nearest matching choice from a list of choices for a given input value.
+     * Handles comma-separated values and calculates the minimum distance between input and choices.
+     * @param input The input value to match
+     * @param choices List of available choices to match against
+     * @return String The nearest matching choice, or null if no valid match is found
+     */
     public static String findNearestChoice(String input, List<String> choices) {
         if (String.isBlank(input)){
             return null;
@@ -128,6 +169,14 @@ public with sharing class RI_CoverageMapperUtility {
         return nearestChoice;
     }
 
+    /**
+     * @description Handles transformation of percentage-type values, considering dependent questions
+     * and min/max percentage constraints.
+     * @param prefillValue The original percentage value
+     * @param questionWrapperToPrefill The question wrapper containing percentage constraints
+     * @param questionMap Map containing all question wrappers for dependent question lookup
+     * @return String The transformed percentage value
+     */
     public static String handlePercentageType(String prefillValue,RI_QuestionWrapper questionWrapperToPrefill, Map<String, RI_QuestionWrapper> questionMap) {
         String inputType = buildInputType(questionWrapperToPrefill.inputType);
         String dependentQuestionId = DEPENDENT_QUESTION_MAP.get(inputType);
@@ -159,6 +208,12 @@ public with sharing class RI_CoverageMapperUtility {
         return prefillValue; // Return original value if dependent question is not found
     }
     
+    /**
+     * @description Converts a value to a percentage based on a total value.
+     * @param value The value to convert to percentage
+     * @param totalValue The total value used for percentage calculation
+     * @return Integer The calculated percentage, or null if calculation is not possible
+     */
     public static Integer convertToPercentage(String value, String totalValue) {
         // Check for null or empty inputs
         if (String.isBlank(totalValue) ||  String.isBlank(value)) {
@@ -178,6 +233,11 @@ public with sharing class RI_CoverageMapperUtility {
         return ((valueDec / totalValueDec) * 100).round().intValue();
     }
 
+    /**
+     * @description Builds the input type string by appending '_TYPE' to the uppercase input type.
+     * @param inputType The base input type
+     * @return String The formatted input type string
+     */
     public static String buildInputType(String inputType) {
         return inputType.toUpperCase() + '_TYPE';
     }

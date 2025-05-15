@@ -117,6 +117,10 @@ public without sharing class RI_QuotingHelper {
         return questions;
     }
 
+    /**
+     * @description Updates the Is_coverage_prefilled__c field to true for a quote request.
+     * @param quoteRequest The Quote_Request__c record to update
+     */
     public static void setCoveragePrefilledToTrue(Quote_Request__c quoteRequest) {
         if (Schema.sObjectType.Quote_Request__c.isUpdateable() && 
         Schema.sObjectType.Quote_Request__c.fields.Is_coverage_prefilled__c.isUpdateable()) {
@@ -127,6 +131,22 @@ public without sharing class RI_QuotingHelper {
         }
     }
 
+    /**
+     * @description Pre-fills coverage values for a quote request based on the associated policy's coverage data.
+     * This method retrieves coverage values from Salesforce objects, maps them to quoting tool questions,
+     * and updates the quote request with the mapped values.
+     * 
+     * The process involves:
+     * 1. Extracting coverage values from Salesforce objects
+     * 2. Mapping these values to quoting tool questions using predefined rules
+     * 3. Processing and transforming the values as needed
+     * 4. Updating the quote request with the pre-filled values
+     * 
+     * @param quoteRequest The Quote_Request__c record to be pre-filled with coverage values
+     * @param questions List of RI_QuestionWrapper objects representing the quoting tool questions
+     * @see RI_Coverage_Extractor#getCoverageValues
+     * @see RI_SobjectToQuotingToolCoverageRule#getFullCoverageFieldsToQuotingToolMappingRule
+     */
     public static void preFillCoverageValues(Quote_Request__c quoteRequest, List<RI_QuestionWrapper> questions) {
         if (questions == null || questions.isEmpty()){
             return;
@@ -159,11 +179,11 @@ public without sharing class RI_QuotingHelper {
         return RI_Coverage_Extractor.getCoverageValues(policyId);
     }
 
-    private static void logNoCoverageValues() {
-        Logger.warn('PREFILL COVERAGE VALUES: No coverage value to prefill');
-        Logger.saveLog();
-    }
-
+    /**
+     * @description Creates a map of question wrappers for efficient lookup during coverage value processing.
+     * @param questions List of RI_QuestionWrapper objects to be mapped
+     * @return Map<String, RI_QuestionWrapper> Map where keys are question IDs and values are question wrappers
+     */
     private static Map<String, RI_QuestionWrapper> createQuestionMap(List<RI_QuestionWrapper> questions) {
         Map<String, RI_QuestionWrapper> questionMap = new Map<String, RI_QuestionWrapper>();
         for (RI_QuestionWrapper q : questions) {
@@ -172,6 +192,16 @@ public without sharing class RI_QuotingHelper {
         return questionMap;
     }
 
+    /**
+     * @description Processes coverage values and maps them to quoting tool questions.
+     * Transforms Salesforce values to quoting tool compatible values using RI_CoverageMapperUtility.
+     * 
+     * @param coverageValues Map of coverage field names to their values from Salesforce
+     * @param coverageMappingRule Map of Salesforce fields to quoting tool question IDs
+     * @param questionMap Map of question wrappers for lookup
+     * @return Boolean True if at least one coverage value was successfully pre-filled
+     * @see RI_CoverageMapperUtility#transformSalesforceToQuotingToolValue
+     */
     private static Boolean processCoverageValues(
         Map<String, String> coverageValues,
         Map<String, String> coverageMappingRule,
@@ -238,6 +268,19 @@ public without sharing class RI_QuotingHelper {
         return isCoveragePrefilled;
     }
 
+    /**
+     * @description Processes a field mapping between Salesforce and the Quoting Tool.
+     * This method handles the transformation of Salesforce field values to Quoting Tool question values
+     * based on mapping rules and coverage values.
+     *
+     * @param salesforceField The original Salesforce field name
+     * @param sanitizedField The sanitized field name used for mapping
+     * @param coverageValues Map containing the coverage values from Salesforce
+     * @param coverageMappingRule Map containing the mapping rules between Salesforce and Quoting Tool
+     * @param questionMap Map containing the Quoting Tool questions and their details
+     * @param alreadyProcessedFields Set to track which fields have been processed
+     * @return Boolean Returns true if the field was successfully processed, false otherwise
+     */
     private static Boolean processField(
         String salesforceField,
         String sanitizedField,
@@ -264,6 +307,16 @@ public without sharing class RI_QuotingHelper {
         return true;
     }
 
+    /**
+     * @description Retrieves the prefill value for a given field from coverage values.
+     * Handles both simple and complex field mappings.
+     *
+     * @param salesforceField The original Salesforce field name
+     * @param sanitizedField The sanitized field name used for mapping
+     * @param coverageValues Map containing the coverage values from Salesforce
+     * @param alreadyProcessedFields Set to track which fields have been processed
+     * @return String The prefill value for the field
+     */
     private static String getPrefillValue(
         String salesforceField,
         String sanitizedField,
@@ -278,6 +331,15 @@ public without sharing class RI_QuotingHelper {
         return getComplexPrefillValue(sanitizedField, coverageValues, alreadyProcessedFields);
     }
 
+    /**
+     * @description Processes complex field mappings that involve multiple Salesforce fields
+     * combined into a single Quoting Tool value.
+     *
+     * @param sanitizedField The sanitized field name containing comma-separated field names
+     * @param coverageValues Map containing the coverage values from Salesforce
+     * @param alreadyProcessedFields Set to track which fields have been processed
+     * @return String The combined prefill value from multiple fields
+     */
     private static String getComplexPrefillValue(
         String sanitizedField,
         Map<String, String> coverageValues,
@@ -294,6 +356,12 @@ public without sharing class RI_QuotingHelper {
         return prefillValue.substringBeforeLast(',');
     }
 
+    /**
+     * @description Handles post-processing after successful coverage pre-fill.
+     * Updates the quote request record with pre-fill status and logs the success.
+     * 
+     * @param quoteRequest The Quote_Request__c record that was pre-filled
+     */
     private static void handleSuccessfulPrefill(Quote_Request__c quoteRequest) {
         Logger.debug('PREFILL COVERAGE VALUES: isCoveragePrefilled: true');
         setCoveragePrefilledToTrue(quoteRequest);
@@ -366,6 +434,12 @@ public without sharing class RI_QuotingHelper {
         }
     }
 
+    /**
+     * @description Retrieves accident and violation data for a specific driver from the policy data.
+     * @param quoteRequest The Quote_Request__c record containing the policy data
+     * @param assetName The name of the driver to get violations for
+     * @return List<Map<String,Object>> List of accident and violation records
+     */
     public static List<Map<String,Object>> getAccidentViolationFromPolicy(Quote_Request__c quoteRequest, String assetName) {
         if(String.isNotBlank(quoteRequest.JSON_Payload__c)){
             Map<String, Object> fullPayload = ( Map<String, Object> )JSON.deserializeUntyped(quoteRequest.JSON_Payload__c);
@@ -498,6 +572,14 @@ public without sharing class RI_QuotingHelper {
         return qry;
     }
     
+    /**
+     * @description Converts a value to the appropriate type based on the input type.
+     * Handles various data types including address, date, time, integer, phone, and boolean.
+     * 
+     * @param inputType The type of input to convert
+     * @param payloadValue The value to convert
+     * @return Object The converted value
+     */
     public static Object convertValueByType(String inputType, Object payloadValue){
         if(inputType.equalsIgnorecase('address')){
             Map<String, Object> addressData;
@@ -536,7 +618,15 @@ public without sharing class RI_QuotingHelper {
         return payloadValue;
     }
 
-    public static Object convertSalesforceFieldByType(String inputType, Object payloadValue){
+    /**
+     * @description Converts a Salesforce field value to the appropriate type.
+     * Handles date, integer, currency, and other types.
+     * 
+     * @param inputType The type of input to convert
+     * @param payloadValue The value to convert
+     * @return Object The converted value
+     */
+    public static Object convertSalesforceFieldByType(String inputType, Object payloadValue) {
         if (inputType.equalsIgnoreCase('date')) {
             Date dateAnswer = Date.valueOf(payloadValue.toString());
             payloadValue = dateAnswer;
@@ -549,7 +639,15 @@ public without sharing class RI_QuotingHelper {
         return payloadValue;
     }
 
-    public static void saveDriversForOpportunity(Quote_Request__c quoteRequest, Map<String, List<RI_QuestionWrapper>> formEntries){
+    /**
+     * @description Saves driver information from form entries to the database.
+     * Creates or updates Driver__c records and associates them with the quote request.
+     * 
+     * @param quoteRequest The Quote_Request__c record to associate drivers with
+     * @param formEntries Map of form entries containing driver information
+     * @throws AuraHandledException If there's an error during DML operations
+     */
+    public static void saveDriversForOpportunity(Quote_Request__c quoteRequest, Map<String, List<RI_QuestionWrapper>> formEntries) {
         try {
             List<Driver__c> driversToUpsert = new List<Driver__c>();
             Id accountId = quoteRequest.Policy__r.VRNA__Account__c;
@@ -627,8 +725,15 @@ public without sharing class RI_QuotingHelper {
         }
     }
 
-//@TODO: looks like the code to save the Vehicle__c is done here.
-    public static void saveVehiclesForOpportunity(Quote_Request__c quoteRequest, Map<String, List<RI_QuestionWrapper>> formEntries){
+    /**
+     * @description Saves vehicle information from form entries to the database.
+     * Creates or updates Vehicle__c records and associates them with the quote request.
+     * 
+     * @param quoteRequest The Quote_Request__c record to associate vehicles with
+     * @param formEntries Map of form entries containing vehicle information
+     * @throws AuraHandledException If there's an error during DML operations
+     */
+    public static void saveVehiclesForOpportunity(Quote_Request__c quoteRequest, Map<String, List<RI_QuestionWrapper>> formEntries) {
         try {
             List<Vehicle__c> vehiclesToUpsert = new List<Vehicle__c>();
             Id accountId = quoteRequest.Policy__r.VRNA__Account__c;

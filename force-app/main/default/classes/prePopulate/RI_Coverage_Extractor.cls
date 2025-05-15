@@ -1,5 +1,22 @@
+/**
+ * @description This class is responsible for extracting coverage values from Salesforce objects for a given policy.
+ * It queries multiple objects defined in RI_SobjectToQuotingToolCoverageRule and retrieves their coverage-related fields.
+ * 
+ * @author Tridev Rai
+ * @since 2025-05-15
+ * @lastModified 2025-05-15
+ */
 public with sharing class RI_Coverage_Extractor {
 
+    /**
+     * @description Retrieves coverage values for a specified policy ID by querying multiple Salesforce objects.
+     * The method queries objects defined in RI_SobjectToQuotingToolCoverageRule and extracts their coverage-related fields.
+     * It implements query limit management to prevent hitting Salesforce governor limits.
+     * 
+     * @param policyId The ID of the policy for which to retrieve coverage values
+     * @return Map<String,String> A map where keys are field names and values are the corresponding coverage values
+     * @throws Exception If there are issues querying the Salesforce objects
+     */
     public static Map<String,String> getCoverageValues (Id policyId){
         Map<String,String> coverageValues = new Map<String,String>();
 
