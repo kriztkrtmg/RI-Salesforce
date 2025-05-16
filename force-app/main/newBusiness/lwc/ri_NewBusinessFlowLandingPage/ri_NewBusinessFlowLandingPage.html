@@ -2,7 +2,7 @@
   @description       : 
   @author            : Sumee
   @group             : 
-  @last modified on  : 05-02-2025
+  @last modified on  : 05-16-2025
   @last modified by  : Sumee
 -->
 <template>
@@ -109,6 +109,98 @@
 							Cancel
 						</button>
 						<button type="button" class="slds-button slds-button_brand" onclick={handleSave}>Save</button>
+					</footer>
+				</div>
+			</section>
+			<div class="slds-backdrop slds-backdrop_open"></div>
+		</template>
+
+		<!-- Modal for Proposal Info -->
+		<template if:true={isProposalModal}>
+			<section
+				role="dialog"
+				tabindex="-1"
+				aria-modal="true"
+				aria-labelledby="modal-heading-02"
+				class="slds-modal slds-fade-in-open"
+			>
+				<div class="slds-modal__container">
+					<header class="slds-modal__header">
+						<h2 class="slds-modal__title slds-hyphenate">Proposed!</h2>
+						<p style="font-size: 16px; color: #888; margin-top: 8px;">Great you have proposed your quotes – Let's make the relevant updates!</p>
+					</header>
+
+					<div class="slds-modal__content slds-p-around_medium">
+						<div style="font-weight: bold; margin-bottom: 8px;">Quote Information:</div>
+						<div class="slds-grid slds-gutters">
+							<div class="slds-col">
+								<lightning-input
+									type="date"
+									label="Effective Date"
+									required
+									value={effectiveDate}
+									onchange={handleEffectiveDateChange}
+								></lightning-input>
+							</div>
+							<div class="slds-col">
+								<lightning-input
+									type="date"
+									label="Expiration Date"
+									required
+									value={expirationDate}
+									onchange={handleExpirationDateChange}
+								></lightning-input>
+							</div>
+						</div>
+						<div style="font-weight: bold; margin: 24px 0 8px 0;">
+							Log your Proposals: <span style="font-weight: normal; margin: top 12px; color: #888;">(Optional E&O activity)</span>
+						</div>
+						<div class="slds-grid slds-gutters">
+							<div class="slds-col slds-size_1-of-2">
+								<label class="slds-form-element__label" for="proposal-upload">Proposal Email / Communication:</label>
+								<lightning-input
+									type="file"
+									label="Upload Files"
+									value={fileName}
+									accept={fileAccept}
+									multiple
+									onchange={handleFileChange}
+								></lightning-input>
+								<template if:true={fileName}>
+									<p class="slds-m-left_small slds-align-middle slds-m-top_medium">
+										{fileName}
+									</p>
+								</template>
+								<div style="font-size: 12px; color: #888; margin-top: 4px;">
+									Drag and drop the proposal email or attach a screenshot of your proposal email.
+								</div>
+								<lightning-input
+									type="date"
+									label="Proposed Date"
+									value={proposedDate}
+									onchange={handleProposedDateChange}
+									class="slds-m-top_small"
+								></lightning-input>
+							</div>
+							<div class="slds-col slds-size_1-of-2">
+								<lightning-textarea
+									label="Comments"
+									value={proposalComments}
+									onchange={handleProposalCommentsChange}
+									placeholder="Add any comments here..."
+									style="height: 220px; min-height: 220px; width: 100%;"
+									class="big-comments"
+								></lightning-textarea>
+							</div>
+						</div>
+						<div style="font-size: 12px; color: #888; margin-top: 12px;">*based on information you fill to these fields your policy will be updated with the corresponding stage!</div>
+					</div>
+
+					<footer class="slds-modal__footer">
+						<button type="button" class="slds-button slds-button_neutral" onclick={closeProposalModal}>
+							Cancel
+						</button>
+						<button type="button" class="slds-button slds-button_brand" onclick={handleProposalSave}>Save</button>
 					</footer>
 				</div>
 			</section>

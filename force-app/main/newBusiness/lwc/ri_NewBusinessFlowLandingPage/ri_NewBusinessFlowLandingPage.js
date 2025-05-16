@@ -25,29 +25,47 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(Light
 	hasValidStatus;
     hasQuoteSelected = false;
     showMarketAccess = true;
+    @track isProposalModal = false;
+    @track proposedDate = '';
+    @track proposalComments = '';
+    @track fileName = '';
+    @track selectedQuotes = [];
 
     handleGoToPolicyPage() {
         window.open(`/${this.policyId}`, "_blank");
     }
 
 	handleGoToPopUpModal() {
-		if (this.hasValidStatus && this.hasQuoteSelected)  {
-			this.isPopUpModal = true;
-		} 
-        else if (!this.hasQuoteSelected) {
-			this.showToast(
-				'Warning', 
-				'Please select at least one quote to be quoted ',
-				'warning'
-			);
+        // Assume selected quotes are stored in this.selectedQuotes (set by handleNotify or similar)
+        const listOfObjects = this.selectedQuotes || [];
+        const quotingTriggerStatuses = ['Received from Carrier', 'Denied by Carrier'];
+        const proposalTriggerStatuses = ['Proposed to Insured', 'Rejected by Insured', 'Won'];
+        let hasQuotingStatus = false;
+        let hasProposalStatus = false;
+
+        for (const item of listOfObjects) {
+            if (!item) continue;
+            if (quotingTriggerStatuses.includes(item.Status__c)) {
+                hasQuotingStatus = true;
+            }
+            if (proposalTriggerStatuses.includes(item.Status__c)) {
+                hasProposalStatus = true;
+            }
         }
-        else {
-			this.showToast(
-				'Invalid Status', 
-				'Only quotes with "Received from Carrier" or "Denied by Carrier" status can be quoted.',
-				'warning'
-			);
-		}
+
+        if (hasProposalStatus) {
+            this.isProposalModal = true;
+            this.isPopUpModal = false;
+        } else if (hasQuotingStatus) {
+            this.isPopUpModal = true;
+            this.isProposalModal = false;
+        } else if (!this.hasQuoteSelected) {
+            this.showToast(
+                'Warning',
+                'Please select at least one quote to be quoted ',
+                'warning'
+            );
+        }
     }
 
     handleAddQuotes() {
@@ -72,29 +90,27 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(Light
             // Safely extract detail with defaults
             const listOfObjects = Array.isArray(event.detail) ? event.detail : 
                                 (event.detail ? [event.detail] : []);
-
-            const triggerStatuses = ['Received from Carrier', 'Denied by Carrier'];
-        
-            if(listOfObjects.length > 0) {
-                this.hasQuoteSelected = true;
-            } 
-            else {
-                this.hasQuoteSelected = false;
-                this.hasValidStatus = false;
-            }
-            for (const item of listOfObjects) {
-                if (!item) continue;
-                
-                if (item.Status__c && triggerStatuses.includes(item.Status__c)) {
-                    this.hasValidStatus = true;
-                    break;
-                }
-            }
-            
+            this.selectedQuotes = listOfObjects;
+            this.hasQuoteSelected = listOfObjects.length > 0;
         } catch (error) {
             console.error('An error occurred while handling the notification process::', error);
             console.error('Stack trace for debugging:', error.stack);
             this.showToast('Status Change Error', 'We encountered an issue while updating the status. Please try again later.', 'error');
+        }
+    }
+
+    async updatePolicyStatus(newStatus) {
+        try {
+            await updateRecord({
+                fields: {
+                    [STATUS_FIELD.fieldApiName]: newStatus,
+                    Id: this.policyId
+                }
+            });
+            this.showToast('Success', `Policy status updated to ${newStatus}`, 'success');
+        } catch (error) {
+            console.error('Error updating policy status:', error);
+            this.showToast('Error', error.body?.message || 'Failed to update policy status', 'error');
         }
     }
 
@@ -178,4 +194,58 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(Light
 	get showMarketAccessSection() {
 		return this.showMarketAccess && !this.isAddQuotes;
 	}
+
+    handleProposedDateChange(event) {
+        this.proposedDate = event.detail.value;
+    }
+
+    handleProposalCommentsChange(event) {
+        this.proposalComments = event.detail.value;
+    }
+
+    handleFileChange(event) {
+		const file = event.target.files[0];
+		if (file) {
+			this.fileName = file.name;
+			this.fileData = file;
+			this.fileExtension = file.name.split(".").pop();
+			this.isFileUploadedDisabled = !this.fileData;
+		}
+	}
+
+    closeProposalModal() {
+        this.isProposalModal = false;
+    }
+    
+    async handleProposalSave() {
+        // Validate required fields
+        let missingFields = [];
+        if (!this.effectiveDate) missingFields.push('Effective Date');
+        if (!this.expirationDate) missingFields.push('Expiration Date');
+        // If files are uploaded, Proposed Date is required
+        if (this.fileData && !this.proposedDate) {
+            missingFields.push('Proposed Date (required when uploading files)');
+        }
+        if (missingFields.length > 0) {
+            this.showToast('Error', `Please fill in the following fields: ${missingFields.join(', ')}`, 'error');
+            return;
+        }
+        // Update policy status to 'Proposal' and prefill dates
+        try {
+            await updateRecord({
+                fields: {
+                    [STATUS_FIELD.fieldApiName]: 'Proposal',
+                    [EFFECTIVE_DATE_FIELD.fieldApiName]: this.effectiveDate,
+                    [EXPIRATION_DATE_FIELD.fieldApiName]: this.expirationDate,
+                    Id: this.policyId
+                }
+            });
+            this.showToast('Success', 'Policy updated successfully', 'success');
+            this.isProposalModal = false;
+            this.handleGoToPolicyPage();
+        } catch (error) {
+            console.error('Error saving policy:', error);
+            this.showToast('Error', error.body?.message || 'Failed to update policy', 'error');
+        }
+    }
 }
