@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>GeneralLiability__c</fullName>
+    <defaultValue>0</defaultValue>
+    <description>Indicates whether the insured is seeking General Liability coverage as part of their trucking policy. This coverage provides protection against third-party claims for bodily injury, property damage, and personal or advertising injury arising out of business operations.</description>
+    <externalId>false</externalId>
+    <label>General Liability</label>
+    <precision>15</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackHistory>false</trackHistory>
+    <type>Currency</type>
+</CustomField>
