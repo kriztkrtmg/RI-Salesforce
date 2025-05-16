@@ -3,7 +3,7 @@
     <fullName>External_Id__c</fullName>
     <externalId>false</externalId>
     <label>External Id</label>
-    <length>25</length>
+    <length>60</length>
     <required>true</required>
     <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>

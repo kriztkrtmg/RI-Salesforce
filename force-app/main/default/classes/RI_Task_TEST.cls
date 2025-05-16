@@ -575,11 +575,28 @@ private class RI_Task_TEST {
 		testAccount.VRNA__Primary_Producer__c = producerUser.Id;
 		insert testAccount;
 
+		AcctSeed__Billing_Format__c billingFormat = RI_TestUtility.createBillingFormat();
+        insert billingFormat;
+        
+        AcctSeed__GL_Account__c bankAccount = RI_TestUtility.createBankAccount();
+        insert bankAccount;
+        
+        AcctSeed__Ledger__c ledger = RI_TestUtility.createLedger(billingFormat.Id, bankAccount.Id);
+        ledger.Name = 'Renegade Insurance LLC';
+        insert ledger;
+        
+        AcctSeed__Accounting_Variable__c av1 = RI_TestUtility.createAccountingVariable('Renegade Insurance LLC', 'GL Account Variable 1');
+        AcctSeed__Accounting_Variable__c av2 = RI_TestUtility.createAccountingVariable('Platform', 'GL Account Variable 2');
+        List<AcctSeed__Accounting_Variable__c> accountingVariablesToInsert = new List<AcctSeed__Accounting_Variable__c>{ av1, av2 };
+        insert accountingVariablesToInsert;
+
 		// Create Policy
 		VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
 		testPolicy.VRNA__Account_Manager__c = accountManagerUser.Id;
 		testPolicy.VRNA__Primary_Producer__c = producerUser.Id;
 		testPolicy.VRNA__Expiration_Date__c = System.today().addDays(15);
+		testPolicy.VRNA__Agency__c = 'Renegade Insurance LLC';
+        testPolicy.VRNA__Branch__c = 'Platform';
 		insert testPolicy;
 
 		// Create Task and set the output parameter
@@ -623,6 +640,28 @@ private class RI_Task_TEST {
 			'Assignee date should be updated to current time after update'
 		);
 	}
+
+	@isTest
+	static void testCancellationTaskStatusOnUpdate() {
+		Task taskToUpdate = [SELECT Id, WhatId, Status, Type FROM Task LIMIT 1];
+        taskToUpdate.Type = 'Save Cancellation';
+        taskToUpdate.Status = 'Not Started';
+        update taskToUpdate;
+
+        //change the status to simulate update from "Not Started"
+        taskToUpdate.Status = 'In Progress';
+        update taskToUpdate;
+
+        //Assert that the related policy was updated
+        VRNA__Policy__c relatedPolicy = [
+            SELECT Id, Cancellation_Task_Status__c
+            FROM VRNA__Policy__c
+            WHERE Id = :taskToUpdate.WhatId
+        ];
+
+        System.assertEquals('In Progress', relatedPolicy.Cancellation_Task_Status__c, 
+            'Cancellation_Task_Status__c should be updated to In Progress');
+    }
 
 	// TODO: Veruna not allowing Task Delete so commenting this out
 	// static testMethod void testAfterDelete() {
