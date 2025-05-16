@@ -18,7 +18,8 @@ private class RI_TruckingFormController_TEST {
 		acc.Motor_Truck_Cargo_Limit__c = 50000;
 		acc.Trailer_Interchange_Limit__c = 20000;
 		acc.Non_Owned_Trailer_Limit__c = 10000;
-		acc.General_Liability__c = true;
+		acc.General_Liability__c = 2000;
+		acc.Combined_Single_Limit__c = '$3m'
 		insert acc;
 
 		// Create Vehicles
