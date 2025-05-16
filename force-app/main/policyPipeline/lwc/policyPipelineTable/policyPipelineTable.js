@@ -33,16 +33,20 @@ const COLUMNS = [
 ];
 
 export default class PolicyPipelineTable extends LightningElement {
-    @api policies
-    @api loading
+    @api policies;
+    @api loading;
     columns = COLUMNS;
-
-    //This is for bulk actions
-    handleRowAction(event) {
-		//To be implemented
-        
+    handleRowSelection(event) {  
+        this.dispatchEvent(new CustomEvent('rowselected', {
+            detail: {
+                selectedRows: event.detail.selectedRows.map(row => ({
+                    Id: row.Id,
+                    Name: row.Name,
+                    tag: row.tag
+                }))
+            }
+        }));
     }
-  
 }
 
 

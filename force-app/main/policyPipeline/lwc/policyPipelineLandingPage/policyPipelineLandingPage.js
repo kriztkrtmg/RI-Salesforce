@@ -12,8 +12,10 @@ export default class PolicyPipelineLandingPage extends LightningElement {
     pageNumber = 1;
     totalRecords = 0;
     totalPages = 0;
-    stayTunedImageUrl = imageUrl
-    isModalOpen = false;  
+    @track selectedRows = [];
+    stayTunedImageUrl = imageUrl;
+    isFilterModalOpen = false;  
+    isBulkActionModalOpen = false;
     @track activeFilterSections = [];
     @track filters = {
         limitSize: null,
@@ -40,7 +42,13 @@ export default class PolicyPipelineLandingPage extends LightningElement {
     get hasBetaPermission(){
         return hasPermission;
     }
-    
+
+    get totalPolicies() {
+        return this.policies.length;
+    }
+    get selectedPoliciesLength() {
+        return this.selectedRows.length;
+    }
     /**
      * @description Handles active sections change event from filter component
      * @param {CustomEvent} event - Event with active sections detail
@@ -188,12 +196,24 @@ export default class PolicyPipelineLandingPage extends LightningElement {
         await this.init(); // Reload data with new filter
     }
 
-    handleOpenModal() {
-        this.isModalOpen = true;
+    handleOpenFilterModal() {
+        this.isFilterModalOpen = true;
     }
 
-    handleCloseModal() {
-        this.isModalOpen = false;
+    handleOpenBulkActionModal() {
+        this.isBulkActionModalOpen = true;
+    }
+
+    handleCloseFilterModal() {
+        this.isFilterModalOpen = false;
+    }
+
+    handleCloseBulkActionModal() {
+        this.isBulkActionModalOpen = false;
+    }
+
+    handleRowSelection(event) {
+        this.selectedRows = event.detail.selectedRows;
     }
 
     get isPreviousPageDisabled() {
