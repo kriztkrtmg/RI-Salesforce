@@ -1,3 +1,4 @@
+@SuppressWarnings('PMD.AvoidHardcodingId')
 @isTest
 public class RI_Coverage_Extractor_TEST {
     
@@ -37,7 +38,7 @@ public class RI_Coverage_Extractor_TEST {
     @isTest
     static void testGetCoverageValuesInvalidPolicyId() {
         Test.startTest();
-        Map<String, String> coverageValues = RI_Coverage_Extractor.getCoverageValues('randomId');
+        Map<String, String> coverageValues = RI_Coverage_Extractor.getCoverageValues('001000000000000');
         Test.stopTest();
         
         // Verify the results for invalid policy ID
