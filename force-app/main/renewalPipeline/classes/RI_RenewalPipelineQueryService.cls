@@ -2,16 +2,16 @@
  * @description       : Service class for renewal pipeline query operations
  * @author            : Sumee
  * @group             : 
- * @last modified on  : 05-15-2025
- * @last modified by  : Sumee
+ * @last modified on  : 05-16-2025
+ * @last modified by  : Sankalpa KC
 **/
 @SuppressWarnings('PMD.ApexSOQLInjection, PMD.ApexCRUDViolation')
 public with sharing class RI_RenewalPipelineQueryService {
-
     private static final Date TODAY = Date.today();
     private static final Date SIXTY_DAYS_FROM_NOW = TODAY.addDays(60);
     private static final Date THIRTY_DAYS_AGO = TODAY.addDays(-30);
     private static final Id USER_ID = UserInfo.getUserId();
+    private static final String USER_PROFILE_NAME = RI_Utils.getUserProfileName();
 
     /**
      * @description Builds and executes a query for renewal pipeline data
@@ -26,9 +26,6 @@ public with sharing class RI_RenewalPipelineQueryService {
         Set<String> filteredTags = RI_RenewalPipelineUtils.getFilteredValues(params.tagFilter, RI_RenewalPipelineConstants.VALID_TAG_TYPES);
         Set<String> filteredLobs = RI_RenewalPipelineUtils.getFilteredValues(params.lobFilter, RI_RenewalPipelineConstants.VALID_LOBS);
         Set<String> filteredStatuses = RI_RenewalPipelineUtils.getFilteredValues(params.statusFilter, RI_RenewalPipelineConstants.VALID_STATUSES);
-
-        // Get the current user's ID
-        Id userId = UserInfo.getUserId();
 
         // Set up the limit and offset
         Integer limitSize = params.limitSize;
@@ -45,9 +42,11 @@ public with sharing class RI_RenewalPipelineQueryService {
             'OR VRNA__Superseded_By__r.VRNA__Status__c NOT IN (\'Renewal\', \'New\', \'Non-Renewed\', \'Cancelled\', \'Flat Cancelled\', \'Pending Cancellation\', \'Not Written (Not Sold)\')) ' +
             'AND (VRNA__Status__c IN :filteredStatuses) ' +
             'AND (VRNA__Department__c IN :filteredLobs) ' +
-            'AND (Renewal_Tag__c IN :filteredTags) ' +
-            'AND (OwnerId = :userId OR VRNA__Account_Manager__c = :userId OR Customer_Service_Representative__c =: userId OR VRNA__Primary_Producer__c = :userId) ' +
-            'AND ( ' + // Start of inclusion criteria
+            'AND (Renewal_Tag__c IN :filteredTags) ';
+            if(USER_PROFILE_NAME != 'System Administrator'){
+                queryStr += 'AND (OwnerId = :USER_ID OR VRNA__Account_Manager__c = :USER_ID OR Customer_Service_Representative__c =: USER_ID OR VRNA__Primary_Producer__c = :USER_ID) ';
+            }
+            queryStr += 'AND ( ' + // Start of inclusion criteria
                 // Written record type AND status New AND expiration within 60 days
                 '(VRNA__Status__c = \'New\' AND VRNA__Expiration_Date__c >= :TODAY AND VRNA__Expiration_Date__c <= :SIXTY_DAYS_FROM_NOW) ' +
                 'OR ' +
@@ -100,9 +99,6 @@ public with sharing class RI_RenewalPipelineQueryService {
         Set<String> filteredLobs = RI_RenewalPipelineUtils.getFilteredValues(params.lobFilter, RI_RenewalPipelineConstants.VALID_LOBS);
         Set<String> filteredStatuses = RI_RenewalPipelineUtils.getFilteredValues(params.statusFilter, RI_RenewalPipelineConstants.VALID_STATUSES);
 
-        // Get the current user's ID
-        Id userId = UserInfo.getUserId();
-
         // Base query with common conditions
         String queryStr = 
             'SELECT COUNT() ' +
@@ -114,9 +110,11 @@ public with sharing class RI_RenewalPipelineQueryService {
             'OR VRNA__Superseded_By__r.VRNA__Status__c NOT IN (\'Renewal\', \'New\', \'Non-Renewed\', \'Cancelled\', \'Flat Cancelled\', \'Pending Cancellation\', \'Not Written (Not Sold)\')) ' +
             'AND (VRNA__Status__c IN :filteredStatuses) ' +
             'AND (VRNA__Department__c IN :filteredLobs) ' +
-            'AND (Renewal_Tag__c IN :filteredTags) ' +
-            'AND (OwnerId = :userId OR VRNA__Account_Manager__c = :userId OR Customer_Service_Representative__c =: userId OR VRNA__Primary_Producer__c = :userId) ' +
-            'AND ( ' + // Start of inclusion criteria
+            'AND (Renewal_Tag__c IN :filteredTags) ';
+            if(USER_PROFILE_NAME != 'System Administrator'){  
+                queryStr += 'AND (OwnerId = :USER_ID OR VRNA__Account_Manager__c = :USER_ID OR Customer_Service_Representative__c =: USER_ID OR VRNA__Primary_Producer__c = :USER_ID) ';
+            }
+            queryStr += 'AND ( ' + // Start of inclusion criteria
                 //  Written record type AND status New AND expiration within 60 days
                 '(VRNA__Status__c = \'New\' AND VRNA__Expiration_Date__c >= :TODAY AND VRNA__Expiration_Date__c <= :SIXTY_DAYS_FROM_NOW) ' +
                 'OR ' +
