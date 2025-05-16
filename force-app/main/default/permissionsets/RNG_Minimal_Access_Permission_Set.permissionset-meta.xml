@@ -501,6 +501,14 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_NaicsLookupController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_NaicsLookupController_TEST</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_OTPRequest</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -1252,6 +1260,10 @@
         <enabled>true</enabled>
         <name>RNG_Insert_Billing_Permission</name>
     </customPermissions>
+    <customSettingAccesses>
+        <enabled>true</enabled>
+        <name>RI_AskKodiak_Creds__c</name>
+    </customSettingAccesses>
     <customSettingAccesses>
         <enabled>true</enabled>
         <name>VRNA__Record_Type_SF_IDs__c</name>
