@@ -4,6 +4,7 @@ import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import ASK_KODIAK from '@salesforce/resourceUrl/AskKodiakNAICSLookup';
 import updateAccountNaics from '@salesforce/apex/RI_NaicsLookupController.updateAccountNaics';
 import getAskKodiakCreds from '@salesforce/apex/RI_NaicsLookupController.getAskKodiakCreds';
+import { getRecordNotifyChange } from 'lightning/uiRecordApi';
 
 export default class RINaicsLookupHandler extends LightningElement {
     @api recordId; // Account Id
@@ -119,6 +120,7 @@ export default class RINaicsLookupHandler extends LightningElement {
                         description: this.selectedResult.description
                     }
                 }));
+                getRecordNotifyChange([{recordId: this.recordId}]);
             })
             .catch(error => {
                 this.loading = false;
