@@ -1,12 +1,40 @@
 <template>
-    <div class="card-grid">
-        <template for:each={carriers} for:item="carrier">
-            <div key={carrier.carrierCode} class="card-grid-item">
-                <c-carrier-card 
-                    carrier={carrier}
-                    onviewdetails={handleViewDetails}
-                    onsetlogin={handleSetLogin}>
-                </c-carrier-card>
+    <div class="slds-p-around_medium">
+        <div class="search-container">
+            <lightning-input type="search" 
+                placeholder="Carrier Name..."
+                value={searchTerm} 
+                onchange={handleSearch}
+                class="carrier-credential-search">
+            </lightning-input>
+        </div>
+        <template if:true={isLoading}>
+            <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+        </template>
+        
+        <template if:true={error}>
+            <div class="slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_error" role="alert">
+                <span class="slds-assistive-text">error</span>
+                <h2>Error loading carriers</h2>
+            </div>
+        </template>
+        
+        <template if:true={filteredCarriers.length}>
+            <div class="carrier-grid">
+                <template for:each={filteredCarriers} for:item="carrier">
+                    <div key={carrier.carrierCode} class="carrier-grid-item">
+                        <c-carrier-card 
+                            carrier={carrier}
+                            onviewdetails={handleViewDetails}>
+                        </c-carrier-card>
+                    </div>
+                </template>
+            </div>
+        </template>
+        
+        <template if:false={filteredCarriers.length}>
+            <div class="slds-text-align_center slds-p-around_medium">
+                No carriers found
             </div>
         </template>
     </div>

@@ -9,4 +9,31 @@
 .card-grid-item {
     width: 100%;
     max-width: 420px;
+}
+
+.carrier-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 2rem;
+    padding: 2rem 0;
+}
+
+.carrier-grid-item {
+    width: 100%;
+    max-width: 100%;
+}
+
+@media (max-width: 1200px) {
+    .carrier-grid-item { flex-basis: 30%; }
+}
+@media (max-width: 900px) {
+    .carrier-grid-item { flex-basis: 45%; }
+}
+@media (max-width: 600px) {
+    .carrier-grid-item { flex-basis: 100%; }
+}
+
+.carrier-credential-search {
+    font-size: 14px;
+    margin: 15px 0;
 } 

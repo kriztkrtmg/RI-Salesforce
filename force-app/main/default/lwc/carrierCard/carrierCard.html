@@ -1,47 +1,25 @@
 <template>
-    <lightning-card>
-        <div class="custom-card">
-            <div class="slds-grid slds-gutters slds-align-middle">
-                <!-- Logo with soft background -->
-                <div class="logo-bg">
-                    <img src={carrier.carrierLogo} alt={carrier.carrierName} class="carrier-logo"/>
+    <div class="custom-card slds-p-around_small">
+        <div style="flex: 1 1 auto;">
+            <div class="slds-grid slds-gutters">
+                <div class="logo-bg logo-col">
+                    <img src={carrier.carrierLogo} alt={carrier.carrierName} class="carrier-logo" />
                 </div>
-
-                <div class="slds-col">
-                    <!-- Carrier Name and Link -->
-                    <div class="slds-m-bottom_x-small slds-grid slds-align-center">
-                        <span class="carrier-name">{carrier.carrierName}</span>
-                        <a href={carrier.carrierWebsite} target="_blank" class="external-link" title="Open in new tab">
-                            <svg width="18" height="18" viewBox="0 0 24 24" style="vertical-align: middle;">
-                                <path fill="#22223B" d="M14,3H21V10H19V6.41L10.41,15L9,13.59L17.59,5H14V3M5,5H12V7H7V17H17V12H19V19A2,2 0 0,1 17,21H7A2,2 0 0,1 5,19V5Z"/>
-                            </svg>
-                        </a>
-                    </div>
-
-                    <!-- State Info -->
-                    <div class="states-list">
-                        <template for:each={displayStates} for:item="state">
-                            <div key={state.name} class="state-row slds-text-align_left">
-                                <span class="state-code">{state.name}</span>
-                                <span class="state-policies">- {state.policies}</span>
-                            </div>
-                        </template>
-
-                        <template if:true={hasMoreStates}>
-                            <div class="more-link" onclick={handleShowAllStates}>
-                                + {remainingStatesCount} more
-                            </div>
-                        </template>
-                    </div>
-
-                    <hr class="divider" />
-
-                    <!-- Action Button -->
-                    <div>
-                        <button class="btn-outline" onclick={handleViewDetails}>View details</button>
-                    </div>
+                <div class="slds-align-middle">
+                    <div class="slds-text-heading_medium carrier-name">{carrier.carrierName}</div>
                 </div>
             </div>
+            <div class="slds-m-top_large slds-m-bottom_large">
+                <template for:each={availabilityList} for:item="item">
+                    <div key={item.lineOfBusiness} class="slds-m-bottom_x-small">
+                        <span class="lob-label">{item.lineOfBusiness}:</span>
+                        <span class="lob-states">{item.states}</span>
+                    </div>
+                </template>
+            </div>
         </div>
-    </lightning-card>
+        <div class="button-row">
+            <button class="btn-outline" onclick={handleViewDetails}>View details</button>
+        </div>
+    </div>
 </template>
