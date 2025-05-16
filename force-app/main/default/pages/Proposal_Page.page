@@ -987,7 +987,7 @@
       <footer class="footer">
         <div class="footer-content">
           <span class="page-number"></span>
-          <span>Customer service: +1 (888)-926-9471 | support@renegadeinsurance.com</span>
+          <span>Customer service: {!agencyPhoneNumberFormatted} | info@renegadeinsurance.com</span>
         </div>
         <img src="https://s3.us-east-1.amazonaws.com/ri.website.artifacts/public/Renegade+Logo+HD.png" alt="Renegade Logo" class="footer-logo" />
       </footer>

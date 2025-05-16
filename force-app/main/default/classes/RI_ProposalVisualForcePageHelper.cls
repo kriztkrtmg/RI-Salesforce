@@ -1,7 +1,7 @@
 /**
  * @description       : Helper class for generating email preview for proposal
  * @author            : Binod
- * @last modified on  : 12-15-2024
+ * @last modified on  : 05-16-2025
  **/
 @SuppressWarnings(
 	'PMD.ApexSharingViolations, PMD.ApexXSSFromURLParam, PMD.IfStmtsMustUseBraces, PMD.IfElseStmtsMustUseBraces, PMD.ExcessiveParameterList, PMD.VfUnescapeEl, PMD.CognitiveComplexity'
@@ -14,6 +14,7 @@ public class RI_ProposalVisualForcePageHelper {
 	public Map<String, Map<String, String>> coverageCarrierPremiumMap { get; set; }
 	public Map<String, String> carrierNameVSdocIdsMap { get; set; }
 	public List<String> selectedPageSections { get; set; }
+	public String agencyPhoneNumberFormatted { get; set; }
 
 	public static final Map<String,PageReference> PROPOSAL_PAGES = new Map<String,PageReference>();
 	static {
@@ -41,6 +42,7 @@ public class RI_ProposalVisualForcePageHelper {
 			policy = fetchPolicy(policyId);
 			proposals = fetchProposals(proposalIds);
 			user = fetchUserFromPolicy(policy);
+			agencyPhoneNumberFormatted = getFormattedAgencyPhone(policy.Agency_Phones__c);
 
 			fetchDocumentIds(proposalIds);
 
@@ -68,7 +70,8 @@ public class RI_ProposalVisualForcePageHelper {
 						VRNA__Account_Manager__c,
 						VRNA__Account_Manager__r.SF_18_Digit_User_ID__c,
 						VRNA__Policy_Type__c,
-						VRNA__Department__c
+						VRNA__Department__c,
+						Agency_Phones__c
 					FROM VRNA__Policy__c
 					WHERE Id = :policyId
 					LIMIT 1
@@ -301,8 +304,24 @@ public class RI_ProposalVisualForcePageHelper {
 	
 		return visibleProposalPages;
 	}
-	
 
+	/**
+	 * @description Formats the agency phone number to a standard format
+	 * @param rawPhoneNumber The raw phone number string
+	 * @return String The formatted phone number
+	 */
+	public static String getFormattedAgencyPhone(String rawPhoneNumber) {
+		String raw = rawPhoneNumber.replaceAll('\\D', ''); // Remove non-digits
+
+		if (raw.length() == 10) {
+			return '(' + raw.substring(0, 3) + ') ' + raw.substring(3, 6) + '-' + raw.substring(6);
+		} else if (raw.length() == 11 && raw.startsWith('1')) {
+			return '+1 (' + raw.substring(1, 4) + ') ' + raw.substring(4, 7) + '-' + raw.substring(7);
+		} else {
+			return raw; // fallback to original
+		}
+	}
+	
 	@AuraEnabled
 	public static String generatePagePreview(
 		List<Map<String, String>> selectedProposals,
