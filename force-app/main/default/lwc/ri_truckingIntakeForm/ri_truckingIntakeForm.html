@@ -1,8 +1,7 @@
 <!--
-  @description       : 
+  @description       : Trucking Intake Form LWC
   @author            : Arijeet
-  @group             : 
-  @last modified on  : 05-09-2025
+  @last modified on  : 05-15-2025
 -->
 <template>
     <lightning-card title="Trucking Intake Form" icon-name="custom:custom98">
@@ -39,8 +38,11 @@
                     <lightning-tab label="Vehicles">
                         <div class="slds-form slds-form_stacked">
                             <lightning-record-edit-form data-id="vehicleForm" object-api-name="Vehicle__c" onsubmit={handleVehicleSubmit}>
+                                <lightning-input-field field-name="Body_Type__c" required></lightning-input-field>
+                                <div style="text-align: right; color: #706e6b; font-size: 0.75rem; margin-top: -5px; margin-bottom: 12px; padding-right: 10px; font-style: italic; line-height: 1.2; font-family: 'Salesforce Sans', Arial, sans-serif;">
+                                    Allowed values: Tractor, Trailer, Truck, Box Truck, or Other
+                                </div>
                                 <lightning-input-field field-name="VIN__c"></lightning-input-field>
-                                <lightning-input-field field-name="Body_Type__c"></lightning-input-field>
                                 <lightning-input-field field-name="Year__c"></lightning-input-field>
                                 <lightning-input-field field-name="Make__c"></lightning-input-field>
                                 <lightning-input-field field-name="Model__c"></lightning-input-field>
@@ -96,12 +98,12 @@
                     <lightning-tab label="Drivers">
                         <div class="slds-form slds-form_stacked">
                             <lightning-record-edit-form data-id="driverForm" object-api-name="Driver__c" onsubmit={handleDriverSubmit}>
+                                <lightning-input-field field-name="State__c" required></lightning-input-field>
                                 <lightning-input-field field-name="First_Name__c"></lightning-input-field>
                                 <lightning-input-field field-name="Last_Name__c"></lightning-input-field>
                                 <lightning-input-field field-name="Date_of_Birth__c"></lightning-input-field>
                                 <lightning-input-field field-name="Date_of_Hire__c"></lightning-input-field>
                                 <lightning-input-field field-name="Driver_License__c"></lightning-input-field>
-                                <lightning-input-field field-name="State__c"></lightning-input-field>
                                 <lightning-input-field field-name="Years_Experience__c"></lightning-input-field>
                                 <div class="slds-m-top_small">
                                     <lightning-button label="Add Driver" type="submit" variant="brand"></lightning-button>
