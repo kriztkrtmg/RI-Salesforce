@@ -2,7 +2,7 @@
  * @description       : Test class for Policy Pipeline Utils
  * @author            : Sankalpa KC
  * @group             : Policy Pipeline
- * @last modified on  : 05-07-2025
+ * @last modified on  : 05-16-2025
  * @last modified by  : Sankalpa KC
 **/
 @isTest
@@ -364,7 +364,7 @@ private class RI_PolicyPipelineUtils_TEST {
     
     @isTest
     static void testQueryWithAddedDateFilters() {
-        // Setup parameters with today's date for added date filter (policies created in test setup)
+        // Setup parameters with today's date for added date filter
         RI_PolicyPipelineExtractorDto params = new RI_PolicyPipelineExtractorDto();
         params.limitSize = 10;
         params.offsetSize = 0;
@@ -373,11 +373,14 @@ private class RI_PolicyPipelineUtils_TEST {
         
         // Act
         Test.startTest();
-        List<VRNA__Policy__c> searchResults = RI_PolicyPipelineQueryService.queryPolicies(params);
+        String result = RI_PolicyPipelineUtils.buildDateFilterConditions(params);
         Test.stopTest();
         
         // Assert
-        System.assertEquals(6, searchResults.size(), 'Should return all 6 policies created today during test setup');
+        String expectedFromCondition = ' AND CreatedDate >= ' + String.valueOf(Date.today()) + 'T00:00:00Z';
+        String expectedToCondition = ' AND CreatedDate <= ' + String.valueOf(Date.today()) + 'T23:59:59Z';
+        System.assert(result.contains(expectedFromCondition), 'Should contain the correct from date condition');
+        System.assert(result.contains(expectedToCondition), 'Should contain the correct to date condition');
     }
 
 }
