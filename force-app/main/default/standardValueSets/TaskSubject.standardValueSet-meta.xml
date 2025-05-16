@@ -51,4 +51,9 @@
         <default>false</default>
         <label>Non-Renewal</label>
     </standardValue>
+    <standardValue>
+        <fullName>Quote Proposal</fullName>
+        <default>false</default>
+        <label>Quote Proposal</label>
+    </standardValue>
 </StandardValueSet>
