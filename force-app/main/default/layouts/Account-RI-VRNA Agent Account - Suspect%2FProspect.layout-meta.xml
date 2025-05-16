@@ -229,6 +229,10 @@
                 <behavior>Edit</behavior>
                 <field>Annual_Commission_Revenue__c</field>
             </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>GHL_Notes__c</field>
+            </layoutItems>
         </layoutColumns>
         <layoutColumns>
             <layoutItems>
