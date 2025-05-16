@@ -3,7 +3,7 @@ import { CloseActionScreenEvent } from 'lightning/actions';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getRelatedRecords from '@salesforce/apex/RI_TruckingIntakeService.getRelatedRecords';
 import updateAccount from '@salesforce/apex/RI_TruckingIntakeService.updateAccountAndAddRelated';
-
+import { getRecordNotifyChange } from 'lightning/uiRecordApi';
 export default class RiTruckingIntakeForm extends LightningElement {
     @track vehicles = [];
     @track drivers = [];
@@ -210,6 +210,7 @@ export default class RiTruckingIntakeForm extends LightningElement {
                 this.dispatchEvent(new CloseActionScreenEvent());
                 this.loadRelatedRecords(); // Refresh the lists
                 this.isLoading = false;
+                getRecordNotifyChange([{recordId: this.recordId}]);
             })
             .catch(error => {
                 let message = 'Unknown error';
