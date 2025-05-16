@@ -314,11 +314,11 @@ public class RI_ProposalVisualForcePageHelper {
 		String raw = rawPhoneNumber.replaceAll('\\D', ''); // Remove non-digits
 
 		if (raw.length() == 10) {
-			return '(' + raw.substring(0, 3) + ') ' + raw.substring(3, 6) + '-' + raw.substring(6);
+			return '+1 (' + raw.substring(0, 3) + ') ' + raw.substring(3, 6) + '-' + raw.substring(6);
 		} else if (raw.length() == 11 && raw.startsWith('1')) {
 			return '+1 (' + raw.substring(1, 4) + ') ' + raw.substring(4, 7) + '-' + raw.substring(7);
 		} else {
-			return raw; // fallback to original
+			return '+1' + raw; // fallback to original
 		}
 	}
 	

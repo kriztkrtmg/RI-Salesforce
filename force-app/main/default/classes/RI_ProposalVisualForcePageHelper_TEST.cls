@@ -94,6 +94,6 @@ public class RI_ProposalVisualForcePageHelper_TEST {
         Test.startTest();
         String formattedPhone = RI_ProposalVisualForcePageHelper.getFormattedAgencyPhone('1234567890');
         Test.stopTest();
-        System.assertEquals('(123) 456-7890', formattedPhone, 'Phone number should be formatted correctly.');
+        System.assertEquals('+1 (123) 456-7890', formattedPhone, 'Phone number should be formatted correctly.');
     }
 }

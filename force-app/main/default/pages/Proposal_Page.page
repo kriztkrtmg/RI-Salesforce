@@ -976,8 +976,8 @@
         <div class="contact-card">
           <h3>Renegade Support</h3>
           <div class="contact-info">
-            <img src="https://insured.s3.us-east-1.amazonaws.com/factfinder/common/images/plain-icons/phone.png" class="contact-icon" /> &nbsp;&nbsp; +1 (888) 926-9471 <br />
-            <img src="https://insured.s3.us-east-1.amazonaws.com/factfinder/common/images/plain-icons/mail.png" class="contact-icon" /> &nbsp;&nbsp; support@renegadeinsurance.com
+            <img src="https://insured.s3.us-east-1.amazonaws.com/factfinder/common/images/plain-icons/phone.png" class="contact-icon" /> &nbsp;&nbsp; {!agencyPhoneNumberFormatted} <br />
+            <img src="https://insured.s3.us-east-1.amazonaws.com/factfinder/common/images/plain-icons/mail.png" class="contact-icon" /> &nbsp;&nbsp; info@renegadeinsurance.com
           </div>
         </div>
         <div class="disclaimer-container">
