@@ -1,7 +1,7 @@
 /**
  * @description       : Test class for RI_NaicsLookupController
  * @author            : Arijeet
- * @last modified on  : 05-14-2025
+ * @last modified on  : 05-16-2025
 **/
 @isTest
 private class RI_NaicsLookupController_TEST {
@@ -30,7 +30,7 @@ private class RI_NaicsLookupController_TEST {
         // 2. Assign the permission set (setup object)
         Id permSetId = [SELECT Id FROM PermissionSet WHERE Name = 'RNG_Minimal_Access_Permission_Set' LIMIT 1].Id;
         insert new PermissionSetAssignment(AssigneeId = user.Id, PermissionSetId = permSetId);
-
+        
         // 3. Insert non-setup objects as the test user
         System.runAs(user) {
             // Create test Account
@@ -41,6 +41,14 @@ private class RI_NaicsLookupController_TEST {
             VRNA__SIC_NAICS_Code__c testNAICLookup = new VRNA__SIC_NAICS_Code__c(Name = '123456', 
                 VRNA__Description__c = 'Test NAICS Description');
             insert testNAICLookup;
+
+            // Create the custom setting
+            RI_AskKodiak_Creds__c creds = new RI_AskKodiak_Creds__c(
+                SetupOwnerId = UserInfo.getOrganizationId(),
+                API_Key__c = 'key123',
+                API_Secret__c = 'secret456'
+            );
+            insert creds;
         }
     }
 
@@ -133,14 +141,6 @@ private class RI_NaicsLookupController_TEST {
     static void testGetAskKodiakCredsWithAccess() {
         User testUser = getTestUser();
         System.runAs(testUser) {
-            // Insert custom setting
-            RI_AskKodiak_Creds__c creds = new RI_AskKodiak_Creds__c(
-                SetupOwnerId = UserInfo.getOrganizationId(),
-                API_Key__c = 'key123',
-                API_Secret__c = 'secret456'
-            );
-            insert creds;
-
             Test.startTest();
             Map<String, String> result = RI_NaicsLookupController.getAskKodiakCreds();
             Test.stopTest();
@@ -164,4 +164,4 @@ private class RI_NaicsLookupController_TEST {
             Test.stopTest();
         }
     }
-} 
+}
