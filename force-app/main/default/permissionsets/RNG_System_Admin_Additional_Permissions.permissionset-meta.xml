@@ -7531,7 +7531,7 @@
         <modifyAllRecords>true</modifyAllRecords>
         <object>Policy_Market_Share__c</object>
         <viewAllRecords>true</viewAllRecords>
-    </objectPermissions
+    </objectPermissions>
     <objectPermissions>
         <allowCreate>false</allowCreate>
         <allowDelete>true</allowDelete>
