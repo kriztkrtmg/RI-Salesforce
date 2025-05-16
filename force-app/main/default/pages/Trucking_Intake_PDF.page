@@ -162,11 +162,12 @@
         </table>
 
         <apex:outputPanel rendered="{!NOT(ISNULL(vehicles)) && (vehicles.size > 0)}">
-            <h2 class="section-title">Tractors or Box Trucks</h2>
+            <h2 class="section-title">Vehicle Information</h2>
             <table>
                 <thead>
                     <tr>
                         <th>SN</th>
+                        <th>Body Type</th>
                         <th>Year</th>
                         <th>Make</th>
                         <th>Model</th>
@@ -175,51 +176,27 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <apex:variable var="tractorIndex" value="{!1}" />
+                    <apex:variable var="vehicleIndex" value="{!1}" />
                     <apex:repeat value="{!vehicles}" var="v">
                         <tr>
-                            <td>{!tractorIndex}</td>
+                            <td>{!vehicleIndex}</td>
+                            <td>{!v.Body_Type__c}</td>
                             <td>{!v.Year__c}</td>
                             <td>{!v.Make__c}</td>
                             <td>{!v.Model__c}</td>
                             <td>{!v.VIN__c}</td>
-                            <td>{!v.Value__c}</td>
+                            <td>
+                                <apex:outputText value="{0,number,currency}">
+                                    <apex:param value="{!v.Value__c}" />
+                                </apex:outputText>
+                            </td>
                         </tr>
-                        <apex:variable var="tractorIndex" value="{!tractorIndex + 1}" />
+                        <apex:variable var="vehicleIndex" value="{!vehicleIndex + 1}" />
                     </apex:repeat>
                 </tbody>
             </table>
         </apex:outputPanel>
 
-        <apex:outputPanel rendered="{!NOT(ISNULL(trailers)) && (trailers.size > 0)}">
-            <h2 class="section-title">Trailers</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>SN</th>
-                        <th>Year</th>
-                        <th>Make</th>
-                        <th>Model</th>
-                        <th>VIN</th>
-                        <th>Value</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <apex:variable var="trailerIndex" value="{!1}" />
-                    <apex:repeat value="{!trailers}" var="t">
-                        <tr>
-                            <td>{!trailerIndex}</td>
-                            <td>{!t.Year__c}</td>
-                            <td>{!t.Make__c}</td>
-                            <td>{!t.Model__c}</td>
-                            <td>{!t.VIN__c}</td>
-                            <td>{!t.Value__c}</td>
-                        </tr>
-                        <apex:variable var="trailerIndex" value="{!trailerIndex + 1}" />
-                    </apex:repeat>
-                </tbody>
-            </table>
-        </apex:outputPanel>
 
         <h2 class="section-title">Drivers</h2>
         <table>
@@ -291,7 +268,15 @@
             </tr>
             <tr>
                 <th>General Liability</th>
-                <td>{!IF(account.General_Liability__c, 'Yes', 'No')}</td>
+                <td>
+                    <apex:outputText value="{0,number,currency}">
+                        <apex:param value="{!account.General_Liability__c}" />
+                    </apex:outputText>
+                </td>
+            </tr>
+            <tr>
+                <th>Combined Single Limit (in miles)</th>
+                <td>{!account.Combined_Single_Limit__c}</td>
             </tr>
         </table>
 
