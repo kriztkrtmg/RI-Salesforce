@@ -269,7 +269,7 @@
             <tr>
                 <th>General Liability</th>
                 <td>
-                    <apex:outputText value="{0,number,currency}">
+                    <apex:outputText rendered="{!NOT(ISNULL(account.General_Liability__c))}" value="{0,number,currency}">
                         <apex:param value="{!account.General_Liability__c}" />
                     </apex:outputText>
                 </td>
