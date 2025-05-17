@@ -218,7 +218,7 @@ try_validation_org() {
 
   # Deployment (dry-run disabled to simulate full validation)
   log "Starting deployment to $alias..."
-  command_output=$(sf project deploy start --target-org "$alias" -d "$FORCE_APP_PATH" -c -w --concise 45 2>&1) || true
+  command_output=$(sf project deploy start --target-org "$alias" -d "$FORCE_APP_PATH" -c -w 30 --concise 2>&1) || true
   echo "$command_output" >"$deploy_output"
 
   # Check for deployment success
