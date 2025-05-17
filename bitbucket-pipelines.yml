@@ -24,7 +24,7 @@ pipelines:
                     # Extract server key
                     - base64 -d <<< $SERVER_KEY > server.key
                     # JWT Authentication to Val org
-                    - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_VAL --jwt-key-file server.key --username $USERNAME_VAL --alias PR
+                    - sf org login jwt --client-id $CONSUMERKEY_VAL --jwt-key-file server.key --username $USERNAME_VAL --alias PR
                     # Validate deployment in Val org (with tests)
                     - command_output=$(sf project deploy validate -d "force-app/main" --target-org PR -l RunLocalTests -w 30 2>&1) || true
                     - echo "$command_output" > test_output1.txt
@@ -53,7 +53,7 @@ pipelines:
                       # Extract server key
                       - base64 -d <<< $SERVER_KEY > server.key
                       # JWT Authentication to Dev org
-                      - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_DEV --jwt-key-file server.key --username $USERNAME_DEV --alias DEVORG
+                      - sf org login jwt --client-id $CONSUMERKEY_DEV --jwt-key-file server.key --username $USERNAME_DEV --alias DEVORG
                       # Deploy changes to Dev org with tests
                       - sf project deploy start --target-org DEVORG -d "force-app/main" -l RunLocalTests -w 30
         qa:
@@ -74,7 +74,7 @@ pipelines:
                       # Extract server key
                       - base64 -d <<< $SERVER_KEY > server.key
                       # JWT Authentication to QA Environment
-                      - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA --jwt-key-file server.key --username $USERNAME_QA --alias QA
+                      - sf org login jwt --client-id $CONSUMERKEY_QA --jwt-key-file server.key --username $USERNAME_QA --alias QA
                       # Deploy changes to QA org with tests
                       - sf project deploy start --target-org QA -d "force-app/main" -l RunLocalTests -w 30
         uat:
@@ -95,7 +95,7 @@ pipelines:
                       # Extract server key
                       - base64 -d <<< $SERVER_KEY > server.key
                       # JWT Authentication to UAT Environment
-                      - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_UAT --jwt-key-file server.key --username $USERNAME_UAT --alias UAT
+                      - sf org login jwt --client-id $CONSUMERKEY_UAT --jwt-key-file server.key --username $USERNAME_UAT --alias UAT
                       # Deploy changes to UAT org with tests
                       - sf project deploy start --target-org UAT -d "force-app/main" -l RunLocalTests -w 30
                       
@@ -117,6 +117,6 @@ pipelines:
                       # Extract server key
                       - base64 -d <<< $SERVER_KEY > server.key
                       # JWT Authentication to Production Environment
-                      - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_PROD --jwt-key-file server.key --username $USERNAME_PROD --alias PROD
+                      - sf org login jwt --client-id $CONSUMERKEY_PROD --jwt-key-file server.key --username $USERNAME_PROD --alias PROD
                       # Deploy changes in Prod org (Production runs tests by default)
                       - sf project deploy start --target-org PROD -d "force-app/main" -w 45
