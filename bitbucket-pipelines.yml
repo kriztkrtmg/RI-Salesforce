@@ -23,6 +23,7 @@ pipelines:
                     - chmod 666 test_output1.txt
                     # Extract server key
                     - base64 -d <<< $SERVER_KEY > server.key
+                    - chmod 666 server.key
                     # JWT Authentication to Val org
                     - sf org login jwt --client-id $CONSUMERKEY_VAL --jwt-key-file server.key --username $USERNAME_VAL --alias PR
                     # Validate deployment in Val org (with tests)
