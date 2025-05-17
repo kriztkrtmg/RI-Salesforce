@@ -15,7 +15,7 @@ FORCE_APP_PATH="force-app/main"
 #contants
 
 # Function to decode the server key and authenticate
-authenticate_and_run_tests() {
+authenticate_and_validate() {
    local counter="$1"
    local consumerkey=""
    local username=""
@@ -31,46 +31,42 @@ authenticate_and_run_tests() {
      username=$USERNAME_VAL4
    fi
     local targetAliasOrg="VAL"$counter
-    local test_output="test_output"$counter".txt"
-    touch "$test_output"
-    chmod 666 "$test_output"
-    echo "preserving the test output from $targetAliasOrg into -> $test_output"
-
-    local deploy_output="deploy_output"$counter".txt"
-    touch "$deploy_output"
-    chmod 666 "$deploy_output"
-    echo "preserving the Deploy output from $targetAliasOrg into -> $deploy_output"
+    local validation_output="validation_output"$counter".txt"
+    touch "$validation_output"
+    chmod 666 "$validation_output"
+    echo "Preserving the validation output from $targetAliasOrg into -> $validation_output"
 
     # Decode the server key
     base64 -d <<< $SERVER_KEY > server.key
     # JWT Authentication to Val org
     sfdx force:auth:jwt:grant --client-id $consumerkey --jwt-key-file server.key --username $username --alias $targetAliasOrg
-    # Run Unit tests in Val org
-    echo "Start Testing in $targetAliasOrg"
-    # Run the Salesforce command and capture output
-    sf apex run test -c -l RunLocalTests --target-org $targetAliasOrg -r human -w 60 -y > $test_output 2>&1
+    
+    # Validate deployment with tests in one command
+    echo "Start Validation with Tests in $targetAliasOrg"
+    sf project deploy validate -d "$FORCE_APP_PATH" --target-org $targetAliasOrg -l RunLocalTests -w 30 > $validation_output 2>&1
+    
     # Check if the command succeeded  
     if [ $? -eq 0 ]; then
-      echo "Test executed successfully"
-      
-      #region Deploy only when successful
-      echo "Start Deploying in $targetAliasOrg"
-      sf project deploy start --target-org $targetAliasOrg -d "$FORCE_APP_PATH" -c --dry-run -w 30 > $deploy_output 2>&1
-      # fail by default
-      EXIT_CODE=1
-      if grep -iq "Status: Succeeded" deploy_output$counter.txt; then
-        # success exit code
-        echo "Deployment failed due to below reason:"
-        EXIT_CODE=0
-      fi
-      cat $deploy_output
-      exit $EXIT_CODE
-      #end region Deploy only when successful
+      echo "Validation successful in $targetAliasOrg"
+      cat $validation_output
+      exit 0
     else
-      echo "Error: Test failed in $targetAliasOrg due to"
-      cat $test_output
+      echo "Error: Validation failed in $targetAliasOrg due to:"
+      cat $validation_output
+      # Add more specific error messages
+      if grep -iq "This test is already in the execution queue." $validation_output; then
+        echo "Tests are already running in this org, trying next org..."
+        return 1
+      elif grep -iq "Status: Failed" $validation_output; then
+        echo "Deployment validation failed, check the output above for details"
+        exit 1
+      else
+        echo "Unknown error occurred during validation"
+        exit 1
+      fi
     fi
 }
+
 if [ $# -lt 7 ]; then
   echo "Insufficient arguments provided. Please pass at least 7 arguments."
 else
@@ -89,19 +85,21 @@ counter=2
 # Script starts here
 while true; do
   echo "______________________________________________________________________________________________"
-  echo "counter -> $counter"
-  # Check if the output file contains the specific string and counter is within the limit
+  echo "Attempting validation in organization #$counter"
+  
+  # Check if we've exceeded our retry limit
   if [[ $counter -le 4 ]]; then
-    if grep -iq "This test is already in the execution queue." test_output$((counter - 1)).txt; then
-      # Call the function to authenticate and run tests with the current counter
-      authenticate_and_run_tests "$counter"
-      # Increment the counter
+    # Only proceed to next org if previous had tests in queue
+    if [[ $counter -eq 2 ]] || grep -iq "This test is already in the execution queue." validation_output$((counter - 1)).txt; then
+      # Call the function to authenticate and validate with the current counter
+      authenticate_and_validate "$counter"
+      # Increment the counter regardless of outcome
       ((counter++))
     else
       exit 1
     fi
   else
-    echo "Error: All Validation org are busy. Please initiate pipeline after completion of any In Progress pipelines"
+    echo "Error: All validation orgs are busy. Please initiate pipeline after completion of any in-progress pipelines"
     exit 1
   fi
 done

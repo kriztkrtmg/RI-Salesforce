@@ -25,8 +25,8 @@ pipelines:
                     - base64 -d <<< $SERVER_KEY > server.key
                     # JWT Authentication to Val org
                     - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_VAL --jwt-key-file server.key --username $USERNAME_VAL --alias PR
-                    # Run Unit test in Val org and skip without failing the pipeline
-                    - command_output=$(sf apex run test -c -l RunLocalTests --target-org PR -r human -w 60 -y 2>&1) || true
+                    # Validate deployment in Val org (with tests)
+                    - command_output=$(sf project deploy validate -d "force-app/main" --target-org PR -l RunLocalTests -w 30 2>&1) || true
                     - echo "$command_output" > test_output1.txt
                     - | 
                       if grep -iq "This test is already in the execution queue." test_output1.txt; then
@@ -35,14 +35,12 @@ pipelines:
                         #Pass other val org here. 
                         ./validatePullRequest.sh $SERVER_KEY $CONSUMERKEY_VAL2 $USERNAME_VAL2 $CONSUMERKEY_VAL3 $USERNAME_VAL3 $CONSUMERKEY_VAL4 $USERNAME_VAL4
                       else
-                        if grep -iq "Outcome              Failed" test_output1.txt; then
+                        if grep -iq "Status: Failed" test_output1.txt; then
                             echo "Validation Failed in Org with userName $USERNAME_VAL with failed reason"
                             cat test_output1.txt
                             exit 1
                         else
                             cat test_output1.txt
-                            # Validate changes in Val org
-                            sf project deploy start --target-org PR -d "force-app/main" -c --dry-run -w 30
                         fi
                       fi
                     
@@ -56,8 +54,8 @@ pipelines:
                       - base64 -d <<< $SERVER_KEY > server.key
                       # JWT Authentication to Dev org
                       - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_DEV --jwt-key-file server.key --username $USERNAME_DEV --alias DEVORG
-                      # Deploy changes in Dev org
-                      - sf project deploy start --target-org DEVORG -d "force-app/main" -c -w 30
+                      # Deploy changes to Dev org with tests
+                      - sf project deploy start --target-org DEVORG -d "force-app/main" -l RunLocalTests -w 30
         qa:
             - step:
                   name: Code Quality - PMD Check
@@ -77,11 +75,8 @@ pipelines:
                       - base64 -d <<< $SERVER_KEY > server.key
                       # JWT Authentication to QA Environment
                       - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA --jwt-key-file server.key --username $USERNAME_QA --alias QA
-                      # Disable 
-                      # Run Unit test QA org
-                      - sf apex run test -c -l RunLocalTests --target-org QA -r human -w 60 -y
-                      # Deploy changes in QA org
-                      - sf project deploy start --target-org QA -d "force-app/main" -w 30
+                      # Deploy changes to QA org with tests
+                      - sf project deploy start --target-org QA -d "force-app/main" -l RunLocalTests -w 30
         uat:
             - step:
                   name: Code Quality - PMD Check
@@ -101,10 +96,8 @@ pipelines:
                       - base64 -d <<< $SERVER_KEY > server.key
                       # JWT Authentication to UAT Environment
                       - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_UAT --jwt-key-file server.key --username $USERNAME_UAT --alias UAT
-                      # Run Unit test UAT org
-                      - sf apex run test -c -l RunLocalTests --target-org UAT -r human -w 60 -y
-                      # Deploy changes in UAT org
-                      - sf project deploy start --target-org UAT -d "force-app/main" -c -w 30
+                      # Deploy changes to UAT org with tests
+                      - sf project deploy start --target-org UAT -d "force-app/main" -l RunLocalTests -w 30
                       
         master:
             - step:
@@ -125,16 +118,5 @@ pipelines:
                       - base64 -d <<< $SERVER_KEY > server.key
                       # JWT Authentication to Production Environment
                       - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_PROD --jwt-key-file server.key --username $USERNAME_PROD --alias PROD
-                      # Deploy changes in Prod org
-                      - sf start deploy project -o PROD -d "force-app/main"
-
-        run-unit-test:
-            - step:
-                  name: Run Tests
-                  script:
-                      # Extract server key
-                      - base64 -d <<< $SERVER_KEY > server.key
-                      # JWT Authentication to Production Environment
-                      - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_DEV --jwt-key-file server.key --username $USERNAME_DEV --alias PROD
-                      # Run Unit Test
-                      - sf apex run test -c -l RunLocalTests --target-org PROD -r human -w 60 -y
+                      # Deploy changes in Prod org (Production runs tests by default)
+                      - sf project deploy start --target-org PROD -d "force-app/main" -w 45
