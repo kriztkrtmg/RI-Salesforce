@@ -46,7 +46,7 @@ log() {
   local msg="$1"
   local timestamp
   timestamp=$(date "+%Y-%m-%d %H:%M:%S")
-  echo -e "${BLUE}${BOLD}[$timestamp]${NC} $msg"
+  echo "${BLUE}${BOLD}[$timestamp]${NC} $msg"
 }
 
 # Logs an error message with timestamp
@@ -54,7 +54,7 @@ log_error() {
   local msg="ERROR: $1"
   local timestamp
   timestamp=$(date "+%Y-%m-%d %H:%M:%S")
-  echo -e "${RED}${BOLD}[$timestamp]${NC} $msg"
+  echo "${RED}${BOLD}[$timestamp]${NC} $msg"
 }
 
 # Logs an error and exits
