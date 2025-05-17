@@ -1,5 +1,6 @@
 #!/bin/bash
 set -e
+trap cleanup EXIT
 
 # ============================
 # SCRIPT METADATA
@@ -40,48 +41,63 @@ YELLOW="\033[1;33m"
 # ============================
 # LOGGING & CLEANUP UTILITIES
 # ============================
-
-# Logs an info message with timestamp
-log() {
-  local msg="$1"
-  local timestamp
-  timestamp=$(date "+%Y-%m-%d %H:%M:%S")
-  echo "${BLUE}${BOLD}[$timestamp]${NC} $msg"
+# Logs a message with a given level and color
+log_message() {
+    local level="$1"
+    local color="$2"
+    local msg="$3"
+    local timestamp
+    timestamp=$(date "+%Y-%m-%d %H:%M:%S")
+    echo -e "${color}${BOLD}[$timestamp] - [$level] - $msg"
 }
 
-# Logs an error message with timestamp
+# Logs an info message
+log_info() {
+    log_message "INFO" "$BLUE" "$1"
+}
+
+# Logs a success message
+log_success() {
+    log_message "SUCCESS" "$GREEN" "$1"
+}
+
+# Logs a warning message
+log_warning() {
+    log_message "WARNING" "$YELLOW" "$1"
+}
+
+# Logs an error message
 log_error() {
-  local msg="ERROR: $1"
-  local timestamp
-  timestamp=$(date "+%Y-%m-%d %H:%M:%S")
-  echo "${RED}${BOLD}[$timestamp]${NC} $msg"
+    log_message "ERROR" "$RED" "$1"
 }
 
 # Logs an error and exits
 handle_error() {
-  log_error "$1"
-  exit 1
+    log_error "$1"
+    exit 1
 }
 
 # Cleanup temp files on script exit (successful or error)
-trap 'rm -f server.key "$auth_output" "$deploy_output"' EXIT
+cleanup() {
+    rm -f server.key "$auth_output" "$deploy_output" "$test_result"
+}
 
 # ============================
 # INITIAL SETUP
 # ============================
 
 setup() {
-  log "Starting validation process..."
+    log_info "Starting validation process..."
 
-  # Validate minimum number of arguments (1 + 4 orgs * 2 each = 9 total)
-  if [ $# -lt 9 ]; then
-    handle_error "Insufficient arguments provided. Expected at least 9 arguments."
-  fi
+    # Validate minimum number of arguments (1 + 4 orgs * 2 each = 9 total)
+    if [ $# -lt 9 ]; then
+        handle_error "Insufficient arguments provided. Expected at least 9 arguments."
+    fi
 
-  # Create temporary files for capturing command output
-  auth_output="auth_output.txt"
-  deploy_output="deploy_output.txt"
-  touch "$auth_output" "$deploy_output"
+    # Create temporary files for capturing command output
+    auth_output="auth_output.txt"
+    deploy_output="deploy_output.txt"
+    touch "$auth_output" "$deploy_output"
 }
 
 # ============================
@@ -89,13 +105,13 @@ setup() {
 # ============================
 # Prints a clean summary of the test execution when passed:
 print_summary() {
-  local summary="$1"
+    local summary="$1"
 
-  echo "=================="
-  echo "${GREEN}${BOLD} ✅ TEST SUMMARY ${NC}"
-  echo "=================="
+    echo "=================="
+    echo "${GREEN}${BOLD} ✅ TEST SUMMARY ${NC}"
+    echo "=================="
 
-  jq -r '
+    jq -r '
     {
         "🟢 Outcome": .outcome,
         "🧪 Tests Ran": .testsRan,
@@ -108,26 +124,26 @@ print_summary() {
     | [.key, .value]
     | @tsv
   ' <<<"$summary" | while IFS=$'\t' read -r key value; do
-    printf "${YELLOW}${BOLD}%-28s${NC} %s\n" "$key:" "$value"
-  done
+        printf "${YELLOW}${BOLD}%-28s${NC} %s\n" "$key:" "$value"
+    done
 }
 
 # Prints a clean summary of the test execution when failed:
 print_failures() {
-  local test_result="$1"
-  local alias="$2"
+    local test_result="$1"
+    local alias="$2"
 
-  local total_tests failed_tests
+    local total_tests failed_tests
 
-  total_tests=$(jq '.result.tests | length' "$test_result")
-  failed_tests=$(jq '[.result.tests[] | select(.Outcome == "Fail")] | length' "$test_result")
+    total_tests=$(jq '.result.tests | length' "$test_result")
+    failed_tests=$(jq '[.result.tests[] | select(.Outcome == "Fail")] | length' "$test_result")
 
-  echo "${RED}${BOLD}⚠️ TEST FAILURES in org: $alias${NC}"
-  echo "${YELLOW}────────────────────────────────────────────${NC}"
-  echo "${YELLOW}${BOLD}Failure Summary:${NC} ${RED}${failed_tests}${NC} out of ${BOLD}${total_tests}${NC} tests failed"
-  echo "${YELLOW}────────────────────────────────────────────${NC}"
+    echo "${RED}${BOLD}⚠️ TEST FAILURES in org: $alias${NC}"
+    echo "${YELLOW}────────────────────────────────────────────${NC}"
+    echo "${YELLOW}${BOLD}Failure Summary:${NC} ${RED}${failed_tests}${NC} out of ${BOLD}${total_tests}${NC} tests failed"
+    echo "${YELLOW}────────────────────────────────────────────${NC}"
 
-  jq -r '
+    jq -r '
     .result.tests[]
     | select(.Outcome == "Fail")
     | "🧪 Test Method: \(.MethodName)\n📘 Class: \(.ApexClass.Name)\n💬 Message: \(.Message | gsub("\\n"; " "))\n📄 Stack Trace: \(.StackTrace | gsub("\\n"; " "))\n---"
@@ -147,37 +163,37 @@ print_failures() {
 
 # Returns true if tests are already queued or processing
 is_test_queue_busy() {
-  local alias="$1"
+    local alias="$1"
 
-  local queued_count
-  queued_count=$(sf data query \
-    --query "SELECT COUNT() FROM ApexTestQueueItem WHERE Status IN ('Queued', 'Processing')" \
-    --target-org "$alias" --json | jq -r '.result.totalSize' || echo 0)
+    local queued_count
+    queued_count=$(sf data query \
+        --query "SELECT COUNT() FROM ApexTestQueueItem WHERE Status IN ('Queued', 'Processing')" \
+        --target-org "$alias" --json | jq -r '.result.totalSize' || echo 0)
 
-  if [ "$queued_count" -gt 0 ]; then
-    log "Test(s) already queued or processing in $alias. Skipping..."
-    return 0
-  else
-    return 1
-  fi
+    if [ "$queued_count" -gt 0 ]; then
+        log_warning "Test(s) already queued or processing in $alias. Skipping..."
+        return 0
+    else
+        return 1
+    fi
 }
 
 # Returns true if a deployment is already queued or in progress
 is_deployment_in_progress() {
-  local alias="$1"
+    local alias="$1"
 
-  log "Checking for ongoing deployments in $alias..."
-  local ongoing_deployments
-  ongoing_deployments=$(sf data query \
-    --query "SELECT Id FROM MetadataDeployJob WHERE State IN ('Queued', 'InProgress')" \
-    --target-org "$alias" --json | jq '.result.records | length' || echo 0)
+    log_info "Checking for ongoing deployments in $alias..."
+    local ongoing_deployments
+    ongoing_deployments=$(sf data query \
+        --query "SELECT Id FROM MetadataDeployJob WHERE State IN ('Queued', 'InProgress')" \
+        --target-org "$alias" --json | jq '.result.records | length' || echo 0)
 
-  if [ "$ongoing_deployments" -gt 0 ]; then
-    log "Deployment(s) already in progress in $alias. Skipping..."
-    return 0
-  else
-    return 1
-  fi
+    if [ "$ongoing_deployments" -gt 0 ]; then
+        log_warning "Deployment(s) already in progress in $alias. Skipping..."
+        return 0
+    else
+        return 1
+    fi
 }
 
 # ============================
@@ -186,68 +202,68 @@ is_deployment_in_progress() {
 
 # Tries validation (auth + deploy + test) on one org
 try_validation_org() {
-  local org_number=$1
-  local server_key=$2
-  local consumer_key=$3
-  local username=$4
-  local alias="VAL${org_number}"
+    local org_number=$1
+    local server_key=$2
+    local consumer_key=$3
+    local username=$4
+    local alias="VAL${org_number}"
 
-  log "Attempting validation with org #${org_number} (${username})"
+    log_info "Attempting validation with org #${org_number} (${username})"
 
-  # Decode server key
-  base64 -d <<<"$server_key" >server.key
+    # Decode server key
+    base64 -d <<<"$server_key" >server.key
 
-  # Authenticate using JWT
-  log "Authenticating to $alias..."
-  if ! sf org login jwt \
-    --client-id "$consumer_key" \
-    --jwt-key-file "server.key" \
-    --username "$username" \
-    --alias "$alias" &>"$auth_output"; then
+    # Authenticate using JWT
+    log_info "Authenticating to $alias..."
+    if ! sf org login jwt \
+        --client-id "$consumer_key" \
+        --jwt-key-file "server.key" \
+        --username "$username" \
+        --alias "$alias" &>"$auth_output"; then
 
-    log_error "Authentication failed for $alias"
-    cat "$auth_output"
-    return 1
-  fi
-
-  log "Authentication successful for $alias"
-
-  # Skip if test queue or deployment is busy
-  is_test_queue_busy "$alias" && return 1
-  is_deployment_in_progress "$alias" && return 1
-
-  # Deployment (dry-run disabled to simulate full validation)
-  log "Starting deployment to $alias..."
-  command_output=$(sf project deploy start --target-org "$alias" -d "$FORCE_APP_PATH" -c -w 30 --concise 2>&1) || true
-  echo "$command_output" >"$deploy_output"
-
-  # Check for deployment success
-  if grep -iq "Status: Succeeded" "$deploy_output"; then
-    log "Deployment succeeded in $alias"
-    cat "$deploy_output"
-    log "======================================="
-
-    # Run tests after successful deploy
-    log "Running tests in $alias..."
-    command_output=$(sf apex run test -c -l RunLocalTests --target-org "$alias" --json -w 60 -y 2>&1) || true
-
-    # === Parse top-level summary from JSON ===
-    summary=$(jq -r '.result.summary' "$command_output")
-    outcome=$(jq -r '.result.summary.outcome' "$command_output")
-
-    if [ "$outcome" == "Passed" ]; then
-      print_summary "$summary"
-      exit 0
-    else
-      print_failures "$command_output" "$alias"
-      exit 1
+        log_error "Authentication failed for $alias"
+        cat "$auth_output"
+        return 1
     fi
 
-  else
-    # Deployment failed
-    cat "$deploy_output"
-    handle_error "Deployment unsuccessful in $alias"
-  fi
+    log_success "Authentication successful for $alias"
+
+    # Skip if test queue or deployment is busy
+    is_test_queue_busy "$alias" && return 1
+    is_deployment_in_progress "$alias" && return 1
+
+    # Deployment (dry-run disabled to simulate full validation)
+    log_info "Starting deployment to $alias..."
+    command_output=$(sf project deploy start --target-org "$alias" -d "$FORCE_APP_PATH" -c -w 30 --concise 2>&1) || true
+    echo "$command_output" >"$deploy_output"
+
+    # Check for deployment success
+    if grep -iq "Status: Succeeded" "$deploy_output"; then
+        log_success "Deployment succeeded in $alias"
+        cat "$deploy_output"
+        log_info "======================================="
+
+        # Run tests after successful deploy
+        log_info "Running tests in $alias..."
+        command_output=$(sf apex run test -c -l RunLocalTests --target-org "$alias" --json -w 60 -y 2>&1) || true
+
+        # Parse top-level summary from JSON
+        summary=$(jq -r '.result.summary' "$command_output")
+        outcome=$(jq -r '.result.summary.outcome' "$command_output")
+
+        if [ "$outcome" == "Passed" ]; then
+            print_summary "$summary"
+            exit 0
+        else
+            print_failures "$command_output" "$alias"
+            exit 1
+        fi
+
+    else
+        # Deployment failed
+        cat "$deploy_output"
+        handle_error "Deployment unsuccessful in $alias"
+    fi
 }
 
 # ============================
@@ -255,37 +271,37 @@ try_validation_org() {
 # ============================
 
 main() {
-  setup "$@"
+    setup "$@"
 
-  local SERVER_KEY="$1"
+    local SERVER_KEY="$1"
 
-  # Map orgs: (org_number, consumer_key, username)
-  ORGS=(
-    # org_number consumer_key username
-    "1 $2 $3" # VAL1
-    "2 $4 $5" # VAL2
-    "3 $6 $7" # VAL3
-    "4 $8 $9" # VAL4
-  )
+    # Map orgs: (org_number, consumer_key, username)
+    ORGS=(
+        # org_number consumer_key username
+        "1 $2 $3" # VAL1
+        "2 $4 $5" # VAL2
+        "3 $6 $7" # VAL3
+        "4 $8 $9" # VAL4
+    )
 
-  # Attempt validation for each org in order
-  for org_config in "${ORGS[@]}"; do
-    read -r org_number consumer_key username <<<"$org_config"
+    # Attempt validation for each org in order
+    for org_config in "${ORGS[@]}"; do
+        read -r org_number consumer_key username <<<"$org_config"
 
-    log "======================================="
-    log "Trying validation org #${org_number}"
-    log "======================================="
+        log_info "======================================="
+        log_info "Trying validation org #${org_number}"
+        log_info "======================================="
 
-    if try_validation_org "$org_number" "$SERVER_KEY" "$consumer_key" "$username"; then
-      log "Validation succeeded with org #${org_number}"
-      exit 0
-    else
-      log "Validation failed or skipped for org #${org_number}, trying next..."
-    fi
-  done
+        if try_validation_org "$org_number" "$SERVER_KEY" "$consumer_key" "$username"; then
+            log_success "Validation succeeded with org #${org_number}"
+            exit 0
+        else
+            log_warning "Validation failed or skipped for org #${org_number}, trying next..."
+        fi
+    done
 
-  # All orgs failed or were busy
-  handle_error "All validation orgs are busy, failed, or unavailable. Please retry later."
+    # All orgs failed or were busy
+    handle_error "All validation orgs are busy, failed, or unavailable. Please retry later."
 }
 
 # Start the main function with all CLI args
