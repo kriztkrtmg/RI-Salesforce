@@ -5,7 +5,6 @@ definitions:
     steps:
         - step: &pmd-check
               name: Code Quality - PMD Check
-              deployment: Validation
               script:
                   - export PMD_VERSION=6.36.0
                   - wget https://github.com/pmd/pmd/releases/download/pmd_releases%2F${PMD_VERSION}/pmd-bin-${PMD_VERSION}.zip
@@ -32,9 +31,6 @@ pipelines:
                   script:
                       # Ensure the script is executable
                       - chmod +x validatePullRequest.sh
-                      # Extract server key
-                      - base64 -d <<< $SERVER_KEY > server.key
-                      - chmod 600 server.key
 
                       # Run validation script with all credentials for fallback
                       - |
@@ -56,10 +52,8 @@ pipelines:
                       - base64 -d <<< $SERVER_KEY > server.key
                       # JWT Authentication to Dev org
                       - sf org login jwt --client-id $CONSUMERKEY_DEV --jwt-key-file server.key --username $USERNAME_DEV --alias DEVORG
-                      # Deploy changes in Dev org
-                      - sf project deploy start --target-org DEVORG -d "force-app/main" -c --concise -w 30
-                      # Run Unit Tests in Dev org
-                      - sf apex run test -c -l RunLocalTests --target-org DEVORG -r human --concise -w 60 -y
+                      # Deploy changes in Dev org and run unit tests
+                      - sf project deploy start --target-org DEVORG -d "force-app/main" --test-level RunLocalTests -c --concise -w 60
         qa:
             - step: *pmd-check
             - step:
@@ -71,10 +65,8 @@ pipelines:
                       - base64 -d <<< $SERVER_KEY > server.key
                       # JWT Authentication to QA Environment
                       - sf org login jwt --client-id $CONSUMERKEY_QA --jwt-key-file server.key --username $USERNAME_QA --alias QA
-                      # Deploy changes in QA org
-                      - sf project deploy start --target-org QA -d "force-app/main" -c --concise -w 30
-                      # Run Unit tests in QA org
-                      - sf apex run test -c -l RunLocalTests --target-org QA -r human --concise -w 60 -y
+                      # Deploy changes in QA org and run unit tests
+                      - sf project deploy start --target-org QA -d "force-app/main" --test-level RunLocalTests -c --concise -w 60
         uat:
             - step: *pmd-check
             - step:
@@ -86,10 +78,8 @@ pipelines:
                       - base64 -d <<< $SERVER_KEY > server.key
                       # JWT Authentication to UAT Environment
                       - sf org login jwt --client-id $CONSUMERKEY_UAT --jwt-key-file server.key --username $USERNAME_UAT --alias UAT
-                      # Deploy changes in UAT org
-                      - sf project deploy start --target-org UAT -d "force-app/main" -c --concise -w 30
-                      # Run Unit tests in UAT org
-                      - sf apex run test -c -l RunLocalTests --target-org UAT -r human --concise -w 60 -y
+                      # Deploy changes in UAT org and run unit tests
+                      - sf project deploy start --target-org UAT -d "force-app/main" --test-level RunLocalTests -c --concise -w 60
 
         master:
             - step: *pmd-check
@@ -103,4 +93,4 @@ pipelines:
                       # JWT Authentication to Production Environment
                       - sf org login jwt --client-id $CONSUMERKEY_PROD --jwt-key-file server.key --username $USERNAME_PROD --alias PROD
                       # Deploy changes in Prod org
-                      - sf project deploy start --target-org PROD -d "force-app/main" -c -w 30
+                      - sf project deploy start --target-org PROD -d "force-app/main" -c -w 60
