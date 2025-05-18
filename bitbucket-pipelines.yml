@@ -27,7 +27,6 @@ pipelines:
             - step: *pmd-check
             - step:
                   name: Validate Pull Request
-                  deployment: Validation
                   script:
                     # Ensure the script is executable
                     - chmod +x validatePullRequest.sh
