@@ -16,7 +16,7 @@ public with sharing class RI_TruckingOpportunity {
 
 	public class RI_TruckCoverage {
 		public Decimal motorTruckCargoLimit, trailerInterchangeLimit, nonOwnedTrailerLimit;
-		public String commoditiesHauled, radiusOfOperation;
-		public Boolean generalLiabilityCoverage;
+		public String commoditiesHauled, radiusOfOperation, combinedSingleLimit;
+		public Decimal generalLiabilityCoverage;
 	}
 }

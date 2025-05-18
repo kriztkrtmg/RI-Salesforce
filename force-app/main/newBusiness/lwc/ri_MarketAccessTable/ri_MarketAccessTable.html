@@ -6,6 +6,14 @@
   @last modified by  : Sumee
 -->
 <template>
+	<template if:true={isLoading}>
+        <div class="loading-overlay">
+          <c-loading-status
+            is-loading={isLoading}
+			message={loadingMessage}
+          ></c-loading-status>
+        </div>
+    </template>
 	<!-- Header with toggle and availability text -->
 	<template if:true={showHeaderInfo}>
 		<div class="carrier-available-info">
@@ -27,7 +35,19 @@
 			data={carrierData}
 			columns={columns}
 			hide-checkbox-column="true"
+			onsetrequest={handleSetRequestControl}
 		>
 		</c-ri-_-market-access-carrier-table>
 	</div>
+	<!-- openSetRequest will be true when any 'Request Now' is clicked in carrier table's Appointment Status column-->
+    <template if:true={openSetRequest}>
+        <c-carrier-appointment-request
+            onsetloading={handleSetLoading}
+            onclosemodal={handleCloseModal}
+            onsaverequest={handleSaveRequest}
+            account-id={carrierAccountId}
+            policy-type={policyType}
+            quoting-state={riskState}>
+        </c-carrier-appointment-request>
+    </template>
 </template>

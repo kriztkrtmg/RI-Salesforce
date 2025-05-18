@@ -1,5 +1,7 @@
 import { LightningElement, api, track, wire } from "lwc";
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getAvailableCarriers from "@salesforce/apex/RI_FilteredCarrierLibraryController.getAvailableCarriers";
+import getCarrierAppointmentRequests from "@salesforce/apex/RI_RNQ_Controller.getCarrierAppointmentRequests";
 import { getRecord } from "lightning/uiRecordApi";
 
 const POLICY_FIELDS = [
@@ -14,6 +16,20 @@ const COLUMNS = [
 		fieldName: "carrierName",
 		cellAttributes: {
 			style: "background-color: #FFFFFF"
+		},
+		hideDefaultActions: true
+	},
+	{
+		label: 'Appointment Status',
+		fieldName: 'appointmentAction',
+		type: 'appointmentActionButton',
+		typeAttributes: {
+			action: { fieldName: 'setRequest'},
+			accountId : { fieldName : 'carrierId'},
+			recordStatus : { fieldName : 'appointmentStatus'}
+		},
+		cellAttributes: {
+			style: "background-color: #FFFFFF",
 		},
 		hideDefaultActions: true
 	},
@@ -78,6 +94,9 @@ export default class Ri_MarketAccessTable extends LightningElement {
 	policyDepartment;
 	riskState;
 	policyType;
+	openSetRequest = false;
+	isLoading = false;
+	@track carrierAccountId;
 
 	@wire(getRecord, { recordId: "$recordId", fields: POLICY_FIELDS })
 	wiredPolicyRecord({ error, data }) {
@@ -110,12 +129,70 @@ export default class Ri_MarketAccessTable extends LightningElement {
 						raterStyle
 					};
 				});
-				this.showHeaderInfo = this.carrierData.length > 0;
+				if (this.carrierData.length > 0) {
+					this.loadCarrierAppointmentRequests();
+				}
 			})
 			.catch((error) => {
 				console.error("Error loading carrier attributes : ", error);
 			});
 	}
+
+	loadCarrierAppointmentRequests(){
+        this.isLoading = true;
+        getCarrierAppointmentRequests({
+            carrierAccountIds: this.carrierData.map(carrier => carrier.carrierId),
+            policyType: this.policyType,
+            quotingState: this.riskState
+        })
+        .then(result => {
+            // Create a map of carrierAccountId to appointment info for easier lookup
+            const appointmentMap = new Map();
+            result.forEach(appointment => {
+                appointmentMap.set(appointment.carrierAccountId, appointment);
+            });
+
+            // Update carrierData with appointment information
+            this.carrierData = this.carrierData.map(carrier => {
+                const appointmentInfo = appointmentMap.get(carrier.carrierId);
+                if (appointmentInfo) {
+                    return {
+                        ...carrier,
+                        appointmentStatus: appointmentInfo.appointmentStatus,
+                        setRequest: appointmentInfo.setRequest
+                    };
+                }
+                return carrier;
+            });
+			this.showHeaderInfo = this.carrierData.length > 0;
+        })
+        .catch(error => {
+            console.error('Error loading carrier requests:', error);
+        })
+        .finally(() => {
+            this.isLoading = false;
+        });
+    }
+
+	handleSetRequestControl(event){
+        this.openSetRequest = true;
+        this.carrierAccountId = event.detail.accountId;
+    }
+
+	handleSaveRequest(){
+        this.showToast('Success', 'Request has been successfully created.', 'success');
+        this.loadCarrierAppointmentRequests();
+    }
+
+	handleSetLoading(){
+        this.openSetRequest = false;
+        this.isLoading = true;
+		this.loadingMessage = 'Requesting appointment...';
+    }
+
+	handleCloseModal(){
+        this.openSetRequest = false;
+    }
 
 	handleToggleIcon() {
 		this.showCarriers = !this.showCarriers;
@@ -128,4 +205,12 @@ export default class Ri_MarketAccessTable extends LightningElement {
 	get toggleIconClass() {
 		return this.showCarriers ? "utility:up" : "utility:down";
 	}
+	
+	showToast(title, message, variant){
+        this.dispatchEvent(new ShowToastEvent({
+            title: title,
+            message: message,
+            variant: variant
+        }));
+    }
 }

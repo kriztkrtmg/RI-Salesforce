@@ -1,9 +1,9 @@
 /**
  * @description       :
  * @author            : Binod M
- * @last modified by  : Sumee
+ * @last modified by  : Sankalpa KC
  * @group             :
- * @last modified on  : 05-13-2025
+ * @last modified on  : 05-15-2025
  **/
 
 // Generic Utils class for shared Utility Methods
@@ -321,5 +321,13 @@ public with sharing class RI_Utils {
 			result.put(fieldApiName, valueToLabel);
 		}
 		return result;
+	}
+
+	/**
+	 * @description Retrieves the name of the current user's profile
+	 * @return String The name of the current user's profile
+	 */
+	public static String getUserProfileName() {
+		return [SELECT Name FROM Profile WHERE Id = :UserInfo.getProfileId()].Name;
 	}
 }
