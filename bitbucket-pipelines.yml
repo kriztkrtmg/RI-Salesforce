@@ -47,15 +47,11 @@ pipelines:
                   artifacts:
                       - manifest/changed-components.xml
             - step:
-                  name: Cleanup Old Flow Versions
+                  name: Validate PR
                   script:
+                      - echo "📦 Installing required tools..."
                       - apt-get update
                       - apt-get install -y jq libxml2-utils
-                      - chmod +x ./cleanup-old-flows.sh
-                      - ./cleanup-old-flows.sh
-            - step:
-                  name: Validate Pull Request
-                  script:
                       - chmod +x ./validatePullRequest.sh
                       - *extract-server-key
                       - ./validatePullRequest.sh $SERVER_KEY $CONSUMERKEY_VAL $USERNAME_VAL $CONSUMERKEY_VAL2 $USERNAME_VAL2 $CONSUMERKEY_VAL3 $USERNAME_VAL3 $CONSUMERKEY_VAL4 $USERNAME_VAL4
@@ -80,21 +76,23 @@ pipelines:
                   artifacts:
                       - manifest/changed-components.xml
             - step:
-                  name: Cleanup Old Flow Versions
-                  script:
-                      - apt-get update
-                      - apt-get install -y jq libxml2-utils
-                      - chmod +x ./cleanup-old-flows.sh
-                      - ./cleanup-old-flows.sh
-            - step:
                   name: Deploy Develop to Dev
                   deployment: Develop
                   script:
                       # Extract server key
                       - *extract-server-key
+                      # Install required tools
+                      - echo "📦 Installing required tools..."
+                      - apt-get update
+                      - apt-get install -y jq libxml2-utils
                       # JWT Authentication to QA Environment
+                      - echo "🔑 Authenticating to Dev org..."
                       - sf org login jwt --client-id $CONSUMERKEY_DEV --jwt-key-file server.key --username $USERNAME_DEV --alias DEVORG
+                      # Cleanup old flow versions
+                      - chmod +x ./cleanup-old-flows.sh
+                      - ./cleanup-old-flows.sh
                       # Deploy only changed components to Dev org with tests
+                      - echo "⚙️ Deploying changes to Dev org..."
                       - |
                         if [ -f ./manifest/changed-components.xml ]; then
                           sf project deploy start --target-org DEVORG --manifest ./manifest/changed-components.xml -l RunLocalTests -w 60
@@ -121,22 +119,24 @@ pipelines:
                   artifacts:
                       - manifest/changed-components.xml
             - step:
-                  name: Cleanup Old Flow Versions
-                  script:
-                      - apt-get update
-                      - apt-get install -y jq libxml2-utils
-                      - chmod +x ./cleanup-old-flows.sh
-                      - ./cleanup-old-flows.sh
-            - step:
                   name: Deploy to QA
                   deployment: QA
                   trigger: manual
                   script:
                       # Extract server key
                       - *extract-server-key
+                      # Install required tools
+                      - echo "📦 Installing required tools..."
+                      - apt-get update
+                      - apt-get install -y jq libxml2-utils
                       # JWT Authentication to QA Environment
+                      - echo "🔑 Authenticating to QA org..."
                       - sf org login jwt --client-id $CONSUMERKEY_QA --jwt-key-file server.key --username $USERNAME_QA --alias QA
+                      # Cleanup old flow versions
+                      - chmod +x ./cleanup-old-flows.sh
+                      - ./cleanup-old-flows.sh
                       # Deploy only changed components to QA org with tests
+                      - echo "⚙️ Deploying changes to QA org..."
                       - |
                         if [ -f ./manifest/changed-components.xml ]; then
                           sf project deploy start --target-org QA --manifest ./manifest/changed-components.xml -l RunLocalTests -w 60
@@ -163,22 +163,24 @@ pipelines:
                   artifacts:
                       - manifest/changed-components.xml
             - step:
-                  name: Cleanup Old Flow Versions
-                  script:
-                      - apt-get update
-                      - apt-get install -y jq libxml2-utils
-                      - chmod +x ./cleanup-old-flows.sh
-                      - ./cleanup-old-flows.sh
-            - step:
                   name: Deploy to UAT
                   deployment: UAT
                   trigger: manual
                   script:
                       # Extract server key
                       - *extract-server-key
+                      # Install required tools
+                      - echo "📦 Installing required tools..."
+                      - apt-get update
+                      - apt-get install -y jq libxml2-utils
                       # JWT Authentication to UAT Environment
+                      - echo "🔑 Authenticating to UAT org..."
                       - sf org login jwt --client-id $CONSUMERKEY_UAT --jwt-key-file server.key --username $USERNAME_UAT --alias UAT
+                      # Cleanup old flow versions
+                      - chmod +x ./cleanup-old-flows.sh
+                      - ./cleanup-old-flows.sh
                       # Deploy only changed components to UAT org with tests
+                      - echo "⚙️ Deploying changes to UAT org..."
                       - |
                         if [ -f ./manifest/changed-components.xml ]; then
                           sf project deploy start --target-org UAT --manifest ./manifest/changed-components.xml -l RunLocalTests -w 60
@@ -212,8 +214,10 @@ pipelines:
                       # Extract server key
                       - *extract-server-key
                       # JWT Authentication to Production Environment
+                      - echo "🔑 Authenticating to Production org..."
                       - sf org login jwt --client-id $CONSUMERKEY_PROD --jwt-key-file server.key --username $USERNAME_PROD --alias PROD
                       # Deploy only changed components to Prod org
+                      - echo "⚙️ Deploying changes to Production org..."
                       - |
                         if [ -f ./manifest/changed-components.xml ]; then
                           sf project deploy start --target-org PROD --manifest ./manifest/changed-components.xml -w 60
