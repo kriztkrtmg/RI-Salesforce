@@ -39,6 +39,15 @@ CYAN="\033[0;36m"
 YELLOW="\033[1;33m"
 
 # ============================
+# TEMP FILES SETUP
+# ============================
+# Create secure temp files using mktemp
+SERVER_KEY_FILE=$(mktemp)
+AUTH_OUTPUT=$(mktemp)
+DEPLOY_OUTPUT=$(mktemp)
+TEST_RESULT=$(mktemp)
+
+# ============================
 # LOGGING & CLEANUP UTILITIES
 # ============================
 # Logs a message with a given level and color
@@ -48,7 +57,7 @@ log_message() {
     local msg="$3"
     local timestamp
     timestamp=$(date "+%Y-%m-%d %H:%M:%S")
-    echo -e "${color}${BOLD}[$timestamp] - [$level] - $msg"
+    echo -e "${color}${BOLD}[$timestamp] - [$level] - $msg${NC}"
 }
 
 # Logs an info message
@@ -80,7 +89,7 @@ handle_error() {
 # Cleanup temp files on script exit (successful or error)
 cleanup() {
     log_info "Cleaning up temporary files..."
-    rm -f server.key "$auth_output" "$deploy_output" "$test_result"
+    rm -f "$SERVER_KEY_FILE" "$AUTH_OUTPUT" "$DEPLOY_OUTPUT" "$TEST_RESULT"
     log_info "Completed cleanup... Pipeline Completed!!"
 }
 
@@ -95,11 +104,6 @@ setup() {
     if [ $# -lt 9 ]; then
         handle_error "Insufficient arguments provided. Expected at least 9 arguments."
     fi
-
-    # Create temporary files for capturing command output
-    auth_output="auth_output.txt"
-    deploy_output="deploy_output.txt"
-    touch "$auth_output" "$deploy_output"
 }
 
 # ============================
@@ -110,7 +114,7 @@ print_summary() {
     local summary="$1"
 
     echo "=================="
-    echo "${GREEN}${BOLD} ✅ TEST SUMMARY ${NC}"
+    echo -e "${GREEN}${BOLD} ✅ TEST SUMMARY ${NC}"
     echo "=================="
 
     jq -r '
@@ -132,24 +136,24 @@ print_summary() {
 
 # Prints a clean summary of the test execution when failed:
 print_failures() {
-    local test_result="$1"
+    local test_result_json="$1"
     local alias="$2"
 
     local total_tests failed_tests
 
-    total_tests=$(jq '.result.tests | length' "$test_result")
-    failed_tests=$(jq '[.result.tests[] | select(.Outcome == "Fail")] | length' "$test_result")
+    total_tests=$(jq '.result.tests | length' <<<"$test_result_json")
+    failed_tests=$(jq '[.result.tests[] | select(.Outcome == "Fail")] | length' <<<"$test_result_json")
 
-    echo "${RED}${BOLD}⚠️ TEST FAILURES in org: $alias${NC}"
-    echo "${YELLOW}────────────────────────────────────────────${NC}"
-    echo "${YELLOW}${BOLD}Failure Summary:${NC} ${RED}${failed_tests}${NC} out of ${BOLD}${total_tests}${NC} tests failed"
-    echo "${YELLOW}────────────────────────────────────────────${NC}"
+    echo -e "${RED}${BOLD}⚠️ TEST FAILURES in org: $alias${NC}"
+    echo -e "${YELLOW}────────────────────────────────────────────${NC}"
+    echo -e "${YELLOW}${BOLD}Failure Summary:${NC} ${RED}${failed_tests}${NC} out of ${BOLD}${total_tests}${NC} tests failed"
+    echo -e "${YELLOW}────────────────────────────────────────────${NC}"
 
     jq -r '
     .result.tests[]
     | select(.Outcome == "Fail")
     | "🧪 Test Method: \(.MethodName)\n📘 Class: \(.ApexClass.Name)\n💬 Message: \(.Message | gsub("\\n"; " "))\n📄 Stack Trace: \(.StackTrace | gsub("\\n"; " "))\n---"
-  ' "$test_result" | awk -v red="$RED" -v yellow="$YELLOW" -v cyan="$CYAN" -v bold="$BOLD" -v nc="$NC" '
+  ' <<<"$test_result_json" | awk -v red="$RED" -v yellow="$YELLOW" -v cyan="$CYAN" -v bold="$BOLD" -v nc="$NC" '
     /^🧪/ { print bold red $0 nc; next }
     /^📘/ { print cyan $0 nc; next }
     /^💬/ { print yellow $0 nc; next }
@@ -213,21 +217,21 @@ try_validation_org() {
 
     log_info "Attempting validation with org #${org_number} (${username})"
     log_info "Decoding server key..."
-    
-    # Decode server key
-    base64 -d <<<"$server_key" >server.key
-    chmod 666 server.key
+
+    # Decode server key to temp file
+    base64 -d <<<"$server_key" >"$SERVER_KEY_FILE"
+    chmod 666 "$SERVER_KEY_FILE"
 
     # Authenticate using JWT
     log_info "Authenticating to $alias..."
     if ! sf org login jwt \
         --client-id "$consumer_key" \
-        --jwt-key-file "server.key" \
+        --jwt-key-file "$SERVER_KEY_FILE" \
         --username "$username" \
-        --alias "$alias" &>"$auth_output"; then
+        --alias "$alias" &>"$AUTH_OUTPUT"; then
 
         log_error "Authentication failed for $alias"
-        cat "$auth_output"
+        cat "$AUTH_OUTPUT"
         return 1
     fi
 
@@ -239,34 +243,34 @@ try_validation_org() {
 
     # Deployment (dry-run disabled to simulate full validation)
     log_info "Starting deployment to $alias..."
-    command_output=$(sf project deploy start --target-org "$alias" -d "$FORCE_APP_PATH" -c -w 30 --concise 2>&1) || true
-    echo "$command_output" >"$deploy_output"
+    sf project deploy start --target-org "$alias" -d "$FORCE_APP_PATH" -c -w 30 --concise >"$DEPLOY_OUTPUT" 2>&1 || true
 
     # Check for deployment success
-    if grep -iq "Status: Succeeded" "$deploy_output"; then
+    if grep -iq "Status: Succeeded" "$DEPLOY_OUTPUT"; then
         log_success "Deployment succeeded in $alias"
-        cat "$deploy_output"
+        cat "$DEPLOY_OUTPUT"
         log_info "======================================="
 
         # Run tests after successful deploy
         log_info "Running tests in $alias..."
-        command_output=$(sf apex run test -c -l RunLocalTests --target-org "$alias" --json -w 60 -y 2>&1) || true
+        test_output=$(sf apex run test -c -l RunLocalTests --target-org "$alias" --json -w 60 -y 2>&1) || true
+        echo "$test_output" >"$TEST_RESULT"
 
         # Parse top-level summary from JSON
-        summary=$(jq -r '.result.summary' "$command_output")
-        outcome=$(jq -r '.result.summary.outcome' "$command_output")
+        summary=$(jq -r '.result.summary' "$TEST_RESULT")
+        outcome=$(jq -r '.result.summary.outcome' "$TEST_RESULT")
 
         if [ "$outcome" == "Passed" ]; then
             print_summary "$summary"
             exit 0
         else
-            print_failures "$command_output" "$alias"
+            print_failures "$(cat "$TEST_RESULT")" "$alias"
             exit 1
         fi
 
     else
         # Deployment failed
-        cat "$deploy_output"
+        cat "$DEPLOY_OUTPUT"
         handle_error "Deployment unsuccessful in $alias"
     fi
 }
