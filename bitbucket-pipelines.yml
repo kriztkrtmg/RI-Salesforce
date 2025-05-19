@@ -49,9 +49,8 @@ pipelines:
             - step:
                   name: Cleanup Old Flow Versions
                   script:
-                      - echo "Get xmllint and jq"
-                      - apk update
-                      - apk add --no-cache jq libxml2-utils
+                      - apt-get update
+                      - apt-get install -y jq libxml2-utils
                       - chmod +x ./cleanup-old-flows.sh
                       - ./cleanup-old-flows.sh
             - step:
@@ -83,9 +82,8 @@ pipelines:
             - step:
                   name: Cleanup Old Flow Versions
                   script:
-                      - echo "Get xmllint and jq"
-                      - apk update
-                      - apk add --no-cache jq libxml2-utils
+                      - apt-get update
+                      - apt-get install -y jq libxml2-utils
                       - chmod +x ./cleanup-old-flows.sh
                       - ./cleanup-old-flows.sh
             - step:
@@ -125,9 +123,8 @@ pipelines:
             - step:
                   name: Cleanup Old Flow Versions
                   script:
-                      - echo "Get xmllint and jq"
-                      - apk update
-                      - apk add --no-cache jq libxml2-utils
+                      - apt-get update
+                      - apt-get install -y jq libxml2-utils
                       - chmod +x ./cleanup-old-flows.sh
                       - ./cleanup-old-flows.sh
             - step:
@@ -168,9 +165,8 @@ pipelines:
             - step:
                   name: Cleanup Old Flow Versions
                   script:
-                      - echo "Get xmllint and jq"
-                      - apk update
-                      - apk add --no-cache jq libxml2-utils
+                      - apt-get update
+                      - apt-get install -y jq libxml2-utils
                       - chmod +x ./cleanup-old-flows.sh
                       - ./cleanup-old-flows.sh
             - step:

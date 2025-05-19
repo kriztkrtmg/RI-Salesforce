@@ -49,13 +49,13 @@ fi
 
 for FLOW_NAME in $flows; do
     log_info "Checking flow: $FLOW_NAME"
-    # Query all versions for this flow, sorted by VersionNumber ascending (oldest first)
-    result=$(sf data query -q "SELECT Id, VersionNumber, Status FROM Flow WHERE DeveloperName = '$FLOW_NAME' ORDER BY VersionNumber ASC" --json)
+    # Query all versions for this flow, sorted by LastModifiedDate ascending (oldest first)
+    result=$(sf data query -q "SELECT Id, Label, DurableId, LastModifiedDate, Status, FlowDefinitionViewId FROM FlowVersionView WHERE FlowDefinitionView.ApiName = '$FLOW_NAME' ORDER BY LastModifiedDate ASC" --json)
     total_versions=$(echo "$result" | jq '.result.records | length')
 
     if [ "$total_versions" -gt "$KEEP_VERSIONS" ]; then
-        # Get all inactive version Ids, sorted oldest first
-        ids_to_delete=($(echo "$result" | jq -r '.result.records[] | select(.Status != "Active") | .Id'))
+        # Get all inactive version DurableIds, sorted oldest first
+        ids_to_delete=($(echo "$result" | jq -r '.result.records[] | select(.Status != "Active") | .DurableId'))
         delete_count=$(($total_versions - $KEEP_VERSIONS))
         # Only delete up to the number of inactive versions available
         if [ "$delete_count" -gt "${#ids_to_delete[@]}" ]; then
@@ -64,7 +64,7 @@ for FLOW_NAME in $flows; do
         log_warning "Deleting $delete_count old inactive versions of $FLOW_NAME..."
         for ((i=0; i<delete_count; i++)); do
             sf data delete record -s Flow -i "${ids_to_delete[$i]}" --json
-            log_success "Deleted Flow version with Id: ${ids_to_delete[$i]}"
+            log_success "Deleted Flow version with DurableId: ${ids_to_delete[$i]}"
         done
     else
         log_info "No old inactive flow versions to delete for $FLOW_NAME."
