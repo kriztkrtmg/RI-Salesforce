@@ -209,8 +209,6 @@
                                 <b>Service Requested: </b>{!relatedTo.Subject}<br />
                                 <b>Due Date: </b><apex:outputText value="{0, date,d MMMM yyyy}"><apex:param value="{!relatedTo.ActivityDate}" /></apex:outputText><br />
                                 <b>Priority: </b>{!relatedTo.Priority}<br />
-                                <b>Details: </b>
-                                <pre style="border: 2px solid #ccc; padding: 10px;white-space:pre-wrap;font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">{!SUBSTITUTE(SUBSTITUTE(relatedTo.Description, '💬 ', ''),'✖ ','')}</pre>
                             </div>
                         </td>
                      </tr>
