@@ -36,6 +36,7 @@ pipelines:
                       - |
                           ./validatePullRequest.sh \
                             "$SERVER_KEY" \
+                            "$BITBUCKET_BRANCH" "$BITBUCKET_PR_DESTINATION_BRANCH" \
                             "$CONSUMERKEY_VAL" "$USERNAME_VAL" \
                             "$CONSUMERKEY_VAL2" "$USERNAME_VAL2" \
                             "$CONSUMERKEY_VAL3" "$USERNAME_VAL3" \

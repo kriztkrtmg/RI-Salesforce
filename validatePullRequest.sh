@@ -25,6 +25,7 @@ trap cleanup EXIT
 
 # Path to the source directory of the Salesforce project
 FORCE_APP_PATH="force-app/main"
+PACKAGE_XML_PATH="manifest/package.xml"
 
 # ============================
 # COLOR SETTINGS
@@ -197,6 +198,80 @@ print_failures() {
 }
 
 # ============================
+# MANIFEST GENERATION
+# ============================
+
+# Gets the list of changed files between branches
+get_changed_files() {
+    local source_branch="$1"
+    local target_branch="$2"
+    
+    log_info "Getting changed files between $source_branch and $target_branch..."
+    
+    # Get the list of changed files in the force-app directory
+    local changed_files
+    changed_files=$(git diff --name-only "$target_branch" "$source_branch" | grep "^force-app/" || true)
+    
+    if [ -z "$changed_files" ]; then
+        log_warning "No changes found between $source_branch and $target_branch"
+        return 1
+    fi
+    
+    echo "$changed_files"
+    return 0
+}
+
+# Checks if changes contain Apex code
+has_apex_changes() {
+    local changed_files="$1"
+    
+    # Check if any changed files are Apex classes or triggers
+    echo "$changed_files" | grep -q -E "\.(cls|trigger)$" && return 0 || return 1
+}
+
+# Generates manifest using SF CLI
+generate_manifest() {
+    local source_branch="$1"
+    local target_branch="$2"
+    
+    log_info "Generating manifest using SF CLI..."
+    
+    # Create manifest directory if it doesn't exist
+    mkdir -p manifest
+    
+    # Get changed files
+    local changed_files
+    changed_files=$(get_changed_files "$source_branch" "$target_branch")
+    local exit_code=$?
+    
+    if [ $exit_code -ne 0 ]; then
+        log_info "No changes detected. Skipping validation."
+        return 2  # Special exit code to indicate no changes
+    fi
+    
+    # Create a temporary file with the list of changed files
+    local temp_file
+    temp_file=$(mktemp)
+    echo "$changed_files" > "$temp_file"
+    
+    # Generate manifest using SF CLI
+    if ! sf project manifest create \
+        --source-dir "$FORCE_APP_PATH" \
+        --output-dir manifest \
+        --file-list "$temp_file" \
+        --api-version 58.0; then
+        
+        log_error "Failed to generate manifest"
+        rm -f "$temp_file"
+        return 1
+    fi
+    
+    rm -f "$temp_file"
+    log_success "Generated manifest at $PACKAGE_XML_PATH"
+    return 0
+}
+
+# ============================
 # VALIDATION CHECKS
 # ============================
 
@@ -246,10 +321,28 @@ try_validation_org() {
     local server_key=$2
     local consumer_key=$3
     local username=$4
+    local source_branch=$5
+    local target_branch=$6
     local alias="VAL${org_number}"
 
     log_info "Attempting validation with org #${org_number} (${username})"
     log_info "Decoding server key..."
+
+    # Generate manifest using SF CLI
+    generate_manifest "$source_branch" "$target_branch"
+    local manifest_status=$?
+    
+    # If no changes were detected, exit successfully
+    if [ $manifest_status -eq 2 ]; then
+        log_success "No changes detected between branches. Validation skipped."
+        exit 0
+    fi
+    
+    # If manifest generation failed for other reasons, exit with error
+    if [ $manifest_status -ne 0 ]; then
+        log_error "Failed to generate manifest"
+        return 1
+    fi
 
     # Decode server key to temp file
     base64 -d <<<"$server_key" >"$SERVER_KEY_FILE"
@@ -274,17 +367,36 @@ try_validation_org() {
     is_test_queue_busy "$alias" && return 1
     is_deployment_in_progress "$alias" && return 1
 
-    # Deployment (dry-run disabled to simulate full validation)
+    # Get changed files to check if we need to run tests
+    local changed_files
+    changed_files=$(get_changed_files "$source_branch" "$target_branch")
+    local should_run_tests=false
+    
+    if has_apex_changes "$changed_files"; then
+        should_run_tests=true
+        log_info "Apex changes detected. Tests will be run after deployment."
+    else
+        log_info "No Apex changes detected. Skipping test execution."
+    fi
+
+    # Deployment using manifest
     log_info "Starting deployment to $alias..."
-    sf project deploy start --target-org "$alias" -d "$FORCE_APP_PATH" -c -w 30 --concise >"$DEPLOY_OUTPUT" 2>&1 || true
-
-    # Check for deployment success
-    if grep -iq "Status: Succeeded" "$DEPLOY_OUTPUT"; then
-        log_success "Deployment succeeded in $alias"
+    if ! sf project deploy start \
+        --target-org "$alias" \
+        --manifest "$PACKAGE_XML_PATH" \
+        --wait 30 \
+        --concise >"$DEPLOY_OUTPUT" 2>&1; then
+        
         cat "$DEPLOY_OUTPUT"
-        log_info "======================================="
+        handle_error "Deployment unsuccessful in $alias"
+    fi
 
-        # Run tests after successful deploy
+    log_success "Deployment succeeded in $alias"
+    cat "$DEPLOY_OUTPUT"
+    log_info "======================================="
+
+    # Run tests only if Apex changes were detected
+    if [ "$should_run_tests" = true ]; then
         log_info "Running tests in $alias..."
         test_output=$(sf apex run test -c -l RunLocalTests --target-org "$alias" --json -w 60 -y 2>&1) || true
         echo "$test_output" > "$TEST_RESULT"
@@ -315,11 +427,9 @@ try_validation_org() {
             print_failures "$TEST_RESULT" "$alias"
             exit 1
         fi
-
     else
-        # Deployment failed
-        cat "$DEPLOY_OUTPUT"
-        handle_error "Deployment unsuccessful in $alias"
+        log_success "Skipping test execution as no Apex changes were detected"
+        exit 0
     fi
 }
 
@@ -331,14 +441,16 @@ main() {
     setup "$@"
 
     local SERVER_KEY="$1"
+    local SOURCE_BRANCH="$2"
+    local TARGET_BRANCH="$3"
 
     # Map orgs: (org_number, consumer_key, username)
     ORGS=(
         # org_number consumer_key username
-        "1 $2 $3" # VAL1
-        "2 $4 $5" # VAL2
-        "3 $6 $7" # VAL3
-        "4 $8 $9" # VAL4
+        "1 $4 $5" # VAL1
+        "2 $6 $7" # VAL2
+        "3 $8 $9" # VAL3
+        "4 ${10} ${11}" # VAL4
     )
 
     # Attempt validation for each org in order
@@ -349,7 +461,7 @@ main() {
         log_info "Trying validation org #${org_number}"
         log_info "======================================="
 
-        if try_validation_org "$org_number" "$SERVER_KEY" "$consumer_key" "$username"; then
+        if try_validation_org "$org_number" "$SERVER_KEY" "$consumer_key" "$username" "$SOURCE_BRANCH" "$TARGET_BRANCH"; then
             log_success "Validation succeeded with org #${org_number}"
             exit 0
         else
