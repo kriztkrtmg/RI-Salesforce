@@ -135,8 +135,11 @@ fi
 
 log_info "Finding changed files between $SOURCE_BRANCH and $DEST_BRANCH..."
 
+# Fetch the source branch
+git fetch origin $SOURCE_BRANCH:$SOURCE_BRANCH || git fetch --all
+
 # Get list of changed files
-CHANGED_FILES=$(git diff --name-only "$SOURCE_BRANCH" "$DEST_BRANCH" "$FORCE_APP_PATH")
+CHANGED_FILES=$(git diff --name-only origin/$SOURCE_BRANCH $DEST_BRANCH "$FORCE_APP_PATH")
 
 if [ -n "$(echo "$CHANGED_FILES" | grep -v '^[[:space:]]*$')" ]; then
     # Create temporary directory for changed files
