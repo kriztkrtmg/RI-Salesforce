@@ -39,7 +39,8 @@ pipelines:
                     - mkdir -p ./manifest
                     # Generate manifest of changed files
                     - |
-                      echo "Base Branch: ${BITBUCKET_PR_DESTINATION_BRANCH}"
+                      echo "Base Branch: $BITBUCKET_PR_DESTINATION_BRANCH"
+                      echo "Current Branch: $BITBUCKET_BRANCH"
                       BASE_BRANCH=$BITBUCKET_PR_DESTINATION_BRANCH
                       echo "Finding changed files between $BASE_BRANCH and current branch..."
                       # Get list of changed files
@@ -61,7 +62,7 @@ pipelines:
                         exit 0
                       fi
                     # Run the validation script with all validation orgs
-                    - ./validatePullRequest.sh $SERVER_KEY $CONSUMERKEY_VAL1 $USERNAME_VAL1 $CONSUMERKEY_VAL2 $USERNAME_VAL2 $CONSUMERKEY_VAL3 $USERNAME_VAL3 $CONSUMERKEY_VAL4 $USERNAME_VAL4
+                    - ./validatePullRequest.sh $SERVER_KEY $CONSUMERKEY_VAL $USERNAME_VAL $CONSUMERKEY_VAL2 $USERNAME_VAL2 $CONSUMERKEY_VAL3 $USERNAME_VAL3 $CONSUMERKEY_VAL4 $USERNAME_VAL4
                     
     branches:
         develop:
@@ -85,7 +86,7 @@ pipelines:
                         if [ -f ./manifest/changed-components.xml ]; then
                           sf project deploy start --target-org DEVORG --manifest ./manifest/changed-components.xml -l RunLocalTests -w 30
                         else
-                          sf project deploy start --target-org DEVORG -d "force-app/main" -l RunLocalTests -w 30
+                          sf project deploy start --target-org DEVORG -d "force-app/main" -l RunLocalTests -w 60
                         fi
         qa:
             - step: *pmd-check
@@ -109,7 +110,7 @@ pipelines:
                         if [ -f ./manifest/changed-components.xml ]; then
                           sf project deploy start --target-org QA --manifest ./manifest/changed-components.xml -l RunLocalTests -w 30
                         else
-                          sf project deploy start --target-org QA -d "force-app/main" -l RunLocalTests -w 30
+                          sf project deploy start --target-org QA -d "force-app/main" -l RunLocalTests -w 60
                         fi
         uat:
             - step: *pmd-check
@@ -133,7 +134,7 @@ pipelines:
                         if [ -f ./manifest/changed-components.xml ]; then
                           sf project deploy start --target-org UAT --manifest ./manifest/changed-components.xml -l RunLocalTests -w 30
                         else
-                          sf project deploy start --target-org UAT -d "force-app/main" -l RunLocalTests -w 30
+                          sf project deploy start --target-org UAT -d "force-app/main" -l RunLocalTests -w 60
                         fi
                       
         master:
@@ -156,7 +157,7 @@ pipelines:
                       # Deploy only changed components to Prod org
                       - |
                         if [ -f ./manifest/changed-components.xml ]; then
-                          sf project deploy start --target-org PROD --manifest ./manifest/changed-components.xml -w 45
+                          sf project deploy start --target-org PROD --manifest ./manifest/changed-components.xml -w 60
                         else
-                          sf project deploy start --target-org PROD -d "force-app/main" -w 45
+                          sf project deploy start --target-org PROD -d "force-app/main" -w 60
                         fi
