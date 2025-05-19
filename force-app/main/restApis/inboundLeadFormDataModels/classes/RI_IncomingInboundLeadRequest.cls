@@ -872,7 +872,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
 			account.Non_Owned_Trailer_Limit__c = coverage.nonOwnedTrailerLimit;
 		}
 		if (coverage.generalLiabilityCoverage != null) {
-			account.General_Liability__c = coverage.generalLiabilityCoverage;
+			account.GeneralLiability__c = coverage.generalLiabilityCoverage;
 		}
 		if (coverage.combinedSingleLimit != null) {
 			account.Combined_Single_Limit__c = coverage.combinedSingleLimit;
