@@ -116,10 +116,17 @@ if [ "$DEPLOY_ALL" = "true" ]; then
     if [ -z "$(find "$FORCE_APP_PATH" -type f)" ]; then
         log_info "No files found in $FORCE_APP_PATH. Skipping manifest generation."
         log_success "No deployment needed."
-        exit 10
+        exit $EXIT_NO_CHANGES
     fi
     log_info "Deploying all files as per configuration"
     sf project generate manifest --source-dir "$FORCE_APP_PATH" --output-dir "$MANIFEST_DIR" --name changed-components
+
+    # Print tree and count for all files
+    all_files=$(find "$FORCE_APP_PATH" -type f)
+    print_tree $all_files
+    file_count=$(echo "$all_files" | grep -c .)
+    log_info "Total files included in manifest: $file_count"
+
     log_success "Generated manifest for all files"
     exit 0
 fi
@@ -140,25 +147,25 @@ log_info "Finding changed files between $SOURCE_BRANCH and $DEST_BRANCH..."
 # Get list of changed files
 CHANGED_FILES=$(git diff --name-only "$SOURCE_BRANCH" "$DEST_BRANCH" "$FORCE_APP_PATH")
 
-if [ -n "$CHANGED_FILES" ]; then
-    # Print tree structure of changed files
-    print_tree $CHANGED_FILES
-    
+if [ -n "$(echo "$CHANGED_FILES" | grep -v '^[[:space:]]*$')" ]; then
     # Create temporary directory for changed files
     mkdir -p "$TEMP_DIR"
-    
     # Copy only changed files to temp directory
     for file in $CHANGED_FILES; do
         mkdir -p "$TEMP_DIR/$(dirname "$file")"
         cp "$file" "$TEMP_DIR/$file"
     done
-    
     # Generate manifest from changed files
     sf project generate manifest --source-dir "$TEMP_DIR" --output-dir "$MANIFEST_DIR" --name changed-components
-    
+
+    # Print tree and count for changed files
+    print_tree $CHANGED_FILES
+    file_count=$(echo "$CHANGED_FILES" | grep -c .)
+    log_info "Total files included in manifest: $file_count"
+
     # Cleanup
     cleanup
-    
+
     log_success "Generated manifest for changed files"
 else
     log_no_changes "No files changed in $FORCE_APP_PATH directory. Skipping deployment."
