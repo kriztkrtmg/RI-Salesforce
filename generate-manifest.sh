@@ -1,0 +1,105 @@
+#!/bin/bash
+set -e
+
+# ============================
+# SCRIPT METADATA
+# ============================
+# Script: generate-manifest.sh
+# Description: Generates a manifest file for Salesforce deployment based on changed files
+#              between source and destination branches or current commit
+# Usage:
+# ./generate-manifest.sh [source_branch] [destination_branch] [deploy_all]
+# Example:
+# ./generate-manifest.sh feature-branch develop false
+# ./generate-manifest.sh HEAD^ HEAD true
+
+# ============================
+# CONFIGURATION
+# ============================
+FORCE_APP_PATH="force-app/main"
+MANIFEST_DIR="./manifest"
+TEMP_DIR="./temp-changes"
+
+# ============================
+# COLOR SETTINGS
+# ============================
+NC="\033[0m"   # No Color / Reset
+BOLD="\033[1m" # Bold
+BLUE="\033[0;34m"
+GREEN="\033[0;32m"
+RED="\033[0;31m"
+
+# ============================
+# FUNCTIONS
+# ============================
+log_info() {
+    echo -e "${BLUE}${BOLD}[INFO]${NC} $1"
+}
+
+log_success() {
+    echo -e "${GREEN}${BOLD}[SUCCESS]${NC} $1"
+}
+
+log_error() {
+    echo -e "${RED}${BOLD}[ERROR]${NC} $1"
+    exit 1
+}
+
+cleanup() {
+    if [ -d "$TEMP_DIR" ]; then
+        rm -rf "$TEMP_DIR"
+        log_info "Cleaned up temporary directory"
+    fi
+}
+
+# ============================
+# MAIN SCRIPT
+# ============================
+
+# Check if deploy_all flag is provided
+DEPLOY_ALL=${3:-false}
+
+if [ "$DEPLOY_ALL" = "true" ]; then
+    log_info "Deploying all files as per configuration"
+    sf project generate manifest --source-dir "$FORCE_APP_PATH" --output-dir "$MANIFEST_DIR" --name changed-components
+    log_success "Generated manifest for all files"
+    exit 0
+fi
+
+# Create manifest directory
+mkdir -p "$MANIFEST_DIR"
+
+# Get source and destination branches
+SOURCE_BRANCH=$1
+DEST_BRANCH=$2
+
+if [ -z "$SOURCE_BRANCH" ] || [ -z "$DEST_BRANCH" ]; then
+    log_error "Source and destination branches are required"
+fi
+
+log_info "Finding changed files between $SOURCE_BRANCH and $DEST_BRANCH..."
+
+# Get list of changed files
+CHANGED_FILES=$(git diff --name-only "$SOURCE_BRANCH" "$DEST_BRANCH" "$FORCE_APP_PATH")
+
+if [ -n "$CHANGED_FILES" ]; then
+    # Create temporary directory for changed files
+    mkdir -p "$TEMP_DIR"
+    
+    # Copy only changed files to temp directory
+    for file in $CHANGED_FILES; do
+        mkdir -p "$TEMP_DIR/$(dirname "$file")"
+        cp "$file" "$TEMP_DIR/$file"
+    done
+    
+    # Generate manifest from changed files
+    sf project generate manifest --source-dir "$TEMP_DIR" --output-dir "$MANIFEST_DIR" --name changed-components
+    
+    # Cleanup
+    cleanup
+    
+    log_success "Generated manifest for changed files"
+else
+    log_info "No files changed in $FORCE_APP_PATH directory"
+    exit 0
+fi 
