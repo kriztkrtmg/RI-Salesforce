@@ -245,7 +245,7 @@
             <tr>
                 <th>Motor Truck Cargo Limit (in $)</th>
                 <td>
-                    <apex:outputText value="{0,number,currency}">
+                    <apex:outputText rendered="{!NOT(ISNULL(account.Motor_Truck_Cargo_Limit__c))}" value="{0,number,currency}">
                         <apex:param value="{!account.Motor_Truck_Cargo_Limit__c}" />
                     </apex:outputText>
                 </td>
