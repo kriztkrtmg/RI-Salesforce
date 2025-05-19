@@ -89,4 +89,11 @@ public class RI_ProposalVisualForcePageHelper_TEST {
         System.assertEquals(null, preview, 'Preview should be null due to invalid input.');
     }
 
+    @isTest
+    static void getFormattedAgencyPhoneTest() {
+        Test.startTest();
+        String formattedPhone = RI_ProposalVisualForcePageHelper.getFormattedAgencyPhone('1234567890');
+        Test.stopTest();
+        System.assertEquals('+1 (123) 456-7890', formattedPhone, 'Phone number should be formatted correctly.');
+    }
 }
