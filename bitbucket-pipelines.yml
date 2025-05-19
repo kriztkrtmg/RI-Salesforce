@@ -39,7 +39,7 @@ pipelines:
                     - mkdir -p ./manifest
                     # Generate manifest of changed files
                     - |
-                      echo "Base Branch: $BITBUCKET_PR_DESTINATION_BRANCH"
+                      echo "Base Branch: ${BITBUCKET_PR_DESTINATION_BRANCH}"
                       BASE_BRANCH=$BITBUCKET_PR_DESTINATION_BRANCH
                       echo "Finding changed files between $BASE_BRANCH and current branch..."
                       # Get list of changed files
