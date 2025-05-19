@@ -28,6 +28,12 @@ BOLD="\033[1m" # Bold
 BLUE="\033[0;34m"
 GREEN="\033[0;32m"
 RED="\033[0;31m"
+YELLOW="\033[0;33m"
+
+# ============================
+# EXIT CODES
+# ============================
+EXIT_NO_CHANGES=10
 
 # ============================
 # FUNCTIONS
@@ -43,6 +49,11 @@ log_success() {
 log_error() {
     echo -e "${RED}${BOLD}[ERROR]${NC} $1"
     exit 1
+}
+
+log_no_changes() {
+    echo -e "${YELLOW}${BOLD}[NO CHANGES]${NC} $1"
+    exit $EXIT_NO_CHANGES
 }
 
 cleanup() {
@@ -144,6 +155,5 @@ if [ -n "$CHANGED_FILES" ]; then
     
     log_success "Generated manifest for changed files"
 else
-    log_info "No files changed in $FORCE_APP_PATH directory"
-    exit 0
+    log_no_changes "No files changed in $FORCE_APP_PATH directory. Skipping deployment."
 fi 

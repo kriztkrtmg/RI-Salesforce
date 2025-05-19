@@ -32,7 +32,14 @@ pipelines:
                   name: Create Changed Files Manifest
                   script:
                       - chmod +x ./generate-manifest.sh
-                      - ./generate-manifest.sh $BITBUCKET_PR_DESTINATION_BRANCH $BITBUCKET_BRANCH $DEPLOY_ALL_FILES_PR
+                      - ./generate-manifest.sh $BITBUCKET_PR_DESTINATION_BRANCH $BITBUCKET_BRANCH $DEPLOY_ALL_FILES_PR || {
+                          if [ $? -eq 10 ]; then
+                            echo "No changes detected. Skipping validation."
+                            exit 0
+                          else
+                            exit 1
+                          fi
+                        }
             - step:
                   name: Validate Pull Request
                   script:
@@ -46,7 +53,14 @@ pipelines:
                   name: Create Changed Files Manifest
                   script:
                       - chmod +x ./generate-manifest.sh
-                      - ./generate-manifest.sh HEAD^ HEAD $DEPLOY_ALL_FILES_DEV
+                      - ./generate-manifest.sh HEAD^ HEAD $DEPLOY_ALL_FILES_DEV || {
+                          if [ $? -eq 10 ]; then
+                            echo "No changes detected. Skipping deployment."
+                            exit 0
+                          else
+                            exit 1
+                          fi
+                        }
             - step:
                   name: Deploy Develop to Dev
                   deployment: Develop
@@ -55,7 +69,7 @@ pipelines:
                       - *extract-server-key
                       # JWT Authentication to QA Environment
                       - sf org login jwt --client-id $CONSUMERKEY_DEV --jwt-key-file server.key --username $USERNAME_DEV --alias DEVORG
-                      # Deploy only changed components to QA org with tests
+                      # Deploy only changed components to Dev org with tests
                       - |
                         if [ -f ./manifest/changed-components.xml ]; then
                           sf project deploy start --target-org DEVORG --manifest ./manifest/changed-components.xml -l RunLocalTests -w 60
@@ -68,7 +82,14 @@ pipelines:
                   name: Create Changed Files Manifest
                   script:
                       - chmod +x ./generate-manifest.sh
-                      - ./generate-manifest.sh HEAD^ HEAD $DEPLOY_ALL_FILES_QA
+                      - ./generate-manifest.sh HEAD^ HEAD $DEPLOY_ALL_FILES_QA || {
+                          if [ $? -eq 10 ]; then
+                            echo "No changes detected. Skipping deployment."
+                            exit 0
+                          else
+                            exit 1
+                          fi
+                        }
             - step:
                   name: Deploy to QA
                   deployment: QA
@@ -91,7 +112,14 @@ pipelines:
                   name: Create Changed Files Manifest
                   script:
                       - chmod +x ./generate-manifest.sh
-                      - ./generate-manifest.sh HEAD^ HEAD $DEPLOY_ALL_FILES_UAT
+                      - ./generate-manifest.sh HEAD^ HEAD $DEPLOY_ALL_FILES_UAT || {
+                          if [ $? -eq 10 ]; then
+                            echo "No changes detected. Skipping deployment."
+                            exit 0
+                          else
+                            exit 1
+                          fi
+                        }
             - step:
                   name: Deploy to UAT
                   deployment: UAT
@@ -114,7 +142,14 @@ pipelines:
                   name: Create Changed Files Manifest
                   script:
                       - chmod +x ./generate-manifest.sh
-                      - ./generate-manifest.sh HEAD^ HEAD $DEPLOY_ALL_FILES_PROD
+                      - ./generate-manifest.sh HEAD^ HEAD $DEPLOY_ALL_FILES_PROD || {
+                          if [ $? -eq 10 ]; then
+                            echo "No changes detected. Skipping deployment."
+                            exit 0
+                          else
+                            exit 1
+                          fi
+                        }
             - step:
                   name: Deploy to Production
                   deployment: Production
