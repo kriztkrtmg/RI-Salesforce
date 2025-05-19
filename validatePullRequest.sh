@@ -221,12 +221,12 @@ get_changed_files() {
         return 1
     }
     
-    # Get the list of changed files in the force-app directory
+    # Get the list of changed files strictly in the force-app/main directory
     local changed_files
-    changed_files=$(git diff --name-only "origin/$target_branch" "origin/$source_branch" | grep "^force-app/" || true)
+    changed_files=$(git diff --name-only "origin/$target_branch" "origin/$source_branch" | grep "^force-app/main/" || true)
     
     if [ -z "$changed_files" ]; then
-        log_warning "No changes found between $source_branch and $target_branch"
+        log_warning "No changes found in force-app/main between $source_branch and $target_branch"
         return 1
     fi
     
@@ -268,7 +268,7 @@ generate_manifest() {
     echo "$changed_files" > "$temp_file"
     
     # Generate manifest using SF CLI
-    if ! sf project manifest create \
+    if ! sf project generate manifest \
         --source-dir "$FORCE_APP_PATH" \
         --output-dir manifest \
         --file-list "$temp_file" \
