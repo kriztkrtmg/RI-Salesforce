@@ -53,6 +53,7 @@ log_error() {
 
 log_no_changes() {
     echo -e "${YELLOW}${BOLD}[NO CHANGES]${NC} $1"
+    log_success "No deployment needed."
     exit $EXIT_NO_CHANGES
 }
 
@@ -112,6 +113,11 @@ print_tree() {
 DEPLOY_ALL=${3:-false}
 
 if [ "$DEPLOY_ALL" = "true" ]; then
+    if [ -z "$(find "$FORCE_APP_PATH" -type f)" ]; then
+        log_info "No files found in $FORCE_APP_PATH. Skipping manifest generation."
+        log_success "No deployment needed."
+        exit 10
+    fi
     log_info "Deploying all files as per configuration"
     sf project generate manifest --source-dir "$FORCE_APP_PATH" --output-dir "$MANIFEST_DIR" --name changed-components
     log_success "Generated manifest for all files"
