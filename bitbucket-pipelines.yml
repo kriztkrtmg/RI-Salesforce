@@ -42,6 +42,8 @@ pipelines:
                             echo "Manifest generation failed."
                             exit $status
                           fi
+                  artifacts:
+                      - manifest/changed-components.xml
             - step:
                   name: Validate Pull Request
                   script:
@@ -65,6 +67,8 @@ pipelines:
                             echo "Manifest generation failed."
                             exit $status
                           fi
+                  artifacts:
+                      - manifest/changed-components.xml
             - step:
                   name: Deploy Develop to Dev
                   deployment: Develop
@@ -96,6 +100,8 @@ pipelines:
                             echo "Manifest generation failed."
                             exit $status
                           fi
+                  artifacts:
+                      - manifest/changed-components.xml
             - step:
                   name: Deploy to QA
                   deployment: QA
@@ -128,6 +134,8 @@ pipelines:
                             echo "Manifest generation failed."
                             exit $status
                           fi
+                  artifacts:
+                      - manifest/changed-components.xml
             - step:
                   name: Deploy to UAT
                   deployment: UAT
@@ -160,6 +168,8 @@ pipelines:
                             echo "Manifest generation failed."
                             exit $status
                           fi
+                  artifacts:
+                      - manifest/changed-components.xml
             - step:
                   name: Deploy to Production
                   deployment: Production
