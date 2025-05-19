@@ -12,11 +12,8 @@ public with sharing class RI_TruckingFormController {
     /** The Account record for the trucking form */
     public Account account { get; private set; }
 
-    /** List of tractor or box truck vehicles related to the Account */
+    /** List of vehicles related to the Account */
     public List<Vehicle__c> vehicles { get; private set; }
-
-    /** List of trailer vehicles related to the Account */
-    public List<Vehicle__c> trailers { get; private set; }
 
     /** List of drivers associated with the Account */
     public List<Driver__c> drivers { get; private set; }
@@ -65,8 +62,8 @@ public with sharing class RI_TruckingFormController {
                        BillingStreet, BillingCity, BillingState, BillingPostalCode, BillingCountry,
                        Phone, VRNA__Email__c, Radius_of_Operation__c,
                        Motor_Truck_Cargo_Limit__c, Trailer_Interchange_Limit__c, 
-                       Non_Owned_Trailer_Limit__c, General_Liability__c,
-                       Commodities_Hauled__c
+                       Non_Owned_Trailer_Limit__c, GeneralLiability__c,
+                       Commodities_Hauled__c, Combined_Single_Limit__c
                 FROM Account 
                 WHERE Id = :accountId
             ];
@@ -87,21 +84,12 @@ public with sharing class RI_TruckingFormController {
 
             // Vehicles (Tractors or Box Trucks)
             vehicles = [
-                SELECT Id, Year__c, Make__c, Model__c, VIN__c, Value__c
+                SELECT Id, Year__c, Make__c, Model__c, VIN__c, Value__c, Body_Type__c 
                 FROM Vehicle__c 
                 WHERE Account__c = :accountId
-                AND Vehicle_Type__c = 'TRACTORS_OR_BOX_TRUCKS'
                 ORDER BY CreatedDate
             ];
 
-            // Trailers
-            trailers = [
-                SELECT Id, Year__c, Make__c, Model__c, VIN__c, Value__c
-                FROM Vehicle__c 
-                WHERE Account__c = :accountId
-                AND Vehicle_Type__c = 'TRAILER'
-                ORDER BY CreatedDate
-            ];
 
             // Drivers
             drivers = [

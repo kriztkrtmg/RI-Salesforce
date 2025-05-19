@@ -7,14 +7,14 @@ public class RI_CustomerSegmentationScheduler implements Database.Batchable<SObj
 	Decimal totalRetentionYears = 0;
 	Decimal totalPremiums = 0;
 	Integer totalAccounts = 0;
-	List<Account> finalAccountsToUpdate = new List<Account>();
 	private static final Decimal AGENCY_COMMISSION = 0.1064;
+	Set<Id> accountIds = new Set<Id>();
 
 	/**
 	 * Prepares the query to fetch Accounts with active policies.
 	 */
 	public Database.QueryLocator start(Database.BatchableContext batchableContext) {
-		System.debug('Batch Start - Preparing query to retrieve Account records');
+		Logger.info('Batch Start - Preparing query to retrieve Account records');
 
 		// Query Accounts with either CL (Commercial Lines) or PL (Personal Lines) policies in force
 		return Database.getQueryLocator(
@@ -34,10 +34,10 @@ public class RI_CustomerSegmentationScheduler implements Database.Batchable<SObj
 	 * Processes a batch of Accounts at a time.
 	 */
 	public void execute(Database.BatchableContext batchableContext, List<SObject> scope) {
-		System.debug('Executing batch chunk - scope size: ' + scope.size());
+		Logger.info('Executing batch chunk - scope size: ' + scope.size());
 
-		// Convert scope to Map<Id, Account> for easier lookup
 		Map<Id, Account> accountMap = new Map<Id, Account>((List<Account>) scope);
+		accountIds = new Set<Id>(accountMap.keySet());
 
 		// Retrieve policies marked as Cross-Sell
 		Map<Id, List<VRNA__Policy__c>> crossSellPolicyMap = getCrossSellPolicies(accountMap.keySet());
@@ -132,32 +132,38 @@ public class RI_CustomerSegmentationScheduler implements Database.Batchable<SObj
 		Map<Id, List<VRNA__Policy__c>> groupedPolicies,
 		Map<Id, List<VRNA__Policy__c>> crossSellPolicyMap
 	) {
+		List<Account> finalAccountsToUpdate = new List<Account>();
+
 		for (Id accountId : groupedPolicies.keySet()) {
 			List<VRNA__Policy__c> policyGroups = groupedPolicies.get(accountId);
-			Decimal totalYears = 0;
-			Decimal totalPremium = 0;
-			Integer policyCount = 0;
-
-			// Calculate metrics for each policy group
 			PolicyMetrics metrics = calculatePolicyMetrics(policyGroups);
-			totalYears = metrics.retentionYears;
-			totalPremium = metrics.totalPremium;
-			policyCount = metrics.policyCount;
 
-			totalRetentionYears += totalYears;
+			totalRetentionYears += metrics.retentionYears;
+			totalPremiums += metrics.totalPremium;
 			totalAccounts++;
 
-			totalPremiums += totalPremium;
-
-			// Update account fields
 			Account acc = accountMap.get(accountId);
-			acc.Customer_Segmentation_Annual_Premium__c = totalPremium.setScale(2);
-			acc.Customer_Segmentation_Policy_Density__c = policyCount;
+			Logger.info('account id: ' + acc.Id);
+			acc.Customer_Segmentation_Annual_Premium__c = metrics.totalPremium.setScale(2);
+			Logger.info('account annual premium: ' + acc.Customer_Segmentation_Annual_Premium__c);
+			acc.Customer_Segmentation_Policy_Density__c = metrics.policyCount;
+			Logger.info('account policy density: ' + acc.Customer_Segmentation_Policy_Density__c);
 			acc.Customer_Segmentation_Cross_Sell_Count__c = crossSellPolicyMap.containsKey(accountId)
 				? crossSellPolicyMap.get(accountId).size()
 				: 0;
-
+			Logger.info('account cross sell count: ' + acc.Customer_Segmentation_Cross_Sell_Count__c);
+			acc.Customer_Segmentation_Crosssell_Category__c = getCategory(
+				acc.Customer_Segmentation_Cross_Sell_Count__c
+			);
+			Logger.info('account cross sell category: ' + acc.Customer_Segmentation_Crosssell_Category__c);
+			acc.Customer_Segmentation_PolicyDensity_Cate__c = getCategory(acc.Customer_Segmentation_Policy_Density__c);
+			Logger.info('account policy density category: ' + acc.Customer_Segmentation_PolicyDensity_Cate__c);
 			finalAccountsToUpdate.add(acc);
+		}
+
+		if (!finalAccountsToUpdate.isEmpty()) {
+			List<Database.SaveResult> results = Database.update(finalAccountsToUpdate, false);
+			logResults(results);
 		}
 	}
 
@@ -185,9 +191,7 @@ public class RI_CustomerSegmentationScheduler implements Database.Batchable<SObj
 			? Decimal.valueOf(earliestWritten.daysBetween(latestExpiration)) / 365
 			: 0;
 
-		Decimal averagePremium = validPolicies > 0 ? totalPremium / validPolicies : 0;
-
-		return new PolicyMetrics(retentionYears, averagePremium, validPolicies);
+		return new PolicyMetrics(retentionYears, totalPremium, validPolicies);
 	}
 
 	/**
@@ -236,111 +240,40 @@ public class RI_CustomerSegmentationScheduler implements Database.Batchable<SObj
 		}
 	}
 
-	/**
-	 * Called once all batches are finished. Calculates and updates final fields.
-	 */
 	public void finish(Database.BatchableContext batchableContext) {
-		System.debug('Batch Finish - Total Accounts Processed: ' + totalAccounts);
-
-		if (totalAccounts == 0 || totalPremiums == 0) {
-			return;
-		}
-
-		Decimal averageRetentionPeriod = calculateAverageRetentionPeriod();
-		Decimal averageTotalPremium = calculateAverageTotalPremium();
-
-		logAverages(averageRetentionPeriod, averageTotalPremium);
-		updateAccounts(averageRetentionPeriod);
-
-		// Perform DML update for accounts
-		if (!finalAccountsToUpdate.isEmpty()) {
-			List<Database.SaveResult> results = Database.update(finalAccountsToUpdate, false);
-			logResults(results);
-		} else {
-			logger.warn('No account to update');
-		}
-
+		Logger.info('Batch Finish - Total Accounts Processed: ' + totalAccounts);
 		Logger.saveLog();
+		RI_CustomerSegmentationLTVScheduler batch = new RI_CustomerSegmentationLTVScheduler(
+			totalAccounts,
+			totalRetentionYears
+		);
+		Database.executeBatch(batch, 200);
 	}
 
 	private void logResults(List<Database.SaveResult> results) {
-		for (Database.SaveResult result : results) {
-			if (!result.isSuccess()) {
-				Logger.error('Failed to update record. Errors: ' + result.getErrors());
+		for (Database.SaveResult res : results) {
+			if (!res.isSuccess()) {
+				for (Database.Error err : res.getErrors()) {
+					Logger.error('Update Error: ' + err.getMessage());
+				}
 			}
 		}
 	}
 
-	/**
-	 * Calculates average retention period.
-	 */
-	private Decimal calculateAverageRetentionPeriod() {
-		return totalRetentionYears / totalAccounts;
-	}
-
-	/**
-	 * Calculates average total premium.
-	 */
-	private Decimal calculateAverageTotalPremium() {
-		return totalPremiums / totalAccounts;
-	}
-
-	/**
-	 * Logs calculated averages.
-	 */
-	private void logAverages(Decimal averageRetentionPeriod, Decimal averageTotalPremium) {
-		Logger.info(
-			'Total Retention Years: ' +
-				totalRetentionYears +
-				' Average Retention Period: ' +
-				averageRetentionPeriod +
-				', Average Total Premium: ' +
-				averageTotalPremium
-		);
-	}
-
-	/**
-	 * Updates each account with calculated segmentation values.
-	 */
-	private void updateAccounts(Decimal averageRetentionPeriod) {
-		for (Account acc : finalAccountsToUpdate) {
-			Decimal avgPremium = acc.Customer_Segmentation_Annual_Premium__c != null
-				? acc.Customer_Segmentation_Annual_Premium__c
-				: 0;
-			Decimal policyDensity = acc.Customer_Segmentation_Policy_Density__c != null
-				? acc.Customer_Segmentation_Policy_Density__c
-				: 0;
-
-			Decimal ltv = calculateLifeTimeValue(avgPremium, averageRetentionPeriod);
-			String policyDensityCategory = getCategory(policyDensity);
-			String crossSellCategory = getCategory(acc.Customer_Segmentation_Cross_Sell_Count__c);
-
-			acc.Customer_Segmentation_Life_Time_Value__c = ltv.setScale(2);
-			acc.Customer_Segmentation_PolicyDensity_Cate__c = policyDensityCategory;
-			acc.Customer_Segmentation_Crosssell_Category__c = crossSellCategory;
+	private String getCategory(Decimal count) {
+		if (count == null) {
+			return 'Moderate';
 		}
-	}
-
-	/**
-	 * Calculates Lifetime Value (LTV) based on premium and retention.
-	 */
-	private Decimal calculateLifeTimeValue(Decimal avgPremium, Decimal averageRetentionPeriod) {
-		return avgPremium * averageRetentionPeriod * AGENCY_COMMISSION;
-	}
-
-	/**
-	 * Categorizes based on the number.
-	 */
-	private String getCategory(Decimal policyDensity) {
-		if (policyDensity >= 4) {
+		if (count >= 5) {
 			return 'High';
-		} else if (policyDensity >= 2) {
+		}
+		if (count >= 3) {
 			return 'Moderate';
 		}
 		return 'Low';
 	}
 
-	// Schedulable method
+	// Schedulable methodgetCategorygetCategory
 	public void execute(SchedulableContext sc) {
 		try {
 			RI_CustomerSegmentationScheduler batch = new RI_CustomerSegmentationScheduler();
