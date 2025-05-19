@@ -274,6 +274,17 @@ try_validation_org() {
     is_test_queue_busy "$alias" && return 1
     is_deployment_in_progress "$alias" && return 1
 
+    # Check if manifest exists and is not empty
+    if [ -f ./manifest/changed-components.xml ]; then
+        # Check if manifest is empty (only contains version)
+        if grep -q "<version>" ./manifest/changed-components.xml && ! grep -q "<types>" ./manifest/changed-components.xml; then
+            log_info "No changes to deploy. Skipping validation."
+            exit 0
+        fi
+    else
+        log_error "Manifest file not found. Please run generate-manifest.sh first."
+    fi
+
     # Deployment (dry-run disabled to simulate full validation)
     log_info "Starting deployment to $alias..."
     sf project deploy start --target-org "$alias" -d "$FORCE_APP_PATH" -c -w 30 --concise >"$DEPLOY_OUTPUT" 2>&1 || true
