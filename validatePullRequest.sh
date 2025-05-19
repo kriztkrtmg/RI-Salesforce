@@ -286,6 +286,9 @@ try_validation_org() {
         exit 0
     fi
 
+    # Cleanup old flows in the org
+    ./cleanup-old-flows.sh $alias
+
     # Deployment (dry-run disabled to simulate full validation)
     log_info "Starting deployment to $alias..."
     sf project deploy start --target-org "$alias" -d "$FORCE_APP_PATH" -c -w 30 --concise >"$DEPLOY_OUTPUT" 2>&1 || true
