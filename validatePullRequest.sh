@@ -188,8 +188,8 @@ is_deployment_in_progress() {
     log_info "Checking for ongoing deployments in $alias..."
     local ongoing_deployments
     ongoing_deployments=$(sf data query \
-        --query "SELECT Id FROM MetadataDeployJob WHERE State IN ('Queued', 'InProgress')" \
-        --target-org "$alias" --json | jq '.result.records | length' || echo 0)
+        --query "SELECT Id FROM DeployRequest WHERE Status IN ('Queued', 'InProgress')" \
+        --target-org "$alias" --use-tooling-api --json | jq '.result.records | length' || echo 0)
 
     if [ "$ongoing_deployments" -gt 0 ]; then
         log_warning "Deployment(s) already in progress in $alias. Skipping..."
