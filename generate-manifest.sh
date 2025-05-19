@@ -68,39 +68,31 @@ print_tree() {
     local files=("$@")
     echo -e "\n${BOLD}Changed Files Structure:${NC}"
     echo "└── force-app/main"
-    
-    # Sort files to ensure consistent output
-    IFS=$'\n' sorted_files=($(sort <<<"${files[*]}"))
+
+    # Remove the force-app/main/ prefix and sort
+    local rel_files=()
+    for file in "${files[@]}"; do
+        rel_files+=("${file#force-app/main/}")
+    done
+    IFS=$'\n' sorted=($(printf "%s\n" "${rel_files[@]}" | sort))
     unset IFS
-    
-    local current_dir=""
-    for file in "${sorted_files[@]}"; do
-        # Remove force-app/main prefix
-        file=${file#force-app/main/}
-        
-        # Split path into directories and filename
+
+    local prev_path=""
+    for file in "${sorted[@]}"; do
         IFS='/' read -ra parts <<< "$file"
-        local depth=${#parts[@]}
-        
-        # Print directories and file
-        for ((i=0; i<depth; i++)); do
-            local indent=""
-            for ((j=0; j<i; j++)); do
+        local indent="    "
+        local path=""
+        for ((i=0; i<${#parts[@]}-1; i++)); do
+            path+="${parts[i]}/"
+            if [[ "$prev_path" != *"$path"* ]]; then
+                echo "${indent}└── ${parts[i]}/"
                 indent+="    "
-            done
-            
-            if [ $i -eq $((depth-1)) ]; then
-                # Last part (file)
-                echo "${indent}└── ${parts[$i]}"
             else
-                # Directory
-                local dir="${parts[$i]}"
-                if [ "$dir" != "$current_dir" ]; then
-                    echo "${indent}└── ${dir}/"
-                    current_dir="$dir"
-                fi
+                indent+="    "
             fi
         done
+        echo "${indent}└── ${parts[-1]}"
+        prev_path="$file"
     done
     echo ""
 }
@@ -121,9 +113,8 @@ if [ "$DEPLOY_ALL" = "true" ]; then
     log_info "Deploying all files as per configuration"
     sf project generate manifest --source-dir "$FORCE_APP_PATH" --output-dir "$MANIFEST_DIR" --name changed-components
 
-    # Print tree and count for all files
+    # Print count for all files
     all_files=$(find "$FORCE_APP_PATH" -type f)
-    print_tree $all_files
     file_count=$(echo "$all_files" | grep -c .)
     log_info "Total files included in manifest: $file_count"
 
