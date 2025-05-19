@@ -1587,7 +1587,7 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Account.General_Liability__c</field>
+        <field>Account.GeneralLiability__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

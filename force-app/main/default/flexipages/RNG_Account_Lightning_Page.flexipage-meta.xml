@@ -522,7 +522,7 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.General_Liability__c</fieldItem>
+                <fieldItem>Record.GeneralLiability__c</fieldItem>
                 <identifier>RecordGeneral_Liability_cField</identifier>
             </fieldInstance>
         </itemInstances>
@@ -2640,7 +2640,7 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.General_Liability__c</fieldItem>
+                <fieldItem>Record.GeneralLiability__c</fieldItem>
                 <identifier>RecordGeneral_Liability_cField2</identifier>
             </fieldInstance>
         </itemInstances>
