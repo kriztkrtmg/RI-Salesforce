@@ -33,7 +33,7 @@ pipelines:
                   script:
                       - chmod +x ./generate-manifest.sh
                       - |
-                          set -x
+                          set +e
                           ./generate-manifest.sh $BITBUCKET_PR_DESTINATION_BRANCH $BITBUCKET_BRANCH $DEPLOY_ALL_FILES_PR
                           status=$?
                           echo "generate-manifest.sh exited with status: $status"
@@ -60,6 +60,7 @@ pipelines:
                   script:
                       - chmod +x ./generate-manifest.sh
                       - |
+                          set +e
                           ./generate-manifest.sh HEAD^ HEAD $DEPLOY_ALL_FILES_DEV
                           status=$?
                           if [ $status -eq 10 ]; then
@@ -93,6 +94,7 @@ pipelines:
                   script:
                       - chmod +x ./generate-manifest.sh
                       - |
+                          set +e
                           ./generate-manifest.sh HEAD^ HEAD $DEPLOY_ALL_FILES_QA
                           status=$?
                           if [ $status -eq 10 ]; then
@@ -127,6 +129,7 @@ pipelines:
                   script:
                       - chmod +x ./generate-manifest.sh
                       - |
+                          set +e
                           ./generate-manifest.sh HEAD^ HEAD $DEPLOY_ALL_FILES_UAT
                           status=$?
                           if [ $status -eq 10 ]; then
@@ -161,6 +164,7 @@ pipelines:
                   script:
                       - chmod +x ./generate-manifest.sh
                       - |
+                          set +e
                           ./generate-manifest.sh HEAD^ HEAD $DEPLOY_ALL_FILES_PROD
                           status=$?
                           if [ $status -eq 10 ]; then
