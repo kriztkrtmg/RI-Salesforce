@@ -14,8 +14,11 @@ export default class PolicyPipelineLandingPage extends LightningElement {
     totalPages = 0;
     @track selectedRows = [];
     stayTunedImageUrl = imageUrl;
-    isFilterModalOpen = false;  
-    isBulkActionModalOpen = false;
+    @track modals = {
+        filter: false,
+        bulkAction: false,
+        followUp: false
+    };
     @track activeFilterSections = [];
     @track filters = {
         limitSize: null,
@@ -185,7 +188,6 @@ export default class PolicyPipelineLandingPage extends LightningElement {
         await this.init(); // Reload data with new filter
     }
     
-
     /**
      * @description Handles search event from search bar component
      * @param {CustomEvent} event - Search event with searchTerm
@@ -197,19 +199,28 @@ export default class PolicyPipelineLandingPage extends LightningElement {
     }
 
     handleOpenFilterModal() {
-        this.isFilterModalOpen = true;
-    }
-
-    handleOpenBulkActionModal() {
-        this.isBulkActionModalOpen = true;
+        this.modals.filter = true;
     }
 
     handleCloseFilterModal() {
-        this.isFilterModalOpen = false;
+        this.modals.filter = false;
+    }
+
+    handleOpenBulkActionModal() {
+        this.modals.bulkAction = true;
     }
 
     handleCloseBulkActionModal() {
-        this.isBulkActionModalOpen = false;
+        this.modals.bulkAction = false;
+    }
+
+    handleOpenFollowUpModal() {
+        this.handleCloseBulkActionModal();
+        this.modals.followUp = true;
+    }
+
+    handleCloseFollowUpModal() {
+        this.modals.followUp = false;
     }
 
     handleRowSelection(event) {

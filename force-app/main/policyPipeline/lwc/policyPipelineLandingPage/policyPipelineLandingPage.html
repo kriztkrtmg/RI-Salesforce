@@ -2,7 +2,7 @@
    @description       : Landing page for policy pipeline with quick filters and data table
    @author            : Sankalpa KC
    @group             : Policy Pipeline
-   @last modified on  : 05-16-2025
+   @last modified on  : 05-19-2025
    @last modified by  : Sankalpa KC
    -->
    <template>
@@ -25,7 +25,7 @@
                 label="Filter"
                 icon-name="utility:filterList"
                 onclick={handleOpenFilterModal}
-                isopen={isFilterModalOpen}
+                isopen={modals.filter}
                 class="filter-button"
                 variant="Brand Outline"
                 ></lightning-button>
@@ -82,27 +82,31 @@
                 Error loading policies: {error.body.message}
              </div>
           </template>
-          <!-- Filter Modal-->
-          <c-sliding-modal is-open={isFilterModalOpen} onclosemodal={handleCloseFilterModal}>
-             <c-policy-pipeline-filters 
-                filters={filters} 
-                active-filter-sections={activeFilterSections}
-                onfilterchange={handleFilterChange}
-                onclosemodal={handleCloseFilterModal}
-                onactivesectionschange={handleActiveSectionsChange}>
-             </c-policy-pipeline-filters>
-             </c-sliding-modal>
+          <!-- Filter Modal -->
+          <c-sliding-modal is-open={modals.filter} onclosemodal={handleCloseFilterModal}>
+              <c-policy-pipeline-filters 
+                  filters={filters} 
+                  active-filter-sections={activeFilterSections}
+                  onfilterchange={handleFilterChange}
+                  onclosemodal={handleCloseFilterModal}
+                  onactivesectionschange={handleActiveSectionsChange}>
+              </c-policy-pipeline-filters>
+          </c-sliding-modal>
 
+          <!-- Bulk Action Modal -->
+          <c-sliding-modal is-open={modals.bulkAction} onclosemodal={handleCloseBulkActionModal}>
+              <c-policy-pipeline-bulk-actions 
+                  onopenfollowupmodal={handleOpenFollowUpModal}>
+              </c-policy-pipeline-bulk-actions>
+          </c-sliding-modal>
 
-             <!-- Bulk Action Modal -->
-             <c-sliding-modal is-open={isBulkActionModalOpen} onclosemodal={handleCloseBulkActionModal}>
-               <div class="slds-p-around_medium">
-                  <h1>Bulk Action</h1>
-               </div>
-               </c-sliding-modal>
+          <!-- Follow Up Modal -->
+          <c-popup-modal is-open={modals.followUp} onclosemodal={handleCloseFollowUpModal}>
+              <div class="slds-p-around_medium">
+                  <h2 class="slds-text-heading_medium slds-p-bottom_medium">Schedule Follow Up</h2>
+              </div>
+          </c-popup-modal>
        </div>
-
-
 
     </template>
     <template if:false={hasBetaPermission}>

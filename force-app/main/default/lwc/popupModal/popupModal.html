@@ -1,0 +1,18 @@
+<!--
+  @description       : Modal component with popup animation
+  @author            : Sankalpa KC
+  @group             : Default
+  @last modified on  : 05-16-2025
+  @last modified by  : Sankalpa KC
+-->
+<template>
+    <template if:true={isOpen}>
+        <div class={backdropClass} onclick={handleBackdropClick}></div>
+        <div class={containerClass}>
+            <div class="modal-content">
+                <button class="close-button" onclick={handleClose}>×</button>
+                <slot></slot>
+            </div>
+        </div>
+    </template>
+</template>

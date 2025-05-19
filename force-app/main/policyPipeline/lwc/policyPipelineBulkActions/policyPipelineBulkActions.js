@@ -1,0 +1,12 @@
+import { LightningElement } from 'lwc';
+
+export default class PolicyPipelineBulkActions extends LightningElement {
+    /**
+     * @description Handles click on Create Follow Up button
+     * Dispatches an event to the parent component to open the follow up modal
+     */
+    handleCreateFollowUp() {
+        // Dispatch a custom event to notify parent component to open the follow up modal
+        this.dispatchEvent(new CustomEvent('openfollowupmodal'));
+    }
+}
