@@ -47,6 +47,14 @@ pipelines:
                   artifacts:
                       - manifest/changed-components.xml
             - step:
+                  name: Cleanup Old Flow Versions
+                  script:
+                      - echo "Get xmllint and jq"
+                      - apk update
+                      - apk add --no-cache jq libxml2-utils
+                      - chmod +x ./cleanup-old-flows.sh
+                      - ./cleanup-old-flows.sh
+            - step:
                   name: Validate Pull Request
                   script:
                       - chmod +x ./validatePullRequest.sh
@@ -72,6 +80,14 @@ pipelines:
                           fi
                   artifacts:
                       - manifest/changed-components.xml
+            - step:
+                  name: Cleanup Old Flow Versions
+                  script:
+                      - echo "Get xmllint and jq"
+                      - apk update
+                      - apk add --no-cache jq libxml2-utils
+                      - chmod +x ./cleanup-old-flows.sh
+                      - ./cleanup-old-flows.sh
             - step:
                   name: Deploy Develop to Dev
                   deployment: Develop
@@ -107,6 +123,14 @@ pipelines:
                   artifacts:
                       - manifest/changed-components.xml
             - step:
+                  name: Cleanup Old Flow Versions
+                  script:
+                      - echo "Get xmllint and jq"
+                      - apk update
+                      - apk add --no-cache jq libxml2-utils
+                      - chmod +x ./cleanup-old-flows.sh
+                      - ./cleanup-old-flows.sh
+            - step:
                   name: Deploy to QA
                   deployment: QA
                   trigger: manual
@@ -141,6 +165,14 @@ pipelines:
                           fi
                   artifacts:
                       - manifest/changed-components.xml
+            - step:
+                  name: Cleanup Old Flow Versions
+                  script:
+                      - echo "Get xmllint and jq"
+                      - apk update
+                      - apk add --no-cache jq libxml2-utils
+                      - chmod +x ./cleanup-old-flows.sh
+                      - ./cleanup-old-flows.sh
             - step:
                   name: Deploy to UAT
                   deployment: UAT
