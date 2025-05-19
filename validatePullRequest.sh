@@ -153,12 +153,12 @@ print_failures() {
     .result.tests[]
     | select(.Outcome == "Fail")
     | "🧪 Test Method: \(.MethodName)\n📘 Class: \(.ApexClass.Name)\n💬 Message: \(.Message | gsub("\\n"; " "))\n📄 Stack Trace: \(.StackTrace | gsub("\\n"; " "))\n---"
-  ' <<<"$test_result_json" | awk -v red="$RED" -v yellow="$YELLOW" -v cyan="$CYAN" -v bold="$BOLD" -v nc="$NC" '
+  ' <<<"$test_result_json" | awk -v red="$RED" -v yellow="$YELLOW" -v blue="$BLUE" -v cyan="$CYAN" -v bold="$BOLD" -v nc="$NC" '
     /^🧪/ { print bold red $0 nc; next }
     /^📘/ { print cyan $0 nc; next }
     /^💬/ { print yellow $0 nc; next }
     /^📄/ { print nc $0 nc; next }
-    /^---/ { print yellow "────────────────────────────────────────────" nc; next }
+    /^---/ { print blue "────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────" nc; next }
     { print }
   '
 }
