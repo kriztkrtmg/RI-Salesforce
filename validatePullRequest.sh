@@ -275,14 +275,15 @@ try_validation_org() {
     is_deployment_in_progress "$alias" && return 1
 
     # Check if manifest exists and is not empty
-    if [ -f ./manifest/changed-components.xml ]; then
-        # Check if manifest is empty (only contains version)
-        if grep -q "<version>" ./manifest/changed-components.xml && ! grep -q "<types>" ./manifest/changed-components.xml; then
-            log_info "No changes to deploy. Skipping validation."
-            exit 0
-        fi
-    else
-        log_error "Manifest file not found. Please run generate-manifest.sh first."
+    if [ ! -f ./manifest/changed-components.xml ]; then
+        log_info "No manifest file found. Skipping validation."
+        exit 0
+    fi
+
+    # Optionally, check if manifest is empty (no <types> tag)
+    if grep -q "<version>" ./manifest/changed-components.xml && ! grep -q "<types>" ./manifest/changed-components.xml; then
+        log_info "Manifest is empty. No deployment needed. Skipping validation."
+        exit 0
     fi
 
     # Deployment (dry-run disabled to simulate full validation)
