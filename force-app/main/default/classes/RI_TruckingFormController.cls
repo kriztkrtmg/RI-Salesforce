@@ -62,7 +62,7 @@ public with sharing class RI_TruckingFormController {
                        BillingStreet, BillingCity, BillingState, BillingPostalCode, BillingCountry,
                        Phone, VRNA__Email__c, Radius_of_Operation__c,
                        Motor_Truck_Cargo_Limit__c, Trailer_Interchange_Limit__c, 
-                       Non_Owned_Trailer_Limit__c, General_Liability__c,
+                       Non_Owned_Trailer_Limit__c, GeneralLiability__c,
                        Commodities_Hauled__c, Combined_Single_Limit__c
                 FROM Account 
                 WHERE Id = :accountId

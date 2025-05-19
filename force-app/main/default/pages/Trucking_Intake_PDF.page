@@ -270,7 +270,7 @@
                 <th>General Liability</th>
                 <td>
                     <apex:outputText value="{0,number,currency}">
-                        <apex:param value="{!account.General_Liability__c}" />
+                        <apex:param value="{!account.GeneralLiability__c}" />
                     </apex:outputText>
                 </td>
             </tr>
