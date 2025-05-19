@@ -52,6 +52,47 @@ cleanup() {
     fi
 }
 
+print_tree() {
+    local files=("$@")
+    echo -e "\n${BOLD}Changed Files Structure:${NC}"
+    echo "└── force-app/main"
+    
+    # Sort files to ensure consistent output
+    IFS=$'\n' sorted_files=($(sort <<<"${files[*]}"))
+    unset IFS
+    
+    local current_dir=""
+    for file in "${sorted_files[@]}"; do
+        # Remove force-app/main prefix
+        file=${file#force-app/main/}
+        
+        # Split path into directories and filename
+        IFS='/' read -ra parts <<< "$file"
+        local depth=${#parts[@]}
+        
+        # Print directories and file
+        for ((i=0; i<depth; i++)); do
+            local indent=""
+            for ((j=0; j<i; j++)); do
+                indent+="    "
+            done
+            
+            if [ $i -eq $((depth-1)) ]; then
+                # Last part (file)
+                echo "${indent}└── ${parts[$i]}"
+            else
+                # Directory
+                local dir="${parts[$i]}"
+                if [ "$dir" != "$current_dir" ]; then
+                    echo "${indent}└── ${dir}/"
+                    current_dir="$dir"
+                fi
+            fi
+        done
+    done
+    echo ""
+}
+
 # ============================
 # MAIN SCRIPT
 # ============================
@@ -83,6 +124,9 @@ log_info "Finding changed files between $SOURCE_BRANCH and $DEST_BRANCH..."
 CHANGED_FILES=$(git diff --name-only "$SOURCE_BRANCH" "$DEST_BRANCH" "$FORCE_APP_PATH")
 
 if [ -n "$CHANGED_FILES" ]; then
+    # Print tree structure of changed files
+    print_tree $CHANGED_FILES
+    
     # Create temporary directory for changed files
     mkdir -p "$TEMP_DIR"
     
