@@ -11,9 +11,12 @@ definitions:
         - step: &pmd-check
               name: Code Quality - PMD Check
               script:
-                  - wget https://github.com/pmd/pmd/releases/download/pmd_releases%2F${PMD_VERSION}/pmd-bin-${PMD_VERSION}.zip
-                  - unzip -q pmd-bin-${PMD_VERSION}.zip
-                  - echo "Running PMD Scan..."
+                  - |
+                    set -e
+                    echo "📦 Downloading and setting up PMD..."
+                    wget https://github.com/pmd/pmd/releases/download/pmd_releases%2F${PMD_VERSION}/pmd-bin-${PMD_VERSION}.zip
+                    unzip -q pmd-bin-${PMD_VERSION}.zip
+                  - echo "🔍 Running PMD Scan..."
                   - pmd-bin-${PMD_VERSION}/bin/run.sh pmd -minimumpriority $PMD_MINIMUM_PRIORITY -d force-app -R custom-apex-rules.xml -f text -l apex > pmd_output.txt
                   - cat pmd_output.txt
                   - |
@@ -31,29 +34,27 @@ pipelines:
             - step:
                   name: Create Changed Files Manifest
                   script:
-                      - chmod +x ./generate-manifest.sh
                       - |
-                          set +e
-                          ./generate-manifest.sh $BITBUCKET_PR_DESTINATION_BRANCH $BITBUCKET_BRANCH $DEPLOY_ALL_FILES_PR
-                          status=$?
-                          echo "generate-manifest.sh exited with status: $status"
-                          if [ $status -eq 10 ]; then
-                            echo "No changes detected. Skipping validation."
-                            exit 0
-                          elif [ $status -ne 0 ]; then
-                            echo "Manifest generation failed."
-                            exit $status
-                          fi
+                        # Allow script to exit with status 10 (no changes) without failing the step
+                        set +e
+                        chmod +x ./generate-manifest.sh
+                        ./generate-manifest.sh $BITBUCKET_PR_DESTINATION_BRANCH $BITBUCKET_BRANCH $DEPLOY_ALL_FILES_PR
+                        # Script will exit with:
+                        # - 0: Success, changes found
+                        # - 10: Success, no changes (expected)
+                        # - 1: Error (will fail the step)
                   artifacts:
                       - manifest/changed-components.xml
             - step:
                   name: Validate PR
                   script:
-                      - echo "📦 Installing required tools..."
-                      - apt-get update
-                      - apt-get install -y jq libxml2-utils
-                      - chmod +x ./validatePullRequest.sh
+                      - |
+                        set -e
+                        echo "📦 Installing required tools..."
+                        apt-get update
+                        apt-get install -y jq libxml2-utils                      
                       - *extract-server-key
+                      - chmod +x ./validatePullRequest.sh
                       - ./validatePullRequest.sh $SERVER_KEY $CONSUMERKEY_VAL $USERNAME_VAL $CONSUMERKEY_VAL2 $USERNAME_VAL2 $CONSUMERKEY_VAL3 $USERNAME_VAL3 $CONSUMERKEY_VAL4 $USERNAME_VAL4
     branches:
         develop:
@@ -61,39 +62,43 @@ pipelines:
             - step:
                   name: Create Changed Files Manifest
                   script:
-                      - chmod +x ./generate-manifest.sh
                       - |
-                          set +e
-                          ./generate-manifest.sh HEAD^ HEAD $DEPLOY_ALL_FILES_DEV
-                          status=$?
-                          if [ $status -eq 10 ]; then
-                            echo "No changes detected. Skipping deployment."
-                            exit 0
-                          elif [ $status -ne 0 ]; then
-                            echo "Manifest generation failed."
-                            exit $status
-                          fi
+                        # Allow script to exit with status 10 (no changes) without failing the step
+                        set +e
+                        chmod +x ./generate-manifest.sh
+                        ./generate-manifest.sh HEAD^ HEAD $DEPLOY_ALL_FILES_DEV
+                        # Script will exit with:
+                        # - 0: Success, changes found
+                        # - 10: Success, no changes (expected)
+                        # - 1: Error (will fail the step)
                   artifacts:
                       - manifest/changed-components.xml
             - step:
-                  name: Deploy Develop to Dev
+                  name: Deploy to Dev Org
                   deployment: Develop
                   script:
                       # Extract server key
                       - *extract-server-key
                       # Install required tools
-                      - echo "📦 Installing required tools..."
-                      - apt-get update
-                      - apt-get install -y jq libxml2-utils
-                      # JWT Authentication to QA Environment
-                      - echo "🔑 Authenticating to Dev org..."
-                      - sf org login jwt --client-id $CONSUMERKEY_DEV --jwt-key-file server.key --username $USERNAME_DEV --alias DEVORG
-                      # Cleanup old flow versions
-                      - chmod +x ./cleanup-old-flows.sh
-                      - ./cleanup-old-flows.sh
-                      # Deploy only changed components to Dev org with tests
-                      - echo "⚙️ Deploying changes to Dev org..."
                       - |
+                        set -e
+                        echo "📦 Installing required tools..."
+                        apt-get update
+                        apt-get install -y jq libxml2-utils                      
+                      # JWT Authentication to QA Environment
+                      - |
+                        set -e
+                        echo "🔑 Authenticating to Dev org..."
+                        sf org login jwt --client-id $CONSUMERKEY_DEV --jwt-key-file server.key --username $USERNAME_DEV --alias DEVORG
+                      # Cleanup old flow versions
+                      - | 
+                        set -e
+                        chmod +x ./cleanup-old-flows.sh
+                        ./cleanup-old-flows.sh DEVORG
+                      # Deploy only changed components to Dev org with tests                      
+                      - |
+                        set -e
+                        echo "⚙️ Deploying changes to Dev org..."
                         if [ -f ./manifest/changed-components.xml ]; then
                           sf project deploy start --target-org DEVORG --manifest ./manifest/changed-components.xml -l RunLocalTests -w 60
                         else
@@ -104,40 +109,39 @@ pipelines:
             - step:
                   name: Create Changed Files Manifest
                   script:
-                      - chmod +x ./generate-manifest.sh
                       - |
-                          set +e
-                          ./generate-manifest.sh HEAD^ HEAD $DEPLOY_ALL_FILES_QA
-                          status=$?
-                          if [ $status -eq 10 ]; then
-                            echo "No changes detected. Skipping deployment."
-                            exit 0
-                          elif [ $status -ne 0 ]; then
-                            echo "Manifest generation failed."
-                            exit $status
-                          fi
+                        set +e
+                        chmod +x ./generate-manifest.sh
+                        ./generate-manifest.sh HEAD^ HEAD $DEPLOY_ALL_FILES_QA
                   artifacts:
                       - manifest/changed-components.xml
             - step:
-                  name: Deploy to QA
+                  name: Deploy to QA Org
                   deployment: QA
                   trigger: manual
                   script:
                       # Extract server key
                       - *extract-server-key
                       # Install required tools
-                      - echo "📦 Installing required tools..."
-                      - apt-get update
-                      - apt-get install -y jq libxml2-utils
+                      - |
+                        set -e
+                        echo "📦 Installing required tools..."
+                        apt-get update
+                        apt-get install -y jq libxml2-utils
                       # JWT Authentication to QA Environment
-                      - echo "🔑 Authenticating to QA org..."
+                      - |
+                        set -e
+                        echo "🔑 Authenticating to QA org..."
                       - sf org login jwt --client-id $CONSUMERKEY_QA --jwt-key-file server.key --username $USERNAME_QA --alias QA
                       # Cleanup old flow versions
-                      - chmod +x ./cleanup-old-flows.sh
-                      - ./cleanup-old-flows.sh
-                      # Deploy only changed components to QA org with tests
-                      - echo "⚙️ Deploying changes to QA org..."
                       - |
+                        set -e
+                        chmod +x ./cleanup-old-flows.sh
+                        ./cleanup-old-flows.sh QA
+                      # Deploy only changed components to QA org with tests                      
+                      - |
+                        set -e
+                        echo "⚙️ Deploying changes to QA org..."
                         if [ -f ./manifest/changed-components.xml ]; then
                           sf project deploy start --target-org QA --manifest ./manifest/changed-components.xml -l RunLocalTests -w 60
                         else
@@ -148,40 +152,39 @@ pipelines:
             - step:
                   name: Create Changed Files Manifest
                   script:
-                      - chmod +x ./generate-manifest.sh
                       - |
-                          set +e
-                          ./generate-manifest.sh HEAD^ HEAD $DEPLOY_ALL_FILES_UAT
-                          status=$?
-                          if [ $status -eq 10 ]; then
-                            echo "No changes detected. Skipping deployment."
-                            exit 0
-                          elif [ $status -ne 0 ]; then
-                            echo "Manifest generation failed."
-                            exit $status
-                          fi
+                        set +e
+                        chmod +x ./generate-manifest.sh
+                        ./generate-manifest.sh HEAD^ HEAD $DEPLOY_ALL_FILES_UAT
                   artifacts:
                       - manifest/changed-components.xml
             - step:
-                  name: Deploy to UAT
+                  name: Deploy to UAT Org
                   deployment: UAT
                   trigger: manual
                   script:
                       # Extract server key
                       - *extract-server-key
                       # Install required tools
-                      - echo "📦 Installing required tools..."
-                      - apt-get update
-                      - apt-get install -y jq libxml2-utils
-                      # JWT Authentication to UAT Environment
-                      - echo "🔑 Authenticating to UAT org..."
-                      - sf org login jwt --client-id $CONSUMERKEY_UAT --jwt-key-file server.key --username $USERNAME_UAT --alias UAT
-                      # Cleanup old flow versions
-                      - chmod +x ./cleanup-old-flows.sh
-                      - ./cleanup-old-flows.sh
-                      # Deploy only changed components to UAT org with tests
-                      - echo "⚙️ Deploying changes to UAT org..."
                       - |
+                        set -e
+                        echo "📦 Installing required tools..."
+                        apt-get update
+                        apt-get install -y jq libxml2-utils
+                      # JWT Authentication to UAT Environment
+                      - |
+                        set -e
+                        echo "🔑 Authenticating to UAT org..."
+                        sf org login jwt --client-id $CONSUMERKEY_UAT --jwt-key-file server.key --username $USERNAME_UAT --alias UAT
+                      # Cleanup old flow versions
+                      - |
+                        set -e
+                        chmod +x ./cleanup-old-flows.sh
+                        ./cleanup-old-flows.sh UAT
+                      # Deploy only changed components to UAT org with tests
+                      - |
+                        set -e
+                        echo "⚙️ Deploying changes to UAT org..."
                         if [ -f ./manifest/changed-components.xml ]; then
                           sf project deploy start --target-org UAT --manifest ./manifest/changed-components.xml -l RunLocalTests -w 60
                         else
@@ -192,33 +195,28 @@ pipelines:
             - step:
                   name: Create Changed Files Manifest
                   script:
-                      - chmod +x ./generate-manifest.sh
                       - |
-                          set +e
-                          ./generate-manifest.sh HEAD^ HEAD $DEPLOY_ALL_FILES_PROD
-                          status=$?
-                          if [ $status -eq 10 ]; then
-                            echo "No changes detected. Skipping deployment."
-                            exit 0
-                          elif [ $status -ne 0 ]; then
-                            echo "Manifest generation failed."
-                            exit $status
-                          fi
+                        set +e
+                        chmod +x ./generate-manifest.sh
+                        ./generate-manifest.sh HEAD^ HEAD $DEPLOY_ALL_FILES_PROD
                   artifacts:
                       - manifest/changed-components.xml
             - step:
-                  name: Deploy to Production
+                  name: Deploy to Production Org
                   deployment: Production
                   trigger: manual
                   script:
                       # Extract server key
                       - *extract-server-key
                       # JWT Authentication to Production Environment
-                      - echo "🔑 Authenticating to Production org..."
-                      - sf org login jwt --client-id $CONSUMERKEY_PROD --jwt-key-file server.key --username $USERNAME_PROD --alias PROD
-                      # Deploy only changed components to Prod org
-                      - echo "⚙️ Deploying changes to Production org..."
                       - |
+                        set -e
+                        echo "🔑 Authenticating to Production org..."
+                        sf org login jwt --client-id $CONSUMERKEY_PROD --jwt-key-file server.key --username $USERNAME_PROD --alias PROD
+                      # Deploy only changed components to Prod org
+                      - |
+                        set -e
+                        echo "⚙️ Deploying changes to Production org..."
                         if [ -f ./manifest/changed-components.xml ]; then
                           sf project deploy start --target-org PROD --manifest ./manifest/changed-components.xml -w 60
                         else

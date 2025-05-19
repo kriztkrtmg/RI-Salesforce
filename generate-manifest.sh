@@ -54,7 +54,7 @@ log_error() {
 log_no_changes() {
     echo -e "${YELLOW}${BOLD}[NO CHANGES] $1${NC}"
     log_success "No deployment needed."
-    exit $EXIT_NO_CHANGES
+    exit 0
 }
 
 cleanup() {
@@ -102,6 +102,7 @@ print_tree() {
 # ============================
 
 # Check if deploy_all flag is provided
+log_info "📝 Generating manifest for $2"
 DEPLOY_ALL=${3:-false}
 
 if [ "$DEPLOY_ALL" = "true" ]; then

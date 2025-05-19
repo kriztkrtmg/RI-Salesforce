@@ -35,6 +35,11 @@ log_error() {
 # ============================
 # MAIN LOGIC
 # ============================
+if [ -z "$ORG_ALIAS" ]; then
+    log_error "Organization alias is required. Please provide an alias as an argument."
+    exit 1
+fi
+
 log_warning "🧹 Cleaning up old flow versions in $ORG_ALIAS..."
 
 if ! [ -f "$MANIFEST" ]; then

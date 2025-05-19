@@ -287,6 +287,7 @@ try_validation_org() {
     fi
 
     # Cleanup old flows in the org
+    chmod +x ./cleanup-old-flows.sh
     ./cleanup-old-flows.sh $alias
 
     # Deployment (dry-run disabled to simulate full validation)
