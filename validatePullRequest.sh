@@ -208,9 +208,22 @@ get_changed_files() {
     
     log_info "Getting changed files between $source_branch and $target_branch..."
     
+    # Fetch both branches to ensure they are available
+    log_info "Fetching source branch: $source_branch"
+    git fetch origin "$source_branch" || {
+        log_error "Failed to fetch source branch: $source_branch"
+        return 1
+    }
+    
+    log_info "Fetching target branch: $target_branch"
+    git fetch origin "$target_branch" || {
+        log_error "Failed to fetch target branch: $target_branch"
+        return 1
+    }
+    
     # Get the list of changed files in the force-app directory
     local changed_files
-    changed_files=$(git diff --name-only "$target_branch" "$source_branch" | grep "^force-app/" || true)
+    changed_files=$(git diff --name-only "origin/$target_branch" "origin/$source_branch" | grep "^force-app/" || true)
     
     if [ -z "$changed_files" ]; then
         log_warning "No changes found between $source_branch and $target_branch"
