@@ -43,16 +43,16 @@ log_info() {
 }
 
 log_success() {
-    echo -e "${GREEN}${BOLD}[SUCCESS]${NC} $1"
+    echo -e "${GREEN}${BOLD}[SUCCESS] $1${NC}"
 }
 
 log_error() {
-    echo -e "${RED}${BOLD}[ERROR]${NC} $1"
+    echo -e "${RED}${BOLD}[ERROR] $1${NC}"
     exit 1
 }
 
 log_no_changes() {
-    echo -e "${YELLOW}${BOLD}[NO CHANGES]${NC} $1"
+    echo -e "${YELLOW}${BOLD}[NO CHANGES] $1${NC}"
     log_success "No deployment needed."
     exit $EXIT_NO_CHANGES
 }
