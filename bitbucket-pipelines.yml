@@ -41,11 +41,23 @@ pipelines:
                     - |
                       BASE_BRANCH=$BITBUCKET_PR_DESTINATION_BRANCH
                       echo "Finding changed files between $BASE_BRANCH and current branch..."
-                      sf project generate manifest --source-dir force-app/main --output-dir ./manifest --name changed-components
-                      if [ -f "./manifest/changed-components.xml" ]; then
-                        cat ./manifest/changed-components.xml
+                      # Get list of changed files
+                      CHANGED_FILES=$(git diff --name-only origin/$BASE_BRANCH...HEAD force-app/main)
+                      if [ -n "$CHANGED_FILES" ]; then
+                        # Create a temporary directory for changed files
+                        mkdir -p ./temp-changes
+                        # Copy only changed files to temp directory
+                        for file in $CHANGED_FILES; do
+                          mkdir -p "./temp-changes/$(dirname "$file")"
+                          cp "$file" "./temp-changes/$file"
+                        done
+                        # Generate manifest from changed files
+                        sf project generate manifest --source-dir ./temp-changes --output-dir ./manifest --name changed-components
+                        # Cleanup
+                        rm -rf ./temp-changes
                       else
-                        echo "No manifest file was generated."
+                        echo "No files changed in force-app/main directory"
+                        exit 0
                       fi
                     # Run the validation script with all validation orgs
                     - ./validatePullRequest.sh "$SERVER_KEY" "$CONSUMERKEY_VAL1" "$USERNAME_VAL1" "$CONSUMERKEY_VAL2" "$USERNAME_VAL2" "$CONSUMERKEY_VAL3" "$USERNAME_VAL3" "$CONSUMERKEY_VAL4" "$USERNAME_VAL4"
