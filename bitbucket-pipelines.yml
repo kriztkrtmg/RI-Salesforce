@@ -33,6 +33,7 @@ pipelines:
                   script:
                       - chmod +x ./generate-manifest.sh
                       - |
+                          set -x
                           ./generate-manifest.sh $BITBUCKET_PR_DESTINATION_BRANCH $BITBUCKET_BRANCH $DEPLOY_ALL_FILES_PR
                           status=$?
                           echo "generate-manifest.sh exited with status: $status"
