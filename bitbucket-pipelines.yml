@@ -48,6 +48,10 @@ pipelines:
                       - chmod +x ./validatePullRequest.sh
                       - *extract-server-key
                       - ./validatePullRequest.sh $SERVER_KEY $CONSUMERKEY_VAL $USERNAME_VAL $CONSUMERKEY_VAL2 $USERNAME_VAL2 $CONSUMERKEY_VAL3 $USERNAME_VAL3 $CONSUMERKEY_VAL4 $USERNAME_VAL4
+                  condition:
+                      changesets:
+                          includePaths:
+                              - "manifest/changed-components.xml"
     branches:
         develop:
             - step: *pmd-check
