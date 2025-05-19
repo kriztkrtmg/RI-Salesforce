@@ -36,7 +36,8 @@ log_error() {
 # ============================
 
 if ! [ -f "$MANIFEST" ]; then
-    log_error "Manifest file $MANIFEST not found!"
+    log_info "Manifest file not present. Skipping flow cleanup."
+    exit 0
 fi
 
 # Extract all flow names from the manifest
