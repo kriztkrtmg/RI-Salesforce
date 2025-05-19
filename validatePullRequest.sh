@@ -79,7 +79,9 @@ handle_error() {
 
 # Cleanup temp files on script exit (successful or error)
 cleanup() {
+    log_info "Cleaning up temporary files..."
     rm -f server.key "$auth_output" "$deploy_output" "$test_result"
+    log_info "Completed cleanup... Pipeline Completed!!"
 }
 
 # ============================
@@ -165,6 +167,7 @@ print_failures() {
 is_test_queue_busy() {
     local alias="$1"
 
+    log_info "Checking for ongoing test runs in $alias..."
     local queued_count
     queued_count=$(sf data query \
         --query "SELECT COUNT() FROM ApexTestQueueItem WHERE Status IN ('Queued', 'Processing')" \
@@ -209,9 +212,11 @@ try_validation_org() {
     local alias="VAL${org_number}"
 
     log_info "Attempting validation with org #${org_number} (${username})"
-
+    log_info "Decoding server key..."
+    
     # Decode server key
     base64 -d <<<"$server_key" >server.key
+    chmod 666 server.key
 
     # Authenticate using JWT
     log_info "Authenticating to $alias..."

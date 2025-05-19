@@ -98,7 +98,7 @@
             <tr>
                 <th>Date</th>
                 <td>
-                    <apex:outputText value="{0,date,MM/dd/yyyy}">
+                    <apex:outputText rendered="{!NOT(ISNULL(TODAY()))}" value="{0,date,MM/dd/yyyy}">
                         <apex:param value="{!TODAY()}" />
                     </apex:outputText>
                 </td>
@@ -110,7 +110,7 @@
             <tr>
                 <th>Business Started Year</th>
                 <td>
-                    <apex:outputText value="{0,date,yyyy}">
+                    <apex:outputText rendered="{!NOT(ISNULL(account.VRNA__Date_Business_Started__c))}" value="{0,date,yyyy}">
                         <apex:param value="{!account.VRNA__Date_Business_Started__c}" />
                     </apex:outputText>
                 </td>
@@ -186,7 +186,7 @@
                             <td>{!v.Model__c}</td>
                             <td>{!v.VIN__c}</td>
                             <td>
-                                <apex:outputText value="{0,number,currency}">
+                                <apex:outputText rendered="{!NOT(ISNULL(v.Value__c))}" value="{0,number,currency}">
                                     <apex:param value="{!v.Value__c}" />
                                 </apex:outputText>
                             </td>
@@ -218,12 +218,12 @@
                         <td>{!driverIndex}</td>
                         <td>{!d.First_Name__c} {!d.Last_Name__c}</td>
                         <td>
-                            <apex:outputText value="{0,date,MM/dd/yyyy}">
+                            <apex:outputText rendered="{!NOT(ISNULL(d.Date_of_Birth__c))}" value="{0,date,MM/dd/yyyy}">
                                 <apex:param value="{!d.Date_of_Birth__c}" />
                             </apex:outputText>
                         </td>
                         <td>
-                            <apex:outputText value="{0,date,MM/dd/yyyy}">
+                            <apex:outputText rendered="{!NOT(ISNULL(d.Date_of_Hire__c))}" value="{0,date,MM/dd/yyyy}">
                                 <apex:param value="{!d.Date_of_Hire__c}" />
                             </apex:outputText>
                         </td>
@@ -253,7 +253,7 @@
             <tr>
                 <th>Trailer Interchange Limit (in $)</th>
                 <td>
-                    <apex:outputText value="{0,number,currency}">
+                    <apex:outputText rendered="{!NOT(ISNULL(account.Trailer_Interchange_Limit__c))}" value="{0,number,currency}">
                         <apex:param value="{!account.Trailer_Interchange_Limit__c}" />
                     </apex:outputText>
                 </td>
@@ -261,7 +261,7 @@
             <tr>
                 <th>Non-Owned Trailer Limit (in $)</th>
                 <td>
-                    <apex:outputText value="{0,number,currency}">
+                    <apex:outputText rendered="{!NOT(ISNULL(account.Non_Owned_Trailer_Limit__c))}" value="{0,number,currency}">
                         <apex:param value="{!account.Non_Owned_Trailer_Limit__c}" />
                     </apex:outputText>
                 </td>
@@ -269,7 +269,7 @@
             <tr>
                 <th>General Liability</th>
                 <td>
-                    <apex:outputText value="{0,number,currency}">
+                    <apex:outputText rendered="{!NOT(ISNULL(account.General_Liability__c))}" value="{0,number,currency}">
                         <apex:param value="{!account.General_Liability__c}" />
                     </apex:outputText>
                 </td>
