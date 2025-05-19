@@ -1,6 +1,5 @@
 @isTest
 public class RI_PolicyMarketShare_TEST {
-    
 	private static Id getProfileId(String name) {
 		Profile profile = [SELECT Id, Name FROM Profile WHERE Name = :name LIMIT 1];
 		return profile.Id;
@@ -80,10 +79,10 @@ public class RI_PolicyMarketShare_TEST {
 		policies[3] = setupPolicyFields(policies[3], carrierAcct2.Id, amUser.Id);
 
 		insert policies;
-        
-        // Inserted for code coverage of record deletion method.
-        Policy_Market_Share__c pms = RI_TestUtility.createPolicyMarketShare(carrierAcct2.Id);
-        insert pms;
+
+		// Inserted for code coverage of record deletion method.
+		Policy_Market_Share__c pms = RI_TestUtility.createPolicyMarketShare(carrierAcct2.Id);
+		insert pms;
 	}
 
 	@isTest
@@ -116,10 +115,13 @@ public class RI_PolicyMarketShare_TEST {
 		Id carrier1Id = null;
 		Id carrier2Id = null;
 		for (Account acc : carriers.values()) {
-			if (acc.Name == 'Carrier Account1')
+			if (acc.Name == 'Carrier Account1') {
 				carrier1Id = acc.Id;
-			if (acc.Name == 'Carrier Account2')
+			}
+			if (acc.Name == 'Carrier Account2') {
 				carrier2Id = acc.Id;
+			}
+				
 		}
 
 		// Find market share records for each carrier
@@ -127,10 +129,13 @@ public class RI_PolicyMarketShare_TEST {
 		Policy_Market_Share__c carrier2Share = null;
 
 		for (Policy_Market_Share__c share : marketShares) {
-			if (share.Account__c == carrier1Id)
+			if (share.Account__c == carrier1Id) {
 				carrier1Share = share;
-			if (share.Account__c == carrier2Id)
+			}
+			if (share.Account__c == carrier2Id) {
 				carrier2Share = share;
+			}
+				
 		}
 
 		// Verify both carriers have market share records
