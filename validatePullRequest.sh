@@ -46,6 +46,9 @@ SERVER_KEY_FILE=$(mktemp)
 AUTH_OUTPUT=$(mktemp)
 DEPLOY_OUTPUT=$(mktemp)
 TEST_RESULT=$(mktemp)
+TEST_SUMMARY=$(mktemp)
+TEST_FAILURES=$(mktemp)
+FORMATTED_OUTPUT=$(mktemp)
 
 # ============================
 # LOGGING & CLEANUP UTILITIES
@@ -89,7 +92,7 @@ handle_error() {
 # Cleanup temp files on script exit (successful or error)
 cleanup() {
     log_info "Cleaning up temporary files..."
-    rm -f "$SERVER_KEY_FILE" "$AUTH_OUTPUT" "$DEPLOY_OUTPUT" "$TEST_RESULT"
+    rm -f "$SERVER_KEY_FILE" "$AUTH_OUTPUT" "$DEPLOY_OUTPUT" "$TEST_RESULT" "$TEST_SUMMARY" "$TEST_FAILURES" "$FORMATTED_OUTPUT"
     log_info "Completed cleanup... Pipeline Completed!!"
 }
 
@@ -111,56 +114,86 @@ setup() {
 # ============================
 # Prints a clean summary of the test execution when passed:
 print_summary() {
-    local summary="$1"
+    local summary_file="$1"
+
+    # Validate that summary file exists and contains valid JSON
+    if [ ! -s "$summary_file" ] || ! jq empty "$summary_file" 2>/dev/null; then
+        log_error "Invalid or empty test summary JSON"
+        return 1
+    fi
+
+    # Check if the required fields exist before processing
+    if ! jq -e '.outcome and .testsRan and .testRunId and .orgId and .username and .orgWideCoverage' "$summary_file" >/dev/null 2>&1; then
+        log_error "Test summary is missing required fields"
+        return 1
+    fi
 
     echo "=================="
     echo -e "${GREEN}${BOLD} ✅ TEST SUMMARY ${NC}"
     echo "=================="
 
+    # Process the summary into a formatted output file
     jq -r '
     {
-        "🟢 Outcome": .outcome,
-        "🧪 Tests Ran": .testsRan,
-        "🆔 Test Run ID": .testRunId,
-        "🏢 Org ID": .orgId,
-        "👤 Username": .username,
-        "📊 Org Wide Coverage (%)": .orgWideCoverage
+        "🟢 Outcome": (.outcome // "Unknown"),
+        "🧪 Tests Ran": (.testsRan // 0),
+        "🆔 Test Run ID": (.testRunId // "N/A"),
+        "🏢 Org ID": (.orgId // "N/A"),
+        "👤 Username": (.username // "N/A"),
+        "📊 Org Wide Coverage (%)": (.orgWideCoverage // 0)
       }
     | to_entries[]
     | [.key, .value]
-    | @tsv
-  ' <<<"$summary" | while IFS=$'\t' read -r key value; do
+    | @tsv' "$summary_file" > "$FORMATTED_OUTPUT"
+
+    # Read and display the formatted output
+    while IFS=$'\t' read -r key value; do
         printf "${YELLOW}${BOLD}%-28s${NC} %s\n" "$key:" "$value"
-    done
+    done < "$FORMATTED_OUTPUT"
 }
 
 # Prints a clean summary of the test execution when failed:
 print_failures() {
-    local test_result_json="$1"
+    local test_result_file="$1"
     local alias="$2"
 
-    local total_tests failed_tests
+    # Validate that test result file exists and contains valid JSON
+    if [ ! -s "$test_result_file" ] || ! jq empty "$test_result_file" 2>/dev/null; then
+        log_error "Invalid or empty test result JSON"
+        return 1
+    fi
 
-    total_tests=$(jq '.result.tests | length' <<<"$test_result_json")
-    failed_tests=$(jq '[.result.tests[] | select(.Outcome == "Fail")] | length' <<<"$test_result_json")
+    # Check if the required structure exists
+    if ! jq -e '.result.tests' "$test_result_file" >/dev/null 2>&1; then
+        log_error "Test result is missing required structure"
+        return 1
+    fi
+
+    # Extract test counts to variables
+    local total_tests failed_tests
+    total_tests=$(jq -r '.result.tests | length // 0' "$test_result_file")
+    failed_tests=$(jq -r '[.result.tests[] | select(.Outcome == "Fail")] | length // 0' "$test_result_file")
 
     echo -e "${RED}${BOLD}⚠️ TEST FAILURES in org: $alias${NC}"
     echo -e "${YELLOW}────────────────────────────────────────────${NC}"
     echo -e "${YELLOW}${BOLD}Failure Summary:${NC} ${RED}${failed_tests}${NC} out of ${BOLD}${total_tests}${NC} tests failed"
     echo -e "${YELLOW}────────────────────────────────────────────${NC}"
 
+    # Process failures into a formatted output file
     jq -r '
     .result.tests[]
     | select(.Outcome == "Fail")
-    | "🧪 Test Method: \(.MethodName)\n📘 Class: \(.ApexClass.Name)\n💬 Message: \(.Message | gsub("\\n"; " "))\n📄 Stack Trace: \(.StackTrace | gsub("\\n"; " "))\n---"
-  ' <<<"$test_result_json" | awk -v red="$RED" -v yellow="$YELLOW" -v blue="$BLUE" -v cyan="$CYAN" -v bold="$BOLD" -v nc="$NC" '
+    | "🧪 Test Method: \(.MethodName // "Unknown")\n📘 Class: \(.ApexClass.Name // "Unknown")\n💬 Message: \(.Message // "No message" | gsub("\\n"; " "))\n📄 Stack Trace: \(.StackTrace // "No stack trace" | gsub("\\n"; " "))\n---"' "$test_result_file" > "$TEST_FAILURES"
+
+    # Display the formatted failures
+    awk -v red="$RED" -v yellow="$YELLOW" -v blue="$BLUE" -v cyan="$CYAN" -v bold="$BOLD" -v nc="$NC" '
     /^🧪/ { print bold red $0 nc; next }
     /^📘/ { print cyan $0 nc; next }
     /^💬/ { print yellow $0 nc; next }
     /^📄/ { print nc $0 nc; next }
     /^---/ { print blue "────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────" nc; next }
     { print }
-  '
+    ' "$TEST_FAILURES"
 }
 
 # ============================
@@ -254,17 +287,32 @@ try_validation_org() {
         # Run tests after successful deploy
         log_info "Running tests in $alias..."
         test_output=$(sf apex run test -c -l RunLocalTests --target-org "$alias" --json -w 60 -y 2>&1) || true
-        echo "$test_output" >"$TEST_RESULT"
+        echo "$test_output" > "$TEST_RESULT"
 
-        # Parse top-level summary from JSON
-        summary=$(jq -r '.result.summary' "$TEST_RESULT")
-        outcome=$(jq -r '.result.summary.outcome' "$TEST_RESULT")
+        # Validate the test output is valid JSON
+        if ! jq empty "$TEST_RESULT" 2>/dev/null; then
+            log_error "Invalid JSON in test results"
+            cat "$TEST_RESULT"
+            exit 1
+        fi
+
+        # Extract summary to a separate file
+        if ! jq -r '.result.summary' "$TEST_RESULT" > "$TEST_SUMMARY"; then
+            log_error "Failed to extract test summary"
+            exit 1
+        fi
+
+        # Get outcome from the summary file
+        if ! outcome=$(jq -r '.outcome' "$TEST_SUMMARY"); then
+            log_error "Failed to extract test outcome"
+            exit 1
+        fi
 
         if [ "$outcome" == "Passed" ]; then
-            print_summary "$summary"
+            print_summary "$TEST_SUMMARY"
             exit 0
         else
-            print_failures "$(cat "$TEST_RESULT")" "$alias"
+            print_failures "$TEST_RESULT" "$alias"
             exit 1
         fi
 
