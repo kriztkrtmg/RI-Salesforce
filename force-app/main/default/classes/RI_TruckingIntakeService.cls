@@ -1,7 +1,7 @@
 /**
  * @description       : Service class for trucking intake operations
  * @author            : Arijeet
- * @last modified on  : 05-09-2025
+ * @last modified on  : 05-16-2025
 **/
 @SuppressWarnings( 'PMD.CognitiveComplexity')
 public with sharing class RI_TruckingIntakeService {
@@ -200,6 +200,8 @@ public with sharing class RI_TruckingIntakeService {
                 when DOUBLE, CURRENCY, PERCENT {
                     if (value instanceof Decimal) {
                         sObj.put(key, value);
+                    } else if (value == null || String.valueOf(value).trim() == '') {
+                        sObj.put(key, null);
                     } else {
                         sObj.put(key, Decimal.valueOf((String)value));
                     }

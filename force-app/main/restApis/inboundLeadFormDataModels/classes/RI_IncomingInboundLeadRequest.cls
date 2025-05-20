@@ -38,6 +38,11 @@ public without sharing class RI_IncomingInboundLeadRequest {
 		INSURANCE_TYPE_TRUCKING => ACCOUNT_RT_DEVNAME_TO_RTI.get(ACCOUNT_RT_DEVNAME_COMMERCIAL).getRecordTypeId()
 	};
 
+	private static final Map<String, String> VEHICLE_BODY_TYPE_MAP = new Map<String, String>{
+		'TRACTORS_OR_BOX_TRUCKS' => 'Tractor/Box Truck',
+    	'TRAILER' => 'Trailer'
+	};
+
 	public RI_ContactInfo contact;
 	public List<RI_OpportunityDetail> opportunities = new List<RI_OpportunityDetail>();
 	public String agentEmail,
@@ -500,6 +505,8 @@ public without sharing class RI_IncomingInboundLeadRequest {
 		vehicle.Year__c = String.isNotBlank(autoVehicle.year) ? autoVehicle.year : '';
 		vehicle.Model__c = String.isNotBlank(autoVehicle.model) ? autoVehicle.model : '';
 		vehicle.Vehicle_Type__c = String.isNotBlank(autoVehicle.vehicleTypeCode) ? autoVehicle.vehicleTypeCode : '';
+		String bodyType = VEHICLE_BODY_TYPE_MAP.get(autoVehicle.vehicleTypeCode);
+		vehicle.Body_Type__c = String.isNotBlank(bodyType) ? bodyType : '';
 		if (autoVehicle.value != null) {
 			vehicle.Value__c = autoVehicle.value;
 		}
@@ -555,7 +562,7 @@ public without sharing class RI_IncomingInboundLeadRequest {
 				: '';
 			vehicle.Body_Type__c = String.isNotBlank(autoVehicle.attributes.bodyType)
 				? autoVehicle.attributes.bodyType
-				: '';
+				: String.isNotBlank(bodyType) ? bodyType : '';
 			vehicle.AntiTheft__c = String.isNotBlank(autoVehicle.attributes.antiTheft)
 				? autoVehicle.attributes.antiTheft
 				: '';
@@ -865,7 +872,10 @@ public without sharing class RI_IncomingInboundLeadRequest {
 			account.Non_Owned_Trailer_Limit__c = coverage.nonOwnedTrailerLimit;
 		}
 		if (coverage.generalLiabilityCoverage != null) {
-			account.General_Liability__c = coverage.generalLiabilityCoverage;
+			account.GeneralLiability__c = coverage.generalLiabilityCoverage;
+		}
+		if (coverage.combinedSingleLimit != null) {
+			account.Combined_Single_Limit__c = coverage.combinedSingleLimit;
 		}
 	}
 
