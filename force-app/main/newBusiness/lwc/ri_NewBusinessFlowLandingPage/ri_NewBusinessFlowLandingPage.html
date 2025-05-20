@@ -1,8 +1,8 @@
 <!--
-  @description       : 
+  @description       : html file for the new business flow landing page
   @author            : Sumee
   @group             : 
-  @last modified on  : 05-16-2025
+  @last modified on  : 05-20-2025
   @last modified by  : Sumee
 -->
 <template>
@@ -68,7 +68,6 @@
 			<c-ri-_quick-proposal
 				record-id={policyId}
 				is-new-business-flow="true"
-				onnotify={handleNotify}
 			></c-ri-_quick-proposal>
 		</template>
 
@@ -152,7 +151,7 @@
 								></lightning-input>
 							</div>
 						</div>
-						<div style="font-weight: bold; margin: 24px 0 8px 0;">
+						<div style="font-weight: bold; margin: 40px 0 8px 0;">
 							Log your Proposals: <span style="font-weight: normal; margin: top 12px; color: #888;">(Optional E&O activity)</span>
 						</div>
 						<div class="slds-grid slds-gutters">
@@ -188,7 +187,7 @@
 									value={proposalComments}
 									onchange={handleProposalCommentsChange}
 									placeholder="Add any comments here..."
-									style="height: 220px; min-height: 220px; width: 100%;"
+									rows="4"
 									class="big-comments"
 								></lightning-textarea>
 							</div>

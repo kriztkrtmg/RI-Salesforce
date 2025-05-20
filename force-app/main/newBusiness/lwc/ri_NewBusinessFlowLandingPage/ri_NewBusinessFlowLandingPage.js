@@ -3,6 +3,7 @@ import { NavigationMixin } from "lightning/navigation";
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import imageUrl from "@salesforce/resourceUrl/Thumbs_Up";
 import { updateRecord } from 'lightning/uiRecordApi';
+import createTaskFromFiles from '@salesforce/apex/RI_CreateTaskFromFilesController.createTaskFromFiles';
 import STATUS_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Status__c';
 import EFFECTIVE_DATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Effective_Date__c';
 import EXPIRATION_DATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Expiration_Date__c';
@@ -20,54 +21,67 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(Light
     @track quoteId;
     addMore = false;
     imageUrl = imageUrl;
+    subject = 'Quote Proposal';
+    status = 'Completed';
+    activityDate;
+    description;
+    type = 'Proposal';
+    priority = 'Normal';
+    isRecurrence = false;
     effectiveDate;
     expirationDate;
-	hasValidStatus;
-    hasQuoteSelected = false;
+    hasValidStatus;
+
     showMarketAccess = true;
     @track isProposalModal = false;
     @track proposedDate = '';
     @track proposalComments = '';
     @track fileName = '';
-    @track selectedQuotes = [];
+    @track fileData;
+    @track fileExtension;
+    @track isFileUploadedDisabled = true;
 
     handleGoToPolicyPage() {
         window.open(`/${this.policyId}`, "_blank");
     }
 
-	handleGoToPopUpModal() {
-        // Assume selected quotes are stored in this.selectedQuotes (set by handleNotify or similar)
-        const listOfObjects = this.selectedQuotes || [];
-        const quotingTriggerStatuses = ['Received from Carrier', 'Denied by Carrier'];
-        const proposalTriggerStatuses = ['Proposed to Insured', 'Rejected by Insured', 'Won'];
-        let hasQuotingStatus = false;
-        let hasProposalStatus = false;
-
-        for (const item of listOfObjects) {
-            if (!item) continue;
-            if (quotingTriggerStatuses.includes(item.Status__c)) {
-                hasQuotingStatus = true;
+    handleGoToPopUpModal() {
+        try {
+            const childCmp = this.template.querySelector('c-ri-_quick-proposal');
+            if (!childCmp) {
+                this.showToast('Component Error', 'Unable to locate Quick Proposal component.', 'error');
+                return;
             }
-            if (proposalTriggerStatuses.includes(item.Status__c)) {
-                hasProposalStatus = true;
+    
+            const quotes = childCmp.getAllQuotes();
+            console.log('Quotes from child:', quotes);
+            if (!quotes || quotes.length === 0) {
+                this.showToast('Warning', 'No quotes available in the table.', 'warning');
+                return;
             }
+    
+            const quotingTriggerStatuses = ['Received from Carrier', 'Denied by Carrier'];
+            const proposalTriggerStatuses = ['Proposed to Insured', 'Rejected by Insured', 'Won'];
+    
+            // Check if any quote has proposal status
+            const hasProposalStatus = quotes.some(q => proposalTriggerStatuses.includes(q.Status__c));
+            // Check if any quote has quoting status
+            const hasQuotingStatus = quotes.some(q => quotingTriggerStatuses.includes(q.Status__c));
+    
+            if (hasProposalStatus) {
+                this.isProposalModal = true;
+                this.isPopUpModal = false;
+            } else if (hasQuotingStatus) {
+                this.isPopUpModal = true;
+                this.isProposalModal = false;
+            } else {
+                this.showToast('Warning', 'No eligible quote data found for modal launch.', 'warning');
+            }
+        } catch (err) {
+            console.error('Modal launch error:', err);
+            this.showToast('Error', 'Something went wrong while launching the modal.', 'error');
         }
-
-        if (hasProposalStatus) {
-            this.isProposalModal = true;
-            this.isPopUpModal = false;
-        } else if (hasQuotingStatus) {
-            this.isPopUpModal = true;
-            this.isProposalModal = false;
-        } else if (!this.hasQuoteSelected) {
-            this.showToast(
-                'Warning',
-                'Please select at least one quote to be quoted ',
-                'warning'
-            );
-        }
-    }
-
+    }    
     handleAddQuotes() {
         this.isAddQuotes = true;
         this.isLaunchRater = false;
@@ -83,20 +97,6 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(Light
 
     handleExpirationDateChange(event) {
         this.expirationDate = event.detail.value;
-    }
-
-	handleNotify(event) {
-        try {
-            // Safely extract detail with defaults
-            const listOfObjects = Array.isArray(event.detail) ? event.detail : 
-                                (event.detail ? [event.detail] : []);
-            this.selectedQuotes = listOfObjects;
-            this.hasQuoteSelected = listOfObjects.length > 0;
-        } catch (error) {
-            console.error('An error occurred while handling the notification process::', error);
-            console.error('Stack trace for debugging:', error.stack);
-            this.showToast('Status Change Error', 'We encountered an issue while updating the status. Please try again later.', 'error');
-        }
     }
 
     async updatePolicyStatus(newStatus) {
@@ -118,12 +118,12 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(Light
         let isValid = true;
         let missingFields = [];
         this.resetFieldErrors();
-    
+
         if (!this.effectiveDate) {
             isValid = false;
             missingFields.push("Effective Date");
         }
-    
+
         if (!this.expirationDate) {
             isValid = false;
             missingFields.push("Expiration Date");
@@ -137,19 +137,19 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(Light
             );
             return false;
         }
-    
+
         return true;
     }
 
     async handleSave() {
         if (this.isSaving) return;
 
-		await Promise.resolve();
-        
+        await Promise.resolve();
+
         if (!this.validateFields()) return;
-    
+
         this.isSaving = true;
-        
+
         try {
             await updateRecord({
                 fields: {
@@ -159,7 +159,7 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(Light
                     Id: this.policyId
                 }
             });
-    
+
             this.showToast('Success', 'Policy updated successfully', 'success');
             this.closePopUpModal();
             this.handleGoToPolicyPage();
@@ -191,9 +191,9 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(Light
     }
 
     // to conditionally show Market Access
-	get showMarketAccessSection() {
-		return this.showMarketAccess && !this.isAddQuotes;
-	}
+    get showMarketAccessSection() {
+        return this.showMarketAccess && !this.isAddQuotes;
+    }
 
     handleProposedDateChange(event) {
         this.proposedDate = event.detail.value;
@@ -204,28 +204,30 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(Light
     }
 
     handleFileChange(event) {
-		const file = event.target.files[0];
-		if (file) {
-			this.fileName = file.name;
-			this.fileData = file;
-			this.fileExtension = file.name.split(".").pop();
-			this.isFileUploadedDisabled = !this.fileData;
-		}
-	}
+        const file = event.target.files[0];
+        if (file) {
+            this.fileName = file.name;
+            this.fileData = file;
+            this.fileExtension = file.name.split(".").pop();
+            this.isFileUploadedDisabled = !this.fileData;
+        }
+    }
 
     closeProposalModal() {
         this.isProposalModal = false;
     }
-    
+
     async handleProposalSave() {
         // Validate required fields
         let missingFields = [];
         if (!this.effectiveDate) missingFields.push('Effective Date');
         if (!this.expirationDate) missingFields.push('Expiration Date');
-        // If files are uploaded, Proposed Date is required
-        if (this.fileData && !this.proposedDate) {
-            missingFields.push('Proposed Date (required when uploading files)');
+        // If files are uploaded or comments are provided, Proposed Date is required
+        const shouldCreateTask = this.fileData || (this.proposalComments && this.proposalComments.trim() !== '');
+        if (shouldCreateTask && !this.proposedDate) {
+            missingFields.push('Proposed Date (required when creating a task)');
         }
+
         if (missingFields.length > 0) {
             this.showToast('Error', `Please fill in the following fields: ${missingFields.join(', ')}`, 'error');
             return;
@@ -240,12 +242,21 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(Light
                     Id: this.policyId
                 }
             });
-            this.showToast('Success', 'Policy updated successfully', 'success');
+
+            if (shouldCreateTask) {
+                await createTaskFromFiles({
+                    policyId: this.policyId,
+                    activityDate: this.proposedDate,
+                    description: this.proposalComments?.trim() || ''
+                });
+            }
+
+            this.showToast('Success', 'Policy updated successfully' + (shouldCreateTask ? ' and task created.' : ''), 'success');
             this.isProposalModal = false;
             this.handleGoToPolicyPage();
         } catch (error) {
-            console.error('Error saving policy:', error);
-            this.showToast('Error', error.body?.message || 'Failed to update policy', 'error');
+            console.error('Error saving policy or creating task:', error);
+            this.showToast('Error', error.body?.message || 'Failed to update policy or create task', 'error');
         }
     }
 }
