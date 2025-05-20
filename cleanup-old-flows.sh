@@ -68,6 +68,9 @@ fi
 flow_list=$(echo "$flows" | tr ' ' ',')
 log_info "Processing $(echo "$flows" | wc -w) flows..."
 
+sf org list --all
+echo "Alias being passed: $ORG_ALIAS"
+
 # Query all versions for all flows in one go, filtering for inactive versions
 result=$(sf data query -q "SELECT DurableId, Status, LastModifiedDate, FlowDefinitionView.ApiName 
     FROM FlowVersionView 
@@ -95,7 +98,7 @@ for flow_name in "${!flow_versions[@]}"; do
         
         # Delete oldest versions first
         for ((i=0; i<delete_count; i++)); do
-            sf data delete record --use-tooling-api --sobject Flow --record-id "${versions[$i]}" -o "$ORG_ALIAS" --json
+            sf data delete record --use-tooling-api --sobject Flow --record-id "${versions[$i]}" --target-org  "$ORG_ALIAS" --json
             log_success "Deleted Flow version with DurableId: ${versions[$i]}"
         done
     else
