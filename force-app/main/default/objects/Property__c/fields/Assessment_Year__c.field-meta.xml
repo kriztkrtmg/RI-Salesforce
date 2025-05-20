@@ -4,10 +4,8 @@
     <description>The year of the assessment on which assessment values are based.</description>
     <externalId>false</externalId>
     <label>Assessment Year</label>
-    <length>10</length>
     <required>false</required>
     <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>
-    <type>Text</type>
-    <unique>false</unique>
+    <type>Date</type>
 </CustomField>

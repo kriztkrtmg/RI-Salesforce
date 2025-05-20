@@ -53,6 +53,11 @@
                 <label>Daylight Basement - Unfinished</label>
             </value>
             <value>
+                <fullName>NONE</fullName>
+                <default>false</default>
+                <label>None</label>
+            </value>
+            <value>
                 <fullName>OTHER_SHALLOW_BASEMENT</fullName>
                 <default>false</default>
                 <label>Shallow Basement</label>
