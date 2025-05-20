@@ -1,3 +1,8 @@
+/**
+ * @description       : Test class for RI_AgentAcquisitionFormController
+ * @author            : Binod
+ * @last modified on  : 05-16-2025
+**/
 @isTest
 public class RI_AgentAcquisitionFormController_TEST {
 	@testSetup
@@ -8,7 +13,9 @@ public class RI_AgentAcquisitionFormController_TEST {
 		User user = RI_TestUtility.createUser('User1Test', 'User1Test', profileId);
 		user.Id = null;
 		user.Username = '11.test.user.11@yopmail.com';
-		user.Email = '11.test.user.1@yopmail.com';
+		user.Email = '11.test.user.11@yopmail.com';
+		user.VRNA__Agency__c = 'Renegade Insurance LLC';
+		user.VRNA__Branch__c = 'Platform';
 		insert user;
 
 		// Create a test Account associated with the User
@@ -50,7 +57,7 @@ public class RI_AgentAcquisitionFormController_TEST {
 	@isTest
 	static void testGetOrCreateAgentAcquisitionOutreachForm() {
 		// Retrieve the test User
-		User testUser = [SELECT Id FROM User LIMIT 1];
+		User testUser = [SELECT Id FROM User WHERE Email = '11.test.user.11@yopmail.com' LIMIT 1];
 
 		// Call the method to create an Outreach__c record
 		Test.startTest();
