@@ -1,5 +1,5 @@
 /**
- * @description       : 
+ * @description       : Apex class to create a task from a file upload or comments adding in the proposal modal
  * @author            : Sumee
  * @group             : 
  * @last modified on  : 05-20-2025
