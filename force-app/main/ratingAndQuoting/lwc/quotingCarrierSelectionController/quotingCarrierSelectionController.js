@@ -41,7 +41,7 @@ const COLUMNS = [
         hideDefaultActions: true
     },
     {
-        label: 'Commission Structure',
+        label: 'Commission',
         fieldName: 'commissionInfo',
         type: 'commissionInfoType',
         typeAttributes: {
@@ -53,19 +53,19 @@ const COLUMNS = [
         hideDefaultActions: true
     },
     {
-        label: 'Policy Share % (Past 6 Months)',
+        label: 'Policy Share %',
         fieldName: 'marketShareName',
         cellAttributes: {
             style: "background-color: #FFFFFF",
+            alignment: 'center'
         },
-        hideDefaultActions: true,
-        fixedWidth: 220
+        hideDefaultActions: true
     }
     
 ];
 
 const APPOINTMENT_COLUMN = {
-    label: 'Appointment Status',
+    label: 'Appointment',
     fieldName: 'appointmentAction',
     type: 'appointmentActionButton',
     typeAttributes: {

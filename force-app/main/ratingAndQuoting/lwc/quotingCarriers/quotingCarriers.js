@@ -152,7 +152,7 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
                         carrierAccountId: carrier.Carrier__c,
                         commissionStatement: carrier.Carrier__r.Commission_Percentage__c,
                         marketShareValue: 0,
-                        marketShareName: 'No policies Sold'
+                        marketShareName: '-'
                     };
                 });
                 this.loadPolicyMarketShare();
@@ -213,7 +213,7 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
                         return {
                             ...carrier,
                             marketShareValue: marketShareMap.get(carrier.carrierAccountId),
-                            marketShareName: marketShareMap.get(carrier.carrierAccountId) + ' % of policies Sold'
+                            marketShareName: marketShareMap.get(carrier.carrierAccountId) + ' %'
                         };
                     }
                     // Otherwise, return the carrier object unchanged

@@ -17,11 +17,10 @@ const COLUMNS = [
 		fieldName: "carrierName",
 		cellAttributes: {
 			style: "background-color: #FFFFFF"
-		},
-		hideDefaultActions: true
+		}
 	},
 	{
-		label: 'Appointment Status',
+		label: 'Appointment',
 		fieldName: 'appointmentAction',
 		type: 'appointmentActionButton',
 		typeAttributes: {
@@ -39,11 +38,10 @@ const COLUMNS = [
 		fieldName: "newBusiness",
 		cellAttributes: {
 			style: "background-color: #FFFFFF"
-		},
-		hideDefaultActions: true
+		}
 	},
 	{
-		label: "Carrier Portal Link",
+		label: "Carrier Link",
 		fieldName: "carrierPortalUrl",
 		type: "carrierPortalUrlType",
 		typeAttributes: {
@@ -55,7 +53,7 @@ const COLUMNS = [
 		hideDefaultActions: true
 	},
 	{
-		label: "Commission Structure",
+		label: "Commission",
 		fieldName: "commissionStructure",
 		type: "commissionInfoType",
 		typeAttributes: {
@@ -67,10 +65,11 @@ const COLUMNS = [
 		hideDefaultActions: true
 	},
 	{
-        label: 'Policy Share % (Past 6 Months)',
+        label: 'Policy Share %',
         fieldName: 'marketShareName',
         cellAttributes: {
             style: "background-color: #FFFFFF",
+			alignment: 'center'
         }
     }
 ];
@@ -81,7 +80,8 @@ const RATER_AVAILABLE_COLUMNS = {
 	cellAttributes: {
 		style: { fieldName: "raterStyle" }
 	},
-	hideDefaultActions: true
+	hideDefaultActions: true,
+	fixedWidth: 120
 }
 
 export default class Ri_MarketAccessTable extends LightningElement {
@@ -136,7 +136,7 @@ export default class Ri_MarketAccessTable extends LightningElement {
 						...carrier,
 						raterStyle,
 						marketShareValue: 0,
-						marketShareName: 'No policies Sold'
+						marketShareName: '-'
 					};
 				});
 				if (this.carrierData.length > 0) {
@@ -206,7 +206,7 @@ export default class Ri_MarketAccessTable extends LightningElement {
                         return {
                             ...carrier,
                             marketShareValue: marketShareMap.get(carrier.carrierId),
-                            marketShareName: marketShareMap.get(carrier.carrierId) + ' % of policies Sold'
+                            marketShareName: marketShareMap.get(carrier.carrierId) + ' %'
                         };
                     }
                     // Otherwise, return the carrier object unchanged
