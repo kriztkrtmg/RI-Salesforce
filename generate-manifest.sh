@@ -39,20 +39,20 @@ EXIT_NO_CHANGES=10
 # FUNCTIONS
 # ============================
 log_info() {
-    echo -e "${BLUE}${BOLD}[INFO]${NC} $1"
+    echo -e "${BLUE}${BOLD}[$timestamp] - [INFO] - $1${NC} "
 }
 
 log_success() {
-    echo -e "${GREEN}${BOLD}[SUCCESS] $1${NC}"
+    echo -e "${GREEN}${BOLD}[$timestamp] - [SUCCESS] - $1${NC}"
 }
 
 log_error() {
-    echo -e "${RED}${BOLD}[ERROR] $1${NC}"
+    echo -e "${RED}${BOLD}[$timestamp] - [ERROR] - $1${NC}"
     exit 1
 }
 
 log_no_changes() {
-    echo -e "${YELLOW}${BOLD}[NO CHANGES] $1${NC}"
+    echo -e "${YELLOW}${BOLD}[$timestamp] - [NO CHANGES] - $1${NC}"
     log_success "No deployment needed."
     exit 0
 }
