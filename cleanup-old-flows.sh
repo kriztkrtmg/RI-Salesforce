@@ -18,17 +18,26 @@ GREEN="\033[0;32m"
 RED="\033[0;31m"
 YELLOW="\033[0;33m"
 
+log_message() {
+    local level="$1"
+    local color="$2"
+    local msg="$3"
+    local timestamp
+    timestamp=$(date "+%Y-%m-%d %H:%M:%S")
+    echo -e "${color}${BOLD}[$timestamp] - [$level] - $msg${NC}"
+}
+
 log_info() {
-    echo -e "${BLUE}${BOLD}[$timestamp] - [INFO] - $1${NC}"
+    log_message "INFO" "$BLUE" "$1"
 }
 log_success() {
-    echo -e "${GREEN}${BOLD}[$timestamp] - [SUCCESS] - $1${NC}"
+    log_message "SUCCESS" "$GREEN" "$1"
 }
 log_warning() {
-    echo -e "${YELLOW}${BOLD}[$timestamp] - [WARNING] - $1${NC}"
+    log_message "WARNING" "$YELLOW" "$1"
 }
 log_error() {
-    echo -e "${RED}${BOLD}[$timestamp] - [ERROR] - $1${NC}"
+    log_message "ERROR" "$RED" "$1"
     exit 1
 }
 
