@@ -30,6 +30,9 @@
 
 	<!-- Table is conditionally shown -->
 	<div class={showCarriersClass}>
+		<div class="slds-p-around_small policy-share">
+			Note: Policy % share by {riskState} and {policyType} over the past 6 months, excluding underwriting factors such as claims, ZIP code, coverage, credit score, etc.
+		  </div>
 		<c-ri-_-market-access-carrier-table
 			key-field="carrierId"
 			data={carrierData}

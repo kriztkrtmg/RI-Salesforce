@@ -51,6 +51,15 @@ const COLUMNS = [
             style: "background-color: #FFFFFF",
         },
         hideDefaultActions: true
+    },
+    {
+        label: 'Policy Share % (Past 6 Months)',
+        fieldName: 'marketShareName',
+        cellAttributes: {
+            style: "background-color: #FFFFFF",
+        },
+        hideDefaultActions: true,
+        fixedWidth: 220
     }
     
 ];

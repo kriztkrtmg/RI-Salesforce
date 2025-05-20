@@ -2,6 +2,7 @@ import { LightningElement, api, track, wire } from "lwc";
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getAvailableCarriers from "@salesforce/apex/RI_FilteredCarrierLibraryController.getAvailableCarriers";
 import getCarrierAppointmentRequests from "@salesforce/apex/RI_RNQ_Controller.getCarrierAppointmentRequests";
+import getPolicyMarketShare from '@salesforce/apex/RI_RNQ_Controller.getPolicyMarketShare';
 import { getRecord } from "lightning/uiRecordApi";
 
 const POLICY_FIELDS = [
@@ -64,7 +65,14 @@ const COLUMNS = [
 			style: "background-color: #FFFFFF"
 		},
 		hideDefaultActions: true
-	}
+	},
+	{
+        label: 'Policy Share % (Past 6 Months)',
+        fieldName: 'marketShareName',
+        cellAttributes: {
+            style: "background-color: #FFFFFF",
+        }
+    }
 ];
 
 const RATER_AVAILABLE_COLUMNS = {
@@ -126,11 +134,14 @@ export default class Ri_MarketAccessTable extends LightningElement {
 							: "background-color: #fddddd; color: red;";
 					return {
 						...carrier,
-						raterStyle
+						raterStyle,
+						marketShareValue: 0,
+						marketShareName: 'No policies Sold'
 					};
 				});
 				if (this.carrierData.length > 0) {
 					this.loadCarrierAppointmentRequests();
+					this.loadPolicyMarketShare();
 				}
 			})
 			.catch((error) => {
@@ -171,6 +182,43 @@ export default class Ri_MarketAccessTable extends LightningElement {
         })
         .finally(() => {
             this.isLoading = false;
+        });
+    }
+
+	loadPolicyMarketShare(){
+        getPolicyMarketShare({
+                carrierAccountIds: this.carrierData.map(carrier => carrier.carrierId),
+                policyType: this.policyType,
+                quotingState: this.riskState
+        })
+        .then(marketShareData => {
+            if (Array.isArray(marketShareData) && marketShareData.length > 0){
+                // Create a map for quick lookup of market share by Account ID
+                const marketShareMap = new Map();
+                marketShareData.forEach(shareData => {
+                    marketShareMap.set(shareData.Account__c, shareData.Market_Share__c);
+                });
+                
+                // Update carrierData with market share information only if found in marketShareData
+                this.carrierData = this.carrierData.map(carrier => {
+                    // Only update the marketShare if it exists in marketShareMap
+                    if (marketShareMap.has(carrier.carrierId)) {
+                        return {
+                            ...carrier,
+                            marketShareValue: marketShareMap.get(carrier.carrierId),
+                            marketShareName: marketShareMap.get(carrier.carrierId) + ' % of policies Sold'
+                        };
+                    }
+                    // Otherwise, return the carrier object unchanged
+                    return carrier;
+                });
+
+                // Sort carrierData by marketShareValue in descending order
+                this.carrierData.sort((a, b) => b.marketShareValue - a.marketShareValue);
+            }
+        })
+        .catch(error => {
+            console.error('Error getting policy market share.', error);
         });
     }
 
