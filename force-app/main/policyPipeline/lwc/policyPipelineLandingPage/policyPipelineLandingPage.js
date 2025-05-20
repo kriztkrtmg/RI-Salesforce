@@ -52,6 +52,11 @@ export default class PolicyPipelineLandingPage extends LightningElement {
     get selectedPoliciesLength() {
         return this.selectedRows.length;
     }
+
+    get isActionButtonDisabled() {
+        return this.selectedRows.length < 1;
+    }
+
     /**
      * @description Handles active sections change event from filter component
      * @param {CustomEvent} event - Event with active sections detail

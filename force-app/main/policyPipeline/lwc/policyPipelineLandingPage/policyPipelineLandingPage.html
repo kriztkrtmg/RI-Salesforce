@@ -51,6 +51,7 @@
                </div>
                    <lightning-button
                    label="Actions"
+                   disabled={isActionButtonDisabled}
                    onclick={handleOpenBulkActionModal}
                    variant="brand-outline"
                    ></lightning-button>
@@ -102,9 +103,10 @@
 
           <!-- Follow Up Modal -->
           <c-popup-modal is-open={modals.followUp} onclosemodal={handleCloseFollowUpModal}>
-              <div class="slds-p-around_medium">
-                  <h2 class="slds-text-heading_medium slds-p-bottom_medium">Schedule Follow Up</h2>
-              </div>
+              <c-policy-pipeline-create-follow-up 
+                  selected-policies={selectedRows}
+                  onclosemodal={handleCloseFollowUpModal}>
+              </c-policy-pipeline-create-follow-up>
           </c-popup-modal>
        </div>
 

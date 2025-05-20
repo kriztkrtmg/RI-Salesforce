@@ -1,0 +1,126 @@
+<!--
+  @description       : Follow-up creation component for policy pipeline
+  @author            : Sankalpa KC
+  @group             : Policy Pipeline
+  @last modified on  : 05-19-2025
+  @last modified by  : Sankalpa KC
+-->
+<template>
+    <div class="follow-up-container">
+        <!-- Header with icon -->
+        <div class="follow-up-header">
+            <div class="icon-container">
+                <img src={followUpIcon} alt="Follow-up Icon" class="follow-up-icon" />
+            </div>
+            <div class="header-content">
+                <h1 class="follow-up-title">Set a Follow-up</h1>
+                <h2 class="selected-count">{selectedPoliciesLabel}</h2>
+            </div>
+        </div>
+
+        <!-- Form -->
+        <div class="follow-up-form">
+            <!-- Assigned To -->
+            <div class="form-column">
+                <div class="form-group">
+                    <div class="input-container">
+                        <lightning-input 
+                            type="text"
+                            label="Assigned to"
+                            label-hidden
+                            id="assigned-to"
+                            name="assignedTo"
+                            data-field="assignedTo"
+                            value={formData.assignedTo}
+                            onchange={handleInputChange}
+                            required>
+                        </lightning-input>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Priority -->
+            <div class="form-column">
+                <div class="form-group">
+                    <div class="input-container">
+                        <lightning-combobox
+                            label="Priority"
+                            name="priority"
+                            data-field="priority"
+                            value={formData.priority}
+                            options={priorityOptions}
+                            onchange={handleInputChange}
+                            required>
+                        </lightning-combobox>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Follow-up Date -->
+            <div class="form-column">
+                <div class="form-group">
+                    <div class="input-container">
+                        <lightning-input 
+                            type="date" 
+                            label="Follow-up date" 
+                            label-hidden 
+                            id="follow-up-date"
+                            name="followUpDate"
+                            data-field="followUpDate"
+                            value={formData.followUpDate}
+                            onchange={handleInputChange}
+                            min={minDate}
+                            required
+                            >
+                        </lightning-input>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Follow-up Mode -->
+            <div class="form-column">
+                <div class="form-group">
+                    <div class="input-container">
+                        <lightning-combobox
+                            label="Follow-up mode"
+                            name="followUpMode"
+                            data-field="followUpMode"
+                            value={formData.followUpMode}
+                            options={followUpModeOptions}
+                            onchange={handleInputChange}
+                            required>
+                        </lightning-combobox>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notes -->
+            <div class="form-full-width">
+                <div class="form-group">
+                    <div class="input-container">
+                        <lightning-textarea
+                            label="Notes"
+                            name="notes"
+                            data-field="notes"
+                            value={formData.notes}
+                            onchange={handleInputChange}
+                            rows="3">
+                        </lightning-textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Buttons -->
+        <div class="button-container">
+            <button class="button-primary" 
+                    onclick={handleSubmit}>
+                Set Follow-up
+            </button>
+            <button class="button-secondary" 
+            onclick={handleSkip}>
+            Skip
+            </button>
+        </div>
+    </div>
+</template>
