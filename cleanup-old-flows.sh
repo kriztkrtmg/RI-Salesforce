@@ -56,7 +56,7 @@ if [ -z "$flows" ]; then
 fi
 
 for FLOW_NAME in $flows; do
-    log_info "Checking flow: $FLOW_NAME"
+    # log_info "Checking flow: $FLOW_NAME"
     # Query all versions for this flow, sorted by LastModifiedDate ascending (oldest first)
     result=$(sf data query -q "SELECT DurableId, LastModifiedDate, Status, FlowDefinitionViewId FROM FlowVersionView WHERE FlowDefinitionView.ApiName = '$FLOW_NAME' ORDER BY LastModifiedDate ASC" --target-org "$ORG_ALIAS" --json)
     total_versions=$(echo "$result" | jq '.result.records | length')

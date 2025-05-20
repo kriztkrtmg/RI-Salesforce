@@ -32,7 +32,7 @@ pipelines:
         "**":
             - step: *pmd-check
             - step:
-                  name: Create Changed Files Manifest
+                  name: Generate Manifest for PR Changes
                   script:
                       - |
                         set +e
@@ -56,7 +56,7 @@ pipelines:
         develop:
             - step: *pmd-check
             - step:
-                  name: Create Changed Files Manifest
+                  name: Generate Manifest for Dev Org
                   script:
                       - |
                         # Allow script to exit with status 10 (no changes) without failing the step
@@ -104,7 +104,7 @@ pipelines:
         qa:
             - step: *pmd-check
             - step:
-                  name: Create Changed Files Manifest
+                  name: Generate Manifest for QA Org
                   script:
                       - |
                         set +e
@@ -148,7 +148,7 @@ pipelines:
         uat:
             - step: *pmd-check
             - step:
-                  name: Create Changed Files Manifest
+                  name: Generate Manifest for UAT Org
                   script:
                       - |
                         set +e
@@ -192,7 +192,7 @@ pipelines:
         master:
             - step: *pmd-check
             - step:
-                  name: Create Changed Files Manifest
+                  name: Generate Manifest for Production Org
                   script:
                       - |
                         set +e
