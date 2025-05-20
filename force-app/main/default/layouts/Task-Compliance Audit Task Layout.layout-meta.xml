@@ -127,7 +127,7 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
-                <field>Comments__c</field>
+                <field>Description</field>
             </layoutItems>
         </layoutColumns>
         <style>OneColumn</style>
