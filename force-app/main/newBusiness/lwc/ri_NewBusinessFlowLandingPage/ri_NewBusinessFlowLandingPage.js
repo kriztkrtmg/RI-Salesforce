@@ -54,7 +54,6 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(Light
             }
     
             const quotes = childCmp.getAllQuotes();
-            console.log('Quotes from child:', quotes);
             if (!quotes || quotes.length === 0) {
                 this.showToast('Warning', 'No quotes available in the table.', 'warning');
                 return;
