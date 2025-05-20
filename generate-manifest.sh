@@ -10,7 +10,7 @@ set -e
 # Usage:
 # ./generate-manifest.sh [source_branch] [destination_branch] [deploy_all]
 # Example:
-# ./generate-manifest.sh feature-branch develop false
+# ./generate-manifest.sh develop feature-branch false
 # ./generate-manifest.sh HEAD^ HEAD true
 
 # ============================
@@ -102,7 +102,6 @@ print_tree() {
 # ============================
 
 # Check if deploy_all flag is provided
-log_info "📝 Generating manifest for $2"
 DEPLOY_ALL=${3:-false}
 
 if [ "$DEPLOY_ALL" = "true" ]; then
@@ -111,15 +110,14 @@ if [ "$DEPLOY_ALL" = "true" ]; then
         log_success "No deployment needed."
         exit $EXIT_NO_CHANGES
     fi
-    log_info "Deploying all files as per configuration"
+    log_info "Generating manifest for all files"
     sf project generate manifest --source-dir "$FORCE_APP_PATH" --output-dir "$MANIFEST_DIR" --name changed-components
 
     # Print count for all files
     all_files=$(find "$FORCE_APP_PATH" -type f)
     file_count=$(echo "$all_files" | grep -c .)
     log_info "Total files included in manifest: $file_count"
-
-    log_success "Generated manifest for all files"
+    log_success "Manifest for all files generated"
     exit 0
 fi
 
@@ -151,6 +149,7 @@ if [ -n "$(echo "$CHANGED_FILES" | grep -v '^[[:space:]]*$')" ]; then
         cp "$file" "$TEMP_DIR/$file"
     done
     # Generate manifest from changed files
+    log_info "Generating manifest for changed files"
     sf project generate manifest --source-dir "$TEMP_DIR" --output-dir "$MANIFEST_DIR" --name changed-components
 
     # Print tree and count for changed files
@@ -160,8 +159,7 @@ if [ -n "$(echo "$CHANGED_FILES" | grep -v '^[[:space:]]*$')" ]; then
 
     # Cleanup
     cleanup
-
-    log_success "Generated manifest for changed files"
+    log_success "Manifest for changed files generated"
 else
     log_no_changes "No files changed in $FORCE_APP_PATH directory. Skipping deployment."
 fi 

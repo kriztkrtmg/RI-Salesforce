@@ -133,23 +133,19 @@ print_summary() {
     echo "=================="
 
     # Process the summary into a formatted output file
-    jq -r '
-    {
-        "🟢 Outcome": (.outcome // "Unknown"),
-        "🧪 Tests Ran": (.testsRan // 0),
-        "🆔 Test Run ID": (.testRunId // "N/A"),
-        "🏢 Org ID": (.orgId // "N/A"),
-        "👤 Username": (.username // "N/A"),
-        "📊 Org Wide Coverage (%)": (.orgWideCoverage // 0)
-      }
-    | to_entries[]
-    | [.key, .value]
-    | @tsv' "$summary_file" > "$FORMATTED_OUTPUT"
-
-    # Read and display the formatted output
-    while IFS=$'\t' read -r key value; do
-        printf "${YELLOW}${BOLD}%-28s${NC} %s\n" "$key:" "$value"
-    done < "$FORMATTED_OUTPUT"
+    jq -r '.outcome,.testsRan,.testRunId,.orgId,.username,.orgWideCoverage' "$summary_file" | while IFS= read -r outcome && \
+        IFS= read -r testsRan && \
+        IFS= read -r testRunId && \
+        IFS= read -r orgId && \
+        IFS= read -r username && \
+        IFS= read -r orgWideCoverage; do
+        printf "${YELLOW}${BOLD}%-28s${NC} %s\n" "🟢 Outcome:" "${outcome:-Unknown}"
+        printf "${YELLOW}${BOLD}%-28s${NC} %s\n" "🧪 Tests Ran:" "${testsRan:-0}"
+        printf "${YELLOW}${BOLD}%-28s${NC} %s\n" "🆔 Test Run ID:" "${testRunId:-N/A}"
+        printf "${YELLOW}${BOLD}%-28s${NC} %s\n" "🏢 Org ID:" "${orgId:-N/A}"
+        printf "${YELLOW}${BOLD}%-28s${NC} %s\n" "👤 Username:" "${username:-N/A}"
+        printf "${YELLOW}${BOLD}%-28s${NC} %s\n" "📊 Org Wide Coverage (%):" "${orgWideCoverage:-0}"
+    done
 }
 
 # Prints a clean summary of the test execution when failed:
@@ -169,31 +165,25 @@ print_failures() {
         return 1
     fi
 
-    # Extract test counts to variables
-    local total_tests failed_tests
-    total_tests=$(jq -r '.result.tests | length // 0' "$test_result_file")
-    failed_tests=$(jq -r '[.result.tests[] | select(.Outcome == "Fail")] | length // 0' "$test_result_file")
+    # Extract test counts to variables - optimized to use a single jq call
+    local test_counts
+    test_counts=$(jq -r '.result.tests | [length, (map(select(.Outcome == "Fail")) | length)] | @tsv' "$test_result_file")
+    read -r total_tests failed_tests <<< "$test_counts"
 
     echo -e "${RED}${BOLD}⚠️ TEST FAILURES in org: $alias${NC}"
     echo -e "${YELLOW}────────────────────────────────────────────${NC}"
     echo -e "${YELLOW}${BOLD}Failure Summary:${NC} ${RED}${failed_tests}${NC} out of ${BOLD}${total_tests}${NC} tests failed"
     echo -e "${YELLOW}────────────────────────────────────────────${NC}"
 
-    # Process failures into a formatted output file
-    jq -r '
-    .result.tests[]
-    | select(.Outcome == "Fail")
-    | "🧪 Test Method: \(.MethodName // "Unknown")\n📘 Class: \(.ApexClass.Name // "Unknown")\n💬 Message: \(.Message // "No message" | gsub("\\n"; " "))\n📄 Stack Trace: \(.StackTrace // "No stack trace" | gsub("\\n"; " "))\n---"' "$test_result_file" > "$TEST_FAILURES"
-
-    # Display the formatted failures
-    awk -v red="$RED" -v yellow="$YELLOW" -v blue="$BLUE" -v cyan="$CYAN" -v bold="$BOLD" -v nc="$NC" '
-    /^🧪/ { print bold red $0 nc; next }
-    /^📘/ { print cyan $0 nc; next }
-    /^💬/ { print yellow $0 nc; next }
-    /^📄/ { print nc $0 nc; next }
-    /^---/ { print blue "────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────" nc; next }
-    { print }
-    ' "$TEST_FAILURES"
+    # Process failures in chunks to avoid argument list issues
+    jq -r '.result.tests[] | select(.Outcome == "Fail") | [.MethodName, .ApexClass.Name, .Message, .StackTrace] | @tsv' "$test_result_file" | while IFS=$'\t' read -r method class message stack; do
+        # Format and print each failure directly
+        printf "${RED}${BOLD}🧪 Test Method: %s${NC}\n" "${method:-Unknown}"
+        printf "${CYAN}📘 Class: %s${NC}\n" "${class:-Unknown}"
+        printf "${YELLOW}💬 Message: %s${NC}\n" "${message:-No message}"
+        printf "${NC}📄 Stack Trace: %s${NC}\n" "${stack:-No stack trace}"
+        printf "${BLUE}────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────${NC}\n"
+    done
 }
 
 # ============================

@@ -35,14 +35,10 @@ pipelines:
                   name: Create Changed Files Manifest
                   script:
                       - |
-                        # Allow script to exit with status 10 (no changes) without failing the step
                         set +e
+                        echo "📝 Generating manifest for PR..."
                         chmod +x ./generate-manifest.sh
                         ./generate-manifest.sh $BITBUCKET_PR_DESTINATION_BRANCH $BITBUCKET_BRANCH $DEPLOY_ALL_FILES_PR
-                        # Script will exit with:
-                        # - 0: Success, changes found
-                        # - 10: Success, no changes (expected)
-                        # - 1: Error (will fail the step)
                   artifacts:
                       - manifest/changed-components.xml
             - step:
@@ -65,6 +61,7 @@ pipelines:
                       - |
                         # Allow script to exit with status 10 (no changes) without failing the step
                         set +e
+                        echo "📝 Generating manifest for Dev org..."
                         chmod +x ./generate-manifest.sh
                         ./generate-manifest.sh HEAD^ HEAD $DEPLOY_ALL_FILES_DEV
                         # Script will exit with:
@@ -111,6 +108,7 @@ pipelines:
                   script:
                       - |
                         set +e
+                        echo "📝 Generating manifest for QA org..."
                         chmod +x ./generate-manifest.sh
                         ./generate-manifest.sh HEAD^ HEAD $DEPLOY_ALL_FILES_QA
                   artifacts:
@@ -154,6 +152,7 @@ pipelines:
                   script:
                       - |
                         set +e
+                        echo "📝 Generating manifest for UAT org..."
                         chmod +x ./generate-manifest.sh
                         ./generate-manifest.sh HEAD^ HEAD $DEPLOY_ALL_FILES_UAT
                   artifacts:
@@ -197,6 +196,7 @@ pipelines:
                   script:
                       - |
                         set +e
+                        echo "📝 Generating manifest for Production org..."
                         chmod +x ./generate-manifest.sh
                         ./generate-manifest.sh HEAD^ HEAD $DEPLOY_ALL_FILES_PROD
                   artifacts:

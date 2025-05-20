@@ -58,7 +58,7 @@ fi
 for FLOW_NAME in $flows; do
     log_info "Checking flow: $FLOW_NAME"
     # Query all versions for this flow, sorted by LastModifiedDate ascending (oldest first)
-    result=$(sf data query -q "SELECT Id, Label, DurableId, LastModifiedDate, Status, FlowDefinitionViewId FROM FlowVersionView WHERE FlowDefinitionView.ApiName = '$FLOW_NAME' ORDER BY LastModifiedDate ASC" --target-org "$ORG_ALIAS" --json)
+    result=$(sf data query -q "SELECT DurableId, LastModifiedDate, Status, FlowDefinitionViewId FROM FlowVersionView WHERE FlowDefinitionView.ApiName = '$FLOW_NAME' ORDER BY LastModifiedDate ASC" --target-org "$ORG_ALIAS" --json)
     total_versions=$(echo "$result" | jq '.result.records | length')
 
     if [ "$total_versions" -gt "$KEEP_VERSIONS" ]; then
@@ -71,7 +71,7 @@ for FLOW_NAME in $flows; do
         fi
         log_warning "Deleting $delete_count old inactive versions of $FLOW_NAME..."
         for ((i=0; i<delete_count; i++)); do
-            sf data delete record -s Flow -i "${ids_to_delete[$i]}" --target-org "$ORG_ALIAS" --json
+            sf data delete record --use-tooling-api --sobject  Flow --record-id "${ids_to_delete[$i]}" -o "$ORG_ALIAS" --json
             log_success "Deleted Flow version with DurableId: ${ids_to_delete[$i]}"
         done
     else
