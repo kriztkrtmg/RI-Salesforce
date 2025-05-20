@@ -38,21 +38,30 @@ EXIT_NO_CHANGES=10
 # ============================
 # FUNCTIONS
 # ============================
+log_message() {
+    local level="$1"
+    local color="$2"
+    local msg="$3"
+    local timestamp
+    timestamp=$(date "+%Y-%m-%d %H:%M:%S")
+    echo -e "${color}${BOLD}[$timestamp] - [$level] - $msg${NC}"
+}
+
 log_info() {
-    echo -e "${BLUE}${BOLD}[$timestamp] - [INFO] - $1${NC} "
+    log_message "INFO" "$BLUE" "$1"
 }
 
 log_success() {
-    echo -e "${GREEN}${BOLD}[$timestamp] - [SUCCESS] - $1${NC}"
+    log_message "SUCCESS" "$GREEN" "$1"
 }
 
 log_error() {
-    echo -e "${RED}${BOLD}[$timestamp] - [ERROR] - $1${NC}"
+    log_message "ERROR" "$RED" "$1"
     exit 1
 }
 
 log_no_changes() {
-    echo -e "${YELLOW}${BOLD}[$timestamp] - [NO CHANGES] - $1${NC}"
+    log_message "NO CHANGES" "$YELLOW" "$1"
     log_success "No deployment needed."
     exit 0
 }
