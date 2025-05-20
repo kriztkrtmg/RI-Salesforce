@@ -288,10 +288,11 @@ try_validation_org() {
     if grep -iq "Status: Succeeded" "$DEPLOY_OUTPUT"; then
         log_success "Deployment succeeded in $alias"
         cat "$DEPLOY_OUTPUT"
-        log_info "======================================="
-
+        
         # Run tests after successful deploy
+        log_info "======================================="
         log_info "Running tests in $alias..."
+        log_info "======================================="
         test_output=$(sf apex run test -c -l RunLocalTests --target-org "$alias" --json -w 60 -y 2>&1) || true
         echo "$test_output" > "$TEST_RESULT"
 
