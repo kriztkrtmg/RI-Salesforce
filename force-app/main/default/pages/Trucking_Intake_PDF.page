@@ -1,5 +1,6 @@
 <apex:page controller="RI_TruckingFormController">
     <head>
+        <title>Renegade Trucking Submission Form</title>
         <style>
             @page {
                 margin: 40px;
