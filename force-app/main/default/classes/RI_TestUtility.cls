@@ -389,6 +389,16 @@ public class RI_TestUtility {
 		policy.VRNA__Policy_Type__c = 'Homeowners';
 		return policy;
 	}
+    
+    @TestVisible
+    static Policy_Market_Share__c createPolicyMarketShare(Id carrierAccountId){
+        Policy_Market_Share__c pms = new Policy_Market_Share__c();
+        pms.State__c = 'GA';
+        pms.Account__c = carrierAccountId;
+        pms.Policy_Type__c = 'Homeowners';
+        pms.Market_Share__c = 75.00;
+        return pms;
+    }
 
 	@TestVisible
 	static VRNA__Policy__c createWrittenPolicy(Id accountId, Boolean setMockId) {
