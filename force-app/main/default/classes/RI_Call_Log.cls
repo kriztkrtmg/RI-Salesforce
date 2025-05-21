@@ -227,15 +227,21 @@ public with sharing class RI_Call_Log {
 			toUpdate.add(policy);
 		}
 
-		if (!toUpdate.isEmpty()) {
-			try {
-				update toUpdate;
-				Logger.info('Updated ' + toUpdate.size() + ' policy records to "Connected" status.');
-			} catch (Exception e) {
-				Logger.error('Error updating policy records: ' + e.getMessage());
+		Database.SaveResult[] results = Database.update(toUpdate, false);
+		Integer successCount = 0;
+
+		for (Database.SaveResult sr : results) {
+			if (sr.isSuccess()) {
+				successCount++;
+			} else {
+				for (Database.Error err : sr.getErrors()) {
+					Logger.error('Failed to update policy record: ' + err.getMessage());
+				}
 			}
 		}
-
+		Logger.info(
+			'Updated ' + successCount + ' out of ' + toUpdate.size() + ' policy records to "Connected" status.'
+		);
 		Logger.saveLog();
 	}
 }
