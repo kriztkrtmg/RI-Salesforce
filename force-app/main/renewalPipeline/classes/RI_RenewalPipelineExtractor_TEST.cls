@@ -2,8 +2,8 @@
  * @description       : 
  * @author            : Sumee
  * @group             : 
- * @last modified on  : 05-08-2025
- * @last modified by  : Sumee
+ * @last modified on  : 05-20-2025
+ * @last modified by  : Ranjan Koirala
 **/
 @isTest
 public class RI_RenewalPipelineExtractor_TEST {
@@ -61,7 +61,6 @@ public class RI_RenewalPipelineExtractor_TEST {
         accountManagerUser.Email = 'accountManagerUser@renegadeinsurance.com';
         accountManagerUser.Id = null;
         accountManagerUser.VRNA__Account_Manager__c = true;
-
         insert accountManagerUser;
 
         // Create users
@@ -69,7 +68,6 @@ public class RI_RenewalPipelineExtractor_TEST {
         producerUser.Username = 'producerUser@renegadeinsurance.com';
         producerUser.Email = 'producerUser@renegadeinsurance.com';
         producerUser.Id = null;
-
         insert producerUser;
 
         // Create Carrier Account
