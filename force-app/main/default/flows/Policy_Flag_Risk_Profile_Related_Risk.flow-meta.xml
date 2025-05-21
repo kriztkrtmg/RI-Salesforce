@@ -4,7 +4,7 @@
     <assignments>
         <name>Add_All_Other_Risk_Profile_Related_Risk_Flags_to_a_Variable</name>
         <label>Add All Other Risk Profile Related Risk Flags to a Variable</label>
-        <locationX>578</locationX>
+        <locationX>336</locationX>
         <locationY>611</locationY>
         <assignmentItems>
             <assignToReference>riskProfileRelatedRisksVariable</assignToReference>
@@ -34,7 +34,7 @@
     <assignments>
         <name>Add_High_Premium_Value_Flag_to_a_Variable</name>
         <label>Add High Premium Value Flag to a Variable</label>
-        <locationX>314</locationX>
+        <locationX>72</locationX>
         <locationY>611</locationY>
         <assignmentItems>
             <assignToReference>riskProfileRelatedRisksVariable</assignToReference>
@@ -47,26 +47,10 @@
             <targetReference>Update_the_Policy_s_Risk_Profile_Related_Risk</targetReference>
         </connector>
     </assignments>
-    <assignments>
-        <name>Assign_the_existing_Risk_Profile_Related_Risk_Flags_to_a_Variable</name>
-        <label>Assign the existing Risk Profile Related Risk Flags to a Variable</label>
-        <locationX>50</locationX>
-        <locationY>503</locationY>
-        <assignmentItems>
-            <assignToReference>riskProfileRelatedRisksVariable</assignToReference>
-            <operator>Add</operator>
-            <value>
-                <elementReference>$Record.Risk_Profile_Related_Risk__c</elementReference>
-            </value>
-        </assignmentItems>
-        <connector>
-            <targetReference>Update_the_Policy_s_Risk_Profile_Related_Risk</targetReference>
-        </connector>
-    </assignments>
     <decisions>
         <name>High_Premium_Value_Risk_Flagged</name>
         <label>High Premium Value Risk Flagged?</label>
-        <locationX>248</locationX>
+        <locationX>50</locationX>
         <locationY>395</locationY>
         <defaultConnector>
             <targetReference>Is_Risk_Profile_Related_Risks_Empty</targetReference>
@@ -82,16 +66,13 @@
                     <stringValue>High_Premium_Value</stringValue>
                 </rightValue>
             </conditions>
-            <connector>
-                <targetReference>Assign_the_existing_Risk_Profile_Related_Risk_Flags_to_a_Variable</targetReference>
-            </connector>
             <label>Yes</label>
         </rules>
     </decisions>
     <decisions>
         <name>Is_Flagging_Criteria_Valid</name>
         <label>Is Flagging Criteria Valid?</label>
-        <locationX>545</locationX>
+        <locationX>325</locationX>
         <locationY>287</locationY>
         <defaultConnectorLabel>Not Valid</defaultConnectorLabel>
         <rules>
@@ -183,7 +164,7 @@
     <decisions>
         <name>Is_Risk_Profile_Related_Risks_Empty</name>
         <label>Is Risk Profile Related Risks Empty?</label>
-        <locationX>446</locationX>
+        <locationX>204</locationX>
         <locationY>503</locationY>
         <defaultConnector>
             <targetReference>Add_All_Other_Risk_Profile_Related_Risk_Flags_to_a_Variable</targetReference>
@@ -237,8 +218,8 @@
     <recordUpdates>
         <name>Update_the_Policy_s_Risk_Profile_Related_Risk</name>
         <label>Update the Policy&apos;s Risk Profile Related Risk</label>
-        <locationX>248</locationX>
-        <locationY>887</locationY>
+        <locationX>204</locationX>
+        <locationY>803</locationY>
         <inputAssignments>
             <field>Risk_Profile_Related_Risk__c</field>
             <value>
@@ -248,7 +229,7 @@
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
-        <locationX>419</locationX>
+        <locationX>199</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Is_Flagging_Criteria_Valid</targetReference>
@@ -285,10 +266,7 @@
       ),
       {!$Record.VRNA__Initial_Premium_Amount__c} &gt;= 3000
     )
-  ),
-
-  {!$Record.VRNA__Effective_Date__c} &lt;= TODAY(),
-  {!$Record.VRNA__Expiration_Date__c} &gt;= TODAY()
+  )
 )</filterFormula>
         <object>VRNA__Policy__c</object>
         <recordTriggerType>CreateAndUpdate</recordTriggerType>
