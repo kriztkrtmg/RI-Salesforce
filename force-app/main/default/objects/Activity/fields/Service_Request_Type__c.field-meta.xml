@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Service_Request_Type__c</fullName>
     <description>Task category for service requests</description>
@@ -69,6 +69,11 @@
                 <fullName>New Policy Inquiry</fullName>
                 <default>false</default>
                 <label>New Policy Inquiry</label>
+            </value>
+            <value>
+                <fullName>Beat the Premium</fullName>
+                <default>false</default>
+                <label>Beat the Premium</label>
             </value>
             <value>
                 <fullName>Renewals Related</fullName>
