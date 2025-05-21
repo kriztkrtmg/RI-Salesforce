@@ -10,11 +10,7 @@ public class RI_Coverage_Extractor_TEST {
         VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(account.Id, null, false);
         insert testPolicy;
 
-        VRNA__PL_Coverage_Options__c plCoverage = new VRNA__PL_Coverage_Options__c();
-        plCoverage.VRNA__Policy__c = testPolicy.Id;
-        plCoverage.VRNA__Medical_Expenses_Each_Person__c = 100000;
-        plCoverage.VRNA__Bodily_Injury_Liability_Each_Person__c = 100000;
-        plCoverage.VRNA__Bodily_Injury_Liability_Each_Accident__c = 100000;
+        VRNA__PL_Coverage_Options__c plCoverage = RI_TestUtility.createPLCoverageOptions(testPolicy.Id);
         insert plCoverage;
     }
     
