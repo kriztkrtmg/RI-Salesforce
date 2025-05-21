@@ -9,7 +9,17 @@ public class RI_ServiceRequestAssignmentHelper {
 		this.assignment = assignment;
 		this.slaHours = slaHours;
 	}
+	public String priority;
+	public String assignment;
+	public Integer slaHours;
 
+	public RI_ServiceRequestAssignmentHelper(String priority, String assignment, Integer slaHours) {
+		this.priority = priority;
+		this.assignment = assignment;
+		this.slaHours = slaHours;
+	}
+
+	private static Map<String, Map<String, RI_ServiceRequestAssignmentHelper>> rulesMap = new Map<String, Map<String, RI_ServiceRequestAssignmentHelper>>();
 	private static Map<String, Map<String, RI_ServiceRequestAssignmentHelper>> rulesMap = new Map<String, Map<String, RI_ServiceRequestAssignmentHelper>>();
 
 	private static void addRule(
@@ -25,7 +35,32 @@ public class RI_ServiceRequestAssignmentHelper {
 		rulesMap.get(requestType)
 			.put(subCategory, new RI_ServiceRequestAssignmentHelper(priority, assignment, slaHours));
 	}
+	private static void addRule(
+		String requestType,
+		String subCategory,
+		String priority,
+		String assignment,
+		Integer slaHours
+	) {
+		if (!rulesMap.containsKey(requestType)) {
+			rulesMap.put(requestType, new Map<String, RI_ServiceRequestAssignmentHelper>());
+		}
+		rulesMap.get(requestType)
+			.put(subCategory, new RI_ServiceRequestAssignmentHelper(priority, assignment, slaHours));
+	}
 
+	public static RI_ServiceRequestAssignmentHelper getAssignmentInfo(String requestType, String subCategory) {
+		if (rulesMap.containsKey(requestType)) {
+			Map<String, RI_ServiceRequestAssignmentHelper> subCategoryMap = rulesMap.get(requestType);
+			if (subCategoryMap.containsKey(subCategory)) {
+				return subCategoryMap.get(subCategory);
+			} else if (subCategoryMap.containsKey(null)) {
+				// If no specific sub-category match, return the default for the request type
+				return subCategoryMap.get(null);
+			}
+		}
+		return null; // No match found
+	}
 	public static RI_ServiceRequestAssignmentHelper getAssignmentInfo(String requestType, String subCategory) {
 		if (rulesMap.containsKey(requestType)) {
 			Map<String, RI_ServiceRequestAssignmentHelper> subCategoryMap = rulesMap.get(requestType);
