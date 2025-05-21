@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Call_Status__c</fullName>
-    <description>Indicates whether the call was connected and if an interaction occurred between the agent and the customer.</description>
+    <description>Indicates the outcome or status of a call, including whether it was answered, the type of discussion that occurred, or if the call was unsuccessful. Used to track call outcomes and follow-up actions needed.</description>
     <externalId>false</externalId>
     <label>Call Status</label>
     <length>255</length>
