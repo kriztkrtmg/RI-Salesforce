@@ -17,6 +17,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_CarrierAppointmentController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_DocuSealHelper</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -2500,6 +2504,10 @@
     </tabSettings>
     <tabSettings>
         <tab>VRNA__Policy__c</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
+    <tabSettings>
+        <tab>Carrier_Appointment_List</tab>
         <visibility>Visible</visibility>
     </tabSettings>
 </PermissionSet>
