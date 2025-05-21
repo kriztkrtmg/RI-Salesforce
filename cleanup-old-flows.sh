@@ -72,11 +72,11 @@ sf org list --all
 echo "Alias being passed: $ORG_ALIAS"
 
 # Query all versions for all flows in one go, filtering for inactive versions
-result=$(sf data query -q "SELECT DurableId, Status, LastModifiedDate, FlowDefinitionView.ApiName 
-    FROM FlowVersionView 
-    WHERE FlowDefinitionView.ApiName IN ($flow_list) 
-    AND Status != 'Active' 
-    ORDER BY FlowDefinitionView.ApiName, LastModifiedDate ASC" 
+result=$(sf data query -q "SELECT DurableId, Status, LastModifiedDate, FlowDefinitionView.ApiName \
+    FROM FlowVersionView \
+    WHERE FlowDefinitionView.ApiName IN ($flow_list) \
+    AND Status != 'Active' \
+    ORDER BY FlowDefinitionView.ApiName, LastModifiedDate ASC" \
     --target-org "$ORG_ALIAS" --json)
 
 # Group versions by flow name
