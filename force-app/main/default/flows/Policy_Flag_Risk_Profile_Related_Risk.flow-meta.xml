@@ -4,7 +4,7 @@
     <assignments>
         <name>Add_All_Other_Risk_Profile_Related_Risk_Flags_to_a_Variable</name>
         <label>Add All Other Risk Profile Related Risk Flags to a Variable</label>
-        <locationX>336</locationX>
+        <locationX>380</locationX>
         <locationY>611</locationY>
         <assignmentItems>
             <assignToReference>riskProfileRelatedRisksVariable</assignToReference>
@@ -34,7 +34,7 @@
     <assignments>
         <name>Add_High_Premium_Value_Flag_to_a_Variable</name>
         <label>Add High Premium Value Flag to a Variable</label>
-        <locationX>72</locationX>
+        <locationX>116</locationX>
         <locationY>611</locationY>
         <assignmentItems>
             <assignToReference>riskProfileRelatedRisksVariable</assignToReference>
@@ -72,7 +72,7 @@
     <decisions>
         <name>Is_Flagging_Criteria_Valid</name>
         <label>Is Flagging Criteria Valid?</label>
-        <locationX>325</locationX>
+        <locationX>347</locationX>
         <locationY>287</locationY>
         <defaultConnectorLabel>Not Valid</defaultConnectorLabel>
         <rules>
@@ -164,7 +164,7 @@
     <decisions>
         <name>Is_Risk_Profile_Related_Risks_Empty</name>
         <label>Is Risk Profile Related Risks Empty?</label>
-        <locationX>204</locationX>
+        <locationX>248</locationX>
         <locationY>503</locationY>
         <defaultConnector>
             <targetReference>Add_All_Other_Risk_Profile_Related_Risk_Flags_to_a_Variable</targetReference>
@@ -218,7 +218,7 @@
     <recordUpdates>
         <name>Update_the_Policy_s_Risk_Profile_Related_Risk</name>
         <label>Update the Policy&apos;s Risk Profile Related Risk</label>
-        <locationX>204</locationX>
+        <locationX>248</locationX>
         <locationY>803</locationY>
         <inputAssignments>
             <field>Risk_Profile_Related_Risk__c</field>
@@ -229,7 +229,7 @@
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
-        <locationX>199</locationX>
+        <locationX>221</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Is_Flagging_Criteria_Valid</targetReference>
@@ -262,7 +262,9 @@
         ISPICKVAL({!$Record.VRNA__Policy_Type__c}, &quot;Business Automobile&quot;),
         ISPICKVAL({!$Record.VRNA__Policy_Type__c}, &quot;Business Owners&quot;),
         ISPICKVAL({!$Record.VRNA__Policy_Type__c}, &quot;General Liability&quot;),
-        ISPICKVAL({!$Record.VRNA__Policy_Type__c}, &quot;Worker&apos;s Compensation&quot;)
+        ISPICKVAL({!$Record.VRNA__Policy_Type__c}, &quot;Worker&apos;s Compensation&quot;),
+        ISPICKVAL({!$Record.VRNA__Policy_Type__c}, &quot;BOP Liability&quot;),
+        ISPICKVAL({!$Record.VRNA__Policy_Type__c}, &quot;BOP Property&quot;)
       ),
       {!$Record.VRNA__Initial_Premium_Amount__c} &gt;= 3000
     )
