@@ -11895,6 +11895,10 @@
         <apexPage>Proposal_Page_Thank_You</apexPage>
         <enabled>true</enabled>
     </pageAccesses>
+    <pageAccesses>
+        <apexPage>Trucking_Intake_PDF</apexPage>
+        <enabled>true</enabled>
+    </pageAccesses>
     <recordTypeVisibilities>
         <recordType>Account.VRNA__Business_Account_Customer</recordType>
         <visible>true</visible>

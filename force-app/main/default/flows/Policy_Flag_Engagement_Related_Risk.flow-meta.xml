@@ -4,7 +4,7 @@
     <assignments>
         <name>Add_All_Other_Engagement_Related_Risk_Flags_to_a_Variable</name>
         <label>Add All Other Engagement Related Risk Flags to a Variable</label>
-        <locationX>578</locationX>
+        <locationX>336</locationX>
         <locationY>827</locationY>
         <assignmentItems>
             <assignToReference>engagementRelatedRisksVariable</assignToReference>
@@ -34,7 +34,7 @@
     <assignments>
         <name>Add_Missing_Contact_Information_Flag_to_a_Variable</name>
         <label>Add Missing Contact Information Flag to a Variable</label>
-        <locationX>314</locationX>
+        <locationX>72</locationX>
         <locationY>827</locationY>
         <assignmentItems>
             <assignToReference>engagementRelatedRisksVariable</assignToReference>
@@ -47,26 +47,10 @@
             <targetReference>Update_the_Policy_s_Engagement_Related_Risk</targetReference>
         </connector>
     </assignments>
-    <assignments>
-        <name>Assign_the_existing_Engagement_Related_Risk_Flags_to_a_Variable</name>
-        <label>Assign the existing Engagement Related Risk Flags to a Variable</label>
-        <locationX>50</locationX>
-        <locationY>719</locationY>
-        <assignmentItems>
-            <assignToReference>engagementRelatedRisksVariable</assignToReference>
-            <operator>Add</operator>
-            <value>
-                <elementReference>$Record.Engagement_Related_Risk__c</elementReference>
-            </value>
-        </assignmentItems>
-        <connector>
-            <targetReference>Update_the_Policy_s_Engagement_Related_Risk</targetReference>
-        </connector>
-    </assignments>
     <decisions>
         <name>Flagging_Criteria_Met</name>
         <label>Flagging Criteria Met?</label>
-        <locationX>545</locationX>
+        <locationX>325</locationX>
         <locationY>503</locationY>
         <defaultConnectorLabel>Not To Be Flagged</defaultConnectorLabel>
         <rules>
@@ -102,7 +86,7 @@
     <decisions>
         <name>Is_Engagement_Related_Risks_Empty</name>
         <label>Is Engagement Related Risks Empty?</label>
-        <locationX>446</locationX>
+        <locationX>204</locationX>
         <locationY>719</locationY>
         <defaultConnector>
             <targetReference>Add_All_Other_Engagement_Related_Risk_Flags_to_a_Variable</targetReference>
@@ -134,7 +118,7 @@
     <decisions>
         <name>Missing_Contact_Information_Risk_Flagged</name>
         <label>Missing Contact Information Risk Flagged?</label>
-        <locationX>248</locationX>
+        <locationX>50</locationX>
         <locationY>611</locationY>
         <defaultConnector>
             <targetReference>Is_Engagement_Related_Risks_Empty</targetReference>
@@ -150,9 +134,6 @@
                     <stringValue>Missing_Contact_Information</stringValue>
                 </rightValue>
             </conditions>
-            <connector>
-                <targetReference>Assign_the_existing_Engagement_Related_Risk_Flags_to_a_Variable</targetReference>
-            </connector>
             <label>Yes</label>
         </rules>
     </decisions>
@@ -181,7 +162,7 @@
     <recordLookups>
         <name>Get_Any_Contact_with_both_Email_And_Phone</name>
         <label>Get Any Contact with both Email And Phone</label>
-        <locationX>545</locationX>
+        <locationX>325</locationX>
         <locationY>395</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -216,7 +197,7 @@
     <recordLookups>
         <name>Get_Associated_Account</name>
         <label>Get Associated Account</label>
-        <locationX>545</locationX>
+        <locationX>325</locationX>
         <locationY>287</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -237,8 +218,8 @@
     <recordUpdates>
         <name>Update_the_Policy_s_Engagement_Related_Risk</name>
         <label>Update the Policy&apos;s Engagement Related Risk</label>
-        <locationX>248</locationX>
-        <locationY>1103</locationY>
+        <locationX>204</locationX>
+        <locationY>1019</locationY>
         <inputAssignments>
             <field>Engagement_Related_Risk__c</field>
             <value>
@@ -248,7 +229,7 @@
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
-        <locationX>419</locationX>
+        <locationX>199</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Get_Associated_Account</targetReference>
