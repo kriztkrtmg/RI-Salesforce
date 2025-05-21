@@ -24,6 +24,7 @@ import Id from '@salesforce/user/Id';
 import userEmailFIELD from '@salesforce/schema/User.Email';
 import userNameFIELD from '@salesforce/schema/User.Name';
 import userPhoneFIELD from '@salesforce/schema/User.Phone';
+import userMobilePhoneFIELD from '@salesforce/schema/User.MobilePhone'; 
 
 export default class Ri_DocuSealSubmissionHandler extends LightningElement {
     @api recordId;
@@ -142,12 +143,13 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
      * @param {string} params.recordId - The current user's ID
      * @param {Array} params.fields - The user fields to retrieve
      */
-    @wire(getRecord, { recordId: Id, fields: [userEmailFIELD, userNameFIELD, userPhoneFIELD]}) 
+    @wire(getRecord, { recordId: Id, fields: [userEmailFIELD, userNameFIELD, userPhoneFIELD, userMobilePhoneFIELD]}) 
     currentUserInfo({error, data}) {
         if (data) {
             this.currentUserEmail = data.fields.Email.value;
             this.currentUserName = data.fields.Name.value;
             this.currentUserPhone = data.fields.Phone.value;
+            this.currentUserMobilePhone = data.fields.MobilePhone.value;
             this.msgReplyTo = this.currentUserEmail;
             this.msgBccTo = this.currentUserEmail;
         } else if (error) {
@@ -395,7 +397,7 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
             role: submitter.role,
             phone: submitter.phone,
             send_email: true,
-            send_sms: true,
+            send_sms: (submitter.phone && submitter.phone.length > 10),
             fields: submitter.fields.map(field => ({
                 name: field.label,
                 description: 'string',
@@ -465,17 +467,22 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
             }
 
             if (!submitter.email || !/\S+@\S+\.\S+/.test(submitter.email)) {
-                if (showToasts) {
-                    this.showToast('Validation Error', 'Invalid email address', 'error');
+                if (submitter.role == 'Agent') {
+                    this.showToast('Validation Error', 'Your User profile has a missing or invalid email address', 'error');
+                }
+                else{
+                    this.showToast('Validation Error', 'Invalid or missing email address for ' + submitter.role, 'error');
                 }
                 isValid = false;
             }
     
             if (!submitter.phone || !/^\+?[1-9]\d{1,14}$/.test(submitter.phone)) {
-                if (showToasts) {
-                    this.showToast('Validation Error', 'Invalid phone number', 'error');
+                if (submitter.role == 'Agent') {
+                    this.showToast('Validation Error', 'Your User profile has a missing or invalid phone number', 'warning');
                 }
-                isValid = false;
+                else{
+                    this.showToast('Validation Error', 'Invalid or missing phone number for ' + submitter.role, 'warning');
+                }
             }
 
             if (submitter.fields) {
@@ -550,7 +557,8 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
             if (submitter.role === 'Agent') {
                 submitter.email = this.currentUserEmail;
                 submitter.name = this.currentUserName;
-                submitter.phone = this.getFormattedPhoneNumber(this.currentUserPhone);
+                submitter.phone = this.getFormattedPhoneNumber(this.currentUserPhone ? 
+                    this.currentUserPhone : this.currentUserMobilePhone);
             } else if (submitter.role === 'Recipient') {
                 submitter.email = this.recipientEmail;
                 submitter.name = this.recipientName;
