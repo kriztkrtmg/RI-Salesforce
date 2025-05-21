@@ -156,12 +156,14 @@ print_failures() {
     # Validate that test result file exists and contains valid JSON
     if [ ! -s "$test_result_file" ] || ! jq empty "$test_result_file" 2>/dev/null; then
         log_error "Invalid or empty test result JSON"
+        cat "$test_result_file" >&2
         return 1
     fi
 
     # Check if the required structure exists
     if ! jq -e '.result.tests' "$test_result_file" >/dev/null 2>&1; then
         log_error "Test result is missing required structure"
+        cat "$test_result_file" >&2
         return 1
     fi
 
@@ -328,6 +330,7 @@ try_validation_org() {
                 print_summary "$TEST_SUMMARY"
                 exit 0
             else
+                log_error "Tests failed in $alias with outcome: $outcome"
                 print_failures "$TEST_RESULT" "$alias"
                 exit 1
             fi
