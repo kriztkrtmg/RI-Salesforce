@@ -1,7 +1,7 @@
 /**
  * @description       : Service class for trucking intake operations
  * @author            : Arijeet
- * @last modified on  : 05-20-2025
+ * @last modified on  : 05-21-2025
 **/
 @SuppressWarnings( 'PMD.CognitiveComplexity')
 public with sharing class RI_TruckingIntakeService {
@@ -135,6 +135,7 @@ public with sharing class RI_TruckingIntakeService {
                 Customer_Service_Representative__c = account.Customer_Service_Rep__c,
                 VRNA__Account_Manager__c = account.VRNA__Account_Manager__c,
                 VRNA__Policy_Issuing_State_picklist__c = account.ShippingStateCode,
+                VRNA__Department__c = 'Trucking',
                 VRNA__Account__c = accountId
             );
             insert policy;

@@ -1,7 +1,7 @@
 /**
  * @description       : Test class for RI_TruckingIntakeService
  * @author            : Arijeet
- * @last modified on  : 05-20-2025
+ * @last modified on  : 05-21-2025
 **/
 @isTest
 private class RI_TruckingIntakeService_TEST {
@@ -200,7 +200,7 @@ private class RI_TruckingIntakeService_TEST {
         System.assertNotEquals(null, result.get('policyId'), 'PolicyId should not be null');
         VRNA__Policy__c policy = [
             SELECT Id, VRNA__Policy_Type__c, VRNA__Account__c, Customer_Service_Representative__c, 
-                   VRNA__Account_Manager__c, VRNA__Policy_Issuing_State_picklist__c
+                   VRNA__Account_Manager__c, VRNA__Policy_Issuing_State_picklist__c, VRNA__Department__c
             FROM VRNA__Policy__c
             WHERE Id = :((Id)result.get('policyId'))
         ];
@@ -210,6 +210,7 @@ private class RI_TruckingIntakeService_TEST {
         System.assertEquals(testAccount.Customer_Service_Rep__c, policy.Customer_Service_Representative__c, 'CSR should match');
         System.assertEquals(testAccount.VRNA__Account_Manager__c, policy.VRNA__Account_Manager__c, 'Account Manager should match');
         System.assertEquals(testAccount.ShippingStateCode, policy.VRNA__Policy_Issuing_State_picklist__c, 'Policy Risk State should match');
+        System.assertEquals('Trucking', policy.VRNA__Department__c, 'Department should be Trucking');
     }
 
     @isTest
