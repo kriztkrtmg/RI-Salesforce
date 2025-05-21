@@ -1,7 +1,7 @@
 /**
  * @description       : Service class for trucking intake operations
  * @author            : Arijeet
- * @last modified on  : 05-16-2025
+ * @last modified on  : 05-20-2025
 **/
 @SuppressWarnings( 'PMD.CognitiveComplexity')
 public with sharing class RI_TruckingIntakeService {
@@ -114,14 +114,27 @@ public with sharing class RI_TruckingIntakeService {
      * @throws AuraHandledException if DML fails
      */
     private static Id createPolicy(Id accountId) {
-        if (!Schema.sObjectType.VRNA__Policy__c.isCreateable()) {
+        if (!Schema.sObjectType.VRNA__Policy__c.isCreateable() 
+            || !Schema.sObjectType.Account.isAccessible()) {
             throw new AuraHandledException('Insufficient permissions to create Policy');
         }
         try {
+
+            Account account = [SELECT Id, Customer_Service_Rep__c, 
+                VRNA__Account_Manager__c, ShippingStateCode 
+                FROM Account WHERE Id = :accountId];
+
+            if (account == null) {
+                throw new AuraHandledException('Account not found for Id: ' + accountId);
+            }
+
             VRNA__Policy__c policy = new VRNA__Policy__c(
                 VRNA__Policy_Type__c = 'Truckers',
                 VRNA__Status__c = 'Pre-Qualification',
                 VRNA__Primary_Producer__c = UserInfo.getUserId(),
+                Customer_Service_Representative__c = account.Customer_Service_Rep__c,
+                VRNA__Account_Manager__c = account.VRNA__Account_Manager__c,
+                VRNA__Policy_Issuing_State_picklist__c = account.ShippingStateCode,
                 VRNA__Account__c = accountId
             );
             insert policy;
