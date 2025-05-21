@@ -2,7 +2,7 @@
    @description       : Landing page for policy pipeline with quick filters and data table
    @author            : Sankalpa KC
    @group             : Policy Pipeline
-   @last modified on  : 05-19-2025
+   @last modified on  : 05-21-2025
    @last modified by  : Sankalpa KC
    -->
    <template>
@@ -105,7 +105,8 @@
           <c-popup-modal is-open={modals.followUp} onclosemodal={handleCloseFollowUpModal}>
               <c-policy-pipeline-create-follow-up 
                   selected-policies={selectedRows}
-                  onclosemodal={handleCloseFollowUpModal}>
+                  onclosemodal={handleCloseFollowUpModal}
+                  oncreatefollowup={handleCreateFollowUp}>
               </c-policy-pipeline-create-follow-up>
           </c-popup-modal>
        </div>

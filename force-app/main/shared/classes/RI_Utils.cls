@@ -3,7 +3,7 @@
  * @author            : Binod M
  * @last modified by  : Sankalpa KC
  * @group             :
- * @last modified on  : 05-15-2025
+ * @last modified on  : 05-20-2025
  **/
 
 // Generic Utils class for shared Utility Methods
@@ -268,6 +268,7 @@ public with sharing class RI_Utils {
      * @note This uses schema describe calls, which are governor-limited. Cache if needed.
      * @apiNote Requires API version 58.0 or higher
      */
+	@AuraEnabled(cacheable=true)
     public static Id getRecordTypeIdByDevName(String sObjectType, String developerName) {
 		// Get the global map of all sObjects
 		Map<String, Schema.SObjectType> globalDescribe = Schema.getGlobalDescribe();
@@ -321,6 +322,16 @@ public with sharing class RI_Utils {
 			result.put(fieldApiName, valueToLabel);
 		}
 		return result;
+	}
+
+
+	/**
+	 * @description Retrieves the name of the current user
+	 * @return String The name of the current user
+	 */
+	@AuraEnabled(cacheable=true)
+	public static String getUserName() {
+		return UserInfo.getName();
 	}
 
 	/**

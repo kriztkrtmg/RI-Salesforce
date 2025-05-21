@@ -2,7 +2,7 @@
  * @description       : Main entry point for Policy Pipeline data extraction 
  * @author            : Sankalpa KC
  * @group             : 
- * @last modified on  : 05-05-2025
+ * @last modified on  : 05-21-2025
  * @last modified by  : Sankalpa KC
 **/
 public without sharing class RI_PolicyPipelineExtractor {
@@ -32,6 +32,35 @@ public without sharing class RI_PolicyPipelineExtractor {
             return RI_PolicyPipelineQueryService.countPolicies(params);
         }catch(Exception e){
             throw new AuraHandledException('Error counting policies: ' + e.getMessage());
+        }
+    }
+
+    @AuraEnabled
+    public static void createFollowUp(RI_FollowUpTaskDto requestDto) {
+        try{
+            validateFollowUpRequest(requestDto);
+            RI_PolicyPipelineFollowUpService.createFollowUpTask(requestDto);
+        }catch(Exception e){
+            throw new AuraHandledException('Error creating follow up: ' + e.getMessage());
+        }
+        
+    }
+
+    private static void validateFollowUpRequest(RI_FollowUpTaskDto requestDto) {
+       
+        if (String.isBlank(requestDto.subject)) {
+            throw new HandledException('Subject is required');
+        }
+
+        if (String.isBlank(requestDto.followUpDate)) {
+            throw new HandledException('Follow up date is required');
+        }
+
+        if (String.isBlank(requestDto.priority)) {
+            throw new HandledException('Priority is required');
+        }
+        if (requestDto.policyIds == null || requestDto.policyIds.isEmpty()) {
+            throw new HandledException('At least one policy is required');
         }
     }
 }

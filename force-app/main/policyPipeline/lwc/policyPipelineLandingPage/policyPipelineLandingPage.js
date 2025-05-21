@@ -1,6 +1,8 @@
 import { LightningElement, track } from 'lwc';
 import getPolicyPipelineData from '@salesforce/apex/RI_PolicyPipelineExtractor.getPolicyPipelineData';
 import getPolicyPipelineCount from '@salesforce/apex/RI_PolicyPipelineExtractor.getPolicyPipelineCount';
+import createFollowUp from '@salesforce/apex/RI_PolicyPipelineExtractor.createFollowUp';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import hasPermission from "@salesforce/customPermission/RNG_Beta_User_Visibility";
 import imageUrl from "@salesforce/resourceUrl/RI_Stay_Tuned";
 
@@ -36,7 +38,6 @@ export default class PolicyPipelineLandingPage extends LightningElement {
         initialPremiumMinimumFilter: '',
         initialPremiumMaximumFilter: '',
     };
-
     connectedCallback() {
         this.init();
     }
@@ -227,7 +228,61 @@ export default class PolicyPipelineLandingPage extends LightningElement {
     handleCloseFollowUpModal() {
         this.modals.followUp = false;
     }
-
+    
+    /**
+     * @description Creates follow-up tasks for selected policies
+     * @param {CustomEvent} event - Event with follow-up form data
+     */
+    async handleCreateFollowUp(event) {
+        this.loading = true;
+        const formData = event.detail;        
+        // Extract policy IDs from selected policies
+        const policyIds = this.selectedRows.map(policy => policy.Id);
+        
+        // Create a single DTO with multiple policy IDs
+        const requestDto = {
+            policyIds: policyIds,
+            followUpDate: formData.followUpDate,
+            priority: formData.priority,
+            subject: formData.followUpMode,
+            description: formData.description,
+        };
+        
+        try {
+            // Call Apex method to create follow-up tasks
+            await createFollowUp({
+                requestDto: requestDto
+            });
+            
+            this.showToast('Success', 'Follow-up tasks created successfully', 'success');
+            this.resetTableSelection();
+            await this.init();
+        } catch (error) {
+            this.showToast('Error', 'Error creating follow-up tasks: ' + (error?.message || 'unknown error'), 'error');
+            this.loading = false;
+        }
+    }   
+    
+    /**
+     * @description Resets the selection in the datatable
+     */
+    resetTableSelection() {
+        const dataTable = this.template.querySelector('c-policy-pipeline-table');
+        if (dataTable) {
+            dataTable.resetSelection();
+        }
+    }
+    // Show toast notification
+    showToast(title, message, variant) {
+        this.dispatchEvent(
+            new ShowToastEvent({
+                title,
+                message,
+                variant
+            })
+        );
+    }
+    
     handleRowSelection(event) {
         this.selectedRows = event.detail.selectedRows;
     }

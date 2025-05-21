@@ -1,16 +1,65 @@
-import { LightningElement, api, track } from 'lwc';
-import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import { LightningElement, api, track, wire } from 'lwc';
 import followUpIconResource from "@salesforce/resourceUrl/RI_Follow_Up";
+import getUserName from '@salesforce/apex/RI_Utils.getUserName';
+import getPicklistLabels from '@salesforce/apex/RI_Utils.getPicklistLabels';
 
 export default class PolicyPipelineCreateFollowUp extends LightningElement {
     @api selectedPolicies = [];
     @track formData = {
-        assignedTo: '',
-        priority: 'Medium', // Default value
+        priority: 'Normal', // Default value
         followUpDate: null,
         followUpMode: 'Call', // Default value
-        notes: ''
+        description: ''
     };
+    userName;
+    
+    // Values to exclude from Subject picklist
+    excludedSubjectValues = ['Non-Renewal', 'Payment Due', 'Renewal'];
+    
+    // Properties to store the retrieved data
+    subjectValues = [];
+    priorityValues = [];
+    
+
+    // Get the picklist values for Subject and Priority
+    @wire(getPicklistLabels, { sObjectName: 'Task', fieldApiNames: ['Subject', 'Priority'] })
+    wiredPicklistValues({ error, data }) {
+        if (data) {
+            // Convert Subject picklist value-to-label map to array of options
+            if (data.Subject) {
+                this.subjectValues = Object.entries(data.Subject)
+                    // Filter out excluded values
+                    .filter(([value]) => !this.excludedSubjectValues.includes(value))
+                    .map(([value, label]) => ({
+                        label: label,
+                        value: value
+                    }));
+            }
+            
+            // Convert Priority picklist value-to-label map to array of options
+            if (data.Priority) {
+                this.priorityValues = Object.entries(data.Priority).map(([value, label]) => ({
+                    label: label,
+                    value: value
+                }));
+            }
+        } else if (error) {
+            console.error('Error fetching picklist values:', error);
+        }
+    }
+
+    @wire(getUserName)
+    wiredUserName({ error, data }) {
+        if (data) {
+            this.userName = data;
+        } else if (error) {
+            console.error('Error fetching user name', error);
+        }
+    }
+    
+    connectedCallback() {
+        this.formData.followUpDate = this.minDate;
+    }
     
     followUpIcon = followUpIconResource;
     
@@ -22,23 +71,32 @@ export default class PolicyPipelineCreateFollowUp extends LightningElement {
         const day = String(today.getDate()).padStart(2, '0');
         return `${year}-${month}-${day}`;
     }
+    // Get the submit button label based on submission state
+    get submitButtonLabel() {
+        return this.isSubmitting ? 'Setting Follow-up...' : 'Set Follow-up';
+    }
     
     // Options for picklists
     get priorityOptions() {
-        return [
-            { label: 'High', value: 'High', selected: this.formData.priority === 'High' },
-            { label: 'Medium', value: 'Medium', selected: this.formData.priority === 'Medium' },
-            { label: 'Low', value: 'Low', selected: this.formData.priority === 'Low' }
-        ];
+        if (this.priorityValues && this.priorityValues.length > 0) {
+            return this.priorityValues.map(item => ({
+                label: item.label,
+                value: item.value,
+                selected: this.formData.priority === item.value
+            }));
+        }
+        return [];
     }
     
     get followUpModeOptions() {
-        return [
-            { label: 'Call', value: 'Call', selected: this.formData.followUpMode === 'Call' },
-            { label: 'Email', value: 'Email', selected: this.formData.followUpMode === 'Email' },
-            { label: 'Meeting', value: 'Meeting', selected: this.formData.followUpMode === 'Meeting' },
-            { label: 'Other', value: 'Other', selected: this.formData.followUpMode === 'Other' }
-        ];
+        if (this.subjectValues && this.subjectValues.length > 0) {
+            return this.subjectValues.map(item => ({
+                label: item.label,
+                value: item.value,
+                selected: this.formData.followUpMode === item.value
+            }));
+        }
+        return [];
     }
     
     get selectedPoliciesCount() {
@@ -61,28 +119,22 @@ export default class PolicyPipelineCreateFollowUp extends LightningElement {
         };
     }
     
-    // Handle form submission
+    // Handle form submission - now dispatches an event instead of calling Apex directly
     handleSubmit() {
         // Validate required fields
         if (!this.validateForm()) {
             return;
         }
+        // Dispatch event to parent component with form data
+        const createFollowUpEvent = new CustomEvent('createfollowup', {
+            detail: {
+                ...this.formData
+            }
+        });
         
-        // Here you would typically make an Apex call to save the follow-up
-        console.log('Form data to submit:', this.formData);
-        console.log('Selected policies:', this.selectedPolicies);
-        
-        // Show success toast
-        this.dispatchEvent(
-            new ShowToastEvent({
-                title: 'Success',
-                message: 'Follow-up scheduled successfully',
-                variant: 'success'
-            })
-        );
-        
-        // Close the modal
-        this.closeModal();
+        this.dispatchEvent(createFollowUpEvent);
+        this.closeModal();  
+
     }
     
     // Validate the form
@@ -100,13 +152,9 @@ export default class PolicyPipelineCreateFollowUp extends LightningElement {
         return isValid;
     }
     
-    // Skip and close the modal
-    handleSkip() {
-        this.closeModal();
-    }
-    
     // Close the modal
     closeModal() {
         this.dispatchEvent(new CustomEvent('closemodal'));
     }
+    
 }
