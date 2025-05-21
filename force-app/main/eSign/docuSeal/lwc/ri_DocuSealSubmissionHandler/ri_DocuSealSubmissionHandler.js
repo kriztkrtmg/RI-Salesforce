@@ -478,10 +478,10 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
     
             if (!submitter.phone || !/^\+?[1-9]\d{1,14}$/.test(submitter.phone)) {
                 if (submitter.role == 'Agent') {
-                    this.showToast('Validation Error', 'Your User profile has a missing or invalid phone number', 'warning');
+                    this.showToast('SMS will not be sent', 'Your User profile has a missing or invalid phone number', 'warning');
                 }
                 else{
-                    this.showToast('Validation Error', 'Invalid or missing phone number for ' + submitter.role, 'warning');
+                    this.showToast('SMS will not be sent', 'Invalid or missing phone number for ' + submitter.role, 'warning');
                 }
             }
 
