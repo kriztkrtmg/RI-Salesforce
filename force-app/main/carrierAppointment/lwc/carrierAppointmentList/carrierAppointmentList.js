@@ -1,7 +1,7 @@
 import { LightningElement, track, wire } from "lwc";
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
-import getAppointments from "@salesforce/apex/CarrierAppointmentController.getAppointments";
-import getStatePicklistValues from "@salesforce/apex/CarrierAppointmentController.getStatePicklistValues";
+import getAppointments from "@salesforce/apex/RI_CarrierAppointmentController.getAppointments";
+import getStatePicklistValues from "@salesforce/apex/RI_CarrierAppointmentController.getStatePicklistValues";
 
 export default class CarrierAppointmentList extends LightningElement {
 	@track appointments = [];
@@ -128,15 +128,14 @@ export default class CarrierAppointmentList extends LightningElement {
 	// Data loading and processing
 	loadAppointments() {
 		this.isLoading = true;
-		const filters = {
+
+		getAppointments({
 			state: this.selectedState,
 			carrier: this.selectedCarrier,
 			carrierCode: this.selectedCarrierCode,
 			agent: this.selectedAgent,
 			userRole: this.selectedUserRole
-		};
-
-		getAppointments({ filter: filters })
+		})
 			.then((result) => {
 				this.appointments = this.processAppointmentData(result);
 				this.error = undefined;
