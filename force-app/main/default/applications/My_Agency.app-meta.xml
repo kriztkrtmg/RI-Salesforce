@@ -991,6 +991,7 @@
     <tabs>Website_Lead_Assignment__c</tabs>
     <tabs>standard-report</tabs>
     <tabs>standard-Dashboard</tabs>
+    <tabs>Carrier_Appointment_List</tabs>
     <uiType>Lightning</uiType>
     <utilityBar>My_Agency_UtilityBar</utilityBar>
 </CustomApplication>

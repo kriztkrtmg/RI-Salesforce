@@ -189,6 +189,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Customer Onboarding</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>QuickCreate_global</fullName>
             <default>false</default>
         </values>

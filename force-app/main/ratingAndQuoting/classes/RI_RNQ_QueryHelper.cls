@@ -225,4 +225,23 @@ public with sharing class RI_RNQ_QueryHelper {
 			LIMIT 1
 		];
 	}
+
+	public static List<Policy_Market_Share__c> getPolicyMarketShare(
+		List<String> carrierAccountIds,
+		String policyType,
+		String quotingState
+	) {
+		try {
+			return [
+				SELECT Id, State__c, Policy_Type__c, Account__c, Market_Share__c
+				FROM Policy_Market_Share__c
+				WHERE Account__c IN :carrierAccountIds
+				AND Policy_Type__c = :policyType
+				AND State__c = :quotingState
+			];
+		} catch (Exception e) {
+			System.debug('Error in getPolicyMarketShare: ' + e.getMessage());
+			return new List<Policy_Market_Share__c>();
+		}
+	}
 }

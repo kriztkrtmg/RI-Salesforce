@@ -14,14 +14,14 @@ public class RI_ProductOffering_TaskHandler_TEST {
         producerUser.Username = 'produceruser@renegadeinsurance.com';
         producerUser.Email = 'produceruser@renegadeinsurance.com';
         producerUser.Id = null;
+        insert producerUser;
         
         User accountManagerUser = RI_TestUtility.createUser('New', 'AccountManager', profileMap.get('RNG Account Manager'));
         accountManagerUser.Username = 'accountManagerUser@renegadeinsurance.com';
         accountManagerUser.Email = 'accountManagerUser@renegadeinsurance.com';
         accountManagerUser.Id = null;
         accountManagerUser.VRNA__Account_Manager__c = true;
-        
-        insert new List<User>{producerUser, accountManagerUser};
+        insert accountManagerUser;
             
         // Create Individual Account
         Account individualAccount = RI_TestUtility.createAccount('Test Individual Account');
