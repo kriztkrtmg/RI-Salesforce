@@ -277,8 +277,16 @@ try_validation_org() {
     fi
 
     # Cleanup old flows in the org
-    chmod +x ./cleanup-old-flows.sh
-    ./cleanup-old-flows.sh $alias
+    chmod +x ./cleanupOldFlows.sh
+    ./cleanupOldFlows.sh $alias
+
+    # Check if manifest contains ApexClass or ApexTrigger
+    chmod +x ./checkTestsNeeded.sh
+    if ./checkTestsNeeded.sh; then
+        RUN_TESTS=true
+    else
+        RUN_TESTS=false
+    fi
 
     # Deployment (dry-run disabled to simulate full validation)
     log_info "Starting deployment to $alias..."
@@ -289,40 +297,44 @@ try_validation_org() {
         log_success "Deployment succeeded in $alias"
         cat "$DEPLOY_OUTPUT"
         
-        # Run tests after successful deploy
-        log_info "======================================="
-        log_info "Running tests in $alias..."
-        log_info "======================================="
-        test_output=$(sf apex run test -c -l RunLocalTests --target-org "$alias" --json -w 60 -y 2>&1) || true
-        echo "$test_output" > "$TEST_RESULT"
+        if [ "$RUN_TESTS" = true ]; then
+            # Run tests after successful deploy
+            log_info "======================================="
+            log_info "Running tests in $alias..."
+            log_info "======================================="
+            test_output=$(sf apex run test -c -l RunLocalTests --target-org "$alias" --json -w 60 -y 2>&1) || true
+            echo "$test_output" > "$TEST_RESULT"
 
-        # Validate the test output is valid JSON
-        if ! jq empty "$TEST_RESULT" 2>/dev/null; then
-            log_error "Invalid JSON in test results"
-            cat "$TEST_RESULT"
-            exit 1
-        fi
+            # Validate the test output is valid JSON
+            if ! jq empty "$TEST_RESULT" 2>/dev/null; then
+                log_error "Invalid JSON in test results"
+                cat "$TEST_RESULT"
+                exit 1
+            fi
 
-        # Extract summary to a separate file
-        if ! jq -r '.result.summary' "$TEST_RESULT" > "$TEST_SUMMARY"; then
-            log_error "Failed to extract test summary"
-            exit 1
-        fi
+            # Extract summary to a separate file
+            if ! jq -r '.result.summary' "$TEST_RESULT" > "$TEST_SUMMARY"; then
+                log_error "Failed to extract test summary"
+                exit 1
+            fi
 
-        # Get outcome from the summary file
-        if ! outcome=$(jq -r '.outcome' "$TEST_SUMMARY"); then
-            log_error "Failed to extract test outcome"
-            exit 1
-        fi
+            # Get outcome from the summary file
+            if ! outcome=$(jq -r '.outcome' "$TEST_SUMMARY"); then
+                log_error "Failed to extract test outcome"
+                exit 1
+            fi
 
-        if [ "$outcome" == "Passed" ]; then
-            print_summary "$TEST_SUMMARY"
-            exit 0
+            if [ "$outcome" == "Passed" ]; then
+                print_summary "$TEST_SUMMARY"
+                exit 0
+            else
+                print_failures "$TEST_RESULT" "$alias"
+                exit 1
+            fi
         else
-            print_failures "$TEST_RESULT" "$alias"
-            exit 1
+            log_info "No Apex classes or triggers in manifest. No tests run."
+            exit 0
         fi
-
     else
         # Deployment failed
         cat "$DEPLOY_OUTPUT"

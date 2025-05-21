@@ -68,9 +68,6 @@ fi
 flow_list=$(echo "$flows" | tr ' ' ',')
 log_info "Processing $(echo "$flows" | wc -w) flows..."
 
-sf org list --all
-echo "Alias being passed: $ORG_ALIAS"
-
 # Query all versions for all flows in one go, filtering for inactive versions
 result=$(sf data query -q "SELECT DurableId, Status, LastModifiedDate, FlowDefinitionView.ApiName \
     FROM FlowVersionView \
@@ -82,10 +79,16 @@ result=$(sf data query -q "SELECT DurableId, Status, LastModifiedDate, FlowDefin
 # Group versions by flow name
 declare -A flow_versions
 while IFS= read -r line; do
+    status=$(echo "$line" | jq -r '.Status')
+    if [ "$status" == "Active" ]; then
+        continue
+    fi
     flow_name=$(echo "$line" | jq -r '.FlowDefinitionView.ApiName')
     durable_id=$(echo "$line" | jq -r '.DurableId')
     flow_versions[$flow_name]+="$durable_id "
 done < <(echo "$result" | jq -c '.result.records[]')
+
+log_info "Read $(echo "$result" | jq -r '.result.totalSize') inactive flow versions."
 
 # Process each flow's versions
 for flow_name in "${!flow_versions[@]}"; do
