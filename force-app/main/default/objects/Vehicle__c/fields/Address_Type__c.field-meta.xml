@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Address_Type__c</fullName>
+    <description>The type of location for the address</description>
+    <externalId>false</externalId>
+    <label>Address Type</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Address incomplete</fullName>
+                <default>false</default>
+                <label>Address incomplete</label>
+            </value>
+            <value>
+                <fullName>Address type indeterminable</fullName>
+                <default>false</default>
+                <label>Address type indeterminable</label>
+            </value>
+            <value>
+                <fullName>General Delivery</fullName>
+                <default>false</default>
+                <label>General Delivery</label>
+            </value>
+            <value>
+                <fullName>High-rise</fullName>
+                <default>false</default>
+                <label>High-rise</label>
+            </value>
+            <value>
+                <fullName>Not Available</fullName>
+                <default>false</default>
+                <label>Not Available</label>
+            </value>
+            <value>
+                <fullName>Overseas Military Address</fullName>
+                <default>false</default>
+                <label>Overseas Military Address</label>
+            </value>
+            <value>
+                <fullName>PO Box</fullName>
+                <default>false</default>
+                <label>PO Box</label>
+            </value>
+            <value>
+                <fullName>Rural route/Highway contract</fullName>
+                <default>false</default>
+                <label>Rural route/Highway contract</label>
+            </value>
+            <value>
+                <fullName>Street Address</fullName>
+                <default>false</default>
+                <label>Street Address</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

@@ -1,14 +1,37 @@
 /**
  * @description       : Test class for RI_TruckingIntakeService
  * @author            : Arijeet
- * @last modified on  : 05-09-2025
+ * @last modified on  : 05-20-2025
 **/
 @isTest
 private class RI_TruckingIntakeService_TEST {
     @TestSetup
     static void setupTestData() {
-        // Create test account using RI_TestUtility
+
+        Id profileId = [SELECT Id FROM Profile WHERE Name = 'RNG Producer'].Id;
+
+        User fakeCSR = RI_TestUtility.createUser('Test', 'CSR', profileId);
+        fakeCSR.Username = 'test.csr@yopmail.com';
+        fakeCSR.Email = 'test.csr@yopmail.com';
+        fakeCSR.CSR__c = true;
+        fakeCSR.IsActive = true;
+        fakeCSR.Id = null;
+
+        User fakeAccountManager = RI_TestUtility.createUser('Test', 'AccountManager', profileId);
+        fakeAccountManager.Username = 'test.accountmanager@yopmail.com';
+        fakeAccountManager.Email = 'test.accountmanager@yopmail.com';
+        fakeAccountManager.VRNA__Account_Manager__c = true;
+        fakeAccountManager.IsActive = true;
+        fakeAccountManager.Id = null;
+
+        insert fakeCSR;
+        insert fakeAccountManager;
+
+        // Create test account using RI_TestUtility, then update with fake IDs
         Account testAccount = RI_TestUtility.createAccountCL('Test Trucking Company');
+        testAccount.Customer_Service_Rep__c = fakeCSR.Id;
+        testAccount.VRNA__Account_Manager__c = fakeAccountManager.Id;
+        testAccount.ShippingStateCode = 'CA';
         insert testAccount;
 
         // Create test vehicles
@@ -38,8 +61,6 @@ private class RI_TruckingIntakeService_TEST {
                 Account__c = testAccount.Id,
                 First_name__c = 'John',
                 Last_Name__c = 'Doe',
-                // Date_of_Birth__c = Date.newInstance(1990, 1, 1),
-                // Date_of_Hire__c = Date.newInstance(2020, 1, 1),
                 Driver_License__c = 'DL123456',
                 State__c = 'CA',
                 Years_Experience__c = 5
@@ -48,8 +69,6 @@ private class RI_TruckingIntakeService_TEST {
                 Account__c = testAccount.Id,
                 First_name__c = 'Jane',
                 Last_Name__c = 'Smith',
-                // Date_of_Birth__c = Date.newInstance(1992, 2, 2),
-                // Date_of_Hire__c = Date.newInstance(2021, 2, 2),
                 Driver_License__c = 'DL654321',
                 State__c = 'NY',
                 Years_Experience__c = 3
@@ -111,8 +130,6 @@ private class RI_TruckingIntakeService_TEST {
             new Map<String, Object>{
                 'First_Name__c' => 'New',
                 'Last_Name__c' => 'Driver',
-                // 'Date_of_Birth__c' => Date.newInstance(1995, 3, 3),
-                // 'Date_of_Hire__c' => Date.newInstance(2024, 3, 3),
                 'Driver_License__c' => 'DL999999',
                 'State__c' => 'TX',
                 'Years_Experience__c' => 2
@@ -157,7 +174,7 @@ private class RI_TruckingIntakeService_TEST {
     @isTest
     static void testUpdateAccountAndAddRelatedWithPolicy() {
         // Get test account
-        Account testAccount = [SELECT Id FROM Account LIMIT 1];
+        Account testAccount = [SELECT Id, Customer_Service_Rep__c, VRNA__Account_Manager__c, ShippingStateCode FROM Account LIMIT 1];
 
         // Prepare updated fields
         Map<String, Object> updatedFields = new Map<String, Object>{
@@ -181,9 +198,18 @@ private class RI_TruckingIntakeService_TEST {
         // Verify policy creation
         System.assertEquals(true, (Boolean)result.get('policyCreated'), 'Policy should be created');
         System.assertNotEquals(null, result.get('policyId'), 'PolicyId should not be null');
-        VRNA__Policy__c policy = [SELECT Id, VRNA__Policy_Type__c, VRNA__Account__c FROM VRNA__Policy__c WHERE Id = :((Id)result.get('policyId'))];
+        VRNA__Policy__c policy = [
+            SELECT Id, VRNA__Policy_Type__c, VRNA__Account__c, Customer_Service_Representative__c, 
+                   VRNA__Account_Manager__c, VRNA__Policy_Issuing_State_picklist__c
+            FROM VRNA__Policy__c
+            WHERE Id = :((Id)result.get('policyId'))
+        ];
         System.assertEquals('Truckers', policy.VRNA__Policy_Type__c, 'Policy type should be Truckers');
         System.assertEquals(testAccount.Id, policy.VRNA__Account__c, 'Policy should be linked to the account');
+        // Assert the new fields are set correctly
+        System.assertEquals(testAccount.Customer_Service_Rep__c, policy.Customer_Service_Representative__c, 'CSR should match');
+        System.assertEquals(testAccount.VRNA__Account_Manager__c, policy.VRNA__Account_Manager__c, 'Account Manager should match');
+        System.assertEquals(testAccount.ShippingStateCode, policy.VRNA__Policy_Issuing_State_picklist__c, 'Policy Risk State should match');
     }
 
     @isTest
