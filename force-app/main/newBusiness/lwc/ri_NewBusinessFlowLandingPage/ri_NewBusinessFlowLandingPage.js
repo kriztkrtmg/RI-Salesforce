@@ -28,7 +28,6 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(Light
     type = 'Proposal';
     priority = 'Normal';
     isRecurrence = false;
-    effectiveDate;
     expirationDate;
     hasValidStatus;
 
@@ -246,6 +245,10 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(Light
                 await createTaskFromFiles({
                     policyId: this.policyId,
                     activityDate: this.proposedDate,
+                    subject: this.subject,
+                    status: this.status,
+                    type: this.type,
+                    priority: this.priority,
                     description: this.proposalComments?.trim() || ''
                 });
             }
