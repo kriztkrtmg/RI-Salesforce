@@ -33,6 +33,11 @@ private class RI_RNQ_QueryHelper_TEST {
 			employeeAcct.Id
 		);
 		insert request;
+        
+        Policy_Market_Share__c pms = RI_TestUtility.createPolicyMarketShare(carrierAcct.Id);
+		pms.Policy_Type__c = 'Homeowners';
+		pms.State__c = 'GA';
+		insert pms;
 	}
 
 	@isTest
@@ -194,5 +199,51 @@ private class RI_RNQ_QueryHelper_TEST {
 			'Expected one permission set assignment result as permission set is valid one.'
 		);
 		Test.stopTest();
+	}
+    
+    @isTest
+	static void testGetPolicyMarketShare() {
+		// Get carrier account
+		Account carrierAcct = [
+			SELECT Id
+			FROM Account
+			WHERE RecordType.DeveloperName = 'Carrier_Broker_Billing_Company'
+			LIMIT 1
+		];
+
+		Test.startTest();
+		List<Policy_Market_Share__c> results = RI_RNQ_QueryHelper.getPolicyMarketShare(
+			new List<String>{ carrierAcct.Id },
+			'Homeowners',
+			'GA'
+		);
+		Test.stopTest();
+
+		// Verify results
+		System.assertEquals(1, results.size(), 'Expected one Policy Market Share record');
+		System.assertEquals(carrierAcct.Id, results[0].Account__c, 'Carrier account should match');
+	}
+    
+    @isTest
+	static void testGetPolicyMarketShareNoResults() {
+		// Get carrier account
+		Account carrierAcct = [
+			SELECT Id
+			FROM Account
+			WHERE RecordType.DeveloperName = 'Carrier_Broker_Billing_Company'
+			LIMIT 1
+		];
+
+		Test.startTest();
+        // Different Policy type and state with no records
+		List<Policy_Market_Share__c> results = RI_RNQ_QueryHelper.getPolicyMarketShare(
+			new List<String>{ carrierAcct.Id },
+			'Personal Auto',
+			'FL'
+		);
+		Test.stopTest();
+
+		// Verify results
+		System.assertEquals(0, results.size(), 'Expected no Policy Market Share records');
 	}
 }
