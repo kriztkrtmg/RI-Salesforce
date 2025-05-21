@@ -32,14 +32,14 @@ public class RI_CustomerSegmentationScheduler_TEST {
 		producerUser.Username = 'producerUser@renegadeinsurance.com';
 		producerUser.Email = 'producerUser@renegadeinsurance.com';
 		producerUser.Id = null;
+		insert producerUser;
 
 		accountManagerUser = RI_TestUtility.createUser('New', 'AccountManager', profileMap.get('RNG Account Manager'));
 		accountManagerUser.Username = 'accountManagerUser@renegadeinsurance.com';
 		accountManagerUser.Email = 'accountManagerUser@renegadeinsurance.com';
 		accountManagerUser.Id = null;
 		accountManagerUser.VRNA__Account_Manager__c = true;
-
-		insert new List<User>{ producerUser, accountManagerUser };
+		insert accountManagerUser;
 	}
 
 	static List<VRNA__Policy__c> createAccountsAndPolicies() {

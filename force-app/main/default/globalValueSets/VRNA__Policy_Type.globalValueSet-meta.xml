@@ -726,70 +726,10 @@
         <label>Yacht</label>
     </customValue>
     <customValue>
-        <fullName>Financial Institution Bond</fullName>
-        <default>false</default>
-        <isActive>false</isActive>
-        <label>Financial Institution Bond</label>
-    </customValue>
-    <customValue>
-        <fullName>ERISA Bond</fullName>
-        <default>false</default>
-        <isActive>false</isActive>
-        <label>ERISA Bond</label>
-    </customValue>
-    <customValue>
-        <fullName>MPCI</fullName>
-        <default>false</default>
-        <isActive>false</isActive>
-        <label>MPCI</label>
-    </customValue>
-    <customValue>
-        <fullName>Crop Revenue</fullName>
-        <default>false</default>
-        <isActive>false</isActive>
-        <label>Crop Revenue</label>
-    </customValue>
-    <customValue>
-        <fullName>Ocean Marine - Commercial</fullName>
-        <default>false</default>
-        <isActive>false</isActive>
-        <label>Ocean Marine - Commercial</label>
-    </customValue>
-    <customValue>
-        <fullName>Personal Multi-Line</fullName>
-        <default>false</default>
-        <isActive>false</isActive>
-        <label>Personal Multi-Line</label>
-    </customValue>
-    <customValue>
-        <fullName>Pet</fullName>
-        <default>false</default>
-        <isActive>false</isActive>
-        <label>Pet</label>
-    </customValue>
-    <customValue>
         <fullName>Crop-Hail</fullName>
         <default>false</default>
         <isActive>false</isActive>
         <label>Crop-Hail</label>
-    </customValue>
-    <customValue>
-        <fullName>Professional Liability</fullName>
-        <default>false</default>
-        <isActive>false</isActive>
-        <label>Professional Liability</label>
-    </customValue>
-    <customValue>
-        <fullName>Medical Malpractice</fullName>
-        <default>false</default>
-        <isActive>false</isActive>
-        <label>Medical Malpractice</label>
-    </customValue>
-    <customValue>
-        <fullName>Boiler And Machinery Small Business Policy</fullName>
-        <default>false</default>
-        <isActive>false</isActive>
-        <label>Boiler And Machinery Small Business Policy</label>
     </customValue>
     <customValue>
         <fullName>Foreign Liability</fullName>
@@ -798,16 +738,10 @@
         <label>Foreign Liability</label>
     </customValue>
     <customValue>
-        <fullName>Trailer Interchange</fullName>
+        <fullName>Pet</fullName>
         <default>false</default>
         <isActive>false</isActive>
-        <label>Trailer Interchange</label>
-    </customValue>
-    <customValue>
-        <fullName>Snow Mobile</fullName>
-        <default>false</default>
-        <isActive>false</isActive>
-        <label>Snow Mobile</label>
+        <label>Pet</label>
     </customValue>
     <customValue>
         <fullName>Condo</fullName>
@@ -816,10 +750,22 @@
         <label>Condo</label>
     </customValue>
     <customValue>
+        <fullName>Personal Multi-Line</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>Personal Multi-Line</label>
+    </customValue>
+    <customValue>
         <fullName>Commercial Multi-Line</fullName>
         <default>false</default>
         <isActive>false</isActive>
         <label>Commercial Multi-Line</label>
+    </customValue>
+    <customValue>
+        <fullName>Ocean Marine - Commercial</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>Ocean Marine - Commercial</label>
     </customValue>
     <customValue>
         <fullName>Medical Indemnity</fullName>
@@ -850,6 +796,60 @@
         <default>false</default>
         <isActive>false</isActive>
         <label>Labor Organization Bond</label>
+    </customValue>
+    <customValue>
+        <fullName>Financial Institution Bond</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>Financial Institution Bond</label>
+    </customValue>
+    <customValue>
+        <fullName>ERISA Bond</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>ERISA Bond</label>
+    </customValue>
+    <customValue>
+        <fullName>MPCI</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>MPCI</label>
+    </customValue>
+    <customValue>
+        <fullName>Crop Revenue</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>Crop Revenue</label>
+    </customValue>
+    <customValue>
+        <fullName>Professional Liability</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>Professional Liability</label>
+    </customValue>
+    <customValue>
+        <fullName>Medical Malpractice</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>Medical Malpractice</label>
+    </customValue>
+    <customValue>
+        <fullName>Boiler And Machinery Small Business Policy</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>Boiler And Machinery Small Business Policy</label>
+    </customValue>
+    <customValue>
+        <fullName>Trailer Interchange</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>Trailer Interchange</label>
+    </customValue>
+    <customValue>
+        <fullName>Snow Mobile</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>Snow Mobile</label>
     </customValue>
     <masterLabel>Policy Type</masterLabel>
     <sorted>false</sorted>
