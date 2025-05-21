@@ -23,42 +23,57 @@ private class RI_CarrierAppointmentControllerTest {
 	}
 
 	@isTest
-	static void testGetAppointmentsWithFilters() {
-		RI_CarrierAppointmentController.AppointmentFilter filter = new RI_CarrierAppointmentController.AppointmentFilter();
-		filter.state = 'GA';
-		filter.carrier = 'Test Carrier';
-		filter.agent = 'Test User';
-		filter.carrierCode = '12345';
-		filter.userRole = 'Producer';
-
+	static void testGetAppointmentsWithAllFilters() {
 		Test.startTest();
-		List<Appointment__c> results = RI_CarrierAppointmentController.getAppointments(filter);
+		List<Appointment__c> results = RI_CarrierAppointmentController.getAppointments(
+			'GA', // state
+			'Test Carrier', // carrier
+			'12345', // carrierCode
+			'Test User', // agent
+			'Producer' // userRole
+		);
 		Test.stopTest();
 
-		System.assertNotEquals(0, results.size(), 'Should return at least one appointment');
+		System.assertNotEquals(0, results.size(), 'Should return appointments when all filters match');
 	}
 
 	@isTest
 	static void testGetAppointmentsNoFilters() {
-		RI_CarrierAppointmentController.AppointmentFilter filter = new RI_CarrierAppointmentController.AppointmentFilter();
-
 		Test.startTest();
-		List<Appointment__c> results = RI_CarrierAppointmentController.getAppointments(filter);
+		List<Appointment__c> results = RI_CarrierAppointmentController.getAppointments(null, null, null, null, null);
 		Test.stopTest();
 
-		System.assertNotEquals(0, results.size(), 'Should return at least one appointment without filters');
+		System.assertNotEquals(0, results.size(), 'Should return appointments without filters');
 	}
 
 	@isTest
 	static void testGetAppointmentsWithUserRoleAccountManager() {
-		RI_CarrierAppointmentController.AppointmentFilter filter = new RI_CarrierAppointmentController.AppointmentFilter();
-		filter.userRole = 'Account Manager';
-
 		Test.startTest();
-		List<Appointment__c> results = RI_CarrierAppointmentController.getAppointments(filter);
+		List<Appointment__c> results = RI_CarrierAppointmentController.getAppointments(
+			null,
+			null,
+			null,
+			null,
+			'Account Manager'
+		);
 		Test.stopTest();
 
 		System.assert(results.size() > 0, 'Should return appointments for Account Manager role');
+	}
+
+	@isTest
+	static void testGetAppointmentsWithCarrierOnly() {
+		Test.startTest();
+		List<Appointment__c> results = RI_CarrierAppointmentController.getAppointments(
+			null,
+			'Test Carrier',
+			null,
+			null,
+			null
+		);
+		Test.stopTest();
+
+		System.assert(results.size() > 0, 'Should return appointments filtered by carrier name');
 	}
 
 	@isTest
