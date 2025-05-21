@@ -37,8 +37,8 @@ pipelines:
                       - |
                         set +e
                         echo "📝 Generating manifest for PR..."
-                        chmod +x ./generate-manifest.sh
-                        ./generate-manifest.sh $BITBUCKET_PR_DESTINATION_BRANCH $BITBUCKET_BRANCH $DEPLOY_ALL_FILES_PR
+                        chmod +x ./generateManifest.sh
+                        ./generateManifest.sh $BITBUCKET_PR_DESTINATION_BRANCH $BITBUCKET_BRANCH $DEPLOY_ALL_FILES_PR
                   artifacts:
                       - manifest/changed-components.xml
             - step:
@@ -62,8 +62,8 @@ pipelines:
                         # Allow script to exit with status 10 (no changes) without failing the step
                         set +e
                         echo "📝 Generating manifest for Dev org..."
-                        chmod +x ./generate-manifest.sh
-                        ./generate-manifest.sh HEAD^ HEAD $DEPLOY_ALL_FILES_DEV
+                        chmod +x ./generateManifest.sh
+                        ./generateManifest.sh HEAD^ HEAD $DEPLOY_ALL_FILES_DEV
                         # Script will exit with:
                         # - 0: Success, changes found
                         # - 10: Success, no changes (expected)
@@ -88,18 +88,28 @@ pipelines:
                         echo "🔑 Authenticating to Dev org..."
                         sf org login jwt --client-id $CONSUMERKEY_DEV --jwt-key-file server.key --username $USERNAME_DEV --alias DEVORG
                       # Cleanup old flow versions
-                      - | 
+                      - |
                         set -e
-                        chmod +x ./cleanup-old-flows.sh
-                        ./cleanup-old-flows.sh DEVORG
-                      # Deploy only changed components to Dev org with tests                      
+                        chmod +x ./cleanupOldFlows.sh
+                        ./cleanupOldFlows.sh DEVORG
+                      # Check if tests are needed
+                      - |
+                        set -e
+                        echo "🔍 Checking if tests are needed..."
+                        chmod +x ./checkTestsNeeded.sh
+                        if ./checkTestsNeeded.sh; then
+                          export RUN_TESTS=true
+                        else
+                          export RUN_TESTS=false
+                        fi
+                      # Deploy components to Dev org with tests if needed
                       - |
                         set -e
                         echo "⚙️ Deploying changes to Dev org..."
-                        if [ -f ./manifest/changed-components.xml ]; then
+                        if [ "$RUN_TESTS" = true ]; then
                           sf project deploy start --target-org DEVORG --manifest ./manifest/changed-components.xml -l RunLocalTests -w 60
                         else
-                          sf project deploy start --target-org DEVORG -d "force-app/main" -l RunLocalTests -w 60
+                          sf project deploy start --target-org DEVORG --manifest ./manifest/changed-components.xml -w 60
                         fi
         qa:
             - step: *pmd-check
@@ -109,8 +119,8 @@ pipelines:
                       - |
                         set +e
                         echo "📝 Generating manifest for QA org..."
-                        chmod +x ./generate-manifest.sh
-                        ./generate-manifest.sh HEAD^ HEAD $DEPLOY_ALL_FILES_QA
+                        chmod +x ./generateManifest.sh
+                        ./generateManifest.sh HEAD^ HEAD $DEPLOY_ALL_FILES_QA
                   artifacts:
                       - manifest/changed-components.xml
             - step:
@@ -134,16 +144,26 @@ pipelines:
                       # Cleanup old flow versions
                       - |
                         set -e
-                        chmod +x ./cleanup-old-flows.sh
-                        ./cleanup-old-flows.sh QA
-                      # Deploy only changed components to QA org with tests                      
+                        chmod +x ./cleanupOldFlows.sh
+                        ./cleanupOldFlows.sh QA
+                      # Check if tests are needed
+                      - |
+                        set -e
+                        echo "🔍 Checking if tests are needed..."
+                        chmod +x ./checkTestsNeeded.sh
+                        if ./checkTestsNeeded.sh; then
+                          export RUN_TESTS=true
+                        else
+                          export RUN_TESTS=false
+                        fi
+                      # Deploy components to QA org with tests if needed
                       - |
                         set -e
                         echo "⚙️ Deploying changes to QA org..."
-                        if [ -f ./manifest/changed-components.xml ]; then
+                        if [ "$RUN_TESTS" = true ]; then
                           sf project deploy start --target-org QA --manifest ./manifest/changed-components.xml -l RunLocalTests -w 60
                         else
-                          sf project deploy start --target-org QA -d "force-app/main" -l RunLocalTests -w 60
+                          sf project deploy start --target-org QA --manifest ./manifest/changed-components.xml -w 60
                         fi
         uat:
             - step: *pmd-check
@@ -153,8 +173,8 @@ pipelines:
                       - |
                         set +e
                         echo "📝 Generating manifest for UAT org..."
-                        chmod +x ./generate-manifest.sh
-                        ./generate-manifest.sh HEAD^ HEAD $DEPLOY_ALL_FILES_UAT
+                        chmod +x ./generateManifest.sh
+                        ./generateManifest.sh HEAD^ HEAD $DEPLOY_ALL_FILES_UAT
                   artifacts:
                       - manifest/changed-components.xml
             - step:
@@ -178,16 +198,26 @@ pipelines:
                       # Cleanup old flow versions
                       - |
                         set -e
-                        chmod +x ./cleanup-old-flows.sh
-                        ./cleanup-old-flows.sh UAT
-                      # Deploy only changed components to UAT org with tests
+                        chmod +x ./cleanupOldFlows.sh
+                        ./cleanupOldFlows.sh UAT
+                      # Check if tests are needed
+                      - |
+                        set -e
+                        echo "🔍 Checking if tests are needed..."
+                        chmod +x ./checkTestsNeeded.sh
+                        if ./checkTestsNeeded.sh; then
+                          export RUN_TESTS=true
+                        else
+                          export RUN_TESTS=false
+                        fi
+                      # Deploy components to UAT org with tests if needed
                       - |
                         set -e
                         echo "⚙️ Deploying changes to UAT org..."
-                        if [ -f ./manifest/changed-components.xml ]; then
+                        if [ "$RUN_TESTS" = true ]; then
                           sf project deploy start --target-org UAT --manifest ./manifest/changed-components.xml -l RunLocalTests -w 60
                         else
-                          sf project deploy start --target-org UAT -d "force-app/main" -l RunLocalTests -w 60
+                          sf project deploy start --target-org UAT --manifest ./manifest/changed-components.xml -w 60
                         fi
         master:
             - step: *pmd-check
@@ -197,8 +227,8 @@ pipelines:
                       - |
                         set +e
                         echo "📝 Generating manifest for Production org..."
-                        chmod +x ./generate-manifest.sh
-                        ./generate-manifest.sh HEAD^ HEAD $DEPLOY_ALL_FILES_PROD
+                        chmod +x ./generateManifest.sh
+                        ./generateManifest.sh HEAD^ HEAD $DEPLOY_ALL_FILES_PROD
                   artifacts:
                       - manifest/changed-components.xml
             - step:
@@ -217,8 +247,4 @@ pipelines:
                       - |
                         set -e
                         echo "⚙️ Deploying changes to Production org..."
-                        if [ -f ./manifest/changed-components.xml ]; then
-                          sf project deploy start --target-org PROD --manifest ./manifest/changed-components.xml -w 60
-                        else
-                          sf project deploy start --target-org PROD -d "force-app/main" -w 60
-                        fi
+                        sf project deploy start --target-org PROD -d "force-app/main" -w 60

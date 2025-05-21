@@ -4,14 +4,14 @@ set -e
 # ============================
 # SCRIPT METADATA
 # ============================
-# Script: generate-manifest.sh
+# Script: generateManifest.sh
 # Description: Generates a manifest file for Salesforce deployment based on changed files
 #              between source and destination branches or current commit
 # Usage:
-# ./generate-manifest.sh [source_branch] [destination_branch] [deploy_all]
+# ./generateManifest.sh [source_branch] [destination_branch] [deploy_all]
 # Example:
-# ./generate-manifest.sh develop feature-branch false
-# ./generate-manifest.sh HEAD^ HEAD true
+# ./generateManifest.sh develop feature-branch false
+# ./generateManifest.sh HEAD^ HEAD true
 
 # ============================
 # CONFIGURATION
