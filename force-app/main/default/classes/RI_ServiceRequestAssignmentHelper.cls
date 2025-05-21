@@ -70,7 +70,6 @@ public class RI_ServiceRequestAssignmentHelper {
 		addRule('Cancellation', 'Request to Reinstate', 'High', 'CSR', 24);
 		addRule('Add / Remove Vehicles', 'Remove Vehicle', 'High', 'CSR', 24);
 		addRule('Add / Remove Drivers', 'Remove Driver', 'High', 'CSR', 24);
-		addRule('New Policy Inquiry', null, 'High', 'AM', 48);
 		addRule('Beat the Premium', null, 'High', 'AM', 48);
 	}
 }
