@@ -142,7 +142,10 @@ public without sharing abstract class RI_ServiceRequestHandler {
 		newTask.Subject =
 			'SR - ' +
 			requestDto.serviceType +
-			(requestDto.serviceSubType != 'N/A' ? '/' + requestDto.serviceSubType : '') +
+			(requestDto.serviceSubType != null &&
+				requestDto.serviceSubType != 'N/A'
+				? '/' + requestDto.serviceSubType
+				: '') +
 			' : ' +
 			policy.Name;
 		newTask.Service_Request_Type__c = requestDto.serviceType;
@@ -151,7 +154,15 @@ public without sharing abstract class RI_ServiceRequestHandler {
 		newTask.WhatId = requestDto.associatedId;
 		newTask.Policy__c = requestDto.associatedId;
 		newTask.Priority = assignmentInfo.priority;
-		newTask.ActivityDate = Date.today().addDays(assignmentInfo.slaHours / 24);
+		if (
+			requestDto.serviceType != null &&
+			requestDto.serviceType.equals('Beat the Premium') &&
+			requestDto.preferredContactDate != null
+		) {
+			newTask.ActivityDate = requestDto.preferredContactDate.addDays(-45);
+		} else {
+			newTask.ActivityDate = Date.today().addDays(assignmentInfo.slaHours / 24);
+		}
 		newTask.OwnerId = ownerId;
 
 		if (requestDto.preferredContactDate != null) {
