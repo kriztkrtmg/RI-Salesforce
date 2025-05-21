@@ -1,5 +1,5 @@
 @isTest
-private class RI_CarrierAppointmentControllerTest {
+private class RI_CarrierAppointmentController_TEST {
 	private static Id profileId = [SELECT Id FROM Profile WHERE Name = 'RNG Producer'].Id;
 
 	@testSetup
