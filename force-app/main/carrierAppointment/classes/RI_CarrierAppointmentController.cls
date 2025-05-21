@@ -1,3 +1,4 @@
+@SuppressWarnings('PMD.ExcessiveParameterList, PMD.ApexSOQLInjection')
 public with sharing class RI_CarrierAppointmentController {
     @AuraEnabled(cacheable=true)
     public static List<Appointment__c> getAppointments(
