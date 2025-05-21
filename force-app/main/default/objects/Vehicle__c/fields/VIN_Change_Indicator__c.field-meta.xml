@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>VIN_Change_Indicator__c</fullName>
+    <description>Returns an indicator to show whether the vehicle has a previous/different VIN</description>
+    <externalId>false</externalId>
+    <label>VIN Change Indicator</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>C - VIN Change</fullName>
+                <default>false</default>
+                <label>C - VIN Change</label>
+            </value>
+            <value>
+                <fullName>S - No VIN Change</fullName>
+                <default>false</default>
+                <label>S - No VIN Change</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
