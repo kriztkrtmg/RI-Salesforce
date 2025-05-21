@@ -1,0 +1,85 @@
+<template>
+	<lightning-card title="Carrier Appointment List View" icon-name="standard:custom">
+		<!-- Filters Section -->
+		<div class="slds-grid slds-wrap slds-var-m-around_medium">
+			<!-- State Filter -->
+			<div class="slds-col slds-size_1-of-5 slds-var-p-around_x-small">
+				<lightning-combobox
+					label="State"
+					placeholder="Select State"
+					options={stateOptions}
+					onchange={handleStateChange}
+					value={selectedState}
+				>
+				</lightning-combobox>
+			</div>
+
+			<!-- Carrier Filter -->
+			<div class="slds-col slds-size_1-of-5 slds-var-p-around_x-small">
+				<lightning-input
+					label="Carrier"
+					placeholder="Search Carrier"
+					onchange={handleCarrierChange}
+					value={selectedCarrier}
+				>
+				</lightning-input>
+			</div>
+
+			<!-- Carrier Code Filter -->
+			<div class="slds-col slds-size_1-of-5 slds-var-p-around_x-small">
+				<lightning-input
+					label="Carrier Code"
+					placeholder="Search Carrier Code"
+					onchange={handleCarrierCodeChange}
+					value={selectedCarrierCode}
+				>
+				</lightning-input>
+			</div>
+
+			<!-- Agent Filter -->
+			<div class="slds-col slds-size_1-of-5 slds-var-p-around_x-small">
+				<lightning-input
+					label="Agent"
+					placeholder="Search Agent"
+					onchange={handleAgentChange}
+					value={selectedAgent}
+				>
+				</lightning-input>
+			</div>
+
+			<!-- User Role Filter -->
+			<div class="slds-col slds-size_1-of-5 slds-var-p-around_x-small">
+				<lightning-combobox
+					label="User Role"
+					placeholder="Select Role"
+					options={userRoleOptions}
+					onchange={handleUserRoleChange}
+					value={selectedUserRole}
+				>
+				</lightning-combobox>
+			</div>
+		</div>
+
+		<!-- Data Table Section -->
+		<div class="slds-var-m-around_medium">
+			<template if:true={isLoading}>
+				<lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+			</template>
+			<template if:false={isLoading}>
+				<lightning-datatable
+					key-field="Id"
+					data={appointments}
+					columns={columns}
+					hide-checkbox-column
+					sorted-by={sortBy}
+					sorted-direction={sortDirection}
+					onsort={handleSort}
+				>
+				</lightning-datatable>
+			</template>
+			<template if:true={error}>
+				<div class="slds-text-color_error slds-m-left_large">Error loading appointments: {error}</div>
+			</template>
+		</div>
+	</lightning-card>
+</template>
