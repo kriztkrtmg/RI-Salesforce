@@ -39,11 +39,10 @@ public without sharing class RI_PolicyPipelineExtractor {
     public static void createFollowUp(RI_FollowUpTaskDto requestDto) {
         try{
             validateFollowUpRequest(requestDto);
-            RI_PolicyPipelineFollowUpService.createFollowUpTask(requestDto);
+            RI_PolicyPipelineFollowUpService.createFollowUpTasks(requestDto);
         }catch(Exception e){
             throw new AuraHandledException('Error creating follow up: ' + e.getMessage());
         }
-        
     }
 
     private static void validateFollowUpRequest(RI_FollowUpTaskDto requestDto) {

@@ -6,9 +6,9 @@ import getPicklistLabels from '@salesforce/apex/RI_Utils.getPicklistLabels';
 export default class PolicyPipelineCreateFollowUp extends LightningElement {
     @api selectedPolicies = [];
     @track formData = {
-        priority: 'Normal', // Default value
-        followUpDate: null,
-        followUpMode: 'Call', // Default value
+        priority: 'Normal', 
+        followUpDate: this.minDate,
+        followUpMode: 'Call', 
         description: ''
     };
     userName;
@@ -21,7 +21,8 @@ export default class PolicyPipelineCreateFollowUp extends LightningElement {
     priorityValues = [];
     
 
-    // Get the picklist values for Subject and Priority
+    //  Get the picklist values for Subject and Priority
+    // getPickListValues cannot be used for Subject as it is a Combobox field and is not supported in LWC, so we are using getPicklistLabels for both.
     @wire(getPicklistLabels, { sObjectName: 'Task', fieldApiNames: ['Subject', 'Priority'] })
     wiredPicklistValues({ error, data }) {
         if (data) {
@@ -56,11 +57,7 @@ export default class PolicyPipelineCreateFollowUp extends LightningElement {
             console.error('Error fetching user name', error);
         }
     }
-    
-    connectedCallback() {
-        this.formData.followUpDate = this.minDate;
-    }
-    
+        
     followUpIcon = followUpIconResource;
     
     // Get the minimum date (today) for the date picker
@@ -119,12 +116,8 @@ export default class PolicyPipelineCreateFollowUp extends LightningElement {
         };
     }
     
-    // Handle form submission - now dispatches an event instead of calling Apex directly
+    // Handle form submission,  - dispatching an event to the Landing Page controller
     handleSubmit() {
-        // Validate required fields
-        if (!this.validateForm()) {
-            return;
-        }
         // Dispatch event to parent component with form data
         const createFollowUpEvent = new CustomEvent('createfollowup', {
             detail: {
@@ -136,22 +129,6 @@ export default class PolicyPipelineCreateFollowUp extends LightningElement {
         this.closeModal();  
 
     }
-    
-    // Validate the form
-    validateForm() {
-        const inputFields = this.template.querySelectorAll('.required-field');
-        let isValid = true;
-        
-        inputFields.forEach(field => {
-            if (!field.value) {
-                field.reportValidity();
-                isValid = false;
-            }
-        });
-        
-        return isValid;
-    }
-    
     // Close the modal
     closeModal() {
         this.dispatchEvent(new CustomEvent('closemodal'));
