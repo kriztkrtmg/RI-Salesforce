@@ -16,6 +16,10 @@
         <apexClass>RI_CarrierAttributePicklistHelper</apexClass>
         <enabled>true</enabled>
     </classAccesses>
+    <classAccesses>
+        <apexClass>RI_CarrierAppointmentController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
     <customPermissions>
         <enabled>true</enabled>
         <name>RNG_Carrier_Appointment_Visibility</name>
@@ -1008,6 +1012,10 @@
     </recordTypeVisibilities>
     <tabSettings>
         <tab>Carrier_Library_V2</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
+    <tabSettings>
+        <tab>Carrier_Appointment_List</tab>
         <visibility>Visible</visibility>
     </tabSettings>
     <userPermissions>
