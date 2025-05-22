@@ -1,7 +1,7 @@
 /**
  * @description       : Test class for RI_NaicsLookupController
  * @author            : Arijeet
- * @last modified on  : 05-16-2025
+ * @last modified on  : 05-22-2025
 **/
 @isTest
 private class RI_NaicsLookupController_TEST {
@@ -34,12 +34,16 @@ private class RI_NaicsLookupController_TEST {
         // 3. Insert non-setup objects as the test user
         System.runAs(user) {
             // Create test Account
-            Account testAccount = RI_TestUtility.createAccount('Test Account');
+            Account testAccount = RI_TestUtility.createAccount('Test Account for NAICS');
             insert testAccount;
             
             // Create test NAICS code
-            VRNA__SIC_NAICS_Code__c testNAICLookup = new VRNA__SIC_NAICS_Code__c(Name = '123456', 
-                VRNA__Description__c = 'Test NAICS Description');
+            VRNA__SIC_NAICS_Code__c testNAICLookup = new VRNA__SIC_NAICS_Code__c(
+                Name = '101010', 
+                VRNA__Description__c = 'Test NAICS Description',
+                VRNA__Cross_Reference__c = '1010',
+                VRNA__Code_Type__c = 'NAICS'
+            );
             insert testNAICLookup;
 
             // Create the custom setting
@@ -62,11 +66,14 @@ private class RI_NaicsLookupController_TEST {
     }
 
     private static Account getTestAccount() {
-        return [SELECT Id FROM Account WHERE Name = 'Test Account' LIMIT 1];
+        return [SELECT Id FROM Account WHERE Name = 'Test Account for NAICS' LIMIT 1];
     }
 
     private static VRNA__SIC_NAICS_Code__c getTestNaics() {
-        return [SELECT Id, Name FROM VRNA__SIC_NAICS_Code__c WHERE Name = '123456' LIMIT 1];
+        return [SELECT Id, Name, VRNA__Description__c, VRNA__Cross_Reference__c 
+                FROM VRNA__SIC_NAICS_Code__c 
+                WHERE Name = '101010' 
+                LIMIT 1];
     }
 
     @isTest
@@ -76,7 +83,12 @@ private class RI_NaicsLookupController_TEST {
         VRNA__SIC_NAICS_Code__c testNaics = getTestNaics();
         System.runAs(testUser) {
             Test.startTest();
-            RI_NaicsLookupController.updateAccountNaics(testAccount.Id, testNaics.Name);
+            RI_NaicsLookupController.NaicsUpdateRequest request = new RI_NaicsLookupController.NaicsUpdateRequest();
+            request.accountId = testAccount.Id;
+            request.naicsCode = testNaics.Name;
+            request.naicsDescription = testNaics.VRNA__Description__c;
+            request.sicCode = testNaics.VRNA__Cross_Reference__c;
+            RI_NaicsLookupController.updateAccountNaics(request);
             Test.stopTest();
 
             Account updated = [SELECT VRNA__NAICS_Code__c FROM Account WHERE Id = :testAccount.Id];
@@ -91,27 +103,15 @@ private class RI_NaicsLookupController_TEST {
         System.runAs(testUser) {
             Test.startTest();
             try {
-                RI_NaicsLookupController.updateAccountNaics(
-                    RI_TestUtility.getFakeId(Account.SObjectType), testNaics.Name);
+                RI_NaicsLookupController.NaicsUpdateRequest request = new RI_NaicsLookupController.NaicsUpdateRequest();
+                request.accountId = RI_TestUtility.getFakeId(Account.SObjectType);
+                request.naicsCode = testNaics.Name;
+                request.naicsDescription = testNaics.VRNA__Description__c;
+                request.sicCode = testNaics.VRNA__Cross_Reference__c;
+                RI_NaicsLookupController.updateAccountNaics(request);
                 System.assert(false, 'Should have thrown AuraHandledException');
             } catch (AuraHandledException ex) {
                 System.Assert.isNotNull(ex.getMessage(), 'Should throw error for missing Account');
-            }
-            Test.stopTest();
-        }
-    }
-
-    @isTest
-    static void testUpdateAccountNaicsNaicsCodeNotFound() {
-        User testUser = getTestUser();
-        Account testAccount = getTestAccount();
-        System.runAs(testUser) {
-            Test.startTest();
-            try {
-                RI_NaicsLookupController.updateAccountNaics(testAccount.Id, 'DOESNOTEXIST');
-                System.assert(false, 'Should have thrown AuraHandledException');
-            } catch (AuraHandledException ex) {
-                System.Assert.isNotNull(ex.getMessage(), 'Should throw for missing NAICS code');
             }
             Test.stopTest();
         }
@@ -128,7 +128,12 @@ private class RI_NaicsLookupController_TEST {
 
             Test.startTest();
             try {
-                RI_NaicsLookupController.updateAccountNaics(testAccount.Id, testNaics.Name);
+                RI_NaicsLookupController.NaicsUpdateRequest request = new RI_NaicsLookupController.NaicsUpdateRequest();
+                request.accountId = testAccount.Id;
+                request.naicsCode = testNaics.Name;
+                request.naicsDescription = testNaics.VRNA__Description__c;
+                request.sicCode = testNaics.VRNA__Cross_Reference__c;
+                RI_NaicsLookupController.updateAccountNaics(request);
                 System.assert(false, 'Should have thrown an exception');
             } catch (Exception ex) {
                 System.assert(true, 'Caught expected exception for DML failure');
@@ -163,5 +168,42 @@ private class RI_NaicsLookupController_TEST {
             }
             Test.stopTest();
         }
+    }
+
+    @IsTest
+    static void testUpdateAccountNaicsWithNewCode() {
+        // Create test data
+        Account testAccount = getTestAccount();
+
+        // Create request with new NAICS code
+        RI_NaicsLookupController.NaicsUpdateRequest request = new RI_NaicsLookupController.NaicsUpdateRequest();
+        request.accountId = testAccount.Id;
+        request.naicsCode = '101011';
+        request.naicsDescription = 'Test Description';
+        request.sicCode = '1011';
+
+        Test.startTest();
+        RI_NaicsLookupController.updateAccountNaics(request);
+        Test.stopTest();
+
+        // Verify the new NAICS code was created
+        VRNA__SIC_NAICS_Code__c newCode = [
+            SELECT Id, Name, VRNA__Description__c, VRNA__Cross_Reference__c, VRNA__Unique_ID__c, VRNA__Code_Type__c
+            FROM VRNA__SIC_NAICS_Code__c
+            WHERE Name = '101011'
+            AND VRNA__Description__c = 'Test Description'
+            AND VRNA__Cross_Reference__c = '1011'
+            LIMIT 1
+        ];
+
+        System.assertEquals('101011', newCode.Name, 'NAICS code should match');
+        System.assertEquals('Test Description', newCode.VRNA__Description__c, 'Description should match');
+        System.assertEquals('1011', newCode.VRNA__Cross_Reference__c, 'SIC code should match');
+        System.assertEquals('NAICS - 101011', newCode.VRNA__Unique_ID__c, 'Unique ID should be formatted correctly');
+        System.assertEquals('NAICS', newCode.VRNA__Code_Type__c, 'Code type should be NAICS');
+
+        // Verify the account was updated with the new NAICS code
+        Account updatedAccount = [SELECT Id, VRNA__NAICS_Code__c FROM Account WHERE Id = :testAccount.Id];
+        System.assertEquals(newCode.Id, updatedAccount.VRNA__NAICS_Code__c, 'Account should be linked to the new NAICS code');
     }
 }

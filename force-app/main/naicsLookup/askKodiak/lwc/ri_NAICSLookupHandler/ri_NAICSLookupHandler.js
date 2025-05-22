@@ -70,7 +70,8 @@ export default class RINaicsLookupHandler extends LightningElement {
             this.loading = false;
             this.results = (data && Array.isArray(data.hits)) ? data.hits.map(hit => ({
                 code: hit.code,
-                description: hit.description
+                description: hit.description,
+                sicCode: hit.sic
             })) : [];
             this.showDropdown = this.results.length > 0;
         });
@@ -108,7 +109,16 @@ export default class RINaicsLookupHandler extends LightningElement {
         if (!this.selectedResult) return;
         
         this.loading = true;
-        updateAccountNaics({ accountId: this.recordId, naicsCode: this.selectedResult.code })
+        const request = {
+            accountId: this.recordId,
+            naicsCode: this.selectedResult.code,
+            naicsDescription: this.selectedResult.description,
+            sicCode: this.selectedResult.sicCode 
+        };
+
+        console.log('@@request', JSON.stringify(request));
+        
+        updateAccountNaics({ request })
             .then(() => {
                 this.loading = false;
                 this.showToast('Success', `NAICS code updated to ${this.selectedResult.code}`, 'success');
