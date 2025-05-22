@@ -826,6 +826,30 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_Coverage_Extractor</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_Coverage_Extractor_TEST</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_SobjectToQuotingToolCoverageRule</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_SobjectToQuotingToolCoverageRule_TEST</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_CoverageMapperUtility</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_CoverageMapperUtility_TEST</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_QuotingPicklistController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -5837,6 +5861,16 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Quote_Request__c.JSON_Payload__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Quote_Request__c.Is_Cloned__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Quote_Request__c.Is_coverage_prefilled__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

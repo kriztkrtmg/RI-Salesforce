@@ -173,6 +173,7 @@ public without sharing class RI_QuotingController {
             clonedQR.Rating_Response__c = ''; //Reset the response
             clonedQR.Transaction_Id__c = '';
             clonedQR.Current_Asset__c = '';
+            clonedQR.Is_Cloned__c = true;
             //Removed until pickable html works
             clonedQR.Carrier_Codes__c = '';
             if(String.isNotBlank(clonedQR.JSON_Payload__c)){

@@ -1343,4 +1343,16 @@ public class RI_TestUtility {
 			VRNA__Endorsement_Effective_Date__c = Date.today().addDays(1)
 		);
 	}
+
+	@TestVisible
+	public static VRNA__PL_Coverage_Options__c createPLCoverageOptions(Id policyId) {
+		return new VRNA__PL_Coverage_Options__c(
+			VRNA__Policy__c = policyId,
+			VRNA__Medical_Expenses_Each_Person__c = 100000,
+			VRNA__Bodily_Injury_Liability_Each_Person__c = 100000,
+			VRNA__Bodily_Injury_Liability_Each_Accident__c = 100000
+		);
+	}
+	
+	
 }
