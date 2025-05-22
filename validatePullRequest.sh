@@ -292,7 +292,7 @@ try_validation_org() {
 
     # Deployment (dry-run disabled to simulate full validation)
     log_info "Starting deployment to $alias..."
-    sf project deploy start --target-org "$alias" -d "$FORCE_APP_PATH" -c -w 30 --concise >"$DEPLOY_OUTPUT" 2>&1 || true
+    sf project deploy start --target-org "$alias" --manifest ./manifest/changed-components.xml -c -w 30 --concise >"$DEPLOY_OUTPUT" 2>&1 || true
 
     # Check for deployment success
     if grep -iq "Status: Succeeded" "$DEPLOY_OUTPUT"; then
