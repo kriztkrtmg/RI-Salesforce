@@ -75,7 +75,6 @@ export default class RINaicsLookupHandler extends LightningElement {
             })) : [];
             this.showDropdown = this.results.length > 0;
         });
-        console.log('@@results: ', JSON.stringify(this.results));
     }
 
     clearSearch() {
@@ -92,7 +91,6 @@ export default class RINaicsLookupHandler extends LightningElement {
     handleOptionClick(event) {
         event.preventDefault();
         event.stopPropagation();
-        console.log('@@event: ', JSON.stringify(event.currentTarget.dataset));
         
         const code = event.currentTarget.dataset.code;
         const description = event.currentTarget.dataset.description;
@@ -118,9 +116,6 @@ export default class RINaicsLookupHandler extends LightningElement {
             naicsDescription: this.selectedResult.description,
             sicCode: this.selectedResult.sic 
         };
-
-        console.log('@@request: ', JSON.stringify({ "request":request }));
-        
         updateAccountNaics({ "request":request })
             .then(() => {
                 this.loading = false;
