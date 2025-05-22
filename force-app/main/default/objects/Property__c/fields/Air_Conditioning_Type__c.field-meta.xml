@@ -33,11 +33,6 @@
                 <label>Geo-Thermal</label>
             </value>
             <value>
-                <fullName>None</fullName>
-                <default>false</default>
-                <label>None</label>
-            </value>
-            <value>
                 <fullName>Office only</fullName>
                 <default>false</default>
                 <label>Office only</label>
