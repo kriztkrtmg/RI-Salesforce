@@ -38,11 +38,6 @@
                 <label>Geo-Thermal</label>
             </value>
             <value>
-                <fullName>None</fullName>
-                <default>false</default>
-                <label>None</label>
-            </value>
-            <value>
                 <fullName>Oil</fullName>
                 <default>false</default>
                 <label>Oil</label>
