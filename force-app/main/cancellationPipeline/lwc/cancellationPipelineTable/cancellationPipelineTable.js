@@ -21,8 +21,8 @@ const COLUMNS = [
         }
     },
     { label: 'Status', fieldName: 'VRNA__Status__c' },
-    { label: 'Effective Date', fieldName: 'VRNA__Effective_Date__c', type: 'date', initialWidth: 100 },
-    { label: 'Cancellation Date', fieldName: 'VRNA__Cancellation_Date__c', type: 'date', initialWidth: 100 },
+    { label: 'Effective Date', fieldName: 'VRNA__Effective_Date__c', type: 'text', initialWidth: 100 },
+    { label: 'Cancellation Date', fieldName: 'VRNA__Cancellation_Date__c', type: 'text', initialWidth: 100 },
     { label: 'Risk Category', fieldName: 'Risk_Category__c', initialWidth: 80 },
     { label: 'Lost Reason', fieldName: 'Lost_Reason__c', wrapText: true },
     { label: 'Premium', fieldName: 'VRNA__Initial_Premium_Amount__c', type: 'currency',
