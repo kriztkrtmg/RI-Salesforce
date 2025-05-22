@@ -21,9 +21,9 @@ log_info() {
 
 log_info "Checking if tests are needed"
 if xmllint --xpath "//*[local-name()='types']/*[local-name()='name' and (text()='ApexClass' or text()='ApexTrigger')]" ./manifest/changed-components.xml 2>/dev/null | grep -q .; then
-    log_info "Tests are needed"
+    log_success "Tests are needed"
     exit 0
 else
-    log_info "Tests are not needed"
+    log_success "Tests are not needed"
     exit 1
 fi
