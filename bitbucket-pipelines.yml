@@ -107,9 +107,9 @@ pipelines:
                         set -e
                         echo "⚙️ Deploying changes to Dev org..."
                         if [ "$RUN_TESTS" = true ]; then
-                          sf project deploy start --target-org DEVORG --manifest ./manifest/changed-components.xml -l RunLocalTests -w 60
+                          sf project deploy start --target-org DEVORG --manifest ./manifest/changed-components.xml -l RunLocalTests -w 60 --concise
                         else
-                          sf project deploy start --target-org DEVORG --manifest ./manifest/changed-components.xml -w 60
+                          sf project deploy start --target-org DEVORG --manifest ./manifest/changed-components.xml -w 60 --concise
                         fi
         qa:
             - step: *pmd-check
@@ -161,9 +161,9 @@ pipelines:
                         set -e
                         echo "⚙️ Deploying changes to QA org..."
                         if [ "$RUN_TESTS" = true ]; then
-                          sf project deploy start --target-org QA --manifest ./manifest/changed-components.xml -l RunLocalTests -w 60
+                          sf project deploy start --target-org QA --manifest ./manifest/changed-components.xml -l RunLocalTests -w 60 --concise
                         else
-                          sf project deploy start --target-org QA --manifest ./manifest/changed-components.xml -w 60
+                          sf project deploy start --target-org QA --manifest ./manifest/changed-components.xml -w 60 --concise
                         fi
         uat:
             - step: *pmd-check
@@ -215,22 +215,22 @@ pipelines:
                         set -e
                         echo "⚙️ Deploying changes to UAT org..."
                         if [ "$RUN_TESTS" = true ]; then
-                          sf project deploy start --target-org UAT --manifest ./manifest/changed-components.xml -l RunLocalTests -w 60
+                          sf project deploy start --target-org UAT --manifest ./manifest/changed-components.xml -l RunLocalTests -w 60 --concise
                         else
-                          sf project deploy start --target-org UAT --manifest ./manifest/changed-components.xml -w 60
+                          sf project deploy start --target-org UAT --manifest ./manifest/changed-components.xml -w 60 --concise
                         fi
         master:
             - step: *pmd-check
-            - step:
-                  name: Generate Manifest for Production Org
-                  script:
-                      - |
-                        set +e
-                        echo "📝 Generating manifest for Production org..."
-                        chmod +x ./generateManifest.sh
-                        ./generateManifest.sh HEAD^ HEAD $DEPLOY_ALL_FILES_PROD
-                  artifacts:
-                      - manifest/changed-components.xml
+            # - step:
+            #       name: Generate Manifest for Production Org
+            #       script:
+            #           - |
+            #             set +e
+            #             echo "📝 Generating manifest for Production org..."
+            #             chmod +x ./generateManifest.sh
+            #             ./generateManifest.sh HEAD^ HEAD $DEPLOY_ALL_FILES_PROD
+            #       artifacts:
+            #           - manifest/changed-components.xml
             - step:
                   name: Deploy to Production Org
                   deployment: Production
@@ -247,4 +247,4 @@ pipelines:
                       - |
                         set -e
                         echo "⚙️ Deploying changes to Production org..."
-                        sf project deploy start --target-org PROD -d "force-app/main" -w 60
+                        sf project deploy start --target-org PROD -d "force-app/main" -w 60 --concise
