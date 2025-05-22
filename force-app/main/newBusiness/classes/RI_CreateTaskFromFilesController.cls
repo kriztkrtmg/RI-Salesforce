@@ -28,7 +28,7 @@ public with sharing class RI_CreateTaskFromFilesController {
             SELECT Id, Name 
             FROM Contact 
             WHERE AccountId = :policy.VRNA__Account__c 
-            ORDER BY CreatedDate DESC , Id DESC
+            ORDER BY LastModifiedDate DESC , Id DESC
             LIMIT 1
         ];
         
