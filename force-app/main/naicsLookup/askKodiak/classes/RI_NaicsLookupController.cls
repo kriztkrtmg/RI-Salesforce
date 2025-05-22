@@ -37,17 +37,17 @@ public with sharing class RI_NaicsLookupController {
             List<Business_NAICS_Code__c> codeRecs = [
                 SELECT Id 
                 FROM Business_NAICS_Code__c 
-                WHERE NAICS_Code__c = :Decimal.valueOf(request.naicsCode)
+                WHERE NAICS_Code__c = :request.naicsCode
                 AND NAICS_Description__c = :request.naicsDescription 
-                AND NAICS_SIC__c = :Decimal.valueOf(request.sicCode)
+                AND NAICS_SIC__c = :request.sicCode
                 AND Is_Active__c = true
                 LIMIT 1
             ];
             if (codeRecs.isEmpty()) {
                 Business_NAICS_Code__c newCode = new Business_NAICS_Code__c();
-                newCode.NAICS_Code__c = Decimal.valueOf(request.naicsCode);
+                newCode.NAICS_Code__c = request.naicsCode;
                 newCode.NAICS_Description__c = request.naicsDescription;
-                newCode.NAICS_SIC__c = Decimal.valueOf(request.sicCode);
+                newCode.NAICS_SIC__c = request.sicCode;
                 newCode.Is_Active__c = true;
                 insert newCode;
                 codeRecs.add(newCode);

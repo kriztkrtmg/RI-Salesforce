@@ -1,7 +1,7 @@
 /**
  * @description       : Test class for RI_NaicsLookupController
  * @author            : Arijeet
- * @last modified on  : 05-22-2025
+ * @last modified on  : 05-23-2025
 **/
 @isTest
 private class RI_NaicsLookupController_TEST {
@@ -39,9 +39,9 @@ private class RI_NaicsLookupController_TEST {
             
             // Create test NAICS code
             Business_NAICS_Code__c testNAICLookup = new Business_NAICS_Code__c(
-                NAICS_Code__c = 101010,
+                NAICS_Code__c = '101010',
                 NAICS_Description__c = 'Test NAICS Description',
-                NAICS_SIC__c = 1010,
+                NAICS_SIC__c = '1010',
                 Is_Active__c = true
             );
             insert testNAICLookup;
@@ -72,7 +72,7 @@ private class RI_NaicsLookupController_TEST {
     private static Business_NAICS_Code__c getTestNaics() {
         return [SELECT Id, NAICS_Code__c, NAICS_Description__c, NAICS_SIC__c 
                 FROM Business_NAICS_Code__c 
-                WHERE NAICS_Code__c = 101010 
+                WHERE NAICS_Code__c = '101010' 
                 LIMIT 1];
     }
 
@@ -130,9 +130,9 @@ private class RI_NaicsLookupController_TEST {
             try {
                 RI_NaicsLookupController.NaicsUpdateRequest request = new RI_NaicsLookupController.NaicsUpdateRequest();
                 request.accountId = testAccount.Id;
-                request.naicsCode = String.valueOf(testNaics.NAICS_Code__c);
+                request.naicsCode = testNaics.NAICS_Code__c;
                 request.naicsDescription = testNaics.NAICS_Description__c;
-                request.sicCode = String.valueOf(testNaics.NAICS_SIC__c);
+                request.sicCode = testNaics.NAICS_SIC__c;
                 RI_NaicsLookupController.updateAccountNaics(request);
                 System.assert(false, 'Should have thrown an exception');
             } catch (Exception ex) {
@@ -190,15 +190,15 @@ private class RI_NaicsLookupController_TEST {
         Business_NAICS_Code__c newCode = [
             SELECT Id, NAICS_Code__c, NAICS_Description__c, NAICS_SIC__c, Is_Active__c
             FROM Business_NAICS_Code__c
-            WHERE NAICS_Code__c = 101011
+            WHERE NAICS_Code__c = '101011'
             AND NAICS_Description__c = 'Test Description'
-            AND NAICS_SIC__c = 1011
+            AND NAICS_SIC__c = '1011'
             LIMIT 1
         ];
 
-        System.assertEquals(101011, newCode.NAICS_Code__c, 'NAICS code should match');
+        System.assertEquals('101011', newCode.NAICS_Code__c, 'NAICS code should match');
         System.assertEquals('Test Description', newCode.NAICS_Description__c, 'Description should match');
-        System.assertEquals(1011, newCode.NAICS_SIC__c, 'SIC code should match');
+        System.assertEquals('1011', newCode.NAICS_SIC__c, 'SIC code should match');
         System.assertEquals(true, newCode.Is_Active__c, 'Code should be active');
 
         // Verify the account was updated with the new NAICS code
