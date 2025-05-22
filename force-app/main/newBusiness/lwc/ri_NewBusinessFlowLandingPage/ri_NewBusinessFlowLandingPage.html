@@ -2,7 +2,7 @@
   @description       : html file for the new business flow landing page
   @author            : Sumee
   @group             : 
-  @last modified on  : 05-20-2025
+  @last modified on  : 05-22-2025
   @last modified by  : Sumee
 -->
 <template>
@@ -92,6 +92,7 @@
 							required
 							value={effectiveDate}
 							onchange={handleEffectiveDateChange}
+							data-id="effectiveDate"
 						></lightning-input>
 
 						<lightning-input
@@ -100,6 +101,7 @@
 							required
 							value={expirationDate}
 							onchange={handleExpirationDateChange}
+							data-id="expirationDate"
 						></lightning-input>
 					</div>
 
@@ -139,6 +141,7 @@
 									required
 									value={effectiveDate}
 									onchange={handleEffectiveDateChange}
+									data-id="effectiveDate"
 								></lightning-input>
 							</div>
 							<div class="slds-col">
@@ -148,6 +151,7 @@
 									required
 									value={expirationDate}
 									onchange={handleExpirationDateChange}
+									data-id="expirationDate"
 								></lightning-input>
 							</div>
 						</div>
@@ -179,6 +183,7 @@
 									value={proposedDate}
 									onchange={handleProposedDateChange}
 									class="slds-m-top_small"
+									data-id="proposedDate"
 								></lightning-input>
 							</div>
 							<div class="slds-col slds-size_1-of-2">
