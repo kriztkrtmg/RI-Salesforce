@@ -85,9 +85,9 @@ private class RI_NaicsLookupController_TEST {
             Test.startTest();
             RI_NaicsLookupController.NaicsUpdateRequest request = new RI_NaicsLookupController.NaicsUpdateRequest();
             request.accountId = testAccount.Id;
-            request.naicsCode = String.valueOf(testNaics.NAICS_Code__c);
+            request.naicsCode = testNaics.NAICS_Code__c;
             request.naicsDescription = testNaics.NAICS_Description__c;
-            request.sicCode = String.valueOf(testNaics.NAICS_SIC__c);
+            request.sicCode = testNaics.NAICS_SIC__c;
             RI_NaicsLookupController.updateAccountNaics(request);
             Test.stopTest();
 
@@ -105,9 +105,9 @@ private class RI_NaicsLookupController_TEST {
             try {
                 RI_NaicsLookupController.NaicsUpdateRequest request = new RI_NaicsLookupController.NaicsUpdateRequest();
                 request.accountId = RI_TestUtility.getFakeId(Account.SObjectType);
-                request.naicsCode = String.valueOf(testNaics.NAICS_Code__c);
+                request.naicsCode = testNaics.NAICS_Code__c;
                 request.naicsDescription = testNaics.NAICS_Description__c;
-                request.sicCode = String.valueOf(testNaics.NAICS_SIC__c);
+                request.sicCode = testNaics.NAICS_SIC__c;
                 RI_NaicsLookupController.updateAccountNaics(request);
                 System.assert(false, 'Should have thrown AuraHandledException');
             } catch (AuraHandledException ex) {

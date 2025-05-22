@@ -378,6 +378,16 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
+                <fieldItem>Record.VRNA__Federal_TaxID__c</fieldItem>
+                <identifier>RecordVRNA__Federal_TaxID_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
                 <fieldItem>Record.Radius_of_Operation__c</fieldItem>
                 <identifier>RecordRadius_of_Operation_cField</identifier>
             </fieldInstance>
@@ -408,32 +418,20 @@
     <flexiPageRegions>
         <itemInstances>
             <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.VRNA__NAICS_Code__c</fieldItem>
-                <identifier>RecordVRNA_NAICS_Code_cField</identifier>
+                <fieldItem>Record.Business_NAICS_Code__r.NAICS_Code__c</fieldItem>
+                <identifier>RecordBusiness_NAICS_Code_rNAICS_Code_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
             <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.VRNA__NAICS_Code_Description__c</fieldItem>
-                <identifier>RecordVRNA_NAICS_Code_Description_cField</identifier>
+                <fieldItem>Record.Business_NAICS_Code__r.NAICS_Description__c</fieldItem>
+                <identifier>RecordBusiness_NAICS_Code_rNAICS_Description_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
             <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.VRNA__Federal_TaxID__c</fieldItem>
-                <identifier>RecordVRNA__Federal_TaxID_cField</identifier>
+                <fieldItem>Record.Business_NAICS_Code__r.NAICS_SIC__c</fieldItem>
+                <identifier>RecordBusiness_NAICS_Code_rNAICS_SIC_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -2430,6 +2428,16 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
+                <fieldItem>Record.VRNA__Federal_TaxID__c</fieldItem>
+                <identifier>RecordVRNA__Federal_TaxID_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
                 <fieldItem>Record.Radius_of_Operation__c</fieldItem>
                 <identifier>RecordRadius_of_Operation_cField2</identifier>
             </fieldInstance>
@@ -2460,32 +2468,20 @@
     <flexiPageRegions>
         <itemInstances>
             <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.VRNA__NAICS_Code__c</fieldItem>
-                <identifier>RecordVRNA_NAICS_Code_cField2</identifier>
+                <fieldItem>Record.Business_NAICS_Code__r.NAICS_Code__c</fieldItem>
+                <identifier>RecordBusiness_NAICS_Code_rNAICS_Code_cField2</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
             <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.VRNA__NAICS_Code_Description__c</fieldItem>
-                <identifier>RecordVRNA_NAICS_Code_Description_cField2</identifier>
+                <fieldItem>Record.Business_NAICS_Code__r.NAICS_Description__c</fieldItem>
+                <identifier>RecordBusiness_NAICS_Code_rNAICS_Description_cField2</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
             <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.VRNA__Federal_TaxID__c</fieldItem>
-                <identifier>RecordVRNA__Federal_TaxID_cField2</identifier>
+                <fieldItem>Record.Business_NAICS_Code__r.NAICS_SIC__c</fieldItem>
+                <identifier>RecordBusiness_NAICS_Code_rNAICS_SIC_cField2</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
