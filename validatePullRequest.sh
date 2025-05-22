@@ -64,7 +64,7 @@ log_message() {
 
 # Logs an info message
 log_info() {
-    log_message "$BLUE" "ℹ️ - $1"
+    log_message "$BLUE" "ⓘ - $1"
 }
 
 # Logs a success message
