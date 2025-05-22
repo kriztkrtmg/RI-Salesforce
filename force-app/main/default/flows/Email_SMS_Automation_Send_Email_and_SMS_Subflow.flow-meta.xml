@@ -696,7 +696,7 @@
     <textTemplates>
         <name>PreRenewalAutoPaySMS_1_Template</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text>&lt;p&gt;Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} policy renews in 1 day. Auto-pay is scheduled. Call {!PolicyRecord.Agency_Phones__c} if you need help. Ignore if paid. - Renegade Ins&lt;/p&gt;</text>
+        <text>Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} policy renews in 1 day. Auto-pay is scheduled. Call {!PolicyRecord.Agency_Phones__c} if you need help. Ignore if paid. - Renegade Ins</text>
     </textTemplates>
     <textTemplates>
         <name>PreRenewalAutoPaySMS_7_Template</name>
