@@ -146,7 +146,7 @@
                                     </p>
                                     <ul class="email-text">
                                         <li>No action is required if your payment method is current.</li>
-                                        <li>If you've recently updated your credit card or bank details, please verify with Test Carrier to ensure a smooth transaction.</li>
+                                        <li>If you've recently updated your credit card or bank details, please verify with {!relatedTo.VRNA__Billing_Company__r.Name} to ensure a smooth transaction.</li>
                                     </ul>
                                     <br/>
                                     <p class="email-text">
