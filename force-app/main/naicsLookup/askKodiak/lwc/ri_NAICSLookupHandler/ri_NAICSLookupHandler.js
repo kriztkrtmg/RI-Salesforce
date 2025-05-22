@@ -71,10 +71,11 @@ export default class RINaicsLookupHandler extends LightningElement {
             this.results = (data && Array.isArray(data.hits)) ? data.hits.map(hit => ({
                 code: hit.code,
                 description: hit.description,
-                sicCode: hit.sic
+                sic: hit.sic
             })) : [];
             this.showDropdown = this.results.length > 0;
         });
+        console.log('@@results: ', JSON.stringify(this.results));
     }
 
     clearSearch() {
@@ -91,11 +92,13 @@ export default class RINaicsLookupHandler extends LightningElement {
     handleOptionClick(event) {
         event.preventDefault();
         event.stopPropagation();
+        console.log('@@event: ', JSON.stringify(event.currentTarget.dataset));
         
         const code = event.currentTarget.dataset.code;
         const description = event.currentTarget.dataset.description;
+        const sic = event.currentTarget.dataset.sic;
         
-        this.selectedResult = { code, description };
+        this.selectedResult = { code, description, sic };
         this.searchKey = `${code}: ${description}`;
         this.showDropdown = false;
         
@@ -113,12 +116,12 @@ export default class RINaicsLookupHandler extends LightningElement {
             accountId: this.recordId,
             naicsCode: this.selectedResult.code,
             naicsDescription: this.selectedResult.description,
-            sicCode: this.selectedResult.sicCode 
+            sicCode: this.selectedResult.sic 
         };
 
-        console.log('@@request', JSON.stringify(request));
+        console.log('@@request: ', JSON.stringify({ "request":request }));
         
-        updateAccountNaics({ request })
+        updateAccountNaics({ "request":request })
             .then(() => {
                 this.loading = false;
                 this.showToast('Success', `NAICS code updated to ${this.selectedResult.code}`, 'success');

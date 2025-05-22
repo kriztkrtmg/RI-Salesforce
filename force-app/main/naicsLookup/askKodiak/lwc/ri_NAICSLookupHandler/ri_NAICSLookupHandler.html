@@ -2,7 +2,7 @@
   @description       : HTML component for NAICS Lookup
   @author            : Arijeet
   @group             : 
-  @last modified on  : 05-13-2025
+  @last modified on  : 05-22-2025
 -->
 <template>
     <lightning-card title="NAICS Lookup" icon-name="standard:record_lookup">
@@ -48,6 +48,7 @@
                                     onclick={handleOptionClick}
                                     data-code={result.code}
                                     data-description={result.description}
+                                    data-sic={result.sic}
                                 >
                                     <span class="slds-media slds-listbox__option_entity">
                                         <span class="slds-media__figure">

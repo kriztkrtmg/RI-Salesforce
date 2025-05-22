@@ -6,10 +6,10 @@
  */
 public with sharing class RI_NaicsLookupController {
     public class NaicsUpdateRequest {
-        @AuraEnabled public Id accountId;
-        @AuraEnabled public String naicsCode;
-        @AuraEnabled public String naicsDescription;
-        @AuraEnabled public String sicCode;
+        @AuraEnabled public Id accountId {get; set;}
+        @AuraEnabled public String naicsCode {get; set;}
+        @AuraEnabled public String naicsDescription {get; set;}
+        @AuraEnabled public String sicCode {get; set;}
     }
 
     /**
@@ -24,38 +24,37 @@ public with sharing class RI_NaicsLookupController {
             if (!Schema.sObjectType.Account.isAccessible() || !Schema.sObjectType.Account.isUpdateable()) {
                 throw new AuraHandledException('Insufficient access to Account object.');
             }
-            if (!Schema.sObjectType.VRNA__SIC_NAICS_Code__c.isAccessible() || !Schema.sObjectType.VRNA__SIC_NAICS_Code__c.isCreateable()) {
+            if (!Schema.sObjectType.Business_NAICS_Code__c.isAccessible() || !Schema.sObjectType.Business_NAICS_Code__c.isCreateable()) {
                 throw new AuraHandledException('Insufficient access to NAICS Code Lookup object.');
             }
 
-            List<Account> accounts = [SELECT Id, VRNA__NAICS_Code__c FROM Account WHERE Id = :request.accountId LIMIT 1];
+            List<Account> accounts = [SELECT Id, Business_NAICS_Code__c FROM Account WHERE Id = :request.accountId LIMIT 1];
             if (accounts.isEmpty()) {
                 throw new AuraHandledException('Account not found');
             }
 
             // Find the NAICS code record
-            List<VRNA__SIC_NAICS_Code__c> codeRecs = [
+            List<Business_NAICS_Code__c> codeRecs = [
                 SELECT Id 
-                FROM VRNA__SIC_NAICS_Code__c 
-                WHERE Name = :request.naicsCode 
-                AND VRNA__Description__c = :request.naicsDescription 
-                AND VRNA__Cross_Reference__c = :request.sicCode
-                AND VRNA__Code_Type__c = 'NAICS'
+                FROM Business_NAICS_Code__c 
+                WHERE NAICS_Code__c = :Decimal.valueOf(request.naicsCode)
+                AND NAICS_Description__c = :request.naicsDescription 
+                AND NAICS_SIC__c = :Decimal.valueOf(request.sicCode)
+                AND Is_Active__c = true
                 LIMIT 1
             ];
             if (codeRecs.isEmpty()) {
-                VRNA__SIC_NAICS_Code__c  newCode = new VRNA__SIC_NAICS_Code__c();
-                newCode.Name = request.naicsCode;
-                newCode.VRNA__Description__c = request.naicsDescription;
-                newCode.VRNA__Cross_Reference__c = request.sicCode;
-                // newCode.VRNA__Unique_ID__c = 'NAICS ' + request.naicsCode;
-                newCode.VRNA__Code_Type__c = 'NAICS';
+                Business_NAICS_Code__c newCode = new Business_NAICS_Code__c();
+                newCode.NAICS_Code__c = Decimal.valueOf(request.naicsCode);
+                newCode.NAICS_Description__c = request.naicsDescription;
+                newCode.NAICS_SIC__c = Decimal.valueOf(request.sicCode);
+                newCode.Is_Active__c = true;
                 insert newCode;
                 codeRecs.add(newCode);
             }
 
             Account acc = accounts[0];
-            acc.VRNA__NAICS_Code__c = codeRecs[0].Id;
+            acc.Business_NAICS_Code__c = codeRecs[0].Id;
             update acc;
         } catch (AuraHandledException ex) {
             Logger.debug('Error in updateAccountNaics: for accountId: ' 
