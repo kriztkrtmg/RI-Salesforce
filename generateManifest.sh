@@ -39,31 +39,24 @@ EXIT_NO_CHANGES=10
 # FUNCTIONS
 # ============================
 log_message() {
-    local level="$1"
-    local color="$2"
-    local msg="$3"
+    local color="$1"
+    local msg="$2"
     local timestamp
     timestamp=$(date "+%Y-%m-%d %H:%M:%S")
-    echo -e "${color}${BOLD}[$timestamp] - [$level] - $msg${NC}"
+    echo -e "${color}${BOLD}[$timestamp] - $msg${NC}"
 }
 
 log_info() {
-    log_message "INFO" "$BLUE" "$1"
+    log_message "$BLUE" "ⓘ - $1"
 }
 
 log_success() {
-    log_message "SUCCESS" "$GREEN" "$1"
+    log_message "$GREEN" "✅ - $1"
 }
 
 log_error() {
-    log_message "ERROR" "$RED" "$1"
+    log_message "$RED" "❌ - $1"
     exit 1
-}
-
-log_no_changes() {
-    log_message "NO CHANGES" "$YELLOW" "$1"
-    log_success "No deployment needed."
-    exit 0
 }
 
 cleanup() {
@@ -120,7 +113,7 @@ if [ "$DEPLOY_ALL" = "true" ]; then
         exit $EXIT_NO_CHANGES
     fi
     log_info "Generating manifest for all files"
-    sf project generate manifest --source-dir "$FORCE_APP_PATH" --output-dir "$MANIFEST_DIR" --name changed-components
+    sf project generate manifest --source-dir "$FORCE_APP_PATH" --output-dir "$MANIFEST_DIR" --name changed-components > /dev/null
 
     # Print count for all files
     all_files=$(find "$FORCE_APP_PATH" -type f)
@@ -159,7 +152,7 @@ if [ -n "$(echo "$CHANGED_FILES" | grep -v '^[[:space:]]*$')" ]; then
     done
     # Generate manifest from changed files
     log_info "Generating manifest for changed files"
-    sf project generate manifest --source-dir "$TEMP_DIR" --output-dir "$MANIFEST_DIR" --name changed-components
+    sf project generate manifest --source-dir "$TEMP_DIR" --output-dir "$MANIFEST_DIR" --name changed-components > /dev/null
 
     # Print tree and count for changed files
     print_tree $CHANGED_FILES
@@ -170,5 +163,5 @@ if [ -n "$(echo "$CHANGED_FILES" | grep -v '^[[:space:]]*$')" ]; then
     cleanup
     log_success "Manifest for changed files generated"
 else
-    log_no_changes "No files changed in $FORCE_APP_PATH directory. Skipping deployment."
+    log_success "No files changed in $FORCE_APP_PATH directory. Skipping deployment."
 fi 

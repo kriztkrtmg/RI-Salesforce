@@ -55,32 +55,31 @@ FORMATTED_OUTPUT=$(mktemp)
 # ============================
 # Logs a message with a given level and color
 log_message() {
-    local level="$1"
-    local color="$2"
-    local msg="$3"
+    local color="$1"
+    local msg="$2"
     local timestamp
     timestamp=$(date "+%Y-%m-%d %H:%M:%S")
-    echo -e "${color}${BOLD}[$timestamp] - [$level] - $msg${NC}"
+    echo -e "${color}${BOLD}[$timestamp] - $msg${NC}"
 }
 
 # Logs an info message
 log_info() {
-    log_message "INFO" "$BLUE" "$1"
+    log_message "$BLUE" "ⓘ - $1"
 }
 
 # Logs a success message
 log_success() {
-    log_message "SUCCESS" "$GREEN" "$1"
+    log_message "$GREEN" "✅ - $1"
 }
 
 # Logs a warning message
 log_warning() {
-    log_message "WARNING" "$YELLOW" "$1"
+    log_message "$YELLOW" "⚠️ - $1"
 }
 
 # Logs an error message
 log_error() {
-    log_message "ERROR" "$RED" "$1"
+    log_message "$RED" "❌ - $1"
 }
 
 # Logs an error and exits
