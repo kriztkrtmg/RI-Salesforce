@@ -247,8 +247,12 @@ export default class Ri_MarketAccessTable extends LightningElement {
 	}
 
 	get showCarriersClass() {
-		return this.showCarriers ? "carriers-container" : "slds-hide";
+		return this.showCarriers ? "" : "slds-hide";
 	}
+
+	get showCarrierContainerClass() {
+        return this.carrierData.length > 10 ? "large-container" : "small-container";
+    }
 
 	get toggleIconClass() {
 		return this.showCarriers ? "utility:up" : "utility:down";
