@@ -2,7 +2,7 @@
  * @description       : 
  * @author            : Suman M
  * @group             : 
- * @last modified on  : 04-16-2025
+ * @last modified on  : 05-22-2025
 **/
 @SuppressWarnings( 'PMD.CognitiveComplexity, PMD.ApexCRUDViolation' )
 public with sharing class RI_Task{
@@ -71,7 +71,7 @@ public with sharing class RI_Task{
             } else if (Trigger.isUpdate){
                 updatePartnerOnTaskUpdate();
                 updateCancellationTaskStatus(this.newLIst, this.oldMap);
-                
+                updateFollowUpTaskDueDate(this.newList, this.oldMap);
             }
             //  else if (Trigger.isDelete){
             //     updatePartnerOnTaskInsertOrDelete(this.oldMap.values());
@@ -443,6 +443,53 @@ public with sharing class RI_Task{
                 newTask.Assignee_Change_Date__c = DateTime.now();
                 tasksToUpdate.add(newTask);
                 
+            }
+        }
+    }
+    
+    /**
+     * Updates the Follow_Up_Task_Due_Date__c field on related VRNA__Policy__c records
+     * when a Task of recordType 'Follow_Up' has its ActivityDate changed.
+     *
+     * @param newTasks The list of Task records to process.
+     * @param oldTaskMap Map of old tasks for comparison (null for insert)
+     */
+    private void updateFollowUpTaskDueDate(List<Task> newTasks, Map<Id, Task> oldTaskMap) {
+        String followUpTaskRecordTypeId = RI_Utils.getRecordTypeIdByDevName('Task', 'Follow_Up');
+        String policyPrefix = Schema.SObjectType.VRNA__Policy__c.getKeyPrefix();
+        Set<Id> policyIdsToUpdate = new Set<Id>();
+        Map<Id, Date> policyIdToDueDateMap = new Map<Id, Date>();
+        
+        // First, identify tasks that need processing
+        for (Task newTask : newTasks) {
+            // For insert, check all Follow_Up tasks
+            if (newTask.RecordTypeId == followUpTaskRecordTypeId && newTask.WhatId != null &&
+                String.valueOf(newTask.WhatId).startsWith(policyPrefix)) {
+                // Check if this is an update and the ActivityDate has changed
+                if (oldTaskMap == null || newTask.ActivityDate != oldTaskMap.get(newTask.Id).ActivityDate) {
+                    policyIdsToUpdate.add(newTask.WhatId);
+                    policyIdToDueDateMap.put(newTask.WhatId, newTask.ActivityDate);
+                }
+            }
+        }
+        
+        // If any policies need updates, query and update them
+        if (!policyIdsToUpdate.isEmpty()) {
+            List<VRNA__Policy__c> policiesToUpdate = [
+                SELECT Id, Follow_Up_Task_Due_Date__c
+                FROM VRNA__Policy__c
+                WHERE Id IN :policyIdsToUpdate
+            ];
+            
+            for (VRNA__Policy__c policy : policiesToUpdate) {
+                policy.Follow_Up_Task_Due_Date__c = policyIdToDueDateMap.get(policy.Id);
+            }
+            
+            try {
+                update policiesToUpdate;
+            } catch (Exception e) {
+                Logger.info('Error updating policies Follow_Up_Task_Due_Date__c: ' + e.getMessage());
+                Logger.saveLog();
             }
         }
     }
