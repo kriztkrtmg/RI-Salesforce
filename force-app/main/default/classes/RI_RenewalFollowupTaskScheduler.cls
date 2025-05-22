@@ -6,6 +6,10 @@ public without sharing class RI_RenewalFollowupTaskScheduler implements Schedula
 		WHERE Type = 'Queue' AND DeveloperName = 'Renewal_Queue'
 	];
 
+	private static final Id RECORD_TYPE_ID = Schema.SObjectType.Task.getRecordTypeInfosByDeveloperName()
+		.get('Renewal_FollowUp_Task')
+		.getRecordTypeId();
+
 	public void execute(SchedulableContext sc) {
 		Date today = Date.today();
 		List<VRNA__Policy__c> policiesToCheck = fetchRelevantPolicies(today);
@@ -213,6 +217,7 @@ public without sharing class RI_RenewalFollowupTaskScheduler implements Schedula
 			: RENEWAL_QUEUE.Id;
 		return new Task(
 			WhatId = policy.Id,
+			RecordTypeId = RECORD_TYPE_ID,
 			OwnerId = taskOwnerId,
 			Subject = 'Renewal Follow-up - ' +
 				policy.VRNA__Policy_Type__c +
