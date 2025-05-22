@@ -69,7 +69,6 @@ const COLUMNS = [
         fieldName: 'marketShareName',
         cellAttributes: {
             style: "background-color: #FFFFFF",
-			alignment: 'center'
         }
     }
 ];
