@@ -330,6 +330,13 @@
                 <leftValueReference>$Record.VRNA__Days_Until_Expired__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
+                    <numberValue>15.0</numberValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.VRNA__Days_Until_Expired__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
                     <numberValue>7.0</numberValue>
                 </rightValue>
             </conditions>
