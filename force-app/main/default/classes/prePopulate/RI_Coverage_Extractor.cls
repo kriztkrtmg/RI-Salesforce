@@ -43,7 +43,7 @@ public with sharing class RI_Coverage_Extractor {
                     continue;
                 }
                 String query = 'SELECT ' + String.join(escapedFields, ',') + ' FROM ' + String.escapeSingleQuotes(sObjectName) +
-                              ' WHERE VRNA__Policy__c = :policyId LIMIT 1';
+                              ' WHERE VRNA__Policy__c = :policyId ORDER BY CreatedDate DESC LIMIT 1';
 
                 SObject record = Database.query(String.escapeSingleQuotes(query));
 

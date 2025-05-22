@@ -158,8 +158,6 @@ public without sharing class RI_QuotingHelper {
             Logger.saveLog();
             return;
         }
-
-        System.debug('coverageValues: ' + JSON.serialize(coverageValues));
     
         Map<String, String> coverageMappingRule = RI_SobjectToQuotingToolCoverageRule.getFullCoverageFieldsToQuotingToolMappingRule();
         Map<String, RI_QuestionWrapper> questionMap = createQuestionMap(questions);
@@ -171,12 +169,10 @@ public without sharing class RI_QuotingHelper {
         );
 
         if (isCoveragePrefilled) {
-            handleSuccessfulPrefill(quoteRequest);
+            Logger.debug('PREFILL COVERAGE VALUES: isCoveragePrefilled: true');
+            setCoveragePrefilledToTrue(quoteRequest);
+            Logger.saveLog();
         }
-    }
-
-    private static Map<String, String> getCoverageValues(Id policyId) {
-        return RI_Coverage_Extractor.getCoverageValues(policyId);
     }
 
     /**
@@ -213,7 +209,12 @@ public without sharing class RI_QuotingHelper {
         // Get all dependent question IDs
         Set<String> dependentQuestionIds = new Set<String>(RI_CoverageMapperUtility.getAllDependentQuestionIds());
         
-        // First process dependent questions
+        /** 
+         * First process dependent questions
+         * so that we can use the dependent question values to process other questions in next loop
+         * for example, question dwelling limit is a dependent question for other structure limit question
+         * single loop will not make sure that we have processed the dependent question before processing other questions
+         */
         for (String salesforceField : coverageValues.keySet()) {
             if (alreadyProcessedFields.contains(salesforceField)) {
                 continue;
@@ -354,18 +355,6 @@ public without sharing class RI_QuotingHelper {
         }
         
         return prefillValue.substringBeforeLast(',');
-    }
-
-    /**
-     * @description Handles post-processing after successful coverage pre-fill.
-     * Updates the quote request record with pre-fill status and logs the success.
-     * 
-     * @param quoteRequest The Quote_Request__c record that was pre-filled
-     */
-    private static void handleSuccessfulPrefill(Quote_Request__c quoteRequest) {
-        Logger.debug('PREFILL COVERAGE VALUES: isCoveragePrefilled: true');
-        setCoveragePrefilledToTrue(quoteRequest);
-        Logger.saveLog();
     }
 
     private static void setAnswerToObjectMap(Quote_Request__c quoteRequest, Map<String, Object> policyData, Map<String, Set<String>> objectToFieldList, 
