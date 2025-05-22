@@ -48,7 +48,7 @@ if [ -z "$ORG_ALIAS" ]; then
     exit 1
 fi
 
-log_info "🧹 Checking for old flow versions in $ORG_ALIAS..."
+log_info "Checking for old flow versions in $ORG_ALIAS..."
 
 if ! [ -f "$MANIFEST" ]; then
     log_warning "Manifest file not present. Skipping flow cleanup."
