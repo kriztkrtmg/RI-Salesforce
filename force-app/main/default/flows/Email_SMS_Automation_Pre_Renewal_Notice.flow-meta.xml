@@ -349,6 +349,17 @@
     </decisions>
     <environments>Default</environments>
     <formulas>
+        <name>GetAutoPaySMSTemplateName</name>
+        <dataType>String</dataType>
+        <expression>CASE(
+    {!$Record.VRNA__Days_Until_Expired__c},
+    15, &quot;PreRenewalAutoPaySMS_15&quot;,
+    7, &quot;PreRenewalAutoPaySMS_7&quot;,
+    1, &quot;PreRenewalAutoPaySMS_1&quot;,
+    null
+    )</expression>
+    </formulas>
+    <formulas>
         <name>GetMortgageeSMSTemplateName</name>
         <dataType>String</dataType>
         <expression>CASE(
@@ -462,7 +473,7 @@
         <inputAssignments>
             <field>SMS_To_Be_Sent__c</field>
             <value>
-                <stringValue>PreRenewalAutoPaySMS</stringValue>
+                <elementReference>GetAutoPaySMSTemplateName</elementReference>
             </value>
         </inputAssignments>
         <inputReference>$Record</inputReference>
