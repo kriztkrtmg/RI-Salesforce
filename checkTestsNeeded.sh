@@ -8,16 +8,15 @@ GREEN="\033[0;32m"
 RED="\033[0;31m"
 
 log_message() {
-    local level="$1"
-    local color="$2"
-    local msg="$3"
+    local color="$1"
+    local msg="$2"
     local timestamp
     timestamp=$(date "+%Y-%m-%d %H:%M:%S")
-    echo -e "${color}${BOLD}[$timestamp] - [$level] - $msg${NC}"
+    echo -e "${color}${BOLD}[$timestamp] - $msg${NC}"
 }
 
 log_info() {
-    log_message "INFO" "$BLUE" "$1"
+    log_message "$BLUE" "ⓘ - $1"
 }
 
 log_info "Checking if tests are needed"

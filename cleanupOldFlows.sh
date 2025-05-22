@@ -19,25 +19,24 @@ RED="\033[0;31m"
 YELLOW="\033[0;33m"
 
 log_message() {
-    local level="$1"
-    local color="$2"
-    local msg="$3"
+    local color="$1"
+    local msg="$2"
     local timestamp
     timestamp=$(date "+%Y-%m-%d %H:%M:%S")
-    echo -e "${color}${BOLD}[$timestamp] - [$level] - $msg${NC}"
+    echo -e "${color}${BOLD}[$timestamp] - $msg${NC}"
 }
 
 log_info() {
-    log_message "INFO" "$BLUE" "$1"
+    log_message "$BLUE" "ⓘ - $1"
 }
 log_success() {
-    log_message "SUCCESS" "$GREEN" "$1"
+    log_message "$GREEN" "✅ - $1"
 }
 log_warning() {
-    log_message "WARNING" "$YELLOW" "$1"
+    log_message "$YELLOW" "⚠️ - $1"
 }
 log_error() {
-    log_message "ERROR" "$RED" "$1"
+    log_message "$RED" "❌ - $1"
     exit 1
 }
 
@@ -49,7 +48,7 @@ if [ -z "$ORG_ALIAS" ]; then
     exit 1
 fi
 
-log_info "🧹 Cleaning up old flow versions in $ORG_ALIAS..."
+log_info "🧹 Checking for old flow versions in $ORG_ALIAS..."
 
 if ! [ -f "$MANIFEST" ]; then
     log_warning "Manifest file not present. Skipping flow cleanup."
@@ -60,7 +59,7 @@ fi
 flows=$(xmllint --xpath "//*[local-name()='types']/*[local-name()='name' and text()='Flow']/../*[local-name()='members']/text()" "$MANIFEST" 2>/dev/null | tr '\n' ' ')
 
 if [ -z "$flows" ]; then
-    log_info "No flows found in manifest. Nothing to clean up."
+    log_success "No flows found in manifest. Nothing to clean up."
     exit 0
 fi
 
@@ -105,6 +104,6 @@ for flow_name in "${!flow_versions[@]}"; do
             log_success "Deleted Flow version with DurableId: ${versions[$i]}"
         done
     else
-        log_info "No old inactive flow versions to delete for $flow_name."
+        log_success "No old inactive flow versions to delete for $flow_name."
     fi
 done
