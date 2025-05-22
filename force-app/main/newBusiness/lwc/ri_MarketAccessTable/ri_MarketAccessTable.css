@@ -21,3 +21,23 @@
     max-height: 350px;
     overflow-y: auto;
 }
+
+.loading-overlay{
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000; /* Ensure it stays on top */
+    backdrop-filter: blur(5px); /* Blur effect */
+}
+
+.policy-share{
+    background-color: #232A40;
+    color: #ECF0FE;
+    font-size: 0.75rem;
+    font-style: italic;
+  }

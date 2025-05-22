@@ -2266,4 +2266,9 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
             detail: this.selectedProposal
         }));
 	}
+
+	@api
+	getAllQuotes() { // this is used to get all the quotes for the new business flow landing page
+		return this.proposals;
+	}
 }

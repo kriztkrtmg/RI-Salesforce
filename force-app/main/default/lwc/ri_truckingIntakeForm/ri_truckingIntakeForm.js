@@ -3,7 +3,7 @@ import { CloseActionScreenEvent } from 'lightning/actions';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getRelatedRecords from '@salesforce/apex/RI_TruckingIntakeService.getRelatedRecords';
 import updateAccount from '@salesforce/apex/RI_TruckingIntakeService.updateAccountAndAddRelated';
-
+import { getRecordNotifyChange } from 'lightning/uiRecordApi';
 export default class RiTruckingIntakeForm extends LightningElement {
     @track vehicles = [];
     @track drivers = [];
@@ -81,8 +81,23 @@ export default class RiTruckingIntakeForm extends LightningElement {
         if (!hasValues) {
             this.dispatchEvent(
                 new ShowToastEvent({
-                    title: 'Error',
+                    title: 'Vehicle Details Missing',
                     message: 'Please fill in at least one field for the vehicle',
+                    variant: 'error'
+                })
+            );
+            return;
+        }
+
+        // Validate Body Type: must have a value and be one of the allowed values
+        const allowedBodyTypes = ['Tractor', 'Trailer', 'Truck', 'Box Truck', 'Other'];
+        if (!fields.Body_Type__c ||
+            !allowedBodyTypes.some(type => type.toLowerCase() === fields.Body_Type__c.toLowerCase())
+        ) {
+            this.dispatchEvent(
+                new ShowToastEvent({
+                    title: 'Missing or Invalid Body Type',
+                    message: 'Body Type must be one of: Tractor, Trailer, Truck, Box Truck, or Other',
                     variant: 'error'
                 })
             );
@@ -104,7 +119,6 @@ export default class RiTruckingIntakeForm extends LightningElement {
             const inputFields = vehicleForm.querySelectorAll('lightning-input-field');
             inputFields.forEach(field => {
                 field.reset();
-
             });
         }
     }
@@ -119,7 +133,7 @@ export default class RiTruckingIntakeForm extends LightningElement {
         if (!hasValues) {
             this.dispatchEvent(
                 new ShowToastEvent({
-                    title: 'Error',
+                    title: 'Driver Details Missing',
                     message: 'Please fill in at least one field for the driver',
                     variant: 'error'
                 })
@@ -196,6 +210,7 @@ export default class RiTruckingIntakeForm extends LightningElement {
                 this.dispatchEvent(new CloseActionScreenEvent());
                 this.loadRelatedRecords(); // Refresh the lists
                 this.isLoading = false;
+                getRecordNotifyChange([{recordId: this.recordId}]);
             })
             .catch(error => {
                 let message = 'Unknown error';

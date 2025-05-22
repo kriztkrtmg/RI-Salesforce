@@ -1,5 +1,8 @@
 import { LightningElement, api, track, wire } from "lwc";
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getAvailableCarriers from "@salesforce/apex/RI_FilteredCarrierLibraryController.getAvailableCarriers";
+import getCarrierAppointmentRequests from "@salesforce/apex/RI_RNQ_Controller.getCarrierAppointmentRequests";
+import getPolicyMarketShare from '@salesforce/apex/RI_RNQ_Controller.getPolicyMarketShare';
 import { getRecord } from "lightning/uiRecordApi";
 
 const POLICY_FIELDS = [
@@ -14,6 +17,19 @@ const COLUMNS = [
 		fieldName: "carrierName",
 		cellAttributes: {
 			style: "background-color: #FFFFFF"
+		}
+	},
+	{
+		label: 'Appointment',
+		fieldName: 'appointmentAction',
+		type: 'appointmentActionButton',
+		typeAttributes: {
+			action: { fieldName: 'setRequest'},
+			accountId : { fieldName : 'carrierId'},
+			recordStatus : { fieldName : 'appointmentStatus'}
+		},
+		cellAttributes: {
+			style: "background-color: #FFFFFF",
 		},
 		hideDefaultActions: true
 	},
@@ -22,11 +38,10 @@ const COLUMNS = [
 		fieldName: "newBusiness",
 		cellAttributes: {
 			style: "background-color: #FFFFFF"
-		},
-		hideDefaultActions: true
+		}
 	},
 	{
-		label: "Carrier Portal Link",
+		label: "Carrier Link",
 		fieldName: "carrierPortalUrl",
 		type: "carrierPortalUrlType",
 		typeAttributes: {
@@ -38,7 +53,7 @@ const COLUMNS = [
 		hideDefaultActions: true
 	},
 	{
-		label: "Commission Structure",
+		label: "Commission",
 		fieldName: "commissionStructure",
 		type: "commissionInfoType",
 		typeAttributes: {
@@ -48,7 +63,15 @@ const COLUMNS = [
 			style: "background-color: #FFFFFF"
 		},
 		hideDefaultActions: true
-	}
+	},
+	{
+        label: 'Policy Share %',
+        fieldName: 'marketShareName',
+        cellAttributes: {
+            style: "background-color: #FFFFFF",
+			alignment: 'center'
+        }
+    }
 ];
 
 const RATER_AVAILABLE_COLUMNS = {
@@ -57,7 +80,8 @@ const RATER_AVAILABLE_COLUMNS = {
 	cellAttributes: {
 		style: { fieldName: "raterStyle" }
 	},
-	hideDefaultActions: true
+	hideDefaultActions: true,
+	fixedWidth: 120
 }
 
 export default class Ri_MarketAccessTable extends LightningElement {
@@ -78,6 +102,9 @@ export default class Ri_MarketAccessTable extends LightningElement {
 	policyDepartment;
 	riskState;
 	policyType;
+	openSetRequest = false;
+	isLoading = false;
+	@track carrierAccountId;
 
 	@wire(getRecord, { recordId: "$recordId", fields: POLICY_FIELDS })
 	wiredPolicyRecord({ error, data }) {
@@ -107,15 +134,113 @@ export default class Ri_MarketAccessTable extends LightningElement {
 							: "background-color: #fddddd; color: red;";
 					return {
 						...carrier,
-						raterStyle
+						raterStyle,
+						marketShareValue: 0,
+						marketShareName: '-'
 					};
 				});
-				this.showHeaderInfo = this.carrierData.length > 0;
+				if (this.carrierData.length > 0) {
+					this.loadCarrierAppointmentRequests();
+					this.loadPolicyMarketShare();
+				}
 			})
 			.catch((error) => {
 				console.error("Error loading carrier attributes : ", error);
 			});
 	}
+
+	loadCarrierAppointmentRequests(){
+        this.isLoading = true;
+        getCarrierAppointmentRequests({
+            carrierAccountIds: this.carrierData.map(carrier => carrier.carrierId),
+            policyType: this.policyType,
+            quotingState: this.riskState
+        })
+        .then(result => {
+            // Create a map of carrierAccountId to appointment info for easier lookup
+            const appointmentMap = new Map();
+            result.forEach(appointment => {
+                appointmentMap.set(appointment.carrierAccountId, appointment);
+            });
+
+            // Update carrierData with appointment information
+            this.carrierData = this.carrierData.map(carrier => {
+                const appointmentInfo = appointmentMap.get(carrier.carrierId);
+                if (appointmentInfo) {
+                    return {
+                        ...carrier,
+                        appointmentStatus: appointmentInfo.appointmentStatus,
+                        setRequest: appointmentInfo.setRequest
+                    };
+                }
+                return carrier;
+            });
+			this.showHeaderInfo = this.carrierData.length > 0;
+        })
+        .catch(error => {
+            console.error('Error loading carrier requests:', error);
+        })
+        .finally(() => {
+            this.isLoading = false;
+        });
+    }
+
+	loadPolicyMarketShare(){
+        getPolicyMarketShare({
+                carrierAccountIds: this.carrierData.map(carrier => carrier.carrierId),
+                policyType: this.policyType,
+                quotingState: this.riskState
+        })
+        .then(marketShareData => {
+            if (Array.isArray(marketShareData) && marketShareData.length > 0){
+                // Create a map for quick lookup of market share by Account ID
+                const marketShareMap = new Map();
+                marketShareData.forEach(shareData => {
+                    marketShareMap.set(shareData.Account__c, shareData.Market_Share__c);
+                });
+                
+                // Update carrierData with market share information only if found in marketShareData
+                this.carrierData = this.carrierData.map(carrier => {
+                    // Only update the marketShare if it exists in marketShareMap
+                    if (marketShareMap.has(carrier.carrierId)) {
+                        return {
+                            ...carrier,
+                            marketShareValue: marketShareMap.get(carrier.carrierId),
+                            marketShareName: marketShareMap.get(carrier.carrierId) + ' %'
+                        };
+                    }
+                    // Otherwise, return the carrier object unchanged
+                    return carrier;
+                });
+
+                // Sort carrierData by marketShareValue in descending order
+                this.carrierData.sort((a, b) => b.marketShareValue - a.marketShareValue);
+            }
+        })
+        .catch(error => {
+            console.error('Error getting policy market share.', error);
+        });
+    }
+
+	handleSetRequestControl(event){
+        this.openSetRequest = true;
+        this.carrierAccountId = event.detail.accountId;
+    }
+
+	handleSaveRequest(){
+        this.showToast('Success', 'Request has been successfully created.', 'success');
+        this.loadCarrierAppointmentRequests();
+    }
+
+	handleSetLoading(){
+        this.openSetRequest = false;
+        this.isLoading = true;
+		this.loadingMessage = 'Requesting appointment...';
+    }
+
+	handleCloseModal(){
+        this.openSetRequest = false;
+    }
 
 	handleToggleIcon() {
 		this.showCarriers = !this.showCarriers;
@@ -128,4 +253,12 @@ export default class Ri_MarketAccessTable extends LightningElement {
 	get toggleIconClass() {
 		return this.showCarriers ? "utility:up" : "utility:down";
 	}
+	
+	showToast(title, message, variant){
+        this.dispatchEvent(new ShowToastEvent({
+            title: title,
+            message: message,
+            variant: variant
+        }));
+    }
 }

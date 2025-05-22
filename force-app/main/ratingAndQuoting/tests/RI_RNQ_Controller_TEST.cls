@@ -47,6 +47,11 @@ public class RI_RNQ_Controller_TEST {
 		);
 		request.Carrier_Appointment_Status__c = 'Not Started';
 		insert request;
+
+		Policy_Market_Share__c pms = RI_TestUtility.createPolicyMarketShare(carrierAcct.Id);
+		pms.Policy_Type__c = 'Homeowners';
+		pms.State__c = 'GA';
+		insert pms;
 	}
 
 	@isTest
@@ -235,5 +240,28 @@ public class RI_RNQ_Controller_TEST {
 			carrierAppointmentRequests[0].setRequest,
 			'No need to set request for already appointed carrier.'
 		);
+	}
+
+	@isTest
+	static void testGetPolicyMarketShare() {
+		// Get carrier account
+		Account carrierAcct = [
+			SELECT Id
+			FROM Account
+			WHERE RecordType.DeveloperName = 'Carrier_Broker_Billing_Company'
+			LIMIT 1
+		];
+
+		Test.startTest();
+		List<Policy_Market_Share__c> results = RI_RNQ_Controller.getPolicyMarketShare(
+			new List<String>{ carrierAcct.Id },
+			'Homeowners',
+			'GA'
+		);
+		Test.stopTest();
+
+		// Verify results
+		System.assertEquals(1, results.size(), 'Expected one Policy Market Share record');
+		System.assertEquals(carrierAcct.Id, results[0].Account__c, 'Carrier account should match');
 	}
 }
