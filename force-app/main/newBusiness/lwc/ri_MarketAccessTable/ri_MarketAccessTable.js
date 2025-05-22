@@ -213,8 +213,17 @@ export default class Ri_MarketAccessTable extends LightningElement {
                     return carrier;
                 });
 
-                // Sort carrierData by marketShareValue in descending order
-                this.carrierData.sort((a, b) => b.marketShareValue - a.marketShareValue);
+                // Sort carrierData by marketShareValue in descending order, then by newBusiness alphabetically
+                this.carrierData.sort((a, b) => {
+                    if (b.marketShareValue !== a.marketShareValue) {
+                        return b.marketShareValue - a.marketShareValue;
+                    }
+                    // If marketShareValue is the same, sort by newBusiness (NB Appetite)
+                    if (a.newBusiness && b.newBusiness) {
+                        return a.newBusiness.localeCompare(b.newBusiness);
+                    }
+                    return 0;
+                });
             }
         })
         .catch(error => {
