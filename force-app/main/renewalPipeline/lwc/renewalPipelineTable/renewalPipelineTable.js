@@ -56,7 +56,7 @@ const COLUMNS = [
     { label: 'Renewal Shell Status', fieldName: 'supersededByStatus', type: 'Picklist' },
     { label: 'Email', fieldName: 'email', type:'email', initialWidth: 90 },
     { label: 'Phone', fieldName: 'phone', type:'phone', initialWidth: 90 },
-    { label: 'Expiration Date', fieldName: 'expirationDate', type: 'date' }
+    { label: 'Expiration Date', fieldName: 'expirationDate', type: 'text' }
 ];
 
 export default class PolicyPipelineTable extends LightningElement {

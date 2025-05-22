@@ -30,7 +30,9 @@ public with sharing class RI_QuoteRequestSelector {
         'Policy__r.VRNA__Policy_Type__c',
         'Rating_Response__c',
         'Vehicles__c',
-        'Current_Asset__c'
+        'Current_Asset__c',
+        'Is_Cloned__c',
+        'Is_coverage_prefilled__c'
     };
 
     @AuraEnabled
