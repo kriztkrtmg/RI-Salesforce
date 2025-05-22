@@ -156,10 +156,10 @@
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>$Record.VRNA__Days_Until_Expired__c</leftValueReference>
-                <operator>EqualTo</operator>
+                <leftValueReference>$Record.Payment_Type__c</leftValueReference>
+                <operator>NotEqualTo</operator>
                 <rightValue>
-                    <numberValue>7.0</numberValue>
+                    <stringValue>Mortgagee Pay</stringValue>
                 </rightValue>
             </conditions>
             <connector>
