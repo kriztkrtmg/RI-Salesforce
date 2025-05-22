@@ -69,7 +69,6 @@ const COLUMNS = [
         fieldName: 'marketShareName',
         cellAttributes: {
             style: "background-color: #FFFFFF",
-			alignment: 'center'
         }
     }
 ];
@@ -213,8 +212,17 @@ export default class Ri_MarketAccessTable extends LightningElement {
                     return carrier;
                 });
 
-                // Sort carrierData by marketShareValue in descending order
-                this.carrierData.sort((a, b) => b.marketShareValue - a.marketShareValue);
+                // Sort carrierData by marketShareValue in descending order, then by newBusiness alphabetically
+                this.carrierData.sort((a, b) => {
+                    if (b.marketShareValue !== a.marketShareValue) {
+                        return b.marketShareValue - a.marketShareValue;
+                    }
+                    // If marketShareValue is the same, sort by newBusiness (NB Appetite)
+                    if (a.newBusiness && b.newBusiness) {
+                        return a.newBusiness.localeCompare(b.newBusiness);
+                    }
+                    return 0;
+                });
             }
         })
         .catch(error => {
@@ -247,8 +255,12 @@ export default class Ri_MarketAccessTable extends LightningElement {
 	}
 
 	get showCarriersClass() {
-		return this.showCarriers ? "carriers-container" : "slds-hide";
+		return this.showCarriers ? "" : "slds-hide";
 	}
+
+	get showCarrierContainerClass() {
+        return this.carrierData.length > 10 ? "large-container" : "small-container";
+    }
 
 	get toggleIconClass() {
 		return this.showCarriers ? "utility:up" : "utility:down";
