@@ -20,7 +20,7 @@ log_info() {
     log_message "INFO" "$BLUE" "$1"
 }
 
-echo "${BLUE}${BOLD}[$timestamp] - [INFO] - Checking if tests are needed...${NC}"
+log_info "Checking if tests are needed"
 if xmllint --xpath "//*[local-name()='types']/*[local-name()='name' and (text()='ApexClass' or text()='ApexTrigger')]" ./manifest/changed-components.xml 2>/dev/null | grep -q .; then
     log_info "Tests are needed"
     exit 0
