@@ -72,8 +72,16 @@ result=$(sf data query -q "SELECT DurableId, Status, LastModifiedDate, FlowDefin
     FROM FlowVersionView \
     WHERE FlowDefinitionView.ApiName IN ($flow_list) \
     AND Status != 'Active' \
-    ORDER BY FlowDefinitionView.ApiName, LastModifiedDate ASC" \
+    ORDER BY LastModifiedDate ASC" \
     --target-org "$ORG_ALIAS" --json)
+
+# Check if result is empty
+if [ -z "$result" ]; then
+    log_success "No inactive flow versions found. Nothing to clean up."
+    exit 0
+else
+    log_info "Found $(echo "$result" | jq -r '.result.totalSize') flow versions to inspect."
+fi
 
 # Group versions by flow name
 declare -A flow_versions
