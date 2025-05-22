@@ -94,8 +94,6 @@ while IFS= read -r line; do
     flow_versions[$flow_name]+="$durable_id "
 done < <(echo "$result" | jq -c '.result.records[]')
 
-log_info "Read $(echo "$result" | jq -r '.result.totalSize') inactive flow versions."
-
 # Process each flow's versions
 for flow_name in "${!flow_versions[@]}"; do
     versions=(${flow_versions[$flow_name]})
@@ -107,10 +105,9 @@ for flow_name in "${!flow_versions[@]}"; do
         
         # Delete oldest versions first
         for ((i=0; i<delete_count; i++)); do
-            sf data delete record --use-tooling-api --sobject Flow --record-id "${versions[$i]}" --target-org  "$ORG_ALIAS" --json
-            log_success "Deleted Flow version with DurableId: ${versions[$i]}"
+            sf data delete record --use-tooling-api --sobject Flow --record-id "${versions[$i]}" --target-org "$ORG_ALIAS" --json > /dev/null
+            log_info "Deleted Flow version of $flow_name with DurableId: ${versions[$i]}"
         done
-    else
-        log_success "No old inactive flow versions to delete for $flow_name."
     fi
 done
+log_success "Flow cleanup completed."
