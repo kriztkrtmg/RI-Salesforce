@@ -1,3 +1,10 @@
+/**
+ * @description       : 
+ * @author            : ChangeMeIn@UserSettingsUnder.SFDoc
+ * @group             : 
+ * @last modified on  : 05-22-2025
+ * @last modified by  : ChangeMeIn@UserSettingsUnder.SFDoc
+**/
 @IsTest
 private class RI_QuotingHelper_TEST {
 
@@ -378,7 +385,7 @@ private class RI_QuotingHelper_TEST {
         // Create a user without update permissions
         Profile p = [SELECT Id FROM Profile WHERE Name = 'Standard User'];
         User u = new User(
-            Username = 'testuser@testorg.com',
+            Username = 'testCoveragePrefilledToTrueNoUpdate@testorg.com',
             Email = 'testuser@testorg.com',
             LastName = 'Testing',
             Alias = 'tuser',

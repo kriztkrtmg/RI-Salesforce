@@ -2,8 +2,7 @@
  * @description       : Test class for RI_RenewalPipelineQueryService
  * @author            : Sumee
  * @group             : Renewal Pipeline
- * @last modified on  : 05-08-2025
- * @last modified by  : Sumee
+ * @last modified on  : 05-22-2025
 **/
 @isTest
 private class RI_RenewalPipelineQueryService_TEST {
@@ -82,22 +81,24 @@ private class RI_RenewalPipelineQueryService_TEST {
         AcctSeed__Ledger__c ledger = RI_TestUtility.createLedger(billingFormat.Id, bankAccount.Id);
         ledger.Name = 'Renegade Insurance LLC'; // Match with Agency name
         insert ledger;
+
+        List<User> users = new List<User>();
         
         User accountManagerUser = RI_TestUtility.createUser('New', 'AccountManager', profileMap.get('RNG Account Manager'));
 		accountManagerUser.Username = 'accountManagerUser@renegadeinsurance.com';
 		accountManagerUser.Email = 'accountManagerUser@renegadeinsurance.com';
 		accountManagerUser.Id = null;
 		accountManagerUser.VRNA__Account_Manager__c = true;
-        
-        insert accountManagerUser;
+        users.add(accountManagerUser);
         
         // Create users
 		User producerUser = RI_TestUtility.createUser('New', 'Producer', profileMap.get('RNG Producer'));
 		producerUser.Username = 'producerUser@renegadeinsurance.com';
 		producerUser.Email = 'producerUser@renegadeinsurance.com';
 		producerUser.Id = null;
+        users.add(producerUser);
 
-        insert producerUser;
+        insert users;
         
         // Create Carrier Account
         Account carrierAccount = RI_TestUtility.createCarrierAccount('Carrier Account');

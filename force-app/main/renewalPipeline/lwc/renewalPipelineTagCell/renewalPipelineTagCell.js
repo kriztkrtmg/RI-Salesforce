@@ -61,7 +61,7 @@ export default class RenewalPipelineTagCell extends LightningElement {
         const activeRiskFlags = riskFlags.filter(flag => flag.value);
 
         if (activeRiskFlags.length === 0) {
-            return [{ label: '', value: 'No risk flags selected' }];
+            return [];
         }
 
         return activeRiskFlags.map(flag => ({
@@ -76,7 +76,9 @@ export default class RenewalPipelineTagCell extends LightningElement {
     }
 
     handleMouseEnter() {
-        this.showTooltip = true;
+        if (this.tooltipContent.length > 0) {
+            this.showTooltip = true;
+        }
     }
 
     handleMouseLeave() {
