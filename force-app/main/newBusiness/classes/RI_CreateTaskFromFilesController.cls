@@ -3,7 +3,6 @@
  * @author            : Sumee
  * @group             : 
  * @last modified on  : 05-22-2025
- * @last modified by  : Sumee
 **/
 @SuppressWarnings('PMD.ApexCRUDViolation, PMD.ExcessiveParameterList')
 public with sharing class RI_CreateTaskFromFilesController {
@@ -29,7 +28,7 @@ public with sharing class RI_CreateTaskFromFilesController {
             SELECT Id, Name 
             FROM Contact 
             WHERE AccountId = :policy.VRNA__Account__c 
-            ORDER BY CreatedDate DESC 
+            ORDER BY LastModifiedDate DESC , Id DESC
             LIMIT 1
         ];
         
