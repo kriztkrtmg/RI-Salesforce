@@ -63,15 +63,14 @@ if [ -z "$flows" ]; then
     exit 0
 fi
 
-# Convert space-separated list to comma-separated for SOQL
-flow_list=$(echo "$flows" | tr ' ' ',')
-log_info "Processing $(echo "$flows" | wc -w) flows..."
+# Convert space-separated list to comma-separated, single-quoted for SOQL
+flow_list=$(printf "'%s'," $flows)
+flow_list=${flow_list%,}  # Remove trailing comma
 
 # Query all versions for all flows in one go, filtering for inactive versions
 result=$(sf data query -q "SELECT DurableId, Status, LastModifiedDate, FlowDefinitionView.ApiName \
     FROM FlowVersionView \
     WHERE FlowDefinitionView.ApiName IN ($flow_list) \
-    AND Status != 'Active' \
     ORDER BY LastModifiedDate ASC" \
     --target-org "$ORG_ALIAS" --json)
 
