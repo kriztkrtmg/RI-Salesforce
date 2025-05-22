@@ -4,8 +4,8 @@
     <assignments>
         <name>Add_All_Other_Risk_Profile_Related_Risk_Flags_to_a_Variable</name>
         <label>Add All Other Risk Profile Related Risk Flags to a Variable</label>
-        <locationX>380</locationX>
-        <locationY>611</locationY>
+        <locationX>462</locationX>
+        <locationY>539</locationY>
         <assignmentItems>
             <assignToReference>riskProfileRelatedRisksVariable</assignToReference>
             <operator>Add</operator>
@@ -34,8 +34,8 @@
     <assignments>
         <name>Add_High_Premium_Value_Flag_to_a_Variable</name>
         <label>Add High Premium Value Flag to a Variable</label>
-        <locationX>116</locationX>
-        <locationY>611</locationY>
+        <locationX>198</locationX>
+        <locationY>539</locationY>
         <assignmentItems>
             <assignToReference>riskProfileRelatedRisksVariable</assignToReference>
             <operator>Add</operator>
@@ -50,8 +50,8 @@
     <decisions>
         <name>High_Premium_Value_Risk_Flagged</name>
         <label>High Premium Value Risk Flagged?</label>
-        <locationX>50</locationX>
-        <locationY>395</locationY>
+        <locationX>176</locationX>
+        <locationY>323</locationY>
         <defaultConnector>
             <targetReference>Is_Risk_Profile_Related_Risks_Empty</targetReference>
         </defaultConnector>
@@ -70,102 +70,10 @@
         </rules>
     </decisions>
     <decisions>
-        <name>Is_Flagging_Criteria_Valid</name>
-        <label>Is Flagging Criteria Valid?</label>
-        <locationX>347</locationX>
-        <locationY>287</locationY>
-        <defaultConnectorLabel>Not Valid</defaultConnectorLabel>
-        <rules>
-            <name>Valid</name>
-            <conditionLogic>1 OR (2 AND 3 AND 4 AND 5 AND 6 AND 7 AND 8 AND 9 AND 10 AND 11)</conditionLogic>
-            <conditions>
-                <leftValueReference>$Record.VRNA__Superseded_By__c</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>true</booleanValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record.VRNA__Superseded_By__c</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>false</booleanValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record.VRNA__Superseded_By__r.VRNA__Superseded_By__c</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>true</booleanValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record.VRNA__Superseded_By__r.VRNA__Status__c</leftValueReference>
-                <operator>NotEqualTo</operator>
-                <rightValue>
-                    <stringValue>Cancelled</stringValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record.VRNA__Superseded_By__r.VRNA__Status__c</leftValueReference>
-                <operator>NotEqualTo</operator>
-                <rightValue>
-                    <stringValue>Expired</stringValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record.VRNA__Superseded_By__r.VRNA__Status__c</leftValueReference>
-                <operator>NotEqualTo</operator>
-                <rightValue>
-                    <stringValue>Flat Cancelled</stringValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record.VRNA__Superseded_By__r.VRNA__Status__c</leftValueReference>
-                <operator>NotEqualTo</operator>
-                <rightValue>
-                    <stringValue>New</stringValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record.VRNA__Superseded_By__r.VRNA__Status__c</leftValueReference>
-                <operator>NotEqualTo</operator>
-                <rightValue>
-                    <stringValue>Non-Renewed</stringValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record.VRNA__Superseded_By__r.VRNA__Status__c</leftValueReference>
-                <operator>NotEqualTo</operator>
-                <rightValue>
-                    <stringValue>Pending Cancellation</stringValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record.VRNA__Superseded_By__r.VRNA__Status__c</leftValueReference>
-                <operator>NotEqualTo</operator>
-                <rightValue>
-                    <stringValue>Renewal</stringValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record.VRNA__Superseded_By__r.VRNA__Status__c</leftValueReference>
-                <operator>NotEqualTo</operator>
-                <rightValue>
-                    <stringValue>Rewritten</stringValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>High_Premium_Value_Risk_Flagged</targetReference>
-            </connector>
-            <label>Valid</label>
-        </rules>
-    </decisions>
-    <decisions>
         <name>Is_Risk_Profile_Related_Risks_Empty</name>
         <label>Is Risk Profile Related Risks Empty?</label>
-        <locationX>248</locationX>
-        <locationY>503</locationY>
+        <locationX>330</locationX>
+        <locationY>431</locationY>
         <defaultConnector>
             <targetReference>Add_All_Other_Risk_Profile_Related_Risk_Flags_to_a_Variable</targetReference>
         </defaultConnector>
@@ -218,8 +126,8 @@
     <recordUpdates>
         <name>Update_the_Policy_s_Risk_Profile_Related_Risk</name>
         <label>Update the Policy&apos;s Risk Profile Related Risk</label>
-        <locationX>248</locationX>
-        <locationY>803</locationY>
+        <locationX>330</locationX>
+        <locationY>731</locationY>
         <inputAssignments>
             <field>Risk_Profile_Related_Risk__c</field>
             <value>
@@ -229,10 +137,10 @@
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
-        <locationX>221</locationX>
+        <locationX>50</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Is_Flagging_Criteria_Valid</targetReference>
+            <targetReference>High_Premium_Value_Risk_Flagged</targetReference>
         </connector>
         <filterFormula>AND(
   NOT({!$Record.CCV_Policy__c}),
@@ -240,7 +148,6 @@
   ISPICKVAL({!$Record.VRNA__Status__c}, &quot;New&quot;),
   ISCHANGED({!$Record.VRNA__Status__c}),
   NOT(ISBLANK({!$Record.VRNA__Initial_Premium_Amount__c})),
-
   OR(
     AND(
       ISPICKVAL({!$Record.VRNA__Policy_Type__c}, &quot;Homeowners&quot;),
@@ -272,7 +179,7 @@
 )</filterFormula>
         <object>VRNA__Policy__c</object>
         <recordTriggerType>CreateAndUpdate</recordTriggerType>
-        <triggerType>RecordBeforeSave</triggerType>
+        <triggerType>RecordAfterSave</triggerType>
     </start>
     <status>Active</status>
     <variables>
