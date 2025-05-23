@@ -32,11 +32,11 @@ FORCE_APP_PATH="force-app/main"
 NC="\033[0m"   # No Color / Reset
 BOLD="\033[1m" # Bold
 
-RED="\033[0;31m"
-GREEN="\033[0;32m"
-BLUE="\033[0;34m"
+RED="\033[38;2;255;80;80m"
+GREEN="\033[38;2;0;200;0m"
+BLUE="\033[38;2;70;130;180m"
 CYAN="\033[0;36m"
-YELLOW="\033[1;33m"
+YELLOW="\033[38;2;255;165;0m"
 
 # ============================
 # TEMP FILES SETUP
@@ -244,7 +244,7 @@ try_validation_org() {
 
     # Decode server key to temp file
     base64 -d <<<"$server_key" >"$SERVER_KEY_FILE"
-    chmod 666 "$SERVER_KEY_FILE"
+    chmod 600 "$SERVER_KEY_FILE"
 
     # Authenticate using JWT
     log_info "Authenticating to $alias..."

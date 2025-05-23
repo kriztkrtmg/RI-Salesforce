@@ -3,9 +3,9 @@ set -e
 
 NC="\033[0m"   # No Color / Reset
 BOLD="\033[1m" # Bold
-BLUE="\033[0;34m"
-GREEN="\033[0;32m"
-RED="\033[0;31m"
+RED="\033[38;2;255;80;80m"
+GREEN="\033[38;2;0;200;0m"
+BLUE="\033[38;2;70;130;180m"
 
 log_message() {
     local color="$1"
