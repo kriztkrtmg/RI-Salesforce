@@ -9,4 +9,9 @@ export default class PolicyPipelineBulkActions extends LightningElement {
         // Dispatch a custom event to notify parent component to open the follow up modal
         this.dispatchEvent(new CustomEvent('openfollowupmodal'));
     }
+
+    handleMarkAsLost() {
+        // Dispatch a custom event to notify parent component to open the mark as lost modal
+        this.dispatchEvent(new CustomEvent('openmarkaslostmodal'));
+    }
 }

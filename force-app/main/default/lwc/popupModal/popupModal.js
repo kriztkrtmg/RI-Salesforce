@@ -2,6 +2,7 @@ import { LightningElement, api, track } from 'lwc';
 
 export default class PopupModal extends LightningElement {
     @api isOpen = false;
+    @api width; // Optional width parameter (e.g., "800px", "50vw", "600px")
     @track isClosing = false;
     @track isOpening = false;
     scrollPosition = 0;
@@ -12,6 +13,12 @@ export default class PopupModal extends LightningElement {
 
     get containerClass() {
         return `modal-container ${this.isOpen ? 'open' : ''} ${this.isClosing ? 'closing' : ''} ${this.isOpening ? 'opening' : ''}`;
+    }
+
+    // Computed style for custom width
+    get containerStyle() {
+        const modalWidth = this.width || '700px';
+        return `width: ${modalWidth};`;
     }
 
     renderedCallback() {

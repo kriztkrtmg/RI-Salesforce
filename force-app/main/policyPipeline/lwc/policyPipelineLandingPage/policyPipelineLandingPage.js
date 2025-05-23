@@ -19,7 +19,8 @@ export default class PolicyPipelineLandingPage extends LightningElement {
     @track modals = {
         filter: false,
         bulkAction: false,
-        followUp: false
+        followUp: false,
+        markAsLost: false
     };
     @track activeFilterSections = [];
     @track filters = {
@@ -233,6 +234,15 @@ export default class PolicyPipelineLandingPage extends LightningElement {
 
     handleCloseFollowUpModal() {
         this.modals.followUp = false;
+    }
+
+    handleOpenMarkAsLostModal() {
+        this.handleCloseBulkActionModal();
+        this.modals.markAsLost = true;
+    }
+    
+    handleCloseMarkAsLostModal() {
+        this.modals.markAsLost = false;
     }
     
     /**
