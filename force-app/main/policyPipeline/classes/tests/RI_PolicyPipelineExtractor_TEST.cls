@@ -2,7 +2,7 @@
  * @description       : Test class for Policy Pipeline Extractor
  * @author            : Sankalpa KC
  * @group             : Policy Pipeline
- * @last modified on  : 05-07-2025
+ * @last modified on  : 05-23-2025
  * @last modified by  : Sankalpa KC
 **/
 @isTest
@@ -176,5 +176,159 @@ public class RI_PolicyPipelineExtractor_TEST {
         System.assertEquals(1, policies.size(), 'Should return only the Personal Fresh policy');
         System.assertEquals('Fresh', policies[0].Tag__c, 'Policy should have Fresh tag');
         System.assertEquals('Personal', 'Personal', 'Policy should be in Personal department');
+    }
+
+    @isTest
+    static void testCreateFollowUp() {
+        // Setup - Get policy ID from test data
+        VRNA__Policy__c testPolicy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+        
+        RI_FollowUpTaskDto followUpDto = new RI_FollowUpTaskDto();
+        followUpDto.policyIds = new List<String>{testPolicy.Id};
+        followUpDto.followUpDate = String.valueOf(Date.today().addDays(7));
+        followUpDto.priority = 'Normal';
+        followUpDto.description = 'Test follow up task description';
+        followUpDto.subject = 'Call';
+        
+        // Act
+        Test.startTest();
+        RI_PolicyPipelineExtractor.createFollowUp(followUpDto);
+        Test.stopTest();
+        
+        // Assert
+        List<Task> createdTasks = [
+            SELECT Id, Subject, Priority, Description, ActivityDate, WhatId, Type
+            FROM Task 
+            WHERE WhatId = :testPolicy.Id AND Subject = 'Call'
+        ];
+        
+        System.assertEquals(1, createdTasks.size(), 'Should create one follow-up task');
+        System.assertEquals('Call', createdTasks[0].Subject, 'Task subject should match');
+        System.assertEquals('Normal', createdTasks[0].Priority, 'Task priority should match');
+        System.assertEquals('Prospect Follow-up', createdTasks[0].Type, 'Task type should be Prospect Follow-up');
+    }
+
+    @isTest
+    static void testCreateFollowUpNegative() {
+
+        // Setup - Use an invalid policy ID to trigger DML exception
+        RI_FollowUpTaskDto followUpDto = new RI_FollowUpTaskDto();
+        followUpDto.policyIds = new List<String>{'001' + String.valueOf(Math.random()).substring(2,17)}; // Generate random invalid ID
+        followUpDto.followUpDate = String.valueOf(Date.today().addDays(7));
+        followUpDto.priority = 'Invalid';
+        followUpDto.description = 'Test follow up task description';
+        followUpDto.subject = 'Call';
+        
+        // Act & Assert
+        Test.startTest();
+        try {
+            RI_PolicyPipelineExtractor.createFollowUp(followUpDto);
+            System.assert(false, 'Should have thrown an exception for invalid Policy Id');
+        } catch (AuraHandledException e) {
+            System.assert(true, 'Exception was thrown as expected');
+        }
+        Test.stopTest();
+        
+        // Verify no tasks were created
+        List<Task> tasks = [SELECT Id FROM Task];
+        System.assertEquals(0, tasks.size(), 'No tasks should be created when DML fails');
+    }
+    
+    @isTest
+    static void testCreateFollowUpDTO() {
+        // Get a real policy ID from test setup
+        VRNA__Policy__c testPolicy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+        String validPolicyId = testPolicy.Id;
+        
+        Test.startTest();
+        
+        // Test 1: Missing subject
+        RI_FollowUpTaskDto noSubject = new RI_FollowUpTaskDto();
+        noSubject.policyIds = new List<String>{validPolicyId};
+        noSubject.followUpDate = String.valueOf(Date.today().addDays(5));
+        noSubject.priority = 'Normal';
+        noSubject.subject = null; // Missing subject
+        noSubject.description = 'Valid description';
+        
+        try {
+            RI_PolicyPipelineExtractor.createFollowUp(noSubject);
+            System.assert(false, 'Should have thrown an exception for missing subject');
+        } catch (AuraHandledException e) {
+            System.assert(true, 'Exception was thrown as expected for missing subject');
+        }
+        
+        // Test 2: Missing follow up date
+        RI_FollowUpTaskDto noDate = new RI_FollowUpTaskDto();
+        noDate.policyIds = new List<String>{validPolicyId};
+        noDate.followUpDate = null; // Missing date
+        noDate.priority = 'Normal';
+        noDate.subject = 'Valid Subject';
+        noDate.description = 'Valid description';
+        
+        try {
+            RI_PolicyPipelineExtractor.createFollowUp(noDate);
+            System.assert(false, 'Should have thrown an exception for missing date');
+        } catch (AuraHandledException e) {
+            System.assert(true, 'Exception was thrown as expected for missing date');
+        }
+        
+        // Test 3: Missing priority
+        RI_FollowUpTaskDto noPriority = new RI_FollowUpTaskDto();
+        noPriority.policyIds = new List<String>{validPolicyId};
+        noPriority.followUpDate = String.valueOf(Date.today().addDays(5));
+        noPriority.priority = null; // Missing priority
+        noPriority.subject = 'Valid Subject';
+        noPriority.description = 'Valid description';
+        
+        try {
+            RI_PolicyPipelineExtractor.createFollowUp(noPriority);
+            System.assert(false, 'Should have thrown an exception for missing priority');
+        } catch (AuraHandledException e) {
+            System.assert(true, 'Exception was thrown as expected for missing priority');
+        }
+        
+        // Test 4: Missing policy IDs
+        RI_FollowUpTaskDto noPolicyIds = new RI_FollowUpTaskDto();
+        noPolicyIds.policyIds = null; // Missing policy IDs
+        noPolicyIds.followUpDate = String.valueOf(Date.today().addDays(5));
+        noPolicyIds.priority = 'Normal';
+        noPolicyIds.subject = 'Valid Subject';
+        noPolicyIds.description = 'Valid description';
+        
+        try {
+            RI_PolicyPipelineExtractor.createFollowUp(noPolicyIds);
+            System.assert(false, 'Should have thrown an exception for missing policy IDs');
+        } catch (AuraHandledException e) {
+            System.assert(true, 'Exception was thrown as expected for missing policy IDs');
+        }
+        
+        Test.stopTest();
+        
+        // Verify no tasks were created
+        List<Task> tasks = [SELECT Id FROM Task];
+        System.assertEquals(0, tasks.size(), 'No tasks should be created when validation fails');
+    }
+    
+    @isTest
+    static void testValidateFollowUpRequest() {
+        // Setup - Get policy ID from test data
+        VRNA__Policy__c testPolicy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+        
+        RI_FollowUpTaskDto validDto = new RI_FollowUpTaskDto();
+        validDto.policyIds = new List<String>{testPolicy.Id};
+        validDto.followUpDate = String.valueOf(Date.today().addDays(5));
+        validDto.priority = 'Normal';
+        validDto.description = 'Valid description';
+        validDto.subject = 'Call';
+        
+        // Act & Assert - Should not throw any exception
+        Test.startTest();
+        try {
+            RI_PolicyPipelineExtractor.createFollowUp(validDto);
+            System.assert(true, 'Valid DTO should pass validation without exceptions');
+        } catch (Exception e) {
+            System.assert(false, 'Valid DTO should not throw any exception: ' + e.getMessage());
+        }
+        Test.stopTest();
     }
 }

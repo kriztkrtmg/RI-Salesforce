@@ -2,7 +2,7 @@
  * @description       : Test class for RI_Task
  * @author            : Suman M
  * @group             :
- * @last modified on  : 12-12-2024
+ * @last modified on  : 05-23-2025
  **/
 @isTest
 private class RI_Task_TEST {
@@ -706,4 +706,46 @@ private class RI_Task_TEST {
 	//   'Task Outcome__c should be updated to the other available related Task Outcome when the task with latest date is deleted'
 	// );
 	// }
+
+	@isTest
+	static void testUpdateFollowUpTaskDueDate() {
+		// Get the 'Follow_Up' record type ID for Task
+		String followUpTaskRecordTypeId = RI_Utils.getRecordTypeIdByDevName('Task', 'Follow_Up');
+		
+		// Get a policy from test setup
+		VRNA__Policy__c testPolicy = [SELECT Id, Follow_Up_Task_Due_Date__c FROM VRNA__Policy__c LIMIT 1];
+		System.assertEquals(null, testPolicy.Follow_Up_Task_Due_Date__c, 'Policy should not have Follow_Up_Task_Due_Date__c set initially');
+		
+		// Create a Follow_Up task related to the policy
+		Task followUpTask = new Task(
+			WhatId = testPolicy.Id,
+			RecordTypeId = followUpTaskRecordTypeId,
+			ActivityDate = Date.today().addDays(7)
+		);
+		
+		// Test insert scenario
+		Test.startTest();
+		insert followUpTask;
+		
+		// Verify that the policy was updated with the task's ActivityDate
+		testPolicy = [SELECT Id, Follow_Up_Task_Due_Date__c FROM VRNA__Policy__c WHERE Id = :testPolicy.Id];
+		System.assertEquals(
+			followUpTask.ActivityDate, 
+			testPolicy.Follow_Up_Task_Due_Date__c, 
+			'Policy Follow_Up_Task_Due_Date__c should be updated to match the task ActivityDate after insert'
+		);
+		
+		// Test update scenario - modify the ActivityDate
+		followUpTask.ActivityDate = Date.today().addDays(14);
+		update followUpTask;
+		
+		// Verify that the policy was updated with the new ActivityDate
+		testPolicy = [SELECT Id, Follow_Up_Task_Due_Date__c FROM VRNA__Policy__c WHERE Id = :testPolicy.Id];
+		System.assertEquals(
+			followUpTask.ActivityDate, 
+			testPolicy.Follow_Up_Task_Due_Date__c, 
+			'Policy Follow_Up_Task_Due_Date__c should be updated to match the new task ActivityDate after update'
+		);
+		Test.stopTest();
+	}
 }

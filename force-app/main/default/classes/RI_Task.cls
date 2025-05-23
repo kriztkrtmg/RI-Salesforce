@@ -2,7 +2,7 @@
  * @description       : 
  * @author            : Suman M
  * @group             : 
- * @last modified on  : 05-22-2025
+ * @last modified on  : 05-23-2025
 **/
 @SuppressWarnings( 'PMD.CognitiveComplexity, PMD.ApexCRUDViolation' )
 public with sharing class RI_Task{
@@ -68,10 +68,11 @@ public with sharing class RI_Task{
         if (Trigger.isAfter){
             if (Trigger.isInsert){
                 updatePartnerOnTaskInsertOrDelete(this.newList);
+                updateFollowUpTaskDueDate(this.newList, null);
             } else if (Trigger.isUpdate){
                 updatePartnerOnTaskUpdate();
                 updateCancellationTaskStatus(this.newLIst, this.oldMap);
-                updateFollowUpTaskDueDate(this.newList, this.oldMap);
+
             }
             //  else if (Trigger.isDelete){
             //     updatePartnerOnTaskInsertOrDelete(this.oldMap.values());
@@ -86,6 +87,7 @@ public with sharing class RI_Task{
                 updateSLA1ForTask(this.newList, this.oldMap);
                 validateComplianceActionItems(this.newList);
                 assigneeChangeDateBeforeUpdate(this.newList, this.oldMap);
+                updateFollowUpTaskDueDate(this.newList, this.oldMap);
             }
         }
     }
@@ -457,8 +459,9 @@ public with sharing class RI_Task{
     private void updateFollowUpTaskDueDate(List<Task> newTasks, Map<Id, Task> oldTaskMap) {
         String followUpTaskRecordTypeId = RI_Utils.getRecordTypeIdByDevName('Task', 'Follow_Up');
         String policyPrefix = Schema.SObjectType.VRNA__Policy__c.getKeyPrefix();
-        Set<Id> policyIdsToUpdate = new Set<Id>();
-        Map<Id, Date> policyIdToDueDateMap = new Map<Id, Date>();
+        
+        // Create a map of policy ID to task
+        Map<Id, Task> policyIdToTaskMap = new Map<Id, Task>();
         
         // First, identify tasks that need processing
         for (Task newTask : newTasks) {
@@ -466,27 +469,44 @@ public with sharing class RI_Task{
             if (newTask.RecordTypeId == followUpTaskRecordTypeId && newTask.WhatId != null &&
                 String.valueOf(newTask.WhatId).startsWith(policyPrefix)) {
                 // Check if this is an update and the ActivityDate has changed
-                if (oldTaskMap == null || newTask.ActivityDate != oldTaskMap.get(newTask.Id).ActivityDate) {
-                    policyIdsToUpdate.add(newTask.WhatId);
-                    policyIdToDueDateMap.put(newTask.WhatId, newTask.ActivityDate);
+                // or if this is an insert (oldTaskMap is null)
+                boolean shouldProcessTask = oldTaskMap == null || 
+                                           newTask.ActivityDate != oldTaskMap.get(newTask.Id).ActivityDate;
+                
+                if (shouldProcessTask) {
+                    policyIdToTaskMap.put(newTask.WhatId, newTask);
                 }
             }
         }
         
         // If any policies need updates, query and update them
-        if (!policyIdsToUpdate.isEmpty()) {
-            List<VRNA__Policy__c> policiesToUpdate = [
-                SELECT Id, Follow_Up_Task_Due_Date__c
+        if (!policyIdToTaskMap.isEmpty()) {
+            // Query policies
+            List<VRNA__Policy__c> policies = [
+                SELECT Id, Follow_Up_Task_Due_Date__c, Follow_Up_Task_Id__c
                 FROM VRNA__Policy__c
-                WHERE Id IN :policyIdsToUpdate
+                WHERE Id IN :policyIdToTaskMap.keySet()
             ];
             
-            for (VRNA__Policy__c policy : policiesToUpdate) {
-                policy.Follow_Up_Task_Due_Date__c = policyIdToDueDateMap.get(policy.Id);
+            // Update policies in a separate loop
+            List<VRNA__Policy__c> policiesToUpdate = new List<VRNA__Policy__c>();
+            for (VRNA__Policy__c policy : policies) {
+                Task task = policyIdToTaskMap.get(policy.Id);
+                policy.Follow_Up_Task_Due_Date__c = task.ActivityDate;
+                
+                // Also update the Task ID on the policy
+                // If it's an insert (oldTaskMap is null) or the task ID has changed
+                if (oldTaskMap == null || policy.Follow_Up_Task_Id__c != task.Id) {
+                    policy.Follow_Up_Task_Id__c = task.Id;
+                }
+                
+                policiesToUpdate.add(policy);
             }
             
             try {
-                update policiesToUpdate;
+                if (!policiesToUpdate.isEmpty()) {
+                    update policiesToUpdate;
+                }
             } catch (Exception e) {
                 Logger.info('Error updating policies Follow_Up_Task_Due_Date__c: ' + e.getMessage());
                 Logger.saveLog();
