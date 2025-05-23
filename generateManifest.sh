@@ -39,24 +39,23 @@ EXIT_NO_CHANGES=10
 # FUNCTIONS
 # ============================
 log_message() {
-    local level="$1"
-    local color="$2"
-    local msg="$3"
+    local color="$1"
+    local msg="$2"
     local timestamp
     timestamp=$(date "+%Y-%m-%d %H:%M:%S")
     echo -e "${color}${BOLD}[$timestamp] - $msg${NC}"
 }
 
 log_info() {
-    log_message "INFO" "$BLUE" "ⓘ - $1"
+    log_message "$BLUE" "ⓘ - $1"
 }
 
 log_success() {
-    log_message "SUCCESS" "$GREEN" "✅ - $1"
+    log_message "$GREEN" "✅ - $1"
 }
 
 log_error() {
-    log_message "ERROR" "$RED" "❌ - $1"
+    log_message "$RED" "❌ - $1"
     exit 1
 }
 
