@@ -32,11 +32,11 @@ FORCE_APP_PATH="force-app/main"
 NC="\033[0m"   # No Color / Reset
 BOLD="\033[1m" # Bold
 
-RED="\033[38;2;255;80;80m"
-GREEN="\033[38;2;0;200;0m"
-BLUE="\033[38;2;70;130;180m"
+RED="\033[0;31m"
+GREEN="\033[0;32m"
+BLUE="\033[0;34m"
 CYAN="\033[0;36m"
-YELLOW="\033[38;2;255;165;0m"
+YELLOW="\033[1;33m"
 
 # ============================
 # TEMP FILES SETUP

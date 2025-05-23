@@ -25,10 +25,10 @@ TEMP_DIR="./temp-changes"
 # ============================
 NC="\033[0m"   # No Color / Reset
 BOLD="\033[1m" # Bold
-RED="\033[38;2;255;80;80m"
-GREEN="\033[38;2;0;200;0m"
-BLUE="\033[38;2;70;130;180m"
-YELLOW="\033[38;2;255;165;0m"
+BLUE="\033[0;34m"
+GREEN="\033[0;32m"
+RED="\033[0;31m"
+YELLOW="\033[0;33m"
 
 # ============================
 # EXIT CODES
@@ -39,23 +39,24 @@ EXIT_NO_CHANGES=10
 # FUNCTIONS
 # ============================
 log_message() {
-    local color="$1"
-    local msg="$2"
+    local level="$1"
+    local color="$2"
+    local msg="$3"
     local timestamp
     timestamp=$(date "+%Y-%m-%d %H:%M:%S")
     echo -e "${color}${BOLD}[$timestamp] - $msg${NC}"
 }
 
 log_info() {
-    log_message "$BLUE" "ⓘ - $1"
+    log_message "INFO" "$BLUE" "ⓘ - $1"
 }
 
 log_success() {
-    log_message "$GREEN" "✅ - $1"
+    log_message "SUCCESS" "$GREEN" "✅ - $1"
 }
 
 log_error() {
-    log_message "$RED" "❌ - $1"
+    log_message "ERROR" "$RED" "❌ - $1"
     exit 1
 }
 
