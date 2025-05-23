@@ -59,7 +59,6 @@ pipelines:
                   name: Generate Manifest for Dev Org
                   script:
                       - |
-                        # Allow script to exit with status 10 (no changes) without failing the step
                         set +e
                         echo "📝 Generating manifest for Dev org..."
                         chmod +x ./generateManifest.sh
@@ -107,9 +106,9 @@ pipelines:
                         set -e
                         echo "⚙️ Deploying changes to Dev org..."
                         if [ "$RUN_TESTS" = true ]; then
-                          sf project deploy start --target-org DEVORG --manifest ./manifest/changed-components.xml -l RunLocalTests -w 60 --concise
+                          sf project deploy start --target-org DEVORG --manifest ./manifest/changed-components.xml --ignore-conflicts -l RunLocalTests -w 60 --concise
                         else
-                          sf project deploy start --target-org DEVORG --manifest ./manifest/changed-components.xml -w 60 --concise
+                          sf project deploy start --target-org DEVORG --manifest ./manifest/changed-components.xml --ignore-conflicts -w 60 --concise
                         fi
         qa:
             - step: *pmd-check
@@ -161,9 +160,9 @@ pipelines:
                         set -e
                         echo "⚙️ Deploying changes to QA org..."
                         if [ "$RUN_TESTS" = true ]; then
-                          sf project deploy start --target-org QA --manifest ./manifest/changed-components.xml -l RunLocalTests -w 60 --concise
+                          sf project deploy start --target-org QA --manifest ./manifest/changed-components.xml --ignore-conflicts -l RunLocalTests -w 60 --concise
                         else
-                          sf project deploy start --target-org QA --manifest ./manifest/changed-components.xml -w 60 --concise
+                          sf project deploy start --target-org QA --manifest ./manifest/changed-components.xml --ignore-conflicts -w 60 --concise
                         fi
         uat:
             - step: *pmd-check
@@ -215,9 +214,9 @@ pipelines:
                         set -e
                         echo "⚙️ Deploying changes to UAT org..."
                         if [ "$RUN_TESTS" = true ]; then
-                          sf project deploy start --target-org UAT --manifest ./manifest/changed-components.xml -l RunLocalTests -w 60 --concise
+                          sf project deploy start --target-org UAT --manifest ./manifest/changed-components.xml --ignore-conflicts -l RunLocalTests -w 60 --concise
                         else
-                          sf project deploy start --target-org UAT --manifest ./manifest/changed-components.xml -w 60 --concise
+                          sf project deploy start --target-org UAT --manifest ./manifest/changed-components.xml --ignore-conflicts -w 60 --concise
                         fi
         master:
             - step: *pmd-check
