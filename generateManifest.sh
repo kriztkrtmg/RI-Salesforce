@@ -75,6 +75,8 @@ print_tree() {
     # Remove the force-app/main/ prefix and sort
     local rel_files=()
     for file in "${files[@]}"; do
+        # Skip empty or malformed paths
+        [[ -z "$file" || "$file" != force-app/main/* ]] && continue
         rel_files+=("${file#force-app/main/}")
     done
     IFS=$'\n' sorted=($(printf "%s\n" "${rel_files[@]}" | sort))
@@ -94,7 +96,7 @@ print_tree() {
                 indent+="    "
             fi
         done
-        echo "${indent}└── ${parts[-1]}"
+        echo "${indent}└── ${parts[${#parts[@]}-1]}"
         prev_path="$file"
     done
     echo ""
