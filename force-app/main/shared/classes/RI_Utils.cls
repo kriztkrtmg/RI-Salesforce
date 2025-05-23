@@ -3,9 +3,9 @@
  * @author            : Binod M
  * @last modified by  : Sankalpa KC
  * @group             :
- * @last modified on  : 05-20-2025
+ * @last modified on  : 05-23-2025
  **/
-
+@SuppressWarnings('PMD.ExcessivePublicCount')
 // Generic Utils class for shared Utility Methods
 public with sharing class RI_Utils {
 	//Matches 0000-00-00 00:00:00
