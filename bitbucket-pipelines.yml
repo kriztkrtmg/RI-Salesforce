@@ -63,10 +63,6 @@ pipelines:
                         echo "📝 Generating manifest for Dev org..."
                         chmod +x ./generateManifest.sh
                         ./generateManifest.sh HEAD^ HEAD $DEPLOY_ALL_FILES_DEV
-                        # Script will exit with:
-                        # - 0: Success, changes found
-                        # - 10: Success, no changes (expected)
-                        # - 1: Error (will fail the step)
                   artifacts:
                       - manifest/changed-components.xml
             - step:
