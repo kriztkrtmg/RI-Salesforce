@@ -20,7 +20,8 @@ public with sharing class RI_Task{
         'Claim',
         'Loss Runs',
         'Remarket Request',
-        'Renewal'
+        'Renewal',
+        'Non Renewal'
     };
     private static final Set<String> MANUAL_TASKS_2 = new Set<String>{
         'Change Request'
@@ -31,7 +32,8 @@ public with sharing class RI_Task{
         'Certificates',
         'Mortgagee Change',
         'Policy Related Query',
-        'Policy Payment Inquiry'
+        'Policy Payment Inquiry',
+        'Save Cancellation'
     };
     private static final Set<String> QUICK_SERVICE_TASKS_8 = new Set<String>{
         'Carrier Underwriting Memos',

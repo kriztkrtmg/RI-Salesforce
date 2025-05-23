@@ -92,7 +92,13 @@ export default class RenewalPipelineLandingPage extends LightningElement {
 				...policy,
 				email: policy?.VRNA__Account__r?.VRNA__Email__c || "",
 				phone: policy?.VRNA__Account__r?.Phone || "",
-				expirationDate: policy?.VRNA__Expiration_Date__c || "",
+				expirationDate: policy?.VRNA__Expiration_Date__c
+					? new Date(policy.VRNA__Expiration_Date__c + 'T00:00:00').toLocaleDateString('en-US', {
+						year: 'numeric',
+						month: 'short',
+						day: '2-digit'
+					})
+					: "",
 				issuingCarrier: policy?.VRNA__Issuing_Carrier__r?.Name || "",
 				policyLink: policy?.Id ? `/lightning/r/VRNA__Policy__c/${policy.Id}/view` : "",
 				Superseded_By_Deep_Link__c:

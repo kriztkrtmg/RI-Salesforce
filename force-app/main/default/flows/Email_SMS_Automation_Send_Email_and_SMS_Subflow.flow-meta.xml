@@ -338,7 +338,9 @@
     &apos;PreRenewalMortgageePaySMS_1_Template&apos;, &apos;Pre-Renewal Mortgagee Pay SMS - 1 day&apos;,
     &apos;PreRenewalMortgageePaySMS_7_Template&apos;, &apos;Pre-Renewal Mortgagee Pay SMS - 7 days&apos;,
     &apos;PreRenewalMortgageePaySMS_15_Template&apos;, &apos;Pre-Renewal Mortgagee Pay SMS - 15 days&apos;,
-    &apos;PreRenewalAutoPaySMS&apos;, &apos;Pre-Renewal Auto Pay SMS&apos;,
+    &apos;PreRenewalAutoPaySMS_1&apos;, &apos;Pre-Renewal Auto Pay SMS - 1 day&apos;,
+    &apos;PreRenewalAutoPaySMS_7&apos;, &apos;Pre-Renewal Auto Pay SMS - 7 days&apos;,
+    &apos;PreRenewalAutoPaySMS_15&apos;, &apos;Pre-Renewal Auto Pay SMS - 15 days&apos;,
     &apos;Non_Payment_Mortgagee_Follow_Up_SMS&apos;, &apos;Non Payment Mortgagee Follow-up SMS&apos;,
     {!PolicyRecord.SMS_To_Be_Sent__c}
 )</expression>
@@ -374,7 +376,9 @@
             &apos;PreRenewalMortgageePaySMS_15&apos;, {!PreRenewalMortgageePaySMS_15_Template},
             &apos;PreRenewalMortgageePaySMS_7&apos;, {!PreRenewalMortgageePaySMS_7_Template},
             &apos;PreRenewalMortgageePaySMS_1&apos;, {!PreRenewalMortgageePaySMS_1_Template},
-            &apos;PreRenewalAutoPaySMS&apos;, {!PreRenewalAutoPaySMSTemplate},
+            &apos;PreRenewalAutoPaySMS_15&apos;, {!PreRenewalAutoPaySMS_15_Template},
+            &apos;PreRenewalAutoPaySMS_7&apos;, {!PreRenewalAutoPaySMS_7_Template},
+            &apos;PreRenewalAutoPaySMS_1&apos;, {!PreRenewalAutoPaySMS_1_Template},
             &apos;Non_Payment_Mortgagee_Follow_Up_SMS&apos;, {!Non_Payment_Mortgagee_Follow_Up_SMSTemplate},
             &apos;&apos;
         )</expression>
@@ -682,10 +686,20 @@
         <name>PolicyReinstatementSMSTemplate</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
         <text
-		>Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} policy, {!PolicyRecord.VRNA__Policy_Number__c}, has been reinstated. Let us know if you need any assistance. - Renegade Ins</text>
+        >Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} policy, {!PolicyRecord.VRNA__Policy_Number__c}, has been reinstated. Let us know if you need any assistance. - Renegade Ins</text>
     </textTemplates>
     <textTemplates>
-        <name>PreRenewalAutoPaySMSTemplate</name>
+        <name>PreRenewalAutoPaySMS_15_Template</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text>Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} policy renews in 15 days. Auto-pay is scheduled. Call {!PolicyRecord.Agency_Phones__c} if you need help. Ignore if paid. - Renegade Ins</text>
+    </textTemplates>
+    <textTemplates>
+        <name>PreRenewalAutoPaySMS_1_Template</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text>Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} policy renews in 1 day. Auto-pay is scheduled. Call {!PolicyRecord.Agency_Phones__c} if you need help. Ignore if paid. - Renegade Ins</text>
+    </textTemplates>
+    <textTemplates>
+        <name>PreRenewalAutoPaySMS_7_Template</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
         <text
 		>Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} policy renews in 7 days. Auto-pay is scheduled. Call {!PolicyRecord.Agency_Phones__c} if you need help. Ignore if paid. - Renegade Ins</text>

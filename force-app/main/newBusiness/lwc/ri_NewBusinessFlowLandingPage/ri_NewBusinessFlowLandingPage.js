@@ -114,29 +114,56 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(Light
 
     validateFields() {
         let isValid = true;
-        let missingFields = [];
         this.resetFieldErrors();
 
+        // Validate Effective Date
         if (!this.effectiveDate) {
+            this.showErrorMessage("effectiveDate", "Effective Date is required");
             isValid = false;
-            missingFields.push("Effective Date");
         }
 
+        // Validate Expiration Date
         if (!this.expirationDate) {
+            this.showErrorMessage("expirationDate", "Expiration Date is required");
             isValid = false;
-            missingFields.push("Expiration Date");
         }
 
-        if (!isValid) {
-            this.showToast(
-                "Error",
-                `Please fill in the following fields: ${missingFields.join(", ")}`,
-                "error"
-            );
-            return false;
+        // Validate date range
+        if (this.effectiveDate && this.expirationDate) {
+            const effectiveDate = new Date(this.effectiveDate);
+            const expirationDate = new Date(this.expirationDate);
+            
+            if (expirationDate < effectiveDate) {
+                this.showErrorMessage("expirationDate", "Expiration date must be greater than Effective date");
+                isValid = false;
+            }
         }
 
-        return true;
+        return isValid;
+    }
+
+    showErrorMessage(fieldName, message) {
+        const inputField = this.template.querySelector(`[data-id="${fieldName}"]`);
+        if (inputField) {
+            inputField.setCustomValidity(message);
+            inputField.reportValidity();
+        }
+    }
+
+    resetFieldErrors() {
+        // Reset lightning-input fields
+        const fields = this.template.querySelectorAll("lightning-input");
+        fields.forEach((field) => {
+            field.setCustomValidity("");
+            field.reportValidity();
+        });
+
+        // Reset lightning-textarea fields
+        const textareas = this.template.querySelectorAll("lightning-textarea");
+        textareas.forEach((textarea) => {
+            textarea.setCustomValidity("");
+            textarea.reportValidity();
+        });
     }
 
     async handleSave() {
@@ -179,15 +206,6 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(Light
         this.dispatchEvent(event);
     }
 
-    resetFieldErrors() {
-        // Reset lightning-input fields
-        const fields = this.template.querySelectorAll("lightning-input");
-        fields.forEach((field) => {
-            field.setCustomValidity("");
-			field.reportValidity(); // Reset field validity
-        });
-    }
-
     // to conditionally show Market Access
     get showMarketAccessSection() {
         return this.showMarketAccess && !this.isAddQuotes;
@@ -216,20 +234,43 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(Light
     }
 
     async handleProposalSave() {
-        // Validate required fields
-        let missingFields = [];
-        if (!this.effectiveDate) missingFields.push('Effective Date');
-        if (!this.expirationDate) missingFields.push('Expiration Date');
-        // If files are uploaded or comments are provided, Proposed Date is required
-        const shouldCreateTask = this.fileData || (this.proposalComments && this.proposalComments.trim() !== '');
-        if (shouldCreateTask && !this.proposedDate) {
-            missingFields.push('Proposed Date (required when creating a task)');
+        let isValid = true;
+        this.resetFieldErrors();
+
+        // Validate Effective Date
+        if (!this.effectiveDate) {
+            this.showErrorMessage("effectiveDate", "Effective Date is required");
+            isValid = false;
         }
 
-        if (missingFields.length > 0) {
-            this.showToast('Error', `Please fill in the following fields: ${missingFields.join(', ')}`, 'error');
+        // Validate Expiration Date
+        if (!this.expirationDate) {
+            this.showErrorMessage("expirationDate", "Expiration Date is required");
+            isValid = false;
+        }
+
+        // Validate date range
+        if (this.effectiveDate && this.expirationDate) {
+            const effectiveDate = new Date(this.effectiveDate);
+            const expirationDate = new Date(this.expirationDate);
+            
+            if (expirationDate < effectiveDate) {
+                this.showErrorMessage("expirationDate", "Expiration date must be greater than Effective date");
+                isValid = false;
+            }
+        }
+
+        // Validate Proposed Date if needed
+        const shouldCreateTask = this.fileData || (this.proposalComments && this.proposalComments.trim() !== '');
+        if (shouldCreateTask && !this.proposedDate) {
+            this.showErrorMessage("proposedDate", "Proposed Date is required");
+            isValid = false;
+        }
+
+        if (!isValid) {
             return;
         }
+
         // Update policy status to 'Proposal' and prefill dates
         try {
             await updateRecord({
@@ -241,6 +282,7 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(Light
                 }
             });
 
+            const shouldCreateTask = this.fileData || (this.proposalComments && this.proposalComments.trim() !== '');
             if (shouldCreateTask) {
                 await createTaskFromFiles({
                     policyId: this.policyId,

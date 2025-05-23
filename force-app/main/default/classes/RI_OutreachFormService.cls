@@ -2,8 +2,7 @@
  * @description       : 
  * @author            : Binod
  * @group             : 
- * @last modified on  : 04-29-2025
- * @last modified by  : Sumee
+ * @last modified on  : 05-22-2025
 **/
 @SuppressWarnings('PMD.ApexCRUDViolation')
 public with sharing class RI_OutreachFormService {
@@ -103,7 +102,7 @@ public with sharing class RI_OutreachFormService {
             SELECT Email
             FROM Contact
             WHERE AccountId = :accountId AND Email != null
-            ORDER BY CreatedDate DESC
+            ORDER BY LastModifiedDate DESC , Id DESC
             LIMIT 1
         ];
         Contact latestContact = contacts.isEmpty() ? null : contacts[0];

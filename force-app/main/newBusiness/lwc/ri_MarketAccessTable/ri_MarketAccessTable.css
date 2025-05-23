@@ -17,9 +17,13 @@
     margin-left: 1rem;
 }
 
-.carriers-container {
-    max-height: 350px;
+.large-container {
+    height: 350px;
     overflow-y: auto;
+}
+ 
+.small-container {
+    max-height: 350px;
 }
 
 .loading-overlay{

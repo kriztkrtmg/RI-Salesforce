@@ -220,8 +220,18 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
                     return carrier;
                 });
 
-                // Sort validCarriers by marketShareValue in descending order
-                this.validCarriers.sort((a, b) => b.marketShareValue - a.marketShareValue);
+                // Sort validCarriers by marketShareValue in descending order, then by newBusiness alphabetically
+                this.validCarriers.sort((a, b) => {
+                    if (b.marketShareValue !== a.marketShareValue) {
+                        return b.marketShareValue - a.marketShareValue;
+                    }
+                    // If marketShareValue is the same, sort by newBusiness (NB Appetite)
+                    if (a.newBusiness && b.newBusiness) {
+                        return a.newBusiness.localeCompare(b.newBusiness);
+                    }
+                    return 0;
+                });
+                
             }
         })
         .catch(error => {
