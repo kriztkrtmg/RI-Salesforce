@@ -146,7 +146,13 @@ export default class PolicyPipelineLandingPage extends LightningElement {
                     Name: policy?.Name || '',
                     CreatedDate: policy?.CreatedDate || null,
                     VRNA__Status__c: policy?.VRNA__Status__c || '',
-                    VRNA__Effective_Date__c: policy?.VRNA__Effective_Date__c || null,
+                    VRNA__Effective_Date__c: policy?.VRNA__Effective_Date__c
+                        ? new Date(policy.VRNA__Effective_Date__c + 'T00:00:00').toLocaleDateString('en-US', {
+                            year: 'numeric',
+                            month: 'short',
+                            day: '2-digit'
+                        })
+                        : "",
                     VRNA__Initial_Premium_Amount__c: policy?.VRNA__Initial_Premium_Amount__c || 0
                 };
             });
