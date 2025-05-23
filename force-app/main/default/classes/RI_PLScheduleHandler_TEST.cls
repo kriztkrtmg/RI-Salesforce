@@ -47,10 +47,10 @@ public class RI_PLScheduleHandler_TEST {
     static void testInsertQualified() {
         VRNA__Policy__c policy = getPolicy('Policy_0');
         System.assertEquals('QualName', policy.Mortgagee_Full_Name__c, 'Full name should be set for qualified mortgagee');
-        System.assertEquals('123 Main St', policy.Mortgagee_Street_Address__c);
-        System.assertEquals('Austin', policy.Mortgagee_City__c);
-        System.assertEquals('TX', policy.Mortgagee_State__c);
-        System.assertEquals('73301', policy.Mortgagee_Zip__c);
+        System.assertEquals('123 Main St', policy.Mortgagee_Street_Address__c, 'Street address should be set for qualified mortgagee');
+        System.assertEquals('Austin', policy.Mortgagee_City__c, 'City should be set for qualified mortgagee');
+        System.assertEquals('TX', policy.Mortgagee_State__c, 'State should be set for qualified mortgagee');
+        System.assertEquals('73301', policy.Mortgagee_Zip__c, 'Zip should be set for qualified mortgagee');
     }
 
     // Test that a non-qualified mortgagee does not populate policy fields
@@ -134,10 +134,10 @@ public class RI_PLScheduleHandler_TEST {
         ];
     
         System.assertEquals('NonQualName', policy.Mortgagee_Full_Name__c, 'Fields should update when converted to qualified');
-        System.assertEquals('123 Main St', policy.Mortgagee_Street_Address__c);
-        System.assertEquals('Austin', policy.Mortgagee_City__c);
-        System.assertEquals('TX', policy.Mortgagee_State__c);
-        System.assertEquals('73301', policy.Mortgagee_Zip__c);
+        System.assertEquals('123 Main St', policy.Mortgagee_Street_Address__c, 'Street address should be set for qualified mortgagee');
+        System.assertEquals('Austin', policy.Mortgagee_City__c, 'City should be set for qualified mortgagee');
+        System.assertEquals('TX', policy.Mortgagee_State__c, 'State should be set for qualified mortgagee');
+        System.assertEquals('73301', policy.Mortgagee_Zip__c, 'Zip should be set for qualified mortgagee');
     }
 
     // Test that a qualified mortgagee being changed to non-qualified causes policy fields to be cleared

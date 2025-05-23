@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Mortgagee_Loan_Type__c</fullName>
+    <description>The type of loan for the first mortgage.</description>
+    <externalId>false</externalId>
+    <label>Mortgagee Loan Type</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Amount keyed is an Aggregate amount</fullName>
+                <default>false</default>
+                <label>Amount keyed is an Aggregate amount</label>
+            </value>
+            <value>
+                <fullName>ARM (Adjustable Rate Mortgage as of August, 2009)</fullName>
+                <default>false</default>
+                <label>ARM (Adjustable Rate Mortgage as of August, 2009)</label>
+            </value>
+            <value>
+                <fullName>Assumption</fullName>
+                <default>false</default>
+                <label>Assumption</label>
+            </value>
+            <value>
+                <fullName>Balloon</fullName>
+                <default>false</default>
+                <label>Balloon</label>
+            </value>
+            <value>
+                <fullName>Building or Construction Loan</fullName>
+                <default>false</default>
+                <label>Building or Construction Loan</label>
+            </value>
+            <value>
+                <fullName>Closed-end Mortgage</fullName>
+                <default>false</default>
+                <label>Closed-end Mortgage</label>
+            </value>
+            <value>
+                <fullName>Commercial</fullName>
+                <default>false</default>
+                <label>Commercial</label>
+            </value>
+            <value>
+                <fullName>Credit Line (Revolving)</fullName>
+                <default>false</default>
+                <label>Credit Line (Revolving)</label>
+            </value>
+            <value>
+                <fullName>Fannie Mae/Freddie Mac</fullName>
+                <default>false</default>
+                <label>Fannie Mae/Freddie Mac</label>
+            </value>
+            <value>
+                <fullName>Farmers Home Administration</fullName>
+                <default>false</default>
+                <label>Farmers Home Administration</label>
+            </value>
+            <value>
+                <fullName>FHA</fullName>
+                <default>false</default>
+                <label>FHA</label>
+            </value>
+            <value>
+                <fullName>Future Advance Clause / Open End Mortgage</fullName>
+                <default>false</default>
+                <label>Future Advance Clause / Open End Mortgage</label>
+            </value>
+            <value>
+                <fullName>Internal only, do not use.</fullName>
+                <default>false</default>
+                <label>Internal only, do not use.</label>
+            </value>
+            <value>
+                <fullName>Land Contract (Argmt. Of Sale)</fullName>
+                <default>false</default>
+                <label>Land Contract (Argmt. Of Sale)</label>
+            </value>
+            <value>
+                <fullName>Loan Amount $1-9 billion</fullName>
+                <default>false</default>
+                <label>Loan Amount $1-9 billion</label>
+            </value>
+            <value>
+                <fullName>Loan Amount $10-99 billion</fullName>
+                <default>false</default>
+                <label>Loan Amount $10-99 billion</label>
+            </value>
+            <value>
+                <fullName>Modification</fullName>
+                <default>false</default>
+                <label>Modification</label>
+            </value>
+            <value>
+                <fullName>Negative Amortization</fullName>
+                <default>false</default>
+                <label>Negative Amortization</label>
+            </value>
+            <value>
+                <fullName>New Conventional</fullName>
+                <default>false</default>
+                <label>New Conventional</label>
+            </value>
+            <value>
+                <fullName>Non Purchase Money Mortgage</fullName>
+                <default>false</default>
+                <label>Non Purchase Money Mortgage</label>
+            </value>
+            <value>
+                <fullName>Purchase Money Mortgage</fullName>
+                <default>false</default>
+                <label>Purchase Money Mortgage</label>
+            </value>
+            <value>
+                <fullName>Reverse Mortgage (Home Equity Conversion Mortgage)</fullName>
+                <default>false</default>
+                <label>Reverse Mortgage (Home Equity Conversion Mortgage)</label>
+            </value>
+            <value>
+                <fullName>SBA Participation Trust Deed</fullName>
+                <default>false</default>
+                <label>SBA Participation Trust Deed</label>
+            </value>
+            <value>
+                <fullName>Seller take-back</fullName>
+                <default>false</default>
+                <label>Seller take-back</label>
+            </value>
+            <value>
+                <fullName>Stand Alone First</fullName>
+                <default>false</default>
+                <label>Stand Alone First</label>
+            </value>
+            <value>
+                <fullName>Stand Alone Refi (Refinance of Original Loan)</fullName>
+                <default>false</default>
+                <label>Stand Alone Refi (Refinance of Original Loan)</label>
+            </value>
+            <value>
+                <fullName>Stand Alone Second</fullName>
+                <default>false</default>
+                <label>Stand Alone Second</label>
+            </value>
+            <value>
+                <fullName>2nd Mortgage made to cover Down Payment</fullName>
+                <default>false</default>
+                <label>2nd Mortgage made to cover Down Payment</label>
+            </value>
+            <value>
+                <fullName>Trade</fullName>
+                <default>false</default>
+                <label>Trade</label>
+            </value>
+            <value>
+                <fullName>Undefined / Multiple Amounts</fullName>
+                <default>false</default>
+                <label>Undefined / Multiple Amounts</label>
+            </value>
+            <value>
+                <fullName>Unknown (DEFAULT)</fullName>
+                <default>false</default>
+                <label>Unknown (DEFAULT)</label>
+            </value>
+            <value>
+                <fullName>USDA</fullName>
+                <default>false</default>
+                <label>USDA</label>
+            </value>
+            <value>
+                <fullName>VA</fullName>
+                <default>false</default>
+                <label>VA</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

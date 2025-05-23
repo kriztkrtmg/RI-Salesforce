@@ -462,6 +462,16 @@
                 <identifier>RecordCommodities_Hauled_cField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Combined_Single_Limit__c</fieldItem>
+                <identifier>RecordCombined_Single_Limit_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-5092bcaf-20ff-4267-a0b2-f0fa1a878353</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -512,7 +522,7 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.General_Liability__c</fieldItem>
+                <fieldItem>Record.GeneralLiability__c</fieldItem>
                 <identifier>RecordGeneral_Liability_cField</identifier>
             </fieldInstance>
         </itemInstances>
@@ -2570,6 +2580,16 @@
                 <identifier>RecordCommodities_Hauled_cField2</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Combined_Single_Limit__c</fieldItem>
+                <identifier>RecordCombined_Single_Limit_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-b6a530cd-ea30-43d6-9678-2d724a50108d</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -2620,7 +2640,7 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.General_Liability__c</fieldItem>
+                <fieldItem>Record.GeneralLiability__c</fieldItem>
                 <identifier>RecordGeneral_Liability_cField2</identifier>
             </fieldInstance>
         </itemInstances>
@@ -3283,12 +3303,6 @@
                 <componentInstanceProperties>
                     <name>relatedListFieldAliases</name>
                     <valueList>
-                        <valueListItems>
-                            <value>First_Name__c</value>
-                        </valueListItems>
-                        <valueListItems>
-                            <value>Last_Name__c</value>
-                        </valueListItems>
                         <valueListItems>
                             <value>First_Name__c</value>
                         </valueListItems>

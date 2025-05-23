@@ -389,6 +389,16 @@ public class RI_TestUtility {
 		policy.VRNA__Policy_Type__c = 'Homeowners';
 		return policy;
 	}
+    
+    @TestVisible
+    static Policy_Market_Share__c createPolicyMarketShare(Id carrierAccountId){
+        Policy_Market_Share__c pms = new Policy_Market_Share__c();
+        pms.State__c = 'GA';
+        pms.Account__c = carrierAccountId;
+        pms.Policy_Type__c = 'Homeowners';
+        pms.Market_Share__c = 75.00;
+        return pms;
+    }
 
 	@TestVisible
 	static VRNA__Policy__c createWrittenPolicy(Id accountId, Boolean setMockId) {
@@ -1333,4 +1343,16 @@ public class RI_TestUtility {
 			VRNA__Endorsement_Effective_Date__c = Date.today().addDays(1)
 		);
 	}
+
+	@TestVisible
+	public static VRNA__PL_Coverage_Options__c createPLCoverageOptions(Id policyId) {
+		return new VRNA__PL_Coverage_Options__c(
+			VRNA__Policy__c = policyId,
+			VRNA__Medical_Expenses_Each_Person__c = 100000,
+			VRNA__Bodily_Injury_Liability_Each_Person__c = 100000,
+			VRNA__Bodily_Injury_Liability_Each_Accident__c = 100000
+		);
+	}
+	
+	
 }

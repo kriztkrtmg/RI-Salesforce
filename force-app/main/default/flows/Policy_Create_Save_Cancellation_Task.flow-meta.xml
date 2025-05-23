@@ -1961,6 +1961,9 @@ IF(ISBLANK({!$Record.VRNA__Issuing_Carrier__r.Name}), &quot;&quot;, {!$Record.VR
             <targetReference>Get_Cancellation_PCH_On_Policy</targetReference>
         </connector>
         <filterFormula>AND(
+    NOT(
+        ISBLANK({!$Record.VRNA__Cancellation_Date__c})
+    ),
     OR(
         ISCHANGED({!$Record.VRNA__Status__c}),
         ISCHANGED({!$Record.VRNA__Effective_Date__c}),

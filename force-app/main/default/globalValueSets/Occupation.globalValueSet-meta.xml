@@ -1,139 +1,279 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <GlobalValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
     <customValue>
-        <fullName>ANC</fullName>
+        <fullName>AC0</fullName>
         <default>false</default>
-        <label>Mortician (Medical/Social Services/Religion)</label>
+        <label>Accountant/Auditor (Banking/Finance/Real Estate)</label>
     </customValue>
     <customValue>
-        <fullName>ANZ</fullName>
+        <fullName>AJ0</fullName>
         <default>false</default>
-        <label>Other (Medical/Social Services/Religion)</label>
+        <label>Accountant/Auditor (Government/Military)</label>
     </customValue>
     <customValue>
-        <fullName>AGZ</fullName>
+        <fullName>AL0</fullName>
         <default>false</default>
-        <label>Other (Engineer/Architect/Science/Math)</label>
+        <label>Accountant/Auditor (Insurance)</label>
     </customValue>
     <customValue>
-        <fullName>ACZ</fullName>
+        <fullName>AD0</fullName>
         <default>false</default>
-        <label>Other (Banking/Finance/Real Estate)</label>
+        <label>Account Executive (Business/Sales/Office)</label>
     </customValue>
     <customValue>
-        <fullName>ARZ</fullName>
+        <fullName>AS0</fullName>
         <default>false</default>
-        <label>Other (Repair/Maintenance/Grounds)</label>
+        <label>Activity/Recreational Assistant (Sports/Recreation)</label>
     </customValue>
     <customValue>
-        <fullName>AMK</fullName>
+        <fullName>AB0</fullName>
         <default>false</default>
-        <label>Police Officer/Supervisor (Legal/Law Enforcement/Security)</label>
+        <label>Actor (Art/Design/Media)</label>
     </customValue>
     <customValue>
-        <fullName>ALE</fullName>
+        <fullName>AL2</fullName>
         <default>false</default>
-        <label>Product Manager (Insurance)</label>
+        <label>Actuarial Clerk (Insurance)</label>
     </customValue>
     <customValue>
-        <fullName>ABF</fullName>
+        <fullName>AG0</fullName>
         <default>false</default>
-        <label>Producer (Art/Design/Media)</label>
+        <label>Actuary (Engineer/Architect/Science/Math)</label>
     </customValue>
     <customValue>
-        <fullName>AF9</fullName>
+        <fullName>AL1</fullName>
         <default>false</default>
-        <label>Professor College (Education/Library)</label>
+        <label>Actuary (Insurance)</label>
     </customValue>
     <customValue>
-        <fullName>AMH</fullName>
+        <fullName>AB1</fullName>
         <default>false</default>
-        <label>Police Chief (Legal/Law Enforcement/Security)</label>
+        <label>Administrative Assistant (Art/Design/Media)</label>
     </customValue>
     <customValue>
-        <fullName>ALZ</fullName>
+        <fullName>AC1</fullName>
         <default>false</default>
-        <label>Other (Insurance)</label>
+        <label>Administrative Assistant (Banking/Finance/Real Estate)</label>
     </customValue>
     <customValue>
-        <fullName>AEL</fullName>
+        <fullName>AD1</fullName>
         <default>false</default>
-        <label>Miner (Construction/Energy/Mining)</label>
+        <label>Administrative Assistant (Business/Sales/Office)</label>
     </customValue>
     <customValue>
-        <fullName>ACM</fullName>
+        <fullName>AF0</fullName>
         <default>false</default>
-        <label>Realtor (Banking/Finance/Real Estate)</label>
+        <label>Administrative Assistant (Education/Library)</label>
     </customValue>
     <customValue>
-        <fullName>ANE</fullName>
+        <fullName>AG1</fullName>
         <default>false</default>
-        <label>Nurse-LPN (Medical/Social Services/Religion)</label>
+        <label>Administrative Assistant (Engineer/Architect/Science/Math)</label>
     </customValue>
     <customValue>
-        <fullName>AJK</fullName>
+        <fullName>AJ1</fullName>
         <default>false</default>
-        <label>Receptionist/Secretary (Government/Military)</label>
+        <label>Administrative Assistant (Government/Military)</label>
     </customValue>
     <customValue>
-        <fullName>ANN</fullName>
+        <fullName>AK0</fullName>
         <default>false</default>
-        <label>Psychologist (Medical/Social Services/Religion)</label>
+        <label>Administrative Assistant (Information Technology)</label>
     </customValue>
     <customValue>
-        <fullName>AJL</fullName>
+        <fullName>AL3</fullName>
         <default>false</default>
-        <label>Regulator (Government/Military)</label>
+        <label>Administrative Assistant (Insurance)</label>
     </customValue>
     <customValue>
-        <fullName>ABJ</fullName>
+        <fullName>AN0</fullName>
         <default>false</default>
-        <label>Receptionist/Secretary (Art/Design/Media)</label>
+        <label>Administrative Assistant (Medical/Social Services/Religion)</label>
     </customValue>
     <customValue>
-        <fullName>ATH</fullName>
+        <fullName>AQ0</fullName>
         <default>false</default>
-        <label>Railroad Worker (Travel/Transportation/Storage)</label>
+        <label>Administrative Assistant (Production/Manufacturing)</label>
     </customValue>
     <customValue>
-        <fullName>AQD</fullName>
+        <fullName>AS1</fullName>
         <default>false</default>
-        <label>Refining Operator (Production/Manufacturing)</label>
+        <label>Administrative Assistant (Sports/Recreation)</label>
     </customValue>
     <customValue>
-        <fullName>AG4</fullName>
+        <fullName>AT0</fullName>
         <default>false</default>
-        <label>Chemist (Engineer/Architect/Science/Math)</label>
+        <label>Administrative Assistant (Travel/Transportation/Storage)</label>
     </customValue>
     <customValue>
-        <fullName>AB5</fullName>
+        <fullName>AL4</fullName>
         <default>false</default>
-        <label>Choreography/Dancer (Art/Design/Media)</label>
+        <label>Agent/Broker (Insurance)</label>
     </customValue>
     <customValue>
-        <fullName>AE3</fullName>
+        <fullName>AS2</fullName>
         <default>false</default>
-        <label>Carpenter (Construction/Energy/Mining)</label>
+        <label>Agent (Sports/Recreation)</label>
     </customValue>
     <customValue>
-        <fullName>AH3</fullName>
+        <fullName>AA0</fullName>
         <default>false</default>
-        <label>Bus Person (Food Service/Hotel Services)</label>
+        <label>Agriculture Inspector/Grader (Agriculture/Forestry/Fishing)</label>
     </customValue>
     <customValue>
-        <fullName>AH5</fullName>
+        <fullName>AT2</fullName>
         <default>false</default>
-        <label>Chef (Food Service/Hotel Services)</label>
+        <label>Airport Operations Crew (Travel/Transportation/Storage)</label>
     </customValue>
     <customValue>
-        <fullName>AR0</fullName>
+        <fullName>AM0</fullName>
         <default>false</default>
-        <label>Building Maintenance Engineer (Repair/Maintenance/Grounds)</label>
+        <label>Airport Security Officer (Legal/Law Enforcement/Security)</label>
     </customValue>
     <customValue>
-        <fullName>AG5</fullName>
+        <fullName>AT1</fullName>
         <default>false</default>
-        <label>Clerk (Engineer/Architect/Science/Math)</label>
+        <label>Air Traffic Control (Travel/Transportation/Storage)</label>
+    </customValue>
+    <customValue>
+        <fullName>AC2</fullName>
+        <default>false</default>
+        <label>Analyst (Banking/Finance/Real Estate)</label>
+    </customValue>
+    <customValue>
+        <fullName>AG2</fullName>
+        <default>false</default>
+        <label>Analyst (Engineer/Architect/Science/Math)</label>
+    </customValue>
+    <customValue>
+        <fullName>AJ2</fullName>
+        <default>false</default>
+        <label>Analyst (Government/Military)</label>
+    </customValue>
+    <customValue>
+        <fullName>AK1</fullName>
+        <default>false</default>
+        <label>Analyst (Information Technology)</label>
+    </customValue>
+    <customValue>
+        <fullName>AL5</fullName>
+        <default>false</default>
+        <label>Analyst (Insurance)</label>
+    </customValue>
+    <customValue>
+        <fullName>AM1</fullName>
+        <default>false</default>
+        <label>Animal Control Officer (Legal/Law Enforcement/Security)</label>
+    </customValue>
+    <customValue>
+        <fullName>AB2</fullName>
+        <default>false</default>
+        <label>Announcer/Broadcaster (Art/Design/Media)</label>
+    </customValue>
+    <customValue>
+        <fullName>AC3</fullName>
+        <default>false</default>
+        <label>Appraiser-Real Estate (Banking/Finance/Real Estate)</label>
+    </customValue>
+    <customValue>
+        <fullName>AE0</fullName>
+        <default>false</default>
+        <label>Appraiser-Real Estate (Construction/Energy/Mining)</label>
+    </customValue>
+    <customValue>
+        <fullName>AA1</fullName>
+        <default>false</default>
+        <label>Arborist (Agriculture/Forestry/Fishing)</label>
+    </customValue>
+    <customValue>
+        <fullName>AG3</fullName>
+        <default>false</default>
+        <label>Architect (Engineer/Architect/Science/Math)</label>
+    </customValue>
+    <customValue>
+        <fullName>AB3</fullName>
+        <default>false</default>
+        <label>Artist/Animator (Art/Design/Media)</label>
+    </customValue>
+    <customValue>
+        <fullName>AN1</fullName>
+        <default>false</default>
+        <label>Assistant-Medic/Dent/Vet (Medical/Social Services/Religion)</label>
+    </customValue>
+    <customValue>
+        <fullName>AS3</fullName>
+        <default>false</default>
+        <label>Athlete (Sports/Recreation)</label>
+    </customValue>
+    <customValue>
+        <fullName>AJ3</fullName>
+        <default>false</default>
+        <label>Attorney (Government/Military)</label>
+    </customValue>
+    <customValue>
+        <fullName>AL6</fullName>
+        <default>false</default>
+        <label>Attorney (Insurance)</label>
+    </customValue>
+    <customValue>
+        <fullName>AM2</fullName>
+        <default>false</default>
+        <label>Attorney (Legal/Law Enforcement/Security)</label>
+    </customValue>
+    <customValue>
+        <fullName>AF1</fullName>
+        <default>false</default>
+        <label>Audio-Visual Tech (Education/Library)</label>
+    </customValue>
+    <customValue>
+        <fullName>AB4</fullName>
+        <default>false</default>
+        <label>Author/Writer (Art/Design/Media)</label>
+    </customValue>
+    <customValue>
+        <fullName>AM3</fullName>
+        <default>false</default>
+        <label>Bailiff (Legal/Law Enforcement/Security)</label>
+    </customValue>
+    <customValue>
+        <fullName>AH0</fullName>
+        <default>false</default>
+        <label>Baker (Food Service/Hotel Services)</label>
+    </customValue>
+    <customValue>
+        <fullName>AH1</fullName>
+        <default>false</default>
+        <label>Bartender (Food Service/Hotel Services)</label>
+    </customValue>
+    <customValue>
+        <fullName>AT3</fullName>
+        <default>false</default>
+        <label>Bellhop/Porter (Travel/Transportation/Storage)</label>
+    </customValue>
+    <customValue>
+        <fullName>AH2</fullName>
+        <default>false</default>
+        <label>Bellhop (Food Service/Hotel Services)</label>
+    </customValue>
+    <customValue>
+        <fullName>AE1</fullName>
+        <default>false</default>
+        <label>Boiler Operator/Maker (Construction/Energy/Mining)</label>
+    </customValue>
+    <customValue>
+        <fullName>AC4</fullName>
+        <default>false</default>
+        <label>Bookkeeper (Banking/Finance/Real Estate)</label>
+    </customValue>
+    <customValue>
+        <fullName>AC6</fullName>
+        <default>false</default>
+        <label>Branch Manager (Banking/Finance/Real Estate)</label>
+    </customValue>
+    <customValue>
+        <fullName>AE2</fullName>
+        <default>false</default>
+        <label>Bricklayer/Mason (Construction/Energy/Mining)</label>
     </customValue>
     <customValue>
         <fullName>AC5</fullName>
@@ -141,184 +281,84 @@
         <label>Broker (Banking/Finance/Real Estate)</label>
     </customValue>
     <customValue>
+        <fullName>AR0</fullName>
+        <default>false</default>
+        <label>Building Maintenance Engineer (Repair/Maintenance/Grounds)</label>
+    </customValue>
+    <customValue>
+        <fullName>AH3</fullName>
+        <default>false</default>
+        <label>Bus Person (Food Service/Hotel Services)</label>
+    </customValue>
+    <customValue>
+        <fullName>AD2</fullName>
+        <default>false</default>
+        <label>Buyer (Business/Sales/Office)</label>
+    </customValue>
+    <customValue>
+        <fullName>AS4</fullName>
+        <default>false</default>
+        <label>Camp Counselor/Lead (Sports/Recreation)</label>
+    </customValue>
+    <customValue>
         <fullName>AP0</fullName>
         <default>false</default>
         <label>Caregiver (Personal Care/Service)</label>
     </customValue>
     <customValue>
-        <fullName>AS5</fullName>
+        <fullName>AE3</fullName>
         <default>false</default>
-        <label>Clerk (Sports/Recreation)</label>
+        <label>Carpenter (Construction/Energy/Mining)</label>
     </customValue>
     <customValue>
-        <fullName>AS6</fullName>
+        <fullName>AE4</fullName>
         <default>false</default>
-        <label>Coach (Sports/Recreation)</label>
+        <label>Carpet Installer (Construction/Energy/Mining)</label>
     </customValue>
     <customValue>
-        <fullName>ALA</fullName>
+        <fullName>AD3</fullName>
         <default>false</default>
-        <label>Customer Service Representative (Insurance)</label>
+        <label>Cashier/Checker (Business/Sales/Office)</label>
     </customValue>
     <customValue>
-        <fullName>AK2</fullName>
+        <fullName>AH4</fullName>
         <default>false</default>
-        <label>Clerk (Information Technology)</label>
+        <label>Caterer (Food Service/Hotel Services)</label>
     </customValue>
     <customValue>
-        <fullName>AHB</fullName>
+        <fullName>AH5</fullName>
         <default>false</default>
-        <label>Desk Clerk (Food Service/Hotel Services)</label>
+        <label>Chef (Food Service/Hotel Services)</label>
     </customValue>
     <customValue>
-        <fullName>AN6</fullName>
+        <fullName>AG4</fullName>
         <default>false</default>
-        <label>Dental Hygienist (Medical/Social Services/Religion)</label>
+        <label>Chemist (Engineer/Architect/Science/Math)</label>
     </customValue>
     <customValue>
-        <fullName>AF4</fullName>
+        <fullName>AJ4</fullName>
         <default>false</default>
-        <label>Counselor (Education/Library)</label>
-    </customValue>
-    <customValue>
-        <fullName>AG7</fullName>
-        <default>false</default>
-        <label>Drafter (Engineer/Architect/Science/Math)</label>
-    </customValue>
-    <customValue>
-        <fullName>AG8</fullName>
-        <default>false</default>
-        <label>Engineer (Engineer/Architect/Science/Math)</label>
-    </customValue>
-    <customValue>
-        <fullName>AEA</fullName>
-        <default>false</default>
-        <label>Electrician/Linesman (Construction/Energy/Mining)</label>
-    </customValue>
-    <customValue>
-        <fullName>AA3</fullName>
-        <default>false</default>
-        <label>Equipment Operator (Agriculture/Forestry/Fishing)</label>
-    </customValue>
-    <customValue>
-        <fullName>AN9</fullName>
-        <default>false</default>
-        <label>Doctor (Medical/Social Services/Religion)</label>
-    </customValue>
-    <customValue>
-        <fullName>AM8</fullName>
-        <default>false</default>
-        <label>Examiner (Legal/Law Enforcement/Security)</label>
-    </customValue>
-    <customValue>
-        <fullName>AT7</fullName>
-        <default>false</default>
-        <label>Driver-Bus/Streetcar (Travel/Transportation/Storage)</label>
-    </customValue>
-    <customValue>
-        <fullName>AQZ</fullName>
-        <default>false</default>
-        <label>Other (Production/Manufacturing)</label>
-    </customValue>
-    <customValue>
-        <fullName>ABZ</fullName>
-        <default>false</default>
-        <label>Other (Art/Design/Media)</label>
-    </customValue>
-    <customValue>
-        <fullName>AAZ</fullName>
-        <default>false</default>
-        <label>Other (Agriculture/Forestry/Fishing)</label>
-    </customValue>
-    <customValue>
-        <fullName>AHZ</fullName>
-        <default>false</default>
-        <label>Other (Food Service/Hotel Services)</label>
-    </customValue>
-    <customValue>
-        <fullName>AFZ</fullName>
-        <default>false</default>
-        <label>Other (Education/Library)</label>
-    </customValue>
-    <customValue>
-        <fullName>AP6</fullName>
-        <default>false</default>
-        <label>Nanny (Personal Care/Service)</label>
-    </customValue>
-    <customValue>
-        <fullName>AMG</fullName>
-        <default>false</default>
-        <label>Paralegal/Law Clerk (Legal/Law Enforcement/Security)</label>
-    </customValue>
-    <customValue>
-        <fullName>AEN</fullName>
-        <default>false</default>
-        <label>Painter (Construction/Energy/Mining)</label>
-    </customValue>
-    <customValue>
-        <fullName>ATF</fullName>
-        <default>false</default>
-        <label>Parking Lot Attendant (Travel/Transportation/Storage)</label>
-    </customValue>
-    <customValue>
-        <fullName>AML</fullName>
-        <default>false</default>
-        <label>Private Investigator/Detective (Legal/Law Enforcement/Security)</label>
-    </customValue>
-    <customValue>
-        <fullName>AQA</fullName>
-        <default>false</default>
-        <label>Printer/Bookbinder (Production/Manufacturing)</label>
-    </customValue>
-    <customValue>
-        <fullName>ATG</fullName>
-        <default>false</default>
-        <label>Pilot/Captain/Engineer (Travel/Transportation/Storage)</label>
-    </customValue>
-    <customValue>
-        <fullName>AJG</fullName>
-        <default>false</default>
-        <label>Park Ranger (Government/Military)</label>
-    </customValue>
-    <customValue>
-        <fullName>ASC</fullName>
-        <default>false</default>
-        <label>Park Ranger (Sports/Recreation)</label>
-    </customValue>
-    <customValue>
-        <fullName>AJJ</fullName>
-        <default>false</default>
-        <label>Postmaster (Government/Military)</label>
-    </customValue>
-    <customValue>
-        <fullName>ABC</fullName>
-        <default>false</default>
-        <label>Musician/Singer (Art/Design/Media)</label>
-    </customValue>
-    <customValue>
-        <fullName>ACN</fullName>
-        <default>false</default>
-        <label>Receptionist/Secretary (Banking/Finance/Real Estate)</label>
-    </customValue>
-    <customValue>
-        <fullName>AP8</fullName>
-        <default>false</default>
-        <label>Receptionist/Secretary (Personal Care/Service)</label>
-    </customValue>
-    <customValue>
-        <fullName>ATJ</fullName>
-        <default>false</default>
-        <label>Receptionist/Secretary (Travel/Transportation/Storage)</label>
-    </customValue>
-    <customValue>
-        <fullName>ABH</fullName>
-        <default>false</default>
-        <label>Projectionist (Art/Design/Media)</label>
+        <label>Chief Executive (Government/Military)</label>
     </customValue>
     <customValue>
         <fullName>AF2</fullName>
         <default>false</default>
         <label>Child/Daycare Worker (Education/Library)</label>
+    </customValue>
+    <customValue>
+        <fullName>AN2</fullName>
+        <default>false</default>
+        <label>Chiropractor (Medical/Social Services/Religion)</label>
+    </customValue>
+    <customValue>
+        <fullName>AB5</fullName>
+        <default>false</default>
+        <label>Choreography/Dancer (Art/Design/Media)</label>
+    </customValue>
+    <customValue>
+        <fullName>AL7</fullName>
+        <default>false</default>
+        <label>Claims Adjuster (Insurance)</label>
     </customValue>
     <customValue>
         <fullName>AN3</fullName>
@@ -331,189 +371,14 @@
         <label>Clerk (Agriculture/Forestry/Fishing)</label>
     </customValue>
     <customValue>
-        <fullName>ALG</fullName>
+        <fullName>AB6</fullName>
         <default>false</default>
-        <label>Sales Representative (Insurance)</label>
+        <label>Clerk (Art/Design/Media)</label>
     </customValue>
     <customValue>
-        <fullName>AH7</fullName>
+        <fullName>AC7</fullName>
         <default>false</default>
-        <label>Concierge (Food Service/Hotel Services)</label>
-    </customValue>
-    <customValue>
-        <fullName>AT4</fullName>
-        <default>false</default>
-        <label>Clerk (Travel/Transportation/Storage)</label>
-    </customValue>
-    <customValue>
-        <fullName>AN5</fullName>
-        <default>false</default>
-        <label>Client Care Worker (Medical/Social Services/Religion)</label>
-    </customValue>
-    <customValue>
-        <fullName>AD5</fullName>
-        <default>false</default>
-        <label>Consultant (Business/Sales/Office)</label>
-    </customValue>
-    <customValue>
-        <fullName>AJ6</fullName>
-        <default>false</default>
-        <label>Commissioner (Government/Military)</label>
-    </customValue>
-    <customValue>
-        <fullName>AM5</fullName>
-        <default>false</default>
-        <label>Court Clerk/Reporter (Legal/Law Enforcement/Security)</label>
-    </customValue>
-    <customValue>
-        <fullName>AM4</fullName>
-        <default>false</default>
-        <label>Corrections Officer (Legal/Law Enforcement/Security)</label>
-    </customValue>
-    <customValue>
-        <fullName>AN8</fullName>
-        <default>false</default>
-        <label>Dietician (Medical/Social Services/Religion)</label>
-    </customValue>
-    <customValue>
-        <fullName>AM7</fullName>
-        <default>false</default>
-        <label>Dispatcher (Legal/Law Enforcement/Security)</label>
-    </customValue>
-    <customValue>
-        <fullName>AHC</fullName>
-        <default>false</default>
-        <label>Dishwasher (Food Service/Hotel Services)</label>
-    </customValue>
-    <customValue>
-        <fullName>AMA</fullName>
-        <default>false</default>
-        <label>Fire Chief (Legal/Law Enforcement/Security)</label>
-    </customValue>
-    <customValue>
-        <fullName>AT8</fullName>
-        <default>false</default>
-        <label>Driver-Taxi/Limo (Travel/Transportation/Storage)</label>
-    </customValue>
-    <customValue>
-        <fullName>AJD</fullName>
-        <default>false</default>
-        <label>NCO (E5-9) (Government/Military)</label>
-    </customValue>
-    <customValue>
-        <fullName>AEZ</fullName>
-        <default>false</default>
-        <label>Other (Construction/Energy/Mining)</label>
-    </customValue>
-    <customValue>
-        <fullName>ANJ</fullName>
-        <default>false</default>
-        <label>Orthodontist (Medical/Social Services/Religion)</label>
-    </customValue>
-    <customValue>
-        <fullName>AQ8</fullName>
-        <default>false</default>
-        <label>Packer (Production/Manufacturing)</label>
-    </customValue>
-    <customValue>
-        <fullName>AK9</fullName>
-        <default>false</default>
-        <label>Network Administrator (Information Technology)</label>
-    </customValue>
-    <customValue>
-        <fullName>ABE</fullName>
-        <default>false</default>
-        <label>Printer (Art/Design/Media)</label>
-    </customValue>
-    <customValue>
-        <fullName>AJF</fullName>
-        <default>false</default>
-        <label>Officer-Warrant (Government/Military)</label>
-    </customValue>
-    <customValue>
-        <fullName>ABD</fullName>
-        <default>false</default>
-        <label>Photographer (Art/Design/Media)</label>
-    </customValue>
-    <customValue>
-        <fullName>AKA</fullName>
-        <default>false</default>
-        <label>Programmer (Information Technology)</label>
-    </customValue>
-    <customValue>
-        <fullName>AQB</fullName>
-        <default>false</default>
-        <label>Quality Control (Production/Manufacturing)</label>
-    </customValue>
-    <customValue>
-        <fullName>ADZ</fullName>
-        <default>false</default>
-        <label>Other (Business/Sales/Office)</label>
-    </customValue>
-    <customValue>
-        <fullName>AMM</fullName>
-        <default>false</default>
-        <label>Process Server (Legal/Law Enforcement/Security)</label>
-    </customValue>
-    <customValue>
-        <fullName>ALF</fullName>
-        <default>false</default>
-        <label>Receptionist/Secretary (Insurance)</label>
-    </customValue>
-    <customValue>
-        <fullName>AFA</fullName>
-        <default>false</default>
-        <label>Receptionist/Secretary (Education/Library)</label>
-    </customValue>
-    <customValue>
-        <fullName>AQC</fullName>
-        <default>false</default>
-        <label>Receptionist/Secretary (Production/Manufacturing)</label>
-    </customValue>
-    <customValue>
-        <fullName>AGD</fullName>
-        <default>false</default>
-        <label>Receptionist/Secretary (Engineer/Architect/Science/Math)</label>
-    </customValue>
-    <customValue>
-        <fullName>AGE</fullName>
-        <default>false</default>
-        <label>Research Program Director (Engineer/Architect/Science/Math)</label>
-    </customValue>
-    <customValue>
-        <fullName>AKB</fullName>
-        <default>false</default>
-        <label>Project Coordinator (Information Technology)</label>
-    </customValue>
-    <customValue>
-        <fullName>AER</fullName>
-        <default>false</default>
-        <label>Roofer (Construction/Energy/Mining)</label>
-    </customValue>
-    <customValue>
-        <fullName>AE2</fullName>
-        <default>false</default>
-        <label>Bricklayer/Mason (Construction/Energy/Mining)</label>
-    </customValue>
-    <customValue>
-        <fullName>AD2</fullName>
-        <default>false</default>
-        <label>Buyer (Business/Sales/Office)</label>
-    </customValue>
-    <customValue>
-        <fullName>AN2</fullName>
-        <default>false</default>
-        <label>Chiropractor (Medical/Social Services/Religion)</label>
-    </customValue>
-    <customValue>
-        <fullName>AJ4</fullName>
-        <default>false</default>
-        <label>Chief Executive (Government/Military)</label>
-    </customValue>
-    <customValue>
-        <fullName>AL7</fullName>
-        <default>false</default>
-        <label>Claims Adjuster (Insurance)</label>
+        <label>Clerk (Banking/Finance/Real Estate)</label>
     </customValue>
     <customValue>
         <fullName>AF3</fullName>
@@ -521,14 +386,9 @@
         <label>Clerk (Education/Library)</label>
     </customValue>
     <customValue>
-        <fullName>AC6</fullName>
+        <fullName>AG5</fullName>
         <default>false</default>
-        <label>Branch Manager (Banking/Finance/Real Estate)</label>
-    </customValue>
-    <customValue>
-        <fullName>ADL</fullName>
-        <default>false</default>
-        <label>Sales-Counter/Rental (Business/Sales/Office)</label>
+        <label>Clerk (Engineer/Architect/Science/Math)</label>
     </customValue>
     <customValue>
         <fullName>AJ5</fullName>
@@ -536,34 +396,9 @@
         <label>Clerk (Government/Military)</label>
     </customValue>
     <customValue>
-        <fullName>ADM</fullName>
+        <fullName>AK2</fullName>
         <default>false</default>
-        <label>Sales-Homebased (Business/Sales/Office)</label>
-    </customValue>
-    <customValue>
-        <fullName>AS4</fullName>
-        <default>false</default>
-        <label>Camp Counselor/Lead (Sports/Recreation)</label>
-    </customValue>
-    <customValue>
-        <fullName>ADN</fullName>
-        <default>false</default>
-        <label>Sales-Manufacture Rep (Business/Sales/Office)</label>
-    </customValue>
-    <customValue>
-        <fullName>AL9</fullName>
-        <default>false</default>
-        <label>Commissioner (Insurance)</label>
-    </customValue>
-    <customValue>
-        <fullName>AH4</fullName>
-        <default>false</default>
-        <label>Caterer (Food Service/Hotel Services)</label>
-    </customValue>
-    <customValue>
-        <fullName>AE6</fullName>
-        <default>false</default>
-        <label>Construction-Project Manager (Construction/Energy/Mining)</label>
+        <label>Clerk (Information Technology)</label>
     </customValue>
     <customValue>
         <fullName>AL8</fullName>
@@ -571,24 +406,34 @@
         <label>Clerk (Insurance)</label>
     </customValue>
     <customValue>
-        <fullName>ACA</fullName>
+        <fullName>AN4</fullName>
         <default>false</default>
-        <label>Controller (Banking/Finance/Real Estate)</label>
+        <label>Clerk (Medical/Social Services/Religion)</label>
     </customValue>
     <customValue>
-        <fullName>AE5</fullName>
+        <fullName>AQ1</fullName>
         <default>false</default>
-        <label>Concrete Worker (Construction/Energy/Mining)</label>
+        <label>Clerk (Production/Manufacturing)</label>
     </customValue>
     <customValue>
-        <fullName>AH6</fullName>
+        <fullName>AS5</fullName>
         <default>false</default>
-        <label>Concessionaire (Food Service/Hotel Services)</label>
+        <label>Clerk (Sports/Recreation)</label>
     </customValue>
     <customValue>
-        <fullName>AM6</fullName>
+        <fullName>AT4</fullName>
         <default>false</default>
-        <label>Deputy Sheriff (Legal/Law Enforcement/Security)</label>
+        <label>Clerk (Travel/Transportation/Storage)</label>
+    </customValue>
+    <customValue>
+        <fullName>AD4</fullName>
+        <default>false</default>
+        <label>Clerk-Office (Business/Sales/Office)</label>
+    </customValue>
+    <customValue>
+        <fullName>AN5</fullName>
+        <default>false</default>
+        <label>Client Care Worker (Medical/Social Services/Religion)</label>
     </customValue>
     <customValue>
         <fullName>AG6</fullName>
@@ -596,39 +441,34 @@
         <label>Clinical Data Coordinator (Engineer/Architect/Science/Math)</label>
     </customValue>
     <customValue>
-        <fullName>AD6</fullName>
+        <fullName>AS6</fullName>
         <default>false</default>
-        <label>Customer Service Representative (Business/Sales/Office)</label>
+        <label>Coach (Sports/Recreation)</label>
     </customValue>
     <customValue>
-        <fullName>ACC</fullName>
+        <fullName>AC8</fullName>
         <default>false</default>
-        <label>Director/Administrator (Banking/Finance/Real Estate)</label>
+        <label>Collections (Banking/Finance/Real Estate)</label>
     </customValue>
     <customValue>
-        <fullName>ACB</fullName>
+        <fullName>AJ6</fullName>
         <default>false</default>
-        <label>CSR/Teller (Banking/Finance/Real Estate)</label>
+        <label>Commissioner (Government/Military)</label>
     </customValue>
     <customValue>
-        <fullName>AH9</fullName>
+        <fullName>AL9</fullName>
         <default>false</default>
-        <label>Cook/Worker-Fast Food (Food Service/Hotel Services)</label>
+        <label>Commissioner (Insurance)</label>
     </customValue>
     <customValue>
-        <fullName>AHA</fullName>
+        <fullName>AB7</fullName>
         <default>false</default>
-        <label>Delivery Person (Food Service/Hotel Services)</label>
+        <label>Composer/Director (Art/Design/Media)</label>
     </customValue>
     <customValue>
-        <fullName>AN7</fullName>
+        <fullName>AH6</fullName>
         <default>false</default>
-        <label>Dentist (Medical/Social Services/Religion)</label>
-    </customValue>
-    <customValue>
-        <fullName>AD7</fullName>
-        <default>false</default>
-        <label>Director/Administrator (Business/Sales/Office)</label>
+        <label>Concessionaire (Food Service/Hotel Services)</label>
     </customValue>
     <customValue>
         <fullName>AS7</fullName>
@@ -636,19 +476,159 @@
         <label>Concessionaire (Sports/Recreation)</label>
     </customValue>
     <customValue>
-        <fullName>AR2</fullName>
+        <fullName>AH7</fullName>
         <default>false</default>
-        <label>Electrician (Repair/Maintenance/Grounds)</label>
+        <label>Concierge (Food Service/Hotel Services)</label>
     </customValue>
     <customValue>
-        <fullName>AK5</fullName>
+        <fullName>AE5</fullName>
         <default>false</default>
-        <label>Engineer-Software (Information Technology)</label>
+        <label>Concrete Worker (Construction/Energy/Mining)</label>
     </customValue>
     <customValue>
-        <fullName>AT9</fullName>
+        <fullName>AE6</fullName>
         <default>false</default>
-        <label>Driver-Truck/Delivery (Travel/Transportation/Storage)</label>
+        <label>Construction-Project Manager (Construction/Energy/Mining)</label>
+    </customValue>
+    <customValue>
+        <fullName>AE7</fullName>
+        <default>false</default>
+        <label>Construction Worker (Construction/Energy/Mining)</label>
+    </customValue>
+    <customValue>
+        <fullName>AC9</fullName>
+        <default>false</default>
+        <label>Consultant (Banking/Finance/Real Estate)</label>
+    </customValue>
+    <customValue>
+        <fullName>AD5</fullName>
+        <default>false</default>
+        <label>Consultant (Business/Sales/Office)</label>
+    </customValue>
+    <customValue>
+        <fullName>AE8</fullName>
+        <default>false</default>
+        <label>Contractor (Construction/Energy/Mining)</label>
+    </customValue>
+    <customValue>
+        <fullName>ACA</fullName>
+        <default>false</default>
+        <label>Controller (Banking/Finance/Real Estate)</label>
+    </customValue>
+    <customValue>
+        <fullName>AH9</fullName>
+        <default>false</default>
+        <label>Cook/Worker-Fast Food (Food Service/Hotel Services)</label>
+    </customValue>
+    <customValue>
+        <fullName>AH8</fullName>
+        <default>false</default>
+        <label>Cook-Restaurant/Cafeteria (Food Service/Hotel Services)</label>
+    </customValue>
+    <customValue>
+        <fullName>AM4</fullName>
+        <default>false</default>
+        <label>Corrections Officer (Legal/Law Enforcement/Security)</label>
+    </customValue>
+    <customValue>
+        <fullName>AJ7</fullName>
+        <default>false</default>
+        <label>Council Member (Government/Military)</label>
+    </customValue>
+    <customValue>
+        <fullName>AF4</fullName>
+        <default>false</default>
+        <label>Counselor (Education/Library)</label>
+    </customValue>
+    <customValue>
+        <fullName>AM5</fullName>
+        <default>false</default>
+        <label>Court Clerk/Reporter (Legal/Law Enforcement/Security)</label>
+    </customValue>
+    <customValue>
+        <fullName>AT5</fullName>
+        <default>false</default>
+        <label>Crane Loader/Operator (Travel/Transportation/Storage)</label>
+    </customValue>
+    <customValue>
+        <fullName>AE9</fullName>
+        <default>false</default>
+        <label>Crane Operator (Construction/Energy/Mining)</label>
+    </customValue>
+    <customValue>
+        <fullName>ACB</fullName>
+        <default>false</default>
+        <label>CSR/Teller (Banking/Finance/Real Estate)</label>
+    </customValue>
+    <customValue>
+        <fullName>AB8</fullName>
+        <default>false</default>
+        <label>Curator (Art/Design/Media)</label>
+    </customValue>
+    <customValue>
+        <fullName>AR1</fullName>
+        <default>false</default>
+        <label>Custodian/Janitor (Repair/Maintenance/Grounds)</label>
+    </customValue>
+    <customValue>
+        <fullName>AD6</fullName>
+        <default>false</default>
+        <label>Customer Service Representative (Business/Sales/Office)</label>
+    </customValue>
+    <customValue>
+        <fullName>ALA</fullName>
+        <default>false</default>
+        <label>Customer Service Representative (Insurance)</label>
+    </customValue>
+    <customValue>
+        <fullName>AHA</fullName>
+        <default>false</default>
+        <label>Delivery Person (Food Service/Hotel Services)</label>
+    </customValue>
+    <customValue>
+        <fullName>AN6</fullName>
+        <default>false</default>
+        <label>Dental Hygienist (Medical/Social Services/Religion)</label>
+    </customValue>
+    <customValue>
+        <fullName>AN7</fullName>
+        <default>false</default>
+        <label>Dentist (Medical/Social Services/Religion)</label>
+    </customValue>
+    <customValue>
+        <fullName>AM6</fullName>
+        <default>false</default>
+        <label>Deputy Sheriff (Legal/Law Enforcement/Security)</label>
+    </customValue>
+    <customValue>
+        <fullName>AB9</fullName>
+        <default>false</default>
+        <label>Designer (Art/Design/Media)</label>
+    </customValue>
+    <customValue>
+        <fullName>AHB</fullName>
+        <default>false</default>
+        <label>Desk Clerk (Food Service/Hotel Services)</label>
+    </customValue>
+    <customValue>
+        <fullName>AN8</fullName>
+        <default>false</default>
+        <label>Dietician (Medical/Social Services/Religion)</label>
+    </customValue>
+    <customValue>
+        <fullName>ACC</fullName>
+        <default>false</default>
+        <label>Director/Administrator (Banking/Finance/Real Estate)</label>
+    </customValue>
+    <customValue>
+        <fullName>AD7</fullName>
+        <default>false</default>
+        <label>Director/Administrator (Business/Sales/Office)</label>
+    </customValue>
+    <customValue>
+        <fullName>AJ8</fullName>
+        <default>false</default>
+        <label>Director/Administrator (Government/Military)</label>
     </customValue>
     <customValue>
         <fullName>AK3</fullName>
@@ -661,249 +641,19 @@
         <label>Director/Administrator (Insurance)</label>
     </customValue>
     <customValue>
-        <fullName>AQ2</fullName>
-        <default>false</default>
-        <label>Factory Worker (Production/Manufacturing)</label>
-    </customValue>
-    <customValue>
-        <fullName>AA5</fullName>
-        <default>false</default>
-        <label>Farm/Ranch Worker (Agriculture/Forestry/Fishing)</label>
-    </customValue>
-    <customValue>
-        <fullName>AD8</fullName>
-        <default>false</default>
-        <label>Executive (Business/Sales/Office)</label>
-    </customValue>
-    <customValue>
-        <fullName>ANF</fullName>
-        <default>false</default>
-        <label>Nurse-RN (Medical/Social Services/Religion)</label>
-    </customValue>
-    <customValue>
-        <fullName>AND</fullName>
-        <default>false</default>
-        <label>Nurse-C.N.A. (Medical/Social Services/Religion)</label>
-    </customValue>
-    <customValue>
-        <fullName>ATZ</fullName>
-        <default>false</default>
-        <label>Other (Travel/Transportation/Storage)</label>
-    </customValue>
-    <customValue>
-        <fullName>ASZ</fullName>
-        <default>false</default>
-        <label>Other (Sports/Recreation)</label>
-    </customValue>
-    <customValue>
-        <fullName>AJZ</fullName>
-        <default>false</default>
-        <label>Other (Government/Military)</label>
-    </customValue>
-    <customValue>
-        <fullName>AEM</fullName>
-        <default>false</default>
-        <label>Oil/Gas Driller/Rig Operator (Construction/Energy/Mining)</label>
-    </customValue>
-    <customValue>
-        <fullName>AKZ</fullName>
-        <default>false</default>
-        <label>Other (Information Technology)</label>
-    </customValue>
-    <customValue>
-        <fullName>AEP</fullName>
-        <default>false</default>
-        <label>Plaster/Drywall/Stucco (Construction/Energy/Mining)</label>
-    </customValue>
-    <customValue>
-        <fullName>AP7</fullName>
-        <default>false</default>
-        <label>Pet Services (Personal Care/Service)</label>
-    </customValue>
-    <customValue>
-        <fullName>AMJ</fullName>
-        <default>false</default>
-        <label>Police Detective/Investigator (Legal/Law Enforcement/Security)</label>
-    </customValue>
-    <customValue>
-        <fullName>AF8</fullName>
-        <default>false</default>
-        <label>Principal (Education/Library)</label>
-    </customValue>
-    <customValue>
-        <fullName>ANL</fullName>
-        <default>false</default>
-        <label>Pharmacist (Medical/Social Services/Religion)</label>
-    </customValue>
-    <customValue>
-        <fullName>AEQ</fullName>
-        <default>false</default>
-        <label>Plumber (Construction/Energy/Mining)</label>
-    </customValue>
-    <customValue>
-        <fullName>AJE</fullName>
-        <default>false</default>
-        <label>Officer-Commissioned (Government/Military)</label>
-    </customValue>
-    <customValue>
-        <fullName>ANH</fullName>
-        <default>false</default>
-        <label>Optometrist (Medical/Social Services/Religion)</label>
-    </customValue>
-    <customValue>
-        <fullName>AQ9</fullName>
-        <default>false</default>
-        <label>Plant Manager (Production/Manufacturing)</label>
-    </customValue>
-    <customValue>
-        <fullName>APZ</fullName>
-        <default>false</default>
-        <label>Other (Personal Care/Service)</label>
-    </customValue>
-    <customValue>
-        <fullName>ANK</fullName>
-        <default>false</default>
-        <label>Paramedic/E.M. Technician (Medical/Social Services/Religion)</label>
-    </customValue>
-    <customValue>
-        <fullName>ANM</fullName>
-        <default>false</default>
-        <label>Physical Therapist (Medical/Social Services/Religion)</label>
-    </customValue>
-    <customValue>
-        <fullName>AMZ</fullName>
-        <default>false</default>
-        <label>Other (Legal/Law Enforcement/Security)</label>
-    </customValue>
-    <customValue>
-        <fullName>ABG</fullName>
-        <default>false</default>
-        <label>Production Crew (Art/Design/Media)</label>
-    </customValue>
-    <customValue>
-        <fullName>AKC</fullName>
-        <default>false</default>
-        <label>Receptionist/Secretary (Information Technology)</label>
-    </customValue>
-    <customValue>
-        <fullName>AGF</fullName>
-        <default>false</default>
-        <label>Researcher (Engineer/Architect/Science/Math)</label>
-    </customValue>
-    <customValue>
-        <fullName>020</fullName>
-        <default>false</default>
-        <label>Retired(full-time)</label>
-    </customValue>
-    <customValue>
-        <fullName>ANP</fullName>
-        <default>false</default>
-        <label>Receptionist/Secretary (Medical/Social Services/Religion)</label>
-    </customValue>
-    <customValue>
-        <fullName>ADK</fullName>
-        <default>false</default>
-        <label>Receptionist/Secretary (Business/Sales/Office)</label>
-    </customValue>
-    <customValue>
-        <fullName>AE4</fullName>
-        <default>false</default>
-        <label>Carpet Installer (Construction/Energy/Mining)</label>
-    </customValue>
-    <customValue>
-        <fullName>AAD</fullName>
-        <default>false</default>
-        <label>Ranger (Agriculture/Forestry/Fishing)</label>
-    </customValue>
-    <customValue>
-        <fullName>AD3</fullName>
-        <default>false</default>
-        <label>Cashier/Checker (Business/Sales/Office)</label>
-    </customValue>
-    <customValue>
-        <fullName>AB6</fullName>
-        <default>false</default>
-        <label>Clerk (Art/Design/Media)</label>
-    </customValue>
-    <customValue>
-        <fullName>ASD</fullName>
-        <default>false</default>
-        <label>Receptionist/Secretary (Sports/Recreation)</label>
-    </customValue>
-    <customValue>
-        <fullName>AJH</fullName>
-        <default>false</default>
-        <label>Planner (Government/Military)</label>
-    </customValue>
-    <customValue>
-        <fullName>ACP</fullName>
-        <default>false</default>
-        <label>Sales Agent/Representative (Banking/Finance/Real Estate)</label>
-    </customValue>
-    <customValue>
-        <fullName>ADP</fullName>
-        <default>false</default>
-        <label>Sales-Retail/Wholesale (Business/Sales/Office)</label>
-    </customValue>
-    <customValue>
-        <fullName>AC8</fullName>
-        <default>false</default>
-        <label>Collections (Banking/Finance/Real Estate)</label>
-    </customValue>
-    <customValue>
-        <fullName>ANG</fullName>
-        <default>false</default>
-        <label>Nurse Practioner (Medical/Social Services/Religion)</label>
-    </customValue>
-    <customValue>
-        <fullName>AE8</fullName>
-        <default>false</default>
-        <label>Contractor (Construction/Energy/Mining)</label>
-    </customValue>
-    <customValue>
-        <fullName>AQ1</fullName>
-        <default>false</default>
-        <label>Clerk (Production/Manufacturing)</label>
-    </customValue>
-    <customValue>
-        <fullName>AB8</fullName>
-        <default>false</default>
-        <label>Curator (Art/Design/Media)</label>
-    </customValue>
-    <customValue>
-        <fullName>AC7</fullName>
-        <default>false</default>
-        <label>Clerk (Banking/Finance/Real Estate)</label>
-    </customValue>
-    <customValue>
-        <fullName>AB7</fullName>
-        <default>false</default>
-        <label>Composer/Director (Art/Design/Media)</label>
-    </customValue>
-    <customValue>
-        <fullName>AD4</fullName>
-        <default>false</default>
-        <label>Clerk-Office (Business/Sales/Office)</label>
-    </customValue>
-    <customValue>
-        <fullName>AE7</fullName>
-        <default>false</default>
-        <label>Construction Worker (Construction/Energy/Mining)</label>
-    </customValue>
-    <customValue>
         <fullName>AS8</fullName>
         <default>false</default>
         <label>Director Program (Sports/Recreation)</label>
     </customValue>
     <customValue>
-        <fullName>AR1</fullName>
+        <fullName>AHC</fullName>
         <default>false</default>
-        <label>Custodian/Janitor (Repair/Maintenance/Grounds)</label>
+        <label>Dishwasher (Food Service/Hotel Services)</label>
     </customValue>
     <customValue>
-        <fullName>AB9</fullName>
+        <fullName>AM7</fullName>
         <default>false</default>
-        <label>Designer (Art/Design/Media)</label>
+        <label>Dispatcher (Legal/Law Enforcement/Security)</label>
     </customValue>
     <customValue>
         <fullName>AT6</fullName>
@@ -911,24 +661,34 @@
         <label>Dispatcher (Travel/Transportation/Storage)</label>
     </customValue>
     <customValue>
+        <fullName>AN9</fullName>
+        <default>false</default>
+        <label>Doctor (Medical/Social Services/Religion)</label>
+    </customValue>
+    <customValue>
+        <fullName>AG7</fullName>
+        <default>false</default>
+        <label>Drafter (Engineer/Architect/Science/Math)</label>
+    </customValue>
+    <customValue>
+        <fullName>AT7</fullName>
+        <default>false</default>
+        <label>Driver-Bus/Streetcar (Travel/Transportation/Storage)</label>
+    </customValue>
+    <customValue>
+        <fullName>AT8</fullName>
+        <default>false</default>
+        <label>Driver-Taxi/Limo (Travel/Transportation/Storage)</label>
+    </customValue>
+    <customValue>
+        <fullName>AT9</fullName>
+        <default>false</default>
+        <label>Driver-Truck/Delivery (Travel/Transportation/Storage)</label>
+    </customValue>
+    <customValue>
         <fullName>AP1</fullName>
         <default>false</default>
         <label>Dry Cleaner/Laundry (Personal Care/Service)</label>
-    </customValue>
-    <customValue>
-        <fullName>AC9</fullName>
-        <default>false</default>
-        <label>Consultant (Banking/Finance/Real Estate)</label>
-    </customValue>
-    <customValue>
-        <fullName>AH8</fullName>
-        <default>false</default>
-        <label>Cook-Restaurant/Cafeteria (Food Service/Hotel Services)</label>
-    </customValue>
-    <customValue>
-        <fullName>AT5</fullName>
-        <default>false</default>
-        <label>Crane Loader/Operator (Travel/Transportation/Storage)</label>
     </customValue>
     <customValue>
         <fullName>ABA</fullName>
@@ -936,44 +696,14 @@
         <label>Editor (Art/Design/Media)</label>
     </customValue>
     <customValue>
-        <fullName>AEC</fullName>
+        <fullName>AEA</fullName>
         <default>false</default>
-        <label>Equipment Operator (Construction/Energy/Mining)</label>
+        <label>Electrician/Linesman (Construction/Energy/Mining)</label>
     </customValue>
     <customValue>
-        <fullName>AJ7</fullName>
+        <fullName>AR2</fullName>
         <default>false</default>
-        <label>Council Member (Government/Military)</label>
-    </customValue>
-    <customValue>
-        <fullName>AJ9</fullName>
-        <default>false</default>
-        <label>Enlisted Military Personnel(E1-E4) (Government/Military)</label>
-    </customValue>
-    <customValue>
-        <fullName>AJ8</fullName>
-        <default>false</default>
-        <label>Director/Administrator (Government/Military)</label>
-    </customValue>
-    <customValue>
-        <fullName>ACE</fullName>
-        <default>false</default>
-        <label>Financial Advisor (Banking/Finance/Real Estate)</label>
-    </customValue>
-    <customValue>
-        <fullName>AMB</fullName>
-        <default>false</default>
-        <label>Fire Fighter/Supervisor (Legal/Law Enforcement/Security)</label>
-    </customValue>
-    <customValue>
-        <fullName>ATA</fullName>
-        <default>false</default>
-        <label>Flight Attendant (Travel/Transportation/Storage)</label>
-    </customValue>
-    <customValue>
-        <fullName>AS9</fullName>
-        <default>false</default>
-        <label>Event Manager/Promoter (Sports/Recreation)</label>
+        <label>Electrician (Repair/Maintenance/Grounds)</label>
     </customValue>
     <customValue>
         <fullName>AEB</fullName>
@@ -981,224 +711,9 @@
         <label>Elevator Technician/Installer (Construction/Energy/Mining)</label>
     </customValue>
     <customValue>
-        <fullName>AR3</fullName>
+        <fullName>AG8</fullName>
         <default>false</default>
-        <label>Field Service Technician (Repair/Maintenance/Grounds)</label>
-    </customValue>
-    <customValue>
-        <fullName>AP2</fullName>
-        <default>false</default>
-        <label>Hair Stylist/Barber (Personal Care/Service)</label>
-    </customValue>
-    <customValue>
-        <fullName>AR4</fullName>
-        <default>false</default>
-        <label>Handyman (Repair/Maintenance/Grounds)</label>
-    </customValue>
-    <customValue>
-        <fullName>AHF</fullName>
-        <default>false</default>
-        <label>Housekeeper/Maid (Food Service/Hotel Services)</label>
-    </customValue>
-    <customValue>
-        <fullName>ACG</fullName>
-        <default>false</default>
-        <label>Investor (Banking/Finance/Real Estate)</label>
-    </customValue>
-    <customValue>
-        <fullName>AG9</fullName>
-        <default>false</default>
-        <label>Lab Assistant (Engineer/Architect/Science/Math)</label>
-    </customValue>
-    <customValue>
-        <fullName>ANB</fullName>
-        <default>false</default>
-        <label>Lab Assistant (Medical/Social Services/Religion)</label>
-    </customValue>
-    <customValue>
-        <fullName>AME</fullName>
-        <default>false</default>
-        <label>Judge/Hearing Officer (Legal/Law Enforcement/Security)</label>
-    </customValue>
-    <customValue>
-        <fullName>ASF</fullName>
-        <default>false</default>
-        <label>Sports Broadcast/Journalist (Sports/Recreation)</label>
-    </customValue>
-    <customValue>
-        <fullName>ANR</fullName>
-        <default>false</default>
-        <label>Support Services (Medical/Social Services/Religion)</label>
-    </customValue>
-    <customValue>
-        <fullName>AA8</fullName>
-        <default>false</default>
-        <label>Laborer/Worker (Agriculture/Forestry/Fishing)</label>
-    </customValue>
-    <customValue>
-        <fullName>AHJ</fullName>
-        <default>false</default>
-        <label>Waiter/Waitress (Food Service/Hotel Services)</label>
-    </customValue>
-    <customValue>
-        <fullName>AGK</fullName>
-        <default>false</default>
-        <label>Technician (Engineer/Architect/Science/Math)</label>
-    </customValue>
-    <customValue>
-        <fullName>AHH</fullName>
-        <default>false</default>
-        <label>Valet (Food Service/Hotel Services)</label>
-    </customValue>
-    <customValue>
-        <fullName>AHK</fullName>
-        <default>false</default>
-        <label>Wine Steward (Food Service/Hotel Services)</label>
-    </customValue>
-    <customValue>
-        <fullName>AES</fullName>
-        <default>false</default>
-        <label>Utility Worker (Construction/Energy/Mining)</label>
-    </customValue>
-    <customValue>
-        <fullName>AKF</fullName>
-        <default>false</default>
-        <label>Technical Writer (Information Technology)</label>
-    </customValue>
-    <customValue>
-        <fullName>ATP</fullName>
-        <default>false</default>
-        <label>Travel Agent (Travel/Transportation/Storage)</label>
-    </customValue>
-    <customValue>
-        <fullName>AF0</fullName>
-        <default>false</default>
-        <label>Administrative Assistant (Education/Library)</label>
-    </customValue>
-    <customValue>
-        <fullName>AT0</fullName>
-        <default>false</default>
-        <label>Administrative Assistant (Travel/Transportation/Storage)</label>
-    </customValue>
-    <customValue>
-        <fullName>AM0</fullName>
-        <default>false</default>
-        <label>Airport Security Officer (Legal/Law Enforcement/Security)</label>
-    </customValue>
-    <customValue>
-        <fullName>AS2</fullName>
-        <default>false</default>
-        <label>Agent (Sports/Recreation)</label>
-    </customValue>
-    <customValue>
-        <fullName>AG2</fullName>
-        <default>false</default>
-        <label>Analyst (Engineer/Architect/Science/Math)</label>
-    </customValue>
-    <customValue>
-        <fullName>AC0</fullName>
-        <default>false</default>
-        <label>Accountant/Auditor (Banking/Finance/Real Estate)</label>
-    </customValue>
-    <customValue>
-        <fullName>AK0</fullName>
-        <default>false</default>
-        <label>Administrative Assistant (Information Technology)</label>
-    </customValue>
-    <customValue>
-        <fullName>AM1</fullName>
-        <default>false</default>
-        <label>Animal Control Officer (Legal/Law Enforcement/Security)</label>
-    </customValue>
-    <customValue>
-        <fullName>AL5</fullName>
-        <default>false</default>
-        <label>Analyst (Insurance)</label>
-    </customValue>
-    <customValue>
-        <fullName>AB2</fullName>
-        <default>false</default>
-        <label>Announcer/Broadcaster (Art/Design/Media)</label>
-    </customValue>
-    <customValue>
-        <fullName>AG3</fullName>
-        <default>false</default>
-        <label>Architect (Engineer/Architect/Science/Math)</label>
-    </customValue>
-    <customValue>
-        <fullName>AB4</fullName>
-        <default>false</default>
-        <label>Author/Writer (Art/Design/Media)</label>
-    </customValue>
-    <customValue>
-        <fullName>ADG</fullName>
-        <default>false</default>
-        <label>Manager/Supervisor-Office (Business/Sales/Office)</label>
-    </customValue>
-    <customValue>
-        <fullName>AHG</fullName>
-        <default>false</default>
-        <label>Manager (Food Service/Hotel Services)</label>
-    </customValue>
-    <customValue>
-        <fullName>ADC</fullName>
-        <default>false</default>
-        <label>Manager-Finance/Insurance (Business/Sales/Office)</label>
-    </customValue>
-    <customValue>
-        <fullName>ADF</fullName>
-        <default>false</default>
-        <label>Manager-Marketing/Sales (Business/Sales/Office)</label>
-    </customValue>
-    <customValue>
-        <fullName>AM2</fullName>
-        <default>false</default>
-        <label>Attorney (Legal/Law Enforcement/Security)</label>
-    </customValue>
-    <customValue>
-        <fullName>AAA</fullName>
-        <default>false</default>
-        <label>Landscaping/Nursery Worker (Agriculture/Forestry/Fishing)</label>
-    </customValue>
-    <customValue>
-        <fullName>ADD</fullName>
-        <default>false</default>
-        <label>Manager-General Operations (Business/Sales/Office)</label>
-    </customValue>
-    <customValue>
-        <fullName>ATD</fullName>
-        <default>false</default>
-        <label>Manager-Warehouse/District (Travel/Transportation/Storage)</label>
-    </customValue>
-    <customValue>
-        <fullName>AAC</fullName>
-        <default>false</default>
-        <label>Mill Worker (Agriculture/Forestry/Fishing)</label>
-    </customValue>
-    <customValue>
-        <fullName>AK8</fullName>
-        <default>false</default>
-        <label>Manager-Systems (Information Technology)</label>
-    </customValue>
-    <customValue>
-        <fullName>AJB</fullName>
-        <default>false</default>
-        <label>Mayor/City Manager (Government/Military)</label>
-    </customValue>
-    <customValue>
-        <fullName>AN4</fullName>
-        <default>false</default>
-        <label>Clerk (Medical/Social Services/Religion)</label>
-    </customValue>
-    <customValue>
-        <fullName>AK7</fullName>
-        <default>false</default>
-        <label>Executive (Information Technology)</label>
-    </customValue>
-    <customValue>
-        <fullName>AQ4</fullName>
-        <default>false</default>
-        <label>Furniture Finisher (Production/Manufacturing)</label>
+        <label>Engineer (Engineer/Architect/Science/Math)</label>
     </customValue>
     <customValue>
         <fullName>AK4</fullName>
@@ -1206,314 +721,9 @@
         <label>Engineer-Hardware (Information Technology)</label>
     </customValue>
     <customValue>
-        <fullName>AMC</fullName>
+        <fullName>AK5</fullName>
         <default>false</default>
-        <label>Gaming Officer/Investigator (Legal/Law Enforcement/Security)</label>
-    </customValue>
-    <customValue>
-        <fullName>AD9</fullName>
-        <default>false</default>
-        <label>H.R. Representative (Business/Sales/Office)</label>
-    </customValue>
-    <customValue>
-        <fullName>AR6</fullName>
-        <default>false</default>
-        <label>Housekeeper/Maid (Repair/Maintenance/Grounds)</label>
-    </customValue>
-    <customValue>
-        <fullName>AEF</fullName>
-        <default>false</default>
-        <label>Handyman (Construction/Energy/Mining)</label>
-    </customValue>
-    <customValue>
-        <fullName>AGG</fullName>
-        <default>false</default>
-        <label>Scientist (Engineer/Architect/Science/Math)</label>
-    </customValue>
-    <customValue>
-        <fullName>AMP</fullName>
-        <default>false</default>
-        <label>Sheriff (Legal/Law Enforcement/Security)</label>
-    </customValue>
-    <customValue>
-        <fullName>AFB</fullName>
-        <default>false</default>
-        <label>Superintendent (Education/Library)</label>
-    </customValue>
-    <customValue>
-        <fullName>AKD</fullName>
-        <default>false</default>
-        <label>Support Technician (Information Technology)</label>
-    </customValue>
-    <customValue>
-        <fullName>ASE</fullName>
-        <default>false</default>
-        <label>Sales-Ticket/Membership (Sports/Recreation)</label>
-    </customValue>
-    <customValue>
-        <fullName>AAE</fullName>
-        <default>false</default>
-        <label>Supervisor (Agriculture/Forestry/Fishing)</label>
-    </customValue>
-    <customValue>
-        <fullName>AR7</fullName>
-        <default>false</default>
-        <label>Landscape/Grounds Maintenance (Repair/Maintenance/Grounds)</label>
-    </customValue>
-    <customValue>
-        <fullName>ANQ</fullName>
-        <default>false</default>
-        <label>Social Worker (Medical/Social Services/Religion)</label>
-    </customValue>
-    <customValue>
-        <fullName>040</fullName>
-        <default>false</default>
-        <label>Student(full-time)</label>
-    </customValue>
-    <customValue>
-        <fullName>AFC</fullName>
-        <default>false</default>
-        <label>Teacher College (Education/Library)</label>
-    </customValue>
-    <customValue>
-        <fullName>ACR</fullName>
-        <default>false</default>
-        <label>Underwriter (Banking/Finance/Real Estate)</label>
-    </customValue>
-    <customValue>
-        <fullName>AD0</fullName>
-        <default>false</default>
-        <label>Account Executive (Business/Sales/Office)</label>
-    </customValue>
-    <customValue>
-        <fullName>ALH</fullName>
-        <default>false</default>
-        <label>Underwriter (Insurance)</label>
-    </customValue>
-    <customValue>
-        <fullName>AFF</fullName>
-        <default>false</default>
-        <label>Tutor (Education/Library)</label>
-    </customValue>
-    <customValue>
-        <fullName>AKG</fullName>
-        <default>false</default>
-        <label>Web Developer (Information Technology)</label>
-    </customValue>
-    <customValue>
-        <fullName>AG1</fullName>
-        <default>false</default>
-        <label>Administrative Assistant (Engineer/Architect/Science/Math)</label>
-    </customValue>
-    <customValue>
-        <fullName>AJ0</fullName>
-        <default>false</default>
-        <label>Accountant/Auditor (Government/Military)</label>
-    </customValue>
-    <customValue>
-        <fullName>AL1</fullName>
-        <default>false</default>
-        <label>Actuary (Insurance)</label>
-    </customValue>
-    <customValue>
-        <fullName>AL2</fullName>
-        <default>false</default>
-        <label>Actuarial Clerk (Insurance)</label>
-    </customValue>
-    <customValue>
-        <fullName>AL3</fullName>
-        <default>false</default>
-        <label>Administrative Assistant (Insurance)</label>
-    </customValue>
-    <customValue>
-        <fullName>AL6</fullName>
-        <default>false</default>
-        <label>Attorney (Insurance)</label>
-    </customValue>
-    <customValue>
-        <fullName>AJ3</fullName>
-        <default>false</default>
-        <label>Attorney (Government/Military)</label>
-    </customValue>
-    <customValue>
-        <fullName>AE1</fullName>
-        <default>false</default>
-        <label>Boiler Operator/Maker (Construction/Energy/Mining)</label>
-    </customValue>
-    <customValue>
-        <fullName>AS1</fullName>
-        <default>false</default>
-        <label>Administrative Assistant (Sports/Recreation)</label>
-    </customValue>
-    <customValue>
-        <fullName>AAB</fullName>
-        <default>false</default>
-        <label>Logger (Agriculture/Forestry/Fishing)</label>
-    </customValue>
-    <customValue>
-        <fullName>AH0</fullName>
-        <default>false</default>
-        <label>Baker (Food Service/Hotel Services)</label>
-    </customValue>
-    <customValue>
-        <fullName>AQ7</fullName>
-        <default>false</default>
-        <label>Machine Operator (Production/Manufacturing)</label>
-    </customValue>
-    <customValue>
-        <fullName>ASA</fullName>
-        <default>false</default>
-        <label>Life Guard (Sports/Recreation)</label>
-    </customValue>
-    <customValue>
-        <fullName>AB3</fullName>
-        <default>false</default>
-        <label>Artist/Animator (Art/Design/Media)</label>
-    </customValue>
-    <customValue>
-        <fullName>ATC</fullName>
-        <default>false</default>
-        <label>Longshoreman (Travel/Transportation/Storage)</label>
-    </customValue>
-    <customValue>
-        <fullName>ACH</fullName>
-        <default>false</default>
-        <label>Loan/Escrow Processor (Banking/Finance/Real Estate)</label>
-    </customValue>
-    <customValue>
-        <fullName>ASB</fullName>
-        <default>false</default>
-        <label>Manager-Fitness Club (Sports/Recreation)</label>
-    </customValue>
-    <customValue>
-        <fullName>AMF</fullName>
-        <default>false</default>
-        <label>Legal Assistant/Secretary (Legal/Law Enforcement/Security)</label>
-    </customValue>
-    <customValue>
-        <fullName>AGB</fullName>
-        <default>false</default>
-        <label>Manager-R&amp;D (Engineer/Architect/Science/Math)</label>
-    </customValue>
-    <customValue>
-        <fullName>AGC</fullName>
-        <default>false</default>
-        <label>Mathematician (Engineer/Architect/Science/Math)</label>
-    </customValue>
-    <customValue>
-        <fullName>ADH</fullName>
-        <default>false</default>
-        <label>Marketing Researcher (Business/Sales/Office)</label>
-    </customValue>
-    <customValue>
-        <fullName>AC4</fullName>
-        <default>false</default>
-        <label>Bookkeeper (Banking/Finance/Real Estate)</label>
-    </customValue>
-    <customValue>
-        <fullName>AJC</fullName>
-        <default>false</default>
-        <label>Meter Reader (Government/Military)</label>
-    </customValue>
-    <customValue>
-        <fullName>AEK</fullName>
-        <default>false</default>
-        <label>Metalworker (Construction/Energy/Mining)</label>
-    </customValue>
-    <customValue>
-        <fullName>ADJ</fullName>
-        <default>false</default>
-        <label>Messenger/Courier (Business/Sales/Office)</label>
-    </customValue>
-    <customValue>
-        <fullName>AR8</fullName>
-        <default>false</default>
-        <label>Maintenance Mechanic (Repair/Maintenance/Grounds)</label>
-    </customValue>
-    <customValue>
-        <fullName>AP5</fullName>
-        <default>false</default>
-        <label>Masseuse (Personal Care/Service)</label>
-    </customValue>
-    <customValue>
-        <fullName>ALC</fullName>
-        <default>false</default>
-        <label>Executive (Insurance)</label>
-    </customValue>
-    <customValue>
-        <fullName>AHD</fullName>
-        <default>false</default>
-        <label>Food Production/Packing (Food Service/Hotel Services)</label>
-    </customValue>
-    <customValue>
-        <fullName>AP3</fullName>
-        <default>false</default>
-        <label>Housekeeper (Personal Care/Service)</label>
-    </customValue>
-    <customValue>
-        <fullName>AR5</fullName>
-        <default>false</default>
-        <label>Heat/Air Conditioner Repairman (Repair/Maintenance/Grounds)</label>
-    </customValue>
-    <customValue>
-        <fullName>AEG</fullName>
-        <default>false</default>
-        <label>Heat/Air Technician (Construction/Energy/Mining)</label>
-    </customValue>
-    <customValue>
-        <fullName>010</fullName>
-        <default>false</default>
-        <label>Homemaker(full-time)</label>
-    </customValue>
-    <customValue>
-        <fullName>AF6</fullName>
-        <default>false</default>
-        <label>Instructor-Vocation (Education/Library)</label>
-    </customValue>
-    <customValue>
-        <fullName>AEH</fullName>
-        <default>false</default>
-        <label>Inspector (Construction/Energy/Mining)</label>
-    </customValue>
-    <customValue>
-        <fullName>AQ6</fullName>
-        <default>false</default>
-        <label>Jeweler (Production/Manufacturing)</label>
-    </customValue>
-    <customValue>
-        <fullName>AEJ</fullName>
-        <default>false</default>
-        <label>Laborer/Worker (Construction/Energy/Mining)</label>
-    </customValue>
-    <customValue>
-        <fullName>ABB</fullName>
-        <default>false</default>
-        <label>Journalist/Reporter (Art/Design/Media)</label>
-    </customValue>
-    <customValue>
-        <fullName>ATK</fullName>
-        <default>false</default>
-        <label>Shipping/Receiving Clerk (Travel/Transportation/Storage)</label>
-    </customValue>
-    <customValue>
-        <fullName>AGH</fullName>
-        <default>false</default>
-        <label>Sociologist (Engineer/Architect/Science/Math)</label>
-    </customValue>
-    <customValue>
-        <fullName>ADQ</fullName>
-        <default>false</default>
-        <label>Sales-Route/Vendor (Business/Sales/Office)</label>
-    </customValue>
-    <customValue>
-        <fullName>AQE</fullName>
-        <default>false</default>
-        <label>Shoemaker (Production/Manufacturing)</label>
-    </customValue>
-    <customValue>
-        <fullName>AGJ</fullName>
-        <default>false</default>
-        <label>Surveyor/Mapmaker (Engineer/Architect/Science/Math)</label>
+        <label>Engineer-Software (Information Technology)</label>
     </customValue>
     <customValue>
         <fullName>AK6</fullName>
@@ -1521,174 +731,114 @@
         <label>Engineer-Systems (Information Technology)</label>
     </customValue>
     <customValue>
-        <fullName>ABK</fullName>
+        <fullName>AJ9</fullName>
         <default>false</default>
-        <label>Ticket Sales/Usher (Art/Design/Media)</label>
+        <label>Enlisted Military Personnel(E1-E4) (Government/Military)</label>
     </customValue>
     <customValue>
-        <fullName>AAF</fullName>
+        <fullName>AA3</fullName>
         <default>false</default>
-        <label>Timber Grader/Scaler (Agriculture/Forestry/Fishing)</label>
+        <label>Equipment Operator (Agriculture/Forestry/Fishing)</label>
     </customValue>
     <customValue>
-        <fullName>AFE</fullName>
+        <fullName>AEC</fullName>
         <default>false</default>
-        <label>Teaching Assistant/Aide (Education/Library)</label>
+        <label>Equipment Operator (Construction/Energy/Mining)</label>
     </customValue>
     <customValue>
-        <fullName>ACQ</fullName>
+        <fullName>AS9</fullName>
         <default>false</default>
-        <label>Trader Financial Instruments (Banking/Finance/Real Estate)</label>
+        <label>Event Manager/Promoter (Sports/Recreation)</label>
     </customValue>
     <customValue>
-        <fullName>ANS</fullName>
+        <fullName>AM8</fullName>
         <default>false</default>
-        <label>Technician (Medical/Social Services/Religion)</label>
+        <label>Examiner (Legal/Law Enforcement/Security)</label>
     </customValue>
     <customValue>
-        <fullName>AQG</fullName>
+        <fullName>ACD</fullName>
         <default>false</default>
-        <label>Textile Worker (Production/Manufacturing)</label>
+        <label>Executive (Banking/Finance/Real Estate)</label>
     </customValue>
     <customValue>
-        <fullName>ANU</fullName>
+        <fullName>AD8</fullName>
         <default>false</default>
-        <label>Veterinarian (Medical/Social Services/Religion)</label>
+        <label>Executive (Business/Sales/Office)</label>
     </customValue>
     <customValue>
-        <fullName>ATN</fullName>
+        <fullName>AK7</fullName>
         <default>false</default>
-        <label>Transportation Specialist (Travel/Transportation/Storage)</label>
+        <label>Executive (Information Technology)</label>
     </customValue>
     <customValue>
-        <fullName>ANT</fullName>
+        <fullName>ALC</fullName>
         <default>false</default>
-        <label>Therapist (Medical/Social Services/Religion)</label>
+        <label>Executive (Insurance)</label>
     </customValue>
     <customValue>
-        <fullName>AQF</fullName>
+        <fullName>AQ2</fullName>
         <default>false</default>
-        <label>Tailor/Custom Sewer (Production/Manufacturing)</label>
+        <label>Factory Worker (Production/Manufacturing)</label>
     </customValue>
     <customValue>
-        <fullName>ASH</fullName>
+        <fullName>AA4</fullName>
         <default>false</default>
-        <label>Umpire/Referee (Sports/Recreation)</label>
+        <label>Farm/Ranch Owner (Agriculture/Forestry/Fishing)</label>
     </customValue>
     <customValue>
-        <fullName>AJ1</fullName>
+        <fullName>AA5</fullName>
         <default>false</default>
-        <label>Administrative Assistant (Government/Military)</label>
+        <label>Farm/Ranch Worker (Agriculture/Forestry/Fishing)</label>
     </customValue>
     <customValue>
-        <fullName>AC1</fullName>
+        <fullName>AM9</fullName>
         <default>false</default>
-        <label>Administrative Assistant (Banking/Finance/Real Estate)</label>
+        <label>Federal Agent/Marshall (Legal/Law Enforcement/Security)</label>
     </customValue>
     <customValue>
-        <fullName>AN0</fullName>
+        <fullName>AR3</fullName>
         <default>false</default>
-        <label>Administrative Assistant (Medical/Social Services/Religion)</label>
+        <label>Field Service Technician (Repair/Maintenance/Grounds)</label>
     </customValue>
     <customValue>
-        <fullName>AL4</fullName>
+        <fullName>ACE</fullName>
         <default>false</default>
-        <label>Agent/Broker (Insurance)</label>
+        <label>Financial Advisor (Banking/Finance/Real Estate)</label>
     </customValue>
     <customValue>
-        <fullName>AT1</fullName>
+        <fullName>AMA</fullName>
         <default>false</default>
-        <label>Air Traffic Control (Travel/Transportation/Storage)</label>
+        <label>Fire Chief (Legal/Law Enforcement/Security)</label>
     </customValue>
     <customValue>
-        <fullName>AE0</fullName>
+        <fullName>AMB</fullName>
         <default>false</default>
-        <label>Appraiser-Real Estate (Construction/Energy/Mining)</label>
-    </customValue>
-    <customValue>
-        <fullName>AT2</fullName>
-        <default>false</default>
-        <label>Airport Operations Crew (Travel/Transportation/Storage)</label>
-    </customValue>
-    <customValue>
-        <fullName>AK1</fullName>
-        <default>false</default>
-        <label>Analyst (Information Technology)</label>
-    </customValue>
-    <customValue>
-        <fullName>AJ2</fullName>
-        <default>false</default>
-        <label>Analyst (Government/Military)</label>
-    </customValue>
-    <customValue>
-        <fullName>AA1</fullName>
-        <default>false</default>
-        <label>Arborist (Agriculture/Forestry/Fishing)</label>
-    </customValue>
-    <customValue>
-        <fullName>AQ0</fullName>
-        <default>false</default>
-        <label>Administrative Assistant (Production/Manufacturing)</label>
-    </customValue>
-    <customValue>
-        <fullName>ACJ</fullName>
-        <default>false</default>
-        <label>Manager-Credit/Loan (Banking/Finance/Real Estate)</label>
-    </customValue>
-    <customValue>
-        <fullName>ADB</fullName>
-        <default>false</default>
-        <label>Manager-District (Business/Sales/Office)</label>
-    </customValue>
-    <customValue>
-        <fullName>AA9</fullName>
-        <default>false</default>
-        <label>Landscaper (Agriculture/Forestry/Fishing)</label>
-    </customValue>
-    <customValue>
-        <fullName>ACK</fullName>
-        <default>false</default>
-        <label>Manager-Portfolio/Production (Banking/Finance/Real Estate)</label>
-    </customValue>
-    <customValue>
-        <fullName>ADE</fullName>
-        <default>false</default>
-        <label>Manager-H.R./Public Relations (Business/Sales/Office)</label>
-    </customValue>
-    <customValue>
-        <fullName>ADA</fullName>
-        <default>false</default>
-        <label>Manager-Department/Store (Business/Sales/Office)</label>
-    </customValue>
-    <customValue>
-        <fullName>AP4</fullName>
-        <default>false</default>
-        <label>Manicurist (Personal Care/Service)</label>
-    </customValue>
-    <customValue>
-        <fullName>AGA</fullName>
-        <default>false</default>
-        <label>Manager-Project (Engineer/Architect/Science/Math)</label>
-    </customValue>
-    <customValue>
-        <fullName>AM3</fullName>
-        <default>false</default>
-        <label>Bailiff (Legal/Law Enforcement/Security)</label>
-    </customValue>
-    <customValue>
-        <fullName>AT3</fullName>
-        <default>false</default>
-        <label>Bellhop/Porter (Travel/Transportation/Storage)</label>
-    </customValue>
-    <customValue>
-        <fullName>AR9</fullName>
-        <default>false</default>
-        <label>Mechanic (Repair/Maintenance/Grounds)</label>
+        <label>Fire Fighter/Supervisor (Legal/Law Enforcement/Security)</label>
     </customValue>
     <customValue>
         <fullName>AA6</fullName>
         <default>false</default>
         <label>Fisherman (Agriculture/Forestry/Fishing)</label>
+    </customValue>
+    <customValue>
+        <fullName>ATA</fullName>
+        <default>false</default>
+        <label>Flight Attendant (Travel/Transportation/Storage)</label>
+    </customValue>
+    <customValue>
+        <fullName>AED</fullName>
+        <default>false</default>
+        <label>Floor Layer/Finisher (Construction/Energy/Mining)</label>
+    </customValue>
+    <customValue>
+        <fullName>AA7</fullName>
+        <default>false</default>
+        <label>Florist (Agriculture/Forestry/Fishing)</label>
+    </customValue>
+    <customValue>
+        <fullName>AHD</fullName>
+        <default>false</default>
+        <label>Food Production/Packing (Food Service/Hotel Services)</label>
     </customValue>
     <customValue>
         <fullName>AEE</fullName>
@@ -1701,39 +851,49 @@
         <label>Foreman/Supervisor (Production/Manufacturing)</label>
     </customValue>
     <customValue>
-        <fullName>ACD</fullName>
+        <fullName>AQ4</fullName>
         <default>false</default>
-        <label>Executive (Banking/Finance/Real Estate)</label>
+        <label>Furniture Finisher (Production/Manufacturing)</label>
     </customValue>
     <customValue>
-        <fullName>AA4</fullName>
+        <fullName>AMC</fullName>
         <default>false</default>
-        <label>Farm/Ranch Owner (Agriculture/Forestry/Fishing)</label>
+        <label>Gaming Officer/Investigator (Legal/Law Enforcement/Security)</label>
     </customValue>
     <customValue>
-        <fullName>AM9</fullName>
+        <fullName>AF5</fullName>
         <default>false</default>
-        <label>Federal Agent/Marshall (Legal/Law Enforcement/Security)</label>
+        <label>Graduate Teaching Assistant (Education/Library)</label>
     </customValue>
     <customValue>
-        <fullName>AA7</fullName>
+        <fullName>AD9</fullName>
         <default>false</default>
-        <label>Florist (Agriculture/Forestry/Fishing)</label>
+        <label>H.R. Representative (Business/Sales/Office)</label>
     </customValue>
     <customValue>
-        <fullName>AE9</fullName>
+        <fullName>AP2</fullName>
         <default>false</default>
-        <label>Crane Operator (Construction/Energy/Mining)</label>
+        <label>Hair Stylist/Barber (Personal Care/Service)</label>
     </customValue>
     <customValue>
-        <fullName>AED</fullName>
+        <fullName>AEF</fullName>
         <default>false</default>
-        <label>Floor Layer/Finisher (Construction/Energy/Mining)</label>
+        <label>Handyman (Construction/Energy/Mining)</label>
     </customValue>
     <customValue>
-        <fullName>AHE</fullName>
+        <fullName>AR4</fullName>
         <default>false</default>
-        <label>Host/Maitre d&apos; (Food Service/Hotel Services)</label>
+        <label>Handyman (Repair/Maintenance/Grounds)</label>
+    </customValue>
+    <customValue>
+        <fullName>AR5</fullName>
+        <default>false</default>
+        <label>Heat/Air Conditioner Repairman (Repair/Maintenance/Grounds)</label>
+    </customValue>
+    <customValue>
+        <fullName>AEG</fullName>
+        <default>false</default>
+        <label>Heat/Air Technician (Construction/Energy/Mining)</label>
     </customValue>
     <customValue>
         <fullName>AMD</fullName>
@@ -1741,9 +901,49 @@
         <label>Highway Patrol Officer (Legal/Law Enforcement/Security)</label>
     </customValue>
     <customValue>
+        <fullName>010</fullName>
+        <default>false</default>
+        <label>Homemaker(full-time)</label>
+    </customValue>
+    <customValue>
         <fullName>ANA</fullName>
         <default>false</default>
         <label>Hospice Volunteer (Medical/Social Services/Religion)</label>
+    </customValue>
+    <customValue>
+        <fullName>AHE</fullName>
+        <default>false</default>
+        <label>Host/Maitre d&apos; (Food Service/Hotel Services)</label>
+    </customValue>
+    <customValue>
+        <fullName>AHF</fullName>
+        <default>false</default>
+        <label>Housekeeper/Maid (Food Service/Hotel Services)</label>
+    </customValue>
+    <customValue>
+        <fullName>AR6</fullName>
+        <default>false</default>
+        <label>Housekeeper/Maid (Repair/Maintenance/Grounds)</label>
+    </customValue>
+    <customValue>
+        <fullName>AP3</fullName>
+        <default>false</default>
+        <label>Housekeeper (Personal Care/Service)</label>
+    </customValue>
+    <customValue>
+        <fullName>AEH</fullName>
+        <default>false</default>
+        <label>Inspector (Construction/Energy/Mining)</label>
+    </customValue>
+    <customValue>
+        <fullName>AQ5</fullName>
+        <default>false</default>
+        <label>Inspector (Production/Manufacturing)</label>
+    </customValue>
+    <customValue>
+        <fullName>AF6</fullName>
+        <default>false</default>
+        <label>Instructor-Vocation (Education/Library)</label>
     </customValue>
     <customValue>
         <fullName>ALD</fullName>
@@ -1756,9 +956,44 @@
         <label>Investment Banker (Banking/Finance/Real Estate)</label>
     </customValue>
     <customValue>
-        <fullName>AQ5</fullName>
+        <fullName>ACG</fullName>
         <default>false</default>
-        <label>Inspector (Production/Manufacturing)</label>
+        <label>Investor (Banking/Finance/Real Estate)</label>
+    </customValue>
+    <customValue>
+        <fullName>AQ6</fullName>
+        <default>false</default>
+        <label>Jeweler (Production/Manufacturing)</label>
+    </customValue>
+    <customValue>
+        <fullName>ABB</fullName>
+        <default>false</default>
+        <label>Journalist/Reporter (Art/Design/Media)</label>
+    </customValue>
+    <customValue>
+        <fullName>AME</fullName>
+        <default>false</default>
+        <label>Judge/Hearing Officer (Legal/Law Enforcement/Security)</label>
+    </customValue>
+    <customValue>
+        <fullName>AG9</fullName>
+        <default>false</default>
+        <label>Lab Assistant (Engineer/Architect/Science/Math)</label>
+    </customValue>
+    <customValue>
+        <fullName>ANB</fullName>
+        <default>false</default>
+        <label>Lab Assistant (Medical/Social Services/Religion)</label>
+    </customValue>
+    <customValue>
+        <fullName>AA8</fullName>
+        <default>false</default>
+        <label>Laborer/Worker (Agriculture/Forestry/Fishing)</label>
+    </customValue>
+    <customValue>
+        <fullName>AEJ</fullName>
+        <default>false</default>
+        <label>Laborer/Worker (Construction/Energy/Mining)</label>
     </customValue>
     <customValue>
         <fullName>ATB</fullName>
@@ -1766,129 +1001,24 @@
         <label>Laborer (Travel/Transportation/Storage)</label>
     </customValue>
     <customValue>
-        <fullName>AMN</fullName>
+        <fullName>AR7</fullName>
         <default>false</default>
-        <label>Security Guard (Legal/Law Enforcement/Security)</label>
+        <label>Landscape/Grounds Maintenance (Repair/Maintenance/Grounds)</label>
     </customValue>
     <customValue>
-        <fullName>AF5</fullName>
+        <fullName>AA9</fullName>
         <default>false</default>
-        <label>Graduate Teaching Assistant (Education/Library)</label>
+        <label>Landscaper (Agriculture/Forestry/Fishing)</label>
     </customValue>
     <customValue>
-        <fullName>AFD</fullName>
+        <fullName>AAA</fullName>
         <default>false</default>
-        <label>Teacher K-12 (Education/Library)</label>
+        <label>Landscaping/Nursery Worker (Agriculture/Forestry/Fishing)</label>
     </customValue>
     <customValue>
-        <fullName>ATL</fullName>
+        <fullName>AMF</fullName>
         <default>false</default>
-        <label>Subway/Light Rail Operator (Travel/Transportation/Storage)</label>
-    </customValue>
-    <customValue>
-        <fullName>AQH</fullName>
-        <default>false</default>
-        <label>Upholsterer (Production/Manufacturing)</label>
-    </customValue>
-    <customValue>
-        <fullName>ASG</fullName>
-        <default>false</default>
-        <label>Trainer/Instructor (Sports/Recreation)</label>
-    </customValue>
-    <customValue>
-        <fullName>AKE</fullName>
-        <default>false</default>
-        <label>Systems Security (Information Technology)</label>
-    </customValue>
-    <customValue>
-        <fullName>030</fullName>
-        <default>false</default>
-        <label>Unemployed</label>
-    </customValue>
-    <customValue>
-        <fullName>AJM</fullName>
-        <default>false</default>
-        <label>US Postal Worker (Government/Military)</label>
-    </customValue>
-    <customValue>
-        <fullName>AET</fullName>
-        <default>false</default>
-        <label>Welder (Construction/Energy/Mining)</label>
-    </customValue>
-    <customValue>
-        <fullName>AS0</fullName>
-        <default>false</default>
-        <label>Activity/Recreational Assistant (Sports/Recreation)</label>
-    </customValue>
-    <customValue>
-        <fullName>ATM</fullName>
-        <default>false</default>
-        <label>Ticket Agent (Travel/Transportation/Storage)</label>
-    </customValue>
-    <customValue>
-        <fullName>AL0</fullName>
-        <default>false</default>
-        <label>Accountant/Auditor (Insurance)</label>
-    </customValue>
-    <customValue>
-        <fullName>AA0</fullName>
-        <default>false</default>
-        <label>Agriculture Inspector/Grader (Agriculture/Forestry/Fishing)</label>
-    </customValue>
-    <customValue>
-        <fullName>AC2</fullName>
-        <default>false</default>
-        <label>Analyst (Banking/Finance/Real Estate)</label>
-    </customValue>
-    <customValue>
-        <fullName>AG0</fullName>
-        <default>false</default>
-        <label>Actuary (Engineer/Architect/Science/Math)</label>
-    </customValue>
-    <customValue>
-        <fullName>AB0</fullName>
-        <default>false</default>
-        <label>Actor (Art/Design/Media)</label>
-    </customValue>
-    <customValue>
-        <fullName>AB1</fullName>
-        <default>false</default>
-        <label>Administrative Assistant (Art/Design/Media)</label>
-    </customValue>
-    <customValue>
-        <fullName>AD1</fullName>
-        <default>false</default>
-        <label>Administrative Assistant (Business/Sales/Office)</label>
-    </customValue>
-    <customValue>
-        <fullName>AS3</fullName>
-        <default>false</default>
-        <label>Athlete (Sports/Recreation)</label>
-    </customValue>
-    <customValue>
-        <fullName>AC3</fullName>
-        <default>false</default>
-        <label>Appraiser-Real Estate (Banking/Finance/Real Estate)</label>
-    </customValue>
-    <customValue>
-        <fullName>AN1</fullName>
-        <default>false</default>
-        <label>Assistant-Medic/Dent/Vet (Medical/Social Services/Religion)</label>
-    </customValue>
-    <customValue>
-        <fullName>AF1</fullName>
-        <default>false</default>
-        <label>Audio-Visual Tech (Education/Library)</label>
-    </customValue>
-    <customValue>
-        <fullName>AF7</fullName>
-        <default>false</default>
-        <label>Librarian/Curator (Education/Library)</label>
-    </customValue>
-    <customValue>
-        <fullName>AH2</fullName>
-        <default>false</default>
-        <label>Bellhop (Food Service/Hotel Services)</label>
+        <label>Legal Assistant/Secretary (Legal/Law Enforcement/Security)</label>
     </customValue>
     <customValue>
         <fullName>AJA</fullName>
@@ -1896,20 +1026,890 @@
         <label>Legislator (Government/Military)</label>
     </customValue>
     <customValue>
+        <fullName>AF7</fullName>
+        <default>false</default>
+        <label>Librarian/Curator (Education/Library)</label>
+    </customValue>
+    <customValue>
+        <fullName>ASA</fullName>
+        <default>false</default>
+        <label>Life Guard (Sports/Recreation)</label>
+    </customValue>
+    <customValue>
+        <fullName>ACH</fullName>
+        <default>false</default>
+        <label>Loan/Escrow Processor (Banking/Finance/Real Estate)</label>
+    </customValue>
+    <customValue>
+        <fullName>AAB</fullName>
+        <default>false</default>
+        <label>Logger (Agriculture/Forestry/Fishing)</label>
+    </customValue>
+    <customValue>
+        <fullName>ATC</fullName>
+        <default>false</default>
+        <label>Longshoreman (Travel/Transportation/Storage)</label>
+    </customValue>
+    <customValue>
+        <fullName>AQ7</fullName>
+        <default>false</default>
+        <label>Machine Operator (Production/Manufacturing)</label>
+    </customValue>
+    <customValue>
+        <fullName>AR8</fullName>
+        <default>false</default>
+        <label>Maintenance Mechanic (Repair/Maintenance/Grounds)</label>
+    </customValue>
+    <customValue>
+        <fullName>ADG</fullName>
+        <default>false</default>
+        <label>Manager/Supervisor-Office (Business/Sales/Office)</label>
+    </customValue>
+    <customValue>
+        <fullName>AHG</fullName>
+        <default>false</default>
+        <label>Manager (Food Service/Hotel Services)</label>
+    </customValue>
+    <customValue>
+        <fullName>ACJ</fullName>
+        <default>false</default>
+        <label>Manager-Credit/Loan (Banking/Finance/Real Estate)</label>
+    </customValue>
+    <customValue>
+        <fullName>ADA</fullName>
+        <default>false</default>
+        <label>Manager-Department/Store (Business/Sales/Office)</label>
+    </customValue>
+    <customValue>
+        <fullName>ADB</fullName>
+        <default>false</default>
+        <label>Manager-District (Business/Sales/Office)</label>
+    </customValue>
+    <customValue>
+        <fullName>ADC</fullName>
+        <default>false</default>
+        <label>Manager-Finance/Insurance (Business/Sales/Office)</label>
+    </customValue>
+    <customValue>
+        <fullName>ASB</fullName>
+        <default>false</default>
+        <label>Manager-Fitness Club (Sports/Recreation)</label>
+    </customValue>
+    <customValue>
+        <fullName>ADD</fullName>
+        <default>false</default>
+        <label>Manager-General Operations (Business/Sales/Office)</label>
+    </customValue>
+    <customValue>
+        <fullName>ADE</fullName>
+        <default>false</default>
+        <label>Manager-H.R./Public Relations (Business/Sales/Office)</label>
+    </customValue>
+    <customValue>
+        <fullName>ADF</fullName>
+        <default>false</default>
+        <label>Manager-Marketing/Sales (Business/Sales/Office)</label>
+    </customValue>
+    <customValue>
+        <fullName>ACK</fullName>
+        <default>false</default>
+        <label>Manager-Portfolio/Production (Banking/Finance/Real Estate)</label>
+    </customValue>
+    <customValue>
+        <fullName>AGA</fullName>
+        <default>false</default>
+        <label>Manager-Project (Engineer/Architect/Science/Math)</label>
+    </customValue>
+    <customValue>
         <fullName>ACL</fullName>
         <default>false</default>
         <label>Manager-Property (Banking/Finance/Real Estate)</label>
     </customValue>
     <customValue>
-        <fullName>AH1</fullName>
+        <fullName>AGB</fullName>
         <default>false</default>
-        <label>Bartender (Food Service/Hotel Services)</label>
+        <label>Manager-R&amp;D (Engineer/Architect/Science/Math)</label>
+    </customValue>
+    <customValue>
+        <fullName>AK8</fullName>
+        <default>false</default>
+        <label>Manager-Systems (Information Technology)</label>
+    </customValue>
+    <customValue>
+        <fullName>ATD</fullName>
+        <default>false</default>
+        <label>Manager-Warehouse/District (Travel/Transportation/Storage)</label>
+    </customValue>
+    <customValue>
+        <fullName>AP4</fullName>
+        <default>false</default>
+        <label>Manicurist (Personal Care/Service)</label>
+    </customValue>
+    <customValue>
+        <fullName>ADH</fullName>
+        <default>false</default>
+        <label>Marketing Researcher (Business/Sales/Office)</label>
+    </customValue>
+    <customValue>
+        <fullName>AP5</fullName>
+        <default>false</default>
+        <label>Masseuse (Personal Care/Service)</label>
     </customValue>
     <customValue>
         <fullName>ATE</fullName>
         <default>false</default>
         <label>Mate/Sailor (Travel/Transportation/Storage)</label>
     </customValue>
+    <customValue>
+        <fullName>AGC</fullName>
+        <default>false</default>
+        <label>Mathematician (Engineer/Architect/Science/Math)</label>
+    </customValue>
+    <customValue>
+        <fullName>AJB</fullName>
+        <default>false</default>
+        <label>Mayor/City Manager (Government/Military)</label>
+    </customValue>
+    <customValue>
+        <fullName>AR9</fullName>
+        <default>false</default>
+        <label>Mechanic (Repair/Maintenance/Grounds)</label>
+    </customValue>
+    <customValue>
+        <fullName>ADJ</fullName>
+        <default>false</default>
+        <label>Messenger/Courier (Business/Sales/Office)</label>
+    </customValue>
+    <customValue>
+        <fullName>AEK</fullName>
+        <default>false</default>
+        <label>Metalworker (Construction/Energy/Mining)</label>
+    </customValue>
+    <customValue>
+        <fullName>AJC</fullName>
+        <default>false</default>
+        <label>Meter Reader (Government/Military)</label>
+    </customValue>
+    <customValue>
+        <fullName>AAC</fullName>
+        <default>false</default>
+        <label>Mill Worker (Agriculture/Forestry/Fishing)</label>
+    </customValue>
+    <customValue>
+        <fullName>AEL</fullName>
+        <default>false</default>
+        <label>Miner (Construction/Energy/Mining)</label>
+    </customValue>
+    <customValue>
+        <fullName>ANC</fullName>
+        <default>false</default>
+        <label>Mortician (Medical/Social Services/Religion)</label>
+    </customValue>
+    <customValue>
+        <fullName>ABC</fullName>
+        <default>false</default>
+        <label>Musician/Singer (Art/Design/Media)</label>
+    </customValue>
+    <customValue>
+        <fullName>AP6</fullName>
+        <default>false</default>
+        <label>Nanny (Personal Care/Service)</label>
+    </customValue>
+    <customValue>
+        <fullName>AJD</fullName>
+        <default>false</default>
+        <label>NCO (E5-9) (Government/Military)</label>
+    </customValue>
+    <customValue>
+        <fullName>AK9</fullName>
+        <default>false</default>
+        <label>Network Administrator (Information Technology)</label>
+    </customValue>
+    <customValue>
+        <fullName>AND</fullName>
+        <default>false</default>
+        <label>Nurse-C.N.A. (Medical/Social Services/Religion)</label>
+    </customValue>
+    <customValue>
+        <fullName>ANE</fullName>
+        <default>false</default>
+        <label>Nurse-LPN (Medical/Social Services/Religion)</label>
+    </customValue>
+    <customValue>
+        <fullName>ANG</fullName>
+        <default>false</default>
+        <label>Nurse Practioner (Medical/Social Services/Religion)</label>
+    </customValue>
+    <customValue>
+        <fullName>ANF</fullName>
+        <default>false</default>
+        <label>Nurse-RN (Medical/Social Services/Religion)</label>
+    </customValue>
+    <customValue>
+        <fullName>AJE</fullName>
+        <default>false</default>
+        <label>Officer-Commissioned (Government/Military)</label>
+    </customValue>
+    <customValue>
+        <fullName>AJF</fullName>
+        <default>false</default>
+        <label>Officer-Warrant (Government/Military)</label>
+    </customValue>
+    <customValue>
+        <fullName>AEM</fullName>
+        <default>false</default>
+        <label>Oil/Gas Driller/Rig Operator (Construction/Energy/Mining)</label>
+    </customValue>
+    <customValue>
+        <fullName>ANH</fullName>
+        <default>false</default>
+        <label>Optometrist (Medical/Social Services/Religion)</label>
+    </customValue>
+    <customValue>
+        <fullName>ANJ</fullName>
+        <default>false</default>
+        <label>Orthodontist (Medical/Social Services/Religion)</label>
+    </customValue>
+    <customValue>
+        <fullName>AAZ</fullName>
+        <default>false</default>
+        <label>Other (Agriculture/Forestry/Fishing)</label>
+    </customValue>
+    <customValue>
+        <fullName>ABZ</fullName>
+        <default>false</default>
+        <label>Other (Art/Design/Media)</label>
+    </customValue>
+    <customValue>
+        <fullName>ACZ</fullName>
+        <default>false</default>
+        <label>Other (Banking/Finance/Real Estate)</label>
+    </customValue>
+    <customValue>
+        <fullName>ADZ</fullName>
+        <default>false</default>
+        <label>Other (Business/Sales/Office)</label>
+    </customValue>
+    <customValue>
+        <fullName>AEZ</fullName>
+        <default>false</default>
+        <label>Other (Construction/Energy/Mining)</label>
+    </customValue>
+    <customValue>
+        <fullName>AFZ</fullName>
+        <default>false</default>
+        <label>Other (Education/Library)</label>
+    </customValue>
+    <customValue>
+        <fullName>AGZ</fullName>
+        <default>false</default>
+        <label>Other (Engineer/Architect/Science/Math)</label>
+    </customValue>
+    <customValue>
+        <fullName>AHZ</fullName>
+        <default>false</default>
+        <label>Other (Food Service/Hotel Services)</label>
+    </customValue>
+    <customValue>
+        <fullName>AJZ</fullName>
+        <default>false</default>
+        <label>Other (Government/Military)</label>
+    </customValue>
+    <customValue>
+        <fullName>AKZ</fullName>
+        <default>false</default>
+        <label>Other (Information Technology)</label>
+    </customValue>
+    <customValue>
+        <fullName>ALZ</fullName>
+        <default>false</default>
+        <label>Other (Insurance)</label>
+    </customValue>
+    <customValue>
+        <fullName>AMZ</fullName>
+        <default>false</default>
+        <label>Other (Legal/Law Enforcement/Security)</label>
+    </customValue>
+    <customValue>
+        <fullName>ANZ</fullName>
+        <default>false</default>
+        <label>Other (Medical/Social Services/Religion)</label>
+    </customValue>
+    <customValue>
+        <fullName>APZ</fullName>
+        <default>false</default>
+        <label>Other (Personal Care/Service)</label>
+    </customValue>
+    <customValue>
+        <fullName>AQZ</fullName>
+        <default>false</default>
+        <label>Other (Production/Manufacturing)</label>
+    </customValue>
+    <customValue>
+        <fullName>ARZ</fullName>
+        <default>false</default>
+        <label>Other (Repair/Maintenance/Grounds)</label>
+    </customValue>
+    <customValue>
+        <fullName>ASZ</fullName>
+        <default>false</default>
+        <label>Other (Sports/Recreation)</label>
+    </customValue>
+    <customValue>
+        <fullName>ATZ</fullName>
+        <default>false</default>
+        <label>Other (Travel/Transportation/Storage)</label>
+    </customValue>
+    <customValue>
+        <fullName>AQ8</fullName>
+        <default>false</default>
+        <label>Packer (Production/Manufacturing)</label>
+    </customValue>
+    <customValue>
+        <fullName>AEN</fullName>
+        <default>false</default>
+        <label>Painter (Construction/Energy/Mining)</label>
+    </customValue>
+    <customValue>
+        <fullName>AMG</fullName>
+        <default>false</default>
+        <label>Paralegal/Law Clerk (Legal/Law Enforcement/Security)</label>
+    </customValue>
+    <customValue>
+        <fullName>ANK</fullName>
+        <default>false</default>
+        <label>Paramedic/E.M. Technician (Medical/Social Services/Religion)</label>
+    </customValue>
+    <customValue>
+        <fullName>ATF</fullName>
+        <default>false</default>
+        <label>Parking Lot Attendant (Travel/Transportation/Storage)</label>
+    </customValue>
+    <customValue>
+        <fullName>AJG</fullName>
+        <default>false</default>
+        <label>Park Ranger (Government/Military)</label>
+    </customValue>
+    <customValue>
+        <fullName>ASC</fullName>
+        <default>false</default>
+        <label>Park Ranger (Sports/Recreation)</label>
+    </customValue>
+    <customValue>
+        <fullName>AP7</fullName>
+        <default>false</default>
+        <label>Pet Services (Personal Care/Service)</label>
+    </customValue>
+    <customValue>
+        <fullName>ANL</fullName>
+        <default>false</default>
+        <label>Pharmacist (Medical/Social Services/Religion)</label>
+    </customValue>
+    <customValue>
+        <fullName>ABD</fullName>
+        <default>false</default>
+        <label>Photographer (Art/Design/Media)</label>
+    </customValue>
+    <customValue>
+        <fullName>ANM</fullName>
+        <default>false</default>
+        <label>Physical Therapist (Medical/Social Services/Religion)</label>
+    </customValue>
+    <customValue>
+        <fullName>ATG</fullName>
+        <default>false</default>
+        <label>Pilot/Captain/Engineer (Travel/Transportation/Storage)</label>
+    </customValue>
+    <customValue>
+        <fullName>AJH</fullName>
+        <default>false</default>
+        <label>Planner (Government/Military)</label>
+    </customValue>
+    <customValue>
+        <fullName>AQ9</fullName>
+        <default>false</default>
+        <label>Plant Manager (Production/Manufacturing)</label>
+    </customValue>
+    <customValue>
+        <fullName>AEP</fullName>
+        <default>false</default>
+        <label>Plaster/Drywall/Stucco (Construction/Energy/Mining)</label>
+    </customValue>
+    <customValue>
+        <fullName>AEQ</fullName>
+        <default>false</default>
+        <label>Plumber (Construction/Energy/Mining)</label>
+    </customValue>
+    <customValue>
+        <fullName>AMH</fullName>
+        <default>false</default>
+        <label>Police Chief (Legal/Law Enforcement/Security)</label>
+    </customValue>
+    <customValue>
+        <fullName>AMJ</fullName>
+        <default>false</default>
+        <label>Police Detective/Investigator (Legal/Law Enforcement/Security)</label>
+    </customValue>
+    <customValue>
+        <fullName>AMK</fullName>
+        <default>false</default>
+        <label>Police Officer/Supervisor (Legal/Law Enforcement/Security)</label>
+    </customValue>
+    <customValue>
+        <fullName>AJJ</fullName>
+        <default>false</default>
+        <label>Postmaster (Government/Military)</label>
+    </customValue>
+    <customValue>
+        <fullName>AF8</fullName>
+        <default>false</default>
+        <label>Principal (Education/Library)</label>
+    </customValue>
+    <customValue>
+        <fullName>AQA</fullName>
+        <default>false</default>
+        <label>Printer/Bookbinder (Production/Manufacturing)</label>
+    </customValue>
+    <customValue>
+        <fullName>ABE</fullName>
+        <default>false</default>
+        <label>Printer (Art/Design/Media)</label>
+    </customValue>
+    <customValue>
+        <fullName>AML</fullName>
+        <default>false</default>
+        <label>Private Investigator/Detective (Legal/Law Enforcement/Security)</label>
+    </customValue>
+    <customValue>
+        <fullName>AMM</fullName>
+        <default>false</default>
+        <label>Process Server (Legal/Law Enforcement/Security)</label>
+    </customValue>
+    <customValue>
+        <fullName>ABF</fullName>
+        <default>false</default>
+        <label>Producer (Art/Design/Media)</label>
+    </customValue>
+    <customValue>
+        <fullName>ABG</fullName>
+        <default>false</default>
+        <label>Production Crew (Art/Design/Media)</label>
+    </customValue>
+    <customValue>
+        <fullName>ALE</fullName>
+        <default>false</default>
+        <label>Product Manager (Insurance)</label>
+    </customValue>
+    <customValue>
+        <fullName>AF9</fullName>
+        <default>false</default>
+        <label>Professor College (Education/Library)</label>
+    </customValue>
+    <customValue>
+        <fullName>AKA</fullName>
+        <default>false</default>
+        <label>Programmer (Information Technology)</label>
+    </customValue>
+    <customValue>
+        <fullName>AKB</fullName>
+        <default>false</default>
+        <label>Project Coordinator (Information Technology)</label>
+    </customValue>
+    <customValue>
+        <fullName>ABH</fullName>
+        <default>false</default>
+        <label>Projectionist (Art/Design/Media)</label>
+    </customValue>
+    <customValue>
+        <fullName>ANN</fullName>
+        <default>false</default>
+        <label>Psychologist (Medical/Social Services/Religion)</label>
+    </customValue>
+    <customValue>
+        <fullName>AQB</fullName>
+        <default>false</default>
+        <label>Quality Control (Production/Manufacturing)</label>
+    </customValue>
+    <customValue>
+        <fullName>ATH</fullName>
+        <default>false</default>
+        <label>Railroad Worker (Travel/Transportation/Storage)</label>
+    </customValue>
+    <customValue>
+        <fullName>AAD</fullName>
+        <default>false</default>
+        <label>Ranger (Agriculture/Forestry/Fishing)</label>
+    </customValue>
+    <customValue>
+        <fullName>ACM</fullName>
+        <default>false</default>
+        <label>Realtor (Banking/Finance/Real Estate)</label>
+    </customValue>
+    <customValue>
+        <fullName>ABJ</fullName>
+        <default>false</default>
+        <label>Receptionist/Secretary (Art/Design/Media)</label>
+    </customValue>
+    <customValue>
+        <fullName>ACN</fullName>
+        <default>false</default>
+        <label>Receptionist/Secretary (Banking/Finance/Real Estate)</label>
+    </customValue>
+    <customValue>
+        <fullName>ADK</fullName>
+        <default>false</default>
+        <label>Receptionist/Secretary (Business/Sales/Office)</label>
+    </customValue>
+    <customValue>
+        <fullName>AFA</fullName>
+        <default>false</default>
+        <label>Receptionist/Secretary (Education/Library)</label>
+    </customValue>
+    <customValue>
+        <fullName>AGD</fullName>
+        <default>false</default>
+        <label>Receptionist/Secretary (Engineer/Architect/Science/Math)</label>
+    </customValue>
+    <customValue>
+        <fullName>AJK</fullName>
+        <default>false</default>
+        <label>Receptionist/Secretary (Government/Military)</label>
+    </customValue>
+    <customValue>
+        <fullName>AKC</fullName>
+        <default>false</default>
+        <label>Receptionist/Secretary (Information Technology)</label>
+    </customValue>
+    <customValue>
+        <fullName>ALF</fullName>
+        <default>false</default>
+        <label>Receptionist/Secretary (Insurance)</label>
+    </customValue>
+    <customValue>
+        <fullName>ANP</fullName>
+        <default>false</default>
+        <label>Receptionist/Secretary (Medical/Social Services/Religion)</label>
+    </customValue>
+    <customValue>
+        <fullName>AP8</fullName>
+        <default>false</default>
+        <label>Receptionist/Secretary (Personal Care/Service)</label>
+    </customValue>
+    <customValue>
+        <fullName>AQC</fullName>
+        <default>false</default>
+        <label>Receptionist/Secretary (Production/Manufacturing)</label>
+    </customValue>
+    <customValue>
+        <fullName>ASD</fullName>
+        <default>false</default>
+        <label>Receptionist/Secretary (Sports/Recreation)</label>
+    </customValue>
+    <customValue>
+        <fullName>ATJ</fullName>
+        <default>false</default>
+        <label>Receptionist/Secretary (Travel/Transportation/Storage)</label>
+    </customValue>
+    <customValue>
+        <fullName>AQD</fullName>
+        <default>false</default>
+        <label>Refining Operator (Production/Manufacturing)</label>
+    </customValue>
+    <customValue>
+        <fullName>AJL</fullName>
+        <default>false</default>
+        <label>Regulator (Government/Military)</label>
+    </customValue>
+    <customValue>
+        <fullName>AGF</fullName>
+        <default>false</default>
+        <label>Researcher (Engineer/Architect/Science/Math)</label>
+    </customValue>
+    <customValue>
+        <fullName>AGE</fullName>
+        <default>false</default>
+        <label>Research Program Director (Engineer/Architect/Science/Math)</label>
+    </customValue>
+    <customValue>
+        <fullName>020</fullName>
+        <default>false</default>
+        <label>Retired(full-time)</label>
+    </customValue>
+    <customValue>
+        <fullName>AER</fullName>
+        <default>false</default>
+        <label>Roofer (Construction/Energy/Mining)</label>
+    </customValue>
+    <customValue>
+        <fullName>ACP</fullName>
+        <default>false</default>
+        <label>Sales Agent/Representative (Banking/Finance/Real Estate)</label>
+    </customValue>
+    <customValue>
+        <fullName>ADL</fullName>
+        <default>false</default>
+        <label>Sales-Counter/Rental (Business/Sales/Office)</label>
+    </customValue>
+    <customValue>
+        <fullName>ADM</fullName>
+        <default>false</default>
+        <label>Sales-Homebased (Business/Sales/Office)</label>
+    </customValue>
+    <customValue>
+        <fullName>ADN</fullName>
+        <default>false</default>
+        <label>Sales-Manufacture Rep (Business/Sales/Office)</label>
+    </customValue>
+    <customValue>
+        <fullName>ALG</fullName>
+        <default>false</default>
+        <label>Sales Representative (Insurance)</label>
+    </customValue>
+    <customValue>
+        <fullName>ADP</fullName>
+        <default>false</default>
+        <label>Sales-Retail/Wholesale (Business/Sales/Office)</label>
+    </customValue>
+    <customValue>
+        <fullName>ADQ</fullName>
+        <default>false</default>
+        <label>Sales-Route/Vendor (Business/Sales/Office)</label>
+    </customValue>
+    <customValue>
+        <fullName>ASE</fullName>
+        <default>false</default>
+        <label>Sales-Ticket/Membership (Sports/Recreation)</label>
+    </customValue>
+    <customValue>
+        <fullName>AGG</fullName>
+        <default>false</default>
+        <label>Scientist (Engineer/Architect/Science/Math)</label>
+    </customValue>
+    <customValue>
+        <fullName>AMN</fullName>
+        <default>false</default>
+        <label>Security Guard (Legal/Law Enforcement/Security)</label>
+    </customValue>
+    <customValue>
+        <fullName>AMP</fullName>
+        <default>false</default>
+        <label>Sheriff (Legal/Law Enforcement/Security)</label>
+    </customValue>
+    <customValue>
+        <fullName>ATK</fullName>
+        <default>false</default>
+        <label>Shipping/Receiving Clerk (Travel/Transportation/Storage)</label>
+    </customValue>
+    <customValue>
+        <fullName>AQE</fullName>
+        <default>false</default>
+        <label>Shoemaker (Production/Manufacturing)</label>
+    </customValue>
+    <customValue>
+        <fullName>ANQ</fullName>
+        <default>false</default>
+        <label>Social Worker (Medical/Social Services/Religion)</label>
+    </customValue>
+    <customValue>
+        <fullName>AGH</fullName>
+        <default>false</default>
+        <label>Sociologist (Engineer/Architect/Science/Math)</label>
+    </customValue>
+    <customValue>
+        <fullName>ASF</fullName>
+        <default>false</default>
+        <label>Sports Broadcast/Journalist (Sports/Recreation)</label>
+    </customValue>
+    <customValue>
+        <fullName>040</fullName>
+        <default>false</default>
+        <label>Student(full-time)</label>
+    </customValue>
+    <customValue>
+        <fullName>ATL</fullName>
+        <default>false</default>
+        <label>Subway/Light Rail Operator (Travel/Transportation/Storage)</label>
+    </customValue>
+    <customValue>
+        <fullName>AFB</fullName>
+        <default>false</default>
+        <label>Superintendent (Education/Library)</label>
+    </customValue>
+    <customValue>
+        <fullName>AAE</fullName>
+        <default>false</default>
+        <label>Supervisor (Agriculture/Forestry/Fishing)</label>
+    </customValue>
+    <customValue>
+        <fullName>ANR</fullName>
+        <default>false</default>
+        <label>Support Services (Medical/Social Services/Religion)</label>
+    </customValue>
+    <customValue>
+        <fullName>AKD</fullName>
+        <default>false</default>
+        <label>Support Technician (Information Technology)</label>
+    </customValue>
+    <customValue>
+        <fullName>AGJ</fullName>
+        <default>false</default>
+        <label>Surveyor/Mapmaker (Engineer/Architect/Science/Math)</label>
+    </customValue>
+    <customValue>
+        <fullName>AKE</fullName>
+        <default>false</default>
+        <label>Systems Security (Information Technology)</label>
+    </customValue>
+    <customValue>
+        <fullName>AQF</fullName>
+        <default>false</default>
+        <label>Tailor/Custom Sewer (Production/Manufacturing)</label>
+    </customValue>
+    <customValue>
+        <fullName>AFC</fullName>
+        <default>false</default>
+        <label>Teacher College (Education/Library)</label>
+    </customValue>
+    <customValue>
+        <fullName>AFD</fullName>
+        <default>false</default>
+        <label>Teacher K-12 (Education/Library)</label>
+    </customValue>
+    <customValue>
+        <fullName>AFE</fullName>
+        <default>false</default>
+        <label>Teaching Assistant/Aide (Education/Library)</label>
+    </customValue>
+    <customValue>
+        <fullName>AKF</fullName>
+        <default>false</default>
+        <label>Technical Writer (Information Technology)</label>
+    </customValue>
+    <customValue>
+        <fullName>AGK</fullName>
+        <default>false</default>
+        <label>Technician (Engineer/Architect/Science/Math)</label>
+    </customValue>
+    <customValue>
+        <fullName>ANS</fullName>
+        <default>false</default>
+        <label>Technician (Medical/Social Services/Religion)</label>
+    </customValue>
+    <customValue>
+        <fullName>AQG</fullName>
+        <default>false</default>
+        <label>Textile Worker (Production/Manufacturing)</label>
+    </customValue>
+    <customValue>
+        <fullName>ANT</fullName>
+        <default>false</default>
+        <label>Therapist (Medical/Social Services/Religion)</label>
+    </customValue>
+    <customValue>
+        <fullName>ATM</fullName>
+        <default>false</default>
+        <label>Ticket Agent (Travel/Transportation/Storage)</label>
+    </customValue>
+    <customValue>
+        <fullName>ABK</fullName>
+        <default>false</default>
+        <label>Ticket Sales/Usher (Art/Design/Media)</label>
+    </customValue>
+    <customValue>
+        <fullName>AAF</fullName>
+        <default>false</default>
+        <label>Timber Grader/Scaler (Agriculture/Forestry/Fishing)</label>
+    </customValue>
+    <customValue>
+        <fullName>ACQ</fullName>
+        <default>false</default>
+        <label>Trader Financial Instruments (Banking/Finance/Real Estate)</label>
+    </customValue>
+    <customValue>
+        <fullName>ASG</fullName>
+        <default>false</default>
+        <label>Trainer/Instructor (Sports/Recreation)</label>
+    </customValue>
+    <customValue>
+        <fullName>ATN</fullName>
+        <default>false</default>
+        <label>Transportation Specialist (Travel/Transportation/Storage)</label>
+    </customValue>
+    <customValue>
+        <fullName>ATP</fullName>
+        <default>false</default>
+        <label>Travel Agent (Travel/Transportation/Storage)</label>
+    </customValue>
+    <customValue>
+        <fullName>AFF</fullName>
+        <default>false</default>
+        <label>Tutor (Education/Library)</label>
+    </customValue>
+    <customValue>
+        <fullName>ASH</fullName>
+        <default>false</default>
+        <label>Umpire/Referee (Sports/Recreation)</label>
+    </customValue>
+    <customValue>
+        <fullName>ACR</fullName>
+        <default>false</default>
+        <label>Underwriter (Banking/Finance/Real Estate)</label>
+    </customValue>
+    <customValue>
+        <fullName>ALH</fullName>
+        <default>false</default>
+        <label>Underwriter (Insurance)</label>
+    </customValue>
+    <customValue>
+        <fullName>030</fullName>
+        <default>false</default>
+        <label>Unemployed</label>
+    </customValue>
+    <customValue>
+        <fullName>AQH</fullName>
+        <default>false</default>
+        <label>Upholsterer (Production/Manufacturing)</label>
+    </customValue>
+    <customValue>
+        <fullName>AJM</fullName>
+        <default>false</default>
+        <label>US Postal Worker (Government/Military)</label>
+    </customValue>
+    <customValue>
+        <fullName>AES</fullName>
+        <default>false</default>
+        <label>Utility Worker (Construction/Energy/Mining)</label>
+    </customValue>
+    <customValue>
+        <fullName>AHH</fullName>
+        <default>false</default>
+        <label>Valet (Food Service/Hotel Services)</label>
+    </customValue>
+    <customValue>
+        <fullName>ANU</fullName>
+        <default>false</default>
+        <label>Veterinarian (Medical/Social Services/Religion)</label>
+    </customValue>
+    <customValue>
+        <fullName>AHJ</fullName>
+        <default>false</default>
+        <label>Waiter/Waitress (Food Service/Hotel Services)</label>
+    </customValue>
+    <customValue>
+        <fullName>AKG</fullName>
+        <default>false</default>
+        <label>Web Developer (Information Technology)</label>
+    </customValue>
+    <customValue>
+        <fullName>AET</fullName>
+        <default>false</default>
+        <label>Welder (Construction/Energy/Mining)</label>
+    </customValue>
+    <customValue>
+        <fullName>AHK</fullName>
+        <default>false</default>
+        <label>Wine Steward (Food Service/Hotel Services)</label>
+    </customValue>
     <masterLabel>Occupation</masterLabel>
-    <sorted>true</sorted>
+    <sorted>false</sorted>
 </GlobalValueSet>

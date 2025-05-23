@@ -552,6 +552,7 @@ private class RI_Task_TEST {
 		producerUser.Username = 'producerUser@renegadeinsurance.com';
 		producerUser.Email = 'producerUser@renegadeinsurance.com';
 		producerUser.Id = null;
+		insert producerUser;
 
 		User accountManagerUser = RI_TestUtility.createUser(
 			'New',
@@ -562,8 +563,7 @@ private class RI_Task_TEST {
 		accountManagerUser.Email = 'accountManagerUser@renegadeinsurance.com';
 		accountManagerUser.Id = null;
 		accountManagerUser.VRNA__Account_Manager__c = true;
-
-		insert new List<User>{ producerUser, accountManagerUser };
+		insert accountManagerUser;
 
 		// Create Account
 		Account testAccount = RI_TestUtility.createAccount('testAccount');
