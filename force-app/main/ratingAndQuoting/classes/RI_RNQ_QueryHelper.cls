@@ -2,7 +2,7 @@
 public with sharing class RI_RNQ_QueryHelper {
 	public static String getCarrierAttributeBaseQuery() {
 		return 'SELECT Carrier__c, Carrier__r.Commission_Percentage__c, Rating__c, Additional_Qualifier_c__c, Appointed_LOBs__c, Rater_Available__c, State__c, Quoting_Carrier_Code__c' +
-			' FROM Carrier_Attribute__c WHERE ';
+			' FROM Carrier_Attribute__c';
 	}
 
 	public static List<Carrier_Attribute__c> fetchCarrierAttributes(RI_RNQ_CarrierAttributeDto filter, String query) {
@@ -10,7 +10,7 @@ public with sharing class RI_RNQ_QueryHelper {
 			throw new AuraHandledException('You don\'t have permission to access Carrier Attribute records.');
 		}
 		if (filter != null && String.isNotBlank(query)) {
-			query = query + getFilterClauses(filter);
+			query = query + ' WHERE ' + getFilterClauses(filter) + ' ORDER BY Rating__c DESC';
 		}
 
 		List<Carrier_Attribute__c> results = Database.query(query);
@@ -224,5 +224,24 @@ public with sharing class RI_RNQ_QueryHelper {
 			WHERE AssigneeId = :assigneeId AND PermissionSetId = :permissionSetId
 			LIMIT 1
 		];
+	}
+
+	public static List<Policy_Market_Share__c> getPolicyMarketShare(
+		List<String> carrierAccountIds,
+		String policyType,
+		String quotingState
+	) {
+		try {
+			return [
+				SELECT Id, State__c, Policy_Type__c, Account__c, Market_Share__c
+				FROM Policy_Market_Share__c
+				WHERE Account__c IN :carrierAccountIds
+				AND Policy_Type__c = :policyType
+				AND State__c = :quotingState
+			];
+		} catch (Exception e) {
+			System.debug('Error in getPolicyMarketShare: ' + e.getMessage());
+			return new List<Policy_Market_Share__c>();
+		}
 	}
 }

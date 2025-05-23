@@ -7,6 +7,7 @@ import getLobFromPolicyType from '@salesforce/apex/RI_RNQ_Controller.getLobFromP
 import createQuoteRequestRecord from '@salesforce/apex/RI_RNQ_Controller.createQuoteRequestRecord';
 import getCarriersForStateAndLOB from '@salesforce/apex/RI_RNQ_Controller.getCarriersForStateAndLOB';
 import hasBackOfficePermission from '@salesforce/apex/RI_RNQ_Controller.hasBackOfficePermission';
+import getPolicyMarketShare from '@salesforce/apex/RI_RNQ_Controller.getPolicyMarketShare';
 
 const QUICK_QUOTE_INFO = 'Default values (e.g., coverage limits, deductibles) are used for a faster quote. Turn it off to customize fields for a more accurate, personalized quote.';
 
@@ -149,9 +150,12 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
                         newBusiness: carrier.Rating__c,
                         selected: true,
                         carrierAccountId: carrier.Carrier__c,
-                        commissionStatement: carrier.Carrier__r.Commission_Percentage__c
+                        commissionStatement: carrier.Carrier__r.Commission_Percentage__c,
+                        marketShareValue: 0,
+                        marketShareName: '-'
                     };
                 });
+                this.loadPolicyMarketShare();
                 // Finally we are okay to show the headerInfo - html.
                 this.showHeaderInfo = true;
             } else {
@@ -184,6 +188,54 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
             else{
                 option.selected = false;
             }
+        });
+    }
+
+    loadPolicyMarketShare(){
+        getPolicyMarketShare({
+                carrierAccountIds: this.validCarriers.map(carrier => carrier.carrierAccountId),
+                policyType: this.policyType,
+                quotingState: this.quotingState
+        })
+        .then(marketShareData => {
+            console.log("Market Share Data", marketShareData);
+            if (Array.isArray(marketShareData) && marketShareData.length > 0){
+                // Create a map for quick lookup of market share by Account ID
+                const marketShareMap = new Map();
+                marketShareData.forEach(shareData => {
+                    marketShareMap.set(shareData.Account__c, shareData.Market_Share__c);
+                });
+                
+                // Update validCarriers with market share information only if found in marketShareData
+                this.validCarriers = this.validCarriers.map(carrier => {
+                    // Only update the marketShare if it exists in marketShareMap
+                    if (marketShareMap.has(carrier.carrierAccountId)) {
+                        return {
+                            ...carrier,
+                            marketShareValue: marketShareMap.get(carrier.carrierAccountId),
+                            marketShareName: marketShareMap.get(carrier.carrierAccountId) + ' %'
+                        };
+                    }
+                    // Otherwise, return the carrier object unchanged
+                    return carrier;
+                });
+
+                // Sort validCarriers by marketShareValue in descending order, then by newBusiness alphabetically
+                this.validCarriers.sort((a, b) => {
+                    if (b.marketShareValue !== a.marketShareValue) {
+                        return b.marketShareValue - a.marketShareValue;
+                    }
+                    // If marketShareValue is the same, sort by newBusiness (NB Appetite)
+                    if (a.newBusiness && b.newBusiness) {
+                        return a.newBusiness.localeCompare(b.newBusiness);
+                    }
+                    return 0;
+                });
+                
+            }
+        })
+        .catch(error => {
+            console.error('Error getting policy market share.', error);
         });
     }
 

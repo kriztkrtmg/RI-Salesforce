@@ -2,6 +2,7 @@ import { LightningElement, api, track, wire } from "lwc";
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getAvailableCarriers from "@salesforce/apex/RI_FilteredCarrierLibraryController.getAvailableCarriers";
 import getCarrierAppointmentRequests from "@salesforce/apex/RI_RNQ_Controller.getCarrierAppointmentRequests";
+import getPolicyMarketShare from '@salesforce/apex/RI_RNQ_Controller.getPolicyMarketShare';
 import { getRecord } from "lightning/uiRecordApi";
 
 const POLICY_FIELDS = [
@@ -16,11 +17,10 @@ const COLUMNS = [
 		fieldName: "carrierName",
 		cellAttributes: {
 			style: "background-color: #FFFFFF"
-		},
-		hideDefaultActions: true
+		}
 	},
 	{
-		label: 'Appointment Status',
+		label: 'Appointment',
 		fieldName: 'appointmentAction',
 		type: 'appointmentActionButton',
 		typeAttributes: {
@@ -38,11 +38,10 @@ const COLUMNS = [
 		fieldName: "newBusiness",
 		cellAttributes: {
 			style: "background-color: #FFFFFF"
-		},
-		hideDefaultActions: true
+		}
 	},
 	{
-		label: "Carrier Portal Link",
+		label: "Carrier Link",
 		fieldName: "carrierPortalUrl",
 		type: "carrierPortalUrlType",
 		typeAttributes: {
@@ -54,7 +53,7 @@ const COLUMNS = [
 		hideDefaultActions: true
 	},
 	{
-		label: "Commission Structure",
+		label: "Commission",
 		fieldName: "commissionStructure",
 		type: "commissionInfoType",
 		typeAttributes: {
@@ -64,7 +63,14 @@ const COLUMNS = [
 			style: "background-color: #FFFFFF"
 		},
 		hideDefaultActions: true
-	}
+	},
+	{
+        label: 'Policy Share %',
+        fieldName: 'marketShareName',
+        cellAttributes: {
+            style: "background-color: #FFFFFF",
+        }
+    }
 ];
 
 const RATER_AVAILABLE_COLUMNS = {
@@ -73,7 +79,8 @@ const RATER_AVAILABLE_COLUMNS = {
 	cellAttributes: {
 		style: { fieldName: "raterStyle" }
 	},
-	hideDefaultActions: true
+	hideDefaultActions: true,
+	fixedWidth: 120
 }
 
 export default class Ri_MarketAccessTable extends LightningElement {
@@ -126,11 +133,14 @@ export default class Ri_MarketAccessTable extends LightningElement {
 							: "background-color: #fddddd; color: red;";
 					return {
 						...carrier,
-						raterStyle
+						raterStyle,
+						marketShareValue: 0,
+						marketShareName: '-'
 					};
 				});
 				if (this.carrierData.length > 0) {
 					this.loadCarrierAppointmentRequests();
+					this.loadPolicyMarketShare();
 				}
 			})
 			.catch((error) => {
@@ -174,6 +184,52 @@ export default class Ri_MarketAccessTable extends LightningElement {
         });
     }
 
+	loadPolicyMarketShare(){
+        getPolicyMarketShare({
+                carrierAccountIds: this.carrierData.map(carrier => carrier.carrierId),
+                policyType: this.policyType,
+                quotingState: this.riskState
+        })
+        .then(marketShareData => {
+            if (Array.isArray(marketShareData) && marketShareData.length > 0){
+                // Create a map for quick lookup of market share by Account ID
+                const marketShareMap = new Map();
+                marketShareData.forEach(shareData => {
+                    marketShareMap.set(shareData.Account__c, shareData.Market_Share__c);
+                });
+                
+                // Update carrierData with market share information only if found in marketShareData
+                this.carrierData = this.carrierData.map(carrier => {
+                    // Only update the marketShare if it exists in marketShareMap
+                    if (marketShareMap.has(carrier.carrierId)) {
+                        return {
+                            ...carrier,
+                            marketShareValue: marketShareMap.get(carrier.carrierId),
+                            marketShareName: marketShareMap.get(carrier.carrierId) + ' %'
+                        };
+                    }
+                    // Otherwise, return the carrier object unchanged
+                    return carrier;
+                });
+
+                // Sort carrierData by marketShareValue in descending order, then by newBusiness alphabetically
+                this.carrierData.sort((a, b) => {
+                    if (b.marketShareValue !== a.marketShareValue) {
+                        return b.marketShareValue - a.marketShareValue;
+                    }
+                    // If marketShareValue is the same, sort by newBusiness (NB Appetite)
+                    if (a.newBusiness && b.newBusiness) {
+                        return a.newBusiness.localeCompare(b.newBusiness);
+                    }
+                    return 0;
+                });
+            }
+        })
+        .catch(error => {
+            console.error('Error getting policy market share.', error);
+        });
+    }
+
 	handleSetRequestControl(event){
         this.openSetRequest = true;
         this.carrierAccountId = event.detail.accountId;
@@ -199,8 +255,12 @@ export default class Ri_MarketAccessTable extends LightningElement {
 	}
 
 	get showCarriersClass() {
-		return this.showCarriers ? "carriers-container" : "slds-hide";
+		return this.showCarriers ? "" : "slds-hide";
 	}
+
+	get showCarrierContainerClass() {
+        return this.carrierData.length > 10 ? "large-container" : "small-container";
+    }
 
 	get toggleIconClass() {
 		return this.showCarriers ? "utility:up" : "utility:down";

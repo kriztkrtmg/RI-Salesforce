@@ -83,6 +83,16 @@ public without sharing class RI_RNQ_Controller {
 		return !permissionSetAssignment.isEmpty();
 	}
 
+	@AuraEnabled
+	public static List<Policy_Market_Share__c> getPolicyMarketShare(
+		List<String> carrierAccountIds,
+		String policyType,
+		String quotingState
+	) {
+		List<Policy_Market_Share__c> policyMarketShare = RI_RNQ_QueryHelper.getPolicyMarketShare(carrierAccountIds, policyType, quotingState);
+		return policyMarketShare;
+	}
+
 	/**
 	 * Method to get carrier appointment statuses
 	 * @param carrierAccountIds - List of carrier account ids

@@ -1,3 +1,10 @@
+/**
+ * @description       : 
+ * @author            : ChangeMeIn@UserSettingsUnder.SFDoc
+ * @group             : 
+ * @last modified on  : 05-22-2025
+ * @last modified by  : ChangeMeIn@UserSettingsUnder.SFDoc
+**/
 @IsTest
 private class RI_QuotingHelper_TEST {
 
@@ -332,5 +339,153 @@ private class RI_QuotingHelper_TEST {
         System.assert(returnedObject instanceof Boolean);
         System.assertEquals(false, returnedObject, 'Object is formatted as a date.');
     }
+
+    @IsTest
+    static void testSetCoveragePrefilledToTrue() {
+        // Setup
+        Account account = RI_TestUtility.createAccount('Test Account');
+        insert account;
+        
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.VRNA__Account__c = account.Id;
+        policy.VRNA__Policy_Type__c = 'Accident';
+        insert policy;
+
+        Quote_Request__c quoteRequest = new Quote_Request__c();
+        quoteRequest.Policy__c = policy.Id;
+        quoteRequest.Is_coverage_prefilled__c = false;
+        insert quoteRequest;
+
+        // Test
+        Test.startTest();
+        RI_QuotingHelper.setCoveragePrefilledToTrue(quoteRequest);
+        Test.stopTest();
+
+        // Verify
+        Quote_Request__c updatedQuoteRequest = [SELECT Id, Is_coverage_prefilled__c FROM Quote_Request__c WHERE Id = :quoteRequest.Id];
+        System.assertEquals(true, updatedQuoteRequest.Is_coverage_prefilled__c, 'Coverage prefilled flag should be set to true');
+    }
+
+    @IsTest
+    static void testSetCoveragePrefilledToTrueNoUpdatePermission() {
+        // Setup
+        Account account = RI_TestUtility.createAccount('Test Account');
+        insert account;
+        
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.VRNA__Account__c = account.Id;
+        policy.VRNA__Policy_Type__c = 'Accident';
+        insert policy;
+
+        Quote_Request__c quoteRequest = new Quote_Request__c();
+        quoteRequest.Policy__c = policy.Id;
+        quoteRequest.Is_coverage_prefilled__c = false;
+        insert quoteRequest;
+
+        // Create a user without update permissions
+        Profile p = [SELECT Id FROM Profile WHERE Name = 'Standard User'];
+        User u = new User(
+            Username = 'testCoveragePrefilledToTrueNoUpdate@testorg.com',
+            Email = 'testuser@testorg.com',
+            LastName = 'Testing',
+            Alias = 'tuser',
+            EmailEncodingKey = 'UTF-8',
+            LanguageLocaleKey = 'en_US',
+            LocaleSidKey = 'en_US',
+            TimeZoneSidKey = 'America/Los_Angeles',
+            ProfileId = p.Id
+        );
+        insert u;
+
+        // Test
+        Test.startTest();
+        System.runAs(u) {
+            RI_QuotingHelper.setCoveragePrefilledToTrue(quoteRequest);
+        }
+        Test.stopTest();
+
+        // Verify
+        Quote_Request__c updatedQuoteRequest = [SELECT Id, Is_coverage_prefilled__c FROM Quote_Request__c WHERE Id = :quoteRequest.Id];
+        System.assertEquals(false, updatedQuoteRequest.Is_coverage_prefilled__c, 'Coverage prefilled flag should remain false due to insufficient permissions');
+    }
+
+    @IsTest
+    static void testPreFillCoverageValues() {
+        // Setup
+        Account account = RI_TestUtility.createAccount('Test Account');
+        insert account;
+        
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.VRNA__Account__c = account.Id;
+        policy.VRNA__Policy_Type__c = 'Accident';
+        insert policy;
+
+        // Create PL Coverage record with test values
+        VRNA__PL_Coverage_Options__c coverage = new VRNA__PL_Coverage_Options__c();
+        coverage.VRNA__Policy__c = policy.Id;
+        coverage.VRNA__Medical_Expenses_Each_Person__c = 1000;
+        coverage.VRNA__Replacement_Cost_Dwelling__c = true;
+        insert coverage;
+
+        Quote_Request__c quoteRequest = new Quote_Request__c();
+        quoteRequest.Policy__c = policy.Id;
+        quoteRequest.Is_coverage_prefilled__c = false;
+        insert quoteRequest;
+
+        // Create test questions
+        List<RI_QuestionWrapper> questions = new List<RI_QuestionWrapper>();
+        RI_QuestionWrapper question1 = new RI_QuestionWrapper();
+        question1.questionId = 'SAGE_PLAUTO_COVERAGE_00015'; // Maps to Medical_Expenses_Each_Person__c
+        question1.inputType = 'CURRENCY';
+        questions.add(question1);
+
+        RI_QuestionWrapper question2 = new RI_QuestionWrapper();
+        question2.questionId = 'SAGE_EZLYNX_HOME_0044'; // Maps to Replacement_Cost_Dwelling__c
+        question2.inputType = 'BOOLEAN';
+        questions.add(question2);
+
+        // Test
+        Test.startTest();
+        RI_QuotingHelper.preFillCoverageValues(quoteRequest, questions);
+        Test.stopTest();
+
+        // Verify
+        Quote_Request__c updatedQuoteRequest = [SELECT Id, Is_coverage_prefilled__c FROM Quote_Request__c WHERE Id = :quoteRequest.Id];
+        System.assertEquals(true, updatedQuoteRequest.Is_coverage_prefilled__c, 'Coverage prefilled flag should be set to true');
+        System.assertEquals('1000', questions[0].answer, 'First question should be prefilled with coverage value');
+        System.assertEquals('true', questions[1].answer, 'Second question should be prefilled with coverage value');
+    }
+
+    @IsTest
+    static void testPreFillCoverageValuesNoCoverageValues() {
+        // Setup
+        Account account = RI_TestUtility.createAccount('Test Account');
+        insert account;
+        
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.VRNA__Account__c = account.Id;
+        policy.VRNA__Policy_Type__c = 'Accident';
+        insert policy;
+
+        Quote_Request__c quoteRequest = new Quote_Request__c();
+        quoteRequest.Policy__c = policy.Id;
+        quoteRequest.Is_coverage_prefilled__c = false;
+        insert quoteRequest;
+
+        List<RI_QuestionWrapper> questions = new List<RI_QuestionWrapper>();
+        RI_QuestionWrapper question = new RI_QuestionWrapper();
+        question.questionId = 'TEST_QUESTION';
+        questions.add(question);
+
+        // Test
+        Test.startTest();
+        RI_QuotingHelper.preFillCoverageValues(quoteRequest, questions);
+        Test.stopTest();
+
+        // Verify
+        Quote_Request__c updatedQuoteRequest = [SELECT Id, Is_coverage_prefilled__c FROM Quote_Request__c WHERE Id = :quoteRequest.Id];
+        System.assertEquals(false, updatedQuoteRequest.Is_coverage_prefilled__c, 'Coverage prefilled flag should remain false for no coverage values');
+    }
+
 
 }

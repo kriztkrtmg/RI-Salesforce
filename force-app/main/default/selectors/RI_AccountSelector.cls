@@ -40,7 +40,9 @@ public without sharing class RI_AccountSelector {
 		'Record_Type_Initial__c',
 		'Customer_Service_Rep__c',
 		'VRNA__Primary_Producer__c',
-		'VRNA__Account_Manager__c'
+		'VRNA__Account_Manager__c',
+		'VRNA__Total_In_Force_CL_Policies__c',
+		'VRNA__Total_In_Force_PL_Policies__c'
 	};
 
 	public static List<Account> getAccountsByInboundLeadFormIds(List<Id> inboundLeadFormIds) {
