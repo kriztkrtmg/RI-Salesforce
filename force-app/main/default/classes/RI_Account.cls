@@ -27,6 +27,12 @@ public with sharing class RI_Account {
 			if (!Test.isRunningTest()) {
 				RI_AccountShare_Helper.shareAccountsWithAgencyMembers(current);
 			}
+			//Handle NIPR sync for employee account
+			Set<Id> accountIds = new Set<Id>();
+			for (Account account : current) {
+				accountIds.add(account.Id);
+			}
+			RI_EmployeeAccountNIPRSync.syncNIPR(accountIds);
 		}
 	}
 
@@ -36,7 +42,9 @@ public with sharing class RI_Account {
 			List<Account> ownerUpdatedAccounts = new List<Account>();
 			Set<Id> accountIdsWithEmptyEmailOrPhone = new Set<Id>();
 			Map<Id, Account> historyMap = new Map<Id, Account>(history);
+			Set<Id> accountIds = new Set<Id>();
 			for (Account account : current) {
+				accountIds.add(account.Id);
 				if (account.OwnerId != historyMap.get(account.Id).OwnerId) {
 					ownerUpdatedAccounts.add(account);
 				}
@@ -61,6 +69,8 @@ public with sharing class RI_Account {
 					RI_PolicyRiskFlagging.evaluateAndFlagEngagementRelatedRisk(policies);
 				}
 			}
+			//Handle NIPR sync for employee account
+			RI_EmployeeAccountNIPRSync.syncNIPR(accountIds);
 		}
 	}
 
