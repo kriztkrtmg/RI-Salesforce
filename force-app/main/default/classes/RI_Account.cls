@@ -39,12 +39,12 @@ public with sharing class RI_Account {
 	public with sharing class AfterUpdate implements HandleTrigger {
 		public void handle(Account[] history, Account[] current) {
 			populateCountyFieldInAccountOnAddressUpdate(history, current);
+			handleNIPR(history, current);
 			List<Account> ownerUpdatedAccounts = new List<Account>();
 			Set<Id> accountIdsWithEmptyEmailOrPhone = new Set<Id>();
 			Map<Id, Account> historyMap = new Map<Id, Account>(history);
 			Set<Id> accountIds = new Set<Id>();
 			for (Account account : current) {
-				accountIds.add(account.Id);
 				if (account.OwnerId != historyMap.get(account.Id).OwnerId) {
 					ownerUpdatedAccounts.add(account);
 				}
@@ -69,9 +69,25 @@ public with sharing class RI_Account {
 					RI_PolicyRiskFlagging.evaluateAndFlagEngagementRelatedRisk(policies);
 				}
 			}
-			//Handle NIPR sync for employee account
-			RI_EmployeeAccountNIPRSync.syncNIPR(accountIds);
 		}
+	}
+
+	private static void handleNIPR(Account[] oldAccounts, Account[] newAccounts) {
+		Map<Id, Account> oldMap = new Map<Id, Account>(oldAccounts);
+		Set<Id> changedAccounts = new Set<Id>();
+
+		for (Account acc : newAccounts) {
+			Account oldAcc = oldMap.get(acc.Id);
+			if (oldAcc != null && acc.National_Producer_Number__c != oldAcc.National_Producer_Number__c) {
+				changedAccounts.add(acc.Id);
+			}
+		}
+
+		if (changedAccounts.isEmpty()) {
+			return;
+		}
+		//Handle NIPR sync for employee account
+		RI_EmployeeAccountNIPRSync.syncNIPR(changedAccounts);
 	}
 
 	/**
