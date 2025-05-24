@@ -16,10 +16,7 @@ public class RI_AgentSyncBatchScheduler implements Database.Batchable<SObject>, 
 	}
 
 	public void execute(Database.BatchableContext bc, List<Account> scope) {
-		String token = 'Bearer ' + RI_SynergyHttpService.getToken();
-
 		List<RI_AgentSyncEntityRequest> agentSyncEntityRequests = new List<RI_AgentSyncEntityRequest>();
-		System.debug('agentSyncEntityRequests: ' + agentSyncEntityRequests);
 		for (Account account : scope) {
 			RI_AgentSyncEntityRequest agentSyncEntityRequest = new RI_AgentSyncEntityRequest();
 			agentSyncEntityRequest.agentId = account.Id;
