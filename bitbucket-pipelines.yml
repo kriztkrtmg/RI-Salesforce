@@ -45,9 +45,6 @@ pipelines:
                   script:
                       - |
                         set -e
-                        echo "📦 Installing required tools..."
-                        apt-get update
-                        apt-get install -y jq libxml2-utils                      
                       - *extract-server-key
                       - chmod +x ./validatePullRequest.sh
                       - ./validatePullRequest.sh $SERVER_KEY $CONSUMERKEY_VAL $USERNAME_VAL $CONSUMERKEY_VAL2 $USERNAME_VAL2 $CONSUMERKEY_VAL3 $USERNAME_VAL3 $CONSUMERKEY_VAL4 $USERNAME_VAL4
@@ -90,10 +87,6 @@ pipelines:
                       - |
                         set -e
                         if [ "$DEPLOY_ALL_FILES_DEV" = "false" ]; then
-                          echo "📦 Installing required tools..."
-                          apt-get update
-                          apt-get install -y jq libxml2-utils      
-                          
                           echo "🔍 Cleaning up old flow versions..."
                           chmod +x ./cleanupOldFlows.sh
                           ./cleanupOldFlows.sh DEVORG   
@@ -142,10 +135,6 @@ pipelines:
                       - |
                         set -e
                         if [ "$DEPLOY_ALL_FILES_QA" = "false" ]; then
-                          echo "📦 Installing required tools..."
-                          apt-get update
-                          apt-get install -y jq libxml2-utils
-
                           echo "🔍 Cleaning up old flow versions..."
                           chmod +x ./cleanupOldFlows.sh
                           ./cleanupOldFlows.sh QA
@@ -193,10 +182,6 @@ pipelines:
                       - |
                         set -e
                         if [ "$DEPLOY_ALL_FILES_UAT" = "false" ]; then
-                          echo "📦 Installing required tools..."
-                          apt-get update
-                          apt-get install -y jq libxml2-utils
-
                           echo "🔍 Cleaning up old flow versions..."
                           chmod +x ./cleanupOldFlows.sh
                           ./cleanupOldFlows.sh UAT
