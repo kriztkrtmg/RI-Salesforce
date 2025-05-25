@@ -362,6 +362,10 @@ main() {
         "4 $8 $9" # VAL4
     )
 
+    log_info "📦 Installing required tools..."
+    apt-get update > /dev/null
+    apt-get install -y jq libxml2-utils > /dev/null
+
     # Attempt validation for each org in order
     for org_config in "${ORGS[@]}"; do
         read -r org_number consumer_key username <<<"$org_config"
