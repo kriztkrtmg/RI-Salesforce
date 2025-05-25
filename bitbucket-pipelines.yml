@@ -31,7 +31,17 @@ pipelines:
         "**":
             - step: *pmd-check
             - step:
-                  name: Code Scanner
+                  name: Code Scanner 
+                  condition:
+                    changesets:
+                      includes:
+                        - "**"
+                      includePaths:
+                        - "**"
+                    and:
+                      - equals:
+                            variable: $RUN_CODE_SCANNER
+                            value: "true"
                   script:
                       - |
                         set -e
