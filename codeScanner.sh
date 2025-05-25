@@ -58,7 +58,7 @@ if [ -n "$1" ]; then
     CHANGED_FILES="$1"
 else
     # Get changed files in the PR
-    git fetch origin $BITBUCKET_PR_DESTINATION_BRANCH
+    git fetch origin $BITBUCKET_PR_DESTINATION_BRANCH > /dev/null 2>&1
     CHANGED_FILES=$(git diff --name-only origin/$BITBUCKET_PR_DESTINATION_BRANCH $BITBUCKET_BRANCH | grep -E '\.(cls|trigger|apex|js|ts|xml|cmp|page|component|lwc|css|html)$')
 fi
 
