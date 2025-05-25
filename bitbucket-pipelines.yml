@@ -26,7 +26,6 @@ definitions:
                       else
                           echo "No PMD issues found."
                       fi
-
 pipelines:
     pull-requests:
         "**":
@@ -57,6 +56,17 @@ pipelines:
             - step: *pmd-check
             - step:
                   name: Generate Manifest for Dev Org
+                  condition:
+                    changesets:
+                      includes:
+                        - "**"
+                      includePaths:
+                        - "**"
+                    and:
+                      - not:
+                          equals:
+                            variable: $DEPLOY_ALL_FILES_DEV
+                            value: "true"
                   script:
                       - |
                         set +e
@@ -71,32 +81,34 @@ pipelines:
                   script:
                       # Extract server key
                       - *extract-server-key
-                      # Install required tools
-                      - |
-                        set -e
-                        echo "📦 Installing required tools..."
-                        apt-get update
-                        apt-get install -y jq libxml2-utils                      
                       # JWT Authentication to QA Environment
                       - |
                         set -e
                         echo "🔑 Authenticating to Dev org..."
                         sf org login jwt --client-id $CONSUMERKEY_DEV --jwt-key-file server.key --username $USERNAME_DEV --alias DEVORG
-                      # Cleanup old flow versions
+                      # Install required tools and pre-checks
                       - |
                         set -e
-                        chmod +x ./cleanupOldFlows.sh
-                        ./cleanupOldFlows.sh DEVORG
-                      # Check if tests are needed
-                      - |
-                        set -e
-                        echo "🔍 Checking if tests are needed..."
-                        chmod +x ./checkTestsNeeded.sh
-                        if ./checkTestsNeeded.sh; then
-                          export RUN_TESTS=true
+                        if [ "$DEPLOY_ALL_FILES_DEV" = "false" ]; then
+                          echo "📦 Installing required tools..."
+                          apt-get update
+                          apt-get install -y jq libxml2-utils      
+                          
+                          echo "🔍 Cleaning up old flow versions..."
+                          chmod +x ./cleanupOldFlows.sh
+                          ./cleanupOldFlows.sh DEVORG   
+
+                          echo "🔍 Checking if tests are needed..."
+                          chmod +x ./checkTestsNeeded.sh
+                          if ./checkTestsNeeded.sh; then
+                            export RUN_TESTS=true
+                          else
+                            export RUN_TESTS=false
+                          fi           
                         else
-                          export RUN_TESTS=false
-                        fi
+                          echo -e "\n\033[0;34m Skipping pre-checks...\033[0m\n"
+                        fi                     
+                        
                       # Deploy components to Dev org with tests if needed
                       - |
                         set -e
@@ -125,32 +137,33 @@ pipelines:
                   script:
                       # Extract server key
                       - *extract-server-key
-                      # Install required tools
-                      - |
-                        set -e
-                        echo "📦 Installing required tools..."
-                        apt-get update
-                        apt-get install -y jq libxml2-utils
                       # JWT Authentication to QA Environment
                       - |
                         set -e
                         echo "🔑 Authenticating to QA org..."
                       - sf org login jwt --client-id $CONSUMERKEY_QA --jwt-key-file server.key --username $USERNAME_QA --alias QA
-                      # Cleanup old flow versions
+                      # Install required tools and pre-checks
                       - |
                         set -e
-                        chmod +x ./cleanupOldFlows.sh
-                        ./cleanupOldFlows.sh QA
-                      # Check if tests are needed
-                      - |
-                        set -e
-                        echo "🔍 Checking if tests are needed..."
-                        chmod +x ./checkTestsNeeded.sh
-                        if ./checkTestsNeeded.sh; then
-                          export RUN_TESTS=true
+                        if [ "$DEPLOY_ALL_FILES_QA" = "false" ]; then
+                          echo "📦 Installing required tools..."
+                          apt-get update
+                          apt-get install -y jq libxml2-utils
+
+                          echo "🔍 Cleaning up old flow versions..."
+                          chmod +x ./cleanupOldFlows.sh
+                          ./cleanupOldFlows.sh QA
+
+                          echo "🔍 Checking if tests are needed..."
+                          chmod +x ./checkTestsNeeded.sh
+                          if ./checkTestsNeeded.sh; then
+                            export RUN_TESTS=true
+                          else
+                            export RUN_TESTS=false
+                          fi
                         else
-                          export RUN_TESTS=false
-                        fi
+                          echo -e "\n\033[0;34m Skipping pre-checks...\033[0m\n"
+                        fi                      
                       # Deploy components to QA org with tests if needed
                       - |
                         set -e
@@ -179,32 +192,33 @@ pipelines:
                   script:
                       # Extract server key
                       - *extract-server-key
-                      # Install required tools
-                      - |
-                        set -e
-                        echo "📦 Installing required tools..."
-                        apt-get update
-                        apt-get install -y jq libxml2-utils
                       # JWT Authentication to UAT Environment
                       - |
                         set -e
                         echo "🔑 Authenticating to UAT org..."
                         sf org login jwt --client-id $CONSUMERKEY_UAT --jwt-key-file server.key --username $USERNAME_UAT --alias UAT
-                      # Cleanup old flow versions
+                      # Install required tools and pre-checks
                       - |
                         set -e
-                        chmod +x ./cleanupOldFlows.sh
-                        ./cleanupOldFlows.sh UAT
-                      # Check if tests are needed
-                      - |
-                        set -e
-                        echo "🔍 Checking if tests are needed..."
-                        chmod +x ./checkTestsNeeded.sh
-                        if ./checkTestsNeeded.sh; then
-                          export RUN_TESTS=true
+                        if [ "$DEPLOY_ALL_FILES_UAT" = "false" ]; then
+                          echo "📦 Installing required tools..."
+                          apt-get update
+                          apt-get install -y jq libxml2-utils
+
+                          echo "🔍 Cleaning up old flow versions..."
+                          chmod +x ./cleanupOldFlows.sh
+                          ./cleanupOldFlows.sh UAT
+
+                          echo "🔍 Checking if tests are needed..."
+                          chmod +x ./checkTestsNeeded.sh
+                          if ./checkTestsNeeded.sh; then
+                            export RUN_TESTS=true
+                          else
+                            export RUN_TESTS=false
+                          fi
                         else
-                          export RUN_TESTS=false
-                        fi
+                          echo -e "\n\033[0;34m Skipping pre-checks...\033[0m\n"
+                        fi                    
                       # Deploy components to UAT org with tests if needed
                       - |
                         set -e
