@@ -1,6 +1,34 @@
 #!/bin/bash
 set -e
 
+# =============================================================================
+# deployToOrg.sh
+# =============================================================================
+# This script handles deployment of Salesforce components to a target org.
+# It supports both full and partial deployments, with optional test execution.
+#
+# Usage:
+#   ./deployToOrg.sh <org_alias> <run_tests> <deploy_all_files>
+#
+# Parameters:
+#   org_alias        - The alias of the target org (e.g., DEVORG, QA, UAT)
+#   run_tests        - Whether to run tests during deployment (true/false)
+#   deploy_all_files - Whether to deploy all files or just changed ones (true/false)
+#
+# Examples:
+#   # Deploy all files with tests to DEV org
+#   ./deployToOrg.sh DEVORG true true
+#
+#   # Deploy only changed files without tests to QA org
+#   ./deployToOrg.sh QA false false
+#
+# Notes:
+#   - For partial deployments (deploy_all_files=false), a manifest file must exist
+#     at ./manifest/changed-components.xml
+#   - Test results are displayed in a formatted summary if tests are run
+#   - Deployment failures are logged with detailed error messages
+# =============================================================================
+
 # Color codes
 RED='\033[0;31m'
 GREEN='\033[0;32m'

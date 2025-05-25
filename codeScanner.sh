@@ -1,16 +1,51 @@
 #!/bin/bash
 
+# =============================================================================
+# codeScanner.sh
+# =============================================================================
+# This script runs the Salesforce Code Scanner on specified files and formats
+# the output in a readable, color-coded format. It can scan either all files
+# or just the files changed in a pull request.
+#
+# Usage:
+#   ./codeScanner.sh [file_list]
+#
+# Parameters:
+#   file_list        - Optional. Space-separated list of files to scan.
+#                      If not provided, scans files changed in the PR.
+#
+# Examples:
+#   # Scan all files changed in the PR
+#   ./codeScanner.sh
+#
+#   # Scan specific files
+#   ./codeScanner.sh "force-app/main/classes/*.cls force-app/main/lwc/*.js"
+#
+# Output:
+#   - Generates scanner-results.json with raw scan results
+#   - Displays formatted output with:
+#     * Summary of violations by severity
+#     * Detailed list of violations grouped by file and rule
+#     * Color-coded severity levels and categories
+#     * Full violation messages
+#
+# Notes:
+#   - Requires sf CLI with scanner plugin installed
+#   - Uses jq for JSON processing
+#   - Color-coded output for better readability
+# =============================================================================
+
 # SF Scanner Results Parser
 # Usage: ./parse-scanner-results.sh scanner-results.json
 
 # Color codes
 RED='\033[0;31m'        # High/Error
-YELLOW='\033[1;33m'     # Medium/Warning  
+YELLOW='\033[0;33m'     # Medium/Warning  
 BLUE='\033[0;34m'       # Low/Info
 GREEN='\033[0;32m'      # Success
 PURPLE='\033[0;35m'     # Security
 CYAN='\033[0;36m'       # Performance
-WHITE='\033[1;37m'      # Headers
+WHITE='\033[0;37m'      # Headers
 GRAY='\033[0;90m'       # Borders
 NC='\033[0m'            # No Color
 BOLD='\033[1m'
@@ -18,9 +53,14 @@ BOLD='\033[1m'
 # Run Salesforce scanner and output to JSON
 SCAN_OUTPUT="scanner-results.json"
 
-# Get changed files in the PR
-git fetch origin $BITBUCKET_PR_DESTINATION_BRANCH
-CHANGED_FILES=$(git diff --name-only origin/$BITBUCKET_PR_DESTINATION_BRANCH $BITBUCKET_BRANCH | grep -E '\.(cls|trigger|apex|js|ts|xml|cmp|page|component|lwc|css|html)$')
+# If a path or file list is provided as the first argument, use it for CHANGED_FILES
+if [ -n "$1" ]; then
+    CHANGED_FILES="$1"
+else
+    # Get changed files in the PR
+    git fetch origin $BITBUCKET_PR_DESTINATION_BRANCH > /dev/null 2>&1
+    CHANGED_FILES=$(git diff --name-only origin/$BITBUCKET_PR_DESTINATION_BRANCH $BITBUCKET_BRANCH | grep -E '\.(cls|trigger|apex|js|ts|xml|cmp|page|component|lwc|css|html)$')
+fi
 
 if [ -z "$CHANGED_FILES" ]; then
     echo -e "${GREEN}No Apex or LWC files changed in this PR. Skipping scan.${NC}"
@@ -30,8 +70,8 @@ fi
 echo -e "${BLUE}🔍 Running Salesforce Code Scanner on changed files:${NC}"
 echo "$CHANGED_FILES"
 
-sf plugins install @salesforce/sfdx-scanner
-sf scanner run --target $CHANGED_FILES --format json --outfile "$SCAN_OUTPUT"
+# sf plugins install @salesforce/sfdx-scanner
+sf scanner run --target $CHANGED_FILES --format json --outfile "$SCAN_OUTPUT" > /dev/null 2>&1
 
 # Check if scan succeeded and file exists
 if [ ! -f "$SCAN_OUTPUT" ]; then
@@ -75,108 +115,112 @@ truncate_text() {
 }
 
 # Print header
-echo -e "\n${BLUE}${BOLD}╔════════════════════════════════════════════════════════════════════════════════════════════════════╗${NC}"
-echo -e "${BLUE}${BOLD}║                                   SALESFORCE CODE ANALYZER RESULTS                                 ║${NC}"
-echo -e "${BLUE}${BOLD}╠════════════════════════════════════════════════════════════════════════════════════════════════════╣${NC}"
+echo -e "${BLUE}${BOLD}╔═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╗${NC}"
+echo -e "${BLUE}${BOLD}║                                                         SALESFORCE CODE ANALYZER RESULTS                                                        ║${NC}"
+echo -e "${BLUE}${BOLD}╚═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╝${NC}"
 
-# Print summary first
-echo -e "${BLUE}${BOLD}║ SUMMARY${NC}"
-echo -e "${BLUE}${BOLD}╠════════════════════════════════════════════════════════════════════════════════════════════════════╣${NC}"
+# Detect if the root is an array or object
+IS_ARRAY=$(jq 'if type=="array" then 1 else 0 end' "$RESULTS_FILE")
 
-# Extract and display summary
-TOTAL_VIOLATIONS=$(jq -r '.summary.violationCount // 0' "$RESULTS_FILE")
-FILES_WITH_VIOLATIONS=$(jq -r '.summary.fileCount // 0' "$RESULTS_FILE")
+if [ "$IS_ARRAY" -eq 1 ]; then
+    # Array format: count violations and files
+    TOTAL_VIOLATIONS=$(jq '[.[].violations | length] | add // 0' "$RESULTS_FILE")
+    FILES_WITH_VIOLATIONS=$(jq 'map(select(.violations | length > 0)) | length' "$RESULTS_FILE")
+else
+    # Object format (original logic)
+    TOTAL_VIOLATIONS=$(jq -r '.summary.violationCount // 0' "$RESULTS_FILE")
+    FILES_WITH_VIOLATIONS=$(jq -r '.summary.fileCount // 0' "$RESULTS_FILE")
+fi
 
-echo -e "${YELLOW}║ Total Violations: ${BOLD}$TOTAL_VIOLATIONS${NC}${YELLOW} | Files Affected: ${BOLD}$FILES_WITH_VIOLATIONS${NC}${YELLOW} ║${NC}"
+printf "${BLUE} ${YELLOW}Total Violations: ${BOLD}$TOTAL_VIOLATIONS${NC}${YELLOW} | Files Affected: ${BOLD}$FILES_WITH_VIOLATIONS${NC}${BLUE}${BOLD}${NC}\n"
 
 # Count violations by severity
-HIGH_COUNT=$(jq -r '[.results[].violations[] | select(.severity == "High" or .severity == "1")] | length' "$RESULTS_FILE" 2>/dev/null || echo "0")
-MEDIUM_COUNT=$(jq -r '[.results[].violations[] | select(.severity == "Medium" or .severity == "2")] | length' "$RESULTS_FILE" 2>/dev/null || echo "0")
-LOW_COUNT=$(jq -r '[.results[].violations[] | select(.severity == "Low" or .severity == "3")] | length' "$RESULTS_FILE" 2>/dev/null || echo "0")
+HIGH_COUNT=$(jq '[.[].violations[] | select(.severity == 1)] | length' "$RESULTS_FILE")
+MEDIUM_COUNT=$(jq '[.[].violations[] | select(.severity == 2)] | length' "$RESULTS_FILE")
+LOW_COUNT=$(jq '[.[].violations[] | select(.severity == 3)] | length' "$RESULTS_FILE")
+OTHER_COUNT=$(jq '[.[].violations[] | select(.severity != 1 and .severity != 2 and .severity != 3)] | length' "$RESULTS_FILE")
 
-echo -e "${WHITE}║ ${RED}●${NC} High: ${RED}$HIGH_COUNT${NC} ${WHITE}| ${YELLOW}●${NC} Medium: ${YELLOW}$MEDIUM_COUNT${NC} ${WHITE}| ${BLUE}●${NC} Low: ${BLUE}$LOW_COUNT${NC} ${WHITE}║${NC}"
-
-echo -e "${WHITE}${BOLD}╠════════════════════════════════════════════════════════════════════════════════════════════════════╣${NC}"
+printf " ${RED}●${NC} High: ${RED}$HIGH_COUNT${NC} ${WHITE}| ${YELLOW}●${NC} Medium: ${YELLOW}$MEDIUM_COUNT${NC} ${WHITE}| ${BLUE}●${NC} Low: ${BLUE}$LOW_COUNT${NC} ${WHITE}| ${WHITE}●${NC} Other: ${WHITE}$OTHER_COUNT${NC}\n"
 
 # Check if there are any violations
 if [ "$TOTAL_VIOLATIONS" -eq 0 ]; then
-    echo -e "${WHITE}║ ${GREEN}✅ No violations found! Code quality looks good.${NC} ${WHITE}║${NC}"
-    echo -e "${WHITE}${BOLD}╚════════════════════════════════════════════════════════════════════════════════════════════════════╝${NC}"
+    echo -e "${BLUE}${BOLD}╔═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╗${NC}"
+    printf  "${BLUE}${BOLD}║ ${GREEN}✅ No violations found! Code quality looks good.${NC} %-95s${BLUE}${BOLD}║${NC}\n"
+    echo -e "${BLUE}${BOLD}╚═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╝${NC}"
+
     exit 0
 fi
 
-# Print table header
-echo -e "${YELLOW}║ DETAILED VIOLATIONS${NC}"
-echo -e "${YELLOW}${BOLD}╠════════════════════════════════════════════════════════════════════════════════════════════════════╣${NC}"
-printf "${YELLOW}${BOLD}║ %-4s │ %-25s │ %-4s │ %-15s │ %-20s │ %-60s ║${NC}\n" "SEV" "FILE" "LINE" "CATEGORY" "RULE" "MESSAGE"
-echo -e "${YELLOW}${BOLD}╠════════════════════════════════════════════════════════════════════════════════════════════════════╣${NC}"
 
-# Parse and display violations
-jq -r '
-.results[] as $result |
-$result.fileName as $file |
-$result.violations[]? |
-{
-    file: $file,
-    line: (.line // "N/A"),
-    column: (.column // "N/A"), 
-    severity: (.severity // "Unknown"),
-    category: (.category // "Unknown"),
-    ruleName: (.ruleName // "Unknown"),
-    message: (.message // "No message"),
-    url: (.url // "")
-}
-' "$RESULTS_FILE" | jq -s 'sort_by(.severity == "High" | not) | sort_by(.severity == "Medium" | not) | .[]' | while IFS= read -r violation; do
-    
-    # Extract fields
-    FILE=$(echo "$violation" | jq -r '.file' | sed 's|.*/||')  # Get just filename
-    LINE=$(echo "$violation" | jq -r '.line')
+echo -e "${BLUE}${BOLD}╔═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╗${NC}"
+printf  "${BLUE}${BOLD}║ VIOLATION DETAILS   %-123s ║${NC}\n"
+printf  "${BLUE}${BOLD}║${WHITE} %-3bSEV │ ${YELLOW}FILE%-38s${NC} │ RULE%-11s │ CATEGORY%-12s │ ${GREEN}LINE(s)%-6s${BLUE} %-38s${BOLD}║${NC}\n"
+printf  "${BLUE}${BOLD}║${WHITE}       %sMESSAGE${BLUE}${BOLD} %-130s║${NC}\n"
+echo -e "${BLUE}${BOLD}╚═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╝${NC}"
+
+# Print table header
+# printf "${BLUE}${BOLD}║ %-6s │ %-40s │ %-5s │ %-15s │ %-20s │ %-42s ║${NC}\n" "SEV" "FILE" "LINE" "CATEGORY" "RULE" "MESSAGE"
+# echo -e "${BLUE}${BOLD}╚═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╝${NC}"
+
+jq -c '
+  [ .[] | .fileName as $file | .violations[] | {
+      file: ($file | gsub(".*/";"")),
+      line, severity, category, ruleName, message
+    } ]
+  | group_by([.file, .category, .ruleName, .message, .severity])
+  | map({
+      file: .[0].file,
+      severity: .[0].severity,
+      category: .[0].category,
+      ruleName: .[0].ruleName,
+      message: .[0].message,
+      lines: map(.line) | sort | join(", "),
+      line_count: (map(.line) | length)
+    })
+  | sort_by(.severity, .file, .category, -(.line_count))
+  | .[]
+' "$RESULTS_FILE" | while IFS= read -r violation; do
+    FILE=$(echo "$violation" | jq -r '.file')
+    LINES=$(echo "$violation" | jq -r '.lines')
     SEVERITY=$(echo "$violation" | jq -r '.severity')
     CATEGORY=$(echo "$violation" | jq -r '.category')
     RULE=$(echo "$violation" | jq -r '.ruleName')
-    MESSAGE=$(echo "$violation" | jq -r '.message')
-    
-    # Get colors
-    SEV_COLOR=$(get_severity_color "$SEVERITY")
-    CAT_COLOR=$(get_category_color "$CATEGORY")
-    
-    # Truncate long fields
-    FILE_TRUNC=$(truncate_text "$FILE" 25)
-    CATEGORY_TRUNC=$(truncate_text "$CATEGORY" 15)
-    RULE_TRUNC=$(truncate_text "$RULE" 20)
-    MESSAGE_TRUNC=$(truncate_text "$MESSAGE" 60)
-    
-    # Format severity with color
+    MESSAGE=$(echo "$violation" | jq -r '.message' | tr '\n' ' ' | sed 's/  */ /g')
+
+    # Set color and label for severity
     case "$SEVERITY" in
-        "High"|"1") SEV_DISPLAY="${RED}HIGH${NC}" ;;
-        "Medium"|"2") SEV_DISPLAY="${YELLOW}MED ${NC}" ;;
-        "Low"|"3") SEV_DISPLAY="${BLUE}LOW ${NC}" ;;
-        *) SEV_DISPLAY="${WHITE}UNK ${NC}" ;;
+        1) SEV_DISPLAY="${RED}HIGH${NC}  " ;;
+        2) SEV_DISPLAY="${YELLOW}MEDIUM${NC}" ;;
+        3) SEV_DISPLAY="${BLUE}LOW${NC}   " ;;
+        4|5) SEV_DISPLAY="${WHITE}OTHER${NC} " ;;
+        *) SEV_DISPLAY="${WHITE}UNK${NC}   " ;;
     esac
-    
-    # Print the row
-    printf "${WHITE}║${NC} %-11s ${WHITE}│${NC} ${CAT_COLOR}%-25s${NC} ${WHITE}│${NC} %-4s ${WHITE}│${NC} %-15s ${WHITE}│${NC} %-20s ${WHITE}│${NC} %-60s ${WHITE}║${NC}\n" \
+
+    # Print the first line: severity, file (bold), category, rule, lines (green)
+    printf "${WHITE} %-6b │ ${YELLOW}%-40s${NC} │ %-15s │ %-20s │ ${GREEN}%-10s${NC}\n" \
         "$SEV_DISPLAY" \
-        "$FILE_TRUNC" \
-        "$LINE" \
-        "$CATEGORY_TRUNC" \
-        "$RULE_TRUNC" \
-        "$MESSAGE_TRUNC"
+        "$FILE" \
+        "$CATEGORY" \
+        "$RULE" \
+        "$LINES"
+
+    # Print the second line: indented message (full, no truncation)
+    printf "         %s\n" "$MESSAGE"
 done
 
 # Print footer
-echo -e "${WHITE}${BOLD}╚════════════════════════════════════════════════════════════════════════════════════════════════════╝${NC}"
+echo -e "${BLUE}${BOLD}══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════${NC}"
 
 # Print legend
-echo -e "\n${WHITE}${BOLD}LEGEND:${NC}"
+echo -e "${WHITE}${BOLD}LEGEND:${NC}"
 echo -e "${RED}● HIGH${NC}    - Critical issues that should be fixed immediately"
 echo -e "${YELLOW}● MEDIUM${NC}  - Important issues that should be addressed"
 echo -e "${BLUE}● LOW${NC}     - Minor issues or suggestions for improvement"
+echo -e "${WHITE}● OTHER${NC}   - BestOther issues"
+
 echo -e "\n${WHITE}${BOLD}CATEGORIES:${NC}"
 echo -e "${PURPLE}● Security${NC}     - Security-related issues"
 echo -e "${CYAN}● Performance${NC}  - Performance optimization opportunities"  
 echo -e "${BLUE}● Design${NC}       - Code design and architecture"
 echo -e "${GREEN}● Best Practices${NC} - Salesforce best practices"
 echo -e "${YELLOW}● Code Style${NC}   - Code formatting and style"
-
-echo ""

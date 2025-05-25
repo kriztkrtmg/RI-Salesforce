@@ -1,6 +1,39 @@
 #!/bin/bash
 set -e
 
+# =============================================================================
+# cleanupOldFlows.sh
+# =============================================================================
+# This script cleans up old inactive versions of flows in a Salesforce org.
+# It keeps a specified number of most recent versions and deletes older ones.
+#
+# Usage:
+#   ./cleanupOldFlows.sh <org_alias>
+#
+# Parameters:
+#   org_alias    - The alias of the target org (e.g., DEVORG, QA, UAT)
+#
+# Examples:
+#   # Clean up old flow versions in DEV org
+#   ./cleanupOldFlows.sh DEVORG
+#
+# Features:
+#   - Reads flow names from manifest/changed-components.xml
+#   - Keeps the most recent 25 versions of each flow by default
+#   - Only deletes inactive versions
+#   - Preserves active versions
+#
+# Requirements:
+#   - sf CLI installed and authenticated
+#   - jq for JSON processing
+#   - libxml2-utils for XML processing
+#
+# Notes:
+#   - Script will install required tools if not present
+#   - Skips cleanup if no flows found in manifest
+#   - Logs all actions with timestamps
+# =============================================================================
+
 # ============================
 # CONFIGURATION
 # ============================
