@@ -55,6 +55,10 @@ if ! [ -f "$MANIFEST" ]; then
     exit 0
 fi
 
+log_info "📦 Installing required tools..."
+apt-get update > /dev/null
+apt-get install -y jq libxml2-utils > /dev/null
+
 # Extract all flow names from the manifest
 flows=$(xmllint --xpath "//*[local-name()='types']/*[local-name()='name' and text()='Flow']/../*[local-name()='members']/text()" "$MANIFEST" 2>/dev/null | tr '\n' ' ')
 
