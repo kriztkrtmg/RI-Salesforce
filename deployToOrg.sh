@@ -67,21 +67,11 @@ print_summary() {
     local summary_file="$1"
     if [ -f "$summary_file" ]; then
         log "Test Summary:"
-        echo "=============================================="
         jq -r '
-            "Outcome: " + .outcome,
-            "Tests Ran: " + (.testsRan | tostring),
-            "Passing: " + (.passing | tostring),
-            "Failing: " + (.failing | tostring),
-            "Skipped: " + (.skipped | tostring),
-            "Pass Rate: " + (.passRate | tostring) + "%",
-            "Fail Rate: " + (.failRate | tostring) + "%",
-            "Test Start Time: " + .testStartTime,
-            "Test Execution Time: " + .testExecutionTime,
-            "Test Total Time: " + .testTotalTime,
-            "Command Time: " + .commandTime
+            "Tests Ran: " + ((.numTestsRun // 0) ) +
+            "\nFailures: " + ((.numFailures // 0)) +
+            "\nTotal Time: " + ((.totalTime // 0)) + "s"
         ' "$summary_file"
-        echo "=============================================="
     fi
 }
 
@@ -91,25 +81,78 @@ print_failures() {
     local org_alias="$2"
     
     error "Test failures in $org_alias:"
-    echo "=============================================="
+    print_separator "$RED"
     
     # Print failed tests
-    jq -r '.result.tests[] | select(.Outcome == "Fail") | 
-        "❌ " + .FullName + "\n   └─ " + .Message + 
-        (if .StackTrace then "\n   └─ Stack: " + .StackTrace else "" end)' "$result_file" 2>/dev/null || true
+    jq -r '
+        .result.details.runTestResult.failures[]? | 
+        "❌ " + .name + 
+        "\n   └─ " + .message + 
+        (if .stackTrace then "\n   └─ Stack: " + .stackTrace else "" end)
+    ' "$result_file" 2>/dev/null || true
     
     # Print code coverage failures if any
     local coverage_warnings
-    coverage_warnings=$(jq -r '.result.coverage.coverage[] | select(.coveredPercent < 75) | 
-        "⚠️  Low coverage: " + .name + " (" + (.coveredPercent | tostring) + "%)"' "$result_file" 2>/dev/null || true)
+    coverage_warnings=$(jq -r '
+        .result.details.runTestResult.codeCoverageWarnings[] | 
+        select(.coveredPercent < 75) | 
+        "⚠️  Low coverage: " + .name + " (" + .coveredPercent + "%)"
+    ' "$result_file" 2>/dev/null || true)
     
     if [ -n "$coverage_warnings" ]; then
-        echo ""
-        echo "Coverage Warnings:"
+        log "Coverage Warnings:"
+        print_separator "$YELLOW"
         echo "$coverage_warnings"
-    fi
+        print_separator "$YELLOW"
+    fi    
+}
+
+# Function to print component failures
+print_component_status() {
+    local result_file="$1"
+    local org_alias="$2"
     
-    echo "=============================================="
+    # Check if there are any component failures
+    local has_failures
+    has_failures=$(jq -r '.result.details.componentFailures | length > 0' "$result_file" 2>/dev/null || echo "false")
+    
+    if [ "$has_failures" = "true" ]; then
+        error "Component failures in $org_alias:"
+        print_separator "$RED"
+        # Print component failures with detailed information
+        jq -r '
+            .result.details.componentFailures[]? | 
+            "❌ " + .fullName + 
+            "\n   └─ Type: " + .componentType +
+            "\n   └─ Problem: " + .problem +
+            (if .lineNumber then "\n   └─ Line: " + .lineNumber else "" end) +
+            (if .columnNumber then "\n   └─ Column: " + .columnNumber else "" end)
+        ' "$result_file" 2>/dev/null || true       
+    else
+        success "Deployment Summary:"
+        print_separator "$GREEN"
+        jq -r '
+            "✅ Components Deployed: " + (.result.numberComponentsDeployed | tostring) + "/" + (.result.numberComponentsTotal | tostring) +
+            "\n📁 Total Files: " + (.result.numberFiles | tostring)
+        ' "$result_file" 2>/dev/null || true
+    fi
+}
+
+# Function to validate JSON and get deployment status
+validate_deployment_output() {
+    local output_file="$1"
+    if jq empty "$output_file" 2>/dev/null; then
+        jq -r '.status' "$output_file"
+    else
+        error "Invalid deployment output received"
+        cat "$output_file"
+        exit 1
+    fi
+}
+
+# Function to print section separator
+print_separator() {
+    log_message "$1" "=============================================="
 }
 
 # Check required parameters
@@ -123,9 +166,9 @@ RUN_TESTS=$2
 DEPLOY_ALL_FILES=$3
 
 # Create temp files for output
-DEPLOY_OUTPUT=$(mktemp)
-TEST_RESULT=$(mktemp)
-TEST_SUMMARY=$(mktemp)
+DEPLOY_OUTPUT=$(mktemp) || { error "Failed to create temporary file"; exit 1; }
+TEST_RESULT=$(mktemp) || { error "Failed to create temporary file"; exit 1; }
+TEST_SUMMARY=$(mktemp) || { error "Failed to create temporary file"; exit 1; }
 
 # Cleanup temp files on exit
 trap 'rm -f "$DEPLOY_OUTPUT" "$TEST_RESULT" "$TEST_SUMMARY"' EXIT
@@ -147,18 +190,16 @@ if [ "$DEPLOY_ALL_FILES" = "true" ]; then
     
     # Run deployment and capture output
     sf project deploy start --target-org "$ORG_ALIAS" -d "force-app/main" --ignore-conflicts $TEST_FLAG -w 60 --concise --json > "$DEPLOY_OUTPUT" 2>&1
-
-    # Parse the actual deployment result from the JSON
-    DEPLOY_SUCCESS=$(jq -r '.result.deployResult.success // false' "$DEPLOY_OUTPUT")
+    
+    DEPLOY_SUCCESS=$(validate_deployment_output "$DEPLOY_OUTPUT")
     
 elif [ -f "./manifest/changed-components.xml" ]; then
     log "Deploying changed components to $ORG_ALIAS..."
     
-    # Run deployment and capture output
-    sf project deploy start --target-org "$ORG_ALIAS" --manifest ./manifest/changed-components.xml --ignore-conflicts $TEST_FLAG -w 60 --concise --json > "$DEPLOY_OUTPUT" 2>&1
-
-    # Parse the actual deployment result from the JSON
-    DEPLOY_SUCCESS=$(jq -r '.result.deployResult.success // false' "$DEPLOY_OUTPUT")
+    # Run deployment and capture output, filtering out warning messages
+    sf project deploy start --target-org "$ORG_ALIAS" --manifest ./manifest/changed-components.xml --ignore-conflicts $TEST_FLAG -w 60 --concise --json 2>&1 | grep -v "Warning:" > "$DEPLOY_OUTPUT"
+    
+    DEPLOY_SUCCESS=$(validate_deployment_output "$DEPLOY_OUTPUT")
     
 else
     warning "For partial deployment, a manifest file is expected but not found. Exiting..."
@@ -166,51 +207,35 @@ else
 fi
 
 # Process deployment results
-if [ "$DEPLOY_SUCCESS" = true ]; then
-    # Check if we have valid JSON output
-    if jq empty "$DEPLOY_OUTPUT" 2>/dev/null; then
-        # Extract deployment status
-        DEPLOY_STATUS=$(jq -r '.result.deployResult.details.runTestResult.outcome // .result.deployResult.success' "$DEPLOY_OUTPUT" 2>/dev/null || echo "unknown")
-        
-        if [ "$RUN_TESTS" = "true" ]; then
-            # Extract test results from deployment output
-            if jq '.result.deployResult.details.runTestResult' "$DEPLOY_OUTPUT" > "$TEST_RESULT" 2>/dev/null; then
-                # Extract test summary
-                jq '.result.deployResult.details.runTestResult' "$DEPLOY_OUTPUT" > "$TEST_SUMMARY" 2>/dev/null || true
-                
-                # Get test outcome
-                TEST_OUTCOME=$(jq -r '.outcome // "Unknown"' "$TEST_SUMMARY" 2>/dev/null || echo "Unknown")
-                
-                if [ "$TEST_OUTCOME" = "Passed" ]; then
-                    success "Deployment and tests completed successfully!"
-                    print_summary "$TEST_SUMMARY"
-                else
-                    error "Tests failed during deployment with outcome: $TEST_OUTCOME"
-                    print_failures "$DEPLOY_OUTPUT" "$ORG_ALIAS"
-                    # cat "$DEPLOY_OUTPUT"
-                    exit 1
-                fi
-            else
-                success "Deployment completed successfully!"
-                log "Test results not available in deployment output"
-                # cat "$DEPLOY_OUTPUT"
-            fi
-        else
-            success "Deployment completed successfully!"
-            # cat "$DEPLOY_OUTPUT"
-        fi
-    else
-        # Non-JSON output, display as-is
-        success "Deployment completed successfully!"
-        # cat "$DEPLOY_OUTPUT"
-    fi
+if [ "$DEPLOY_SUCCESS" -eq 0 ]; then
+    # Success
+    print_separator "$GREEN"
+    print_component_status "$DEPLOY_OUTPUT" "$ORG_ALIAS"    
+    print_separator "$GREEN"
+    
+    if [ "$RUN_TESTS" = "true" ]; then
+        # Extract test results from deployment output
+        jq '.result.details.runTestResult' "$DEPLOY_OUTPUT" > "$TEST_SUMMARY" 2>/dev/null || true
+        print_separator "$GREEN"
+        print_summary "$TEST_SUMMARY"
+        print_separator "$GREEN"
+    fi    
 else
-    # Deployment failed
+    # Failure
+    print_separator "$RED"
     error "Deployment failed in $ORG_ALIAS"
-    # cat "$DEPLOY_OUTPUT"
-    error_message=$(jq -r '.result.deployResult.errorMessage // empty' "$DEPLOY_OUTPUT")
-    if [ -n "$error_message" ]; then
-        error "Deployment error: $error_message"
+    print_separator "$RED"
+    
+    # Print component failures if any
+    print_separator "$RED"
+    print_component_status "$DEPLOY_OUTPUT" "$ORG_ALIAS"
+    print_separator "$RED"
+    
+    # Print test failures if present
+    if [ "$RUN_TESTS" = "true" ]; then
+        print_separator "$RED"
+        print_failures "$DEPLOY_OUTPUT" "$ORG_ALIAS"
+        print_separator "$RED"
     fi
     exit 1
 fi
