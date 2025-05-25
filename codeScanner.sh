@@ -1,5 +1,40 @@
 #!/bin/bash
 
+# =============================================================================
+# codeScanner.sh
+# =============================================================================
+# This script runs the Salesforce Code Scanner on specified files and formats
+# the output in a readable, color-coded format. It can scan either all files
+# or just the files changed in a pull request.
+#
+# Usage:
+#   ./codeScanner.sh [file_list]
+#
+# Parameters:
+#   file_list        - Optional. Space-separated list of files to scan.
+#                      If not provided, scans files changed in the PR.
+#
+# Examples:
+#   # Scan all files changed in the PR
+#   ./codeScanner.sh
+#
+#   # Scan specific files
+#   ./codeScanner.sh "force-app/main/classes/*.cls force-app/main/lwc/*.js"
+#
+# Output:
+#   - Generates scanner-results.json with raw scan results
+#   - Displays formatted output with:
+#     * Summary of violations by severity
+#     * Detailed list of violations grouped by file and rule
+#     * Color-coded severity levels and categories
+#     * Full violation messages
+#
+# Notes:
+#   - Requires sf CLI with scanner plugin installed
+#   - Uses jq for JSON processing
+#   - Color-coded output for better readability
+# =============================================================================
+
 # SF Scanner Results Parser
 # Usage: ./parse-scanner-results.sh scanner-results.json
 
