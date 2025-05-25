@@ -98,6 +98,7 @@ pipelines:
                           fi           
                         else
                           echo -e "\n\033[0;34m Skipping pre-checks...\033[0m\n"
+                          export RUN_TESTS=true
                         fi                     
                         
                       # Deploy components to Dev org
@@ -144,6 +145,7 @@ pipelines:
                           fi
                         else
                           echo -e "\n\033[0;34m Skipping pre-checks...\033[0m\n"
+                          export RUN_TESTS=true
                         fi                      
                       # Deploy components to QA org
                       - |
@@ -189,6 +191,7 @@ pipelines:
                           fi
                         else
                           echo -e "\n\033[0;34m Skipping pre-checks...\033[0m\n"
+                          export RUN_TESTS=true
                         fi                    
                       # Deploy components to UAT org
                       - |
