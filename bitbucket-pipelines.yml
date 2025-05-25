@@ -31,6 +31,24 @@ pipelines:
         "**":
             - step: *pmd-check
             - step:
+                  name: Code Scanner 
+                  condition:
+                    changesets:
+                      includes:
+                        - "**"
+                      includePaths:
+                        - "**"
+                    and:
+                      - equals:
+                            variable: $RUN_CODE_SCANNER
+                            value: "true"
+                  script:
+                      - |
+                        set -e
+                        echo "🔍 Running Code Scanner..."
+                        chmod +x ./codeScanner.sh
+                        ./codeScanner.sh                        
+            - step:
                   name: Generate Manifest for PR Changes
                   script:
                       - |

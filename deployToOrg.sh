@@ -118,17 +118,19 @@ if [ "$DEPLOY_ALL_FILES" = "true" ]; then
     log "Deploying all files to $ORG_ALIAS..."
     
     # Run deployment and capture output
-    if sf project deploy start --target-org "$ORG_ALIAS" -d "force-app/main" --ignore-conflicts $TEST_FLAG -w 60 --concise --json > "$DEPLOY_OUTPUT" 2>&1; then
-        DEPLOY_SUCCESS=true
-    fi
+    sf project deploy start --target-org "$ORG_ALIAS" -d "force-app/main" --ignore-conflicts $TEST_FLAG -w 60 --concise --json > "$DEPLOY_OUTPUT" 2>&1
+
+    # Parse the actual deployment result from the JSON
+    DEPLOY_SUCCESS=$(jq -r '.result.deployResult.success // false' "$DEPLOY_OUTPUT")
     
 elif [ -f "./manifest/changed-components.xml" ]; then
     log "Deploying changed components to $ORG_ALIAS..."
     
     # Run deployment and capture output
-    if sf project deploy start --target-org "$ORG_ALIAS" --manifest ./manifest/changed-components.xml --ignore-conflicts $TEST_FLAG -w 60 --concise --json > "$DEPLOY_OUTPUT" 2>&1; then
-        DEPLOY_SUCCESS=true
-    fi
+    sf project deploy start --target-org "$ORG_ALIAS" --manifest ./manifest/changed-components.xml --ignore-conflicts $TEST_FLAG -w 60 --concise --json > "$DEPLOY_OUTPUT" 2>&1
+
+    # Parse the actual deployment result from the JSON
+    DEPLOY_SUCCESS=$(jq -r '.result.deployResult.success // false' "$DEPLOY_OUTPUT")
     
 else
     warning "For partial deployment, a manifest file is expected but not found. Exiting..."
@@ -157,26 +159,30 @@ if [ "$DEPLOY_SUCCESS" = true ]; then
                 else
                     error "Tests failed during deployment with outcome: $TEST_OUTCOME"
                     print_failures "$DEPLOY_OUTPUT" "$ORG_ALIAS"
-                    cat "$DEPLOY_OUTPUT"
+                    # cat "$DEPLOY_OUTPUT"
                     exit 1
                 fi
             else
                 success "Deployment completed successfully!"
                 log "Test results not available in deployment output"
-                cat "$DEPLOY_OUTPUT"
+                # cat "$DEPLOY_OUTPUT"
             fi
         else
             success "Deployment completed successfully!"
-            cat "$DEPLOY_OUTPUT"
+            # cat "$DEPLOY_OUTPUT"
         fi
     else
         # Non-JSON output, display as-is
         success "Deployment completed successfully!"
-        cat "$DEPLOY_OUTPUT"
+        # cat "$DEPLOY_OUTPUT"
     fi
 else
     # Deployment failed
     error "Deployment failed in $ORG_ALIAS"
-    cat "$DEPLOY_OUTPUT"
+    # cat "$DEPLOY_OUTPUT"
+    error_message=$(jq -r '.result.deployResult.errorMessage // empty' "$DEPLOY_OUTPUT")
+    if [ -n "$error_message" ]; then
+        error "Deployment error: $error_message"
+    fi
     exit 1
 fi
