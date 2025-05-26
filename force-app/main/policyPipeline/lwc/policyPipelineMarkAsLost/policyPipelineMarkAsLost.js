@@ -33,8 +33,8 @@ export default class PolicyPipelineMarkAsLost extends LightningElement {
             console.error('Error fetching picklist values:', error);
         }
     }
-    
 
+ 
     
     handleLostReasonChange(event) {
         const policyId = event.target.dataset.policyId;
@@ -92,6 +92,17 @@ export default class PolicyPipelineMarkAsLost extends LightningElement {
 
     closeModal() {
         this.dispatchEvent(new CustomEvent('closemodal'));
+    }
+
+    get isButtonDisabled() {
+        
+        return this.policiesData.some(policy => 
+            !policy.lostReason || 
+            !policy.nextXDate || 
+            !policy.detailedLostReason || 
+            policy.lostReason.trim() === '' || 
+            policy.detailedLostReason.trim() === ''
+        );
     }
 
 }
