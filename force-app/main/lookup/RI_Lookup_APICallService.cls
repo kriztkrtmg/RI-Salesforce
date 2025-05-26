@@ -115,16 +115,16 @@ public with sharing class RI_Lookup_APICallService {
 			Logger.error('Renegade Lookup Custom Setting is not accessible');
 			return null;
 		}
-		List<Renegade_Lookup__c> configs = [SELECT baseUrl__c, clientId__c, clientSecret__c FROM Renegade_Lookup__c LIMIT 1];
+		List<Renegade_Lookup__c> configs = [SELECT Base_Url__c, Client_Id__c, Client_Secret__c FROM Renegade_Lookup__c LIMIT 1];
 		if (configs.isEmpty()) {
 			Logger.error('No Renegade Lookup Custom Setting found');
 			return null;
 		}
 		Renegade_Lookup__c config = configs[0];
 
-		String baseUrl = config.baseUrl__c;
-		String clientId = config.clientId__c;
-		String clientSecret = config.clientSecret__c;
+		String baseUrl = config.Base_Url__c;
+		String clientId = config.Client_Id__c;
+		String clientSecret = config.Client_Secret__c;
 
 		request.setEndpoint(baseUrl + params.path);
 		request.setHeader('clientId', clientId);

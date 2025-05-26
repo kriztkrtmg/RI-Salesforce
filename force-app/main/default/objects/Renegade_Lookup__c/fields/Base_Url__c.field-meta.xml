@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
-    <fullName>baseUrl__c</fullName>
+    <fullName>Base_Url__c</fullName>
     <description>This is the base url for the Renegade Lookup project</description>
     <externalId>false</externalId>
-    <label>base url</label>
+    <label>Base Url</label>
     <required>true</required>
     <trackTrending>false</trackTrending>
     <type>Url</type>

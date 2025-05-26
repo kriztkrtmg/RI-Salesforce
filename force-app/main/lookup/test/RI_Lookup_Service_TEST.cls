@@ -5,9 +5,9 @@ private class RI_Lookup_Service_TEST {
     static void setupTestData() {
         Renegade_Lookup__c config = new Renegade_Lookup__c(
 			Name = 'Test',
-			baseUrl__c = 'https://api.example.com/lookup',
-			clientId__c = 'testClientId',
-			clientSecret__c = 'testSecret'
+			Base_Url__c = 'https://api.example.com/lookup',
+			Client_Id__c = 'testClientId',
+			Client_Secret__c = 'testSecret'
 		);
 		insert config;
 
