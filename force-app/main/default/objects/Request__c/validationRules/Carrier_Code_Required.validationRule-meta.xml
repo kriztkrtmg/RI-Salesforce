@@ -5,12 +5,13 @@
     <description>This validation rule ensures Carrier Code is required when Carrier Appointment Status is marked as Completed; Appointed, Completed; Just in Time Appointment, or Completed; Login Only Sent.</description>
     <errorConditionFormula>
         AND(
+            ISCHANGED(Carrier_Appointment_Status__c),
+            ISBLANK(Carrier_Code__c),
             OR(
                 ISPICKVAL(Carrier_Appointment_Status__c, &quot;Completed; Appointed&quot;),
                 ISPICKVAL(Carrier_Appointment_Status__c, &quot;Completed; Just in Time Appointment&quot;),
                 ISPICKVAL(Carrier_Appointment_Status__c, &quot;Completed; Login Only Sent&quot;)
-            ),
-            ISBLANK(Carrier_Code__c)
+            )
         )
     </errorConditionFormula>
     <errorDisplayField>Carrier_Code__c</errorDisplayField>
