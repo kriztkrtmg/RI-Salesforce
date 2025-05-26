@@ -77,7 +77,7 @@ pipelines:
                         - "**"
                       includePaths:
                         - "**"
-                    or:
+                    and:
                       - not:
                           equals:
                             variable: $DEPLOY_ALL_FILES_DEV
