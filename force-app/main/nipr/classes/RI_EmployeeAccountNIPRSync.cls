@@ -1,6 +1,22 @@
 public with sharing class RI_EmployeeAccountNIPRSync {
+	/**
+	 * Asynchronously synchronizes agent records with NIPR (National Insurance Producer Registry).
+	 *
+	 * <p>This method performs a callout and is executed in a future context to avoid blocking the main transaction.
+	 * It filters `Account` records based on the provided set of IDs and only processes accounts that:
+	 * - Have a non-null National Producer Number,
+	 * - Are marked as active employees,
+	 * - Belong to the 'Employee' record type.</p>
+	 *
+	 * <p>For each eligible account, a `RI_AgentSyncEntityRequest` is created and added to a list.
+	 * If the list is not empty, the batch scheduler sends a serialized JSON payload for synchronization.</p>
+	 *
+	 * @param accountIds A set of Account record IDs to be checked and synchronized with NIPR.
+	 */
 	@future(callout=true)
 	public static void syncNIPR(Set<Id> accountIds) {
+		logger.info('Sync NIPR requested for accounts: ' + accountIds);
+
 		if (!Schema.sObjectType.Account.isAccessible()) {
 			return;
 		}
@@ -31,7 +47,13 @@ public with sharing class RI_EmployeeAccountNIPRSync {
 		}
 
 		if (!agentSyncEntityRequests.isEmpty()) {
+			logger.info('SYNC NIPR Callout for accounts: ' + agentSyncEntityRequests);
+
 			RI_AgentSyncBatchScheduler.sendAgentSyncRequest(JSON.serialize(agentSyncEntityRequests));
+		} else {
+			logger.info('SYNC NIPR Callout skipped for accounts: ' + accountIds);
 		}
+
+		Logger.saveLog();
 	}
 }
