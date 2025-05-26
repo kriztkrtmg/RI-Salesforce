@@ -68,9 +68,9 @@ print_summary() {
     if [ -f "$summary_file" ]; then
         log "Test Summary:"
         jq -r '
-            "Tests Ran: " + ((.numTestsRun // 0) ) +
-            "\nFailures: " + ((.numFailures // 0)) +
-            "\nTotal Time: " + ((.totalTime // 0)) + "s"
+            "Tests Ran: " + ((.numTestsRun // 0) | tostring) +
+            "\nFailures: " + ((.numFailures // 0) | tostring) +
+            "\nTotal Time: " + ((.totalTime // 0) | tostring) + "s"
         ' "$summary_file"
     fi
 }
