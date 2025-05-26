@@ -165,8 +165,8 @@ fi
 
 echo -e "${BLUE}${BOLD}╔═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╗${NC}"
 printf  "${BLUE}${BOLD}║ VIOLATION DETAILS %-125s ║${NC}\n"
-printf  "${BLUE}${BOLD}║${WHITE} %-3bSEV │ ${YELLOW}FILE%-38s${NC} │ RULE%-09s │ CATEGORY%-12s │ ${GREEN}LINE(s)%-6s${BLUE} %-38s${BOLD}║${NC}\n"
-printf  "${BLUE}${BOLD}║${WHITE}       %sMESSAGE${BLUE}${BOLD} %-130s║${NC}\n"
+printf  "${BLUE}${BOLD}║${WHITE}%-3sSEV │ ${YELLOW}FILE%-36s${NC} │ RULE%-11s │ CATEGORY%-12s │ ${GREEN}LINE(s)%-6s${BLUE} %-38s${BOLD}║${NC}\n"
+printf  "${BLUE}${BOLD}║${WHITE}         %sMESSAGE${BLUE}${BOLD} %-128s║${NC}\n"
 echo -e "${BLUE}${BOLD}╚═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╝${NC}"
 
 # Print table header
@@ -216,7 +216,7 @@ jq -c '
         "$LINES"
 
     # Print the second line: indented message (full, no truncation)
-    printf "         %s\n" "$MESSAGE"
+    printf "          %s\n" "$MESSAGE"
 done
 
 # Print footer
