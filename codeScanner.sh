@@ -126,7 +126,7 @@ truncate_text() {
 
 # Print header
 echo -e "${BLUE}${BOLD}╔═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╗${NC}"
-echo -e "${BLUE}${BOLD}║                                                         SALESFORCE CODE ANALYZER RESULTS                                                        ║${NC}"
+echo -e "${BLUE}${BOLD}║                                                      SALESFORCE CODE ANALYZER RESULTS                                                           ║${NC}"
 echo -e "${BLUE}${BOLD}╚═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╝${NC}"
 
 # Detect if the root is an array or object
@@ -142,16 +142,17 @@ else
     FILES_WITH_VIOLATIONS=$(jq -r '.summary.fileCount // 0' "$RESULTS_FILE")
 fi
 
-printf "${BLUE} ${YELLOW}Total Violations: ${BOLD}$TOTAL_VIOLATIONS${NC}${YELLOW} | Files Affected: ${BOLD}$FILES_WITH_VIOLATIONS${NC}${BLUE}${BOLD}${NC}\n"
+if [ "$TOTAL_VIOLATIONS" -ne 0 ]; then
 
-# Count violations by severity
-HIGH_COUNT=$(jq '[.[].violations[] | select(.severity == 1)] | length' "$RESULTS_FILE")
-MEDIUM_COUNT=$(jq '[.[].violations[] | select(.severity == 2)] | length' "$RESULTS_FILE")
-LOW_COUNT=$(jq '[.[].violations[] | select(.severity == 3)] | length' "$RESULTS_FILE")
-OTHER_COUNT=$(jq '[.[].violations[] | select(.severity != 1 and .severity != 2 and .severity != 3)] | length' "$RESULTS_FILE")
+    printf "${BLUE} ${YELLOW}Total Violations: ${BOLD}$TOTAL_VIOLATIONS${NC}${YELLOW} | Files Affected: ${BOLD}$FILES_WITH_VIOLATIONS${NC}${BLUE}${BOLD}${NC}\n"
+    # Count violations by severity
+    HIGH_COUNT=$(jq '[.[].violations[] | select(.severity == 1)] | length' "$RESULTS_FILE")
+    MEDIUM_COUNT=$(jq '[.[].violations[] | select(.severity == 2)] | length' "$RESULTS_FILE")
+    LOW_COUNT=$(jq '[.[].violations[] | select(.severity == 3)] | length' "$RESULTS_FILE")
+    OTHER_COUNT=$(jq '[.[].violations[] | select(.severity != 1 and .severity != 2 and .severity != 3)] | length' "$RESULTS_FILE")
 
-printf " ${RED}●${NC} High: ${RED}$HIGH_COUNT${NC} ${WHITE}| ${YELLOW}●${NC} Medium: ${YELLOW}$MEDIUM_COUNT${NC} ${WHITE}| ${BLUE}●${NC} Low: ${BLUE}$LOW_COUNT${NC} ${WHITE}| ${WHITE}●${NC} Other: ${WHITE}$OTHER_COUNT${NC}\n"
-
+    printf " ${RED}●${NC} High: ${RED}$HIGH_COUNT${NC} ${WHITE}| ${YELLOW}●${NC} Medium: ${YELLOW}$MEDIUM_COUNT${NC} ${WHITE}| ${BLUE}●${NC} Low: ${BLUE}$LOW_COUNT${NC} ${WHITE}| ${WHITE}●${NC} Other: ${WHITE}$OTHER_COUNT${NC}\n"
+fi
 # Check if there are any violations
 if [ "$TOTAL_VIOLATIONS" -eq 0 ]; then
     echo -e "${BLUE}${BOLD}╔═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╗${NC}"
@@ -163,9 +164,9 @@ fi
 
 
 echo -e "${BLUE}${BOLD}╔═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╗${NC}"
-printf  "${BLUE}${BOLD}║ VIOLATION DETAILS   %-123s ║${NC}\n"
-printf  "${BLUE}${BOLD}║${WHITE} %-3bSEV │ ${YELLOW}FILE%-38s${NC} │ RULE%-11s │ CATEGORY%-12s │ ${GREEN}LINE(s)%-6s${BLUE} %-38s${BOLD}║${NC}\n"
-printf  "${BLUE}${BOLD}║${WHITE}       %sMESSAGE${BLUE}${BOLD} %-130s║${NC}\n"
+printf  "${BLUE}${BOLD}║ VIOLATION DETAILS %-125s ║${NC}\n"
+printf  "${BLUE}${BOLD}║${WHITE}%-3sSEV │ ${YELLOW}FILE%-36s${NC} │ RULE%-11s │ CATEGORY%-12s │ ${GREEN}LINE(s)%-6s${BLUE} %-38s${BOLD}║${NC}\n"
+printf  "${BLUE}${BOLD}║${WHITE}         %sMESSAGE${BLUE}${BOLD} %-128s║${NC}\n"
 echo -e "${BLUE}${BOLD}╚═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╝${NC}"
 
 # Print table header
@@ -215,7 +216,7 @@ jq -c '
         "$LINES"
 
     # Print the second line: indented message (full, no truncation)
-    printf "         %s\n" "$MESSAGE"
+    printf "          %s\n" "$MESSAGE"
 done
 
 # Print footer
