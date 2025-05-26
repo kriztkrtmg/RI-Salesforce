@@ -46,22 +46,23 @@ export default class PolicyPipelineTable extends LightningElement {
     resetSelection() {
         // Get a reference to the datatable
         const datatable = this.template.querySelector('c-policy-pipeline-datatable');
-        
-        // First emit an empty selection event to clear the parent's record of selected rows
-        this.dispatchEvent(new CustomEvent('rowselected', {
-            detail: {
-                selectedRows: []
-            }
-        }));
-        
-        // Try to reset the datatable's selectedRows directly if possible
-        if (datatable && typeof datatable.selectedRows !== 'undefined') {
+
+          // Eeset the datatable's selectedRows 
+          if (datatable && typeof datatable.selectedRows !== 'undefined') {
             try {
                 datatable.selectedRows = [];
             } catch (error) {
                 console.error('Error resetting datatable selection:', error);
             }
         }
+        
+        this.dispatchEvent(new CustomEvent('rowselected', {
+            detail: {
+                selectedRows: []
+            }
+        }));
+        
+      
     }
     
     handleRowSelection(event) {  
