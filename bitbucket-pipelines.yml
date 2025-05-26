@@ -78,9 +78,10 @@ pipelines:
                       includePaths:
                         - "**"
                     or:
-                      - equals:
-                          variable: $DEPLOY_ALL_FILES_DEV
-                          value: "false"
+                      - not:
+                          equals:
+                            variable: $DEPLOY_ALL_FILES_DEV
+                            value: "true"
                   script:
                       - |
                         set +e
