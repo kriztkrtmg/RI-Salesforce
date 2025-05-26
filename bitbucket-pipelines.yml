@@ -77,11 +77,10 @@ pipelines:
                         - "**"
                       includePaths:
                         - "**"
-                    and:
-                      - not:
-                          equals:
-                            variable: $DEPLOY_ALL_FILES_DEV
-                            value: "true"
+                    or:
+                      - equals:
+                          variable: $DEPLOY_ALL_FILES_DEV
+                          value: "false"
                   script:
                       - |
                         set +e
@@ -128,6 +127,16 @@ pipelines:
             - step: *pmd-check
             - step:
                   name: Generate Manifest for QA Org
+                  condition:
+                    changesets:
+                      includes:
+                        - "**"
+                      includePaths:
+                        - "**"
+                    or:
+                      - equals:
+                          variable: $DEPLOY_ALL_FILES_QA
+                          value: "false"
                   script:
                       - |
                         set +e
@@ -174,6 +183,16 @@ pipelines:
             - step: *pmd-check
             - step:
                   name: Generate Manifest for UAT Org
+                  condition:
+                    changesets:
+                      includes:
+                        - "**"
+                      includePaths:
+                        - "**"
+                    or:
+                      - equals:
+                          variable: $DEPLOY_ALL_FILES_UAT
+                          value: "false"
                   script:
                       - |
                         set +e
