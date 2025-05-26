@@ -75,7 +75,7 @@ pipelines:
                       - |
                         set +e
                         if [ "$DEPLOY_ALL_FILES_DEV" = "true" ]; then
-                          echo -e "\n\033[0;34m 🚫 Skipping manifest generation due to DEPLOY_ALL_FILES_DEV=true.\033[0m\n"
+                          echo -e "\033[1;32m Skipping manifest generation due to DEPLOY_ALL_FILES_DEV=true.\033[0m"
                           exit 0
                         fi
 
@@ -126,7 +126,7 @@ pipelines:
                       - |
                         set +e
                         if [ "$DEPLOY_ALL_FILES_QA" = "true" ]; then
-                          echo -e "\n\033[0;34m 🚫 Skipping manifest generation due to DEPLOY_ALL_FILES_QA=true.\033[0m\n"
+                          echo -e "\033[1;32m Skipping manifest generation due to DEPLOY_ALL_FILES_QA=true.\033[0m"
                           exit 0
                         fi
 
@@ -177,7 +177,7 @@ pipelines:
                       - |
                         set +e
                         if [ "$DEPLOY_ALL_FILES_UAT" = "true" ]; then
-                          echo -e "\n\033[0;34m 🚫 Skipping manifest generation due to DEPLOY_ALL_FILES_UAT=true.\033[0m\n"
+                          echo -e "\033[1;32m Skipping manifest generation due to DEPLOY_ALL_FILES_UAT=true.\033[0m"
                           exit 0
                         fi
 
