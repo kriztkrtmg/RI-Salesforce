@@ -130,9 +130,15 @@ print_tree() {
 # MAIN SCRIPT
 # ============================
 
-# Skip manifest generation for Dev, QA, UAT if deploy_all is true
-if [[ "$DEPLOY_ALL_FILES_DEV" == "true" || "$DEPLOY_ALL_FILES_QA" == "true" || "$DEPLOY_ALL_FILES_UAT" == "true" ]]; then
-    log_success "Skipping manifest generation as DEPLOY_ALL_FILES is true."
+# Only skip for develop, qa, or uat branches if the corresponding variable is true
+if [[ "$BITBUCKET_BRANCH" == "develop" && "$DEPLOY_ALL_FILES_DEV" == "true" ]]; then
+    log_success "Skipping manifest generation for develop as DEPLOY_ALL_FILES_DEV is true."
+    exit 0
+elif [[ "$BITBUCKET_BRANCH" == "qa" && "$DEPLOY_ALL_FILES_QA" == "true" ]]; then
+    log_success "Skipping manifest generation for qa as DEPLOY_ALL_FILES_QA is true."
+    exit 0
+elif [[ "$BITBUCKET_BRANCH" == "uat" && "$DEPLOY_ALL_FILES_UAT" == "true" ]]; then
+    log_success "Skipping manifest generation for uat as DEPLOY_ALL_FILES_UAT is true."
     exit 0
 fi
 
