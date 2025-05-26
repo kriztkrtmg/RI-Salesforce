@@ -13,7 +13,7 @@
     "scripts": {
         "clean": "rimraf .sfdx .vim-force.com node_modules/.cache",
         "prepare": "husky install",
-        "precommit": "rimraf pmd-report.txt && lint-staged",
+        "precommit": "rimraf .pmd-report.txt && lint-staged",
         "postinstall": "npm run prepare"
     },
     "devDependencies": {
