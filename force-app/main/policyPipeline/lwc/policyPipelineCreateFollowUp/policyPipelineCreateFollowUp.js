@@ -31,7 +31,7 @@ export default class PolicyPipelineCreateFollowUp extends LightningElement {
                 this.subjectValues = Object.entries(data.Subject)
                     // Filter out excluded values
                     .filter(([value]) => !this.excludedSubjectValues.includes(value))
-                    .map(([value, label]) => ({
+                    .map(([label, value]) => ({
                         label: label,
                         value: value
                     }));
@@ -39,7 +39,7 @@ export default class PolicyPipelineCreateFollowUp extends LightningElement {
             
             // Convert Priority picklist value-to-label map to array of options
             if (data.Priority) {
-                this.priorityValues = Object.entries(data.Priority).map(([value, label]) => ({
+                this.priorityValues = Object.entries(data.Priority).map(([label, value]) => ({
                     label: label,
                     value: value
                 }));

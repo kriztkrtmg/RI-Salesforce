@@ -1,122 +1,97 @@
-import { LightningElement, api} from 'lwc';
+import { LightningElement, api, wire, track} from 'lwc';
 import followUpIconResource from "@salesforce/resourceUrl/RI_Follow_Up";
-import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import getPicklistLabels from '@salesforce/apex/RI_Utils.getPicklistLabels';
 
 export default class PolicyPipelineMarkAsLost extends LightningElement {
     followUpIcon = followUpIconResource;
     @api selectedPolicies = [];
-    
-    // Hardcoded lost reason options
-    lostReasonOptions = [
-        { label: 'Price too high', value: 'Price too high' },
-        { label: 'Coverage inadequate', value: 'Coverage inadequate' },
-        { label: 'Competitor chosen', value: 'Competitor chosen' },
-        { label: 'Not interested', value: 'Not interested' },
-        { label: 'Timing not right', value: 'Timing not right' },
-        { label: 'Insufficient documentation', value: 'Insufficient documentation' },
-        { label: 'Does not meet underwriting guidelines', value: 'Does not meet underwriting guidelines' },
-        { label: 'Other', value: 'Other' }
-    ];
+    @track policiesData = [];
+    lostReasonOptions = [];
 
-    // Transform selected policies into form data structure
-    get policiesWithLostData() {
-        if (!this.selectedPolicies) return [];
-        
-        return this.selectedPolicies.map(policy => ({
-            id: policy.Id,
-            displayName: policy.Name,
-            lostReason: '', // Default empty
-            nextXDate: null, // Default empty
-            detailedLostReason: '', // Default empty
-        }));
-    }
-    
-    get selectedPoliciesCount() {
-        return this.selectedPolicies ? this.selectedPolicies.length : 0;
-    }
-    
-    get selectedPoliciesLabel() {
-        const count = this.selectedPoliciesCount;
-        return count === 1 ? '1 prospect selected' : `${count} prospects selected`;
+    connectedCallback() {
+        if (this.selectedPolicies) {
+            this.policiesData = this.selectedPolicies.map(policy => ({
+                policyId: policy.Id,
+                displayName: policy.Name,
+                lostReason: '', 
+                nextXDate: null,
+                detailedLostReason: '',
+            }));
+        }
     }
 
-    // Handle lost reason selection
+    @wire(getPicklistLabels, { sObjectName: 'VRNA__Policy__c', fieldApiNames: ['Lost_Reason__c'] })
+    wiredPicklistValues({ data, error }) {
+        if (data) {
+                this.lostReasonOptions = Object.entries(data.Lost_Reason__c).map(([label, value]) => ({
+                    label: label,
+                    value: value
+                }));
+        }
+        if (error) {
+            this.lostReasonOptions = [];
+            console.error('Error fetching picklist values:', error);
+        }
+    }
+    
+
+    
     handleLostReasonChange(event) {
         const policyId = event.target.dataset.policyId;
         const selectedValue = event.detail.value;
         
         // Update the internal data structure
-        const policyData = this.policiesWithLostData.find(p => p.id === policyId);
-        if (policyData) {
-            policyData.lostReason = selectedValue;
+        const policyIndex = this.policiesData.findIndex(p => p.policyId === policyId);
+        if (policyIndex !== -1) {
+            this.policiesData[policyIndex].lostReason = selectedValue;
+            this.policiesData = [...this.policiesData];
         }
-
-        console.log(`Policy ${policyId} lost reason changed to: ${selectedValue}`);
     }
-
     // Handle next X-date change
     handleNextDateChange(event) {
         const policyId = event.target.dataset.policyId;
         const selectedDate = event.target.value;
         
         // Update the internal data structure
-        const policyData = this.policiesWithLostData.find(p => p.id === policyId);
-        if (policyData) {
-            policyData.nextXDate = selectedDate;
+        const policyIndex = this.policiesData.findIndex(p => p.policyId === policyId);
+        if (policyIndex !== -1) {
+            this.policiesData[policyIndex].nextXDate = selectedDate;
+            this.policiesData = [...this.policiesData];
         }
-
-        console.log(`Policy ${policyId} next X-date changed to: ${selectedDate}`);
     }
 
-    // Handle mark as lost action
+    handleDetailedReasonChange(event) {
+        const policyId = event.target.dataset.policyId;
+        const detailedReason = event.target.value;
+        
+        const policyIndex = this.policiesData.findIndex(p => p.policyId === policyId);
+        if (policyIndex !== -1) {
+            this.policiesData[policyIndex].detailedLostReason = detailedReason;
+            this.policiesData = [...this.policiesData];
+        }
+    }
+
     handleMarkAsLost() {
         try {
-            // Validate that all policies have a lost reason selected
-            const incompletePolicies = this.policiesWithLostData.filter(p => !p.lostReason);
-            
-            if (incompletePolicies.length > 0) {
-                // Show error for missing lost reasons
-                this.showToast('Error', 'Please select a lost reason for all policies.', 'error');
-                return;
-            }
-
-            // Prepare data for submission
-            const lostPoliciesData = this.policiesWithLostData.map(policy => ({
-                policyId: policy.id,
+            const lostPoliciesData = this.policiesData.map(policy => ({
+                policyId: policy.policyId,
                 lostReason: policy.lostReason,
-                nextXDate: policy.nextXDate || null
+                nextXDate: policy.nextXDate,
+                detailedLostReason: policy.detailedLostReason
             }));
-
-            console.log('Submitting lost policies data:', lostPoliciesData);
-
-            // Dispatch event with the data
             this.dispatchEvent(new CustomEvent('markaslost', {
                 detail: {
                     lostPoliciesData: lostPoliciesData
                 }
             }));
-
-            // Close modal after successful submission
             this.closeModal();
-
         } catch (error) {
             console.error('Error marking policies as lost:', error);
-            this.showToast('Error', 'An error occurred while marking policies as lost.', 'error');
         }
     }
 
-    // Close the modal
     closeModal() {
         this.dispatchEvent(new CustomEvent('closemodal'));
     }
 
-    // Helper method to show toast messages
-    showToast(title, message, variant) {
-        const evt = new ShowToastEvent({
-            title: title,
-            message: message,
-            variant: variant,
-        });
-        this.dispatchEvent(evt);
-    }
 }

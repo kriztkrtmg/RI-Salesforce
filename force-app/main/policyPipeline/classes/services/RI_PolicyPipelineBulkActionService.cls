@@ -2,12 +2,12 @@
  * @description       : Service class for creating follow-up tasks in the policy pipeline
  * @author            : Sankalpa KC
  * @group             : Policy Pipeline
- * @last modified on  : 05-23-2025
+ * @last modified on  : 05-26-2025
  * @last modified by  : Sankalpa KC
 **/
 
 @SuppressWarnings('PMD.ApexCRUDViolation, PMD.ApexSOQLInjection')
-public with sharing class RI_PolicyPipelineFollowUpService {
+public with sharing class RI_PolicyPipelineBulkActionService {
     private static final String OWNER_ID = UserInfo.getUserId();
     private static final String TASK_TYPE = 'Prospect Follow-up';
     private static final String FOLLOW_UP_RECORD_TYPE_ID = RI_Utils.getRecordTypeIdByDevName('Task', 'Follow_Up');
@@ -36,6 +36,23 @@ public with sharing class RI_PolicyPipelineFollowUpService {
             insert tasks;
         } catch(Exception e) {
             throw new AuraHandledException('Error creating follow-up tasks: ' + e.getMessage());
+        }
+    }
+
+    public static void markAsLost(List<RI_MarkAsLostDto> lostPoliciesData) {
+        try {
+            List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>();
+            for (RI_MarkAsLostDto policy : lostPoliciesData) {
+                VRNA__Policy__c policyToUpdate = new VRNA__Policy__c(Id = Id.valueOf(policy.policyId));
+                policyToUpdate.Lost_Reason__c = policy.lostReason;
+                policyToUpdate.VRNA__Next_X_Date__c = Date.valueOf(policy.nextXDate);
+                policyToUpdate.Detailed_Lost_Reason__c = policy.detailedLostReason;
+                policyToUpdate.VRNA__Status__c = 'Not Written (Not Sold)';
+                policies.add(policyToUpdate);   
+            }
+            update policies;
+        } catch(Exception e) {
+            throw new AuraHandledException('Error marking policies as lost: ' + e.getMessage());
         }
     }
 }

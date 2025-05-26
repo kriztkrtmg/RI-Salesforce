@@ -2,6 +2,7 @@ import { LightningElement, track } from 'lwc';
 import getPolicyPipelineData from '@salesforce/apex/RI_PolicyPipelineExtractor.getPolicyPipelineData';
 import getPolicyPipelineCount from '@salesforce/apex/RI_PolicyPipelineExtractor.getPolicyPipelineCount';
 import createFollowUp from '@salesforce/apex/RI_PolicyPipelineExtractor.createFollowUp';
+import markAsLost from '@salesforce/apex/RI_PolicyPipelineExtractor.markAsLost';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import hasPermission from "@salesforce/customPermission/RNG_Beta_User_Visibility";
 import imageUrl from "@salesforce/resourceUrl/RI_Stay_Tuned";
@@ -274,7 +275,24 @@ export default class PolicyPipelineLandingPage extends LightningElement {
             this.resetTableSelection();
             await this.init();
         } catch (error) {
-            this.showToast('Error', 'Error creating follow-up tasks: ' + (error?.message || 'unknown error'), 'error');
+            this.showToast('Error', 'Error creating follow-up tasks: ' + (error?.message || error?.body?.message || 'unknown error'), 'error');
+            this.loading = false;
+        }
+    }   
+
+    async handleMarkAsLost(event) {
+        this.loading = true;
+        const policies = event.detail.lostPoliciesData;    
+        try {
+            await markAsLost({
+                requestDto: policies
+            });
+            
+            this.showToast('Success', 'Policies marked as lost successfully', 'success');
+            this.resetTableSelection();
+            await this.init();
+        } catch (error) {
+            this.showToast('Error', 'Error marking policies as lost: ' + (error?.message || error?.body?.message || 'unknown error'), 'error');
             this.loading = false;
         }
     }   
