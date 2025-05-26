@@ -130,6 +130,12 @@ print_tree() {
 # MAIN SCRIPT
 # ============================
 
+# Skip manifest generation for Dev, QA, UAT if deploy_all is true
+if [[ "$DEPLOY_ALL_FILES_DEV" == "true" || "$DEPLOY_ALL_FILES_QA" == "true" || "$DEPLOY_ALL_FILES_UAT" == "true" ]]; then
+    log_success "Skipping manifest generation as DEPLOY_ALL_FILES is true."
+    exit 0
+fi
+
 # Check if deploy_all flag is provided
 DEPLOY_ALL=${3:-false}
 
