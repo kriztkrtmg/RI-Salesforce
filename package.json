@@ -13,7 +13,7 @@
     "scripts": {
         "clean": "rimraf .sfdx .vim-force.com node_modules/.cache",
         "prepare": "husky install",
-        "precommit": "rimraf .pmd-report.txt && lint-staged",
+        "precommit": "lint-staged",
         "postinstall": "npm run prepare"
     },
     "devDependencies": {
@@ -28,12 +28,7 @@
         "rimraf": "^6.0.1"
     },
     "lint-staged": {
-        "**/*.{cls,trigger}": [
-            "prettier --write",
-            "sh -c 'for file in \"$@\"; do realpath \"$file\"; done > .pmd-files.txt && pmd check --file-list .pmd-files.txt --rulesets custom-apex-rules.xml --format text --no-cache >> .pmd-report.txt 2>/dev/null' --",
-            "rimraf .pmd-files.txt"
-        ],
-        "**/*.{auradoc,cmp,component,css,design,email,html,js,json,md,page,sh,soql,xml,yaml,yml}": [
+        "**/*.{auradoc,cls,cmp,component,css,design,email,html,js,json,md,page,sh,soql,trigger,xml,yaml,yml}": [
             "prettier --write"
         ]
     }

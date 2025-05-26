@@ -1,15 +1,12 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <ruleset
-    name="quickstart"
     xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd"
+    name="Default ruleset used by the CodeClimate Engine for Salesforce.com Apex"
+    xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 http://pmd.sourceforge.net/ruleset_2_0_0.xsd"
 >
-    <description>
-        Quickstart configuration of PMD for Salesforce.com Apex. Includes the rules that are most likely to apply
-        everywhere.
-    </description>
-
+    <description>Default ruleset used by the Code Climate Engine for Salesforce.com Apex</description>
+    <exclude-pattern>.*/.sfdx/.*</exclude-pattern>
     <!-- COMPLEXITY -->
     <rule ref="category/apex/design.xml/ExcessiveClassLength" message="Avoid really long classes (lines of code)">
         <priority>3</priority>
@@ -23,6 +20,7 @@
             <property name="minimum" value="4" />
         </properties>
     </rule>
+
     <rule
         ref="category/apex/design.xml/ExcessivePublicCount"
         message="This class has too many public methods and attributes"
@@ -50,13 +48,6 @@
             <property name="minimum" value="700" />
         </properties>
     </rule>
-    <!-- <rule ref="category/apex/design.xml/StdCyclomaticComplexity"
-        message="The {0} ''{1}'' has a Standard Cyclomatic Complexity of {2}.">
-        <priority>3</priority>
-        <properties>
-            <property name="reportLevel" value="10" />
-        </properties>
-    </rule> -->
     <rule ref="category/apex/design.xml/TooManyFields" message="Too many fields">
         <priority>3</priority>
         <properties>
@@ -72,9 +63,6 @@
             <property name="problemDepth" value="4" />
         </properties>
     </rule>
-    <!-- <rule ref="category/apex/design.xml/CyclomaticComplexity">
-        <priority>3</priority>
-    </rule> -->
     <rule ref="category/apex/design.xml/CognitiveComplexity">
         <properties>
             <property name="classReportLevel" value="50" />
@@ -83,14 +71,15 @@
     </rule>
 
     <!-- PERFORMANCE -->
-    <!-- <rule ref="category/apex/performance.xml/OperationWithLimitsInLoop"
-        message="Avoid operations in loops that may hit governor limits">
+    <rule ref="category/apex/performance.xml/AvoidSoqlInLoops" message="Avoid Soql queries inside loops">
         <priority>3</priority>
-    </rule> -->
-    <!-- <rule ref="category/apex/performance.xml/OperationWithHighCostInLoop"
-        message="Avoid operations in loops that can impact performances">
+    </rule>
+    <rule ref="category/apex/performance.xml/AvoidSoslInLoops" message="Avoid Sosl queries inside loops">
         <priority>3</priority>
-    </rule> -->
+    </rule>
+    <rule ref="category/apex/performance.xml/AvoidDmlStatementsInLoops" message="Avoid DML Statements inside loops">
+        <priority>3</priority>
+    </rule>
     <rule
         ref="category/apex/errorprone.xml/AvoidDirectAccessTriggerMap"
         message="Avoid directly accessing Trigger.old and Trigger.new"
@@ -107,9 +96,6 @@
     <rule ref="category/apex/errorprone.xml/AvoidHardcodingId" message="Avoid hardcoding ID's">
         <priority>3</priority>
     </rule>
-    <!-- <rule ref="category/apex/performance.xml/AvoidDebugStatements" /> -->
-    <!-- <rule ref="category/apex/performance.xml/AvoidNonRestrictiveQueries"/> -->
-    <!-- <rule ref="category/apex/performance.xml/EagerlyLoadedDescribeSObjectResult" /> -->
 
     <!-- NAMING -->
     <rule
@@ -130,22 +116,17 @@
     >
         <priority>3</priority>
     </rule>
-
-    <!-- NAMING -->
-    <!-- <rule ref="category/apex/codestyle.xml/FieldNamingConventions">
+    <rule ref="category/apex/codestyle.xml/VariableNamingConventions" message="{0} variable {1} should begin with {2}">
         <priority>3</priority>
-    </rule> -->
-    <!-- <rule ref="category/apex/codestyle.xml/FormalParameterNamingConventions">
-        <priority>3</priority>
-    </rule> -->
-    <!-- <rule ref="category/apex/codestyle.xml/LocalVariableNamingConventions">
-        <priority>3</priority>
-    </rule> -->
-    <!-- <rule ref="category/apex/codestyle.xml/PropertyNamingConventions">
-        <priority>3</priority>
-    </rule> -->
+    </rule>
 
     <!-- TESTS -->
+    <rule ref="category/apex/bestpractices.xml/ApexAssertionsShouldIncludeMessage">
+        <priority>4</priority>
+    </rule>
+    <rule ref="category/apex/bestpractices.xml/ApexUnitTestMethodShouldHaveIsTestAnnotation">
+        <priority>4</priority>
+    </rule>
     <rule
         ref="category/apex/bestpractices.xml/ApexUnitTestClassShouldHaveAsserts"
         message="Apex unit test classes should have at least one System.assert() or assertEquals() or AssertNotEquals() call"
@@ -158,10 +139,6 @@
     >
         <priority>3</priority>
     </rule>
-    <!-- <rule ref="category/apex/bestpractices.xml/ApexUnitTestClassShouldHaveRunAs" /> -->
-    <!-- <rule ref="category/apex/bestpractices.xml/ApexAssertionsShouldIncludeMessage"/> -->
-    <!-- <rule ref="category/apex/bestpractices.xml/ApexUnitTestMethodShouldHaveIsTestAnnotation"/> -->
-    <!-- <rule ref="category/apex/errorprone.xml/TestMethodsMustBeInTestClasses"/> -->
 
     <!-- SECURITY -->
     <rule
@@ -176,7 +153,10 @@
     >
         <priority>3</priority>
     </rule>
-    <rule ref="category/apex/errorprone.xml/ApexCSRF">
+    <rule
+        ref="category/apex/security.xml/ApexCSRF"
+        message="Avoid making DML operations in Apex class constructor/init method"
+    >
         <priority>3</priority>
     </rule>
     <rule
@@ -203,10 +183,12 @@
     <rule ref="category/apex/security.xml/ApexBadCrypto" message="Apex Crypto should use random IV/key">
         <priority>3</priority>
     </rule>
-    <!-- <rule ref="category/apex/security.xml/ApexCRUDViolation"
-        message="Validate CRUD permission before SOQL/DML operation">
-        <priority>3</priority>
-    </rule> -->
+    <rule
+        ref="category/apex/security.xml/ApexCRUDViolation"
+        message="Validate CRUD permission before SOQL/DML operation"
+    >
+        <priority>4</priority>
+    </rule>
     <rule ref="category/apex/security.xml/ApexDangerousMethods" message="Calling potentially dangerous method">
         <priority>3</priority>
     </rule>
@@ -264,22 +246,13 @@
     <rule ref="category/apex/codestyle.xml/OneDeclarationPerLine">
         <priority>3</priority>
     </rule>
-    <!-- <rule ref="category/apex/codestyle.xml/FieldDeclarationsShouldBeAtStart"/> -->
 
-    <!-- DOCUMENTATION -->
-    <!-- <rule ref="category/apex/documentation.xml/ApexDoc"
-        message="Document classes, methods, and properties that are public or global.">
+    <!-- Visual Force -->
+    <rule ref="category/vf/security.xml/VfCsrf">
         <priority>3</priority>
-    </rule> -->
+    </rule>
 
-    <!-- CLARITY / BEST PRACTICES -->
-    <!-- <rule ref="category/apex/bestpractices.xml/DebugsShouldUseLoggingLevel">
+    <rule ref="category/vf/security.xml/VfUnescapeEl">
         <priority>3</priority>
-    </rule> -->
-    <!-- <rule ref="category/apex/bestpractices.xml/UnusedLocalVariable"/> -->
-    <!-- <rule ref="category/apex/bestpractices.xml/QueueableWithoutFinalizer"/> -->
-    <!-- <rule ref="category/apex/errorprone.xml/OverrideBothEqualsAndHashcode" /> -->
-    <!-- <rule ref="category/apex/errorprone.xml/InaccessibleAuraEnabledGetter" /> -->
-    <!-- <rule ref="category/apex/errorprone.xml/AvoidStatefulDatabaseResult" /> -->
-    <!-- <rule ref="category/apex/errorprone.xml/TypeShadowsBuiltInNamespace" /> -->
+    </rule>
 </ruleset>

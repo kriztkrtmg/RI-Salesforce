@@ -52,7 +52,3 @@ package-lock.json
 
 #husky
 .husky
-
-# Temp files
-.pmd-report.txt
-.pmd-files.txt
