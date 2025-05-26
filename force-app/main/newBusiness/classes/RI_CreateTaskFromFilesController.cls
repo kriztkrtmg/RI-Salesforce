@@ -2,12 +2,12 @@
  * @description       : Apex class to create a task from a file upload or comments adding in the proposal modal
  * @author            : Sumee
  * @group             : 
- * @last modified on  : 05-22-2025
+ * @last modified on  : 05-26-2025
 **/
 @SuppressWarnings('PMD.ApexCRUDViolation, PMD.ExcessiveParameterList')
 public with sharing class RI_CreateTaskFromFilesController {
     @AuraEnabled
-    public static void createTaskFromFiles(
+    public static String createTaskFromFiles(
         Id policyId, 
         String activityDate, 
         String description,
@@ -46,5 +46,6 @@ public with sharing class RI_CreateTaskFromFilesController {
             Description = description
         );
         insert policyTask;
+        return policyTask.Id;
     }
 }
