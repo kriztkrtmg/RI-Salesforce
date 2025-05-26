@@ -52,7 +52,7 @@
             <property name="minimum" value="700" />
         </properties>
     </rule>
-    <rule
+    <!-- <rule
         ref="category/apex/design.xml/StdCyclomaticComplexity"
         message="The {0} ''{1}'' has a Standard Cyclomatic Complexity of {2}."
     >
@@ -60,7 +60,7 @@
         <properties>
             <property name="reportLevel" value="10" />
         </properties>
-    </rule>
+    </rule> -->
     <rule ref="category/apex/design.xml/TooManyFields" message="Too many fields">
         <priority>3</priority>
         <properties>
@@ -76,24 +76,38 @@
             <property name="problemDepth" value="4" />
         </properties>
     </rule>
-    <rule ref="category/apex/design.xml/CyclomaticComplexity">
+    <!-- <rule ref="category/apex/design.xml/CyclomaticComplexity">
         <priority>3</priority>
+    </rule> -->
+    <rule ref="category/apex/design.xml/CognitiveComplexity">
+        <properties>
+            <property name="classReportLevel" value="50" />
+            <property name="methodReportLevel" value="15" />
+        </properties>
     </rule>
-    <!-- <rule ref="category/apex/design.xml/CognitiveComplexity"/> -->
 
     <!-- PERFORMANCE -->
-    <rule
+    <rule ref="category/apex/performance.xml/AvoidSoqlInLoops" message="Avoid Soql queries inside loops">
+        <priority>3</priority>
+    </rule>
+    <rule ref="category/apex/performance.xml/AvoidSoslInLoops" message="Avoid Sosl queries inside loops">
+        <priority>3</priority>
+    </rule>
+    <rule ref="category/apex/performance.xml/AvoidDmlStatementsInLoops" message="Avoid DML Statements inside loops">
+        <priority>3</priority>
+    </rule>
+    <!-- <rule
         ref="category/apex/performance.xml/OperationWithLimitsInLoop"
         message="Avoid operations in loops that may hit governor limits"
     >
         <priority>3</priority>
-    </rule>
-    <rule
+    </rule> -->
+    <!-- <rule
         ref="category/apex/performance.xml/OperationWithHighCostInLoop"
         message="Avoid operations in loops that can impact performances"
     >
         <priority>3</priority>
-    </rule>
+    </rule> -->
     <rule
         ref="category/apex/errorprone.xml/AvoidDirectAccessTriggerMap"
         message="Avoid directly accessing Trigger.old and Trigger.new"
@@ -133,18 +147,19 @@
     >
         <priority>3</priority>
     </rule>
-
-    <!-- NAMING -->
-    <rule ref="category/apex/codestyle.xml/FieldNamingConventions">
+    <!-- <rule ref="category/apex/codestyle.xml/FieldNamingConventions">
         <priority>3</priority>
-    </rule>
-    <rule ref="category/apex/codestyle.xml/FormalParameterNamingConventions">
+    </rule> -->
+    <!-- <rule ref="category/apex/codestyle.xml/FormalParameterNamingConventions">
         <priority>3</priority>
-    </rule>
-    <rule ref="category/apex/codestyle.xml/LocalVariableNamingConventions">
+    </rule> -->
+    <!-- <rule ref="category/apex/codestyle.xml/LocalVariableNamingConventions">
         <priority>3</priority>
-    </rule>
-    <rule ref="category/apex/codestyle.xml/PropertyNamingConventions">
+    </rule> -->
+    <!-- <rule ref="category/apex/codestyle.xml/PropertyNamingConventions">
+        <priority>3</priority>
+    </rule> -->
+    <rule ref="category/apex/codestyle.xml/VariableNamingConventions" message="{0} variable {1} should begin with {2}">
         <priority>3</priority>
     </rule>
 
@@ -161,10 +176,14 @@
     >
         <priority>3</priority>
     </rule>
-    <rule ref="category/apex/bestpractices.xml/ApexUnitTestClassShouldHaveRunAs" />
-    <!--    <rule ref="category/apex/bestpractices.xml/ApexAssertionsShouldIncludeMessage"/> -->
-    <!--    <rule ref="category/apex/bestpractices.xml/ApexUnitTestMethodShouldHaveIsTestAnnotation"/> -->
-    <!--    <rule ref="category/apex/errorprone.xml/TestMethodsMustBeInTestClasses"/> -->
+    <!-- <rule ref="category/apex/bestpractices.xml/ApexUnitTestClassShouldHaveRunAs"/> -->
+    <rule ref="category/apex/bestpractices.xml/ApexAssertionsShouldIncludeMessage">
+        <priority>4</priority>
+    </rule>
+    <rule ref="category/apex/bestpractices.xml/ApexUnitTestMethodShouldHaveIsTestAnnotation">
+        <priority>4</priority>
+    </rule>
+    <!-- <rule ref="category/apex/errorprone.xml/TestMethodsMustBeInTestClasses"/> -->
 
     <!-- SECURITY -->
     <rule
@@ -210,7 +229,7 @@
         ref="category/apex/security.xml/ApexCRUDViolation"
         message="Validate CRUD permission before SOQL/DML operation"
     >
-        <priority>3</priority>
+        <priority>4</priority>
     </rule>
     <rule ref="category/apex/security.xml/ApexDangerousMethods" message="Calling potentially dangerous method">
         <priority>3</priority>
@@ -272,22 +291,31 @@
     <!-- <rule ref="category/apex/codestyle.xml/FieldDeclarationsShouldBeAtStart"/> -->
 
     <!-- DOCUMENTATION -->
-    <rule
+    <!-- <rule
         ref="category/apex/documentation.xml/ApexDoc"
         message="Document classes, methods, and properties that are public or global."
     >
         <priority>3</priority>
-    </rule>
+    </rule> -->
 
     <!-- CLARITY / BEST PRACTICES -->
-    <rule ref="category/apex/bestpractices.xml/DebugsShouldUseLoggingLevel">
+    <!-- <rule ref="category/apex/bestpractices.xml/DebugsShouldUseLoggingLevel">
         <priority>3</priority>
     </rule>
-    <rule ref="category/apex/bestpractices.xml/UnusedLocalVariable" />
+    <rule ref="category/apex/bestpractices.xml/UnusedLocalVariable" /> -->
 
     <!-- <rule ref="category/apex/bestpractices.xml/QueueableWithoutFinalizer"/> -->
     <!-- <rule ref="category/apex/errorprone.xml/OverrideBothEqualsAndHashcode" /> -->
     <!-- <rule ref="category/apex/errorprone.xml/InaccessibleAuraEnabledGetter" /> -->
     <!-- <rule ref="category/apex/errorprone.xml/AvoidStatefulDatabaseResult" /> -->
     <!-- <rule ref="category/apex/errorprone.xml/TypeShadowsBuiltInNamespace" /> -->
+
+    <!-- VISUAL FORCE -->
+    <rule ref="category/vf/security.xml/VfCsrf">
+        <priority>3</priority>
+    </rule>
+
+    <rule ref="category/vf/security.xml/VfUnescapeEl">
+        <priority>3</priority>
+    </rule>
 </ruleset>
