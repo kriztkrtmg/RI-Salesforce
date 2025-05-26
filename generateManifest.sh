@@ -1,17 +1,42 @@
 #!/bin/bash
 set -e
 
-# ============================
-# SCRIPT METADATA
-# ============================
-# Script: generateManifest.sh
-# Description: Generates a manifest file for Salesforce deployment based on changed files
-#              between source and destination branches or current commit
+# =============================================================================
+# generateManifest.sh
+# =============================================================================
+# This script generates a manifest file for Salesforce deployment based on changed
+# files between source and destination branches or for all files in the project.
+#
 # Usage:
-# ./generateManifest.sh [source_branch] [destination_branch] [deploy_all]
-# Example:
-# ./generateManifest.sh develop feature-branch false
-# ./generateManifest.sh HEAD^ HEAD true
+#   ./generateManifest.sh [source_branch] [destination_branch] [deploy_all]
+#
+# Parameters:
+#   source_branch      - Source branch or commit to compare from
+#                        Can be a branch name, HEAD, HEAD^, or commit hash
+#   destination_branch - Destination branch or commit to compare to
+#   deploy_all         - Whether to deploy all files (true) or just changed ones (false)
+#
+# Examples:
+#   # Generate manifest for files changed between develop and feature branch
+#   ./generateManifest.sh develop feature-branch false
+#
+#   # Generate manifest for files changed in last commit
+#   ./generateManifest.sh HEAD^ HEAD false
+#
+#   # Generate manifest for all files in force-app/main
+#   ./generateManifest.sh HEAD HEAD true
+#
+# Output:
+#   - Creates manifest/changed-components.xml
+#   - Displays tree structure of changed files
+#   - Shows total count of files included
+#
+# Notes:
+#   - Requires git to be initialized in the repository
+#   - Uses sf CLI for manifest generation
+#   - Creates temporary directory for processing changed files
+#   - Cleans up temporary files after completion
+# =============================================================================
 
 # ============================
 # CONFIGURATION
@@ -104,6 +129,18 @@ print_tree() {
 # ============================
 # MAIN SCRIPT
 # ============================
+
+# Only skip for develop, qa, or uat branches if the corresponding variable is true
+if [[ "$BITBUCKET_BRANCH" == "develop" && "$DEPLOY_ALL_FILES_DEV" == "true" ]]; then
+    log_success "Skipping manifest generation for develop as DEPLOY_ALL_FILES_DEV is true."
+    exit 0
+elif [[ "$BITBUCKET_BRANCH" == "qa" && "$DEPLOY_ALL_FILES_QA" == "true" ]]; then
+    log_success "Skipping manifest generation for qa as DEPLOY_ALL_FILES_QA is true."
+    exit 0
+elif [[ "$BITBUCKET_BRANCH" == "uat" && "$DEPLOY_ALL_FILES_UAT" == "true" ]]; then
+    log_success "Skipping manifest generation for uat as DEPLOY_ALL_FILES_UAT is true."
+    exit 0
+fi
 
 # Check if deploy_all flag is provided
 DEPLOY_ALL=${3:-false}

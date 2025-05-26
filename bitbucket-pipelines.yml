@@ -26,11 +26,28 @@ definitions:
                       else
                           echo "No PMD issues found."
                       fi
-
 pipelines:
     pull-requests:
         "**":
             - step: *pmd-check
+            - step:
+                  name: Code Scanner 
+                  condition:
+                    changesets:
+                      includes:
+                        - "**"
+                      includePaths:
+                        - "**"
+                    and:
+                      - equals:
+                            variable: $RUN_CODE_SCANNER
+                            value: "true"
+                  script:
+                      - |
+                        set -e
+                        echo "🔍 Running Code Scanner..."
+                        chmod +x ./codeScanner.sh
+                        ./codeScanner.sh                        
             - step:
                   name: Generate Manifest for PR Changes
                   script:
@@ -46,9 +63,6 @@ pipelines:
                   script:
                       - |
                         set -e
-                        echo "📦 Installing required tools..."
-                        apt-get update
-                        apt-get install -y jq libxml2-utils                      
                       - *extract-server-key
                       - chmod +x ./validatePullRequest.sh
                       - ./validatePullRequest.sh $SERVER_KEY $CONSUMERKEY_VAL $USERNAME_VAL $CONSUMERKEY_VAL2 $USERNAME_VAL2 $CONSUMERKEY_VAL3 $USERNAME_VAL3 $CONSUMERKEY_VAL4 $USERNAME_VAL4
@@ -71,41 +85,34 @@ pipelines:
                   script:
                       # Extract server key
                       - *extract-server-key
-                      # Install required tools
-                      - |
-                        set -e
-                        echo "📦 Installing required tools..."
-                        apt-get update
-                        apt-get install -y jq libxml2-utils                      
                       # JWT Authentication to QA Environment
                       - |
                         set -e
                         echo "🔑 Authenticating to Dev org..."
                         sf org login jwt --client-id $CONSUMERKEY_DEV --jwt-key-file server.key --username $USERNAME_DEV --alias DEVORG
-                      # Cleanup old flow versions
+                      # Install required tools and pre-checks
                       - |
                         set -e
-                        chmod +x ./cleanupOldFlows.sh
-                        ./cleanupOldFlows.sh DEVORG
-                      # Check if tests are needed
-                      - |
-                        set -e
-                        echo "🔍 Checking if tests are needed..."
-                        chmod +x ./checkTestsNeeded.sh
-                        if ./checkTestsNeeded.sh; then
+                        if [ "$DEPLOY_ALL_FILES_DEV" = "false" ]; then
+                          chmod +x ./cleanupOldFlows.sh
+                          ./cleanupOldFlows.sh DEVORG   
+
+                          chmod +x ./checkTestsNeeded.sh
+                          if ./checkTestsNeeded.sh; then
+                            export RUN_TESTS=true
+                          else
+                            export RUN_TESTS=false
+                          fi           
+                        else
+                          echo -e "\n\033[0;34m Skipping pre-checks...\033[0m\n"
                           export RUN_TESTS=true
-                        else
-                          export RUN_TESTS=false
-                        fi
-                      # Deploy components to Dev org with tests if needed
+                        fi                     
+                        
+                      # Deploy components to Dev org
                       - |
                         set -e
-                        echo "⚙️ Deploying changes to Dev org..."
-                        if [ "$RUN_TESTS" = true ]; then
-                          sf project deploy start --target-org DEVORG --manifest ./manifest/changed-components.xml --ignore-conflicts -l RunLocalTests -w 60 --concise
-                        else
-                          sf project deploy start --target-org DEVORG --manifest ./manifest/changed-components.xml --ignore-conflicts -w 60 --concise
-                        fi
+                        chmod +x ./deployToOrg.sh
+                        ./deployToOrg.sh DEVORG $RUN_TESTS $DEPLOY_ALL_FILES_DEV
         qa:
             - step: *pmd-check
             - step:
@@ -125,41 +132,33 @@ pipelines:
                   script:
                       # Extract server key
                       - *extract-server-key
-                      # Install required tools
-                      - |
-                        set -e
-                        echo "📦 Installing required tools..."
-                        apt-get update
-                        apt-get install -y jq libxml2-utils
                       # JWT Authentication to QA Environment
                       - |
                         set -e
                         echo "🔑 Authenticating to QA org..."
                       - sf org login jwt --client-id $CONSUMERKEY_QA --jwt-key-file server.key --username $USERNAME_QA --alias QA
-                      # Cleanup old flow versions
+                      # Install required tools and pre-checks
                       - |
                         set -e
-                        chmod +x ./cleanupOldFlows.sh
-                        ./cleanupOldFlows.sh QA
-                      # Check if tests are needed
-                      - |
-                        set -e
-                        echo "🔍 Checking if tests are needed..."
-                        chmod +x ./checkTestsNeeded.sh
-                        if ./checkTestsNeeded.sh; then
+                        if [ "$DEPLOY_ALL_FILES_QA" = "false" ]; then
+                          chmod +x ./cleanupOldFlows.sh
+                          ./cleanupOldFlows.sh QA
+
+                          chmod +x ./checkTestsNeeded.sh
+                          if ./checkTestsNeeded.sh; then
+                            export RUN_TESTS=true
+                          else
+                            export RUN_TESTS=false
+                          fi
+                        else
+                          echo -e "\n\033[0;34m Skipping pre-checks...\033[0m\n"
                           export RUN_TESTS=true
-                        else
-                          export RUN_TESTS=false
-                        fi
-                      # Deploy components to QA org with tests if needed
+                        fi                      
+                      # Deploy components to QA org
                       - |
                         set -e
-                        echo "⚙️ Deploying changes to QA org..."
-                        if [ "$RUN_TESTS" = true ]; then
-                          sf project deploy start --target-org QA --manifest ./manifest/changed-components.xml --ignore-conflicts -l RunLocalTests -w 60 --concise
-                        else
-                          sf project deploy start --target-org QA --manifest ./manifest/changed-components.xml --ignore-conflicts -w 60 --concise
-                        fi
+                        chmod +x ./deployToOrg.sh
+                        ./deployToOrg.sh QA $RUN_TESTS $DEPLOY_ALL_FILES_QA
         uat:
             - step: *pmd-check
             - step:
@@ -179,53 +178,35 @@ pipelines:
                   script:
                       # Extract server key
                       - *extract-server-key
-                      # Install required tools
-                      - |
-                        set -e
-                        echo "📦 Installing required tools..."
-                        apt-get update
-                        apt-get install -y jq libxml2-utils
                       # JWT Authentication to UAT Environment
                       - |
                         set -e
                         echo "🔑 Authenticating to UAT org..."
                         sf org login jwt --client-id $CONSUMERKEY_UAT --jwt-key-file server.key --username $USERNAME_UAT --alias UAT
-                      # Cleanup old flow versions
+                      # Install required tools and pre-checks
                       - |
                         set -e
-                        chmod +x ./cleanupOldFlows.sh
-                        ./cleanupOldFlows.sh UAT
-                      # Check if tests are needed
-                      - |
-                        set -e
-                        echo "🔍 Checking if tests are needed..."
-                        chmod +x ./checkTestsNeeded.sh
-                        if ./checkTestsNeeded.sh; then
+                        if [ "$DEPLOY_ALL_FILES_UAT" = "false" ]; then
+                          chmod +x ./cleanupOldFlows.sh
+                          ./cleanupOldFlows.sh UAT
+
+                          chmod +x ./checkTestsNeeded.sh
+                          if ./checkTestsNeeded.sh; then
+                            export RUN_TESTS=true
+                          else
+                            export RUN_TESTS=false
+                          fi
+                        else
+                          echo -e "\n\033[0;34m Skipping pre-checks...\033[0m\n"
                           export RUN_TESTS=true
-                        else
-                          export RUN_TESTS=false
-                        fi
-                      # Deploy components to UAT org with tests if needed
+                        fi                    
+                      # Deploy components to UAT org
                       - |
                         set -e
-                        echo "⚙️ Deploying changes to UAT org..."
-                        if [ "$RUN_TESTS" = true ]; then
-                          sf project deploy start --target-org UAT --manifest ./manifest/changed-components.xml --ignore-conflicts -l RunLocalTests -w 60 --concise
-                        else
-                          sf project deploy start --target-org UAT --manifest ./manifest/changed-components.xml --ignore-conflicts -w 60 --concise
-                        fi
+                        chmod +x ./deployToOrg.sh
+                        ./deployToOrg.sh UAT $RUN_TESTS $DEPLOY_ALL_FILES_UAT
         master:
             - step: *pmd-check
-            # - step:
-            #       name: Generate Manifest for Production Org
-            #       script:
-            #           - |
-            #             set +e
-            #             echo "📝 Generating manifest for Production org..."
-            #             chmod +x ./generateManifest.sh
-            #             ./generateManifest.sh HEAD^ HEAD $DEPLOY_ALL_FILES_PROD
-            #       artifacts:
-            #           - manifest/changed-components.xml
             - step:
                   name: Deploy to Production Org
                   deployment: Production

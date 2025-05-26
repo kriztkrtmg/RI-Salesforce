@@ -2,22 +2,52 @@
 set -e
 trap cleanup EXIT
 
-# ============================
-# SCRIPT METADATA
-# ============================
-# Script: validatePullRequest.sh
-# Description: Validates a Salesforce deployment using JWT authentication.
-#              It checks for test/deploy queue availability and tries fallback orgs if the current one is busy.
-# Author: Ranjan
-# Date: 2025-05-16
+# =============================================================================
+# validatePullRequest.sh
+# =============================================================================
+# This script validates a Salesforce deployment using JWT authentication.
+# It performs a series of checks and validations across multiple orgs,
+# with automatic fallback if an org is busy.
 #
 # Usage:
-# ./validatePullRequest.sh \
-#   <server_key> \
-#   <VAL1_consumer_key> <VAL1_username> \
-#   <VAL2_consumer_key> <VAL2_username> \
-#   <VAL3_consumer_key> <VAL3_username> \
-#   <VAL4_consumer_key> <VAL4_username>
+#   ./validatePullRequest.sh \
+#     <server_key> \
+#     <VAL1_consumer_key> <VAL1_username> \
+#     <VAL2_consumer_key> <VAL2_username> \
+#     <VAL3_consumer_key> <VAL3_username> \
+#     <VAL4_consumer_key> <VAL4_username>
+#
+# Parameters:
+#   server_key         - Base64 encoded server key for JWT authentication
+#   VAL1_consumer_key  - Consumer key for first validation org
+#   VAL1_username      - Username for first validation org
+#   VAL2_consumer_key  - Consumer key for second validation org
+#   VAL2_username      - Username for second validation org
+#   VAL3_consumer_key  - Consumer key for third validation org
+#   VAL3_username      - Username for third validation org
+#   VAL4_consumer_key  - Consumer key for fourth validation org
+#   VAL4_username      - Username for fourth validation org
+#
+# Features:
+#   - JWT-based authentication
+#   - Automatic fallback to next org if current is busy
+#   - Test execution with detailed reporting
+#   - Deployment validation
+#   - Secure temporary file handling
+#   - Color-coded output
+#
+# Requirements:
+#   - Salesforce CLI installed and configured
+#   - jq for JSON processing
+#   - base64 for key decoding
+#   - Valid server key and org credentials
+#
+# Notes:
+#   - Creates temporary files for secure key handling
+#   - Cleans up all temporary files on exit
+#   - Provides detailed test execution reports
+#   - Supports multiple validation orgs for redundancy
+# =============================================================================
 
 # ============================
 # CONFIGURATION
@@ -361,6 +391,10 @@ main() {
         "3 $6 $7" # VAL3
         "4 $8 $9" # VAL4
     )
+
+    log_info "📦 Installing required tools..."
+    apt-get update > /dev/null
+    apt-get install -y jq libxml2-utils > /dev/null
 
     # Attempt validation for each org in order
     for org_config in "${ORGS[@]}"; do
