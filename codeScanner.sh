@@ -53,6 +53,12 @@ BOLD='\033[1m'
 # Run Salesforce scanner and output to JSON
 SCAN_OUTPUT="scanner-results.json"
 
+RUN_SCAN=${RUN_CODE_SCANNER:-true}
+if [ "$RUN_SCAN" = "false" ]; then
+    echo -e "${GREEN}Skipping scan as RUN_CODE_SCANNER is false.${NC}"
+    exit 0
+fi
+
 # If a path or file list is provided as the first argument, use it for CHANGED_FILES
 if [ -n "$1" ]; then
     CHANGED_FILES="$1"
@@ -70,7 +76,11 @@ fi
 echo -e "${BLUE}🔍 Running Salesforce Code Scanner on changed files:${NC}"
 echo "$CHANGED_FILES"
 
-# sf plugins install @salesforce/sfdx-scanner
+# Check if the sfdx-scanner plugin is installed
+if ! sf plugins inspect @salesforce/sfdx-scanner > /dev/null 2>&1; then
+  sf plugins install @salesforce/sfdx-scanner > /dev/null 2>&1
+fi
+
 sf scanner run --target $CHANGED_FILES --format json --outfile "$SCAN_OUTPUT" > /dev/null 2>&1
 
 # Check if scan succeeded and file exists
