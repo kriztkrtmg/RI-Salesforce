@@ -83,12 +83,12 @@ print_failures() {
     error "Test failures in $org_alias:"
     print_separator "$RED"
     
-    # Print failed tests
     jq -r '
-        .result.details.runTestResult.failures[]? | 
-        "❌ " + .name + 
-        "\n   └─ " + .message + 
-        (if .stackTrace then "\n   └─ Stack: " + .stackTrace else "" end)
+        .result.details.runTestResult.failures[]? |
+        "🧪 Test Method: " + .methodName + "\n" +
+        "📦 Class: \033[1;33m" + .name + "\033[0m\n" +
+        "💬 Message: " + .message + "\n" +
+        (if .stackTrace then "📄 Stack Trace: " + .stackTrace else "" end) + "\n"
     ' "$result_file" 2>/dev/null || true
     
     # Print code coverage failures if any
@@ -119,15 +119,16 @@ print_component_status() {
     if [ "$has_failures" = "true" ]; then
         error "Component failures in $org_alias:"
         print_separator "$RED"
-        # Print component failures with detailed information
         jq -r '
-            .result.details.componentFailures[]? | 
-            "❌ " + .fullName + 
-            "\n   └─ Type: " + .componentType +
-            "\n   └─ Problem: " + .problem +
-            (if .lineNumber then "\n   └─ Line: " + .lineNumber else "" end) +
-            (if .columnNumber then "\n   └─ Column: " + .columnNumber else "" end)
-        ' "$result_file" 2>/dev/null || true       
+            .result.details.componentFailures[]? |
+            "🧩 Component: \033[1;33m" + .fullName + "\033[0m\n" +
+            "🔤 Type: " + .componentType + "\n" +
+            "💬 Problem: " + .problem + "\n" +
+            (if .lineNumber and .columnNumber then "📄 Location: Line " + (.lineNumber|tostring) + ", Column " + (.columnNumber|tostring)
+             elif .lineNumber then "📄 Location: Line " + (.lineNumber|tostring)
+             elif .columnNumber then "📄 Location: Column " + (.columnNumber|tostring)
+             else "" end) + "\n"
+        ' "$result_file" 2>/dev/null || true
     else
         success "Deployment Summary:"
         print_separator "$GREEN"
