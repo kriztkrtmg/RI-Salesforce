@@ -82,12 +82,11 @@ public with sharing class RI_OutreachPostQueueable implements Queueable, Databas
 	 * @return
 	 */
 	private Boolean agentAcquisitionFormRequiredFields(Account account) {
-		User userProducer = [
-			SELECT Id, VRNA__Producer__c, VRNA__Account_Manager__c, CSR__c
-			FROM User
-			WHERE Id = :account.VRNA__Producers_User_Record__c
-			LIMIT 1
-		];
+		List<User> userProducers = RI_UserSelector.getUserById(account.VRNA__Producers_User_Record__c);
+		if (userProducers == null || userProducers.isEmpty()) {
+			return false;
+		}
+		User userProducer = userProducers[0];
 		if (
 			userProducer != null &&
 			(userProducer.VRNA__Producer__c ||
