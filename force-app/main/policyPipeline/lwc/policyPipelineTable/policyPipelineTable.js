@@ -37,6 +37,7 @@ export default class PolicyPipelineTable extends LightningElement {
     @api policies;
     @api loading;
     columns = COLUMNS;
+    _selectedRows = [];
     
     /**
      * @description Resets all selected rows in the data table
@@ -66,15 +67,28 @@ export default class PolicyPipelineTable extends LightningElement {
     }
     
     handleRowSelection(event) {  
+        // Store current scroll position
+        const scrollPosition = document.documentElement.scrollTop;
+        
+        this._selectedRows = event.detail.selectedRows.map(row => ({
+            Id: row.Id,
+            Name: row.Name,
+            tag: row.tag
+        }));
+
         this.dispatchEvent(new CustomEvent('rowselected', {
             detail: {
-                selectedRows: event.detail.selectedRows.map(row => ({
-                    Id: row.Id,
-                    Name: row.Name,
-                    tag: row.tag
-                }))
+                dispatchedRows: this._selectedRows,
+                scrollPosition: scrollPosition
             }
         }));
+
+        // Restore scroll position after a small delay
+        setTimeout(() => {
+            window.scrollTo(0, scrollPosition, {
+                behavior: 'smooth'
+            });
+        }, 0);
     }
 }
 

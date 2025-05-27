@@ -15,7 +15,7 @@ export default class PolicyPipelineLandingPage extends LightningElement {
     pageNumber = 1;
     totalRecords = 0;
     totalPages = 0;
-    @track selectedRows = [];
+    @track selectedRows;
     stayTunedImageUrl = imageUrl;
     @track modals = {
         filter: false,
@@ -53,11 +53,11 @@ export default class PolicyPipelineLandingPage extends LightningElement {
         return this.policies.length;
     }
     get selectedPoliciesLength() {
-        return this.selectedRows.length;
+        return this.selectedRows?.length || 0;
     }
 
     get isActionButtonDisabled() {
-        return this.selectedRows.length < 1;
+        return this.selectedPoliciesLength < 1;
     }
 
     /**
@@ -318,7 +318,7 @@ export default class PolicyPipelineLandingPage extends LightningElement {
     }
     
     handleRowSelection(event) {
-        this.selectedRows = event.detail.selectedRows;
+        this.selectedRows = event.detail.dispatchedRows;
     }
 
     get isPreviousPageDisabled() {
