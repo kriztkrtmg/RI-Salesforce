@@ -1,10 +1,7 @@
 import { LightningElement, track } from 'lwc';
 import getPolicyPipelineData from '@salesforce/apex/RI_PolicyPipelineExtractor.getPolicyPipelineData';
 import getPolicyPipelineCount from '@salesforce/apex/RI_PolicyPipelineExtractor.getPolicyPipelineCount';
-import createFollowUp from '@salesforce/apex/RI_PolicyPipelineExtractor.createFollowUp';
-import markAsLost from '@salesforce/apex/RI_PolicyPipelineExtractor.markAsLost';
-import { ShowToastEvent } from 'lightning/platformShowToastEvent';
-import hasPermission from "@salesforce/customPermission/RNG_Beta_User_Visibility";
+// import hasPermission from "@salesforce/customPermission/RNG_Beta_User_Visibility";
 import imageUrl from "@salesforce/resourceUrl/RI_Stay_Tuned";
 
 export default class PolicyPipelineLandingPage extends LightningElement {
@@ -45,21 +42,12 @@ export default class PolicyPipelineLandingPage extends LightningElement {
     }
 
     // Component visible to only Beta Users
+    // Commented to make it visible to all users 
     get hasBetaPermission(){
-        return hasPermission;
+        // return hasPermission;
+        return true;
     }
-
-    get totalPolicies() {
-        return this.policies.length;
-    }
-    get selectedPoliciesLength() {
-        return this.selectedRows?.length || 0;
-    }
-
-    get isActionButtonDisabled() {
-        return this.selectedPoliciesLength < 1;
-    }
-
+    
     /**
      * @description Handles active sections change event from filter component
      * @param {CustomEvent} event - Event with active sections detail

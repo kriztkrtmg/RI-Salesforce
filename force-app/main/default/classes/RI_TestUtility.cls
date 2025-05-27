@@ -268,6 +268,18 @@ public class RI_TestUtility {
 	}
 
 	@TestVisible
+	static Carrier_Code__c createCarrierCode(Id carrierAccountId, Id agencyId) {
+		Carrier_Code__c carrierCode = new Carrier_Code__c();
+		carrierCode.Carrier__c = carrierAccountId;
+		carrierCode.Name = 'Test carrierCode';
+		carrierCode.Code_Type__c = 'Independent Code';
+		carrierCode.State__c = 'GA';
+		carrierCode.Agency_code__c = agencyId;
+		return carrierCode;
+	}
+
+
+	@TestVisible
 	static Appointment__c createAppointment(String code, String codeType, String state) {
 		Account carrierAccount = createCarrierAccount('Test Carrier');
 		insert carrierAccount;
@@ -993,6 +1005,14 @@ public class RI_TestUtility {
 		String carrierName,
 		String agent
 	) {
+
+		Agency__c agency = createAgency('Test Agency');
+		agency.Id = null;
+		insert agency;
+
+		Carrier_Code__c carrierCode = createCarrierCode(carrierName, agency.Id);
+		insert carrierCode;
+
 		Request__c request = new Request__c();
 		request.Request_Type__c = 'Carrier Appointment';
 		request.Request_Subtype__c = 'Appointment';
@@ -1001,6 +1021,7 @@ public class RI_TestUtility {
 		request.Carrier_Name__c = carrierName; // Carrier Account Id
 		request.Agent__c = agent; //Employee Acccount Id
 		request.Carrier_Appointment_Status__c = 'Not Started';
+		request.Carrier_Code__c = carrierCode.Id;
 		return request;
 	}
 
