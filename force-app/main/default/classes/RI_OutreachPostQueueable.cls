@@ -40,6 +40,13 @@ public with sharing class RI_OutreachPostQueueable implements Queueable, Databas
 					contact,
 					outreach
 				);
+				if (
+					postRequest.contact != null &&
+					account.VRNA__Producers_User_Record__c != null &&
+					outreach.FlowType__c == 'AGENT_ACQUISITION'
+				) {
+					postRequest.contact.isEmployee = agentAcquisitionFormRequiredFields(account);
+				}
 				RI_OutreachPostResponse response = RI_OutreachFormService.makeOutreachPostCallout(postRequest);
 
 				if (response != null && !String.isBlank(response.link)) {
@@ -67,5 +74,28 @@ public with sharing class RI_OutreachPostQueueable implements Queueable, Databas
 			Logger.error(ex.getMessage(), ex);
 			Logger.saveLog();
 		}
+	}
+
+	/**
+	 * @description Check if the agent is a producer, account manager or CSR
+	 * @param account
+	 * @return
+	 */
+	private Boolean agentAcquisitionFormRequiredFields(Account account) {
+		List<User> userProducers = RI_UserSelector.getUserById(account.VRNA__Producers_User_Record__c);
+		if (userProducers == null || userProducers.isEmpty()) {
+			return false;
+		}
+		User userProducer = userProducers[0];
+		if (
+			userProducer != null &&
+			(userProducer.VRNA__Producer__c ||
+			userProducer.VRNA__Account_Manager__c ||
+			userProducer.CSR__c)
+		) {
+			return true;
+		}
+
+		return false;
 	}
 }
