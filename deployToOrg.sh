@@ -133,8 +133,15 @@ print_component_status() {
         success "Deployment Summary:"
         print_separator "$GREEN"
         jq -r '
-            "✅ Components Deployed: " + (.result.numberComponentsDeployed | tostring) + "/" + (.result.numberComponentsTotal | tostring) +
-            "\n📁 Total Files: " + (.result.numberFiles | tostring)
+            "✅ Components Deployed: " + ((.result.numberComponentsDeployed // 0) | tostring) + "/" + ((.result.numberComponentsTotal // 0) | tostring) +
+            "\n📁 Total Files: " + ((.result.numberFiles // 0) | tostring) +
+            "\n⏱️ Total Time: " +
+              (if .result.totalTime then
+                  ((.result.totalTime / 60 | floor) | tostring) + "m " +
+                  ((.result.totalTime % 60) | tostring) + "s"
+               else
+                  "0s"
+               end)
         ' "$result_file" 2>/dev/null || true
     fi
 }
