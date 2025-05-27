@@ -267,6 +267,18 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(Light
             isValid = false;
         }
 
+        // Validate Proposed Date is not in the past
+        if (this.proposedDate) {
+            const proposedDate = new Date(this.proposedDate);
+            const today = new Date();
+            today.setHours(0, 0, 0, 0); // Reset time to start of day for accurate date comparison
+            
+            if (proposedDate < today) {
+                this.showErrorMessage("proposedDate", "Proposed Date cannot be in the past");
+                isValid = false;
+            }
+        }
+
         if (!isValid) {
             return;
         }
