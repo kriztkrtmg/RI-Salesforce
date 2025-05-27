@@ -1,6 +1,15 @@
+/**
+ * @class RI_NIPR_Carrier_Appointment_TEST
+ * @description Test class for RI_NIPR_Carrier_Appointment
+ * @author Binod Mishra
+ * @created 2024
+ */
 @SuppressWarnings('PMD.MethodNamingConventions')
 @IsTest
 public class RI_NIPR_Carrier_Appointment_TEST {
+	/**
+	 * @description Test method for before insert with valid license
+	 */
 	@IsTest
 	static void testBeforeInsert_withValidLicense() {
 		Id recordId = [SELECT Id FROM RecordType WHERE DeveloperName = 'Employee' LIMIT 1].Id;
@@ -40,6 +49,9 @@ public class RI_NIPR_Carrier_Appointment_TEST {
 		);
 	}
 
+	/**
+	 * @description Test method for before insert without matching license
+	 */
 	@IsTest
 	static void testBeforeInsert_withoutMatchingLicense() {
 		Id recordId = [SELECT Id FROM RecordType WHERE DeveloperName = 'Employee' LIMIT 1].Id;
@@ -74,6 +86,9 @@ public class RI_NIPR_Carrier_Appointment_TEST {
 		);
 	}
 
+	/**
+	 * @description Test method for before insert with multiple appointments
+	 */
 	@IsTest
 	static void testBeforeInsert_withMultipleAppointments() {
 		Id recordId = [SELECT Id FROM RecordType WHERE DeveloperName = 'Employee' LIMIT 1].Id;

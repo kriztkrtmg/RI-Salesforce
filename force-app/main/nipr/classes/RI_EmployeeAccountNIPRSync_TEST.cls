@@ -1,7 +1,16 @@
+/**
+ * @class RI_EmployeeAccountNIPRSync_TEST
+ * @description Test class for RI_EmployeeAccountNIPRSync
+ * @author Binod Mishra
+ * @created 2024
+ */
 @isTest
 private class RI_EmployeeAccountNIPRSync_TEST {
 	private static Id profileId = [SELECT Id FROM Profile WHERE Name = 'RNG Producer'].Id;
 
+	/**
+	 * @description Setup test data
+	 */
 	@testSetup
 	static void setupData() {
 		// Create Agent Account with role fields
@@ -27,8 +36,12 @@ private class RI_EmployeeAccountNIPRSync_TEST {
 		insert settings2;
 	}
 
+	/**
+	 * @description Tests the NIPR synchronization process for employee accounts
+	 * @see RI_EmployeeAccountNIPRSync
+	 */
 	@isTest
-	static void testUpdateAccountSyncNIPR() {
+	static void testSyncNIPR() {
 		Test.setMock(HttpCalloutMock.class, new MockHttpResponseGenerator());
 		Account acc = [
 			SELECT Id
@@ -49,7 +62,15 @@ private class RI_EmployeeAccountNIPRSync_TEST {
 		System.assert(true, 'Trigger executed without errors and mock HTTP callout succeeded.');
 	}
 
+	/**
+	 * @description Mock HTTP response generator
+	 */
 	private class MockHttpResponseGenerator implements HttpCalloutMock {
+		/**
+		 * @description Mock HTTP response generator
+		 * @param req HttpRequest
+		 * @return HttpResponse
+		 */
 		public HTTPResponse respond(HTTPRequest req) {
 			HttpResponse res = new HttpResponse();
 			res.setHeader('Content-Type', 'application/json');

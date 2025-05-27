@@ -1,16 +1,44 @@
+/**
+ * @class RI_Account
+ * @description Handler class for Account trigger events. This class implements a trigger pattern
+ *              to handle different trigger contexts (before insert, after insert, etc.) for Account records.
+ *              It manages address verification, NIPR synchronization, and account sharing functionality.
+ *
+ * @author Binod Mishra
+ * @created 2024
+ */
 @SuppressWarnings('PMD.ApexCRUDViolation')
 public with sharing class RI_Account {
+	/**
+	 * @description Flag to prevent recursive address verification
+	 */
 	public static Boolean addressVerified = false;
 
+	/**
+	 * @description Interface for handling trigger events
+	 */
 	interface HandleTrigger {
+		/**
+		 * @description Handles the trigger event for Account records
+		 * @param history List of old Account records
+		 * @param current List of new Account records
+		 */
 		void handle(Account[] history, Account[] current);
 	}
 
+	/**
+	 * @description Map of trigger context to handler class type
+	 */
 	static Map<String, Type> handlerMap = new Map<String, Type>{
 		'AFTER_INSERT' => AfterInsert.class,
 		'AFTER_UPDATE' => AfterUpdate.class
 	};
 
+	/**
+	 * @description Executes the appropriate trigger handler based on the trigger context
+	 * @param history List of old Account records
+	 * @param current List of new Account records
+	 */
 	public static void execute(Account[] history, Account[] current) {
 		String key =
 			(Trigger.isBefore ? 'BEFORE_' : 'AFTER_') +
@@ -21,7 +49,15 @@ public with sharing class RI_Account {
 		}
 	}
 
+	/**
+	 * @description Handler class for after insert trigger events
+	 */
 	public with sharing class AfterInsert implements HandleTrigger {
+		/**
+		 * @description Handles the after insert trigger event
+		 * @param history List of old Account records (empty for insert)
+		 * @param current List of new Account records to be inserted
+		 */
 		public void handle(Account[] history, Account[] current) {
 			populateCountyFieldInAccountOnInsert(current);
 			if (!Test.isRunningTest()) {
@@ -36,32 +72,50 @@ public with sharing class RI_Account {
 		}
 	}
 
+	/**
+	 * @description Handler class for after update trigger events
+	 */
 	public with sharing class AfterUpdate implements HandleTrigger {
+		/**
+		 * @description Handles the after update trigger event
+		 * @param history List of old Account records
+		 * @param current List of new Account records
+		 */
 		public void handle(Account[] history, Account[] current) {
+			// Process address updates and NIPR sync
 			populateCountyFieldInAccountOnAddressUpdate(history, current);
 			handleNIPR(history, current);
+
+			Map<Id, Account> historyMap = new Map<Id, Account>(history);
 			List<Account> ownerUpdatedAccounts = new List<Account>();
 			Set<Id> accountIdsWithEmptyEmailOrPhone = new Set<Id>();
-			Map<Id, Account> historyMap = new Map<Id, Account>(history);
+
+			// Process each account update
 			for (Account account : current) {
-				if (account.OwnerId != historyMap.get(account.Id).OwnerId) {
+				Account oldAccount = historyMap.get(account.Id);
+
+				// Check owner changes
+				if (account.OwnerId != oldAccount.OwnerId) {
 					ownerUpdatedAccounts.add(account);
 				}
 
-				if (
-					account.Phone != historyMap.get(account.Id).Phone ||
-					account.VRNA__Email__c != historyMap.get(account.Id).VRNA__Email__c
-				) {
-					if (String.isBlank(account.Phone) || String.isBlank(account.VRNA__Email__c)) {
-						accountIdsWithEmptyEmailOrPhone.add(account.Id);
-					}
+				// Check contact info changes
+				Boolean contactInfoChanged =
+					account.Phone != oldAccount.Phone ||
+					account.VRNA__Email__c != oldAccount.VRNA__Email__c;
+				Boolean hasEmptyContactInfo = String.isBlank(account.Phone) || String.isBlank(account.VRNA__Email__c);
+
+				if (contactInfoChanged && hasEmptyContactInfo) {
+					accountIdsWithEmptyEmailOrPhone.add(account.Id);
 				}
 			}
 
+			// Process owner updates
 			if (!ownerUpdatedAccounts.isEmpty()) {
 				RI_AccountShare_Helper.shareAccountsWithAgencyMembers(ownerUpdatedAccounts);
 			}
 
+			// Process empty contact info
 			if (!accountIdsWithEmptyEmailOrPhone.isEmpty()) {
 				List<VRNA__Policy__c> policies = getAllPoliciesAssociatedToAccounts(accountIdsWithEmptyEmailOrPhone);
 				if (!policies.isEmpty()) {
@@ -71,6 +125,11 @@ public with sharing class RI_Account {
 		}
 	}
 
+	/**
+	 * @description Handles NIPR synchronization for employee accounts
+	 * @param oldAccounts List of old Account records
+	 * @param newAccounts List of new Account records
+	 */
 	private static void handleNIPR(Account[] oldAccounts, Account[] newAccounts) {
 		Map<Id, Account> oldMap = new Map<Id, Account>(oldAccounts);
 		Set<Id> changedAccounts = new Set<Id>();
@@ -90,7 +149,9 @@ public with sharing class RI_Account {
 	}
 
 	/**
-	 * Returns all policies associated to the given accounts
+	 * @description Returns all policies associated to the given accounts
+	 * @param accountIds Set of Account IDs to query policies for
+	 * @return List<VRNA__Policy__c> List of associated policies
 	 */
 	private static List<VRNA__Policy__c> getAllPoliciesAssociatedToAccounts(Set<Id> accountIds) {
 		return [
@@ -101,8 +162,8 @@ public with sharing class RI_Account {
 	}
 
 	/**
-	 * Populates County field in Account object by
-	 * making API call to Google
+	 * @description Populates County field in Account object by making API call to Google
+	 * @param accountListNew List of new Account records
 	 */
 	private static void populateCountyFieldInAccountOnInsert(Account[] accountListNew) {
 		Set<Id> accountIds = new Set<Id>();
@@ -122,8 +183,9 @@ public with sharing class RI_Account {
 	}
 
 	/**
-	 * Populates County field in Account object by
-	 * making API call to Google
+	 * @description Populates County field in Account object by making API call to Google
+	 * @param accountListOld List of old Account records
+	 * @param accountListNew List of new Account records
 	 */
 	private static void populateCountyFieldInAccountOnAddressUpdate(
 		Account[] accountListOld,

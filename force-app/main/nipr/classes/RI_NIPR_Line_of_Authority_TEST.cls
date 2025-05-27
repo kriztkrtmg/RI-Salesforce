@@ -1,6 +1,15 @@
+/**
+ * @class RI_NIPR_Line_of_Authority_TEST
+ * @description Test class for RI_NIPR_Line_of_Authority
+ * @author Binod Mishra
+ * @created 2024
+ */
 @SuppressWarnings('PMD.MethodNamingConventions')
 @IsTest
 public class RI_NIPR_Line_of_Authority_TEST {
+	/**
+	 * @description Test method for before insert with valid license
+	 */
 	@IsTest
 	static void testBeforeInsert_withValidLicense() {
 		Id recordId = [SELECT Id FROM RecordType WHERE DeveloperName = 'Employee' LIMIT 1].Id;
@@ -36,6 +45,9 @@ public class RI_NIPR_Line_of_Authority_TEST {
 		System.assertEquals(testLicense.Id, insertedLOA.License__c, 'Assigned License should match the test license');
 	}
 
+	/**
+	 * @description Test method for before insert without matching license
+	 */
 	@IsTest
 	static void testBeforeInsert_withoutMatchingLicense() {
 		Id recordId = [SELECT Id FROM RecordType WHERE DeveloperName = 'Employee' LIMIT 1].Id;
@@ -70,6 +82,9 @@ public class RI_NIPR_Line_of_Authority_TEST {
 		);
 	}
 
+	/**
+	 * @description Test method for before insert with multiple LOAs
+	 */
 	@IsTest
 	static void testBeforeInsert_withMultipleLOAs() {
 		Id recordId = [SELECT Id FROM RecordType WHERE DeveloperName = 'Employee' LIMIT 1].Id;
