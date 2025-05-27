@@ -5,6 +5,92 @@ public without sharing class RI_RNQ_Controller {
 	}
 
 	/**
+	 * Gets the number of available carriers for a given policy type, state and department
+	 * @param policyType The type of policy (e.g. Auto, Home)
+	 * @param quotingState The state code to check carriers for
+	 * @param policyDepartment The department code
+	 * @return String The number of available carriers as a string
+	 * @throws AuraHandledException if there is an error getting carrier data
+	 */
+	@AuraEnabled(cacheable=true)
+	public static String getNumberOfCarriersAvailable(String policyType, String quotingState, String policyDepartment) {
+		try {
+			// Get line of business and available carriers
+			String lobType = getLobFromPolicyType(policyType);
+			List<RI_CarrierWrapper> carriers = getCarriersForStateAndLOB(lobType, quotingState);
+			
+			// Extract carrier codes
+			List<String> carrierCodes = extractCarrierCodes(carriers);
+
+			
+			// Get carrier attributes
+			RI_RNQ_CarrierAttributeDto dto = new RI_RNQ_CarrierAttributeDto();
+			dto.stateCode = stateCode;
+			dto.policyType = policyType;
+			dto.policyDepartment = policyDepartment;
+			dto.carrierCodes = carrierCodes;
+			dto.raterAvailable = true;
+			List<Carrier_Attribute__c> carrierAttributes = getCarrierAttribute(dto);
+
+
+			// Get final filtered carriers
+			List<RI_CarrierWrapper> availableCarriers = filterAvailableCarriers(
+				carriers,
+				getAvailableCarrierCodes(carrierAttributes)
+			);
+
+			Logger.info('Found ' + availableCarriers.size() + ' available carriers for policy type: ' + 
+				policyType + ' in state: ' + quotingState);
+			
+			return String.valueOf(availableCarriers.size());
+
+		} catch(Exception e) {
+			Logger.error('Error getting number of available carriers', e);
+			throw new AuraHandledException('Error getting available carriers: ' + e.getMessage());
+		}finally{
+			Logger.saveLog();
+		}
+	}
+
+	/**
+	 * Extracts carrier codes from carrier wrapper objects
+	 */
+	private static List<String> extractCarrierCodes(List<RI_CarrierWrapper> carriers) {
+		List<String> carrierCodes = new List<String>();
+		for (RI_CarrierWrapper carrier : carriers) {
+			carrierCodes.add(carrier.carrierCode);
+		}
+		return carrierCodes;
+	}
+
+	/**
+	 * Gets set of available carrier codes from attributes
+	 */
+	private static Set<String> getAvailableCarrierCodes(List<Carrier_Attribute__c> attributes) {
+		Set<String> codes = new Set<String>();
+		for (Carrier_Attribute__c attr : attributes) {
+			codes.add(attr.Quoting_Carrier_Code__c);
+		}
+		return codes;
+	}
+
+	/**
+	 * Filters carriers based on available carrier codes
+	 */
+	private static List<RI_CarrierWrapper> filterAvailableCarriers(
+		List<RI_CarrierWrapper> carriers,
+		Set<String> availableCodes
+	) {
+		List<RI_CarrierWrapper> filtered = new List<RI_CarrierWrapper>();
+		for (RI_CarrierWrapper carrier : carriers) {
+			if (availableCodes.contains(carrier.carrierCode)) {
+				filtered.add(carrier);
+			}
+		}
+		return filtered;
+	}
+
+	/**
 	 * Method to retrieve list of carriers from external source (md_line_of_business)
 	 * @param lobType = HOME/AUTO/FLOOD, stateCode = FL,GA...etc
 	 * @return integration type filtered carriers from md_line_of_business.
@@ -67,6 +153,27 @@ public without sharing class RI_RNQ_Controller {
 			return quoteRequest.Id;
 		} catch (DMLException dmle) {
 			throw new AuraHandledException('Failed to create quote request. Please try again later.');
+		}
+	}
+
+	/**
+	 * Method to update Quote_Request__c record
+	 * @param requestData Base fields to create record (RI_RNQ_QuoteRequestDto)
+	 * @param accountId Account record Id
+	 * @param quoteRequestId Id of existing Quote_Request__c record to update
+	 * @return Id of updated Quote_Request__c record
+	 * @throws AuraHandledException if update fails
+	 */
+
+	@AuraEnabled
+	public static Id updateQuoteRequestRecord(RI_RNQ_QuoteRequestDto requestData, string accountId, String quoteRequestId) {
+		try {
+			Quote_Request__c quoteRequest = RI_RNQ_Service.quoteRequestRecordBuilder(requestData, accountId);
+			quoteRequest.Id = quoteRequestId;
+			update quoteRequest;
+			return quoteRequest.Id;
+		} catch (DMLException dmle) {
+			throw new AuraHandledException('Failed to update quote request. Please try again later.');
 		}
 	}
 
