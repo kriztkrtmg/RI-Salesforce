@@ -2,7 +2,7 @@
   @description       : html file for the new business flow landing page
   @author            : Sumee
   @group             : 
-  @last modified on  : 05-22-2025
+  @last modified on  : 05-26-2025
   @last modified by  : Sumee
 -->
 <template>
@@ -80,6 +80,16 @@
 				aria-labelledby="modal-heading-01"
 				class="slds-modal slds-fade-in-open"
 			>
+				<template if:true={isQuotingModalLoading}>
+					<div class="loading-overlay">
+						<c-loading-status
+							is-loading={isQuotingModalLoading}
+							is-success={isSuccess}
+							is-error={isError}
+							message="Hold on we are saving your details"
+						></c-loading-status>
+					</div>
+				</template>
 				<div class="slds-modal__container">
 					<header class="slds-modal__header">
 						<h2 class="slds-modal__title slds-hyphenate">Quoted!</h2>
@@ -125,6 +135,16 @@
 				aria-labelledby="modal-heading-02"
 				class="slds-modal slds-fade-in-open"
 			>
+				<template if:true={isProposalModalLoading}>
+					<div class="loading-overlay">
+						<c-loading-status
+							is-loading={isProposalModalLoading}
+							is-success={isSuccess}
+							is-error={isError}
+							message="Hold on we are saving your details"
+						></c-loading-status>
+					</div>
+				</template>
 				<div class="slds-modal__container">
 					<header class="slds-modal__header">
 						<h2 class="slds-modal__title slds-hyphenate">Proposed!</h2>

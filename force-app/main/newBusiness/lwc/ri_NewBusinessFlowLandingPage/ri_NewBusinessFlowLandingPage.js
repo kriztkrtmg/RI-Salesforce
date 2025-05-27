@@ -7,6 +7,9 @@ import createTaskFromFiles from '@salesforce/apex/RI_CreateTaskFromFilesControll
 import STATUS_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Status__c';
 import EFFECTIVE_DATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Effective_Date__c';
 import EXPIRATION_DATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Expiration_Date__c';
+import getSynergyToken from "@salesforce/apex/RI_DocumentUploadController.getSynergyToken";
+import prepareUploadRequest from "@salesforce/apex/RI_DocumentUploadController.prepareUploadRequest";
+import getUploadUrl from "@salesforce/apex/RI_DocumentUploadController.getUploadUrl";
 
 export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(LightningElement) {
     @api policyId;
@@ -28,6 +31,8 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(Light
     type = 'Proposal';
     priority = 'Normal';
     isRecurrence = false;
+    @track isQuotingModalLoading = false;
+    @track isProposalModalLoading = false;
     expirationDate;
     hasValidStatus;
 
@@ -173,6 +178,7 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(Light
 
         if (!this.validateFields()) return;
 
+        this.isQuotingModalLoading = true;
         this.isSaving = true;
 
         try {
@@ -193,6 +199,7 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(Light
             this.showToast('Error', error.body?.message || 'Failed to update policy', 'error');
         } finally {
             this.isSaving = false;
+            this.isQuotingModalLoading = false;
         }
     }
 
@@ -282,6 +289,7 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(Light
         if (!isValid) {
             return;
         }
+        this.isProposalModalLoading = true;
 
         // Update policy status to 'Proposal' and prefill dates
         try {
@@ -304,6 +312,14 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(Light
                     type: this.type,
                     priority: this.priority,
                     description: this.proposalComments?.trim() || ''
+                }).then(result => {
+                    if (result) {
+                        this.handleFileUpload(result);
+                    } else {
+                        this.showToast('Error', 'Failed to create task', 'error');
+                    }
+                }).catch(error => {
+                    console.error('Error creating task:', error);
                 });
             }
 
@@ -313,6 +329,90 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(Light
         } catch (error) {
             console.error('Error saving policy or creating task:', error);
             this.showToast('Error', error.body?.message || 'Failed to update policy or create task', 'error');
+        } finally {
+            this.isProposalModalLoading = false;
         }
     }
+
+    handleFileUpload(id) {
+		if (this.fileData) {
+			const file = this.fileData;
+			this.isLoading = true;
+			prepareUploadRequest({
+				fileName: this.fileName,
+				fileExtension: this.fileExtension,
+				recordId: id,
+				documentType: 'QUOTE',
+				comments: this.proposalComments?.trim() || '',
+                customDocumentTypeName: "Custom"
+			})
+				.then((uploadFileRequestMeta) => {
+					this.fileUpload(this.fileData, uploadFileRequestMeta);
+				})
+				.catch((error) => {
+					this.showToast("Error", error.body.message, "error");
+				})
+				.finally(() => {
+					this.isLoading = false;
+				});
+		}
+	}
+
+    fileUpload(file, uploadFileRequestMeta) {
+		if (!file || !uploadFileRequestMeta) {
+			console.error("File or meta data is missing");
+			this.showToast("Error", "File or meta data is missing", "error");
+			this.isError = true;
+			return;
+		}
+
+		// Start the file upload process
+		this.isLoading = true;
+
+		const tokenPromise = getSynergyToken();
+		const urlPromise = getUploadUrl();
+
+		// Chain the promises using then, catch, and finally
+		Promise.all([tokenPromise, urlPromise])
+			.then(([token, url]) => {
+
+				const myHeaders = new Headers();
+				myHeaders.append("Authorization", "Bearer " + token);
+				const formData = new FormData();
+				formData.append("file", file);
+				formData.append("uploadFileRequestMeta", uploadFileRequestMeta);
+
+				const requestOptions = {
+					method: "POST",
+					headers: myHeaders,
+					body: formData,
+					redirect: "follow"
+				};
+                
+				return fetch(url, requestOptions); // Return fetch promise
+			})
+			.then((response) => {
+				// Response status and success status checking
+				if (!response.ok) {
+					this.isError = true;
+					throw new Error(`Upload Failed HTTP status : ${response.status}`);
+				} else {
+					return response.json(); // Return the result JSON to chain the next `.then`
+				}
+			})
+			.then((result) => {
+				if (result && !Object.values(result).includes("Successfully linked file")) {
+					this.isError = true;
+					throw new Error(`Upload Failed due to error result: ${result}`);
+				}
+			})
+			.catch((error) => {
+				console.error("Error during file upload:", error);
+				this.isError = true;
+				this.showToast("Error", "File upload failed: " + error.message, "error");
+			})
+			.finally(() => {
+				this.isLoading = false;
+			});
+	}
 }
