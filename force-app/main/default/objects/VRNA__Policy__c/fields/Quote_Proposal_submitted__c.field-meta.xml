@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Quote_Proposal_submitted__c</fullName>
     <externalId>false</externalId>
@@ -21,6 +21,21 @@
                 <fullName>No</fullName>
                 <default>false</default>
                 <label>No</label>
+            </value>
+            <value>
+                <fullName>Upload Later</fullName>
+                <default>false</default>
+                <label>Upload Later</label>
+            </value>
+            <value>
+                <fullName>Need to Send for eSign</fullName>
+                <default>false</default>
+                <label>Need to Send for eSign</label>
+            </value>
+            <value>
+                <fullName>Not Applicable</fullName>
+                <default>false</default>
+                <label>Not Applicable</label>
             </value>
         </valueSetDefinition>
     </valueSet>
