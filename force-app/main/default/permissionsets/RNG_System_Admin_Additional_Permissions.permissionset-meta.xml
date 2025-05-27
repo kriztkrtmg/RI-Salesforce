@@ -3416,6 +3416,11 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>true</editable>
+        <field>EmailMessage.Is_Webhook_Triggered__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>false</editable>
         <field>ESign_Submission__c.Request_Age_Days__c</field>
         <readable>true</readable>
@@ -3442,6 +3447,16 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Event.Call_SID__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Event.Call_Success__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Event.Change_Policy_Status_to_Written__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -3453,6 +3468,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Event.Compliance_Audit__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Event.Conversation_ID__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -3593,6 +3613,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Event.Sub_Type__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Event.Triggered_By_Email__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
