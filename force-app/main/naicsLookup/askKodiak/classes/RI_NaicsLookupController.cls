@@ -137,12 +137,17 @@ public with sharing class RI_NaicsLookupController {
             if (!Schema.sObjectType.RI_AskKodiak_Creds__c.isAccessible()) {
                 throw new AuraHandledException('Insufficient access to AskKodiak credentials');
             }
-            RI_AskKodiak_Creds__c creds = [SELECT API_Key__c, API_Secret__c FROM RI_AskKodiak_Creds__c LIMIT 1];
-            if (creds != null && String.isNotBlank(creds.API_Key__c) && String.isNotBlank(creds.API_Secret__c)) {
-                Map<String, String> result = new Map<String, String>();
-                result.put('apiKey', creds.API_Key__c);
-                result.put('apiSecret', creds.API_Secret__c);
-                return result;
+            List<RI_AskKodiak_Creds__c> credsList = [SELECT API_Key__c, API_Secret__c FROM RI_AskKodiak_Creds__c LIMIT 1];
+            if (!credsList.isEmpty()) {
+                RI_AskKodiak_Creds__c creds = credsList[0];
+                if (String.isNotBlank(creds.API_Key__c) && String.isNotBlank(creds.API_Secret__c)) {
+                    Map<String, String> result = new Map<String, String>();
+                    result.put('apiKey', creds.API_Key__c);
+                    result.put('apiSecret', creds.API_Secret__c);
+                    return result;
+                } else {
+                    throw new AuraHandledException('AskKodiak API Key/Secret not found in Custom Setting');
+                }
             } else {
                 throw new AuraHandledException('AskKodiak API Key/Secret not found in Custom Setting');
             }

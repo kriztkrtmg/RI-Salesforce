@@ -1,7 +1,7 @@
 /**
  * @description       : Test class for RI_NaicsLookupController
  * @author            : Arijeet
- * @last modified on  : 05-23-2025
+ * @last modified on  : 05-27-2025
 **/
 @isTest
 private class RI_NaicsLookupController_TEST {
@@ -70,7 +70,7 @@ private class RI_NaicsLookupController_TEST {
     }
 
     private static Business_NAICS_Code__c getTestNaics() {
-        return [SELECT Id, NAICS_Code__c, NAICS_Description__c, NAICS_SIC__c 
+        return [SELECT Id, NAICS_Code__c, NAICS_Description__c, NAICS_SIC__c
                 FROM Business_NAICS_Code__c 
                 WHERE NAICS_Code__c = '101010' 
                 LIMIT 1];
@@ -156,7 +156,7 @@ private class RI_NaicsLookupController_TEST {
     }
 
     @isTest
-    static void testGetAskKodiakCredsMissingCreds() {
+    static void testGetAskKodiakCredsMissingCredsPermission() {
         User testUserNoPerms = getTestUserNoPerms();
         System.runAs(testUserNoPerms) {
             Test.startTest();
@@ -204,5 +204,22 @@ private class RI_NaicsLookupController_TEST {
         // Verify the account was updated with the new NAICS code
         Account updatedAccount = [SELECT Id, Business_NAICS_Code__c FROM Account WHERE Id = :testAccount.Id];
         System.assertEquals(newCode.Id, updatedAccount.Business_NAICS_Code__c, 'Account should be linked to the new NAICS code');
+    }
+
+    @isTest
+    static void testGetAskKodiakCredsMissingCreds() {
+        // Delete all RI_AskKodiak_Creds__c records to simulate missing creds
+        delete [SELECT Id FROM RI_AskKodiak_Creds__c WHERE API_Key__c = 'key123'];
+        User testUser = getTestUser();
+        System.runAs(testUser) {
+            Test.startTest();
+            try {
+                RI_NaicsLookupController.getAskKodiakCreds();
+                System.assert(false, 'Expected AuraHandledException was not thrown');
+            } catch (AuraHandledException ex) {
+                System.Assert.isNotNull(ex.getMessage(), 'Should throw for missing creds');
+            }
+            Test.stopTest();
+        }
     }
 }
