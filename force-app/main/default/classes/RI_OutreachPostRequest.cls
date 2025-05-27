@@ -25,6 +25,7 @@ public with sharing class RI_OutreachPostRequest {
 		public String maritalStatus;
 		public Date dob;
 		public Address address;
+		public Boolean isEmployee;
 	}
 
 	public class Address {
