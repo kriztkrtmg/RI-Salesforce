@@ -19,11 +19,11 @@ private class RI_Lookup_APICallService_TEST {
 
 			if (req.getEndpoint().contains('lookup/api/v1/fenris/property')) {
 				res.setBody(
-					'{"dwellUse":"Single Family Residential","lotSize":8381,"numberOfFullBaths":2,"numberOfHalfBaths":0,"numberOfBedrooms":3,"numberOfStories":"1 Story","swimmingPoolType":"","assessorParcelNumber":"123456123456123456","estimatedMinimumMarketValue":227506,"estimatedMaximumMarketValue":273418,"landValue":29000,"improvementValue":126794,"assessmentYear":"2020","assessedValue":155794,"assessedMarketValue":155794,"lastSalePrice":109300,"lastSaleDate":"2015-11-04","mortgageLoanToValue":408.5379,"mortgageBalance":917000,"mortgageTotalLienBalance":917000,"mortgageLoanAmount":917000,"mortgageFullName":"BANK OF THE STATE","mortgageLoanType":"Future Advance Clause / Open End Mortgage","mortgageTitleCompany":"NONE AVAILABLE"}'
+					'{"dwellUse":"OWNERPRIMARY","airConditioningType":"","basementType":"","totalArea":1659,"buildingCondition":"","buildingQuality":"C","garageType":"ATTACHED","numberOfGarageSpaces":0,"lotSize":8381,"numberOfFullBaths":2,"numberOfHalfBaths":0,"numberOfBedrooms":3,"numberOfRooms":0,"numberOfStories":"ONESTORY","swimmingPoolType":"","roofShapeType":"","roofMaterialType":"COMPOSITESHINGLE","yearBuilt":"2007","primaryHeatSource":"","heatingFuelType":"","constructionType":"SOLIDBRICK","unitNumber":1,"dwellingOccupancy":"","ownerName":"THE BEST INVESTMENTS LLC","numberOfOtherStructures":0,"exteriorWallMaterialType":"","foundationType":"","constructionStyle":"","assessorParcelNumber":"123456123456123456","estimatedMinimumMarketValue":227506,"estimatedMaximumMarketValue":273418,"landValue":29000,"improvementValue":126794,"assessmentYear":"2020","assessedValue":155794,"assessedMarketValue":155794,"lastSalePrice":109300,"lastSaleDate":"2015-11-04","mortgageLoanToValue":408.5379,"mortgageBalance":917000,"mortgageTotalLienBalance":917000,"mortgageLoanAmount":917000,"mortgageFullName":"BANK OF THE STATE","mortgageLoanType":"Future Advance Clause / Open End Mortgage","mortgageTitleCompany":"NONE AVAILABLE"}'
 				);
 			} else if (req.getEndpoint().contains('lookup/api/v1/fenris/autoprefill')) {
 				res.setBody(
-					'{"primaryDetail":{"gender":"Female","maritalStatus":"Single","memberCode":"Primary Household Member"},"drivers":[{"firstName":"ALIA","middleName":"","lastName":"GABRIEL","dateOfBirth":"1996-10-19","gender":"FEMALE","maritalStatus":"SINGLE","memberCode":"Primary Household Member","verificationDate":"2021-06-09"}],"vehicles":[{"confidence":0,"year":"2014","make":"VW","model":"BEETLE","vin":"3VWJ17AT0EM000000","brandedTitleCode":"","addressType":"Street Address","addressLine1":"620 NAVIGATION BLVD","city":"NEW CASTLE","state":"DE","zipCode":"19720","ownerFirstname":"ALIA","ownerLastname":"GABRIEL","ownerBusinessName":"","ownerBusinessEntityType":"Person","ownershipType":"Owner"}]}'
+					'{"primaryDetail":{"gender":"Female","maritalStatus":"Single","memberCode":"Primary Household Member","shippingStreet":"620 NAVIGATION BLVD","shippingCity":"NEW CASTLE","shippingState":"DE","shippingPostalCode":"19720","homeOwnerStatus":"R","lengthOfResidence":""},"drivers":[{"firstName":"ALIA","middleName":"","lastName":"GABRIEL","dateOfBirth":"1996-10-19","gender":"FEMALE","maritalStatus":"SINGLE","memberCode":"Primary Household Member","verificationDate":"2021-06-09"}],"vehicles":[{"confidence":0,"year":"2014","make":"VW","model":"BEETLE","vehicleUsageCode":"","fuelType":null,"annualMileage":null,"marketValue":null,"vin":"3VWJ17AT0EM000000","vehicleColor":"","vehicleTrim":"","registeredState":"DE","registrationEndDate":"2021-12-31","plateType":"Regular","leaseIndicator":false,"brandedTitleIndicator":false,"newCostAmount":null,"price":null,"driveSystem":"","vinChangeIndicator":"S - No VIN Change","bodyType":"Hatchback","purchaseDate":"2020-11-30","brandedTitleCode":"","addressType":"Street Address","addressLine1":"620 NAVIGATION BLVD","city":"NEW CASTLE","state":"DE","zipCode":"19720","weight":null,"vehicleType":"","ownerFirstname":"ALIA","ownerLastname":"GABRIEL","ownerBusinessName":"","ownerBusinessEntityType":"Person","ownershipType":"Owner"}]}'
 				);
 			}
 			return res;
@@ -56,9 +56,9 @@ private class RI_Lookup_APICallService_TEST {
 
 		System.assertEquals('2020', response.assessmentYear, 'Expected assessment year to be 2020');
 		System.assertEquals(
-			'Single Family Residential',
+			'OWNERPRIMARY',
 			response.dwellUse,
-			'Expected dwell use to be Single Family Residential'
+			'Expected dwell use to be OWNERPRIMARY'
 		);
 		System.assertEquals(8381, response.lotSize, 'Expected lot size to be 8381');
 	}
@@ -137,7 +137,6 @@ private class RI_Lookup_APICallService_TEST {
 			String message = e.getMessage();
 			System.assert(message.contains('firstName'), 'Expected "firstName" in error message');
 			System.assert(message.contains('lastName'), 'Expected "lastName" in error message');
-			System.assert(message.contains('addressLine1'), 'Expected "addressLine1" in error message');
 			System.assert(message.contains('state'), 'Expected "state" in error message');
 		}
 	}

@@ -195,7 +195,7 @@ private class RI_Lookup_Service_TEST {
         response.numberOfOtherStructures = 1;
         response.lastSaleDate = '2020-01-01';
         response.assessorParcelNumber = '123456789';
-        response.numberOfStories = '1 Story';
+        response.numberOfStories = 'ONESTORY';
         response.estimatedMinimumMarketValue = 300000.0;
         response.estimatedMaximumMarketValue = 350000.0;
         response.mortgageLoanToValue = 80;
