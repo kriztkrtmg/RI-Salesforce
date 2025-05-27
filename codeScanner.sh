@@ -107,8 +107,10 @@ get_category_color() {
         *"Security"*|*"security"*) echo "$PURPLE" ;;
         *"Performance"*|*"performance"*) echo "$CYAN" ;;
         *"Design"*|*"design"*) echo "$BLUE" ;;
-        *"Best Practices"*|*"bestpractices"*) echo "$GREEN" ;;
+        *"Best Practices"*|*"bestpractices"*|*"suggestion"*) echo "$GREEN" ;;
         *"Code Style"*|*"codestyle"*) echo "$YELLOW" ;;
+        *"Problem"*|*"problem"*) echo "$RED" ;;
+        *"Documentation"*|*"documentation"*) echo "$GRAY" ;;
         *) echo "$WHITE" ;;
     esac
 }
@@ -152,6 +154,18 @@ if [ "$TOTAL_VIOLATIONS" -ne 0 ]; then
     OTHER_COUNT=$(jq '[.[].violations[] | select(.severity != 1 and .severity != 2 and .severity != 3)] | length' "$RESULTS_FILE")
 
     printf " ${RED}●${NC} High: ${RED}$HIGH_COUNT${NC} ${WHITE}| ${YELLOW}●${NC} Medium: ${YELLOW}$MEDIUM_COUNT${NC} ${WHITE}| ${BLUE}●${NC} Low: ${BLUE}$LOW_COUNT${NC} ${WHITE}| ${WHITE}●${NC} Other: ${WHITE}$OTHER_COUNT${NC}\n"
+
+    # Count violations by category
+    SECURITY_COUNT=$(jq '[.[].violations[] | select(.category | contains("Security"))] | length' "$RESULTS_FILE")
+    PERFORMANCE_COUNT=$(jq '[.[].violations[] | select(.category | contains("Performance"))] | length' "$RESULTS_FILE")
+    DESIGN_COUNT=$(jq '[.[].violations[] | select(.category | contains("Design"))] | length' "$RESULTS_FILE")
+    BEST_PRACTICES_COUNT=$(jq '[.[].violations[] | select(.category | contains("Best Practices") or contains("suggestion"))] | length' "$RESULTS_FILE")
+    CODE_STYLE_COUNT=$(jq '[.[].violations[] | select(.category | contains("Code Style"))] | length' "$RESULTS_FILE")
+    PROBLEM_COUNT=$(jq '[.[].violations[] | select(.category | contains("problem"))] | length' "$RESULTS_FILE")
+    DOCUMENTATION_COUNT=$(jq '[.[].violations[] | select(.category | contains("Documentation"))] | length' "$RESULTS_FILE")
+
+    printf " ${PURPLE}●${NC} Security: ${PURPLE}$SECURITY_COUNT${NC} ${WHITE}| ${CYAN}●${NC} Performance: ${CYAN}$PERFORMANCE_COUNT${NC} ${WHITE}| ${BLUE}●${NC} Design: ${BLUE}$DESIGN_COUNT${NC} ${WHITE}| ${GREEN}●${NC} Best Practices: ${GREEN}$BEST_PRACTICES_COUNT${NC} "
+    printf " ${YELLOW}●${NC} Code Style: ${YELLOW}$CODE_STYLE_COUNT${NC} ${WHITE}| ${RED}●${NC} Problem: ${RED}$PROBLEM_COUNT${NC} ${WHITE}| ${GRAY}●${NC} Documentation: ${GRAY}$DOCUMENTATION_COUNT${NC}\n"
 fi
 # Check if there are any violations
 if [ "$TOTAL_VIOLATIONS" -eq 0 ]; then
@@ -165,7 +179,7 @@ fi
 
 echo -e "${BLUE}${BOLD}╔═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╗${NC}"
 printf  "${BLUE}${BOLD}║ VIOLATION DETAILS %-125s ║${NC}\n"
-printf  "${BLUE}${BOLD}║${WHITE}%-3sSEV │ ${YELLOW}FILE%-36s${NC} │ RULE%-11s │ CATEGORY%-12s │ ${GREEN}LINE(s)%-6s${BLUE} %-38s${BOLD}║${NC}\n"
+printf  "${BLUE}${BOLD}║${WHITE}%-1sSEV%-2s │ ${YELLOW}FILE%-36s${NC} │ CATEGORY%-7s │ RULE%-26s │ ${GREEN}LINE(s)%-6s${BLUE} %-28s${BOLD}║${NC}\n"
 printf  "${BLUE}${BOLD}║${WHITE}         %sMESSAGE${BLUE}${BOLD} %-128s║${NC}\n"
 echo -e "${BLUE}${BOLD}╚═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╝${NC}"
 
@@ -188,7 +202,7 @@ jq -c '
       lines: map(.line) | sort | join(", "),
       line_count: (map(.line) | length)
     })
-  | sort_by(.severity, .file, .category, -(.line_count))
+  | sort_by(.severity, .category, .file, -(.line_count))
   | .[]
 ' "$RESULTS_FILE" | while IFS= read -r violation; do
     FILE=$(echo "$violation" | jq -r '.file')
@@ -207,11 +221,13 @@ jq -c '
         *) SEV_DISPLAY="${WHITE}UNK${NC}   " ;;
     esac
 
-    # Print the first line: severity, file (bold), category, rule, lines (green)
-    printf "${WHITE} %-6b │ ${YELLOW}%-40s${NC} │ %-15s │ %-20s │ ${GREEN}%-10s${NC}\n" \
+    CATEGORY_COLOR=$(get_category_color "$CATEGORY")
+
+    # Print the first line: severity, file (bold), category (color), rule, lines (green)
+    printf "${WHITE} %-6b │ ${YELLOW}%-40s${NC} │ %b%-15s${NC} │ %-30s │ ${GREEN}%-10s${NC}\n" \
         "$SEV_DISPLAY" \
         "$FILE" \
-        "$CATEGORY" \
+        "$CATEGORY_COLOR" "$CATEGORY" \
         "$RULE" \
         "$LINES"
 
@@ -224,14 +240,16 @@ echo -e "${BLUE}${BOLD}═══════════════════
 
 # Print legend
 echo -e "${WHITE}${BOLD}LEGEND:${NC}"
-echo -e "${RED}● HIGH${NC}    - Critical issues that should be fixed immediately"
-echo -e "${YELLOW}● MEDIUM${NC}  - Important issues that should be addressed"
-echo -e "${BLUE}● LOW${NC}     - Minor issues or suggestions for improvement"
-echo -e "${WHITE}● OTHER${NC}   - BestOther issues"
+echo -e "${RED}● HIGH${NC}           | Critical issues that should be fixed immediately"
+echo -e "${YELLOW}● MEDIUM${NC}         | Important issues that should be addressed"
+echo -e "${BLUE}● LOW${NC}            | Minor issues or suggestions for improvement"
+echo -e "${WHITE}● OTHER${NC}          | Best practices and other issues"
 
 echo -e "\n${WHITE}${BOLD}CATEGORIES:${NC}"
-echo -e "${PURPLE}● Security${NC}     - Security-related issues"
-echo -e "${CYAN}● Performance${NC}  - Performance optimization opportunities"  
-echo -e "${BLUE}● Design${NC}       - Code design and architecture"
-echo -e "${GREEN}● Best Practices${NC} - Salesforce best practices"
-echo -e "${YELLOW}● Code Style${NC}   - Code formatting and style"
+echo -e "${PURPLE}● Security${NC}       | Security-related issues"
+echo -e "${CYAN}● Performance${NC}    | Performance optimization opportunities"  
+echo -e "${BLUE}● Design${NC}         | Code design and architecture"
+echo -e "${GREEN}● Best Practices${NC} | Salesforce best practices"
+echo -e "${YELLOW}● Code Style${NC}     | Code formatting and style"
+echo -e "${RED}● Problem${NC}        | Avoidable issues that need attention"
+echo -e "${GRAY}● Documentation${NC}  | Documentation-related issues"

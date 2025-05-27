@@ -32,7 +32,7 @@ const COLUMNS = [
         fieldName: 'policyLink',
         type: 'url',
         wrapText: true,
-        typeAttributes: { label: { fieldName: 'Name' }, target: '_blank' }
+        typeAttributes: { label: { fieldName: 'Name' }, target: '_self' }
     },
     { label: 'Status', fieldName: 'VRNA__Status__c', type: 'text' },
     { 

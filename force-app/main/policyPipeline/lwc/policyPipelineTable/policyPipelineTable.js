@@ -20,7 +20,7 @@ const COLUMNS = [
         fieldName: 'policyLink',
         type: 'url',
         wrapText: true,
-        typeAttributes: { label: { fieldName: 'Name' }, target: '_blank' }
+        typeAttributes: { label: { fieldName: 'Name' }, target: '_self' }
     },
     { label: 'Added Date', fieldName: 'CreatedDate', type: 'date' },
     { label: 'Status', fieldName: 'VRNA__Status__c' },
