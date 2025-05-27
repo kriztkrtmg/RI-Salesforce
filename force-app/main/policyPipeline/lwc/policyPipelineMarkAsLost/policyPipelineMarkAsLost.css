@@ -42,18 +42,32 @@
     display: grid;
     grid-template-columns: 2fr 1.5fr 1fr 2fr;
     align-items: center;
+    justify-items: start;
     background-color: #f1f3f4;
     border-bottom: 2px solid #dee2e6;
-    padding: 1rem;
+    gap: 1rem;
     border-top-left-radius: 0.5rem;
     border-top-right-radius: 0.5rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.25rem;
 }
+.table-headers > :first-child {
+    padding-left: 0.5rem;
+}
+
+textarea {
+    resize: none;
+    border-radius: 0.25rem;
+    padding: 0.25rem;
+ }
 
 .policy-forms-container {
     margin-bottom: 2rem;
     background-color: #fafafa;
     padding: 0.5rem;
     font-size: 0.875rem;
+    height: 25rem;
+    overflow-y: auto;
 }
 
 .policy-form-row {
@@ -61,7 +75,7 @@
     grid-template-columns: 2fr 1.5fr 1fr 2fr;
     gap: 1rem;
     align-items: start;
-    min-height: 4rem;
+    min-height: 4.25rem;
 }
 
 .opportunity-label {
@@ -81,6 +95,7 @@
 }
 
 .button-container {
+    margin-top: 1rem;
     display: flex;
     font-size: 0.875rem;
     justify-content: flex-end;
@@ -92,4 +107,15 @@
 .form-row lightning-combobox {
     flex: 1 1 0;
     min-width: 0;
+}
+.validation-message {
+    color: #e74c3c;
+    font-size: 0.75rem;
+    font-style: italic;
+}
+
+.policy-xdate-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.02rem;
 }

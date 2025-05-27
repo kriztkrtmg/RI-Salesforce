@@ -2,7 +2,7 @@
    @description       : Landing page for policy pipeline with quick filters and data table
    @author            : Sankalpa KC
    @group             : Policy Pipeline
-   @last modified on  : 05-23-2025
+   @last modified on  : 05-27-2025
    @last modified by  : Sankalpa KC
    -->
    <template>
@@ -112,7 +112,7 @@
           </c-popup-modal>
 
           <!-- Mark as Lost Modal -->
-          <c-popup-modal is-open={modals.markAsLost} onclosemodal={handleCloseMarkAsLostModal} width="1200px">
+          <c-popup-modal is-open={modals.markAsLost} onclosemodal={handleCloseMarkAsLostModal} size="large">
               <c-policy-pipeline-mark-as-lost 
                   selected-policies={selectedRows}
                   onclosemodal={handleCloseMarkAsLostModal}

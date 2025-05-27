@@ -73,7 +73,8 @@ export default class PolicyPipelineTable extends LightningElement {
         this._selectedRows = event.detail.selectedRows.map(row => ({
             Id: row.Id,
             Name: row.Name,
-            tag: row.tag
+            tag: row.tag,
+            VRNA__Expiration_Date__c: row.VRNA__Expiration_Date__c
         }));
 
         this.dispatchEvent(new CustomEvent('rowselected', {

@@ -13,6 +13,7 @@ export default class PolicyPipelineMarkAsLost extends LightningElement {
             this.policiesData = this.selectedPolicies.map(policy => ({
                 policyId: policy.Id,
                 displayName: policy.Name,
+                expirationDate: policy.VRNA__Expiration_Date__c,
                 lostReason: '', 
                 nextXDate: null,
                 detailedLostReason: '',
@@ -34,25 +35,21 @@ export default class PolicyPipelineMarkAsLost extends LightningElement {
         }
     }
 
- 
-    
     handleLostReasonChange(event) {
         const policyId = event.target.dataset.policyId;
         const selectedValue = event.detail.value;
         
-        // Update the internal data structure
         const policyIndex = this.policiesData.findIndex(p => p.policyId === policyId);
         if (policyIndex !== -1) {
             this.policiesData[policyIndex].lostReason = selectedValue;
             this.policiesData = [...this.policiesData];
         }
     }
-    // Handle next X-date change
+
     handleNextDateChange(event) {
         const policyId = event.target.dataset.policyId;
         const selectedDate = event.target.value;
-        
-        // Update the internal data structure
+
         const policyIndex = this.policiesData.findIndex(p => p.policyId === policyId);
         if (policyIndex !== -1) {
             this.policiesData[policyIndex].nextXDate = selectedDate;
@@ -70,14 +67,14 @@ export default class PolicyPipelineMarkAsLost extends LightningElement {
             this.policiesData = [...this.policiesData];
         }
     }
-
     handleMarkAsLost() {
         try {
             const lostPoliciesData = this.policiesData.map(policy => ({
                 policyId: policy.policyId,
                 lostReason: policy.lostReason,
                 nextXDate: policy.nextXDate,
-                detailedLostReason: policy.detailedLostReason
+                detailedLostReason: policy.detailedLostReason,
+                howCouldThisPolicyHaveBeenSaved: policy.howCouldThisPolicyHaveBeenSaved
             }));
             this.dispatchEvent(new CustomEvent('markaslost', {
                 detail: {
@@ -94,15 +91,20 @@ export default class PolicyPipelineMarkAsLost extends LightningElement {
         this.dispatchEvent(new CustomEvent('closemodal'));
     }
 
-    get isButtonDisabled() {
-        
+    get isNextXDateOrExpirationDateEmpty() {
         return this.policiesData.some(policy => 
+            !policy.expirationDate && !policy.nextXDate
+        );
+    }
+
+    get isButtonDisabled() {
+        const isRequiredFieldsEmpty = this.policiesData.some(policy => 
             !policy.lostReason || 
-            !policy.nextXDate || 
             !policy.detailedLostReason || 
             policy.lostReason.trim() === '' || 
             policy.detailedLostReason.trim() === ''
         );
+        return isRequiredFieldsEmpty || this.isNextXDateOrExpirationDateEmpty;
     }
 
 }

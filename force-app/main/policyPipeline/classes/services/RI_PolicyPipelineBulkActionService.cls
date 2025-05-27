@@ -2,7 +2,7 @@
  * @description       : Service class for creating follow-up tasks in the policy pipeline
  * @author            : Sankalpa KC
  * @group             : Policy Pipeline
- * @last modified on  : 05-26-2025
+ * @last modified on  : 05-27-2025
  * @last modified by  : Sankalpa KC
 **/
 
@@ -39,15 +39,21 @@ public with sharing class RI_PolicyPipelineBulkActionService {
         }
     }
 
+    /**
+     * @description Marks policies as lost and updates the policies with the lost reason, detailed lost reason, and next X date (if provided)
+     * @param lostPoliciesData The DTO containing policy IDs and lost reason details
+     */
     public static void markAsLost(List<RI_MarkAsLostDto> lostPoliciesData) {
         try {
             List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>();
             for (RI_MarkAsLostDto policy : lostPoliciesData) {
                 VRNA__Policy__c policyToUpdate = new VRNA__Policy__c(Id = Id.valueOf(policy.policyId));
                 policyToUpdate.Lost_Reason__c = policy.lostReason;
-                policyToUpdate.VRNA__Next_X_Date__c = Date.valueOf(policy.nextXDate);
                 policyToUpdate.Detailed_Lost_Reason__c = policy.detailedLostReason;
                 policyToUpdate.VRNA__Status__c = 'Not Written (Not Sold)';
+                if(policy.nextXDate != null && policy.nextXDate.trim() != '') {
+                    policyToUpdate.VRNA__Next_X_Date__c = Date.valueOf(policy.nextXDate);
+                }
                 policies.add(policyToUpdate);   
             }
             update policies;

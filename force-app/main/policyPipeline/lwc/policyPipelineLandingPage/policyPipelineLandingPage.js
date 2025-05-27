@@ -47,6 +47,17 @@ export default class PolicyPipelineLandingPage extends LightningElement {
         // return hasPermission;
         return true;
     }
+
+    get totalPolicies() {
+        return this.policies.length;
+    }
+    get selectedPoliciesLength() {
+        return this.selectedRows?.length || 0;
+    }
+    get isActionButtonDisabled() {
+        return this.selectedPoliciesLength < 1;
+    }
+
     
     /**
      * @description Handles active sections change event from filter component
@@ -143,7 +154,14 @@ export default class PolicyPipelineLandingPage extends LightningElement {
                             day: '2-digit'
                         })
                         : "",
-                    VRNA__Initial_Premium_Amount__c: policy?.VRNA__Initial_Premium_Amount__c || 0
+                    VRNA__Initial_Premium_Amount__c: policy?.VRNA__Initial_Premium_Amount__c || 0,
+                    VRNA__Expiration_Date__c: policy?.VRNA__Expiration_Date__c
+                        ? new Date(policy.VRNA__Expiration_Date__c + 'T00:00:00').toLocaleDateString('en-US', {
+                            year: 'numeric',
+                            month: 'short',
+                            day: '2-digit'
+                        })
+                        : ""
                 };
             });
         } catch (err) {

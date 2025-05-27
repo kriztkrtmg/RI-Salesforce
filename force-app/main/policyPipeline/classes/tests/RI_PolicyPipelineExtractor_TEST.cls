@@ -2,7 +2,7 @@
  * @description       : Test class for Policy Pipeline Extractor
  * @author            : Sankalpa KC
  * @group             : Policy Pipeline
- * @last modified on  : 05-26-2025
+ * @last modified on  : 05-27-2025
  * @last modified by  : Sankalpa KC
 **/
 @isTest
@@ -352,6 +352,29 @@ public class RI_PolicyPipelineExtractor_TEST {
         VRNA__Policy__c updatedPolicy = [SELECT Id, Lost_Reason__c, VRNA__Next_X_Date__c, Detailed_Lost_Reason__c, VRNA__Status__c FROM VRNA__Policy__c WHERE Id = :testPolicy.Id];
         System.assertEquals('Agents Licensing Issue', updatedPolicy.Lost_Reason__c, 'Lost reason should be Agents Licensing Issue');
         System.assertEquals(Date.today().addDays(5), updatedPolicy.VRNA__Next_X_Date__c, 'Next X date should be 5 days from today');
+        System.assertEquals('Agent is not licensed in the state', updatedPolicy.Detailed_Lost_Reason__c, 'Detailed lost reason should be Agent is not licensed in the state');
+        System.assertEquals('Not Written (Not Sold)', updatedPolicy.VRNA__Status__c, 'Status should be Not Written (Not Sold)');
+    }
+
+    @isTest
+    static void testMarkAsLostWithoutNextXDate() {
+        // Setup - Get policy ID from test data
+        VRNA__Policy__c testPolicy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+        
+        RI_MarkAsLostDto markAsLostDto = new RI_MarkAsLostDto();
+        markAsLostDto.policyId = testPolicy.Id;
+        markAsLostDto.lostReason = 'Agents Licensing Issue';
+        markAsLostDto.nextXDate = '';
+        markAsLostDto.detailedLostReason = 'Agent is not licensed in the state';
+
+        // Act
+        Test.startTest();
+        RI_PolicyPipelineExtractor.markAsLost(new List<RI_MarkAsLostDto>{markAsLostDto});
+        Test.stopTest();
+
+        // Assert
+        VRNA__Policy__c updatedPolicy = [SELECT Id, Lost_Reason__c, VRNA__Next_X_Date__c, Detailed_Lost_Reason__c, VRNA__Status__c FROM VRNA__Policy__c WHERE Id = :testPolicy.Id];
+        System.assertEquals('Agents Licensing Issue', updatedPolicy.Lost_Reason__c, 'Lost reason should be Agents Licensing Issue');
         System.assertEquals('Agent is not licensed in the state', updatedPolicy.Detailed_Lost_Reason__c, 'Detailed lost reason should be Agent is not licensed in the state');
         System.assertEquals('Not Written (Not Sold)', updatedPolicy.VRNA__Status__c, 'Status should be Not Written (Not Sold)');
     }

@@ -2,7 +2,7 @@
    @description       : Mark as lost component for policy pipeline
    @author            : Sankalpa KC
    @group             : Policy Pipeline
-   @last modified on  : 05-26-2025
+   @last modified on  : 05-27-2025
    @last modified by  : Sankalpa KC
    -->
    <template>
@@ -19,7 +19,7 @@
             <div class="table-headers">
                <label class="field-label">Opportunity:</label>
                <label class="field-label required">Lost Reason:</label>
-               <label class="field-label required">Next X-date:</label>
+               <label class="field-label">Next X-date:</label>
                <label class="field-label required">Detailed Lost Reason:</label>
             </div>
             <!-- Form data rows -->
@@ -48,32 +48,35 @@
                      </lightning-combobox>
 
                      <!-- Next X-Date Picker -->
-                     <lightning-input
+                     <div class="policy-xdate-container">
+                        <lightning-input
                         type="date"
                         name="nextXDate"
                         value={policyData.nextXDate}
                         data-policy-id={policyData.policyId}
                         onchange={handleNextDateChange}>
                      </lightning-input>
-
-                     
+                        <template if:false={policyData.expirationDate}>
+                           <div class="validation-message"> *(X date is required)</div>
+                        </template>
+                     </div>
 
                      <!-- Detailed Lost Reason Textarea -->
-                     <lightning-textarea
+                     <textarea
                         name="detailedLostReason"
-                        value={policyData.detailedLostReason}
                         data-policy-id={policyData.policyId}
                         onchange={handleDetailedReasonChange}
                         class="detailed-lost-reason-textarea"
+                        rows="3"
 
-                     >
-                     </lightning-textarea>
+                     >{policyData.detailedLostReason}</textarea>
+
                   </div>
                </template>
             </div>
             <!-- Action Buttons -->
             <div class="button-container">
-               <label class="field-label required" >All fields are mandatory</label>
+               
                <lightning-button 
                   label="Set X-Date" 
                   variant="brand"
