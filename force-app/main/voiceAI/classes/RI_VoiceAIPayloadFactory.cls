@@ -1,5 +1,25 @@
+/**
+ * @class RI_VoiceAIPayloadFactory
+ * @description
+ * Factory class for constructing `VoiceAIPayload` objects used for sending data to the Voice AI system.
+ * This class encapsulates the logic required to extract and transform relevant fields from the Policy,
+ * EmailMessage, and associated task context into a well-structured payload object.
+ *
+ * @notes
+ * - The `VoiceAIPayload` inner class defines the structure expected by the external webhook.
+ * - The `buildPayload()` method maps fields from EmailMessage, Policy, and task info into the payload.
+ * - Suppresses PMD rules for field naming and parameter list size for clarity and purpose-fit design.
+ *
+ * @author Ranjan
+ */
 @SuppressWarnings('PMD.FieldNamingConventions, PMD.ExcessiveParameterList')
 public class RI_VoiceAIPayloadFactory {
+    /**
+     * @class VoiceAIPayload
+     * @description
+     * A simple data container representing the structure of the payload expected by the Voice AI webhook.
+     * Contains policy, contact, branch, and communication metadata.
+     */
     public class VoiceAIPayload {
         public String policy_number;
         public String policy_status;
@@ -23,6 +43,21 @@ public class RI_VoiceAIPayloadFactory {
         public String email_subject;
     }
 
+    /**
+     * @method buildPayload
+     * @description
+     * Builds a `VoiceAIPayload` object by mapping fields from `EmailMessage`, `VRNA__Policy__c`,
+     * and `TaskInfoWrapper` into a format suitable for webhook transmission.
+     *
+     * @param email The `EmailMessage` record that triggered the webhook call.
+     * @param policy The associated `VRNA__Policy__c` record containing insurance and customer info.
+     * @param taskInfoWrapper An instance of `TaskInfoWrapper` holding task-related metadata such as notice and comments.
+     *
+     * @return VoiceAIPayload A fully constructed payload object ready to be serialized and sent to the external system.
+     *
+     * @example
+     * RI_VoiceAIPayloadFactory.VoiceAIPayload payload = RI_VoiceAIPayloadFactory.buildPayload(email, policy, taskInfo);
+     */
     public static VoiceAIPayload buildPayload(
         EmailMessage email,
         VRNA__Policy__c policy,

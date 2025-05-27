@@ -1,7 +1,37 @@
+/**
+ * @class RI_VoiceAICallScheduler
+ * @implements Schedulable
+ * @description
+ * Scheduled Apex class that identifies eligible cancellation-related `EmailMessage` records and
+ * enqueues them for webhook processing in manageable batches.
+ *
+ * The class runs every 10 minutes and ensures that only unprocessed emails (Is_Webhook_Triggered__c = false)
+ * are selected and queued.
+ *
+ * @notes
+ * - Suppresses PMD's ApexCRUDViolation warning. Ensure proper FLS and CRUD handling as needed.
+ * - Limits processing to a fixed batch size (`BATCH_SIZE`) to comply with platform limits and avoid overloading external APIs.
+ * - Only processes `EmailMessage` records associated with `VRNA__Policy__c` records and matching specified templates.
+ *
+ * @see RI_VoiceAICallQueueProcessor
+ * @author Ranjan
+ */
 @SuppressWarnings('PMD.ApexCRUDViolation')
 public with sharing class RI_VoiceAICallScheduler implements Schedulable {
+    // Max number of emails to process per scheduler run
     private static final Integer BATCH_SIZE = 10;
 
+    /**
+     * @method execute
+     * @description
+     * Executes the scheduled job, queries for eligible `EmailMessage` records that need webhook calls,
+     * and enqueues a `Queueable` job to process them.
+     *
+     * @param sc SchedulableContext platform-supplied context object.
+     *
+     * @example
+     * Will be called automatically by the scheduler or manually via scheduleJob()
+     */
     public void execute(SchedulableContext sc) {
         // Query for unprocessed cancellation emails
         List<EmailMessage> emailsToProcess = [
@@ -21,12 +51,17 @@ public with sharing class RI_VoiceAICallScheduler implements Schedulable {
         }
     }
 
-    // Method to schedule the job
+    /**
+     * @method scheduleJob
+     * @description
+     * Schedules this scheduler to run every 10 minutes using a CRON expression.
+     *
+     * @example
+     * RI_VoiceAICallScheduler.scheduleJob(); // Call this once from Anonymous Apex or Setup UI to activate
+     */
     public static void scheduleJob() {
-        // Schedule the job to run every 10 minutes
         String jobName = 'RI_VoiceAICallScheduler_' + System.now().getTime();
         String cronExp = '0 */10 * * * ?'; // Every 10 minutes
-
         System.schedule(jobName, cronExp, new RI_VoiceAICallScheduler());
     }
 }

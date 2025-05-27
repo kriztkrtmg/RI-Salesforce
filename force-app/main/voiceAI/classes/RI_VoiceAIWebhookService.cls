@@ -1,10 +1,44 @@
+/**
+ * @class RI_VoiceAIWebhookService
+ * @description
+ * This service class orchestrates the complete process of sending a Voice AI webhook call
+ * triggered by specific cancellation-related emails.
+ *
+ * The service performs the following steps:
+ * 1. Retrieves the related policy record.
+ * 2. Builds the webhook payload.
+ * 3. Sends the payload to the external Voice AI service.
+ * 4. Logs the response to the Event object.
+ * 5. Marks the EmailMessage as processed.
+ *
+ * Designed to be invoked by a Queueable job that processes batches of EmailMessages.
+ *
+ * @author Ranjan
+ */
 @SuppressWarnings('PMD.ApexCRUDViolation')
 public with sharing class RI_VoiceAIWebhookService {
+    /**
+     * @class TaskInfoWrapper
+     * @description
+     * Simple data structure to hold task-related metadata (currently placeholder).
+     */
     public class TaskInfoWrapper {
         public String notice;
         public String comments;
     }
 
+    /**
+     * @method processCallWebhook
+     * @description
+     * Processes a single `EmailMessage` by extracting the related policy, constructing
+     * the payload, sending the webhook, and logging the result.
+     *
+     * @param email The email record triggering the webhook process.
+     * @throws VoiceAIWebhookException If the policy is missing or any other step fails.
+     *
+     * @example
+     * RI_VoiceAIWebhookService.processCallWebhook(emailMessage);
+     */
     public static void processCallWebhook(EmailMessage email) {
         try {
             // Get the related Policy record
@@ -38,6 +72,14 @@ public with sharing class RI_VoiceAIWebhookService {
         }
     }
 
+    /**
+     * @method getRelatedPolicy
+     * @description
+     * Queries and returns the policy related to the provided policy ID.
+     *
+     * @param policyId The ID of the VRNA__Policy__c record.
+     * @return VRNA__Policy__c The corresponding policy, or null if not found.
+     */
     private static VRNA__Policy__c getRelatedPolicy(Id policyId) {
         List<VRNA__Policy__c> policies = [
             SELECT
@@ -65,6 +107,14 @@ public with sharing class RI_VoiceAIWebhookService {
         return policies.isEmpty() ? null : policies[0];
     }
 
+    /**
+     * @method getRelatedTaskInfo
+     * @description
+     * Returns task-related metadata. Placeholder for future enrichment.
+     *
+     * @param policyId The ID of the policy to retrieve task-related info for.
+     * @return TaskInfoWrapper Task metadata (currently returns empty).
+     */
     private static TaskInfoWrapper getRelatedTaskInfo(Id policyId) {
         TaskInfoWrapper taskInfoWrapper = new TaskInfoWrapper();
         taskInfoWrapper.notice = null;
@@ -72,6 +122,11 @@ public with sharing class RI_VoiceAIWebhookService {
         return taskInfoWrapper;
     }
 
+    /**
+     * @class VoiceAIWebhookException
+     * @description
+     * Custom exception to wrap webhook-specific errors.
+     */
     public class VoiceAIWebhookException extends Exception {
     }
 }
