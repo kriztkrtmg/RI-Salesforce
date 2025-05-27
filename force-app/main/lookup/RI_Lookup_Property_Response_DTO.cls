@@ -7,7 +7,7 @@ public class RI_Lookup_Property_Response_DTO {
     public String buildingCondition;
     public String buildingQuality;
     public String garageType;
-    public String numberOfGarages;
+    public Integer numberOfGarageSpaces;
     public Double lotSize;
     public Integer numberOfFullBaths;
     public Integer numberOfHalfBaths;

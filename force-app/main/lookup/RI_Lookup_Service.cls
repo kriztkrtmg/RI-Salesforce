@@ -1,13 +1,12 @@
 /*
-* @description: This class is used to lookup the details of a policy
-* It builds request, validates request, uses RI_Lookup_APICallService to call the API
-* and persist the details in the Salesforce object
-*
-* @author: Sushant Babu Luitel
-* @modified: 2025-05-22
-*/
+ * @description: This class is used to lookup the details of a policy
+ * It builds request, validates request, uses RI_Lookup_APICallService to call the API
+ * and persist the details in the Salesforce object
+ *
+ * @author: Sushant Babu Luitel
+ * @modified: 2025-05-22
+ */
 public with sharing class RI_Lookup_Service {
-	
 	@AuraEnabled(cacheable=false)
 	public static boolean lookupDetails(String policyId) {
 		try {
@@ -127,7 +126,7 @@ public with sharing class RI_Lookup_Service {
 			Logger.error('Property is not accessible');
 			return false;
 		}
-		
+
 		List<Property__c> properties = [
 			SELECT Id, Account__c, Unique_Key__c, Lookup_Source__c
 			FROM Property__c
@@ -135,7 +134,7 @@ public with sharing class RI_Lookup_Service {
 			ORDER BY CreatedDate DESC
 			LIMIT 1
 		];
-		
+
 		Property__c property = properties.isEmpty() ? null : properties[0];
 
 		if (property != null && String.isNotBlank(property.Lookup_Source__c)) {
@@ -177,60 +176,42 @@ public with sharing class RI_Lookup_Service {
 		Property__c property = new Property__c();
 		property.Account__c = accountId;
 
-		// if (String.isNotBlank(response.dwellUse)) {
-		// 	property.Dwell_Use__c = response.dwellUse;
-		// }
-		// if (String.isNotBlank(response.basementType)) {
-		// 	property.Basement_Type__c = response.basementType;
-		// }
+		assignIfNotBlankToField(response.dwellUse, property, 'Dwell_Use__c');
+		assignIfNotBlankToField(response.basementType, property, 'Basement_Type__c');
 
 		assignIfNotBlankToField(response.airConditioningType, property, 'Air_Conditioning_Type__c');
 		assignIfNotNullToField(response.totalArea, property, 'Total_Area__c');
 		assignIfNotBlankToField(response.buildingCondition, property, 'Building_Condition__c');
 		assignIfNotBlankToField(response.buildingQuality, property, 'Building_Quality__c');
 		assignIfNotBlankToField(response.garageType, property, 'Garage_Type__c');
-		assignIfNotNullToField(response.numberOfGarages, property, 'Number_of_Garages__c');
+		assignIfNotNullToField(response.numberOfGarageSpaces, property, 'Number_of_Garage_Spaces__c');
 		assignIfNotNullToField(response.lotSize, property, 'Lot_Size__c');
 		assignIfNotNullToField(response.numberOfFullBaths, property, 'Number_of_Full_Baths__c');
 		assignIfNotNullToField(response.numberOfHalfBaths, property, 'Number_of_Half_Baths__c');
 		assignIfNotNullToField(response.numberOfBedrooms, property, 'Number_of_Bed_Rooms__c');
 		assignIfNotNullToField(response.numberOfRooms, property, 'Number_of_Rooms__c');
-		// assignIfNotNullToField(response.numberOfStories, property, 'Number_of_Stories__c');
+		assignIfNotBlankToField(response.numberOfStories, property, 'Number_of_Stories__c');
 		assignIfNotBlankToField(response.swimmingPoolType, property, 'Swimming_Pool_Type__c');
 
 		assignIfNotNullToField(response.yearBuilt, property, 'Year_Built__c');
 
-		// if (String.isNotBlank(response.roofShapeType)) {
-		// 	property.Roof_Shape_Type__c = response.roofShapeType;
-		// }
-		// if (String.isNotBlank(response.roofMaterialType)) {
-		// 	property.Roof_Material_Type__c = response.roofMaterialType;
-		// }
-		// if (String.isNotBlank(response.primaryHeatSource)) {
-		// 	property.Primary_Heat_Source__c = response.primaryHeatSource;
-		// }
+		assignIfNotBlankToField(response.roofShapeType, property, 'Roof_Shape_Type__c');
+		assignIfNotBlankToField(response.roofMaterialType, property, 'Roof_Material_Type__c');
+
+		assignIfNotBlankToField(response.primaryHeatSource, property, 'Primary_Heat_Source__c');
 		assignIfNotBlankToField(response.heatingFuelType, property, 'Heating_Fuel_Type__c');
 
-		// if (String.isNotBlank(response.constructionType)) {
-		// 	property.Construction_Type__c = response.constructionType;
-		// }
+		assignIfNotBlankToField(response.constructionType, property, 'Exterior_Wall_Material_Type__c');
+
 		assignIfNotNullToField(response.unitNumber, property, 'Unit_Number__c');
 		assignIfNotBlankToField(response.dwellingOccupancy, property, 'Dwelling_Occupancy__c');
 		assignIfNotNullToField(response.numberOfOtherStructures, property, 'Number_of_Other_Structures__c');
 
-		// if (String.isNotBlank(response.exteriorWallMaterialType)) {
-		// 	property.Exterior_Wall_Material_Type__c = response.exteriorWallMaterialType;
-		// }
-		// if (String.isNotBlank(response.foundationType)) {
-		// 	property.Foundation_Type__c = response.foundationType;
-		// }
-		// if (String.isNotBlank(response.constructionStyle)) {
-		// 	property.Construction_Style__c = response.constructionStyle;
-		// }
+		assignIfNotBlankToField(response.exteriorWallMaterialType, property, 'Exterior_Wall_Material_Type__c');
+		assignIfNotBlankToField(response.foundationType, property, 'Foundation_Type__c');
 
-		if (String.isNotBlank(response.lastSaleDate)) {
-			property.Purchase_Date__c = parseToSFDate(response.lastSaleDate);
-		}
+		assignIfNotBlankToField(response.constructionStyle, property, 'Construction_Style__c');
+		assignIfNotBlankToField(response.lastSaleDate, property, 'Purchase_Date__c');
 
 		assignPropertyValues(response, property);
 		assignMortgageDetails(response, property);
@@ -342,19 +323,10 @@ public with sharing class RI_Lookup_Service {
 		if (vehicle.leaseIndicator != null && vehicle.leaseIndicator) {
 			newVehicle.Ownership_Code__c = 'Leased';
 		}
-		if (String.isNotBlank(vehicle.vinChangeIndicator)) {
-			assignVINChangeIndicator(vehicle.vinChangeIndicator, newVehicle);
-		}
+		assignIfNotBlankToField(vehicle.vinChangeIndicator, newVehicle, 'VIN_Change_Indicator__c');
 		if (String.isNotBlank(vehicle.purchaseDate)) {
 			newVehicle.Purchase_Date__c = parseToSFDate(vehicle.purchaseDate);
 		}
-	}
-
-	private static void assignVINChangeIndicator(String vinChangeIndicator, Vehicle__c newVehicle) {
-		if (vinChangeIndicator == 'C') {
-			newVehicle.VIN_Change_Indicator__c = 'C - VIN Change';
-		}
-		newVehicle.VIN_Change_Indicator__c = 'S - No VIN Change';
 	}
 
 	private static void assignOwnerAndAddressFields(
@@ -362,12 +334,11 @@ public with sharing class RI_Lookup_Service {
 		Vehicle__c newVehicle
 	) {
 		assignIfNotBlankToField(vehicle.addressType, newVehicle, 'Address_Type__c');
-		// assignIfNotBlankToField(vehicle.addressLine1, newVehicle, 'Address_Line_1__c');
 		assignIfNotBlankToField(vehicle.city, newVehicle, 'City__c');
 		assignIfNotBlankToField(vehicle.state, newVehicle, 'State__c');
 		assignIfNotBlankToField(vehicle.zipCode, newVehicle, 'Zip_Code__c');
 		assignIfNotNullToField(vehicle.weight, newVehicle, 'Weight__c');
-		// assignIfNotBlankToField(vehicle.vehicleType, newVehicle, 'Vehicle_Type__c');
+		assignIfNotBlankToField(vehicle.vehicleType, newVehicle, 'Vehicle_Type__c');
 		assignIfNotBlankToField(vehicle.ownerFirstname, newVehicle, 'Owner_First_Name__c');
 		assignIfNotBlankToField(vehicle.ownerLastname, newVehicle, 'Owner_Last_Name__c');
 		assignIfNotBlankToField(vehicle.ownerBusinessName, newVehicle, 'Owner_Business_Name__c');
@@ -397,15 +368,13 @@ public with sharing class RI_Lookup_Service {
 			assignIfNotBlankToField(driver.firstName, newDriver, 'First_Name__c');
 			assignIfNotBlankToField(driver.middleName, newDriver, 'Middle_Name__c');
 			assignIfNotBlankToField(driver.lastName, newDriver, 'Last_Name__c');
-			// assignIfNotBlankToField(driver.dateOfBirth, newDriver, 'Date_of_Birth__c');
 			assignIfNotBlankToField(driver.gender, newDriver, 'Gender__c');
 			assignIfNotBlankToField(driver.maritalStatus, newDriver, 'Marital_Status__c');
-			// if (String.isNotBlank(driver.memberCode)) {
-			// 	newDriver.Member_Code__c = driver.memberCode;
-			// }
+			assignIfNotBlankToField(driver.memberCode, newDriver, 'Member_Code__c');
+			
 			if (String.isNotBlank(driver.dateOfBirth)) {
 				newDriver.Date_of_Birth__c = parseToSFDate(driver.dateOfBirth);
-			}
+			}			
 			if (String.isNotBlank(driver.verificationDate)) {
 				newDriver.Verification_Date__c = parseToSFDate(driver.verificationDate);
 			}
@@ -423,8 +392,14 @@ public with sharing class RI_Lookup_Service {
 	}
 
 	private static void assignIfNotBlankToField(String value, SObject obj, String fieldName) {
-		if (String.isNotBlank(value)) {
+		if (String.isBlank(value)) {
+			return;
+		}
+
+		try {
 			obj.put(fieldName, value);
+		} catch (Exception e) {
+			Logger.error('Error assigning value "' + value + '" to field "' + fieldName + '": ' + e.getMessage());
 		}
 	}
 
