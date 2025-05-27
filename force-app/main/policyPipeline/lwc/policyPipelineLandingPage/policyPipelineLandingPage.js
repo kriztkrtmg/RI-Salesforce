@@ -1,7 +1,7 @@
 import { LightningElement, track } from 'lwc';
 import getPolicyPipelineData from '@salesforce/apex/RI_PolicyPipelineExtractor.getPolicyPipelineData';
 import getPolicyPipelineCount from '@salesforce/apex/RI_PolicyPipelineExtractor.getPolicyPipelineCount';
-import hasPermission from "@salesforce/customPermission/RNG_Beta_User_Visibility";
+// import hasPermission from "@salesforce/customPermission/RNG_Beta_User_Visibility";
 import imageUrl from "@salesforce/resourceUrl/RI_Stay_Tuned";
 
 export default class PolicyPipelineLandingPage extends LightningElement {
