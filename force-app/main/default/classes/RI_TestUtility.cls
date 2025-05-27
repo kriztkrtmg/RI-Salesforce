@@ -1374,6 +1374,16 @@ public class RI_TestUtility {
 			VRNA__Bodily_Injury_Liability_Each_Accident__c = 100000
 		);
 	}
+    
+    @TestVisible
+    public static RI_QuoteRush__c createQuoteRushCustomSetting() {
+        RI_QuoteRush__c settings = new RI_QuoteRush__c();
+		settings.Username__c = 'testuser';
+		settings.Password__c = 'testpassword';
+		settings.Api_Url__c = 'https://test.quoterush.com/api';
+		settings.Importer_Url__c = 'https://test.quoterush.com/importer';
+		return settings;
+    }
 	
 	
 }
