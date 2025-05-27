@@ -185,7 +185,7 @@ private class RI_Lookup_Service_TEST {
         RI_Lookup_Property_Response_DTO response = new RI_Lookup_Property_Response_DTO();
         response.yearBuilt = '1990';
         response.totalArea = 2000.0;
-        response.numberOfGarages = null;
+        response.numberOfGarageSpaces = 1;
         response.lotSize = 5000;
         response.numberOfFullBaths = 2;
         response.numberOfHalfBaths = 1;

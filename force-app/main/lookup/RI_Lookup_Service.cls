@@ -211,7 +211,9 @@ public with sharing class RI_Lookup_Service {
 		assignIfNotBlankToField(response.foundationType, property, 'Foundation_Type__c');
 
 		assignIfNotBlankToField(response.constructionStyle, property, 'Construction_Style__c');
-		assignIfNotBlankToField(response.lastSaleDate, property, 'Purchase_Date__c');
+		if (String.isNotBlank(response.lastSaleDate)) {
+			property.Purchase_Date__c = parseToSFDate(response.lastSaleDate);
+		}
 
 		assignPropertyValues(response, property);
 		assignMortgageDetails(response, property);
