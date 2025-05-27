@@ -94,7 +94,7 @@ export default class RINaicsLookupHandler extends LightningElement {
         
         const code = event.currentTarget.dataset.code;
         const description = event.currentTarget.dataset.description;
-        const sic = event.currentTarget.dataset.sic;
+        const sic = event.currentTarget.dataset.sic || null;
         
         this.selectedResult = { code, description, sic };
         this.searchKey = `${code}: ${description}`;

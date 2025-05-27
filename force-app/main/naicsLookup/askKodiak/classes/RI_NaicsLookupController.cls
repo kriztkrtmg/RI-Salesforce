@@ -5,15 +5,32 @@
  * @last modified on  : 05-27-2025
  */
 public with sharing class RI_NaicsLookupController {
+    /**
+     * @description
+     * Wrapper class for NAICS update request parameters.
+     * Contains the Account Id and NAICS code details needed for updating the Account.
+     */
     public class NaicsUpdateRequest {
+        /**
+         * @description The Id of the Account to update
+         */
         @AuraEnabled public Id accountId {get; set;}
+        /**
+         * @description The NAICS code to assign
+         */
         @AuraEnabled public String naicsCode {get; set;}
+        /**
+         * @description The description of the NAICS code
+         */
         @AuraEnabled public String naicsDescription {get; set;}
+        /**
+         * @description The SIC code associated with the NAICS code
+         */
         @AuraEnabled public String sicCode {get; set;}
     }
 
     /**
-     * Updates the NAICS code lookup field on an Account.
+     * @description Updates the NAICS code lookup field on an Account.
      * @param request The wrapper containing NAICS update parameters
      * @throws AuraHandledException if the running user lacks access or code is not found
      */
@@ -34,7 +51,7 @@ public with sharing class RI_NaicsLookupController {
     }
 
     /**
-     * Validates CRUD permissions for Account and Business_NAICS_Code__c objects.
+     * @description Validates CRUD permissions for Account and Business_NAICS_Code__c objects.
      * @throws AuraHandledException if the running user lacks required permissions
      */
     private static void validatePermissions() {
@@ -47,7 +64,7 @@ public with sharing class RI_NaicsLookupController {
     }
 
     /**
-     * Retrieves an Account record by its Id.
+     * @description Retrieves an Account record by its Id.
      * @param accountId The Id of the Account to retrieve
      * @return The Account record
      * @throws AuraHandledException if the Account is not found
@@ -61,7 +78,7 @@ public with sharing class RI_NaicsLookupController {
     }
 
     /**
-     * Retrieves an existing NAICS code record or creates a new one if it doesn't exist.
+     * @description Retrieves an existing NAICS code record or creates a new one if it doesn't exist.
      * @param request The wrapper containing NAICS code details
      * @return The Business_NAICS_Code__c record
      */
@@ -84,7 +101,7 @@ public with sharing class RI_NaicsLookupController {
     }
 
     /**
-     * Creates a new Business_NAICS_Code__c record with the provided details.
+     * @description Creates a new Business_NAICS_Code__c record with the provided details.
      * @param request The wrapper containing NAICS code details
      * @return The newly created Business_NAICS_Code__c record
      */
@@ -100,7 +117,7 @@ public with sharing class RI_NaicsLookupController {
     }
 
     /**
-     * Updates an Account record with the specified NAICS code.
+     * @description Updates an Account record with the specified NAICS code.
      * @param acc The Account record to update
      * @param naicsCodeId The Id of the Business_NAICS_Code__c record to associate
      */
@@ -110,7 +127,7 @@ public with sharing class RI_NaicsLookupController {
     }
 
     /**
-     * Retrieves AskKodiak API credentials from the custom setting.
+     * @description Retrieves AskKodiak API credentials from the custom setting.
      * @return Map<String, String> with keys 'apiKey' and 'apiSecret'.
      * @throws AuraHandledException if user lacks access or keys are missing.
      */
