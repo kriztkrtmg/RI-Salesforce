@@ -1,0 +1,9 @@
+.carrier-available-info{
+    background-color: #ecf0fe;
+    font-size: 1.2rem;
+    padding: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: 2px solid darkblue;
+  }
