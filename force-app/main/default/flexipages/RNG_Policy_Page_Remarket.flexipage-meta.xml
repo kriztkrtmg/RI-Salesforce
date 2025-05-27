@@ -7206,7 +7206,7 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>richTextValue</name>
-                    <value>&lt;p&gt;&lt;strong style=&quot;font-family: sans-serif; font-size: 14px; color: rgb(50, 157, 76);&quot;&gt;﻿Policy is at Low Risk! &lt;/strong&gt;&lt;/p&gt;</value>
+                <value>&lt;p&gt;&lt;strong style=&quot;font-family: sans-serif; font-size: 14px; color: rgb(50, 157, 76);&quot;&gt;﻿Policy is at Low Risk! &lt;/strong&gt;&lt;/p&gt;</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:richText</componentName>
                 <identifier>flexipage_richText5</identifier>
