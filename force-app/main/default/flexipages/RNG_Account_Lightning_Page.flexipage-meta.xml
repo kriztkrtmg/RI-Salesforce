@@ -4282,16 +4282,6 @@
                 <identifier>RecordAutomated_Insured_Communication_cField</identifier>
             </fieldInstance>
         </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.PersonHasOptedOutOfEmail</fieldItem>
-                <identifier>RecordPersonHasOptedOutOfEmailField</identifier>
-            </fieldInstance>
-        </itemInstances>
         <name>Facet-76346eac-263a-4a6e-9a99-88529ffd0dd8</name>
         <type>Facet</type>
     </flexiPageRegions>
