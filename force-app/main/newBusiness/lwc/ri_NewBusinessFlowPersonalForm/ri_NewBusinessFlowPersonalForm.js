@@ -11,50 +11,49 @@ import createPropertyFromAccount from "@salesforce/apex/RI_PropertyAssetHandler.
 import lookupDetails from "@salesforce/apex/RI_Lookup_Service.lookupDetails";
 
 export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
-	@track Is_Quoting_Property__c = true;
-	@track policyCoverageOptions = [];
-	@track referralSourceOptions = [];
-	@track policyRecordTypeId;
-	@track accountRecordTypeId;
-	fullAccountName = "";
-	isLoading = false;
-	@track showNewBusinessFlow = false;
-	@track isSaved = false;
-	policyId = "";
-	@api recordId;
-	@track selectedAccountId = "";
-	@track showOutreachSuccess = false;
-	@track mapMarkers = [];
-	@track coverageMapMarkers = [];
-	isOutreach = false;
-	@track policyType = "";
-	@track productType = "";
-	emailParameter = "";
-	@track formData = {
-		businessStartDate: "",
-		firstName: "",
-		lastName: "",
-		businessPhone: "",
-		mobilePhone: "",
-		email: "",
-		policyCoverageType: "",
-		effectiveDate: "",
-		howDidCustomerFindUs: "",
-		street: "",
-		city: "",
-		state: "",
-		zip: "",
-		selectedCustomerId: "",
-		selectedPartnerId: ""
-	};
-	@track isSelectedPartner = false;
-	@track isSelectedCustomer = false;
-	sendOutreachUrl = "https://s3.us-east-1.amazonaws.com/ri.sage-image/new_business/send_outreach_sample.png";
-	@track coverageState;
-	@track coverageCity;
-	@track coverageZip;
-	@track coverageAddress;
-	@track coverageState;
+    @track Is_Quoting_Property__c = true;
+    @track policyCoverageOptions = [];
+    @track referralSourceOptions = [];
+    @track policyRecordTypeId;
+    @track accountRecordTypeId;
+    fullAccountName = "";
+    isLoading = false;
+    @track showNewBusinessFlow = false;
+    @track isSaved = false;
+    policyId = "";
+    @api recordId;
+    @track selectedAccountId = "";
+    @track showOutreachSuccess = false;
+    @track mapMarkers = [];
+    @track coverageMapMarkers = [];
+    isOutreach = false;
+    @track policyType = "";
+    @track productType = "";
+    emailParameter = "";
+    @track formData = {
+        businessStartDate: '',
+        firstName: '',
+        lastName: '',
+        businessPhone: '',
+        mobilePhone: '',
+        email: '',
+        policyCoverageType: '',
+        effectiveDate: '',
+        howDidCustomerFindUs: '',
+        street: '',
+        city: '',
+        state: '',
+        zip: '',
+        selectedCustomerId: '',
+        selectedPartnerId: ''
+    };
+    @track isSelectedPartner = false;
+    @track isSelectedCustomer = false;
+    sendOutreachUrl = "https://s3.us-east-1.amazonaws.com/ri.sage-image/new_business/send_outreach_sample.png";
+    @track coverageState;
+    @track coverageCity;
+    @track coverageZip;
+    @track coverageAddress;
 
 	customerFilterCriteria = {
 		criteria: [
