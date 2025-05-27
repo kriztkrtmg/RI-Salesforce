@@ -43,7 +43,6 @@ public with sharing class RI_Account {
 			List<Account> ownerUpdatedAccounts = new List<Account>();
 			Set<Id> accountIdsWithEmptyEmailOrPhone = new Set<Id>();
 			Map<Id, Account> historyMap = new Map<Id, Account>(history);
-			Set<Id> accountIds = new Set<Id>();
 			for (Account account : current) {
 				if (account.OwnerId != historyMap.get(account.Id).OwnerId) {
 					ownerUpdatedAccounts.add(account);
