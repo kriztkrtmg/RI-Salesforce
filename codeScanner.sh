@@ -109,6 +109,8 @@ get_category_color() {
         *"Design"*|*"design"*) echo "$BLUE" ;;
         *"Best Practices"*|*"bestpractices"*) echo "$GREEN" ;;
         *"Code Style"*|*"codestyle"*) echo "$YELLOW" ;;
+        *"Problem"*|*"problem"*) echo "$RED" ;;
+        *"Documentation"*|*"documentation"*) echo "$GRAY" ;;
         *) echo "$WHITE" ;;
     esac
 }
@@ -165,7 +167,7 @@ fi
 
 echo -e "${BLUE}${BOLD}╔═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╗${NC}"
 printf  "${BLUE}${BOLD}║ VIOLATION DETAILS %-125s ║${NC}\n"
-printf  "${BLUE}${BOLD}║${WHITE}%-3sSEV │ ${YELLOW}FILE%-36s${NC} │ RULE%-11s │ CATEGORY%-12s │ ${GREEN}LINE(s)%-6s${BLUE} %-38s${BOLD}║${NC}\n"
+printf  "${BLUE}${BOLD}║${WHITE}%-3sSEV │ ${YELLOW}FILE%-36s${NC} │ CATEGORY%-7s │ RULE%-26s │ ${GREEN}LINE(s)%-6s${BLUE} %-28s${BOLD}║${NC}\n"
 printf  "${BLUE}${BOLD}║${WHITE}         %sMESSAGE${BLUE}${BOLD} %-128s║${NC}\n"
 echo -e "${BLUE}${BOLD}╚═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╝${NC}"
 
@@ -188,7 +190,7 @@ jq -c '
       lines: map(.line) | sort | join(", "),
       line_count: (map(.line) | length)
     })
-  | sort_by(.severity, .file, .category, -(.line_count))
+  | sort_by(.severity, .category, .file, -(.line_count))
   | .[]
 ' "$RESULTS_FILE" | while IFS= read -r violation; do
     FILE=$(echo "$violation" | jq -r '.file')
@@ -207,11 +209,13 @@ jq -c '
         *) SEV_DISPLAY="${WHITE}UNK${NC}   " ;;
     esac
 
-    # Print the first line: severity, file (bold), category, rule, lines (green)
-    printf "${WHITE} %-6b │ ${YELLOW}%-40s${NC} │ %-15s │ %-20s │ ${GREEN}%-10s${NC}\n" \
+    CATEGORY_COLOR=$(get_category_color "$CATEGORY")
+
+    # Print the first line: severity, file (bold), category (color), rule, lines (green)
+    printf "${WHITE} %-6b │ ${YELLOW}%-40s${NC} │ %b%-15s${NC} │ %-30s │ ${GREEN}%-10s${NC}\n" \
         "$SEV_DISPLAY" \
         "$FILE" \
-        "$CATEGORY" \
+        "$CATEGORY_COLOR" "$CATEGORY" \
         "$RULE" \
         "$LINES"
 
