@@ -2,7 +2,7 @@
  * @description       : Controller for handling NAICS code lookup and update for Account records.
  *                      Ensures CRUD permissions before performing SOQL/DML operations.
  * @author            : Arijeet
- * @last modified on  : 05-22-2025
+ * @last modified on  : 05-27-2025
  */
 public with sharing class RI_NaicsLookupController {
     public class NaicsUpdateRequest {
@@ -20,42 +20,10 @@ public with sharing class RI_NaicsLookupController {
     @AuraEnabled
     public static void updateAccountNaics(NaicsUpdateRequest request) {
         try {
-            // Check CRUD permissions
-            if (!Schema.sObjectType.Account.isAccessible() || !Schema.sObjectType.Account.isUpdateable()) {
-                throw new AuraHandledException('Insufficient access to Account object.');
-            }
-            if (!Schema.sObjectType.Business_NAICS_Code__c.isAccessible() || !Schema.sObjectType.Business_NAICS_Code__c.isCreateable()) {
-                throw new AuraHandledException('Insufficient access to NAICS Code Lookup object.');
-            }
-
-            List<Account> accounts = [SELECT Id, Business_NAICS_Code__c FROM Account WHERE Id = :request.accountId LIMIT 1];
-            if (accounts.isEmpty()) {
-                throw new AuraHandledException('Account not found');
-            }
-
-            // Find the NAICS code record
-            List<Business_NAICS_Code__c> codeRecs = [
-                SELECT Id 
-                FROM Business_NAICS_Code__c 
-                WHERE NAICS_Code__c = :request.naicsCode
-                AND NAICS_Description__c = :request.naicsDescription 
-                AND NAICS_SIC__c = :request.sicCode
-                AND Is_Active__c = true
-                LIMIT 1
-            ];
-            if (codeRecs.isEmpty()) {
-                Business_NAICS_Code__c newCode = new Business_NAICS_Code__c();
-                newCode.NAICS_Code__c = request.naicsCode;
-                newCode.NAICS_Description__c = request.naicsDescription;
-                newCode.NAICS_SIC__c = request.sicCode;
-                newCode.Is_Active__c = true;
-                insert newCode;
-                codeRecs.add(newCode);
-            }
-
-            Account acc = accounts[0];
-            acc.Business_NAICS_Code__c = codeRecs[0].Id;
-            update acc;
+            validatePermissions();
+            Account acc = getAccount(request.accountId);
+            Business_NAICS_Code__c naicsCode = getOrCreateNaicsCode(request);
+            updateAccountWithNaics(acc, naicsCode.Id);
         } catch (AuraHandledException ex) {
             Logger.debug('Error in updateAccountNaics: for accountId: ' 
                 + request.accountId + ' and naicsCode: ' + request.naicsCode + ' ' + ex.getMessage());
@@ -63,6 +31,82 @@ public with sharing class RI_NaicsLookupController {
         } finally {
             Logger.saveLog();
         }
+    }
+
+    /**
+     * Validates CRUD permissions for Account and Business_NAICS_Code__c objects.
+     * @throws AuraHandledException if the running user lacks required permissions
+     */
+    private static void validatePermissions() {
+        if (!Schema.sObjectType.Account.isAccessible() || !Schema.sObjectType.Account.isUpdateable()) {
+            throw new AuraHandledException('Insufficient access to Account object.');
+        }
+        if (!Schema.sObjectType.Business_NAICS_Code__c.isAccessible() || !Schema.sObjectType.Business_NAICS_Code__c.isCreateable()) {
+            throw new AuraHandledException('Insufficient access to NAICS Code Lookup object.');
+        }
+    }
+
+    /**
+     * Retrieves an Account record by its Id.
+     * @param accountId The Id of the Account to retrieve
+     * @return The Account record
+     * @throws AuraHandledException if the Account is not found
+     */
+    private static Account getAccount(Id accountId) {
+        List<Account> accounts = [SELECT Id, Business_NAICS_Code__c FROM Account WHERE Id = :accountId LIMIT 1];
+        if (accounts.isEmpty()) {
+            throw new AuraHandledException('Account not found');
+        }
+        return accounts[0];
+    }
+
+    /**
+     * Retrieves an existing NAICS code record or creates a new one if it doesn't exist.
+     * @param request The wrapper containing NAICS code details
+     * @return The Business_NAICS_Code__c record
+     */
+    private static Business_NAICS_Code__c getOrCreateNaicsCode(NaicsUpdateRequest request) {
+        List<Business_NAICS_Code__c> codeRecs = [
+            SELECT Id 
+            FROM Business_NAICS_Code__c 
+            WHERE NAICS_Code__c = :request.naicsCode
+            AND NAICS_Description__c = :request.naicsDescription 
+            AND NAICS_SIC__c = :request.sicCode
+            AND Is_Active__c = true
+            LIMIT 1
+        ];
+
+        if (!codeRecs.isEmpty()) {
+            return codeRecs[0];
+        }
+
+        return createNewNaicsCode(request);
+    }
+
+    /**
+     * Creates a new Business_NAICS_Code__c record with the provided details.
+     * @param request The wrapper containing NAICS code details
+     * @return The newly created Business_NAICS_Code__c record
+     */
+    private static Business_NAICS_Code__c createNewNaicsCode(NaicsUpdateRequest request) {
+        Business_NAICS_Code__c newCode = new Business_NAICS_Code__c(
+            NAICS_Code__c = request.naicsCode,
+            NAICS_Description__c = request.naicsDescription,
+            NAICS_SIC__c = request.sicCode,
+            Is_Active__c = true
+        );
+        insert newCode;
+        return newCode;
+    }
+
+    /**
+     * Updates an Account record with the specified NAICS code.
+     * @param acc The Account record to update
+     * @param naicsCodeId The Id of the Business_NAICS_Code__c record to associate
+     */
+    private static void updateAccountWithNaics(Account acc, Id naicsCodeId) {
+        acc.Business_NAICS_Code__c = naicsCodeId;
+        update acc;
     }
 
     /**

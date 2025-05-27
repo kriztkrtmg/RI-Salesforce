@@ -22,7 +22,7 @@ export default class RINaicsLookupHandler extends LightningElement {
         Promise.all([
             loadScript(this, ASK_KODIAK),
             getAskKodiakCreds()
-        ]).then(([_, creds]) => {
+        ]).then(([, creds]) => {
             this.askKodiak = new window.AskKodiak(creds.apiKey, creds.apiSecret, false);
             this.askKodiakLoaded = true;
         }).catch(error => {
