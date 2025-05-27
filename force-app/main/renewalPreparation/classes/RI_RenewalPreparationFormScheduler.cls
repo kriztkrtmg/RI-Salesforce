@@ -146,7 +146,7 @@ public with sharing class RI_RenewalPreparationFormScheduler implements Database
 	public void finish(Database.BatchableContext context) {
 		Logger.info('RI_RenewalPreparationFormScheduler Batch Completed');
 		// Schedule the RI_PolicyRenewalReminderScheduler to run 30 minutes from now
-		String jobName = 'RI_PolicyRenewalReminderSchedulerJob';
+		/* String jobName = 'RI_PolicyRenewalReminderSchedulerJob';
 		Datetime futureTime = Datetime.now().addHours(3);
 		String cronExp = String.format(
 			'{0} {1} {2} {3} {4} ? {5}',
@@ -165,6 +165,7 @@ public with sharing class RI_RenewalPreparationFormScheduler implements Database
 		}
 		System.schedule(jobName, cronExp, new RI_PolicyRenewalReminderScheduler());
 		Logger.info('Scheduled RI_PolicyRenewalReminderScheduler to run 30 minutes later at ' + futureTime.format());
+		*/
 		Logger.saveLog();
 	}
 }
