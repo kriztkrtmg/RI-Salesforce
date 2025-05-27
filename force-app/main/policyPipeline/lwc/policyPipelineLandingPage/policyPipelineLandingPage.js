@@ -37,8 +37,10 @@ export default class PolicyPipelineLandingPage extends LightningElement {
     }
 
     // Component visible to only Beta Users
+    // Commented to make it visible to all users 
     get hasBetaPermission(){
-        return hasPermission;
+        // return hasPermission;
+        return true;
     }
     
     /**
