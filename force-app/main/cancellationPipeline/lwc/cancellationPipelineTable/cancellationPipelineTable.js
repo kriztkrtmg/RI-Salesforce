@@ -17,7 +17,7 @@ const COLUMNS = [
         wrapText: true,
         typeAttributes: { 
             label: { fieldName: 'Name' }, 
-            target: '_blank',
+            target: '_self',
         }
     },
     { label: 'Status', fieldName: 'VRNA__Status__c' },

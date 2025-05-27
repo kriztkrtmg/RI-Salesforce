@@ -67,6 +67,34 @@ pipelines:
                       - chmod +x ./validatePullRequest.sh
                       - ./validatePullRequest.sh $SERVER_KEY $CONSUMERKEY_VAL $USERNAME_VAL $CONSUMERKEY_VAL2 $USERNAME_VAL2 $CONSUMERKEY_VAL3 $USERNAME_VAL3 $CONSUMERKEY_VAL4 $USERNAME_VAL4
     branches:
+        release/*:
+            - step: *pmd-check
+            - step:
+                  name: Code Scanner 
+                  script:
+                      - |
+                        set -e
+                        echo "🔍 Running Code Scanner..."
+                        chmod +x ./codeScanner.sh
+                        ./codeScanner.sh                        
+            - step:
+                  name: Generate Manifest for Release Changes
+                  script:
+                      - |
+                        set +e
+                        echo "📝 Generating manifest for release..."
+                        chmod +x ./generateManifest.sh
+                        ./generateManifest.sh HEAD^ HEAD $DEPLOY_ALL_FILES_RELEASE
+                  artifacts:
+                      - manifest/changed-components.xml
+            - step:
+                  name: Validate Release
+                  script:
+                      - |
+                        set -e
+                      - *extract-server-key
+                      - chmod +x ./validatePullRequest.sh
+                      - ./validatePullRequest.sh $SERVER_KEY $CONSUMERKEY_VAL $USERNAME_VAL $CONSUMERKEY_VAL2 $USERNAME_VAL2 $CONSUMERKEY_VAL3 $USERNAME_VAL3 $CONSUMERKEY_VAL4 $USERNAME_VAL4
         develop:
             - step: *pmd-check
             - step:
