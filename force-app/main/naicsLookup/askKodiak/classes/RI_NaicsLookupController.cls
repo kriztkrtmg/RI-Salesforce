@@ -37,23 +37,14 @@ public with sharing class RI_NaicsLookupController {
     @AuraEnabled
     public static void updateAccountNaics(NaicsUpdateRequest request) {
         try {
-            validatePermissions();
-            
-            // Get the Account ID based on the record type
-            Id accountId = getAccountIdFromRecord(request.recordId);
-            if (accountId == null) {
-                throw new AuraHandledException('Invalid record ID or unable to find associated Account');
+            if(request == null || request.recordId == null || String.isBlank(request.naicsCode)) {
+                throw new AuraHandledException('Missing required NAICS update parameters');
             }
-
+            validatePermissions();
+            Id accountId = getAccountIdFromRecord(request.recordId);
             Account acc = getAccount(accountId);
             Business_NAICS_Code__c naicsCode = getOrCreateNaicsCode(request);
             updateAccountWithNaics(acc, naicsCode.Id, request);
-            
-            if(request == null ||
-                request.recordId == null ||
-                String.isBlank(request.naicsCode)) {
-                    throw new AuraHandledException('Missing required NAICS update parameters');
-            }
         } catch (AuraHandledException ex) {
            Logger.debug('Error in updateAccountNaics: for recordId: ' 
                  + request.recordId + ' and naicsCode: ' + request.naicsCode + ' ' + ex.getMessage());
@@ -70,12 +61,12 @@ public with sharing class RI_NaicsLookupController {
      * @description Determines the Account ID based on the provided record ID
      * @param recordId The ID of either an Account or Policy record
      * @return The Account ID
+     * @throws AuraHandledException if record is invalid or Account cannot be found
      */
     private static Id getAccountIdFromRecord(Id recordId) {
         if (recordId == null) {
-            return null;
+            throw new AuraHandledException('Record ID cannot be null');
         }
-
         String objectType = String.valueOf(recordId.getSObjectType());
         
         if (objectType == 'Account') {
@@ -88,11 +79,13 @@ public with sharing class RI_NaicsLookupController {
                 WHERE Id = :recordId 
                 WITH SECURITY_ENFORCED 
                 LIMIT 1
-            ];
-            return !policies.isEmpty() ? policies[0].vrna__Account__c : null;
-        }
-        
-        return null;
+            ];            
+            if (policies.isEmpty() || policies[0].vrna__Account__c == null) {
+                throw new AuraHandledException('No Account found for the given Policy');
+            }            
+            return policies[0].vrna__Account__c;
+        }        
+        throw new AuraHandledException('Invalid record type. Only Account and Policy records are supported');
     }
 
     /**
