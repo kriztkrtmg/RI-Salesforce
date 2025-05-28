@@ -111,7 +111,7 @@ export default class RINaicsLookupHandler extends LightningElement {
         
         this.loading = true;
         const request = {
-            accountId: this.recordId,
+            recordId: this.recordId,
             naicsCode: this.selectedResult.code,
             naicsDescription: this.selectedResult.description,
             sicCode: this.selectedResult.sic 

@@ -2,7 +2,7 @@
  * @description       : Controller for handling NAICS code lookup and update for Account records.
  *                      Ensures CRUD permissions before performing SOQL/DML operations.
  * @author            : Arijeet
- * @last modified on  : 05-28-2025
+ * @last modified on  : 05-29-2025
  */
 public with sharing class RI_NaicsLookupController {
     /**
@@ -12,9 +12,9 @@ public with sharing class RI_NaicsLookupController {
      */
     public class NaicsUpdateRequest {
         /**
-         * @description The Id of the Account to update
+         * @description The Id of the Account or Policy record
          */
-        @AuraEnabled public Id accountId {get; set;}
+        @AuraEnabled public Id recordId {get; set;}
         /**
          * @description The NAICS code to assign
          */
@@ -38,17 +38,25 @@ public with sharing class RI_NaicsLookupController {
     public static void updateAccountNaics(NaicsUpdateRequest request) {
         try {
             validatePermissions();
-            Account acc = getAccount(request.accountId);
+            
+            // Get the Account ID based on the record type
+            Id accountId = getAccountIdFromRecord(request.recordId);
+            if (accountId == null) {
+                throw new AuraHandledException('Invalid record ID or unable to find associated Account');
+            }
+
+            Account acc = getAccount(accountId);
             Business_NAICS_Code__c naicsCode = getOrCreateNaicsCode(request);
             updateAccountWithNaics(acc, naicsCode.Id, request);
+            
             if(request == null ||
-                request.accountId == null ||
+                request.recordId == null ||
                 String.isBlank(request.naicsCode)) {
                     throw new AuraHandledException('Missing required NAICS update parameters');
             }
         } catch (AuraHandledException ex) {
-           Logger.debug('Error in updateAccountNaics: for accountId: ' 
-                 + request.accountId + ' and naicsCode: ' + request.naicsCode + ' ' + ex.getMessage());
+           Logger.debug('Error in updateAccountNaics: for recordId: ' 
+                 + request.recordId + ' and naicsCode: ' + request.naicsCode + ' ' + ex.getMessage());
            throw ex;
         } catch (Exception ex) {
             Logger.error('Unexpected error in updateAccountNaics', ex);
@@ -56,6 +64,35 @@ public with sharing class RI_NaicsLookupController {
          } finally {
             Logger.saveLog();
         }
+    }
+
+    /**
+     * @description Determines the Account ID based on the provided record ID
+     * @param recordId The ID of either an Account or Policy record
+     * @return The Account ID
+     */
+    private static Id getAccountIdFromRecord(Id recordId) {
+        if (recordId == null) {
+            return null;
+        }
+
+        String objectType = String.valueOf(recordId.getSObjectType());
+        
+        if (objectType == 'Account') {
+            return recordId;
+        } else if (objectType == 'vrna__Policy__c') {
+            // Query the Policy to get the Account ID
+            List<vrna__Policy__c> policies = [
+                SELECT vrna__Account__c 
+                FROM vrna__Policy__c 
+                WHERE Id = :recordId 
+                WITH SECURITY_ENFORCED 
+                LIMIT 1
+            ];
+            return !policies.isEmpty() ? policies[0].vrna__Account__c : null;
+        }
+        
+        return null;
     }
 
     /**
@@ -147,25 +184,23 @@ public with sharing class RI_NaicsLookupController {
             if (!Schema.sObjectType.RI_AskKodiak_Creds__c.isAccessible()) {
                 throw new AuraHandledException('Insufficient access to AskKodiak credentials');
             }
-            List<RI_AskKodiak_Creds__c> credsList =
-                [SELECT API_Key__c, API_Secret__c FROM RI_AskKodiak_Creds__c
-                 WITH SECURITY_ENFORCED LIMIT 1];
-            if (!credsList.isEmpty()) {
-                RI_AskKodiak_Creds__c creds = credsList[0];
-                if (String.isNotBlank(creds.API_Key__c) && String.isNotBlank(creds.API_Secret__c)) {
-                    Map<String, String> result = new Map<String, String>();
-                    result.put('apiKey', creds.API_Key__c);
-                    result.put('apiSecret', creds.API_Secret__c);
-                    return result;
-                } else {
-                    throw new AuraHandledException('AskKodiak API Key/Secret not found in Custom Setting');
-                }
-            } else {
+
+            RI_AskKodiak_Creds__c creds = [SELECT API_Key__c, API_Secret__c 
+                                          FROM RI_AskKodiak_Creds__c 
+                                          WITH SECURITY_ENFORCED 
+                                          LIMIT 1];
+
+            if (String.isBlank(creds.API_Key__c) || String.isBlank(creds.API_Secret__c)) {
                 throw new AuraHandledException('AskKodiak API Key/Secret not found in Custom Setting');
             }
-        } catch (AuraHandledException ex) {
+
+            return new Map<String, String>{
+                'apiKey' => creds.API_Key__c,
+                'apiSecret' => creds.API_Secret__c
+            };
+        } catch (Exception ex) {
             Logger.debug('Error in getAskKodiakCreds: ' + ex.getMessage());
-            throw ex;
+            throw new AuraHandledException(ex.getMessage());
         } finally {
             Logger.saveLog();
         }
