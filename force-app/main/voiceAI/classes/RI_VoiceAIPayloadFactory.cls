@@ -65,31 +65,86 @@ public class RI_VoiceAIPayloadFactory {
     ) {
         VoiceAIPayload payload = new VoiceAIPayload();
 
-        // Map policy fields
-        payload.policy_number = policy.VRNA__Policy_Number__c;
-        payload.policy_status = policy.VRNA__Status__c;
-        payload.carrier_name = policy.VRNA__Issuing_Carrier__r.Name;
-        payload.coverage_type = policy.VRNA__Policy_Type__c;
-        payload.payment_link = policy.VRNA__Billing_Company__r.Payment_Link__c;
-        payload.payment_method = policy.Payment_Type__c;
-        payload.pay_mode = policy.Pay_Mode__c;
-        payload.branch_name = policy.VRNA__Branch__c;
-        payload.branch_phone_number = policy.Agency_Phones__c;
-        payload.branch_business_hours = policy.Agency_Timings__c;
-        payload.insured_name = policy.VRNA__Account__r.Name;
-        payload.insured_phone_number = policy.VRNA__Account__r.Phone;
-        payload.insured_email_id = policy.VRNA__Account__r.VRNA__Email__c;
-        payload.cancellation_date = String.valueOf(policy.VRNA__Cancellation_Date__c);
-        payload.cancellation_reason = policy.VRNA__Cancellation_Reason__c;
+        if (email != null) {
+            payload = mapEmailFields(payload, email);
+        }
 
-        // Map email fields
+        if (policy != null) {
+            payload = mapPolicyFields(payload, policy);
+        }
+
+        if (taskInfoWrapper != null) {
+            payload = mapTaskFields(payload, taskInfoWrapper);
+        }
+
+        return payload;
+    }
+
+    /**
+     * @method mapEmailFields
+     * @description
+     * Maps the email fields to the payload.
+     *
+     * @param payload The `VoiceAIPayload` object to fill.
+     * @param email The `EmailMessage` record to fill the fields from.
+     */
+    private static VoiceAIPayload mapEmailFields(VoiceAIPayload payload, EmailMessage email) {
         payload.email_sent = 'Y';
-        payload.email_sent_date = String.valueOf(email.MessageDate);
-        payload.email_subject = email.Subject;
+        payload.email_sent_date = email.MessageDate != null ? String.valueOf(email.MessageDate) : '';
+        payload.email_subject = email.Subject != null ? email.Subject : '';
+        return payload;
+    }
 
-        // Map task related fields
-        payload.notice = taskInfoWrapper.notice;
-        payload.task_comments = taskInfoWrapper.comments;
+    /**
+     * @method mapPolicyFields
+     * @description
+     * Maps the policy fields to the payload.
+     *
+     * @param payload The `VoiceAIPayload` object to fill.
+     * @param policy The `VRNA__Policy__c` record to fill the fields from.
+     */
+    @SuppressWarnings('PMD.CognitiveComplexity')
+    private static VoiceAIPayload mapPolicyFields(VoiceAIPayload payload, VRNA__Policy__c policy) {
+        payload.policy_number = policy.VRNA__Policy_Number__c != null ? policy.VRNA__Policy_Number__c : '';
+        payload.policy_status = policy.VRNA__Status__c != null ? policy.VRNA__Status__c : '';
+        payload.carrier_name = policy.VRNA__Issuing_Carrier__r.Name != null ? policy.VRNA__Issuing_Carrier__r.Name : '';
+        payload.coverage_type = policy.VRNA__Policy_Type__c != null ? policy.VRNA__Policy_Type__c : '';
+        payload.payment_link = policy.VRNA__Billing_Company__r.Payment_Link__c != null
+            ? policy.VRNA__Billing_Company__r.Payment_Link__c
+            : '';
+        payload.payment_method = policy.Payment_Type__c != null ? policy.Payment_Type__c : '';
+        payload.pay_mode = policy.Pay_Mode__c != null ? policy.Pay_Mode__c : '';
+        payload.branch_name = policy.VRNA__Branch__c != null ? policy.VRNA__Branch__c : '';
+        payload.branch_phone_number = policy.Agency_Phones__c != null ? policy.Agency_Phones__c : '';
+        payload.branch_business_hours = policy.Agency_Timings__c != null ? policy.Agency_Timings__c : '';
+        payload.insured_name = policy.VRNA__Account__r.Name != null ? policy.VRNA__Account__r.Name : '';
+        payload.insured_phone_number = policy.VRNA__Account__r.Phone != null ? policy.VRNA__Account__r.Phone : '';
+        payload.insured_email_id = policy.VRNA__Account__r.VRNA__Email__c != null
+            ? policy.VRNA__Account__r.VRNA__Email__c
+            : '';
+        payload.cancellation_date = policy.VRNA__Cancellation_Date__c != null
+            ? String.valueOf(policy.VRNA__Cancellation_Date__c)
+            : '';
+        payload.cancellation_reason = policy.VRNA__Cancellation_Reason__c != null
+            ? policy.VRNA__Cancellation_Reason__c
+            : '';
+        return payload;
+    }
+
+    /**
+     * @method mapTaskFields
+     * @description
+     * Maps the task fields to the payload.
+     *
+     * @param payload The `VoiceAIPayload` object to fill.
+     * @param taskInfoWrapper The `TaskInfoWrapper` record to fill the fields from.
+     */
+    private static VoiceAIPayload mapTaskFields(
+        VoiceAIPayload payload,
+        RI_VoiceAIWebhookService.TaskInfoWrapper taskInfoWrapper
+    ) {
+        payload.notice = taskInfoWrapper.notice != null ? taskInfoWrapper.notice : '';
+        payload.task_comments = taskInfoWrapper.comments != null ? taskInfoWrapper.comments : '';
         return payload;
     }
 }

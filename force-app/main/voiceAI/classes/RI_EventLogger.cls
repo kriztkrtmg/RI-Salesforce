@@ -37,7 +37,7 @@ public with sharing class RI_EventLogger {
         }
 
         Event event = new Event(
-            WhatId = email.ParentId,
+            WhatId = email.RelatedToId,
             Subject = 'Voice AI Webhook Call',
             StartDateTime = System.now(),
             EndDateTime = System.now(),
@@ -46,7 +46,7 @@ public with sharing class RI_EventLogger {
             Call_Success__c = response.success,
             Call_SID__c = response.callSid,
             Conversation_ID__c = response.conversation_id,
-            Triggered_By_Email__c = email.Id
+            Triggered_By_Email__c = URL.getOrgDomainUrl().toExternalForm() + '/lightning/r/EmailMessage/' + email.Id
         );
 
         try {

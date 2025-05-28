@@ -117,9 +117,55 @@ public with sharing class RI_VoiceAIWebhookService {
      */
     private static TaskInfoWrapper getRelatedTaskInfo(Id policyId) {
         TaskInfoWrapper taskInfoWrapper = new TaskInfoWrapper();
-        taskInfoWrapper.notice = null;
-        taskInfoWrapper.comments = null;
+
+        Task task = getRelatedCancellationTask(policyId);
+        if (task != null) {
+            taskInfoWrapper.notice = null; // TODO: Get the notice document from the task in the next iteration
+            VRNA__Task_Audit_Trail__c taskAuditTrail = getRelatedTaskAuditTrail(task.Id);
+            if (taskAuditTrail != null) {
+                taskInfoWrapper.comments = taskAuditTrail.VRNA__Audit_Trail__c;
+            }
+        }
+
         return taskInfoWrapper;
+    }
+
+    /**
+     * @method getRelatedCancellationTask
+     * @description
+     * Returns the most recent cancellation task related to the provided policy ID.
+     *
+     * @param policyId The ID of the policy to retrieve the cancellation task for.
+     * @return Task The most recent cancellation task, or null if not found.
+     */
+    private static Task getRelatedCancellationTask(Id policyId) {
+        List<Task> tasks = [
+            SELECT Id
+            FROM Task
+            WHERE WhatId = :policyId AND RecordType.DeveloperName = 'Save_Cancellation'
+            ORDER BY CreatedDate DESC
+            LIMIT 1
+        ];
+        return tasks.isEmpty() ? null : tasks[0];
+    }
+
+    /**
+     * @method getRelatedTaskAuditTrail
+     * @description
+     * Returns the most recent task audit trail related to the provided task ID.
+     *
+     * @param taskId The ID of the task to retrieve the audit trail for.
+     * @return VRNA__Task_Audit_Trail__c The most recent task audit trail, or null if not found.
+     */
+    private static VRNA__Task_Audit_Trail__c getRelatedTaskAuditTrail(Id taskId) {
+        List<VRNA__Task_Audit_Trail__c> taskAuditTrails = [
+            SELECT Id, VRNA__Audit_Trail__c
+            FROM VRNA__Task_Audit_Trail__c
+            WHERE VRNA__Task_ID__c = :taskId
+            ORDER BY CreatedDate DESC
+            LIMIT 1
+        ];
+        return taskAuditTrails.isEmpty() ? null : taskAuditTrails[0];
     }
 
     /**
