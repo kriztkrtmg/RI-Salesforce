@@ -162,32 +162,4 @@ private class RI_VoiceAICallQueueProcessor_TEST {
         System.assert(true, 'No errors should occur with empty list');
         // No assertions needed as we're just verifying no errors occur with empty list
     }
-
-    /**
-     * Mock class for webhook HTTP callouts
-     */
-    private class MockWebhookResponse implements HttpCalloutMock {
-        private Integer statusCode;
-        private String status;
-
-        public MockWebhookResponse(Integer statusCode, String status) {
-            this.statusCode = statusCode;
-            this.status = status;
-        }
-
-        public HTTPResponse respond(HTTPRequest req) {
-            HttpResponse res = new HttpResponse();
-            res.setStatusCode(statusCode);
-            res.setStatus(status);
-            String jsonResponse =
-                '{' +
-                '"success": true,' +
-                '"message": "Call accepted",' +
-                '"conversation_id": "conv-001",' +
-                '"callSid": "CA12345"' +
-                '}';
-            res.setBody(jsonResponse);
-            return res;
-        }
-    }
 }
