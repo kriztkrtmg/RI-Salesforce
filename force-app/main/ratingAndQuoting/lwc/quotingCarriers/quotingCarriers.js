@@ -25,7 +25,7 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
     
     @api policyId; // This lwc only requires VRNA__Policy__c record Id
     @api accessFromPolicyPage = false; // track if the quotingCarriers lwc is accessed from policy page directly
-    @api quoteRequestId; // Stores created Quote_Request__c object recordId
+    @api quoteRequestId; // Stores created Quote_Request__c object recordId set by the parent component
     @track isLoading = false; // For loading animation
     @track showHeaderInfo = false; // Controller to show header container - check html for details
     @track showCarriers = true; // Controller to show or hide carrier list table
@@ -46,7 +46,7 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
     lineOfBusiness; // Mapped value of policyType - HOME/AUTO/FLOOD
     policyCreationSource; // Creation_Source__c
     policyEffectiveDate; // VRNA__Effective_Date__c
-    _quoteRequestId; // Stores created Quote_Request__c object recordId
+    _quoteRequestId; // local variable to store created Quote_Request__c object recordId
     accountId; // Stores lookup account record id of policyId
 
     // First get the POLICY_FIELDS information from policyId
