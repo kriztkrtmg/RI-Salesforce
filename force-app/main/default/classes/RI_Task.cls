@@ -450,9 +450,9 @@ public with sharing class RI_Task {
         for (Task newTask : newTasks) {
             // For insert, check all Follow_Up tasks
             if (
-                newTask.RecordTypeId == followUpTaskRecordTypeId &&
+                newTask.RecordTypeId == FOLLOW_UP_TASK_RECORD_TYPE_ID &&
                 newTask.WhatId != null &&
-                String.valueOf(newTask.WhatId).startsWith(policyPrefix)
+                String.valueOf(newTask.WhatId).startsWith(POLICY_PREFIX)
             ) {
                 // Check if this is an update and the ActivityDate has changed
                 // or if this is an insert (oldTaskMap is null)

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Follow_Up</fullName>
     <active>true</active>
@@ -16,21 +16,6 @@
         <values>
             <fullName>Normal</fullName>
             <default>true</default>
-        </values>
-    </picklistValues>
-    <picklistValues>
-        <picklist>Send_To__c</picklist>
-        <values>
-            <fullName>AM</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>CSR</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Producer</fullName>
-            <default>false</default>
         </values>
     </picklistValues>
     <picklistValues>
@@ -102,5 +87,4 @@
             <default>false</default>
         </values>
     </picklistValues>
-    
 </RecordType>
