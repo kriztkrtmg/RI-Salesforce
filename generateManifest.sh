@@ -167,82 +167,11 @@ add_all_apex_to_manifest() {
     ' "$MANIFEST_FILE"
 }
 
-get_meta_extension() {
-    local file="$1"
-    local extension="${file##*.}"
-    
-    case "$extension" in
-        "cls") echo ".cls-meta.xml" ;;
-        "trigger") echo ".trigger-meta.xml" ;;
-        "page") echo ".page-meta.xml" ;;
-        "component") echo ".component-meta.xml" ;;
-        "object") echo ".object-meta.xml" ;;
-        "flexipage") echo ".flexipage-meta.xml" ;;
-        "permission") echo ".permissionset-meta.xml" ;;
-        "field-meta") echo ".field-meta.xml" ;;
-        "cmp"|"css"|"js"|"evt"|"intf"|"tokens"|"design"|"auradoc"|"svg") 
-            if [[ "$file" =~ /aura/ ]]; then
-                echo ".cmp-meta.xml"
-            elif [[ "$file" =~ /lwc/ ]]; then
-                echo ".js-meta.xml"
-            else
-                echo ""
-            fi ;;
-        "html") 
-            if [[ "$file" =~ /lwc/ ]]; then
-                echo ".js-meta.xml"
-            else
-                echo ""
-            fi ;;
-        "resource") echo ".resource-meta.xml" ;;
-        "email") echo ".email-meta.xml" ;;
-        "report") echo ".report-meta.xml" ;;
-        "dashboard") echo ".dashboard-meta.xml" ;;
-        "flow") echo ".flow-meta.xml" ;;
-        "labels") echo ".labels-meta.xml" ;;
-        "png"|"jpg"|"jpeg"|"gif"|"pdf"|"doc"|"docx"|"xls"|"xlsx"|"ppt"|"pptx")
-            if [[ "$file" =~ /documents/ ]]; then
-                echo "-meta.xml"
-            else
-                echo ""
-            fi ;;
-        *) echo "" ;;
-    esac
-}
-
-get_meta_file_path() {
-    local source_file="$1"
-    local meta_extension="$2"
-
-    if [[ "$source_file" =~ /aura/ && "$meta_extension" == ".cmp-meta.xml" ]]; then
-        local bundle_dir
-        bundle_dir=$(dirname "$source_file")
-        local bundle_name
-        bundle_name=$(basename "$bundle_dir")
-        echo "$bundle_dir/${bundle_name}.cmp-meta.xml"
-    elif [[ "$source_file" =~ /lwc/ && "$meta_extension" == ".js-meta.xml" ]]; then
-        local bundle_dir
-        bundle_dir=$(dirname "$source_file")
-        local bundle_name
-        bundle_name=$(basename "$bundle_dir")
-        echo "$bundle_dir/${bundle_name}.js-meta.xml"
-    elif [[ "$meta_extension" == "-meta.xml" ]]; then
-        local base_name="${source_file%.*}"
-        echo "${base_name}${meta_extension}"
-    elif [[ "$meta_extension" == ".cls-meta.xml" || "$meta_extension" == ".trigger-meta.xml" || "$meta_extension" == ".page-meta.xml" || "$meta_extension" == ".component-meta.xml" ]]; then
-        local base_name="${source_file%.*}"
-        echo "${base_name}${meta_extension}"
-    else
-        echo "${source_file}${meta_extension}"
-    fi
-}
-
-copy_file_with_dependencies() {
+copy_file_to_temp() {
     local source_file="$1"
     local target_file="$2"
     local target_dir="$(dirname "$target_file")"
     
-    # log_info "Copying file: $source_file to $target_file"
     mkdir -p "$target_dir" || {
         log_error "Failed to create directory: $target_dir"
         return 1
@@ -258,53 +187,6 @@ copy_file_with_dependencies() {
             log_error "Failed to set permissions for file: $target_file"
             return 1
         }
-        
-        local meta_extension=$(get_meta_extension "$source_file")        
-        
-        if [ -n "$meta_extension" ]; then
-            local source_meta=$(get_meta_file_path "$source_file" "$meta_extension")
-            local target_meta
-            if [[ "$source_meta" =~ /aura/ || "$source_meta" =~ /lwc/ ]]; then
-                target_meta="$TEMP_DIR/$source_meta"
-            else
-                target_meta=$(get_meta_file_path "$target_file" "$meta_extension")
-            fi
-            
-            mkdir -p "$(dirname "$target_meta")" || {
-                log_error "Failed to create directory: $(dirname "$target_meta")"
-                return 1
-            }
-            
-            # Only generate cls-meta.xml files, copy others if they exist
-            if [[ "$meta_extension" == ".cls-meta.xml" ]]; then
-                local meta_content="<?xml version=\"1.0\" encoding=\"UTF-8\"?>
-<ApexClass xmlns=\"http://soap.sforce.com/2006/04/metadata\">
-    <apiVersion>60.0</apiVersion>
-    <status>Active</status>
-</ApexClass>"
-                echo "$meta_content" > "$target_meta" || {
-                    log_error "Failed to create meta file: $target_meta"
-                    return 1
-                }
-                chmod 644 "$target_meta" || {
-                    log_error "Failed to set permissions for meta file: $target_meta"
-                    return 1
-                }
-            elif [ -f "$source_meta" ]; then
-                cp "$source_meta" "$target_meta" || {
-                    log_error "Failed to copy meta file: $source_meta to $target_meta"
-                    return 1
-                }
-                chmod 644 "$target_meta" || {
-                    log_error "Failed to set permissions for meta file: $target_meta"
-                    return 1
-                }
-                # log_info "Copied meta file: $source_meta to $target_meta"
-            else
-                log_warning "Meta file not found: $source_meta"
-            fi
-        fi
-        
         return 0
     else
         log_error "Source file does not exist: $source_file"
@@ -396,10 +278,12 @@ if [ ${#CHANGED_FILES_ARRAY[@]} -gt 0 ]; then
     log_info "Copying changed files to temporary directory"
 
     for file in "${CHANGED_FILES_ARRAY[@]}"; do
-        if copy_file_with_dependencies "$file" "$TEMP_DIR/$file"; then
+        if copy_file_to_temp "$file" "$TEMP_DIR/$file"; then
             ((copy_success_count++))
         else
             ((copy_fail_count++))
+            log_error "Failed to copy file: $file"
+            exit 1
         fi
     done
     log_info "Copied $copy_success_count files to temporary directory"
