@@ -94,6 +94,9 @@ cleanup() {
     if [ -f "$MANIFEST_FILE".tmp ]; then
         rm "$MANIFEST_FILE".tmp
     fi
+    if [ -d "$TEMP_DIR" ]; then
+        rm -rf "$TEMP_DIR"
+    fi
 }
 
 print_tree() {
@@ -168,23 +171,14 @@ copy_file_to_temp() {
     local source_file="$1"
     local target_file="$2"
     local target_dir="$(dirname "$target_file")"
-    
-    # log_info "Attempting to copy: $source_file to $target_file"
-    
-    # Debug: Print current directory and permissions
-    # log_info "Current directory: $(pwd)"
-    # log_info "Source file exists: $([ -f "$source_file" ] && echo "yes" || echo "no")"
-    # log_info "Source file permissions: $(ls -l "$source_file" 2>/dev/null || echo "Cannot read source file")"
-    
+         
     # Create target directory with verbose output
-    # log_info "Creating directory: $target_dir"
     if ! mkdir -p "$target_dir"; then
         log_error "Failed to create directory: $target_dir"
         return 1
     fi
     
     # Set directory permissions with verbose output
-    # log_info "Setting directory permissions: $target_dir"
     if ! chmod -R 755 "$target_dir"; then
         log_error "Failed to set permissions for directory: $target_dir"
         return 1
@@ -192,14 +186,12 @@ copy_file_to_temp() {
     
     if [ -f "$source_file" ]; then
         # Copy file with verbose output
-        # log_info "Copying file..."
         if ! cp "$source_file" "$target_file"; then
             log_error "Failed to copy file: $source_file to $target_file"
             return 1
         fi
         
         # Set file permissions with verbose output
-        # log_info "Setting file permissions..."
         if ! chmod 644 "$target_file"; then
             log_error "Failed to set permissions for file: $target_file"
             return 1
@@ -211,7 +203,6 @@ copy_file_to_temp() {
             return 1
         fi
         
-        # log_info "Successfully copied and set permissions for: $target_file"
         return 0
     else
         log_error "Source file does not exist: $source_file"
@@ -315,28 +306,13 @@ if [ ${#CHANGED_FILES_ARRAY[@]} -gt 0 ]; then
         exit 1
     fi
     
-    # copy_success_count=0
-    # copy_fail_count=0
     # log_info "Starting to copy changed files to temporary directory"
     for file in "${CHANGED_FILES_ARRAY[@]}"; do
-        log_info "Processing file: $file"
         if ! copy_file_to_temp "$file" "$TEMP_DIR/$file"; then
             log_error "Failed to copy file: $file"
             exit 1
         fi
-        # log_info "Successfully copied file: $file"
     done
-    
-    # log_info "Copy operation complete. Success: $copy_success_count, Failed: $copy_fail_count"
-    
-    # Verify temp directory contents
-    # log_info "Contents of temporary directory:"
-    # find "$TEMP_DIR" -type f -exec ls -l {} \;
-    
-    # if [ $copy_fail_count -gt 0 ]; then
-    #     log_error "Failed to copy $copy_fail_count files."
-    #     exit 1
-    # fi
     
     # Generate manifest from changed files
     log_info "Generating manifest for changed files"
@@ -345,11 +321,22 @@ if [ ${#CHANGED_FILES_ARRAY[@]} -gt 0 ]; then
         exit 1
     fi
 
+    log_info "Manifest file contents:"
+    cat "$MANIFEST_FILE"
+
     # Check if the generated manifest includes ApexClass or ApexTrigger
-    if xmllint --xpath "//*[local-name()='types']/*[local-name()='name' and (text()='ApexClass' or text()='ApexTrigger')]" "$MANIFEST_FILE" 2>/dev/null | grep -q .; then
+    apex_or_trigger_found=false
+    for file in "${CHANGED_FILES_ARRAY[@]}"; do
+        if [[ "$file" == *.cls || "$file" == *.trigger ]]; then
+            apex_or_trigger_found=true
+            break
+        fi
+    done
+
+    if $apex_or_trigger_found; then
         if add_all_apex_to_manifest; then
             if [ -f "$MANIFEST_FILE" ]; then
-                log_success "Manifest for changed files with all ApexClasses/Triggers generated."
+                log_success "Manifest updated for changed files with all ApexClasses/Triggers generated."
             else
                 log_error "Manifest file was not created!"
             fi            
