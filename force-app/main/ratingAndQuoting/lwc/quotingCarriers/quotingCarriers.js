@@ -338,7 +338,7 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
     }
 
     get labelName(){
-        return this.accessFromPolicyPage ? 'Launch Rater' : 'Continue';
+        return this.accessFromPolicyPage ? 'Continue' : 'Launch Rater';
     }
 
     // This function is called from lightning-button-icon clicks
