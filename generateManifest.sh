@@ -239,6 +239,7 @@ copy_file_with_dependencies() {
     local target_dir="$(dirname "$target_file")"
     
     mkdir -p "$target_dir"
+    chmod -R 644 "$target_dir"
     
     if [ -f "$source_file" ]; then
         cp "$source_file" "$target_file"
@@ -349,7 +350,7 @@ if [ ${#CHANGED_FILES_ARRAY[@]} -gt 0 ]; then
     
     # Create temporary directory for changed files
     mkdir -p "$TEMP_DIR"
-    chmod -R 700 "$TEMP_DIR"
+    chmod -R 644 "$TEMP_DIR"
     
     copy_success_count=0
     copy_fail_count=0
