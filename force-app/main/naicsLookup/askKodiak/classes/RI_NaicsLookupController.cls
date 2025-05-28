@@ -45,10 +45,6 @@ public with sharing class RI_NaicsLookupController {
             Account acc = getAccount(accountId);
             Business_NAICS_Code__c naicsCode = getOrCreateNaicsCode(request);
             updateAccountWithNaics(acc, naicsCode.Id, request);
-        } catch (AuraHandledException ex) {
-           Logger.debug('Error in updateAccountNaics: for recordId: ' 
-                 + request.recordId + ' and naicsCode: ' + request.naicsCode + ' ' + ex.getMessage());
-           throw ex;
         } catch (Exception ex) {
             Logger.error('Unexpected error in updateAccountNaics', ex);
             throw new AuraHandledException('Unexpected error while updating NAICS');
