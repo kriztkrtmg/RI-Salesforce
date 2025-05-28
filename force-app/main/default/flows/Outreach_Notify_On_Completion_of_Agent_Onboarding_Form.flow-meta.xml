@@ -53,8 +53,7 @@
         <inputParameters>
             <name>ccRecipientAddressList</name>
             <value>
-                <stringValue
-				>agentappointment@renegadeinsurance.com,ajaya.sharma@renegadeinsurance.com,shashwat.gautam@renegadeinsurance.com,siddharth.iyer@renegadeinsurance.com,siddharth.sachar@renegadeinsurance.com</stringValue>
+                <stringValue>agentappointment@renegadeinsurance.com,ajaya.sharma@renegadeinsurance.com,shashwat.gautam@renegadeinsurance.com,siddharth.iyer@renegadeinsurance.com,siddharth.sachar@renegadeinsurance.com, mitali.runwal@renegadeinsurance.com, gaurav.karakoti@renegadeinsurance.com</stringValue>
             </value>
         </inputParameters>
         <nameSegment>emailSimple</nameSegment>

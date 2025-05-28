@@ -336,17 +336,33 @@ else
     SOURCE_REF="origin/$SOURCE_BRANCH"
 fi
 
-# Get list of changed files
-CHANGED_FILES=$(git diff --name-only $SOURCE_REF...$DEST_BRANCH "$FORCE_APP_PATH")
 
-if [ -n "$(echo "$CHANGED_FILES" | grep -v '^[[:space:]]*$')" ]; then
+# Get list of changed files - use while loop to handle filenames with spaces
+CHANGED_FILES_ARRAY=()
+while IFS= read -r -d '' file; do
+    if [[ -n "$file" && -f "$file" ]]; then
+        CHANGED_FILES_ARRAY+=("$file")
+    fi
+done < <(git diff --name-only -z "$SOURCE_REF"..."$DEST_BRANCH" -- "$FORCE_APP_PATH")
+
+if [ ${#CHANGED_FILES_ARRAY[@]} -gt 0 ]; then
     # Create temporary directory for changed files
     mkdir -p "$TEMP_DIR"
-    # Copy only changed files to temp directory
-    for file in $CHANGED_FILES; do
-        mkdir -p "$TEMP_DIR/$(dirname "$file")"
-        cp "$file" "$TEMP_DIR/$file"
+    
+    # Copy only changed files to temp directory - properly handle filenames with spaces
+    for file in "${CHANGED_FILES_ARRAY[@]}"; do
+        # Create directory structure
+        target_dir="$TEMP_DIR/$(dirname "$file")"
+        mkdir -p "$target_dir"
+        
+        # Copy the file with proper quoting
+        if [ -f "$file" ]; then
+            cp "$file" "$TEMP_DIR/$file"
+        else
+            log_info "Skipping non-existent file: $file"
+        fi
     done
+    
     # Generate manifest from changed files
     log_info "Generating manifest for changed files"
     sf project generate manifest --source-dir "$TEMP_DIR" --output-dir "$MANIFEST_DIR" --name changed-components > /dev/null
@@ -358,10 +374,10 @@ if [ -n "$(echo "$CHANGED_FILES" | grep -v '^[[:space:]]*$')" ]; then
         log_info "No ApexClass or ApexTrigger found in changed files. Deploying only the delta."
     fi
 
-    # Print tree and count for changed files (this now might not exactly reflect the final manifest content due to Apex addition)
-    print_tree $CHANGED_FILES
-    file_count=$(echo "$CHANGED_FILES" | grep -c .)
-    log_info "Total files in original delta: $file_count" # Adjust log message
+    # Print tree and count for changed files
+    print_tree "${CHANGED_FILES_ARRAY[@]}"
+    file_count=${#CHANGED_FILES_ARRAY[@]}
+    log_info "Total files in original delta: $file_count"
     log_success "Manifest for changed files (with ApexClass/Trigger if applicable) generated."
 else
     log_success "No files changed in $FORCE_APP_PATH directory. Skipping deployment."

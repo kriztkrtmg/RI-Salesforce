@@ -30,7 +30,8 @@ public with sharing class RI_Outreach_HandleForms {
 					ShippingPostalCode,
 					Mailing_County__c,
 					VRNA__Cell_Phone__c,
-					Home_Phone_Number__c
+					Home_Phone_Number__c,
+					VRNA__Producers_User_Record__c
 				FROM Account
 				WHERE Id IN :accountIds
 			]
