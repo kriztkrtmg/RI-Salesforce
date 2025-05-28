@@ -158,6 +158,23 @@ public without sharing class RI_QuotingController {
         return newQuoteRequest.id;
     }
 
+    @AuraEnabled
+    public static Id createOrUpdateQuoteRequest(String quoteRequestId,Quote_Request__c quoteRequest){
+        try{
+            if(String.isNotBlank(quoteRequestId)){
+                quoteRequest.Id = quoteRequestId;
+                update quoteRequest;
+            }else{
+                insert quoteRequest;
+            }
+        }catch( DMLException dmle ){
+            Logger.error(dmle.getMessage(), dmle);
+            Logger.saveLog();
+            throw new AuraHandledException(ERROR_MESSAGE + Logger.getTransactionId());
+        }
+        return quoteRequest.id;
+    }
+
     /**
      * Called when the quote request is cloned
      */
