@@ -51,7 +51,7 @@ private class RI_Lookup_Service_TEST {
 
 			if (req.getEndpoint().contains('lookup/api/v1/fenris/property')) {
 				res.setBody(
-					'{"dwellUse":"Single Family Residential","lotSize":8381,"numberOfFullBaths":2,"numberOfHalfBaths":0,"numberOfBedrooms":3,"numberOfStories":"1 Story","swimmingPoolType":"","assessorParcelNumber":"123456123456123456","estimatedMinimumMarketValue":227506,"estimatedMaximumMarketValue":273418,"landValue":29000,"improvementValue":126794,"assessmentYear":"2020","assessedValue":155794,"assessedMarketValue":155794,"lastSalePrice":109300,"lastSaleDate":"2015-11-04","mortgageLoanToValue":408.5379,"mortgageBalance":917000,"mortgageTotalLienBalance":917000,"mortgageLoanAmount":917000,"mortgageFullName":"BANK OF THE STATE","mortgageLoanType":"Future Advance Clause / Open End Mortgage","mortgageTitleCompany":"NONE AVAILABLE"}'
+					'{"dwellUse":"OWNERPRIMARY","airConditioningType":"","basementType":"","totalArea":1659,"buildingCondition":"","buildingQuality":"C","garageType":"ATTACHED","numberOfGarageSpaces":0,"lotSize":8381,"numberOfFullBaths":2,"numberOfHalfBaths":0,"numberOfBedrooms":3,"numberOfRooms":0,"numberOfStories":"ONESTORY","swimmingPoolType":"","roofShapeType":"","roofMaterialType":"COMPOSITESHINGLE","yearBuilt":"2007","primaryHeatSource":"","heatingFuelType":"","constructionType":"SOLIDBRICK","unitNumber":1,"dwellingOccupancy":"","ownerName":"THE BEST INVESTMENTS LLC","numberOfOtherStructures":0,"exteriorWallMaterialType":"","foundationType":"","constructionStyle":"","assessorParcelNumber":"123456123456123456","estimatedMinimumMarketValue":227506,"estimatedMaximumMarketValue":273418,"landValue":29000,"improvementValue":126794,"assessmentYear":"2020","assessedValue":155794,"assessedMarketValue":155794,"lastSalePrice":109300,"lastSaleDate":"2015-11-04","mortgageLoanToValue":408.5379,"mortgageBalance":917000,"mortgageTotalLienBalance":917000,"mortgageLoanAmount":917000,"mortgageFullName":"BANK OF THE STATE","mortgageLoanType":"Future Advance Clause / Open End Mortgage","mortgageTitleCompany":"NONE AVAILABLE"}'
 				);
 			} else if (req.getEndpoint().contains('lookup/api/v1/fenris/autoprefill')) {
 				res.setBody(
@@ -88,7 +88,7 @@ private class RI_Lookup_Service_TEST {
         Test.stopTest();
         
         policy = [SELECT Id, Lookup_Source__c FROM VRNA__Policy__c WHERE Id = :policy.Id];
-                System.assertEquals(true, result, 'Lookup should return true for successful home lookup');
+        System.assertEquals(true, result, 'Lookup should return true for successful home lookup');
 
         System.assertEquals('FENRIS', policy.Lookup_Source__c, 'Lookup source should be updated to FENRIS');
     }
