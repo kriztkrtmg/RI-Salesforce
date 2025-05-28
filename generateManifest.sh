@@ -238,8 +238,12 @@ copy_file_with_dependencies() {
     local target_file="$2"
     local target_dir="$(dirname "$target_file")"
     
-    mkdir -p "$target_dir"
-    chmod -R 644 "$target_dir"
+    # mkdir -p "$target_dir"
+    mkdir -p "$target_dir" || {
+        log_error "Failed to create directory: $target_dir"
+        return 1
+    }
+    chmod -R 755 "$target_dir"
     
     if [ -f "$source_file" ]; then
         cp "$source_file" "$target_file"
@@ -257,8 +261,21 @@ copy_file_with_dependencies() {
                     target_meta=$(get_meta_file_path "$target_file" "$meta_extension")
                 fi
                 
-                mkdir -p "$(dirname "$target_meta")"
-                cp "$source_meta" "$target_meta"
+                mkdir -p "$(dirname "$target_meta")" || {
+                    log_error "Failed to create directory: $(dirname "$target_meta")"
+                    return 1
+                }
+                chmod -R 755 "$(dirname "$target_meta")"
+                
+                cp "$source_file" "$target_file" || {
+                    log_error "Failed to copy file: $source_file to $target_file"
+                    return 1
+                }
+
+                chmod 644 "$target_file" || {
+                    log_error "Failed to set permissions for file: $target_file"
+                    return 1
+                }
             else
                 log_error "Required meta file missing: $source_meta"
                 return 1
@@ -350,7 +367,6 @@ if [ ${#CHANGED_FILES_ARRAY[@]} -gt 0 ]; then
     
     # Create temporary directory for changed files
     mkdir -p "$TEMP_DIR"
-    chmod -R 644 "$TEMP_DIR"
     
     copy_success_count=0
     copy_fail_count=0
