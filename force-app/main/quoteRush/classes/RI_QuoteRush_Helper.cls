@@ -1,5 +1,4 @@
-public class RI_QuoteRush_Helper {
-
+public with sharing class RI_QuoteRush_Helper {
     public static User getCurrentUser() {
         Id currentUserId = UserInfo.getUserId();
         return [SELECT Id, Email FROM User WHERE Id = :currentUserId LIMIT 1];
@@ -19,7 +18,8 @@ public class RI_QuoteRush_Helper {
                 ShippingPostalCode,
                 ShippingCountryCode
             FROM Account
-            WHERE Id = :accountId LIMIT 1
+            WHERE Id = :accountId
+            LIMIT 1
         ];
     }
 
@@ -38,5 +38,4 @@ public class RI_QuoteRush_Helper {
         client.Assigned = currentUser.Email;
         return client;
     }
-
 }
