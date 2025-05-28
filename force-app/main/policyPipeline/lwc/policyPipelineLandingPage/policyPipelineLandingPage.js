@@ -303,6 +303,7 @@ export default class PolicyPipelineLandingPage extends LightningElement {
                     (error?.message || error?.body?.message || 'unknown error'),
                 'error'
             );
+        } finally {
             this.loading = false;
         }
     }
@@ -329,6 +330,7 @@ export default class PolicyPipelineLandingPage extends LightningElement {
                     (error?.message || error?.body?.message || 'unknown error'),
                 'error'
             );
+        } finally {
             this.loading = false;
         }
     }
