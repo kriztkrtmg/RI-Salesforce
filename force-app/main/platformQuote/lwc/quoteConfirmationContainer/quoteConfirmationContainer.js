@@ -1,7 +1,7 @@
 import { LightningElement, api, track } from 'lwc';
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
 import { reduceErrors } from "c/baseUtils";
-import createQuoteRequest from "@salesforce/apex/RI_QuotingController.createQuoteRequest";
+import createOrUpdateQuoteRequest from "@salesforce/apex/RI_QuotingController.createOrUpdateQuoteRequest";
 import savePolicyEffectiveDate from "@salesforce/apex/RI_QuotingController.savePolicyEffectiveDate";
 import saveAddressForOpportunity from "@salesforce/apex/RI_QuotingController.saveAddressForOpportunity";
 
@@ -16,12 +16,22 @@ const TODAY_DATE = `${DT.getFullYear()}-${String(DT.getMonth() + 1).padStart(2, 
 export default class QuoteConfirmationContainer extends LightningElement {
     @api recordId;
     @api lineOfBusiness;
-    @api effectiveDate;
+    @api set effectiveDate(value){
+        if(value){
+            this._effectiveDate = value;
+        }else{
+            this._effectiveDate = TODAY_DATE;
+        }
+    }
+    get effectiveDate(){
+        return this._effectiveDate;
+    }
+    _effectiveDate;
 
     @track isDateConfirmed = false;
     @track isAddressConfirmed = false;
     @track addressData = null;
-    @track quoteRequestId = null;
+    @api quoteRequestId = null;
     @track bufferLoading = false;
     @track lobWarning;
     @track message = CONFIRMATION_LABEL;
@@ -61,16 +71,20 @@ export default class QuoteConfirmationContainer extends LightningElement {
             // Step 1: Save effective date
             await savePolicyEffectiveDate({
                 policyId: this.recordId, 
-                effectiveDate: this.effectiveDate
+                effectiveDate: this._effectiveDate
             });
 
-            // Step 2: Create quote request
-            if (!this.quoteRequestId) {
-                this.quoteRequestId = await createQuoteRequest({
-                    lobType: this.lineOfBusiness, 
-                    opportunityId: this.recordId
-                });
-            }
+            // Step 2: Create or update quote request
+            this.quoteRequestId = await createOrUpdateQuoteRequest({
+                quoteRequestId: this.quoteRequestId,
+                quoteRequest: {
+                    Line_of_Business_Type__c: this.lineOfBusiness, 
+                    Policy__c: this.recordId,
+                    Effective_Date__c: this._effectiveDate,
+                    Last_Stage__c: 'Effective Date and Address Confirmation'
+                }
+            });
+           
 
             // Step 3: Save address
             if (this.addressData) {
