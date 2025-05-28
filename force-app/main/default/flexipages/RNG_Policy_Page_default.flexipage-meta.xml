@@ -1047,6 +1047,12 @@
                 <identifier>RecordDetailed_Operation_Descriptions__cField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldItem>Record.Business_NAICS__c</fieldItem>
+                <identifier>RecordBusiness_NAICS__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-f63891c6-bdfc-4ed8-84b0-7b982d12dc18</name>
         <type>Facet</type>
     </flexiPageRegions>
