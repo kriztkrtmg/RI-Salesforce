@@ -28,7 +28,7 @@
         "rimraf": "^6.0.1"
     },
     "lint-staged": {
-        "**/*.{auradoc,cls,cmp,component,css,design,email,html,js,json,md,page,sh,soql,trigger,xml,yaml,yml}": [
+        "**/*.{cls,trigger}": [
             "prettier --write"
         ]
     }
