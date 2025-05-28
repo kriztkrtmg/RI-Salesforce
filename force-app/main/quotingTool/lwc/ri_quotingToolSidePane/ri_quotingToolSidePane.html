@@ -1,13 +1,12 @@
 <template>
     <template if:true={numberOfCarriersAvailable}>
-        <div class="carrier-available-info">
+        <div class="carrier-available-info" onclick={launchQuotingTool} style="cursor: pointer;">
             <span>
             <strong>{numberOfCarriersAvailable} carrier(s) available on the Rater</strong>
             </span>
             <lightning-button
             variant="brand"
             label="Get Quote"
-            onclick={launchQuotingTool}
             ></lightning-button>
         </div>
     </template>
