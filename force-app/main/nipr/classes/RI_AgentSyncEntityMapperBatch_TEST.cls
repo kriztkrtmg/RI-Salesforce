@@ -1,6 +1,15 @@
+/**
+ * @class RI_AgentSyncEntityMapperBatch_TEST
+ * @description Test class for RI_AgentSyncEntityMapperBatch
+ * @author Binod Mishra
+ * @created 2024
+ */
 @SuppressWarnings('PMD.VariableNamingConventions')
 @isTest
 public class RI_AgentSyncEntityMapperBatch_TEST {
+	/**
+	 * @description Setup test data
+	 */
 	@testSetup
 	static void setupTestData() {
 		List<Account> accounts = new List<Account>();
@@ -42,6 +51,10 @@ public class RI_AgentSyncEntityMapperBatch_TEST {
 		insert loas;
 	}
 
+	/**
+	 * @description Tests the batch execution
+	 * @see RI_AgentSyncEntityMapperBatch
+	 */
 	@isTest
 	static void testBatchExecution() {
 		List<RI_AgentSyncRequest> agentSyncRequests = new List<RI_AgentSyncRequest>();

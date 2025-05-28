@@ -1,6 +1,15 @@
+/**
+ * @class RI_NIPR_Carrier_Appointment_TEST
+ * @description Test class for RI_NIPR_Carrier_Appointment
+ * @author Binod Mishra
+ * @created 2024
+ */
 @SuppressWarnings('PMD.MethodNamingConventions')
 @IsTest
-public class RI_NIPR_Line_of_Authority_TEST {
+public class RI_NIPR_Carrier_Appointment_TEST {
+	/**
+	 * @description Test method for before insert with valid license
+	 */
 	@IsTest
 	static void testBeforeInsert_withValidLicense() {
 		Id recordId = [SELECT Id FROM RecordType WHERE DeveloperName = 'Employee' LIMIT 1].Id;
@@ -17,25 +26,32 @@ public class RI_NIPR_Line_of_Authority_TEST {
 		NIPR_License__c testLicense = new NIPR_License__c(Employee_Account__c = testAccount.Id, State_Code__c = 'CA');
 		insert testLicense;
 
-		NIPR_Line_of_Authority__c loa = new NIPR_Line_of_Authority__c(
+		NIPR_Carrier_Appointment__c testAppointment = new NIPR_Carrier_Appointment__c(
 			Employee_Account__c = testAccount.Id,
 			State_Code__c = 'CA'
 		);
 
 		Test.startTest();
-		insert loa;
+		insert testAppointment;
 		Test.stopTest();
 
-		NIPR_Line_of_Authority__c insertedLOA = [
+		NIPR_Carrier_Appointment__c insertedAppointment = [
 			SELECT Id, License__c
-			FROM NIPR_Line_of_Authority__c
-			WHERE Id = :loa.Id
+			FROM NIPR_Carrier_Appointment__c
+			WHERE Id = :testAppointment.Id
 		];
 
-		System.assertNotEquals(null, insertedLOA.License__c, 'License should be assigned');
-		System.assertEquals(testLicense.Id, insertedLOA.License__c, 'Assigned License should match the test license');
+		System.assertNotEquals(null, insertedAppointment.License__c, 'License should be assigned');
+		System.assertEquals(
+			testLicense.Id,
+			insertedAppointment.License__c,
+			'Assigned License should match the test license'
+		);
 	}
 
+	/**
+	 * @description Test method for before insert without matching license
+	 */
 	@IsTest
 	static void testBeforeInsert_withoutMatchingLicense() {
 		Id recordId = [SELECT Id FROM RecordType WHERE DeveloperName = 'Employee' LIMIT 1].Id;
@@ -48,30 +64,33 @@ public class RI_NIPR_Line_of_Authority_TEST {
 		);
 		insert testAccount;
 
-		NIPR_Line_of_Authority__c testLOA = new NIPR_Line_of_Authority__c(
+		NIPR_Carrier_Appointment__c testAppointment = new NIPR_Carrier_Appointment__c(
 			Employee_Account__c = testAccount.Id,
 			State_Code__c = 'NY'
 		);
 
 		Test.startTest();
-		insert testLOA;
+		insert testAppointment;
 		Test.stopTest();
 
-		NIPR_Line_of_Authority__c insertedOA = [
+		NIPR_Carrier_Appointment__c insertedAppointment = [
 			SELECT Id, License__c
-			FROM NIPR_Line_of_Authority__c
-			WHERE Id = :testLOA.Id
+			FROM NIPR_Carrier_Appointment__c
+			WHERE Id = :testAppointment.Id
 		];
 
 		System.assertEquals(
 			null,
-			insertedOA.License__c,
+			insertedAppointment.License__c,
 			'No license should be assigned when no matching license exists'
 		);
 	}
 
+	/**
+	 * @description Test method for before insert with multiple appointments
+	 */
 	@IsTest
-	static void testBeforeInsert_withMultipleLOAs() {
+	static void testBeforeInsert_withMultipleAppointments() {
 		Id recordId = [SELECT Id FROM RecordType WHERE DeveloperName = 'Employee' LIMIT 1].Id;
 
 		Account account1 = new Account(
@@ -94,30 +113,30 @@ public class RI_NIPR_Line_of_Authority_TEST {
 		NIPR_License__c license2 = new NIPR_License__c(Employee_Account__c = account2.Id, State_Code__c = 'TX');
 		insert new List<NIPR_License__c>{ license1, license2 };
 
-		NIPR_Line_of_Authority__c loa1 = new NIPR_Line_of_Authority__c(
+		NIPR_Carrier_Appointment__c appointment1 = new NIPR_Carrier_Appointment__c(
 			Employee_Account__c = account1.Id,
 			State_Code__c = 'CA'
 		);
-		NIPR_Line_of_Authority__c loa2 = new NIPR_Line_of_Authority__c(
+		NIPR_Carrier_Appointment__c appointment2 = new NIPR_Carrier_Appointment__c(
 			Employee_Account__c = account2.Id,
 			State_Code__c = 'TX'
 		);
-		NIPR_Line_of_Authority__c loa3 = new NIPR_Line_of_Authority__c(
+		NIPR_Carrier_Appointment__c appointmentWithoutLicense = new NIPR_Carrier_Appointment__c(
 			Employee_Account__c = account1.Id,
 			State_Code__c = 'NY'
-		);
+		); // No license for NY
 
 		Test.startTest();
-		insert new List<NIPR_Line_of_Authority__c>{ loa1, loa2, loa3 };
+		insert new List<NIPR_Carrier_Appointment__c>{ appointment1, appointment2, appointmentWithoutLicense };
 		Test.stopTest();
 
-		List<NIPR_Line_of_Authority__c> insertedLOAs = [
+		List<NIPR_Carrier_Appointment__c> insertedAppointments = [
 			SELECT Id, License__c, State_Code__c
-			FROM NIPR_Line_of_Authority__c
-			WHERE Id IN :new List<Id>{ loa1.Id, loa2.Id, loa3.Id }
+			FROM NIPR_Carrier_Appointment__c
+			WHERE Id IN :new List<Id>{ appointment1.Id, appointment2.Id, appointmentWithoutLicense.Id }
 		];
 
-		for (NIPR_Line_of_Authority__c app : insertedLOAs) {
+		for (NIPR_Carrier_Appointment__c app : insertedAppointments) {
 			if (app.State_Code__c == 'CA') {
 				System.assertEquals(license1.Id, app.License__c, 'License should be assigned for Account 1 in CA');
 			} else if (app.State_Code__c == 'TX') {
