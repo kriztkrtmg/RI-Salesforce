@@ -12,8 +12,8 @@
             <div class="header-content">
                 <h1 class="follow-up-title">X-Date Lost Policies</h1>
                 <h2 class="x-date-description">
-                    X-Dated opportunities will re-enter your pipeline as
-                    winbacks before the next term.
+                    X-Dated opportunities will re-enter your pipeline as winbacks before the next
+                    term.
                 </h2>
             </div>
         </div>
@@ -23,22 +23,16 @@
                 <label class="field-label">Opportunity:</label>
                 <label class="field-label required">Lost Reason:</label>
                 <label class="field-label">Next X-date:</label>
-                <label class="field-label required">
-                    Detailed Lost Reason:
-                </label>
+                <label class="field-label required">Detailed Lost Reason:</label>
             </div>
             <!-- Form data rows -->
             <div class="policy-forms-container">
-                <template
-                    for:each="{policiesData}"
-                    for:item="policyData"
-                    for:index="index"
-                >
-                    <div key="{policyData.policyId}" class="policy-form-row">
+                <template for:each={policiesData} for:item="policyData" for:index="index">
+                    <div key={policyData.policyId} class="policy-form-row">
                         <!-- Opportunity/Policy Name -->
                         <lightning-input
                             type="text"
-                            value="{policyData.displayName}"
+                            value={policyData.displayName}
                             read-only
                             class="opportunity-label"
                         ></lightning-input>
@@ -47,10 +41,10 @@
                         <lightning-combobox
                             placeholder="--None--"
                             name="lostReason"
-                            options="{lostReasonOptions}"
-                            value="{policyData.lostReason}"
-                            data-policy-id="{policyData.policyId}"
-                            onchange="{handleLostReasonChange}"
+                            options={lostReasonOptions}
+                            value={policyData.lostReason}
+                            data-policy-id={policyData.policyId}
+                            onchange={handleLostReasonChange}
                         ></lightning-combobox>
 
                         <!-- Next X-Date Picker -->
@@ -58,23 +52,21 @@
                             <lightning-input
                                 type="date"
                                 name="nextXDate"
-                                value="{policyData.nextXDate}"
-                                data-policy-id="{policyData.policyId}"
-                                onchange="{handleNextDateChange}"
-                                min="{minDate}"
+                                value={policyData.nextXDate}
+                                data-policy-id={policyData.policyId}
+                                onchange={handleNextDateChange}
+                                min={minDate}
                             ></lightning-input>
-                            <template if:false="{policyData.expirationDate}">
-                                <div class="validation-message">
-                                    *(X date is required)
-                                </div>
+                            <template if:false={policyData.expirationDate}>
+                                <div class="validation-message">*(X date is required)</div>
                             </template>
                         </div>
 
                         <!-- Detailed Lost Reason Textarea -->
                         <textarea
                             name="detailedLostReason"
-                            data-policy-id="{policyData.policyId}"
-                            onchange="{handleDetailedReasonChange}"
+                            data-policy-id={policyData.policyId}
+                            onchange={handleDetailedReasonChange}
                             class="detailed-lost-reason-textarea"
                             rows="3"
                         >
@@ -88,8 +80,8 @@
                 <lightning-button
                     label="Set X-Date"
                     variant="brand"
-                    onclick="{handleMarkAsLost}"
-                    disabled="{isButtonDisabled}"
+                    onclick={handleMarkAsLost}
+                    disabled={isButtonDisabled}
                 ></lightning-button>
             </div>
         </div>

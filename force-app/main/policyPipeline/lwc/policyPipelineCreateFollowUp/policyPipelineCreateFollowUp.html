@@ -10,11 +10,7 @@
         <!-- Header with icon -->
         <div class="follow-up-header">
             <div class="icon-container">
-                <img
-                    src="{followUpIcon}"
-                    alt="Follow-up Icon"
-                    class="follow-up-icon"
-                />
+                <img src={followUpIcon} alt="Follow-up Icon" class="follow-up-icon" />
             </div>
             <div class="header-content">
                 <h1 class="follow-up-title">Set a Follow-up</h1>
@@ -34,8 +30,8 @@
                         name="assignedTo"
                         data-field="assignedTo"
                         disabled
-                        value="{userName}"
-                        onchange="{handleInputChange}"
+                        value={userName}
+                        onchange={handleInputChange}
                         required
                         class="required-field"
                     ></lightning-input>
@@ -46,9 +42,9 @@
                         id="follow-up-date"
                         name="followUpDate"
                         data-field="followUpDate"
-                        value="{formData.followUpDate}"
-                        onchange="{handleInputChange}"
-                        min="{minDate}"
+                        value={formData.followUpDate}
+                        onchange={handleInputChange}
+                        min={minDate}
                         required
                         class="required-field"
                     ></lightning-input>
@@ -58,9 +54,9 @@
                         label="Priority"
                         name="priority"
                         data-field="priority"
-                        value="{formData.priority}"
-                        options="{priorityOptions}"
-                        onchange="{handleInputChange}"
+                        value={formData.priority}
+                        options={priorityOptions}
+                        onchange={handleInputChange}
                         required
                         class="required-field"
                     ></lightning-combobox>
@@ -68,9 +64,9 @@
                         label="Follow-up mode"
                         name="followUpMode"
                         data-field="followUpMode"
-                        value="{formData.followUpMode}"
-                        options="{followUpModeOptions}"
-                        onchange="{handleInputChange}"
+                        value={formData.followUpMode}
+                        options={followUpModeOptions}
+                        onchange={handleInputChange}
                         required
                         class="required-field"
                     ></lightning-combobox>
@@ -80,8 +76,8 @@
                         label="Notes"
                         name="description"
                         data-field="description"
-                        value="{formData.description}"
-                        onchange="{handleInputChange}"
+                        value={formData.description}
+                        onchange={handleInputChange}
                         rows="3"
                     ></lightning-textarea>
                 </div>
@@ -90,8 +86,8 @@
             <div class="button-container">
                 <button
                     class="button-primary"
-                    onclick="{handleSubmit}"
-                    disabled="{isSubmitButtonDisabled}"
+                    onclick={handleSubmit}
+                    disabled={isSubmitButtonDisabled}
                 >
                     {submitButtonLabel}
                 </button>
