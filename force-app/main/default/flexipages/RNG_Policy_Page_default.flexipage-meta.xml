@@ -3315,6 +3315,12 @@
         </itemInstances>
         <itemInstances>
             <componentInstance>
+                <componentName>ri_quotingToolSidePane</componentName>
+                <identifier>ri_quotingToolSidePane</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
                 <componentName>ri_Invoke8x8Call</componentName>
                 <identifier>c_ri_Invoke8x8Call</identifier>
             </componentInstance>
