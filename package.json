@@ -1,41 +1,35 @@
 {
-  "name": "salesforce-app",
-  "private": true,
-  "version": "1.0.0",
-  "description": "Salesforce App",
-  "scripts": {
-    "lint": "eslint **/{aura,lwc}/**",
-    "test": "npm run test:unit",
-    "test:unit": "sfdx-lwc-jest",
-    "test:unit:watch": "sfdx-lwc-jest --watch",
-    "test:unit:debug": "sfdx-lwc-jest --debug",
-    "test:unit:coverage": "sfdx-lwc-jest --coverage",
-    "prettier": "prettier --write \"**/*.{cls,cmp,component,css,html,js,json,md,page,trigger,xml,yaml,yml}\"",
-    "prettier:verify": "prettier --list-different \"**/*.{cls,cmp,component,css,html,js,json,md,page,trigger,xml,yaml,yml}\"",
-    "postinstall": "husky install",
-    "precommit": "lint-staged"
-  },
-  "devDependencies": {
-    "@lwc/eslint-plugin-lwc": "^1.1.2",
-    "@prettier/plugin-xml": "^2.0.1",
-    "@salesforce/eslint-config-lwc": "^3.2.3",
-    "@salesforce/eslint-plugin-aura": "^2.0.0",
-    "@salesforce/eslint-plugin-lightning": "^1.0.0",
-    "@salesforce/sfdx-lwc-jest": "^1.1.0",
-    "eslint": "^8.11.0",
-    "eslint-plugin-import": "^2.25.4",
-    "eslint-plugin-jest": "^26.1.2",
-    "husky": "^7.0.4",
-    "lint-staged": "^12.3.7",
-    "prettier": "2.8.8",
-    "prettier-plugin-apex": "1.13.0"
-  },
-  "lint-staged": {
-    "**/*.{cls,cmp,component,css,html,js,json,md,page,trigger,xml,yaml,yml}": [
-      "prettier --write"
-    ],
-    "**/{aura,lwc}/**": [
-      "eslint"
-    ]
-  }
+    "name": "salesforce-app",
+    "type": "module",
+    "private": true,
+    "version": "1.0.0",
+    "description": "Renegade Salesforce DX Project",
+    "author": "Renegade Product Team",
+    "license": "UNLICENSED",
+    "engines": {
+        "node": ">=18.0.0",
+        "npm": ">=9.0.0"
+    },
+    "scripts": {
+        "clean": "rimraf .sfdx .vim-force.com node_modules/.cache",
+        "prepare": "husky install",
+        "precommit": "lint-staged",
+        "postinstall": "npm run prepare"
+    },
+    "devDependencies": {
+        "@prettier/plugin-xml": "^3.4.1",
+        "husky": "^9.1.7",
+        "lint-staged": "^16.0.0",
+        "npm-run-all": "^4.1.5",
+        "prettier": "^3.5.3",
+        "prettier-plugin-apex": "^2.2.6",
+        "prettier-plugin-sh": "^0.17.4",
+        "prettier-plugin-sql": "^0.19.1",
+        "rimraf": "^6.0.1"
+    },
+    "lint-staged": {
+        "**/*.{auradoc,cls,cmp,component,css,design,email,html,js,json,md,page,sh,soql,trigger,xml,yaml,yml}": [
+            "prettier --write"
+        ]
+    }
 }

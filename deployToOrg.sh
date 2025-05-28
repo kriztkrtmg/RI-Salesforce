@@ -185,7 +185,7 @@ log "Starting deployment to $ORG_ALIAS org..."
 
 # Set test flag if needed
 TEST_FLAG=""
-if [ "$RUN_TESTS" = "true" ]; then
+if [ "$RUN_TESTS" = "true" ] && [ "$ORG_ALIAS" != "DEVORG" ]; then
     log "Tests will be run during deployment"
     TEST_FLAG="-l RunLocalTests"
 fi

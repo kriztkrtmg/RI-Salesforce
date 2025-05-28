@@ -53,7 +53,6 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
     @track coverageCity;
     @track coverageZip;
     @track coverageAddress;
-    @track coverageState;
 
     customerFilterCriteria = {
         criteria: [
