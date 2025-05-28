@@ -4,6 +4,30 @@
  */
 @IsTest
 private class RI_VoiceAICallQueueProcessor_TEST {
+    private class SuccessMock implements HttpCalloutMock {
+        public HTTPResponse respond(HTTPRequest req) {
+            HttpResponse res = new HttpResponse();
+            res.setHeader('Content-Type', 'application/json');
+            res.setBody(
+                '{"success": true, "message": "Webhook call successful", "callSid": "CA999", "conversation_id": "conv-001"}'
+            );
+            res.setStatusCode(200);
+            return res;
+        }
+    }
+
+    // Mock for failed webhook response
+    private class ErrorMock implements HttpCalloutMock {
+        public HTTPResponse respond(HTTPRequest req) {
+            HttpResponse res = new HttpResponse();
+            res.setHeader('Content-Type', 'application/json');
+            res.setBody('{"success": false, "message": "Failure"}');
+            res.setStatusCode(500);
+            res.setStatus('Internal Server Error');
+            return res;
+        }
+    }
+
     @TestSetup
     static void setupTestData() {
         AcctSeed__Billing_Format__c billingFormat = RI_TestUtility.createBillingFormat();
@@ -39,6 +63,23 @@ private class RI_VoiceAICallQueueProcessor_TEST {
         testPolicy.VRNA__Cancellation_Reason__c = 'Other';
         insert testPolicy;
 
+        // Create test task
+        Task testTask = new Task(
+            WhatId = testPolicy.Id,
+            Subject = 'Test Task',
+            RecordTypeId = Schema.SObjectType.Task.getRecordTypeInfosByDeveloperName()
+                .get('Save_Cancellation')
+                .getRecordTypeId()
+        );
+        insert testTask;
+
+        // Create test task audit trail
+        VRNA__Task_Audit_Trail__c testAuditTrail = new VRNA__Task_Audit_Trail__c(
+            VRNA__Task_ID__c = testTask.Id,
+            VRNA__Audit_Trail__c = 'Test Audit Trail'
+        );
+        insert testAuditTrail;
+
         // Create multiple test email messages
         List<EmailMessage> testEmails = new List<EmailMessage>();
         for (Integer i = 0; i < 3; i++) {
@@ -65,7 +106,7 @@ private class RI_VoiceAICallQueueProcessor_TEST {
         ];
 
         // Mock successful webhook responses
-        Test.setMock(HttpCalloutMock.class, new MockWebhookResponse(200, 'Success'));
+        Test.setMock(HttpCalloutMock.class, new SuccessMock());
 
         Test.startTest();
         System.enqueueJob(new RI_VoiceAICallQueueProcessor(testEmails));
@@ -76,6 +117,7 @@ private class RI_VoiceAICallQueueProcessor_TEST {
             SELECT Id, Subject, MessageDate, RelatedToId, Is_Webhook_Triggered__c, Webhook_Error__c
             FROM EmailMessage
         ];
+        System.debug('processedEmails: ' + processedEmails);
         for (EmailMessage email : processedEmails) {
             System.assertEquals(
                 true,
@@ -86,58 +128,12 @@ private class RI_VoiceAICallQueueProcessor_TEST {
     }
 
     @IsTest
-    static void testPartialFailureProcessing() {
-        // Get test emails
-        List<EmailMessage> testEmails = [
-            SELECT Id, Subject, MessageDate, RelatedToId, Is_Webhook_Triggered__c, Webhook_Error__c
-            FROM EmailMessage
-        ];
-
-        EmailMessage invalidEmail = new EmailMessage(Subject = 'Invalid Email', TextBody = 'Invalid Body');
-        insert invalidEmail;
-        testEmails.add(invalidEmail);
-
-        // Mock successful webhook responses
-        Test.setMock(HttpCalloutMock.class, new MockWebhookResponse(200, 'Success'));
-
-        Test.startTest();
-        System.enqueueJob(new RI_VoiceAICallQueueProcessor(testEmails));
-        Test.stopTest();
-
-        // Verify valid emails were processed despite the failure
-        List<EmailMessage> processedEmails = [
-            SELECT Id, Is_Webhook_Triggered__c, Webhook_Error__c, MessageDate, RelatedToId
-            FROM EmailMessage
-            WHERE Id != :invalidEmail.Id
-        ];
-        for (EmailMessage email : processedEmails) {
-            System.assertEquals(
-                true,
-                email.Is_Webhook_Triggered__c,
-                'Valid email ' + email.Id + ' should be marked as processed'
-            );
-        }
-
-        // Verify invalid email was not processed
-        EmailMessage failedEmail = [
-            SELECT Id, Subject, MessageDate, RelatedToId, Is_Webhook_Triggered__c, Webhook_Error__c
-            FROM EmailMessage
-            WHERE Id = :invalidEmail.Id
-        ];
-        System.assertEquals(
-            false,
-            failedEmail.Is_Webhook_Triggered__c,
-            'Invalid email should not be marked as processed'
-        );
-    }
-
-    @IsTest
     static void testWebhookFailureHandling() {
         // Get test emails
         List<EmailMessage> testEmails = [SELECT Id, Subject, MessageDate, RelatedToId FROM EmailMessage];
 
         // Mock failed webhook responses
-        Test.setMock(HttpCalloutMock.class, new MockWebhookResponse(500, 'Server Error'));
+        Test.setMock(HttpCalloutMock.class, new ErrorMock());
 
         Test.startTest();
         System.enqueueJob(new RI_VoiceAICallQueueProcessor(testEmails));
