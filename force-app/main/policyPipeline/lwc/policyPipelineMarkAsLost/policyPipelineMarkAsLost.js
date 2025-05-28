@@ -126,6 +126,20 @@ export default class PolicyPipelineMarkAsLost extends LightningElement {
                 policy.lostReason.trim() === '' ||
                 policy.detailedLostReason.trim() === ''
         );
-        return isRequiredFieldsEmpty || this.isNextXDateOrExpirationDateEmpty;
+
+        const hasInvalidNextXDate = this.policiesData.some((policy) => {
+            if (policy.nextXDate) {
+                const nextXDate = new Date(policy.nextXDate);
+                const minDateObj = new Date(this.minDate);
+                return nextXDate < minDateObj;
+            }
+            return false;
+        });
+
+        return (
+            isRequiredFieldsEmpty ||
+            this.isNextXDateOrExpirationDateEmpty ||
+            hasInvalidNextXDate
+        );
     }
 }

@@ -126,9 +126,14 @@ export default class PolicyPipelineCreateFollowUp extends LightningElement {
 
     get isSubmitButtonDisabled() {
         const requiredFields = ['followUpDate', 'followUpMode', 'priority'];
-        return requiredFields.some(
-            (field) =>
-                this.formData[field] === null || this.formData[field] === ''
+        const isFollowUpDateValid =
+            this.formData.followUpDate &&
+            this.formData.followUpDate >= this.minDate;
+        return (
+            requiredFields.some(
+                (field) =>
+                    this.formData[field] === null || this.formData[field] === ''
+            ) || !isFollowUpDateValid
         );
     }
 

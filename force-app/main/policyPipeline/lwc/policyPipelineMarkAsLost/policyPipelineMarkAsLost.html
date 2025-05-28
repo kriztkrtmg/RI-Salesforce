@@ -12,8 +12,8 @@
             <div class="header-content">
                 <h1 class="follow-up-title">X-Date Lost Policies</h1>
                 <h2 class="x-date-description">
-                    X-Dated opportunities will re-enter your pipeline as winbacks before the next
-                    term.
+                    X-Dated opportunities will re-enter your pipeline as
+                    winbacks before the next term.
                 </h2>
             </div>
         </div>
@@ -23,11 +23,17 @@
                 <label class="field-label">Opportunity:</label>
                 <label class="field-label required">Lost Reason:</label>
                 <label class="field-label">Next X-date:</label>
-                <label class="field-label required">Detailed Lost Reason:</label>
+                <label class="field-label required">
+                    Detailed Lost Reason:
+                </label>
             </div>
             <!-- Form data rows -->
             <div class="policy-forms-container">
-                <template for:each="{policiesData}" for:item="policyData" for:index="index">
+                <template
+                    for:each="{policiesData}"
+                    for:item="policyData"
+                    for:index="index"
+                >
                     <div key="{policyData.policyId}" class="policy-form-row">
                         <!-- Opportunity/Policy Name -->
                         <lightning-input
@@ -58,7 +64,9 @@
                                 min="{minDate}"
                             ></lightning-input>
                             <template if:false="{policyData.expirationDate}">
-                                <div class="validation-message">*(X date is required)</div>
+                                <div class="validation-message">
+                                    *(X date is required)
+                                </div>
                             </template>
                         </div>
 
