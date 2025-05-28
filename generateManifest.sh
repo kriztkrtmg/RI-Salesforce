@@ -85,6 +85,10 @@ log_error() {
     exit 1
 }
 
+log_warning() {
+    log_message "$YELLOW" "⚠️ - $1"
+}
+
 cleanup() {
     if [ -d "$TEMP_DIR" ]; then
         rm -rf "$TEMP_DIR"
@@ -238,7 +242,7 @@ copy_file_with_dependencies() {
     local target_file="$2"
     local target_dir="$(dirname "$target_file")"
     
-    # mkdir -p "$target_dir"
+    # log_info "Copying file: $source_file to $target_file"
     mkdir -p "$target_dir" || {
         log_error "Failed to create directory: $target_dir"
         return 1
@@ -246,39 +250,58 @@ copy_file_with_dependencies() {
     chmod -R 755 "$target_dir"
     
     if [ -f "$source_file" ]; then
-        cp "$source_file" "$target_file"
+        cp "$source_file" "$target_file" || {
+            log_error "Failed to copy file: $source_file to $target_file"
+            return 1
+        }
+        chmod 644 "$target_file" || {
+            log_error "Failed to set permissions for file: $target_file"
+            return 1
+        }
         
         local meta_extension=$(get_meta_extension "$source_file")        
         
         if [ -n "$meta_extension" ]; then
             local source_meta=$(get_meta_file_path "$source_file" "$meta_extension")
-            
-            if [ -f "$source_meta" ]; then
-                local target_meta
-                if [[ "$source_meta" =~ /aura/ || "$source_meta" =~ /lwc/ ]]; then
-                    target_meta="$TEMP_DIR/$source_meta"
-                else
-                    target_meta=$(get_meta_file_path "$target_file" "$meta_extension")
-                fi
-                
-                mkdir -p "$(dirname "$target_meta")" || {
-                    log_error "Failed to create directory: $(dirname "$target_meta")"
-                    return 1
-                }
-                chmod -R 755 "$(dirname "$target_meta")"
-                
-                cp "$source_file" "$target_file" || {
-                    log_error "Failed to copy file: $source_file to $target_file"
-                    return 1
-                }
-
-                chmod 644 "$target_file" || {
-                    log_error "Failed to set permissions for file: $target_file"
-                    return 1
-                }
+            local target_meta
+            if [[ "$source_meta" =~ /aura/ || "$source_meta" =~ /lwc/ ]]; then
+                target_meta="$TEMP_DIR/$source_meta"
             else
-                log_error "Required meta file missing: $source_meta"
+                target_meta=$(get_meta_file_path "$target_file" "$meta_extension")
+            fi
+            
+            mkdir -p "$(dirname "$target_meta")" || {
+                log_error "Failed to create directory: $(dirname "$target_meta")"
                 return 1
+            }
+            
+            # Only generate cls-meta.xml files, copy others if they exist
+            if [[ "$meta_extension" == ".cls-meta.xml" ]]; then
+                local meta_content="<?xml version=\"1.0\" encoding=\"UTF-8\"?>
+<ApexClass xmlns=\"http://soap.sforce.com/2006/04/metadata\">
+    <apiVersion>60.0</apiVersion>
+    <status>Active</status>
+</ApexClass>"
+                echo "$meta_content" > "$target_meta" || {
+                    log_error "Failed to create meta file: $target_meta"
+                    return 1
+                }
+                chmod 644 "$target_meta" || {
+                    log_error "Failed to set permissions for meta file: $target_meta"
+                    return 1
+                }
+            elif [ -f "$source_meta" ]; then
+                cp "$source_meta" "$target_meta" || {
+                    log_error "Failed to copy meta file: $source_meta to $target_meta"
+                    return 1
+                }
+                chmod 644 "$target_meta" || {
+                    log_error "Failed to set permissions for meta file: $target_meta"
+                    return 1
+                }
+                # log_info "Copied meta file: $source_meta to $target_meta"
+            else
+                log_warning "Meta file not found: $source_meta"
             fi
         fi
         
@@ -371,6 +394,7 @@ if [ ${#CHANGED_FILES_ARRAY[@]} -gt 0 ]; then
     copy_success_count=0
     copy_fail_count=0
     log_info "Copying changed files to temporary directory"
+
     for file in "${CHANGED_FILES_ARRAY[@]}"; do
         if copy_file_with_dependencies "$file" "$TEMP_DIR/$file"; then
             ((copy_success_count++))
