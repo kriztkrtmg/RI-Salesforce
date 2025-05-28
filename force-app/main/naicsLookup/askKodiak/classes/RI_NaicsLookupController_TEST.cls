@@ -182,10 +182,12 @@ private class RI_NaicsLookupController_TEST {
         request.naicsCode = '101011';
         request.naicsDescription = 'Test Description';
         request.sicCode = '1011';
-
-        Test.startTest();
-        RI_NaicsLookupController.updateAccountNaics(request);
-        Test.stopTest();
+        User testUser = getTestUser();
+        System.runAs(testUser) {
+            Test.startTest();
+            RI_NaicsLookupController.updateAccountNaics(request);
+            Test.stopTest();
+        }
 
         // Verify the new NAICS code was created
         Business_NAICS_Code__c newCode = [

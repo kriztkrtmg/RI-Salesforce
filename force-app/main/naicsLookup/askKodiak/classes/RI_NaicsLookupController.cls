@@ -41,11 +41,19 @@ public with sharing class RI_NaicsLookupController {
             Account acc = getAccount(request.accountId);
             Business_NAICS_Code__c naicsCode = getOrCreateNaicsCode(request);
             updateAccountWithNaics(acc, naicsCode.Id, request);
+            if(request == null ||
+                request.accountId == null ||
+                String.isBlank(request.naicsCode)) {
+                    throw new AuraHandledException('Missing required NAICS update parameters');
+            }
         } catch (AuraHandledException ex) {
-            Logger.debug('Error in updateAccountNaics: for accountId: ' 
-                + request.accountId + ' and naicsCode: ' + request.naicsCode + ' ' + ex.getMessage());
-            throw ex;
-        } finally {
+           Logger.debug('Error in updateAccountNaics: for accountId: ' 
+                 + request.accountId + ' and naicsCode: ' + request.naicsCode + ' ' + ex.getMessage());
+           throw ex;
+        } catch (Exception ex) {
+            Logger.error('Unexpected error in updateAccountNaics', ex);
+            throw new AuraHandledException('Unexpected error while updating NAICS');
+         } finally {
             Logger.saveLog();
         }
     }
@@ -139,7 +147,9 @@ public with sharing class RI_NaicsLookupController {
             if (!Schema.sObjectType.RI_AskKodiak_Creds__c.isAccessible()) {
                 throw new AuraHandledException('Insufficient access to AskKodiak credentials');
             }
-            List<RI_AskKodiak_Creds__c> credsList = [SELECT API_Key__c, API_Secret__c FROM RI_AskKodiak_Creds__c LIMIT 1];
+            List<RI_AskKodiak_Creds__c> credsList =
+                [SELECT API_Key__c, API_Secret__c FROM RI_AskKodiak_Creds__c
+                 WITH SECURITY_ENFORCED LIMIT 1];
             if (!credsList.isEmpty()) {
                 RI_AskKodiak_Creds__c creds = credsList[0];
                 if (String.isNotBlank(creds.API_Key__c) && String.isNotBlank(creds.API_Secret__c)) {
