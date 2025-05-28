@@ -80,7 +80,7 @@
             "options": {
                 "htmlWhitespaceSensitivity": "ignore",
                 "parser": "xml",
-                "printWidth": 120,
+                "printWidth": 150,
                 "xmlWhitespaceSensitivity": "ignore"
             }
         },
