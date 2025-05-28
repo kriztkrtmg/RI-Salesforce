@@ -303,7 +303,11 @@ if [ "$DEPLOY_ALL" = "true" ]; then
     all_files=$(find "$FORCE_APP_PATH" -type f)
     file_count=$(echo "$all_files" | grep -c .)
     log_info "Total files included in manifest: $file_count"
-    log_success "Manifest for all files generated"
+    if [ -f "$MANIFEST_FILE" ]; then
+        log_success "Manifest for all files generated"
+    else
+        log_error "Manifest file was not created!"
+    fi
     exit 0
 fi
 
@@ -345,10 +349,11 @@ if [ ${#CHANGED_FILES_ARRAY[@]} -gt 0 ]; then
     
     # Create temporary directory for changed files
     mkdir -p "$TEMP_DIR"
+    chmod -R 700 "$TEMP_DIR"
     
     copy_success_count=0
     copy_fail_count=0
-    
+    log_info "Copying changed files to temporary directory"
     for file in "${CHANGED_FILES_ARRAY[@]}"; do
         if copy_file_with_dependencies "$file" "$TEMP_DIR/$file"; then
             ((copy_success_count++))
@@ -356,7 +361,8 @@ if [ ${#CHANGED_FILES_ARRAY[@]} -gt 0 ]; then
             ((copy_fail_count++))
         fi
     done
-
+    log_info "Copied $copy_success_count files to temporary directory"
+    
     if [ $copy_fail_count -gt 0 ]; then
         log_error "Failed to copy $copy_fail_count files."
         exit 1
@@ -369,7 +375,11 @@ if [ ${#CHANGED_FILES_ARRAY[@]} -gt 0 ]; then
     # Check if the generated manifest includes ApexClass or ApexTrigger
     if xmllint --xpath "//*[local-name()='types']/*[local-name()='name' and (text()='ApexClass' or text()='ApexTrigger')]" "$MANIFEST_FILE" 2>/dev/null | grep -q .; then
         if add_all_apex_to_manifest; then
-            log_success "Manifest for changed files with all ApexClasses/Triggers generated."
+            if [ -f "$MANIFEST_FILE" ]; then
+                log_success "Manifest for changed files with all ApexClasses/Triggers generated."
+            else
+                log_error "Manifest file was not created!"
+            fi            
         else
             log_error "Failed to add ApexClass/Trigger to manifest."
             exit 1
