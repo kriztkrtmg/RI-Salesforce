@@ -22,15 +22,13 @@ public without sharing class RI_RNQ_Controller {
 			// Extract carrier codes
 			List<String> carrierCodes = extractCarrierCodes(carriers);
 
-			
 			// Get carrier attributes
-			RI_RNQ_CarrierAttributeDto dto = new RI_RNQ_CarrierAttributeDto();
-			dto.stateCode = stateCode;
-			dto.policyType = policyType;
-			dto.policyDepartment = policyDepartment;
-			dto.carrierCodes = carrierCodes;
-			dto.raterAvailable = true;
-			List<Carrier_Attribute__c> carrierAttributes = getCarrierAttribute(dto);
+			List<Carrier_Attribute__c> carrierAttributes = getCarrierAttributesForCodes(
+				carrierCodes, 
+				quotingState,
+				policyType,
+				policyDepartment
+			);
 
 
 			// Get final filtered carriers
@@ -50,6 +48,24 @@ public without sharing class RI_RNQ_Controller {
 		}finally{
 			Logger.saveLog();
 		}
+	}
+
+	/**
+	 * Gets carrier attributes for the given parameters
+	 */
+	private static List<Carrier_Attribute__c> getCarrierAttributesForCodes(
+		List<String> carrierCodes, 
+		String stateCode,
+		String policyType, 
+		String policyDepartment
+	) {
+		RI_RNQ_CarrierAttributeDto dto = new RI_RNQ_CarrierAttributeDto();
+		dto.stateCode = stateCode;
+		dto.policyType = policyType;
+		dto.policyDepartment = policyDepartment;
+		dto.carrierCodes = carrierCodes;
+		dto.raterAvailable = true;
+		return getCarrierAttribute(dto);
 	}
 
 	/**
