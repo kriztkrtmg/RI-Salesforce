@@ -1,6 +1,15 @@
 @SuppressWarnings('PMD.VariableNamingConventions')
 @isTest
+/**
+ * @class RI_AgentSyncBatchScheduler_TEST
+ * @description Test class for RI_AgentSyncBatchScheduler
+ * @author Binod Mishra
+ * @created 2024
+ */
 public class RI_AgentSyncBatchScheduler_TEST {
+	/**
+	 * @description Setup test data
+	 */
 	@testSetup
 	static void setupTestData() {
 		List<Account> accounts = new List<Account>();
@@ -28,6 +37,10 @@ public class RI_AgentSyncBatchScheduler_TEST {
 		insert settings2;
 	}
 
+	/**
+	 * @description Tests the batch execution with callout
+	 * @see RI_AgentSyncBatchScheduler
+	 */
 	@isTest
 	static void testBatchExecutionWithCallout() {
 		Test.setMock(HttpCalloutMock.class, new MockHttpResponseGenerator());
@@ -47,7 +60,15 @@ public class RI_AgentSyncBatchScheduler_TEST {
 		System.assertEquals(5, accountCount, 'The batch should have processed 5 accounts.');
 	}
 
+	/**
+	 * @description Mock HTTP response generator
+	 */
 	private class MockHttpResponseGenerator implements HttpCalloutMock {
+		/**
+		 * @description Mock HTTP response generator
+		 * @param req HttpRequest
+		 * @return HttpResponse
+		 */
 		public HTTPResponse respond(HTTPRequest req) {
 			HttpResponse res = new HttpResponse();
 			res.setHeader('Content-Type', 'application/json');
