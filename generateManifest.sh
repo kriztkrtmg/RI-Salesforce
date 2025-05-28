@@ -242,7 +242,7 @@ copy_file_with_dependencies() {
     local target_file="$2"
     local target_dir="$(dirname "$target_file")"
     
-    # log_info "Copying file: $source_file to $target_file"
+    # mkdir -p "$target_dir"
     mkdir -p "$target_dir" || {
         log_error "Failed to create directory: $target_dir"
         return 1
@@ -263,15 +263,32 @@ copy_file_with_dependencies() {
         
         if [ -n "$meta_extension" ]; then
             local source_meta=$(get_meta_file_path "$source_file" "$meta_extension")
-            local target_meta
-            if [[ "$source_meta" =~ /aura/ || "$source_meta" =~ /lwc/ ]]; then
-                target_meta="$TEMP_DIR/$source_meta"
-            else
-                target_meta=$(get_meta_file_path "$target_file" "$meta_extension")
-            fi
             
-            mkdir -p "$(dirname "$target_meta")" || {
-                log_error "Failed to create directory: $(dirname "$target_meta")"
+            if [ -f "$source_meta" ]; then
+                local target_meta
+                if [[ "$source_meta" =~ /aura/ || "$source_meta" =~ /lwc/ ]]; then
+                    target_meta="$TEMP_DIR/$source_meta"
+                else
+                    target_meta=$(get_meta_file_path "$target_file" "$meta_extension")
+                fi
+                
+                mkdir -p "$(dirname "$target_meta")" || {
+                    log_error "Failed to create directory: $(dirname "$target_meta")"
+                    return 1
+                }
+                chmod -R 755 "$(dirname "$target_meta")"
+                
+                cp "$source_file" "$target_file" || {
+                    log_error "Failed to copy file: $source_file to $target_file"
+                    return 1
+                }
+
+                chmod 644 "$target_file" || {
+                    log_error "Failed to set permissions for file: $target_file"
+                    return 1
+                }
+            else
+                log_error "Required meta file missing: $source_meta"
                 return 1
             }
             
