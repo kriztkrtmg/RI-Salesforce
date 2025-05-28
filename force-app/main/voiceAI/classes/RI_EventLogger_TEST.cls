@@ -47,7 +47,12 @@ private class RI_EventLogger_TEST {
     static void testLogWebhookResultSuccess() {
         // Given
         VRNA__Policy__c testPolicy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
-        EmailMessage testEmail = [SELECT Id, RelatedToId, Subject FROM EmailMessage WHERE RelatedToId = :testPolicy.Id];
+        EmailMessage testEmail = [
+            SELECT Id, RelatedToId
+            FROM EmailMessage
+            WHERE RelatedToId = :testPolicy.Id
+            LIMIT 1
+        ];
 
         RI_VoiceAIResponseWrapper response = new RI_VoiceAIResponseWrapper();
         response.success = true;
@@ -62,37 +67,31 @@ private class RI_EventLogger_TEST {
 
         // Then
         List<Event> events = [
-            SELECT
-                Id,
-                WhatId,
-                Subject,
-                Description,
-                Call_Success__c,
-                Call_SID__c,
-                Conversation_ID__c,
-                Triggered_By_Email__c
+            SELECT WhatId, Subject, Description, Call_Success__c, Call_SID__c, Conversation_ID__c, Triggered_By_Email__c
             FROM Event
             WHERE WhatId = :testPolicy.Id
         ];
 
-        System.debug('events: ' + events);
-
         System.assertEquals(1, events.size(), 'Should have created one event');
+
         Event createdEvent = events[0];
-        System.assertEquals(testPolicy.Id, createdEvent.WhatId, 'WhatId should match');
-        System.assertEquals('Voice AI Webhook Call', createdEvent.Subject, 'Subject should match');
+        System.assertEquals('Voice AI Webhook Call', createdEvent.Subject, 'Event subject should match');
         System.assertEquals(
             'Webhook response: ' + response.message,
             createdEvent.Description,
-            'Description should match'
+            'Event description should match'
         );
-        System.assertEquals(true, createdEvent.Call_Success__c, 'Call success should match');
-        System.assertEquals(response.callSid, createdEvent.Call_SID__c, 'Call SID should match');
-        System.assertEquals(response.conversation_id, createdEvent.Conversation_ID__c, 'Conversation ID should match');
+        System.assertEquals(response.success, createdEvent.Call_Success__c, 'Event call success should match');
+        System.assertEquals(response.callSid, createdEvent.Call_SID__c, 'Event call SID should match');
+        System.assertEquals(
+            response.conversation_id,
+            createdEvent.Conversation_ID__c,
+            'Event conversation ID should match'
+        );
         System.assertEquals(
             System.URL.getOrgDomainUrl().toExternalForm() + '/' + testEmail.Id,
             createdEvent.Triggered_By_Email__c,
-            'Triggered by email should match'
+            'Event triggered by email should match'
         );
     }
 
@@ -103,9 +102,12 @@ private class RI_EventLogger_TEST {
     static void testLogWebhookResultNullResponse() {
         // Given
         VRNA__Policy__c testPolicy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
-        System.debug('testPolicy: ' + testPolicy.Id);
-        EmailMessage testEmail = [SELECT Id, RelatedToId FROM EmailMessage WHERE RelatedToId = :testPolicy.Id];
-        System.debug('testEmail: ' + testEmail.Id);
+        EmailMessage testEmail = [
+            SELECT Id, RelatedToId
+            FROM EmailMessage
+            WHERE RelatedToId = :testPolicy.Id
+            LIMIT 1
+        ];
 
         // When
         Test.startTest();
@@ -113,33 +115,37 @@ private class RI_EventLogger_TEST {
         Test.stopTest();
 
         // Then
-        List<Event> events = [
-            SELECT Id
-            FROM Event
-            WHERE WhatId = :testPolicy.Id
-        ];
-
-        System.debug('events: ' + events);
-
+        List<Event> events = [SELECT Id FROM Event WHERE WhatId = :testPolicy.Id];
         System.assertEquals(0, events.size(), 'No event should be created for null response');
     }
 
+    /**
+     * @description Test method to verify behavior when email is null and exception is thrown
+     */
     @IsTest
     static void testEventLoggerException() {
+        // Given
         RI_VoiceAIResponseWrapper response = new RI_VoiceAIResponseWrapper();
         response.success = true;
         response.message = 'Test success message';
         response.callSid = 'CA123456789';
         response.conversation_id = 'conv-001';
 
+        // When
         Test.startTest();
+        Boolean exceptionThrown = false;
         try {
             RI_EventLogger.logWebhookResult(null, response);
         } catch (RI_EventLogger.EventLoggerException e) {
+            exceptionThrown = true;
             System.assert(
                 e.getMessage().contains('Error logging webhook response'),
                 'Expected error message in exception'
             );
         }
+        Test.stopTest();
+
+        // Then
+        System.assertEquals(true, exceptionThrown, 'Expected exception to be thrown for null email');
     }
 }

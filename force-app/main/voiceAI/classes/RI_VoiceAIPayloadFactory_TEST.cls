@@ -50,7 +50,7 @@ private class RI_VoiceAIPayloadFactory_TEST {
                 Payment_Type__c,
                 Pay_Mode__c,
                 VRNA__Account__r.Name,
-                VRNA__Account__r.Phone,
+                VRNA__Account__r.Normalized_Phone_Number__c,
                 VRNA__Account__r.VRNA__Email__c,
                 VRNA__Cancellation_Date__c,
                 VRNA__Cancellation_Reason__c,
@@ -84,7 +84,7 @@ private class RI_VoiceAIPayloadFactory_TEST {
         System.assertEquals('Manual', payload.pay_mode, 'Pay mode should match');
         System.assertEquals('HIG Insurance', payload.branch_name, 'Branch name should match');
         System.assertEquals('Test Account', payload.insured_name, 'Insured name should match');
-        System.assertEquals('9596979899', payload.insured_phone_number, 'Insured phone should match');
+        System.assertEquals('+19596979899', payload.insured_phone_number, 'Insured phone should match');
         System.assertEquals('some.test.account@example.com', payload.insured_email_id, 'Insured email should match');
         System.assertEquals(
             String.valueOf(Date.today().addDays(30)),

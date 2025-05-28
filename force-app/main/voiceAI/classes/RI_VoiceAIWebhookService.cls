@@ -1,17 +1,18 @@
 /**
  * @class RI_VoiceAIWebhookService
  * @description
- * This service class orchestrates the complete process of sending a Voice AI webhook call
- * triggered by specific cancellation-related emails.
+ * This service class orchestrates the end-to-end process of sending a Voice AI webhook
+ * triggered by cancellation-related emails in Salesforce.
+ *
+ * It is typically invoked by a Queueable job that processes batches of `EmailMessage` records.
  *
  * The service performs the following steps:
- * 1. Retrieves the related policy record.
- * 2. Builds the webhook payload.
- * 3. Sends the payload to the external Voice AI service.
- * 4. Logs the response to the Event object.
- * 5. Marks the EmailMessage as processed.
- *
- * Designed to be invoked by a Queueable job that processes batches of EmailMessages.
+ * 1. Retrieves the related policy (`VRNA__Policy__c`) based on the `EmailMessage.RelatedToId`.
+ * 2. Fetches related metadata such as `Task` and `VRNA__Task_Audit_Trail__c`.
+ * 3. Builds the webhook payload using `RI_VoiceAIPayloadFactory`.
+ * 4. Sends the payload to the external Voice AI service via `RI_VoiceAIAdapter`.
+ * 5. Logs the webhook response in a custom `RI_Event__c` object using `RI_EventLogger`.
+ * 6. Updates the `EmailMessage` record to indicate processing status or capture any errors.
  *
  * @author Ranjan
  */
@@ -20,7 +21,8 @@ public with sharing class RI_VoiceAIWebhookService {
     /**
      * @class TaskInfoWrapper
      * @description
-     * Simple data structure to hold task-related metadata (currently placeholder).
+     * Wrapper class to hold task-related metadata such as cancellation comments or notices.
+     * Currently serves as a placeholder with potential for future enrichment.
      */
     public class TaskInfoWrapper {
         public String notice;
@@ -30,34 +32,31 @@ public with sharing class RI_VoiceAIWebhookService {
     /**
      * @method processCallWebhook
      * @description
-     * Processes a single `EmailMessage` by extracting the related policy, constructing
-     * the payload, sending the webhook, and logging the result.
+     * Entry point to process a single `EmailMessage`. It retrieves the related policy,
+     * enriches it with optional task data, constructs the payload, and triggers
+     * an asynchronous webhook call.
      *
-     * @param email The email record triggering the webhook process.
-     * @throws VoiceAIWebhookException If the policy is missing or any other step fails.
+     * @param email The `EmailMessage` record initiating the webhook process.
+     * @throws VoiceAIWebhookException If the related policy is missing or any failure occurs.
      *
      * @example
      * RI_VoiceAIWebhookService.processCallWebhook(emailMessage);
      */
     public static void processCallWebhook(EmailMessage email) {
+        VRNA__Policy__c policy = getRelatedPolicy(email.RelatedToId);
+        if (policy == null) {
+            throw new VoiceAIWebhookException('No related Policy found for email: ' + email.Id);
+        }
+
+        TaskInfoWrapper taskInfoWrapper = getRelatedTaskInfo(policy.Id);
+
+        RI_VoiceAIPayloadFactory.VoiceAIPayload payload = RI_VoiceAIPayloadFactory.buildPayload(
+            email,
+            policy,
+            taskInfoWrapper
+        );
+
         try {
-            // Get the related Policy record
-            VRNA__Policy__c policy = getRelatedPolicy(email.RelatedToId);
-
-            if (policy == null) {
-                throw new VoiceAIWebhookException('No related Policy found for email: ' + email.Id);
-            }
-
-            TaskInfoWrapper taskInfoWrapper = getRelatedTaskInfo(policy.Id);
-
-            // Build the webhook payload
-            RI_VoiceAIPayloadFactory.VoiceAIPayload payload = RI_VoiceAIPayloadFactory.buildPayload(
-                email,
-                policy,
-                taskInfoWrapper
-            );
-
-            // Process the webhook asynchronously
             processWebhookAsync(email.Id, JSON.serialize(payload));
         } catch (Exception e) {
             System.debug(LoggingLevel.ERROR, 'Error processing webhook for email ' + email.Id + ': ' + e.getMessage());
@@ -68,31 +67,28 @@ public with sharing class RI_VoiceAIWebhookService {
     /**
      * @method processWebhookAsync
      * @description
-     * Asynchronously processes the webhook callout and updates the email record.
+     * Asynchronous method to send the webhook request and update the email with result logs.
+     * Handles callout via `RI_VoiceAIAdapter` and response logging via `RI_EventLogger`.
      *
-     * @param emailId The ID of the email being processed
-     * @param payloadJson The serialized webhook payload
+     * @param emailId The Id of the `EmailMessage` record being processed.
+     * @param payloadJson The serialized JSON payload to be sent to the Voice AI service.
      */
     @Future(callout=true)
     private static void processWebhookAsync(Id emailId, String payloadJson) {
         try {
-            // Deserialize the payload
             RI_VoiceAIPayloadFactory.VoiceAIPayload payload = (RI_VoiceAIPayloadFactory.VoiceAIPayload) JSON.deserialize(
                 payloadJson,
                 RI_VoiceAIPayloadFactory.VoiceAIPayload.class
             );
 
-            // Send the webhook
             RI_VoiceAIResponseWrapper response = RI_VoiceAIAdapter.sendWebhook(payload);
 
-            // Get the email record
             EmailMessage email = [
                 SELECT Id, Subject, MessageDate, RelatedToId, Is_Webhook_Triggered__c, Webhook_Error__c
                 FROM EmailMessage
                 WHERE Id = :emailId
             ];
 
-            // Log the result
             RI_EventLogger.logWebhookResult(email, response);
 
             // Mark the email as processed
@@ -107,7 +103,7 @@ public with sharing class RI_VoiceAIWebhookService {
             // Instead, log it and update the email with error status
             try {
                 EmailMessage email = [
-                    SELECT Id, Is_Webhook_Triggered__c, Webhook_Error__c, MessageDate, RelatedToId
+                    SELECT Id, Subject, MessageDate, RelatedToId, Is_Webhook_Triggered__c, Webhook_Error__c
                     FROM EmailMessage
                     WHERE Id = :emailId
                 ];
@@ -126,10 +122,11 @@ public with sharing class RI_VoiceAIWebhookService {
     /**
      * @method getRelatedPolicy
      * @description
-     * Queries and returns the policy related to the provided policy ID.
+     * Queries the related `VRNA__Policy__c` record using the given Id.
+     * Includes key fields such as policy number, account info, and agency details.
      *
-     * @param policyId The ID of the VRNA__Policy__c record.
-     * @return VRNA__Policy__c The corresponding policy, or null if not found.
+     * @param policyId The Id of the policy record to fetch.
+     * @return VRNA__Policy__c The policy record or `null` if not found.
      */
     private static VRNA__Policy__c getRelatedPolicy(Id policyId) {
         List<VRNA__Policy__c> policies = [
@@ -143,7 +140,7 @@ public with sharing class RI_VoiceAIWebhookService {
                 Payment_Type__c,
                 Pay_Mode__c,
                 VRNA__Account__r.Name,
-                VRNA__Account__r.Phone,
+                VRNA__Account__r.Normalized_Phone_Number__c,
                 VRNA__Account__r.VRNA__Email__c,
                 VRNA__Cancellation_Date__c,
                 VRNA__Cancellation_Reason__c,
@@ -154,24 +151,24 @@ public with sharing class RI_VoiceAIWebhookService {
             WHERE Id = :policyId
             LIMIT 1
         ];
-
         return policies.isEmpty() ? null : policies[0];
     }
 
     /**
      * @method getRelatedTaskInfo
      * @description
-     * Returns task-related metadata. Placeholder for future enrichment.
+     * Returns metadata related to a recent cancellation task linked to the given policy.
+     * Fetches cancellation audit comments if available.
      *
-     * @param policyId The ID of the policy to retrieve task-related info for.
-     * @return TaskInfoWrapper Task metadata (currently returns empty).
+     * @param policyId The Id of the policy to search for task info.
+     * @return TaskInfoWrapper Metadata wrapper with optional `notice` and `comments`.
      */
     private static TaskInfoWrapper getRelatedTaskInfo(Id policyId) {
         TaskInfoWrapper taskInfoWrapper = new TaskInfoWrapper();
 
         Task task = getRelatedCancellationTask(policyId);
         if (task != null) {
-            taskInfoWrapper.notice = null; // TODO: Get the notice document from the task in the next iteration
+            taskInfoWrapper.notice = null; // TODO: Implement logic to extract notice document
             VRNA__Task_Audit_Trail__c taskAuditTrail = getRelatedTaskAuditTrail(task.Id);
             if (taskAuditTrail != null) {
                 taskInfoWrapper.comments = taskAuditTrail.VRNA__Audit_Trail__c;
@@ -184,10 +181,10 @@ public with sharing class RI_VoiceAIWebhookService {
     /**
      * @method getRelatedCancellationTask
      * @description
-     * Returns the most recent cancellation task related to the provided policy ID.
+     * Retrieves the most recent `Task` related to cancellation using RecordType `Save_Cancellation`.
      *
-     * @param policyId The ID of the policy to retrieve the cancellation task for.
-     * @return Task The most recent cancellation task, or null if not found.
+     * @param policyId The policy Id linked to the task.
+     * @return Task The most recent related cancellation task or `null` if not found.
      */
     private static Task getRelatedCancellationTask(Id policyId) {
         List<Task> tasks = [
@@ -203,10 +200,10 @@ public with sharing class RI_VoiceAIWebhookService {
     /**
      * @method getRelatedTaskAuditTrail
      * @description
-     * Returns the most recent task audit trail related to the provided task ID.
+     * Retrieves the latest `VRNA__Task_Audit_Trail__c` entry for a given task.
      *
-     * @param taskId The ID of the task to retrieve the audit trail for.
-     * @return VRNA__Task_Audit_Trail__c The most recent task audit trail, or null if not found.
+     * @param taskId The task Id whose audit trail is to be retrieved.
+     * @return VRNA__Task_Audit_Trail__c The related audit trail or `null` if not found.
      */
     private static VRNA__Task_Audit_Trail__c getRelatedTaskAuditTrail(Id taskId) {
         List<VRNA__Task_Audit_Trail__c> taskAuditTrails = [
@@ -222,7 +219,8 @@ public with sharing class RI_VoiceAIWebhookService {
     /**
      * @class VoiceAIWebhookException
      * @description
-     * Custom exception to wrap webhook-specific errors.
+     * Custom exception class for Voice AI webhook processing errors.
+     * Used to explicitly signal failure scenarios like missing policy records.
      */
     public class VoiceAIWebhookException extends Exception {
     }

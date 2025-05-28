@@ -1,14 +1,17 @@
 /**
  * @class RI_VoiceAIPayloadFactory
  * @description
- * Factory class for constructing `VoiceAIPayload` objects used for sending data to the Voice AI system.
- * This class encapsulates the logic required to extract and transform relevant fields from the Policy,
- * EmailMessage, and associated task context into a well-structured payload object.
+ * Factory class responsible for constructing `VoiceAIPayload` objects that encapsulate
+ * policy, email, and task-related metadata used by the Voice AI system.
+ *
+ * This class provides a structured mapping of various Salesforce records—such as
+ * `EmailMessage`, `VRNA__Policy__c`, and task context (wrapped in `TaskInfoWrapper`)—into
+ * a single payload structure consumable by external webhook endpoints.
  *
  * @notes
- * - The `VoiceAIPayload` inner class defines the structure expected by the external webhook.
- * - The `buildPayload()` method maps fields from EmailMessage, Policy, and task info into the payload.
- * - Suppresses PMD rules for field naming and parameter list size for clarity and purpose-fit design.
+ * - Contains an inner class `VoiceAIPayload`, which acts as a DTO for the webhook.
+ * - Provides a public static method `buildPayload()` for aggregating fields from multiple sources.
+ * - Internal helper methods (`mapEmailFields`, `mapPolicyFields`, `mapTaskFields`) ensure separation of concerns.
  *
  * @author Ranjan
  */
@@ -17,8 +20,9 @@ public class RI_VoiceAIPayloadFactory {
     /**
      * @class VoiceAIPayload
      * @description
-     * A simple data container representing the structure of the payload expected by the Voice AI webhook.
-     * Contains policy, contact, branch, and communication metadata.
+     * A plain data transfer object (DTO) representing the JSON structure expected by
+     * the Voice AI webhook. Fields are derived from Salesforce objects such as
+     * `VRNA__Policy__c`, `EmailMessage`, and task metadata.
      */
     public class VoiceAIPayload {
         public String policy_number;
@@ -46,17 +50,17 @@ public class RI_VoiceAIPayloadFactory {
     /**
      * @method buildPayload
      * @description
-     * Builds a `VoiceAIPayload` object by mapping fields from `EmailMessage`, `VRNA__Policy__c`,
-     * and `TaskInfoWrapper` into a format suitable for webhook transmission.
+     * Factory method that aggregates information from a given `EmailMessage`, `VRNA__Policy__c`,
+     * and `TaskInfoWrapper` to create a well-structured `VoiceAIPayload`.
      *
-     * @param email The `EmailMessage` record that triggered the webhook call.
-     * @param policy The associated `VRNA__Policy__c` record containing insurance and customer info.
-     * @param taskInfoWrapper An instance of `TaskInfoWrapper` holding task-related metadata such as notice and comments.
+     * @param email The `EmailMessage` object associated with the voice AI interaction.
+     * @param policy The `VRNA__Policy__c` record that holds policyholder and policy details.
+     * @param taskInfoWrapper A wrapper around task data containing cancellation notice and comments.
      *
-     * @return VoiceAIPayload A fully constructed payload object ready to be serialized and sent to the external system.
+     * @return VoiceAIPayload A fully populated payload object suitable for serialization and transmission.
      *
      * @example
-     * RI_VoiceAIPayloadFactory.VoiceAIPayload payload = RI_VoiceAIPayloadFactory.buildPayload(email, policy, taskInfo);
+     * RI_VoiceAIPayloadFactory.VoiceAIPayload payload = RI_VoiceAIPayloadFactory.buildPayload(email, policy, taskInfoWrapper);
      */
     public static VoiceAIPayload buildPayload(
         EmailMessage email,
@@ -83,10 +87,12 @@ public class RI_VoiceAIPayloadFactory {
     /**
      * @method mapEmailFields
      * @description
-     * Maps the email fields to the payload.
+     * Internal helper method to extract and populate email-specific metadata into the payload.
      *
-     * @param payload The `VoiceAIPayload` object to fill.
-     * @param email The `EmailMessage` record to fill the fields from.
+     * @param payload The `VoiceAIPayload` instance being built.
+     * @param email The `EmailMessage` source of email metadata.
+     *
+     * @return VoiceAIPayload The same instance with updated email fields.
      */
     private static VoiceAIPayload mapEmailFields(VoiceAIPayload payload, EmailMessage email) {
         payload.email_sent = 'Y';
@@ -98,10 +104,14 @@ public class RI_VoiceAIPayloadFactory {
     /**
      * @method mapPolicyFields
      * @description
-     * Maps the policy fields to the payload.
+     * Internal helper method to extract and populate policy-specific data into the payload.
      *
-     * @param payload The `VoiceAIPayload` object to fill.
-     * @param policy The `VRNA__Policy__c` record to fill the fields from.
+     * Includes insured, carrier, billing, and branch-level metadata.
+     *
+     * @param payload The `VoiceAIPayload` instance being built.
+     * @param policy The `VRNA__Policy__c` source of policy metadata.
+     *
+     * @return VoiceAIPayload The same instance with updated policy fields.
      */
     @SuppressWarnings('PMD.CognitiveComplexity')
     private static VoiceAIPayload mapPolicyFields(VoiceAIPayload payload, VRNA__Policy__c policy) {
@@ -118,7 +128,9 @@ public class RI_VoiceAIPayloadFactory {
         payload.branch_phone_number = policy.Agency_Phones__c != null ? policy.Agency_Phones__c : '';
         payload.branch_business_hours = policy.Agency_Timings__c != null ? policy.Agency_Timings__c : '';
         payload.insured_name = policy.VRNA__Account__r.Name != null ? policy.VRNA__Account__r.Name : '';
-        payload.insured_phone_number = policy.VRNA__Account__r.Phone != null ? policy.VRNA__Account__r.Phone : '';
+        payload.insured_phone_number = policy.VRNA__Account__r.Normalized_Phone_Number__c != null
+            ? '+1' + policy.VRNA__Account__r.Normalized_Phone_Number__c
+            : '';
         payload.insured_email_id = policy.VRNA__Account__r.VRNA__Email__c != null
             ? policy.VRNA__Account__r.VRNA__Email__c
             : '';
@@ -134,10 +146,12 @@ public class RI_VoiceAIPayloadFactory {
     /**
      * @method mapTaskFields
      * @description
-     * Maps the task fields to the payload.
+     * Internal helper method to populate task-related details such as cancellation notice and agent comments.
      *
-     * @param payload The `VoiceAIPayload` object to fill.
-     * @param taskInfoWrapper The `TaskInfoWrapper` record to fill the fields from.
+     * @param payload The `VoiceAIPayload` instance being built.
+     * @param taskInfoWrapper The wrapper holding task-specific fields.
+     *
+     * @return VoiceAIPayload The same instance with updated task fields.
      */
     private static VoiceAIPayload mapTaskFields(
         VoiceAIPayload payload,

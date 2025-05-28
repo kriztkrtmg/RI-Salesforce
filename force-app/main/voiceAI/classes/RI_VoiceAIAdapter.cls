@@ -1,33 +1,39 @@
 /**
  * @class RI_VoiceAIAdapter
  * @description
- * This class is responsible for sending webhook POST requests to the Voice AI system using a Named Credential.
- * It prepares the request with the appropriate payload, headers, and endpoint configuration and processes the response.
- * The response is parsed into an instance of `RI_VoiceAIResponseWrapper`.
+ * Responsible for sending POST requests to the Voice AI system via a Named Credential.
+ * This adapter prepares and sends the request payload, processes the HTTP response,
+ * and returns the deserialized result as a `RI_VoiceAIResponseWrapper` object.
  *
- * @notes
- * - Uses a Named Credential to securely manage authentication (`N8N_Webhook`).
- * - The endpoint is a relative path appended to the Named Credential URL.
- * - Throws a custom exception `VoiceAIException` on failure.
+ * @usage
+ * - Uses the Named Credential `N8N_Webhook` to manage authentication and endpoint base URL securely.
+ * - Appends a relative path to the Named Credential to form the complete endpoint URL.
+ * - Throws a `VoiceAIException` if the request fails or encounters an error.
  *
+ * @see RI_VoiceAIPayloadFactory.VoiceAIPayload
+ * @see RI_VoiceAIResponseWrapper
  * @author Ranjan
  */
 public class RI_VoiceAIAdapter {
-    // Named Credential that handles endpoint and authentication
+    /** @name NAMED_CREDENTIAL
+     *  @description Named Credential used for authentication and endpoint management.
+     */
     private static final String NAMED_CREDENTIAL = 'N8N_Webhook';
 
-    // Relative path to the webhook endpoint
+    /** @name ENDPOINT_PATH
+     *  @description Relative path appended to the Named Credential URL for the webhook endpoint.
+     */
     private static final String ENDPOINT_PATH = '/webhook/ea21ef3c-789f-4c83-905f-a50798a148f4';
 
     /**
      * @method sendWebhook
      * @description
-     * Sends a webhook call to the Voice AI system with the provided payload and processes the response.
-     * It serializes the payload into JSON format and handles any HTTP errors via a custom exception.
+     * Sends a POST request to the Voice AI webhook endpoint with the specified payload.
+     * Handles serialization of the request body and deserialization of the response.
      *
-     * @param payload An instance of `VoiceAIPayload` containing the data to be sent to the Voice AI webhook.
-     * @return RI_VoiceAIResponseWrapper The parsed response from the Voice AI system.
-     * @throws VoiceAIException If the request fails due to an HTTP error or system exception.
+     * @param payload The data payload to be sent, created using `RI_VoiceAIPayloadFactory.VoiceAIPayload`.
+     * @return RI_VoiceAIResponseWrapper Parsed result returned by the Voice AI system.
+     * @throws VoiceAIException If payload is null, or if an HTTP error or system exception occurs.
      *
      * @example
      * RI_VoiceAIPayloadFactory.VoiceAIPayload payload = new RI_VoiceAIPayloadFactory.VoiceAIPayload();
@@ -63,7 +69,7 @@ public class RI_VoiceAIAdapter {
     /**
      * @class VoiceAIException
      * @description
-     * Custom exception class used to represent errors during the webhook call to Voice AI.
+     * Custom exception used to signal errors during webhook communication with the Voice AI service.
      */
     public class VoiceAIException extends Exception {
     }

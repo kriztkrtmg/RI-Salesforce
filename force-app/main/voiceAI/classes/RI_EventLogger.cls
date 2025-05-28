@@ -1,12 +1,14 @@
 /**
  * @class RI_EventLogger
  * @description
- * This class is responsible for logging the results of Voice AI webhook responses into Salesforce as `Event` records.
- * It ensures that relevant response information from the webhook is captured and stored for traceability and auditing purposes.
+ * Handles the creation of `Event` records in Salesforce to log the outcomes of Voice AI webhook callbacks.
+ *
+ * This logger captures key metadata from the webhook response such as the call status, SID, conversation ID,
+ * and links the log to the originating `EmailMessage` and related record. It serves as an audit trail for webhook transactions.
  *
  * @notes
- * - This class uses the `with sharing` keyword to enforce the sharing rules of the current user context.
- * - Suppresses PMD's ApexCRUDViolation warning. Ensure FLS and CRUD checks are enforced as required by your org's policies.
+ * - Declared with `with sharing` to honor the current user's sharing rules.
+ * - PMD ApexCRUDViolation is suppressed; ensure proper CRUD and FLS validations in production environments.
  *
  * @author
  * Ranjan
@@ -16,11 +18,11 @@ public with sharing class RI_EventLogger {
     /**
      * @method logWebhookResult
      * @description
-     * Logs the result of a Voice AI webhook call as a Salesforce `Event` record.
-     * This includes metadata like success status, message details, and associated email message.
+     * Creates and inserts a new `Event` record containing metadata from a Voice AI webhook response.
+     * Links the event to the related record of the originating `EmailMessage` and provides a full trace of webhook activity.
      *
-     * @param email The EmailMessage object that triggered the webhook.
-     * @param response The RI_VoiceAIResponseWrapper object containing the webhook response details.
+     * @param email The `EmailMessage` that initiated the webhook. Used to associate the `Event` with the related record.
+     * @param response The `RI_VoiceAIResponseWrapper` containing webhook result details such as status, message, call SID, and conversation ID.
      *
      * @example
      * EmailMessage msg = [SELECT Id, RelatedToId FROM EmailMessage WHERE Id = :someId LIMIT 1];
@@ -55,6 +57,11 @@ public with sharing class RI_EventLogger {
         }
     }
 
+    /**
+     * @class EventLoggerException
+     * @description
+     * Custom exception for errors occurring during the webhook logging process.
+     */
     public class EventLoggerException extends Exception {
     }
 }
