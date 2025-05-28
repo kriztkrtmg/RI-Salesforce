@@ -1,5 +1,5 @@
-import { LightningElement, api, wire, track} from 'lwc';
-import followUpIconResource from "@salesforce/resourceUrl/RI_Follow_Up";
+import { LightningElement, api, wire, track } from 'lwc';
+import followUpIconResource from '@salesforce/resourceUrl/RI_Follow_Up';
 import getPicklistLabels from '@salesforce/apex/RI_Utils.getPicklistLabels';
 
 export default class PolicyPipelineMarkAsLost extends LightningElement {
@@ -10,24 +10,29 @@ export default class PolicyPipelineMarkAsLost extends LightningElement {
 
     connectedCallback() {
         if (this.selectedPolicies) {
-            this.policiesData = this.selectedPolicies.map(policy => ({
+            this.policiesData = this.selectedPolicies.map((policy) => ({
                 policyId: policy.Id,
                 displayName: policy.Name,
                 expirationDate: policy.VRNA__Expiration_Date__c,
-                lostReason: '', 
+                lostReason: '',
                 nextXDate: null,
                 detailedLostReason: '',
             }));
         }
     }
 
-    @wire(getPicklistLabels, { sObjectName: 'VRNA__Policy__c', fieldApiNames: ['Lost_Reason__c'] })
+    @wire(getPicklistLabels, {
+        sObjectName: 'VRNA__Policy__c',
+        fieldApiNames: ['Lost_Reason__c'],
+    })
     wiredPicklistValues({ data, error }) {
         if (data) {
-                this.lostReasonOptions = Object.entries(data.Lost_Reason__c).map(([label, value]) => ({
+            this.lostReasonOptions = Object.entries(data.Lost_Reason__c).map(
+                ([label, value]) => ({
                     label: label,
-                    value: value
-                }));
+                    value: value,
+                })
+            );
         }
         if (error) {
             this.lostReasonOptions = [];
@@ -38,8 +43,10 @@ export default class PolicyPipelineMarkAsLost extends LightningElement {
     handleLostReasonChange(event) {
         const policyId = event.target.dataset.policyId;
         const selectedValue = event.detail.value;
-        
-        const policyIndex = this.policiesData.findIndex(p => p.policyId === policyId);
+
+        const policyIndex = this.policiesData.findIndex(
+            (p) => p.policyId === policyId
+        );
         if (policyIndex !== -1) {
             this.policiesData[policyIndex].lostReason = selectedValue;
             this.policiesData = [...this.policiesData];
@@ -50,7 +57,9 @@ export default class PolicyPipelineMarkAsLost extends LightningElement {
         const policyId = event.target.dataset.policyId;
         const selectedDate = event.target.value;
 
-        const policyIndex = this.policiesData.findIndex(p => p.policyId === policyId);
+        const policyIndex = this.policiesData.findIndex(
+            (p) => p.policyId === policyId
+        );
         if (policyIndex !== -1) {
             this.policiesData[policyIndex].nextXDate = selectedDate;
             this.policiesData = [...this.policiesData];
@@ -60,8 +69,10 @@ export default class PolicyPipelineMarkAsLost extends LightningElement {
     handleDetailedReasonChange(event) {
         const policyId = event.target.dataset.policyId;
         const detailedReason = event.target.value;
-        
-        const policyIndex = this.policiesData.findIndex(p => p.policyId === policyId);
+
+        const policyIndex = this.policiesData.findIndex(
+            (p) => p.policyId === policyId
+        );
         if (policyIndex !== -1) {
             this.policiesData[policyIndex].detailedLostReason = detailedReason;
             this.policiesData = [...this.policiesData];
@@ -69,18 +80,21 @@ export default class PolicyPipelineMarkAsLost extends LightningElement {
     }
     handleMarkAsLost() {
         try {
-            const lostPoliciesData = this.policiesData.map(policy => ({
+            const lostPoliciesData = this.policiesData.map((policy) => ({
                 policyId: policy.policyId,
                 lostReason: policy.lostReason,
                 nextXDate: policy.nextXDate,
                 detailedLostReason: policy.detailedLostReason,
-                howCouldThisPolicyHaveBeenSaved: policy.howCouldThisPolicyHaveBeenSaved
+                howCouldThisPolicyHaveBeenSaved:
+                    policy.howCouldThisPolicyHaveBeenSaved,
             }));
-            this.dispatchEvent(new CustomEvent('markaslost', {
-                detail: {
-                    lostPoliciesData: lostPoliciesData
-                }
-            }));
+            this.dispatchEvent(
+                new CustomEvent('markaslost', {
+                    detail: {
+                        lostPoliciesData: lostPoliciesData,
+                    },
+                })
+            );
             this.closeModal();
         } catch (error) {
             console.error('Error marking policies as lost:', error);
@@ -91,20 +105,27 @@ export default class PolicyPipelineMarkAsLost extends LightningElement {
         this.dispatchEvent(new CustomEvent('closemodal'));
     }
 
+    get minDate() {
+        const today = new Date();
+        const year = today.getFullYear();
+        const month = String(today.getMonth() + 1).padStart(2, '0');
+        const day = String(today.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
     get isNextXDateOrExpirationDateEmpty() {
-        return this.policiesData.some(policy => 
-            !policy.expirationDate && !policy.nextXDate
+        return this.policiesData.some(
+            (policy) => !policy.expirationDate && !policy.nextXDate
         );
     }
 
     get isButtonDisabled() {
-        const isRequiredFieldsEmpty = this.policiesData.some(policy => 
-            !policy.lostReason || 
-            !policy.detailedLostReason || 
-            policy.lostReason.trim() === '' || 
-            policy.detailedLostReason.trim() === ''
+        const isRequiredFieldsEmpty = this.policiesData.some(
+            (policy) =>
+                !policy.lostReason ||
+                !policy.detailedLostReason ||
+                policy.lostReason.trim() === '' ||
+                policy.detailedLostReason.trim() === ''
         );
         return isRequiredFieldsEmpty || this.isNextXDateOrExpirationDateEmpty;
     }
-
 }

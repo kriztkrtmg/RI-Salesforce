@@ -2,89 +2,88 @@
    @description       : Mark as lost component for policy pipeline
    @author            : Sankalpa KC
    @group             : Policy Pipeline
-   @last modified on  : 05-27-2025
+   @last modified on  : 05-28-2025
    @last modified by  : Sankalpa KC
    -->
-   <template>
-      <div class="follow-up-container">
-         <!-- Header with icon -->
-         <div class="follow-up-header">
+<template>
+    <div class="follow-up-container">
+        <!-- Header with icon -->
+        <div class="follow-up-header">
             <div class="header-content">
-               <h1 class="follow-up-title">X-Date Lost Policies</h1>
-               <h2 class="x-date-description">X-Dated opportunities will re-enter your pipeline as winbacks before the next term.</h2>
+                <h1 class="follow-up-title">X-Date Lost Policies</h1>
+                <h2 class="x-date-description">
+                    X-Dated opportunities will re-enter your pipeline as winbacks before the next
+                    term.
+                </h2>
             </div>
-         </div>
-         <div class="mark-as-lost-content">
+        </div>
+        <div class="mark-as-lost-content">
             <!-- Table Headers -->
             <div class="table-headers">
-               <label class="field-label">Opportunity:</label>
-               <label class="field-label required">Lost Reason:</label>
-               <label class="field-label">Next X-date:</label>
-               <label class="field-label required">Detailed Lost Reason:</label>
+                <label class="field-label">Opportunity:</label>
+                <label class="field-label required">Lost Reason:</label>
+                <label class="field-label">Next X-date:</label>
+                <label class="field-label required">Detailed Lost Reason:</label>
             </div>
             <!-- Form data rows -->
             <div class="policy-forms-container">
-               <template for:each={policiesData} for:item="policyData" for:index="index">
-                  <div key={policyData.policyId} class="policy-form-row">
-
-                     <!-- Opportunity/Policy Name -->
-                     <lightning-input
-                        type="text"
-                        value={policyData.displayName}
-                        read-only
-                        class="opportunity-label"
-                        >
-                     </lightning-input>
-
-                     <!-- Lost Reason Picklist -->
-                     <lightning-combobox
-                        placeholder="--None--"
-                        name="lostReason"
-                        options={lostReasonOptions}
-                        value={policyData.lostReason}
-                        data-policy-id={policyData.policyId}
-                        onchange={handleLostReasonChange}
-                        >
-                     </lightning-combobox>
-
-                     <!-- Next X-Date Picker -->
-                     <div class="policy-xdate-container">
+                <template for:each="{policiesData}" for:item="policyData" for:index="index">
+                    <div key="{policyData.policyId}" class="policy-form-row">
+                        <!-- Opportunity/Policy Name -->
                         <lightning-input
-                        type="date"
-                        name="nextXDate"
-                        value={policyData.nextXDate}
-                        data-policy-id={policyData.policyId}
-                        onchange={handleNextDateChange}>
-                     </lightning-input>
-                        <template if:false={policyData.expirationDate}>
-                           <div class="validation-message"> *(X date is required)</div>
-                        </template>
-                     </div>
+                            type="text"
+                            value="{policyData.displayName}"
+                            read-only
+                            class="opportunity-label"
+                        ></lightning-input>
 
-                     <!-- Detailed Lost Reason Textarea -->
-                     <textarea
-                        name="detailedLostReason"
-                        data-policy-id={policyData.policyId}
-                        onchange={handleDetailedReasonChange}
-                        class="detailed-lost-reason-textarea"
-                        rows="3"
+                        <!-- Lost Reason Picklist -->
+                        <lightning-combobox
+                            placeholder="--None--"
+                            name="lostReason"
+                            options="{lostReasonOptions}"
+                            value="{policyData.lostReason}"
+                            data-policy-id="{policyData.policyId}"
+                            onchange="{handleLostReasonChange}"
+                        ></lightning-combobox>
 
-                     >{policyData.detailedLostReason}</textarea>
+                        <!-- Next X-Date Picker -->
+                        <div class="policy-xdate-container">
+                            <lightning-input
+                                type="date"
+                                name="nextXDate"
+                                value="{policyData.nextXDate}"
+                                data-policy-id="{policyData.policyId}"
+                                onchange="{handleNextDateChange}"
+                                min="{minDate}"
+                            ></lightning-input>
+                            <template if:false="{policyData.expirationDate}">
+                                <div class="validation-message">*(X date is required)</div>
+                            </template>
+                        </div>
 
-                  </div>
-               </template>
+                        <!-- Detailed Lost Reason Textarea -->
+                        <textarea
+                            name="detailedLostReason"
+                            data-policy-id="{policyData.policyId}"
+                            onchange="{handleDetailedReasonChange}"
+                            class="detailed-lost-reason-textarea"
+                            rows="3"
+                        >
+{policyData.detailedLostReason}</textarea
+                        >
+                    </div>
+                </template>
             </div>
             <!-- Action Buttons -->
             <div class="button-container">
-               
-               <lightning-button 
-                  label="Set X-Date" 
-                  variant="brand"
-                  onclick={handleMarkAsLost}
-                  disabled={isButtonDisabled}
-                  >
-               </lightning-button>
+                <lightning-button
+                    label="Set X-Date"
+                    variant="brand"
+                    onclick="{handleMarkAsLost}"
+                    disabled="{isButtonDisabled}"
+                ></lightning-button>
             </div>
-         </div>
-      </div>
-   </template>
+        </div>
+    </div>
+</template>
