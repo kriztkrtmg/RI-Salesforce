@@ -28,34 +28,39 @@
                 <div class="slds-modal__content slds-var-p-around_large" id="modal-content-id-4">
                     
                     <template if:true={showConfirmation}>
+                        <div style="text-align: center;padding-bottom: 4px;">
+                            <h1 style="font-weight: bold;font-size: 16px; padding-bottom: 3px;">Date And Address Confirmation</h1>
+                            <div style="color: gray;font-size: 15px">
+                                Please confirm the effective date & address you would like to use for this quote.
+                            </div>
+                        </div>
                         <c-quote-confirmation-container
-                        record-id={recordId}
+                        record-id={_recordId}
                         line-of-business={lineOfBusiness}
                         effective-date={effectiveDate}
+                        quote-request-id={quoteRequestId}
                         onconfirmationcomplete={handleConfirmationComplete}
                         ></c-quote-confirmation-container>
                     </template>
                     
                     <template if:true={showCarriers}>
                         <c-quoting-carriers 
-                        policy-id={recordId}
+                        policy-id={_recordId}
                         access-from-policy-page=true
                         quote-request-id={quoteRequestId}>
                         </c-quoting-carriers>
                     </template>
-                
-
-                    <!-- <c-quote-wizard 
+                    
+                    <template if:true={showQuoteWizard}>
+                        <c-quote-wizard 
                         class="quoteWizard" 
-                        record-id={recordId}
-                        line-of-business={lineOfBusiness}
+                        record-id={_recordId} 
                         quote-request-id={quoteRequestId}
-                        effective-date={effectiveDate}
-                        onresettool={handleResetTool}
-                        onfinishtool={closeQuotingToolModal}
-                    >
-                    </c-quote-wizard> -->
-
+                        line-of-business={lineOfBusiness}
+                        effective-date={effectiveDate}>
+                        </c-quote-wizard>
+                    </template>
+                    
                 </div>
 
                 <!-- Modal Footer -->
@@ -72,24 +77,68 @@
         <div class="slds-backdrop slds-backdrop_open"></div>
     </template>
     
-    <!-- <template if:true={showQuoteHistory}>
+    <template if:true={showQuoteHistory}>
+        <div class="quote-history-container">
+            <div class="quote-history-header">
+                <span><strong>Quote History</strong></span>
+                <lightning-button-icon
+                    icon-name="utility:refresh"
+                    alternative-text="Refresh"
+                    title="Refresh"
+                    onclick={refreshQuoteRequests}>
+                </lightning-button-icon>
+            </div>
+            <div>
+                <template if:true={loading}>
+                        <c-renegade-loading></c-renegade-loading>
+                </template>
+                
+                <template if:true={listOfQuoteRequest}>
+                    <lightning-datatable 
+                        data={listOfQuoteRequest} 
+                        columns={quoteHistoryCols} 
+                        key-field="qrId" 
+                        onrowaction={handleRowAction}
+                        hide-checkbox-column="true"
+                        wrap-text-max-lines=4
+                        >
+                    </lightning-datatable>
+                </template>
+            </div>
+        </div>
+    </template>
 
-    <lightning-layout-item padding="around-small" size="12">
-            <template if:true={loading}>
-                <c-renegade-loading></c-renegade-loading>
-            </template>
-            <template if:false={loading}>
-                <lightning-datatable 
-                    data={listOfQuoteRequest} 
-                    columns={quoteHistoryCols} 
-                    key-field="qrId" 
-                    onrowaction={handleRowAction}
-                    onheaderaction={handleHeaderAction}
-                    hide-checkbox-column="true"
-                    wrap-text-max-lines=4>
-                </lightning-datatable>
-            </template>
-        </lightning-layout-item>
-    </template> -->
+
+    <template if:true={showQuoteResults}>
+        <section
+			role="dialog"
+			tabindex="-1"
+			aria-modal="true"
+			aria-labelledby="modal-heading-01"
+			class="slds-modal slds-fade-in-open slds-modal_medium"
+		>
+			<div class="slds-modal__container">
+				<div class="slds-modal__header">
+                    <lightning-button-icon
+                        class="slds-modal__close"
+                        title="Close"
+                        icon-name="utility:close"
+                        icon-class="slds-button_icon-inverse"
+                        onclick={handleModalClose}>
+                    </lightning-button-icon>
+					<h1 class="slds-modal__title slds-hyphenate" tabindex="-1">Quote Results</h1>
+				</div>
+				<div class="slds-modal__content slds-p-around_medium slds-grid ">
+                    <c-quote-presentation-table 
+                        quote-request-id={selectedRowId}
+                        fetch-results={showQuoteResults}
+                        display-only="true">
+                    </c-quote-presentation-table>
+				</div>
+				<div class="slds-modal__footer hidden"></div>
+			</div>
+		</section>
+		<div class="slds-backdrop slds-backdrop_open" role="presentation"></div>
+    </template>
 
 </template>

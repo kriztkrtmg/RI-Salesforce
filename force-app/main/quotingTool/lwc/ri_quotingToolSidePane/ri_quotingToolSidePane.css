@@ -7,3 +7,21 @@
     justify-content: space-between;
     border: 2px solid darkblue;
   }
+
+.quote-history-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px;
+    border-bottom: 1px solid #d8dde6;
+    background: #fff;
+    font-size: 15px;
+}
+
+.quote-history-container {
+    border: 1px solid #d8dde6;
+    border-radius: 0.25rem;
+    background: #fff;
+    margin-bottom: 1rem;
+    padding: 0;
+}
