@@ -23,7 +23,7 @@ public with sharing class RI_EventLogger {
      * @param response The RI_VoiceAIResponseWrapper object containing the webhook response details.
      *
      * @example
-     * EmailMessage msg = [SELECT Id, ParentId FROM EmailMessage WHERE Id = :someId LIMIT 1];
+     * EmailMessage msg = [SELECT Id, RelatedToId FROM EmailMessage WHERE Id = :someId LIMIT 1];
      * RI_VoiceAIResponseWrapper response = new RI_VoiceAIResponseWrapper();
      * response.success = true;
      * response.message = 'Webhook success';

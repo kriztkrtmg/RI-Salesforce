@@ -45,7 +45,8 @@ private class RI_VoiceAIWebhookService_TEST {
             Subject = 'Test Email',
             TextBody = 'Test Body',
             Is_Webhook_Triggered__c = false,
-            MessageDate = System.today()
+            MessageDate = System.today(),
+            Webhook_Error__c = null
         );
         insert testEmail;
 
@@ -70,7 +71,11 @@ private class RI_VoiceAIWebhookService_TEST {
     @IsTest
     static void testSuccessfulWebhookProcessing() {
         // Get test data
-        EmailMessage testEmail = [SELECT Id, Subject, MessageDate, RelatedToId FROM EmailMessage LIMIT 1];
+        EmailMessage testEmail = [
+            SELECT Id, Subject, MessageDate, RelatedToId, Is_Webhook_Triggered__c, Webhook_Error__c
+            FROM EmailMessage
+            LIMIT 1
+        ];
 
         // Mock the webhook response
         Test.setMock(HttpCalloutMock.class, new MockWebhookResponse(200, 'Success'));
@@ -80,8 +85,13 @@ private class RI_VoiceAIWebhookService_TEST {
         Test.stopTest();
 
         // Verify results
-        EmailMessage updatedEmail = [SELECT Id, Is_Webhook_Triggered__c FROM EmailMessage WHERE Id = :testEmail.Id];
+        EmailMessage updatedEmail = [
+            SELECT Id, Subject, MessageDate, RelatedToId, Is_Webhook_Triggered__c, Webhook_Error__c
+            FROM EmailMessage
+            WHERE Id = :testEmail.Id
+        ];
         System.assertEquals(true, updatedEmail.Is_Webhook_Triggered__c, 'Email should be marked as processed');
+        System.assertEquals(null, updatedEmail.Webhook_Error__c, 'No error should be recorded');
     }
 
     @IsTest
@@ -110,29 +120,34 @@ private class RI_VoiceAIWebhookService_TEST {
     @IsTest
     static void testWebhookFailure() {
         // Get test data
-        EmailMessage testEmail = [SELECT Id, RelatedToId FROM EmailMessage LIMIT 1];
+        EmailMessage testEmail = [
+            SELECT Id, Subject, MessageDate, RelatedToId, Is_Webhook_Triggered__c, Webhook_Error__c
+            FROM EmailMessage
+            LIMIT 1
+        ];
 
         // Mock failed webhook response
         Test.setMock(HttpCalloutMock.class, new MockWebhookResponse(500, 'Server Error'));
 
         Test.startTest();
-        try {
-            RI_VoiceAIWebhookService.processCallWebhook(testEmail);
-            System.assert(false, 'Should have thrown an exception');
-        } catch (RI_VoiceAIWebhookService.VoiceAIWebhookException e) {
-            System.assert(
-                e.getMessage().contains('Error processing webhook'),
-                'Exception message should indicate webhook failure'
-            );
-        }
+        RI_VoiceAIWebhookService.processCallWebhook(testEmail);
         Test.stopTest();
 
-        // Verify email is not marked as processed
-        EmailMessage updatedEmail = [SELECT Id, Is_Webhook_Triggered__c FROM EmailMessage WHERE Id = :testEmail.Id];
+        // Verify email is marked as not processed and error is recorded
+        EmailMessage updatedEmail = [
+            SELECT Id, Is_Webhook_Triggered__c, Webhook_Error__c, MessageDate, RelatedToId
+            FROM EmailMessage
+            WHERE Id = :testEmail.Id
+        ];
         System.assertEquals(
             false,
             updatedEmail.Is_Webhook_Triggered__c,
             'Email should not be marked as processed after failure'
+        );
+        System.assertNotEquals(null, updatedEmail.Webhook_Error__c, 'Error message should be recorded');
+        System.assert(
+            updatedEmail.Webhook_Error__c.contains('Server Error'),
+            'Error message should contain server error details'
         );
     }
 

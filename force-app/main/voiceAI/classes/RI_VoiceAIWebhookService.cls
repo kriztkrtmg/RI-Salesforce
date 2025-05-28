@@ -57,8 +57,40 @@ public with sharing class RI_VoiceAIWebhookService {
                 taskInfoWrapper
             );
 
+            // Process the webhook asynchronously
+            processWebhookAsync(email.Id, JSON.serialize(payload));
+        } catch (Exception e) {
+            System.debug(LoggingLevel.ERROR, 'Error processing webhook for email ' + email.Id + ': ' + e.getMessage());
+            throw new VoiceAIWebhookException('Error processing webhook: ' + e.getMessage());
+        }
+    }
+
+    /**
+     * @method processWebhookAsync
+     * @description
+     * Asynchronously processes the webhook callout and updates the email record.
+     *
+     * @param emailId The ID of the email being processed
+     * @param payloadJson The serialized webhook payload
+     */
+    @Future(callout=true)
+    private static void processWebhookAsync(Id emailId, String payloadJson) {
+        try {
+            // Deserialize the payload
+            RI_VoiceAIPayloadFactory.VoiceAIPayload payload = (RI_VoiceAIPayloadFactory.VoiceAIPayload) JSON.deserialize(
+                payloadJson,
+                RI_VoiceAIPayloadFactory.VoiceAIPayload.class
+            );
+
             // Send the webhook
             RI_VoiceAIResponseWrapper response = RI_VoiceAIAdapter.sendWebhook(payload);
+
+            // Get the email record
+            EmailMessage email = [
+                SELECT Id, Subject, MessageDate, RelatedToId, Is_Webhook_Triggered__c, Webhook_Error__c
+                FROM EmailMessage
+                WHERE Id = :emailId
+            ];
 
             // Log the result
             RI_EventLogger.logWebhookResult(email, response);
@@ -67,8 +99,27 @@ public with sharing class RI_VoiceAIWebhookService {
             email.Is_Webhook_Triggered__c = true;
             update email;
         } catch (Exception e) {
-            System.debug(LoggingLevel.ERROR, 'Error processing webhook for email ' + email.Id + ': ' + e.getMessage());
-            throw new VoiceAIWebhookException('Error processing webhook: ' + e.getMessage());
+            System.debug(
+                LoggingLevel.ERROR,
+                'Error in async webhook processing for email ' + emailId + ': ' + e.getMessage()
+            );
+            // Don't throw the exception as it would be lost in the async context
+            // Instead, log it and update the email with error status
+            try {
+                EmailMessage email = [
+                    SELECT Id, Is_Webhook_Triggered__c, Webhook_Error__c, MessageDate, RelatedToId
+                    FROM EmailMessage
+                    WHERE Id = :emailId
+                ];
+                email.Is_Webhook_Triggered__c = false;
+                email.Webhook_Error__c = e.getMessage();
+                update email;
+            } catch (Exception updateError) {
+                System.debug(
+                    LoggingLevel.ERROR,
+                    'Error updating email status for ' + emailId + ': ' + updateError.getMessage()
+                );
+            }
         }
     }
 

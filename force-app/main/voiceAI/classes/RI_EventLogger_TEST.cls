@@ -47,9 +47,7 @@ private class RI_EventLogger_TEST {
     static void testLogWebhookResultSuccess() {
         // Given
         VRNA__Policy__c testPolicy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
-        System.debug('testPolicy: ' + testPolicy.Id);
-        EmailMessage testEmail = [SELECT Id, RelatedToId FROM EmailMessage WHERE RelatedToId = :testPolicy.Id];
-        System.debug('testEmail: ' + testEmail.Id);
+        EmailMessage testEmail = [SELECT Id, RelatedToId, Subject FROM EmailMessage WHERE RelatedToId = :testPolicy.Id];
 
         RI_VoiceAIResponseWrapper response = new RI_VoiceAIResponseWrapper();
         response.success = true;

@@ -35,13 +35,30 @@ public with sharing class RI_VoiceAICallScheduler implements Schedulable {
     public void execute(SchedulableContext sc) {
         // Query for unprocessed cancellation emails
         List<EmailMessage> emailsToProcess = [
-            SELECT Id, Subject, MessageDate, RelatedToId
+            SELECT Id, Subject, MessageDate, RelatedToId, Webhook_Error__c, Is_Webhook_Triggered__c
             FROM EmailMessage
             WHERE
-                EmailTemplate.DeveloperName IN ('Cancellation_Notice', 'Final_Cancellation_Notice')
+                EmailTemplate.DeveloperName IN (
+                    'Non_pay_Pending_Cancellation_Followup_A',
+                    'Restore_Policy_Cancellation',
+                    'Insured_Request_Cancellation_Notice',
+                    'Underwriting_Cancellation_Notice',
+                    'IR_Cancellation_Notice_Follow_Up',
+                    'UW_Cancellation_Notice_Follow_Up',
+                    'NonPayment_Cancellation_Notice',
+                    'NonPayment_Cancellation_Notice_Followup',
+                    'Other_Or_Blank_Cancellation_Notice_A',
+                    'Insured_Request_Cancellation_Notice_A',
+                    'NonPayment_Cancellation_Notice_A',
+                    'Underwriting_Cancellation_Notice_A',
+                    'BlankOther_Cancellation_Notice_Follow_Up',
+                    'Non_Payment_Mortgagee_1_Day_Prior',
+                    'Non_Payment_Mortgagee_5_Days_Prior',
+                    'Non_Payment_Mortgagee_Follow_Up'
+                )
                 AND Is_Webhook_Triggered__c = FALSE
                 AND RelatedTo.Type = 'VRNA__Policy__c'
-                AND MessageDate >= :System.Today()
+                AND MessageDate >= :System.Today().addDays(-1)
             LIMIT :BATCH_SIZE
         ];
 

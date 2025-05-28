@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
     <applicationVisibilities>
         <application>My_Agency</application>
@@ -3418,6 +3418,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>EmailMessage.Is_Webhook_Triggered__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>EmailMessage.Webhook_Error__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
