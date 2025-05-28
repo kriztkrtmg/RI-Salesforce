@@ -90,10 +90,7 @@ log_warning() {
 }
 
 cleanup() {
-    if [ -d "$TEMP_DIR" ]; then
-        rm -rf "$TEMP_DIR"
-        log_info "Cleaned up temporary directory"
-    fi
+    # Don't remove temp directory as it's needed for artifacts
     if [ -f "$MANIFEST_FILE".tmp ]; then
         rm "$MANIFEST_FILE".tmp
     fi
@@ -172,21 +169,49 @@ copy_file_to_temp() {
     local target_file="$2"
     local target_dir="$(dirname "$target_file")"
     
-    mkdir -p "$target_dir" || {
+    log_info "Attempting to copy: $source_file to $target_file"
+    
+    # Debug: Print current directory and permissions
+    log_info "Current directory: $(pwd)"
+    log_info "Source file exists: $([ -f "$source_file" ] && echo "yes" || echo "no")"
+    log_info "Source file permissions: $(ls -l "$source_file" 2>/dev/null || echo "Cannot read source file")"
+    
+    # Create target directory with verbose output
+    log_info "Creating directory: $target_dir"
+    if ! mkdir -p "$target_dir"; then
         log_error "Failed to create directory: $target_dir"
         return 1
-    }
-    chmod -R 755 "$target_dir"
+    fi
+    
+    # Set directory permissions with verbose output
+    log_info "Setting directory permissions: $target_dir"
+    if ! chmod -R 755 "$target_dir"; then
+        log_error "Failed to set permissions for directory: $target_dir"
+        return 1
+    fi
     
     if [ -f "$source_file" ]; then
-        cp "$source_file" "$target_file" || {
+        # Copy file with verbose output
+        log_info "Copying file..."
+        if ! cp -v "$source_file" "$target_file"; then
             log_error "Failed to copy file: $source_file to $target_file"
             return 1
-        }
-        chmod 644 "$target_file" || {
+        fi
+        
+        # Set file permissions with verbose output
+        log_info "Setting file permissions..."
+        if ! chmod 644 "$target_file"; then
             log_error "Failed to set permissions for file: $target_file"
             return 1
-        }
+        fi
+        
+        # Verify the copy
+        if [ ! -f "$target_file" ]; then
+            log_error "Target file not found after copy: $target_file"
+            return 1
+        fi
+        
+        log_info "Successfully copied and set permissions for: $target_file"
         return 0
     else
         log_error "Source file does not exist: $source_file"
@@ -197,6 +222,15 @@ copy_file_to_temp() {
 # ============================
 # MAIN SCRIPT EXECUTION
 # ============================
+
+# Add debug information about environment
+log_info "Script started"
+log_info "Current user: $(whoami)"
+log_info "Current directory: $(pwd)"
+log_info "Directory contents: $(ls -la)"
+log_info "FORCE_APP_PATH: $FORCE_APP_PATH"
+log_info "TEMP_DIR: $TEMP_DIR"
+log_info "MANIFEST_DIR: $MANIFEST_DIR"
 
 # Only skip for develop, qa, or uat branches if the corresponding variable is true
 if [[ "$BITBUCKET_BRANCH" == "develop" && "$DEPLOY_ALL_FILES_DEV" == "true" ]]; then
@@ -254,7 +288,6 @@ else
     SOURCE_REF="origin/$SOURCE_BRANCH"
 fi
 
-
 # Get list of changed files - use while loop to handle filenames with spaces
 CHANGED_FILES_ARRAY=()
 while IFS= read -r -d '' file; do
@@ -264,29 +297,44 @@ while IFS= read -r -d '' file; do
 done < <(git diff --name-only -z "$SOURCE_REF"..."$DEST_BRANCH" -- "$FORCE_APP_PATH")
 
 if [ ${#CHANGED_FILES_ARRAY[@]} -gt 0 ]; then
-
     # Print tree and count for changed files
     print_tree "${CHANGED_FILES_ARRAY[@]}"
     file_count=${#CHANGED_FILES_ARRAY[@]}
     log_info "Total files in original delta: $file_count"
     
     # Create temporary directory for changed files
-    mkdir -p "$TEMP_DIR"
+    log_info "Creating temporary directory: $TEMP_DIR"
+    if ! mkdir -p "$TEMP_DIR"; then
+        log_error "Failed to create temporary directory"
+        exit 1
+    fi
+    
+    log_info "Setting temporary directory permissions"
+    if ! chmod -R 755 "$TEMP_DIR"; then
+        log_error "Failed to set temporary directory permissions"
+        exit 1
+    fi
     
     copy_success_count=0
     copy_fail_count=0
-    log_info "Copying changed files to temporary directory"
-
+    log_info "Starting to copy changed files to temporary directory"
     for file in "${CHANGED_FILES_ARRAY[@]}"; do
+        log_info "Processing file: $file"
         if copy_file_to_temp "$file" "$TEMP_DIR/$file"; then
             ((copy_success_count++))
+            log_info "Successfully copied file: $file"
         else
             ((copy_fail_count++))
             log_error "Failed to copy file: $file"
             exit 1
         fi
     done
-    log_info "Copied $copy_success_count files to temporary directory"
+    
+    log_info "Copy operation complete. Success: $copy_success_count, Failed: $copy_fail_count"
+    
+    # Verify temp directory contents
+    log_info "Contents of temporary directory:"
+    find "$TEMP_DIR" -type f -exec ls -l {} \;
     
     if [ $copy_fail_count -gt 0 ]; then
         log_error "Failed to copy $copy_fail_count files."
@@ -295,7 +343,10 @@ if [ ${#CHANGED_FILES_ARRAY[@]} -gt 0 ]; then
     
     # Generate manifest from changed files
     log_info "Generating manifest for changed files"
-    sf project generate manifest --source-dir "$TEMP_DIR" --output-dir "$MANIFEST_DIR" --name changed-components > /dev/null
+    if ! sf project generate manifest --source-dir "$TEMP_DIR" --output-dir "$MANIFEST_DIR" --name changed-components > /dev/null; then
+        log_error "Failed to generate manifest"
+        exit 1
+    fi
 
     # Check if the generated manifest includes ApexClass or ApexTrigger
     if xmllint --xpath "//*[local-name()='types']/*[local-name()='name' and (text()='ApexClass' or text()='ApexTrigger')]" "$MANIFEST_FILE" 2>/dev/null | grep -q .; then
@@ -313,6 +364,8 @@ if [ ${#CHANGED_FILES_ARRAY[@]} -gt 0 ]; then
         log_success "No ApexClasses or ApexTriggers found in changed files. Manifest for only the changed files generated."
     fi
     
+    # Note: Temp directory is preserved for artifacts
+    log_info "Temporary directory preserved at $TEMP_DIR for pipeline artifacts"
 else
     log_success "No files changed in $FORCE_APP_PATH directory. Deployment should be skipped."
     cleanup # Ensure cleanup even if no changes
