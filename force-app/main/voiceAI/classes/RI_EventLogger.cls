@@ -35,24 +35,26 @@ public with sharing class RI_EventLogger {
         if (response == null) {
             return;
         }
-
-        Event event = new Event(
-            WhatId = email.RelatedToId,
-            Subject = 'Voice AI Webhook Call',
-            StartDateTime = System.now(),
-            EndDateTime = System.now(),
-            Type = 'Voice AI Webhook Call',
-            Description = 'Webhook response: ' + response.message,
-            Call_Success__c = response.success,
-            Call_SID__c = response.callSid,
-            Conversation_ID__c = response.conversation_id,
-            Triggered_By_Email__c = URL.getOrgDomainUrl().toExternalForm() + '/lightning/r/EmailMessage/' + email.Id
-        );
-
         try {
+            Event event = new Event(
+                WhatId = email.RelatedToId,
+                Subject = 'Voice AI Webhook Call',
+                StartDateTime = System.now(),
+                EndDateTime = System.now(),
+                Type = 'Voice AI Webhook Call',
+                Description = 'Webhook response: ' + response.message,
+                Call_Success__c = response.success,
+                Call_SID__c = response.callSid,
+                Conversation_ID__c = response.conversation_id,
+                Triggered_By_Email__c = System.URL.getOrgDomainUrl().toExternalForm() + '/' + email.Id
+            );
+
             insert event;
         } catch (Exception e) {
-            System.debug(LoggingLevel.ERROR, 'Error logging webhook response: ' + e.getMessage());
+            throw new EventLoggerException('Error logging webhook response: ' + e.getMessage());
         }
+    }
+
+    public class EventLoggerException extends Exception {
     }
 }

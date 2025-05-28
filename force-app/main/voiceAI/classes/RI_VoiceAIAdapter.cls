@@ -36,6 +36,9 @@ public class RI_VoiceAIAdapter {
      * RI_VoiceAIResponseWrapper response = RI_VoiceAIAdapter.sendWebhook(payload);
      */
     public static RI_VoiceAIResponseWrapper sendWebhook(RI_VoiceAIPayloadFactory.VoiceAIPayload payload) {
+        if (payload == null) {
+            throw new VoiceAIException('Payload cannot be null');
+        }
         HttpRequest req = new HttpRequest();
         req.setEndpoint('callout:' + NAMED_CREDENTIAL + ENDPOINT_PATH);
         req.setMethod('POST');

@@ -42,6 +42,14 @@ public class RI_VoiceAIResponseWrapper {
      * RI_VoiceAIResponseWrapper resp = RI_VoiceAIResponseWrapper.parse(response.getBody());
      */
     public static RI_VoiceAIResponseWrapper parse(String json) {
-        return (RI_VoiceAIResponseWrapper) System.JSON.deserialize(json, RI_VoiceAIResponseWrapper.class);
+        if (String.isBlank(json)) {
+            return null;
+        }
+        try {
+            return (RI_VoiceAIResponseWrapper) System.JSON.deserialize(json, RI_VoiceAIResponseWrapper.class);
+        } catch (JSONException e) {
+            System.debug(LoggingLevel.ERROR, 'Failed to parse Voice AI response: ' + e.getMessage());
+            return null;
+        }
     }
 }
