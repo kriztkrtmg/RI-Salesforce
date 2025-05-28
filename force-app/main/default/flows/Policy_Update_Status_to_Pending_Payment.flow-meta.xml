@@ -93,9 +93,7 @@
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>
-                    $Record.VRNA__Issuing_Carrier__r.Bypass_Pending_Payment_on_Downloads__c
-                </leftValueReference>
+                <leftValueReference>$Record.VRNA__Issuing_Carrier__r.Bypass_Pending_Payment_on_Downloads__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
