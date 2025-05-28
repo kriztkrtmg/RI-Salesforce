@@ -90,6 +90,9 @@ cleanup() {
         rm -rf "$TEMP_DIR"
         log_info "Cleaned up temporary directory"
     fi
+    if [ -f "$MANIFEST_FILE".tmp ]; then
+        rm "$MANIFEST_FILE".tmp
+    fi
 }
 
 print_tree() {
@@ -129,156 +132,144 @@ print_tree() {
 
 # Function to add ApexClass and ApexTrigger with '*' members to the manifest
 add_all_apex_to_manifest() {
-    log_info "Apex code detected. Modifying manifest to include all ApexClass and ApexTrigger."
+    log_info "Apex code detected. Modifying manifest to include all ApexClasses and ApexTriggers."
 
-    # Use awk to insert <types><members>*</members><name>ApexClass</name></types>
-    # and <types><members>*</members><name>ApexTrigger</name></types>
-    # ensuring they are only added if not already present.
-    # We'll use a temp file to build the new XML
-    local temp_manifest="${MANIFEST_FILE}.tmp"
-    local apex_class_added=false
-    local apex_trigger_added=false
-    local version_line="" # To store the <version> line for later insertion
+    # Remove any existing ApexClass or ApexTrigger <types> blocks (optional, but recommended)
+    awk '
+    BEGIN { skip=0 }
+    /<types>/ { block=1; buffer=""; }
+    block && /<name>ApexClass<\/name>/ { skip=1 }
+    block && /<name>ApexTrigger<\/name>/ { skip=1 }
+    block { buffer=buffer $0 "\n"; if (/<\/types>/) { block=0; if (!skip) printf "%s", buffer; skip=0; buffer=""; next } else { next } }
+    { print }
+    ' "$MANIFEST_FILE" > "$MANIFEST_FILE.tmp" && mv "$MANIFEST_FILE.tmp" "$MANIFEST_FILE"
 
-    # Read the existing manifest line by line
-    while IFS= read -r line; do
-        # Extract the version line for re-insertion
-        if [[ "$line" =~ \<version\>.*\</version\> ]]; then
-            version_line="$line"
-            continue # Skip adding it now, we'll add it at the end
-        fi
-
-        # Write lines to temp manifest
-        echo "$line" >> "$temp_manifest"
-
-        # Check if we've added the ApexClass/Trigger section
-        if [[ "$line" =~ \<\/types\> && "$apex_class_added" == "false" ]]; then
-            # Check if ApexClass is already defined in existing types
-            if ! grep -q '<name>ApexClass</name>' "$MANIFEST_FILE"; then
-                echo "        <types>" >> "$temp_manifest"
-                echo "            <members>*</members>" >> "$temp_manifest"
-                echo "            <name>ApexClass</name>" >> "$temp_manifest"
-                echo "        </types>" >> "$temp_manifest"
-                apex_class_added=true
-            fi
-        fi
-
-        if [[ "$line" =~ \<\/types\> && "$apex_trigger_added" == "false" ]]; then
-            # Check if ApexTrigger is already defined in existing types
-            if ! grep -q '<name>ApexTrigger</name>' "$MANIFEST_FILE"; then
-                echo "        <types>" >> "$temp_manifest"
-                echo "            <members>*</members>" >> "$temp_manifest"
-                echo "            <name>ApexTrigger</name>" >> "$temp_manifest"
-                echo "        </types>" >> "$temp_manifest"
-                apex_trigger_added=true
-            fi
-        fi
-
-    done < "$MANIFEST_FILE"
-
-    # Now, reconstruct the XML to ensure correct placement, especially for the version
-    # This is a more robust way to add types if they don't exist, and place the version
-    # A simple sed/awk might be brittle if XML structure varies.
-    # We'll build the XML content and then insert the version.
-    local temp_content=$(cat "$temp_manifest")
-    local final_xml_content=""
-
-    if [[ "$temp_content" =~ \<\/Package\> ]]; then
-        # Insert types before </Package>
-        final_xml_content=$(echo "$temp_content" | sed "s#</Package>#  <types>\n    <members>*</members>\n    <name>ApexClass</name>\n  </types>\n  <types>\n    <members>*</members>\n    <name>ApexTrigger</name>\n  </types>\n</Package>#g")
-        # Remove any existing ApexClass/Trigger specific members from original manifest if they exist
-        final_xml_content=$(echo "$final_xml_content" | sed -E '/<types>/{:a;/Apex(Class|Trigger)<\/name>/!{n;ba};/<members>[^<]*<\/members>/{/<\*\/members>/!d;};}')
-    else
-        # If no </Package> or other structural issue, fallback or log error
-        log_error "Failed to find </Package> tag in manifest for modification."
-        exit 1
+    # Insert the ApexClass and ApexTrigger blocks before </Package>
+    # Cross-platform sed (macOS and Linux)
+    SED_INPLACE=(-i)
+    if [[ "$OSTYPE" == "darwin"* ]]; then
+        SED_INPLACE=(-i '')
     fi
 
-    # Now, insert the version line right before the </Package> tag
-    # This requires a more precise sed if the version line was stripped earlier.
-    # Simpler approach: regenerate from scratch if complexity increases.
-    # For now, let's just make sure ApexClass and ApexTrigger with * are there.
-
-    # A more robust solution for modifying XML might use `xmlstarlet` or `xq` (based on yq/jq)
-    # But for a simple shell script, using grep/sed for adding elements is common.
-
-    # Let's simplify the insertion of * members for ApexClass and ApexTrigger.
-    # We first remove any existing specific ApexClass/Trigger entries
-    # Then we ensure the '*' entries are present.
-
-    # Use sf project generate manifest to get the original version back
-    sf project generate manifest --source-dir "$FORCE_APP_PATH" --output-dir "$MANIFEST_DIR" --name temp-apex-manifest > /dev/null
-    local all_apex_xml=$(cat "$MANIFEST_DIR/temp-apex-manifest.xml")
-    rm "$MANIFEST_DIR/temp-apex-manifest.xml" # Clean up temp manifest
-
-    # Extract version from original manifest
-    local original_version=$(grep '<version>' "$MANIFEST_FILE" | sed -E 's/.*<version>(.*)<\/version>.*/\1/')
-    if [ -z "$original_version" ]; then
-        original_version="58.0" # Default version if not found
-    fi
-
-    # Reconstruct the XML from the existing types in changed-components.xml
-    # but forcing ApexClass and ApexTrigger to '*'
-    local existing_types=""
-    local current_type=""
-    local in_type_block=false
-    local has_apex_class_type=false
-    local has_apex_trigger_type=false
-
-    # Read original manifest to build existing types, excluding specific ApexClass/Trigger members
-    while IFS= read -r line; do
-        if [[ "$line" =~ \<types\> ]]; then
-            in_type_block=true
-            existing_types+="$line\n"
-        elif [[ "$line" =~ \<\/types\> ]]; then
-            in_type_block=false
-            existing_types+="$line\n"
-        elif [[ "$in_type_block" == "true" ]]; then
-            if [[ "$line" =~ \<name\>ApexClass\</name\> ]]; then
-                has_apex_class_type=true
-                current_type="ApexClass"
-            elif [[ "$line" =~ \<name\>ApexTrigger\</name\> ]]; then
-                has_apex_trigger_type=true
-                current_type="ApexTrigger"
-            fi
-            if [[ "$current_type" == "ApexClass" || "$current_type" == "ApexTrigger" ]]; then
-                if ! [[ "$line" =~ \<members\>\*\</members\> ]]; then
-                    # Skip specific members for ApexClass/Trigger
-                    continue
-                fi
-            fi
-            existing_types+="$line\n"
-        fi
-    done < "$MANIFEST_FILE"
-
-    # Add the '*' members for ApexClass and ApexTrigger if not already present
-    if [ "$has_apex_class_type" == "false" ]; then
-        existing_types+="        <types>\n            <members>*</members>\n            <name>ApexClass</name>\n        </types>\n"
-    elif ! grep -q '<members>*</members>' "$MANIFEST_FILE" | grep -q '<name>ApexClass</name>'; then
-        # If ApexClass type block exists but doesn't have *, update it
-        # This is more complex than simple grep/sed for a general case.
-        # A quick fix might involve removing the type block and re-adding.
-        existing_types=$(echo "$existing_types" | sed '/<types>/{ :a; /<\/types>/!{ N; s/\n/ /; ta }; s/<members>.*<\/members>/<members>*</members>/; }' | sed '/<name>ApexClass<\/name>/!b; p')
-    fi
-
-    if [ "$has_apex_trigger_type" == "false" ]; then
-        existing_types+="        <types>\n            <members>*</members>\n            <name>ApexTrigger</name>\n        </types>\n"
-    elif ! grep -q '<members>*</members>' "$MANIFEST_FILE" | grep -q '<name>ApexTrigger</name>'; then
-        # Same as above for ApexTrigger
-        existing_types=$(echo "$existing_types" | sed '/<types>/{ :a; /<\/types>/!{ N; s/\n/ /; ta }; s/<members>.*<\/members>/<members>*</members>/; }' | sed '/<name>ApexTrigger<\/name>/!b; p')
-    fi
-
-
-    # Final XML assembly
-    echo "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" > "$MANIFEST_FILE"
-    echo "<Package xmlns=\"http://soap.sforce.com/2006/04/metadata\">" >> "$MANIFEST_FILE"
-    echo -e "$existing_types" >> "$MANIFEST_FILE" # Add the collected types
-    echo "    <version>$original_version</version>" >> "$MANIFEST_FILE" # Add version
-    echo "</Package>" >> "$MANIFEST_FILE"
-
-    log_success "Manifest updated to include all ApexClass and ApexTrigger members."
+    sed "${SED_INPLACE[@]}" '/<\/Package>/i\
+    <types>\
+        <members>*</members>\
+        <name>ApexClass</name>\
+    </types>\
+    <types>\
+        <members>*</members>\
+        <name>ApexTrigger</name>\
+    </types>
+    ' "$MANIFEST_FILE"
 }
 
+get_meta_extension() {
+    local file="$1"
+    local extension="${file##*.}"
+    
+    case "$extension" in
+        "cls") echo ".cls-meta.xml" ;;
+        "trigger") echo ".trigger-meta.xml" ;;
+        "page") echo ".page-meta.xml" ;;
+        "component") echo ".component-meta.xml" ;;
+        "object") echo ".object-meta.xml" ;;
+        "flexipage") echo ".flexipage-meta.xml" ;;
+        "permission") echo ".permissionset-meta.xml" ;;
+        "field-meta") echo ".field-meta.xml" ;;
+        "cmp"|"css"|"js"|"evt"|"intf"|"tokens"|"design"|"auradoc"|"svg") 
+            if [[ "$file" =~ /aura/ ]]; then
+                echo ".cmp-meta.xml"
+            elif [[ "$file" =~ /lwc/ ]]; then
+                echo ".js-meta.xml"
+            else
+                echo ""
+            fi ;;
+        "html") 
+            if [[ "$file" =~ /lwc/ ]]; then
+                echo ".js-meta.xml"
+            else
+                echo ""
+            fi ;;
+        "resource") echo ".resource-meta.xml" ;;
+        "email") echo ".email-meta.xml" ;;
+        "report") echo ".report-meta.xml" ;;
+        "dashboard") echo ".dashboard-meta.xml" ;;
+        "flow") echo ".flow-meta.xml" ;;
+        "labels") echo ".labels-meta.xml" ;;
+        "png"|"jpg"|"jpeg"|"gif"|"pdf"|"doc"|"docx"|"xls"|"xlsx"|"ppt"|"pptx")
+            if [[ "$file" =~ /documents/ ]]; then
+                echo "-meta.xml"
+            else
+                echo ""
+            fi ;;
+        *) echo "" ;;
+    esac
+}
+
+get_meta_file_path() {
+    local source_file="$1"
+    local meta_extension="$2"
+
+    if [[ "$source_file" =~ /aura/ && "$meta_extension" == ".cmp-meta.xml" ]]; then
+        local bundle_dir
+        bundle_dir=$(dirname "$source_file")
+        local bundle_name
+        bundle_name=$(basename "$bundle_dir")
+        echo "$bundle_dir/${bundle_name}.cmp-meta.xml"
+    elif [[ "$source_file" =~ /lwc/ && "$meta_extension" == ".js-meta.xml" ]]; then
+        local bundle_dir
+        bundle_dir=$(dirname "$source_file")
+        local bundle_name
+        bundle_name=$(basename "$bundle_dir")
+        echo "$bundle_dir/${bundle_name}.js-meta.xml"
+    elif [[ "$meta_extension" == "-meta.xml" ]]; then
+        local base_name="${source_file%.*}"
+        echo "${base_name}${meta_extension}"
+    elif [[ "$meta_extension" == ".cls-meta.xml" || "$meta_extension" == ".trigger-meta.xml" || "$meta_extension" == ".page-meta.xml" || "$meta_extension" == ".component-meta.xml" ]]; then
+        local base_name="${source_file%.*}"
+        echo "${base_name}${meta_extension}"
+    else
+        echo "${source_file}${meta_extension}"
+    fi
+}
+
+copy_file_with_dependencies() {
+    local source_file="$1"
+    local target_file="$2"
+    local target_dir="$(dirname "$target_file")"
+    
+    mkdir -p "$target_dir"
+    
+    if [ -f "$source_file" ]; then
+        cp "$source_file" "$target_file"
+        
+        local meta_extension=$(get_meta_extension "$source_file")        
+        
+        if [ -n "$meta_extension" ]; then
+            local source_meta=$(get_meta_file_path "$source_file" "$meta_extension")
+            
+            if [ -f "$source_meta" ]; then
+                local target_meta
+                if [[ "$source_meta" =~ /aura/ || "$source_meta" =~ /lwc/ ]]; then
+                    target_meta="$TEMP_DIR/$source_meta"
+                else
+                    target_meta=$(get_meta_file_path "$target_file" "$meta_extension")
+                fi
+                
+                mkdir -p "$(dirname "$target_meta")"
+                cp "$source_meta" "$target_meta"
+            else
+                log_error "Required meta file missing: $source_meta"
+                return 1
+            fi
+        fi
+        
+        return 0
+    else
+        log_error "Source file does not exist: $source_file"
+        return 1
+    fi
+}
 
 # ============================
 # MAIN SCRIPT EXECUTION
@@ -346,22 +337,30 @@ while IFS= read -r -d '' file; do
 done < <(git diff --name-only -z "$SOURCE_REF"..."$DEST_BRANCH" -- "$FORCE_APP_PATH")
 
 if [ ${#CHANGED_FILES_ARRAY[@]} -gt 0 ]; then
+
+    # Print tree and count for changed files
+    print_tree "${CHANGED_FILES_ARRAY[@]}"
+    file_count=${#CHANGED_FILES_ARRAY[@]}
+    log_info "Total files in original delta: $file_count"
+    
     # Create temporary directory for changed files
     mkdir -p "$TEMP_DIR"
     
-    # Copy only changed files to temp directory - properly handle filenames with spaces
+    copy_success_count=0
+    copy_fail_count=0
+    
     for file in "${CHANGED_FILES_ARRAY[@]}"; do
-        # Create directory structure
-        target_dir="$TEMP_DIR/$(dirname "$file")"
-        mkdir -p "$target_dir"
-        
-        # Copy the file with proper quoting
-        if [ -f "$file" ]; then
-            cp "$file" "$TEMP_DIR/$file"
+        if copy_file_with_dependencies "$file" "$TEMP_DIR/$file"; then
+            ((copy_success_count++))
         else
-            log_info "Skipping non-existent file: $file"
+            ((copy_fail_count++))
         fi
     done
+
+    if [ $copy_fail_count -gt 0 ]; then
+        log_error "Failed to copy $copy_fail_count files."
+        exit 1
+    fi
     
     # Generate manifest from changed files
     log_info "Generating manifest for changed files"
@@ -369,18 +368,18 @@ if [ ${#CHANGED_FILES_ARRAY[@]} -gt 0 ]; then
 
     # Check if the generated manifest includes ApexClass or ApexTrigger
     if xmllint --xpath "//*[local-name()='types']/*[local-name()='name' and (text()='ApexClass' or text()='ApexTrigger')]" "$MANIFEST_FILE" 2>/dev/null | grep -q .; then
-        add_all_apex_to_manifest # Call the function to modify the manifest
+        if add_all_apex_to_manifest; then
+            log_success "Manifest for changed files with all ApexClasses/Triggers generated."
+        else
+            log_error "Failed to add ApexClass/Trigger to manifest."
+            exit 1
+        fi
     else
-        log_info "No ApexClass or ApexTrigger found in changed files. Deploying only the delta."
+        log_success "No ApexClasses or ApexTriggers found in changed files. Manifest for only the changed files generated."
     fi
-
-    # Print tree and count for changed files
-    print_tree "${CHANGED_FILES_ARRAY[@]}"
-    file_count=${#CHANGED_FILES_ARRAY[@]}
-    log_info "Total files in original delta: $file_count"
-    log_success "Manifest for changed files (with ApexClass/Trigger if applicable) generated."
+    
 else
-    log_success "No files changed in $FORCE_APP_PATH directory. Skipping deployment."
+    log_success "No files changed in $FORCE_APP_PATH directory. Deployment should be skipped."
     cleanup # Ensure cleanup even if no changes
     exit $EXIT_NO_CHANGES
 fi
