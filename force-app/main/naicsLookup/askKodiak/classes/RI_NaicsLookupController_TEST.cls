@@ -1,7 +1,7 @@
 /**
  * @description       : Test class for RI_NaicsLookupController
  * @author            : Arijeet
- * @last modified on  : 05-27-2025
+ * @last modified on  : 05-28-2025
 **/
 @isTest
 private class RI_NaicsLookupController_TEST {
@@ -91,8 +91,9 @@ private class RI_NaicsLookupController_TEST {
             RI_NaicsLookupController.updateAccountNaics(request);
             Test.stopTest();
 
-            Account updated = [SELECT Business_NAICS_Code__c FROM Account WHERE Id = :testAccount.Id];
+            Account updated = [SELECT Business_NAICS_Code__c, Business_NAICS_Text__c FROM Account WHERE Id = :testAccount.Id];
             System.assertEquals(testNaics.Id, updated.Business_NAICS_Code__c, 'NAICS code should be set on Account');
+            System.assertEquals(testNaics.NAICS_Code__c + ' - ' + testNaics.NAICS_Description__c, updated.Business_NAICS_Text__c, 'NAICS text should be set on Account');
         }
     }
 
@@ -202,8 +203,9 @@ private class RI_NaicsLookupController_TEST {
         System.assertEquals(true, newCode.Is_Active__c, 'Code should be active');
 
         // Verify the account was updated with the new NAICS code
-        Account updatedAccount = [SELECT Id, Business_NAICS_Code__c FROM Account WHERE Id = :testAccount.Id];
+        Account updatedAccount = [SELECT Id, Business_NAICS_Code__c, Business_NAICS_Text__c FROM Account WHERE Id = :testAccount.Id];
         System.assertEquals(newCode.Id, updatedAccount.Business_NAICS_Code__c, 'Account should be linked to the new NAICS code');
+        System.assertEquals(newCode.NAICS_Code__c + ' - ' + newCode.NAICS_Description__c, updatedAccount.Business_NAICS_Text__c, 'NAICS text should be set on Account');
     }
 
     @isTest

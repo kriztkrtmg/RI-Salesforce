@@ -2,7 +2,7 @@
  * @description       : Controller for handling NAICS code lookup and update for Account records.
  *                      Ensures CRUD permissions before performing SOQL/DML operations.
  * @author            : Arijeet
- * @last modified on  : 05-27-2025
+ * @last modified on  : 05-28-2025
  */
 public with sharing class RI_NaicsLookupController {
     /**
@@ -40,7 +40,7 @@ public with sharing class RI_NaicsLookupController {
             validatePermissions();
             Account acc = getAccount(request.accountId);
             Business_NAICS_Code__c naicsCode = getOrCreateNaicsCode(request);
-            updateAccountWithNaics(acc, naicsCode.Id);
+            updateAccountWithNaics(acc, naicsCode.Id, request);
         } catch (AuraHandledException ex) {
             Logger.debug('Error in updateAccountNaics: for accountId: ' 
                 + request.accountId + ' and naicsCode: ' + request.naicsCode + ' ' + ex.getMessage());
@@ -120,9 +120,11 @@ public with sharing class RI_NaicsLookupController {
      * @description Updates an Account record with the specified NAICS code.
      * @param acc The Account record to update
      * @param naicsCodeId The Id of the Business_NAICS_Code__c record to associate
+     * @param request The wrapper containing NAICS update parameters
      */
-    private static void updateAccountWithNaics(Account acc, Id naicsCodeId) {
+    private static void updateAccountWithNaics(Account acc, Id naicsCodeId, NaicsUpdateRequest request) {
         acc.Business_NAICS_Code__c = naicsCodeId;
+        acc.Business_NAICS_Text__c = request.naicsCode + ' - '+ request.naicsDescription;
         update acc;
     }
 
