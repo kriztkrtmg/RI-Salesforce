@@ -15,16 +15,15 @@ definitions:
                     echo "📦 Downloading and setting up PMD..."
                     wget https://github.com/pmd/pmd/releases/download/pmd_releases%2F${PMD_VERSION}/pmd-bin-${PMD_VERSION}.zip
                     unzip -q pmd-bin-${PMD_VERSION}.zip
-                    - echo "🔍 Running PMD Scan..."
-                    - pmd-bin-${PMD_VERSION}/bin/run.sh pmd -minimumpriority $PMD_MINIMUM_PRIORITY -d force-app -R custom-apex-rules.xml -f text -l apex > pmd_output.txt
-                    - cat pmd_output.txt
-                    - |
-                        if grep -q "^\[" pmd_output.txt; then
-                            echo "PMD found issues. Please fix them before proceeding."
-                            exit 1
-                        else
-                            echo "No PMD issues found."
-                        fi
+                    echo "🔍 Running PMD Scan..."
+                    pmd-bin-${PMD_VERSION}/bin/run.sh pmd -minimumpriority $PMD_MINIMUM_PRIORITY -d force-app -R custom-apex-rules.xml -f text -l apex > pmd_output.txt
+                    cat pmd_output.txt
+                    if grep -q "^\[" pmd_output.txt; then
+                        echo "PMD found issues. Please fix them before proceeding."
+                        exit 1
+                    else
+                        echo "No PMD issues found."
+                    fi
         - step: &code-scanner
             name: Code Scanner
             script:
@@ -106,7 +105,7 @@ pipelines:
                       - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA --jwt-key-file server.key --username $USERNAME_QA --alias QA
                       # Disable 
                       # Run Unit test QA org
-                      - sf apex run test -c -l RunLocalTests --target-org QA -r human -w 60 -y
+                      - sf apex run test -c -l RunLocalTests --target-org QA -r human -w 60
                       # Deploy changes in QA org
                       - sf project deploy start --target-org QA -d "force-app/main" -w 60
         uat:
