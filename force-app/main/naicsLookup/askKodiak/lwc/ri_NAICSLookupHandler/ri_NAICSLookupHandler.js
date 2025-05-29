@@ -22,7 +22,7 @@ export default class RINaicsLookupHandler extends LightningElement {
         Promise.all([
             loadScript(this, ASK_KODIAK),
             getAskKodiakCreds()
-        ]).then(([_, creds]) => {
+        ]).then(([, creds]) => {
             this.askKodiak = new window.AskKodiak(creds.apiKey, creds.apiSecret, false);
             this.askKodiakLoaded = true;
         }).catch(error => {
@@ -70,7 +70,8 @@ export default class RINaicsLookupHandler extends LightningElement {
             this.loading = false;
             this.results = (data && Array.isArray(data.hits)) ? data.hits.map(hit => ({
                 code: hit.code,
-                description: hit.description
+                description: hit.description,
+                sic: hit.sic
             })) : [];
             this.showDropdown = this.results.length > 0;
         });
@@ -93,8 +94,9 @@ export default class RINaicsLookupHandler extends LightningElement {
         
         const code = event.currentTarget.dataset.code;
         const description = event.currentTarget.dataset.description;
+        const sic = event.currentTarget.dataset.sic || null;
         
-        this.selectedResult = { code, description };
+        this.selectedResult = { code, description, sic };
         this.searchKey = `${code}: ${description}`;
         this.showDropdown = false;
         
@@ -108,7 +110,13 @@ export default class RINaicsLookupHandler extends LightningElement {
         if (!this.selectedResult) return;
         
         this.loading = true;
-        updateAccountNaics({ accountId: this.recordId, naicsCode: this.selectedResult.code })
+        const request = {
+            recordId: this.recordId,
+            naicsCode: this.selectedResult.code,
+            naicsDescription: this.selectedResult.description,
+            sicCode: this.selectedResult.sic 
+        };
+        updateAccountNaics({ "request":request })
             .then(() => {
                 this.loading = false;
                 this.showToast('Success', `NAICS code updated to ${this.selectedResult.code}`, 'success');
