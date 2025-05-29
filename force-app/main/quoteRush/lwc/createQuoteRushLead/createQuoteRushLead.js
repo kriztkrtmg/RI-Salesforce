@@ -1,7 +1,7 @@
 import { LightningElement, api, wire, track } from 'lwc';
 import { getRecord, updateRecord } from 'lightning/uiRecordApi';
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
-import getQuoteRushLeadId from '@salesforce/apex/RI_QuoteRush_Controller.getQuoteRushLeadId';
+import getQuoteRushLeadId from '@salesforce/apex/RI_QuoteRushController.getQuoteRushLeadId';
 import POLICY_QUOTERUSH_LEADID_FIELD from '@salesforce/schema/VRNA__Policy__c.QuoteRush_LeadId__c';
 import ACCOUNT_QUOTERUSH_LEADID_FIELD from '@salesforce/schema/Account.QuoteRush_LeadId__c';
 

@@ -1,4 +1,4 @@
-public with sharing class RI_QuoteRush_Helper {
+public with sharing class RI_QuoteRushHelper {
     public static User getCurrentUser() {
         Id currentUserId = UserInfo.getUserId();
         return [SELECT Id, Email FROM User WHERE Id = :currentUserId LIMIT 1];
@@ -23,8 +23,8 @@ public with sharing class RI_QuoteRush_Helper {
         ];
     }
 
-    public static RI_QuoteRush_DTO.ClientDTO createClientDTO(Account account, User currentUser) {
-        RI_QuoteRush_DTO.ClientDTO client = new RI_QuoteRush_DTO.ClientDTO();
+    public static RI_QuoteRushDTO.ClientDTO createClientDTO(Account account, User currentUser) {
+        RI_QuoteRushDTO.ClientDTO client = new RI_QuoteRushDTO.ClientDTO();
         client.NameFirst = account.VRNA__First_Name__c;
         client.NameLast = account.VRNA__Last_Name__c;
         client.EmailAddress = account.VRNA__Email__c;

@@ -1,5 +1,5 @@
 @SuppressWarnings('PMD.VariableNamingConventions, PMD.ExcessivePublicCount')
-public class RI_QuoteRush_DTO {
+public class RI_QuoteRushDTO {
     /*public class LeadInfoDTO {
         public AutoPolicyDTO AutoPolicy { get; set; }
     }
