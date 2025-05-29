@@ -28,6 +28,9 @@ public without sharing class RI_QuotingController {
 
     @AuraEnabled
     public static void savePolicyEffectiveDate(Id policyId, Date effectiveDate){
+        if (!Schema.sObjectType.VRNA__Policy__c.isUpdateable()) {
+            throw new AuraHandledException('Insufficient permissions to update Policy');
+        }
         VRNA__Policy__c updatePolicy = new VRNA__Policy__c(Id = policyId, VRNA__Effective_Date__c = effectiveDate);
         try{
             update updatePolicy;
@@ -41,6 +44,11 @@ public without sharing class RI_QuotingController {
     @AuraEnabled
     public static void saveAddressForOpportunity(Id quoteRequestId, String lobType, AddressPayload dataPayload){
         try {
+            if (!Schema.sObjectType.Quote_Request__c.isAccessible() || !Schema.sObjectType.Property__c.isCreateable() || 
+                !Schema.sObjectType.Property__c.isUpdateable() || !Schema.sObjectType.Account.isUpdateable()) {
+                throw new AuraHandledException('Insufficient permissions to perform this operation');
+            }
+            
             Quote_Request__c quoteRequest = RI_QuoteRequestSelector.getRequestById(quoteRequestId)[0];
             Id policyId = quoteRequest.Policy__c;
             Property__c useThisProperty;
@@ -84,6 +92,9 @@ public without sharing class RI_QuotingController {
             }
             
             if(dataPayload.updatePrimary){
+                if (!Schema.sObjectType.Account.isUpdateable()) {
+                    throw new AuraHandledException('Insufficient permissions to update Account');
+                }
                 Account accountRecord = new Account(Id = quoteRequest.Policy__r.VRNA__Account__c);
                 accountRecord.ShippingStreet = dataPayload.addressData.get('street');
                 accountRecord.ShippingCity = dataPayload.addressData.get('city');
@@ -144,6 +155,9 @@ public without sharing class RI_QuotingController {
      */
     @AuraEnabled
     public static Id createQuoteRequest(String lobType, Id opportunityId){
+        if (!Schema.sObjectType.Quote_Request__c.isCreateable()) {
+            throw new AuraHandledException('Insufficient permissions to create Quote Request');
+        }
         Quote_Request__c newQuoteRequest = new Quote_Request__c();
         newQuoteRequest.Line_of_Business_Type__c = lobType;
         newQuoteRequest.Status__c = 'Beginning Quoting';
@@ -160,6 +174,10 @@ public without sharing class RI_QuotingController {
 
     @AuraEnabled
     public static Id createOrUpdateQuoteRequest(String quoteRequestId,Quote_Request__c quoteRequest){
+        if ((String.isNotBlank(quoteRequestId) && !Schema.sObjectType.Quote_Request__c.isUpdateable()) || 
+            (String.isBlank(quoteRequestId) && !Schema.sObjectType.Quote_Request__c.isCreateable())) {
+            throw new AuraHandledException('Insufficient permissions to create/update Quote Request');
+        }
         try{
             if(String.isNotBlank(quoteRequestId)){
                 quoteRequest.Id = quoteRequestId;
@@ -182,6 +200,9 @@ public without sharing class RI_QuotingController {
     public static Id cloneQuoteRequest(Id requestId){
         if(String.isBlank(requestId)){
             return null;
+        }
+        if (!Schema.sObjectType.Quote_Request__c.isCreateable()) {
+            throw new AuraHandledException('Insufficient permissions to create Quote Request');
         }
         try {
             List<Quote_Request__c> originalQR = RI_QuoteRequestSelector.getRequestById(requestId);
@@ -217,6 +238,9 @@ public without sharing class RI_QuotingController {
 
     @AuraEnabled
     public static OnloadWrapper saveCarriersForQuoteRequest(Id quoteRequestId, List<String> carriers, Boolean quickQuote){
+        if (!Schema.sObjectType.Quote_Request__c.isUpdateable()) {
+            throw new AuraHandledException('Insufficient permissions to update Quote Request');
+        }
         try {
             update new Quote_Request__c(
                 Id = quoteRequestId, 
@@ -360,8 +384,6 @@ public without sharing class RI_QuotingController {
         quoteRequest.JSON_Payload__c = submissionPayload;
 
         List<RI_ValidationFailedMessage> validationFailedMessages =  RI_QuestionCalloutService.validateAnswers(quoteRequest, category);
-
-        System.debug('RI_QuotingController validateAnswers responses :' + JSON.serialize(validationFailedMessages));
 
         if (validationFailedMessages.isEmpty()) {
         return null;

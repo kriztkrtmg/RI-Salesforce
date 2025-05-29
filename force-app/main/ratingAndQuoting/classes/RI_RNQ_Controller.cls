@@ -149,6 +149,9 @@ public without sharing class RI_RNQ_Controller {
 	 */
 	@AuraEnabled
 	public static void savePolicyEffectiveDate(Id policyId, Date effectiveDate) {
+		if (!Schema.sObjectType.VRNA__Policy__c.isUpdateable()) {
+			throw new AuraHandledException('Insufficient permissions to update Policy');
+		}
 		try {
 			VRNA__Policy__c updatePolicy = new VRNA__Policy__c(Id = policyId, VRNA__Effective_Date__c = effectiveDate);
 			update updatePolicy;
@@ -164,6 +167,9 @@ public without sharing class RI_RNQ_Controller {
 	 */
 	@AuraEnabled
 	public static Id createQuoteRequestRecord(RI_RNQ_QuoteRequestDto requestData, string accountId) {
+		if (!Schema.sObjectType.Quote_Request__c.isCreateable()) {
+			throw new AuraHandledException('Insufficient permissions to create Quote Request');
+		}
 		try {
 			Quote_Request__c quoteRequest = RI_RNQ_Service.quoteRequestRecordBuilder(requestData, accountId);
 			insert quoteRequest;
@@ -184,6 +190,9 @@ public without sharing class RI_RNQ_Controller {
 
 	@AuraEnabled
 	public static Id updateQuoteRequestRecord(RI_RNQ_QuoteRequestDto requestData, string accountId, String quoteRequestId) {
+		if (!Schema.sObjectType.Quote_Request__c.isUpdateable()) {
+			throw new AuraHandledException('Insufficient permissions to update Quote Request');
+		}
 		try {
 			Quote_Request__c quoteRequest = RI_RNQ_Service.quoteRequestRecordBuilder(requestData, accountId);
 			quoteRequest.Id = quoteRequestId;
@@ -294,6 +303,9 @@ public without sharing class RI_RNQ_Controller {
 	 */
 	@AuraEnabled
 	public static Id createAppointmentRequestRecord(RI_RNQ_RequestObjectDto requestData) {
+		if (!Schema.sObjectType.Request__c.isCreateable()) {
+			throw new AuraHandledException('Insufficient permissions to create Appointment Request');
+		}
 		try {
 			Request__c appointmentRequest = RI_RNQ_Service.appointmentRequestRecordBuilder(requestData);
 			insert appointmentRequest;
