@@ -9,6 +9,7 @@
 public with sharing class RI_Lookup_Service {
 	@AuraEnabled(cacheable=false)
 	public static boolean lookupDetails(String policyId) {
+		boolean lookupSuccess = false;
 		try {
 			// validate policy id and get policy object
 			VRNA__Policy__c policy = getPolicy(policyId);
@@ -18,9 +19,8 @@ public with sharing class RI_Lookup_Service {
 			}
 
 			String policyType = policy.VRNA__Policy_Type__c;
-			boolean lookupSuccess = false;
 
-			Logger.debug('Proceeding with Lookup');
+			Logger.info('Proceeding with Lookup');
 			if (policyType == 'Personal Auto') {
 				lookupSuccess = proceedWithAutoLookup(policy);
 			} else if (policyType == 'Homeowners' || policyType == 'Flood') {
@@ -35,8 +35,9 @@ public with sharing class RI_Lookup_Service {
 			return lookupSuccess;
 		} catch (Exception e) {
 			Logger.error('Fenris Lookup Service Error: ' + e.getMessage());
-			return false;
 		}
+		Logger.saveLog();
+		return lookupSuccess;
 	}
 
 	// validate policy id and return policy object

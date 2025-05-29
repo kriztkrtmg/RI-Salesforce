@@ -13,6 +13,42 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_Lookup_APICallService</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_Lookup_APICallService_TEST</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_Lookup_Auto_Prefill_Request_DTO</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_Lookup_Auto_Prefill_Response_DTO</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_Lookup_Property_Request_DTO</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_Lookup_Property_Response_DTO</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_Lookup_Remote_Exception</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_Lookup_Service</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_Lookup_Service_TEST</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_ActivityController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -1264,6 +1300,10 @@
         <enabled>true</enabled>
         <name>RNG_Insert_Billing_Permission</name>
     </customPermissions>
+    <customSettingAccesses>
+        <enabled>true</enabled>
+        <name>Renegade_Lookup__c</name>
+    </customSettingAccesses>
     <customSettingAccesses>
         <enabled>true</enabled>
         <name>RI_AskKodiak_Creds__c</name>
@@ -4532,6 +4572,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Driver__c.Lookup_Source__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Driver__c.Verification_Date__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -5373,6 +5418,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Property__c.Additional_Residence__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Property__c.Lookup_Source__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -7688,6 +7738,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.Risk_Profile__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.Lookup_Source__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -11163,6 +11218,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Vehicle__c.Actual_Year_Built__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Vehicle__c.Lookup_Source__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
