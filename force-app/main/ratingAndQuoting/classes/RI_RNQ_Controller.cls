@@ -1,3 +1,4 @@
+@SuppressWarnings('PMD.ExcessiveParameterList')
 public without sharing class RI_RNQ_Controller {
 	@AuraEnabled(cacheable=true)
 	public static String getLobFromPolicyType(String policyType) {
