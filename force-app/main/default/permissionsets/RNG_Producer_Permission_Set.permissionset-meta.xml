@@ -88,7 +88,7 @@
         <apexClass>RI_CancellationPipelineConstants</apexClass>
         <enabled>true</enabled>
     </classAccesses>
-   
+
     <classAccesses>
         <apexClass>RI_CallLogController</apexClass>
         <enabled>true</enabled>
@@ -5324,6 +5324,16 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>VRNA__Policy__c.Follow_Up_Task_Id__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.Follow_Up_Task_Due_Date__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Property__c.Foundation_Type__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -6262,12 +6272,12 @@
         <field>Task.Additional_Details__c</field>
         <readable>true</readable>
     </fieldPermissions>
-        <fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>Event.Closure_Reason_CrossSell__c</field>
         <readable>true</readable>
     </fieldPermissions>
-        <fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>Task.Closure_Reason_CrossSell__c</field>
         <readable>true</readable>

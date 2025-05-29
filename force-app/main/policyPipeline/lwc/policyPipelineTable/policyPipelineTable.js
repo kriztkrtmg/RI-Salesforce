@@ -5,6 +5,7 @@ const COLUMNS = [
         label: 'Tag',
         fieldName: 'tag',
         type: 'customTag',
+        initialWidth: 120,
         typeAttributes: {
             tagValue: { fieldName: 'tag' }
         }
@@ -33,16 +34,63 @@ const COLUMNS = [
 ];
 
 export default class PolicyPipelineTable extends LightningElement {
-    @api policies
-    @api loading
+    @api policies;
+    @api loading;
     columns = COLUMNS;
+    _selectedRows = [];
+    
+    /**
+     * @description Resets all selected rows in the data table
+     * @api
+     */
+    @api
+    resetSelection() {
+        // Get a reference to the datatable
+        const datatable = this.template.querySelector('c-policy-pipeline-datatable');
 
-    //This is for bulk actions
-    handleRowAction(event) {
-		//To be implemented
+          // Eeset the datatable's selectedRows 
+          if (datatable && typeof datatable.selectedRows !== 'undefined') {
+            try {
+                datatable.selectedRows = [];
+            } catch (error) {
+                console.error('Error resetting datatable selection:', error);
+            }
+        }
         
+        this.dispatchEvent(new CustomEvent('rowselected', {
+            detail: {
+                selectedRows: []
+            }
+        }));
+        
+      
     }
-  
+    
+    handleRowSelection(event) {  
+        // Store current scroll position
+        const scrollPosition = document.documentElement.scrollTop;
+        
+        this._selectedRows = event.detail.selectedRows.map(row => ({
+            Id: row.Id,
+            Name: row.Name,
+            tag: row.tag,
+            VRNA__Expiration_Date__c: row.VRNA__Expiration_Date__c
+        }));
+
+        this.dispatchEvent(new CustomEvent('rowselected', {
+            detail: {
+                dispatchedRows: this._selectedRows,
+                scrollPosition: scrollPosition
+            }
+        }));
+
+        // Restore scroll position after a small delay
+        setTimeout(() => {
+            window.scrollTo(0, scrollPosition, {
+                behavior: 'smooth'
+            });
+        }, 0);
+    }
 }
 
 
