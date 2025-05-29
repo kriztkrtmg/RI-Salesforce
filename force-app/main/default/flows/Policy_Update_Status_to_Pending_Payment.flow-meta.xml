@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>60.0</apiVersion>
     <decisions>
@@ -143,11 +143,14 @@
         <description>Finds appropriate record type from written to remarket.</description>
         <name>RecordType</name>
         <dataType>String</dataType>
-        <expression>
-            CASE({!$Record.RecordType.DeveloperName}, &apos; Written_Benefits &apos; , &apos; Remarket_Basic_Benefits &apos; , &apos; Written_P_and_C &apos; , &apos; Remarket_P_C &apos; , &apos; Written_CL_PL_LOB &apos; , &apos; Remarket_P_C_LOB &apos; , &apos; Written_PL &apos; , &apos; Remarket_PL &apos; , &apos; Written_PL_LOB &apos; , &apos; Remarket_PL_LOB &apos; ,
+        <expression>CASE({!$Record.RecordType.DeveloperName}, 
+    &apos;Written_Benefits&apos;, &apos;Remarket_Basic_Benefits&apos;,
+    &apos;Written_P_and_C&apos;, &apos;Remarket_P_C&apos;,
+    &apos;Written_CL_PL_LOB&apos;, &apos;Remarket_P_C_LOB&apos;,
+    &apos;Written_PL&apos;, &apos;Remarket_PL&apos;,
+    &apos;Written_PL_LOB&apos;, &apos;Remarket_PL_LOB&apos;,
     {!$Record.RecordType.DeveloperName}
-)
-        </expression>
+)</expression>
     </formulas>
     <interviewLabel>Policy - Update Status to Payment Pending {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Policy - Update Status to Bound / Pending</label>
