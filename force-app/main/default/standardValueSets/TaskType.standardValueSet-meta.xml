@@ -266,4 +266,9 @@
         <default>false</default>
         <label>Manual Coverage Update</label>
     </standardValue>
+    <standardValue>
+        <fullName>Prospect Follow-up</fullName>
+        <default>false</default>
+        <label>Prospect Follow-up</label>
+    </standardValue>
 </StandardValueSet>
