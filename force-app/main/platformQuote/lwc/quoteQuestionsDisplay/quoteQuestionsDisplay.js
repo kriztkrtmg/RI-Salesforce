@@ -66,11 +66,6 @@ export default class QuoteQuestionsDisplay extends LightningElement {
             this.showPreviousButton = true;
             return;
         }
-        // if (this.quoteRequestSource == "New Business Flow") {
-            
-        // } else {
-        //     this.showPreviousButton = true;
-        // }
         getFirstQuestionHeaderApi({lob: this.lineOfBusiness})
             .then(headerApiName => {
                 if (headerApiName === this._questionCategory.apiName) {

@@ -25,3 +25,12 @@
     margin-bottom: 1rem;
     padding: 0;
 }
+
+.large-container {
+    height: 200px;
+    overflow-y: auto;
+}
+
+.small-container {
+    max-height: 200px;
+}

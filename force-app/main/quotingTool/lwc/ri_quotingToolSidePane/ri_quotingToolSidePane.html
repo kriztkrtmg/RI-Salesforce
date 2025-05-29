@@ -94,16 +94,19 @@
                 </template>
                 
                 <template if:true={listOfQuoteRequest}>
-                    <lightning-datatable 
-                        data={listOfQuoteRequest} 
-                        columns={quoteHistoryCols} 
-                        key-field="qrId" 
-                        onrowaction={handleRowAction}
-                        hide-checkbox-column="true"
-                        wrap-text-max-lines=4
-                        >
-                    </lightning-datatable>
+                    <div class={quoteHistoryClass}>
+                        <lightning-datatable 
+                            data={listOfQuoteRequest} 
+                            columns={quoteHistoryCols} 
+                            key-field="qrId" 
+                            onrowaction={handleRowAction}
+                            hide-checkbox-column="true"
+                            wrap-text-max-lines=4
+                            >
+                        </lightning-datatable>
+                    </div>
                 </template>
+                
             </div>
         </div>
     </template>

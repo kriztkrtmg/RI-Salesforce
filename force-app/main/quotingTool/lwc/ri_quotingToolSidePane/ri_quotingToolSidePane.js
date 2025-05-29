@@ -141,10 +141,13 @@ export default class Ri_quotingToolSidePane extends LightningElement {
             getQuoteRequest({quoteRequestId: this.quoteRequestId})
             .then(data => {
                 if(data){
-                    if(data.Last_Stage__c === 'Effective Date and Address Confirmation'){
+                    const lastStage = data[0].Last_Stage__c;
+                    if(lastStage === 'Effective Date and Address Confirmation'){
                         this.showConfirmation = true;
                         this.shouldLaunchQuotingTool = true;
-                    }else if(data.Last_Stage__c === 'Carrier Selection'){
+                        this.showQuoteWizard = false;
+                        this.showCarriers = false;
+                    }else if(lastStage === 'Carrier Selection'){
                         this.showCarriers = true;
                         this.shouldLaunchQuotingTool = true;
                         this.showQuoteWizard = false;
@@ -255,6 +258,10 @@ export default class Ri_quotingToolSidePane extends LightningElement {
 
     handleModalClose(){
         this.showQuoteResults = false;
+    }
+
+    get quoteHistoryClass() {
+        return this.listOfQuoteRequest.length > 2 ? "large-container" : "small-container";
     }
 
 }
