@@ -1,8 +1,11 @@
 import { LightningElement, track } from 'lwc';
 import getPolicyPipelineData from '@salesforce/apex/RI_PolicyPipelineExtractor.getPolicyPipelineData';
 import getPolicyPipelineCount from '@salesforce/apex/RI_PolicyPipelineExtractor.getPolicyPipelineCount';
+import imageUrl from '@salesforce/resourceUrl/RI_Stay_Tuned';
+import createFollowUp from '@salesforce/apex/RI_PolicyPipelineExtractor.createFollowUp';
+import markAsLost from '@salesforce/apex/RI_PolicyPipelineExtractor.markAsLost';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 // import hasPermission from "@salesforce/customPermission/RNG_Beta_User_Visibility";
-import imageUrl from "@salesforce/resourceUrl/RI_Stay_Tuned";
 
 export default class PolicyPipelineLandingPage extends LightningElement {
     policies = [];
@@ -12,8 +15,14 @@ export default class PolicyPipelineLandingPage extends LightningElement {
     pageNumber = 1;
     totalRecords = 0;
     totalPages = 0;
-    stayTunedImageUrl = imageUrl
-    isModalOpen = false;  
+    @track selectedRows;
+    stayTunedImageUrl = imageUrl;
+    @track modals = {
+        filter: false,
+        bulkAction: false,
+        followUp: false,
+        markAsLost: false,
+    };
     @track activeFilterSections = [];
     @track filters = {
         limitSize: null,
@@ -31,18 +40,27 @@ export default class PolicyPipelineLandingPage extends LightningElement {
         initialPremiumMinimumFilter: '',
         initialPremiumMaximumFilter: '',
     };
-
     connectedCallback() {
         this.init();
     }
 
     // Component visible to only Beta Users
-    // Commented to make it visible to all users 
-    get hasBetaPermission(){
+    // Commented to make it visible to all users
+    get hasBetaPermission() {
         // return hasPermission;
         return true;
     }
-    
+
+    get totalPolicies() {
+        return this.policies.length;
+    }
+    get selectedPoliciesLength() {
+        return this.selectedRows?.length || 0;
+    }
+    get isActionButtonDisabled() {
+        return this.selectedPoliciesLength < 1;
+    }
+
     /**
      * @description Handles active sections change event from filter component
      * @param {CustomEvent} event - Event with active sections detail
@@ -50,7 +68,7 @@ export default class PolicyPipelineLandingPage extends LightningElement {
     handleActiveSectionsChange(event) {
         this.activeFilterSections = event.detail.activeSections;
     }
-    
+
     /**
      * @description Initializes component by loading policy data and count
      * Handles loading state and error handling
@@ -60,10 +78,7 @@ export default class PolicyPipelineLandingPage extends LightningElement {
         this.loading = true;
         this.error = null;
         try {
-            await Promise.all([
-                this.fetchTotalCount(),
-                this.loadData()
-            ]);
+            await Promise.all([this.fetchTotalCount(), this.loadData()]);
         } catch (err) {
             this.error = err;
             this.policies = [];
@@ -85,15 +100,17 @@ export default class PolicyPipelineLandingPage extends LightningElement {
                 expirationDateToFilter: this.filters.expirationDateToFilter,
                 effectiveDateFromFilter: this.filters.effectiveDateFromFilter,
                 effectiveDateToFilter: this.filters.effectiveDateToFilter,
-                initialPremiumMinimumFilter: this.filters.initialPremiumMinimumFilter,
-                initialPremiumMaximumFilter: this.filters.initialPremiumMaximumFilter
+                initialPremiumMinimumFilter:
+                    this.filters.initialPremiumMinimumFilter,
+                initialPremiumMaximumFilter:
+                    this.filters.initialPremiumMaximumFilter,
             };
             const count = await getPolicyPipelineCount({
-                params: countParams
+                params: countParams,
             });
             this.totalRecords = count;
             this.totalPages = Math.ceil(count / this.pageSize);
-        } catch(err) {
+        } catch (err) {
             console.error('Error fetching count:', err);
             throw err;
         }
@@ -115,30 +132,48 @@ export default class PolicyPipelineLandingPage extends LightningElement {
                 expirationDateToFilter: this.filters.expirationDateToFilter,
                 effectiveDateFromFilter: this.filters.effectiveDateFromFilter,
                 effectiveDateToFilter: this.filters.effectiveDateToFilter,
-                initialPremiumMinimumFilter: this.filters.initialPremiumMinimumFilter,
-                initialPremiumMaximumFilter: this.filters.initialPremiumMaximumFilter
+                initialPremiumMinimumFilter:
+                    this.filters.initialPremiumMinimumFilter,
+                initialPremiumMaximumFilter:
+                    this.filters.initialPremiumMaximumFilter,
             };
-            const data = await getPolicyPipelineData({params: params});
-            this.policies = data.map(policy => {
+            const data = await getPolicyPipelineData({ params: params });
+            this.policies = data.map((policy) => {
                 return {
                     ...policy,
                     email: policy?.VRNA__Account__r?.VRNA__Email__c || '',
                     phone: policy?.VRNA__Account__r?.Phone || '',
-                    accountLink: policy?.VRNA__Account__r?.Id ? `/lightning/r/Account/${policy.VRNA__Account__r.Id}/view` : '',
+                    accountLink: policy?.VRNA__Account__r?.Id
+                        ? `/lightning/r/Account/${policy.VRNA__Account__r.Id}/view`
+                        : '',
                     accountName: policy?.VRNA__Account__r?.Name || '',
-                    policyLink: policy?.Id ? `/lightning/r/VRNA__Policy__c/${policy.Id}/view` : '',
+                    policyLink: policy?.Id
+                        ? `/lightning/r/VRNA__Policy__c/${policy.Id}/view`
+                        : '',
                     tag: policy?.Tag__c || '',
                     Name: policy?.Name || '',
                     CreatedDate: policy?.CreatedDate || null,
                     VRNA__Status__c: policy?.VRNA__Status__c || '',
                     VRNA__Effective_Date__c: policy?.VRNA__Effective_Date__c
-                        ? new Date(policy.VRNA__Effective_Date__c + 'T00:00:00').toLocaleDateString('en-US', {
-                            year: 'numeric',
-                            month: 'short',
-                            day: '2-digit'
-                        })
-                        : "",
-                    VRNA__Initial_Premium_Amount__c: policy?.VRNA__Initial_Premium_Amount__c || 0
+                        ? new Date(
+                              policy.VRNA__Effective_Date__c + 'T00:00:00'
+                          ).toLocaleDateString('en-US', {
+                              year: 'numeric',
+                              month: 'short',
+                              day: '2-digit',
+                          })
+                        : '',
+                    VRNA__Initial_Premium_Amount__c:
+                        policy?.VRNA__Initial_Premium_Amount__c || 0,
+                    VRNA__Expiration_Date__c: policy?.VRNA__Expiration_Date__c
+                        ? new Date(
+                              policy.VRNA__Expiration_Date__c + 'T00:00:00'
+                          ).toLocaleDateString('en-US', {
+                              year: 'numeric',
+                              month: 'short',
+                              day: '2-digit',
+                          })
+                        : '',
                 };
             });
         } catch (err) {
@@ -157,7 +192,7 @@ export default class PolicyPipelineLandingPage extends LightningElement {
     async handleFilterChange(event) {
         // Update filters object with new filter values from event
         const filterChanges = event.detail;
-        Object.keys(filterChanges).forEach(key => {
+        Object.keys(filterChanges).forEach((key) => {
             this.filters[key] = filterChanges[key];
         });
         this.pageNumber = 1; // Reset to first page when filter changes
@@ -179,12 +214,11 @@ export default class PolicyPipelineLandingPage extends LightningElement {
             effectiveDateFromFilter: '',
             effectiveDateToFilter: '',
             initialPremiumMinimumFilter: '',
-            initialPremiumMaximumFilter: ''
+            initialPremiumMaximumFilter: '',
         };
         this.pageNumber = 1; // Reset to first page when filter changes
         await this.init(); // Reload data with new filter
     }
-    
 
     /**
      * @description Handles search event from search bar component
@@ -196,12 +230,135 @@ export default class PolicyPipelineLandingPage extends LightningElement {
         await this.init(); // Reload data with new filter
     }
 
-    handleOpenModal() {
-        this.isModalOpen = true;
+    handleOpenFilterModal() {
+        this.modals.filter = true;
     }
 
-    handleCloseModal() {
-        this.isModalOpen = false;
+    handleCloseFilterModal() {
+        this.modals.filter = false;
+    }
+
+    handleOpenBulkActionModal() {
+        this.modals.bulkAction = true;
+    }
+
+    handleCloseBulkActionModal() {
+        this.modals.bulkAction = false;
+    }
+
+    handleOpenFollowUpModal() {
+        this.handleCloseBulkActionModal();
+        this.modals.followUp = true;
+    }
+
+    handleCloseFollowUpModal() {
+        this.modals.followUp = false;
+    }
+
+    handleOpenMarkAsLostModal() {
+        this.handleCloseBulkActionModal();
+        this.modals.markAsLost = true;
+    }
+
+    handleCloseMarkAsLostModal() {
+        this.modals.markAsLost = false;
+    }
+
+    /**
+     * @description Creates follow-up tasks for selected policies
+     * @param {CustomEvent} event - Event with follow-up form data
+     */
+    async handleCreateFollowUp(event) {
+        this.loading = true;
+        const formData = event.detail;
+        // Extract policy IDs from selected policies
+        const policyIds = this.selectedRows.map((policy) => policy.Id);
+
+        // Create a single DTO with multiple policy IDs
+        const requestDto = {
+            policyIds: policyIds,
+            followUpDate: formData.followUpDate,
+            priority: formData.priority,
+            subject: formData.followUpMode,
+            description: formData.description,
+        };
+
+        try {
+            // Call Apex method to create follow-up tasks
+            await createFollowUp({
+                requestDto: requestDto,
+            });
+
+            this.showToast(
+                'Success',
+                'Follow-up tasks created successfully',
+                'success'
+            );
+            this.resetTableSelection();
+            await this.init();
+        } catch (error) {
+            this.showToast(
+                'Error',
+                'Error creating follow-up tasks: ' +
+                    (error?.message || error?.body?.message || 'unknown error'),
+                'error'
+            );
+        } finally {
+            this.loading = false;
+        }
+    }
+
+    async handleMarkAsLost(event) {
+        this.loading = true;
+        const policies = event.detail.lostPoliciesData;
+        try {
+            await markAsLost({
+                requestDto: policies,
+            });
+
+            this.showToast(
+                'Success',
+                'Policies marked as lost successfully',
+                'success'
+            );
+            this.resetTableSelection();
+            await this.init();
+        } catch (error) {
+            this.showToast(
+                'Error',
+                'Error marking policies as lost: ' +
+                    (error?.message || error?.body?.message || 'unknown error'),
+                'error'
+            );
+        } finally {
+            this.loading = false;
+        }
+    }
+
+    /**
+     * @description Resets the selection in the datatable
+     */
+    resetTableSelection() {
+        const dataTable = this.template.querySelector(
+            'c-policy-pipeline-table'
+        );
+        if (dataTable) {
+            dataTable.resetSelection();
+        }
+    }
+    // Show toast notification
+    showToast(title, message, variant) {
+        this.dispatchEvent(
+            new ShowToastEvent({
+                title,
+                message,
+                variant,
+            })
+        );
+    }
+
+    handleRowSelection(event) {
+        this.selectedRows = event.detail.dispatchedRows;
     }
 
     get isPreviousPageDisabled() {
