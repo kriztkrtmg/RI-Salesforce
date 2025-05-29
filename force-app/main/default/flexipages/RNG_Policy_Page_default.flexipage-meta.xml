@@ -1686,7 +1686,7 @@
         <name>Facet-efdf577a-2067-43fc-969a-0a9bb1f9d100</name>
         <type>Facet</type>
     </flexiPageRegions>
-    <flexiPageRegions>
+        <flexiPageRegions>
         <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
@@ -1912,11 +1912,11 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
-                <componentName>quoteToolWrapper</componentName>
-                <identifier>c_quoteToolWrapper</identifier>
+                <componentName>ri_RenewalComparisonSummary</componentName>
+                <identifier>c_ri_RenewalComparisonSummary</identifier>
             </componentInstance>
         </itemInstances>
-        <name>Facet-fd0a1aef-b593-4d0f-b0cc-8b6d2c132aa8</name>
+        <name>Facet-81b809e6-1ed1-4618-baf8-fb5cf2c745e3</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -2095,14 +2095,14 @@
             <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
-                    <value>Facet-fd0a1aef-b593-4d0f-b0cc-8b6d2c132aa8</value>
+                    <value>Facet-81b809e6-1ed1-4618-baf8-fb5cf2c745e3</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>title</name>
-                    <value>Quoting Tool</value>
+                    <value>Renewal Information</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:tab</componentName>
-                <identifier>flexipage_tab3</identifier>
+                <identifier>flexipage_tab16</identifier>
             </componentInstance>
         </itemInstances>
         <name>facet-1f3b4c40-2ebc-49fc-91d9-4fad96aba251</name>
