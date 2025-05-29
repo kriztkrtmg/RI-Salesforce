@@ -17,6 +17,7 @@ public class RI_QuoteRushDTO {
         public String NameFirst { get; set; }
         public String NameLast { get; set; }
         public String EmailAddress { get; set; }
+        public String PhoneNumber { get; set; }
         public String EntityType { get; set; }
         public String Gender { get; set; }
         public String Assigned { get; set; }

@@ -11,6 +11,7 @@ public with sharing class RI_QuoteRushHelper {
                 VRNA__First_Name__c,
                 VRNA__Last_Name__c,
                 VRNA__Email__c,
+                Normalized_Phone_Number__c,
                 VRNA__Gender__c,
                 ShippingStreet,
                 ShippingCity,
@@ -28,6 +29,7 @@ public with sharing class RI_QuoteRushHelper {
         client.NameFirst = account.VRNA__First_Name__c;
         client.NameLast = account.VRNA__Last_Name__c;
         client.EmailAddress = account.VRNA__Email__c;
+        client.PhoneNumber = account.Normalized_Phone_Number__c;
         client.Gender = account.VRNA__Gender__c;
         client.Address = account.ShippingStreet;
         client.City = account.ShippingCity;
