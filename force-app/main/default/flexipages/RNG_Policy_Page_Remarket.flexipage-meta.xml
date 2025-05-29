@@ -7,6 +7,27 @@
                     <name>actionNames</name>
                     <valueList>
                         <valueListItems>
+                            <value>VRNA__Policy__c.Quote_via_QuoteRush</value>
+                            <visibilityRule>
+                                <booleanFilter>1 AND 2 AND 3</booleanFilter>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Policy_Issuing_State_picklist__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>FL</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Department__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Personal</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!$Permission.CustomPermission.RNG_Quoterush_Visibility}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>true</rightValue>
+                                </criteria>
+                            </visibilityRule>
+                        </valueListItems>
+                        <valueListItems>
                             <value>ChangeRecordType</value>
                             <visibilityRule>
                                 <criteria>
