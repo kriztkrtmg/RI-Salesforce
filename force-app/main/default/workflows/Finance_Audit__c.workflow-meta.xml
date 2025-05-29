@@ -5,10 +5,6 @@
         <description>Send Rejection Email</description>
         <protected>false</protected>
         <recipients>
-            <recipient>pooja.kansara@vrna.renegadeinsurance.com</recipient>
-            <type>user</type>
-        </recipients>
-        <recipients>
             <recipient>sonali.gaur@vrna.renegadeinsurance.com</recipient>
             <type>user</type>
         </recipients>
@@ -20,10 +16,6 @@
         <fullName>Send_email_finance_audit_approval_request</fullName>
         <description>Send email finance audit approval request</description>
         <protected>false</protected>
-        <recipients>
-            <recipient>pooja.kansara@vrna.renegadeinsurance.com</recipient>
-            <type>user</type>
-        </recipients>
         <recipients>
             <recipient>sonali.gaur@vrna.renegadeinsurance.com</recipient>
             <type>user</type>
