@@ -1,6 +1,7 @@
 /**
  * @description Helper class for RI_QuotingController that contains utility methods for quote processing.
  */
+@SuppressWarnings('PMD.CognitiveComplexity')
 public without sharing class RI_QuotingControllerHelper {
     
     /**
