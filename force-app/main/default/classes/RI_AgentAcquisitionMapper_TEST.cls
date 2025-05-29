@@ -12,10 +12,22 @@ public class RI_AgentAcquisitionMapper_TEST {
 		// Create a test Account
 		Account testAccount = RI_TestUtility.createEmployeeAccount('Employee Account', userProducer.Id);
 		insert testAccount;
+
+		Renegade_Org_Settings__c settings1 = new Renegade_Org_Settings__c(Renegade_Base_URL__c = 'https://example.com');
+		RI_Synergy_Creds__c settings2 = new RI_Synergy_Creds__c(
+			username__c = 'test',
+			password__c = 'test',
+			url__c = 'https://example.com/auth'
+		);
+
+		insert settings1;
+		insert settings2;
 	}
 
 	@isTest
 	static void testMapAgentAcquisitionForm() {
+        Test.setMock(HttpCalloutMock.class, new MockHttpResponseGenerator());
+
 		// Retrieve test data
 		Account testAccount = [
 			SELECT
@@ -75,6 +87,8 @@ public class RI_AgentAcquisitionMapper_TEST {
 
 	@isTest
 	static void testMapAgentAcquisitionFormNoOpportunities() {
+        Test.setMock(HttpCalloutMock.class, new MockHttpResponseGenerator());
+
 		Account testAccount = [SELECT Id, Name, National_Producer_Number__c FROM Account LIMIT 1];
 		RI_IncomingInboundLeadRequest inboundLeadRequest = new RI_IncomingInboundLeadRequest();
 		inboundLeadRequest.opportunities = null;
@@ -135,5 +149,23 @@ public class RI_AgentAcquisitionMapper_TEST {
 		RI_IncomingInboundLeadRequest inboundLeadRequest = new RI_IncomingInboundLeadRequest();
 		inboundLeadRequest.opportunities = new List<RI_OpportunityDetail>{ opportunityDetail };
 		return inboundLeadRequest;
+	}
+
+	/**
+	 * @description Mock HTTP response generator
+	 */
+	private class MockHttpResponseGenerator implements HttpCalloutMock {
+		/**
+		 * @description Mock HTTP response generator
+		 * @param req HttpRequest
+		 * @return HttpResponse
+		 */
+		public HTTPResponse respond(HTTPRequest req) {
+			HttpResponse res = new HttpResponse();
+			res.setHeader('Content-Type', 'application/json');
+			res.setBody('{"status": "success"}');
+			res.setStatusCode(200);
+			return res;
+		}
 	}
 }
