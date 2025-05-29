@@ -4,7 +4,7 @@
     <description>NAICS Code and Description as text</description>
     <externalId>false</externalId>
     <label>Business NAICS Text</label>
-    <length>90</length>
+    <length>255</length>
     <required>false</required>
     <trackHistory>false</trackHistory>
     <type>Text</type>

@@ -109,11 +109,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>Account.Business_NAICS_Code__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
         <field>Account.Business_NAICS_Text__c</field>
         <readable>true</readable>
     </fieldPermissions>
