@@ -2,8 +2,13 @@
 public class RI_QuoteRushController_TEST {
     @TestSetup
     static void setupData() {
-        RI_QuoteRush__c setting = RI_TestUtility.createQuoteRushCustomSetting();
-        insert setting;
+        RI_QuoteRush__c settings = new RI_QuoteRush__c(
+            Username__c = 'testuser',
+            Password__c = 'testpassword',
+            Api_Url__c = 'https://test.quoterush.com/api',
+            Importer_Url__c = 'https://test.quoterush.com/importer'
+        );
+        insert settings;
 
         Account acct = RI_TestUtility.createAccount('Test Account1');
         insert acct;

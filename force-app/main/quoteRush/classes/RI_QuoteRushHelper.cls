@@ -1,4 +1,7 @@
 public with sharing class RI_QuoteRushHelper {
+    // Cache the settings to avoid repeated calls to getOrgDefaults()
+    private static RI_QuoteRush__c cachedCustomSetting;
+
     public static User getCurrentUser() {
         Id currentUserId = UserInfo.getUserId();
         return [SELECT Id, Email FROM User WHERE Id = :currentUserId LIMIT 1];
@@ -39,5 +42,18 @@ public with sharing class RI_QuoteRushHelper {
         client.EntityType = 'Individual';
         client.Assigned = currentUser.Email;
         return client;
+    }
+
+    /**
+     * Gets the QuoteRush settings, using a cached version if available
+     * @return RI_QuoteRush__c The settings
+     */
+    public static RI_QuoteRush__c getCustomSetting() {
+        if (cachedCustomSetting != null) {
+            return cachedCustomSetting;
+        }
+        RI_QuoteRush__c settings = RI_QuoteRush__c.getOrgDefaults();
+        cachedCustomSetting = settings;
+        return settings;
     }
 }

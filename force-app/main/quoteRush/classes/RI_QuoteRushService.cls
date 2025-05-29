@@ -1,10 +1,7 @@
 public class RI_QuoteRushService {
-    // Cache the settings to avoid repeated calls to getOrgDefaults()
-    private static RI_QuoteRush__c cachedCustomSetting;
-
     public static String createLead(RI_QuoteRushDTO.RequestDTO request) {
         try {
-            RI_QuoteRush__c setting = getCustomSetting();
+            RI_QuoteRush__c setting = RI_QuoteRushHelper.getCustomSetting();
             String endpoint = setting.Importer_Url__c + '/Json/Import/' + setting.Username__c;
             Map<String, String> headers = new Map<String, String>{
                 'Content-Type' => 'application/json',
@@ -78,19 +75,6 @@ public class RI_QuoteRushService {
 
         Http http = new Http();
         return http.send(req);
-    }
-
-    /**
-     * Gets the QuoteRush settings, using a cached version if available
-     * @return RI_QuoteRush__c The settings
-     */
-    private static RI_QuoteRush__c getCustomSetting() {
-        if (cachedCustomSetting != null) {
-            return cachedCustomSetting;
-        }
-        RI_QuoteRush__c settings = RI_QuoteRush__c.getOrgDefaults();
-        cachedCustomSetting = settings;
-        return settings;
     }
 
     public class QuoteRushException extends Exception {
