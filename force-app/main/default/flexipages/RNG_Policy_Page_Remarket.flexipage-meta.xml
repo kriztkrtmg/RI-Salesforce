@@ -10,8 +10,7 @@
                             <value>ChangeRecordType</value>
                             <visibilityRule>
                                 <criteria>
-                                    <leftValue>
-                                        {!$Permission.CustomPermission.RNG_Change_Record_Type}</leftValue>
+                                    <leftValue>{!$Permission.CustomPermission.RNG_Change_Record_Type}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>true</rightValue>
                                 </criteria>
@@ -24,8 +23,7 @@
                             <value>Delete</value>
                             <visibilityRule>
                                 <criteria>
-                                    <leftValue>
-                                        {!$Permission.CustomPermission.RNG_Delete_Button_Visibility}</leftValue>
+                                    <leftValue>{!$Permission.CustomPermission.RNG_Delete_Button_Visibility}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>true</rightValue>
                                 </criteria>
@@ -55,9 +53,7 @@
                                     <operator>EQUAL</operator>
                                 </criteria>
                                 <criteria>
-                                    <leftValue>
-                                        {!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}
-                                    </leftValue>
+                                    <leftValue>{!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>true</rightValue>
                                 </criteria>
@@ -102,9 +98,7 @@
                                     <operator>NE</operator>
                                 </criteria>
                                 <criteria>
-                                    <leftValue>
-                                        {!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}
-                                    </leftValue>
+                                    <leftValue>{!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>true</rightValue>
                                 </criteria>
@@ -179,8 +173,7 @@
                                     <rightValue>Agency</rightValue>
                                 </criteria>
                                 <criteria>
-                                    <leftValue>
-                                        {!$Permission.CustomPermission.RNG_Insert_Billing_Permission}</leftValue>
+                                    <leftValue>{!$Permission.CustomPermission.RNG_Insert_Billing_Permission}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>true</rightValue>
                                 </criteria>
