@@ -1,18 +1,44 @@
 image:
     name: salesforce/cli:latest-full
 
+definitions:
+    scripts:
+        extract-server-key: &extract-server-key |
+            base64 -d <<< $SERVER_KEY > server.key
+            chmod 600 server.key
+    steps:
+        - step: &pmd-check
+            name: Code Quality - PMD Check
+            script:
+                - |
+                    set -e
+                    echo "📦 Downloading and setting up PMD..."
+                    wget https://github.com/pmd/pmd/releases/download/pmd_releases%2F${PMD_VERSION}/pmd-bin-${PMD_VERSION}.zip
+                    unzip -q pmd-bin-${PMD_VERSION}.zip
+                    - echo "🔍 Running PMD Scan..."
+                    - pmd-bin-${PMD_VERSION}/bin/run.sh pmd -minimumpriority $PMD_MINIMUM_PRIORITY -d force-app -R custom-apex-rules.xml -f text -l apex > pmd_output.txt
+                    - cat pmd_output.txt
+                    - |
+                        if grep -q "^\[" pmd_output.txt; then
+                            echo "PMD found issues. Please fix them before proceeding."
+                            exit 1
+                        else
+                            echo "No PMD issues found."
+                        fi
+        - step: &code-scanner
+            name: Code Scanner
+            script:
+                - |
+                    set -e
+                    echo "🔍 Running Code Scanner..."
+                    chmod +x ./scripts/pipeline/codeScanner.sh
+                    ./scripts/pipeline/codeScanner.sh   
+
 pipelines:
     pull-requests:
         "**":
-            - step:
-                  name: Code Quality - PMD Check
-                  deployment: Validation
-                  script:
-                      # Install PMD
-                      - wget https://github.com/pmd/pmd/releases/download/pmd_releases%2F6.36.0/pmd-bin-6.36.0.zip
-                      - unzip pmd-bin-6.36.0.zip
-                      # PMD Code Scanner based on environment variable for PMD Minimum Priority environment variable
-                      - pmd-bin-6.36.0/bin/run.sh pmd -minimumpriority $PMD_MINIMUM_PRIORITY -d force-app -R custom-apex-rules.xml -f text -l apex                 
+            - step: *pmd-check
+            - step: *code-scanner            
             - step:
                   name: Validate Pull Request
                   script:
@@ -22,7 +48,7 @@ pipelines:
                     - touch test_output1.txt
                     - chmod 666 test_output1.txt
                     # Extract server key
-                    - base64 -d <<< $SERVER_KEY > server.key
+                    - *extract-server-key
                     # JWT Authentication to Val org
                     - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_VAL --jwt-key-file server.key --username $USERNAME_VAL --alias PR
                     # Run Unit test in Val org and skip without failing the pipeline
@@ -48,16 +74,17 @@ pipelines:
                     
     branches:
         develop:
+            - step: *code-scanner
             - step:
                   name: Deploy Develop to Dev
                   deployment: Develop
                   script:
                       # Extract server key
-                      - base64 -d <<< $SERVER_KEY > server.key
+                      - *extract-server-key
                       # JWT Authentication to Dev org
                       - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_DEV --jwt-key-file server.key --username $USERNAME_DEV --alias DEVORG
                       # Deploy changes in Dev org
-                      - sf project deploy start --target-org DEVORG -d "force-app/main" -c -w 30
+                      - sf project deploy start --target-org DEVORG -d "force-app/main" -c -w 60
         qa:
             - step:
                   name: Code Quality - PMD Check
@@ -74,14 +101,14 @@ pipelines:
                   trigger: manual
                   script:
                       # Extract server key
-                      - base64 -d <<< $SERVER_KEY > server.key
+                      - *extract-server-key
                       # JWT Authentication to QA Environment
                       - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA --jwt-key-file server.key --username $USERNAME_QA --alias QA
                       # Disable 
                       # Run Unit test QA org
                       - sf apex run test -c -l RunLocalTests --target-org QA -r human -w 60 -y
                       # Deploy changes in QA org
-                      - sf project deploy start --target-org QA -d "force-app/main" -w 30
+                      - sf project deploy start --target-org QA -d "force-app/main" -w 60
         uat:
             - step:
                   name: Code Quality - PMD Check
@@ -98,13 +125,13 @@ pipelines:
                   trigger: manual
                   script:
                       # Extract server key
-                      - base64 -d <<< $SERVER_KEY > server.key
+                      - *extract-server-key
                       # JWT Authentication to UAT Environment
                       - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_UAT --jwt-key-file server.key --username $USERNAME_UAT --alias UAT
                       # Run Unit test UAT org
                       - sf apex run test -c -l RunLocalTests --target-org UAT -r human -w 60 -y
                       # Deploy changes in UAT org
-                      - sf project deploy start --target-org UAT -d "force-app/main" -c -w 30
+                      - sf project deploy start --target-org UAT -d "force-app/main" -c -w 60
                       
         master:
             - step:
@@ -122,19 +149,8 @@ pipelines:
                   trigger: manual
                   script:
                       # Extract server key
-                      - base64 -d <<< $SERVER_KEY > server.key
+                      - *extract-server-key
                       # JWT Authentication to Production Environment
                       - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_PROD --jwt-key-file server.key --username $USERNAME_PROD --alias PROD
                       # Deploy changes in Prod org
-                      - sf start deploy project -o PROD -d "force-app/main"
-
-        run-unit-test:
-            - step:
-                  name: Run Tests
-                  script:
-                      # Extract server key
-                      - base64 -d <<< $SERVER_KEY > server.key
-                      # JWT Authentication to Production Environment
-                      - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_DEV --jwt-key-file server.key --username $USERNAME_DEV --alias PROD
-                      # Run Unit Test
-                      - sf apex run test -c -l RunLocalTests --target-org PROD -r human -w 60 -y
+                      - sf start deploy project -o PROD -d "force-app/main" -w 60
