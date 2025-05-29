@@ -1620,7 +1620,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>required</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.How_could_this_policy_have_been_saved__c</fieldItem>
                 <identifier>RecordHow_could_this_policy_have_been_saved_cField4</identifier>
