@@ -8,7 +8,7 @@ public without sharing class RI_QuotingController {
     /**
      * @description Key for policy data in JSON payload
      */
-    static final String POLICY_DATA_KEY = 'policyData';
+    public static final String POLICY_DATA_KEY = 'policyData';
     
     /**
      * @description Key for status of transaction in JSON payload
@@ -234,6 +234,34 @@ public without sharing class RI_QuotingController {
         }
         return newQuoteRequest.id;
     }
+    /**
+     * @description Creates a new quote request or updates an existing one.
+     * @param quoteRequestId The ID of the quote request to update (null for new request)
+     * @param quoteRequest The quote request object to create or update
+     * @return Id The ID of the created or updated quote request
+     * @throws AuraHandledException if the operation fails or user lacks permissions
+     */
+    @AuraEnabled
+    public static Id createOrUpdateQuoteRequest(String quoteRequestId, Quote_Request__c quoteRequest){
+        if (!Quote_Request__c.SObjectType.getDescribe().isCreateable() ||
+            !Quote_Request__c.SObjectType.getDescribe().isUpdateable()) {
+            throw new AuraHandledException('Insufficient permissions to create or update quote request.');
+        }
+
+        try{
+            if(String.isNotBlank(quoteRequestId)){
+                quoteRequest.Id = quoteRequestId;
+                update quoteRequest;
+            }else{
+                insert quoteRequest;
+            }
+        }catch( DMLException dmle ){
+            Logger.error(dmle.getMessage(), dmle);
+            Logger.saveLog();
+            throw new AuraHandledException(ERROR_MESSAGE + Logger.getTransactionId());
+        }
+        return quoteRequest.id;
+    }
 
     /**
      * @description Clones an existing quote request.
@@ -301,7 +329,7 @@ public without sharing class RI_QuotingController {
                 Quick_Quote__c = quickQuote
             );
 
-            return fetchCategory(quoteRequestId);
+            return RI_QuotingControllerHelper.fetchCategory(quoteRequestId);
         }catch( DMLException dmle ){
             Logger.error(dmle.getMessage(), dmle);
             Logger.saveLog();
@@ -318,22 +346,10 @@ public without sharing class RI_QuotingController {
     @AuraEnabled
     public static OnloadWrapper getCategoryForQuoteRequest(Id quoteRequestId){
         try {
-            return fetchCategory(quoteRequestId);
+            return RI_QuotingControllerHelper.fetchCategory(quoteRequestId);
         } catch (Exception e) {
             throw new AuraHandledException(e.getMessage());
         }
-    }
-
-    private static OnloadWrapper fetchCategory(Id quoteRequestId){
-            Quote_Request__c quoteRequest = RI_QuoteRequestSelector.getRequestById(quoteRequestId)[0];
-            
-            Map<String, List<QuestionScreenWrapper>> lobToCategory = getQuestionScreensList(quoteRequest);
-            
-            OnloadWrapper returnWrapper = new OnloadWrapper();
-            returnWrapper.autoCategories = lobToCategory.get('AUTO');
-            returnWrapper.homeCategories = lobToCategory.get('HOME');
-            returnWrapper.floodCategories = lobToCategory.get('FLOOD');
-            return returnWrapper;
     }
 
     /**
@@ -465,86 +481,15 @@ public without sharing class RI_QuotingController {
             validationMessageMap.put(msg.questionId, msg.errorMessage);
         }
 
-        List<RI_QuestionWrapper> filteredQuestions = filterQuestionWrapper(questionsWithAnswer);
+        List<RI_QuestionWrapper> filteredQuestions = RI_QuotingControllerHelper.filterQuestionWrapper(questionsWithAnswer);
 
         // Recursive method to set validation messages for questions
-        processQuestionValidation(filteredQuestions, validationMessageMap);
+        RI_QuotingControllerHelper.processQuestionValidation(filteredQuestions, validationMessageMap);
 
         // Check if any validation messages were set
-        boolean hasValidationMessages = checkForValidationMessages(filteredQuestions);
+        boolean hasValidationMessages = RI_QuotingControllerHelper.checkForValidationMessages(filteredQuestions);
 
         return hasValidationMessages ? filteredQuestions : null;
-    }
-
-    /**
-     * @description Recursively sets validation error messages for questions and their follow-up questions.
-     * @param questions List of questions to process
-     * @param validationMessageMap Map of validation messages
-     */
-    private static void processQuestionValidation(
-        List<RI_QuestionWrapper> questions, 
-        Map<String, String> validationMessageMap
-    ) {
-        if (questions == null){
-            return;
-        } 
-
-        for (RI_QuestionWrapper questionDto : questions) {
-            // Check for validation message for the current question
-            if (validationMessageMap.containsKey(questionDto.questionId)) {
-                questionDto.validationFailedMessage = validationMessageMap.get(questionDto.questionId);
-            }
-
-            // Recursively process follow-up questions
-            if (questionDto.followUps != null) {
-                processQuestionValidation(questionDto.followUps, validationMessageMap);
-            }
-
-            // recursively process the form entries too..
-            Map<String,List<RI_QuestionWrapper>> multiFormEntriesMap = questionDto.formEntryMap;
-            if (multiFormEntriesMap != null) {
-                for(String formEntryNickName: multiFormEntriesMap.keySet()){
-                    processQuestionValidation(multiFormEntriesMap.get(formEntryNickName), validationMessageMap);
-                }
-            }
-        }
-    }
-
-    /**
-     * @description Checks if any question or its follow-up questions have validation messages.
-     * @param questions List of questions to check
-     * @return boolean True if any validation messages exist
-     */
-    private static boolean checkForValidationMessages(List<RI_QuestionWrapper> questions) {
-        if (questions == null){  
-            return false;
-        }
-
-        for (RI_QuestionWrapper questionDto : questions) {
-            // Check current question's validation message
-            if (String.isNotBlank(questionDto.validationFailedMessage)) {
-                return true;
-            }
-
-            // Recursively check follow-up questions
-            if (questionDto.followUps != null) {
-                if (checkForValidationMessages(questionDto.followUps)) {
-                    return true;
-                }
-            }
-
-            // Recursively check form entries map questions
-            Map<String,List<RI_QuestionWrapper>> multiFormEntriesMap = questionDto.formEntryMap;
-            if (multiFormEntriesMap != null) {
-                for(String formEntryNickName: multiFormEntriesMap.keySet()){
-                    if(checkForValidationMessages(multiFormEntriesMap.get(formEntryNickName))){
-                        return true;
-                    }
-                }
-            }
-        }
-
-        return false;
     }
 
     /**
@@ -774,7 +719,7 @@ public without sharing class RI_QuotingController {
                 policyInfo.put('effectiveDate', policy.VRNA__Effective_Date__c);
             }
             
-            String lob = getLineOfBusiness(policy.VRNA__Policy_Type__c);
+            String lob = RI_QuotingControllerHelper.getLineOfBusiness(policy.VRNA__Policy_Type__c);
             if(lob != null) {
                 policyInfo.put('lobType', lob);
                 policyInfo.put('isEligibleForQuoting', true);
@@ -782,34 +727,6 @@ public without sharing class RI_QuotingController {
         }
 
         return policyInfo;
-    }
-
-    /**
-     * @description Retrieves the line of business type for a given policy type.
-     * @param policyType The policy type to get the line of business for
-     * @return String The line of business type
-     */
-    private static String getLineOfBusiness(String policyType) {
-        Quote_Lob_Mapper__mdt quoteLobMapper = null;
-        try {
-            if(Test.isRunningTest()) {
-                quoteLobMapper = RI_TestUtility.createQuoteLobMapper(policyType);
-            } else {
-                if (!Quote_Lob_Mapper__mdt.SObjectType.getDescribe().isAccessible()) {
-                    throw new AuraHandledException('Insufficient permissions to access quote LOB mapper.');
-                }
-                quoteLobMapper = [
-                SELECT Line_of_Business__c
-                FROM Quote_Lob_Mapper__mdt
-                WHERE Policy_Type__c = :policyType
-                LIMIT 1];
-            }
-            return quoteLobMapper != null ? quoteLobMapper.Line_of_Business__c : null;
-        } catch (Exception e) {
-            Logger.error('Error getting Line of Business: ' + e.getMessage(), e);
-            Logger.saveLog();
-            return null;
-        }
     }
 
     /**
@@ -994,35 +911,8 @@ public without sharing class RI_QuotingController {
             if(this.lobType.equalsIgnorecase('HOME')){
                 this.assetName = qr?.Property__r?.Property_Street__c;
             }else if(String.isNotBlank(qr.JSON_Payload__c)){
-                this.assetName = getAssetName(qr.JSON_Payload__c);
+                this.assetName = RI_QuotingControllerHelper.getAssetName(qr.JSON_Payload__c);
             }
-        }
-
-        /**
-         * @description Extracts asset name from JSON payload
-         * @param jsonPayload The JSON payload containing asset information
-         * @return String Formatted string containing asset names
-         */
-        private String getAssetName(String jsonPayload){
-            Map<String, Object> payload = ( Map<String, Object> )JSON.deserializeUntyped(jsonPayload);
-            List<Map<String, Object>> drivers = RI_QuotingHelper.getListFromPayload(( Map<String, Object> )payload.get(POLICY_DATA_KEY), 'drivers[0]');
-            List<Map<String, Object>> vehicles = RI_QuotingHelper.getListFromPayload(( Map<String, Object> )payload.get(POLICY_DATA_KEY), 'vehicles[0]');
-            String assetName = '';
-            if(!drivers.isEmpty()){
-                for(Map<String, Object> dr : drivers){
-                    assetName += 'Driver: ' + dr.get('surname') + ', ' + dr.get('givenName') + '\n';
-                }
-            }
-            if(!vehicles.isEmpty()){
-                for(Map<String, Object> ve : vehicles){
-                    if(ve.containsKey('vehicleIdentificationNumber')){
-                        assetName += 'Vehicle: ' + ve.get('vehicleIdentificationNumber') + '\n';
-                    }else if(ve.containsKey('modelYear')){
-                        assetName += 'Vehicle: ' + ve.get('modelYear') + ', ' + ve.get('make') + ', ' + ve.get('model') +'\n';
-                    }
-                }
-            }
-            return assetName;
         }
     }
 }
