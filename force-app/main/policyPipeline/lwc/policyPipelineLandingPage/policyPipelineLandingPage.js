@@ -380,19 +380,19 @@ export default class PolicyPipelineLandingPage extends LightningElement {
             this.error = null;
             try {
                 this.pageNumber++;
-                // setTimeout(() => {
-                //     window.scrollTo({
-                //         top: document.documentElement.scrollHeight,
+                setTimeout(() => {
+                    window.scrollTo({
+                        top: document.documentElement.scrollHeight,
 
-                //     });
-                // }, 0);
+                    });
+                }, 0);
                 await this.loadData();
-                // setTimeout(() => {
-                //     window.scrollTo({
-                //         top: document.documentElement.scrollHeight,
+                setTimeout(() => {
+                    window.scrollTo({
+                        top: document.documentElement.scrollHeight,
 
-                //     });
-                // }, 0);
+                    });
+                }, 0);
                
             } catch (err) {
                 this.error = err;
