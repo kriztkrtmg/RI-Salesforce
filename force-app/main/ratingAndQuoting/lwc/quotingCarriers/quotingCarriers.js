@@ -5,6 +5,7 @@ import {ShowToastEvent} from "lightning/platformShowToastEvent";
 import getCarrierAttribute from '@salesforce/apex/RI_RNQ_Controller.getCarrierAttribute';
 import getLobFromPolicyType from '@salesforce/apex/RI_RNQ_Controller.getLobFromPolicyType';
 import createQuoteRequestRecord from '@salesforce/apex/RI_RNQ_Controller.createQuoteRequestRecord';
+import updateQuoteRequestRecord from '@salesforce/apex/RI_RNQ_Controller.updateQuoteRequestRecord';
 import getCarriersForStateAndLOB from '@salesforce/apex/RI_RNQ_Controller.getCarriersForStateAndLOB';
 import hasBackOfficePermission from '@salesforce/apex/RI_RNQ_Controller.hasBackOfficePermission';
 import getPolicyMarketShare from '@salesforce/apex/RI_RNQ_Controller.getPolicyMarketShare';
@@ -23,6 +24,8 @@ const POLICY_FIELDS = [
 export default class QuotingCarriers extends NavigationMixin(LightningElement) {
     
     @api policyId; // This lwc only requires VRNA__Policy__c record Id
+    @api accessFromPolicyPage = false; // track if the quotingCarriers lwc is accessed from policy page directly
+    @api quoteRequestId; // Stores created Quote_Request__c object recordId set by the parent component
     @track isLoading = false; // For loading animation
     @track showHeaderInfo = false; // Controller to show header container - check html for details
     @track showCarriers = true; // Controller to show or hide carrier list table
@@ -34,6 +37,8 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
     @track selectedCarrierCodes = []; // Stores list of carrierCodes
     @track confirmEffectiveDate = false;
     @track hideAppointment = true; // Default to true (hide column) until we know for sure
+    @track skipEffectiveDateConfirmation = false; // track if we need to continue to quote wizard
+
 
     quotingState; //Policy Risk State - VRNA__Policy_Issuing_State_picklist__c
     policyType; // VRNA__Policy_Type__c
@@ -41,7 +46,7 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
     lineOfBusiness; // Mapped value of policyType - HOME/AUTO/FLOOD
     policyCreationSource; // Creation_Source__c
     policyEffectiveDate; // VRNA__Effective_Date__c
-    quoteRequestId; // Stores created Quote_Request__c object recordId
+    _quoteRequestId; // local variable to store created Quote_Request__c object recordId
     accountId; // Stores lookup account record id of policyId
 
     // First get the POLICY_FIELDS information from policyId
@@ -244,8 +249,16 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
         if(!this.validateSelectedCarriers()){
             return;
         }
-        // Opens quotingEffectiveDate lwc
-        this.confirmEffectiveDate = true;
+
+        // only confirm effective date if this lwc is not accessed from policy page.
+        if(!this.accessFromPolicyPage){
+            // Opens quotingEffectiveDate lwc
+            this.confirmEffectiveDate = true;
+        }else{
+            this.showHeaderInfo = false;
+            this.skipEffectiveDateConfirmation = true;
+            this.proceedToQuoteRequestCreation();
+        }
     }
 
     // Close quotingEffectiveDate lwc
@@ -295,11 +308,24 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
             source: this.policyCreationSource,
             status: 'Beginning Quoting' 
         }
+
+        if(this.quoteRequestId){
+            updateQuoteRequestRecord({requestData: quoteRequestDto, accountId : this.accountId, quoteRequestId : this.quoteRequestId})
+            .then(qrId => {
+                this._quoteRequestId = qrId;
+            }).catch(error => {
+                console.error('Error updating quote request record.', error);
+            })  .finally(() => {
+                this.showHeaderInfo = false;
+                this.isLoading = false;
+            });
+        }
+
         // Sends quoteRequestDto to apex to create Quote_Request__c object
         createQuoteRequestRecord({requestData: quoteRequestDto, accountId : this.accountId})
         .then(qrId => {
             // qrId is Quote_Request__c recordId
-            this.quoteRequestId = qrId;
+            this._quoteRequestId = qrId;
         })
         .catch(error => {
             console.error('Error creating quote request record.', error);
@@ -309,6 +335,10 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
             this.isLoading = false;
         });
 
+    }
+
+    get labelName(){
+        return this.accessFromPolicyPage ? 'Continue' : 'Launch Rater';
     }
 
     // This function is called from lightning-button-icon clicks
