@@ -120,7 +120,7 @@ public with sharing class RI_NaicsLookupHelper {
             naicsText += ' - '+ request.nationalIndustryTitle;
         }
         acc.Business_NAICS_Code__c = naicsCodeId;
-        acc.Business_NAICS_Text__c = naicsText;
+        acc.Business_NAICS_Text__c = naicsText.left(255);
         update acc;
     }
 } 
