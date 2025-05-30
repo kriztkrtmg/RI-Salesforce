@@ -11,11 +11,12 @@ export default class PolicyPipelineLandingPage extends LightningElement {
     policies = [];
     error;
     loading = true;
+    isAppending = false;
     pageSize = 25;
     pageNumber = 1;
     totalRecords = 0;
     totalPages = 0;
-    @track selectedRows;
+    @track selectedRows = [];
     stayTunedImageUrl = imageUrl;
     @track modals = {
         filter: false,
@@ -43,7 +44,6 @@ export default class PolicyPipelineLandingPage extends LightningElement {
     connectedCallback() {
         this.init();
     }
-
     // Component visible to only Beta Users
     // Commented to make it visible to all users
     get hasBetaPermission() {
@@ -59,6 +59,12 @@ export default class PolicyPipelineLandingPage extends LightningElement {
     }
     get isActionButtonDisabled() {
         return this.selectedPoliciesLength < 1;
+    }
+    get isLoadMoreDisabled() {
+        return this.policies.length >= this.totalRecords || this.isAppending;
+    }
+    get loadMoreLabel() {
+        return this.isAppending ? 'Loading...' : 'Load More';
     }
 
     /**
@@ -138,7 +144,7 @@ export default class PolicyPipelineLandingPage extends LightningElement {
                     this.filters.initialPremiumMaximumFilter,
             };
             const data = await getPolicyPipelineData({ params: params });
-            this.policies = data.map((policy) => {
+            const formattedData = data.map((policy) => {
                 return {
                     ...policy,
                     email: policy?.VRNA__Account__r?.VRNA__Email__c || '',
@@ -176,6 +182,13 @@ export default class PolicyPipelineLandingPage extends LightningElement {
                         : '',
                 };
             });
+
+            if (this.pageNumber === 1) {
+                this.policies = formattedData;
+            } else {
+                this.policies = [...this.policies, ...formattedData];
+               
+            }
         } catch (err) {
             console.error('Error loading data:', err);
             throw err;
@@ -361,42 +374,30 @@ export default class PolicyPipelineLandingPage extends LightningElement {
         this.selectedRows = event.detail.dispatchedRows;
     }
 
-    get isPreviousPageDisabled() {
-        return this.pageNumber <= 1 || this.loading;
-    }
-
-    get isNextPageDisabled() {
-        return this.pageNumber >= this.totalPages || this.loading;
-    }
-
-    async handlePreviousPage() {
-        if (!this.isPreviousPageDisabled) {
-            this.loading = true;
-            this.error = null;
-            try {
-                this.pageNumber--;
-                await this.loadData();
-            } catch (err) {
-                this.error = err;
-                this.policies = [];
-            } finally {
-                this.loading = false;
-            }
-        }
-    }
-
-    async handleNextPage() {
-        if (!this.isNextPageDisabled) {
-            this.loading = true;
+    async handleLoadMore() {
+        if (!this.isLoadMoreDisabled && !this.isAppending) {
+            this.isAppending = true;
             this.error = null;
             try {
                 this.pageNumber++;
+                // setTimeout(() => {
+                //     window.scrollTo({
+                //         top: document.documentElement.scrollHeight,
+
+                //     });
+                // }, 0);
                 await this.loadData();
+                // setTimeout(() => {
+                //     window.scrollTo({
+                //         top: document.documentElement.scrollHeight,
+
+                //     });
+                // }, 0);
+               
             } catch (err) {
                 this.error = err;
-                this.policies = [];
             } finally {
-                this.loading = false;
+                this.isAppending = false;
             }
         }
     }
