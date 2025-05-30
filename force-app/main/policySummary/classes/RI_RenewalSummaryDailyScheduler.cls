@@ -1,0 +1,102 @@
+/**
+ * Scheduler class to process renewal summaries for policies that have been updated via downloads.
+ * This scheduler should be run after RI_PolicySummaryDailyScheduler completes (3-4 hours later).
+ */
+public with sharing class RI_RenewalSummaryDailyScheduler implements Schedulable {
+    private static final String TRANSACTION_CODE_RWL = 'RWL';
+    private static final String TRANSACTION_CODE_RWQ = 'RWQ';
+    private static final String STATUS_UPDATE = 'Update';
+    private static final String STATUS_INSERT = 'Insert';
+    private static final String CLASS_NAME = 'RI_RenewalSummaryDailyScheduler';
+    private static final Integer BATCH_SIZE = 5;
+
+    /**
+     * Execute method that runs when the scheduler is triggered.
+     * Queries policies based on specified criteria and processes them using RI_RenewalSummaryScheduler.
+     *
+     * @param sc The SchedulableContext
+     */
+    public void execute(SchedulableContext sc) {
+        Logger.info(CLASS_NAME + ' Starting renewal summary generation scheduler');
+        try {
+            // Calculate the datetime for 24 hours ago
+            Datetime last24Hours = Datetime.now().addHours(-24);
+            Logger.debug(CLASS_NAME + ' Processing policies updated since: ' + last24Hours);
+
+            // Query for policies that meet the criteria
+            List<VRNA__Policy__c> policiesToProcess = getPoliciesToProcess(last24Hours);
+
+            if (policiesToProcess != null && !policiesToProcess.isEmpty()) {
+                processRenewalSummaries(policiesToProcess);
+            } else {
+                Logger.info(CLASS_NAME + ' No policies found matching the criteria for renewal summary generation');
+            }
+        } catch (Exception e) {
+            Logger.error(
+                CLASS_NAME + ' Error in renewal summary generation: ' + e.getMessage() + '\n' + e.getStackTraceString()
+            );
+        } finally {
+            Logger.saveLog();
+        }
+    }
+
+    /**
+     * Queries policies that meet the specified criteria for processing.
+     *
+     * @param last24Hours The datetime threshold for filtering policies
+     * @return List<VRNA__Policy__c> List of policies to process
+     */
+    private List<VRNA__Policy__c> getPoliciesToProcess(Datetime last24Hours) {
+        return [
+            SELECT Id, VRNA__Prior_Expired_Policy__c
+            FROM VRNA__Policy__c
+            WHERE
+                Id IN (
+                    SELECT VRNA__System_Policy__c
+                    FROM VRNA__Policy_Download_Detail__c
+                    WHERE
+                        VRNA__Transaction_Code__c IN (:TRANSACTION_CODE_RWL, :TRANSACTION_CODE_RWQ)
+                        AND VRNA__Status__c IN (:STATUS_UPDATE, :STATUS_INSERT)
+                        AND CreatedDate >= :last24Hours
+                )
+                AND VRNA__Prior_Expired_Policy__c != NULL
+        ];
+    }
+
+    /**
+     * Processes the list of policies by generating renewal and comparison summaries.
+     *
+     * @param policiesToProcess List of policies to process
+     */
+    private void processRenewalSummaries(List<VRNA__Policy__c> policiesToProcess) {
+        // Create a set of policy IDs
+        Set<Id> policyIds = new Map<Id, VRNA__Policy__c>(policiesToProcess).keySet();
+        Logger.info(CLASS_NAME + ' Found ' + policyIds.size() + ' policies to process for renewal summaries');
+
+        if (!policyIds.isEmpty()) {
+            // Process renewal summaries
+            processRenewalBatch(policyIds, 'RENEWAL');
+
+            // Process comparison summaries(Commenting this for now)
+            // processRenewalBatch(policyIds, 'COMPARE');
+        }
+    }
+
+    /**
+     * Processes a batch of policies using the RI_RenewalSummaryScheduler.
+     *
+     * @param policyIds Set of policy IDs to process
+     * @param summaryType Type of summary to generate (RENEWAL or COMPARE)
+     */
+    private void processRenewalBatch(Set<Id> policyIds, String summaryType) {
+        RI_RenewalSummaryScheduler scheduler = new RI_RenewalSummaryScheduler(policyIds, summaryType);
+        Database.executeBatch(scheduler, BATCH_SIZE);
+        Logger.info(
+            CLASS_NAME +
+                ' Started batch processing for ' +
+                policyIds.size() +
+                ' policies with summary type: ' +
+                summaryType
+        );
+    }
+}
