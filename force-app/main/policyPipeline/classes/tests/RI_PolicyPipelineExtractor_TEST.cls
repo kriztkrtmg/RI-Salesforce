@@ -212,7 +212,7 @@ public class RI_PolicyPipelineExtractor_TEST {
 
         // Setup - Use an invalid policy ID to trigger DML exception
         RI_FollowUpTaskDto followUpDto = new RI_FollowUpTaskDto();
-        followUpDto.policyIds =  RI_TestUtility.getFakeId(VRNA__Policy__c.SObjectType); // Generate random invalid ID
+        followUpDto.policyIds =  new List<String>{RI_TestUtility.getFakeId(VRNA__Policy__c.SObjectType)}; // Generate random invalid ID
         followUpDto.followUpDate = String.valueOf(Date.today().addDays(7));
         followUpDto.priority = 'Invalid';
         followUpDto.description = 'Test follow up task description';
