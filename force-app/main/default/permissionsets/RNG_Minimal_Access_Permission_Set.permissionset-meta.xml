@@ -545,6 +545,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_NaicsLookupHelper</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_NaicsLookupController_TEST</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -3656,6 +3660,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Appointment__c.Show_Toast__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Business_NAICS_Code__c.Industry_Title__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
