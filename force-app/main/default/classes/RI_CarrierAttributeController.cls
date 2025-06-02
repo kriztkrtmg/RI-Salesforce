@@ -1,30 +1,29 @@
 /**
  * @description This class provides methods to filter and retrieve Carrier Attribute records.
  */
- @SuppressWarnings('PMD.ApexSOQLInjection')
- public with sharing class RI_CarrierAttributeController{
-
+@SuppressWarnings('PMD.ApexSOQLInjection')
+public with sharing class RI_CarrierAttributeController {
     /**
      * @description Method to prepare the common query that can be used over multiple filter methods
      * @return query string
      */
     private static String getBaseQuery() {
-        return 'SELECT Carrier_Name__c, State__c, Appointed_LOBs__c, Sub_LOBs__c, Renegade_Appointment__c, Discounts__c ' + 
-                             ', Additional_Qualifier__c, Rater_Available__c, Appointment_Fees__c, Rating__c, Accepting_Appointments__c ' +
-                             ', Quoting_Portal_URL__c, Carrier__r.Carrier_Portal_URL__c  ' +
-                             ' FROM Carrier_Attribute__c ' + 
-                             ' WHERE Carrier__c != \'\'';
+        return 'SELECT Carrier_Name__c, State__c, Appointed_LOBs__c, Sub_LOBs__c, Renegade_Appointment__c, Discounts__c ' +
+            ', Additional_Qualifier__c, Rater_Available__c, Appointment_Fees__c, Rating__c, Accepting_Appointments__c ' +
+            ', Quoting_Portal_URL__c, Carrier__r.Carrier_Portal_URL__c, Commission_Percent__c ' +
+            ' FROM Carrier_Attribute__c ' +
+            ' WHERE Carrier__c != \'\'';
     }
 
     /**
      * @description Method to prepare the simple query that can be used over multiple filter methods
      * @return query string
      */
-    @AuraEnabled(cacheable = true)
+    @AuraEnabled(cacheable=true)
     public static String getSimpleQuery() {
         return 'SELECT Carrier_Name__c, Quoting_Portal_URL__c , Carrier__r.Carrier_Portal_URL__c , Rating__c, Sub_LOBs__c' +
-                ' FROM Carrier_Attribute__c ' + 
-                ' WHERE Carrier__c != \'\'';
+            ' FROM Carrier_Attribute__c ' +
+            ' WHERE Carrier__c != \'\'';
     }
 
     /**
@@ -32,10 +31,10 @@
      * @param state
      * @return string
      */
-    public static String getStateFilter(String state){
-        if (state != null && state != '' && state != 'All' && !state.contains(' - ')){
+    public static String getStateFilter(String state) {
+        if (state != null && state != '' && state != 'All' && !state.contains(' - ')) {
             return ' AND State__c = \'' + String.escapeSingleQuotes(state) + '\'';
-        }else if(state.contains(' - ')){
+        } else if (state.contains(' - ')) {
             return ' AND State__c LIKE \'%' + String.escapeSingleQuotes(state) + '%\'';
         }
         return '';
@@ -46,8 +45,8 @@
      * @param lob
      * @return string
      */
-    public static String getLobFilter(String lob){
-        if (lob != null && lob != '' && lob != 'All'){
+    public static String getLobFilter(String lob) {
+        if (lob != null && lob != '' && lob != 'All') {
             return ' AND Appointed_LOBs__c = \'' + String.escapeSingleQuotes(lob) + '\'';
         }
         return '';
@@ -58,8 +57,8 @@
      * @param subLob
      * @return string
      */
-    public static String getSubLobFilter(String subLob){
-        if (subLob != null && subLob != '' && subLob != 'All'){
+    public static String getSubLobFilter(String subLob) {
+        if (subLob != null && subLob != '' && subLob != 'All') {
             return ' AND Sub_LOBs__c = \'' + String.escapeSingleQuotes(subLob) + '\'';
         }
         return '';
@@ -70,8 +69,8 @@
      * @param discounts
      * @return string
      */
-    public static String getDiscountsFilter(List<String> discounts){
-        if (discounts != null && !discounts.isEmpty()){
+    public static String getDiscountsFilter(List<String> discounts) {
+        if (discounts != null && !discounts.isEmpty()) {
             String includeClause = '';
             for (String discount : discounts) {
                 includeClause += '\'' + discount + '\',';
@@ -94,7 +93,9 @@
             for (String qualifier : qualifiers) {
                 escapedQualifiers.add(String.escapeSingleQuotes(qualifier.trim()));
             }
-            return ' AND (Additional_Qualifier__c LIKE \'%' + String.join(escapedQualifiers, '%\' OR Additional_Qualifier__c LIKE \'%') + '%\')';
+            return ' AND (Additional_Qualifier__c LIKE \'%' +
+                String.join(escapedQualifiers, '%\' OR Additional_Qualifier__c LIKE \'%') +
+                '%\')';
         }
         return '';
     }
@@ -111,7 +112,9 @@
             for (String qualifier : qualifiers) {
                 escapedQualifiers.add(String.escapeSingleQuotes(qualifier.trim()));
             }
-            return ' AND (Additional_Qualifier_c__c LIKE \'%' + String.join(escapedQualifiers, '%\' OR Additional_Qualifier_c__c LIKE \'%') + '%\')';
+            return ' AND (Additional_Qualifier_c__c LIKE \'%' +
+                String.join(escapedQualifiers, '%\' OR Additional_Qualifier_c__c LIKE \'%') +
+                '%\')';
         }
         return '';
     }
@@ -121,8 +124,8 @@
      * @param appointmentStatus
      * @return string
      */
-    public static String getStatusFilter(String appointmentStatus){
-        if (appointmentStatus != null && appointmentStatus != '' && appointmentStatus != 'All'){
+    public static String getStatusFilter(String appointmentStatus) {
+        if (appointmentStatus != null && appointmentStatus != '' && appointmentStatus != 'All') {
             return ' AND Renegade_Appointment__c = \'' + String.escapeSingleQuotes(appointmentStatus) + '\'';
         }
         return '';
@@ -133,22 +136,22 @@
      * @param raterAvailable
      * @return string
      */
-    public static String getRaterFilter(String raterAvailable){
-        if (raterAvailable != null && raterAvailable != '' && raterAvailable != 'All' && raterAvailable != 'false'){
+    public static String getRaterFilter(String raterAvailable) {
+        if (raterAvailable != null && raterAvailable != '' && raterAvailable != 'All' && raterAvailable != 'false') {
             return ' AND Rater_Available__c = true';
-        }else if(raterAvailable == 'false'){
+        } else if (raterAvailable == 'false') {
             return ' AND Rater_Available__c = false';
         }
         return '';
     }
 
     /**
-    * @description Method to provide query filter for appetites
-    * @param appetites List of appetite values to filter by
-    * @return string Filter clause for the query
-    */
-    public static String getAppetiteFilter(List<String> appetites){
-        if (appetites != null && !appetites.isEmpty()){
+     * @description Method to provide query filter for appetites
+     * @param appetites List of appetite values to filter by
+     * @return string Filter clause for the query
+     */
+    public static String getAppetiteFilter(List<String> appetites) {
+        if (appetites != null && !appetites.isEmpty()) {
             String includeClause = '';
             for (String appetite : appetites) {
                 includeClause += '\'' + appetite + '\',';
@@ -162,43 +165,39 @@
     /**
      * @description Method to provide filtered objects from Carrier_Attribute__c
      * @param filter
-     * @return query result 
+     * @return query result
      */
     @AuraEnabled
-    public static List<Carrier_Attribute__c> getCarrierAttributes(RI_CarrierAttributeFilter filter)
-    {
+    public static List<Carrier_Attribute__c> getCarrierAttributes(RI_CarrierAttributeFilter filter) {
         if (!Schema.sObjectType.Carrier_Attribute__c.isAccessible()) {
             throw new AuraHandledException('You don\'t have permission to access Carrier Attribute records.');
         }
-        String query = getBaseQuery() ;
+        String query = getBaseQuery();
         if (filter != null) {
-            query = query +  getFilterClauses(filter);
+            query = query + getFilterClauses(filter);
         }
         query = query + ' LIMIT 500';
         List<Carrier_Attribute__c> results = Database.query(query);
         return (List<Carrier_Attribute__c>) Security.stripInaccessible(AccessType.READABLE, results).getRecords();
-
     }
 
     /**
      * @description Method to provide filtered objects from Carrier_Attribute__c
      * @param filter filter parameters
      * @param query base query
-     * @return query result 
+     * @return query result
      */
     @AuraEnabled
-    public static List<Carrier_Attribute__c> fetchCarrierAttributes(RI_CarrierAttributeFilter filter, String query)
-    {
+    public static List<Carrier_Attribute__c> fetchCarrierAttributes(RI_CarrierAttributeFilter filter, String query) {
         if (!Schema.sObjectType.Carrier_Attribute__c.isAccessible()) {
             throw new AuraHandledException('You don\'t have permission to access Carrier Attribute records.');
         }
         if (filter != null && String.isNotBlank(query)) {
-            query = query +  getFilterClauses(filter);
+            query = query + getFilterClauses(filter);
         }
         query = query + ' LIMIT 500';
         List<Carrier_Attribute__c> results = Database.query(query);
         return (List<Carrier_Attribute__c>) Security.stripInaccessible(AccessType.READABLE, results).getRecords();
-
     }
 
     private static String getFilterClauses(RI_CarrierAttributeFilter filter) {
@@ -217,5 +216,4 @@
         }
         return filterClauses;
     }
-
 }
