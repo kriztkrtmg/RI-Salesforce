@@ -1,9 +1,8 @@
 /**
- * @description       : 
+ * @description       : Class to test the RI_RenewalPipelineExtractor
  * @author            : Sumee
  * @group             : 
- * @last modified on  : 05-20-2025
- * @last modified by  : Ranjan Koirala
+ * @last modified on  : 06-02-2025
 **/
 @isTest
 public class RI_RenewalPipelineExtractor_TEST {
@@ -56,29 +55,35 @@ public class RI_RenewalPipelineExtractor_TEST {
         ledger.Name = 'Renegade Insurance LLC'; // Match with Agency name
         insert ledger;
 
+        List<User> users = new List<User>();
         User accountManagerUser = RI_TestUtility.createUser('New', 'AccountManager', profileMap.get('RNG Account Manager'));
         accountManagerUser.Username = 'accountManagerUser@renegadeinsurance.com';
         accountManagerUser.Email = 'accountManagerUser@renegadeinsurance.com';
         accountManagerUser.Id = null;
         accountManagerUser.VRNA__Account_Manager__c = true;
-        insert accountManagerUser;
+        users.add(accountManagerUser);
 
-        // Create users
         User producerUser = RI_TestUtility.createUser('New', 'Producer', profileMap.get('RNG Producer'));
         producerUser.Username = 'producerUser@renegadeinsurance.com';
         producerUser.Email = 'producerUser@renegadeinsurance.com';
         producerUser.Id = null;
-        insert producerUser;
+        users.add(producerUser);
 
+        insert users;
+
+        List<Account> accounts = new List<Account>();
         // Create Carrier Account
         Account carrierAccount = RI_TestUtility.createCarrierAccount('Carrier Account');
-        insert carrierAccount;
+        accounts.add(carrierAccount);
 
         // Create test Account using RI_TestUtility
         Account testAccount = RI_TestUtility.createAccount('TestAccount One');
         testAccount.Agency__c = 'Renegade Insurance LLC'; // Match the agency with the ledger name
         testAccount.Branch__c = 'Platform';
-        insert testAccount;
+        accounts.add(testAccount);
+
+        insert accounts;
+
         // Get Record Types
         Id writtenPL = RI_TestUtility.POLICY_PERSONAL_WRITTEN_ID;
 
