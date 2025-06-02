@@ -10,6 +10,7 @@ import PAYMENT_METHOD_FIELD from '@salesforce/schema/VRNA__Policy__c.Payment_Typ
 import prepareUploadRequest from '@salesforce/apex/RI_DocumentUploadController.prepareUploadRequest';
 import getSynergyToken from '@salesforce/apex/RI_DocumentUploadController.getSynergyToken';
 import getUploadUrl from '@salesforce/apex/RI_DocumentUploadController.getUploadUrl';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 
 const QUESTION_SETS = {
     'Personal Auto Insurance': [
@@ -86,14 +87,19 @@ const POLICY_TYPE_TO_QUESTION_SET = {
 export default class Ri_ComplianceChecklistModal extends LightningElement {
     @api policyType;
     @api policyRecordTypeId;
+    @api policyId;
+    @api effectiveDate;
+    @api expirationDate;
+    @api policyNumber;
+    @api dateBound;
     @track questionAnswers = {};
     @track questions = [];
     @track isLoading = false;
-    @track fileData;
-    @track fileName = '';
-    @track fileExtension;
+    @track fileData = {};
+    @track fileName = {};
+    @track fileExtension = {};
     @track isFileUploadedDisabled = true;
-    @track hasUploadedDocuments = false;
+    @track hasUploadedDocuments = {};
     @track showUploadSection = false;
 
     // Billing fields
@@ -101,9 +107,9 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
     @track initialPremiumAmount = '';
     @track billingFrequency = '';
     @track billedViaBroker = false;
-    @track billingCompany = '';
+    @track billingCompanyId = '';
     @track agentFee = '';
-    @track issuingCarrier = '';
+    @track issuingCarrierId = '';
     @track agencyCode = '';
     @track subProducer = '';
     @track postBindInspectionRequired = '';
@@ -168,82 +174,44 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
         let isValid = true;
         this.resetFieldErrors();
 
-        //Validate Billing Type
-        if (!this.billingType) {
-            this.showErrorMessage('billingType', 'Billing Type is required');
+        // Required fields validation
+        const requiredFields = {
+            billingType: 'Billing Type',
+            initialPremiumAmount: 'Initial Premium Amount',
+            billingFrequency: 'Billing Frequency',
+            billingCompanyId: 'Billing Company',
+            issuingCarrierId: 'Issuing Carrier',
+            agencyCode: 'Agency Code',
+            postBindInspectionRequired: 'Post Bind Inspection Required',
+            paymentMethod: 'Payment Method',
+            payMode: 'Pay Mode',
+        };
+
+        // Validate each required field
+        Object.entries(requiredFields).forEach(([fieldName, label]) => {
+            if (!this[fieldName]) {
+                this.showErrorMessage(fieldName, `${label} is required`);
+                isValid = false;
+            }
+        });
+
+        // Validate compliance questions
+        const complianceValidation = this.validateAnswers();
+        if (!complianceValidation.isValid) {
             isValid = false;
         }
 
-        //Validate Billing Frequency
-        if (!this.billingFrequency) {
-            this.showErrorMessage('billingFrequency', 'Billing Frequency is required');
-            isValid = false;
-        }
-
-        //Validate Billing Company
-        if (!this.billingCompany) {
-            this.showErrorMessage('billingCompany', 'Billing Company is required');
-            isValid = false;
-        }
-        
-        //Validate Issuing Carrier
-        if (!this.issuingCarrier) {
-            this.showErrorMessage('issuingCarrier', 'Issuing Carrier is required');
-            isValid = false;
-        }
-        
-        //Validate Post Bind Inspection Required
-        if (!this.postBindInspectionRequired) {
-            this.showErrorMessage('postBindInspectionRequired', 'Post Bind Inspection Required is required');
-            isValid = false;
-        }
-        
-        //Validate Payment Method
-        if (!this.paymentMethod) {
-            this.showErrorMessage('paymentMethod', 'Payment Method is required');
-            isValid = false;
-        }
-        
-        //Validate Pay Mode
-        if (!this.payMode) {
-            this.showErrorMessage('payMode', 'Pay Mode is required');
-            isValid = false;
-        }
-        
-        //Validate Policy Term
-        if (!this.policyTerm) {
-            this.showErrorMessage('policyTerm', 'Policy Term is required');
-            isValid = false;
-        }
-        
-        //Validate Initial Premium Amount
-        if (!this.initialPremiumAmount) {
-            this.showErrorMessage('initialPremiumAmount', 'Initial Premium Amount is required');
-            isValid = false;
-        }
-        
-        //Validate Agency Code
-        if (!this.agencyCode) {
-            this.showErrorMessage('agencyCode', 'Agency Code is required');
-            isValid = false;
-        }
-
-        //Validate Initial Amount Collected
-        if (!this.initialAmountCollected) {
-            this.showErrorMessage('initialAmountCollected', 'Initial Amount Collected is required');
-            isValid = false;
-        }
-        
         return isValid;
     }
 
     showErrorMessage(fieldName, message) {
-        const inputField = this.template.querySelector(
-            `[data-id="${fieldName}"]`
-        );
+        const inputField = this.template.querySelector(`[data-id="${fieldName}"]`);
         if (inputField) {
             inputField.setCustomValidity(message);
             inputField.reportValidity();
+        } else {
+            // If the field is not found, show a toast message
+            this.showToast('Error', message, 'error');
         }
     }
 
@@ -283,13 +251,14 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
     }
 
     handleFileChange(event) {
+        const question = event.target.dataset.id;
         const file = event.target.files[0];
         if (file) {
-            this.fileName = file.name;
-            this.fileData = file;
-            this.fileExtension = file.name.split('.').pop();
-            this.hasUploadedDocuments = true;
-            this.isFileUploadedDisabled = !this.fileData;
+            this.fileName = { ...this.fileName, [question]: file.name };
+            this.fileData = { ...this.fileData, [question]: file };
+            this.fileExtension = { ...this.fileExtension, [question]: file.name.split('.').pop() };
+            this.hasUploadedDocuments = { ...this.hasUploadedDocuments, [question]: true };
+            this.isFileUploadedDisabled = false;
         }
     }
 
@@ -308,6 +277,14 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
                 });
 
                 await this.fileUpload(file, uploadFileRequestMeta);
+                
+                // Auto-mark the question as Yes after successful upload
+                this.questionAnswers = {
+                    ...this.questionAnswers,
+                    [questionName]: 'Yes'
+                };
+                
+                this.showToast('Success', 'Document uploaded successfully and question marked as Yes', 'success');
             } catch (error) {
                 console.error('Error uploading file:', error);
                 this.showToast('Error', error.body.message, 'error');
@@ -360,9 +337,22 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
 
     validateAnswers() {
         let isValid = true;
+        let hasESignRequired = false;
+        let allQuestionsAnswered = true;
 
         // Check each answer
         for (const [question, answer] of Object.entries(this.questionAnswers)) {
+            if (!answer) {
+                allQuestionsAnswered = false;
+                isValid = false;
+                this.showToast('Error', `Please answer all compliance questions`, 'error');
+                break;
+            }
+
+            if (answer === 'Need to Send for eSign') {
+                hasESignRequired = true;
+            }
+
             if (answer === 'No') {
                 // If answer is No, check if document is uploaded
                 if (!this.hasUploadedDocuments[question]) {
@@ -373,16 +363,39 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
             }
         }
 
-        return { isValid };
+        return { 
+            isValid, 
+            hasESignRequired,
+            allQuestionsAnswered
+        };
+    }
+
+    determinePolicyStatus(validationResult) {
+        const { hasESignRequired, allQuestionsAnswered } = validationResult;
+
+        // If any question needs eSign, move to Pending
+        if (hasESignRequired) {
+            return 'Pending';
+        }
+
+        // If all questions are answered and no eSign required, move to Written (Sold)
+        if (allQuestionsAnswered) {
+            return 'Written (Sold)';
+        }
+
+        return null;
     }
 
     handleSave() {
-        const { isValid, status } = this.validateAnswers();
-        
-        if (!isValid) {
+        // First validate all fields
+        if (!this.validateFields()) {
             return;
         }
 
+        const validationResult = this.validateAnswers();
+        const newStatus = this.determinePolicyStatus(validationResult);
+
+        // Create the save event with all required data
         const saveEvent = new CustomEvent('save', {
             detail: {
                 billing: {
@@ -390,20 +403,27 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
                     initialPremiumAmount: this.initialPremiumAmount,
                     billingFrequency: this.billingFrequency,
                     billedViaBroker: this.billedViaBroker,
-                    billingCompany: this.billingCompany,
+                    billingCompanyId: this.billingCompanyId,
                     agentFee: this.agentFee,
-                    issuingCarrier: this.issuingCarrier,
+                    issuingCarrierId: this.issuingCarrierId,
                     agencyCode: this.agencyCode,
                     subProducer: this.subProducer,
                     postBindInspectionRequired: this.postBindInspectionRequired,
                     paymentMethod: this.paymentMethod,
                     payMode: this.payMode,
                     policyTerm: this.policyTerm,
+                    policyId: this.policyId,
+                    effectiveDate: this.effectiveDate,
+                    expirationDate: this.expirationDate,
+                    policyNumber: this.policyNumber,
+                    dateBound: this.dateBound
                 },
                 compliance: this.questionAnswers,
-                status: status
-            },
+                status: newStatus
+            }
         });
+
+        // Dispatch the save event
         this.dispatchEvent(saveEvent);
     }
 
@@ -413,6 +433,16 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
 
     handleCancel() {
         this.dispatchEvent(new CustomEvent('cancel'));
+    }
+
+    handleBillingCompanyChange(event) {
+        this.billingCompanyId = event.detail.recordId;
+    }
+    handleIssuingCarrierChange(event) {
+        this.issuingCarrierId = event.detail.recordId;
+    }
+    handleSubProducerChange(event) {
+        this.subProducerId = event.detail.recordId;
     }
 
     // First, fetch object info to handle default record type
@@ -545,5 +575,14 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
 
     handlePolicyTermChange(event) {
         this.policyTerm = event.detail.value;
+    }
+
+    showToast(title, message, variant) {
+        const evt = new ShowToastEvent({
+            title: title,
+            message: message,
+            variant: variant
+        });
+        this.dispatchEvent(evt);
     }
 }

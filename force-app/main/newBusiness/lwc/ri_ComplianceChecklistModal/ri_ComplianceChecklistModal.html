@@ -37,6 +37,7 @@
                             onchange={handleBillingFieldChange}
                             required
                             class="full-width"
+                            data-id="billingType"
                         ></lightning-combobox>
                     </div>
                     <div class="slds-col slds-size_1-of-2">
@@ -47,6 +48,7 @@
                             onchange={handleBillingFieldChange}
                             required
                             class="full-width"
+                            data-id="initialPremiumAmount"
                         ></lightning-input>
                     </div>
 
@@ -60,6 +62,7 @@
                             onchange={handleBillingFieldChange}
                             required
                             class="full-width"
+                            data-id="billingFrequency"
                         ></lightning-combobox>
                     </div>
                     <div class="slds-col slds-size_1-of-2 broker-checkbox">
@@ -82,9 +85,11 @@
                             placeholder="Account to search"
                             object-api-name="Account"
                             name="billingCompanyId"
-                            onchange={handleBillingFieldChange}
+                            onchange={handleBillingCompanyChange}
+                            required
                             value={billingCompanyId}
                             class="full-width"
+                            data-id="billingCompanyId"
                         ></lightning-record-picker>
                     </div>
                     <div class="slds-col slds-size_1-of-2">
@@ -104,9 +109,11 @@
                             placeholder="Select Issuing Carrier"
                             object-api-name="Account"
                             name="issuingCarrierId"
-                            onchange={handleBillingFieldChange}
+                            onchange={handleIssuingCarrierChange}
+                            required
                             value={issuingCarrierId}
                             class="full-width"
+                            data-id="issuingCarrierId"
                         ></lightning-record-picker>
                     </div>
                     <div class="slds-col slds-size_1-of-2">
@@ -117,6 +124,7 @@
                             onchange={handleBillingFieldChange}
                             required
                             class="full-width"
+                            data-id="agencyCode"
                         ></lightning-input>
                     </div>
 
@@ -127,7 +135,7 @@
                             placeholder="Select Sub-Producer"
                             object-api-name="Account"
                             name="subProducerId"
-                            onchange={handleBillingFieldChange}
+                            onchange={handleSubProducerChange}
                             value={subProducerId}
                             class="full-width"
                         ></lightning-record-picker>
@@ -141,6 +149,7 @@
                             required
                             onchange={handlePostBindInspectionRequiredChange}
                             class="full-width"
+                            data-id="postBindInspectionRequired"
                         ></lightning-combobox>
                     </div>
 
@@ -154,6 +163,7 @@
                             required
                             onchange={handlePaymentMethodChange}
                             class="full-width"
+                            data-id="paymentMethod"
                         ></lightning-combobox>
                     </div>
                     <div class="slds-col slds-size_1-of-2">
@@ -165,6 +175,7 @@
                             required
                             onchange={handlePayModeChange}
                             class="full-width"
+                            data-id="payMode"
                         ></lightning-combobox>
                     </div>
 
@@ -175,9 +186,9 @@
                             name="policyTerm"
                             value={policyTerm}
                             options={policyTermOptions}
-                            required
                             onchange={handlePolicyTermChange}
                             class="full-width"
+                            data-id="policyTerm"
                         ></lightning-combobox>
                     </div>
                     <div class="slds-col slds-size_1-of-2">
