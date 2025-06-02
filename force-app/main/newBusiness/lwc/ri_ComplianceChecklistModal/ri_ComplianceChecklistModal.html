@@ -28,9 +28,9 @@
                         <lightning-combobox
                             label="Billing Type:"
                             name="billingType"
-                            value="{billingType}"
-                            options="{billingTypeOptions}"
-                            onchange="{handleBillingFieldChange}"
+                            value={billingType}
+                            options={billingTypeOptions}
+                            onchange={handleBillingFieldChange}
                             required
                             class="full-width"
                         ></lightning-combobox>
@@ -39,8 +39,8 @@
                         <lightning-input
                             label="Initial Premium Amount:"
                             name="initialPremiumAmount"
-                            value="{initialPremiumAmount}"
-                            onchange="{handleBillingFieldChange}"
+                            value={initialPremiumAmount}
+                            onchange={handleBillingFieldChange}
                             required
                             class="full-width"
                         ></lightning-input>
@@ -51,9 +51,9 @@
                         <lightning-combobox
                             label="Billing Frequency:"
                             name="billingFrequency"
-                            value="{billingFrequency}"
-                            options="{billingFrequencyOptions}"
-                            onchange="{handleBillingFieldChange}"
+                            value={billingFrequency}
+                            options={billingFrequencyOptions}
+                            onchange={handleBillingFieldChange}
                             required
                             class="full-width"
                         ></lightning-combobox>
@@ -63,8 +63,8 @@
                             type="checkbox"
                             label="Billed via Broker?"
                             name="billedViaBroker"
-                            checked="{billedViaBroker}"
-                            onchange="{handleBillingFieldChange}"
+                            checked={billedViaBroker}
+                            onchange={handleBillingFieldChange}
                         ></lightning-input>
                         <lightning-helptext
                             content="Check this box if you're working with a broker/MGA"
@@ -78,8 +78,8 @@
                             placeholder="Account to search"
                             object-api-name="Account"
                             name="billingCompanyId"
-                            onchange="{handleBillingFieldChange}"
-                            value="{billingCompanyId}"
+                            onchange={handleBillingFieldChange}
+                            value={billingCompanyId}
                             class="full-width"
                         ></lightning-record-picker>
                     </div>
@@ -87,8 +87,8 @@
                         <lightning-input
                             label="Agent Fee:"
                             name="agentFee"
-                            value="{agentFee}"
-                            onchange="{handleBillingFieldChange}"
+                            value={agentFee}
+                            onchange={handleBillingFieldChange}
                             class="full-width"
                         ></lightning-input>
                     </div>
@@ -100,8 +100,8 @@
                             placeholder="Select Issuing Carrier"
                             object-api-name="Account"
                             name="issuingCarrierId"
-                            onchange="{handleBillingFieldChange}"
-                            value="{issuingCarrierId}"
+                            onchange={handleBillingFieldChange}
+                            value={issuingCarrierId}
                             class="full-width"
                         ></lightning-record-picker>
                     </div>
@@ -109,8 +109,8 @@
                         <lightning-input
                             label="Agency Code:"
                             name="agencyCode"
-                            value="{agencyCode}"
-                            onchange="{handleBillingFieldChange}"
+                            value={agencyCode}
+                            onchange={handleBillingFieldChange}
                             required
                             class="full-width"
                         ></lightning-input>
@@ -123,8 +123,8 @@
                             placeholder="Select Sub-Producer"
                             object-api-name="Account"
                             name="subProducerId"
-                            onchange="{handleBillingFieldChange}"
-                            value="{subProducerId}"
+                            onchange={handleBillingFieldChange}
+                            value={subProducerId}
                             class="full-width"
                         ></lightning-record-picker>
                     </div>
@@ -132,10 +132,10 @@
                         <lightning-combobox
                             label="Post-Bind Inspection Required:"
                             name="postBindInspectionRequired"
-                            value="{postBindInspectionRequired}"
-                            options="{postBindInspectionRequiredOptions}"
+                            value={postBindInspectionRequired}
+                            options={postBindInspectionRequiredOptions}
                             required
-                            onchange="{handlePostBindInspectionRequiredChange}"
+                            onchange={handlePostBindInspectionRequiredChange}
                             class="full-width"
                         ></lightning-combobox>
                     </div>
@@ -145,10 +145,10 @@
                         <lightning-combobox
                             label="Payment Method:"
                             name="paymentMethod"
-                            value="{paymentMethod}"
-                            options="{paymentMethodOptions}"
+                            value={paymentMethod}
+                            options={paymentMethodOptions}
                             required
-                            onchange="{handlePaymentMethodChange}"
+                            onchange={handlePaymentMethodChange}
                             class="full-width"
                         ></lightning-combobox>
                     </div>
@@ -156,10 +156,10 @@
                         <lightning-combobox
                             label="Pay Mode:"
                             name="payMode"
-                            value="{payMode}"
-                            options="{payModeOptions}"
+                            value={payMode}
+                            options={payModeOptions}
                             required
-                            onchange="{handlePayModeChange}"
+                            onchange={handlePayModeChange}
                             class="full-width"
                         ></lightning-combobox>
                     </div>
@@ -169,10 +169,10 @@
                         <lightning-combobox
                             label="Policy Term"
                             name="policyTerm"
-                            value="{policyTerm}"
-                            options="{policyTermOptions}"
+                            value={policyTerm}
+                            options={policyTermOptions}
                             required
-                            onchange="{handlePolicyTermChange}"
+                            onchange={handlePolicyTermChange}
                             class="full-width"
                         ></lightning-combobox>
                     </div>
@@ -180,8 +180,8 @@
                         <lightning-input
                             label="Initial Amount Collected:"
                             name="initialAmountCollected"
-                            value="{initialAmountCollected}"
-                            onchange="{handleBillingFieldChange}"
+                            value={initialAmountCollected}
+                            onchange={handleBillingFieldChange}
                             required
                             class="full-width"
                         ></lightning-input>
@@ -189,17 +189,17 @@
                 </div>
                 <div class="section-gap"></div>
                 <!-- Compliance Details Section -->
-                <template if:true="{questions.length}">
+                <template if:true={questions.length}>
                     <h3 class="section-title">Compliance Details:</h3>
                     <div class="compliance-questions">
-                        <template for:each="{questionAnswersList}" for:item="qa">
-                            <div class="question-row" key="{qa.question}">
+                        <template for:each={questionAnswersList} for:item="qa">
+                            <div class="question-row" key={qa.question}>
                                 <label class="question-label">{qa.question}</label>
                                 <lightning-combobox
-                                    name="{qa.question}"
-                                    value="{qa.value}"
-                                    options="{yesNoOptions}"
-                                    onchange="{handleAnswerChange}"
+                                    name={qa.question}
+                                    value={qa.value}
+                                    options={yesNoOptions}
+                                    onchange={handleAnswerChange}
                                     required
                                     class="question-combobox"
                                 ></lightning-combobox>
@@ -213,18 +213,18 @@
                 <button
                     type="button"
                     class="slds-button slds-button_neutral"
-                    onclick="{handleDoItLater}"
+                    onclick={handleDoItLater}
                 >
                     Do it Later
                 </button>
                 <button
                     type="button"
                     class="slds-button slds-button_neutral"
-                    onclick="{handleCancel}"
+                    onclick={handleCancel}
                 >
                     Cancel
                 </button>
-                <button type="button" class="slds-button slds-button_brand" onclick="{handleSave}">
+                <button type="button" class="slds-button slds-button_brand" onclick={handleSave}>
                     Save
                 </button>
             </footer>
