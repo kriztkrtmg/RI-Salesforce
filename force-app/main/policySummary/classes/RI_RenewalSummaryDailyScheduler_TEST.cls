@@ -1,5 +1,7 @@
 /**
- * Test class for RI_RenewalSummaryDailyScheduler
+ * @author: @Kishan Ghimire
+ * @date: 2025-06-02
+ * @description Test class for RI_RenewalSummaryDailyScheduler
  */
 @isTest
 private class RI_RenewalSummaryDailyScheduler_TEST {
@@ -9,7 +11,12 @@ private class RI_RenewalSummaryDailyScheduler_TEST {
     private static final String STATUS_INSERT = 'Insert';
 
     /**
-     * Test method to verify the scheduler processes policies correctly
+     * @description Test method to verify the scheduler processes policies correctly
+     * @param: None
+     * @return: None
+     * @history:
+     * 2025-06-02: Initial version
+     * 2025-06-02: Added logging
      */
     @isTest
     static void testSchedulerExecution() {

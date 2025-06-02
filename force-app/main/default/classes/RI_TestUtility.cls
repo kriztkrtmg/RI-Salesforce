@@ -1229,14 +1229,16 @@ public class RI_TestUtility {
     }
 
     /**
-     * @description Generates a fake ID for testing
+     * @description Generates a fake ID for testing without eager loading child relationships
      * @param sObjectType The type of SObject
      * @return Id The generated fake ID
      */
     @TestVisible
     static Id getFakeId(Schema.SObjectType sObjectType) {
         String result = String.valueOf(counter++);
-        return sObjectType.getDescribe().getKeyPrefix() + '0'.repeat(12 - result.length()) + result;
+        // Get only the key prefix without loading the full describe result
+        String keyPrefix = sObjectType.getDescribe().getKeyPrefix();
+        return keyPrefix + '0'.repeat(12 - result.length()) + result;
     }
 
     /**

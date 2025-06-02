@@ -1,5 +1,7 @@
 /**
- * Scheduler class to process renewal summaries for policies that have been updated via downloads.
+ * @author: @Kishan Ghimire
+ * @date: 2025-06-02
+ * @description This scheduler is used to process the renewal summaries for the policies.
  * This scheduler should be run after RI_PolicySummaryDailyScheduler completes (3-4 hours later).
  */
 public with sharing class RI_RenewalSummaryDailyScheduler implements Schedulable {
@@ -11,9 +13,8 @@ public with sharing class RI_RenewalSummaryDailyScheduler implements Schedulable
     private static final Integer BATCH_SIZE = 5;
 
     /**
-     * Execute method that runs when the scheduler is triggered.
+     * @description Execute method that runs when the scheduler is triggered.
      * Queries policies based on specified criteria and processes them using RI_RenewalSummaryScheduler.
-     *
      * @param sc The SchedulableContext
      */
     public void execute(SchedulableContext sc) {
@@ -41,8 +42,7 @@ public with sharing class RI_RenewalSummaryDailyScheduler implements Schedulable
     }
 
     /**
-     * Queries policies that meet the specified criteria for processing.
-     *
+     * @description Queries policies that meet the specified criteria for processing.
      * @param last30Hours The datetime threshold for filtering policies
      * @return List<VRNA__Policy__c> List of policies to process
      */
@@ -67,8 +67,7 @@ public with sharing class RI_RenewalSummaryDailyScheduler implements Schedulable
     }
 
     /**
-     * Processes the list of policies by generating renewal and comparison summaries.
-     *
+     * @description Processes the list of policies by generating renewal and comparison summaries.
      * @param policiesToProcess List of policies to process
      */
     private void processRenewalSummaries(List<VRNA__Policy__c> policiesToProcess) {
@@ -86,8 +85,7 @@ public with sharing class RI_RenewalSummaryDailyScheduler implements Schedulable
     }
 
     /**
-     * Processes a batch of policies using the RI_RenewalSummaryScheduler.
-     *
+     * @description Processes a batch of policies using the RI_RenewalSummaryScheduler.
      * @param policyIds Set of policy IDs to process
      * @param summaryType Type of summary to generate (RENEWAL or COMPARE)
      */

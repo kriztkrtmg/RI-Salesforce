@@ -1,8 +1,7 @@
 /**
- * Start method for batch processing. It returns a query locator to fetch the list of policies.
- *
- * @param batchableContext - Context for the batch job execution.
- * @return Database.QueryLocator - The query locator used to fetch the data.
+ * @author: @Kishan Ghimire
+ * @date: 2025-06-02
+ * @description This class is used to process the policy summary for the policies.
  */
 @SuppressWarnings('PMD.ExcessiveParameterList, PMD.CognitiveComplexity')
 public class RI_PolicySummaryScheduler implements Database.Batchable<SObject>, Database.Stateful, Schedulable, Database.AllowsCallouts {
@@ -251,7 +250,7 @@ public class RI_PolicySummaryScheduler implements Database.Batchable<SObject>, D
 	/**
 	 * Retrieves the list of schedules associated with the given set of policy Ids.
 	 *
-	 * @param policyIds - A set of policy Ids for which to fetch the schedules.
+	 * @param policyToScheduleIds - A map of policy Ids to their associated schedule Ids.
 	 * @return Map<Id, List<VRNA__PL_Schedule__c>> - A map of policy Ids to their associated schedules.
 	 */
 	private static Map<Id, List<VRNA__PL_Schedule__c>> getPolicyToSchedules(Map<Id, Set<Id>> policyToScheduleIds) {
@@ -593,9 +592,11 @@ public class RI_PolicySummaryScheduler implements Database.Batchable<SObject>, D
 	/**
 	 * Updates the policy details in the response map with schedules and coverage options.
 	 *
-	 * @param responseMap - The map of policy Ids to their respective response objects.
-	 * @param policyToSchedules - The map of policy Ids to their associated schedules.
-	 * @param policyToCoverages - The map of policy Ids to their associated coverage options.
+	 * @param responseMap The map of policy Ids to their respective response objects.
+	 * @param policyToSchedules The map of policy Ids to their associated schedules.
+	 * @param policyToCoverages The map of policy Ids to their associated coverage options.
+	 * @param policyToVehicles The map of policy Ids to their associated vehicles.
+	 * @param policyToEndorsements The map of policy Ids to their associated endorsements.
 	 */
 	private static Map<Id, String> getRequestBody(
 		Map<Id, RI_PolicyDetailsResponse> responseMap,
@@ -822,10 +823,13 @@ public class RI_PolicySummaryScheduler implements Database.Batchable<SObject>, D
 	/**
 	 * Final method executed after all batches have been processed.
 	 *
-	 * This method logs the summary request payloads, performs an external callout to the Kaleidoscope
+	 * @description This method logs the summary request payloads, performs an external callout to the Kaleidoscope
 	 * API to retrieve policy summaries, and updates the corresponding policy records in Salesforce
 	 * with the retrieved human-readable summaries.
-	 *	 */
+	 *
+	 * @param summaryRequestBodies The map of policy Ids to their summary request bodies.
+	 * @return void
+	 */
 	public void performCallouts(Map<Id, String> summaryRequestBodies) {
 		// Log the request bodies used in the callout
 		Logger.info(

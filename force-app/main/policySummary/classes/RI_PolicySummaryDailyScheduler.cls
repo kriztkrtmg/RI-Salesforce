@@ -1,7 +1,7 @@
 /**
  * @author: @Kishan Ghimire
  * @date: 2025-06-02
- * @description: This scheduler is used to process policies that have been updated via downloads with specific transaction codes
+ * @description This scheduler is used to process policies that have been updated via downloads with specific transaction codes
  * and update their summaries using the RI_PolicySummaryScheduler.
  * This scheduler is scheduled to run daily at 12:00 AM.
  */

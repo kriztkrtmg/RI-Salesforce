@@ -30,7 +30,7 @@ public class RI_RenewalSummaryScheduler implements Database.Batchable<SObject>, 
 	 * @return Database.QueryLocator Query locator for policies that need processing
 	 */
 	public Database.QueryLocator start(Database.BatchableContext bc) {
-		System.debug('Batch Start Method Invoked');
+		Logger.info('Batch Start Method Invoked');
 
 		if (summaryType == TYPE_RENEWAL || summaryType == TYPE_COMPARE) {
 			if (!Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
@@ -58,7 +58,7 @@ public class RI_RenewalSummaryScheduler implements Database.Batchable<SObject>, 
 	 * @param scope List of policies to process in this batch
 	 */
 	public void execute(Database.BatchableContext bc, List<SObject> scope) {
-		System.debug('Executing batch for ' + scope.size() + ' policies');
+		Logger.info('Executing batch for ' + scope.size() + ' policies');
 		if (scope == null || scope.isEmpty()) {
 			return;
 		}

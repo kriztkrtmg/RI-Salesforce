@@ -1,7 +1,7 @@
 /**
  * @author: @Kishan Ghimire
  * @date: 2025-06-02
- * @description: Test class for RI_PolicySummaryDailyScheduler
+ * @description Test class for RI_PolicySummaryDailyScheduler
  */
 @isTest
 private class RI_PolicySummaryDailyScheduler_TEST {
