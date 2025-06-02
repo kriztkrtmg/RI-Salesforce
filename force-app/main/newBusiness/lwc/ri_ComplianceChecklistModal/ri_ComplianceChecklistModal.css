@@ -1,0 +1,56 @@
+.modal-container {
+    max-width: 1000px;
+    width: 95vw;
+}
+
+.modal-content {
+    max-height: 60vh;
+    overflow-y: auto;
+}
+
+.modal-subtitle {
+    font-size: 16px;
+    color: #888;
+    margin-top: 8px;
+}
+
+.section-title {
+    font-weight: bold;
+    margin-bottom: 16px;
+    color: #b2b2b2;
+    font-size: 18px;
+}
+
+.full-width {
+    width: 100%;
+}
+
+.broker-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.compliance-questions {
+    margin-top: 24px;
+}
+
+.question-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.question-label {
+    min-width: 350px;
+    font-weight: 500;
+}
+
+.question-combobox {
+    min-width: 120px;
+}
+
+.section-gap {
+    margin-top: 32px;
+}

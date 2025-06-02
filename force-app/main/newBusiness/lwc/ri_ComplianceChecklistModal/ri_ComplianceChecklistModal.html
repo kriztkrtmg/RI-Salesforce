@@ -1,0 +1,234 @@
+<!--
+  @description       : Compliance Checklist Modal
+  @author            : Sumee
+  @group             : 
+  @last modified on  : 06-02-2025
+  @last modified by  : Sumee
+-->
+<template>
+    <section
+        role="dialog"
+        tabindex="-1"
+        aria-modal="true"
+        aria-labelledby="modal-heading-cc"
+        class="slds-modal slds-fade-in-open"
+    >
+        <div class="slds-modal__container modal-container">
+            <header class="slds-modal__header">
+                <h2 class="slds-modal__title slds-hyphenate">We're getting closer!</h2>
+                <p class="modal-subtitle">Let's take it to the Pending stage!</p>
+            </header>
+
+            <div class="slds-modal__content slds-p-around_medium modal-content">
+                <!-- Billing Details Section -->
+                <h3 class="section-title">Billing Details:</h3>
+                <div class="slds-grid slds-wrap slds-gutters">
+                    <!-- Row 1 -->
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-combobox
+                            label="Billing Type:"
+                            name="billingType"
+                            value="{billingType}"
+                            options="{billingTypeOptions}"
+                            onchange="{handleBillingFieldChange}"
+                            required
+                            class="full-width"
+                        ></lightning-combobox>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-input
+                            label="Initial Premium Amount:"
+                            name="initialPremiumAmount"
+                            value="{initialPremiumAmount}"
+                            onchange="{handleBillingFieldChange}"
+                            required
+                            class="full-width"
+                        ></lightning-input>
+                    </div>
+
+                    <!-- Row 2 -->
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-combobox
+                            label="Billing Frequency:"
+                            name="billingFrequency"
+                            value="{billingFrequency}"
+                            options="{billingFrequencyOptions}"
+                            onchange="{handleBillingFieldChange}"
+                            required
+                            class="full-width"
+                        ></lightning-combobox>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2 broker-checkbox">
+                        <lightning-input
+                            type="checkbox"
+                            label="Billed via Broker?"
+                            name="billedViaBroker"
+                            checked="{billedViaBroker}"
+                            onchange="{handleBillingFieldChange}"
+                        ></lightning-input>
+                        <lightning-helptext
+                            content="Check this box if you're working with a broker/MGA"
+                        ></lightning-helptext>
+                    </div>
+
+                    <!-- Row 3 -->
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-record-picker
+                            label="Billing Company:"
+                            placeholder="Account to search"
+                            object-api-name="Account"
+                            name="billingCompanyId"
+                            onchange="{handleBillingFieldChange}"
+                            value="{billingCompanyId}"
+                            class="full-width"
+                        ></lightning-record-picker>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-input
+                            label="Agent Fee:"
+                            name="agentFee"
+                            value="{agentFee}"
+                            onchange="{handleBillingFieldChange}"
+                            class="full-width"
+                        ></lightning-input>
+                    </div>
+
+                    <!-- Row 4 -->
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-record-picker
+                            label="Issuing Carrier:"
+                            placeholder="Select Issuing Carrier"
+                            object-api-name="Account"
+                            name="issuingCarrierId"
+                            onchange="{handleBillingFieldChange}"
+                            value="{issuingCarrierId}"
+                            class="full-width"
+                        ></lightning-record-picker>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-input
+                            label="Agency Code:"
+                            name="agencyCode"
+                            value="{agencyCode}"
+                            onchange="{handleBillingFieldChange}"
+                            required
+                            class="full-width"
+                        ></lightning-input>
+                    </div>
+
+                    <!-- Row 5 -->
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-record-picker
+                            label="Sub-Producer:"
+                            placeholder="Select Sub-Producer"
+                            object-api-name="Account"
+                            name="subProducerId"
+                            onchange="{handleBillingFieldChange}"
+                            value="{subProducerId}"
+                            class="full-width"
+                        ></lightning-record-picker>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-combobox
+                            label="Post-Bind Inspection Required:"
+                            name="postBindInspectionRequired"
+                            value="{postBindInspectionRequired}"
+                            options="{postBindInspectionRequiredOptions}"
+                            required
+                            onchange="{handlePostBindInspectionRequiredChange}"
+                            class="full-width"
+                        ></lightning-combobox>
+                    </div>
+
+                    <!-- Row 6 -->
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-combobox
+                            label="Payment Method:"
+                            name="paymentMethod"
+                            value="{paymentMethod}"
+                            options="{paymentMethodOptions}"
+                            required
+                            onchange="{handlePaymentMethodChange}"
+                            class="full-width"
+                        ></lightning-combobox>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-combobox
+                            label="Pay Mode:"
+                            name="payMode"
+                            value="{payMode}"
+                            options="{payModeOptions}"
+                            required
+                            onchange="{handlePayModeChange}"
+                            class="full-width"
+                        ></lightning-combobox>
+                    </div>
+
+                    <!-- Row 7 -->
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-combobox
+                            label="Policy Term"
+                            name="policyTerm"
+                            value="{policyTerm}"
+                            options="{policyTermOptions}"
+                            required
+                            onchange="{handlePolicyTermChange}"
+                            class="full-width"
+                        ></lightning-combobox>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-input
+                            label="Initial Amount Collected:"
+                            name="initialAmountCollected"
+                            value="{initialAmountCollected}"
+                            onchange="{handleBillingFieldChange}"
+                            required
+                            class="full-width"
+                        ></lightning-input>
+                    </div>
+                </div>
+                <div class="section-gap"></div>
+                <!-- Compliance Details Section -->
+                <template if:true="{questions.length}">
+                    <h3 class="section-title">Compliance Details:</h3>
+                    <div class="compliance-questions">
+                        <template for:each="{questionAnswersList}" for:item="qa">
+                            <div class="question-row" key="{qa.question}">
+                                <label class="question-label">{qa.question}</label>
+                                <lightning-combobox
+                                    name="{qa.question}"
+                                    value="{qa.value}"
+                                    options="{yesNoOptions}"
+                                    onchange="{handleAnswerChange}"
+                                    required
+                                    class="question-combobox"
+                                ></lightning-combobox>
+                            </div>
+                        </template>
+                    </div>
+                </template>
+            </div>
+
+            <footer class="slds-modal__footer">
+                <button
+                    type="button"
+                    class="slds-button slds-button_neutral"
+                    onclick="{handleDoItLater}"
+                >
+                    Do it Later
+                </button>
+                <button
+                    type="button"
+                    class="slds-button slds-button_neutral"
+                    onclick="{handleCancel}"
+                >
+                    Cancel
+                </button>
+                <button type="button" class="slds-button slds-button_brand" onclick="{handleSave}">
+                    Save
+                </button>
+            </footer>
+        </div>
+    </section>
+    <div class="slds-backdrop slds-backdrop_open"></div>
+</template>
