@@ -1,17 +1,46 @@
+/**
+ * @description Test class for RI_PolicyRemarketScheduler class.
+ * This class contains test methods to verify the functionality of policy remarketing scheduler
+ * for both monoline and package policies.
+ * @author Suman
+ * @LastModifiedBy: Sandeep
+ * @date 2025-06-02
+ */
 @IsTest
 public class RI_PolicyRemarketScheduler_TEST {
+    /**
+     * @description Record type ID for Prospective Personal Lines policy
+     */
     @TestVisible
     static final Id POLICY_PROSPECTIVE_PL = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName()
         .get('Prospective_PL')
         .getRecordTypeId();
 
+    /**
+     * @description Record type ID for Prospective Personal Lines LOB policy
+     */
     @TestVisible
     static final Id POLICY_PROSPECTIVE_PL_LOB = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName()
         .get('Prospective_PL_LOB')
         .getRecordTypeId();
 
+    /**
+     * @description Test method to verify the remarketing functionality for a monoline policy.
+     * Creates a test auto policy and verifies that it is properly cloned during the remarketing process.
+     * @see RI_PolicyRemarketScheduler
+     */
     @IsTest
     static void testMonolinePolicyRenewal() {
+        // Verify object access before proceeding
+        if (
+            !Schema.SObjectType.VRNA__Policy__c.isAccessible() ||
+            !Schema.SObjectType.VRNA__Policy__c.isCreateable() ||
+            !Schema.SObjectType.VRNA__Policy__c.isUpdateable()
+        ) {
+            System.assert(false, 'Insufficient access to Policy object');
+            return;
+        }
+
         User user = RI_TestUtility.createAdminUser();
         user.VRNA__Account_Manager__c = true;
         update user;
@@ -90,8 +119,24 @@ public class RI_PolicyRemarketScheduler_TEST {
         }
     }
 
+    /**
+     * @description Test method to verify the remarketing functionality for a package policy.
+     * Creates a test package policy with multiple LOB policies and verifies that all policies
+     * are properly cloned during the remarketing process.
+     * @see RI_PolicyRemarketScheduler
+     */
     @IsTest
     static void testPackagePolicyRenewal() {
+        // Verify object access before proceeding
+        if (
+            !Schema.SObjectType.VRNA__Policy__c.isAccessible() ||
+            !Schema.SObjectType.VRNA__Policy__c.isCreateable() ||
+            !Schema.SObjectType.VRNA__Policy__c.isUpdateable()
+        ) {
+            System.assert(false, 'Insufficient access to Policy object');
+            return;
+        }
+
         List<Id> expiringPolicyIds = new List<Id>();
 
         User user = RI_TestUtility.createAdminUser();
