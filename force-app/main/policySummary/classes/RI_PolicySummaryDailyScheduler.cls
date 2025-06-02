@@ -1,6 +1,9 @@
 /**
- * Scheduler class to process policies that have been updated via downloads with specific transaction codes
+ * @author: @Kishan Ghimire
+ * @date: 2025-06-02
+ * @description: This scheduler is used to process policies that have been updated via downloads with specific transaction codes
  * and update their summaries using the RI_PolicySummaryScheduler.
+ * This scheduler is scheduled to run daily at 12:00 AM.
  */
 public with sharing class RI_PolicySummaryDailyScheduler implements Schedulable {
     private static final String TRANSACTION_CODE_RWL = 'RWL';
@@ -11,9 +14,9 @@ public with sharing class RI_PolicySummaryDailyScheduler implements Schedulable 
     private static final Integer BATCH_SIZE = 5;
 
     /**
-     * Execute method that runs when the scheduler is triggered.
+     * @description Execute method that runs when the scheduler is triggered.
      * Queries policies based on specified criteria and processes them using both summary schedulers.
-     *
+     * 
      * @param sc The SchedulableContext
      */
     public void execute(SchedulableContext sc) {
@@ -42,7 +45,7 @@ public with sharing class RI_PolicySummaryDailyScheduler implements Schedulable 
     }
 
     /**
-     * Queries policies that meet the specified criteria for processing.
+     * @description Queries policies that meet the specified criteria for processing.
      *
      * @param last24Hours The datetime threshold for filtering policies
      * @return List<VRNA__Policy__c> List of policies to process
@@ -68,7 +71,7 @@ public with sharing class RI_PolicySummaryDailyScheduler implements Schedulable 
     }
 
     /**
-     * Processes the list of policies by generating summaries for both current and prior expired policies.
+     * @description Processes the list of policies by generating summaries for both current and prior expired policies.
      *
      * @param policiesToProcess List of policies to process
      */
@@ -92,7 +95,7 @@ public with sharing class RI_PolicySummaryDailyScheduler implements Schedulable 
     }
 
     /**
-     * Extracts prior expired policy IDs from the list of policies.
+     * @description Extracts prior expired policy IDs from the list of policies.
      *
      * @param policies List of policies to extract prior policy IDs from
      * @return Set<Id> Set of prior expired policy IDs
@@ -109,7 +112,7 @@ public with sharing class RI_PolicySummaryDailyScheduler implements Schedulable 
     }
 
     /**
-     * Processes a batch of policies using the RI_PolicySummaryScheduler.
+     * @description Processes a batch of policies using the RI_PolicySummaryScheduler.
      *
      * @param policyIds Set of policy IDs to process
      * @param policyType Type of policies being processed (for logging)
