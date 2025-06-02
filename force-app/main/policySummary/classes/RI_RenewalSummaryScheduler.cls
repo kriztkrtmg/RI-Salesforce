@@ -151,6 +151,7 @@ public class RI_RenewalSummaryScheduler implements Database.Batchable<SObject>, 
 			VRNA__Policy__c updatePolicy = new VRNA__Policy__c(Id = policy.Id);
 			if (summaryType == TYPE_RENEWAL) {
 				updatePolicy.Renewal_Summary__c = response.comparison_result;
+				updatePolicy.Renewal_Summary_Received__c = true;
 			} else {
 				updatePolicy.Comparison_Summary__c = response.comparison_result;
 			}
