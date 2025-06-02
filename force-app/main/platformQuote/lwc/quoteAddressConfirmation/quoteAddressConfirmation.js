@@ -1,4 +1,4 @@
-import { LightningElement, api } from 'lwc';
+import { LightningElement, api, track } from 'lwc';
 import getAddressForConfirmation from "@salesforce/apex/RI_QuotingPicklistController.getAddressForConfirmation";
 import saveAddressForOpportunity from "@salesforce/apex/RI_QuotingController.saveAddressForOpportunity";
 import {reduceErrors}            from "c/baseUtils";
@@ -61,6 +61,8 @@ export default class QuoteAddressConfirmation extends LightningElement {
     postalCode;
     propertyId; 
 
+    @track errorMessage = null;
+
     booleanOptions = [
         {label: "Yes", value: "true"},
         {label: "No", value: "false"}
@@ -90,15 +92,17 @@ export default class QuoteAddressConfirmation extends LightningElement {
                 updatePrimary : this.overwritePrimary
             }
         };
-        saveAddressForOpportunity(payload)
-            .then(noDataReturned => {
-                this.dispatchEvent(
-                    new CustomEvent("addressconfirmed", { detail: payload.dataPayload })
-                );
-            })
-            .catch(error => {
-                this._showError(error); 
-            });
+        
+        //Clear the error message
+        this.errorMessage = null;
+
+        this.dispatchEvent(
+            new CustomEvent("confirmaddressevent", { detail: payload.dataPayload })
+        );
+
+        this.selectedAddress = JSON.parse(JSON.stringify(this._buildAddressPayload()));
+        this._refreshInputValues();
+        this.showSave = false;
     }
 
     createNewAddress(){
@@ -113,6 +117,7 @@ export default class QuoteAddressConfirmation extends LightningElement {
         this.disablePropertySelect = true;
         this.showSave = true;
         this.propertyId = "";
+        this.errorMessage = "";
         //If we are in auto the user MUST overwrite the primary contact address
         if(this.disablePrimary && this._lobType == "AUTO"){
             this.primaryInputValue = "true";
@@ -175,6 +180,7 @@ export default class QuoteAddressConfirmation extends LightningElement {
                     this.selectedAddress = {};
                 }
                 this._refreshInputValues();
+                this._isInputValid(); //Check if the address is valid 
             })
             .catch(error => {
                 this._showError(error);
@@ -210,32 +216,43 @@ export default class QuoteAddressConfirmation extends LightningElement {
     _isInputValid(){
         const addressInput = this.template.querySelector(".addressInput");
         let valid = addressInput.report();
-        let errorMessage = "Please ensure the following fields are populated: ";
+        let missingFields = [];
+        
         if(this.street == null || this.street === ""){
-            errorMessage += "Street, ";
+            missingFields.push("Street");
             valid = false;
         }
         if(this.city == null || this.city === ""){
-            errorMessage += "City, ";
+            missingFields.push("City");
             valid = false;
         }
         if(this.stateCode == null || this.stateCode === ""){
-            errorMessage += "State Code, ";
+            missingFields.push("State Code");
             valid = false;
         }
         if(this.postalCode == null || this.postalCode === ""){
-            errorMessage += "Zip Code, ";
+            missingFields.push("Zip Code");
             valid = false;
         }
         if(this.county == null || this.county === ""){
-            errorMessage += "County, ";
+            missingFields.push("County");
             valid = false;
         }
+        
         if(!valid){
-            errorMessage = errorMessage.substring(0, errorMessage.lastIndexOf(", "));
-            this._showError({
-                message: errorMessage
-            });
+            const fieldList = missingFields.join(", ");
+            const isPlural = missingFields.length > 1;
+            const verb = isPlural ? "are" : "is";
+            const fieldListForSecondPart = missingFields.join(", ");
+            
+            this.errorMessage = `${fieldList} ${verb} missing. Please create a new address with the ${fieldListForSecondPart} included.`;
+            
+            this.dispatchEvent(
+                new CustomEvent("invalidaddressevent", { detail: this.errorMessage })
+            );
+            // this._showError({
+            //     message: errorMessage
+            // });
         }
         return valid;
     }

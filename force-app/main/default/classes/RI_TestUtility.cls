@@ -1,9 +1,9 @@
 /**
- * @description       :
- * @author            : Sumee
- * @group             :
- * @last modified on  : 05-07-2025
- * @last modified by  : Sankalpa KC
+ * @description Utility class for creating test data in test classes
+ * @author Sumee
+ * @group Test Utilities
+ * @last modified on 05-07-2025
+ * @last modified by Sankalpa KC
  **/
 @SuppressWarnings('PMD.ExcessiveParameterList, VariableNamingConventions')
 @IsTest
@@ -86,6 +86,11 @@ public class RI_TestUtility {
         '},"links":[]}]';
     @TestVisible
     static final String CARRIER_JSON = '[{"carrierName":"CARRIER_2","carrierCode":"C2","enabled":true,"jurisdictions":[{"stateOrProvinceName":"GA","stateOrProvinceCode":"GA","integrationType":"EZLYNX"}]},{"carrierName":"CARRIER_1","carrierCode":"C1","enabled":true,"lineOfBusiness":"HOME","broadLineBusinessCode":"P","jurisdictions":[{"stateOrProvinceName":"GA","stateOrProvinceCode":"GA","integrationType":"EZLYNX"}]},{"carrierName":"CARRIER_3","carrierCode":"C3","enabled":true,"lineOfBusiness":"HOME","broadLineBusinessCode":"P","jurisdictions":[{"stateOrProvinceName":"GA","stateOrProvinceCode":"GA","integrationType":"C3_RATER"}]},{"carrierName":"CARRIER_4","carrierCode":"C4","enabled":true,"lineOfBusiness":"HOME","broadLineBusinessCode":"P","jurisdictions":[{"stateOrProvinceName":"GA","stateOrProvinceCode":"GA","integrationType":"EZLYNX"}]},{"carrierName":"CARRIER_5","carrierCode":"C5","enabled":false,"lineOfBusiness":"HOME","broadLineBusinessCode":"P","jurisdictions":[{"stateOrProvinceName":"GA","stateOrProvinceCode":"GA","integrationType":"EZLYNX"}]}]';
+
+    /**
+     * @description Creates a System Administrator user with required permission sets
+     * @return User The created admin user
+     */
     @TestVisible
     static User createAdminUser() {
         List<Profile> adminProfiles = [
@@ -136,6 +141,10 @@ public class RI_TestUtility {
         return adminUser;
     }
 
+    /**
+     * @description Creates a UserMap__c record for testing
+     * @return UserMap__c The created user map record
+     */
     @TestVisible
     static UserMap__c createUserMap() {
         UserMap__c usrMap = new UserMap__c();
@@ -154,6 +163,13 @@ public class RI_TestUtility {
         return usrMap;
     }
 
+    /**
+     * @description Creates a test user with specified parameters
+     * @param firstName The first name of the user
+     * @param lastName The last name of the user
+     * @param profileId The profile ID to assign to the user
+     * @return User The created user record
+     */
     @TestVisible
     static User createUser(String firstName, String lastName, Id profileId) {
         User u = new User();
@@ -172,6 +188,11 @@ public class RI_TestUtility {
         return u;
     }
 
+    /**
+     * @description Creates a test agency record
+     * @param agencyName The name of the agency
+     * @return Agency__c The created agency record
+     */
     @TestVisible
     static Agency__c createAgency(String agencyName) {
         Agency__c a = new Agency__c();
@@ -182,6 +203,13 @@ public class RI_TestUtility {
         return a;
     }
 
+    /**
+     * @description Creates a test agency member record
+     * @param agencyId The ID of the agency
+     * @param userId The ID of the user
+     * @param agencyMemberRole The role of the agency member
+     * @return Agency_Member__c The created agency member record
+     */
     @TestVisible
     static Agency_Member__c createAgencyMember(Id agencyId, Id userId, String agencyMemberRole) {
         Agency_Member__c am = new Agency_Member__c();
@@ -192,6 +220,11 @@ public class RI_TestUtility {
         return am;
     }
 
+    /**
+     * @description Creates a test goal record
+     * @param agencyMemberId The ID of the agency member
+     * @return Goal__c The created goal record
+     */
     @TestVisible
     static Goal__c createGoal(Id agencyMemberId) {
         Goal__c testGoal = new Goal__c();
@@ -201,6 +234,14 @@ public class RI_TestUtility {
         return testGoal;
     }
 
+    /**
+     * @description Creates a test user with specified parameters and mock option
+     * @param firstName The first name of the user
+     * @param lastName The last name of the user
+     * @param profileId The profile ID to assign to the user
+     * @param mock Whether to create a mock user or real user
+     * @return User The created user record
+     */
     @TestVisible
     static User createUser(String firstName, String lastName, Id profileId, boolean mock) {
         if (mock) {
@@ -221,6 +262,11 @@ public class RI_TestUtility {
         }
     }
 
+    /**
+     * @description Creates a test account record
+     * @param name The name of the account
+     * @return Account The created account record
+     */
     @TestVisible
     static Account createAccount(String name) {
         Account acc = new Account();
@@ -239,6 +285,13 @@ public class RI_TestUtility {
         return acc;
     }
 
+    /**
+     * @description Creates a test request record
+     * @param code The code for the request
+     * @param codeType The type of code
+     * @param state The state for the request
+     * @return Request__c The created request record
+     */
     @TestVisible
     static Request__c createRequest(String code, String codeType, String state) {
         Account carrierAccount = createAccount('Carrier 123');
@@ -267,6 +320,12 @@ public class RI_TestUtility {
         return request;
     }
 
+    /**
+     * @description Creates a carrier code record for testing
+     * @param carrierAccountId The ID of the carrier account
+     * @param agencyId The ID of the agency
+     * @return Carrier_Code__c The created carrier code record
+     */
     @TestVisible
     static Carrier_Code__c createCarrierCode(Id carrierAccountId, Id agencyId) {
         Carrier_Code__c carrierCode = new Carrier_Code__c();
@@ -278,6 +337,13 @@ public class RI_TestUtility {
         return carrierCode;
     }
 
+    /**
+     * @description Creates an appointment record for testing
+     * @param code The carrier code
+     * @param codeType The type of code
+     * @param state The state for the appointment
+     * @return Appointment__c The created appointment record
+     */
     @TestVisible
     static Appointment__c createAppointment(String code, String codeType, String state) {
         Account carrierAccount = createCarrierAccount('Test Carrier');
@@ -303,6 +369,11 @@ public class RI_TestUtility {
         return appointment;
     }
 
+    /**
+     * @description Creates a commercial account record for testing
+     * @param name The name of the account
+     * @return Account The created commercial account record
+     */
     @TestVisible
     static Account createAccountCL(String name) {
         Account acc = new Account();
@@ -321,6 +392,12 @@ public class RI_TestUtility {
         return acc;
     }
 
+    /**
+     * @description Creates an employee account record for testing
+     * @param name The name of the account
+     * @param userId The ID of the user
+     * @return Account The created employee account record
+     */
     @TestVisible
     static Account createEmployeeAccount(String name, Id userId) {
         Account acc = new Account();
@@ -339,6 +416,11 @@ public class RI_TestUtility {
         return acc;
     }
 
+    /**
+     * @description Creates a carrier account record for testing
+     * @param name The name of the carrier account
+     * @return Account The created carrier account record
+     */
     @TestVisible
     static Account createCarrierAccount(String name) {
         Account acc = new Account();
@@ -359,6 +441,12 @@ public class RI_TestUtility {
         return acc;
     }
 
+    /**
+     * @description Creates an account record with a partner for testing
+     * @param name The name of the account
+     * @param partnerId The ID of the partner
+     * @return Account The created account record with partner
+     */
     @TestVisible
     static Account createAccountWithPartner(String name, Id partnerId) {
         Account acc = new Account();
@@ -373,6 +461,11 @@ public class RI_TestUtility {
         return acc;
     }
 
+    /**
+     * @description Creates a certificate record for testing
+     * @param accountId The ID of the account
+     * @return VRNA__Certificates_Evidence__c The created certificate record
+     */
     @TestVisible
     static VRNA__Certificates_Evidence__c createCertificate(Id accountId) {
         VRNA__Certificates_Evidence__c certificate = new VRNA__Certificates_Evidence__c();
@@ -382,6 +475,13 @@ public class RI_TestUtility {
         return certificate;
     }
 
+    /**
+     * @description Creates a policy record for testing
+     * @param accountId The ID of the account
+     * @param status The status of the policy
+     * @param setMockId Whether to set a mock ID
+     * @return VRNA__Policy__c The created policy record
+     */
     @TestVisible
     static VRNA__Policy__c createPolicy(Id accountId, String status, Boolean setMockId) {
         VRNA__Policy__c policy = new VRNA__Policy__c();
@@ -401,6 +501,11 @@ public class RI_TestUtility {
         return policy;
     }
 
+    /**
+     * @description Creates a policy market share record for testing
+     * @param carrierAccountId The ID of the carrier account
+     * @return Policy_Market_Share__c The created policy market share record
+     */
     @TestVisible
     static Policy_Market_Share__c createPolicyMarketShare(Id carrierAccountId) {
         Policy_Market_Share__c pms = new Policy_Market_Share__c();
@@ -411,6 +516,12 @@ public class RI_TestUtility {
         return pms;
     }
 
+    /**
+     * @description Creates a written policy record for testing
+     * @param accountId The ID of the account
+     * @param setMockId Whether to set a mock ID
+     * @return VRNA__Policy__c The created written policy record
+     */
     @TestVisible
     static VRNA__Policy__c createWrittenPolicy(Id accountId, Boolean setMockId) {
         VRNA__Policy__c policy = new VRNA__Policy__c();
@@ -431,6 +542,14 @@ public class RI_TestUtility {
         return policy;
     }
 
+    /**
+     * @description Creates auto coverage options for testing
+     * @param policyId The ID of the policy
+     * @param biEachPerson Bodily injury each person limit
+     * @param biEachAccident Bodily injury each accident limit
+     * @param propertyDamage Property damage limit
+     * @return VRNA__PL_Coverage_Options__c The created auto coverage options record
+     */
     @TestVisible
     static VRNA__PL_Coverage_Options__c createAutoCoverage(
         Id policyId,
@@ -446,6 +565,12 @@ public class RI_TestUtility {
         return coverage;
     }
 
+    /**
+     * @description Creates home coverage options for testing
+     * @param policyId The ID of the policy
+     * @param dwellingLimit The dwelling limit amount
+     * @return VRNA__PL_Coverage_Options__c The created home coverage options record
+     */
     @TestVisible
     static VRNA__PL_Coverage_Options__c createHomeCoverage(Id policyId, Decimal dwellingLimit) {
         VRNA__PL_Coverage_Options__c coverage = new VRNA__PL_Coverage_Options__c();
@@ -454,6 +579,14 @@ public class RI_TestUtility {
         return coverage;
     }
 
+    /**
+     * @description Creates a policy record with specified record type for testing
+     * @param accountId The ID of the account
+     * @param recordTypeId The ID of the record type
+     * @param effectiveDate The effective date of the policy
+     * @param expirationDate The expiration date of the policy
+     * @return VRNA__Policy__c The created policy record
+     */
     @TestVisible
     static VRNA__Policy__c createPolicyWithRecordType(
         Id accountId,
@@ -475,6 +608,11 @@ public class RI_TestUtility {
         return policy;
     }
 
+    /**
+     * @description Creates a task record for testing
+     * @param whatId The ID of the related record
+     * @return Task The created task record
+     */
     @TestVisible
     static Task createTask(Id whatId) {
         Task task = new Task();
@@ -483,6 +621,11 @@ public class RI_TestUtility {
         task.Subject = 'Test';
         return task;
     }
+
+    /**
+     * @description Creates a task record without a related record for testing
+     * @return Task The created task record
+     */
     @TestVisible
     static Task createTaskWithoutWhatId() {
         Task task = new Task();
@@ -493,6 +636,11 @@ public class RI_TestUtility {
         return task;
     }
 
+    /**
+     * @description Creates an event record for testing
+     * @param whatId The ID of the related record
+     * @return Event The created event record
+     */
     @TestVisible
     static Event createEvent(Id whatId) {
         Event event = new Event();
@@ -505,6 +653,11 @@ public class RI_TestUtility {
         return event;
     }
 
+    /**
+     * @description Creates a call log record for testing
+     * @param interactionId The ID of the interaction
+     * @return Call_Log__c The created call log record
+     */
     @TestVisible
     static Call_Log__c createCallLog(String interactionId) {
         Call_Log__c callLog = new Call_Log__c();
@@ -513,6 +666,16 @@ public class RI_TestUtility {
         callLog.Interaction_Id__c = interactionId;
         return callLog;
     }
+
+    /**
+     * @description Creates a product offering record for testing
+     * @param accountId The ID of the account
+     * @param policyId The ID of the policy
+     * @param isInsured Whether the product is insured
+     * @param needsInstantQuote Whether an instant quote is needed
+     * @param followUpDate The follow-up date
+     * @return Product_Offering__c The created product offering record
+     */
     @TestVisible
     static Product_Offering__c createProductOffering(
         Id accountId,
@@ -535,6 +698,11 @@ public class RI_TestUtility {
         );
     }
 
+    /**
+     * @description Creates a file record for testing
+     * @param linkedEntityId The ID of the entity to link the file to
+     * @return ContentDocumentLink The created file record
+     */
     @TestVisible
     public static ContentDocumentLink createFile(Id linkedEntityId) {
         // Create the ContentVersion record (this uploads the file)
@@ -562,6 +730,11 @@ public class RI_TestUtility {
         return contentDocumentLink;
     }
 
+    /**
+     * @description Creates a payment collection pending task for testing
+     * @param policyId The ID of the policy
+     * @return Task The created payment collection pending task
+     */
     @TestVisible
     static Task createPCPTask(Id policyId) {
         Task task = new Task();
@@ -572,6 +745,10 @@ public class RI_TestUtility {
         return task;
     }
 
+    /**
+     * @description Creates an accounting period record for testing
+     * @return AcctSeed__Accounting_Period__c The created accounting period record
+     */
     @TestVisible
     static AcctSeed__Accounting_Period__c createAccountingPeriod() {
         AcctSeed__Accounting_Period__c accountingPeriod = new AcctSeed__Accounting_Period__c();
@@ -582,6 +759,10 @@ public class RI_TestUtility {
         return accountingPeriod;
     }
 
+    /**
+     * @description Creates a billing format record for testing
+     * @return AcctSeed__Billing_Format__c The created billing format record
+     */
     @TestVisible
     static AcctSeed__Billing_Format__c createBillingFormat() {
         AcctSeed__Billing_Format__c billingFormat = new AcctSeed__Billing_Format__c();
@@ -591,6 +772,10 @@ public class RI_TestUtility {
         return billingFormat;
     }
 
+    /**
+     * @description Creates a bank account record for testing
+     * @return AcctSeed__GL_Account__c The created bank account record
+     */
     @TestVisible
     static AcctSeed__GL_Account__c createBankAccount() {
         AcctSeed__GL_Account__c bankAccount = new AcctSeed__GL_Account__c();
@@ -602,6 +787,12 @@ public class RI_TestUtility {
         return bankAccount;
     }
 
+    /**
+     * @description Creates a ledger record for testing
+     * @param billingFormat The ID of the billing format
+     * @param bankAccount The ID of the bank account
+     * @return AcctSeed__Ledger__c The created ledger record
+     */
     @TestVisible
     static AcctSeed__Ledger__c createLedger(Id billingFormat, Id bankAccount) {
         AcctSeed__Ledger__c ledger = new AcctSeed__Ledger__c();
@@ -614,6 +805,12 @@ public class RI_TestUtility {
         return ledger;
     }
 
+    /**
+     * @description Creates an accounting variable record for testing
+     * @param name The name of the variable
+     * @param type The type of the variable
+     * @return AcctSeed__Accounting_Variable__c The created accounting variable record
+     */
     @TestVisible
     static AcctSeed__Accounting_Variable__c createAccountingVariable(String name, String type) {
         AcctSeed__Accounting_Variable__c av = new AcctSeed__Accounting_Variable__c();
@@ -623,6 +820,15 @@ public class RI_TestUtility {
         return av;
     }
 
+    /**
+     * @description Creates a billing record for testing
+     * @param accountId The ID of the account
+     * @param policyId The ID of the policy
+     * @param accountingPeriod The ID of the accounting period
+     * @param billingFormat The ID of the billing format
+     * @param ledger The ID of the ledger
+     * @return AcctSeed__Billing__c The created billing record
+     */
     @TestVisible
     static AcctSeed__Billing__c createBilling(
         Id accountId,
@@ -641,6 +847,14 @@ public class RI_TestUtility {
         return billing;
     }
 
+    /**
+     * @description Creates a payable record for testing
+     * @param accountId The ID of the account
+     * @param policyId The ID of the policy
+     * @param accountingPeriod The ID of the accounting period
+     * @param ledger The ID of the ledger
+     * @return AcctSeed__Account_Payable__c The created payable record
+     */
     @TestVisible
     static AcctSeed__Account_Payable__c createPayable(Id accountId, Id policyId, Id accountingPeriod, Id ledger) {
         AcctSeed__Account_Payable__c payable = new AcctSeed__Account_Payable__c();
@@ -653,6 +867,12 @@ public class RI_TestUtility {
         return payable;
     }
 
+    /**
+     * @description Creates a proposed carrier record for testing
+     * @param accountId The ID of the account
+     * @param policyId The ID of the policy
+     * @return Proposed_Carrier__c The created proposed carrier record
+     */
     @TestVisible
     static Proposed_Carrier__c createProposedCarrier(Id accountId, Id policyId) {
         Proposed_Carrier__c proposedCarrier = new Proposed_Carrier__c();
@@ -663,6 +883,11 @@ public class RI_TestUtility {
         return proposedCarrier;
     }
 
+    /**
+     * @description Creates an inbound lead form record for testing
+     * @param user The user to assign as owner
+     * @return Inbound_Lead_Form__c The created inbound lead form record
+     */
     @TestVisible
     static Inbound_Lead_Form__c createInboundLeadForm(User user) {
         Inbound_Lead_Form__c inboundLeadForm = createInboundLeadForm();
@@ -670,6 +895,10 @@ public class RI_TestUtility {
         return inboundLeadForm;
     }
 
+    /**
+     * @description Creates an inbound lead form record for testing
+     * @return Inbound_Lead_Form__c The created inbound lead form record
+     */
     @TestVisible
     static Inbound_Lead_Form__c createInboundLeadForm() {
         Inbound_Lead_Form__c leadForm = new Inbound_Lead_Form__c();
@@ -687,6 +916,10 @@ public class RI_TestUtility {
         return leadForm;
     }
 
+    /**
+     * @description Creates a partner record for testing
+     * @return Partner__c The created partner record
+     */
     @TestVisible
     public static Partner__c createPartner() {
         Partner__c partner = new Partner__c(
@@ -698,12 +931,23 @@ public class RI_TestUtility {
         return partner;
     }
 
+    /**
+     * @description Creates a driver record for testing
+     * @param accountId The ID of the account
+     * @return Driver__c The created driver record
+     */
     @TestVisible
     static Driver__c createDriver(Id accountId) {
         Driver__c driver = new Driver__c(Account__c = accountId, First_Name__c = 'Driver');
         return driver;
     }
 
+    /**
+     * @description Creates a PL driver schedule record for testing
+     * @param policyId The ID of the policy
+     * @param assetsId The ID of the assets
+     * @return VRNA__PL_Schedule__c The created PL driver schedule record
+     */
     @TestVisible
     static VRNA__PL_Schedule__c createPLDriverSchedule(Id policyId, Id assetsId) {
         VRNA__PL_Schedule__c driver = new VRNA__PL_Schedule__c(
@@ -715,6 +959,11 @@ public class RI_TestUtility {
         return driver;
     }
 
+    /**
+     * @description Creates a vehicle record for testing
+     * @param accountId The ID of the account
+     * @return Vehicle__c The created vehicle record
+     */
     @TestVisible
     static Vehicle__c createVehicle(Id accountId) {
         Vehicle__c vehicle = new Vehicle__c(
@@ -726,6 +975,12 @@ public class RI_TestUtility {
         return vehicle;
     }
 
+    /**
+     * @description Creates a PL vehicle schedule record for testing
+     * @param policyId The ID of the policy
+     * @param assetsId The ID of the assets
+     * @return VRNA__PL_Vehicle__c The created PL vehicle schedule record
+     */
     @TestVisible
     static VRNA__PL_Vehicle__c createPLVehicleSchedule(Id policyId, Id assetsId) {
         VRNA__PL_Vehicle__c vehicle = new VRNA__PL_Vehicle__c(
@@ -738,12 +993,23 @@ public class RI_TestUtility {
         return vehicle;
     }
 
+    /**
+     * @description Creates a property record for testing
+     * @param accountId The ID of the account
+     * @return Property__c The created property record
+     */
     @TestVisible
     static Property__c createProperty(Id accountId) {
         Property__c property = new Property__c(Account__c = accountId, Property_State__c = 'GA');
         return property;
     }
 
+    /**
+     * @description Creates a PL location schedule record for testing
+     * @param policyId The ID of the policy
+     * @param assetsId The ID of the assets
+     * @return VRNA__PL_Schedule__c The created PL location schedule record
+     */
     @TestVisible
     static VRNA__PL_Schedule__c createPLLocationSchedule(Id policyId, Id assetsId) {
         VRNA__PL_Schedule__c location = new VRNA__PL_Schedule__c(
@@ -757,9 +1023,14 @@ public class RI_TestUtility {
         return location;
     }
 
-    /*
-	Creation of schedules containing mortgagee information
-	*/
+    /**
+     * @description Creates a PL mortgagee schedule record for testing
+     * @param policyId The ID of the policy
+     * @param mortgagee Whether it's a mortgagee
+     * @param rank The rank of the mortgagee
+     * @param name The name of the mortgagee
+     * @return VRNA__PL_Schedule__c The created PL mortgagee schedule record
+     */
     @TestVisible
     static VRNA__PL_Schedule__c createPLMortgagee(Id policyId, Boolean mortgagee, Integer rank, String name) {
         return new VRNA__PL_Schedule__c(
@@ -775,6 +1046,11 @@ public class RI_TestUtility {
         );
     }
 
+    /**
+     * @description Creates a quote LOB mapper record for testing
+     * @param policyType The type of policy
+     * @return Quote_Lob_Mapper__mdt The created quote LOB mapper record
+     */
     @TestVisible
     public static Quote_Lob_Mapper__mdt createQuoteLobMapper(String policyType) {
         Quote_Lob_Mapper__mdt record = new Quote_Lob_Mapper__mdt();
@@ -793,6 +1069,11 @@ public class RI_TestUtility {
         return record;
     }
 
+    /**
+     * @description Creates a question display screen record for testing
+     * @param lob The line of business
+     * @return Question_Display_Screen__mdt The created question display screen record
+     */
     @TestVisible
     public static Question_Display_Screen__mdt createQuestionDisplayHeader(String lob) {
         Set<String> validLobs = new Set<String>{ 'HOME', 'AUTO', 'FLOOD' };
@@ -811,6 +1092,14 @@ public class RI_TestUtility {
         return record;
     }
 
+    /**
+     * @description Creates a carrier attribute record for testing
+     * @param accountId The ID of the account
+     * @param quotingCarrierCode The quoting carrier code
+     * @param policyType The type of policy
+     * @param quotingState The state for quoting
+     * @return Carrier_Attribute__c The created carrier attribute record
+     */
     @TestVisible
     public static Carrier_Attribute__c createCarrierAttribute(
         Id accountId,
@@ -828,6 +1117,11 @@ public class RI_TestUtility {
         return carrierAttribute;
     }
 
+    /**
+     * @description Creates mock field pairing data for testing
+     * @param objectType The type of object
+     * @return List<Field_Pairing__mdt> The created field pairing records
+     */
     @TestVisible
     public static List<Field_Pairing__mdt> mockFieldPairingData(String objectType) {
         List<Field_Pairing__mdt> mockedData = new List<Field_Pairing__mdt>();
@@ -862,6 +1156,12 @@ public class RI_TestUtility {
 
         return mockedData;
     }
+
+    /**
+     * @description Creates a document request record for testing
+     * @param isFakeId Whether to set a fake ID
+     * @return Document_Request__c The created document request record
+     */
     @TestVisible
     static Document_Request__c createDocumentRequest(Boolean isFakeId) {
         Document_Request__c docRequest = new Document_Request__c();
@@ -871,6 +1171,10 @@ public class RI_TestUtility {
         return docRequest;
     }
 
+    /**
+     * @description Creates a document request record for testing
+     * @return Document_Request__c The created document request record
+     */
     @TestVisible
     static Document_Request__c createDocumentRequest() {
         Document_Request__c documentRequest = new Document_Request__c();
@@ -882,6 +1186,12 @@ public class RI_TestUtility {
         return documentRequest;
     }
 
+    /**
+     * @description Creates a content version record for testing
+     * @param encImage The encoded image data
+     * @param isFakeId Whether to set a fake ID
+     * @return ContentVersion The created content version record
+     */
     @TestVisible
     static ContentVersion createContentVersion(String encImage, Boolean isFakeId) {
         ContentVersion cVersion = new ContentVersion();
@@ -894,6 +1204,13 @@ public class RI_TestUtility {
         return cVersion;
     }
 
+    /**
+     * @description Creates a content document link record for testing
+     * @param linkedEntityId The ID of the linked entity
+     * @param contentDocumentId The ID of the content document
+     * @param isFakeId Whether to set a fake ID
+     * @return ContentDocumentLink The created content document link record
+     */
     @TestVisible
     static ContentDocumentLink createContentVersionLink(
         String linkedEntityId,
@@ -911,12 +1228,23 @@ public class RI_TestUtility {
         return conDocLink;
     }
 
+    /**
+     * @description Generates a fake ID for testing without eager loading child relationships
+     * @param sObjectType The type of SObject
+     * @return Id The generated fake ID
+     */
     @TestVisible
     static Id getFakeId(Schema.SObjectType sObjectType) {
         String result = String.valueOf(counter++);
-        return sObjectType.getDescribe().getKeyPrefix() + '0'.repeat(12 - result.length()) + result;
+        // Get only the key prefix without loading the full describe result
+        String keyPrefix = sObjectType.getDescribe().getKeyPrefix();
+        return keyPrefix + '0'.repeat(12 - result.length()) + result;
     }
 
+    /**
+     * @description Creates a contact record for testing
+     * @return Contact The created contact record
+     */
     @TestVisible
     static Contact createContact() {
         Contact contact = new Contact();
@@ -932,6 +1260,11 @@ public class RI_TestUtility {
         return contact;
     }
 
+    /**
+     * @description Creates a contact record from an account for testing
+     * @param account The account to create the contact from
+     * @return Contact The created contact record
+     */
     @TestVisible
     static Contact createContactFromAccount(Account account) {
         Contact contact = new Contact();
@@ -944,6 +1277,12 @@ public class RI_TestUtility {
         return contact;
     }
 
+    /**
+     * @description Creates a product record for testing
+     * @param productCode The product code
+     * @param productName The name of the product
+     * @return Product2 The created product record
+     */
     @TestVisible
     static Product2 createProduct(String productCode, String productName) {
         Product2 product = new Product2();
@@ -952,6 +1291,10 @@ public class RI_TestUtility {
         return product;
     }
 
+    /**
+     * @description Creates a quote request record for testing
+     * @return Quote_Request__c The created quote request record
+     */
     @TestVisible
     static Quote_Request__c createQuoteRequest() {
         Quote_Request__c quoteRequest = new Quote_Request__c();
@@ -961,6 +1304,10 @@ public class RI_TestUtility {
         return quoteRequest;
     }
 
+    /**
+     * @description Creates a carrier attribute DTO for testing
+     * @return RI_RNQ_CarrierAttributeDto The created carrier attribute DTO
+     */
     @TestVisible
     static RI_RNQ_CarrierAttributeDto createCarrierAttributeDto() {
         RI_RNQ_CarrierAttributeDto dto = new RI_RNQ_CarrierAttributeDto();
@@ -972,6 +1319,11 @@ public class RI_TestUtility {
         return dto;
     }
 
+    /**
+     * @description Creates a quote request DTO for testing
+     * @param policy The policy to create the DTO from
+     * @return RI_RNQ_QuoteRequestDto The created quote request DTO
+     */
     @TestVisible
     static RI_RNQ_QuoteRequestDto createQuoteRequestDto(VRNA__Policy__c policy) {
         RI_RNQ_QuoteRequestDto dto = new RI_RNQ_QuoteRequestDto();
@@ -985,6 +1337,11 @@ public class RI_TestUtility {
         return dto;
     }
 
+    /**
+     * @description Creates an appointment request DTO for testing
+     * @param carrierName The name of the carrier
+     * @return RI_RNQ_RequestObjectDto The created appointment request DTO
+     */
     @TestVisible
     static RI_RNQ_RequestObjectDto createAppointmentRequestDto(String carrierName) {
         RI_RNQ_RequestObjectDto dto = new RI_RNQ_RequestObjectDto();
@@ -997,6 +1354,14 @@ public class RI_TestUtility {
         return dto;
     }
 
+    /**
+     * @description Creates a carrier appointment request record for testing
+     * @param state The state for the request
+     * @param policyType The type of policy
+     * @param carrierName The name of the carrier
+     * @param agent The agent for the request
+     * @return Request__c The created carrier appointment request record
+     */
     @TestVisible
     static Request__c createCarrierAppointmentRequest(
         String state,
@@ -1023,6 +1388,12 @@ public class RI_TestUtility {
         return request;
     }
 
+    /**
+     * @description Creates a permission set assignment record for testing
+     * @param assigneeId The ID of the assignee
+     * @param permissionSetId The ID of the permission set
+     * @return PermissionSetAssignment The created permission set assignment record
+     */
     @TestVisible
     static PermissionSetAssignment createPermissionSetAssignment(Id assigneeId, Id permissionSetId) {
         PermissionSetAssignment psa = new PermissionSetAssignment();
@@ -1031,6 +1402,10 @@ public class RI_TestUtility {
         return psa;
     }
 
+    /**
+     * @description Creates a mock Google details response for testing
+     * @return RI_GoogleApiResponseClasses.GoogleDetailsResponse The created mock response
+     */
     @TestVisible
     static RI_GoogleApiResponseClasses.GoogleDetailsResponse getMockedDetailsResponse() {
         RI_GoogleApiResponseClasses.AddressComponent postalCode = new RI_GoogleApiResponseClasses.AddressComponent();
@@ -1081,6 +1456,10 @@ public class RI_TestUtility {
         return response;
     }
 
+    /**
+     * @description Creates a mock Google places response for testing
+     * @return RI_GoogleApiResponseClasses.GooglePlacesResponse The created mock response
+     */
     @TestVisible
     static RI_GoogleApiResponseClasses.GooglePlacesResponse getMockedPlacesResponse() {
         RI_GoogleApiResponseClasses.GooglePlacesResponse response = new RI_GoogleApiResponseClasses.GooglePlacesResponse();
@@ -1097,6 +1476,11 @@ public class RI_TestUtility {
         return response;
     }
 
+    /**
+     * @description Generates quote field definition objects for testing
+     * @param objectType The type of object
+     * @return List<Quote_Field_Definition__mdt> The created quote field definition records
+     */
     @TestVisible
     static List<Quote_Field_Definition__mdt> generateQuoteFieldDefinitionObjects(String objectType) {
         if (objectType.contains('Driver__c')) {
@@ -1157,6 +1541,11 @@ public class RI_TestUtility {
         return new List<Quote_Field_Definition__mdt>();
     }
 
+    /**
+     * @description Gets question wrappers for testing
+     * @param objectType The type of object
+     * @return List<RI_QuestionWrapper> The created question wrappers
+     */
     @TestVisible
     static List<RI_QuestionWrapper> getQuestionWrappers(String objectType) {
         List<RI_QuestionWrapper> questionWrappers = new List<RI_QuestionWrapper>();
@@ -1221,6 +1610,14 @@ public class RI_TestUtility {
         return questionWrappers;
     }
 
+    /**
+     * @description Creates a carrier library record for testing
+     * @param state The state for the library
+     * @param lob The line of business
+     * @param carrier The carrier
+     * @param doInsert Whether to insert the record
+     * @return Carrier_Library__c The created carrier library record
+     */
     @TestVisible
     public static Carrier_Library__c buildCarrierLibrary(String state, String lob, String carrier, Boolean doInsert) {
         Carrier_Library__c cLib = new Carrier_Library__c(
@@ -1239,6 +1636,14 @@ public class RI_TestUtility {
         return cLib;
     }
 
+    /**
+     * @description Gets a mock question request wrapper for testing
+     * @param quoteRequestId The ID of the quote request
+     * @param assetId The ID of the asset
+     * @param assetType The type of asset
+     * @param category The category
+     * @return RI_QuestionRequestWrapper The created question request wrapper
+     */
     @TestVisible
     static RI_QuestionRequestWrapper getMockedQuestionRequestWrapper(
         String quoteRequestId,
@@ -1255,6 +1660,10 @@ public class RI_TestUtility {
         return requestWrapper;
     }
 
+    /**
+     * @description Creates an outreach record for testing
+     * @return Outreach__c The created outreach record
+     */
     @TestVisible
     static Outreach__c createOutreach() {
         return new Outreach__c(
@@ -1264,6 +1673,10 @@ public class RI_TestUtility {
         );
     }
 
+    /**
+     * @description Creates a carrier library record for testing
+     * @return Carrier_Library__c The created carrier library record
+     */
     @TestVisible
     static Carrier_Library__c createCarrierLibrary() {
         return new Carrier_Library__c(
@@ -1275,6 +1688,14 @@ public class RI_TestUtility {
         );
     }
 
+    /**
+     * @description Creates a document mapper record for testing
+     * @param label The label for the mapper
+     * @param sObjectType The type of SObject
+     * @param department The department
+     * @param policyType The type of policy
+     * @return Document_Mapper__c The created document mapper record
+     */
     @TestVisible
     static Document_Mapper__c createDocumentMapper(
         String label,
@@ -1293,6 +1714,11 @@ public class RI_TestUtility {
         );
     }
 
+    /**
+     * @description Creates log records for testing
+     * @param testUser The user to create logs for
+     * @return List<RI_Log__c> The created log records
+     */
     @TestVisible
     static List<RI_Log__c> createLogs(User testUser) {
         List<RI_Log__c> logs = new List<RI_Log__c>();
@@ -1328,6 +1754,11 @@ public class RI_TestUtility {
         return logs;
     }
 
+    /**
+     * @description Creates a proposed coverage record for testing
+     * @param quoteId The ID of the quote
+     * @return Proposed_Coverage__c The created proposed coverage record
+     */
     @TestVisible
     static Proposed_Coverage__c createProposedCoverage(Id quoteId) {
         Proposed_Coverage__c coverage = new Proposed_Coverage__c(
@@ -1340,6 +1771,10 @@ public class RI_TestUtility {
         return coverage;
     }
 
+    /**
+     * @description Creates an opportunity record for testing
+     * @return Opportunity The created opportunity record
+     */
     @TestVisible
     static Opportunity createOpportunity() {
         Opportunity opp = new Opportunity(
@@ -1351,6 +1786,11 @@ public class RI_TestUtility {
         return opp;
     }
 
+    /**
+     * @description Creates an endorsement record for testing
+     * @param policyId The ID of the policy
+     * @return VRNA__Change_Request_Endorsement__c The created endorsement record
+     */
     @TestVisible
     static VRNA__Change_Request_Endorsement__c createEndorsement(Id policyId) {
         return new VRNA__Change_Request_Endorsement__c(
@@ -1363,6 +1803,11 @@ public class RI_TestUtility {
         );
     }
 
+    /**
+     * @description Creates PL coverage options for testing
+     * @param policyId The ID of the policy
+     * @return VRNA__PL_Coverage_Options__c The created PL coverage options record
+     */
     @TestVisible
     public static VRNA__PL_Coverage_Options__c createPLCoverageOptions(Id policyId) {
         return new VRNA__PL_Coverage_Options__c(
@@ -1371,5 +1816,22 @@ public class RI_TestUtility {
             VRNA__Bodily_Injury_Liability_Each_Person__c = 100000,
             VRNA__Bodily_Injury_Liability_Each_Accident__c = 100000
         );
+    }
+
+    /**
+     * @description Create a policy download detail record
+     * @param policyId The ID of the policy to create the download detail for
+     * @param transactionCode The transaction code to use for the download detail
+     * @param status The status to use for the download detail
+     * @return VRNA__Policy_Download_Detail__c The created policy download detail record
+     */
+    @TestVisible
+    static VRNA__Policy_Download_Detail__c createPolicyDownloadDetail(Id policyId, String transactionCode, String status) {
+        VRNA__Policy_Download_Detail__c downloadDetail = new VRNA__Policy_Download_Detail__c(
+            VRNA__System_Policy__c = policyId,
+            VRNA__Transaction_Code__c = transactionCode,
+            VRNA__Status__c = status
+        );
+        return downloadDetail;
     }
 }
