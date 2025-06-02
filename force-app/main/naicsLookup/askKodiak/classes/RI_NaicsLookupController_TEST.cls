@@ -1,10 +1,20 @@
 /**
  * @description       : Test class for RI_NaicsLookupController
  * @author            : Arijeet
- * @last modified on  : 05-16-2025
+ * @last modified on  : 05-30-2025
 **/
 @isTest
 private class RI_NaicsLookupController_TEST {
+    private static final String TEST_ACCOUNT_NAME = 'Test Account for NAICS with Industry Title';
+    private static final String TEST_NAICS_CODE = '101012';
+    private static final String TEST_NAICS_DESCRIPTION = 'Test NAICS Description';
+    private static final String TEST_NAICS_SIC = '1012';
+    private static final String TEST_NAICS_INDUSTRY_TITLE = 'Test Industry Title';
+    private static final String TEST_NAICS_CODE_2 = '101013';
+    private static final String TEST_NAICS_DESCRIPTION_2 = 'Test Description 2';
+    private static final String TEST_NAICS_SIC_2 = '1013';
+    private static final String TEST_NAICS_INDUSTRY_TITLE_2 = 'Test Industry Title 2';
+
     @testSetup
     static void setup() {
         List<User> testUsers = new List<User>();
@@ -34,12 +44,22 @@ private class RI_NaicsLookupController_TEST {
         // 3. Insert non-setup objects as the test user
         System.runAs(user) {
             // Create test Account
-            Account testAccount = RI_TestUtility.createAccount('Test Account');
+            Account testAccount = RI_TestUtility.createAccount(TEST_ACCOUNT_NAME);
             insert testAccount;
             
+            // Create test Policy
+            vrna__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, null, false);
+            testPolicy.Name = 'Test Policy for NAICS';
+            insert testPolicy;
+            
             // Create test NAICS code
-            VRNA__SIC_NAICS_Code__c testNAICLookup = new VRNA__SIC_NAICS_Code__c(Name = '123456', 
-                VRNA__Description__c = 'Test NAICS Description');
+            Business_NAICS_Code__c testNAICLookup = new Business_NAICS_Code__c(
+                NAICS_Code__c = TEST_NAICS_CODE,
+                NAICS_Description__c = TEST_NAICS_DESCRIPTION,
+                NAICS_SIC__c = TEST_NAICS_SIC,
+                Industry_Title__c = TEST_NAICS_INDUSTRY_TITLE,
+                Is_Active__c = true
+            );
             insert testNAICLookup;
 
             // Create the custom setting
@@ -62,76 +82,99 @@ private class RI_NaicsLookupController_TEST {
     }
 
     private static Account getTestAccount() {
-        return [SELECT Id FROM Account WHERE Name = 'Test Account' LIMIT 1];
+        return [SELECT Id FROM Account WHERE Name = :TEST_ACCOUNT_NAME LIMIT 1];
     }
 
-    private static VRNA__SIC_NAICS_Code__c getTestNaics() {
-        return [SELECT Id, Name FROM VRNA__SIC_NAICS_Code__c WHERE Name = '123456' LIMIT 1];
+    private static vrna__Policy__c getTestPolicy() {
+        return [SELECT Id, vrna__Account__c FROM vrna__Policy__c WHERE vrna__Account__r.name =:TEST_ACCOUNT_NAME LIMIT 1];
+    }
+
+    private static Business_NAICS_Code__c getTestNaics() {
+        return [SELECT Id, NAICS_Code__c, NAICS_Description__c, NAICS_SIC__c, Industry_Title__c
+                FROM Business_NAICS_Code__c 
+                WHERE NAICS_Code__c = :TEST_NAICS_CODE 
+                AND Industry_Title__c = :TEST_NAICS_INDUSTRY_TITLE
+                AND Is_Active__c = true
+                LIMIT 1];
     }
 
     @isTest
     static void testUpdateAccountNaicsWithAccess() {
         User testUser = getTestUser();
         Account testAccount = getTestAccount();
-        VRNA__SIC_NAICS_Code__c testNaics = getTestNaics();
+        Business_NAICS_Code__c testNaics = getTestNaics();
         System.runAs(testUser) {
             Test.startTest();
-            RI_NaicsLookupController.updateAccountNaics(testAccount.Id, testNaics.Name);
+            RI_NaicsLookupController.NaicsUpdateRequest request = new RI_NaicsLookupController.NaicsUpdateRequest();
+            request.recordId = testAccount.Id;
+            request.naicsCode = testNaics.NAICS_Code__c;
+            request.naicsDescription = testNaics.NAICS_Description__c;
+            request.sicCode = testNaics.NAICS_SIC__c;
+            request.nationalIndustryTitle = testNaics.Industry_Title__c;
+            RI_NaicsLookupController.updateAccountNaics(request);
             Test.stopTest();
 
-            Account updated = [SELECT VRNA__NAICS_Code__c FROM Account WHERE Id = :testAccount.Id];
-            System.assertEquals(testNaics.Id, updated.VRNA__NAICS_Code__c, 'NAICS code should be set on Account');
+            Account updated = [SELECT Business_NAICS_Code__c, Business_NAICS_Text__c, 
+                                Business_NAICS_Code__r.Industry_Title__c , Business_NAICS_Code__r.NAICS_Code__c,
+                                Business_NAICS_Code__r.NAICS_Description__c, Business_NAICS_Code__r.NAICS_SIC__c
+                                FROM Account WHERE Id = :testAccount.Id];
+            System.assertEquals(testNaics.Id, updated.Business_NAICS_Code__c, 'NAICS code should be set on Account');
+            System.assertEquals(testNaics.NAICS_Code__c + ' - ' + testNaics.NAICS_Description__c + ' - ' + testNaics.Industry_Title__c, updated.Business_NAICS_Text__c, 'NAICS text should be set on Account');
+            System.assertEquals(testNaics.Industry_Title__c, updated.Business_NAICS_Code__r.Industry_Title__c, 'Industry title should be set on Account');
+            System.assertEquals(testNaics.NAICS_Code__c, updated.Business_NAICS_Code__r.NAICS_Code__c, 'NAICS code should be set on Account');
+            System.assertEquals(testNaics.NAICS_Description__c, updated.Business_NAICS_Code__r.NAICS_Description__c, 'NAICS description should be set on Account');
+            System.assertEquals(testNaics.NAICS_SIC__c, updated.Business_NAICS_Code__r.NAICS_SIC__c, 'NAICS SIC should be set on Account');
         }
     }
 
     @isTest
-    static void testUpdateAccountNaicsAccountNotFound() {
+    static void testUpdateAccountNaicsFromPolicy() {
         User testUser = getTestUser();
-        VRNA__SIC_NAICS_Code__c testNaics = getTestNaics();
+        vrna__Policy__c testPolicy = getTestPolicy();
+        Business_NAICS_Code__c testNaics = getTestNaics();
+        System.runAs(testUser) {
+            Test.startTest();
+            RI_NaicsLookupController.NaicsUpdateRequest request = new RI_NaicsLookupController.NaicsUpdateRequest();
+            request.recordId = testPolicy.Id;
+            request.naicsCode = testNaics.NAICS_Code__c;
+            request.naicsDescription = testNaics.NAICS_Description__c;
+            request.sicCode = testNaics.NAICS_SIC__c;
+            request.nationalIndustryTitle = testNaics.Industry_Title__c;
+            RI_NaicsLookupController.updateAccountNaics(request);
+            Test.stopTest();
+
+            Account updated = [SELECT Business_NAICS_Code__c, Business_NAICS_Text__c, 
+            Business_NAICS_Code__r.Industry_Title__c , Business_NAICS_Code__r.NAICS_Code__c,
+            Business_NAICS_Code__r.NAICS_Description__c, Business_NAICS_Code__r.NAICS_SIC__c
+            FROM Account WHERE Id = :testPolicy.vrna__Account__c];
+
+            System.assertEquals(testNaics.Id, updated.Business_NAICS_Code__c, 'NAICS code should be set on Account');
+            System.assertEquals(testNaics.NAICS_Code__c + ' - ' + testNaics.NAICS_Description__c + ' - ' + testNaics.Industry_Title__c, 
+                              updated.Business_NAICS_Text__c, 'NAICS text should be set on Account');
+            System.assertEquals(testNaics.Industry_Title__c, updated.Business_NAICS_Code__r.Industry_Title__c, 'Industry title should be set on Account');
+            System.assertEquals(testNaics.NAICS_Code__c, updated.Business_NAICS_Code__r.NAICS_Code__c, 'NAICS code should be set on Account');
+            System.assertEquals(testNaics.NAICS_Description__c, updated.Business_NAICS_Code__r.NAICS_Description__c, 'NAICS description should be set on Account');
+            System.assertEquals(testNaics.NAICS_SIC__c, updated.Business_NAICS_Code__r.NAICS_SIC__c, 'NAICS SIC should be set on Account');
+        }
+    }
+
+    @isTest
+    static void testUpdateAccountNaicsRecordNotFound() {
+        User testUser = getTestUser();
+        Business_NAICS_Code__c testNaics = getTestNaics();
         System.runAs(testUser) {
             Test.startTest();
             try {
-                RI_NaicsLookupController.updateAccountNaics(
-                    RI_TestUtility.getFakeId(Account.SObjectType), testNaics.Name);
+                RI_NaicsLookupController.NaicsUpdateRequest request = new RI_NaicsLookupController.NaicsUpdateRequest();
+                request.recordId = RI_TestUtility.getFakeId(Account.SObjectType);
+                request.naicsCode = testNaics.NAICS_Code__c;
+                request.naicsDescription = testNaics.NAICS_Description__c;
+                request.sicCode = testNaics.NAICS_SIC__c;
+                request.nationalIndustryTitle = testNaics.Industry_Title__c;
+                RI_NaicsLookupController.updateAccountNaics(request);
                 System.assert(false, 'Should have thrown AuraHandledException');
             } catch (AuraHandledException ex) {
                 System.Assert.isNotNull(ex.getMessage(), 'Should throw error for missing Account');
-            }
-            Test.stopTest();
-        }
-    }
-
-    @isTest
-    static void testUpdateAccountNaicsNaicsCodeNotFound() {
-        User testUser = getTestUser();
-        Account testAccount = getTestAccount();
-        System.runAs(testUser) {
-            Test.startTest();
-            try {
-                RI_NaicsLookupController.updateAccountNaics(testAccount.Id, 'DOESNOTEXIST');
-                System.assert(false, 'Should have thrown AuraHandledException');
-            } catch (AuraHandledException ex) {
-                System.Assert.isNotNull(ex.getMessage(), 'Should throw for missing NAICS code');
-            }
-            Test.stopTest();
-        }
-    }
-
-    @isTest
-    static void testUpdateAccountNaicsDmlException() {
-        User testUser = getTestUser();
-        Account testAccount = getTestAccount();
-        VRNA__SIC_NAICS_Code__c testNaics = getTestNaics();
-        System.runAs(testUser) {
-            // Delete Account to cause DML failure
-            delete testAccount;
-
-            Test.startTest();
-            try {
-                RI_NaicsLookupController.updateAccountNaics(testAccount.Id, testNaics.Name);
-                System.assert(false, 'Should have thrown an exception');
-            } catch (Exception ex) {
-                System.assert(true, 'Caught expected exception for DML failure');
             }
             Test.stopTest();
         }
@@ -151,7 +194,7 @@ private class RI_NaicsLookupController_TEST {
     }
 
     @isTest
-    static void testGetAskKodiakCredsMissingCreds() {
+    static void testGetAskKodiakCredsMissingCredsPermission() {
         User testUserNoPerms = getTestUserNoPerms();
         System.runAs(testUserNoPerms) {
             Test.startTest();
@@ -160,6 +203,100 @@ private class RI_NaicsLookupController_TEST {
                 System.assert(false, 'Should have thrown AuraHandledException');
             } catch (AuraHandledException ex) {
                 System.Assert.isNotNull(ex.getMessage(), 'Should throw for missing creds');
+            }
+            Test.stopTest();
+        }
+    }
+
+    @IsTest
+    static void testUpdateAccountNaicsWithNewCode() {
+        // Create test data
+        Account testAccount = getTestAccount();
+
+        // Create request with new NAICS code
+        RI_NaicsLookupController.NaicsUpdateRequest request = new RI_NaicsLookupController.NaicsUpdateRequest();
+        request.recordId = testAccount.Id;
+        request.naicsCode = TEST_NAICS_CODE_2;
+        request.naicsDescription = TEST_NAICS_DESCRIPTION_2;
+        request.sicCode = TEST_NAICS_SIC_2;
+        request.nationalIndustryTitle = TEST_NAICS_INDUSTRY_TITLE_2;
+        User testUser = getTestUser();
+        System.runAs(testUser) {
+            Test.startTest();
+            RI_NaicsLookupController.updateAccountNaics(request);
+            Test.stopTest();
+        }
+
+        // Verify the new NAICS code was created
+        Business_NAICS_Code__c newCode = [
+            SELECT Id, NAICS_Code__c, NAICS_Description__c, NAICS_SIC__c, Is_Active__c, Industry_Title__c
+            FROM Business_NAICS_Code__c
+            WHERE NAICS_Code__c = :TEST_NAICS_CODE_2
+            AND NAICS_Description__c = :TEST_NAICS_DESCRIPTION_2
+            AND NAICS_SIC__c = :TEST_NAICS_SIC_2
+            AND Industry_Title__c = :TEST_NAICS_INDUSTRY_TITLE_2
+            AND Is_Active__c = true
+            LIMIT 1
+        ];
+
+        System.assertEquals(request.naicsCode, newCode.NAICS_Code__c, 'NAICS code should match');
+        System.assertEquals(request.naicsDescription, newCode.NAICS_Description__c, 'Description should match');
+        System.assertEquals(request.sicCode, newCode.NAICS_SIC__c, 'SIC code should match');
+        System.assertEquals(request.nationalIndustryTitle, newCode.Industry_Title__c, 'Industry title should match');
+        System.assertEquals(true, newCode.Is_Active__c, 'Code should be active');
+
+        // Verify the account was updated with the new NAICS code
+        Account updatedAccount = [SELECT Business_NAICS_Code__c, Business_NAICS_Text__c, 
+                                    Business_NAICS_Code__r.Industry_Title__c , Business_NAICS_Code__r.NAICS_Code__c,
+                                    Business_NAICS_Code__r.NAICS_Description__c, Business_NAICS_Code__r.NAICS_SIC__c
+                                    FROM Account WHERE Id = :testAccount.Id];
+        System.assertEquals(newCode.Id, updatedAccount.Business_NAICS_Code__c, 'Account should be linked to the new NAICS code');
+        System.assertEquals(newCode.NAICS_Code__c + ' - ' + newCode.NAICS_Description__c + ' - ' + newCode.Industry_Title__c, updatedAccount.Business_NAICS_Text__c, 'NAICS text should be set on Account');
+        System.assertEquals(newCode.Industry_Title__c, updatedAccount.Business_NAICS_Code__r.Industry_Title__c, 'Industry title should be set on Account');
+        System.assertEquals(newCode.NAICS_Code__c, updatedAccount.Business_NAICS_Code__r.NAICS_Code__c, 'NAICS code should be set on Account');
+        System.assertEquals(newCode.NAICS_Description__c, updatedAccount.Business_NAICS_Code__r.NAICS_Description__c, 'NAICS description should be set on Account');
+        System.assertEquals(newCode.NAICS_SIC__c, updatedAccount.Business_NAICS_Code__r.NAICS_SIC__c, 'NAICS SIC should be set on Account');
+    }
+
+    @isTest
+    static void testGetAskKodiakCredsMissingCreds() {
+        // Delete all RI_AskKodiak_Creds__c records to simulate missing creds
+        delete [SELECT Id FROM RI_AskKodiak_Creds__c WHERE API_Key__c = 'key123'];
+        User testUser = getTestUser();
+        System.runAs(testUser) {
+            Test.startTest();
+            try {
+                RI_NaicsLookupController.getAskKodiakCreds();
+                System.assert(false, 'Expected AuraHandledException was not thrown');
+            } catch (AuraHandledException ex) {
+                System.Assert.isNotNull(ex.getMessage(), 'Should throw for missing creds');
+            }
+            Test.stopTest();
+        }
+    }
+
+    @isTest
+    static void testUpdateAccountNaicsDmlException() {
+        User testUser = getTestUser();
+        Account testAccount = getTestAccount();
+        VRNA__Policy__c testPolicy = getTestPolicy();
+        Business_NAICS_Code__c testNaics = getTestNaics();
+        System.runAs(testUser) {
+            // Delete Policy and Account to cause DML failure
+            delete testPolicy;
+            delete testAccount;
+
+            Test.startTest();
+            try {
+                RI_NaicsLookupController.NaicsUpdateRequest request = new RI_NaicsLookupController.NaicsUpdateRequest();
+                request.recordId = testAccount.Id;
+                request.naicsCode = testNaics.NAICS_Code__c;
+                request.naicsDescription = testNaics.NAICS_Description__c;
+                request.sicCode = testNaics.NAICS_SIC__c;
+                RI_NaicsLookupController.updateAccountNaics(request);
+                System.assert(false, 'Should have thrown an exception');
+            } catch (Exception ex) {
+                System.assert(true, 'Caught expected exception for DML failure');
             }
             Test.stopTest();
         }

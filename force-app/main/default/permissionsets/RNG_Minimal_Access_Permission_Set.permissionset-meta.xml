@@ -545,6 +545,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_NaicsLookupHelper</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_NaicsLookupController_TEST</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -805,6 +809,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_QuoteRushController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_QuoteStatusOfTransaction</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -846,6 +854,10 @@
     </classAccesses>
     <classAccesses>
         <apexClass>RI_QuotingController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_QuotingControllerHelper</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
@@ -1316,8 +1328,10 @@
         <enabled>true</enabled>
         <name>VRNA__Veruna_Support__c</name>
     </customSettingAccesses>
-    <description
-	>This permission set provides essential default access for all users, with additional permissions added as needed.</description>
+    <description>
+        This permission set provides essential default access for all users, with additional permissions added as
+        needed.
+    </description>
     <fieldPermissions>
         <editable>true</editable>
         <field>Agent_Carrier_Credential__c.Agent__c</field>
@@ -1586,6 +1600,16 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Account.Business_Address__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.Business_NAICS_Code__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.Business_NAICS_Text__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -2001,6 +2025,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Account.Property_Lookup__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.QuoteRush_LeadId__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -3631,6 +3660,31 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Appointment__c.Show_Toast__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Business_NAICS_Code__c.Industry_Title__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Business_NAICS_Code__c.Is_Active__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Business_NAICS_Code__c.NAICS_Code__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Business_NAICS_Code__c.NAICS_Description__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Business_NAICS_Code__c.NAICS_SIC__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -5570,6 +5624,16 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>VRNA__Policy__c.Follow_Up_Task_Id__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.Follow_Up_Task_Due_Date__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Property__c.Foundation_Type__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -6573,7 +6637,7 @@
         <field>Event.Closure_Reason_CrossSell__c</field>
         <readable>true</readable>
     </fieldPermissions>
-        <fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>Task.Closure_Reason_CrossSell__c</field>
         <readable>true</readable>
@@ -7850,6 +7914,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>VRNA__Policy__c.Business_NAICS__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>VRNA__Policy__c.CCV_Policy__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -8266,6 +8335,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.Quote_Proposal_submitted__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.QuoteRush_LeadId__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -11613,6 +11687,15 @@
         <modifyAllRecords>false</modifyAllRecords>
         <object>Appointment__c</object>
         <viewAllRecords>false</viewAllRecords>
+    </objectPermissions>
+    <objectPermissions>
+        <allowCreate>true</allowCreate>
+        <allowDelete>false</allowDelete>
+        <allowEdit>false</allowEdit>
+        <allowRead>true</allowRead>
+        <modifyAllRecords>false</modifyAllRecords>
+        <object>Business_NAICS_Code__c</object>
+        <viewAllRecords>true</viewAllRecords>
     </objectPermissions>
     <objectPermissions>
         <allowCreate>false</allowCreate>

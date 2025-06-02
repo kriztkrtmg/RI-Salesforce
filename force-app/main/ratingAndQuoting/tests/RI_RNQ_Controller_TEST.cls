@@ -52,6 +52,9 @@ public class RI_RNQ_Controller_TEST {
 		pms.Policy_Type__c = 'Homeowners';
 		pms.State__c = 'GA';
 		insert pms;
+        
+        Carrier_Attribute__c ca = RI_TestUtility.createCarrierAttribute(carrierAcct.Id, 'TRAVELERS', 'Homeowners', 'GA');
+        insert ca;
 	}
 
 	@isTest
@@ -84,7 +87,7 @@ public class RI_RNQ_Controller_TEST {
 		List<Carrier_Attribute__c> result = RI_RNQ_Controller.getCarrierAttribute(dto);
 		Test.stopTest();
 
-		System.assertEquals(0, result.size(), 'Expected no carrier attributes to be returned');
+		System.assertEquals(1, result.size(), 'Expected 1 carrier attribute to be returned');
 	}
 
 	@isTest
@@ -264,4 +267,20 @@ public class RI_RNQ_Controller_TEST {
 		System.assertEquals(1, results.size(), 'Expected one Policy Market Share record');
 		System.assertEquals(carrierAcct.Id, results[0].Account__c, 'Carrier account should match');
 	}
+    
+    @isTest
+    static void testGetNumberOfCarriersAvailableSuccess() {
+        Renegade_Org_Settings__c settings = new Renegade_Org_Settings__c(
+			Renegade_Base_URL__c = 'https://test.renegade.com'
+		);
+		insert settings;
+        
+        Test.setMock(HttpCalloutMock.class, new RI_RNQ_ApiMock.CarrierHttpMock());
+        Test.startTest();
+        String numberOfCarriers = RI_RNQ_Controller.getNumberOfCarriersAvailable('Homeowners', 'GA', 'Personal');
+        Test.stopTest();
+        
+        System.assertNotEquals(null, numberOfCarriers, 'Number of carriers should not be null');
+        System.assertEquals(1, Integer.valueOf(numberOfCarriers), 'Number of carrier should be 1');
+    }
 }
