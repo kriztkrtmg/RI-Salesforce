@@ -16,51 +16,49 @@ export default class PolicyPipelineQuickFilters extends LightningElement {
     @track _selectedFilters = [];
     @api totalOpportunities;
 
-    connectedCallback() {
-        console.log('totalOpportunities', JSON.stringify(this.totalOpportunities));
-        console.log('tagCounts', JSON.stringify(this.totalOpportunities.tagCounts));
-    }
-
     get totalOpportunitiesCount () {
-        return this.totalOpportunities.totalOpportunities ? this.totalOpportunities.totalOpportunities : 0;
+        return !!this.totalOpportunities.totalOpportunities ? this.totalOpportunities.totalOpportunities : 0;
     }
 
     get totalOpportunitiesPremium () {
-        return '$' + this.totalOpportunities.totalPremium ? this.totalOpportunities.totalPremium : 0;
+        return '$' + (!!this.totalOpportunities.totalPremium ? this.totalOpportunities.totalPremium : 0);
     }
     
-    filters = [
-        {
-            label: 'Fresh',
-            value: 'Fresh', 
-            color: tagColors['Fresh'],
-            count: this.totalOpportunities.tagCounts['Fresh']
-        },
-        {
-            label: 'Cross-sell',
-            value: 'Cross-sell',
-            color: tagColors['Cross-sell'],
-            count: this.totalOpportunities.tagCounts['Cross-sell']
-        },
-        {
-            label: 'Follow-up',
-            value: 'Follow-up',
-            color: tagColors['Follow-up'],
-            count: this.totalOpportunities.tagCounts['Follow-up']
-        },
-        {
-            label: 'Win-back',
-            value: 'Win-back',
-            color: tagColors['Win-back'],
-            count: this.totalOpportunities.tagCounts['Win-back']
-        },
-        {
-            label: 'Late',
-            value: 'Late',
-            color: tagColors['Late'],
-            count: this.totalOpportunities.tagCounts['Late']
-        }
-    ];
+    get filters() {
+        const tagCounts = (this.totalOpportunities && this.totalOpportunities.tagCounts) || {};
+        return [
+            {
+                label: 'Fresh',
+                value: 'Fresh',
+                color: tagColors['Fresh'],
+                count: tagCounts['Fresh'] || 0
+            },
+            {
+                label: 'Cross-sell',
+                value: 'Cross-sell',
+                color: tagColors['Cross-sell'],
+                count: tagCounts['Cross-sell'] || 0
+            },
+            {
+                label: 'Follow-up',
+                value: 'Follow-up',
+                color: tagColors['Follow-up'],
+                count: tagCounts['Follow-up'] || 0
+            },
+            {
+                label: 'Win-back',
+                value: 'Win-back',
+                color: tagColors['Win-back'],
+                count: tagCounts['Win-back'] || 0
+            },
+            {
+                label: 'Late',
+                value: 'Late',
+                color: tagColors['Late'],
+                count: tagCounts['Late'] || 0
+            }
+        ];
+    }
 
     /**
      * @description Getter that returns filter buttons with styling based on selection state

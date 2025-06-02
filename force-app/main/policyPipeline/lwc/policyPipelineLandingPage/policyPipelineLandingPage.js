@@ -43,6 +43,7 @@ export default class PolicyPipelineLandingPage extends LightningElement {
         initialPremiumMinimumFilter: '',
         initialPremiumMaximumFilter: '',
     };
+    @track totalOpportunities = {};
     connectedCallback() {
         this.init();
     }
@@ -189,7 +190,7 @@ export default class PolicyPipelineLandingPage extends LightningElement {
         try {
             const totalOpportunitiesData = await getTotalOpportunityData();
             this.totalOpportunities = totalOpportunitiesData;
-            console.log('totalOpportunities', JSON.stringify(this.totalOpportunities));
+            console.log('totalOpportunities top', JSON.stringify(this.totalOpportunities));
         } catch (err) {
             console.error('Error fetching total opportunity data:', err);
             throw err;

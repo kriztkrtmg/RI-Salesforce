@@ -47,23 +47,20 @@
     display: flex;
     height: 100%;
     gap: 0.5rem;
-    justify-content: flex-start;
-    align-items: center;
     margin-left: 1rem;
 }
 
 .filter-button {
-    font-size: 1rem;
     height: 100%;
     width: 100px;
-    padding: 1px 6px;
+    padding: 12px 18px;
     border-radius: 4px;
-    font-weight: bold;
-    text-align: center;
     display: flex;
     flex-direction: column;
-    align-items: center;
     justify-content: center;
+    align-items: start;
+    text-align: start;
+    gap:0.5rem;
     transition: all 0.2s ease-in-out;
     border: none;
     cursor: pointer;
@@ -73,26 +70,25 @@
 
 .tag-label {
     font-size: 0.8rem;
-    font-weight: 400;
+    font-weight: 500;
 }
 
 .tag-count {
     font-size: 1.4rem;
-    font-weight: 300;
+    font-weight: 200;
 }
 
 .filter-button:hover {
     opacity: 0.9;
-    transform: translateY(-2px);
+    transform: translateY(-4px);
 }
 
 /* Info icon and tooltip styles */
 .icon-wrapper {
     position: relative;
     margin-left: 0.5rem;
-    display: flex;
-    align-items: center;
-    height: 24px;
+    align-self: self-start;
+    padding-top: 0.5rem;
 }
 
 .info-icon {

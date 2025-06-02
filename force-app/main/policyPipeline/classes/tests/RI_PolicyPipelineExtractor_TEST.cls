@@ -408,6 +408,7 @@ public class RI_PolicyPipelineExtractor_TEST {
 
         // Assert
         System.assertEquals(3000, result.get('totalPremium'), 'Total premium should be 3000');
+        System.assertEquals(2, result.get('totalOpportunities'), 'Total opportunities should be 2');
         System.assertEquals(2, tagCounts.get('Fresh'), 'Tag count for Fresh should be 2');    
     }
 

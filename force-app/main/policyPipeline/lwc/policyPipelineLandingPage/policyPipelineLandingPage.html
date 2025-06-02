@@ -10,10 +10,12 @@
        <!-- 
           </div>  -->
           <div class="pipeline-container">
-                <div class="opportunities-heading">
+
+          <div class="heading-container">  
+          <div class="opportunities-heading">
                   <h1 class="heading-title">New Opportunities:</h1>
                   <p class="heading-description">All prospective policies you're working on!</p>
-                </div>
+          </div>
                 <!--  Search Bar, Filter Button, Quick Filters, -->
           <div class="search-filter-container">
              <c-policy-pipeline-search-bar
@@ -37,6 +39,9 @@
                 class="filter-button"
                 ></lightning-button>
           </div>
+          </div>
+
+
              <c-policy-pipeline-quick-filters 
                 selected-quick-filter={filters.tagFilter}
                 onquickfilterchange={handleQuickFilterChange}

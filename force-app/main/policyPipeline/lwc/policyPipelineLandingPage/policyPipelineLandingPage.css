@@ -4,7 +4,10 @@
     flex-direction: column;
 }
 
-.opportunities-heading {
+.heading-container{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     padding: 1rem;
     margin-bottom: 0.5rem;
     width: 100%;
@@ -17,14 +20,20 @@
     box-sizing: border-box;
 }
 
+.opportunities-heading {
+   display: flex;
+   gap: 0.25rem;
+   flex-wrap: nowrap;
+}
+
 .heading-title {
     font-size: 1rem;
     font-weight: 700;
     color: #131313;
-    margin-right: 0.5rem;
 }
 
 .heading-description {
+    padding-top: 0.15rem;
     font-size: 0.9rem;
     color: #505050;
     font-weight: normal;
@@ -40,7 +49,6 @@
     height: auto; 
 }
 .search-filter-container{
-    width: 100%;
     display: flex;
     justify-content: flex-end;
     align-items: center;
