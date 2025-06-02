@@ -26,6 +26,13 @@
             onaddresschanged={addressSelected}>
         </c-quote-address-question>
     </div>
+
+    <template if:true={errorMessage}>
+        <div class="slds-m-top_small slds-m-bottom_medium" style="color: #c23934; font-weight: bold;">
+            {errorMessage}
+        </div>
+    </template>
+    
     <template if:false={showSave}>
         <div class="slds-align_absolute-center slds-p-top_medium">
             <lightning-button
