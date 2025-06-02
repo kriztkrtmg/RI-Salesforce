@@ -604,7 +604,6 @@ public without sharing class RI_QuotingController {
     public static void saveQuotes(Id quoteRequestId, List<String> selectedCarriers) {
         if (!Proposed_Carrier__c.SObjectType.getDescribe().isCreateable() ||
             !VRNA__Policy__c.SObjectType.getDescribe().isAccessible() ||
-            !Product2.SObjectType.getDescribe().isAccessible() ||
             !Carrier_Attribute__c.SObjectType.getDescribe().isAccessible()) {
             throw new AuraHandledException('Insufficient permissions to perform this operation.');
         }
@@ -617,14 +616,6 @@ public without sharing class RI_QuotingController {
                 SELECT Id, VRNA__Policy_Type__c, VRNA__Department__c
                 FROM VRNA__Policy__c
                 WHERE Id = :quoteRequest.Policy__c
-                LIMIT 1
-            ];
-
-            Product2 product = [
-                SELECT Id,
-                    ProductCode
-                FROM Product2
-                WHERE ProductCode = :quoteRequest.Line_of_Business_Type__c
                 LIMIT 1
             ];
 
