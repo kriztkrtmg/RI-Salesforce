@@ -113,12 +113,12 @@ public with sharing class RI_PolicyPipelineQueryService {
         // Query for tag counts
         String tagCountsQuery = 'SELECT Tag__c FROM VRNA__Policy__c WHERE ' + whereClause;
         List<VRNA__Policy__c> tagResults = Database.query(tagCountsQuery);
-        Map<String, Object> result = RI_PolicyPipelineUtils.getTagCounts(tagResults);
+        Map<String, Integer> tagCounts = RI_PolicyPipelineUtils.getTagCounts(tagResults);
 
-        return new Map<String, Object>{
+         return new Map<String, Object>{
             'totalPremium' => totalPremiumAmount,
-            'tagCounts' => result
-        };
+            'tagCounts' => tagCounts
+         };
     }
     
 } 

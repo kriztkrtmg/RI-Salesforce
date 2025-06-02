@@ -90,6 +90,7 @@ public class RI_PolicyPipelineUtils {
                 result.put(tag, 1);
             }
         }
+        return result;
     }
     /**
      * @description Formats a Date value into a string literal for use in dynamic SOQL queries
