@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>RNG_Quoterush_Visibility</name>
+    </customPermissions>
+    <description>Grants users full access to QuoteRush integration features.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>RNG Quoterush Access Permission Set</label>
+</PermissionSet>

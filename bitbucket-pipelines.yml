@@ -6,249 +6,150 @@ definitions:
         extract-server-key: &extract-server-key |
             base64 -d <<< $SERVER_KEY > server.key
             chmod 600 server.key
-
     steps:
         - step: &pmd-check
-              name: Code Quality - PMD Check
-              script:
-                  - |
+            name: Code Quality - PMD Check
+            script:
+                - |
                     set -e
                     echo "📦 Downloading and setting up PMD..."
                     wget https://github.com/pmd/pmd/releases/download/pmd_releases%2F${PMD_VERSION}/pmd-bin-${PMD_VERSION}.zip
                     unzip -q pmd-bin-${PMD_VERSION}.zip
-                  - echo "🔍 Running PMD Scan..."
-                  - pmd-bin-${PMD_VERSION}/bin/run.sh pmd -minimumpriority $PMD_MINIMUM_PRIORITY -d force-app -R custom-apex-rules.xml -f text -l apex > pmd_output.txt
-                  - cat pmd_output.txt
-                  - |
-                      if grep -q "^\[" pmd_output.txt; then
-                          echo "PMD found issues. Please fix them before proceeding."
-                          exit 1
-                      else
-                          echo "No PMD issues found."
-                      fi
+                    echo "🔍 Running PMD Scan..."
+                    pmd-bin-${PMD_VERSION}/bin/run.sh pmd -minimumpriority $PMD_MINIMUM_PRIORITY -d force-app -R custom-apex-rules.xml -f text -l apex > pmd_output.txt
+                    cat pmd_output.txt
+                    if grep -q "^\[" pmd_output.txt; then
+                        echo "PMD found issues. Please fix them before proceeding."
+                        exit 1
+                    else
+                        echo "No PMD issues found."
+                    fi
+        - step: &code-scanner
+            name: Code Scanner
+            script:
+                - |
+                    set -e
+                    echo "🔍 Running Code Scanner..."
+                    chmod +x ./scripts/pipeline/codeScanner.sh
+                    ./scripts/pipeline/codeScanner.sh   
+
 pipelines:
     pull-requests:
         "**":
             - step: *pmd-check
+            - step: *code-scanner            
             - step:
-                  name: Code Scanner 
-                  condition:
-                    changesets:
-                      includes:
-                        - "**"
-                      includePaths:
-                        - "**"
-                    and:
-                      - equals:
-                            variable: $RUN_CODE_SCANNER
-                            value: "true"
+                  name: Validate Pull Request
                   script:
-                      - |
-                        set -e
-                        echo "🔍 Running Code Scanner..."
-                        chmod +x ./codeScanner.sh
-                        ./codeScanner.sh                        
-            - step:
-                  name: Generate Manifest for PR Changes
-                  script:
-                      - |
-                        set +e
-                        echo "📝 Generating manifest for PR..."
-                        chmod +x ./generateManifest.sh
-                        ./generateManifest.sh $BITBUCKET_PR_DESTINATION_BRANCH $BITBUCKET_BRANCH $DEPLOY_ALL_FILES_PR
-                  artifacts:
-                      - manifest/changed-components.xml
-            - step:
-                  name: Validate PR
-                  script:
-                      - |
-                        set -e
-                      - *extract-server-key
-                      - chmod +x ./validatePullRequest.sh
-                      - ./validatePullRequest.sh $SERVER_KEY $CONSUMERKEY_VAL $USERNAME_VAL $CONSUMERKEY_VAL2 $USERNAME_VAL2 $CONSUMERKEY_VAL3 $USERNAME_VAL3 $CONSUMERKEY_VAL4 $USERNAME_VAL4
+                    # Ensure the script is executable
+                    - chmod +x validatePullRequest.sh
+                    # Creating text file to preserve the test output
+                    - touch test_output1.txt
+                    - chmod 666 test_output1.txt
+                    # Extract server key
+                    - *extract-server-key
+                    # JWT Authentication to Val org
+                    - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_VAL --jwt-key-file server.key --username $USERNAME_VAL --alias PR
+                    # Run Unit test in Val org and skip without failing the pipeline
+                    - command_output=$(sf apex run test -c -l RunLocalTests --target-org PR -r human -w 60 -y 2>&1) || true
+                    - echo "$command_output" > test_output1.txt
+                    - | 
+                      if grep -iq "This test is already in the execution queue." test_output1.txt; then
+                        echo "Validation Failed in Org with userName $USERNAME_VAL with failed reason"
+                        cat test_output1.txt
+                        #Pass other val org here. 
+                        ./validatePullRequest.sh $SERVER_KEY $CONSUMERKEY_VAL2 $USERNAME_VAL2 $CONSUMERKEY_VAL3 $USERNAME_VAL3 $CONSUMERKEY_VAL4 $USERNAME_VAL4
+                      else
+                        if grep -iq "Outcome              Failed" test_output1.txt; then
+                            echo "Validation Failed in Org with userName $USERNAME_VAL with failed reason"
+                            cat test_output1.txt
+                            exit 1
+                        else
+                            cat test_output1.txt
+                            # Validate changes in Val org
+                            sf project deploy start --target-org PR -d "force-app/main" -c --dry-run -w 30
+                        fi
+                      fi
+                    
     branches:
-        release/*:
-            - step: *pmd-check
-            - step:
-                  name: Code Scanner 
-                  script:
-                      - |
-                        set -e
-                        echo "🔍 Running Code Scanner..."
-                        chmod +x ./codeScanner.sh
-                        ./codeScanner.sh                        
-            - step:
-                  name: Generate Manifest for Release Changes
-                  script:
-                      - |
-                        set +e
-                        echo "📝 Generating manifest for release..."
-                        chmod +x ./generateManifest.sh
-                        ./generateManifest.sh HEAD^ HEAD $DEPLOY_ALL_FILES_RELEASE
-                  artifacts:
-                      - manifest/changed-components.xml
-            - step:
-                  name: Validate Release
-                  script:
-                      - |
-                        set -e
-                      - *extract-server-key
-                      - chmod +x ./validatePullRequest.sh
-                      - ./validatePullRequest.sh $SERVER_KEY $CONSUMERKEY_VAL $USERNAME_VAL $CONSUMERKEY_VAL2 $USERNAME_VAL2 $CONSUMERKEY_VAL3 $USERNAME_VAL3 $CONSUMERKEY_VAL4 $USERNAME_VAL4
         develop:
-            - step: *pmd-check
+            - step: *code-scanner
             - step:
-                  name: Generate Manifest for Dev Org
-                  script:
-                      - |
-                        set +e
-                        echo "📝 Generating manifest for Dev org..."
-                        chmod +x ./generateManifest.sh
-                        ./generateManifest.sh HEAD^ HEAD $DEPLOY_ALL_FILES_DEV
-                  artifacts:
-                      - manifest/changed-components.xml
-            - step:
-                  name: Deploy to Dev Org
+                  name: Deploy Develop to Dev
                   deployment: Develop
                   script:
                       # Extract server key
                       - *extract-server-key
-                      # JWT Authentication to QA Environment
-                      - |
-                        set -e
-                        echo "🔑 Authenticating to Dev org..."
-                        sf org login jwt --client-id $CONSUMERKEY_DEV --jwt-key-file server.key --username $USERNAME_DEV --alias DEVORG
-                      # Install required tools and pre-checks
-                      - |
-                        set -e
-                        if [ "$DEPLOY_ALL_FILES_DEV" = "false" ]; then
-                          chmod +x ./cleanupOldFlows.sh
-                          ./cleanupOldFlows.sh DEVORG   
-
-                          chmod +x ./checkTestsNeeded.sh
-                          if ./checkTestsNeeded.sh; then
-                            export RUN_TESTS=true
-                          else
-                            export RUN_TESTS=false
-                          fi           
-                        else
-                          echo -e "\n\033[0;34m Skipping pre-checks...\033[0m\n"
-                          export RUN_TESTS=true
-                        fi                     
-                        
-                      # Deploy components to Dev org
-                      - |
-                        set -e
-                        chmod +x ./deployToOrg.sh
-                        ./deployToOrg.sh DEVORG $RUN_TESTS $DEPLOY_ALL_FILES_DEV
+                      # JWT Authentication to Dev org
+                      - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_DEV --jwt-key-file server.key --username $USERNAME_DEV --alias DEVORG
+                      # Deploy changes in Dev org
+                      - sf project deploy start --target-org DEVORG -d "force-app/main" -c -w 60
         qa:
-            - step: *pmd-check
             - step:
-                  name: Generate Manifest for QA Org
+                  name: Code Quality - PMD Check
+                  deployment: Validation
                   script:
-                      - |
-                        set +e
-                        echo "📝 Generating manifest for QA org..."
-                        chmod +x ./generateManifest.sh
-                        ./generateManifest.sh HEAD^ HEAD $DEPLOY_ALL_FILES_QA
-                  artifacts:
-                      - manifest/changed-components.xml
+                      # Install PMD
+                      - wget https://github.com/pmd/pmd/releases/download/pmd_releases%2F6.36.0/pmd-bin-6.36.0.zip
+                      - unzip pmd-bin-6.36.0.zip
+                      # PMD Code Scanner based on environment variable for PMD Minimum Priority environment variable
+                      - pmd-bin-6.36.0/bin/run.sh pmd -minimumpriority $PMD_MINIMUM_PRIORITY -d force-app -R custom-apex-rules.xml -f text -l apex
             - step:
-                  name: Deploy to QA Org
+                  name: Deploy to QA
                   deployment: QA
                   trigger: manual
                   script:
                       # Extract server key
                       - *extract-server-key
                       # JWT Authentication to QA Environment
-                      - |
-                        set -e
-                        echo "🔑 Authenticating to QA org..."
-                      - sf org login jwt --client-id $CONSUMERKEY_QA --jwt-key-file server.key --username $USERNAME_QA --alias QA
-                      # Install required tools and pre-checks
-                      - |
-                        set -e
-                        if [ "$DEPLOY_ALL_FILES_QA" = "false" ]; then
-                          chmod +x ./cleanupOldFlows.sh
-                          ./cleanupOldFlows.sh QA
-
-                          chmod +x ./checkTestsNeeded.sh
-                          if ./checkTestsNeeded.sh; then
-                            export RUN_TESTS=true
-                          else
-                            export RUN_TESTS=false
-                          fi
-                        else
-                          echo -e "\n\033[0;34m Skipping pre-checks...\033[0m\n"
-                          export RUN_TESTS=true
-                        fi                      
-                      # Deploy components to QA org
-                      - |
-                        set -e
-                        chmod +x ./deployToOrg.sh
-                        ./deployToOrg.sh QA $RUN_TESTS $DEPLOY_ALL_FILES_QA
+                      - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA --jwt-key-file server.key --username $USERNAME_QA --alias QA
+                      # Disable 
+                      # Run Unit test QA org
+                      - sf apex run test -c -l RunLocalTests --target-org QA -r human -w 60
+                      # Deploy changes in QA org
+                      - sf project deploy start --target-org QA -d "force-app/main" -w 60
         uat:
-            - step: *pmd-check
             - step:
-                  name: Generate Manifest for UAT Org
+                  name: Code Quality - PMD Check
+                  deployment: Validation
                   script:
-                      - |
-                        set +e
-                        echo "📝 Generating manifest for UAT org..."
-                        chmod +x ./generateManifest.sh
-                        ./generateManifest.sh HEAD^ HEAD $DEPLOY_ALL_FILES_UAT
-                  artifacts:
-                      - manifest/changed-components.xml
+                      # Install PMD
+                      - wget https://github.com/pmd/pmd/releases/download/pmd_releases%2F6.36.0/pmd-bin-6.36.0.zip
+                      - unzip pmd-bin-6.36.0.zip
+                      # PMD Code Scanner based on environment variable for PMD Minimum Priority environment variable
+                      - pmd-bin-6.36.0/bin/run.sh pmd -minimumpriority $PMD_MINIMUM_PRIORITY -d force-app -R custom-apex-rules.xml -f text -l apex
             - step:
-                  name: Deploy to UAT Org
+                  name: Deploy to UAT
                   deployment: UAT
                   trigger: manual
                   script:
                       # Extract server key
                       - *extract-server-key
                       # JWT Authentication to UAT Environment
-                      - |
-                        set -e
-                        echo "🔑 Authenticating to UAT org..."
-                        sf org login jwt --client-id $CONSUMERKEY_UAT --jwt-key-file server.key --username $USERNAME_UAT --alias UAT
-                      # Install required tools and pre-checks
-                      - |
-                        set -e
-                        if [ "$DEPLOY_ALL_FILES_UAT" = "false" ]; then
-                          chmod +x ./cleanupOldFlows.sh
-                          ./cleanupOldFlows.sh UAT
-
-                          chmod +x ./checkTestsNeeded.sh
-                          if ./checkTestsNeeded.sh; then
-                            export RUN_TESTS=true
-                          else
-                            export RUN_TESTS=false
-                          fi
-                        else
-                          echo -e "\n\033[0;34m Skipping pre-checks...\033[0m\n"
-                          export RUN_TESTS=true
-                        fi                    
-                      # Deploy components to UAT org
-                      - |
-                        set -e
-                        chmod +x ./deployToOrg.sh
-                        ./deployToOrg.sh UAT $RUN_TESTS $DEPLOY_ALL_FILES_UAT
+                      - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_UAT --jwt-key-file server.key --username $USERNAME_UAT --alias UAT
+                      # Run Unit test UAT org
+                      - sf apex run test -c -l RunLocalTests --target-org UAT -r human -w 60 -y
+                      # Deploy changes in UAT org
+                      - sf project deploy start --target-org UAT -d "force-app/main" -c -w 60
+                      
         master:
-            - step: *pmd-check
             - step:
-                  name: Deploy to Production Org
+                  name: Code Quality - PMD Check
+                  deployment: Validation
+                  script:
+                      # Install PMD
+                      - wget https://github.com/pmd/pmd/releases/download/pmd_releases%2F6.36.0/pmd-bin-6.36.0.zip
+                      - unzip pmd-bin-6.36.0.zip
+                      # PMD Code Scanner based on environment variable for PMD Minimum Priority environment variable
+                      - pmd-bin-6.36.0/bin/run.sh pmd -minimumpriority $PMD_MINIMUM_PRIORITY -d force-app -R custom-apex-rules.xml -f text -l apex
+            - step:
+                  name: Deploy to Production
                   deployment: Production
                   trigger: manual
                   script:
                       # Extract server key
                       - *extract-server-key
                       # JWT Authentication to Production Environment
-                      - |
-                        set -e
-                        echo "🔑 Authenticating to Production org..."
-                        sf org login jwt --client-id $CONSUMERKEY_PROD --jwt-key-file server.key --username $USERNAME_PROD --alias PROD
-                      # Deploy only changed components to Prod org
-                      - |
-                        set -e
-                        echo "⚙️ Deploying changes to Production org..."
-                        sf project deploy start --target-org PROD -d "force-app/main" -w 60 --concise
+                      - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_PROD --jwt-key-file server.key --username $USERNAME_PROD --alias PROD
+                      # Deploy changes in Prod org
+                      - sf start deploy project -o PROD -d "force-app/main" -w 60

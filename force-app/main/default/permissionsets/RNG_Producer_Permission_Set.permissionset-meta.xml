@@ -88,7 +88,7 @@
         <apexClass>RI_CancellationPipelineConstants</apexClass>
         <enabled>true</enabled>
     </classAccesses>
-   
+
     <classAccesses>
         <apexClass>RI_CallLogController</apexClass>
         <enabled>true</enabled>
@@ -746,6 +746,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_QuoteRushController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_QuoteStatusOfTransaction</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -787,6 +791,10 @@
     </classAccesses>
     <classAccesses>
         <apexClass>RI_QuotingController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_QuotingControllerHelper</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
@@ -1876,6 +1884,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Account.Property_Lookup__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.QuoteRush_LeadId__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -5315,6 +5328,16 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>VRNA__Policy__c.Follow_Up_Task_Id__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.Follow_Up_Task_Due_Date__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Property__c.Foundation_Type__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -6253,12 +6276,12 @@
         <field>Task.Additional_Details__c</field>
         <readable>true</readable>
     </fieldPermissions>
-        <fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>Event.Closure_Reason_CrossSell__c</field>
         <readable>true</readable>
     </fieldPermissions>
-        <fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>Task.Closure_Reason_CrossSell__c</field>
         <readable>true</readable>
@@ -7701,6 +7724,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.Quote_Proposal_submitted__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.QuoteRush_LeadId__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

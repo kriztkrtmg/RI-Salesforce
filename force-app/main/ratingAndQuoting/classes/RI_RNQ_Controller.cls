@@ -1,7 +1,110 @@
+@SuppressWarnings('PMD.ExcessiveParameterList')
 public without sharing class RI_RNQ_Controller {
 	@AuraEnabled(cacheable=true)
 	public static String getLobFromPolicyType(String policyType) {
 		return RI_RNQ_Config.POLICY_TYPE_LOB_MAPPING.get(policyType);
+	}
+
+	/**
+	 * Gets the number of available carriers for a given policy type, state and department
+	 * @param policyType The type of policy (e.g. Auto, Home)
+	 * @param quotingState The state code to check carriers for
+	 * @param policyDepartment The department code
+	 * @return String The number of available carriers as a string
+	 * @throws AuraHandledException if there is an error getting carrier data
+	 */
+	@AuraEnabled(cacheable=true)
+	public static String getNumberOfCarriersAvailable(String policyType, String quotingState, String policyDepartment) {
+		try {
+			// Get line of business and available carriers
+			String lobType = getLobFromPolicyType(policyType);
+			List<RI_CarrierWrapper> carriers = getCarriersForStateAndLOB(lobType, quotingState);
+			
+			// Extract carrier codes
+			List<String> carrierCodes = extractCarrierCodes(carriers);
+
+			// Get carrier attributes
+			List<Carrier_Attribute__c> carrierAttributes = getCarrierAttributesForCodes(
+				carrierCodes, 
+				quotingState,
+				policyType,
+				policyDepartment
+			);
+
+
+			// Get final filtered carriers
+			List<RI_CarrierWrapper> availableCarriers = filterAvailableCarriers(
+				carriers,
+				getAvailableCarrierCodes(carrierAttributes)
+			);
+
+			Logger.info('Found ' + availableCarriers.size() + ' available carriers for policy type: ' + 
+				policyType + ' in state: ' + quotingState);
+			
+			return String.valueOf(availableCarriers.size());
+
+		} catch(Exception e) {
+			Logger.error('Error getting number of available carriers', e);
+			throw new AuraHandledException('Error getting available carriers: ' + e.getMessage());
+		}finally{
+			Logger.saveLog();
+		}
+	}
+
+	/**
+	 * Gets carrier attributes for the given parameters
+	 */
+	private static List<Carrier_Attribute__c> getCarrierAttributesForCodes(
+		List<String> carrierCodes, 
+		String stateCode,
+		String policyType, 
+		String policyDepartment
+	) {
+		RI_RNQ_CarrierAttributeDto dto = new RI_RNQ_CarrierAttributeDto();
+		dto.stateCode = stateCode;
+		dto.policyType = policyType;
+		dto.policyDepartment = policyDepartment;
+		dto.carrierCodes = carrierCodes;
+		dto.raterAvailable = true;
+		return getCarrierAttribute(dto);
+	}
+
+	/**
+	 * Extracts carrier codes from carrier wrapper objects
+	 */
+	private static List<String> extractCarrierCodes(List<RI_CarrierWrapper> carriers) {
+		List<String> carrierCodes = new List<String>();
+		for (RI_CarrierWrapper carrier : carriers) {
+			carrierCodes.add(carrier.carrierCode);
+		}
+		return carrierCodes;
+	}
+
+	/**
+	 * Gets set of available carrier codes from attributes
+	 */
+	private static Set<String> getAvailableCarrierCodes(List<Carrier_Attribute__c> attributes) {
+		Set<String> codes = new Set<String>();
+		for (Carrier_Attribute__c attr : attributes) {
+			codes.add(attr.Quoting_Carrier_Code__c);
+		}
+		return codes;
+	}
+
+	/**
+	 * Filters carriers based on available carrier codes
+	 */
+	private static List<RI_CarrierWrapper> filterAvailableCarriers(
+		List<RI_CarrierWrapper> carriers,
+		Set<String> availableCodes
+	) {
+		List<RI_CarrierWrapper> filtered = new List<RI_CarrierWrapper>();
+		for (RI_CarrierWrapper carrier : carriers) {
+			if (availableCodes.contains(carrier.carrierCode)) {
+				filtered.add(carrier);
+			}
+		}
+		return filtered;
 	}
 
 	/**
@@ -46,6 +149,9 @@ public without sharing class RI_RNQ_Controller {
 	 */
 	@AuraEnabled
 	public static void savePolicyEffectiveDate(Id policyId, Date effectiveDate) {
+		if (!Schema.sObjectType.VRNA__Policy__c.isUpdateable()) {
+			throw new AuraHandledException('Insufficient permissions to update Policy');
+		}
 		try {
 			VRNA__Policy__c updatePolicy = new VRNA__Policy__c(Id = policyId, VRNA__Effective_Date__c = effectiveDate);
 			update updatePolicy;
@@ -61,12 +167,39 @@ public without sharing class RI_RNQ_Controller {
 	 */
 	@AuraEnabled
 	public static Id createQuoteRequestRecord(RI_RNQ_QuoteRequestDto requestData, string accountId) {
+		if (!Schema.sObjectType.Quote_Request__c.isCreateable()) {
+			throw new AuraHandledException('Insufficient permissions to create Quote Request');
+		}
 		try {
 			Quote_Request__c quoteRequest = RI_RNQ_Service.quoteRequestRecordBuilder(requestData, accountId);
 			insert quoteRequest;
 			return quoteRequest.Id;
 		} catch (DMLException dmle) {
 			throw new AuraHandledException('Failed to create quote request. Please try again later.');
+		}
+	}
+
+	/**
+	 * Method to update Quote_Request__c record
+	 * @param requestData Base fields to create record (RI_RNQ_QuoteRequestDto)
+	 * @param accountId Account record Id
+	 * @param quoteRequestId Id of existing Quote_Request__c record to update
+	 * @return Id of updated Quote_Request__c record
+	 * @throws AuraHandledException if update fails
+	 */
+
+	@AuraEnabled
+	public static Id updateQuoteRequestRecord(RI_RNQ_QuoteRequestDto requestData, string accountId, String quoteRequestId) {
+		if (!Schema.sObjectType.Quote_Request__c.isUpdateable()) {
+			throw new AuraHandledException('Insufficient permissions to update Quote Request');
+		}
+		try {
+			Quote_Request__c quoteRequest = RI_RNQ_Service.quoteRequestRecordBuilder(requestData, accountId);
+			quoteRequest.Id = quoteRequestId;
+			update quoteRequest;
+			return quoteRequest.Id;
+		} catch (DMLException dmle) {
+			throw new AuraHandledException('Failed to update quote request. Please try again later.');
 		}
 	}
 
@@ -170,6 +303,9 @@ public without sharing class RI_RNQ_Controller {
 	 */
 	@AuraEnabled
 	public static Id createAppointmentRequestRecord(RI_RNQ_RequestObjectDto requestData) {
+		if (!Schema.sObjectType.Request__c.isCreateable()) {
+			throw new AuraHandledException('Insufficient permissions to create Appointment Request');
+		}
 		try {
 			Request__c appointmentRequest = RI_RNQ_Service.appointmentRequestRecordBuilder(requestData);
 			insert appointmentRequest;

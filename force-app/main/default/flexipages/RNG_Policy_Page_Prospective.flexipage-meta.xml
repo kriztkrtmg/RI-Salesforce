@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <FlexiPage xmlns="http://soap.sforce.com/2006/04/metadata">
     <flexiPageRegions>
         <itemInstances>
@@ -6,6 +6,27 @@
                 <componentInstanceProperties>
                     <name>actionNames</name>
                     <valueList>
+                        <valueListItems>
+                            <value>VRNA__Policy__c.Quote_via_QuoteRush</value>
+                            <visibilityRule>
+                                <booleanFilter>1 AND 2 AND 3</booleanFilter>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Policy_Issuing_State_picklist__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>FL</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Department__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Personal</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!$Permission.CustomPermission.RNG_Quoterush_Visibility}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>true</rightValue>
+                                </criteria>
+                            </visibilityRule>
+                        </valueListItems>
                         <valueListItems>
                             <value>ChangeRecordType</value>
                             <visibilityRule>
@@ -53,8 +74,7 @@
                                     <operator>EQUAL</operator>
                                 </criteria>
                                 <criteria>
-                                    <leftValue
-									>{!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}</leftValue>
+                                    <leftValue>{!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>true</rightValue>
                                 </criteria>
@@ -99,8 +119,7 @@
                                     <operator>NE</operator>
                                 </criteria>
                                 <criteria>
-                                    <leftValue
-									>{!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}</leftValue>
+                                    <leftValue>{!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>true</rightValue>
                                 </criteria>
@@ -1177,7 +1196,7 @@
                 <fieldItem>Record.VRNA__Next_X_Date__c</fieldItem>
                 <identifier>RecordVRNA_Next_X_Date_cField2</identifier>
                 <visibilityRule>
-                    <booleanFilter>(1 OR 2) AND (3 OR 4 OR 5 OR 6 OR 7 OR 8)</booleanFilter>
+                    <booleanFilter>(1 OR 2) AND (3 OR 4 OR 5 OR 6 OR 7)</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -1187,11 +1206,6 @@
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Flat Cancelled</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Misrating</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.Lost_Reason__c}</leftValue>
@@ -1230,7 +1244,7 @@
                 <fieldItem>Record.VRNA__Next_X_Date__c</fieldItem>
                 <identifier>RecordVRNA_Next_X_Date_cField4</identifier>
                 <visibilityRule>
-                    <booleanFilter>(1 OR 2) AND (3 OR 4 OR 5 OR 6 OR 7)</booleanFilter>
+                    <booleanFilter>(1 OR 2) AND (3 OR 4 OR 5 OR 6)</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -1260,11 +1274,6 @@
                         <leftValue>{!Record.Lost_Reason__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Cancellation on Behalf of Carrier/Lost Appointment</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Misrating</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -2762,8 +2771,7 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>richTextValue</name>
-                    <value
-					>&lt;p class=&quot;ql-indent-1&quot;&gt;&lt;em style=&quot;font-size: 16px; color: rgb(35, 42, 64);&quot;&gt;Please reach out to the product team to have this enabled for you.&lt;/em&gt;&lt;/p&gt;</value>
+                    <value>&lt;p class=&quot;ql-indent-1&quot;&gt;&lt;em style=&quot;font-size: 16px; color: rgb(35, 42, 64);&quot;&gt;Please reach out to the product team to have this enabled for you.&lt;/em&gt;&lt;/p&gt;</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:richText</componentName>
                 <identifier>flexipage_richText2</identifier>
@@ -2886,16 +2894,6 @@
             </componentInstance>
         </itemInstances>
         <name>Facet-b5a4d9d1-ef59-4ca4-8241-e8d6041ab180</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <componentInstance>
-                <componentName>quoteToolWrapper</componentName>
-                <identifier>c_quoteToolWrapper3</identifier>
-            </componentInstance>
-        </itemInstances>
-        <name>Facet-cea2f566-55a6-43f0-b861-6df4f32265b1</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -3087,20 +3085,6 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:tab</componentName>
                 <identifier>flexipage_tab</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>body</name>
-                    <value>Facet-cea2f566-55a6-43f0-b861-6df4f32265b1</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>title</name>
-                    <value>Quoting Tool</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:tab</componentName>
-                <identifier>flexipage_tab2</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
@@ -3784,7 +3768,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__NAICS_Code__c</fieldItem>
                 <identifier>RecordVRNA_NAICS_Code_cField</identifier>
@@ -3931,7 +3915,7 @@
                 <fieldItem>Record.VRNA__Next_X_Date__c</fieldItem>
                 <identifier>RecordVRNA_Next_X_Date_cField6</identifier>
                 <visibilityRule>
-                    <booleanFilter>(1 OR 2) AND (3 OR 4 OR 5 OR 6 OR 7 OR 8)</booleanFilter>
+                    <booleanFilter>(1 OR 2) AND (3 OR 4 OR 5 OR 6 OR 7)</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -3941,11 +3925,6 @@
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Flat Cancelled</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Misrating</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.Lost_Reason__c}</leftValue>
@@ -3984,7 +3963,7 @@
                 <fieldItem>Record.VRNA__Next_X_Date__c</fieldItem>
                 <identifier>RecordVRNA_Next_X_Date_cField9</identifier>
                 <visibilityRule>
-                    <booleanFilter>(1 OR 2) AND (3 OR 4 OR 5 OR 6 OR 7)</booleanFilter>
+                    <booleanFilter>(1 OR 2) AND (3 OR 4 OR 5 OR 6)</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -4014,11 +3993,6 @@
                         <leftValue>{!Record.Lost_Reason__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Cancellation on Behalf of Carrier/Lost Appointment</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Misrating</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -5263,8 +5237,7 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>richTextValue</name>
-                    <value
-					>&lt;p class=&quot;ql-indent-1&quot;&gt;&lt;em style=&quot;color: rgb(35, 42, 64); font-size: 16px;&quot;&gt;Please reach out to the product team to have this enabled for you.&lt;/em&gt;&lt;/p&gt;</value>
+                    <value>&lt;p class=&quot;ql-indent-1&quot;&gt;&lt;em style=&quot;color: rgb(35, 42, 64); font-size: 16px;&quot;&gt;Please reach out to the product team to have this enabled for you.&lt;/em&gt;&lt;/p&gt;</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:richText</componentName>
                 <identifier>flexipage_richText3</identifier>
@@ -5982,6 +5955,12 @@
         </itemInstances>
         <itemInstances>
             <componentInstance>
+                <componentName>ri_quotingToolSidePane</componentName>
+                <identifier>ri_quotingToolSidePane</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
                 <componentName>ri_Invoke8x8Call</componentName>
                 <identifier>c_ri_Invoke8x8Call</identifier>
             </componentInstance>
@@ -6063,6 +6042,19 @@
                         <leftValue>{!Record.RecordType.Name}</leftValue>
                         <operator>CONTAINS</operator>
                         <rightValue>Remarket</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>ri_NAICSLookupHandler</componentName>
+                <identifier>c_ri_NAICSLookupHandler</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.RecordType.Name}</leftValue>
+                        <operator>CONTAINS</operator>
+                        <rightValue>CL</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>

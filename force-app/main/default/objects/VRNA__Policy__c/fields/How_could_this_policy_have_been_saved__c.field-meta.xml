@@ -4,7 +4,7 @@
     <description>Provide the details reason how policy could have been saved.</description>
     <externalId>false</externalId>
     <label>How could this policy have been saved?</label>
-    <length>32768</length>
+    <length>1000</length>
     <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>
     <type>LongTextArea</type>

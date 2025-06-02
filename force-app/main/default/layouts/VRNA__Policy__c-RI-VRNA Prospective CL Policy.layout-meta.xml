@@ -131,6 +131,10 @@
                 <behavior>Edit</behavior>
                 <field>Referred_by__c</field>
             </layoutItems>
+            <layoutItems>
+                <behavior>Readonly</behavior>
+                <field>Business_NAICS__c</field>
+            </layoutItems>
         </layoutColumns>
         <layoutColumns>
             <layoutItems>

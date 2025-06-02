@@ -236,6 +236,10 @@
                 <behavior>Edit</behavior>
                 <field>Final_Documentation_Check__c</field>
             </layoutItems>
+            <layoutItems>
+                <behavior>Readonly</behavior>
+                <field>Business_NAICS__c</field>
+            </layoutItems>
         </layoutColumns>
         <layoutColumns>
             <layoutItems>
