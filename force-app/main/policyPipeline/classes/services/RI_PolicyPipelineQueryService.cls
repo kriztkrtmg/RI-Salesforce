@@ -89,11 +89,11 @@ public with sharing class RI_PolicyPipelineQueryService {
         return Database.countQuery(queryStr);
     }
 
-    public static Map<String, Object> getTotalOpportunityData(RI_PolicyPipelineExtractorDto params) {
+    public static Map<String, Object> getTotalOpportunityData() {
         // Set up the parameters
-        Set<String> defaultTags = RI_PolicyPipelineConstants.VALID_TAG_TYPES;
-        Set<String> defaultLobs = RI_PolicyPipelineConstants.VALID_LOBS;
-        Set<String> defaultStatuses = RI_PolicyPipelineConstants.VALID_STATUSES;
+        List<String> defaultTags = RI_PolicyPipelineConstants.VALID_TAG_TYPES;
+        List<String> defaultLobs = RI_PolicyPipelineConstants.VALID_LOBS;
+        List<String> defaultStatuses = RI_PolicyPipelineConstants.VALID_STATUSES;
 
         String whereClause = 
             'RecordType.DeveloperName IN :RECORD_TYPES ' +
@@ -109,11 +109,10 @@ public with sharing class RI_PolicyPipelineQueryService {
         String totalPremiumQuery = 'SELECT SUM(VRNA__Initial_Premium_Amount__c) totalPremium FROM VRNA__Policy__c WHERE ' + whereClause;
         AggregateResult totalPremium = Database.query(totalPremiumQuery);
         Decimal totalPremiumAmount = (Decimal)totalPremium.get('totalPremium');
-
         // Query for tag counts
         String tagCountsQuery = 'SELECT Tag__c FROM VRNA__Policy__c WHERE ' + whereClause;
         List<VRNA__Policy__c> tagResults = Database.query(tagCountsQuery);
-        Map<String, Integer> tagCounts = RI_PolicyPipelineUtils.getTagCounts(tagResults);
+        Map<String, Object> tagCounts = RI_PolicyPipelineUtils.getTagCounts(tagResults, defaultTags);
 
          return new Map<String, Object>{
             'totalPremium' => totalPremiumAmount,

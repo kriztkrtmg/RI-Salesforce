@@ -1,6 +1,7 @@
 import { LightningElement, track } from 'lwc';
 import getPolicyPipelineData from '@salesforce/apex/RI_PolicyPipelineExtractor.getPolicyPipelineData';
 import getPolicyPipelineCount from '@salesforce/apex/RI_PolicyPipelineExtractor.getPolicyPipelineCount';
+import getTotalOpportunityData from '@salesforce/apex/RI_PolicyPipelineExtractor.getTotalOpportunityData';
 import imageUrl from '@salesforce/resourceUrl/RI_Stay_Tuned';
 import createFollowUp from '@salesforce/apex/RI_PolicyPipelineExtractor.createFollowUp';
 import markAsLost from '@salesforce/apex/RI_PolicyPipelineExtractor.markAsLost';
@@ -15,6 +16,8 @@ export default class PolicyPipelineLandingPage extends LightningElement {
     pageNumber = 1;
     totalRecords = 0;
     totalPages = 0;
+    totalPremium = null;
+    tagCounts = {};
     @track selectedRows;
     stayTunedImageUrl = imageUrl;
     @track modals = {
@@ -78,7 +81,7 @@ export default class PolicyPipelineLandingPage extends LightningElement {
         this.loading = true;
         this.error = null;
         try {
-            await Promise.all([this.fetchTotalCount(), this.loadData()]);
+            await Promise.all([this.fetchTotalCount(), this.loadData(), this.fetchTotalOpportunityData()]);
         } catch (err) {
             this.error = err;
             this.policies = [];
@@ -178,6 +181,17 @@ export default class PolicyPipelineLandingPage extends LightningElement {
             });
         } catch (err) {
             console.error('Error loading data:', err);
+            throw err;
+        }
+    }
+
+    async fetchTotalOpportunityData() {
+        try {
+            const totalOpportunitiesData = await getTotalOpportunityData();
+            this.totalOpportunities = totalOpportunitiesData;
+            console.log('totalOpportunities', JSON.stringify(this.totalOpportunities));
+        } catch (err) {
+            console.error('Error fetching total opportunity data:', err);
             throw err;
         }
     }

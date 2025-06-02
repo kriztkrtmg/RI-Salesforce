@@ -1,5 +1,6 @@
 import { LightningElement, api, track } from 'lwc';
 import { tagColors } from 'c/policyPipelineUtils';
+import toolTip from '@salesforce/resourceUrl/RI_ToolTip';
 
 export default class PolicyPipelineQuickFilters extends LightningElement {
     @api 
@@ -10,34 +11,54 @@ export default class PolicyPipelineQuickFilters extends LightningElement {
         // Handle both array and single string values for backward compatibility
         this._selectedFilters = Array.isArray(value) ? value : (value ? [value] : []);
     }
-    
+
+    toolTip = toolTip;
     @track _selectedFilters = [];
+    @api totalOpportunities;
+
+    connectedCallback() {
+        console.log('totalOpportunities', JSON.stringify(this.totalOpportunities));
+        console.log('tagCounts', JSON.stringify(this.totalOpportunities.tagCounts));
+    }
+
+    get totalOpportunitiesCount () {
+        return this.totalOpportunities.totalOpportunities ? this.totalOpportunities.totalOpportunities : 0;
+    }
+
+    get totalOpportunitiesPremium () {
+        return '$' + this.totalOpportunities.totalPremium ? this.totalOpportunities.totalPremium : 0;
+    }
     
     filters = [
         {
             label: 'Fresh',
             value: 'Fresh', 
-            color: tagColors['Fresh']
+            color: tagColors['Fresh'],
+            count: this.totalOpportunities.tagCounts['Fresh']
         },
         {
             label: 'Cross-sell',
             value: 'Cross-sell',
-            color: tagColors['Cross-sell']
-        },
-        {
-            label: 'Win-back',
-            value: 'Win-back',
-            color: tagColors['Win-back']
-        },
-        {
-            label: 'Late',
-            value: 'Late',
-            color: tagColors['Late']
+            color: tagColors['Cross-sell'],
+            count: this.totalOpportunities.tagCounts['Cross-sell']
         },
         {
             label: 'Follow-up',
             value: 'Follow-up',
-            color: tagColors['Follow-up']
+            color: tagColors['Follow-up'],
+            count: this.totalOpportunities.tagCounts['Follow-up']
+        },
+        {
+            label: 'Win-back',
+            value: 'Win-back',
+            color: tagColors['Win-back'],
+            count: this.totalOpportunities.tagCounts['Win-back']
+        },
+        {
+            label: 'Late',
+            value: 'Late',
+            color: tagColors['Late'],
+            count: this.totalOpportunities.tagCounts['Late']
         }
     ];
 

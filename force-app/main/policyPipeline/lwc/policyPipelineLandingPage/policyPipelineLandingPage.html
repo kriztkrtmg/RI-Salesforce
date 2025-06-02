@@ -2,7 +2,7 @@
    @description       : Landing page for policy pipeline with quick filters and data table
    @author            : Sankalpa KC
    @group             : Policy Pipeline
-   @last modified on  : 05-27-2025
+   @last modified on  : 06-02-2025
    @last modified by  : Sankalpa KC
    -->
    <template>
@@ -37,12 +37,11 @@
                 class="filter-button"
                 ></lightning-button>
           </div>
-          <div class="quick-filters-container">
              <c-policy-pipeline-quick-filters 
                 selected-quick-filter={filters.tagFilter}
                 onquickfilterchange={handleQuickFilterChange}
+                total-opportunities={totalOpportunities}
                 ></c-policy-pipeline-quick-filters>
-          </div>
           <!-- Content -->
           <template if:true={policies}>
             <div class="bulk-action-container">

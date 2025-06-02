@@ -4,13 +4,6 @@
     flex-direction: column;
 }
 
-.quick-filters-container {
-    display: flex;
-    width: 60%;
-    justify-content: space-between;
-    align-items: center;
-}
-
 .opportunities-heading {
     padding: 1rem;
     margin-bottom: 0.5rem;

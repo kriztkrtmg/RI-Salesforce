@@ -2,7 +2,7 @@
  * @description       : Main entry point for Policy Pipeline data extraction
  * @author            : Sankalpa KC
  * @group             :
- * @last modified on  : 05-28-2025
+ * @last modified on  : 06-02-2025
  * @last modified by  : Sankalpa KC
  **/
 public without sharing class RI_PolicyPipelineExtractor {
@@ -59,6 +59,15 @@ public without sharing class RI_PolicyPipelineExtractor {
             RI_PolicyPipelineBulkActionService.markAsLost(requestDto);
         } catch (Exception e) {
             throw new AuraHandledException('Error marking policies as lost: ' + e.getMessage());
+        }
+    }
+
+    @AuraEnabled
+    public static Map<String, Object> getTotalOpportunityData() {
+        try {
+            return RI_PolicyPipelineQueryService.getTotalOpportunityData();
+        } catch (Exception e) {
+            throw new AuraHandledException('Error getting total opportunity data: ' + e.getMessage());
         }
     }
 

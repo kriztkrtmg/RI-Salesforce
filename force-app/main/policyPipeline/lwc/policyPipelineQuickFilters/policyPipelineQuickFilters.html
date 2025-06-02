@@ -2,14 +2,20 @@
   @description       : Quick filters component for policy pipeline
   @author            : Sankalpa KC
   @group             : Policy Pipeline
-  @last modified on  : 05-05-2025
+  @last modified on  : 06-02-2025
   @last modified by  : Sankalpa KC
 -->
 <template>
     <div class="filters-wrapper">
-            <div class="filter-label">
-                Quick Filters:
+        <div class="total-opportunities-container">
+            <div class="total-opportunities-label">
+               <strong>Total Opportunities:</strong>
             </div>
+            <div class="total-opportunities-value">
+                <span>{totalOpportunities}</span>
+                <span>{totalPremium}</span>
+            </div>
+        </div>
             <div class="filters-container">
                     <template for:each={filterButtons} for:item="filter">
                         <button 
@@ -19,16 +25,12 @@
                             data-value={filter.value}
                             onclick={handleFilterClick}
                         >
-                            {filter.label}
+                            <div class="tag-label">{filter.label}</div>
+                            <div class="tag-count">{filter.count}</div>
                         </button>
                     </template>
                     <div class="icon-wrapper">
-                        <lightning-icon 
-                            icon-name="utility:info" 
-                            alternative-text="Info" 
-                            size="x-small" 
-                            class="info-icon"
-                        ></lightning-icon>
+                        <img src={toolTip} alt="Info" class="info-icon" />
                         <div class="tooltip">
                             <h3>How do Tags work?</h3>
                             <p><strong>Fresh:</strong> Policies added within the last 24 hours.</p>

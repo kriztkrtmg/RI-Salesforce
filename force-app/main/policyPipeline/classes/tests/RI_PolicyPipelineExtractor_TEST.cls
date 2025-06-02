@@ -2,7 +2,7 @@
  * @description       : Test class for Policy Pipeline Extractor
  * @author            : Sankalpa KC
  * @group             : Policy Pipeline
- * @last modified on  : 05-30-2025
+ * @last modified on  : 06-02-2025
 **/
 @isTest
 public class RI_PolicyPipelineExtractor_TEST {
@@ -398,4 +398,29 @@ public class RI_PolicyPipelineExtractor_TEST {
         Test.stopTest();
     }
 
+    @isTest
+    static void testGetTotalOpportunityData() {
+        // Act
+        Test.startTest();
+        Map<String, Object> result = RI_PolicyPipelineExtractor.getTotalOpportunityData();
+        Test.stopTest();
+        Map<String, Object> tagCounts = (Map<String, Object>) result.get('tagCounts');
+
+        // Assert
+        System.assertEquals(3000, result.get('totalPremium'), 'Total premium should be 3000');
+        System.assertEquals(2, tagCounts.get('Fresh'), 'Tag count for Fresh should be 2');    
+    }
+
+    @isTest
+    static void testGetTotalOpportunityDataNegative() {
+        // Act
+        Test.startTest();
+        try {
+            RI_PolicyPipelineExtractor.getTotalOpportunityData();
+            System.assert(false, 'Should have thrown an exception for invalid policy ID');
+        } catch (AuraHandledException e) {
+            System.assert(true, 'Exception was thrown as expected');
+        }
+        Test.stopTest();
+    }
 }
