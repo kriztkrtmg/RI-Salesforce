@@ -65,20 +65,17 @@
                  loading={loading}
                  onrowselected={handleRowSelection}
              ></c-policy-pipeline-table>
-             <div class="slds-p-around_medium slds-align_absolute-center">
+             
+             <!-- Load More Section -->
+             <div class="slds-p-around_medium slds-align_absolute-center"> 
                 <lightning-button
-                   label="Previous"
-                   onclick={handlePreviousPage}
-                   disabled={isPreviousPageDisabled}
-                   class="slds-m-right_small"
-                   ></lightning-button>
-                <span>Page {pageNumber} of {totalPages}</span>
-                <lightning-button
-                   label="Next"
-                   onclick={handleNextPage}
-                   disabled={isNextPageDisabled}
-                   class="slds-m-left_small"
-                   ></lightning-button>
+                    label={loadMoreLabel}
+                    onclick={handleLoadMore}
+                    disabled={isLoadMoreDisabled}
+                    variant="brand-outline"
+                    class="load-more-button"
+                >
+                </lightning-button>
              </div>
           </template>
           <!-- Error -->
