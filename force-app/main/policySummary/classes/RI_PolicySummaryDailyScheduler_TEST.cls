@@ -2,7 +2,7 @@
  * Test class for RI_PolicySummaryDailyScheduler
  */
 @isTest
-private class RI_PolicySummaryDailySchedulerTest {
+private class RI_PolicySummaryDailyScheduler_TEST {
     private static final String TRANSACTION_CODE_RWL = 'RWL';
     private static final String TRANSACTION_CODE_RWQ = 'RWQ';
     private static final String STATUS_UPDATE = 'Update';
