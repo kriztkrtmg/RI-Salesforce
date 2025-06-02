@@ -374,11 +374,17 @@ export default class PolicyPipelineLandingPage extends LightningElement {
         this.selectedRows = event.detail.dispatchedRows;
     }
 
+    scrollToPosition(scrollPosition) {
+        setTimeout(() => {
+            window.scrollTo({
+                top: scrollPosition,
+            });
+        }, 0);
+    }
 
     /**
      * @description Handles loading more data when the user clicks on the load more button
-     * --Do not remove the settimeout--
-     * The settimeout is used to scroll to the bottom of the page after the data is loaded,
+     * The scrollToPosition is used to scroll to the bottom of the page after the data is loaded,
      * this is used as a workaround to avoid the page from jumping to the top of the page
      * when the data is loaded, which is caused by overflow anchoring issue.
      */
@@ -388,20 +394,9 @@ export default class PolicyPipelineLandingPage extends LightningElement {
             this.error = null;
             try {
                 this.pageNumber++;
-                setTimeout(() => {
-                    window.scrollTo({
-                        top: document.documentElement.scrollHeight,
-
-                    });
-                }, 0);
+                this.scrollToPosition(document.documentElement.scrollHeight);
                 await this.loadData();
-                setTimeout(() => {
-                    window.scrollTo({
-                        top: document.documentElement.scrollHeight,
-
-                    });
-                }, 0);
-               
+                this.scrollToPosition(document.documentElement.scrollHeight);
             } catch (err) {
                 this.error = err;
             } finally {
