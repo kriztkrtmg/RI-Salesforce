@@ -417,10 +417,10 @@
     </flexiPageRegions>
     <flexiPageRegions>
         <itemInstances>
-    <fieldInstance>
+            <fieldInstance>
                 <fieldItem>Record.Business_NAICS_Code__r.NAICS_Code__c</fieldItem>
                 <identifier>RecordBusiness_NAICS_Code_rNAICS_Code_cField</identifier>
-             </fieldInstance>
+            </fieldInstance>
         </itemInstances>
         <itemInstances>
             <fieldInstance>
@@ -430,8 +430,8 @@
         </itemInstances>
         <itemInstances>
             <fieldInstance>
-                <fieldItem>Record.Business_NAICS_Code__r.NAICS_SIC__c</fieldItem>
-                <identifier>RecordBusiness_NAICS_Code_rNAICS_SIC_cField</identifier>
+                <fieldItem>Record.Business_NAICS_Code__r.Industry_Title__c</fieldItem>
+                <identifier>RecordBusiness_NAICS_Code_rIndustry_Title_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -2467,10 +2467,10 @@
     </flexiPageRegions>
     <flexiPageRegions>
         <itemInstances>
-    <fieldInstance>
+            <fieldInstance>
                 <fieldItem>Record.Business_NAICS_Code__r.NAICS_Code__c</fieldItem>
                 <identifier>RecordBusiness_NAICS_Code_rNAICS_Code_cField2</identifier>
-             </fieldInstance>
+            </fieldInstance>
         </itemInstances>
         <itemInstances>
             <fieldInstance>

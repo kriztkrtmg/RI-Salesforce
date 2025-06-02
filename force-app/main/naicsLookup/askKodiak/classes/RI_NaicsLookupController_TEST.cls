@@ -1,10 +1,20 @@
 /**
  * @description       : Test class for RI_NaicsLookupController
  * @author            : Arijeet
- * @last modified on  : 05-29-2025
+ * @last modified on  : 05-30-2025
 **/
 @isTest
 private class RI_NaicsLookupController_TEST {
+    private static final String TEST_ACCOUNT_NAME = 'Test Account for NAICS with Industry Title';
+    private static final String TEST_NAICS_CODE = '101012';
+    private static final String TEST_NAICS_DESCRIPTION = 'Test NAICS Description';
+    private static final String TEST_NAICS_SIC = '1012';
+    private static final String TEST_NAICS_INDUSTRY_TITLE = 'Test Industry Title';
+    private static final String TEST_NAICS_CODE_2 = '101013';
+    private static final String TEST_NAICS_DESCRIPTION_2 = 'Test Description 2';
+    private static final String TEST_NAICS_SIC_2 = '1013';
+    private static final String TEST_NAICS_INDUSTRY_TITLE_2 = 'Test Industry Title 2';
+
     @testSetup
     static void setup() {
         List<User> testUsers = new List<User>();
@@ -34,7 +44,7 @@ private class RI_NaicsLookupController_TEST {
         // 3. Insert non-setup objects as the test user
         System.runAs(user) {
             // Create test Account
-            Account testAccount = RI_TestUtility.createAccount('Test Account for NAICS');
+            Account testAccount = RI_TestUtility.createAccount(TEST_ACCOUNT_NAME);
             insert testAccount;
             
             // Create test Policy
@@ -44,9 +54,10 @@ private class RI_NaicsLookupController_TEST {
             
             // Create test NAICS code
             Business_NAICS_Code__c testNAICLookup = new Business_NAICS_Code__c(
-                NAICS_Code__c = '101010',
-                NAICS_Description__c = 'Test NAICS Description',
-                NAICS_SIC__c = '1010',
+                NAICS_Code__c = TEST_NAICS_CODE,
+                NAICS_Description__c = TEST_NAICS_DESCRIPTION,
+                NAICS_SIC__c = TEST_NAICS_SIC,
+                Industry_Title__c = TEST_NAICS_INDUSTRY_TITLE,
                 Is_Active__c = true
             );
             insert testNAICLookup;
@@ -71,17 +82,19 @@ private class RI_NaicsLookupController_TEST {
     }
 
     private static Account getTestAccount() {
-        return [SELECT Id FROM Account WHERE Name = 'Test Account for NAICS' LIMIT 1];
+        return [SELECT Id FROM Account WHERE Name = :TEST_ACCOUNT_NAME LIMIT 1];
     }
 
     private static vrna__Policy__c getTestPolicy() {
-        return [SELECT Id, vrna__Account__c FROM vrna__Policy__c WHERE vrna__Account__r.name = 'Test Account for NAICS' LIMIT 1];
+        return [SELECT Id, vrna__Account__c FROM vrna__Policy__c WHERE vrna__Account__r.name =:TEST_ACCOUNT_NAME LIMIT 1];
     }
 
     private static Business_NAICS_Code__c getTestNaics() {
-        return [SELECT Id, NAICS_Code__c, NAICS_Description__c, NAICS_SIC__c
+        return [SELECT Id, NAICS_Code__c, NAICS_Description__c, NAICS_SIC__c, Industry_Title__c
                 FROM Business_NAICS_Code__c 
-                WHERE NAICS_Code__c = '101010' 
+                WHERE NAICS_Code__c = :TEST_NAICS_CODE 
+                AND Industry_Title__c = :TEST_NAICS_INDUSTRY_TITLE
+                AND Is_Active__c = true
                 LIMIT 1];
     }
 
@@ -97,12 +110,20 @@ private class RI_NaicsLookupController_TEST {
             request.naicsCode = testNaics.NAICS_Code__c;
             request.naicsDescription = testNaics.NAICS_Description__c;
             request.sicCode = testNaics.NAICS_SIC__c;
+            request.nationalIndustryTitle = testNaics.Industry_Title__c;
             RI_NaicsLookupController.updateAccountNaics(request);
             Test.stopTest();
 
-            Account updated = [SELECT Business_NAICS_Code__c, Business_NAICS_Text__c FROM Account WHERE Id = :testAccount.Id];
+            Account updated = [SELECT Business_NAICS_Code__c, Business_NAICS_Text__c, 
+                                Business_NAICS_Code__r.Industry_Title__c , Business_NAICS_Code__r.NAICS_Code__c,
+                                Business_NAICS_Code__r.NAICS_Description__c, Business_NAICS_Code__r.NAICS_SIC__c
+                                FROM Account WHERE Id = :testAccount.Id];
             System.assertEquals(testNaics.Id, updated.Business_NAICS_Code__c, 'NAICS code should be set on Account');
-            System.assertEquals(testNaics.NAICS_Code__c + ' - ' + testNaics.NAICS_Description__c, updated.Business_NAICS_Text__c, 'NAICS text should be set on Account');
+            System.assertEquals(testNaics.NAICS_Code__c + ' - ' + testNaics.NAICS_Description__c + ' - ' + testNaics.Industry_Title__c, updated.Business_NAICS_Text__c, 'NAICS text should be set on Account');
+            System.assertEquals(testNaics.Industry_Title__c, updated.Business_NAICS_Code__r.Industry_Title__c, 'Industry title should be set on Account');
+            System.assertEquals(testNaics.NAICS_Code__c, updated.Business_NAICS_Code__r.NAICS_Code__c, 'NAICS code should be set on Account');
+            System.assertEquals(testNaics.NAICS_Description__c, updated.Business_NAICS_Code__r.NAICS_Description__c, 'NAICS description should be set on Account');
+            System.assertEquals(testNaics.NAICS_SIC__c, updated.Business_NAICS_Code__r.NAICS_SIC__c, 'NAICS SIC should be set on Account');
         }
     }
 
@@ -118,15 +139,22 @@ private class RI_NaicsLookupController_TEST {
             request.naicsCode = testNaics.NAICS_Code__c;
             request.naicsDescription = testNaics.NAICS_Description__c;
             request.sicCode = testNaics.NAICS_SIC__c;
+            request.nationalIndustryTitle = testNaics.Industry_Title__c;
             RI_NaicsLookupController.updateAccountNaics(request);
             Test.stopTest();
 
-            Account updated = [SELECT Business_NAICS_Code__c, Business_NAICS_Text__c 
-                             FROM Account 
-                             WHERE Id = :testPolicy.vrna__Account__c];
+            Account updated = [SELECT Business_NAICS_Code__c, Business_NAICS_Text__c, 
+            Business_NAICS_Code__r.Industry_Title__c , Business_NAICS_Code__r.NAICS_Code__c,
+            Business_NAICS_Code__r.NAICS_Description__c, Business_NAICS_Code__r.NAICS_SIC__c
+            FROM Account WHERE Id = :testPolicy.vrna__Account__c];
+
             System.assertEquals(testNaics.Id, updated.Business_NAICS_Code__c, 'NAICS code should be set on Account');
-            System.assertEquals(testNaics.NAICS_Code__c + ' - ' + testNaics.NAICS_Description__c, 
+            System.assertEquals(testNaics.NAICS_Code__c + ' - ' + testNaics.NAICS_Description__c + ' - ' + testNaics.Industry_Title__c, 
                               updated.Business_NAICS_Text__c, 'NAICS text should be set on Account');
+            System.assertEquals(testNaics.Industry_Title__c, updated.Business_NAICS_Code__r.Industry_Title__c, 'Industry title should be set on Account');
+            System.assertEquals(testNaics.NAICS_Code__c, updated.Business_NAICS_Code__r.NAICS_Code__c, 'NAICS code should be set on Account');
+            System.assertEquals(testNaics.NAICS_Description__c, updated.Business_NAICS_Code__r.NAICS_Description__c, 'NAICS description should be set on Account');
+            System.assertEquals(testNaics.NAICS_SIC__c, updated.Business_NAICS_Code__r.NAICS_SIC__c, 'NAICS SIC should be set on Account');
         }
     }
 
@@ -142,6 +170,7 @@ private class RI_NaicsLookupController_TEST {
                 request.naicsCode = testNaics.NAICS_Code__c;
                 request.naicsDescription = testNaics.NAICS_Description__c;
                 request.sicCode = testNaics.NAICS_SIC__c;
+                request.nationalIndustryTitle = testNaics.Industry_Title__c;
                 RI_NaicsLookupController.updateAccountNaics(request);
                 System.assert(false, 'Should have thrown AuraHandledException');
             } catch (AuraHandledException ex) {
@@ -187,9 +216,10 @@ private class RI_NaicsLookupController_TEST {
         // Create request with new NAICS code
         RI_NaicsLookupController.NaicsUpdateRequest request = new RI_NaicsLookupController.NaicsUpdateRequest();
         request.recordId = testAccount.Id;
-        request.naicsCode = '101011';
-        request.naicsDescription = 'Test Description';
-        request.sicCode = '1011';
+        request.naicsCode = TEST_NAICS_CODE_2;
+        request.naicsDescription = TEST_NAICS_DESCRIPTION_2;
+        request.sicCode = TEST_NAICS_SIC_2;
+        request.nationalIndustryTitle = TEST_NAICS_INDUSTRY_TITLE_2;
         User testUser = getTestUser();
         System.runAs(testUser) {
             Test.startTest();
@@ -199,23 +229,33 @@ private class RI_NaicsLookupController_TEST {
 
         // Verify the new NAICS code was created
         Business_NAICS_Code__c newCode = [
-            SELECT Id, NAICS_Code__c, NAICS_Description__c, NAICS_SIC__c, Is_Active__c
+            SELECT Id, NAICS_Code__c, NAICS_Description__c, NAICS_SIC__c, Is_Active__c, Industry_Title__c
             FROM Business_NAICS_Code__c
-            WHERE NAICS_Code__c = '101011'
-            AND NAICS_Description__c = 'Test Description'
-            AND NAICS_SIC__c = '1011'
+            WHERE NAICS_Code__c = :TEST_NAICS_CODE_2
+            AND NAICS_Description__c = :TEST_NAICS_DESCRIPTION_2
+            AND NAICS_SIC__c = :TEST_NAICS_SIC_2
+            AND Industry_Title__c = :TEST_NAICS_INDUSTRY_TITLE_2
+            AND Is_Active__c = true
             LIMIT 1
         ];
 
-        System.assertEquals('101011', newCode.NAICS_Code__c, 'NAICS code should match');
-        System.assertEquals('Test Description', newCode.NAICS_Description__c, 'Description should match');
-        System.assertEquals('1011', newCode.NAICS_SIC__c, 'SIC code should match');
+        System.assertEquals(request.naicsCode, newCode.NAICS_Code__c, 'NAICS code should match');
+        System.assertEquals(request.naicsDescription, newCode.NAICS_Description__c, 'Description should match');
+        System.assertEquals(request.sicCode, newCode.NAICS_SIC__c, 'SIC code should match');
+        System.assertEquals(request.nationalIndustryTitle, newCode.Industry_Title__c, 'Industry title should match');
         System.assertEquals(true, newCode.Is_Active__c, 'Code should be active');
 
         // Verify the account was updated with the new NAICS code
-        Account updatedAccount = [SELECT Id, Business_NAICS_Code__c, Business_NAICS_Text__c FROM Account WHERE Id = :testAccount.Id];
+        Account updatedAccount = [SELECT Business_NAICS_Code__c, Business_NAICS_Text__c, 
+                                    Business_NAICS_Code__r.Industry_Title__c , Business_NAICS_Code__r.NAICS_Code__c,
+                                    Business_NAICS_Code__r.NAICS_Description__c, Business_NAICS_Code__r.NAICS_SIC__c
+                                    FROM Account WHERE Id = :testAccount.Id];
         System.assertEquals(newCode.Id, updatedAccount.Business_NAICS_Code__c, 'Account should be linked to the new NAICS code');
-        System.assertEquals(newCode.NAICS_Code__c + ' - ' + newCode.NAICS_Description__c, updatedAccount.Business_NAICS_Text__c, 'NAICS text should be set on Account');
+        System.assertEquals(newCode.NAICS_Code__c + ' - ' + newCode.NAICS_Description__c + ' - ' + newCode.Industry_Title__c, updatedAccount.Business_NAICS_Text__c, 'NAICS text should be set on Account');
+        System.assertEquals(newCode.Industry_Title__c, updatedAccount.Business_NAICS_Code__r.Industry_Title__c, 'Industry title should be set on Account');
+        System.assertEquals(newCode.NAICS_Code__c, updatedAccount.Business_NAICS_Code__r.NAICS_Code__c, 'NAICS code should be set on Account');
+        System.assertEquals(newCode.NAICS_Description__c, updatedAccount.Business_NAICS_Code__r.NAICS_Description__c, 'NAICS description should be set on Account');
+        System.assertEquals(newCode.NAICS_SIC__c, updatedAccount.Business_NAICS_Code__r.NAICS_SIC__c, 'NAICS SIC should be set on Account');
     }
 
     @isTest
@@ -234,7 +274,6 @@ private class RI_NaicsLookupController_TEST {
             Test.stopTest();
         }
     }
-
 
     @isTest
     static void testUpdateAccountNaicsDmlException() {

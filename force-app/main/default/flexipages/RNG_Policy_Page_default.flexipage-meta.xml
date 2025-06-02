@@ -1043,6 +1043,10 @@
         </itemInstances>
         <itemInstances>
             <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
                 <fieldItem>Record.Business_NAICS__c</fieldItem>
                 <identifier>RecordBusiness_NAICS__cField</identifier>
             </fieldInstance>
@@ -1686,7 +1690,7 @@
         <name>Facet-efdf577a-2067-43fc-969a-0a9bb1f9d100</name>
         <type>Facet</type>
     </flexiPageRegions>
-        <flexiPageRegions>
+    <flexiPageRegions>
         <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
@@ -3305,6 +3309,13 @@
             <componentInstance>
                 <componentName>ri_NAICSLookupHandler</componentName>
                 <identifier>c_ri_NAICSLookupHandler</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.RecordType.Name}</leftValue>
+                        <operator>CONTAINS</operator>
+                        <rightValue>CL</rightValue>
+                    </criteria>
+                </visibilityRule>
             </componentInstance>
         </itemInstances>
         <itemInstances>
