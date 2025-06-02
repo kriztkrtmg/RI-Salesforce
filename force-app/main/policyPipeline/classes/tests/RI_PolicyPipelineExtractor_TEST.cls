@@ -2,8 +2,7 @@
  * @description       : Test class for Policy Pipeline Extractor
  * @author            : Sankalpa KC
  * @group             : Policy Pipeline
- * @last modified on  : 05-27-2025
- * @last modified by  : Sankalpa KC
+ * @last modified on  : 05-30-2025
 **/
 @isTest
 public class RI_PolicyPipelineExtractor_TEST {
@@ -213,7 +212,7 @@ public class RI_PolicyPipelineExtractor_TEST {
 
         // Setup - Use an invalid policy ID to trigger DML exception
         RI_FollowUpTaskDto followUpDto = new RI_FollowUpTaskDto();
-        followUpDto.policyIds = new List<String>{'001' + String.valueOf(Math.random()).substring(2,17)}; // Generate random invalid ID
+        followUpDto.policyIds =  new List<String>{RI_TestUtility.getFakeId(VRNA__Policy__c.SObjectType)}; // Generate random invalid ID
         followUpDto.followUpDate = String.valueOf(Date.today().addDays(7));
         followUpDto.priority = 'Invalid';
         followUpDto.description = 'Test follow up task description';
