@@ -17,23 +17,23 @@ public with sharing class RI_RenewalSummaryDailyScheduler implements Schedulable
      * @param sc The SchedulableContext
      */
     public void execute(SchedulableContext sc) {
-        Logger.info(CLASS_NAME + ' Starting renewal summary generation scheduler');
+        Logger.info(CLASS_NAME + '-Starting renewal summary generation scheduler');
         try {
-            // Calculate the datetime for 24 hours ago
-            Datetime last24Hours = Datetime.now().addHours(-24);
-            Logger.debug(CLASS_NAME + ' Processing policies updated since: ' + last24Hours);
+            // Calculate the datetime for 30 hours ago
+            Datetime last30Hours = Datetime.now().addHours(-30);
+            Logger.debug(CLASS_NAME + '-Processing policies updated since: ' + last30Hours);
 
             // Query for policies that meet the criteria
-            List<VRNA__Policy__c> policiesToProcess = getPoliciesToProcess(last24Hours);
+            List<VRNA__Policy__c> policiesToProcess = getPoliciesToProcess(last30Hours);
 
             if (policiesToProcess != null && !policiesToProcess.isEmpty()) {
                 processRenewalSummaries(policiesToProcess);
             } else {
-                Logger.info(CLASS_NAME + ' No policies found matching the criteria for renewal summary generation');
+                Logger.info(CLASS_NAME + '-No policies found matching the criteria for renewal summary generation');
             }
         } catch (Exception e) {
             Logger.error(
-                CLASS_NAME + ' Error in renewal summary generation: ' + e.getMessage() + '\n' + e.getStackTraceString()
+                CLASS_NAME + '-Error in renewal summary generation: ' + e.getMessage() + '\n' + e.getStackTraceString()
             );
         } finally {
             Logger.saveLog();
@@ -43,10 +43,13 @@ public with sharing class RI_RenewalSummaryDailyScheduler implements Schedulable
     /**
      * Queries policies that meet the specified criteria for processing.
      *
-     * @param last24Hours The datetime threshold for filtering policies
+     * @param last30Hours The datetime threshold for filtering policies
      * @return List<VRNA__Policy__c> List of policies to process
      */
-    private List<VRNA__Policy__c> getPoliciesToProcess(Datetime last24Hours) {
+    private List<VRNA__Policy__c> getPoliciesToProcess(Datetime last30Hours) {
+        if (!Schema.sObjectType.VRNA__Policy__c.isAccessible() || !Schema.sObjectType.VRNA__Policy_Download_Detail__c.isAccessible()) {
+            return new List<VRNA__Policy__c>();
+        }
         return [
             SELECT Id, VRNA__Prior_Expired_Policy__c
             FROM VRNA__Policy__c
@@ -57,7 +60,7 @@ public with sharing class RI_RenewalSummaryDailyScheduler implements Schedulable
                     WHERE
                         VRNA__Transaction_Code__c IN (:TRANSACTION_CODE_RWL, :TRANSACTION_CODE_RWQ)
                         AND VRNA__Status__c IN (:STATUS_UPDATE, :STATUS_INSERT)
-                        AND CreatedDate >= :last24Hours
+                        AND CreatedDate >= :last30Hours
                 )
                 AND VRNA__Prior_Expired_Policy__c != NULL
         ];
@@ -71,7 +74,7 @@ public with sharing class RI_RenewalSummaryDailyScheduler implements Schedulable
     private void processRenewalSummaries(List<VRNA__Policy__c> policiesToProcess) {
         // Create a set of policy IDs
         Set<Id> policyIds = new Map<Id, VRNA__Policy__c>(policiesToProcess).keySet();
-        Logger.info(CLASS_NAME + ' Found ' + policyIds.size() + ' policies to process for renewal summaries');
+        Logger.info(CLASS_NAME + '-Found ' + policyIds.size() + ' policies to process for renewal summaries');
 
         if (!policyIds.isEmpty()) {
             // Process renewal summaries
@@ -93,7 +96,7 @@ public with sharing class RI_RenewalSummaryDailyScheduler implements Schedulable
         Database.executeBatch(scheduler, BATCH_SIZE);
         Logger.info(
             CLASS_NAME +
-                ' Started batch processing for ' +
+                '-Started batch processing for ' +
                 policyIds.size() +
                 ' policies with summary type: ' +
                 summaryType
