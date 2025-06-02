@@ -7,125 +7,125 @@
  **/
 @SuppressWarnings('PMD.ApexCRUDViolation, PMD.ExcessiveParameterList, PMD.EmptyStatementBlock')
 public with sharing class RI_FilteredCarrierLibraryController {
-	/**
-	 * Retrieves a list of available carriers based on the risk state, policy type, and department.
-	 *
-	 * @param riskState The U.S. state in which the risk is located.
-	 * @param policyType The type of insurance policy (LOB) being evaluated.
-	 * @param department The department used to filter based on additional qualifiers.
-	 * @return List of CarrierAttributeWrapper objects that match the criteria.
-	 */
-	@AuraEnabled
-	public static List<CarrierAttributeWrapper> getAvailableCarriers(
-		String riskState,
-		String policyType,
-		String department,
-		Boolean raterAvailable
-	) {
-		System.debug(LoggingLevel.DEBUG, 'Start: getAvailableCarriers');
+    /**
+     * Retrieves a list of available carriers based on the risk state, policy type, and department.
+     *
+     * @param riskState The U.S. state in which the risk is located.
+     * @param policyType The type of insurance policy (LOB) being evaluated.
+     * @param department The department used to filter based on additional qualifiers.
+     * @return List of CarrierAttributeWrapper objects that match the criteria.
+     */
+    @AuraEnabled
+    public static List<CarrierAttributeWrapper> getAvailableCarriers(
+        String riskState,
+        String policyType,
+        String department,
+        Boolean raterAvailable
+    ) {
+        System.debug(LoggingLevel.DEBUG, 'Start: getAvailableCarriers');
+        String departmentFilter = '%' + department + '%';
 
-		List<Carrier_Attribute__c> carrierAttributes = [
-			SELECT
-				Id,
-				Carrier__c,
-				Carrier__r.Name,
-				Carrier__r.Commission_Percentage__c,
-				Carrier__r.Carrier_Portal_URL__c,
-				Additional_Qualifier_c__c,
-				Appointed_LOBs__c,
-				State__c,
-				Rating__c,
-				Accepting_Appointments__c,
-				Rater_Available__c
-			FROM Carrier_Attribute__c
-			WHERE
-				Additional_Qualifier_c__c LIKE :department
-				AND Appointed_LOBs__c = :policyType
-				AND State__c = :riskState
-				AND Rating__c != 'Not Accepting'
-				AND (Rater_Available__c = :raterAvailable
-				OR Rater_Available__c = FALSE)
-			ORDER BY
-				Rating__c DESC
-		];
+        List<Carrier_Attribute__c> carrierAttributes = [
+            SELECT
+                Id,
+                Carrier__c,
+                Carrier__r.Name,
+                Carrier__r.Commission_Percentage__c,
+                Carrier__r.Carrier_Portal_URL__c,
+                Additional_Qualifier_c__c,
+                Appointed_LOBs__c,
+                State__c,
+                Rating__c,
+                Accepting_Appointments__c,
+                Rater_Available__c
+            FROM Carrier_Attribute__c
+            WHERE
+                Additional_Qualifier_c__c LIKE :departmentFilter
+                AND Appointed_LOBs__c = :policyType
+                AND State__c = :riskState
+                AND Rating__c != 'Not Accepting'
+                AND (Rater_Available__c = :raterAvailable
+                OR Rater_Available__c = FALSE)
+            ORDER BY Rating__c DESC
+        ];
 
-		// Map to hold the Carrier_Attribute__c per Carrier__c
-		Map<Id, Carrier_Attribute__c> uniqueCarriers = new Map<Id, Carrier_Attribute__c>();
-		for (Carrier_Attribute__c ca : carrierAttributes) {
-			Carrier_Attribute__c existing = uniqueCarriers.get(ca.Carrier__c);
-			if (existing == null || (!existing.Rater_Available__c && ca.Rater_Available__c)) {
-				uniqueCarriers.put(ca.Carrier__c, ca);
-			}
-		}
+        // Map to hold the Carrier_Attribute__c per Carrier__c
+        Map<Id, Carrier_Attribute__c> uniqueCarriers = new Map<Id, Carrier_Attribute__c>();
+        for (Carrier_Attribute__c ca : carrierAttributes) {
+            Carrier_Attribute__c existing = uniqueCarriers.get(ca.Carrier__c);
+            if (existing == null || (!existing.Rater_Available__c && ca.Rater_Available__c)) {
+                uniqueCarriers.put(ca.Carrier__c, ca);
+            }
+        }
 
-		List<CarrierAttributeWrapper> results = new List<CarrierAttributeWrapper>();
+        List<CarrierAttributeWrapper> results = new List<CarrierAttributeWrapper>();
 
-		// Iterate over the result and populate wrapper list
-		for (Carrier_Attribute__c ca : uniqueCarriers.values()) {
-			CarrierAttributeWrapper carrierWrapper = new CarrierAttributeWrapper();
-			carrierWrapper.carrierId = ca.Carrier__c;
-			carrierWrapper.carrierName = ca.Carrier__r?.Name;
-			carrierWrapper.commissionStatement = ca.Carrier__r?.Commission_Percentage__c;
-			carrierWrapper.carrierUrl = ca.Carrier__r?.Carrier_Portal_URL__c;
-			carrierWrapper.newBusiness = ca.Rating__c;
-			carrierWrapper.raterAvailable = ca.Rater_Available__c ? 'Yes' : 'No';
+        // Iterate over the result and populate wrapper list
+        for (Carrier_Attribute__c ca : uniqueCarriers.values()) {
+            CarrierAttributeWrapper carrierWrapper = new CarrierAttributeWrapper();
+            carrierWrapper.carrierId = ca.Carrier__c;
+            carrierWrapper.carrierName = ca.Carrier__r?.Name;
+            carrierWrapper.commissionStatement = ca.Carrier__r?.Commission_Percentage__c;
+            carrierWrapper.carrierUrl = ca.Carrier__r?.Carrier_Portal_URL__c;
+            carrierWrapper.newBusiness = ca.Rating__c;
+            carrierWrapper.raterAvailable = ca.Rater_Available__c ? 'Yes' : 'No';
 
-			results.add(carrierWrapper);
-		}
+            results.add(carrierWrapper);
+        }
 
-		System.debug(LoggingLevel.DEBUG, 'End: getAvailableCarriers');
-		return results;
-	}
+        System.debug(LoggingLevel.DEBUG, 'End: getAvailableCarriers');
+        return results;
+    }
 
-	/**
-	 * Wrapper class to transport carrier attribute data to the front-end.
-	 */
-	public class CarrierAttributeWrapper {
-		@AuraEnabled
-		public Id carrierId;
-		@AuraEnabled
-		public String carrierName;
-		@AuraEnabled
-		public String commissionStatement;
-		@AuraEnabled
-		public String carrierUrl;
-		@AuraEnabled
-		public String carrierUrlLabel;
-		@AuraEnabled
-		public String newBusiness;
-		@AuraEnabled
-		public String raterAvailable;
+    /**
+     * Wrapper class to transport carrier attribute data to the front-end.
+     */
+    public class CarrierAttributeWrapper {
+        @AuraEnabled
+        public Id carrierId;
+        @AuraEnabled
+        public String carrierName;
+        @AuraEnabled
+        public String commissionStatement;
+        @AuraEnabled
+        public String carrierUrl;
+        @AuraEnabled
+        public String carrierUrlLabel;
+        @AuraEnabled
+        public String newBusiness;
+        @AuraEnabled
+        public String raterAvailable;
 
-		/**
-		 * Default constructor required for Lightning component serialization.
-		 */
-		public CarrierAttributeWrapper() {
-			// Default constructor - intentionally left blank for framework requirements
-		}
+        /**
+         * Default constructor required for Lightning component serialization.
+         */
+        public CarrierAttributeWrapper() {
+            // Default constructor - intentionally left blank for framework requirements
+        }
 
-		/**
-		 * Parameterized constructor for quick instantiation.
-		 *
-		 * @param carrierId Id of the Carrier.
-		 * @param carrierName Name of the Carrier.
-		 * @param commissionStatement Commission percentage text.
-		 * @param carrierUrl Portal URL for the carrier.
-		 * @param newBusiness Rating information (new business acceptance).
-		 */
-		public CarrierAttributeWrapper(
-			Id carrierId,
-			String carrierName,
-			String commissionStatement,
-			String carrierUrl,
-			String newBusiness,
-			String raterAvailable
-		) {
-			this.carrierId = carrierId;
-			this.carrierName = carrierName;
-			this.commissionStatement = commissionStatement;
-			this.carrierUrl = carrierUrl;
-			this.newBusiness = newBusiness;
-			this.raterAvailable = raterAvailable;
-		}
-	}
+        /**
+         * Parameterized constructor for quick instantiation.
+         *
+         * @param carrierId Id of the Carrier.
+         * @param carrierName Name of the Carrier.
+         * @param commissionStatement Commission percentage text.
+         * @param carrierUrl Portal URL for the carrier.
+         * @param newBusiness Rating information (new business acceptance).
+         */
+        public CarrierAttributeWrapper(
+            Id carrierId,
+            String carrierName,
+            String commissionStatement,
+            String carrierUrl,
+            String newBusiness,
+            String raterAvailable
+        ) {
+            this.carrierId = carrierId;
+            this.carrierName = carrierName;
+            this.commissionStatement = commissionStatement;
+            this.carrierUrl = carrierUrl;
+            this.newBusiness = newBusiness;
+            this.raterAvailable = raterAvailable;
+        }
+    }
 }
