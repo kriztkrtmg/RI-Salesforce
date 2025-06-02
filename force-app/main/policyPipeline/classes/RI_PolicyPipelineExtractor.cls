@@ -62,14 +62,18 @@ public without sharing class RI_PolicyPipelineExtractor {
         }
     }
 
-    @AuraEnabled
-    public static Map<String, Object> getTotalOpportunityData() {
-        try {
-            return RI_PolicyPipelineQueryService.getTotalOpportunityData();
-        } catch (Exception e) {
-            throw new AuraHandledException('Error getting total opportunity data: ' + e.getMessage());
-        }
-    }
+    /**
+     * @description Retrieves total opportunity data including counts and premium values
+     * @return Map<String, Object> Map containing total opportunity statistics
+     */
+     @AuraEnabled
+     public static Map<String, Object> getTotalOpportunityData() {
+         try {
+             return RI_PolicyPipelineQueryService.getTotalOpportunityData();
+         } catch (Exception e) {
+             throw new AuraHandledException('Error getting total opportunity data: ' + e.getMessage());
+         }
+     }
 
     /**
      * @description Validates the follow up request

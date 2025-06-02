@@ -1,8 +1,8 @@
 /**
- * @description       : 
+ * @description       : Mark as lost DTO
  * @author            : Sankalpa KC
  * @group             : 
- * @last modified on  : 05-26-2025
+ * @last modified on  : 06-02-2025
  * @last modified by  : Sankalpa KC
 **/
 @SuppressWarnings('PMD.ExcessivePublicCount')

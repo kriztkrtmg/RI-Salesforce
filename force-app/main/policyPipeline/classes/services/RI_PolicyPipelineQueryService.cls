@@ -89,7 +89,11 @@ public with sharing class RI_PolicyPipelineQueryService {
         return Database.countQuery(queryStr);
     }
 
-    public static Map<String, Object> getTotalOpportunityData() {
+    /**
+     * @description Retrieves total opportunity data including initial premium sum, count, and tag distribution
+     * @return Map<String, Object> Contains totalPremium, totalOpportunities, and tagCounts
+     */
+     public static Map<String, Object> getTotalOpportunityData() {
         // Set up the parameters
         List<String> defaultTags = RI_PolicyPipelineConstants.VALID_TAG_TYPES;
         List<String> defaultLobs = RI_PolicyPipelineConstants.VALID_LOBS;
@@ -113,10 +117,10 @@ public with sharing class RI_PolicyPipelineQueryService {
         // Query for tag counts
         String tagCountsQuery = 'SELECT Tag__c FROM VRNA__Policy__c WHERE ' + whereClause;
         List<VRNA__Policy__c> tagResults = Database.query(tagCountsQuery);
-        Map<String, Object> tagCounts = RI_PolicyPipelineUtils.getTagCounts(tagResults, defaultTags);
+        Map<String, Integer> tagCounts = RI_PolicyPipelineUtils.getTagCounts(tagResults, defaultTags);
 
          return new Map<String, Object>{
-            'totalPremium' => totalPremiumAmount,
+            'totalPremium' => totalPremiumAmount.setScale(2),
             'totalOpportunities' => totalOpportunities,
             'tagCounts' => tagCounts
          };

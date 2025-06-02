@@ -2,12 +2,15 @@
  * @description       : Test class for RI_PolicyPipelineQueryService
  * @author            : Sankalpa KC
  * @group             : Policy Pipeline
- * @last modified on  : 05-07-2025
+ * @last modified on  : 06-02-2025
  * @last modified by  : Sankalpa KC
 **/
 @isTest
 private class RI_PolicyPipelineQueryService_TEST {
     
+    /**
+     * @description Builder class for creating test parameters
+     */
     private class ParamsBuilder {
         private RI_PolicyPipelineExtractorDto params;
         
@@ -60,6 +63,9 @@ private class RI_PolicyPipelineQueryService_TEST {
         }
     }
     
+    /**
+     * @description Setup test data
+     */
     @testSetup
     static void setupTestData() {
         // Create Ledger setup to match the Agency name
@@ -171,6 +177,9 @@ private class RI_PolicyPipelineQueryService_TEST {
         insert policies;
     }
     
+    /**
+     * @description Test method for querying policies with no filter
+     */
     @isTest
     static void queryPoliciesWithNoFilter() {
         // Setup
@@ -185,6 +194,9 @@ private class RI_PolicyPipelineQueryService_TEST {
         System.assertEquals(6, policies.size(), 'Should return all policies when no filter applied');
     }
     
+    /**
+     * @description Test method for querying policies with all filters
+     */
     @isTest
     static void queryPoliciesWithAllFilters() {
         // First, query to verify tags on policies
@@ -213,6 +225,9 @@ private class RI_PolicyPipelineQueryService_TEST {
         }
     }
     
+    /**
+     * @description Test method for counting policies with no filter
+     */
     @isTest
     static void countPoliciesWithNoFilter() {
         // Setup
@@ -227,6 +242,9 @@ private class RI_PolicyPipelineQueryService_TEST {
         System.assertEquals(6, count, 'Should count all policies when no filter applied');
     }
     
+    /**
+     * @description Test method for counting policies with all filters
+     */
     @isTest
     static void countPoliciesWithAllFilters() {
         // Setup - use specific tag filter
@@ -249,6 +267,9 @@ private class RI_PolicyPipelineQueryService_TEST {
         System.assert(count > 0, 'Should count at least one matching policy');
     }
     
+    /**
+     * @description Test method for querying policies with date range filters
+     */
     @isTest
     static void queryPoliciesWithDateRangeFilters() {
         // Setup - use date range filters

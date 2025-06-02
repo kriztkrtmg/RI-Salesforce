@@ -80,23 +80,19 @@ public class RI_PolicyPipelineUtils {
      * @param policies List<VRNA__Policy__c> List of policies
      * @return Map<String, Integer> Map of tag counts
      */
-    public static Map<String, Object> getTagCounts(List<VRNA__Policy__c> policies, List<String> tagTypes) {
-        Map<String, Integer> result = new Map<String, Integer>();
-        for (String tag : tagTypes) {
-            result.put(tag, 0); //Initialize all tag types with 0 count
-        }
-        for (VRNA__Policy__c policy : policies) {
-            String tag = policy.Tag__c;
-            if(tag != null && tagTypes.contains(tag)){
-                if(result.containsKey(tag)){
-                    result.put(tag, result.get(tag) + 1);
-                } else {
-                    result.put(tag, 1);
-                }
-            }
-        }
-        return result;
-    }
+    public static Map<String, Integer> getTagCounts(List<VRNA__Policy__c> policies, List<String> tagTypes) {
+         Map<String, Integer> result = new Map<String, Integer>();
+         for (String tag : tagTypes) {
+             result.put(tag, 0); //Initialize all tag types with 0 count
+         }
+         for (VRNA__Policy__c policy : policies) {
+             String tag = policy.Tag__c;
+             if(tagTypes.contains(tag)){
+                     result.put(tag, result.get(tag) + 1);
+             }
+         }
+         return result;
+     }
     /**
      * @description Formats a Date value into a string literal for use in dynamic SOQL queries
      * @param dt Date The date value to format

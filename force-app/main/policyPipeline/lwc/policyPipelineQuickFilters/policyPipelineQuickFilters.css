@@ -32,13 +32,13 @@
 
 .total-opportunities-label {
     font-size: 0.85rem;
-    font-weight: 400;
+    font-weight: 600;
     white-space: nowrap;
 }
 
 .total-opportunities-value {
     font-size: 2rem;
-    font-weight: 300;
+    font-weight: 100;
     display: flex;
     gap: 18px;
 }
@@ -52,8 +52,8 @@
 
 .filter-button {
     height: 100%;
-    width: 100px;
-    padding: 12px 18px;
+    width: 110px;
+    padding: 0px 18px;
     border-radius: 4px;
     display: flex;
     flex-direction: column;
@@ -69,13 +69,13 @@
 }
 
 .tag-label {
-    font-size: 0.8rem;
-    font-weight: 500;
+    font-size: 0.85rem;
+    font-weight: 600;
 }
 
 .tag-count {
-    font-size: 1.4rem;
-    font-weight: 200;
+    font-size: 2rem;
+    font-weight: 100;
 }
 
 .filter-button:hover {
