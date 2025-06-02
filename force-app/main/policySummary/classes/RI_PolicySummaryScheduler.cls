@@ -19,6 +19,9 @@ public class RI_PolicySummaryScheduler implements Database.Batchable<SObject>, D
 
 	public Database.QueryLocator start(Database.BatchableContext batchableContext) {
 		System.debug('Batch Start Method Invoked');
+		if (!Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
+			return null;
+		}
 		return Database.getQueryLocator(
 			[
 				SELECT
@@ -162,6 +165,9 @@ public class RI_PolicySummaryScheduler implements Database.Batchable<SObject>, D
 			return policyToEndorsements;
 		}
 
+		if (!Schema.sObjectType.VRNA__Change_Request_Endorsement__c.isAccessible()) {
+			return policyToEndorsements;
+		}
 		List<VRNA__Change_Request_Endorsement__c> endorsements = [
 			SELECT
 				VRNA__Type__c,
@@ -221,6 +227,9 @@ public class RI_PolicySummaryScheduler implements Database.Batchable<SObject>, D
 
 		Map<Id, Set<Id>> policyToScheduleIds = new Map<Id, Set<Id>>();
 
+		if (!Schema.sObjectType.VRNA__Policy_PL_Schedule_Item_Junction__c.isAccessible()) {
+			return policyToScheduleIds;
+		}
 		for (VRNA__Policy_PL_Schedule_Item_Junction__c junction : [
 			SELECT VRNA__Policy__c, VRNA__PL_Schedule__c
 			FROM VRNA__Policy_PL_Schedule_Item_Junction__c
@@ -254,6 +263,9 @@ public class RI_PolicySummaryScheduler implements Database.Batchable<SObject>, D
 		Map<Id, List<VRNA__PL_Schedule__c>> policyToSchedules = new Map<Id, List<VRNA__PL_Schedule__c>>();
 
 		if (allScheduleIds.isEmpty()) {
+			return policyToSchedules;
+		}
+		if (!Schema.sObjectType.VRNA__PL_Schedule__c.isAccessible()) {
 			return policyToSchedules;
 		}
 		List<VRNA__PL_Schedule__c> allSchedules = [
@@ -338,7 +350,9 @@ public class RI_PolicySummaryScheduler implements Database.Batchable<SObject>, D
 	private static Map<Id, List<VRNA__PL_Coverage_Options__c>> getPolicyToCoverages(Set<Id> policyIds) {
 		Map<Id, List<VRNA__PL_Coverage_Options__c>> policyToCoverages = new Map<Id, List<VRNA__PL_Coverage_Options__c>>();
 		System.debug('Fetching coverage options for policies');
-
+		if (!Schema.sObjectType.VRNA__PL_Coverage_Options__c.isAccessible()) {
+			return policyToCoverages;
+		}
 		List<VRNA__PL_Coverage_Options__c> coverages = [
 			SELECT
 				Id,
@@ -505,6 +519,9 @@ public class RI_PolicySummaryScheduler implements Database.Batchable<SObject>, D
 		Map<Id, List<VRNA__PL_Vehicle__c>> policyToVehicles = new Map<Id, List<VRNA__PL_Vehicle__c>>();
 
 		// Query junctions and collect policy-to-vehicle mapping
+		if (!Schema.sObjectType.VRNA__PL_Vehicle_Junction__c.isAccessible()) {
+			return policyToVehicles;
+		}
 		List<VRNA__PL_Vehicle_Junction__c> junctionRecords = [
 			SELECT VRNA__PL_Vehicle__c, VRNA__Policy__c
 			FROM VRNA__PL_Vehicle_Junction__c
@@ -527,6 +544,9 @@ public class RI_PolicySummaryScheduler implements Database.Batchable<SObject>, D
 		// Query all vehicle records by collected vehicle IDs
 		List<VRNA__PL_Vehicle__c> allVehicles = new List<VRNA__PL_Vehicle__c>();
 		if (!vehicleIds.isEmpty()) {
+			if (!Schema.sObjectType.VRNA__PL_Vehicle__c.isAccessible()) {
+				return policyToVehicles;
+			}
 			allVehicles = [
 				SELECT
 					Id,

@@ -33,6 +33,9 @@ public class RI_RenewalSummaryScheduler implements Database.Batchable<SObject>, 
 		System.debug('Batch Start Method Invoked');
 
 		if (summaryType == TYPE_RENEWAL || summaryType == TYPE_COMPARE) {
+			if (!Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
+				return null;
+			}
 			return Database.getQueryLocator(
 				[
 					SELECT Id, VRNA__Prior_Expired_Policy__c
@@ -40,6 +43,9 @@ public class RI_RenewalSummaryScheduler implements Database.Batchable<SObject>, 
 					WHERE Id IN :policyIds AND VRNA__Prior_Expired_Policy__c != NULL
 				]
 			);
+		}
+		if (!Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
+			return null;
 		}
 		return Database.getQueryLocator('SELECT Id FROM VRNA__Policy__c WHERE Id = null'); // Avoid returning null
 	}

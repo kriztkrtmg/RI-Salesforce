@@ -2,7 +2,7 @@
  * Test class for RI_RenewalSummaryDailyScheduler
  */
 @isTest
-private class RI_RenewalSummaryDailySchedulerTest {
+private class RI_RenewalSummaryDailyScheduler_TEST {
     private static final String TRANSACTION_CODE_RWL = 'RWL';
     private static final String TRANSACTION_CODE_RWQ = 'RWQ';
     private static final String STATUS_UPDATE = 'Update';
@@ -20,11 +20,7 @@ private class RI_RenewalSummaryDailySchedulerTest {
         VRNA__Policy__c currentPolicy = new VRNA__Policy__c(VRNA__Prior_Expired_Policy__c = priorPolicy.Id);
         insert currentPolicy;
 
-        VRNA__Policy_Download_Detail__c downloadDetail = new VRNA__Policy_Download_Detail__c(
-            VRNA__System_Policy__c = currentPolicy.Id,
-            VRNA__Transaction_Code__c = TRANSACTION_CODE_RWL,
-            VRNA__Status__c = STATUS_UPDATE
-        );
+        VRNA__Policy_Download_Detail__c downloadDetail = RI_TestUtility.createPolicyDownloadDetail(currentPolicy.Id, TRANSACTION_CODE_RWL, STATUS_UPDATE);
         insert downloadDetail;
 
         Test.startTest();

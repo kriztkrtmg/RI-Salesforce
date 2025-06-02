@@ -1372,4 +1372,21 @@ public class RI_TestUtility {
             VRNA__Bodily_Injury_Liability_Each_Accident__c = 100000
         );
     }
+
+    /**
+     * @description Create a policy download detail record
+     * @param policyId The ID of the policy to create the download detail for
+     * @param transactionCode The transaction code to use for the download detail
+     * @param status The status to use for the download detail
+     * @return VRNA__Policy_Download_Detail__c The created policy download detail record
+     */
+    @TestVisible
+    static VRNA__Policy_Download_Detail__c createPolicyDownloadDetail(Id policyId, String transactionCode, String status) {
+        VRNA__Policy_Download_Detail__c downloadDetail = new VRNA__Policy_Download_Detail__c(
+            VRNA__System_Policy__c = policyId,
+            VRNA__Transaction_Code__c = transactionCode,
+            VRNA__Status__c = status
+        );
+        return downloadDetail;
+    }
 }
