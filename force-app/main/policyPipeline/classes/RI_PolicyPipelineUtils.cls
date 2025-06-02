@@ -2,7 +2,7 @@
  * @description       : 
  * @author            : Sankalpa KC
  * @group             : 
- * @last modified on  : 05-08-2025
+ * @last modified on  : 06-02-2025
  * @last modified by  : Sankalpa KC
 **/
 public class RI_PolicyPipelineUtils {
@@ -75,6 +75,22 @@ public class RI_PolicyPipelineUtils {
         return ordered;
     }
 
+    /**
+     * @description Get the count of policies by tag (As Tag is a formula field, aggregate query is not possible)
+     * @param policies List<VRNA__Policy__c> List of policies
+     * @return Map<String, Integer> Map of tag counts
+     */
+    public static Map<String, Object> getTagCounts(List<VRNA__Policy__c> policies) {
+        Map<String, Integer> result = new Map<String, Integer>();
+        for (VRNA__Policy__c policy : policies) {
+            String tag = policy.Tag__c;
+            if(result.containsKey(tag)){
+                result.put(tag, result.get(tag) + 1);
+            } else {
+                result.put(tag, 1);
+            }
+        }
+    }
     /**
      * @description Formats a Date value into a string literal for use in dynamic SOQL queries
      * @param dt Date The date value to format

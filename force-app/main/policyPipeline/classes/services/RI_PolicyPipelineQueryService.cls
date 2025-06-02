@@ -2,13 +2,14 @@
  * @description       : Service class for policy pipeline query operations
  * @author            : Sankalpa KC
  * @group             : 
- * @last modified on  : 05-16-2025
+ * @last modified on  : 06-02-2025
  * @last modified by  : Sankalpa KC
 **/
 @SuppressWarnings('PMD.ApexSOQLInjection, PMD.ApexCRUDViolation')
 public with sharing class RI_PolicyPipelineQueryService {
     private static final Id USER_ID = UserInfo.getUserId();
     private static final String USER_PROFILE_NAME = RI_Utils.getUserProfileName();
+    private static final List<String> RECORD_TYPES = RI_PolicyPipelineConstants.VALID_RECORD_TYPES;
     /**
      * @description Builds and executes a query for policy pipeline data
      * @param params RI_PolicyPipelineExtractorDto Parameters for filtering and pagination
@@ -16,8 +17,6 @@ public with sharing class RI_PolicyPipelineQueryService {
      */
     public static List<VRNA__Policy__c> queryPolicies(RI_PolicyPipelineExtractorDto params) {
         // Set up the parameters
-        List<String> recordTypes = RI_PolicyPipelineConstants.VALID_RECORD_TYPES;
-        
         // Filter for tags, lobs, and statuses
         Set<String> filteredTags = RI_PolicyPipelineUtils.getFilteredValues(params.tagFilter, RI_PolicyPipelineConstants.VALID_TAG_TYPES);
         Set<String> filteredLobs = RI_PolicyPipelineUtils.getFilteredValues(params.lobFilter, RI_PolicyPipelineConstants.VALID_LOBS);
@@ -29,7 +28,7 @@ public with sharing class RI_PolicyPipelineQueryService {
         String queryStr = 
             'SELECT ' + RI_PolicyPipelineConstants.POLICY_QUERY_FIELDS + ' ' +
             'FROM VRNA__Policy__c ' +
-            'WHERE RecordType.DeveloperName IN :recordTypes ' +
+            'WHERE RecordType.DeveloperName IN :RECORD_TYPES ' +
             'AND VRNA__Status__c IN :filteredStatuses ' +
             'AND CCV_Policy__c = false ' +
             'AND Tag__c IN :filteredTags ';
@@ -61,8 +60,6 @@ public with sharing class RI_PolicyPipelineQueryService {
      */
     public static Integer countPolicies(RI_PolicyPipelineExtractorDto params) {
         // Set up the parameters
-        List<String> recordTypes = RI_PolicyPipelineConstants.VALID_RECORD_TYPES;
-        
         // Filter for tags, lobs, and statuses
         Set<String> filteredTags = RI_PolicyPipelineUtils.getFilteredValues(params.tagFilter, RI_PolicyPipelineConstants.VALID_TAG_TYPES);
         Set<String> filteredLobs = RI_PolicyPipelineUtils.getFilteredValues(params.lobFilter, RI_PolicyPipelineConstants.VALID_LOBS);
@@ -71,7 +68,7 @@ public with sharing class RI_PolicyPipelineQueryService {
         String queryStr = 
             'SELECT COUNT() ' +
             'FROM VRNA__Policy__c ' +
-            'WHERE RecordType.DeveloperName IN :recordTypes ' +
+            'WHERE RecordType.DeveloperName IN :RECORD_TYPES ' +
             'AND VRNA__Status__c IN :filteredStatuses ' +
             'AND CCV_Policy__c = false ' +
             'AND Tag__c IN :filteredTags ';
@@ -91,4 +88,37 @@ public with sharing class RI_PolicyPipelineQueryService {
         // Execute the query
         return Database.countQuery(queryStr);
     }
+
+    public static Map<String, Object> getTotalOpportunityData(RI_PolicyPipelineExtractorDto params) {
+        // Set up the parameters
+        Set<String> defaultTags = RI_PolicyPipelineConstants.VALID_TAG_TYPES;
+        Set<String> defaultLobs = RI_PolicyPipelineConstants.VALID_LOBS;
+        Set<String> defaultStatuses = RI_PolicyPipelineConstants.VALID_STATUSES;
+
+        String whereClause = 
+            'RecordType.DeveloperName IN :RECORD_TYPES ' +
+            'AND VRNA__Status__c IN :defaultStatuses ' +
+            'AND CCV_Policy__c = false ' +
+            'AND Tag__c IN :defaultTags ';
+
+        if(USER_PROFILE_NAME != 'System Administrator'){
+            whereClause += 'AND (OwnerId = :USER_ID OR VRNA__Account_Manager__c = :USER_ID OR Customer_Service_Representative__c = :USER_ID OR VRNA__Primary_Producer__c = :USER_ID) ';
+        }
+
+        // Query for total premium
+        String totalPremiumQuery = 'SELECT SUM(VRNA__Initial_Premium_Amount__c) totalPremium FROM VRNA__Policy__c WHERE ' + whereClause;
+        AggregateResult totalPremium = Database.query(totalPremiumQuery);
+        Decimal totalPremiumAmount = (Decimal)totalPremium.get('totalPremium');
+
+        // Query for tag counts
+        String tagCountsQuery = 'SELECT Tag__c FROM VRNA__Policy__c WHERE ' + whereClause;
+        List<VRNA__Policy__c> tagResults = Database.query(tagCountsQuery);
+        Map<String, Object> result = RI_PolicyPipelineUtils.getTagCounts(tagResults);
+
+        return new Map<String, Object>{
+            'totalPremium' => totalPremiumAmount,
+            'tagCounts' => result
+        };
+    }
+    
 } 
