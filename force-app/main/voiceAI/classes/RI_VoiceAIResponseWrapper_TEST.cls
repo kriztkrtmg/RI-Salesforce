@@ -65,11 +65,35 @@ private class RI_VoiceAIResponseWrapper_TEST {
         // Given null input
         String jsonResponse = null;
 
-        // When
-        RI_VoiceAIResponseWrapper result = RI_VoiceAIResponseWrapper.parse(jsonResponse);
+        // When/Then
+        try {
+            RI_VoiceAIResponseWrapper.parse(jsonResponse);
+            System.assert(false, 'Should have thrown IllegalArgumentException');
+        } catch (IllegalArgumentException e) {
+            System.assertEquals(
+                'JSON input cannot be null or blank',
+                e.getMessage(),
+                'Should throw correct error message'
+            );
+        }
+    }
 
-        // Then
-        System.assertEquals(null, result, 'Result should be null for null input');
+    @IsTest
+    static void testParseEmptyResponse() {
+        // Given empty input
+        String jsonResponse = '';
+
+        // When/Then
+        try {
+            RI_VoiceAIResponseWrapper.parse(jsonResponse);
+            System.assert(false, 'Should have thrown IllegalArgumentException');
+        } catch (IllegalArgumentException e) {
+            System.assertEquals(
+                'JSON input cannot be null or blank',
+                e.getMessage(),
+                'Should throw correct error message'
+            );
+        }
     }
 
     @IsTest
@@ -77,11 +101,15 @@ private class RI_VoiceAIResponseWrapper_TEST {
         // Given invalid JSON string
         String invalidJson = 'invalid json';
 
-        // When
-        RI_VoiceAIResponseWrapper result = RI_VoiceAIResponseWrapper.parse(invalidJson);
-
-        // Then
-        System.assertEquals(null, result, 'Result should be null for invalid JSON input');
-        // No exception should be thrown due to internal try-catch
+        // When/Then
+        try {
+            RI_VoiceAIResponseWrapper.parse(invalidJson);
+            System.assert(false, 'Should have thrown VoiceAIParseException');
+        } catch (RI_VoiceAIResponseWrapper.VoiceAIParseException e) {
+            System.assert(
+                e.getMessage().startsWith('Failed to parse Voice AI response:'),
+                'Should throw correct error message'
+            );
+        }
     }
 }

@@ -61,13 +61,19 @@ public class RI_VoiceAIResponseWrapper {
      */
     public static RI_VoiceAIResponseWrapper parse(String json) {
         if (String.isBlank(json)) {
-            return null;
+            throw new IllegalArgumentException('JSON input cannot be null or blank');
         }
         try {
             return (RI_VoiceAIResponseWrapper) System.JSON.deserialize(json, RI_VoiceAIResponseWrapper.class);
         } catch (JSONException e) {
             System.debug(LoggingLevel.ERROR, 'Failed to parse Voice AI response: ' + e.getMessage());
-            return null;
+            throw new VoiceAIParseException('Failed to parse Voice AI response: ' + e.getMessage(), e);
         }
+    }
+
+    /**
+     * Custom exception for JSON parsing errors
+     */
+    public class VoiceAIParseException extends Exception {
     }
 }

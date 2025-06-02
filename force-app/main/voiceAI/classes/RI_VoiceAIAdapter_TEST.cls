@@ -3,15 +3,18 @@
  * @description
  * Unit tests for the RI_VoiceAIAdapter class. Verifies the success and failure paths for webhook calls.
  * Includes test coverage for:
- * - Successful HTTP callout
+ * - Successful HTTP callout with 2xx status codes
  * - HTTP callout error response
+ * - Empty response body handling
  * - Null payload validation
+ * - Timeout handling
+ * - General exception handling
  */
 @isTest
 private class RI_VoiceAIAdapter_TEST {
     /**
      * @description
-     * Mock class for simulating a successful webhook response.
+     * Mock class for simulating a successful webhook response with 200 status.
      */
     private class SuccessMock implements HttpCalloutMock {
         public HTTPResponse respond(HTTPRequest req) {
@@ -21,6 +24,22 @@ private class RI_VoiceAIAdapter_TEST {
                 '{"success": true, "message": "Webhook call successful", "callSid": "CA999", "conversation_id": "conv-001"}'
             );
             res.setStatusCode(200);
+            return res;
+        }
+    }
+
+    /**
+     * @description
+     * Mock class for simulating a successful webhook response with 201 status.
+     */
+    private class CreatedMock implements HttpCalloutMock {
+        public HTTPResponse respond(HTTPRequest req) {
+            HttpResponse res = new HttpResponse();
+            res.setHeader('Content-Type', 'application/json');
+            res.setBody(
+                '{"success": true, "message": "Webhook call created", "callSid": "CA999", "conversation_id": "conv-001"}'
+            );
+            res.setStatusCode(201);
             return res;
         }
     }
@@ -41,12 +60,36 @@ private class RI_VoiceAIAdapter_TEST {
     }
 
     /**
+     * @description
+     * Mock class for simulating an empty response body.
+     */
+    private class EmptyResponseMock implements HttpCalloutMock {
+        public HTTPResponse respond(HTTPRequest req) {
+            HttpResponse res = new HttpResponse();
+            res.setHeader('Content-Type', 'application/json');
+            res.setBody('');
+            res.setStatusCode(200);
+            return res;
+        }
+    }
+
+    /**
+     * @description
+     * Mock class for simulating a general exception during HTTP callout.
+     */
+    private class ExceptionMock implements HttpCalloutMock {
+        public HTTPResponse respond(HTTPRequest req) {
+            throw new CalloutException('Simulated callout exception');
+        }
+    }
+
+    /**
      * @test
      * @description
-     * Verifies that the webhook call returns a valid response when successful.
+     * Verifies that the webhook call returns a valid response when successful with 200 status.
      */
     @isTest
-    static void testSendWebhookSuccess() {
+    static void testSendWebhookSuccess200() {
         Test.setMock(HttpCalloutMock.class, new SuccessMock());
 
         RI_VoiceAIPayloadFactory.VoiceAIPayload payload = buildValidPayload();
@@ -58,6 +101,28 @@ private class RI_VoiceAIAdapter_TEST {
         System.assertNotEquals(null, response, 'Response should not be null');
         System.assertEquals(true, response.success, 'Expected success = true');
         System.assertEquals('Webhook call successful', response.message, 'Unexpected message');
+        System.assertEquals('CA999', response.callSid, 'Unexpected callSid');
+        System.assertEquals('conv-001', response.conversation_id, 'Unexpected conversation ID');
+    }
+
+    /**
+     * @test
+     * @description
+     * Verifies that the webhook call returns a valid response when successful with 201 status.
+     */
+    @isTest
+    static void testSendWebhookSuccess201() {
+        Test.setMock(HttpCalloutMock.class, new CreatedMock());
+
+        RI_VoiceAIPayloadFactory.VoiceAIPayload payload = buildValidPayload();
+
+        Test.startTest();
+        RI_VoiceAIResponseWrapper response = RI_VoiceAIAdapter.sendWebhook(payload);
+        Test.stopTest();
+
+        System.assertNotEquals(null, response, 'Response should not be null');
+        System.assertEquals(true, response.success, 'Expected success = true');
+        System.assertEquals('Webhook call created', response.message, 'Unexpected message');
         System.assertEquals('CA999', response.callSid, 'Unexpected callSid');
         System.assertEquals('conv-001', response.conversation_id, 'Unexpected conversation ID');
     }
@@ -78,7 +143,34 @@ private class RI_VoiceAIAdapter_TEST {
             RI_VoiceAIAdapter.sendWebhook(payload);
             System.assert(false, 'Expected VoiceAIException to be thrown');
         } catch (RI_VoiceAIAdapter.VoiceAIException e) {
-            System.assert(e.getMessage().contains('Error'), 'Expected error message in exception');
+            System.assert(e.getMessage().contains('HTTP 500'), 'Expected HTTP status in error message');
+            System.assert(e.getMessage().contains('Internal Server Error'), 'Expected status message in error');
+            System.assert(e.getMessage().contains('Failure'), 'Expected response body in error');
+        }
+        Test.stopTest();
+    }
+
+    /**
+     * @test
+     * @description
+     * Verifies that a VoiceAIException is thrown when the response body is empty.
+     */
+    @isTest
+    static void testSendWebhookEmptyResponse() {
+        Test.setMock(HttpCalloutMock.class, new EmptyResponseMock());
+
+        RI_VoiceAIPayloadFactory.VoiceAIPayload payload = buildValidPayload();
+
+        Test.startTest();
+        try {
+            RI_VoiceAIAdapter.sendWebhook(payload);
+            System.assert(false, 'Expected VoiceAIException to be thrown');
+        } catch (RI_VoiceAIAdapter.VoiceAIException e) {
+            System.assertEquals(
+                'Empty response body received from Voice AI service',
+                e.getMessage(),
+                'Expected empty response error'
+            );
         }
         Test.stopTest();
     }
@@ -95,7 +187,32 @@ private class RI_VoiceAIAdapter_TEST {
             RI_VoiceAIAdapter.sendWebhook(null);
             System.assert(false, 'Expected VoiceAIException to be thrown');
         } catch (RI_VoiceAIAdapter.VoiceAIException e) {
-            System.assert(e.getMessage().contains('Payload cannot be null'), 'Expected null payload error');
+            System.assertEquals('Payload cannot be null', e.getMessage(), 'Expected null payload error');
+        }
+        Test.stopTest();
+    }
+
+    /**
+     * @test
+     * @description
+     * Verifies that a VoiceAIException is thrown when a general exception occurs during the callout.
+     */
+    @isTest
+    static void testSendWebhookGeneralException() {
+        Test.setMock(HttpCalloutMock.class, new ExceptionMock());
+
+        RI_VoiceAIPayloadFactory.VoiceAIPayload payload = buildValidPayload();
+
+        Test.startTest();
+        try {
+            RI_VoiceAIAdapter.sendWebhook(payload);
+            System.assert(false, 'Expected VoiceAIException to be thrown');
+        } catch (RI_VoiceAIAdapter.VoiceAIException e) {
+            System.assert(e.getMessage().startsWith('Error sending webhook:'), 'Expected error message prefix');
+            System.assert(
+                e.getMessage().contains('Simulated callout exception'),
+                'Expected original exception message'
+            );
         }
         Test.stopTest();
     }

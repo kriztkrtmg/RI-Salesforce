@@ -96,30 +96,6 @@ private class RI_EventLogger_TEST {
     }
 
     /**
-     * @description Test method to verify behavior when response is null
-     */
-    @IsTest
-    static void testLogWebhookResultNullResponse() {
-        // Given
-        VRNA__Policy__c testPolicy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
-        EmailMessage testEmail = [
-            SELECT Id, RelatedToId
-            FROM EmailMessage
-            WHERE RelatedToId = :testPolicy.Id
-            LIMIT 1
-        ];
-
-        // When
-        Test.startTest();
-        RI_EventLogger.logWebhookResult(testEmail, null);
-        Test.stopTest();
-
-        // Then
-        List<Event> events = [SELECT Id FROM Event WHERE WhatId = :testPolicy.Id];
-        System.assertEquals(0, events.size(), 'No event should be created for null response');
-    }
-
-    /**
      * @description Test method to verify behavior when email is null and exception is thrown
      */
     @IsTest

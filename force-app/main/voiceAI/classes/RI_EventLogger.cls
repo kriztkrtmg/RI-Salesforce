@@ -34,9 +34,6 @@ public with sharing class RI_EventLogger {
      * RI_EventLogger.logWebhookResult(msg, response);
      */
     public static void logWebhookResult(EmailMessage email, RI_VoiceAIResponseWrapper response) {
-        if (response == null) {
-            return;
-        }
         try {
             Event event = new Event(
                 WhatId = email.RelatedToId,

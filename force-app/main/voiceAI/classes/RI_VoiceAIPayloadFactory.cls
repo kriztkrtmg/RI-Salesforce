@@ -115,29 +115,38 @@ public class RI_VoiceAIPayloadFactory {
      */
     @SuppressWarnings('PMD.CognitiveComplexity')
     private static VoiceAIPayload mapPolicyFields(VoiceAIPayload payload, VRNA__Policy__c policy) {
-        payload.policy_number = policy.VRNA__Policy_Number__c != null ? policy.VRNA__Policy_Number__c : '';
-        payload.policy_status = policy.VRNA__Status__c != null ? policy.VRNA__Status__c : '';
-        payload.carrier_name = policy.VRNA__Issuing_Carrier__r.Name != null ? policy.VRNA__Issuing_Carrier__r.Name : '';
-        payload.coverage_type = policy.VRNA__Policy_Type__c != null ? policy.VRNA__Policy_Type__c : '';
-        payload.payment_link = policy.VRNA__Billing_Company__r.Payment_Link__c != null
+        payload.policy_number = (policy.VRNA__Policy_Number__c != null) ? policy.VRNA__Policy_Number__c : '';
+        payload.policy_status = (policy.VRNA__Status__c != null) ? policy.VRNA__Status__c : '';
+        payload.carrier_name = (policy.VRNA__Issuing_Carrier__r != null &&
+            policy.VRNA__Issuing_Carrier__r.Name != null)
+            ? policy.VRNA__Issuing_Carrier__r.Name
+            : '';
+        payload.coverage_type = (policy.VRNA__Policy_Type__c != null) ? policy.VRNA__Policy_Type__c : '';
+        payload.payment_link = (policy.VRNA__Billing_Company__r != null &&
+            policy.VRNA__Billing_Company__r.Payment_Link__c != null)
             ? policy.VRNA__Billing_Company__r.Payment_Link__c
             : '';
-        payload.payment_method = policy.Payment_Type__c != null ? policy.Payment_Type__c : '';
-        payload.pay_mode = policy.Pay_Mode__c != null ? policy.Pay_Mode__c : '';
-        payload.branch_name = policy.VRNA__Branch__c != null ? policy.VRNA__Branch__c : '';
-        payload.branch_phone_number = policy.Agency_Phones__c != null ? policy.Agency_Phones__c : '';
-        payload.branch_business_hours = policy.Agency_Timings__c != null ? policy.Agency_Timings__c : '';
-        payload.insured_name = policy.VRNA__Account__r.Name != null ? policy.VRNA__Account__r.Name : '';
-        payload.insured_phone_number = policy.VRNA__Account__r.Normalized_Phone_Number__c != null
+        payload.payment_method = (policy.Payment_Type__c != null) ? policy.Payment_Type__c : '';
+        payload.pay_mode = (policy.Pay_Mode__c != null) ? policy.Pay_Mode__c : '';
+        payload.branch_name = (policy.VRNA__Branch__c != null) ? policy.VRNA__Branch__c : '';
+        payload.branch_phone_number = (policy.Agency_Phones__c != null) ? policy.Agency_Phones__c : '';
+        payload.branch_business_hours = (policy.Agency_Timings__c != null) ? policy.Agency_Timings__c : '';
+        payload.insured_name = (policy.VRNA__Account__r != null &&
+            policy.VRNA__Account__r.Name != null)
+            ? policy.VRNA__Account__r.Name
+            : '';
+        payload.insured_phone_number = (policy.VRNA__Account__r != null &&
+            policy.VRNA__Account__r.Normalized_Phone_Number__c != null)
             ? '+1' + policy.VRNA__Account__r.Normalized_Phone_Number__c
             : '';
-        payload.insured_email_id = policy.VRNA__Account__r.VRNA__Email__c != null
+        payload.insured_email_id = (policy.VRNA__Account__r != null &&
+            policy.VRNA__Account__r.VRNA__Email__c != null)
             ? policy.VRNA__Account__r.VRNA__Email__c
             : '';
-        payload.cancellation_date = policy.VRNA__Cancellation_Date__c != null
+        payload.cancellation_date = (policy.VRNA__Cancellation_Date__c != null)
             ? String.valueOf(policy.VRNA__Cancellation_Date__c)
             : '';
-        payload.cancellation_reason = policy.VRNA__Cancellation_Reason__c != null
+        payload.cancellation_reason = (policy.VRNA__Cancellation_Reason__c != null)
             ? policy.VRNA__Cancellation_Reason__c
             : '';
         return payload;

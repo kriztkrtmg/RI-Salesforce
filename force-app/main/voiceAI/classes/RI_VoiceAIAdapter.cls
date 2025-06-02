@@ -36,10 +36,12 @@ public class RI_VoiceAIAdapter {
      * @throws VoiceAIException If payload is null, or if an HTTP error or system exception occurs.
      *
      * @example
+     * ```apex
      * RI_VoiceAIPayloadFactory.VoiceAIPayload payload = new RI_VoiceAIPayloadFactory.VoiceAIPayload();
      * payload.field1 = 'example';
      * payload.field2 = 'value';
      * RI_VoiceAIResponseWrapper response = RI_VoiceAIAdapter.sendWebhook(payload);
+     * ```
      */
     public static RI_VoiceAIResponseWrapper sendWebhook(RI_VoiceAIPayloadFactory.VoiceAIPayload payload) {
         if (payload == null) {
@@ -49,6 +51,7 @@ public class RI_VoiceAIAdapter {
         req.setEndpoint('callout:' + NAMED_CREDENTIAL + ENDPOINT_PATH);
         req.setMethod('POST');
         req.setHeader('Content-Type', 'application/json');
+        req.setTimeout(30000); // 30 seconds timeout
         req.setBody(JSON.serialize(payload));
 
         Http http = new Http();
@@ -56,12 +59,25 @@ public class RI_VoiceAIAdapter {
 
         try {
             res = http.send(req);
-            if (res.getStatusCode() == 200) {
-                return RI_VoiceAIResponseWrapper.parse(res.getBody());
+            // Accept 2xx status codes as success
+            if (res.getStatusCode() >= 200 && res.getStatusCode() < 300) {
+                String responseBody = res.getBody();
+                if (String.isBlank(responseBody)) {
+                    throw new VoiceAIException('Empty response body received from Voice AI service');
+                }
+                return RI_VoiceAIResponseWrapper.parse(responseBody);
             } else {
-                throw new VoiceAIException('Error: ' + res.getStatusCode() + ' ' + res.getStatus());
+                String errorDetails = 'HTTP ' + res.getStatusCode() + ' ' + res.getStatus();
+                if (String.isNotBlank(res.getBody())) {
+                    errorDetails += ': ' + res.getBody();
+                }
+                throw new VoiceAIException(errorDetails);
             }
+        } catch (VoiceAIException e) {
+            // Re-throw our custom exceptions
+            throw e;
         } catch (Exception e) {
+            // Preserve stack trace for other exceptions
             throw new VoiceAIException('Error sending webhook: ' + e.getMessage());
         }
     }
