@@ -112,18 +112,18 @@ public with sharing class RI_PolicyPipelineQueryService {
         // Query for total premium
         String totalPremiumQuery = 'SELECT SUM(VRNA__Initial_Premium_Amount__c) totalPremium, Count(Id) totalOpportunities FROM VRNA__Policy__c WHERE ' + whereClause;
         AggregateResult totalPremium = Database.query(totalPremiumQuery);
-        Decimal totalPremiumAmount = (Decimal)totalPremium.get('totalPremium');
-        Integer totalOpportunities = (Integer)totalPremium.get('totalOpportunities');
+        Decimal totalPremiumAmount = (Decimal)totalPremium.get('totalPremium') ?? 0;
+        Integer totalOpportunities = (Integer)totalPremium.get('totalOpportunities') ?? 0;
         // Query for tag counts
         String tagCountsQuery = 'SELECT Tag__c FROM VRNA__Policy__c WHERE ' + whereClause;
         List<VRNA__Policy__c> tagResults = Database.query(tagCountsQuery);
         Map<String, Integer> tagCounts = RI_PolicyPipelineUtils.getTagCounts(tagResults, defaultTags);
 
-         return new Map<String, Object>{
-            'totalPremium' => totalPremiumAmount.setScale(2),
-            'totalOpportunities' => totalOpportunities,
-            'tagCounts' => tagCounts
-         };
+return new Map<String, Object>{
+    'totalPremium' => totalPremiumAmount?.setScale(2) ?? 0,
+     'totalOpportunities' => totalOpportunities,
+     'tagCounts' => tagCounts
+  };
     }
     
 } 

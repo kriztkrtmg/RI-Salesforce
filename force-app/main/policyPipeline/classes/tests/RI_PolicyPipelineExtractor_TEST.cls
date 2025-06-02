@@ -460,19 +460,21 @@ public class RI_PolicyPipelineExtractor_TEST {
     /**
      * @description Test method for getting total opportunity data with invalid parameters
      */
-    @isTest
-    static void testGetTotalOpportunityDataNegative() {
-    // Delete all test data to simulate empty result scenario
-        delete [SELECT Id FROM VRNA__Policy__c];
+@isTest
+ static void testGetTotalOpportunityDataNegative() {
+     // Delete all test data to simulate empty result scenario
+         delete [SELECT Id FROM VRNA__Policy__c];
+     
      // Act
-        Test.startTest();
-        try {
-            RI_PolicyPipelineExtractor.getTotalOpportunityData();
-        // If method handles empty data gracefully, this should pass
-            System.assert(true, 'Method should handle empty data without exception');
-        } catch (AuraHandledException e) {
-            System.assert(true, 'Exception was thrown as expected for empty data');
-        }
-        Test.stopTest();
+         Test.startTest();
+         try {
+             RI_PolicyPipelineExtractor.getTotalOpportunityData();
+             // If method handles empty data gracefully, this should pass
+             System.assert(true, 'Method should handle empty data without exception');
+         } catch (AuraHandledException e) {
+             System.assert(true, 'Exception was thrown as expected for empty data');
+         }
+         Test.stopTest();
+ }
  }
 }
