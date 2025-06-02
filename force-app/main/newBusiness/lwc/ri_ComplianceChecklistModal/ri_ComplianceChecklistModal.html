@@ -20,6 +20,10 @@
             </header>
 
             <div class="slds-modal__content slds-p-around_medium modal-content">
+                <template if:true={isLoading}>
+                    <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+                </template>
+
                 <!-- Billing Details Section -->
                 <h3 class="section-title">Billing Details:</h3>
                 <div class="slds-grid slds-wrap slds-gutters">
@@ -188,25 +192,45 @@
                     </div>
                 </div>
                 <div class="section-gap"></div>
-                <!-- Compliance Details Section -->
-                <template if:true={questions.length}>
-                    <h3 class="section-title">Compliance Details:</h3>
-                    <div class="compliance-questions">
-                        <template for:each={questionAnswersList} for:item="qa">
-                            <div class="question-row" key={qa.question}>
-                                <label class="question-label">{qa.question}</label>
-                                <lightning-combobox
-                                    name={qa.question}
-                                    value={qa.value}
-                                    options={yesNoOptions}
-                                    onchange={handleAnswerChange}
-                                    required
-                                    class="question-combobox"
-                                ></lightning-combobox>
-                            </div>
-                        </template>
-                    </div>
-                </template>
+
+                <!-- Compliance Questions Section -->
+                <h3 class="section-title">Compliance Details:</h3>
+                <div class="slds-grid slds-wrap">
+                    <template for:each={questionAnswersList} for:item="item">
+                        <div key={item.question} class="slds-col slds-size_1-of-1 slds-p-bottom_medium">
+                            <lightning-combobox
+                                name={item.question}
+                                label={item.question}
+                                value={item.value}
+                                options={yesNoOptions}
+                                onchange={handleAnswerChange}
+                                required
+                            ></lightning-combobox>
+                            
+                            <!-- File Upload Section -->
+                            <template if:true={item.showUpload}>
+                                <div class="slds-m-top_small slds-p-left_medium">
+                                    <lightning-input
+                                        type="file"
+                                        label="Upload Required Document"
+                                        accept={item.fileAccept}
+                                        multiple
+                                        onchange={handleFileChange}
+                                        data-id={item.question}
+                                    ></lightning-input>
+                                    <template if:true={item.fileName}>
+                                        <div class="slds-m-top_x-small slds-p-left_small">
+                                            <p class="slds-text-color_success">
+                                                <lightning-icon icon-name="utility:check" size="xx-small" class="slds-m-right_x-small"></lightning-icon>
+                                                {item.fileName}
+                                            </p>
+                                        </div>
+                                    </template>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+                </div>
             </div>
 
             <footer class="slds-modal__footer">

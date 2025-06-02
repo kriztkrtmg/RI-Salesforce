@@ -7,6 +7,9 @@ import POST_BIND_INSPECTION_REQUIRED_FIELD from '@salesforce/schema/VRNA__Policy
 import PAY_MODE_FIELD from '@salesforce/schema/VRNA__Policy__c.Pay_Mode__c';
 import POLICY_TERM_FIELD from '@salesforce/schema/VRNA__Policy__c.Policy_Term__c';
 import PAYMENT_METHOD_FIELD from '@salesforce/schema/VRNA__Policy__c.Payment_Type__c';
+import prepareUploadRequest from '@salesforce/apex/RI_DocumentUploadController.prepareUploadRequest';
+import getSynergyToken from '@salesforce/apex/RI_DocumentUploadController.getSynergyToken';
+import getUploadUrl from '@salesforce/apex/RI_DocumentUploadController.getUploadUrl';
 
 const QUESTION_SETS = {
     'Personal Auto Insurance': [
@@ -86,6 +89,12 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
     @track questionAnswers = {};
     @track questions = [];
     @track isLoading = false;
+    @track fileData;
+    @track fileName = '';
+    @track fileExtension;
+    @track isFileUploadedDisabled = true;
+    @track hasUploadedDocuments = false;
+    @track showUploadSection = false;
 
     // Billing fields
     @track billingType = '';
@@ -136,6 +145,8 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
         return this.questions.map((q) => ({
             question: q,
             value: this.questionAnswers[q] || '',
+            showUpload: this.showUploadSection[q] || false,
+            fileName: this.fileName[q] || ''
         }));
     }
 
@@ -153,9 +164,255 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
         ];
     }
 
+    validateFields() {
+        let isValid = true;
+        this.resetFieldErrors();
+
+        //Validate Billing Type
+        if (!this.billingType) {
+            this.showErrorMessage('billingType', 'Billing Type is required');
+            isValid = false;
+        }
+
+        //Validate Billing Frequency
+        if (!this.billingFrequency) {
+            this.showErrorMessage('billingFrequency', 'Billing Frequency is required');
+            isValid = false;
+        }
+
+        //Validate Billing Company
+        if (!this.billingCompany) {
+            this.showErrorMessage('billingCompany', 'Billing Company is required');
+            isValid = false;
+        }
+        
+        //Validate Issuing Carrier
+        if (!this.issuingCarrier) {
+            this.showErrorMessage('issuingCarrier', 'Issuing Carrier is required');
+            isValid = false;
+        }
+        
+        //Validate Post Bind Inspection Required
+        if (!this.postBindInspectionRequired) {
+            this.showErrorMessage('postBindInspectionRequired', 'Post Bind Inspection Required is required');
+            isValid = false;
+        }
+        
+        //Validate Payment Method
+        if (!this.paymentMethod) {
+            this.showErrorMessage('paymentMethod', 'Payment Method is required');
+            isValid = false;
+        }
+        
+        //Validate Pay Mode
+        if (!this.payMode) {
+            this.showErrorMessage('payMode', 'Pay Mode is required');
+            isValid = false;
+        }
+        
+        //Validate Policy Term
+        if (!this.policyTerm) {
+            this.showErrorMessage('policyTerm', 'Policy Term is required');
+            isValid = false;
+        }
+        
+        //Validate Initial Premium Amount
+        if (!this.initialPremiumAmount) {
+            this.showErrorMessage('initialPremiumAmount', 'Initial Premium Amount is required');
+            isValid = false;
+        }
+        
+        //Validate Agency Code
+        if (!this.agencyCode) {
+            this.showErrorMessage('agencyCode', 'Agency Code is required');
+            isValid = false;
+        }
+
+        //Validate Initial Amount Collected
+        if (!this.initialAmountCollected) {
+            this.showErrorMessage('initialAmountCollected', 'Initial Amount Collected is required');
+            isValid = false;
+        }
+        
+        return isValid;
+    }
+
+    showErrorMessage(fieldName, message) {
+        const inputField = this.template.querySelector(
+            `[data-id="${fieldName}"]`
+        );
+        if (inputField) {
+            inputField.setCustomValidity(message);
+            inputField.reportValidity();
+        }
+    }
+
+    resetFieldErrors() {
+        // Reset lightning-input fields
+        const fields = this.template.querySelectorAll('lightning-input');
+        fields.forEach((field) => {
+            field.setCustomValidity('');
+            field.reportValidity();
+        });
+
+        // Reset lightning-combobox fields
+        const comboboxes = this.template.querySelectorAll('lightning-combobox');
+        comboboxes.forEach((combobox) => {
+            combobox.setCustomValidity('');
+            combobox.reportValidity();
+        });
+
+        // Reset lightning-record-picker fields
+        const recordPickers = this.template.querySelectorAll('lightning-record-picker');
+        recordPickers.forEach((recordPicker) => {
+            recordPicker.setCustomValidity('');
+            recordPicker.reportValidity();
+        });
+    }
+
     handleAnswerChange(event) {
         const { name, value } = event.target;
         this.questionAnswers = { ...this.questionAnswers, [name]: value };
+        
+        // Show upload section if answer is "No"
+        if (value === 'No') {
+            this.showUploadSection = { ...this.showUploadSection, [name]: true };
+        } else {
+            this.showUploadSection = { ...this.showUploadSection, [name]: false };
+        }
+    }
+
+    handleFileChange(event) {
+        const file = event.target.files[0];
+        if (file) {
+            this.fileName = file.name;
+            this.fileData = file;
+            this.fileExtension = file.name.split('.').pop();
+            this.hasUploadedDocuments = true;
+            this.isFileUploadedDisabled = !this.fileData;
+        }
+    }
+
+    async handleFileUpload(questionName, id, documentType) {
+        if (this.fileData[questionName]) {
+            const file = this.fileData[questionName];
+            this.isLoading = true;
+            try {
+                const uploadFileRequestMeta = await prepareUploadRequest({
+                    fileName: this.fileName[questionName],
+                    fileExtension: this.fileExtension[questionName],
+                    recordId: id,
+                    documentType: documentType,
+                    comments: `Compliance document for: ${questionName}`,
+                    customDocumentTypeName: 'Custom'
+                });
+
+                await this.fileUpload(file, uploadFileRequestMeta);
+            } catch (error) {
+                console.error('Error uploading file:', error);
+                this.showToast('Error', error.body.message, 'error');
+            } finally {
+                this.isLoading = false;
+            }
+        }
+    }
+
+    async fileUpload(file, uploadFileRequestMeta) {
+        if (!file || !uploadFileRequestMeta) {
+            console.error('File or meta data is missing');
+            this.showToast('Error', 'File or meta data is missing', 'error');
+            return;
+        }
+
+        try {
+            const [token, url] = await Promise.all([
+                getSynergyToken(),
+                getUploadUrl()
+            ]);
+
+            const myHeaders = new Headers();
+            myHeaders.append('Authorization', 'Bearer ' + token);
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('uploadFileRequestMeta', uploadFileRequestMeta);
+
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: myHeaders,
+                body: formData,
+                redirect: 'follow'
+            });
+
+            if (!response.ok) {
+                throw new Error(`Upload Failed HTTP status: ${response.status}`);
+            }
+
+            const result = await response.json();
+            if (result && !Object.values(result).includes('Successfully linked file')) {
+                throw new Error(`Upload Failed due to error result: ${result}`);
+            }
+        } catch (error) {
+            console.error('Error during file upload:', error);
+            this.showToast('Error', 'File upload failed: ' + error.message, 'error');
+            throw error;
+        }
+    }
+
+    validateAnswers() {
+        let isValid = true;
+
+        // Check each answer
+        for (const [question, answer] of Object.entries(this.questionAnswers)) {
+            if (answer === 'No') {
+                // If answer is No, check if document is uploaded
+                if (!this.hasUploadedDocuments[question]) {
+                    this.showToast('Error', `Please upload the required document for: ${question}`, 'error');
+                    isValid = false;
+                    break;
+                }
+            }
+        }
+
+        return { isValid };
+    }
+
+    handleSave() {
+        const { isValid, status } = this.validateAnswers();
+        
+        if (!isValid) {
+            return;
+        }
+
+        const saveEvent = new CustomEvent('save', {
+            detail: {
+                billing: {
+                    billingType: this.billingType,
+                    initialPremiumAmount: this.initialPremiumAmount,
+                    billingFrequency: this.billingFrequency,
+                    billedViaBroker: this.billedViaBroker,
+                    billingCompany: this.billingCompany,
+                    agentFee: this.agentFee,
+                    issuingCarrier: this.issuingCarrier,
+                    agencyCode: this.agencyCode,
+                    subProducer: this.subProducer,
+                    postBindInspectionRequired: this.postBindInspectionRequired,
+                    paymentMethod: this.paymentMethod,
+                    payMode: this.payMode,
+                    policyTerm: this.policyTerm,
+                },
+                compliance: this.questionAnswers,
+                status: status
+            },
+        });
+        this.dispatchEvent(saveEvent);
+    }
+
+    handleDoItLater() {
+        this.dispatchEvent(new CustomEvent('doitlater'));
+    }
+
+    handleCancel() {
+        this.dispatchEvent(new CustomEvent('cancel'));
     }
 
     // First, fetch object info to handle default record type
@@ -288,37 +545,5 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
 
     handlePolicyTermChange(event) {
         this.policyTerm = event.detail.value;
-    }
-
-    handleSave() {
-        const saveEvent = new CustomEvent('save', {
-            detail: {
-                billing: {
-                    billingType: this.billingType,
-                    initialPremiumAmount: this.initialPremiumAmount,
-                    billingFrequency: this.billingFrequency,
-                    billedViaBroker: this.billedViaBroker,
-                    billingCompany: this.billingCompany,
-                    agentFee: this.agentFee,
-                    issuingCarrier: this.issuingCarrier,
-                    agencyCode: this.agencyCode,
-                    subProducer: this.subProducer,
-                    postBindInspectionRequired: this.postBindInspectionRequired,
-                    paymentMethod: this.paymentMethod,
-                    payMode: this.payMode,
-                    policyTerm: this.policyTerm,
-                },
-                compliance: this.questionAnswers,
-            },
-        });
-        this.dispatchEvent(saveEvent);
-    }
-
-    handleDoItLater() {
-        this.dispatchEvent(new CustomEvent('doitlater'));
-    }
-
-    handleCancel() {
-        this.dispatchEvent(new CustomEvent('cancel'));
     }
 }
