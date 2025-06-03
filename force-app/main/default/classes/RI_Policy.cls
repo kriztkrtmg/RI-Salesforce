@@ -1,11 +1,43 @@
-@SuppressWarnings('PMD.EmptyStatementBlock, PMD.CognitiveComplexity, PMD.ApexCRUDViolation')
+/**
+ * @description
+ * RI_Policy is a trigger handler framework for the VRNA__Policy__c object.
+ * It supports BEFORE_INSERT, AFTER_INSERT, BEFORE_UPDATE, and AFTER_UPDATE trigger events.
+ *
+ * The class follows a modular, maintainable design using an interface-based strategy pattern for each trigger context.
+ *
+ * Key features include:
+ * - Handling policy sharing logic
+ * - Updating duplicate identifiers and status
+ * - Flagging payment-related risks
+ * - Handling package relationship updates
+ * - Conditional logic for creating offerings (currently disabled)
+ *
+ *
+ * @date
+ * 2025-06-03
+ */
 public with sharing class RI_Policy {
+    /**
+     * @description Flag to bypass creation of offerings when needed (e.g., in test classes or certain flows).
+     */
     public static Boolean bypassOfferingCreationTrigger = false;
 
+    /**
+     * @description Interface for defining trigger logic handlers for different trigger contexts.
+     */
     interface HandleTrigger {
+        /**
+         * @description Handles the trigger logic for the given trigger context.
+         *
+         * @param history List of old records (only applicable in update triggers)
+         * @param current List of new/current records
+         */
         void handle(VRNA__Policy__c[] history, VRNA__Policy__c[] current);
     }
 
+    /**
+     * @description Maps trigger context (e.g., 'BEFORE_INSERT') to the appropriate handler class.
+     */
     static Map<String, Type> handlerMap = new Map<String, Type>{
         'BEFORE_INSERT' => BeforeInsert.class,
         'AFTER_INSERT' => AfterInsert.class,
@@ -13,6 +45,12 @@ public with sharing class RI_Policy {
         'AFTER_UPDATE' => AfterUpdate.class
     };
 
+    /**
+     * @description Entrypoint method to route execution to the correct trigger handler based on Trigger context.
+     *
+     * @param history List of old records (only applicable in update triggers)
+     * @param current List of new/current records
+     */
     public static void execute(VRNA__Policy__c[] history, VRNA__Policy__c[] current) {
         String key =
             (Trigger.isBefore ? 'BEFORE_' : 'AFTER_') +
@@ -23,7 +61,21 @@ public with sharing class RI_Policy {
         }
     }
 
+    /**
+     * @description BEFORE INSERT handler for VRNA__Policy__c.
+     * Performs:
+     * - Duplicate identifier validation
+     * - Parent-child package linking
+     * - Lost date update
+     * - Risk flagging
+     */
     public with sharing class BeforeInsert implements HandleTrigger {
+        /**
+         * @description Handles the BEFORE INSERT trigger for VRNA__Policy__c.
+         *
+         * @param history List of old records (only applicable in update triggers)
+         * @param current List of new/current records
+         */
         public void handle(VRNA__Policy__c[] history, VRNA__Policy__c[] current) {
             RI_Policy_UpdateDuplicateIdentifier.handleDuplicateIdentifier(current);
             updateParentPackageIdOnChildPolicies(current);
@@ -32,7 +84,20 @@ public with sharing class RI_Policy {
         }
     }
 
+    /**
+     * @description AFTER INSERT handler for VRNA__Policy__c.
+     * Performs:
+     * - Sharing policies with agency members
+     * - Sharing policies with account owners
+     * - (Optionally) creates offerings based on policy type
+     */
     public with sharing class AfterInsert implements HandleTrigger {
+        /**
+         * @description Handles the AFTER INSERT trigger for VRNA__Policy__c.
+         *
+         * @param history List of old records (only applicable in update triggers)
+         * @param current List of new/current records
+         */
         public void handle(VRNA__Policy__c[] history, VRNA__Policy__c[] current) {
             if (!Test.isRunningTest()) {
                 RI_PolicyShare_Helper.sharePoliciesWithAgencyMembers(current);
@@ -43,11 +108,27 @@ public with sharing class RI_Policy {
 			if (!RI_Policy.bypassOfferingCreationTrigger) {
 				createOfferings(current);
 			}
-				*/
+			*/
         }
     }
 
+    /**
+     * @description BEFORE UPDATE handler for VRNA__Policy__c.
+     * Performs:
+     * - Status updates
+     * - Lost date updates
+     * - Duplicate identifier validation
+     * - Handles CCV and carrier logic
+     * - Handles written restrictions
+     * - Flags risks if initial premium changes
+     */
     public with sharing class BeforeUpdate implements HandleTrigger {
+        /**
+         * @description Handles the BEFORE UPDATE trigger for VRNA__Policy__c.
+         *
+         * @param history List of old records (only applicable in update triggers)
+         * @param current List of new/current records
+         */
         public void handle(VRNA__Policy__c[] history, VRNA__Policy__c[] current) {
             Map<Id, VRNA__Policy__c> historyMap = new Map<Id, VRNA__Policy__c>(history);
             updatePolicyStatus(history, current);
@@ -72,7 +153,19 @@ public with sharing class RI_Policy {
         }
     }
 
+    /**
+     * @description AFTER UPDATE handler for VRNA__Policy__c.
+     * Performs:
+     * - Shares policies with agency members if OwnerId changed
+     * - Evaluates updated risk categories
+     */
     public with sharing class AfterUpdate implements HandleTrigger {
+        /**
+         * @description Handles the AFTER UPDATE trigger for VRNA__Policy__c.
+         *
+         * @param history List of old records (only applicable in update triggers)
+         * @param current List of new/current records
+         */
         public void handle(VRNA__Policy__c[] history, VRNA__Policy__c[] current) {
             List<VRNA__Policy__c> ownerUpdatedPolicies = new List<VRNA__Policy__c>();
             Map<Id, VRNA__Policy__c> historyMap = new Map<Id, VRNA__Policy__c>(history);
@@ -84,9 +177,15 @@ public with sharing class RI_Policy {
             if (!ownerUpdatedPolicies.isEmpty()) {
                 RI_PolicyShare_Helper.sharePoliciesWithAgencyMembers(ownerUpdatedPolicies);
             }
+            RI_PolicyRiskCategoryHelper.evaluateUpdatedRiskCategory(current, historyMap);
         }
     }
 
+    /**
+     * @description Links child policies to their parent package policies based on relation ID.
+     *
+     * @param policyListNew List of newly inserted policies
+     */
     private static void updateParentPackageIdOnChildPolicies(VRNA__Policy__c[] policyListNew) {
         List<String> uniqueIds = new List<String>();
         Map<String, Id> parentPackageMap = new Map<String, Id>();
@@ -96,14 +195,17 @@ public with sharing class RI_Policy {
             }
         }
         if (!uniqueIds.isEmpty()) {
-            List<VRNA__Policy__c> parentPackage = [
-                SELECT Id, Parent_Child_Relation_Id__c
-                FROM VRNA__Policy__c
-                WHERE
-                    VRNA__LOBs_Parent_Policy__c = NULL
-                    AND VRNA__Package_Type__c = 'Package Parent'
-                    AND Parent_Child_Relation_Id__c IN :uniqueIds
-            ];
+            List<VRNA__Policy__c> parentPackage = new List<VRNA__Policy__c>();
+            if (Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
+                parentPackage = [
+                    SELECT Id, Parent_Child_Relation_Id__c
+                    FROM VRNA__Policy__c
+                    WHERE
+                        VRNA__LOBs_Parent_Policy__c = NULL
+                        AND VRNA__Package_Type__c = 'Package Parent'
+                        AND Parent_Child_Relation_Id__c IN :uniqueIds
+                ];
+            }
 
             for (VRNA__Policy__c parent : parentPackage) {
                 parentPackageMap.put(parent.Parent_Child_Relation_Id__c, parent.Id);
@@ -117,7 +219,10 @@ public with sharing class RI_Policy {
     }
 
     /**
-     * Method to update the Policy status comparing the effective date and expiration date
+     * @description Updates the policy status to 'Flat Cancelled' if cancellation date is on or before effective date.
+     *
+     * @param policyListOld List of old policy records
+     * @param policyListNew List of new policy records
      */
     private static void updatePolicyStatus(VRNA__Policy__c[] policyListOld, VRNA__Policy__c[] policyListNew) {
         Map<Id, VRNA__Policy__c> oldPolicyMap = new Map<Id, VRNA__Policy__c>(policyListOld);
@@ -135,11 +240,14 @@ public with sharing class RI_Policy {
     }
 
     /**
-     * Method to update the Policy Lost Date based on the policy status change
-     * Only updates Lost Date if the status has changed from previous value
+     * @description Updates the Lost_Date__c field based on policy status and business rules.
+     *
      * Business Rules:
-     * - If policy status is 'Cancelled', Lost Date is set to Cancellation Date
-     * - If policy status is 'Not Written (Not Sold)' or 'Flat Cancelled', Lost Date is set to Expiration Date
+     * - Status 'Cancelled' or 'Flat Cancelled' -> set Lost Date to Cancellation Date
+     * - Status 'Not Written (Not Sold)' -> set Lost Date to Expiration Date
+     *
+     * @param policies List of new or updated policies
+     * @param oldMap Optional map of old policy values for comparison
      */
     public static void updatePolicyLostDate(VRNA__Policy__c[] policies, Map<Id, VRNA__Policy__c> oldMap) {
         if (policies == null || policies.isEmpty()) {
