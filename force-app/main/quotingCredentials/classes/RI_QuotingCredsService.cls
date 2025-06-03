@@ -102,7 +102,6 @@ public with sharing class RI_QuotingCredsService {
 				carrierCodes;
 		
 		params.setUrlOrNamedCredential(fullUrl);
-		Logger.debug('@@Full URL: ' + fullUrl);
 		params.setHeaderMap(
 			new Map<String, Object>{
 				'Content-Type' => 'application/json',

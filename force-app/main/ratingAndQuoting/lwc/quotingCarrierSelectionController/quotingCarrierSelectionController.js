@@ -177,14 +177,9 @@ export default class QuotingCarrierSelectionController extends LightningElement 
     loadCarrierData() {
         this.isLoading = true;
         this.loadingMessage = 'Loading carriers...';
-        // Get all the credentials for carriers from enigma service of logged in user
-        console.log('@@this.policyType: ' + this.policyType);
-        console.log('@@this.quotingState: ' + this.quotingState);
-        console.log('@@About to call getCarriersForQuoting...');
-        console.log('@@providerData length: ' + this.providerData.length);
-        getCarriersForQuoting(this.policyType, this.quotingState)
+        // Get all the credentials for carriers from enigma service of logged in user        
+        getCarriersForQuoting({ lobType: this.policyType, stateCode: this.quotingState })
             .then((result) => {
-                console.log('@@result: ' + JSON.stringify(result));
                 if (result) {
                     let setLoginMap = new Map();
                     result.forEach((logindata) => {
@@ -212,8 +207,6 @@ export default class QuotingCarrierSelectionController extends LightningElement 
                 }
             })
             .catch((error) => {
-                console.log('@@error: ' + JSON.stringify(error));
-                console.log('@@error?.body?.message: ' + error?.body?.message);
                 this.dispatchEvent(
                     new ShowToastEvent({
                         title: 'Error',
