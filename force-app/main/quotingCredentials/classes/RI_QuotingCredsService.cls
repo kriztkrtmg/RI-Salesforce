@@ -1,3 +1,10 @@
+/**
+ * @description       : 
+ * @author            : ChangeMeIn@UserSettingsUnder.SFDoc
+ * @group             : 
+ * @last modified on  : 06-03-2025
+ * @last modified by  : ChangeMeIn@UserSettingsUnder.SFDoc
+**/
 public with sharing class RI_QuotingCredsService {
 	public static final String QUOTING_CREDS_ENDPOINT = '/enigma/api/v1/credentials';
 	public static final String QUOTING_CREDS_UID = '/uid/';
@@ -91,6 +98,7 @@ public with sharing class RI_QuotingCredsService {
 				'=' +
 				carrierCode
 		);
+		Logger.debug('@@url: ' + carrierCode);
 		params.setHeaderMap(
 			new Map<String, Object>{
 				'Content-Type' => 'application/json',
@@ -106,10 +114,12 @@ public with sharing class RI_QuotingCredsService {
 			response,
 			List<RI_QuotingCredsResponse.QuotingCredential>.class
 		);
+		Logger.debug('@@response: ' + JSON.serialize(response));
 		System.debug('response string - ' + response);
 		System.debug(creds);
 		responseWrapper.quotingCredentials = creds;
 		System.debug(responseWrapper);
+		Logger.saveLog();
 		return responseWrapper;
 	}
 

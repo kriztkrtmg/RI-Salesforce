@@ -190,15 +190,22 @@ public without sharing class RI_QuotingCredsController {
         try{
             List<RI_LOBCarrier>  availableCarriers = RI_ProviderSelector.getEligibleCarriersForQuoting(lobType, stateCode);
             availableCarriers.sort();
-            
-            //Tridev's TODO
-            RI_QuotingCredsResponse allTheResponseForUserId = RI_QuotingCredsService.getAllQuotingCredForUserGETCall(UserInfo.getUserId());
+            Logger.debug('@@availableCarriers: ' + JSON.serialize(availableCarriers));
+
+            String userId = UserInfo.getUserId();
+            List<String> carrierCodes = new List<String>();
+            for (RI_LOBCarrier lobCarrier : availableCarriers) {
+                carrierCodes.add(lobCarrier.carrierCode);                
+            }
+            String carrierCodesString = String.join(carrierCodes, ',');            
+            RI_QuotingCredsResponse userCredentials = RI_QuotingCredsService.makeGetSpecificCredsGETCall(userId, carrierCodesString);
+            Logger.debug('@@userCredentials: ' + JSON.serialize(userCredentials));
             
             //Metadata that holds the carrier code and label for sub code.
             Map<String, Carrier_Credential_Management__mdt> carrierCredMetadata = Carrier_Credential_Management__mdt.getAll();
             
             Set<String> createdCarrierCodes = new Set<String>();
-            for(RI_QuotingCredsResponse.QuotingCredential quotingCredential : allTheResponseForUserId.quotingCredentials){
+            for(RI_QuotingCredsResponse.QuotingCredential quotingCredential : userCredentials.quotingCredentials){
                 createdCarrierCodes.add(quotingCredential.carrierCode);
             }
             
@@ -214,14 +221,16 @@ public without sharing class RI_QuotingCredsController {
                     }
                     carriersWrapper.add(wrapper);
             }
+            Logger.debug('@@carriersWrapper: ' + JSON.serialize(carriersWrapper));
+            return carriersWrapper;     
         }
-        catch(Exception ex){
+        catch(Exception ex){            
             Logger.error(ex.getMessage(), ex);
             Logger.saveLog();
-            throw new AuraHandledException(ex.getMessage());
-        }
-        return carriersWrapper;
-            
+            throw new AuraHandledException('Error getting carriers for quoting: ');
+        }      
+        finally{
+            Logger.saveLog();
         }
     }
 

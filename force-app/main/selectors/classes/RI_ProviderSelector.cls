@@ -40,21 +40,33 @@ public with sharing class RI_ProviderSelector {
 
     /**
      * @description
-     *   Returns eligible carriers for quoting based on the provided LOB (Line of Business) type and state code.
-     *   Filters carriers by integration type (EZLYNX/DIRECT).
+     *   Returns only the carriers eligible for quoting for the specified LOB (Line of Business) and state.
+     *   Only carriers with integration types that support credential management (EZLYNX/DIRECT) are included.
      * @param lobType The line of business type (e.g., 'PersonalAuto', 'Homeowners').
      * @param stateCode The state code (e.g., 'CA', 'TX').
-     * @return List<RI_LOBCarrier> - Carriers eligible for quoting for the given LOB and state.
+     * @return List<RI_LOBCarrier> - Carriers eligible for quoting and credential management for the given LOB and state.
      */
     public static List<RI_LOBCarrier> getEligibleCarriersForQuoting(String lobType, String stateCode){
-        List<RI_LOBCarrier> selectedCarriers = RI_RNQ_Service.getLOBCarriers(lobType, stateCode);
-        List<RI_CarrierWrapper> wrapperCarriers = RI_LOBCarrier.convertToCarrierWrapper(selectedCarriers);
-        List<RI_CarrierWrapper> filteredCarriers = new List<RI_CarrierWrapper>();
-        for(RI_CarrierWrapper carrier : wrapperCarriers){
-            if(ENABLE_MANAGE_CREDENTIAL_FOR_INTEGRATION_TYPES.contains(carrier.integrationType)){
-                filteredCarriers.add(carrier);
+        try{
+        List<RI_LOBCarrier> selectedCarriers = RI_RNQ_Service.getLOBCarriers(lobType, stateCode); 
+        Logger.debug('@@selectedCarriers: ' + JSON.serialize(selectedCarriers));
+        List<RI_LOBCarrier> filteredCarriers = new List<RI_LOBCarrier>();
+        for(RI_LOBCarrier carrier : selectedCarriers){
+            for(RI_LOBJurisdiction jurisdiction : carrier.jurisdictions){
+                if(ENABLE_MANAGE_CREDENTIAL_FOR_INTEGRATION_TYPES.contains(jurisdiction.integrationType)){
+                    filteredCarriers.add(carrier);
+                }
             }
         }
+        Logger.debug('@@filteredCarriers: ' + JSON.serialize(filteredCarriers));
         return filteredCarriers;
+        }
+        catch(Exception ex){
+            Logger.error(ex.getMessage(), ex);
+            throw new AuraHandledException('Error getting eligible carriers for quoting: ' + ex.getMessage());
+        }
+        finally{
+            Logger.saveLog();
+        }
     }
 }
