@@ -70,12 +70,14 @@ public with sharing class RI_PolicyRiskCategoryHelper {
         ) {
             for (VRNA__Policy__c newPolicy : newPolicies) {
                 VRNA__Policy__c oldPolicy = oldPoliciesMap.get(newPolicy.Id);
-                if (
-                    haveRiskFlagsChanged(newPolicy, oldPolicy) &&
-                    newPolicy.Risk_Category__c != evaluateHighestRiskCategory(newPolicy)
-                ) {
-                    newPolicy.Risk_Category__c = evaluateHighestRiskCategory(newPolicy);
-                    riskFlagsUpdatedPolicies.add(newPolicy);
+                String evaluatedCategory = evaluateHighestRiskCategory(newPolicy);
+                if (haveRiskFlagsChanged(newPolicy, oldPolicy) && newPolicy.Risk_Category__c != evaluatedCategory) {
+                    // Create a shallow clone with just the ID and field to update
+                    VRNA__Policy__c policyToUpdate = new VRNA__Policy__c(
+                        Id = newPolicy.Id,
+                        Risk_Category__c = evaluatedCategory
+                    );
+                    riskFlagsUpdatedPolicies.add(policyToUpdate);
                 }
             }
 
@@ -115,7 +117,7 @@ public with sharing class RI_PolicyRiskCategoryHelper {
      * @return The highest risk category found (based on precedence).
      */
     private static String evaluateHighestRiskCategory(VRNA__Policy__c policy) {
-        Integer bestPrecedence = 4;
+        Integer bestPrecedence = 5;
         String bestCategory;
 
         for (String flag : extractAllRiskFlags(policy)) {
