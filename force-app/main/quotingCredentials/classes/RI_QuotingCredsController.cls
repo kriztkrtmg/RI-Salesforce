@@ -19,14 +19,14 @@ public with sharing class RI_QuotingCredsController {
             if (String.isBlank(credsRequest)) {
                 return null;
             }
+            
+            if (!Schema.sObjectType.Product2.fields.ProductCode.isAccessible()) {
+                throw new AuraHandledException('You do not have permission to access the ProductCode field.');
+            }
 
             // Grab the current User for UserId and to query out user details
             String userId = UserInfo.getUserId();
-            User agentUser = RI_UserHelper.getUserById(userId);
-            String providerId,
-                username,
-                password,
-                agentProducerCode;
+            User agentUser = RI_UserHelper.getUserById(userId);        
             
             Set<String> productCodes = new Set<String>{
               	'HOME',
@@ -34,19 +34,11 @@ public with sharing class RI_QuotingCredsController {
             };
 
             Map<String, String> credentialMappings = (Map<String, String>) JSON.deserialize(credsRequest, Map<String, String>.class);
-            if (credentialMappings.containsKey('providerId')) {
-                providerId = credentialMappings.get('providerId');
-            }
-            if (credentialMappings.containsKey('username')) {
-                username = credentialMappings.get('username');
-            }
-            if (credentialMappings.containsKey('password')) {
-                password = credentialMappings.get('password');
-            }
-            if (credentialMappings.containsKey('agentProducerCode')) {
-                agentProducerCode = credentialMappings.get('agentProducerCode');
-            }
-            
+            String providerId = credentialMappings.get('providerId');
+            String username = credentialMappings.get('username');
+            String password = credentialMappings.get('password');
+            String agentProducerCode = credentialMappings.get('agentProducerCode');
+
             List<Product2> productList = [SELECT ProductCode FROM Product2 WHERE ProductCode IN: productCodes];
             
             for(Product2 product : productList){
@@ -60,7 +52,6 @@ public with sharing class RI_QuotingCredsController {
                 quotingCredential.agentProducerCode = agentProducerCode;
                 quotingCredential.password = RI_QuotingCredsHelper.encryptAndEncodePassword(password);
                 request.agentCredentialDetailList.add(quotingCredential);
-    
                 response = RI_QuotingCredsService.makeQuoteCredsPOSTCall(request);
                 responseList.add(response);
             }
@@ -88,25 +79,13 @@ public with sharing class RI_QuotingCredsController {
             // Create the request and make the callout
             String userId = UserInfo.getUserId();
             User agentUser = RI_UserHelper.getUserById(userId);
-            String providerId,
-                username,
-                password,
-                agentProducerCode;
 
             Map<String, String> credentialMappings = (Map<String, String>) JSON.deserialize(editRequest, Map<String, String>.class);
             
-            if (credentialMappings.containsKey('providerId')) {
-                providerId = credentialMappings.get('providerId');
-            }
-            if (credentialMappings.containsKey('username')) {
-                username = credentialMappings.get('username');
-            }
-            if (credentialMappings.containsKey('password')) {
-                password = credentialMappings.get('password');
-            }
-            if (credentialMappings.containsKey('agentProducerCode')) {
-                agentProducerCode = credentialMappings.get('agentProducerCode');
-            }
+            String providerId = credentialMappings.get('providerId');
+            String username = credentialMappings.get('username');
+            String password = credentialMappings.get('password');
+            String agentProducerCode = credentialMappings.get('agentProducerCode');
             
             
             List<RI_QuotingCredsResponse.QuotingCredential> quotingCredentialsBeingUpdated = getAllQuotingCredBasedOnUserIdAndCarrierCode(userId,providerId);
@@ -130,8 +109,7 @@ public with sharing class RI_QuotingCredsController {
                 responseList.add(response);
             }
         } catch (Exception ex) {
-            System.debug('the exception is : ' + ex.getMessage());
-            Logger.error(ex.getMessage(), ex);
+            Logger.error('Error in editQuotingCredential: ' + ex.getMessage(), ex);
             Logger.saveLog();
             throw new AuraHandledException(ex.getMessage());
         }
@@ -186,51 +164,31 @@ public with sharing class RI_QuotingCredsController {
      */
     @AuraEnabled
     public static List<CarrierCredentialsWrapper> getCarriersForQuoting(String lobType, String stateCode){
-        
+
         List<CarrierCredentialsWrapper> carriersWrapper = new List<CarrierCredentialsWrapper>();
         try{
-            
             String lobCode = RI_RNQ_Config.POLICY_TYPE_LOB_MAPPING.get(lobType);
             if (String.isBlank(lobCode)) {
-                System.debug('@@Unsupported policy type: ' + lobType);
                 throw new AuraHandledException('Unsupported policy type: ' + lobType);
             }
+                
+            List<RI_LOBCarrier> availableCarriers = getEligibleCarriersForQuoting(lobCode, stateCode);            
+            Set<String> userCarrierCodes = getUserCredentialedCarrierCodesByLob(availableCarriers, lobCode);            
             
-            List<RI_LOBCarrier> availableCarriers = RI_ProviderSelector.getEligibleCarriersForQuoting(lobCode, stateCode);
-            availableCarriers.sort();
-            
-            String userId = UserInfo.getUserId();
-            List<String> carrierCodes = new List<String>();
-            for (RI_LOBCarrier lobCarrier : availableCarriers) {
-                carrierCodes.add(lobCarrier.carrierCode);                
-            }
-            String carrierCodesString = String.join(carrierCodes, ',');
-            
-            RI_QuotingCredsResponse userCredentials = RI_QuotingCredsService.makeGetSpecificCredsGETCall(userId, carrierCodesString, lobCode);            
-            
-            //Metadata that holds the carrier code and label for sub code.
             Map<String, Carrier_Credential_Management__mdt> carrierCredMetadata = Carrier_Credential_Management__mdt.getAll();
             
-            Set<String> createdCarrierCodes = new Set<String>();
-            if (userCredentials != null && userCredentials.quotingCredentials != null) {
-                for(RI_QuotingCredsResponse.QuotingCredential quotingCredential : userCredentials.quotingCredentials){
-                    createdCarrierCodes.add(quotingCredential.carrierCode);
-                }
-            }
-            
             for(RI_LOBCarrier lobCarrier : availableCarriers){
-                    CarrierCredentialsWrapper wrapper = new CarrierCredentialsWrapper();
-                    wrapper.id = lobCarrier.carrierCode;
-                    wrapper.imageurl = lobCarrier.carrierLogo;
-                    wrapper.carriername = lobCarrier.carrierName;
-                    wrapper.carriercode = lobCarrier.carrierCode;
-                    wrapper.setlogin = createdCarrierCodes.contains(lobCarrier.carrierCode) ? false : true;
+                    CarrierCredentialsWrapper credWrapper = new CarrierCredentialsWrapper();
+                    credWrapper.id = lobCarrier.carrierCode;
+                    credWrapper.imageurl = lobCarrier.carrierLogo;
+                    credWrapper.carriername = lobCarrier.carrierName;
+                    credWrapper.carriercode = lobCarrier.carrierCode;
+                    credWrapper.setlogin = userCarrierCodes.contains(lobCarrier.carrierCode) ? false : true;
                     if(carrierCredMetadata != null && carrierCredMetadata.containsKey(lobCarrier.carrierCode)){
-                        wrapper.subCodeLabel = 'Enter ' + carrierCredMetadata.get(lobCarrier.carrierCode).SubCode_Label__c;
+                        credWrapper.subCodeLabel = 'Enter ' + carrierCredMetadata.get(lobCarrier.carrierCode).SubCode_Label__c;
                     }
-                    carriersWrapper.add(wrapper);
+                    carriersWrapper.add(credWrapper);
             }
-            Logger.debug('@@carriersWrapper: ' + JSON.serialize(carriersWrapper));
             return carriersWrapper;     
         }
         catch(Exception ex){            
@@ -241,6 +199,41 @@ public with sharing class RI_QuotingCredsController {
         finally{
             Logger.saveLog();
         }
+    }
+
+    /**
+     * @description Returns the eligible carriers for quoting for the given LOB code and state code, sorted by default order.
+     * @param lobCode The line of business code (e.g., 'HOME', 'AUTO').
+     * @param stateCode The state code (e.g., 'CA', 'TX').
+     * @return List of RI_LOBCarrier objects eligible for quoting.
+     */
+    private static List<RI_LOBCarrier> getEligibleCarriersForQuoting(String lobCode, String stateCode){
+        List<RI_LOBCarrier> availableCarriers = RI_ProviderSelector.getEligibleCarriersForQuoting(lobCode, stateCode);
+        availableCarriers.sort();
+        return availableCarriers;
+    }
+
+    /**
+     * @description Returns the set of carrier codes for which the user already has quoting credentials, for the given carriers and LOB code.
+     * @param availableCarriers The list of carriers to check.
+     * @param lobCode The line of business code (e.g., 'HOME', 'AUTO').
+     * @return Set of carrier codes (String) for which credentials exist for the user.
+     */
+    private static Set<String> getUserCredentialedCarrierCodesByLob(List<RI_LOBCarrier> availableCarriers, String lobCode) {
+        String userId = UserInfo.getUserId();
+        List<String> carrierCodes = new List<String>();
+        for (RI_LOBCarrier lobCarrier : availableCarriers) {
+            carrierCodes.add(lobCarrier.carrierCode);                
+        }
+        String carrierCodesString = String.join(carrierCodes, ',');
+        RI_QuotingCredsResponse userCredentials = RI_QuotingCredsService.makeGetSpecificCredsGETCall(userId, carrierCodesString, lobCode);   
+        Set<String> userCredentialedCarrierCodes = new Set<String>();
+        if (userCredentials != null && userCredentials.quotingCredentials != null) {
+            for(RI_QuotingCredsResponse.QuotingCredential creds : userCredentials.quotingCredentials){
+                userCredentialedCarrierCodes.add(creds.carrierCode);
+            }
+        }
+        return userCredentialedCarrierCodes;
     }
 
     /**
@@ -335,9 +328,21 @@ public with sharing class RI_QuotingCredsController {
      * @description Wrapper class for quoting credential details.
      */
     public class QuotingCredentialWrapper {
+        /**
+         * @description The unique identifier for the quoting credential.
+         */
         @AuraEnabled public String id { get; set; }
+        /**
+         * @description The line of business (LOB) associated with the credential.
+         */
         @AuraEnabled public String lob { get; set; }
+        /**
+         * @description The name of the carrier associated with the credential.
+         */
         @AuraEnabled public String carrierName { get; set; }
+        /**
+         * @description The external identifier for the credential (if any).
+         */
         @AuraEnabled public String externalId { get; set; }
     }
     
@@ -345,11 +350,29 @@ public with sharing class RI_QuotingCredsController {
      * @description Wrapper class for carrier credential details.
      */
     public class CarrierCredentialsWrapper {
+        /**
+         * @description The unique identifier for the carrier credential.
+         */
         @AuraEnabled public String id {get; set;}
+        /**
+         * @description The URL of the carrier's logo image.
+         */
         @AuraEnabled public String imageurl {get; set;}
+        /**
+         * @description The name of the carrier.
+         */
         @AuraEnabled public String carriername {get; set;}
+        /**
+         * @description Indicates whether login credentials need to be set for the carrier.
+         */
         @AuraEnabled public Boolean setlogin {get; set;}
+        /**
+         * @description The code identifying the carrier.
+         */
         @AuraEnabled public String carriercode {get; set;}
+        /**
+         * @description The label for the sub code required for the carrier (if any).
+         */
         @AuraEnabled public String subCodeLabel {get; set;}
     }
 }
