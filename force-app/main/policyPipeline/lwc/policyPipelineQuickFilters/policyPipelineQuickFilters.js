@@ -67,9 +67,8 @@ export default class PolicyPipelineQuickFilters extends LightningElement {
     get filterButtons() {
         return this.filters.map(filter => ({
             ...filter,
-            style: this._selectedFilters.includes(filter.value) 
-                ? `background-color: ${filter.color}; color: white;` 
-                : ''
+            class: `filter-button ${this._selectedFilters.includes(filter.value) ? 'selected' : ''}`,
+            style: `--filter-color: ${filter.color};`
         }));
     }
 

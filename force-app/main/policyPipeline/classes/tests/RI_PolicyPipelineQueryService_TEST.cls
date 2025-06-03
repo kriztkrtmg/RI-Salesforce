@@ -14,50 +14,95 @@ private class RI_PolicyPipelineQueryService_TEST {
     private class ParamsBuilder {
         private RI_PolicyPipelineExtractorDto params;
         
+        /**
+         * @description Constructor for ParamsBuilder
+         */
         public ParamsBuilder() {
             params = new RI_PolicyPipelineExtractorDto();
             params.limitSize = 10;
             params.offsetSize = 0;
         }
         
+        /**
+         * @description Setter for tag filter
+         * @param tags Array of tags
+         * @return ParamsBuilder
+         */
         public ParamsBuilder withTagFilter(String[] tags) {
             params.tagFilter = tags;
             return this;
         }
         
+        /**
+         * @description Setter for LOB filter
+         * @param lobs Array of LOBs
+         * @return ParamsBuilder
+         */
         public ParamsBuilder withLobFilter(String[] lobs) {
             params.lobFilter = lobs;
             return this;
         }
         
+        /**
+         * @description Setter for status filter
+         * @param statuses Array of statuses
+         * @return ParamsBuilder
+         */
         public ParamsBuilder withStatusFilter(String[] statuses) {
             params.statusFilter = statuses;
             return this;
         }
         
+        /**
+         * @description Setter for search term
+         * @param term Search term
+         * @return ParamsBuilder
+         */
         public ParamsBuilder withSearchTerm(String term) {
             params.searchTerm = term;
             return this;
         }
         
+        /**
+         * @description Setter for effective date filters
+         * @param fromDate From date
+         * @param toDate To date
+         * @return ParamsBuilder
+         */
         public ParamsBuilder withEffectiveDateFilters(Date fromDate, Date toDate) {
             params.effectiveDateFromFilter = fromDate != null ? String.valueOf(fromDate) : null;
             params.effectiveDateToFilter = toDate != null ? String.valueOf(toDate) : null;
             return this;
         }
         
+        /**
+         * @description Setter for expiration date filters
+         * @param fromDate From date
+         * @param toDate To date
+         * @return ParamsBuilder
+         */
         public ParamsBuilder withExpirationDateFilters(Date fromDate, Date toDate) {
             params.expirationDateFromFilter = fromDate != null ? String.valueOf(fromDate) : null;
             params.expirationDateToFilter = toDate != null ? String.valueOf(toDate) : null;
             return this;
         }
     
+        /**
+         * @description Setter for premium range
+         * @param min Minimum premium
+         * @param max Maximum premium
+         * @return ParamsBuilder
+         */
         public ParamsBuilder withPremiumRange(String min, String max) {
             params.initialPremiumMinimumFilter = min;
             params.initialPremiumMaximumFilter = max;
             return this;
         }
         
+        /**
+         * @description Builds the ParamsBuilder
+         * @return RI_PolicyPipelineExtractorDto
+         */
         public RI_PolicyPipelineExtractorDto build() {
             return params;
         }

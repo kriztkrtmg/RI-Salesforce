@@ -68,6 +68,10 @@
     color: white;
 }
 
+.filter-button:hover, .filter-button.selected {
+    background-color: var(--filter-color);
+}
+
 .tag-label {
     font-size: 0.85rem;
     font-weight: 600;
@@ -76,11 +80,6 @@
 .tag-count {
     font-size: 2rem;
     font-weight: 100;
-}
-
-.filter-button:hover {
-    opacity: 0.9;
-    transform: translateY(-4px);
 }
 
 /* Info icon and tooltip styles */
