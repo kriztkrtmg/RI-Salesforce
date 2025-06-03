@@ -46,6 +46,7 @@ const COLUMNS = [
         type: 'commissionInfoType',
         typeAttributes: {
             richTextContent: { fieldName: 'commissionStatement' },
+            textContent: { fieldName: 'commissionBasePercent' }
         },
         cellAttributes: {
             style: 'background-color: #FFFFFF',

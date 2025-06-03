@@ -27,7 +27,7 @@ export default class QuotingCarrierSelectionTable extends LightningDatatable {
         },
         commissionInfoType: {
             template: commissionInfo,
-            typeAttributes: ['richTextContent']
+            typeAttributes: ['richTextContent', 'textContent']
         }
     };
 }
