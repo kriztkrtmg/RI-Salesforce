@@ -180,7 +180,9 @@ export default class QuotingCarrierSelectionController extends LightningElement 
         // Get all the credentials for carriers from enigma service of logged in user
         console.log('@@this.policyType: ' + this.policyType);
         console.log('@@this.quotingState: ' + this.quotingState);
-        getCarriersForQuoting('AUTO', this.quotingState)
+        console.log('@@About to call getCarriersForQuoting...');
+        console.log('@@providerData length: ' + this.providerData.length);
+        getCarriersForQuoting(this.policyType, this.quotingState)
             .then((result) => {
                 console.log('@@result: ' + JSON.stringify(result));
                 if (result) {

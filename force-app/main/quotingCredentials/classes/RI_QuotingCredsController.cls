@@ -6,7 +6,7 @@
  * @last modified on  : 06-03-2025
 **/
 @SuppressWarnings( 'PMD.ExcessivePublicCount')
-public without sharing class RI_QuotingCredsController {
+public with sharing class RI_QuotingCredsController {
     /**
      * @description Creates quoting credentials for the current user for all supported products.
      * @param credsRequest JSON string containing credential details (providerId, username, password, agentProducerCode).
@@ -186,27 +186,66 @@ public without sharing class RI_QuotingCredsController {
      */
     @AuraEnabled
     public static List<CarrierCredentialsWrapper> getCarriersForQuoting(String lobType, String stateCode){
+        System.debug(LoggingLevel.ERROR, '>>>>>> RI_QuotingCredsController.getCarriersForQuoting CALLED with lobType: ' + lobType + ', stateCode: ' + stateCode);
+        System.debug(LoggingLevel.ERROR, '>>>>>> Method execution started');
+        
         List<CarrierCredentialsWrapper> carriersWrapper = new List<CarrierCredentialsWrapper>();
         try{
-            List<RI_LOBCarrier>  availableCarriers = RI_ProviderSelector.getEligibleCarriersForQuoting(lobType, stateCode);
-            availableCarriers.sort();
-            Logger.debug('@@availableCarriers: ' + JSON.serialize(availableCarriers));
+            Logger.debug('@@Starting getCarriersForQuoting with lobType: ' + lobType + ', stateCode: ' + stateCode);
+            System.debug('@@Starting getCarriersForQuoting with lobType: ' + lobType + ', stateCode: ' + stateCode);
+            
+            // Convert policy type to LOB code using the mapping from RI_RNQ_Config
+            String lobCode = RI_RNQ_Config.POLICY_TYPE_LOB_MAPPING.get(lobType);
+            if (String.isBlank(lobCode)) {
+                System.debug('@@Unsupported policy type: ' + lobType);
+                throw new AuraHandledException('Unsupported policy type: ' + lobType);
+            }
+            Logger.debug('@@Converted lobType to lobCode: ' + lobCode);
+            System.debug('@@Converted lobType to lobCode: ' + lobCode);
+            
+            List<RI_LOBCarrier>  availableCarriers;
+            try {
+                availableCarriers = RI_ProviderSelector.getEligibleCarriersForQuoting(lobCode, stateCode);
+                availableCarriers.sort();
+                Logger.debug('@@availableCarriers count: ' + availableCarriers.size());
+                Logger.debug('@@availableCarriers: ' + JSON.serialize(availableCarriers));
+                System.debug('@@availableCarriers: ' + JSON.serialize(availableCarriers));
+            } catch (Exception ex) {
+                Logger.error('Error getting eligible carriers: ' + ex.getMessage(), ex);
+                System.debug('@@Error getting eligible carriers: ' + ex.getMessage());
+                throw new AuraHandledException('Error getting eligible carriers: ' + ex.getMessage());
+            }
 
             String userId = UserInfo.getUserId();
             List<String> carrierCodes = new List<String>();
             for (RI_LOBCarrier lobCarrier : availableCarriers) {
                 carrierCodes.add(lobCarrier.carrierCode);                
             }
-            String carrierCodesString = String.join(carrierCodes, ',');            
-            RI_QuotingCredsResponse userCredentials = RI_QuotingCredsService.makeGetSpecificCredsGETCall(userId, carrierCodesString);
-            Logger.debug('@@userCredentials: ' + JSON.serialize(userCredentials));
+            String carrierCodesString = String.join(carrierCodes, ',');
+            Logger.debug('@@carrierCodesString: ' + carrierCodesString);    
+            System.debug('@@carrierCodesString: ' + carrierCodesString);
+            
+            RI_QuotingCredsResponse userCredentials;
+            try {
+                userCredentials = RI_QuotingCredsService.makeGetSpecificCredsGETCall(userId, carrierCodesString, lobCode);
+                Logger.debug('@@userCredentials: ' + JSON.serialize(userCredentials));
+                System.debug('@@userCredentials: ' + JSON.serialize(userCredentials));
+            } catch (Exception ex) {
+                Logger.error('Error getting user credentials: ' + ex.getMessage(), ex);
+                System.debug('@@Error getting user credentials: ' + ex.getMessage());
+                // Continue with empty credentials instead of failing completely
+                userCredentials = new RI_QuotingCredsResponse();
+                userCredentials.quotingCredentials = new List<RI_QuotingCredsResponse.QuotingCredential>();
+            }
             
             //Metadata that holds the carrier code and label for sub code.
             Map<String, Carrier_Credential_Management__mdt> carrierCredMetadata = Carrier_Credential_Management__mdt.getAll();
             
             Set<String> createdCarrierCodes = new Set<String>();
-            for(RI_QuotingCredsResponse.QuotingCredential quotingCredential : userCredentials.quotingCredentials){
-                createdCarrierCodes.add(quotingCredential.carrierCode);
+            if (userCredentials != null && userCredentials.quotingCredentials != null) {
+                for(RI_QuotingCredsResponse.QuotingCredential quotingCredential : userCredentials.quotingCredentials){
+                    createdCarrierCodes.add(quotingCredential.carrierCode);
+                }
             }
             
             for(RI_LOBCarrier lobCarrier : availableCarriers){
@@ -222,12 +261,16 @@ public without sharing class RI_QuotingCredsController {
                     carriersWrapper.add(wrapper);
             }
             Logger.debug('@@carriersWrapper: ' + JSON.serialize(carriersWrapper));
+            System.debug('@@carriersWrapper: ' + JSON.serialize(carriersWrapper));
             return carriersWrapper;     
         }
         catch(Exception ex){            
-            Logger.error(ex.getMessage(), ex);
+            Logger.error('Error in getCarriersForQuoting: ' + ex.getMessage(), ex);
+            Logger.error('Stack trace: ' + ex.getStackTraceString());
+            System.debug('@@Error in getCarriersForQuoting: ' + ex.getMessage());
+            System.debug('@@Stack trace: ' + ex.getStackTraceString());
             Logger.saveLog();
-            throw new AuraHandledException('Error getting carriers for quoting: ');
+            throw new AuraHandledException('Error getting carriers for quoting: ' + ex.getMessage());
         }      
         finally{
             Logger.saveLog();
