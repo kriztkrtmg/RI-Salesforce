@@ -3,6 +3,7 @@
     <apiVersion>61.0</apiVersion>
     <isExposed>true</isExposed>
     <targets>
+        <target>lightning__Tab</target>
         <target>lightning__RecordAction</target>
         <target>lightning__RecordPage</target>
         <target>lightning__UtilityBar</target>
