@@ -1,5 +1,17 @@
+/**
+ * @description       : Controller for managing quoting credentials, including creation, editing, 
+ *                      deletion, and retrieval of carrier credentials for quoting.
+ * @author            : Tridev
+ * @group             : 
+ * @last modified on  : 06-03-2025
+**/
 @SuppressWarnings( 'PMD.ExcessivePublicCount')
 public without sharing class RI_QuotingCredsController {
+    /**
+     * @description Creates quoting credentials for the current user for all supported products.
+     * @param credsRequest JSON string containing credential details (providerId, username, password, agentProducerCode).
+     * @return List of RI_QuotingCredsResponse objects representing the result of the creation for each product.
+     */
     @AuraEnabled
     public static List<RI_QuotingCredsResponse> createQuotingCredential(String credsRequest) {
         List<RI_QuotingCredsResponse> responseList = new List<RI_QuotingCredsResponse>();
@@ -60,6 +72,11 @@ public without sharing class RI_QuotingCredsController {
         return responseList;
     }
 
+    /**
+     * @description Edits quoting credentials for the current user and specified provider.
+     * @param editRequest JSON string containing credential details (providerId, username, password, agentProducerCode).
+     * @return List of RI_QuotingCredsResponse objects representing the result of the update for each credential.
+     */
     @AuraEnabled
     public static List<RI_QuotingCredsResponse> editQuotingCredential(String editRequest) {
         List<RI_QuotingCredsResponse> responseList = new List<RI_QuotingCredsResponse>();
@@ -121,6 +138,11 @@ public without sharing class RI_QuotingCredsController {
         return responseList;
     }
 
+    /**
+     * @description Deletes quoting credentials for the current user and specified provider.
+     * @param providerId The carrier code (providerId) for which credentials should be deleted.
+     * @return List of responses from the delete operation for each credential.
+     */
     @AuraEnabled
     public static List<String> deleteQuotingCredential(String providerId) {
         List<String> deleteResponses;
@@ -147,11 +169,67 @@ public without sharing class RI_QuotingCredsController {
         return deleteResponses;
     }
     
+    /**
+     * @description Returns a list of carrier credentials wrappers for all available carriers (no filtering by LOB/state).
+     * @return List of CarrierCredentialsWrapper objects for all available carriers.
+     */
     @AuraEnabled
     public static List<CarrierCredentialsWrapper> getCarriersListForCredentials(){
         return getCarriersListForCredentialsByCarrierName(null);
     }
-    
+
+    /**
+     * @description Returns a list of carrier credentials wrappers for carriers eligible for quoting for the given LOB and state.
+     * @param lobType The line of business type (e.g., 'PersonalAuto', 'Homeowners').
+     * @param stateCode The state code (e.g., 'CA', 'TX').
+     * @return List of CarrierCredentialsWrapper objects for eligible carriers.
+     */
+    @AuraEnabled
+    public static List<CarrierCredentialsWrapper> getCarriersForQuoting(String lobType, String stateCode){
+        List<CarrierCredentialsWrapper> carriersWrapper = new List<CarrierCredentialsWrapper>();
+        try{
+            List<RI_LOBCarrier>  availableCarriers = RI_ProviderSelector.getEligibleCarriersForQuoting(lobType, stateCode);
+            availableCarriers.sort();
+            
+            //Tridev's TODO
+            RI_QuotingCredsResponse allTheResponseForUserId = RI_QuotingCredsService.getAllQuotingCredForUserGETCall(UserInfo.getUserId());
+            
+            //Metadata that holds the carrier code and label for sub code.
+            Map<String, Carrier_Credential_Management__mdt> carrierCredMetadata = Carrier_Credential_Management__mdt.getAll();
+            
+            Set<String> createdCarrierCodes = new Set<String>();
+            for(RI_QuotingCredsResponse.QuotingCredential quotingCredential : allTheResponseForUserId.quotingCredentials){
+                createdCarrierCodes.add(quotingCredential.carrierCode);
+            }
+            
+            for(RI_LOBCarrier lobCarrier : availableCarriers){
+                    CarrierCredentialsWrapper wrapper = new CarrierCredentialsWrapper();
+                    wrapper.id = lobCarrier.carrierCode;
+                    wrapper.imageurl = lobCarrier.carrierLogo;
+                    wrapper.carriername = lobCarrier.carrierName;
+                    wrapper.carriercode = lobCarrier.carrierCode;
+                    wrapper.setlogin = createdCarrierCodes.contains(lobCarrier.carrierCode) ? false : true;
+                    if(carrierCredMetadata != null && carrierCredMetadata.containsKey(lobCarrier.carrierCode)){
+                        wrapper.subCodeLabel = 'Enter ' + carrierCredMetadata.get(lobCarrier.carrierCode).SubCode_Label__c;
+                    }
+                    carriersWrapper.add(wrapper);
+            }
+        }
+        catch(Exception ex){
+            Logger.error(ex.getMessage(), ex);
+            Logger.saveLog();
+            throw new AuraHandledException(ex.getMessage());
+        }
+        return carriersWrapper;
+            
+        }
+    }
+
+    /**
+     * @description Returns a list of carrier credentials wrappers for all available carriers (optionally filtered by carrier name).
+     * @param carrierName (Optional) The carrier name to filter by (currently not used).
+     * @return List of CarrierCredentialsWrapper objects for all available carriers.
+     */
     @AuraEnabled
     public static List<CarrierCredentialsWrapper> getCarriersListForCredentialsByCarrierName(String carrierName){
         List<CarrierCredentialsWrapper> carriersWrapper = new List<CarrierCredentialsWrapper>();
@@ -191,6 +269,11 @@ public without sharing class RI_QuotingCredsController {
         return carriersWrapper;
     }
 
+    /**
+     * @description Returns a map of credential fields for a given providerId for the current user.
+     * @param providerId The carrier code (providerId) for which credentials should be retrieved.
+     * @return Map with keys 'username' and 'agentProducerCode' and their values.
+     */
     @AuraEnabled(cacheable=false)
     public static Map<String, String> getCarriersCredentialByProviderId(String providerId){
         Map<String, String> resultMap = new Map<String, String>();
@@ -211,6 +294,12 @@ public without sharing class RI_QuotingCredsController {
         return resultMap;
     }
     
+    /**
+     * @description Returns all quoting credentials for a given user and carrier code.
+     * @param userId The user Id.
+     * @param carrierCode The carrier code (providerId).
+     * @return List of QuotingCredential objects for the user and carrier.
+     */
     public static List<RI_QuotingCredsResponse.QuotingCredential> getAllQuotingCredBasedOnUserIdAndCarrierCode(String userId, String carrierCode) {
         RI_QuotingCredsResponse allCredentialsForTheUser = RI_QuotingCredsService.getAllQuotingCredForUserGETCall(userId);
         
@@ -224,6 +313,9 @@ public without sharing class RI_QuotingCredsController {
         return filteredQuotingCredentialsBasedOnCarrierCode;
     }
 
+    /**
+     * @description Wrapper class for quoting credential details.
+     */
     public class QuotingCredentialWrapper {
         @AuraEnabled public String id { get; set; }
         @AuraEnabled public String lob { get; set; }
@@ -231,6 +323,9 @@ public without sharing class RI_QuotingCredsController {
         @AuraEnabled public String externalId { get; set; }
     }
     
+    /**
+     * @description Wrapper class for carrier credential details.
+     */
     public class CarrierCredentialsWrapper {
         @AuraEnabled public String id {get; set;}
         @AuraEnabled public String imageurl {get; set;}
