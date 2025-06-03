@@ -8,11 +8,14 @@
 @SuppressWarnings('PMD.ApexCRUDViolation, PMD.ExcessiveParameterList, PMD.EmptyStatementBlock')
 public with sharing class RI_FilteredCarrierLibraryController {
     /**
-     * Retrieves a list of available carriers based on the risk state, policy type, and department.
+     * @description Retrieves a list of available carriers based on the risk state, policy type, and department.
+     *              Filters carriers based on department qualifier, policy type, state, and rater availability.
+     *              Returns a list of carriers with their attributes wrapped in CarrierAttributeWrapper objects.
      *
      * @param riskState The U.S. state in which the risk is located.
      * @param policyType The type of insurance policy (LOB) being evaluated.
      * @param department The department used to filter based on additional qualifiers.
+     * @param raterAvailable Boolean flag indicating if rater availability should be considered.
      * @return List of CarrierAttributeWrapper objects that match the criteria.
      */
     @AuraEnabled
@@ -75,12 +78,13 @@ public with sharing class RI_FilteredCarrierLibraryController {
             results.add(carrierWrapper);
         }
 
-        System.debug(LoggingLevel.DEBUG, 'End: getAvailableCarriers');
+        // System.debug(LoggingLevel.DEBUG, 'End: getAvailableCarriers');
         return results;
     }
 
     /**
-     * Wrapper class to transport carrier attribute data to the front-end.
+     * @description Wrapper class to transport carrier attribute data to the front-end.
+     *              Contains all necessary carrier information for display and processing.
      */
     public class CarrierAttributeWrapper {
         @AuraEnabled
@@ -101,14 +105,14 @@ public with sharing class RI_FilteredCarrierLibraryController {
         public String raterAvailable;
 
         /**
-         * Default constructor required for Lightning component serialization.
+         * @description Default constructor required for Lightning component serialization.
          */
         public CarrierAttributeWrapper() {
             // Default constructor - intentionally left blank for framework requirements
         }
 
         /**
-         * Parameterized constructor for quick instantiation.
+         * @description Parameterized constructor for quick instantiation of carrier wrapper with all attributes.
          *
          * @param carrierId Id of the Carrier.
          * @param carrierName Name of the Carrier.
@@ -116,6 +120,7 @@ public with sharing class RI_FilteredCarrierLibraryController {
          * @param commissionPercent Commission percent value.
          * @param carrierUrl Portal URL for the carrier.
          * @param newBusiness Rating information (new business acceptance).
+         * @param raterAvailable String indicating if rater is available ('Yes' or 'No').
          */
         public CarrierAttributeWrapper(
             Id carrierId,
