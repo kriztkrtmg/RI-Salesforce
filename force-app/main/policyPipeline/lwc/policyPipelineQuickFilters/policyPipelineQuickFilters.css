@@ -24,7 +24,7 @@
     flex-direction: column;
     gap: 8px;
     height: 100%;
-    width: 15rem;
+    min-width: 15rem;
     background-color: #ECE3D8;
     border-radius: 8px;
     padding: 0.5rem;

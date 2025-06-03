@@ -21,7 +21,7 @@ export default class PolicyPipelineQuickFilters extends LightningElement {
     }
 
     get totalOpportunitiesPremium() {
-        return `$${this.totalOpportunities?.totalPremium || 0}`;
+        return '$' + `${this.totalOpportunities?.totalPremium ? this.totalOpportunities.totalPremium.toLocaleString('en-US') : 0}`;
     }
     
     get filters() {
