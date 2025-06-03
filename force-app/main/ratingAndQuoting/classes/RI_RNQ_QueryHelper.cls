@@ -7,6 +7,7 @@
 public with sharing class RI_RNQ_QueryHelper {
     /**
      * Returns the base SOQL query string for Carrier Attribute records.
+     * @description Builds and returns the base SOQL query for Carrier Attribute records with commonly used fields
      * @return String containing the base SOQL query with selected fields
      */
     public static String getCarrierAttributeBaseQuery() {
@@ -16,6 +17,7 @@ public with sharing class RI_RNQ_QueryHelper {
 
     /**
      * Fetches Carrier Attribute records based on the provided filter criteria.
+     * @description Retrieves filtered carrier attribute records with proper security checks and access validation
      * @param filter RI_RNQ_CarrierAttributeDto containing filter criteria
      * @param query Base SOQL query string
      * @return List<Carrier_Attribute__c> List of filtered carrier attributes
@@ -35,6 +37,7 @@ public with sharing class RI_RNQ_QueryHelper {
 
     /**
      * Builds filter clauses for SOQL query based on the provided filter criteria.
+     * @description Constructs WHERE clause conditions for carrier attribute queries based on filter parameters
      * @param filter RI_RNQ_CarrierAttributeDto containing filter criteria
      * @return String containing the WHERE clause conditions joined by AND
      */
@@ -71,10 +74,10 @@ public with sharing class RI_RNQ_QueryHelper {
     }
 
     /**
-     * Retrives header label of first priority header of related lineOfBusiness
+     * Retrieves header label of first priority header of related lineOfBusiness
+     * @description Gets the label of the highest priority question display screen for a given line of business
      * @param lineOfBusiness - HOME/AUTO/FLOOD
      * @return string header label
-     * This method is needed to fill Last_Stage__c value of Quote_Request__c record.
      */
     public static String getFirstHeaderLabel(String lineOfBusiness) {
         Question_Display_Screen__mdt qds = null;
@@ -82,6 +85,10 @@ public with sharing class RI_RNQ_QueryHelper {
             if (Test.isRunningTest()) {
                 qds = RI_TestUtility.createQuestionDisplayHeader(lineOfBusiness);
             } else {
+                if (!Schema.sObjectType.Question_Display_Screen__mdt.isAccessible()) {
+                    Logger.error('User does not have access to Question Display Screen metadata', null);
+                    return null;
+                }
                 qds = [
                     SELECT Label, Lob__c, Priority__c
                     FROM Question_Display_Screen__mdt
@@ -99,7 +106,8 @@ public with sharing class RI_RNQ_QueryHelper {
     }
 
     /**
-     * Retrives Property__c asset recordId from the Account
+     * Retrieves Property__c asset recordId from the Account
+     * @description Finds the property asset record associated with an account based on shipping address
      * @param accountId - Record Id of account
      * @return recordId of Property__c asset for a Account if asset exists
      */
@@ -108,6 +116,11 @@ public with sharing class RI_RNQ_QueryHelper {
             return null;
         }
         try {
+            if (!Schema.sObjectType.Account.isAccessible() || !Schema.sObjectType.Property__c.isAccessible()) {
+                Logger.error('User does not have access to Account or Property records', null);
+                return null;
+            }
+
             Account account = [
                 SELECT Id, ShippingStreet, ShippingPostalCode, ShippingStateCode
                 FROM Account
@@ -135,13 +148,15 @@ public with sharing class RI_RNQ_QueryHelper {
                 return property.Id;
             }
         } catch (Exception e) {
-            System.debug('Error in getPropertyAssetFromAccount: ' + e.getMessage());
+            Logger.error('Error in getPropertyAssetFromAccount: ' + e.getMessage(), e);
+            Logger.saveLog();
         }
         return null;
     }
 
     /**
-     * Retrives employee account Id of the user Id
+     * Retrieves employee account Id of the user Id
+     * @description Finds the employee account record associated with a given user ID
      * @param userId - Id of the user
      * @return Id of the employee account
      */
@@ -150,6 +165,11 @@ public with sharing class RI_RNQ_QueryHelper {
             return null;
         }
         try {
+            if (!Schema.sObjectType.Account.isAccessible()) {
+                Logger.error('User does not have access to Account records', null);
+                return null;
+            }
+
             List<Account> employeeAccount = [
                 SELECT Id
                 FROM Account
@@ -161,13 +181,15 @@ public with sharing class RI_RNQ_QueryHelper {
             ];
             return employeeAccount[0].Id;
         } catch (Exception e) {
-            System.debug('Error in getEmployeeAccountIdOfUser: ' + e.getMessage());
+            Logger.error('Error in getEmployeeAccountIdOfUser: ' + e.getMessage(), e);
+            Logger.saveLog();
             return null;
         }
     }
 
     /**
-     * Retrives carrier appointment requests from the carrier account ids, policy type, risk state and employee account id
+     * Retrieves carrier appointment requests from the carrier account ids, policy type, risk state and employee account id
+     * @description Gets appointment requests for specified carriers and parameters
      * @param carrierAccountIds - List of carrier account ids
      * @param policyType - Policy type
      * @param quotingState - Risk state
@@ -190,6 +212,11 @@ public with sharing class RI_RNQ_QueryHelper {
             return new List<Request__c>();
         }
         try {
+            if (!Schema.sObjectType.Request__c.isAccessible()) {
+                Logger.error('User does not have access to Request records', null);
+                return new List<Request__c>();
+            }
+
             return [
                 SELECT
                     Id,
@@ -210,26 +237,35 @@ public with sharing class RI_RNQ_QueryHelper {
                     AND Agent__c = :employeeAccountId
             ];
         } catch (Exception e) {
-            System.debug('Error in getCarrierAppointmentRequests: ' + e.getMessage());
+            Logger.error('Error in getCarrierAppointmentRequests: ' + e.getMessage(), e);
+            Logger.saveLog();
             return new List<Request__c>();
         }
     }
 
     /**
-     * Retrives permission set Id from the permission set name
+     * Retrieves permission set Id from the permission set name
+     * @description Gets the ID of a permission set by its name
      * @param permissionSetName - Name of the permission set
      * @return Id of the permission set
      */
     public static Id getPermissionSetId(String permissionSetName) {
         try {
+            if (!Schema.sObjectType.PermissionSet.isAccessible()) {
+                Logger.error('User does not have access to Permission Set records', null);
+                return null;
+            }
             return [SELECT Id FROM PermissionSet WHERE Name = :permissionSetName LIMIT 1].Id;
         } catch (Exception e) {
+            Logger.error('Error in getPermissionSetId: ' + e.getMessage(), e);
+            Logger.saveLog();
             return null;
         }
     }
 
     /**
-     * Retrives permission set assignment from the assignee Id and permission set Id
+     * Retrieves permission set assignment from the assignee Id and permission set Id
+     * @description Gets permission set assignments for a specific user and permission set
      * @param assigneeId - Id of the assignee
      * @param permissionSetId - Id of the permission set
      * @return List of permission set assignments
@@ -238,16 +274,27 @@ public with sharing class RI_RNQ_QueryHelper {
         if (assigneeId == null || permissionSetId == null) {
             return new List<PermissionSetAssignment>();
         }
-        return [
-            SELECT Id
-            FROM PermissionSetAssignment
-            WHERE AssigneeId = :assigneeId AND PermissionSetId = :permissionSetId
-            LIMIT 1
-        ];
+        try {
+            if (!Schema.sObjectType.PermissionSetAssignment.isAccessible()) {
+                Logger.error('User does not have access to Permission Set Assignment records', null);
+                return new List<PermissionSetAssignment>();
+            }
+            return [
+                SELECT Id
+                FROM PermissionSetAssignment
+                WHERE AssigneeId = :assigneeId AND PermissionSetId = :permissionSetId
+                LIMIT 1
+            ];
+        } catch (Exception e) {
+            Logger.error('Error in getPermissionSetAssignment: ' + e.getMessage(), e);
+            Logger.saveLog();
+            return new List<PermissionSetAssignment>();
+        }
     }
 
     /**
      * Retrieves policy market share records for specified carriers, policy type, and state.
+     * @description Gets market share information for specified carriers and parameters
      * @param carrierAccountIds List of carrier account IDs
      * @param policyType Policy type
      * @param quotingState Risk state
@@ -259,13 +306,18 @@ public with sharing class RI_RNQ_QueryHelper {
         String quotingState
     ) {
         try {
+            if (!Schema.sObjectType.Policy_Market_Share__c.isAccessible()) {
+                Logger.error('User does not have access to Policy Market Share records', null);
+                return new List<Policy_Market_Share__c>();
+            }
             return [
                 SELECT Id, State__c, Policy_Type__c, Account__c, Market_Share__c
                 FROM Policy_Market_Share__c
                 WHERE Account__c IN :carrierAccountIds AND Policy_Type__c = :policyType AND State__c = :quotingState
             ];
         } catch (Exception e) {
-            System.debug('Error in getPolicyMarketShare: ' + e.getMessage());
+            Logger.error('Error in getPolicyMarketShare: ' + e.getMessage(), e);
+            Logger.saveLog();
             return new List<Policy_Market_Share__c>();
         }
     }
