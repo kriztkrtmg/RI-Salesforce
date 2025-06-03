@@ -13,23 +13,39 @@ public class RI_PolicyPipelineExtractor_TEST {
     private class ParamsBuilder {
         private RI_PolicyPipelineExtractorDto params;
         
+        /**
+         * @description Constructor for the ParamsBuilder
+         */
         public ParamsBuilder() {
             params = new RI_PolicyPipelineExtractorDto();
             params.limitSize = 2; 
             params.offsetSize = 0;
         }
         
+        /**
+         * @description Set the tag filter
+         * @param tags The tags to filter by
+         * @return The ParamsBuilder instance
+         */
         public ParamsBuilder withTagFilter(String[] tags) {
             params.tagFilter = tags;
             return this;
         }
         
+        /**
+         * @description Set the LOB filter
+         * @param lob The LOB to filter by
+         * @return The ParamsBuilder instance
+         */
         public ParamsBuilder withLobFilter(String[] lob) {
             params.lobFilter = lob;
             return this;
         }
         
-        
+        /**
+         * @description Build the ParamsBuilder
+         * @return The ParamsBuilder instance
+         */        
         public RI_PolicyPipelineExtractorDto build() {
             return params;
         }
@@ -44,6 +60,7 @@ public class RI_PolicyPipelineExtractor_TEST {
         AcctSeed__Billing_Format__c billingFormat = RI_TestUtility.createBillingFormat();
         insert billingFormat;
         
+        // Create Bank Account
         AcctSeed__GL_Account__c bankAccount = RI_TestUtility.createBankAccount();
         insert bankAccount;
         

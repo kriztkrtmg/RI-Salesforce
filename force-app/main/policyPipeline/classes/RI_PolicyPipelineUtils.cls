@@ -2,7 +2,7 @@
  * @description       : 
  * @author            : Sankalpa KC
  * @group             : 
- * @last modified on  : 06-02-2025
+ * @last modified on  : 06-03-2025
  * @last modified by  : Sankalpa KC
 **/
 public class RI_PolicyPipelineUtils {
@@ -78,6 +78,7 @@ public class RI_PolicyPipelineUtils {
     /**
      * @description Get the count of policies by tag (As Tag is a formula field, aggregate query is not possible)
      * @param policies List<VRNA__Policy__c> List of policies
+     * @param tagTypes List<String> List of tag types
      * @return Map<String, Integer> Map of tag counts
      */
     public static Map<String, Integer> getTagCounts(List<VRNA__Policy__c> policies, List<String> tagTypes) {

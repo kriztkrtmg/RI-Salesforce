@@ -2,7 +2,7 @@
  * @description       : Test class for Policy Pipeline Utils
  * @author            : Sankalpa KC
  * @group             : Policy Pipeline
- * @last modified on  : 06-02-2025
+ * @last modified on  : 06-03-2025
  * @last modified by  : Sankalpa KC
 **/
 @isTest
@@ -172,29 +172,24 @@ private class RI_PolicyPipelineUtils_TEST {
         // Assert
         System.assert(orderedPolicies.size() >= 6, 'Should return at least 6 policies from setup data');
         
-        // Check ordering: Fresh -> Cross-sell -> Win-back
-        Boolean foundFresh = false;
-        Boolean foundCrossSell = false;
-        Boolean foundWinBack = false;
+        // Define expected tag positions
+        Map<String, List<Integer>> expectedTagPositions = new Map<String, List<Integer>>{
+            'Fresh' => new List<Integer>{0, 1},
+            'Cross-sell' => new List<Integer>{2, 3},
+            'Win-back' => new List<Integer>{4, 5}
+        };
         
-        // Fresh policies should come first
-        for (Integer i = 0; i < orderedPolicies.size(); i++) {
-            if (i < 2 && orderedPolicies[i].Tag__c == 'Fresh') {
-                foundFresh = true;
-            }
-            
-            if (i >= 2 && i < 4 && orderedPolicies[i].Tag__c == 'Cross-sell') {
-                foundCrossSell = true;
-            }
-            
-            if (i >= 4 && i < 6 && orderedPolicies[i].Tag__c == 'Win-back') {
-                foundWinBack = true;
+        // Verify each tag is in its expected position
+        for (String tag : expectedTagPositions.keySet()) {
+            List<Integer> positions = expectedTagPositions.get(tag);
+            for (Integer position : positions) {
+                System.assertEquals(
+                    tag,
+                    orderedPolicies[position].Tag__c,
+                    String.format('Policy at position {0} should have tag {1}', new List<String>{String.valueOf(position), tag})
+                );
             }
         }
-        
-        System.assert(foundFresh, 'Fresh policies should be in the first positions');
-        System.assert(foundCrossSell, 'Cross-sell policies should be in the middle positions');
-        System.assert(foundWinBack, 'Win-back policies should be in the last positions');
     }
 
     /**

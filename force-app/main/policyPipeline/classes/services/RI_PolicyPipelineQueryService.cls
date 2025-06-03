@@ -10,6 +10,9 @@ public with sharing class RI_PolicyPipelineQueryService {
     private static final Id USER_ID = UserInfo.getUserId();
     private static final String USER_PROFILE_NAME = RI_Utils.getUserProfileName();
     private static final List<String> RECORD_TYPES = RI_PolicyPipelineConstants.VALID_RECORD_TYPES;
+    private static final List<String> VALID_TAG_TYPES = RI_PolicyPipelineConstants.VALID_TAG_TYPES;
+    private static final List<String> VALID_LOBS = RI_PolicyPipelineConstants.VALID_LOBS;
+    private static final List<String> VALID_STATUSES = RI_PolicyPipelineConstants.VALID_STATUSES;
     /**
      * @description Builds and executes a query for policy pipeline data
      * @param params RI_PolicyPipelineExtractorDto Parameters for filtering and pagination
@@ -18,9 +21,9 @@ public with sharing class RI_PolicyPipelineQueryService {
     public static List<VRNA__Policy__c> queryPolicies(RI_PolicyPipelineExtractorDto params) {
         // Set up the parameters
         // Filter for tags, lobs, and statuses
-        Set<String> filteredTags = RI_PolicyPipelineUtils.getFilteredValues(params.tagFilter, RI_PolicyPipelineConstants.VALID_TAG_TYPES);
-        Set<String> filteredLobs = RI_PolicyPipelineUtils.getFilteredValues(params.lobFilter, RI_PolicyPipelineConstants.VALID_LOBS);
-        Set<String> filteredStatuses = RI_PolicyPipelineUtils.getFilteredValues(params.statusFilter, RI_PolicyPipelineConstants.VALID_STATUSES);
+        Set<String> filteredTags = RI_PolicyPipelineUtils.getFilteredValues(params.tagFilter, VALID_TAG_TYPES);
+        Set<String> filteredLobs = RI_PolicyPipelineUtils.getFilteredValues(params.lobFilter, VALID_LOBS);
+        Set<String> filteredStatuses = RI_PolicyPipelineUtils.getFilteredValues(params.statusFilter, VALID_STATUSES);
         // Get the limit and offset size
         Integer limitSize = params.limitSize;
         Integer offsetSize = params.offsetSize;
@@ -61,9 +64,9 @@ public with sharing class RI_PolicyPipelineQueryService {
     public static Integer countPolicies(RI_PolicyPipelineExtractorDto params) {
         // Set up the parameters
         // Filter for tags, lobs, and statuses
-        Set<String> filteredTags = RI_PolicyPipelineUtils.getFilteredValues(params.tagFilter, RI_PolicyPipelineConstants.VALID_TAG_TYPES);
-        Set<String> filteredLobs = RI_PolicyPipelineUtils.getFilteredValues(params.lobFilter, RI_PolicyPipelineConstants.VALID_LOBS);
-        Set<String> filteredStatuses = RI_PolicyPipelineUtils.getFilteredValues(params.statusFilter, RI_PolicyPipelineConstants.VALID_STATUSES);
+        Set<String> filteredTags = RI_PolicyPipelineUtils.getFilteredValues(params.tagFilter, VALID_TAG_TYPES);
+        Set<String> filteredLobs = RI_PolicyPipelineUtils.getFilteredValues(params.lobFilter, VALID_LOBS);
+        Set<String> filteredStatuses = RI_PolicyPipelineUtils.getFilteredValues(params.statusFilter, VALID_STATUSES);
        
         String queryStr = 
             'SELECT COUNT() ' +
@@ -95,15 +98,11 @@ public with sharing class RI_PolicyPipelineQueryService {
      */
      public static Map<String, Object> getTotalOpportunityData() {
         // Set up the parameters
-        List<String> defaultTags = RI_PolicyPipelineConstants.VALID_TAG_TYPES;
-        List<String> defaultLobs = RI_PolicyPipelineConstants.VALID_LOBS;
-        List<String> defaultStatuses = RI_PolicyPipelineConstants.VALID_STATUSES;
-
         String whereClause = 
             'RecordType.DeveloperName IN :RECORD_TYPES ' +
-            'AND VRNA__Status__c IN :defaultStatuses ' +
-            'AND VRNA__Department__c IN :defaultLobs ' +
-            'AND Tag__c IN :defaultTags ' +
+            'AND VRNA__Status__c IN :VALID_STATUSES ' +
+            'AND VRNA__Department__c IN :VALID_LOBS ' +
+            'AND Tag__c IN :VALID_TAG_TYPES ' +
             'AND CCV_Policy__c = false ';
 
         if(USER_PROFILE_NAME != 'System Administrator'){
@@ -118,13 +117,13 @@ public with sharing class RI_PolicyPipelineQueryService {
         // Query for tag counts
         String tagCountsQuery = 'SELECT Tag__c FROM VRNA__Policy__c WHERE ' + whereClause;
         List<VRNA__Policy__c> tagResults = Database.query(tagCountsQuery);
-        Map<String, Integer> tagCounts = RI_PolicyPipelineUtils.getTagCounts(tagResults, defaultTags);
+        Map<String, Integer> tagCounts = RI_PolicyPipelineUtils.getTagCounts(tagResults, VALID_TAG_TYPES);
 
-return new Map<String, Object>{
-    'totalPremium' => totalPremiumAmount?.setScale(2) ?? 0,
-     'totalOpportunities' => totalOpportunities,
-     'tagCounts' => tagCounts
-  };
+        return new Map<String, Object>{
+            'totalPremium' => totalPremiumAmount?.setScale(2) ?? 0,
+            'totalOpportunities' => totalOpportunities,
+            'tagCounts' => tagCounts
+        };
     }
     
 } 

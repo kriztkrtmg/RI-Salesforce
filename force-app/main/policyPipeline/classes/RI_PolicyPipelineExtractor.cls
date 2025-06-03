@@ -2,7 +2,7 @@
  * @description       : Main entry point for Policy Pipeline data extraction
  * @author            : Sankalpa KC
  * @group             :
- * @last modified on  : 06-02-2025
+ * @last modified on  : 06-03-2025
  * @last modified by  : Sankalpa KC
  **/
 public without sharing class RI_PolicyPipelineExtractor {
@@ -76,21 +76,25 @@ public without sharing class RI_PolicyPipelineExtractor {
      }
 
     /**
-     * @description Validates the follow up request
-     * @param requestDto RI_FollowUpTaskDto DTO containing all follow up task details
+     * @description Validates the follow-up task request DTO
+     * @param requestDto The DTO containing follow-up task details
+     * @throws HandledException if validation fails
      */
     private static void validateFollowUpRequest(RI_FollowUpTaskDto requestDto) {
-        if (String.isBlank(requestDto.subject)) {
-            throw new HandledException('Subject is required');
+        Map<String, Object> validations = new Map<String, Object>{
+            'Subject' => requestDto.subject,
+            'Follow up date' => requestDto.followUpDate,
+            'Priority' => requestDto.priority
+        };
+        
+        // Validate required string fields
+        for (String field : validations.keySet()) {
+            if (String.isBlank((String)validations.get(field))) {
+                throw new HandledException(field + ' is required');
+            }
         }
-
-        if (String.isBlank(requestDto.followUpDate)) {
-            throw new HandledException('Follow up date is required');
-        }
-
-        if (String.isBlank(requestDto.priority)) {
-            throw new HandledException('Priority is required');
-        }
+        
+        // Validate policy IDs
         if (requestDto.policyIds == null || requestDto.policyIds.isEmpty()) {
             throw new HandledException('At least one policy is required');
         }
