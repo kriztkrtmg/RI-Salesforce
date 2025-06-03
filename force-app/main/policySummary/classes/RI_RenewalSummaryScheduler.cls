@@ -30,9 +30,12 @@ public class RI_RenewalSummaryScheduler implements Database.Batchable<SObject>, 
 	 * @return Database.QueryLocator Query locator for policies that need processing
 	 */
 	public Database.QueryLocator start(Database.BatchableContext bc) {
-		System.debug('Batch Start Method Invoked');
+		Logger.info('Batch Start Method Invoked');
 
 		if (summaryType == TYPE_RENEWAL || summaryType == TYPE_COMPARE) {
+			if (!Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
+				return null;
+			}
 			return Database.getQueryLocator(
 				[
 					SELECT Id, VRNA__Prior_Expired_Policy__c
@@ -40,6 +43,9 @@ public class RI_RenewalSummaryScheduler implements Database.Batchable<SObject>, 
 					WHERE Id IN :policyIds AND VRNA__Prior_Expired_Policy__c != NULL
 				]
 			);
+		}
+		if (!Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
+			return null;
 		}
 		return Database.getQueryLocator('SELECT Id FROM VRNA__Policy__c WHERE Id = null'); // Avoid returning null
 	}
@@ -52,7 +58,7 @@ public class RI_RenewalSummaryScheduler implements Database.Batchable<SObject>, 
 	 * @param scope List of policies to process in this batch
 	 */
 	public void execute(Database.BatchableContext bc, List<SObject> scope) {
-		System.debug('Executing batch for ' + scope.size() + ' policies');
+		Logger.info('Executing batch for ' + scope.size() + ' policies');
 		if (scope == null || scope.isEmpty()) {
 			return;
 		}
@@ -151,6 +157,7 @@ public class RI_RenewalSummaryScheduler implements Database.Batchable<SObject>, 
 			VRNA__Policy__c updatePolicy = new VRNA__Policy__c(Id = policy.Id);
 			if (summaryType == TYPE_RENEWAL) {
 				updatePolicy.Renewal_Summary__c = response.comparison_result;
+				updatePolicy.Renewal_Summary_Received__c = true;
 			} else {
 				updatePolicy.Comparison_Summary__c = response.comparison_result;
 			}

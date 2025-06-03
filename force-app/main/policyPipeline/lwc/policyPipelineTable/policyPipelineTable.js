@@ -80,7 +80,6 @@ export default class PolicyPipelineTable extends LightningElement {
         this.dispatchEvent(new CustomEvent('rowselected', {
             detail: {
                 dispatchedRows: this._selectedRows,
-                scrollPosition: scrollPosition
             }
         }));
 
