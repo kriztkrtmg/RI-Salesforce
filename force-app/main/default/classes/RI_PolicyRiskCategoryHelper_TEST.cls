@@ -12,7 +12,7 @@ public with sharing class RI_PolicyRiskCategoryHelper_TEST {
     private static Account testAccount;
 
     /**
-     * Create basic test setup for all tests
+     * @description Create basic test setup for all tests
      */
     private static void setupTestData() {
         testUser = RI_TestUtility.createAdminUser();
