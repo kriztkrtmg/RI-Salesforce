@@ -2,7 +2,7 @@
  * @description       : Test class for RI_PolicyPipelineQueryService
  * @author            : Sankalpa KC
  * @group             : Policy Pipeline
- * @last modified on  : 06-02-2025
+ * @last modified on  : 06-03-2025
  * @last modified by  : Sankalpa KC
 **/
 @isTest
@@ -198,10 +198,7 @@ private class RI_PolicyPipelineQueryService_TEST {
      * @description Test method for querying policies with all filters
      */
     @isTest
-    static void queryPoliciesWithAllFilters() {
-        // First, query to verify tags on policies
-        List<VRNA__Policy__c> allPolicies = [SELECT Id, Tag__c, VRNA__Status__c FROM VRNA__Policy__c];
-        
+    static void queryPoliciesWithAllFilters() {        
         // Setup - use specific tag filter
         RI_PolicyPipelineExtractorDto params = new ParamsBuilder()
             .withTagFilter(new String[]{'Fresh'})

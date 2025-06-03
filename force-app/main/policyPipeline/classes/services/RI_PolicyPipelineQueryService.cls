@@ -2,7 +2,7 @@
  * @description       : Service class for policy pipeline query operations
  * @author            : Sankalpa KC
  * @group             : 
- * @last modified on  : 06-02-2025
+ * @last modified on  : 06-03-2025
  * @last modified by  : Sankalpa KC
 **/
 @SuppressWarnings('PMD.ApexSOQLInjection, PMD.ApexCRUDViolation')
@@ -102,8 +102,9 @@ public with sharing class RI_PolicyPipelineQueryService {
         String whereClause = 
             'RecordType.DeveloperName IN :RECORD_TYPES ' +
             'AND VRNA__Status__c IN :defaultStatuses ' +
-            'AND CCV_Policy__c = false ' +
-            'AND Tag__c IN :defaultTags ';
+            'AND VRNA__Department__c IN :defaultLobs ' +
+            'AND Tag__c IN :defaultTags ' +
+            'AND CCV_Policy__c = false ';
 
         if(USER_PROFILE_NAME != 'System Administrator'){
             whereClause += 'AND (OwnerId = :USER_ID OR VRNA__Account_Manager__c = :USER_ID OR Customer_Service_Representative__c = :USER_ID OR VRNA__Primary_Producer__c = :USER_ID) ';

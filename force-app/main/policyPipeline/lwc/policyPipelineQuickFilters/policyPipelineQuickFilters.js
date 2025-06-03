@@ -16,12 +16,12 @@ export default class PolicyPipelineQuickFilters extends LightningElement {
     @track _selectedFilters = [];
     @api totalOpportunities;
 
-    get totalOpportunitiesCount () {
-        return !!this.totalOpportunities.totalOpportunities ? this.totalOpportunities.totalOpportunities : 0;
+    get totalOpportunitiesCount() {
+        return this.totalOpportunities?.totalOpportunities || 0;
     }
 
-    get totalOpportunitiesPremium () {
-        return '$' + (!!this.totalOpportunities.totalPremium ? this.totalOpportunities.totalPremium : 0);
+    get totalOpportunitiesPremium() {
+        return `$${this.totalOpportunities?.totalPremium || 0}`;
     }
     
     get filters() {

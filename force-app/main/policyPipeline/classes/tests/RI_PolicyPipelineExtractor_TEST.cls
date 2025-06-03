@@ -2,7 +2,7 @@
  * @description       : Test class for Policy Pipeline Extractor
  * @author            : Sankalpa KC
  * @group             : Policy Pipeline
- * @last modified on  : 06-02-2025
+ * @last modified on  : 06-03-2025
 **/
 @isTest
 public class RI_PolicyPipelineExtractor_TEST {
@@ -475,6 +475,5 @@ public class RI_PolicyPipelineExtractor_TEST {
              System.assert(true, 'Exception was thrown as expected for empty data');
          }
          Test.stopTest();
- }
  }
 }
