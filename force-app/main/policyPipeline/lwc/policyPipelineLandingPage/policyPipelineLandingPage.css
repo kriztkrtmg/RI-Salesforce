@@ -22,21 +22,22 @@
 
 .opportunities-heading {
    display: flex;
-   gap: 0.25rem;
+   align-items: center;
+   gap: 0.5rem;
    flex-wrap: nowrap;
 }
 
 .heading-title {
-    font-size: 1rem;
-    font-weight: 700;
+    font-size: 2rem;
+    font-weight: 500;
     color: #131313;
 }
 
 .heading-description {
-    padding-top: 0.15rem;
-    font-size: 0.9rem;
+    padding-top: 0.3rem;
+    font-size: 1.2rem;
     color: #505050;
-    font-weight: normal;
+    font-weight: 200;
 } 
 
 .image-container{
