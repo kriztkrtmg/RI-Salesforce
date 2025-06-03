@@ -2,7 +2,7 @@
   @description       : Compliance Checklist Modal
   @author            : Sumee
   @group             : 
-  @last modified on  : 06-02-2025
+  @last modified on  : 06-03-2025
   @last modified by  : Sumee
 -->
 <template>
@@ -138,6 +138,7 @@
                             onchange={handleSubProducerChange}
                             value={subProducerId}
                             class="full-width"
+                            data-id="subProducerId"
                         ></lightning-record-picker>
                     </div>
                     <div class="slds-col slds-size_1-of-2">
@@ -200,6 +201,75 @@
                             required
                             class="full-width"
                         ></lightning-input>
+                    </div>
+
+                    <!-- Row 8 -->
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-combobox
+                            label="Offered $300K Personal Liability limit?"
+                            name="offered300KPersonalLiabilityLimit"
+                            value={offered300KPersonalLiabilityLimit}
+                            options={offered300KPersonalLiabilityLimitOptions}
+                            onchange={handleOffered300KPersonalLiabilityLimitChange}
+                            class="full-width"
+                            data-id="offered300KPersonalLiabilityLimit"
+                        ></lightning-combobox>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-combobox
+                            label="Insured prefer $100K or carrier limit?"
+                            name="insuredPrefer100KOrCarrierLimit"
+                            value={insuredPrefer100KOrCarrierLimit}
+                            options={insuredPrefer100KOrCarrierLimitOptions}
+                            onchange={handleInsuredPrefer100KOrCarrierLimitChange}
+                            class="full-width"
+                            data-id="insuredPrefer100KOrCarrierLimit"
+                        ></lightning-combobox>
+                    </div>
+
+                    <!-- Row 9 -->
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-input
+                            label="Please provide more detail"
+                            name="moreDetail"
+                            value={moreDetail}
+                            onchange={handleMoreDetailChange}
+                            class="full-width"
+                            data-id="offered300KPersonalLiabilityLimit"
+                        ></lightning-input>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-input
+                            label="NAICS Code"
+                            name="naicsCode"
+                            value={naicsCode}
+                            onchange={handleNaicsCodeChange}
+                            class="full-width"
+                            data-id="naicsCode"
+                        ></lightning-input>
+                    </div>
+
+                    <!-- Row 10 -->
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-input
+                            label="Detailed Operations Description"
+                            name="detailedOperationsDescription"
+                            value={detailedOperationsDescription}
+                            onchange={handleDetailedOperationsDescriptionChange}
+                            class="full-width"
+                            data-id="detailedOperationsDescription"
+                        ></lightning-input>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-combobox
+                            label="Offered Auto-Pay? Declined by Insured?"
+                            name="offeredAutoPayDeclinedByInsured"
+                            value={offeredAutoPayDeclinedByInsured}
+                            options={offeredAutoPayDeclinedByInsuredOptions}
+                            onchange={handleOfferedAutoPayDeclinedByInsuredChange}
+                            class="full-width"
+                            data-id="offeredAutoPayDeclinedByInsured"
+                        ></lightning-combobox>
                     </div>
                 </div>
                 <div class="section-gap"></div>

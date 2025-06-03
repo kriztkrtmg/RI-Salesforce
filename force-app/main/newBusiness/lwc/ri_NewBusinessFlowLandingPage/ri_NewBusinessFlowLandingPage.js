@@ -13,6 +13,26 @@ import getSynergyToken from '@salesforce/apex/RI_DocumentUploadController.getSyn
 import prepareUploadRequest from '@salesforce/apex/RI_DocumentUploadController.prepareUploadRequest';
 import getUploadUrl from '@salesforce/apex/RI_DocumentUploadController.getUploadUrl';
 import getPolicyRecordTypeId from '@salesforce/apex/RI_QuickProposal.getPolicyRecordTypeId';
+import BILLING_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Billing_Type__c';
+import BILLING_FREQUENCY_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Billing_Frequency__c';
+import BILLING_COMPANY_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Billing_Company__c';
+import AGENT_FEE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Custom_Fee_2__c';
+import ISSUING_CARRIER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Issuing_Carrier__c';
+import AGENCY_CODE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Agency_Code__c';
+import SUB_PRODUCER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Sub_Producer__c';
+import POST_BIND_INSPECTION_REQUIRED_FIELD from '@salesforce/schema/VRNA__Policy__c.Post_Bind_Inspection_Required__c';
+import PAYMENT_METHOD_FIELD from '@salesforce/schema/VRNA__Policy__c.Payment_Type__c';
+import PAY_MODE_FIELD from '@salesforce/schema/VRNA__Policy__c.Pay_Mode__c';
+import POLICY_TERM_FIELD from '@salesforce/schema/VRNA__Policy__c.Policy_Term__c';
+import INITIAL_PREMIUM_AMOUNT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Initial_Premium_Amount__c';
+import BILLED_VIA_BROKER_FIELD from '@salesforce/schema/VRNA__Policy__c.Billed_via_Broker__c';
+import INITIAL_AMOUNT_COLLECTED_FIELD from '@salesforce/schema/VRNA__Policy__c.Initial_Amount_Collected__c';
+import NAICS_CODE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__NAICS_Code__c';
+import DETAILED_OPERATIONS_DESCRIPTION_FIELD from '@salesforce/schema/VRNA__Policy__c.Detailed_Operation_Descriptions__c';
+import MORE_DETAIL_FIELD from '@salesforce/schema/VRNA__Policy__c.Please_Provide_more_detail__c';
+import OFFERED_300K_PERSONAL_LIABILITY_LIMIT_FIELD from '@salesforce/schema/VRNA__Policy__c.Offered_300K_Personal_Liability_Limit__c';
+import INSURED_PREFER_100K_OR_CARRIER_LIMIT_FIELD from '@salesforce/schema/VRNA__Policy__c.Insured_Prefer_100K_or_Carrier_Limit__c';
+import OFFERED_AUTO_PAY_DECLINED_BY_INSURED_FIELD from '@salesforce/schema/VRNA__Policy__c.Offered_Auto_Pay_Declined_by_Insured__c';
 
 export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
     LightningElement
@@ -55,6 +75,8 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
     @track showComplianceModal = false;
 
     @track policyRecordTypeId;
+
+    @track complianceModalData = {};
 
     @wire(getPolicyRecordTypeId, {
         lob: '$policyType',
@@ -620,6 +642,29 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
             }
         }
 
+        const shouldCreateTask =
+            this.fileData ||
+            (this.proposalComments && this.proposalComments.trim() !== '');
+        if (shouldCreateTask && !this.proposedDate) {
+            this.showErrorMessage('proposedDate', 'Proposed Date is required');
+            isValid = false;
+        }
+
+        // Validate Proposed Date is not in the past
+        if (this.proposedDate) {
+            const proposedDate = new Date(this.proposedDate);
+            const today = new Date();
+            today.setHours(0, 0, 0, 0); // Reset time to start of day for accurate date comparison
+
+            if (proposedDate < today) {
+                this.showErrorMessage(
+                    'proposedDate',
+                    'Proposed Date cannot be in the past'
+                );
+                isValid = false;
+            }
+        }
+
         return isValid;
     }
 
@@ -634,6 +679,18 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
 
             // Use requestAnimationFrame to ensure DOM updates are complete
             requestAnimationFrame(() => {
+                this.complianceModalData = {
+                    effectiveDate: this.effectiveDate,
+                    expirationDate: this.expirationDate,
+                    dateBound: this.dateBound,
+                    policyNumber: this.policyNumber,
+                    proposedDate: this.proposedDate,
+                    proposalComments: this.proposalComments,
+                    fileData: this.fileData,
+                    fileName: this.fileName,
+                    fileExtension: this.fileExtension,
+                    // ...add any other won modal fields you want to pass
+                };
                 this.showComplianceModal = true;
             });
         } catch (error) {
@@ -642,15 +699,68 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
         }
     }
 
-    handleComplianceSave(event) {
+    async handleComplianceSave(event) {
         try {
-            const { billing, compliance } = event.detail;
-            console.log('Compliance Save:', { billing, compliance });
-            // Handle the save event from compliance modal
+            const allData = event.detail;
+            // 1. Build the fields object
+            const fields = {
+                [STATUS_FIELD.fieldApiName]: allData.status,
+                [EFFECTIVE_DATE_FIELD.fieldApiName]: allData.effectiveDate,
+                [EXPIRATION_DATE_FIELD.fieldApiName]: allData.expirationDate,
+                [POLICY_NUMBER_FIELD.fieldApiName]: allData.policyNumber,
+                [DATE_BOUND_FIELD.fieldApiName]: allData.dateBound,
+                [BILLING_TYPE_FIELD.fieldApiName]: allData.billingType,
+                [BILLING_FREQUENCY_FIELD.fieldApiName]: allData.billingFrequency,
+                [BILLING_COMPANY_FIELD.fieldApiName]: allData.billingCompanyId,
+                [AGENT_FEE_FIELD.fieldApiName]: allData.agentFee,
+                [INITIAL_AMOUNT_COLLECTED_FIELD.fieldApiName]: allData.initialAmountCollected,
+                [NAICS_CODE_FIELD.fieldApiName]: allData.naicsCode,
+                [DETAILED_OPERATIONS_DESCRIPTION_FIELD.fieldApiName]: allData.detailedOperationsDescription,
+                [MORE_DETAIL_FIELD.fieldApiName]: allData.moreDetail,
+                [BILLED_VIA_BROKER_FIELD.fieldApiName]: allData.billedViaBroker,
+                [OFFERED_300K_PERSONAL_LIABILITY_LIMIT_FIELD.fieldApiName]: allData.offered300KPersonalLiabilityLimit,
+                [INSURED_PREFER_100K_OR_CARRIER_LIMIT_FIELD.fieldApiName]: allData.insuredPrefer100KOrCarrierLimit,
+                [OFFERED_AUTO_PAY_DECLINED_BY_INSURED_FIELD.fieldApiName]: allData.offeredAutoPayDeclinedByInsured,
+                [ISSUING_CARRIER_FIELD.fieldApiName]: allData.issuingCarrierId,
+                [AGENCY_CODE_FIELD.fieldApiName]: allData.agencyCode,
+                [SUB_PRODUCER_FIELD.fieldApiName]: allData.subProducerId,
+                [POST_BIND_INSPECTION_REQUIRED_FIELD.fieldApiName]: allData.postBindInspectionRequired,
+                [PAYMENT_METHOD_FIELD.fieldApiName]: allData.paymentMethod,
+                [PAY_MODE_FIELD.fieldApiName]: allData.payMode,
+                [POLICY_TERM_FIELD.fieldApiName]: allData.policyTerm,
+                [INITIAL_PREMIUM_AMOUNT_FIELD.fieldApiName]: allData.initialPremiumAmount,
+                [BILLED_VIA_BROKER_FIELD.fieldApiName]: allData.billedViaBroker,
+                Id: this.policyId,
+                // ...add all other fields you want to update
+            };
+
+            // Log the fields object for debugging
+            console.log('Fields sent to updateRecord:', fields);
+
+            // 2. Update policy
+            await updateRecord({ fields });
+
+            // 3. Create task if needed
+            if (allData.proposedDate) {
+                await createTaskFromFiles({
+                    policyId: this.policyId,
+                    activityDate: allData.proposedDate,
+                    subject: this.subject,
+                    status: this.status,
+                    type: this.type,
+                    priority: this.priority,
+                    description: allData.proposalComments?.trim() || '',
+                });
+            }
+
+            // 4. Upload files if any (use your file upload logic)
+            // Example: this.handleFileUpload(taskId or policyId);
+
+            this.showToast('Success', 'Policy and compliance saved successfully', 'success');
             this.showComplianceModal = false;
-            // Add your save logic here
+            this.handleGoToPolicyPage();
         } catch (error) {
-            console.error('Error handling compliance save:', error);
+            console.error('Error handling compliance save:', error, error.body);
             this.showToast('Error', 'Failed to save compliance data', 'error');
         }
     }

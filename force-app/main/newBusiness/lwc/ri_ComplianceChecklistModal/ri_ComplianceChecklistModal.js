@@ -7,9 +7,9 @@ import POST_BIND_INSPECTION_REQUIRED_FIELD from '@salesforce/schema/VRNA__Policy
 import PAY_MODE_FIELD from '@salesforce/schema/VRNA__Policy__c.Pay_Mode__c';
 import POLICY_TERM_FIELD from '@salesforce/schema/VRNA__Policy__c.Policy_Term__c';
 import PAYMENT_METHOD_FIELD from '@salesforce/schema/VRNA__Policy__c.Payment_Type__c';
-import prepareUploadRequest from '@salesforce/apex/RI_DocumentUploadController.prepareUploadRequest';
-import getSynergyToken from '@salesforce/apex/RI_DocumentUploadController.getSynergyToken';
-import getUploadUrl from '@salesforce/apex/RI_DocumentUploadController.getUploadUrl';
+import OFFERED_300K_PERSONAL_LIABILITY_LIMIT_FIELD from '@salesforce/schema/VRNA__Policy__c.Offered_300K_Personal_Liability_Limit__c';
+import INSURED_PREFER_100K_OR_CARRIER_LIMIT_FIELD from '@salesforce/schema/VRNA__Policy__c.Insured_Prefer_100K_or_Carrier_Limit__c';
+import OFFERED_AUTO_PAY_DECLINED_BY_INSURED_FIELD from '@salesforce/schema/VRNA__Policy__c.Offered_Auto_Pay_Declined_by_Insured__c';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 
 const QUESTION_SETS = {
@@ -85,13 +85,15 @@ const POLICY_TYPE_TO_QUESTION_SET = {
 };
 
 export default class Ri_ComplianceChecklistModal extends LightningElement {
-    @api policyType;
-    @api policyRecordTypeId;
-    @api policyId;
     @api effectiveDate;
     @api expirationDate;
-    @api policyNumber;
     @api dateBound;
+    @api policyNumber;
+    @api proposedDate;
+    @api policyId;
+    @api policyType;
+    @api policyRecordTypeId;
+
     @track questionAnswers = {};
     @track questions = [];
     @track isLoading = false;
@@ -100,7 +102,7 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
     @track fileExtension = {};
     @track isFileUploadedDisabled = true;
     @track hasUploadedDocuments = {};
-    @track showUploadSection = false;
+    @track showUploadSection = {};
 
     // Billing fields
     @track billingType = '';
@@ -111,19 +113,27 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
     @track agentFee = '';
     @track issuingCarrierId = '';
     @track agencyCode = '';
-    @track subProducer = '';
+    @track subProducerId = '';
     @track postBindInspectionRequired = '';
     @track paymentMethod = '';
     @track payMode = '';
     @track policyTerm = '';
+    @track initialAmountCollected = '';
     @track billingTypeOptions = [];
     @track billingFrequencyOptions = [];
     @track postBindInspectionRequiredOptions = [];
     @track paymentMethodOptions = [];
     @track payModeOptions = [];
     @track policyTermOptions = [];
-
+    @track offered300KPersonalLiabilityLimitOptions = [];
+    @track insuredPrefer100KOrCarrierLimitOptions = [];
+    @track moreDetail = '';
+    @track naicsCode = '';
+    @track detailedOperationsDescription = '';
     @track recordTypeId;
+    @track offeredAutoPayDeclinedByInsuredOptions = [];
+    @track offeredAutoPayDeclinedByInsured = '';
+    @track compliance = {};
 
     connectedCallback() {
         this.initializeQuestions();
@@ -139,9 +149,6 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
                     this.questionAnswers[question] = '';
                 });
             } else {
-                console.warn(
-                    `No question set found for policy type: ${this.policyType}`
-                );
                 this.questions = [];
             }
         }
@@ -162,10 +169,7 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
             { label: 'Yes', value: 'Yes' },
             { label: 'No', value: 'No' },
             { label: 'Upload Later', value: 'Upload Later' },
-            {
-                label: 'Need to Send for eSign',
-                value: 'Need to Send for eSign',
-            },
+            { label: 'Need to Send for eSign', value: 'Need to Send for eSign' },
             { label: 'Not Applicable', value: 'Not Applicable' },
         ];
     }
@@ -173,8 +177,7 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
     validateFields() {
         let isValid = true;
         this.resetFieldErrors();
-
-        // Required fields validation
+        // Validate required billing fields
         const requiredFields = {
             billingType: 'Billing Type',
             initialPremiumAmount: 'Initial Premium Amount',
@@ -194,13 +197,11 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
                 isValid = false;
             }
         });
-
         // Validate compliance questions
         const complianceValidation = this.validateAnswers();
         if (!complianceValidation.isValid) {
             isValid = false;
         }
-
         return isValid;
     }
 
@@ -210,27 +211,21 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
             inputField.setCustomValidity(message);
             inputField.reportValidity();
         } else {
-            // If the field is not found, show a toast message
             this.showToast('Error', message, 'error');
         }
     }
 
     resetFieldErrors() {
-        // Reset lightning-input fields
         const fields = this.template.querySelectorAll('lightning-input');
         fields.forEach((field) => {
             field.setCustomValidity('');
             field.reportValidity();
         });
-
-        // Reset lightning-combobox fields
         const comboboxes = this.template.querySelectorAll('lightning-combobox');
         comboboxes.forEach((combobox) => {
             combobox.setCustomValidity('');
             combobox.reportValidity();
         });
-
-        // Reset lightning-record-picker fields
         const recordPickers = this.template.querySelectorAll('lightning-record-picker');
         recordPickers.forEach((recordPicker) => {
             recordPicker.setCustomValidity('');
@@ -262,179 +257,6 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
         }
     }
 
-    async handleFileUpload(questionName, id, documentType) {
-        if (this.fileData[questionName]) {
-            const file = this.fileData[questionName];
-            this.isLoading = true;
-            try {
-                const uploadFileRequestMeta = await prepareUploadRequest({
-                    fileName: this.fileName[questionName],
-                    fileExtension: this.fileExtension[questionName],
-                    recordId: id,
-                    documentType: documentType,
-                    comments: `Compliance document for: ${questionName}`,
-                    customDocumentTypeName: 'Custom'
-                });
-
-                await this.fileUpload(file, uploadFileRequestMeta);
-                
-                // Auto-mark the question as Yes after successful upload
-                this.questionAnswers = {
-                    ...this.questionAnswers,
-                    [questionName]: 'Yes'
-                };
-                
-                this.showToast('Success', 'Document uploaded successfully and question marked as Yes', 'success');
-            } catch (error) {
-                console.error('Error uploading file:', error);
-                this.showToast('Error', error.body.message, 'error');
-            } finally {
-                this.isLoading = false;
-            }
-        }
-    }
-
-    async fileUpload(file, uploadFileRequestMeta) {
-        if (!file || !uploadFileRequestMeta) {
-            console.error('File or meta data is missing');
-            this.showToast('Error', 'File or meta data is missing', 'error');
-            return;
-        }
-
-        try {
-            const [token, url] = await Promise.all([
-                getSynergyToken(),
-                getUploadUrl()
-            ]);
-
-            const myHeaders = new Headers();
-            myHeaders.append('Authorization', 'Bearer ' + token);
-            const formData = new FormData();
-            formData.append('file', file);
-            formData.append('uploadFileRequestMeta', uploadFileRequestMeta);
-
-            const response = await fetch(url, {
-                method: 'POST',
-                headers: myHeaders,
-                body: formData,
-                redirect: 'follow'
-            });
-
-            if (!response.ok) {
-                throw new Error(`Upload Failed HTTP status: ${response.status}`);
-            }
-
-            const result = await response.json();
-            if (result && !Object.values(result).includes('Successfully linked file')) {
-                throw new Error(`Upload Failed due to error result: ${result}`);
-            }
-        } catch (error) {
-            console.error('Error during file upload:', error);
-            this.showToast('Error', 'File upload failed: ' + error.message, 'error');
-            throw error;
-        }
-    }
-
-    validateAnswers() {
-        let isValid = true;
-        let hasESignRequired = false;
-        let allQuestionsAnswered = true;
-
-        // Check each answer
-        for (const [question, answer] of Object.entries(this.questionAnswers)) {
-            if (!answer) {
-                allQuestionsAnswered = false;
-                isValid = false;
-                this.showToast('Error', `Please answer all compliance questions`, 'error');
-                break;
-            }
-
-            if (answer === 'Need to Send for eSign') {
-                hasESignRequired = true;
-            }
-
-            if (answer === 'No') {
-                // If answer is No, check if document is uploaded
-                if (!this.hasUploadedDocuments[question]) {
-                    this.showToast('Error', `Please upload the required document for: ${question}`, 'error');
-                    isValid = false;
-                    break;
-                }
-            }
-        }
-
-        return { 
-            isValid, 
-            hasESignRequired,
-            allQuestionsAnswered
-        };
-    }
-
-    determinePolicyStatus(validationResult) {
-        const { hasESignRequired, allQuestionsAnswered } = validationResult;
-
-        // If any question needs eSign, move to Pending
-        if (hasESignRequired) {
-            return 'Pending';
-        }
-
-        // If all questions are answered and no eSign required, move to Written (Sold)
-        if (allQuestionsAnswered) {
-            return 'Written (Sold)';
-        }
-
-        return null;
-    }
-
-    handleSave() {
-        // First validate all fields
-        if (!this.validateFields()) {
-            return;
-        }
-
-        const validationResult = this.validateAnswers();
-        const newStatus = this.determinePolicyStatus(validationResult);
-
-        // Create the save event with all required data
-        const saveEvent = new CustomEvent('save', {
-            detail: {
-                billing: {
-                    billingType: this.billingType,
-                    initialPremiumAmount: this.initialPremiumAmount,
-                    billingFrequency: this.billingFrequency,
-                    billedViaBroker: this.billedViaBroker,
-                    billingCompanyId: this.billingCompanyId,
-                    agentFee: this.agentFee,
-                    issuingCarrierId: this.issuingCarrierId,
-                    agencyCode: this.agencyCode,
-                    subProducer: this.subProducer,
-                    postBindInspectionRequired: this.postBindInspectionRequired,
-                    paymentMethod: this.paymentMethod,
-                    payMode: this.payMode,
-                    policyTerm: this.policyTerm,
-                    policyId: this.policyId,
-                    effectiveDate: this.effectiveDate,
-                    expirationDate: this.expirationDate,
-                    policyNumber: this.policyNumber,
-                    dateBound: this.dateBound
-                },
-                compliance: this.questionAnswers,
-                status: newStatus
-            }
-        });
-
-        // Dispatch the save event
-        this.dispatchEvent(saveEvent);
-    }
-
-    handleDoItLater() {
-        this.dispatchEvent(new CustomEvent('doitlater'));
-    }
-
-    handleCancel() {
-        this.dispatchEvent(new CustomEvent('cancel'));
-    }
-
     handleBillingCompanyChange(event) {
         this.billingCompanyId = event.detail.recordId;
     }
@@ -443,6 +265,26 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
     }
     handleSubProducerChange(event) {
         this.subProducerId = event.detail.recordId;
+    }
+
+    handleOffered300KPersonalLiabilityLimitChange(event) {
+        this.offered300KPersonalLiabilityLimit = event.detail.value;
+    }
+    handleInsuredPrefer100KOrCarrierLimitChange(event) {
+        this.insuredPrefer100KOrCarrierLimit = event.detail.value;
+    }
+    handleMoreDetailChange(event) {
+        this.moreDetail = event.detail.value;
+    }
+    handleNaicsCodeChange(event) {
+        this.naicsCode = event.detail.value;
+    }
+    handleDetailedOperationsDescriptionChange(event) {
+        this.detailedOperationsDescription = event.detail.value;
+    }
+
+    handleOfferedAutoPayDeclinedByInsuredChange(event) {
+        this.offeredAutoPayDeclinedByInsured = event.detail.value;
     }
 
     // First, fetch object info to handle default record type
@@ -552,6 +394,50 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
         }
     }
 
+    @wire(getPicklistValues, {
+        recordTypeId: '$recordTypeId',
+        fieldApiName: OFFERED_300K_PERSONAL_LIABILITY_LIMIT_FIELD,
+    })
+    wiredOffered300KPersonalLiabilityLimitPicklistValues({ data, error }) {
+        if (data) {
+            this.offered300KPersonalLiabilityLimitOptions = data.values.map((item) => ({
+                label: item.label,
+                value: item.value,
+            }));
+        } else if (error) {
+            console.error('Error loading offered 300K personal liability limit picklist:', error);
+        }
+    }
+    @wire(getPicklistValues, {
+        recordTypeId: '$recordTypeId',
+        fieldApiName: INSURED_PREFER_100K_OR_CARRIER_LIMIT_FIELD,
+    })
+    wiredInsuredPrefer100KOrCarrierLimitPicklistValues({ data, error }) {
+        if (data) {
+            this.insuredPrefer100KOrCarrierLimitOptions = data.values.map((item) => ({
+                label: item.label,
+                value: item.value,
+            }));
+        } else if (error) {
+            console.error('Error loading insured prefer 100K or carrier limit picklist:', error);
+        }
+    }
+
+    @wire(getPicklistValues, {
+        recordTypeId: '$recordTypeId',
+        fieldApiName: OFFERED_AUTO_PAY_DECLINED_BY_INSURED_FIELD,
+    })
+    wiredOfferedAutoPayDeclinedByInsuredPicklistValues({ data, error }) {
+        if (data) {
+            this.offeredAutoPayDeclinedByInsuredOptions = data.values.map((item) => ({
+                label: item.label,
+                value: item.value,
+            }));
+        } else if (error) {
+            console.error('Error loading offered auto pay declined by insured picklist:', error);
+        }
+    }
+
     handleBillingFieldChange(event) {
         const { name, value, type, checked } = event.target;
         if (type === 'checkbox') {
@@ -575,6 +461,91 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
 
     handlePolicyTermChange(event) {
         this.policyTerm = event.detail.value;
+    }
+
+    validateAnswers() {
+        let isValid = true;
+        let hasESignRequired = false;
+        let allQuestionsAnswered = true;
+        for (const [question, answer] of Object.entries(this.questionAnswers)) {
+            if (!answer) {
+                allQuestionsAnswered = false;
+                isValid = false;
+                this.showToast('Error', `Please answer all compliance questions`, 'error');
+                break;
+            }
+            if (answer === 'Need to Send for eSign') {
+                hasESignRequired = true;
+            }
+            if (answer === 'No') {
+                if (!this.hasUploadedDocuments[question]) {
+                    this.showToast('Error', `Please upload the required document for: ${question}`, 'error');
+                    isValid = false;
+                    break;
+                }
+            }
+        }
+        return { isValid, hasESignRequired, allQuestionsAnswered };
+    }
+
+    determinePolicyStatus(validationResult) {
+        const { hasESignRequired, allQuestionsAnswered } = validationResult;
+        if (hasESignRequired) {
+            return 'Pending';
+        }
+        if (allQuestionsAnswered) {
+            return 'Written (Sold)';
+        }
+        return null;
+    }
+
+    handleSave() {
+        if (!this.validateFields()) {
+            return;
+        }
+        const validationResult = this.validateAnswers();
+        const newStatus = this.determinePolicyStatus(validationResult);
+        // Combine all data from both modals
+        const allData = {
+            effectiveDate: this.effectiveDate,
+            expirationDate: this.expirationDate,
+            dateBound: this.dateBound,
+            policyNumber: this.policyNumber,
+            proposedDate: this.proposedDate,
+            policyId: this.policyId,
+            policyType: this.policyType,
+            policyRecordTypeId: this.policyRecordTypeId,
+            billingType: this.billingType,
+            initialPremiumAmount: this.initialPremiumAmount,
+            billingFrequency: this.billingFrequency,
+            billedViaBroker: this.billedViaBroker,
+            billingCompanyId: this.billingCompanyId,
+            agentFee: this.agentFee,
+            issuingCarrierId: this.issuingCarrierId,
+            agencyCode: this.agencyCode,
+            subProducerId: this.subProducerId,
+            postBindInspectionRequired: this.postBindInspectionRequired,
+            paymentMethod: this.paymentMethod,
+            payMode: this.payMode,
+            policyTerm: this.policyTerm,
+            initialAmountCollected: this.initialAmountCollected,
+            offered300KPersonalLiabilityLimit: this.offered300KPersonalLiabilityLimit,
+            insuredPrefer100KOrCarrierLimit: this.insuredPrefer100KOrCarrierLimit,
+            moreDetail: this.moreDetail,
+            naicsCode: this.naicsCode,
+            detailedOperationsDescription: this.detailedOperationsDescription,
+            offeredAutoPayDeclinedByInsured: this.offeredAutoPayDeclinedByInsured,
+            compliance: this.questionAnswers,
+            status: newStatus
+        };
+        this.dispatchEvent(new CustomEvent('save', { detail: allData }));
+    }
+
+    handleDoItLater() {
+        this.dispatchEvent(new CustomEvent('doitlater'));
+    }
+    handleCancel() {
+        this.dispatchEvent(new CustomEvent('cancel'));
     }
 
     showToast(title, message, variant) {
