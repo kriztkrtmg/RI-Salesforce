@@ -1,10 +1,26 @@
+/**
+ * Helper class for handling SOQL queries and data retrieval operations related to Rating and Quoting functionality.
+ * This class provides methods for querying carrier attributes, property assets, employee accounts, and other related data.
+ * All methods are static and handle data access with proper security checks.
+ */
 @SuppressWarnings('PMD.ApexSOQLInjection, PMD.ExcessiveParameterList')
 public with sharing class RI_RNQ_QueryHelper {
+    /**
+     * Returns the base SOQL query string for Carrier Attribute records.
+     * @return String containing the base SOQL query with selected fields
+     */
     public static String getCarrierAttributeBaseQuery() {
         return 'SELECT Carrier__c, Carrier__r.Commission_Percentage__c, Rating__c, Additional_Qualifier_c__c, Appointed_LOBs__c, Rater_Available__c, State__c, Quoting_Carrier_Code__c, Commission_Percent__c' +
             ' FROM Carrier_Attribute__c';
     }
 
+    /**
+     * Fetches Carrier Attribute records based on the provided filter criteria.
+     * @param filter RI_RNQ_CarrierAttributeDto containing filter criteria
+     * @param query Base SOQL query string
+     * @return List<Carrier_Attribute__c> List of filtered carrier attributes
+     * @throws AuraHandledException if user doesn't have access to Carrier Attribute records
+     */
     public static List<Carrier_Attribute__c> fetchCarrierAttributes(RI_RNQ_CarrierAttributeDto filter, String query) {
         if (!Schema.sObjectType.Carrier_Attribute__c.isAccessible()) {
             throw new AuraHandledException('You don\'t have permission to access Carrier Attribute records.');
@@ -17,7 +33,11 @@ public with sharing class RI_RNQ_QueryHelper {
         return (List<Carrier_Attribute__c>) Security.stripInaccessible(AccessType.READABLE, results).getRecords();
     }
 
-    // Appends Filter clauses in SOQL query string
+    /**
+     * Builds filter clauses for SOQL query based on the provided filter criteria.
+     * @param filter RI_RNQ_CarrierAttributeDto containing filter criteria
+     * @return String containing the WHERE clause conditions joined by AND
+     */
     private static String getFilterClauses(RI_RNQ_CarrierAttributeDto filter) {
         List<String> clauses = new List<String>();
 
@@ -226,6 +246,13 @@ public with sharing class RI_RNQ_QueryHelper {
         ];
     }
 
+    /**
+     * Retrieves policy market share records for specified carriers, policy type, and state.
+     * @param carrierAccountIds List of carrier account IDs
+     * @param policyType Policy type
+     * @param quotingState Risk state
+     * @return List<Policy_Market_Share__c> List of matching policy market share records
+     */
     public static List<Policy_Market_Share__c> getPolicyMarketShare(
         List<String> carrierAccountIds,
         String policyType,
