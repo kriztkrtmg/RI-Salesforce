@@ -177,6 +177,7 @@ export default class QuotingCarrierSelectionController extends LightningElement 
     loadCarrierData() {
         this.isLoading = true;
         this.loadingMessage = 'Loading carriers...';
+        this.dispatchEvent(new CustomEvent('carrierlistavailable', { detail: false }));
         // Get all the credentials for carriers from enigma service of logged in user        
         getCarriersForQuoting({ lobType: this.policyType, stateCode: this.quotingState })
             .then((result) => {
@@ -204,6 +205,7 @@ export default class QuotingCarrierSelectionController extends LightningElement 
 
                     // Now we have credential information for providerData records.
                     this.loginDataSet = true;
+                    this.dispatchEvent(new CustomEvent('carrierlistavailable', { detail: true }));
                 }
             })
             .catch((error) => {
