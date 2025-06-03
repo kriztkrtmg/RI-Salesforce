@@ -32,12 +32,23 @@ definitions:
                     echo "🔍 Running Code Scanner..."
                     chmod +x ./scripts/pipeline/codeScanner.sh
                     ./scripts/pipeline/codeScanner.sh   
+        - step: &generate-manifest
+            name: Generate Manifest
+            script:
+                - |
+                    set -e
+                    echo "📝 Generating manifest..."
+                    chmod +x ./scripts/pipeline/generateManifest.sh
+                    ./scripts/pipeline/generateManifest.sh
+            artifacts:
+                - manifest/changed-components.xml
 
 pipelines:
     pull-requests:
         "**":
             - step: *pmd-check
-            - step: *code-scanner            
+            - step: *code-scanner      
+            - step: *generate-manifest
             - step:
                   name: Validate Pull Request
                   script:
