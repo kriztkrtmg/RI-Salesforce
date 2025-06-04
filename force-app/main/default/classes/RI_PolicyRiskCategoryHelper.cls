@@ -157,7 +157,11 @@ public with sharing class RI_PolicyRiskCategoryHelper {
         for (String fieldVal : fieldValues) {
             if (!String.isBlank(fieldVal)) {
                 for (String flag : fieldVal.split(';')) {
-                    allFlags.add(flag.trim());
+                    if (policy.VRNA__Policy_Type__c != 'Personal Auto' && flag == 'Recent_Claims_Filed') {
+                        continue;
+                    } else {
+                        allFlags.add(flag.trim());
+                    }
                 }
             }
         }

@@ -97,7 +97,7 @@ public with sharing class RI_PolicyRiskCategoryHelper_TEST {
                 WHERE VRNA__Account__c = :testAccount.Id
                 LIMIT 1
             ];
-            testPolicy.Claims_Related_Risk__c = 'Recent_Claims_Filed';
+            testPolicy.Claims_Related_Risk__c = 'Inactive_Producer';
             update testPolicy;
             Test.stopTest();
 
