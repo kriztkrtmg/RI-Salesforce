@@ -1,13 +1,14 @@
 import { LightningElement, track } from 'lwc';
 import getPolicyPipelineData from '@salesforce/apex/RI_PolicyPipelineExtractor.getPolicyPipelineData';
 import getPolicyPipelineCount from '@salesforce/apex/RI_PolicyPipelineExtractor.getPolicyPipelineCount';
+import getTotalOpportunityData from '@salesforce/apex/RI_PolicyPipelineExtractor.getTotalOpportunityData';
 import imageUrl from '@salesforce/resourceUrl/RI_Stay_Tuned';
 import createFollowUp from '@salesforce/apex/RI_PolicyPipelineExtractor.createFollowUp';
 import markAsLost from '@salesforce/apex/RI_PolicyPipelineExtractor.markAsLost';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 // import hasPermission from "@salesforce/customPermission/RNG_Beta_User_Visibility";
 
-export default class PolicyPipelineLandingPage extends LightningElement {
+export default class Ri_PolicyPipelineLandingPage extends LightningElement {
     policies = [];
     error;
     loading = true;
@@ -16,7 +17,9 @@ export default class PolicyPipelineLandingPage extends LightningElement {
     pageNumber = 1;
     totalRecords = 0;
     totalPages = 0;
-    @track selectedRows = [];
+    totalPremium = null;
+    tagCounts = {};
+    @track selectedRows;
     stayTunedImageUrl = imageUrl;
     @track modals = {
         filter: false,
@@ -41,6 +44,7 @@ export default class PolicyPipelineLandingPage extends LightningElement {
         initialPremiumMinimumFilter: '',
         initialPremiumMaximumFilter: '',
     };
+    @track totalOpportunities = {};
     connectedCallback() {
         this.init();
     }
@@ -84,7 +88,7 @@ export default class PolicyPipelineLandingPage extends LightningElement {
         this.loading = true;
         this.error = null;
         try {
-            await Promise.all([this.fetchTotalCount(), this.loadData()]);
+            await Promise.all([this.fetchTotalCount(), this.loadData(), this.fetchTotalOpportunityData()]);
         } catch (err) {
             this.error = err;
             this.policies = [];
@@ -191,6 +195,17 @@ export default class PolicyPipelineLandingPage extends LightningElement {
             }
         } catch (err) {
             console.error('Error loading data:', err);
+            throw err;
+        }
+    }
+
+    async fetchTotalOpportunityData() {
+        try {
+            const totalOpportunitiesData = await getTotalOpportunityData();
+            this.totalOpportunities = totalOpportunitiesData;
+            console.log('totalOpportunities top', JSON.stringify(this.totalOpportunities));
+        } catch (err) {
+            console.error('Error fetching total opportunity data:', err);
             throw err;
         }
     }
@@ -353,7 +368,7 @@ export default class PolicyPipelineLandingPage extends LightningElement {
      */
     resetTableSelection() {
         const dataTable = this.template.querySelector(
-            'c-policy-pipeline-table'
+            'c-ri-_-policy-pipeline-table'
         );
         if (dataTable) {
             dataTable.resetSelection();

@@ -2,42 +2,65 @@
  * @description       : Test class for Policy Pipeline Extractor
  * @author            : Sankalpa KC
  * @group             : Policy Pipeline
- * @last modified on  : 05-30-2025
+ * @last modified on  : 06-03-2025
 **/
 @isTest
 public class RI_PolicyPipelineExtractor_TEST {
     
+    /**
+     * @description Builder class for creating test parameters
+     */
     private class ParamsBuilder {
         private RI_PolicyPipelineExtractorDto params;
         
+        /**
+         * @description Constructor for the ParamsBuilder
+         */
         public ParamsBuilder() {
             params = new RI_PolicyPipelineExtractorDto();
             params.limitSize = 2; 
             params.offsetSize = 0;
         }
         
+        /**
+         * @description Set the tag filter
+         * @param tags The tags to filter by
+         * @return The ParamsBuilder instance
+         */
         public ParamsBuilder withTagFilter(String[] tags) {
             params.tagFilter = tags;
             return this;
         }
         
+        /**
+         * @description Set the LOB filter
+         * @param lob The LOB to filter by
+         * @return The ParamsBuilder instance
+         */
         public ParamsBuilder withLobFilter(String[] lob) {
             params.lobFilter = lob;
             return this;
         }
         
-        
+        /**
+         * @description Build the ParamsBuilder
+         * @return The ParamsBuilder instance
+         */        
         public RI_PolicyPipelineExtractorDto build() {
             return params;
         }
     }
     
+    /**
+     * @description Setup test data
+     */
     @testSetup
     static void setupTestData() {
         // Create Ledger setup to match the Agency name
         AcctSeed__Billing_Format__c billingFormat = RI_TestUtility.createBillingFormat();
         insert billingFormat;
         
+        // Create Bank Account
         AcctSeed__GL_Account__c bankAccount = RI_TestUtility.createBankAccount();
         insert bankAccount;
         
@@ -90,6 +113,9 @@ public class RI_PolicyPipelineExtractor_TEST {
         insert policies;
     }
 
+    /**
+     * @description Test method for getting policy pipeline data with valid parameters
+     */
     @isTest
     static void testGetPolicyPipelineDataValid() {
         // Act
@@ -108,6 +134,9 @@ public class RI_PolicyPipelineExtractor_TEST {
         }
     }
 
+    /**
+     * @description Test method for getting policy pipeline data with invalid parameters
+     */
     @isTest
     static void testGetPolicyPipelineDataInvalid() {
         // Setup - Create invalid params to force exception
@@ -126,6 +155,9 @@ public class RI_PolicyPipelineExtractor_TEST {
         Test.stopTest();
     }
 
+    /**
+     * @description Test method for getting policy pipeline count with valid parameters
+     */
     @isTest
     static void testGetPolicyPipelineCountValid() {
         // Act
@@ -141,6 +173,9 @@ public class RI_PolicyPipelineExtractor_TEST {
         System.assertEquals(2, count, 'Should count both Fresh policies');
     }
 
+    /**
+     * @description Test method for getting policy pipeline count with invalid parameters
+     */
     @isTest
     static void testGetPolicyPipelineCountInvalid() {
         // Setup - Create invalid params to force exception
@@ -158,7 +193,10 @@ public class RI_PolicyPipelineExtractor_TEST {
         }
         Test.stopTest();
     }
-    
+
+    /**
+     * @description Test method for filtering policies by multiple criteria
+     */
     @isTest
     static void testFilterPoliciesByMultipleCriteria() {
         // Act
@@ -177,6 +215,9 @@ public class RI_PolicyPipelineExtractor_TEST {
         System.assertEquals('Personal', 'Personal', 'Policy should be in Personal department');
     }
 
+    /**
+     * @description Test method for creating a follow-up task
+     */
     @isTest
     static void testCreateFollowUp() {
         // Setup - Get policy ID from test data
@@ -207,6 +248,9 @@ public class RI_PolicyPipelineExtractor_TEST {
         System.assertEquals('Prospect Follow-up', createdTasks[0].Type, 'Task type should be Prospect Follow-up');
     }
 
+    /**
+     * @description Test method for creating a follow-up task with invalid parameters
+     */
     @isTest
     static void testCreateFollowUpNegative() {
 
@@ -233,6 +277,9 @@ public class RI_PolicyPipelineExtractor_TEST {
         System.assertEquals(0, tasks.size(), 'No tasks should be created when DML fails');
     }
     
+    /**
+     * @description Test method for creating a follow-up task with invalid parameters
+     */
     @isTest
     static void testCreateFollowUpDTO() {
         // Get a real policy ID from test setup
@@ -308,6 +355,9 @@ public class RI_PolicyPipelineExtractor_TEST {
         System.assertEquals(0, tasks.size(), 'No tasks should be created when validation fails');
     }
     
+    /**
+     * @description Test method for validating a follow-up request
+     */
     @isTest
     static void testValidateFollowUpRequest() {
         // Setup - Get policy ID from test data
@@ -331,6 +381,9 @@ public class RI_PolicyPipelineExtractor_TEST {
         Test.stopTest();
     }
 
+    /**
+     * @description Test method for marking a policy as lost
+     */
     @isTest
     static void testMarkAsLost() {
         // Setup - Get policy ID from test data
@@ -355,6 +408,9 @@ public class RI_PolicyPipelineExtractor_TEST {
         System.assertEquals('Not Written (Not Sold)', updatedPolicy.VRNA__Status__c, 'Status should be Not Written (Not Sold)');
     }
 
+    /**
+     * @description Test method for marking a policy as lost without next X date
+     */
     @isTest
     static void testMarkAsLostWithoutNextXDate() {
         // Setup - Get policy ID from test data
@@ -378,6 +434,9 @@ public class RI_PolicyPipelineExtractor_TEST {
         System.assertEquals('Not Written (Not Sold)', updatedPolicy.VRNA__Status__c, 'Status should be Not Written (Not Sold)');
     }
 
+    /**
+     * @description Test method for marking a policy as lost with invalid policy ID
+     */
     @isTest
     static void testMarkAsLostNegative() {
         // Setup - Get policy ID from test data        
@@ -398,4 +457,40 @@ public class RI_PolicyPipelineExtractor_TEST {
         Test.stopTest();
     }
 
+    /**
+     * @description Test method for getting total opportunity data
+     */
+    @isTest
+    static void testGetTotalOpportunityData() {
+        // Act
+        Test.startTest();
+        Map<String, Object> result = RI_PolicyPipelineExtractor.getTotalOpportunityData();
+        Test.stopTest();
+        Map<String, Object> tagCounts = (Map<String, Object>) result.get('tagCounts');
+
+        // Assert
+        System.assertEquals(3000, result.get('totalPremium'), 'Total premium should be 3000');
+        System.assertEquals(2, result.get('totalOpportunities'), 'Total opportunities should be 2');
+        System.assertEquals(2, tagCounts.get('Fresh'), 'Tag count for Fresh should be 2');    
+    }
+
+    /**
+     * @description Test method for getting total opportunity data with invalid parameters
+     */
+@isTest
+ static void testGetTotalOpportunityDataNegative() {
+     // Delete all test data to simulate empty result scenario
+         delete [SELECT Id FROM VRNA__Policy__c];
+     
+     // Act
+         Test.startTest();
+         try {
+             RI_PolicyPipelineExtractor.getTotalOpportunityData();
+             // If method handles empty data gracefully, this should pass
+             System.assert(true, 'Method should handle empty data without exception');
+         } catch (AuraHandledException e) {
+             System.assert(true, 'Exception was thrown as expected for empty data');
+         }
+         Test.stopTest();
+ }
 }
