@@ -57,7 +57,8 @@ const COLUMNS = [
 		fieldName: "commissionStructure",
 		type: "commissionInfoType",
 		typeAttributes: {
-			richTextContent: { fieldName: "commissionStatement" }
+			richTextContent: { fieldName: "commissionStatement" },
+			textContent: { fieldName: "commissionPercent" }
 		},
 		cellAttributes: {
 			style: "background-color: #FFFFFF"
@@ -135,10 +136,19 @@ export default class Ri_MarketAccessTable extends LightningElement {
 						...carrier,
 						raterStyle,
 						marketShareValue: 0,
-						marketShareName: '-'
+						marketShareName: '-',
+						commissionPercent: carrier.commissionPercent
 					};
 				});
+
 				if (this.carrierData.length > 0) {
+					// Simple sort by commission value
+					this.carrierData.sort((a, b) => {
+						const valueA = this.parseCommissionValue(a.commissionPercent);
+						const valueB = this.parseCommissionValue(b.commissionPercent);
+						return valueB - valueA;
+					});
+
 					this.loadCarrierAppointmentRequests();
 					this.loadPolicyMarketShare();
 				}
@@ -146,6 +156,12 @@ export default class Ri_MarketAccessTable extends LightningElement {
 			.catch((error) => {
 				console.error("Error loading carrier attributes : ", error);
 			});
+	}
+
+	parseCommissionValue(commissionStr) {
+		const cleaned = (commissionStr || '').replace(/\s+/g, '').replace(/%/g, '');
+		const match = cleaned.match(/\d+(\.\d+)?/);
+		return match ? parseFloat(match[0]) : 0;
 	}
 
 	loadCarrierAppointmentRequests(){
@@ -212,17 +228,17 @@ export default class Ri_MarketAccessTable extends LightningElement {
                     return carrier;
                 });
 
-                // Sort carrierData by marketShareValue in descending order, then by newBusiness alphabetically
-                this.carrierData.sort((a, b) => {
-                    if (b.marketShareValue !== a.marketShareValue) {
-                        return b.marketShareValue - a.marketShareValue;
-                    }
-                    // If marketShareValue is the same, sort by newBusiness (NB Appetite)
-                    if (a.newBusiness && b.newBusiness) {
-                        return a.newBusiness.localeCompare(b.newBusiness);
-                    }
-                    return 0;
-                });
+                // // Sort carrierData by marketShareValue in descending order, then by newBusiness alphabetically
+                // this.carrierData.sort((a, b) => {
+                //     if (b.marketShareValue !== a.marketShareValue) {
+                //         return b.marketShareValue - a.marketShareValue;
+                //     }
+                //     // If marketShareValue is the same, sort by newBusiness (NB Appetite)
+                //     if (a.newBusiness && b.newBusiness) {
+                //         return a.newBusiness.localeCompare(b.newBusiness);
+                //     }
+                //     return 0;
+                // });
             }
         })
         .catch(error => {
