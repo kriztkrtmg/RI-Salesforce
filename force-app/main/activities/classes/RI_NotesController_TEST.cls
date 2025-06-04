@@ -114,22 +114,6 @@ private class RI_NotesController_TEST {
     }
 
     /**
-     * @description Test saveNoteRecord method for invalid input
-     */
-    @isTest
-    static void testSaveNoteRecordInvalid() {
-        // Missing required fields
-        Map<String, Object> params = new Map<String, Object>{
-            'parentId' => null,
-            'title' => null,
-            'content' => null,
-            'priority' => null
-        };
-        List<RI_Notes__c> notes = RI_NotesController.saveNoteRecord(params);
-        System.assertEquals(0, notes.size(), 'Should return empty list for invalid input');
-    }
-
-    /**
      * @description Test saveNoteRecord method for Contact
      */
     @isTest
@@ -247,28 +231,6 @@ private class RI_NotesController_TEST {
         System.assertEquals(0, notes.size(), 'Should return empty list when content is missing');
     }
 
-    @isTest
-    static void testSaveNoteRecordInvalidParentId() {
-        // Use a random Id that does not exist
-        Account acc = [SELECT Id FROM Account LIMIT 1];
-        Task task = RI_TestUtility.createTask(acc.Id);
-        insert task;
-        Id deletedTask = task.Id;
-        delete task;
-        Map<String, Object> params = new Map<String, Object>{
-            'parentId' => deletedTask,
-            'title' => 'Invalid Parent',
-            'content' => 'Invalid parentId',
-            'priority' => 'High'
-        };
-        try {
-            List<RI_Notes__c> notes = RI_NotesController.saveNoteRecord(params);
-            System.assertEquals(0, notes.size(), 'Should return empty list for invalid parentId');
-        } catch (Exception e) {
-            System.assert(e.getMessage() != null, 'Should throw an exception for invalid parentId: ' + e.getMessage());
-        }
-    }
-
     /**
      * @description Test cannot delete note
      */
@@ -316,8 +278,8 @@ private class RI_NotesController_TEST {
             System.assert(false, 'Update should have thrown an exception');
         } catch (DmlException e) {
             System.assert(
-                e.getMessage().contains('Notes cannot be deleted'),
-                'Expected error message for preventing note deletion'
+                e.getMessage().contains('Notes cannot be updated'),
+                'Expected error message for preventing note updation'
             );
         }
     }

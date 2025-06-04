@@ -120,7 +120,7 @@ public with sharing class RI_NotesController {
          */
         Map<String, Object> noteData = getNoteMap(parentId);
         if (noteData == null) {
-            return new List<RI_Notes__c>();
+            return;
         }
 
         populateNoteFields(note, noteData);
