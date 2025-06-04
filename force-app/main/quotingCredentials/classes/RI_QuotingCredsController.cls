@@ -7,6 +7,11 @@
 **/
 @SuppressWarnings( 'PMD.ExcessivePublicCount')
 public with sharing class RI_QuotingCredsController {
+    private static final Set<String> SUPPORTED_PRODUCT_CODES = new Set<String>{
+        'HOME',
+        'AUTO'
+    };
+
     /**
      * @description Creates quoting credentials for the current user for all supported products.
      * @param credsRequest JSON string containing credential details (providerId, username, password, agentProducerCode).
@@ -14,48 +19,73 @@ public with sharing class RI_QuotingCredsController {
      */
     @AuraEnabled
     public static List<RI_QuotingCredsResponse> createQuotingCredential(String credsRequest) {
+        if (String.isBlank(credsRequest)) {
+            return null;
+        }
+        
+        if (!Schema.sObjectType.Product2.fields.ProductCode.isAccessible()) {
+            throw new AuraHandledException('You do not have permission to access the ProductCode field.');
+        }
+        
+        Map<String, String> credentialMappings = validateAndParseCredentials(credsRequest);
+        
+        String userId = UserInfo.getUserId();
+        User agentUser = RI_UserHelper.getUserById(userId);
+        List<Product2> productList = getProducts();
+        
+        return createCredentialsForProducts(productList, agentUser, credentialMappings);
+    }
+
+    /**
+     * @description Validates and parses the credential request JSON string into a map of credential values.
+     * @param credsRequest JSON string containing credential details.
+     * @return Map<String, String> containing the parsed credential values.
+     * @throws AuraHandledException if required credentials (username, password, providerId) are missing.
+     */
+    private static Map<String, String> validateAndParseCredentials(String credsRequest) {
+        Map<String, String> credentialMappings = (Map<String, String>) JSON.deserialize(credsRequest, Map<String, String>.class);
+        String username = credentialMappings.get('username');
+        String password = credentialMappings.get('password');
+        String providerId = credentialMappings.get('providerId');
+        
+        if (String.isBlank(username) || String.isBlank(password) || String.isBlank(providerId)) {
+            throw new AuraHandledException('Username, password, and carrier code are required');
+        }
+        
+        return credentialMappings;
+    }
+
+    /**
+     * @description Retrieves the list of supported products from the database.
+     * @return List<Product2> containing the supported products.
+     */
+    private static List<Product2> getProducts() {
+        return [SELECT ProductCode FROM Product2 WHERE ProductCode IN :SUPPORTED_PRODUCT_CODES];
+    }
+
+    /**
+     * @description Creates quoting credentials for each product in the provided list.
+     * @param productList List of products to create credentials for.
+     * @param agentUser The user for whom credentials are being created.
+     * @param credentialMappings Map containing the credential values.
+     * @return List<RI_QuotingCredsResponse> containing the responses from credential creation.
+     * @throws AuraHandledException if there is an error during credential creation.
+     */
+    private static List<RI_QuotingCredsResponse> createCredentialsForProducts(
+        List<Product2> productList, 
+        User agentUser, 
+        Map<String, String> credentialMappings
+    ) {
         List<RI_QuotingCredsResponse> responseList = new List<RI_QuotingCredsResponse>();
+        
         try {
-            if (String.isBlank(credsRequest)) {
-                return null;
-            }
-            
-            if (!Schema.sObjectType.Product2.fields.ProductCode.isAccessible()) {
-                throw new AuraHandledException('You do not have permission to access the ProductCode field.');
-            }
-
-            // Grab the current User for UserId and to query out user details
-            String userId = UserInfo.getUserId();
-            User agentUser = RI_UserHelper.getUserById(userId);        
-            
-            Set<String> productCodes = new Set<String>{
-              	'HOME',
-                'AUTO'
-            };
-
-            Map<String, String> credentialMappings = (Map<String, String>) JSON.deserialize(credsRequest, Map<String, String>.class);
-            String providerId = credentialMappings.get('providerId');
-            String username = credentialMappings.get('username');
-            String password = credentialMappings.get('password');
-            if (String.isBlank(username) || String.isBlank(password) || String.isBlank(providerId)) {
-                throw new AuraHandledException('Username, password, and carrier code are required');
-            }
-            String agentProducerCode = credentialMappings.get('agentProducerCode');
-
-            List<Product2> productList = [SELECT ProductCode FROM Product2 WHERE ProductCode IN: productCodes];
-            
-            for(Product2 product : productList){
-        		RI_QuotingCredsResponse response;
-            	RI_QuotingCredsRequest request = new RI_QuotingCredsRequest();
-            	request.uid = agentUser.Id;
-                RI_QuotingCredsRequest.QuotingCredential quotingCredential = new RI_QuotingCredsRequest.QuotingCredential();
-                quotingCredential.product = product.ProductCode;
-                quotingCredential.carrierCode = providerId;
-                quotingCredential.username = username;
-                quotingCredential.agentProducerCode = agentProducerCode;
-                quotingCredential.password = RI_QuotingCredsHelper.encryptAndEncodePassword(password);
-                request.agentCredentialDetailList.add(quotingCredential);
-                response = RI_QuotingCredsService.makeQuoteCredsPOSTCall(request);
+            for(Product2 product : productList) {
+                RI_QuotingCredsRequest request = createQuotingCredsRequest(
+                    agentUser.Id,
+                    product.ProductCode,
+                    credentialMappings
+                );
+                RI_QuotingCredsResponse response = RI_QuotingCredsService.makeQuoteCredsPOSTCall(request);
                 responseList.add(response);
             }
         } catch (DMLException ex) {
@@ -63,7 +93,34 @@ public with sharing class RI_QuotingCredsController {
             Logger.saveLog();
             throw new AuraHandledException(ex.getMessage());
         }
+        
         return responseList;
+    }
+
+    /**
+     * @description Creates a quoting credentials request object for a specific product.
+     * @param userId The ID of the user for whom credentials are being created.
+     * @param productCode The product code for which credentials are being created.
+     * @param credentialMappings Map containing the credential values.
+     * @return RI_QuotingCredsRequest object configured with the provided credentials.
+     */
+    private static RI_QuotingCredsRequest createQuotingCredsRequest(
+        String userId,
+        String productCode,
+        Map<String, String> credentialMappings
+    ) {
+        RI_QuotingCredsRequest request = new RI_QuotingCredsRequest();
+        request.uid = userId;
+        
+        RI_QuotingCredsRequest.QuotingCredential quotingCredential = new RI_QuotingCredsRequest.QuotingCredential();
+        quotingCredential.product = productCode;
+        quotingCredential.carrierCode = credentialMappings.get('providerId');
+        quotingCredential.username = credentialMappings.get('username');
+        quotingCredential.agentProducerCode = credentialMappings.get('agentProducerCode');
+        quotingCredential.password = RI_QuotingCredsHelper.encryptAndEncodePassword(credentialMappings.get('password'));
+        
+        request.agentCredentialDetailList.add(quotingCredential);
+        return request;
     }
 
     /**
