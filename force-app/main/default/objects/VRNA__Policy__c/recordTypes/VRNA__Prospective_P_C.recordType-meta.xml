@@ -204,6 +204,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Excess_and_Surplus</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Lapsed_Policy_History</fullName>
             <default>false</default>
         </values>
@@ -863,6 +867,14 @@
         </values>
         <values>
             <fullName>Missed_Payments</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Premium_Increase_0_to_14</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Premium_Increase_15_to_24</fullName>
             <default>false</default>
         </values>
         <values>
