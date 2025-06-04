@@ -1,5 +1,5 @@
 import { LightningElement, api, track } from 'lwc';
-import { tagColors } from 'c/policyPipelineUtils';
+import { tagColors } from 'c/ri_policyPipelineUtils';
 import toolTip from '@salesforce/resourceUrl/RI_ToolTip';
 
 export default class PolicyPipelineQuickFilters extends LightningElement {
@@ -94,4 +94,4 @@ export default class PolicyPipelineQuickFilters extends LightningElement {
         });
         this.dispatchEvent(quickFilterEvent);
     }
-} 
+}

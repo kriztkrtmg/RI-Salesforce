@@ -1,5 +1,5 @@
 import { LightningElement, api } from 'lwc';
-import { tagColors } from 'c/policyPipelineUtils';
+import { tagColors } from 'c/ri_policyPipelineUtils';
 export default class PolicyPipelineTagCell extends LightningElement {
     @api tagValue;
 

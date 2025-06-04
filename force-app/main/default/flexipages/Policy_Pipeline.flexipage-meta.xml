@@ -4,8 +4,8 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
-                <componentName>policyPipelineLandingPage</componentName>
-                <identifier>c_policyPipelineLandingPage</identifier>
+                <componentName>ri_policyPipelineLandingPage</componentName>
+                <identifier>c_ri_policyPipelineLandingPage</identifier>
             </componentInstance>
         </itemInstances>
         <name>main</name>
