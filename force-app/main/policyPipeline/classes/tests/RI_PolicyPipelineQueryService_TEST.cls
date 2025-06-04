@@ -2,78 +2,128 @@
  * @description       : Test class for RI_PolicyPipelineQueryService
  * @author            : Sankalpa KC
  * @group             : Policy Pipeline
- * @last modified on  : 05-07-2025
+ * @last modified on  : 06-03-2025
  * @last modified by  : Sankalpa KC
-**/
+ **/
 @isTest
 private class RI_PolicyPipelineQueryService_TEST {
-    
+    /**
+     * @description Builder class for creating test parameters
+     */
     private class ParamsBuilder {
         private RI_PolicyPipelineExtractorDto params;
-        
+
+        /**
+         * @description Constructor for ParamsBuilder
+         */
         public ParamsBuilder() {
             params = new RI_PolicyPipelineExtractorDto();
             params.limitSize = 10;
             params.offsetSize = 0;
         }
-        
+
+        /**
+         * @description Setter for tag filter
+         * @param tags Array of tags
+         * @return ParamsBuilder
+         */
         public ParamsBuilder withTagFilter(String[] tags) {
             params.tagFilter = tags;
             return this;
         }
-        
+
+        /**
+         * @description Setter for LOB filter
+         * @param lobs Array of LOBs
+         * @return ParamsBuilder
+         */
         public ParamsBuilder withLobFilter(String[] lobs) {
             params.lobFilter = lobs;
             return this;
         }
-        
+
+        /**
+         * @description Setter for status filter
+         * @param statuses Array of statuses
+         * @return ParamsBuilder
+         */
         public ParamsBuilder withStatusFilter(String[] statuses) {
             params.statusFilter = statuses;
             return this;
         }
-        
+
+        /**
+         * @description Setter for search term
+         * @param term Search term
+         * @return ParamsBuilder
+         */
         public ParamsBuilder withSearchTerm(String term) {
             params.searchTerm = term;
             return this;
         }
-        
+
+        /**
+         * @description Setter for effective date filters
+         * @param fromDate From date
+         * @param toDate To date
+         * @return ParamsBuilder
+         */
         public ParamsBuilder withEffectiveDateFilters(Date fromDate, Date toDate) {
             params.effectiveDateFromFilter = fromDate != null ? String.valueOf(fromDate) : null;
             params.effectiveDateToFilter = toDate != null ? String.valueOf(toDate) : null;
             return this;
         }
-        
+
+        /**
+         * @description Setter for expiration date filters
+         * @param fromDate From date
+         * @param toDate To date
+         * @return ParamsBuilder
+         */
         public ParamsBuilder withExpirationDateFilters(Date fromDate, Date toDate) {
             params.expirationDateFromFilter = fromDate != null ? String.valueOf(fromDate) : null;
             params.expirationDateToFilter = toDate != null ? String.valueOf(toDate) : null;
             return this;
         }
-    
+
+        /**
+         * @description Setter for premium range
+         * @param min Minimum premium
+         * @param max Maximum premium
+         * @return ParamsBuilder
+         */
         public ParamsBuilder withPremiumRange(String min, String max) {
             params.initialPremiumMinimumFilter = min;
             params.initialPremiumMaximumFilter = max;
             return this;
         }
-        
+
+        /**
+         * @description Builds the ParamsBuilder
+         * @return RI_PolicyPipelineExtractorDto
+         */
         public RI_PolicyPipelineExtractorDto build() {
             return params;
         }
     }
-    
+
+    /**
+     * @description Setup test data
+     */
     @testSetup
     static void setupTestData() {
         // Create Ledger setup to match the Agency name
         AcctSeed__Billing_Format__c billingFormat = RI_TestUtility.createBillingFormat();
         insert billingFormat;
-        
+
         AcctSeed__GL_Account__c bankAccount = RI_TestUtility.createBankAccount();
         insert bankAccount;
-        
+
         // Create Ledger record with the same name as the Agency used on policies
         AcctSeed__Ledger__c ledger = RI_TestUtility.createLedger(billingFormat.Id, bankAccount.Id);
         ledger.Name = 'Renegade Insurance LLC'; // Match with Agency name
         insert ledger;
-        
+
         // Create test Account using RI_TestUtility
         Account testAccount = RI_TestUtility.createAccount('TestAccount One');
         testAccount.Agency__c = 'Renegade Insurance LLC'; // Match the agency with the ledger name
@@ -86,18 +136,15 @@ private class RI_PolicyPipelineQueryService_TEST {
 
         // Setup dates
         Date today = System.today();
-        
+
         // Create test Policies using RI_TestUtility
         List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>{
-            
             // Fresh Policies
             RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false),
             RI_TestUtility.createPolicy(testAccount.Id, 'Quoting', false),
-
-            // Cross-sell Policies  
+            // Cross-sell Policies
             RI_TestUtility.createPolicy(testAccount.Id, 'Submission to Carrier(s)', false),
             RI_TestUtility.createPolicy(testAccount.Id, 'Proposal', false),
-
             // Win-back Policies
             RI_TestUtility.createPolicy(testAccount.Id, 'Not Written (Not Sold)', false),
             RI_TestUtility.createPolicy(testAccount.Id, 'Not Written (Not Sold)', false)
@@ -110,7 +157,7 @@ private class RI_PolicyPipelineQueryService_TEST {
         policies[0].RecordTypeId = prospectivePL;
         policies[0].VRNA__House__c = true;
         policies[0].VRNA__Effective_Date__c = today.addDays(-30); // Effective date 30 days ago
-		policies[0].VRNA__Expiration_Date__c = today.addDays(335); // Expiration about 1 year from effective date
+        policies[0].VRNA__Expiration_Date__c = today.addDays(335); // Expiration about 1 year from effective date
         policies[0].VRNA__Agency__c = 'Renegade Insurance LLC'; // Match with created ledger
         policies[0].VRNA__Department__c = 'Personal'; // Add Department field for LOB filtering
         policies[0].VRNA__Initial_Premium_Amount__c = 1000;
@@ -119,7 +166,7 @@ private class RI_PolicyPipelineQueryService_TEST {
         policies[1].RecordTypeId = prospectiveCL;
         policies[1].VRNA__House__c = true;
         policies[1].VRNA__Effective_Date__c = today.addDays(-60); // Effective date 60 days ago
-		policies[1].VRNA__Expiration_Date__c = today.addDays(305); // Expiration about 1 year from effective date
+        policies[1].VRNA__Expiration_Date__c = today.addDays(305); // Expiration about 1 year from effective date
         policies[1].VRNA__Agency__c = 'Renegade Insurance LLC'; // Match with created ledger
         policies[1].VRNA__Department__c = 'Commercial'; // Add Department field for LOB filtering
         policies[1].VRNA__Initial_Premium_Amount__c = 2000;
@@ -130,7 +177,7 @@ private class RI_PolicyPipelineQueryService_TEST {
         policies[2].RecordTypeId = prospectivePL;
         policies[2].VRNA__House__c = true;
         policies[2].VRNA__Effective_Date__c = today; // Effective date today
-		policies[2].VRNA__Expiration_Date__c = today.addDays(365); // Expiration 1 year from today
+        policies[2].VRNA__Expiration_Date__c = today.addDays(365); // Expiration 1 year from today
         policies[2].VRNA__Agency__c = 'Renegade Insurance LLC'; // Match with created ledger
         policies[2].VRNA__Department__c = 'Personal'; // Add Department field for LOB filtering
         policies[2].VRNA__Initial_Premium_Amount__c = 1500;
@@ -140,7 +187,7 @@ private class RI_PolicyPipelineQueryService_TEST {
         policies[3].RecordTypeId = prospectiveCL;
         policies[3].VRNA__House__c = true;
         policies[3].VRNA__Effective_Date__c = today.addDays(10); // Effective date 10 days from now
-		policies[3].VRNA__Expiration_Date__c = today.addDays(375); // Expiration 1 year from effective date
+        policies[3].VRNA__Expiration_Date__c = today.addDays(375); // Expiration 1 year from effective date
         policies[3].VRNA__Agency__c = 'Renegade Insurance LLC'; // Match with created ledger
         policies[3].VRNA__Department__c = 'Commercial'; // Add Department field for LOB filtering
         policies[3].VRNA__Initial_Premium_Amount__c = 2500;
@@ -151,7 +198,7 @@ private class RI_PolicyPipelineQueryService_TEST {
         policies[4].RecordTypeId = prospectivePL;
         policies[4].VRNA__House__c = true;
         policies[4].VRNA__Effective_Date__c = today.addDays(-180); // Effective date 6 months ago
-		policies[4].VRNA__Expiration_Date__c = today.addDays(185); // Expiration 1 year from effective date
+        policies[4].VRNA__Expiration_Date__c = today.addDays(185); // Expiration 1 year from effective date
         policies[4].Lost_Reason__c = 'Failed Inspection';
         policies[4].VRNA__Agency__c = 'Renegade Insurance LLC'; // Match with created ledger
         policies[4].VRNA__Department__c = 'Personal'; // Add Department field for LOB filtering
@@ -162,7 +209,7 @@ private class RI_PolicyPipelineQueryService_TEST {
         policies[5].RecordTypeId = prospectiveCL;
         policies[5].VRNA__House__c = true;
         policies[5].VRNA__Effective_Date__c = today.addDays(-90); // Effective date 3 months ago
-		policies[5].VRNA__Expiration_Date__c = today.addDays(275); // Expiration 1 year from effective date
+        policies[5].VRNA__Expiration_Date__c = today.addDays(275); // Expiration 1 year from effective date
         policies[5].Lost_Reason__c = 'Failed Inspection';
         policies[5].VRNA__Agency__c = 'Renegade Insurance LLC'; // Match with created ledger
         policies[5].VRNA__Department__c = 'Commercial'; // Add Department field for LOB filtering
@@ -170,85 +217,97 @@ private class RI_PolicyPipelineQueryService_TEST {
 
         insert policies;
     }
-    
+
+    /**
+     * @description Test method for querying policies with no filter
+     */
     @isTest
     static void queryPoliciesWithNoFilter() {
         // Setup
         RI_PolicyPipelineExtractorDto params = new ParamsBuilder().build();
-        
+
         // Execute
         Test.startTest();
         List<VRNA__Policy__c> policies = RI_PolicyPipelineQueryService.queryPolicies(params);
         Test.stopTest();
-        
+
         // Verify
         System.assertEquals(6, policies.size(), 'Should return all policies when no filter applied');
     }
-    
+
+    /**
+     * @description Test method for querying policies with all filters
+     */
     @isTest
     static void queryPoliciesWithAllFilters() {
-        // First, query to verify tags on policies
-        List<VRNA__Policy__c> allPolicies = [SELECT Id, Tag__c, VRNA__Status__c FROM VRNA__Policy__c];
-        
         // Setup - use specific tag filter
         RI_PolicyPipelineExtractorDto params = new ParamsBuilder()
-            .withTagFilter(new String[]{'Fresh'})
-            .withLobFilter(new String[]{'Personal'})
-            .withStatusFilter(new String[]{'Pre-Qualification'})
+            .withTagFilter(new List<String>{ 'Fresh' })
+            .withLobFilter(new List<String>{ 'Personal' })
+            .withStatusFilter(new List<String>{ 'Pre-Qualification' })
             .withSearchTerm('TestAccount')
             .withEffectiveDateFilters(Date.today().addDays(-60), Date.today())
             .withExpirationDateFilters(Date.today(), Date.today().addDays(365))
             .withPremiumRange('500', '3000')
             .build();
-        
+
         // Execute
         Test.startTest();
         List<VRNA__Policy__c> policies = RI_PolicyPipelineQueryService.queryPolicies(params);
         Test.stopTest();
-        
+
         // Check that we get a Fresh policy
         System.assert(!policies.isEmpty(), 'Should return at least one matching policy');
         if (!policies.isEmpty()) {
             System.assertEquals('Fresh', policies[0].Tag__c, 'Should match tag filter');
         }
     }
-    
+
+    /**
+     * @description Test method for counting policies with no filter
+     */
     @isTest
     static void countPoliciesWithNoFilter() {
         // Setup
         RI_PolicyPipelineExtractorDto params = new ParamsBuilder().build();
-        
+
         // Execute
         Test.startTest();
         Integer count = RI_PolicyPipelineQueryService.countPolicies(params);
         Test.stopTest();
-        
+
         // Verify
         System.assertEquals(6, count, 'Should count all policies when no filter applied');
     }
-    
+
+    /**
+     * @description Test method for counting policies with all filters
+     */
     @isTest
     static void countPoliciesWithAllFilters() {
         // Setup - use specific tag filter
         RI_PolicyPipelineExtractorDto params = new ParamsBuilder()
-            .withTagFilter(new String[]{'Fresh'})
-            .withLobFilter(new String[]{'Personal'})
-            .withStatusFilter(new String[]{'Pre-Qualification'})
+            .withTagFilter(new List<String>{ 'Fresh' })
+            .withLobFilter(new List<String>{ 'Personal' })
+            .withStatusFilter(new List<String>{ 'Pre-Qualification' })
             .withSearchTerm('TestAccount')
             .withEffectiveDateFilters(Date.today().addDays(-60), Date.today())
             .withExpirationDateFilters(Date.today(), Date.today().addDays(365))
             .withPremiumRange('500', '3000')
             .build();
-        
+
         // Execute
         Test.startTest();
         Integer count = RI_PolicyPipelineQueryService.countPolicies(params);
         Test.stopTest();
-        
+
         // Verify
         System.assert(count > 0, 'Should count at least one matching policy');
     }
-    
+
+    /**
+     * @description Test method for querying policies with date range filters
+     */
     @isTest
     static void queryPoliciesWithDateRangeFilters() {
         // Setup - use date range filters
@@ -256,14 +315,17 @@ private class RI_PolicyPipelineQueryService_TEST {
             .withEffectiveDateFilters(Date.today().addDays(-90), Date.today())
             .withExpirationDateFilters(Date.today(), Date.today().addDays(365))
             .build();
-        
+
         // Execute
         Test.startTest();
         List<VRNA__Policy__c> filteredPolicies = RI_PolicyPipelineQueryService.queryPolicies(params);
         Test.stopTest();
-        
+
         // Verify - we should find policies that match both filters
-        System.assert(!filteredPolicies.isEmpty(), 'Should return policies matching both effective and expiration date filters');
+        System.assert(
+            !filteredPolicies.isEmpty(),
+            'Should return policies matching both effective and expiration date filters'
+        );
         // At least policies[0], policies[1], and policies[5] should match this filter
         System.assert(filteredPolicies.size() >= 3, 'Should find at least 3 policies matching the date filters');
     }

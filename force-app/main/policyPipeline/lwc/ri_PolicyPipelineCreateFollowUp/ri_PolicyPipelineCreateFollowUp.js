@@ -3,7 +3,7 @@ import followUpIconResource from '@salesforce/resourceUrl/RI_Follow_Up';
 import getUserName from '@salesforce/apex/RI_Utils.getUserName';
 import getPicklistLabels from '@salesforce/apex/RI_Utils.getPicklistLabels';
 
-export default class PolicyPipelineCreateFollowUp extends LightningElement {
+export default class Ri_PolicyPipelineCreateFollowUp extends LightningElement {
     @api selectedPolicies = [];
     @track formData = {
         priority: 'Normal',
