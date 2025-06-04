@@ -5,7 +5,7 @@
  * @last modified on  : 05-02-2025
  * @last modified by  : Sumee
  **/
-@SuppressWarnings('PMD.ApexCRUDViolation, PMD.ExcessiveParameterList, PMD.EmptyStatementBlock')
+@SuppressWarnings('PMD.ExcessiveParameterList, PMD.EmptyStatementBlock')
 public with sharing class RI_FilteredCarrierLibraryController {
     /**
      * @description Retrieves a list of available carriers based on the risk state, policy type, and department.
@@ -25,8 +25,8 @@ public with sharing class RI_FilteredCarrierLibraryController {
         String department,
         Boolean raterAvailable
     ) {
-        //System.debug(LoggingLevel.DEBUG, 'Start: getAvailableCarriers');
         String departmentFilter = '%' + department + '%';
+        validateCarrierAttributeAccess();
 
         List<Carrier_Attribute__c> carrierAttributes = [
             SELECT
@@ -80,6 +80,39 @@ public with sharing class RI_FilteredCarrierLibraryController {
 
         // System.debug(LoggingLevel.DEBUG, 'End: getAvailableCarriers');
         return results;
+    }
+
+    /**
+     * @description Validates user access to Carrier_Attribute__c object and its fields.
+     *              Ensures the current user has read access to the object and all required fields
+     *              before executing SOQL queries. Throws SecurityException if access is denied.
+     * @throws SecurityException when user lacks sufficient permissions to access the object or fields
+     */
+    private static void validateCarrierAttributeAccess() {
+        if (!Schema.sObjectType.Carrier_Attribute__c.isAccessible()) {
+            throw new SecurityException('Insufficient permissions to access Carrier Attribute records');
+        }
+
+        List<String> carrierAttributesFields = new List<String>{
+            'Id',
+            'Carrier__c',
+            'Carrier__r.Name',
+            'Carrier__r.Commission_Percentage__c',
+            'Carrier__r.Carrier_Portal_URL__c',
+            'Additional_Qualifier_c__c',
+            'Appointed_LOBs__c',
+            'State__c',
+            'Rating__c',
+            'Accepting_Appointments__c',
+            'Rater_Available__c',
+            'Commission_Percent__c'
+        };
+
+        for (String fieldName : carrierAttributesFields) {
+            if (!Schema.sObjectType.Carrier_Attribute__c.fields.getMap().get(fieldName).getDescribe().isAccessible()) {
+                throw new SecurityException('Insufficient permissions to access Carrier Attribute field: ' + fieldName);
+            }
+        }
     }
 
     /**

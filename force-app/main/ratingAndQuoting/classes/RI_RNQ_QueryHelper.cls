@@ -1,14 +1,13 @@
 /**
- * Helper class for handling SOQL queries and data retrieval operations related to Rating and Quoting functionality.
- * This class provides methods for querying carrier attributes, property assets, employee accounts, and other related data.
- * All methods are static and handle data access with proper security checks.
+ * @description Helper class for rating and quoting related database queries and operations.
+ * Contains utility methods for fetching carrier attributes, property assets, employee accounts,
+ * appointment requests, permission sets, and policy market share data.
  */
 @SuppressWarnings('PMD.ApexSOQLInjection, PMD.ExcessiveParameterList')
 public with sharing class RI_RNQ_QueryHelper {
     /**
-     * Returns the base SOQL query string for Carrier Attribute records.
-     * @description Builds and returns the base SOQL query for Carrier Attribute records with commonly used fields
-     * @return String containing the base SOQL query with selected fields
+     * @description Returns the base SOQL query string for Carrier_Attribute__c object
+     * @return String containing the base SELECT clause for carrier attributes
      */
     public static String getCarrierAttributeBaseQuery() {
         return 'SELECT Carrier__c, Carrier__r.Commission_Percentage__c, Rating__c, Additional_Qualifier_c__c, Appointed_LOBs__c, Rater_Available__c, State__c, Quoting_Carrier_Code__c, Commission_Percent__c' +
@@ -16,68 +15,43 @@ public with sharing class RI_RNQ_QueryHelper {
     }
 
     /**
-     * Fetches Carrier Attribute records based on the provided filter criteria.
-     * @description Retrieves filtered carrier attribute records with proper security checks and access validation
-     * @param filter RI_RNQ_CarrierAttributeDto containing filter criteria
-     * @param query Base SOQL query string
-     * @return List<Carrier_Attribute__c> List of filtered carrier attributes
-     * @throws AuraHandledException if user doesn't have access to Carrier Attribute records
+     * @description Fetches carrier attributes based on provided filter criteria
+     * @param filter DTO containing filter criteria for carrier attributes
+     * @param query Base SOQL query string to execute
+     * @return List of Carrier_Attribute__c records matching the filter criteria
+     * @throws AuraHandledException if user lacks permission to access Carrier Attribute records
      */
     public static List<Carrier_Attribute__c> fetchCarrierAttributes(RI_RNQ_CarrierAttributeDto filter, String query) {
-        if (!Schema.sObjectType.Carrier_Attribute__c.isAccessible()) {
-            throw new AuraHandledException('You don\'t have permission to access Carrier Attribute records.');
-        }
         if (filter != null && String.isNotBlank(query)) {
             query = query + ' WHERE ' + getFilterClauses(filter) + ' ORDER BY Rating__c DESC';
         }
-
         List<Carrier_Attribute__c> results = Database.query(query);
         return (List<Carrier_Attribute__c>) Security.stripInaccessible(AccessType.READABLE, results).getRecords();
     }
 
-    /**
-     * Builds filter clauses for SOQL query based on the provided filter criteria.
-     * @description Constructs WHERE clause conditions for carrier attribute queries based on filter parameters
-     * @param filter RI_RNQ_CarrierAttributeDto containing filter criteria
-     * @return String containing the WHERE clause conditions joined by AND
-     */
+    // /**
+    //  * @description Builds WHERE clause conditions based on filter criteria
+    //  * @param filter DTO containing filter criteria to convert to SOQL conditions
+    //  * @return String containing the WHERE clause conditions joined with AND
+    //  */
+    // // Appends Filter clauses in SOQL query string
     private static String getFilterClauses(RI_RNQ_CarrierAttributeDto filter) {
         List<String> clauses = new List<String>();
 
-        if (String.isNotBlank(filter.stateCode)) {
-            clauses.add('State__c = \'' + String.escapeSingleQuotes(filter.stateCode) + '\'');
-        }
-
-        if (String.isNotBlank(filter.policyType)) {
-            clauses.add('Appointed_LOBs__c = \'' + String.escapeSingleQuotes(filter.policyType) + '\'');
-        }
-
-        if (filter.carrierCodes != null && !filter.carrierCodes.isEmpty()) {
-            List<String> escapedCodes = new List<String>();
-            for (String code : filter.carrierCodes) {
-                escapedCodes.add('\'' + String.escapeSingleQuotes(code) + '\'');
-            }
-            clauses.add('Quoting_Carrier_Code__c IN (' + String.join(escapedCodes, ',') + ')');
-        }
-
-        if (String.isNotBlank(filter.policyDepartment)) {
-            clauses.add(
-                'Additional_Qualifier_c__c LIKE \'%' + String.escapeSingleQuotes(filter.policyDepartment) + '%\''
-            );
-        }
-
-        if (filter.raterAvailable != null) {
-            clauses.add('Rater_Available__c = ' + String.valueOf(filter.raterAvailable));
-        }
+        RI_RNQUtils.addClauseForStateCode(filter.stateCode, clauses);
+        RI_RNQUtils.addClauseForPolicyType(filter.policyType, clauses);
+        RI_RNQUtils.addClauseForCarrierCodes(filter.carrierCodes, clauses);
+        RI_RNQUtils.addClauseForPolicyDepartment(filter.policyDepartment, clauses);
+        RI_RNQUtils.addClauseForRaterAvailability(filter.raterAvailable, clauses);
 
         return String.join(clauses, ' AND ');
     }
 
     /**
-     * Retrieves header label of first priority header of related lineOfBusiness
-     * @description Gets the label of the highest priority question display screen for a given line of business
+     * @description Retrives header label of first priority header of related lineOfBusiness
      * @param lineOfBusiness - HOME/AUTO/FLOOD
      * @return string header label
+     * This method is needed to fill Last_Stage__c value of Quote_Request__c record.
      */
     public static String getFirstHeaderLabel(String lineOfBusiness) {
         Question_Display_Screen__mdt qds = null;
@@ -86,8 +60,7 @@ public with sharing class RI_RNQ_QueryHelper {
                 qds = RI_TestUtility.createQuestionDisplayHeader(lineOfBusiness);
             } else {
                 if (!Schema.sObjectType.Question_Display_Screen__mdt.isAccessible()) {
-                    Logger.error('User does not have access to Question Display Screen metadata', null);
-                    return null;
+                    throw new SecurityException('Insufficient permissions to access Question Display Screen records');
                 }
                 qds = [
                     SELECT Label, Lob__c, Priority__c
@@ -106,8 +79,7 @@ public with sharing class RI_RNQ_QueryHelper {
     }
 
     /**
-     * Retrieves Property__c asset recordId from the Account
-     * @description Finds the property asset record associated with an account based on shipping address
+     * @description Retrives Property__c asset recordId from the Account
      * @param accountId - Record Id of account
      * @return recordId of Property__c asset for a Account if asset exists
      */
@@ -116,26 +88,21 @@ public with sharing class RI_RNQ_QueryHelper {
             return null;
         }
         try {
-            if (!Schema.sObjectType.Account.isAccessible() || !Schema.sObjectType.Property__c.isAccessible()) {
-                Logger.error('User does not have access to Account or Property records', null);
-                return null;
+            if (!Schema.sObjectType.Account.isAccessible()) {
+                throw new SecurityException('Insufficient permissions to access Account records');
             }
-
             Account account = [
                 SELECT Id, ShippingStreet, ShippingPostalCode, ShippingStateCode
                 FROM Account
                 WHERE Id = :accountId
             ];
 
-            // Build propertyKey with null-safe string concatenation
-            String street = account.ShippingStreet != null ? account.ShippingStreet : '';
-            String postal = account.ShippingPostalCode != null ? account.ShippingPostalCode : '';
-            String state = account.ShippingStateCode != null ? account.ShippingStateCode : '';
-
-            // generating propertyKey value to match with formula field Unique_Key__c
-            String propertyKey = (street + postal + state).replace(' ', '');
+            String propertyKey = RI_RNQUtils.constructPropertyKey(account);
 
             // SOQL query to Property__c object for Account__c & Unique_Key__c
+            if (!Schema.sObjectType.Property__c.isAccessible()) {
+                throw new SecurityException('Insufficient permissions to access Property records');
+            }
             Property__c property = [
                 SELECT Id, Account__c, Unique_Key__c
                 FROM Property__c
@@ -155,8 +122,7 @@ public with sharing class RI_RNQ_QueryHelper {
     }
 
     /**
-     * Retrieves employee account Id of the user Id
-     * @description Finds the employee account record associated with a given user ID
+     * @description Retrives employee account Id of the user Id
      * @param userId - Id of the user
      * @return Id of the employee account
      */
@@ -166,10 +132,8 @@ public with sharing class RI_RNQ_QueryHelper {
         }
         try {
             if (!Schema.sObjectType.Account.isAccessible()) {
-                Logger.error('User does not have access to Account records', null);
-                return null;
+                throw new SecurityException('Insufficient permissions to access Account records');
             }
-
             List<Account> employeeAccount = [
                 SELECT Id
                 FROM Account
@@ -188,8 +152,7 @@ public with sharing class RI_RNQ_QueryHelper {
     }
 
     /**
-     * Retrieves carrier appointment requests from the carrier account ids, policy type, risk state and employee account id
-     * @description Gets appointment requests for specified carriers and parameters
+     * @description Retrives carrier appointment requests from the carrier account ids, policy type, risk state and employee account id
      * @param carrierAccountIds - List of carrier account ids
      * @param policyType - Policy type
      * @param quotingState - Risk state
@@ -202,21 +165,10 @@ public with sharing class RI_RNQ_QueryHelper {
         String quotingState,
         String employeeAccountId
     ) {
-        if (
-            carrierAccountIds == null ||
-            carrierAccountIds.isEmpty() ||
-            String.isBlank(policyType) ||
-            String.isBlank(quotingState) ||
-            String.isBlank(employeeAccountId)
-        ) {
-            return new List<Request__c>();
-        }
         try {
             if (!Schema.sObjectType.Request__c.isAccessible()) {
-                Logger.error('User does not have access to Request records', null);
-                return new List<Request__c>();
+                throw new SecurityException('Insufficient permissions to access Request records');
             }
-
             return [
                 SELECT
                     Id,
@@ -244,61 +196,30 @@ public with sharing class RI_RNQ_QueryHelper {
     }
 
     /**
-     * Retrieves permission set Id from the permission set name
-     * @description Gets the ID of a permission set by its name
+     * @description Retrives permission set Id from the permission set name
      * @param permissionSetName - Name of the permission set
      * @return Id of the permission set
      */
     public static Id getPermissionSetId(String permissionSetName) {
-        try {
-            if (!Schema.sObjectType.PermissionSet.isAccessible()) {
-                Logger.error('User does not have access to Permission Set records', null);
-                return null;
-            }
-            return [SELECT Id FROM PermissionSet WHERE Name = :permissionSetName LIMIT 1].Id;
-        } catch (Exception e) {
-            Logger.error('Error in getPermissionSetId: ' + e.getMessage(), e);
-            Logger.saveLog();
-            return null;
-        }
+        return RI_RNQUtils.getPermissionSetId(permissionSetName);
     }
 
     /**
-     * Retrieves permission set assignment from the assignee Id and permission set Id
-     * @description Gets permission set assignments for a specific user and permission set
+     * @description Retrives permission set assignment from the assignee Id and permission set Id
      * @param assigneeId - Id of the assignee
      * @param permissionSetId - Id of the permission set
      * @return List of permission set assignments
      */
     public static List<PermissionSetAssignment> getPermissionSetAssignment(Id assigneeId, Id permissionSetId) {
-        if (assigneeId == null || permissionSetId == null) {
-            return new List<PermissionSetAssignment>();
-        }
-        try {
-            if (!Schema.sObjectType.PermissionSetAssignment.isAccessible()) {
-                Logger.error('User does not have access to Permission Set Assignment records', null);
-                return new List<PermissionSetAssignment>();
-            }
-            return [
-                SELECT Id
-                FROM PermissionSetAssignment
-                WHERE AssigneeId = :assigneeId AND PermissionSetId = :permissionSetId
-                LIMIT 1
-            ];
-        } catch (Exception e) {
-            Logger.error('Error in getPermissionSetAssignment: ' + e.getMessage(), e);
-            Logger.saveLog();
-            return new List<PermissionSetAssignment>();
-        }
+        return RI_RNQUtils.getPermissionSetAssignment(assigneeId, permissionSetId);
     }
 
     /**
-     * Retrieves policy market share records for specified carriers, policy type, and state.
-     * @description Gets market share information for specified carriers and parameters
-     * @param carrierAccountIds List of carrier account IDs
-     * @param policyType Policy type
-     * @param quotingState Risk state
-     * @return List<Policy_Market_Share__c> List of matching policy market share records
+     * @description Retrieves policy market share data for specified carriers, policy type, and state
+     * @param carrierAccountIds List of carrier account IDs to filter by
+     * @param policyType Policy type to filter by (e.g., HOME, AUTO, FLOOD)
+     * @param quotingState State code to filter by
+     * @return List of Policy_Market_Share__c records matching the criteria
      */
     public static List<Policy_Market_Share__c> getPolicyMarketShare(
         List<String> carrierAccountIds,
@@ -307,8 +228,7 @@ public with sharing class RI_RNQ_QueryHelper {
     ) {
         try {
             if (!Schema.sObjectType.Policy_Market_Share__c.isAccessible()) {
-                Logger.error('User does not have access to Policy Market Share records', null);
-                return new List<Policy_Market_Share__c>();
+                throw new SecurityException('Insufficient permissions to access Policy Market Share records');
             }
             return [
                 SELECT Id, State__c, Policy_Type__c, Account__c, Market_Share__c
