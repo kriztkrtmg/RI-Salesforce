@@ -15,7 +15,9 @@
  *
  * @author Ranjan
  */
-@SuppressWarnings('PMD.FieldNamingConventions, PMD.ExcessivePublicCount, PMD.TooManyFields')
+@SuppressWarnings(
+    'PMD.FieldNamingConventions, PMD.ExcessivePublicCount, PMD.TooManyFields, PMD.VariableNamingConventions'
+)
 public class RI_VoiceAIPayloadFactory {
     /**
      * @class VoiceAIPayload

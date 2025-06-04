@@ -27,7 +27,7 @@
  *
  * @author Ranjan
  */
-@SuppressWarnings('PMD.FieldNamingConventions')
+@SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
 public class RI_VoiceAIResponseWrapper {
     /** Whether the webhook call was successfully processed. */
     public Boolean success;
