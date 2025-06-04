@@ -348,6 +348,16 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
 
     closeProposalModal() {
         this.isProposalModal = false;
+        this.resetProposalFields();
+    }
+
+    resetProposalFields() {
+        this.proposedDate = '';
+        this.proposalComments = '';
+        this.fileName = '';
+        this.fileData = null;
+        this.fileExtension = '';
+        this.isFileUploadedDisabled = true;
     }
 
     async handleProposalSave() {
@@ -430,29 +440,28 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
                 this.fileData ||
                 (this.proposalComments && this.proposalComments.trim() !== '');
             if (shouldCreateTask) {
-                await createTaskFromFiles({
-                    policyId: this.policyId,
-                    activityDate: this.proposedDate,
-                    subject: this.subject,
-                    status: this.status,
-                    type: this.type,
-                    priority: this.priority,
-                    description: this.proposalComments?.trim() || '',
-                })
-                    .then((result) => {
-                        if (result) {
-                            this.handleFileUpload(result);
-                        } else {
-                            this.showToast(
-                                'Error',
-                                'Failed to create task',
-                                'error'
-                            );
-                        }
-                    })
-                    .catch((error) => {
-                        console.error('Error creating task:', error);
+                try {
+                    const taskId = await createTaskFromFiles({
+                        policyId: this.policyId,
+                        activityDate: this.proposedDate,
+                        subject: this.subject,
+                        status: this.status,
+                        type: this.type,
+                        priority: this.priority,
+                        description: this.proposalComments?.trim() || '',
                     });
+
+                    if (taskId && this.fileData) {
+                        await this.handleFileUpload(taskId);
+                    }
+                } catch (error) {
+                    console.error('Error creating task or uploading file:', error);
+                    this.showToast(
+                        'Error',
+                        'Failed to create task or upload file: ' + (error.body?.message || error.message),
+                        'error'
+                    );
+                }
             }
 
             this.showToast(
@@ -462,12 +471,13 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
                 'success'
             );
             this.isProposalModal = false;
+            this.resetProposalFields();
             this.handleGoToPolicyPage();
         } catch (error) {
-            console.error('Error saving policy or creating task:', error);
+            console.error('Error saving policy:', error);
             this.showToast(
                 'Error',
-                error.body?.message || 'Failed to update policy or create task',
+                error.body?.message || 'Failed to update policy',
                 'error'
             );
         } finally {
@@ -475,96 +485,82 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
         }
     }
 
-    handleFileUpload(id) {
-        if (this.fileData) {
-            const file = this.fileData;
-            this.isLoading = true;
-            prepareUploadRequest({
-                fileName: this.fileName,
-                fileExtension: this.fileExtension,
-                recordId: id,
-                documentType: 'QUOTE',
-                comments: this.proposalComments?.trim() || '',
-                customDocumentTypeName: 'Custom',
-            })
-                .then((uploadFileRequestMeta) => {
-                    this.fileUpload(this.fileData, uploadFileRequestMeta);
-                })
-                .catch((error) => {
-                    this.showToast('Error', error.body.message, 'error');
-                })
-                .finally(() => {
-                    this.isLoading = false;
-                });
-        }
-    }
-
-    fileUpload(file, uploadFileRequestMeta) {
-        if (!file || !uploadFileRequestMeta) {
-            console.error('File or meta data is missing');
-            this.showToast('Error', 'File or meta data is missing', 'error');
-            this.isError = true;
+    async handleFileUpload(taskId) {
+        if (!this.fileData || !taskId) {
+            console.error('File data or task ID is missing:', { fileData: !!this.fileData, taskId });
             return;
         }
 
-        // Start the file upload process
+        try {
+            const uploadFileRequestMeta = await prepareUploadRequest({
+                fileName: this.fileName,
+                fileExtension: this.fileExtension,
+                recordId: taskId,
+                documentType: 'QUOTE',
+                comments: this.proposalComments?.trim() || '',
+                customDocumentTypeName: 'Custom',
+            });
+
+            if (!uploadFileRequestMeta) {
+                throw new Error('Failed to prepare upload request');
+            }
+
+            await this.fileUpload(this.fileData, uploadFileRequestMeta);
+        } catch (error) {
+            console.error('Error in handleFileUpload:', error);
+            this.showToast('Error', 'Failed to prepare file upload: ' + (error.body?.message || error.message), 'error');
+        }
+    }
+
+    async fileUpload(file, uploadFileRequestMeta) {
+        if (!file || !uploadFileRequestMeta) {
+            console.error('File or meta data is missing:', { 
+                hasFile: !!file, 
+                hasMeta: !!uploadFileRequestMeta,
+                metaData: uploadFileRequestMeta 
+            });
+            this.showToast('Error', 'File or meta data is missing', 'error');
+            return;
+        }
+
         this.isLoading = true;
 
-        const tokenPromise = getSynergyToken();
-        const urlPromise = getUploadUrl();
+        try {
+            const [token, url] = await Promise.all([
+                getSynergyToken(),
+                getUploadUrl()
+            ]);
 
-        // Chain the promises using then, catch, and finally
-        Promise.all([tokenPromise, urlPromise])
-            .then(([token, url]) => {
-                const myHeaders = new Headers();
-                myHeaders.append('Authorization', 'Bearer ' + token);
-                const formData = new FormData();
-                formData.append('file', file);
-                formData.append('uploadFileRequestMeta', uploadFileRequestMeta);
+            const myHeaders = new Headers();
+            myHeaders.append('Authorization', 'Bearer ' + token);
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('uploadFileRequestMeta', uploadFileRequestMeta);
 
-                const requestOptions = {
-                    method: 'POST',
-                    headers: myHeaders,
-                    body: formData,
-                    redirect: 'follow',
-                };
-
-                return fetch(url, requestOptions); // Return fetch promise
-            })
-            .then((response) => {
-                // Response status and success status checking
-                if (!response.ok) {
-                    this.isError = true;
-                    throw new Error(
-                        `Upload Failed HTTP status : ${response.status}`
-                    );
-                } else {
-                    return response.json(); // Return the result JSON to chain the next `.then`
-                }
-            })
-            .then((result) => {
-                if (
-                    result &&
-                    !Object.values(result).includes('Successfully linked file')
-                ) {
-                    this.isError = true;
-                    throw new Error(
-                        `Upload Failed due to error result: ${result}`
-                    );
-                }
-            })
-            .catch((error) => {
-                console.error('Error during file upload:', error);
-                this.isError = true;
-                this.showToast(
-                    'Error',
-                    'File upload failed: ' + error.message,
-                    'error'
-                );
-            })
-            .finally(() => {
-                this.isLoading = false;
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: myHeaders,
+                body: formData,
+                redirect: 'follow'
             });
+
+            if (!response.ok) {
+                throw new Error(`Upload Failed HTTP status: ${response.status}`);
+            }
+
+            const result = await response.json();
+            
+            if (!result || !Object.values(result).includes('Successfully linked file')) {
+                throw new Error(`Upload Failed due to error result: ${JSON.stringify(result)}`);
+            }
+
+            this.showToast('Success', 'File uploaded successfully', 'success');
+        } catch (error) {
+            console.error('Error during file upload:', error);
+            this.showToast('Error', 'File upload failed: ' + error.message, 'error');
+        } finally {
+            this.isLoading = false;
+        }
     }
 
     closeWonModal() {
