@@ -5,6 +5,15 @@
  * @group       Notes
  */
 public with sharing class RI_NotesController {
+    private static Map<String, NoteDataHandler> handlers = new Map<String, NoteDataHandler>{
+        'Account' => new AccountNoteHandler(),
+        'VRNA__Policy__c' => new PolicyNoteHandler(),
+        'Product_Offering__c' => new ProductOfferingNoteHandler(),
+        'Contact' => new ContactNoteHandler(),
+        'Proposed_Carrier__c' => new ProposedCarrierNoteHandler(),
+        'Task' => new TaskNoteHandler()
+    };
+
     /**
      * @description Get all notes related to a record (by Account, Policy, Contact, Product Offering, Proposed Carrier, or Task)
      * @param recordId The Id of the parent record
@@ -61,25 +70,54 @@ public with sharing class RI_NotesController {
      */
     @AuraEnabled
     public static List<RI_Notes__c> saveNoteRecord(Map<String, Object> params) {
-        Id parentId = params.containsKey('parentId') ? (Id) params.get('parentId') : null;
-        String title = params.containsKey('title') ? (String) params.get('title') : null;
-        String content = params.containsKey('content') ? (String) params.get('content') : null;
-        String priority = params.containsKey('priority') ? (String) params.get('priority') : null;
-
-        if (
-            !Schema.sObjectType.RI_Notes__c.isCreateable() ||
-            !Schema.sObjectType.RI_Notes__c.isAccessible() ||
-            parentId == null ||
-            title == null ||
-            content == null
-        ) {
+        if (!validateNoteData(params)) {
             return new List<RI_Notes__c>();
         }
+
+        Id parentId = (Id) params.get('parentId');
+        String title = (String) params.get('title');
+        String content = (String) params.get('content');
+        String priority = params.containsKey('priority') ? (String) params.get('priority') : null;
 
         RI_Notes__c note = new RI_Notes__c();
         note.Name = title;
         note.Content__c = content;
         note.Priority__c = priority;
+
+        validateNoteData(note, parentId);
+
+        return getRecentNotes(parentId);
+    }
+
+    /**
+     * @description Validate the note data
+     * @param params Map with keys: parentId (Id), title (String), content (String), priority (String)
+     * @return Boolean indicating if the note data is valid
+     */
+    private static Boolean validateNoteData(Map<String, Object> params) {
+        if (
+            !Schema.sObjectType.RI_Notes__c.isCreateable() ||
+            !Schema.sObjectType.RI_Notes__c.isAccessible() ||
+            params.containsKey('parentId') == false ||
+            params.containsKey('title') == false ||
+            params.containsKey('content') == false
+        ) {
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * @description Validate the note data
+     * @param note The RI_Notes__c record to populate
+     * @param parentId The Id of the parent record
+     */
+    private static void validateNoteData(RI_Notes__c note, Id parentId) {
+        /**
+         * @description Get the note data for the object type of the parent record
+         * @param parentId The Id of the parent record
+         * @return Map of field names and values to populate the note record
+         */
         Map<String, Object> noteData = getNoteMap(parentId);
         if (noteData == null) {
             return new List<RI_Notes__c>();
@@ -89,7 +127,6 @@ public with sharing class RI_NotesController {
 
         try {
             insert note;
-            return getRecentNotes(parentId);
         } catch (Exception e) {
             throw new AuraHandledException(e.getMessage());
         }
@@ -122,15 +159,6 @@ public with sharing class RI_NotesController {
         return noteData;
     }
 
-    private static Map<String, NoteDataHandler> handlers = new Map<String, NoteDataHandler>{
-        'Account' => new AccountNoteHandler(),
-        'VRNA__Policy__c' => new PolicyNoteHandler(),
-        'Product_Offering__c' => new ProductOfferingNoteHandler(),
-        'Contact' => new ContactNoteHandler(),
-        'Proposed_Carrier__c' => new ProposedCarrierNoteHandler(),
-        'Task' => new TaskNoteHandler()
-    };
-
     /**
      * @description Get the note data for the object type of the parent record
      * @param objectType The type of the parent record
@@ -156,6 +184,11 @@ public with sharing class RI_NotesController {
      * @description Interface for note data handlers
      */
     private interface NoteDataHandler {
+        /**
+         * @description Get the note data for the object type of the parent record
+         * @param parentId The Id of the parent record
+         * @return Map of field names and values to populate the note record
+         */
         Map<String, Object> getNoteData(Id parentId);
     }
 
