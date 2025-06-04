@@ -193,9 +193,9 @@ export default class CarrierAttributeSearch extends LightningElement {
         this.handleSearch();
     }
 
-    handleMultiSelectChange(event) {
-        const field = event.target.dataset.id;
-    }
+    // handleMultiSelectChange(event) {
+    //     const field = event.target.dataset.id;
+    // }
 
     prepareData(data) {
         return data.map(row => {
@@ -258,27 +258,27 @@ export default class CarrierAttributeSearch extends LightningElement {
             });
     }
 
-    updatePagedData() {
-        const start = (this.currentPage - 1) * PAGE_SIZE;
-        const end = start + PAGE_SIZE;
-        this.pagedData = this.data.slice(start, end);
-        this.disablePrevious = this.currentPage === 1;
-        this.disableNext = this.currentPage === this.totalPages;
-    }
+    // updatePagedData() {
+    //     const start = (this.currentPage - 1) * PAGE_SIZE;
+    //     const end = start + PAGE_SIZE;
+    //     this.pagedData = this.data.slice(start, end);
+    //     this.disablePrevious = this.currentPage === 1;
+    //     this.disableNext = this.currentPage === this.totalPages;
+    // }
 
-    handlePrevious() {
-        if (this.currentPage > 1) {
-            this.currentPage -= 1;
-            this.updatePagedData();
-        }
-    }
+    // handlePrevious() {
+    //     if (this.currentPage > 1) {
+    //         this.currentPage -= 1;
+    //         this.updatePagedData();
+    //     }
+    // }
 
-    handleNext() {
-        if (this.currentPage < this.totalPages) {
-            this.currentPage += 1;
-            this.updatePagedData();
-        }
-    }
+    // handleNext() {
+    //     if (this.currentPage < this.totalPages) {
+    //         this.currentPage += 1;
+    //         this.updatePagedData();
+    //     }
+    // }
 
     showErrorToast(error) {
         const evt = new ShowToastEvent({
