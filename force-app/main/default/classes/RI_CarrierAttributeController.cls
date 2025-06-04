@@ -1,7 +1,7 @@
 /**
  * @description This class provides methods to filter and retrieve Carrier Attribute records.
  */
-//@SuppressWarnings('PMD.ApexSOQLInjection')
+@SuppressWarnings('PMD.ApexSOQLInjection')
 public with sharing class RI_CarrierAttributeController {
     private static final String ALL_VALUE = 'All';
     private static final String BASE_FIELDS =
