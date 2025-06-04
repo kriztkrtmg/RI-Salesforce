@@ -1,3 +1,11 @@
+/**
+ * @description Helper class for managing quoting credentials in the system. Provides utility methods for
+ * encrypting passwords, creating carrier credential wrappers, and managing user-specific quoting credentials.
+ * This class handles the encryption of sensitive data and provides methods to interact with carrier
+ * credential management.
+ * @author Tridev
+ * @since 1.0
+ */
 public with sharing class RI_QuotingCredsHelper {
     public static String encryptAndEncodePassword(String pass) {
         String passwordToSend = null;
