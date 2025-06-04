@@ -419,4 +419,77 @@ public with sharing class RI_QuotingCredsController_TEST {
 			System.assertEquals(5, wrapperList.size(), 'The size of the list should be 5.');
 		}
 	}
+
+	@IsTest
+	private static void testGetCarriersForQuoting() {
+		List<Profile> adminProfiles = [
+			SELECT Id
+			FROM Profile
+			WHERE Name = 'System Administrator'
+		];
+
+		UserRole role = new UserRole(DeveloperName = 'Role', Name = 'Role');
+		insert role;
+
+		User adminUser = new User(
+			Username = 'admin@renegadeinsurance.com',
+			Email = 'admin@renegadeinsurance.com',
+			LastName = 'Admin',
+			Alias = 'admin',
+			TimeZoneSidKey = 'America/Los_Angeles',
+			EmailEncodingKey = 'UTF-8',
+			LanguageLocaleKey = 'en_US',
+			LocaleSidKey = 'en_US',
+			ProfileId = adminProfiles[0].Id,
+			UserRoleId = role.Id,
+			MobilePhone = '3035555555'
+		);
+		insert adminUser;
+
+		System.runAs(adminUser) {
+			// Setup test data
+			Renegade_Org_Settings__c settings = new Renegade_Org_Settings__c();
+			settings.Enigma_Key__c = EncodingUtil.base64Encode(Blob.valueOf('ENIGMAKEY32BYTES1234561234566546'));
+			settings.Enigma_IV__c = EncodingUtil.base64Encode(Blob.valueOf('ENIGMAIV16BYTES1'));
+			insert settings;
+
+			// Mock HTTP responses
+			HttpResponse carriersResponse = new HttpResponse();
+			carriersResponse.setStatusCode(200);
+			carriersResponse.setBody(ALL_CARRIERS_RESPONSE);
+
+			HttpResponse currentCredsResponse = new HttpResponse();
+			currentCredsResponse.setStatusCode(200);
+			currentCredsResponse.setBody(QUOTING_CREDS_CURRENT_USER_CARRIER_RESPONSE);
+
+			RI_RenegadeCalloutServiceMockImpl mock = new RI_RenegadeCalloutServiceMockImpl(
+				RI_RenegadeAuthCalloutService_TEST.getAuthResponseMock(ALL_CARRIERS_RESPONSE)
+			);
+			mock.addResponse(carriersResponse);
+			mock.addResponse(currentCredsResponse);
+
+			Test.setMock(HttpCalloutMock.class, mock);
+
+			Test.startTest();
+			
+			// Test successful case with valid LOB and state
+			List<RI_QuotingCredsController.CarrierCredentialsWrapper> result = 
+				RI_QuotingCredsController.getCarriersForQuoting('Homeowners', 'CA');
+			
+			// Verify results
+			System.assertNotEquals(null, result, 'Result should not be null');
+			System.assert(result.size() > 0, 'Should return at least one carrier');
+			
+			// Test error case with invalid LOB
+			try {
+				RI_QuotingCredsController.getCarriersForQuoting('InvalidLOB', 'CA');
+				System.assert(false, 'Should have thrown an exception for invalid LOB');
+			} catch (AuraHandledException e) {
+				System.assert(!String.isBlank(e.getMessage()), 
+					'Exception should occur');
+			}
+			
+			Test.stopTest();
+		}
+	}
 }

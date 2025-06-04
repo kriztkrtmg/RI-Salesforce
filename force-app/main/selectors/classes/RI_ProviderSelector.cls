@@ -13,29 +13,54 @@ public with sharing class RI_ProviderSelector {
     public static final List<String> ENABLE_MANAGE_CREDENTIAL_FOR_INTEGRATION_TYPES = new List<String> {'EZLYNX','DIRECT'};
 
     /**
+     * @description Helper method to filter carriers based on eligible integration types
+     * @param carriers List of carriers to filter
+     * @return List<RI_LOBCarrier> Filtered list of carriers with eligible integration types
+     */
+    private static List<RI_LOBCarrier> filterCarriersByIntegrationType(List<RI_LOBCarrier> carriers) {
+        List<RI_LOBCarrier> filteredCarriers = new List<RI_LOBCarrier>();
+        for(RI_LOBCarrier carrier : carriers) {
+            Boolean hasEligibleIntegrationType = false;
+            for(RI_LOBJurisdiction jurisdiction : carrier.jurisdictions) {
+                if(ENABLE_MANAGE_CREDENTIAL_FOR_INTEGRATION_TYPES.contains(jurisdiction.integrationType)) {
+                    hasEligibleIntegrationType = true;
+                    break;
+                }
+            }
+            if(hasEligibleIntegrationType) {
+                filteredCarriers.add(carrier);
+            }
+        }
+        return filteredCarriers;
+    }
+
+    /**
      * @description
      *   Returns all available carriers for carrier credential management, filtered by integration type (EZLYNX/DIRECT) and uniqueness by carrier code.
      *   This is used for carrier credential management and does not filter by product/LOB or state.
      * @return List<RI_LOBCarrier> - Unique carriers eligible for credential management.
      */
     public static List<RI_LOBCarrier> getAllAvailableCarriersForCarrierCredentialManagement(){
-        List<RI_LOBCarrier> allAvailableCarriersForAllProductAndIntegrationType = RI_LOBCarrierService.getAllCarriers();
-        //Since we only need a unique RI_LOBCarrier based on the carrierCode
-        //The carrier credentials management doesn't need separate credentials based on the product and since RI_LOBCarrierService.getAllCarriers()
-        //gives all the carriers available in all the products.
-        Map<String, RI_LOBCarrier> filteredCarrierBasedOnIntegrationTypeAndUniqueCarrier = new Map<String, RI_LOBCarrier>();
+        try {
+            List<RI_LOBCarrier> allAvailableCarriersForAllProductAndIntegrationType = RI_LOBCarrierService.getAllCarriers();
+            List<RI_LOBCarrier> filteredCarriers = filterCarriersByIntegrationType(allAvailableCarriersForAllProductAndIntegrationType);
             
-        for(RI_LOBCarrier lobCarrier : allAvailableCarriersForAllProductAndIntegrationType){
-            
-            //Only those carriers that has the integration Type as EZLYNX / DIRECT
-            for(RI_LOBJurisdiction jurisdiction : lobCarrier.jurisdictions){
-                    if(ENABLE_MANAGE_CREDENTIAL_FOR_INTEGRATION_TYPES.contains(jurisdiction.integrationType)){
-                        filteredCarrierBasedOnIntegrationTypeAndUniqueCarrier.put(lobCarrier.carrierCode, lobCarrier);
-                    }
-                }
+            // Create a map to ensure unique carriers by carrierCode
+            Map<String, RI_LOBCarrier> uniqueCarriersMap = new Map<String, RI_LOBCarrier>();
+            for(RI_LOBCarrier carrier : filteredCarriers) {
+                uniqueCarriersMap.put(carrier.carrierCode, carrier);
             }
-        
-        return filteredCarrierBasedOnIntegrationTypeAndUniqueCarrier.values();
+            
+            Logger.debug('@@filteredCarriers: ' + JSON.serialize(uniqueCarriersMap.values()));
+            return uniqueCarriersMap.values();
+        }
+        catch(Exception ex) {
+            Logger.error(ex.getMessage(), ex);
+            throw new AuraHandledException('Error getting available carriers for credential management: ' + ex.getMessage());
+        }
+        finally {
+            Logger.saveLog();
+        }
     }
 
     /**
@@ -47,25 +72,20 @@ public with sharing class RI_ProviderSelector {
      * @return List<RI_LOBCarrier> - Carriers eligible for quoting and credential management for the given LOB and state.
      */
     public static List<RI_LOBCarrier> getEligibleCarriersForQuoting(String lobType, String stateCode){
-        try{
-        List<RI_LOBCarrier> selectedCarriers = RI_RNQ_Service.getLOBCarriers(lobType, stateCode); 
-        Logger.debug('@@selectedCarriers: ' + JSON.serialize(selectedCarriers));
-        List<RI_LOBCarrier> filteredCarriers = new List<RI_LOBCarrier>();
-        for(RI_LOBCarrier carrier : selectedCarriers){
-            for(RI_LOBJurisdiction jurisdiction : carrier.jurisdictions){
-                if(ENABLE_MANAGE_CREDENTIAL_FOR_INTEGRATION_TYPES.contains(jurisdiction.integrationType)){
-                    filteredCarriers.add(carrier);
-                }
-            }
+        try {
+            List<RI_LOBCarrier> selectedCarriers = RI_RNQ_Service.getLOBCarriers(lobType, stateCode); 
+            Logger.debug('@@selectedCarriers: ' + JSON.serialize(selectedCarriers));
+            
+            List<RI_LOBCarrier> filteredCarriers = filterCarriersByIntegrationType(selectedCarriers);
+            
+            Logger.debug('@@filteredCarriers: ' + JSON.serialize(filteredCarriers));
+            return filteredCarriers;
         }
-        Logger.debug('@@filteredCarriers: ' + JSON.serialize(filteredCarriers));
-        return filteredCarriers;
-        }
-        catch(Exception ex){
+        catch(Exception ex) {
             Logger.error(ex.getMessage(), ex);
             throw new AuraHandledException('Error getting eligible carriers for quoting: ' + ex.getMessage());
         }
-        finally{
+        finally {
             Logger.saveLog();
         }
     }

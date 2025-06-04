@@ -87,9 +87,7 @@ public with sharing class RI_QuotingCredsController {
             String password = credentialMappings.get('password');
             String agentProducerCode = credentialMappings.get('agentProducerCode');
             
-            
-            List<RI_QuotingCredsResponse.QuotingCredential> quotingCredentialsBeingUpdated = getAllQuotingCredBasedOnUserIdAndCarrierCode(userId,providerId);
-            
+            List<RI_QuotingCredsResponse.QuotingCredential> quotingCredentialsBeingUpdated = RI_QuotingCredsHelper.getAllQuotingCredBasedOnUserIdAndCarrierCode(userId, providerId);
             
             for(RI_QuotingCredsResponse.QuotingCredential quotingCred : quotingCredentialsBeingUpdated){
                 // Now to create the request wrapper to make the callout
@@ -130,7 +128,7 @@ public with sharing class RI_QuotingCredsController {
             }
             
             String userId = UserInfo.getUserId();
-            List<RI_QuotingCredsResponse.QuotingCredential> quotingCredentialsBeingDeleted = getAllQuotingCredBasedOnUserIdAndCarrierCode(userId,providerId);
+            List<RI_QuotingCredsResponse.QuotingCredential> quotingCredentialsBeingDeleted = RI_QuotingCredsHelper.getAllQuotingCredBasedOnUserIdAndCarrierCode(userId, providerId);
             deleteResponses = new List<String>();            
             if (quotingCredentialsBeingDeleted.size() > 0) {
                 for(RI_QuotingCredsResponse.QuotingCredential quotingCredToDelete : quotingCredentialsBeingDeleted){
@@ -157,31 +155,6 @@ public with sharing class RI_QuotingCredsController {
     }
 
     /**
-     * @description Helper method to create carrier credential wrappers from a list of carriers and existing credentials.
-     * @param availableCarriers List of available carriers to create wrappers for
-     * @param existingCarrierCodes Set of carrier codes that already have credentials
-     * @return List of CarrierCredentialsWrapper objects
-     */
-    private static List<CarrierCredentialsWrapper> createCarrierWrappers(List<RI_LOBCarrier> availableCarriers, Set<String> existingCarrierCodes) {
-        List<CarrierCredentialsWrapper> carriersWrapper = new List<CarrierCredentialsWrapper>();
-        Map<String, Carrier_Credential_Management__mdt> carrierCredMetadata = Carrier_Credential_Management__mdt.getAll();
-        
-        for(RI_LOBCarrier lobCarrier : availableCarriers) {
-            CarrierCredentialsWrapper wrapper = new CarrierCredentialsWrapper();
-            wrapper.id = lobCarrier.carrierCode;
-            wrapper.imageurl = lobCarrier.carrierLogo;
-            wrapper.carriername = lobCarrier.carrierName;
-            wrapper.carriercode = lobCarrier.carrierCode;
-            wrapper.setlogin = existingCarrierCodes.contains(lobCarrier.carrierCode) ? false : true;
-            if(carrierCredMetadata != null && carrierCredMetadata.containsKey(lobCarrier.carrierCode)) {
-                wrapper.subCodeLabel = 'Enter ' + carrierCredMetadata.get(lobCarrier.carrierCode).SubCode_Label__c;
-            }
-            carriersWrapper.add(wrapper);
-        }
-        return carriersWrapper;
-    }
-
-    /**
      * @description Returns a list of carrier credentials wrappers for carriers eligible for quoting for the given LOB and state.
      * @param lobType The line of business type (e.g., 'PersonalAuto', 'Homeowners').
      * @param stateCode The state code (e.g., 'CA', 'TX').
@@ -195,10 +168,12 @@ public with sharing class RI_QuotingCredsController {
                 throw new AuraHandledException('Unsupported policy type: ' + lobType);
             }
                 
-            List<RI_LOBCarrier> availableCarriers = getEligibleCarriersForQuoting(lobCode, stateCode);            
-            Set<String> userCarrierCodes = getUserCredentialedCarrierCodesByLob(availableCarriers, lobCode);            
+            List<RI_LOBCarrier> availableCarriers = RI_ProviderSelector.getEligibleCarriersForQuoting(lobCode, stateCode);            
+            availableCarriers.sort();
             
-            return createCarrierWrappers(availableCarriers, userCarrierCodes);
+            Set<String> userCarrierCodes = RI_QuotingCredsHelper.getUserCredentialedCarrierCodesByLob(availableCarriers, lobCode);            
+            
+            return RI_QuotingCredsHelper.createCarrierWrappers(availableCarriers, userCarrierCodes);
         }
         catch(Exception ex) {            
             Logger.error('Error in getCarriersForQuoting: ' + ex.getMessage(), ex);
@@ -228,7 +203,7 @@ public with sharing class RI_QuotingCredsController {
                 createdCarrierCodes.add(quotingCredential.carrierCode);
             }
             
-            return createCarrierWrappers(availableCarriers, createdCarrierCodes);
+            return RI_QuotingCredsHelper.createCarrierWrappers(availableCarriers, createdCarrierCodes);
         }
         catch(Exception ex) {
             Logger.error(ex.getMessage(), ex);
@@ -262,25 +237,6 @@ public with sharing class RI_QuotingCredsController {
         return resultMap;
     }
     
-    /**
-     * @description Returns all quoting credentials for a given user and carrier code.
-     * @param userId The user Id.
-     * @param carrierCode The carrier code (providerId).
-     * @return List of QuotingCredential objects for the user and carrier.
-     */
-    public static List<RI_QuotingCredsResponse.QuotingCredential> getAllQuotingCredBasedOnUserIdAndCarrierCode(String userId, String carrierCode) {
-        RI_QuotingCredsResponse allCredentialsForTheUser = RI_QuotingCredsService.getAllQuotingCredForUserGETCall(userId);
-        
-            List<RI_QuotingCredsResponse.QuotingCredential> filteredQuotingCredentialsBasedOnCarrierCode = new List<RI_QuotingCredsResponse.QuotingCredential>();
-            //Filtering based on the providerId which is the carrierCode
-            for(RI_QuotingCredsResponse.QuotingCredential qCred: allCredentialsForTheUser.quotingCredentials){
-                if(qCred.carrierCode == carrierCode){
-                    filteredQuotingCredentialsBasedOnCarrierCode.add(qCred);
-                }
-            }
-        return filteredQuotingCredentialsBasedOnCarrierCode;
-    }
-
     /**
      * @description Wrapper class for quoting credential details.
      */
