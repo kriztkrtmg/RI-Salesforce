@@ -35,7 +35,7 @@ const COLUMNS = [
     { label: 'Phone', fieldName: 'phone', type:'phone' }
 ];
 
-export default class PolicyPipelineTable extends LightningElement {
+export default class Ri_PolicyPipelineTable extends LightningElement {
     @api policies;
     @api loading;
     columns = COLUMNS;
@@ -48,7 +48,7 @@ export default class PolicyPipelineTable extends LightningElement {
     @api
     resetSelection() {
         // Get a reference to the datatable
-        const datatable = this.template.querySelector('c-policy-pipeline-datatable');
+        const datatable = this.template.querySelector('c-ri-_-policy-pipeline-datatable');
 
           // Eeset the datatable's selectedRows 
           if (datatable && typeof datatable.selectedRows !== 'undefined') {

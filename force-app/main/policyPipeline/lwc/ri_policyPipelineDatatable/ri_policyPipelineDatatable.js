@@ -1,9 +1,9 @@
 import LightningDatatable from 'lightning/datatable';
-import policyPipelineTagCell from './ri_policyPipelineTagCell.html';
-export default class PolicyPipelineDatatable extends LightningDatatable {
+import Ri_PolicyPipelineTagCell from './ri_PolicyPipelineTagCell.html';
+export default class Ri_PolicyPipelineDatatable extends LightningDatatable {
     static customTypes = {
         customTag: {
-            template: policyPipelineTagCell,
+            template: Ri_PolicyPipelineTagCell,
             standardCellLayout: true,
             typeAttributes: ['tagValue']
         }

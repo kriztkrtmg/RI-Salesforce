@@ -8,7 +8,7 @@ import markAsLost from '@salesforce/apex/RI_PolicyPipelineExtractor.markAsLost';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 // import hasPermission from "@salesforce/customPermission/RNG_Beta_User_Visibility";
 
-export default class PolicyPipelineLandingPage extends LightningElement {
+export default class Ri_PolicyPipelineLandingPage extends LightningElement {
     policies = [];
     error;
     loading = true;
@@ -368,7 +368,7 @@ export default class PolicyPipelineLandingPage extends LightningElement {
      */
     resetTableSelection() {
         const dataTable = this.template.querySelector(
-            'c-policy-pipeline-table'
+            'c-ri-_-policy-pipeline-table'
         );
         if (dataTable) {
             dataTable.resetSelection();

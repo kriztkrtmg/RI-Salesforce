@@ -1,8 +1,8 @@
 import { LightningElement, api, track } from 'lwc';
-import { tagColors } from 'c/ri_policyPipelineUtils';
+import { tagColors } from 'c/ri_PolicyPipelineUtils';
 import toolTip from '@salesforce/resourceUrl/RI_ToolTip';
 
-export default class PolicyPipelineQuickFilters extends LightningElement {
+export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
     @api 
     get selectedQuickFilter() {
         return this._selectedFilters;
