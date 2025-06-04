@@ -8,7 +8,7 @@
                 <template for:each={groupedNotes} for:item="group">
                     <div key={group.label} class="slds-p-vertical_small">
                         <!-- Section Label (e.g., High Priority, June 2025) -->
-                        <div class="slds-text-title_caps slds-p-bottom_x-small slds-border_bottom">{group.label}</div>
+                        <div class="slds-text-title_caps slds-p-bottom_x-small slds-border_bottom">Recent Notes</div>
 
                         <template for:each={group.notes} for:item="note">
                             <div key={note.Id} class="slds-grid slds-wrap slds-m-vertical_small timeline-item">
