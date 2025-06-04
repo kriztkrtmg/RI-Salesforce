@@ -1,5 +1,15 @@
+/**
+ * @description Controller class for the rating and quoting.
+ * @author Christopher Thokar
+ * @last modified on 06-04-2025
+ */
 @SuppressWarnings('PMD.ExcessiveParameterList')
-public without sharing class RI_RNQ_Controller {
+public without sharing class RI_RNQ_Controller {	
+	/**
+	 * @description Gets the line of business from the policy type.
+	 * @param policyType The type of policy (e.g. Auto, Home)
+	 * @return String The line of business
+	 */
 	@AuraEnabled(cacheable=true)
 	public static String getLobFromPolicyType(String policyType) {
 		return RI_RNQ_Config.POLICY_TYPE_LOB_MAPPING.get(policyType);

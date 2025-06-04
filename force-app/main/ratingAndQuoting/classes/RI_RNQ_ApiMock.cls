@@ -1,3 +1,8 @@
+/**
+ * @description Mock class for the RI_RNQ_Api class.
+ * @author Christopher Thokar
+ * @last modified on 06-04-2025
+ */
 @IsTest
 public class RI_RNQ_ApiMock {
     

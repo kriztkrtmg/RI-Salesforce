@@ -1,12 +1,26 @@
+/**
+ * @description Helper class for QuoteRush integration, providing utility methods for user, account, and settings retrieval.
+ * @author Christopher Thokar
+ * @last modified on 06-04-2025
+ */
 public with sharing class RI_QuoteRushHelper {
     // Cache the settings to avoid repeated calls to getOrgDefaults()
     private static RI_QuoteRush__c cachedCustomSetting;
 
+    /**
+     * @description Retrieves the current user with Id and Email fields.
+     * @return User The current user record.
+     */
     public static User getCurrentUser() {
         Id currentUserId = UserInfo.getUserId();
         return [SELECT Id, Email FROM User WHERE Id = :currentUserId LIMIT 1];
     }
 
+    /**
+     * @description Retrieves an Account record with key fields for QuoteRush integration.
+     * @param accountId The Id of the Account to retrieve.
+     * @return Account The Account record with relevant fields.
+     */
     public static Account getAccount(Id accountId) {
         return [
             SELECT
@@ -27,6 +41,12 @@ public with sharing class RI_QuoteRushHelper {
         ];
     }
 
+    /**
+     * @description Creates a ClientDTO from an Account and User for QuoteRush API requests.
+     * @param account The Account to convert.
+     * @param currentUser The current User (for assignment).
+     * @return RI_QuoteRushDTO.ClientDTO The populated client DTO.
+     */
     public static RI_QuoteRushDTO.ClientDTO createClientDTO(Account account, User currentUser) {
         RI_QuoteRushDTO.ClientDTO client = new RI_QuoteRushDTO.ClientDTO();
         client.NameFirst = account.VRNA__First_Name__c;
@@ -45,8 +65,8 @@ public with sharing class RI_QuoteRushHelper {
     }
 
     /**
-     * Gets the QuoteRush settings, using a cached version if available
-     * @return RI_QuoteRush__c The settings
+     * @description Gets the QuoteRush settings, using a cached version if available.
+     * @return RI_QuoteRush__c The settings.
      */
     public static RI_QuoteRush__c getCustomSetting() {
         if (cachedCustomSetting != null) {

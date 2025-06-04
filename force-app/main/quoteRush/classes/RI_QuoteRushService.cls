@@ -1,4 +1,14 @@
+/**
+ * @description Service class for QuoteRush integration, handling lead creation and API requests.
+ * @author Christopher Thokar
+ * @last modified on 06-04-2025
+ */
 public class RI_QuoteRushService {
+    /**
+     * @description Creates a lead in QuoteRush by sending a request to the external API.
+     * @param request The request DTO containing client information.
+     * @return String The created lead's Id, or null if creation failed.
+     */
     public static String createLead(RI_QuoteRushDTO.RequestDTO request) {
         try {
             RI_QuoteRush__c setting = RI_QuoteRushHelper.getCustomSetting();
@@ -58,6 +68,11 @@ public class RI_QuoteRushService {
         }
     }*/
 
+    /**
+     * @description Makes an HTTP request to the QuoteRush API using the provided ApiRequest DTO.
+     * @param apiRequest The API request DTO with endpoint, method, headers, and body.
+     * @return HttpResponse The response from the QuoteRush API.
+     */
     public static HttpResponse makeRequest(RI_QuoteRushDTO.ApiRequest apiRequest) {
         HttpRequest req = new HttpRequest();
         req.setEndpoint(apiRequest.endpoint);
@@ -77,6 +92,9 @@ public class RI_QuoteRushService {
         return http.send(req);
     }
 
+    /**
+     * @description Exception class for QuoteRush-specific errors.
+     */
     public class QuoteRushException extends Exception {
     }
 }

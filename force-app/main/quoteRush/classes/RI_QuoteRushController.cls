@@ -1,4 +1,14 @@
+/**
+ * @description Controller class for QuoteRush, exposes Aura-enabled methods for lead creation from Account.
+ * @author Christopher Thokar
+ * @last modified on 06-04-2025
+ */
 public class RI_QuoteRushController {
+    /**
+     * @description Retrieves the QuoteRush lead Id for a given Account by creating a lead via the QuoteRush API.
+     * @param accountId The Id of the Account to process.
+     * @return Integer The QuoteRush lead Id, or null if creation failed.
+     */
     @AuraEnabled
     public static Integer getQuoteRushLeadId(Id accountId) {
         try {

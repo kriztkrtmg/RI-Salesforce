@@ -1,10 +1,25 @@
+/**
+ * @description Helper class for querying carrier attributes, policy assets, employee accounts, appointment requests, permissions, and market share for the RNQ (Rating and Quoting) module.
+ * @author Christopher Thokar
+ * @last modified on 06-04-2025
+ */
 @SuppressWarnings('PMD.ApexSOQLInjection, PMD.ExcessiveParameterList')
 public with sharing class RI_RNQ_QueryHelper {
+	/**
+	 * @description Returns the base SOQL query string for Carrier_Attribute__c records.
+	 * @return String The base SOQL query string.
+	 */
 	public static String getCarrierAttributeBaseQuery() {
 		return 'SELECT Carrier__c, Carrier__r.Commission_Percentage__c, Rating__c, Additional_Qualifier_c__c, Appointed_LOBs__c, Rater_Available__c, State__c, Quoting_Carrier_Code__c' +
 			' FROM Carrier_Attribute__c';
 	}
 
+	/**
+	 * @description Fetches Carrier_Attribute__c records based on the provided filter and query.
+	 * @param filter The filter DTO containing filter criteria.
+	 * @param query The SOQL query string to execute.
+	 * @return List<Carrier_Attribute__c> The list of accessible carrier attribute records.
+	 */
 	public static List<Carrier_Attribute__c> fetchCarrierAttributes(RI_RNQ_CarrierAttributeDto filter, String query) {
 		if (!Schema.sObjectType.Carrier_Attribute__c.isAccessible()) {
 			throw new AuraHandledException('You don\'t have permission to access Carrier Attribute records.');
@@ -17,7 +32,11 @@ public with sharing class RI_RNQ_QueryHelper {
 		return (List<Carrier_Attribute__c>) Security.stripInaccessible(AccessType.READABLE, results).getRecords();
 	}
 
-	// Appends Filter clauses in SOQL query string
+	/**
+	 * @description Appends filter clauses to the SOQL query string based on the filter DTO.
+	 * @param filter The filter DTO containing filter criteria.
+	 * @return String The filter clause string for SOQL.
+	 */
 	private static String getFilterClauses(RI_RNQ_CarrierAttributeDto filter) {
 		List<String> clauses = new List<String>();
 
@@ -51,10 +70,9 @@ public with sharing class RI_RNQ_QueryHelper {
 	}
 
 	/**
-	 * Retrives header label of first priority header of related lineOfBusiness
-	 * @param lineOfBusiness - HOME/AUTO/FLOOD
-	 * @return string header label
-	 * This method is needed to fill Last_Stage__c value of Quote_Request__c record.
+	 * @description Retrieves the header label of the first priority header for the given line of business.
+	 * @param lineOfBusiness The line of business (e.g., HOME, AUTO, FLOOD).
+	 * @return String The header label, or null if not found.
 	 */
 	public static String getFirstHeaderLabel(String lineOfBusiness) {
 		Question_Display_Screen__mdt qds = null;
@@ -79,9 +97,9 @@ public with sharing class RI_RNQ_QueryHelper {
 	}
 
 	/**
-	 * Retrives Property__c asset recordId from the Account
-	 * @param accountId - Record Id of account
-	 * @return recordId of Property__c asset for a Account if asset exists
+	 * @description Retrieves the Property__c asset record Id from the Account.
+	 * @param accountId The Id of the Account.
+	 * @return Id The record Id of the Property__c asset, or null if not found.
 	 */
 	public static Id getPropertyAssetFromAccount(String accountId) {
 		if (accountId == null) {
@@ -121,9 +139,9 @@ public with sharing class RI_RNQ_QueryHelper {
 	}
 
 	/**
-	 * Retrives employee account Id of the user Id
-	 * @param userId - Id of the user
-	 * @return Id of the employee account
+	 * @description Retrieves the employee Account Id for the given User Id.
+	 * @param userId The Id of the user.
+	 * @return Id The employee Account Id, or null if not found.
 	 */
 	public static Id getEmployeeAccountIdOfUser(Id userId) {
 		if (userId == null) {
@@ -147,12 +165,12 @@ public with sharing class RI_RNQ_QueryHelper {
 	}
 
 	/**
-	 * Retrives carrier appointment requests from the carrier account ids, policy type, risk state and employee account id
-	 * @param carrierAccountIds - List of carrier account ids
-	 * @param policyType - Policy type
-	 * @param quotingState - Risk state
-	 * @param employeeAccountId - Id of the employee account
-	 * @return List of carrier appointment requests
+	 * @description Retrieves carrier appointment requests based on carrier account Ids, policy type, quoting state, and employee account Id.
+	 * @param carrierAccountIds List of carrier account Ids.
+	 * @param policyType The policy type.
+	 * @param quotingState The risk state.
+	 * @param employeeAccountId The employee account Id.
+	 * @return List<Request__c> The list of carrier appointment requests.
 	 */
 	public static List<Request__c> getAppointmentRequests(
 		List<String> carrierAccountIds,
@@ -196,9 +214,9 @@ public with sharing class RI_RNQ_QueryHelper {
 	}
 
 	/**
-	 * Retrives permission set Id from the permission set name
-	 * @param permissionSetName - Name of the permission set
-	 * @return Id of the permission set
+	 * @description Retrieves the PermissionSet Id for the given permission set name.
+	 * @param permissionSetName The name of the permission set.
+	 * @return Id The Id of the permission set, or null if not found.
 	 */
 	public static Id getPermissionSetId(String permissionSetName) {
 		try {
@@ -209,10 +227,10 @@ public with sharing class RI_RNQ_QueryHelper {
 	}
 
 	/**
-	 * Retrives permission set assignment from the assignee Id and permission set Id
-	 * @param assigneeId - Id of the assignee
-	 * @param permissionSetId - Id of the permission set
-	 * @return List of permission set assignments
+	 * @description Retrieves PermissionSetAssignment records for the given assignee and permission set Ids.
+	 * @param assigneeId The Id of the assignee.
+	 * @param permissionSetId The Id of the permission set.
+	 * @return List<PermissionSetAssignment> The list of permission set assignments.
 	 */
 	public static List<PermissionSetAssignment> getPermissionSetAssignment(Id assigneeId, Id permissionSetId) {
 		if (assigneeId == null || permissionSetId == null) {
@@ -226,6 +244,13 @@ public with sharing class RI_RNQ_QueryHelper {
 		];
 	}
 
+	/**
+	 * @description Retrieves Policy_Market_Share__c records for the given carrier account Ids, policy type, and quoting state.
+	 * @param carrierAccountIds List of carrier account Ids.
+	 * @param policyType The policy type.
+	 * @param quotingState The quoting state.
+	 * @return List<Policy_Market_Share__c> The list of policy market share records.
+	 */
 	public static List<Policy_Market_Share__c> getPolicyMarketShare(
 		List<String> carrierAccountIds,
 		String policyType,
