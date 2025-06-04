@@ -1,18 +1,24 @@
 /**
  * @description This class provides methods to filter and retrieve Carrier Attribute records.
  */
-@SuppressWarnings('PMD.ApexSOQLInjection')
+//@SuppressWarnings('PMD.ApexSOQLInjection')
 public with sharing class RI_CarrierAttributeController {
+    private static final String ALL_VALUE = 'All';
+    private static final String BASE_FIELDS =
+        'Carrier_Name__c, State__c, Appointed_LOBs__c, Sub_LOBs__c, ' +
+        'Renegade_Appointment__c, Discounts__c, Additional_Qualifier__c, Rater_Available__c, ' +
+        'Appointment_Fees__c, Rating__c, Accepting_Appointments__c, Commission_Percent__c, ' +
+        'Quoting_Portal_URL__c, Carrier__r.Carrier_Portal_URL__c';
+
+    private static final String SIMPLE_FIELDS =
+        'Carrier_Name__c, Quoting_Portal_URL__c, ' + 'Carrier__r.Carrier_Portal_URL__c, Rating__c, Sub_LOBs__c';
+
     /**
      * @description Method to prepare the common query that can be used over multiple filter methods
      * @return query string
      */
     private static String getBaseQuery() {
-        return 'SELECT Carrier_Name__c, State__c, Appointed_LOBs__c, Sub_LOBs__c, Renegade_Appointment__c, Discounts__c ' +
-            ', Additional_Qualifier__c, Rater_Available__c, Appointment_Fees__c, Rating__c, Accepting_Appointments__c, Commission_Percent__c ' +
-            ', Quoting_Portal_URL__c, Carrier__r.Carrier_Portal_URL__c  ' +
-            ' FROM Carrier_Attribute__c ' +
-            ' WHERE Carrier__c != \'\'';
+        return 'SELECT ' + BASE_FIELDS + ' FROM Carrier_Attribute__c WHERE Carrier__c != \'\'';
     }
 
     /**
@@ -21,9 +27,7 @@ public with sharing class RI_CarrierAttributeController {
      */
     @AuraEnabled(cacheable=true)
     public static String getSimpleQuery() {
-        return 'SELECT Carrier_Name__c, Quoting_Portal_URL__c , Carrier__r.Carrier_Portal_URL__c , Rating__c, Sub_LOBs__c' +
-            ' FROM Carrier_Attribute__c ' +
-            ' WHERE Carrier__c != \'\'';
+        return 'SELECT ' + SIMPLE_FIELDS + ' FROM Carrier_Attribute__c WHERE Carrier__c != \'\'';
     }
 
     /**
@@ -174,9 +178,9 @@ public with sharing class RI_CarrierAttributeController {
         }
         String query = getBaseQuery();
         if (filter != null) {
-            query = query + getFilterClauses(filter);
+            query += getFilterClauses(filter);
         }
-        query = query + ' LIMIT 500';
+        query += ' LIMIT 500';
         List<Carrier_Attribute__c> results = Database.query(query);
         return (List<Carrier_Attribute__c>) Security.stripInaccessible(AccessType.READABLE, results).getRecords();
     }
@@ -193,27 +197,86 @@ public with sharing class RI_CarrierAttributeController {
             throw new AuraHandledException('You don\'t have permission to access Carrier Attribute records.');
         }
         if (filter != null && String.isNotBlank(query)) {
-            query = query + getFilterClauses(filter);
+            query += getFilterClauses(filter);
         }
-        query = query + ' LIMIT 500';
+        query += ' LIMIT 500';
         List<Carrier_Attribute__c> results = Database.query(query);
         return (List<Carrier_Attribute__c>) Security.stripInaccessible(AccessType.READABLE, results).getRecords();
     }
 
     private static String getFilterClauses(RI_CarrierAttributeFilter filter) {
         String filterClauses = '';
-        filterClauses += getStateFilter(filter.state);
-        filterClauses += getLobFilter(filter.lob);
-        filterClauses += getSubLobFilter(filter.subLob);
-        filterClauses += getDiscountsFilter(filter.discounts);
-        filterClauses += getTagsFilter(filter.additionalQualifier);
-        filterClauses += getStatusFilter(filter.appointmentStatus);
-        filterClauses += getAppetiteFilter(filter.appetites);
-        filterClauses += getRaterFilter(filter.raterAvailable);
-        //Handling for Department filter in the tags
-        if (filter.department != null && String.isNotBlank(filter.department) && filter.department != 'All') {
-            filterClauses += getadditionalQualifierTagsFilter(filter.department);
+
+        // State filter
+        if (filter.state != null && filter.state != ALL_VALUE) {
+            if (filter.state.contains(' - ')) {
+                filterClauses += buildLikeFilterClause('State__c', filter.state);
+            } else {
+                filterClauses += buildFilterClause('State__c', filter.state);
+            }
         }
+
+        // LOB filters
+        filterClauses += buildFilterClause('Appointed_LOBs__c', filter.lob);
+        filterClauses += buildFilterClause('Sub_LOBs__c', filter.subLob);
+
+        // Multi-select filters
+        filterClauses += buildMultiSelectFilterClause('Discounts__c', filter.discounts);
+        filterClauses += buildMultiSelectFilterClause('Rating__c', filter.appetites);
+
+        // Tag filters
+        filterClauses += buildTagsFilterClause('Additional_Qualifier__c', filter.additionalQualifier);
+        if (filter.department != null && String.isNotBlank(filter.department) && filter.department != ALL_VALUE) {
+            filterClauses += buildTagsFilterClause('Additional_Qualifier_c__c', filter.department);
+        }
+
+        // Status filters
+        filterClauses += buildFilterClause('Renegade_Appointment__c', filter.appointmentStatus);
+
+        // Rater filter
+        if (filter.raterAvailable != null && filter.raterAvailable != ALL_VALUE) {
+            filterClauses += ' AND Rater_Available__c = ' + (filter.raterAvailable == 'false' ? 'false' : 'true');
+        }
+
         return filterClauses;
+    }
+
+    // Utility methods for building filter clauses
+    private static String buildFilterClause(String fieldName, String value) {
+        if (String.isBlank(value) || value == ALL_VALUE) {
+            return '';
+        }
+        return ' AND ' + fieldName + ' = \'' + String.escapeSingleQuotes(value) + '\'';
+    }
+
+    private static String buildLikeFilterClause(String fieldName, String value) {
+        if (String.isBlank(value)) {
+            return '';
+        }
+        return ' AND ' + fieldName + ' LIKE \'%' + String.escapeSingleQuotes(value) + '%\'';
+    }
+
+    private static String buildMultiSelectFilterClause(String fieldName, List<String> values) {
+        if (values == null || values.isEmpty()) {
+            return '';
+        }
+        String includeClause = String.join(values, '\',\'');
+        return ' AND ' + fieldName + ' INCLUDES (\'' + includeClause + '\')';
+    }
+
+    private static String buildTagsFilterClause(String fieldName, String tags) {
+        if (String.isBlank(tags)) {
+            return '';
+        }
+        List<String> qualifiers = tags.split(',');
+        List<String> escapedQualifiers = new List<String>();
+        for (String qualifier : qualifiers) {
+            escapedQualifiers.add(String.escapeSingleQuotes(qualifier.trim()));
+        }
+        return ' AND (' +
+            fieldName +
+            ' LIKE \'%' +
+            String.join(escapedQualifiers, '%\' OR ' + fieldName + ' LIKE \'%') +
+            '%\')';
     }
 }
