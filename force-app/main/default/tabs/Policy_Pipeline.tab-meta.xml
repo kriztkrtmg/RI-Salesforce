@@ -2,6 +2,6 @@
 <CustomTab xmlns="http://soap.sforce.com/2006/04/metadata">
     <description>Policy Pipeline LWC tab</description>
     <label>Policy Pipeline</label>
-    <lwcComponent>ri_PolicyPipelineLandingPage</lwcComponent>
+    <lwcComponent>Ri_PolicyPipelineLandingPage</lwcComponent>
     <motif>Custom90: Scales</motif>
 </CustomTab>
