@@ -6,6 +6,12 @@
 private class RI_VoiceAIWebhookService_TEST {
     // Mock class to simulate a successful webhook callout
     private class SuccessMock implements HttpCalloutMock {
+        /**
+         * @method respond
+         * @description Responds to the HTTP request with a successful webhook response.
+         * @param req The HTTP request received by the mock.
+         * @return HttpResponse The HTTP response with success status and message.
+         */
         public HTTPResponse respond(HTTPRequest req) {
             HttpResponse res = new HttpResponse();
             res.setHeader('Content-Type', 'application/json');
@@ -19,6 +25,12 @@ private class RI_VoiceAIWebhookService_TEST {
 
     // Mock class to simulate a failed webhook callout
     private class ErrorMock implements HttpCalloutMock {
+        /**
+         * @method respond
+         * @description Responds to the HTTP request with a failed webhook response.
+         * @param req The HTTP request received by the mock.
+         * @return HttpResponse The HTTP response with failure status and message.
+         */
         public HTTPResponse respond(HTTPRequest req) {
             HttpResponse res = new HttpResponse();
             res.setHeader('Content-Type', 'application/json');
@@ -127,7 +139,6 @@ private class RI_VoiceAIWebhookService_TEST {
             RI_VoiceAIWebhookService.processCallWebhook(email);
             System.assert(false, 'Expected exception for missing related policy');
         } catch (RI_VoiceAIWebhookService.VoiceAIWebhookException e) {
-            System.debug('e: ' + e.getMessage());
             System.assert(e.getMessage().contains('No related Policy found'), 'Should throw for missing policy');
         }
         Test.stopTest();

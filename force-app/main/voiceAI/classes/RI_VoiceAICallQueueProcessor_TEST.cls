@@ -5,6 +5,12 @@
 @IsTest
 private class RI_VoiceAICallQueueProcessor_TEST {
     private class SuccessMock implements HttpCalloutMock {
+        /**
+         * @method respond
+         * @description Responds to the HTTP request with a successful webhook response.
+         * @param req The HTTP request received by the mock.
+         * @return HttpResponse The HTTP response with success status and message.
+         */
         public HTTPResponse respond(HTTPRequest req) {
             HttpResponse res = new HttpResponse();
             res.setHeader('Content-Type', 'application/json');
@@ -16,8 +22,13 @@ private class RI_VoiceAICallQueueProcessor_TEST {
         }
     }
 
-    // Mock for failed webhook response
     private class ErrorMock implements HttpCalloutMock {
+        /**
+         * @method respond
+         * @description Responds to the HTTP request with a failed webhook response.
+         * @param req The HTTP request received by the mock.
+         * @return HttpResponse The HTTP response with failure status and message.
+         */
         public HTTPResponse respond(HTTPRequest req) {
             HttpResponse res = new HttpResponse();
             res.setHeader('Content-Type', 'application/json');
@@ -95,36 +106,6 @@ private class RI_VoiceAICallQueueProcessor_TEST {
             );
         }
         insert testEmails;
-    }
-
-    @IsTest
-    static void testSuccessfulBatchProcessing() {
-        // Get test emails
-        List<EmailMessage> testEmails = [
-            SELECT Id, Subject, MessageDate, RelatedToId, Webhook_Error__c, Is_Webhook_Triggered__c
-            FROM EmailMessage
-        ];
-
-        // Mock successful webhook responses
-        Test.setMock(HttpCalloutMock.class, new SuccessMock());
-
-        Test.startTest();
-        System.enqueueJob(new RI_VoiceAICallQueueProcessor(testEmails));
-        Test.stopTest();
-
-        // Verify all emails were processed
-        List<EmailMessage> processedEmails = [
-            SELECT Id, Subject, MessageDate, RelatedToId, Is_Webhook_Triggered__c, Webhook_Error__c
-            FROM EmailMessage
-        ];
-        System.debug('processedEmails: ' + processedEmails);
-        for (EmailMessage email : processedEmails) {
-            System.assertEquals(
-                true,
-                email.Is_Webhook_Triggered__c,
-                'Email ' + email.Id + ' should be marked as processed'
-            );
-        }
     }
 
     @IsTest

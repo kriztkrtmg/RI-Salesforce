@@ -1,22 +1,36 @@
 /**
  * @testclass RI_VoiceAIAdapter_TEST
  * @description
- * Unit tests for the RI_VoiceAIAdapter class. Verifies the success and failure paths for webhook calls.
- * Includes test coverage for:
- * - Successful HTTP callout with 2xx status codes
- * - HTTP callout error response
- * - Empty response body handling
- * - Null payload validation
- * - Timeout handling
- * - General exception handling
+ * Unit tests for the RI_VoiceAIAdapter class, validating various webhook call scenarios.
+ *
+ * Test Scenarios Covered:
+ * - ✅ Successful HTTP callout with 200 status
+ * - ✅ Successful HTTP callout with 201 status
+ * - ❌ HTTP callout error (500) and exception validation
+ * - ❌ Empty HTTP response body
+ * - ❌ Null payload validation
+ * - ❌ Callout exception (e.g., timeout, system error)
+ *
+ * Each test uses a dedicated mock implementation of the HttpCalloutMock interface.
  */
 @isTest
 private class RI_VoiceAIAdapter_TEST {
     /**
+     * @innerclass SuccessMock
      * @description
-     * Mock class for simulating a successful webhook response with 200 status.
+     * Simulates a successful webhook HTTP callout with a 200 OK response.
      */
     private class SuccessMock implements HttpCalloutMock {
+        /**
+         * @method respond
+         * @description
+         * Implements the `HttpCalloutMock` interface method. This method simulates an HTTP response
+         * with a 200 OK status, indicating a successful webhook call. It returns a JSON-formatted
+         * body with success status, message, callSid, and conversation_id.
+         *
+         * @param req The simulated `HTTPRequest` object received during the test callout.
+         * @return `HttpResponse` The mocked HTTP response containing a 200 status and a valid response body.
+         */
         public HTTPResponse respond(HTTPRequest req) {
             HttpResponse res = new HttpResponse();
             res.setHeader('Content-Type', 'application/json');
@@ -29,10 +43,21 @@ private class RI_VoiceAIAdapter_TEST {
     }
 
     /**
+     * @innerclass CreatedMock
      * @description
-     * Mock class for simulating a successful webhook response with 201 status.
+     * Simulates a successful webhook HTTP callout with a 201 Created response.
      */
     private class CreatedMock implements HttpCalloutMock {
+        /**
+         * @method respond
+         * @description
+         * Implements the `HttpCalloutMock` interface method. This method simulates an HTTP response
+         * with a 201 Created status, representing a successful creation of a webhook resource.
+         * It returns a JSON-formatted body with success status, message, callSid, and conversation_id.
+         *
+         * @param req The simulated `HTTPRequest` object received during the test callout.
+         * @return `HttpResponse` The mocked HTTP response containing a 201 status and a valid response body.
+         */
         public HTTPResponse respond(HTTPRequest req) {
             HttpResponse res = new HttpResponse();
             res.setHeader('Content-Type', 'application/json');
@@ -45,10 +70,21 @@ private class RI_VoiceAIAdapter_TEST {
     }
 
     /**
+     * @innerclass ErrorMock
      * @description
-     * Mock class for simulating a failed webhook response.
+     * Simulates an HTTP 500 Internal Server Error response.
      */
     private class ErrorMock implements HttpCalloutMock {
+        /**
+         * @method respond
+         * @description
+         * Implements the `HttpCalloutMock` interface method. This method simulates an HTTP response
+         * with a 500 Internal Server Error status, representing a failed webhook call.
+         * It returns a JSON-formatted body with a failure status and error message.
+         *
+         * @param req The simulated `HTTPRequest` object received during the test callout.
+         * @return `HttpResponse` The mocked HTTP response containing a 500 status and failure message.
+         */
         public HTTPResponse respond(HTTPRequest req) {
             HttpResponse res = new HttpResponse();
             res.setHeader('Content-Type', 'application/json');
@@ -60,10 +96,21 @@ private class RI_VoiceAIAdapter_TEST {
     }
 
     /**
+     * @innerclass EmptyResponseMock
      * @description
-     * Mock class for simulating an empty response body.
+     * Simulates a 200 OK response with an empty body.
      */
     private class EmptyResponseMock implements HttpCalloutMock {
+        /**
+         * @method respond
+         * @description
+         * Implements the `HttpCalloutMock` interface method. This method simulates an HTTP response
+         * with a 200 OK status but an empty response body. It is used to test how the system handles
+         * cases where the HTTP callout succeeds but returns no content.
+         *
+         * @param req The simulated `HTTPRequest` object received during the test callout.
+         * @return `HttpResponse` The mocked HTTP response containing a 200 status with an empty body.
+         */
         public HTTPResponse respond(HTTPRequest req) {
             HttpResponse res = new HttpResponse();
             res.setHeader('Content-Type', 'application/json');
@@ -74,24 +121,35 @@ private class RI_VoiceAIAdapter_TEST {
     }
 
     /**
+     * @innerclass ExceptionMock
      * @description
-     * Mock class for simulating a general exception during HTTP callout.
+     * Simulates a thrown exception during an HTTP callout.
      */
     private class ExceptionMock implements HttpCalloutMock {
+        /**
+         * @method respond
+         * @description
+         * Implements the `HttpCalloutMock` interface method. This method simulates a scenario
+         * where a general exception (specifically a `CalloutException`) is thrown during the HTTP callout.
+         * It is used to test the system's ability to handle unexpected runtime errors during external service communication.
+         *
+         * @param req The simulated `HTTPRequest` object received during the test callout.
+         * @return `HttpResponse` This method does not return a response as it throws an exception.
+         * @throws CalloutException Always throws a simulated `CalloutException` with a test error message.
+         */
         public HTTPResponse respond(HTTPRequest req) {
             throw new CalloutException('Simulated callout exception');
         }
     }
 
     /**
-     * @test
+     * @testmethod
      * @description
-     * Verifies that the webhook call returns a valid response when successful with 200 status.
+     * Tests successful webhook call with HTTP 200 response.
      */
     @isTest
     static void testSendWebhookSuccess200() {
         Test.setMock(HttpCalloutMock.class, new SuccessMock());
-
         RI_VoiceAIPayloadFactory.VoiceAIPayload payload = buildValidPayload();
 
         Test.startTest();
@@ -106,14 +164,13 @@ private class RI_VoiceAIAdapter_TEST {
     }
 
     /**
-     * @test
+     * @testmethod
      * @description
-     * Verifies that the webhook call returns a valid response when successful with 201 status.
+     * Tests successful webhook call with HTTP 201 response.
      */
     @isTest
     static void testSendWebhookSuccess201() {
         Test.setMock(HttpCalloutMock.class, new CreatedMock());
-
         RI_VoiceAIPayloadFactory.VoiceAIPayload payload = buildValidPayload();
 
         Test.startTest();
@@ -128,14 +185,13 @@ private class RI_VoiceAIAdapter_TEST {
     }
 
     /**
-     * @test
+     * @testmethod
      * @description
-     * Verifies that a VoiceAIException is thrown on HTTP error response.
+     * Tests that VoiceAIException is thrown for HTTP error (500).
      */
     @isTest
     static void testSendWebhookThrowsVoiceAIException() {
         Test.setMock(HttpCalloutMock.class, new ErrorMock());
-
         RI_VoiceAIPayloadFactory.VoiceAIPayload payload = buildValidPayload();
 
         Test.startTest();
@@ -151,14 +207,13 @@ private class RI_VoiceAIAdapter_TEST {
     }
 
     /**
-     * @test
+     * @testmethod
      * @description
-     * Verifies that a VoiceAIException is thrown when the response body is empty.
+     * Tests that VoiceAIException is thrown when response body is empty.
      */
     @isTest
     static void testSendWebhookEmptyResponse() {
         Test.setMock(HttpCalloutMock.class, new EmptyResponseMock());
-
         RI_VoiceAIPayloadFactory.VoiceAIPayload payload = buildValidPayload();
 
         Test.startTest();
@@ -176,9 +231,9 @@ private class RI_VoiceAIAdapter_TEST {
     }
 
     /**
-     * @test
+     * @testmethod
      * @description
-     * Verifies that a VoiceAIException is thrown when the input payload is null.
+     * Tests that VoiceAIException is thrown when input payload is null.
      */
     @isTest
     static void testSendWebhookNullPayload() {
@@ -193,14 +248,13 @@ private class RI_VoiceAIAdapter_TEST {
     }
 
     /**
-     * @test
+     * @testmethod
      * @description
-     * Verifies that a VoiceAIException is thrown when a general exception occurs during the callout.
+     * Tests that a general exception during callout is handled and wrapped in VoiceAIException.
      */
     @isTest
     static void testSendWebhookGeneralException() {
         Test.setMock(HttpCalloutMock.class, new ExceptionMock());
-
         RI_VoiceAIPayloadFactory.VoiceAIPayload payload = buildValidPayload();
 
         Test.startTest();
@@ -220,7 +274,9 @@ private class RI_VoiceAIAdapter_TEST {
     /**
      * @helper
      * @description
-     * Creates and returns a valid instance of VoiceAIPayload for testing purposes.
+     * Returns a valid mock VoiceAIPayload instance for testing.
+     *
+     * @return RI_VoiceAIPayloadFactory.VoiceAIPayload
      */
     private static RI_VoiceAIPayloadFactory.VoiceAIPayload buildValidPayload() {
         RI_VoiceAIPayloadFactory.VoiceAIPayload payload = new RI_VoiceAIPayloadFactory.VoiceAIPayload();
