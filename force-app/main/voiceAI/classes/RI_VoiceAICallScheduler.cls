@@ -17,7 +17,7 @@
  * @author Ranjan
  */
 @SuppressWarnings('PMD.ApexCRUDViolation')
-public with sharing class RI_VoiceAICallScheduler implements Schedulable {
+public with sharing class RI_VoiceAICallScheduler implements Schedulable, Database.AllowsCallouts {
     // Max number of emails to process per scheduler run
     private static final Integer BATCH_SIZE = 10;
 
@@ -77,8 +77,12 @@ public with sharing class RI_VoiceAICallScheduler implements Schedulable {
      * RI_VoiceAICallScheduler.scheduleJob(); // Call this once from Anonymous Apex or Setup UI to activate
      */
     public static void scheduleJob() {
-        String jobName = 'RI_VoiceAICallScheduler_' + System.now().getTime();
-        String cronExp = '0 */10 * * * ?'; // Every 10 minutes
-        System.schedule(jobName, cronExp, new RI_VoiceAICallScheduler());
+        Long timestamp = System.currentTimeMillis();
+        System.schedule('RI_VoiceAICallScheduler_0_' + timestamp, '0 0 * * * ?', new RI_VoiceAICallScheduler());
+        System.schedule('RI_VoiceAICallScheduler_10_' + timestamp, '0 10 * * * ?', new RI_VoiceAICallScheduler());
+        System.schedule('RI_VoiceAICallScheduler_20_' + timestamp, '0 20 * * * ?', new RI_VoiceAICallScheduler());
+        System.schedule('RI_VoiceAICallScheduler_30_' + timestamp, '0 30 * * * ?', new RI_VoiceAICallScheduler());
+        System.schedule('RI_VoiceAICallScheduler_40_' + timestamp, '0 40 * * * ?', new RI_VoiceAICallScheduler());
+        System.schedule('RI_VoiceAICallScheduler_50_' + timestamp, '0 50 * * * ?', new RI_VoiceAICallScheduler());
     }
 }

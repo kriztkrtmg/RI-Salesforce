@@ -171,7 +171,7 @@ public with sharing class RI_VoiceAIWebhookService {
             taskInfoWrapper.notice = null; // TODO: Implement logic to extract notice document
             VRNA__Task_Audit_Trail__c taskAuditTrail = getRelatedTaskAuditTrail(task.Id);
             if (taskAuditTrail != null) {
-                taskInfoWrapper.comments = taskAuditTrail.VRNA__Audit_Trail__c;
+                taskInfoWrapper.comments = taskAuditTrail.VRNA__Audit_Trail__c.replaceAll('\\s+', '');
             }
         }
 

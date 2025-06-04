@@ -12,7 +12,7 @@
  *
  * @author Ranjan
  */
-public with sharing class RI_VoiceAICallQueueProcessor implements Queueable {
+public with sharing class RI_VoiceAICallQueueProcessor implements Queueable, Database.AllowsCallouts {
     // List of EmailMessage records to be processed
     private List<EmailMessage> emailsToProcess;
 
