@@ -19,6 +19,11 @@
                 <label>Platform</label>
             </value>
             <value>
+                <fullName>AAD Group LLC</fullName>
+                <default>false</default>
+                <label>AAD Group LLC</label>
+            </value>
+            <value>
                 <fullName>Active Auto Insurance</fullName>
                 <default>false</default>
                 <label>Active Auto Insurance</label>
@@ -209,6 +214,10 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance LLC</controllingFieldValue>
             <valueName>Platform</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>AAD Group LLC</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
