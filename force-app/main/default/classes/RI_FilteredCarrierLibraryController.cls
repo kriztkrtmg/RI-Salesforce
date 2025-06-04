@@ -92,13 +92,9 @@ public with sharing class RI_FilteredCarrierLibraryController {
         if (!Schema.sObjectType.Carrier_Attribute__c.isAccessible()) {
             throw new SecurityException('Insufficient permissions to access Carrier Attribute records');
         }
-
         List<String> carrierAttributesFields = new List<String>{
             'Id',
             'Carrier__c',
-            'Carrier__r.Name',
-            'Carrier__r.Commission_Percentage__c',
-            'Carrier__r.Carrier_Portal_URL__c',
             'Additional_Qualifier_c__c',
             'Appointed_LOBs__c',
             'State__c',
@@ -108,9 +104,17 @@ public with sharing class RI_FilteredCarrierLibraryController {
             'Commission_Percent__c'
         };
 
+        List<String> accountFields = new List<String>{ 'Commission_Percentage__c', 'Carrier_Portal_URL__c', 'Name' };
+
         for (String fieldName : carrierAttributesFields) {
             if (!Schema.sObjectType.Carrier_Attribute__c.fields.getMap().get(fieldName).getDescribe().isAccessible()) {
                 throw new SecurityException('Insufficient permissions to access Carrier Attribute field: ' + fieldName);
+            }
+        }
+
+        for (String fieldName : accountFields) {
+            if (!Schema.sObjectType.Account.fields.getMap().get(fieldName).getDescribe().isAccessible()) {
+                throw new SecurityException('Insufficient permissions to access Account field: ' + fieldName);
             }
         }
     }
