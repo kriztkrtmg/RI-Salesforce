@@ -43,21 +43,29 @@ public with sharing class RI_VoiceAIWebhookService {
      * RI_VoiceAIWebhookService.processCallWebhook(emailMessage);
      */
     public static void processCallWebhook(EmailMessage email) {
-        VRNA__Policy__c policy = getRelatedPolicy(email.RelatedToId);
-        if (policy == null) {
-            throw new VoiceAIWebhookException('No related Policy found for email: ' + email.Id);
-        }
-
-        TaskInfoWrapper taskInfoWrapper = getRelatedTaskInfo(policy.Id);
-
-        RI_VoiceAIPayloadFactory.VoiceAIPayload payload = RI_VoiceAIPayloadFactory.buildPayload(
-            email,
-            policy,
-            taskInfoWrapper
-        );
-
         try {
+            // Get related policy
+            VRNA__Policy__c policy = getRelatedPolicy(email.RelatedToId);
+            if (policy == null) {
+                throw new VoiceAIWebhookException('No related Policy found for email: ' + email.Id);
+            }
+
+            // Get related task info
+            TaskInfoWrapper taskInfoWrapper = getRelatedTaskInfo(policy.Id);
+
+            // Build payload
+            RI_VoiceAIPayloadFactory.VoiceAIPayload payload = RI_VoiceAIPayloadFactory.buildPayload(
+                email,
+                policy,
+                taskInfoWrapper
+            );
+
+            // Process webhook asynchronously
             processWebhookAsync(email.Id, JSON.serialize(payload));
+        } catch (VoiceAIWebhookException e) {
+            Logger.error('Error processing webhook for email ' + email.Id + ': ' + e.getMessage());
+            Logger.saveLog();
+            throw e;
         } catch (Exception e) {
             Logger.error('Error processing webhook for email ' + email.Id + ': ' + e.getMessage());
             Logger.saveLog();

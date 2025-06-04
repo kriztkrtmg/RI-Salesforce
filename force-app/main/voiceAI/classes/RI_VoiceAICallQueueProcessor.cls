@@ -42,12 +42,7 @@ public with sharing class RI_VoiceAICallQueueProcessor implements Queueable, Dat
     public void execute(QueueableContext context) {
         System.attachFinalizer(new RI_VoiceAICallQueueFinalizer());
         for (EmailMessage email : emailsToProcess) {
-            try {
-                RI_VoiceAIWebhookService.processCallWebhook(email);
-            } catch (Exception e) {
-                Logger.error('Error processing email ' + email.Id + ': ' + e.getMessage());
-                Logger.saveLog();
-            }
+            RI_VoiceAIWebhookService.processCallWebhook(email);
         }
     }
 }
