@@ -3,7 +3,7 @@
  * @author Salesforce Development Team
  * @date 2024
  */
-public with sharing class RI_RNQUtil {
+public with sharing class RI_RNQUtils {
     /**
      * @description Adds a WHERE clause for state code filtering to the provided clauses list
      * @param stateCode The state code to filter by (e.g., 'CA', 'NY')
