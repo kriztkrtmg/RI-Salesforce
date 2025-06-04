@@ -7,6 +7,11 @@
  * @since 1.0
  */
 public with sharing class RI_QuotingCredsHelper {
+    /**
+     * @description Encrypts and encodes a password using the organization's settings.
+     * @param pass The password to encrypt and encode.
+     * @return The encrypted and encoded password.
+     */
     public static String encryptAndEncodePassword(String pass) {
         String passwordToSend = null;
         Renegade_Org_Settings__c orgSettings = Renegade_Org_Settings__c.getOrgDefaults();
