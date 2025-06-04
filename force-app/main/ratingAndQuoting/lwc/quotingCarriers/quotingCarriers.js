@@ -39,6 +39,7 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
     @track hideAppointment = true; // Default to true (hide column) until we know for sure
     @track skipEffectiveDateConfirmation = false; // track if we need to continue to quote wizard
 
+    carrierListNotLoaded = true;
 
     quotingState; //Policy Risk State - VRNA__Policy_Issuing_State_picklist__c
     policyType; // VRNA__Policy_Type__c
@@ -424,5 +425,9 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
             return false;
         }
         return true;
+    }
+
+    handleCarrierTableLoaded(event) {
+        this.carrierListNotLoaded = !event.detail;
     }
 }
