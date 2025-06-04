@@ -157,16 +157,39 @@ public with sharing class RI_QuotingCredsController {
     }
 
     /**
+     * @description Helper method to create carrier credential wrappers from a list of carriers and existing credentials.
+     * @param availableCarriers List of available carriers to create wrappers for
+     * @param existingCarrierCodes Set of carrier codes that already have credentials
+     * @return List of CarrierCredentialsWrapper objects
+     */
+    private static List<CarrierCredentialsWrapper> createCarrierWrappers(List<RI_LOBCarrier> availableCarriers, Set<String> existingCarrierCodes) {
+        List<CarrierCredentialsWrapper> carriersWrapper = new List<CarrierCredentialsWrapper>();
+        Map<String, Carrier_Credential_Management__mdt> carrierCredMetadata = Carrier_Credential_Management__mdt.getAll();
+        
+        for(RI_LOBCarrier lobCarrier : availableCarriers) {
+            CarrierCredentialsWrapper wrapper = new CarrierCredentialsWrapper();
+            wrapper.id = lobCarrier.carrierCode;
+            wrapper.imageurl = lobCarrier.carrierLogo;
+            wrapper.carriername = lobCarrier.carrierName;
+            wrapper.carriercode = lobCarrier.carrierCode;
+            wrapper.setlogin = existingCarrierCodes.contains(lobCarrier.carrierCode) ? false : true;
+            if(carrierCredMetadata != null && carrierCredMetadata.containsKey(lobCarrier.carrierCode)) {
+                wrapper.subCodeLabel = 'Enter ' + carrierCredMetadata.get(lobCarrier.carrierCode).SubCode_Label__c;
+            }
+            carriersWrapper.add(wrapper);
+        }
+        return carriersWrapper;
+    }
+
+    /**
      * @description Returns a list of carrier credentials wrappers for carriers eligible for quoting for the given LOB and state.
      * @param lobType The line of business type (e.g., 'PersonalAuto', 'Homeowners').
      * @param stateCode The state code (e.g., 'CA', 'TX').
      * @return List of CarrierCredentialsWrapper objects for eligible carriers.
      */
     @AuraEnabled
-    public static List<CarrierCredentialsWrapper> getCarriersForQuoting(String lobType, String stateCode){
-
-        List<CarrierCredentialsWrapper> carriersWrapper = new List<CarrierCredentialsWrapper>();
-        try{
+    public static List<CarrierCredentialsWrapper> getCarriersForQuoting(String lobType, String stateCode) {
+        try {
             String lobCode = RI_RNQ_Config.POLICY_TYPE_LOB_MAPPING.get(lobType);
             if (String.isBlank(lobCode)) {
                 throw new AuraHandledException('Unsupported policy type: ' + lobType);
@@ -175,65 +198,16 @@ public with sharing class RI_QuotingCredsController {
             List<RI_LOBCarrier> availableCarriers = getEligibleCarriersForQuoting(lobCode, stateCode);            
             Set<String> userCarrierCodes = getUserCredentialedCarrierCodesByLob(availableCarriers, lobCode);            
             
-            Map<String, Carrier_Credential_Management__mdt> carrierCredMetadata = Carrier_Credential_Management__mdt.getAll();
-            
-            for(RI_LOBCarrier lobCarrier : availableCarriers){
-                    CarrierCredentialsWrapper credWrapper = new CarrierCredentialsWrapper();
-                    credWrapper.id = lobCarrier.carrierCode;
-                    credWrapper.imageurl = lobCarrier.carrierLogo;
-                    credWrapper.carriername = lobCarrier.carrierName;
-                    credWrapper.carriercode = lobCarrier.carrierCode;
-                    credWrapper.setlogin = userCarrierCodes.contains(lobCarrier.carrierCode) ? false : true;
-                    if(carrierCredMetadata != null && carrierCredMetadata.containsKey(lobCarrier.carrierCode)){
-                        credWrapper.subCodeLabel = 'Enter ' + carrierCredMetadata.get(lobCarrier.carrierCode).SubCode_Label__c;
-                    }
-                    carriersWrapper.add(credWrapper);
-            }
-            return carriersWrapper;     
+            return createCarrierWrappers(availableCarriers, userCarrierCodes);
         }
-        catch(Exception ex){            
+        catch(Exception ex) {            
             Logger.error('Error in getCarriersForQuoting: ' + ex.getMessage(), ex);
             Logger.error('Stack trace: ' + ex.getStackTraceString());
             throw new AuraHandledException('Error getting carriers for quoting: ' + ex.getMessage());
         }      
-        finally{
+        finally {
             Logger.saveLog();
         }
-    }
-
-    /**
-     * @description Returns the eligible carriers for quoting for the given LOB code and state code, sorted by default order.
-     * @param lobCode The line of business code (e.g., 'HOME', 'AUTO').
-     * @param stateCode The state code (e.g., 'CA', 'TX').
-     * @return List of RI_LOBCarrier objects eligible for quoting.
-     */
-    private static List<RI_LOBCarrier> getEligibleCarriersForQuoting(String lobCode, String stateCode){
-        List<RI_LOBCarrier> availableCarriers = RI_ProviderSelector.getEligibleCarriersForQuoting(lobCode, stateCode);
-        availableCarriers.sort();
-        return availableCarriers;
-    }
-
-    /**
-     * @description Returns the set of carrier codes for which the user already has quoting credentials, for the given carriers and LOB code.
-     * @param availableCarriers The list of carriers to check.
-     * @param lobCode The line of business code (e.g., 'HOME', 'AUTO').
-     * @return Set of carrier codes (String) for which credentials exist for the user.
-     */
-    private static Set<String> getUserCredentialedCarrierCodesByLob(List<RI_LOBCarrier> availableCarriers, String lobCode) {
-        String userId = UserInfo.getUserId();
-        List<String> carrierCodes = new List<String>();
-        for (RI_LOBCarrier lobCarrier : availableCarriers) {
-            carrierCodes.add(lobCarrier.carrierCode);                
-        }
-        String carrierCodesString = String.join(carrierCodes, ',');
-        RI_QuotingCredsResponse userCredentials = RI_QuotingCredsService.makeGetSpecificCredsGETCall(userId, carrierCodesString, lobCode);   
-        Set<String> userCredentialedCarrierCodes = new Set<String>();
-        if (userCredentials != null && userCredentials.quotingCredentials != null) {
-            for(RI_QuotingCredsResponse.QuotingCredential creds : userCredentials.quotingCredentials){
-                userCredentialedCarrierCodes.add(creds.carrierCode);
-            }
-        }
-        return userCredentialedCarrierCodes;
     }
 
     /**
@@ -242,42 +216,25 @@ public with sharing class RI_QuotingCredsController {
      * @return List of CarrierCredentialsWrapper objects for all available carriers.
      */
     @AuraEnabled
-    public static List<CarrierCredentialsWrapper> getCarriersListForCredentialsByCarrierName(String carrierName){
-        List<CarrierCredentialsWrapper> carriersWrapper = new List<CarrierCredentialsWrapper>();
-        try{
-            List<RI_LOBCarrier>  availableCarriers = RI_ProviderSelector.getAllAvailableCarriersForCarrierCredentialManagement();
+    public static List<CarrierCredentialsWrapper> getCarriersListForCredentialsByCarrierName(String carrierName) {
+        try {
+            List<RI_LOBCarrier> availableCarriers = RI_ProviderSelector.getAllAvailableCarriersForCarrierCredentialManagement();
             availableCarriers.sort();
             
             RI_QuotingCredsResponse allTheResponseForUserId = RI_QuotingCredsService.getAllQuotingCredForUserGETCall(UserInfo.getUserId());
             
-            //Metadata that holds the carrier code and label for sub code.
-            Map<String, Carrier_Credential_Management__mdt> carrierCredMetadata = Carrier_Credential_Management__mdt.getAll();
-            
             Set<String> createdCarrierCodes = new Set<String>();
-            for(RI_QuotingCredsResponse.QuotingCredential quotingCredential : allTheResponseForUserId.quotingCredentials){
+            for(RI_QuotingCredsResponse.QuotingCredential quotingCredential : allTheResponseForUserId.quotingCredentials) {
                 createdCarrierCodes.add(quotingCredential.carrierCode);
             }
             
-            
-            for(RI_LOBCarrier lobCarrier : availableCarriers){
-                    CarrierCredentialsWrapper wrapper = new CarrierCredentialsWrapper();
-                    wrapper.id = lobCarrier.carrierCode;
-                    wrapper.imageurl = lobCarrier.carrierLogo;
-                    wrapper.carriername = lobCarrier.carrierName;
-                    wrapper.carriercode = lobCarrier.carrierCode;
-                    wrapper.setlogin = createdCarrierCodes.contains(lobCarrier.carrierCode) ? false : true;
-                    if(carrierCredMetadata != null && carrierCredMetadata.containsKey(lobCarrier.carrierCode)){
-                        wrapper.subCodeLabel = 'Enter ' + carrierCredMetadata.get(lobCarrier.carrierCode).SubCode_Label__c;
-                    }
-                    carriersWrapper.add(wrapper);
-            }
+            return createCarrierWrappers(availableCarriers, createdCarrierCodes);
         }
-        catch(Exception ex){
+        catch(Exception ex) {
             Logger.error(ex.getMessage(), ex);
             Logger.saveLog();
             throw new AuraHandledException(ex.getMessage());
         }
-        return carriersWrapper;
     }
 
     /**
