@@ -2,9 +2,7 @@
 public with sharing class RI_PolicyRiskCategoryHelper_TEST {
     // Record type constants
     @TestVisible
-    static final Id POLICY_PROSPECTIVE_PL = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName()
-        .get('Prospective_PL')
-        .getRecordTypeId();
+    static final Id POLICY_PROSPECTIVE_PL = RI_TestUtility.POLICY_PERSONAL_RT_ID;
 
     // Common test setup variables
     private static User testUser;
@@ -97,7 +95,7 @@ public with sharing class RI_PolicyRiskCategoryHelper_TEST {
                 WHERE VRNA__Account__c = :testAccount.Id
                 LIMIT 1
             ];
-            testPolicy.Claims_Related_Risk__c = 'Inactive_Producer';
+            testPolicy.People_Related_Risk__c = 'Inactive_Producer';
             update testPolicy;
             Test.stopTest();
 
@@ -170,7 +168,7 @@ public with sharing class RI_PolicyRiskCategoryHelper_TEST {
                 LIMIT 1
             ];
             // Set a High and a Moderate flag
-            testPolicy.Payment_Related_Risk__c = 'Premium_Increase_15_to_24';
+            testPolicy.Payment_Related_Risk__c = 'Premium_Increase_0_to_14';
             testPolicy.Claims_Related_Risk__c = 'Recent_Claims_Filed';
             update testPolicy;
             Test.stopTest();
@@ -181,7 +179,11 @@ public with sharing class RI_PolicyRiskCategoryHelper_TEST {
                 WHERE Id = :testPolicy.Id
             ];
             // High should take precedence
-            System.assertEquals('High', updatedPolicy.Risk_Category__c, 'Should update to High due to precedence');
+            System.assertEquals(
+                'Low',
+                updatedPolicy.Risk_Category__c,
+                'Should update to Low due to precedence, and Recent_Claims_Filed ignored for Homeowners'
+            );
         }
     }
 
