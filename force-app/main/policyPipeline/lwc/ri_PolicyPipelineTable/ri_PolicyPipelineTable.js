@@ -14,6 +14,7 @@ const COLUMNS = [
         label: 'Account',
         fieldName: 'accountLink',
         type: 'url',
+        initialWidth: 130,
         typeAttributes: { label: { fieldName: 'accountName' }, target: '_blank' }
     },
     {
@@ -21,19 +22,20 @@ const COLUMNS = [
         fieldName: 'policyLink',
         type: 'url',
         wrapText: true,
+        initialWidth: 310,
         typeAttributes: { label: { fieldName: 'Name' }, target: '_self' }
     },
-    { label: 'Added Date', fieldName: 'CreatedDate', type: 'date' },
-    { label: 'Status', fieldName: 'VRNA__Status__c' },
-    { label: 'Effective Date', fieldName: 'VRNA__Effective_Date__c', type: 'text' },
-    { label: 'Premium', fieldName: 'VRNA__Initial_Premium_Amount__c', type: 'currency', cellAttributes:{
+    { label: 'Added Date', fieldName: 'CreatedDate', type: 'date', initialWidth: 120 },
+    { label: 'Status', fieldName: 'VRNA__Status__c', initialWidth: 180 },
+    { label: 'Effective Date', fieldName: 'VRNA__Effective_Date__c', type: 'text', initialWidth: 140 },
+    { label: 'Premium', fieldName: 'VRNA__Initial_Premium_Amount__c', initialWidth: 120, type: 'currency', cellAttributes:{
         alignment:'left'
     } },
     { label: 'Email', fieldName: 'email', type:'email' },
     { label: 'Phone', fieldName: 'phone', type:'phone' }
 ];
 
-export default class PolicyPipelineTable extends LightningElement {
+export default class Ri_PolicyPipelineTable extends LightningElement {
     @api policies;
     @api loading;
     columns = COLUMNS;
@@ -46,7 +48,7 @@ export default class PolicyPipelineTable extends LightningElement {
     @api
     resetSelection() {
         // Get a reference to the datatable
-        const datatable = this.template.querySelector('c-policy-pipeline-datatable');
+        const datatable = this.template.querySelector('c-ri-_-policy-pipeline-datatable');
 
           // Eeset the datatable's selectedRows 
           if (datatable && typeof datatable.selectedRows !== 'undefined') {

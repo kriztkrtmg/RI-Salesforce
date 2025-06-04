@@ -2,14 +2,14 @@
  * @description       : Search bar component for policy pipeline 
  * @author            : Sankalpa KC
  * @group             : Policy Pipeline
- * @last modified on  : 05-05-2025
+ * @last modified on  : 06-04-2025
  * @last modified by  : Sankalpa KC
  **/
 import { LightningElement, api } from 'lwc';
 
 const DEBOUNCE_DELAY = 300; // Debounce delay in ms
 
-export default class PolicyPipelineSearchBar extends LightningElement {
+export default class Ri_PolicyPipelineSearchBar extends LightningElement {
     @api 
     searchTerm = '';
     
