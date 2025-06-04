@@ -2,7 +2,7 @@ import { LightningElement, api, wire, track } from 'lwc';
 import followUpIconResource from '@salesforce/resourceUrl/RI_Follow_Up';
 import getPicklistLabels from '@salesforce/apex/RI_Utils.getPicklistLabels';
 
-export default class PolicyPipelineMarkAsLost extends LightningElement {
+export default class Ri_PolicyPipelineMarkAsLost extends LightningElement {
     followUpIcon = followUpIconResource;
     @api selectedPolicies = [];
     @track policiesData = [];

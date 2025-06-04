@@ -1,6 +1,6 @@
 import { LightningElement, api, track } from 'lwc';
 
-export default class PolicyPipelineFilters extends LightningElement {
+export default class Ri_PolicyPipelineFilters extends LightningElement {
     @api filters;
     @api activeFilterSections = []; // Controlled by parent component
     @track localFilters = {};

@@ -2,64 +2,115 @@
  * @description       : Test class for RI_PolicyPipelineQueryService
  * @author            : Sankalpa KC
  * @group             : Policy Pipeline
- * @last modified on  : 05-07-2025
+ * @last modified on  : 06-03-2025
  * @last modified by  : Sankalpa KC
 **/
 @isTest
 private class RI_PolicyPipelineQueryService_TEST {
     
+    /**
+     * @description Builder class for creating test parameters
+     */
     private class ParamsBuilder {
         private RI_PolicyPipelineExtractorDto params;
         
+        /**
+         * @description Constructor for ParamsBuilder
+         */
         public ParamsBuilder() {
             params = new RI_PolicyPipelineExtractorDto();
             params.limitSize = 10;
             params.offsetSize = 0;
         }
         
+        /**
+         * @description Setter for tag filter
+         * @param tags Array of tags
+         * @return ParamsBuilder
+         */
         public ParamsBuilder withTagFilter(String[] tags) {
             params.tagFilter = tags;
             return this;
         }
         
+        /**
+         * @description Setter for LOB filter
+         * @param lobs Array of LOBs
+         * @return ParamsBuilder
+         */
         public ParamsBuilder withLobFilter(String[] lobs) {
             params.lobFilter = lobs;
             return this;
         }
         
+        /**
+         * @description Setter for status filter
+         * @param statuses Array of statuses
+         * @return ParamsBuilder
+         */
         public ParamsBuilder withStatusFilter(String[] statuses) {
             params.statusFilter = statuses;
             return this;
         }
         
+        /**
+         * @description Setter for search term
+         * @param term Search term
+         * @return ParamsBuilder
+         */
         public ParamsBuilder withSearchTerm(String term) {
             params.searchTerm = term;
             return this;
         }
         
+        /**
+         * @description Setter for effective date filters
+         * @param fromDate From date
+         * @param toDate To date
+         * @return ParamsBuilder
+         */
         public ParamsBuilder withEffectiveDateFilters(Date fromDate, Date toDate) {
             params.effectiveDateFromFilter = fromDate != null ? String.valueOf(fromDate) : null;
             params.effectiveDateToFilter = toDate != null ? String.valueOf(toDate) : null;
             return this;
         }
         
+        /**
+         * @description Setter for expiration date filters
+         * @param fromDate From date
+         * @param toDate To date
+         * @return ParamsBuilder
+         */
         public ParamsBuilder withExpirationDateFilters(Date fromDate, Date toDate) {
             params.expirationDateFromFilter = fromDate != null ? String.valueOf(fromDate) : null;
             params.expirationDateToFilter = toDate != null ? String.valueOf(toDate) : null;
             return this;
         }
     
+        /**
+         * @description Setter for premium range
+         * @param min Minimum premium
+         * @param max Maximum premium
+         * @return ParamsBuilder
+         */
         public ParamsBuilder withPremiumRange(String min, String max) {
             params.initialPremiumMinimumFilter = min;
             params.initialPremiumMaximumFilter = max;
             return this;
         }
         
+        /**
+         * @description Builds the ParamsBuilder
+         * @return RI_PolicyPipelineExtractorDto
+         */
         public RI_PolicyPipelineExtractorDto build() {
             return params;
         }
     }
     
+    /**
+     * @description Setup test data
+     */
     @testSetup
     static void setupTestData() {
         // Create Ledger setup to match the Agency name
@@ -171,6 +222,9 @@ private class RI_PolicyPipelineQueryService_TEST {
         insert policies;
     }
     
+    /**
+     * @description Test method for querying policies with no filter
+     */
     @isTest
     static void queryPoliciesWithNoFilter() {
         // Setup
@@ -185,11 +239,11 @@ private class RI_PolicyPipelineQueryService_TEST {
         System.assertEquals(6, policies.size(), 'Should return all policies when no filter applied');
     }
     
+    /**
+     * @description Test method for querying policies with all filters
+     */
     @isTest
-    static void queryPoliciesWithAllFilters() {
-        // First, query to verify tags on policies
-        List<VRNA__Policy__c> allPolicies = [SELECT Id, Tag__c, VRNA__Status__c FROM VRNA__Policy__c];
-        
+    static void queryPoliciesWithAllFilters() {        
         // Setup - use specific tag filter
         RI_PolicyPipelineExtractorDto params = new ParamsBuilder()
             .withTagFilter(new String[]{'Fresh'})
@@ -213,6 +267,9 @@ private class RI_PolicyPipelineQueryService_TEST {
         }
     }
     
+    /**
+     * @description Test method for counting policies with no filter
+     */
     @isTest
     static void countPoliciesWithNoFilter() {
         // Setup
@@ -227,6 +284,9 @@ private class RI_PolicyPipelineQueryService_TEST {
         System.assertEquals(6, count, 'Should count all policies when no filter applied');
     }
     
+    /**
+     * @description Test method for counting policies with all filters
+     */
     @isTest
     static void countPoliciesWithAllFilters() {
         // Setup - use specific tag filter
@@ -249,6 +309,9 @@ private class RI_PolicyPipelineQueryService_TEST {
         System.assert(count > 0, 'Should count at least one matching policy');
     }
     
+    /**
+     * @description Test method for querying policies with date range filters
+     */
     @isTest
     static void queryPoliciesWithDateRangeFilters() {
         // Setup - use date range filters
