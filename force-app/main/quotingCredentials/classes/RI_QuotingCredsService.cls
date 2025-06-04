@@ -161,24 +161,16 @@ public with sharing class RI_QuotingCredsService {
 		);
 		params.setHttpBodyTypeEnum(RI_HttpBodyTypeEnum.STRING_TYPE);
 		
+		RI_QuotingCredsResponse responseWrapper = new RI_QuotingCredsResponse();
+		// setting empty credentials when there is no response from the API
+		responseWrapper.quotingCredentials = new List<RI_QuotingCredsResponse.QuotingCredential>();
+
 		String response;
+		
 		try {
 			response = (String) RI_HttpCalloutUtility.doGet(params);
 			Logger.debug('@@Raw response: ' + response);
-		} catch (Exception ex) {
-			Logger.error('HTTP callout failed: ' + ex.getMessage(), ex);
-			throw new CalloutException('Failed to get credentials: ' + ex.getMessage());
-		}
-		
-		RI_QuotingCredsResponse responseWrapper = new RI_QuotingCredsResponse();
-		
-		if (String.isBlank(response)) {
-			Logger.debug('@@Empty response, returning empty credentials');
-			responseWrapper.quotingCredentials = new List<RI_QuotingCredsResponse.QuotingCredential>();
-			return responseWrapper;
-		}
-		
-		try {
+
 			List<RI_QuotingCredsResponse.QuotingCredential> creds = (List<RI_QuotingCredsResponse.QuotingCredential>) JSON.deserialize(
 				response,
 				List<RI_QuotingCredsResponse.QuotingCredential>.class
@@ -186,10 +178,8 @@ public with sharing class RI_QuotingCredsService {
 			responseWrapper.quotingCredentials = creds;
 			Logger.debug('@@Successfully deserialized ' + creds.size() + ' credentials');
 		} catch (Exception ex) {
-			Logger.error('JSON deserialization failed for response: ' + response, ex);
-			Logger.error('Deserialization error: ' + ex.getMessage());
-			// Return empty credentials instead of failing
-			responseWrapper.quotingCredentials = new List<RI_QuotingCredsResponse.QuotingCredential>();
+			Logger.debug('@@Error in makeGetSpecificCredsGETCall: ' + ex.getMessage());
+			Logger.error('@@Error for response: ' + response, ex);
 		}
 		
 		Logger.saveLog();

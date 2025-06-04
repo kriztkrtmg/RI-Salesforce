@@ -37,6 +37,9 @@ public with sharing class RI_QuotingCredsController {
             String providerId = credentialMappings.get('providerId');
             String username = credentialMappings.get('username');
             String password = credentialMappings.get('password');
+            if (String.isBlank(username) || String.isBlank(password) || String.isBlank(providerId)) {
+                throw new AuraHandledException('Username, password, and carrier code are required');
+            }
             String agentProducerCode = credentialMappings.get('agentProducerCode');
 
             List<Product2> productList = [SELECT ProductCode FROM Product2 WHERE ProductCode IN: productCodes];
@@ -170,7 +173,7 @@ public with sharing class RI_QuotingCredsController {
                 
             List<RI_LOBCarrier> availableCarriers = RI_ProviderSelector.getEligibleCarriersForQuoting(lobCode, stateCode);            
             availableCarriers.sort();
-            
+
             Set<String> userCarrierCodes = RI_QuotingCredsHelper.getUserCredentialedCarrierCodesByLob(availableCarriers, lobCode);            
             
             return RI_QuotingCredsHelper.createCarrierWrappers(availableCarriers, userCarrierCodes);

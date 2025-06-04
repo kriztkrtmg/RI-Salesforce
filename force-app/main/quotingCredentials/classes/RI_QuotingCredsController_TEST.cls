@@ -422,29 +422,8 @@ public with sharing class RI_QuotingCredsController_TEST {
 
 	@IsTest
 	private static void testGetCarriersForQuoting() {
-		List<Profile> adminProfiles = [
-			SELECT Id
-			FROM Profile
-			WHERE Name = 'System Administrator'
-		];
-
-		UserRole role = new UserRole(DeveloperName = 'Role', Name = 'Role');
-		insert role;
-
-		User adminUser = new User(
-			Username = 'admin@renegadeinsurance.com',
-			Email = 'admin@renegadeinsurance.com',
-			LastName = 'Admin',
-			Alias = 'admin',
-			TimeZoneSidKey = 'America/Los_Angeles',
-			EmailEncodingKey = 'UTF-8',
-			LanguageLocaleKey = 'en_US',
-			LocaleSidKey = 'en_US',
-			ProfileId = adminProfiles[0].Id,
-			UserRoleId = role.Id,
-			MobilePhone = '3035555555'
-		);
-		insert adminUser;
+		// create admin user
+		User adminUser = RI_TestUtility.createAdminUser();
 
 		System.runAs(adminUser) {
 			// Setup test data
