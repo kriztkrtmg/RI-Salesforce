@@ -66,13 +66,12 @@ public class RI_VoiceAIResponseWrapper {
         try {
             return (RI_VoiceAIResponseWrapper) System.JSON.deserialize(json, RI_VoiceAIResponseWrapper.class);
         } catch (JSONException e) {
-            System.debug(LoggingLevel.ERROR, 'Failed to parse Voice AI response: ' + e.getMessage());
-            throw new VoiceAIParseException('Failed to parse Voice AI response: ' + e.getMessage(), e);
+            throw new VoiceAIParseException('Failed to parse Voice AI response: ' + e.getMessage());
         }
     }
 
     /**
-     * Custom exception for JSON parsing errors
+     * @description Custom exception for JSON parsing errors
      */
     public class VoiceAIParseException extends Exception {
     }

@@ -15,25 +15,28 @@
  * @author Ranjan
  */
 public class RI_VoiceAIAdapter {
-    /** @name NAMED_CREDENTIAL
-     *  @description Named Credential used for authentication and endpoint management.
+    /**
+     * @name NAMED_CREDENTIAL
+     * @description
+     * Named Credential used for authentication and managing the base URL of the Voice AI webhook endpoint.
      */
     private static final String NAMED_CREDENTIAL = 'N8N_Webhook';
 
-    /** @name ENDPOINT_PATH
-     *  @description Relative path appended to the Named Credential URL for the webhook endpoint.
+    /**
+     * @name ENDPOINT_PATH
+     * @description
+     * Relative endpoint path appended to the Named Credential base URL to form the complete webhook URL.
      */
     private static final String ENDPOINT_PATH = '/webhook/ea21ef3c-789f-4c83-905f-a50798a148f4';
 
     /**
      * @method sendWebhook
      * @description
-     * Sends a POST request to the Voice AI webhook endpoint with the specified payload.
-     * Handles serialization of the request body and deserialization of the response.
+     * Sends a POST request to the Voice AI system with the provided payload and returns a deserialized response wrapper.
      *
-     * @param payload The data payload to be sent, created using `RI_VoiceAIPayloadFactory.VoiceAIPayload`.
-     * @return RI_VoiceAIResponseWrapper Parsed result returned by the Voice AI system.
-     * @throws VoiceAIException If payload is null, or if an HTTP error or system exception occurs.
+     * @param payload The request body to be sent, must be of type `RI_VoiceAIPayloadFactory.VoiceAIPayload`.
+     * @return RI_VoiceAIResponseWrapper The deserialized response returned by the Voice AI service.
+     * @throws VoiceAIException If the payload is null or if any HTTP/system error occurs during transmission or processing.
      *
      * @example
      * ```apex
@@ -47,45 +50,68 @@ public class RI_VoiceAIAdapter {
         if (payload == null) {
             throw new VoiceAIException('Payload cannot be null');
         }
+
+        HttpRequest req = buildRequest(payload);
+        Http http = new Http();
+
+        try {
+            HttpResponse res = http.send(req);
+            return handleResponse(res);
+        } catch (VoiceAIException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new VoiceAIException('Error sending webhook: ' + e.getMessage());
+        }
+    }
+
+    /**
+     * @method buildRequest
+     * @description
+     * Builds and returns an HttpRequest object configured with endpoint, headers, timeout, and serialized payload.
+     *
+     * @param payload The data payload to be serialized and included in the request body.
+     * @return HttpRequest Configured request object ready to be sent.
+     */
+    private static HttpRequest buildRequest(RI_VoiceAIPayloadFactory.VoiceAIPayload payload) {
         HttpRequest req = new HttpRequest();
         req.setEndpoint('callout:' + NAMED_CREDENTIAL + ENDPOINT_PATH);
         req.setMethod('POST');
         req.setHeader('Content-Type', 'application/json');
         req.setTimeout(30000); // 30 seconds timeout
         req.setBody(JSON.serialize(payload));
+        return req;
+    }
 
-        Http http = new Http();
-        HttpResponse res;
-
-        try {
-            res = http.send(req);
-            // Accept 2xx status codes as success
-            if (res.getStatusCode() >= 200 && res.getStatusCode() < 300) {
-                String responseBody = res.getBody();
-                if (String.isBlank(responseBody)) {
-                    throw new VoiceAIException('Empty response body received from Voice AI service');
-                }
-                return RI_VoiceAIResponseWrapper.parse(responseBody);
-            } else {
-                String errorDetails = 'HTTP ' + res.getStatusCode() + ' ' + res.getStatus();
-                if (String.isNotBlank(res.getBody())) {
-                    errorDetails += ': ' + res.getBody();
-                }
-                throw new VoiceAIException(errorDetails);
+    /**
+     * @method handleResponse
+     * @description
+     * Processes the HTTP response, handling success or throwing a VoiceAIException for error cases.
+     *
+     * @param res The HttpResponse returned by the Voice AI system.
+     * @return RI_VoiceAIResponseWrapper Parsed response body.
+     * @throws VoiceAIException If the response is empty or the status code indicates failure.
+     */
+    private static RI_VoiceAIResponseWrapper handleResponse(HttpResponse res) {
+        Integer statusCode = res.getStatusCode();
+        if (statusCode >= 200 && statusCode < 300) {
+            String body = res.getBody();
+            if (String.isBlank(body)) {
+                throw new VoiceAIException('Empty response body received from Voice AI service');
             }
-        } catch (VoiceAIException e) {
-            // Re-throw our custom exceptions
-            throw e;
-        } catch (Exception e) {
-            // Preserve stack trace for other exceptions
-            throw new VoiceAIException('Error sending webhook: ' + e.getMessage());
+            return RI_VoiceAIResponseWrapper.parse(body);
+        } else {
+            String errorDetails = 'HTTP ' + statusCode + ' ' + res.getStatus();
+            if (String.isNotBlank(res.getBody())) {
+                errorDetails += ': ' + res.getBody();
+            }
+            throw new VoiceAIException(errorDetails);
         }
     }
 
     /**
      * @class VoiceAIException
      * @description
-     * Custom exception used to signal errors during webhook communication with the Voice AI service.
+     * Custom exception used to handle errors specifically related to Voice AI adapter communication.
      */
     public class VoiceAIException extends Exception {
     }

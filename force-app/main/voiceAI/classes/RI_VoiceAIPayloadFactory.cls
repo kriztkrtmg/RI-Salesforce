@@ -15,7 +15,7 @@
  *
  * @author Ranjan
  */
-@SuppressWarnings('PMD.FieldNamingConventions, PMD.ExcessiveParameterList')
+@SuppressWarnings('PMD.FieldNamingConventions, PMD.ExcessivePublicCount, PMD.TooManyFields')
 public class RI_VoiceAIPayloadFactory {
     /**
      * @class VoiceAIPayload
@@ -104,17 +104,34 @@ public class RI_VoiceAIPayloadFactory {
     /**
      * @method mapPolicyFields
      * @description
-     * Internal helper method to extract and populate policy-specific data into the payload.
-     *
-     * Includes insured, carrier, billing, and branch-level metadata.
+     * Internal helper method that populates all policy-related fields into the payload
+     * by invoking field-specific mapping methods.
      *
      * @param payload The `VoiceAIPayload` instance being built.
-     * @param policy The `VRNA__Policy__c` source of policy metadata.
+     * @param policy The `VRNA__Policy__c` object holding policy data.
      *
      * @return VoiceAIPayload The same instance with updated policy fields.
      */
-    @SuppressWarnings('PMD.CognitiveComplexity')
     private static VoiceAIPayload mapPolicyFields(VoiceAIPayload payload, VRNA__Policy__c policy) {
+        payload = populatePolicyBasicInfo(payload, policy);
+        payload = populateBillingInfo(payload, policy);
+        payload = populateBranchInfo(payload, policy);
+        payload = populateInsuredInfo(payload, policy);
+        payload = populateCancellationInfo(payload, policy);
+        return payload;
+    }
+
+    /**
+     * @method populatePolicyBasicInfo
+     * @description
+     * Extracts and maps policy number, status, carrier name, and coverage type.
+     *
+     * @param payload The `VoiceAIPayload` instance being built.
+     * @param policy The `VRNA__Policy__c` object holding policy data.
+     *
+     * @return VoiceAIPayload The same instance with updated policy fields.
+     */
+    private static VoiceAIPayload populatePolicyBasicInfo(VoiceAIPayload payload, VRNA__Policy__c policy) {
         payload.policy_number = (policy.VRNA__Policy_Number__c != null) ? policy.VRNA__Policy_Number__c : '';
         payload.policy_status = (policy.VRNA__Status__c != null) ? policy.VRNA__Status__c : '';
         payload.carrier_name = (policy.VRNA__Issuing_Carrier__r != null &&
@@ -122,15 +139,57 @@ public class RI_VoiceAIPayloadFactory {
             ? policy.VRNA__Issuing_Carrier__r.Name
             : '';
         payload.coverage_type = (policy.VRNA__Policy_Type__c != null) ? policy.VRNA__Policy_Type__c : '';
+        return payload;
+    }
+
+    /**
+     * @method populateBillingInfo
+     * @description
+     * Maps billing-related fields including payment link, method, and mode.
+     *
+     * @param payload The `VoiceAIPayload` instance being built.
+     * @param policy The `VRNA__Policy__c` object holding policy data.
+     *
+     * @return VoiceAIPayload The same instance with updated policy fields.
+     */
+    private static VoiceAIPayload populateBillingInfo(VoiceAIPayload payload, VRNA__Policy__c policy) {
         payload.payment_link = (policy.VRNA__Billing_Company__r != null &&
             policy.VRNA__Billing_Company__r.Payment_Link__c != null)
             ? policy.VRNA__Billing_Company__r.Payment_Link__c
             : '';
         payload.payment_method = (policy.Payment_Type__c != null) ? policy.Payment_Type__c : '';
         payload.pay_mode = (policy.Pay_Mode__c != null) ? policy.Pay_Mode__c : '';
+        return payload;
+    }
+
+    /**
+     * @method populateBranchInfo
+     * @description
+     * Maps branch name, phone, and business hours.
+     *
+     * @param payload The `VoiceAIPayload` instance being built.
+     * @param policy The `VRNA__Policy__c` object holding policy data.
+     *
+     * @return VoiceAIPayload The same instance with updated policy fields.
+     */
+    private static VoiceAIPayload populateBranchInfo(VoiceAIPayload payload, VRNA__Policy__c policy) {
         payload.branch_name = (policy.VRNA__Branch__c != null) ? policy.VRNA__Branch__c : '';
         payload.branch_phone_number = (policy.Agency_Phones__c != null) ? policy.Agency_Phones__c : '';
         payload.branch_business_hours = (policy.Agency_Timings__c != null) ? policy.Agency_Timings__c : '';
+        return payload;
+    }
+
+    /**
+     * @method populateInsuredInfo
+     * @description
+     * Extracts and sets insured party's name, phone, and email.
+     *
+     * @param payload The `VoiceAIPayload` instance being built.
+     * @param policy The `VRNA__Policy__c` object holding policy data.
+     *
+     * @return VoiceAIPayload The same instance with updated policy fields.
+     */
+    private static VoiceAIPayload populateInsuredInfo(VoiceAIPayload payload, VRNA__Policy__c policy) {
         payload.insured_name = (policy.VRNA__Account__r != null &&
             policy.VRNA__Account__r.Name != null)
             ? policy.VRNA__Account__r.Name
@@ -143,6 +202,20 @@ public class RI_VoiceAIPayloadFactory {
             policy.VRNA__Account__r.VRNA__Email__c != null)
             ? policy.VRNA__Account__r.VRNA__Email__c
             : '';
+        return payload;
+    }
+
+    /**
+     * @method populateCancellationInfo
+     * @description
+     * Extracts and sets cancellation date and reason fields.
+     *
+     * @param payload The `VoiceAIPayload` instance being built.
+     * @param policy The `VRNA__Policy__c` object holding policy data.
+     *
+     * @return VoiceAIPayload The same instance with updated policy fields.
+     */
+    private static VoiceAIPayload populateCancellationInfo(VoiceAIPayload payload, VRNA__Policy__c policy) {
         payload.cancellation_date = (policy.VRNA__Cancellation_Date__c != null)
             ? String.valueOf(policy.VRNA__Cancellation_Date__c)
             : '';

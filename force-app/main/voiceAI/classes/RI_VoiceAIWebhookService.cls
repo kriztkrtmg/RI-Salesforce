@@ -59,7 +59,8 @@ public with sharing class RI_VoiceAIWebhookService {
         try {
             processWebhookAsync(email.Id, JSON.serialize(payload));
         } catch (Exception e) {
-            System.debug(LoggingLevel.ERROR, 'Error processing webhook for email ' + email.Id + ': ' + e.getMessage());
+            Logger.error('Error processing webhook for email ' + email.Id + ': ' + e.getMessage());
+            Logger.saveLog();
             throw new VoiceAIWebhookException('Error processing webhook: ' + e.getMessage());
         }
     }
@@ -95,10 +96,8 @@ public with sharing class RI_VoiceAIWebhookService {
             email.Is_Webhook_Triggered__c = true;
             update email;
         } catch (Exception e) {
-            System.debug(
-                LoggingLevel.ERROR,
-                'Error in async webhook processing for email ' + emailId + ': ' + e.getMessage()
-            );
+            Logger.error('Error in async webhook processing for email ' + emailId + ': ' + e.getMessage());
+            Logger.saveLog();
             // Don't throw the exception as it would be lost in the async context
             // Instead, log it and update the email with error status
             try {
@@ -111,10 +110,8 @@ public with sharing class RI_VoiceAIWebhookService {
                 email.Webhook_Error__c = e.getMessage();
                 update email;
             } catch (Exception updateError) {
-                System.debug(
-                    LoggingLevel.ERROR,
-                    'Error updating email status for ' + emailId + ': ' + updateError.getMessage()
-                );
+                Logger.error('Error updating email status for ' + emailId + ': ' + updateError.getMessage());
+                Logger.saveLog();
             }
         }
     }
