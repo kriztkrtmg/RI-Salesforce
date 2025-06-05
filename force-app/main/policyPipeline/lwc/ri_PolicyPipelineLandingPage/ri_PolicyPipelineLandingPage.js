@@ -203,7 +203,6 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         try {
             const totalOpportunitiesData = await getTotalOpportunityData();
             this.totalOpportunities = totalOpportunitiesData;
-            console.log('totalOpportunities top', JSON.stringify(this.totalOpportunities));
         } catch (err) {
             console.error('Error fetching total opportunity data:', err);
             throw err;
