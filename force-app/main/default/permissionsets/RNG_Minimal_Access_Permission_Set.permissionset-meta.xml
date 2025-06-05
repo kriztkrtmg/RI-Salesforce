@@ -10832,32 +10832,32 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>Ri_Notes__c.Account__c</field>
+        <field>RI_Notes__c.Account__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>Ri_Notes__c.Contact__c</field>
+        <field>RI_Notes__c.Contact__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>Ri_Notes__c.Content__c</field>
+        <field>RI_Notes__c.Content__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>Ri_Notes__c.Policy__c</field>
+        <field>RI_Notes__c.Policy__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>Ri_Notes__c.Product_Offering__c</field>
+        <field>RI_Notes__c.Product_Offering__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>Ri_Notes__c.Task__c</field>
+        <field>RI_Notes__c.Task__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

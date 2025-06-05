@@ -35,8 +35,8 @@ private class RI_NotesController_TEST {
         insert carrier;
 
         // Create test Task
-        Task t = RI_TestUtility.createTask(acc.Id);
-        insert t;
+        Task task = RI_TestUtility.createTask(acc.Id);
+        insert task;
 
         // Create a note for each type
         List<RI_Notes__c> notes = new List<RI_Notes__c>{
@@ -71,7 +71,12 @@ private class RI_NotesController_TEST {
                 Content__c = 'Carrier note content',
                 Priority__c = 'Medium'
             ),
-            new RI_Notes__c(Name = 'Task Note', Task__c = t.Id, Content__c = 'Task note content', Priority__c = 'Low')
+            new RI_Notes__c(
+                Name = 'Task Note',
+                Task__c = task.Id,
+                Content__c = 'Task note content',
+                Priority__c = 'Low'
+            )
         };
         insert notes;
     }
