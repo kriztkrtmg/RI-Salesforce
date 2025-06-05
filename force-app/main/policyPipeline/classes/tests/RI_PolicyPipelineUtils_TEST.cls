@@ -2,7 +2,7 @@
  * @description       : Test class for Policy Pipeline Utils
  * @author            : Sankalpa KC
  * @group             : Policy Pipeline
- * @last modified on  : 06-03-2025
+ * @last modified on  : 06-05-2025
  * @last modified by  : Sankalpa KC
  **/
 @isTest
@@ -204,27 +204,6 @@ private class RI_PolicyPipelineUtils_TEST {
     }
 
     /**
-     * @description Test method for building LOB filter conditions
-     */
-    @isTest
-    static void testBuildLobFilterConditions() {
-        // Setup
-        Set<String> filteredLobs = new Set<String>{ 'Personal', 'Commercial' };
-
-        // Act
-        Test.startTest();
-        String result = RI_PolicyPipelineUtils.buildLobFilterConditions(filteredLobs);
-        Test.stopTest();
-
-        // Assert
-        System.assertEquals(
-            ' AND VRNA__Department__c IN (\'Personal\',\'Commercial\')',
-            result,
-            'Should return correct LOB filter condition'
-        );
-    }
-
-    /**
      * @description Test method for building premium filter conditions
      */
     @isTest
@@ -341,28 +320,6 @@ private class RI_PolicyPipelineUtils_TEST {
             );
         }
     }
-
-    /**
-     * @description Test method for filtering policies by department
-     */
-    @isTest
-    static void testFilterByDepartment() {
-        // Setup
-        Set<String> filteredLobs = new Set<String>{ 'Personal', 'Commercial' };
-
-        // Act
-        Test.startTest();
-        String result = RI_PolicyPipelineUtils.buildLobFilterConditions(filteredLobs);
-        Test.stopTest();
-
-        // Assert
-        System.assertEquals(
-            ' AND VRNA__Department__c IN (\'Personal\',\'Commercial\')',
-            result,
-            'Should return correct LOB filter condition'
-        );
-    }
-
     /**
      * @description Test method for filtering policies by tag type
      */

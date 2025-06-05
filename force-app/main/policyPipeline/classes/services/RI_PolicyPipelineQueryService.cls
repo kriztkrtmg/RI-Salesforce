@@ -2,7 +2,7 @@
  * @description       : Service class for policy pipeline query operations
  * @author            : Sankalpa KC
  * @group             :
- * @last modified on  : 06-03-2025
+ * @last modified on  : 06-05-2025
  * @last modified by  : Sankalpa KC
  **/
 @SuppressWarnings('PMD.ApexSOQLInjection, PMD.ApexCRUDViolation')
@@ -36,13 +36,13 @@ public with sharing class RI_PolicyPipelineQueryService {
             'WHERE RecordType.DeveloperName IN :RECORD_TYPES ' +
             'AND VRNA__Status__c IN :filteredStatuses ' +
             'AND CCV_Policy__c = false ' +
-            'AND Tag__c IN :filteredTags ';
+            'AND Tag__c IN :filteredTags ' +
+            'AND VRNA__Department__c IN :filteredLobs ';
 
         if (USER_PROFILE_NAME != 'System Administrator') {
             queryStr += 'AND (OwnerId = :USER_ID OR VRNA__Account_Manager__c = :USER_ID OR Customer_Service_Representative__c = :USER_ID OR VRNA__Primary_Producer__c = :USER_ID) ';
         }
         queryStr += RI_PolicyPipelineUtils.buildDateFilterConditions(params);
-        queryStr += RI_PolicyPipelineUtils.buildLobFilterConditions(filteredLobs);
         queryStr += RI_PolicyPipelineUtils.buildPremiumFilterConditions(
             params.initialPremiumMinimumFilter,
             params.initialPremiumMaximumFilter
@@ -76,14 +76,14 @@ public with sharing class RI_PolicyPipelineQueryService {
             'WHERE RecordType.DeveloperName IN :RECORD_TYPES ' +
             'AND VRNA__Status__c IN :filteredStatuses ' +
             'AND CCV_Policy__c = false ' +
-            'AND Tag__c IN :filteredTags ';
+            'AND Tag__c IN :filteredTags ' +
+            'AND VRNA__Department__c IN :filteredLobs ';
 
         if (USER_PROFILE_NAME != 'System Administrator') {
             queryStr += 'AND (OwnerId = :USER_ID OR VRNA__Account_Manager__c = :USER_ID OR Customer_Service_Representative__c = :USER_ID OR VRNA__Primary_Producer__c = :USER_ID) ';
         }
 
         queryStr += RI_PolicyPipelineUtils.buildDateFilterConditions(params);
-        queryStr += RI_PolicyPipelineUtils.buildLobFilterConditions(filteredLobs);
         queryStr += RI_PolicyPipelineUtils.buildPremiumFilterConditions(
             params.initialPremiumMinimumFilter,
             params.initialPremiumMaximumFilter
