@@ -135,6 +135,40 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
     @track offeredAutoPayDeclinedByInsured = '';
     @track compliance = {};
 
+    // Add new getter methods for conditional visibility
+    get showOfferedAutoPay() {
+        return this.payMode === 'Manual' && this.billingType === 'Direct';
+    }
+
+    get show300KPersonalLiability() {
+        const eligiblePolicyTypes = [
+            'Condominium',
+            'Dwelling Fire',
+            'Homeowners',
+            'Mobile Homeowners',
+            'Personal Liability',
+            'Renters'
+        ];
+        return eligiblePolicyTypes.includes(this.policyType);
+    }
+
+    get showInsuredPrefer100K() {
+        return this.show300KPersonalLiability && 
+               this.offered300KPersonalLiabilityLimit === 'No';
+    }
+
+    get showMoreDetail() {
+        return this.showInsuredPrefer100K && 
+               this.insuredPrefer100KOrCarrierLimit === 'Insured Request';
+    }
+
+    get filteredPayModeOptions() {
+        if (['Cheque', 'Cash', 'Money Order'].includes(this.paymentMethod)) {
+            return this.payModeOptions.filter(option => option.value === 'Manual');
+        }
+        return this.payModeOptions;
+    }
+
     connectedCallback() {
         this.initializeQuestions();
     }
@@ -197,6 +231,28 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
                 isValid = false;
             }
         });
+
+        // Validate conditional fields
+        if (this.show300KPersonalLiability && !this.offered300KPersonalLiabilityLimit) {
+            this.showErrorMessage('offered300KPersonalLiabilityLimit', 'Offered $300K Personal Liability limit is required');
+            isValid = false;
+        }
+
+        if (this.showInsuredPrefer100K && !this.insuredPrefer100KOrCarrierLimit) {
+            this.showErrorMessage('insuredPrefer100KOrCarrierLimit', 'Insured prefer $100K or carrier limit is required');
+            isValid = false;
+        }
+
+        if (this.showMoreDetail && !this.moreDetail) {
+            this.showErrorMessage('moreDetail', 'Please provide more detail is required');
+            isValid = false;
+        }
+
+        if (this.showOfferedAutoPay && !this.offeredAutoPayDeclinedByInsured) {
+            this.showErrorMessage('offeredAutoPayDeclinedByInsured', 'Offered Auto-Pay? Declined by Insured? is required');
+            isValid = false;
+        }
+
         // Validate compliance questions
         const complianceValidation = this.validateAnswers();
         if (!complianceValidation.isValid) {
@@ -445,6 +501,35 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
         } else {
             this[name] = value;
         }
+
+        // Add validation for initial premium amount and initial amount collected
+        if (name === 'initialPremiumAmount' || name === 'initialAmountCollected' || name === 'billingFrequency') {
+            this.validatePremiumAmounts();
+        }
+    }
+
+    validatePremiumAmounts() {
+        const initialPremium = parseFloat(this.initialPremiumAmount) || 0;
+        const initialCollected = parseFloat(this.initialAmountCollected) || 0;
+        const billingFreq = this.billingFrequency;
+
+        // Reset any existing error
+        const premiumField = this.template.querySelector('[data-id="initialPremiumAmount"]');
+        const collectedField = this.template.querySelector('[data-id="initialAmountCollected"]');
+        if (premiumField) premiumField.setCustomValidity('');
+        if (collectedField) collectedField.setCustomValidity('');
+
+        // Check if billing frequency is not Full Payment or Annual
+        if (billingFreq && billingFreq !== 'Full Payment' && billingFreq !== 'Annual') {
+            // If amounts are equal, show error
+            if (initialPremium === initialCollected && initialPremium !== 0) {
+                const errorMessage = 'Initial Premium Amount cannot be equal to Initial Amount Collected when Billing Frequency is not Full Payment or Annual';
+                if (premiumField) premiumField.setCustomValidity(errorMessage);
+                if (collectedField) collectedField.setCustomValidity(errorMessage);
+                premiumField.reportValidity();
+                collectedField.reportValidity();
+            }
+        }
     }
 
     handlePostBindInspectionRequiredChange(event) {
@@ -453,6 +538,10 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
 
     handlePaymentMethodChange(event) {
         this.paymentMethod = event.detail.value;
+        // Reset pay mode if payment method changes to one that only allows Manual
+        if (['Cheque', 'Cash', 'Money Order'].includes(this.paymentMethod)) {
+            this.payMode = 'Manual';
+        }
     }
 
     handlePayModeChange(event) {
