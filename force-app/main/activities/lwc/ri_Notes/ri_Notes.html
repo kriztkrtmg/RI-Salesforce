@@ -13,7 +13,7 @@
         <!-- Notes Timeline Grouped -->
             <div class="timeline-container slds-p-around_small">
                 <template for:each={groupedNotes} for:item="group">
-                    <div key={group.label} class="slds-p-vertical_small">
+                    <div key={group.label}>
                         <!-- Section Label (e.g., High Priority, June 2025) -->
                         <div class="slds-text-heading_x-small slds-p-bottom_x-small slds-border_bottom">Recent Notes</div>
 
@@ -40,7 +40,7 @@
                                     </h5>
                                     <div class="slds-text-color_weak slds-text-body_small slds-m-left_x-small">
                                         <span>{note.displayText}</span><br>
-                                        <span>{note.priority} • {note.createdDateFormatted}</span>
+                                        <span>{note.priority} • {note.createdDateFormatted} • <i>{note.CreatedByName}</i></span>
                                     </div>
                                 </div>
                             </div>
