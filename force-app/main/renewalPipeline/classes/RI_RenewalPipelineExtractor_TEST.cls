@@ -53,23 +53,22 @@ public class RI_RenewalPipelineExtractor_TEST {
         insert ledger;
 
         List<User> users = new List<User>();
-        User accountManagerUser = RI_TestUtility.createUser(
-            'New',
-            'AccountManager',
-            profileMap.get('RNG Account Manager')
-        );
+
+        User accountManagerUser = new User();
+        accountManagerUser = RI_TestUtility.createUser('New', 'AccountManager', profileMap.get('RNG Account Manager'));
         accountManagerUser.Username = 'accountManagerUser@renegadeinsurance.com';
         accountManagerUser.Email = 'accountManagerUser@renegadeinsurance.com';
         accountManagerUser.Id = null;
         accountManagerUser.VRNA__Account_Manager__c = true;
-        users.add(accountManagerUser);
-        users.add(accountManagerUser);
 
-        User producerUser = RI_TestUtility.createUser('New', 'Producer', profileMap.get('RNG Producer'));
+        // Create users
+        User producerUser = new User();
+        producerUser = RI_TestUtility.createUser('New', 'Producer', profileMap.get('RNG Producer'));
         producerUser.Username = 'producerUser@renegadeinsurance.com';
         producerUser.Email = 'producerUser@renegadeinsurance.com';
         producerUser.Id = null;
-        users.add(producerUser);
+
+        users.addAll(new List<User>{ producerUser, accountManagerUser });
 
         insert users;
 
