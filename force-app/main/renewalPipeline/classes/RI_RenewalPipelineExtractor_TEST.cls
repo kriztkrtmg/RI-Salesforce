@@ -10,6 +10,9 @@ public class RI_RenewalPipelineExtractor_TEST {
         .get('Written_PL')
         .getRecordTypeId();
 
+    /**
+     * @description       : Builder class to build the params for the Renewal Pipeline Extractor
+     **/
     private class ParamsBuilder {
         private RI_RenewalPipelineExtractorDto params;
 
@@ -19,21 +22,33 @@ public class RI_RenewalPipelineExtractor_TEST {
             params.offsetSize = 0;
         }
 
+        /*
+         * @description       : Method to set the tag filter
+         **/
         public ParamsBuilder withTagFilter(String[] tags) {
             params.tagFilter = tags;
             return this;
         }
 
+        /*
+         * @description       : Method to set the lob filter
+         **/
         public ParamsBuilder withLobFilter(String[] lob) {
             params.lobFilter = lob;
             return this;
         }
 
+        /*
+         * @description       : Method to build the params
+         **/
         public RI_RenewalPipelineExtractorDto build() {
             return params;
         }
     }
 
+    /**
+     * @description       : Method to setup the test data
+     **/
     @testSetup
     static void setupTestData() {
         Map<String, Id> profileMap = new Map<String, Id>();
@@ -135,6 +150,9 @@ public class RI_RenewalPipelineExtractor_TEST {
         update preQualPolicy;
     }
 
+    /**
+     * @description       : Method to test the getRenewalPipelineData method with valid params
+     **/
     @isTest
     static void testGetRenewalPipelineDataValid() {
         // Act
@@ -151,6 +169,9 @@ public class RI_RenewalPipelineExtractor_TEST {
         }
     }
 
+    /**
+     * @description       : Method to test the getRenewalPipelineData method with invalid params
+     **/
     @isTest
     static void testGetRenewalPipelineDataInvalid() {
         // Setup - Create invalid params to force exception
@@ -169,6 +190,9 @@ public class RI_RenewalPipelineExtractor_TEST {
         Test.stopTest();
     }
 
+    /**
+     * @description       : Method to test the getRenewalPipelineCount method with valid params
+     **/
     @isTest
     static void testGetRenewalPipelineCountValid() {
         // Act
@@ -182,6 +206,9 @@ public class RI_RenewalPipelineExtractor_TEST {
         System.assertEquals(1, count, 'Should count both Expiring Soon policies');
     }
 
+    /**
+     * @description       : Method to test the getRenewalPipelineCount method with invalid params
+     **/
     @isTest
     static void testGetRenewalPipelineCountInvalid() {
         // Setup - Create invalid params to force exception
@@ -200,6 +227,9 @@ public class RI_RenewalPipelineExtractor_TEST {
         Test.stopTest();
     }
 
+    /**
+     * @description       : Method to test the filterPoliciesByMultipleCriteria method
+     **/
     @isTest
     static void testFilterPoliciesByMultipleCriteria() {
         // Act
