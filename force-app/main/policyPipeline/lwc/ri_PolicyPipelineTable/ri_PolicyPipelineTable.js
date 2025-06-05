@@ -39,12 +39,7 @@ const COLUMNS = [
         wrapText: true,
         typeAttributes: {
             rowId: { fieldName: 'Id' },
-            buttonActions: { fieldName: 'action' },
-            dropDownActions: [
-                { label: "Preview", name: "preview" },
-                { label: "Download", name: "download" },
-                { label: "Delete", name: "delete" }
-            ]
+            actionButton: { label: 'Document Request', eventName: 'documentrequest' },
         }
     }
 ];
@@ -105,6 +100,21 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
                 behavior: 'smooth'
             });
         }, 0);
+    }
+
+    handleActionEvent(event) {
+        console.log('handleActionEvent called with:', JSON.stringify(event.detail));
+        const rowId = event.detail.rowId;
+        const eventName = event.detail.eventName;
+        console.log('Action button clicked for row ID:', rowId, 'with event name:', eventName);
+
+        this.dispatchEvent(new CustomEvent('documentrequest', {
+            detail: {
+                rowId: rowId,
+                eventName: eventName
+            }
+        }));
+        
     }
 }
 

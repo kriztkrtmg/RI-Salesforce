@@ -7,12 +7,14 @@
 -->
 <template>
     <div class="action-container">
-        <button class="action-btn" title={buttonActions} onclick={handleEdit}>Send Outreach</button>
-            <lightning-button-menu alternative-text="Show menu" onselect={handleMenuSelect}>
+        <button class="action-btn" onclick={handleActionButtonClick}>{buttonLabel}</button>
+
+        <!-- Dropdown menu: This is for future use -->
+            <!-- <lightning-button-menu alternative-text="Show menu" onselect={handleMenuSelect}>
                 <template for:each={dropDownActions} for:item="item">
                     <lightning-menu-item key={item.label} value={item.label} label={item.label}></lightning-menu-item>
                 </template>
-            </lightning-button-menu>
+            </lightning-button-menu> -->
     </div>
 </template>
 

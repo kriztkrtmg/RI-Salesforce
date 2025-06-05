@@ -11,7 +11,7 @@ export default class Ri_PolicyPipelineDatatable extends LightningDatatable {
         customAction: {
             template: Ri_PolicyPipelineActionCell,
             standardCellLayout: true,
-            typeAttributes: ['rowId','buttonActions','dropDownActions']
+            typeAttributes: ['rowId','actionButton']
         }
     };
 }

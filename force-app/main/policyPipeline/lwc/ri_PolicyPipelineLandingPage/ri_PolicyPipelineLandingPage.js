@@ -26,6 +26,7 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         bulkAction: false,
         followUp: false,
         markAsLost: false,
+        documentRequest: false,
     };
     @track activeFilterSections = [];
     @track filters = {
@@ -290,6 +291,21 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
 
     handleCloseMarkAsLostModal() {
         this.modals.markAsLost = false;
+    }
+
+    handleOpenDocumentRequestModal() {
+        this.modals.documentRequest = true;
+    }
+
+    handleCloseDocumentRequestModal() {
+        this.modals.documentRequest = false;
+    }
+
+
+    async handleDocumentRequest(event) {
+        this.rowActionId = event.detail.rowId;
+        this.rowActionName = event.detail.eventName;
+        this.handleOpenDocumentRequestModal();
     }
 
     /**

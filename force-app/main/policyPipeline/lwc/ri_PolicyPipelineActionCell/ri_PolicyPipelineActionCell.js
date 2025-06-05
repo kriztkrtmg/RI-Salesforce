@@ -2,24 +2,26 @@ import { LightningElement, api } from 'lwc';
 
 export default class Ri_PolicyPipelineActionCell extends LightningElement {
     @api rowId;
-    @api buttonActions;
-    @api dropDownActions;
-
-    handleEdit() {
-        console.log('handleEdit');
-        const evt = new CustomEvent('buttonedit', {
-            detail: { rowId: this.rowId, action: 'edit' }
-        });
-        this.dispatchEvent(evt);
+    @api actionButton;
+    
+    get buttonLabel() {
+        return this.actionButton?.label || 'Action';
     }
 
-    handleMenuSelect(event) {
-        const selectedValue = event.detail.value;
-        console.log('selectedValue for rowId', this.rowId, 'is ', selectedValue);
-        
-        const evt = new CustomEvent('menuselect', {
-            detail: { rowId: this.rowId, action: selectedValue }
-        });
-        this.dispatchEvent(evt);
+    get eventName() {
+        return this.actionButton?.eventName || 'buttonclick';
+    }
+
+    handleActionButtonClick() {
+        console.log('Button Clicked event for rowId:', this.rowId, ' & eventName:', this.eventName);
+            const event = new CustomEvent(this.eventName, {
+                detail: { 
+                    rowId: this.rowId,
+                    eventName: this.eventName
+                },
+                bubbles: true,      // allow the event to bubble up
+                composed: true  
+            });
+            this.dispatchEvent(event);
     }
 }
