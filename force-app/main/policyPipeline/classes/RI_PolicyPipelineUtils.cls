@@ -2,7 +2,7 @@
  * @description       : 
  * @author            : Sankalpa KC
  * @group             : 
- * @last modified on  : 06-03-2025
+ * @last modified on  : 06-05-2025
  * @last modified by  : Sankalpa KC
 **/
 public class RI_PolicyPipelineUtils {
@@ -128,19 +128,6 @@ public class RI_PolicyPipelineUtils {
         conditions += ') ';
         return conditions;
     }
-
-    /**
-     * @description Builds LOB filter conditions for the query
-     * @param filteredLobs Set<String> Filtered LOB values
-     * @return String LOB filter conditions
-     */
-    public static String buildLobFilterConditions(Set<String> filteredLobs) {
-        if (filteredLobs.isEmpty() || filteredLobs.size() >= RI_PolicyPipelineConstants.VALID_LOBS.size()) {
-            return '';
-        }
-        return ' AND VRNA__Department__c IN (\'' + String.join(new List<String>(filteredLobs), '\',\'') + '\')';
-    }
-
     /**
      * @description Builds premium range filter conditions for the query
      * @param minPremium String Minimum premium value
