@@ -7180,6 +7180,12 @@
         </itemInstances>
         <itemInstances>
             <componentInstance>
+                <componentName>ri_Activities</componentName>
+                <identifier>c_ri_Activities</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
                 <componentName>ri_quotingToolSidePane</componentName>
                 <identifier>ri_quotingToolSidePane</identifier>
             </componentInstance>
