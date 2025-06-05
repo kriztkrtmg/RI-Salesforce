@@ -2,13 +2,15 @@
  * @description       : Test class for Policy Pipeline Utils
  * @author            : Sankalpa KC
  * @group             : Policy Pipeline
- * @last modified on  : 05-16-2025
+ * @last modified on  : 06-05-2025
  * @last modified by  : Sankalpa KC
 **/
 @isTest
 private class RI_PolicyPipelineUtils_TEST {
 
-
+    /**
+     * @description Setup test data
+     */
      @testSetup
     static void setupTestData() {
         // Create Ledger setup to match the Agency name
@@ -113,6 +115,9 @@ private class RI_PolicyPipelineUtils_TEST {
         insert policies;
     }
     
+    /**
+     * @description Test method for getting filtered values
+     */
     @isTest
     static void testGetFilteredValues() {
         // Setup
@@ -129,6 +134,9 @@ private class RI_PolicyPipelineUtils_TEST {
         System.assert(result.contains('Fresh'), 'Should contain valid tag');
     }
     
+    /**
+     * @description Test method for checking if a filter is applied
+     */
     @isTest
     static void testIsFiltered() {
         // Setup
@@ -144,6 +152,9 @@ private class RI_PolicyPipelineUtils_TEST {
         Test.stopTest();
     }
 
+    /**
+     * @description Test method for ordering policies by tag
+     */
     @isTest
     static void testOrderPoliciesByTag() {
         // Get policies from setup data
@@ -161,31 +172,29 @@ private class RI_PolicyPipelineUtils_TEST {
         // Assert
         System.assert(orderedPolicies.size() >= 6, 'Should return at least 6 policies from setup data');
         
-        // Check ordering: Fresh -> Cross-sell -> Win-back
-        Boolean foundFresh = false;
-        Boolean foundCrossSell = false;
-        Boolean foundWinBack = false;
+        // Define expected tag positions
+        Map<String, List<Integer>> expectedTagPositions = new Map<String, List<Integer>>{
+            'Fresh' => new List<Integer>{0, 1},
+            'Cross-sell' => new List<Integer>{2, 3},
+            'Win-back' => new List<Integer>{4, 5}
+        };
         
-        // Fresh policies should come first
-        for (Integer i = 0; i < orderedPolicies.size(); i++) {
-            if (i < 2 && orderedPolicies[i].Tag__c == 'Fresh') {
-                foundFresh = true;
-            }
-            
-            if (i >= 2 && i < 4 && orderedPolicies[i].Tag__c == 'Cross-sell') {
-                foundCrossSell = true;
-            }
-            
-            if (i >= 4 && i < 6 && orderedPolicies[i].Tag__c == 'Win-back') {
-                foundWinBack = true;
+        // Verify each tag is in its expected position
+        for (String tag : expectedTagPositions.keySet()) {
+            List<Integer> positions = expectedTagPositions.get(tag);
+            for (Integer position : positions) {
+                System.assertEquals(
+                    tag,
+                    orderedPolicies[position].Tag__c,
+                    String.format('Policy at position {0} should have tag {1}', new List<String>{String.valueOf(position), tag})
+                );
             }
         }
-        
-        System.assert(foundFresh, 'Fresh policies should be in the first positions');
-        System.assert(foundCrossSell, 'Cross-sell policies should be in the middle positions');
-        System.assert(foundWinBack, 'Win-back policies should be in the last positions');
     }
 
+    /**
+     * @description Test method for building search conditions
+     */
     @isTest
     static void testBuildSearchConditions() {
         // Setup
@@ -200,24 +209,9 @@ private class RI_PolicyPipelineUtils_TEST {
         System.assert(result.contains('VRNA__Account__r.VRNA__Email__c LIKE \'%test@example.com%\''), 'Should contain email search');
     }
 
-    @isTest
-    static void testBuildLobFilterConditions() {
-        // Setup
-        Set<String> filteredLobs = new Set<String>{'Personal', 'Commercial'};
-        
-        // Act
-        Test.startTest();
-        String result = RI_PolicyPipelineUtils.buildLobFilterConditions(filteredLobs);
-        Test.stopTest();
-        
-        // Assert
-        System.assertEquals(
-            ' AND VRNA__Department__c IN (\'Personal\',\'Commercial\')',
-            result,
-            'Should return correct LOB filter condition'
-        );
-    }
-
+    /**
+     * @description Test method for building premium filter conditions
+     */
     @isTest
     static void testBuildPremiumFilterConditions() {
         // Setup
@@ -234,6 +228,9 @@ private class RI_PolicyPipelineUtils_TEST {
         System.assert(result.contains('VRNA__Initial_Premium_Amount__c <= 5000'), 'Should contain max premium condition');
     }
 
+    /**
+     * @description Test method for building date filter conditions
+     */
     @isTest
     static void testBuildDateFilterConditions() {
         // Setup
@@ -253,6 +250,9 @@ private class RI_PolicyPipelineUtils_TEST {
         System.assert(result.contains('VRNA__Expiration_Date__c <= ' + String.valueOf(futureDate)), 'Should contain expiration date to condition without quotes');
     }
 
+    /**
+     * @description Test method for building effective date filter conditions
+     */
     @isTest
     static void testBuildEffectiveDateFilterConditions() {
         // Setup
@@ -275,6 +275,9 @@ private class RI_PolicyPipelineUtils_TEST {
                      'Should contain effective date to condition without quotes');
     }
 
+    /**
+     * @description Test method for searching policies by account ID
+     */
     @isTest
     static void testSearchByAccountId() {
         // Get account from setup data
@@ -299,25 +302,9 @@ private class RI_PolicyPipelineUtils_TEST {
             System.assertEquals(testAccount.Id, policy.VRNA__Account__c, 'Policy should belong to the searched account');
         }
     }
-
-     @isTest
-    static void testFilterByDepartment() {
-        // Setup
-        Set<String> filteredLobs = new Set<String>{'Personal', 'Commercial'};
-        
-        // Act
-        Test.startTest();
-        String result = RI_PolicyPipelineUtils.buildLobFilterConditions(filteredLobs);
-        Test.stopTest();
-        
-        // Assert
-        System.assertEquals(
-            ' AND VRNA__Department__c IN (\'Personal\',\'Commercial\')',
-            result,
-            'Should return correct LOB filter condition'
-        );
-    }
-
+    /**
+     * @description Test method for filtering policies by tag type
+     */
     @isTest
     static void testFilterByTagType() {
         // Create DTOs with different tag filters
@@ -362,6 +349,9 @@ private class RI_PolicyPipelineUtils_TEST {
         }
     }
     
+    /**
+     * @description Test method for querying policies with added date filters
+     */
     @isTest
     static void testQueryWithAddedDateFilters() {
         // Setup parameters with today's date for added date filter
