@@ -1,0 +1,69 @@
+<template>
+    <template if:true={showPolicySelector}>
+        <lightning-card>
+            <div class="slide-in slds-p-around_medium">
+
+                <!-- Header Section -->
+                <h1 class="slds-text-heading_large slds-m-bottom_x-small">Select Policies</h1>
+                <p class="slds-text-body_small slds-m-bottom_medium">
+                    Upload quotes. AI generates professional PDF comparisons with summary, coverage, premiums, and more.
+                </p>
+
+                <!-- Selected Account Pill -->
+                <div class="slds-m-bottom_medium">
+                    <lightning-pill label={accountName} onremove={handleClearSelection}></lightning-pill>
+                </div>
+
+                <!-- Policy Selection -->
+                <div class="slds-m-bottom_medium">
+                    <p class="slds-text-title_bold slds-m-bottom_x-small">Select Policy:</p>
+
+                    <template for:each={visiblePolicies} for:item="policy">
+                        <div key={policy.Id} class="slds-box slds-box_x-small slds-m-vertical_x-small">
+                            <lightning-input 
+                                type="checkbox" 
+                                data-id={policy.Id}
+                                label={policy.Name} 
+                                checked={policy.selected}
+                                onchange={handlePolicyToggle}>
+                            </lightning-input>
+                            <div class="slds-text-body_small slds-m-top_x-small">
+                                {policy.Description}
+                            </div>
+                        </div>
+                    </template>
+
+                    <!-- Show More / Collapse toggle -->
+                    <template if:true={hasMorePolicies}>
+                        <p class="slds-m-top_small slds-text-link" onclick={toggleShowAll}>
+                            <span>{toggleLabel}</span>
+                        </p>
+                    </template>
+
+                    <!-- Add New Button -->
+                    <p class="slds-m-top_small">
+                        <lightning-button variant="base" label="+ Add New" onclick={handleAddNewPolicy}></lightning-button>
+                    </p>
+                </div>
+
+                <!-- Navigation Buttons -->
+                <div class="slds-grid slds-grid_align-spread slds-m-top_large">
+                    <lightning-button label="Prev" onclick={handlePrev}></lightning-button>
+                    <lightning-button label="Next" variant="brand" onclick={handleNext}></lightning-button>
+                </div>
+
+            </div>
+        </lightning-card>
+    </template>
+
+    <template if:true={showPrevStep}>
+        <c-smart-proposal-account-search></c-smart-proposal-account-search>
+    </template>
+
+    <template if:true={showQuoteUploader}>
+        <c-smart-proposal-quote-uploader
+            selected-policies={selectedPoliciesFull}
+            account-name={accountName}>
+        </c-smart-proposal-quote-uploader>
+    </template>
+</template>

@@ -1,0 +1,40 @@
+<template>
+    <lightning-card title="Proposal Actions">
+        <div class="slds-p-around_medium">
+            <template if:true={selectedPolicies}>
+                <template for:each={selectedPolicies} for:item="policy">
+                    <div key={policy.Id} class="slds-box slds-m-bottom_small">
+                        <p class="slds-text-heading_small"><strong>{policy.Name}</strong></p>
+
+                        <lightning-button
+                            label="Preview Proposal PDF"
+                            onclick={handlePreview}
+                            data-id={policy.Id}
+                            class="slds-m-right_small">
+                        </lightning-button>
+
+                        <lightning-button
+                            label="Send Proposal via Email"
+                            variant="brand"
+                            onclick={handleSend}
+                            data-id={policy.Id}>
+                        </lightning-button>
+
+                        <!-- <template if:true={isSendingMap[policy.Id]}>
+                            <p class="slds-m-top_x-small">Sending proposal…</p>
+                        </template>
+
+                        <template if:true={successMessageMap[policy.Id]}>
+                            <p class="slds-text-color_success slds-m-top_x-small">{successMessageMap[policy.Id]}</p>
+                        </template>
+
+                        <template if:true={errorMessageMap[policy.Id]}>
+                            <p class="slds-text-color_error slds-m-top_x-small">{errorMessageMap[policy.Id]}</p>
+                        </template> -->
+                    </div>
+                </template>
+            </template>
+        </div>
+    </lightning-card>
+</template>
+
