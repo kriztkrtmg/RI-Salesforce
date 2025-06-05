@@ -519,11 +519,11 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
         if (premiumField) premiumField.setCustomValidity('');
         if (collectedField) collectedField.setCustomValidity('');
 
-        // Check if billing frequency is not Full Payment or Annual
-        if (billingFreq && billingFreq !== 'Full Payment' && billingFreq !== 'Annual') {
+        // Check if billing frequency is not Full Payment
+        if (billingFreq && billingFreq !== 'Full Payment') {
             // If amounts are equal, show error
             if (initialPremium === initialCollected && initialPremium !== 0) {
-                const errorMessage = 'Initial Premium Amount cannot be equal to Initial Amount Collected when Billing Frequency is not Full Payment or Annual';
+                const errorMessage = 'When the Initial Amount Collected equals the Initial Premium Amount, the Billing Frequency should be set to Full Payment.';
                 if (premiumField) premiumField.setCustomValidity(errorMessage);
                 if (collectedField) collectedField.setCustomValidity(errorMessage);
                 premiumField.reportValidity();
