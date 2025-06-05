@@ -1,0 +1,12 @@
+.action-container {
+    display: flex;
+    gap: 0.5rem;
+}
+.action-btn {
+    background-color: #0070d2;
+    color: #fff;
+    border: none;
+    padding: 0.5rem 0.5rem;
+    border-radius: 0.25rem;
+    cursor: pointer;
+}

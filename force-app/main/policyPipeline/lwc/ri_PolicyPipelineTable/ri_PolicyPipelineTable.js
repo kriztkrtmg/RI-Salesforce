@@ -14,25 +14,39 @@ const COLUMNS = [
         label: 'Account',
         fieldName: 'accountLink',
         type: 'url',
-        initialWidth: 130,
+        initialWidth: 150,
         typeAttributes: { label: { fieldName: 'accountName' }, target: '_blank' }
     },
     {
         label: 'Policy Name',
         fieldName: 'policyLink',
         type: 'url',
+        initialWidth: 400,
         wrapText: true,
-        initialWidth: 310,
         typeAttributes: { label: { fieldName: 'Name' }, target: '_self' }
     },
     { label: 'Added Date', fieldName: 'CreatedDate', type: 'date', initialWidth: 120 },
-    { label: 'Status', fieldName: 'VRNA__Status__c', initialWidth: 180 },
+    { label: 'Status', fieldName: 'VRNA__Status__c', initialWidth: 200 },
     { label: 'Effective Date', fieldName: 'VRNA__Effective_Date__c', type: 'text', initialWidth: 140 },
     { label: 'Premium', fieldName: 'VRNA__Initial_Premium_Amount__c', initialWidth: 120, type: 'currency', cellAttributes:{
         alignment:'left'
     } },
-    { label: 'Email', fieldName: 'email', type:'email' },
-    { label: 'Phone', fieldName: 'phone', type:'phone' }
+    { label: 'Email', fieldName: 'email', type:'email', initialWidth: 180 },
+    { label: 'Phone', fieldName: 'phone', type:'phone', initialWidth: 150 },
+    {
+        label: "Actions",
+        type: "customAction",
+        wrapText: true,
+        typeAttributes: {
+            rowId: { fieldName: 'Id' },
+            buttonActions: { fieldName: 'action' },
+            dropDownActions: [
+                { label: "Preview", name: "preview" },
+                { label: "Download", name: "download" },
+                { label: "Delete", name: "delete" }
+            ]
+        }
+    }
 ];
 
 export default class Ri_PolicyPipelineTable extends LightningElement {
