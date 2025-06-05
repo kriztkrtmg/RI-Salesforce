@@ -63,7 +63,7 @@ export default class RI_Notes extends LightningElement {
     mapNote(note) {
         const content = note.Content__c || '';
         const plainContent = content.replace(/<[^>]+>/g, ' ');
-        const trimmedContent = plainContent.length > 25 ? plainContent.slice(0, 25) + '...' : plainContent;
+        const trimmedContent = plainContent.length > 45 ? plainContent.slice(0, 45) + '...' : plainContent;
         const displayText = `${trimmedContent}`;
     
         return {

@@ -1,14 +1,21 @@
+<!--
+  @description       : Notes component for the RI_Notes object
+  @author            : Binod Mishra
+  @group             : Communication
+  @last modified on  : 06-05-2025
+  @last modified by  : Arijeet
+-->
 <template>
     <c-loading-status is-loading={loading} message={loadingMessage}></c-loading-status>
 
     <div class="table-border">
+        <template if:true={isNotesLoaded}>
         <!-- Notes Timeline Grouped -->
-        <div class="timeline-container slds-p-around_small">
-            <template if:true={isNotesLoaded}>
+            <div class="timeline-container slds-p-around_small">
                 <template for:each={groupedNotes} for:item="group">
                     <div key={group.label} class="slds-p-vertical_small">
                         <!-- Section Label (e.g., High Priority, June 2025) -->
-                        <div class="slds-text-title_caps slds-p-bottom_x-small slds-border_bottom">Recent Notes</div>
+                        <div class="slds-text-heading_x-small slds-p-bottom_x-small slds-border_bottom">Recent Notes</div>
 
                         <template for:each={group.notes} for:item="note">
                             <div key={note.Id} class="slds-grid slds-wrap slds-m-vertical_small timeline-item">
@@ -20,49 +27,50 @@
                                         alternative-text="Note" 
                                         title="Note" 
                                         size="small"
-                                        class="slds-m-top_x-small">
+                                        class="slds-m-top_xxx-small slds-m-right_x-small">
                                     </lightning-icon>
                                 </div>
 
                                 <!-- Right content -->
                                 <div class="slds-col slds-size_11-of-12">
-                                    <h5 class="slds-text-heading_small slds-m-bottom_xxx-small">
+                                    <h5 class="slds-text-heading_small slds-m-bottom_xxx-small slds-m-left_x-small">
                                         <a href={note.linkName} target="_blank" class="slds-text-link_small">
                                             {note.Name}
                                         </a>
                                     </h5>
-                                    <div class="slds-text-color_weak slds-text-body_small">
-                                        {note.displayText} • {note.priority} • {note.createdDateFormatted}
+                                    <div class="slds-text-color_weak slds-text-body_small slds-m-left_x-small">
+                                        <span>{note.displayText}</span><br>
+                                        <span>{note.priority} • {note.createdDateFormatted}</span>
                                     </div>
                                 </div>
                             </div>
                         </template>
                     </div>
                 </template>
-            </template>
-            <template if:false={isNotesLoaded}>
-                <div class="slds-text-body_small slds-m-top_medium">No notes found</div>
-            </template>
-        </div>
+            </div>
+        </template>
 
         <!-- View All + Add Notes Buttons -->
        
-            <div class="slds-grid slds-m-top_small slds-grid_align-spread">
+            <div class="slds-grid slds-grid_align-spread">
                 <template if:true={hasMoreNotes}>
-                    <lightning-button 
-                        label="View All" 
-                        onclick={handleViewAll} 
-                        variant="neutral" 
-                        class="slds-m-right_x-small">
-                    </lightning-button>
+                    <div class="slds-m-top_small">
+                        <lightning-button 
+                            label="View All" 
+                            onclick={handleViewAll} 
+                            variant="neutral" 
+                            class="slds-m-right_x-small">
+                        </lightning-button>
+                    </div>
                 </template>
-                <template if:false={showAddForm}>
+                <!-- <template if:false={showAddForm}> -->
                     <lightning-button 
                         label="+ Add Notes" 
                         onclick={toggleAddForm} 
-                        variant="brand">
+                        variant="brand"
+                        disabled={showAddForm}>
                     </lightning-button>
-                </template>
+                <!-- </template> -->
             </div>
     </div>
 
