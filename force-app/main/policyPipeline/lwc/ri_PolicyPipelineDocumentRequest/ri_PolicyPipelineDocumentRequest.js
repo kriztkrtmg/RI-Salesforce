@@ -1,37 +1,21 @@
-import { LightningElement, wire } from 'lwc';
-import getPicklistLabels from '@salesforce/apex/RI_Utils.getPicklistLabels';
-
+import { LightningElement, wire, api } from 'lwc';
+import getbydepartmentbypolicytype from '@salesforce/apex/RI_DocumentMapperController.getDocumentTypesByDepartmentByPolicyType';
 export default class Ri_PolicyPipelineDocumentRequest extends LightningElement {
 
-    @wire(getPicklistLabels, {
-        sObjectName: 'Document_Request__c',
-        fieldApiNames: ['Document_Types__c'],
-    })
-    wiredPicklistValues({ error, data }) {
+    @api rowId;
+    @api department;
+    @api policyType;
+    documentRequestOptions = [];
+
+    @wire(getbydepartmentbypolicytype, { sObjectType: 'VRNA__Policy__c', departmentType: '$department', policyType: '$policyType' })
+    wiredDocumentTypes({ error, data }) {
         if (data) {
-            if (data.Document_Types__c) {
-                this.documentRequestOptions = Object.entries(data.Document_Types__c)
-                    .map(([label, value]) => ({
-                        label: label,
-                        value: value,
-                    }));
-            }
-        } else if (error) {
-            console.error('Error fetching picklist values:', error);
-        }
-    }
-    get documentRequestOptions() {
-        if (this.documentRequestOptions && this.documentRequestOptions.length > 0) {
-            return this.documentRequestOptions.map((item) => ({
-                label: item.label,
-                value: item.value,
+            this.documentRequestOptions = data.map((item) => ({
+                label: item,
+                value: item
             }));
         }
-        return [];
+        else console.error("Error fetching Document Types:", error);
     }
 
-    handleDocumentRequestChange(event) {
-        const selectedOptions = event.detail.value;
-        console.log('Selected Document Request Options:', selectedOptions);
-    }
 }

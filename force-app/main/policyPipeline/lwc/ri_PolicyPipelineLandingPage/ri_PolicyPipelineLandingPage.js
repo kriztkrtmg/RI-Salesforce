@@ -13,7 +13,7 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
     error;
     loading = true;
     isAppending = false;
-    pageSize = 25;
+    pageSize = 5;
     pageNumber = 1;
     totalRecords = 0;
     totalPages = 0;
@@ -185,6 +185,8 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                               day: '2-digit',
                           })
                         : '',
+                    VRNA__Policy_Type__c: policy?.VRNA__Policy_Type__c || '',
+                    VRNA__Department__c: policy?.VRNA__Department__c || '',
                 };
             });
 
@@ -204,7 +206,6 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         try {
             const totalOpportunitiesData = await getTotalOpportunityData();
             this.totalOpportunities = totalOpportunitiesData;
-            console.log('totalOpportunities top', JSON.stringify(this.totalOpportunities));
         } catch (err) {
             console.error('Error fetching total opportunity data:', err);
             throw err;
@@ -291,21 +292,6 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
 
     handleCloseMarkAsLostModal() {
         this.modals.markAsLost = false;
-    }
-
-    handleOpenDocumentRequestModal() {
-        this.modals.documentRequest = true;
-    }
-
-    handleCloseDocumentRequestModal() {
-        this.modals.documentRequest = false;
-    }
-
-
-    async handleDocumentRequest(event) {
-        this.rowActionId = event.detail.rowId;
-        this.rowActionName = event.detail.eventName;
-        this.handleOpenDocumentRequestModal();
     }
 
     /**
@@ -411,13 +397,13 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
      * this is used as a workaround to avoid the page from jumping to the top of the page
      * when the data is loaded, which is caused by overflow anchoring issue.
      */
-    restoreScrollPosition() {
-        setTimeout(() => {
-            window.scrollTo({
-                top: document.documentElement.scrollHeight,
-            });
-        }, 0);
-    }
+    // restoreScrollPosition() {
+    //     setTimeout(() => {
+    //         window.scrollTo({
+    //             top: document.documentElement.scrollHeight,
+    //         });
+    //     }, 0);
+    // }
 
     /**
      * @description Handles loading more data when the user clicks on the load more button
@@ -428,9 +414,9 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
             this.error = null;
             try {
                 this.pageNumber++;
-                this.restoreScrollPosition();
+                // this.restoreScrollPosition();
                 await this.loadData();
-                this.restoreScrollPosition();
+                // this.restoreScrollPosition();
             } catch (err) {
                 this.error = err;
             } finally {

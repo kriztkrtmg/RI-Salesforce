@@ -1,4 +1,4 @@
-import { LightningElement, api } from 'lwc';
+import { LightningElement, api, track } from 'lwc';
 
 const COLUMNS = [
     {
@@ -39,6 +39,8 @@ const COLUMNS = [
         wrapText: true,
         typeAttributes: {
             rowId: { fieldName: 'Id' },
+            policyType: { fieldName: 'VRNA__Policy_Type__c' },
+            department: { fieldName: 'VRNA__Department__c' },
             actionButton: { label: 'Document Request', eventName: 'documentrequest' },
         }
     }
@@ -49,6 +51,9 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
     @api loading;
     columns = COLUMNS;
     _selectedRows = [];
+    @track modals = {
+        documentRequest: false
+    };
     
     /**
      * @description Resets all selected rows in the data table
@@ -79,7 +84,7 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
     
     handleRowSelection(event) {  
         // Store current scroll position
-        const scrollPosition = document.documentElement.scrollTop;
+        // const scrollPosition = document.documentElement.scrollTop;
         
         this._selectedRows = event.detail.selectedRows.map(row => ({
             Id: row.Id,
@@ -94,27 +99,30 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
             }
         }));
 
-        // Restore scroll position after a small delay
-        setTimeout(() => {
-            window.scrollTo(0, scrollPosition, {
-                behavior: 'smooth'
-            });
-        }, 0);
+        // // Restore scroll position after a small delay
+        // setTimeout(() => {
+        //     window.scrollTo(0, scrollPosition, {
+        //         behavior: 'smooth'
+        //     });
+        // }, 0);
+    }
+
+    handleCloseDocumentRequestModal() {
+        this.modals.documentRequest = false;
+    }
+
+    handleOpenDocumentRequestModal() {
+        this.modals.documentRequest = true;
     }
 
     handleActionEvent(event) {
-        console.log('handleActionEvent called with:', JSON.stringify(event.detail));
-        const rowId = event.detail.rowId;
-        const eventName = event.detail.eventName;
-        console.log('Action button clicked for row ID:', rowId, 'with event name:', eventName);
-
-        this.dispatchEvent(new CustomEvent('documentrequest', {
-            detail: {
-                rowId: rowId,
-                eventName: eventName
-            }
-        }));
-        
+        event.stopPropagation();
+        if (event.detail.eventName === 'documentrequest') {
+            this.rowId = event.detail.rowId;
+            this.policyType = event.detail.policyType;
+            this.department = event.detail.department;
+            this.handleOpenDocumentRequestModal();
+        }
     }
 }
 

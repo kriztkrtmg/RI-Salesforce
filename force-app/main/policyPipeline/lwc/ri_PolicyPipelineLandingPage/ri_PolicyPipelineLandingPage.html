@@ -2,17 +2,15 @@
    @description       : Landing page for policy pipeline with quick filters and data table
    @author            : Sankalpa KC
    @group             : Policy Pipeline
-   @last modified on  : 06-05-2025
+   @last modified on  : 06-06-2025
    @last modified by  : Sankalpa KC
    -->
    <template>
     <template if:true={hasBetaPermission}>
-       <!-- 
-          </div>  -->
-          <div class="pipeline-container">
+        <div class="pipeline-container">
 
             <!-- Header Section Container - Groups heading, quick filters, and bulk actions -->
-            <div class="header-section-container">
+            <div>
                 <div class="heading-container">  
                     <div class="opportunities-heading">
                         <h1 class="heading-title">New Opportunities:</h1>
@@ -84,6 +82,7 @@
                 >
                 </lightning-button>
              </div>
+
           </template>
           <!-- Error -->
           <template if:true={error}>
@@ -109,14 +108,6 @@
                   onopenmarkaslostmodal={handleOpenMarkAsLostModal}>
               </c-ri-_-policy-pipeline-bulk-actions>
           </c-sliding-modal>
-
-          <!-- Send Outreach Modal -->
-          <c-sliding-modal is-open={modals.documentRequest} onclosemodal={handleCloseDocumentRequestModal} size="large">
-            <c-ri-_-policy-pipeline-document-request 
-                ondocumentrequest={handleDocumentRequest}>
-            </c-ri-_-policy-pipeline-document-request>
-        </c-sliding-modal>
-
           <!-- Follow Up Modal -->
           <c-popup-modal is-open={modals.followUp} onclosemodal={handleCloseFollowUpModal}>
               <c-ri-_-policy-pipeline-create-follow-up 

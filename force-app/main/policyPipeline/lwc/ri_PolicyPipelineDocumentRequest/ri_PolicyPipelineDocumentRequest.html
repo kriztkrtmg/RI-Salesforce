@@ -2,16 +2,62 @@
   @description       : 
   @author            : Sankalpa KC
   @group             : 
-  @last modified on  : 06-05-2025
+  @last modified on  : 06-06-2025
   @last modified by  : Sankalpa KC
 -->
 <template>
     <h2 class="slds-text-heading_medium slds-m-bottom_medium"><strong>Document Request:</strong></h2>
+    
+    <!-- Product Type Picklist (Controlling Field) -->
+    <!-- <lightning-combobox 
+        name="productType"
+        label="Product Type"
+        value={selectedProductType}
+        placeholder="Select Product Type"
+        options={productTypeOptions}
+        onchange={handleProductTypeChange}
+        class="slds-m-bottom_medium">
+    </lightning-combobox> -->
+
+    <!-- Document Types Dual Listbox (Dependent Field) -->
     <lightning-dual-listbox
-    name="lobFilter"
-    label="Select Line of Business"
-    source-label="Available"
-    selected-label="Selected"
-    options={documentRequestOptions}>
-  </lightning-dual-listbox>
+        name="documentTypes"
+        label="Select Document Types"
+        source-label="Available"
+        selected-label="Selected"
+        options={documentRequestOptions}
+        value={selectedDocumentTypes}
+        onchange={handleDocumentRequestChange}
+        disabled={isDocumentTypesDisabled}>
+    </lightning-dual-listbox>
+
+
+      <!-- <lightning-record-edit-form
+        object-api-name="Document_Request__c"
+        onsuccess={handleSuccess}
+      >      -->
+        <!-- Category (Top Controller) -->
+        <!-- <lightning-input-field
+          field-name="Type__c"
+        ></lightning-input-field> -->
+     
+        <!-- Subcategory (Controlled by Category) -->
+        <!-- <lightning-input-field
+          field-name="Product_Type__c"
+
+        ></lightning-input-field> -->
+     
+        <!-- Options (Multi-Select Picklist, controlled by Subcategory) -->
+        <!-- <lightning-input-field
+          field-name="Document_Types__c"
+        ></lightning-input-field>
+     
+        <lightning-button
+          class="slds-m-top_small"
+          type="submit"
+          label="Save"
+        ></lightning-button> -->
+      <!-- </lightning-record-edit-form> -->
+
+     
 </template>
