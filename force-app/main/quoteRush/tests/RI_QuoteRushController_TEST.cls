@@ -16,6 +16,7 @@ public class RI_QuoteRushController_TEST {
         VRNA__Policy__c policy = RI_TestUtility.createPolicy(acct.Id, 'Quoting', false);
         policy.VRNA__Expiration_Date__c = Date.today().addDays(10);
         policy.VRNA__House__c = true;
+        policy.VRNA__Policy_Type__c = 'Homeowners';
         policy.VRNA__Agency__c = 'Renegade Insurance LLC';
         policy.VRNA__Branch__c = 'Platform';
         insert policy;
@@ -62,5 +63,26 @@ public class RI_QuoteRushController_TEST {
         Test.stopTest();
 
         System.assertEquals(null, leadId, 'Expected leadId to be null because of non 200 response status.');
+    }
+
+    @IsTest
+    static void testGetLeadInfoSuccess() {
+        VRNA__Policy__c policy = [SELECT Id, VRNA__Policy_Type__c, VRNA__Account__c FROM VRNA__Policy__c LIMIT 1];
+        policy.QuoteRush_LeadId__c = 12345;
+        update policy;
+
+        RI_QuoteRushDTO.LeadInfoWrapper wrapper = new RI_QuoteRushDTO.LeadInfoWrapper();
+        wrapper.accountId = policy.VRNA__Account__c;
+        wrapper.policyId = policy.Id;
+        wrapper.policyType = policy.VRNA__Policy_Type__c;
+        wrapper.leadId = policy.QuoteRush_LeadId__c != null ? Integer.valueOf(policy.QuoteRush_LeadId__c) : null;
+
+        Test.setMock(HttpCalloutMock.class, new RI_QuoteRushApiMock_TEST.GetLeadInfoHttpMock());
+
+        Test.startTest();
+        Boolean leadInfoStatus = RI_QuoteRushController.syncQuoteRushLeadInfo(wrapper);
+        Test.stopTest();
+
+        System.assertEquals(true, leadInfoStatus, 'Expected successive lead info response.');
     }
 }
