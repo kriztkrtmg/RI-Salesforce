@@ -854,10 +854,7 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
             if (!result || !Object.values(result).includes('Successfully linked file')) {
                 throw new Error(`Upload Failed due to error result: ${JSON.stringify(result)}`);
             }
-
-            this.showToast('Success', 'Policy and compliance saved successfully', 'success');
             this.showComplianceModal = false;
-            this.handleGoToPolicyPage();
         } catch (error) {
             console.error('Error handling compliance save:', error, error.body);
             this.showToast('Error', 'Failed to save compliance data', 'error');

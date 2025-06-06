@@ -579,7 +579,9 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
 
     determinePolicyStatus(validationResult) {
         const { hasESignRequired, allQuestionsAnswered } = validationResult;
-        if (hasESignRequired) {
+        // Check for 'Upload Later' in compliance answers
+        const hasUploadLater = Object.values(this.questionAnswers).includes('Upload Later');
+        if (hasESignRequired || hasUploadLater) {
             return 'Pending';
         }
         if (allQuestionsAnswered) {
