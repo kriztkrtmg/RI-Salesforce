@@ -1330,6 +1330,10 @@
     </customSettingAccesses>
     <customSettingAccesses>
         <enabled>true</enabled>
+        <name>RI_DocuSeal_Creds__c</name>
+    </customSettingAccesses>
+    <customSettingAccesses>
+        <enabled>true</enabled>
         <name>VRNA__Record_Type_SF_IDs__c</name>
     </customSettingAccesses>
     <customSettingAccesses>
