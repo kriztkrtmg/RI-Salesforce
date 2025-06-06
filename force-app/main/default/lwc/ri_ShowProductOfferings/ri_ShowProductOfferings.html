@@ -1,7 +1,7 @@
 <!--
   @description       : Template to show the product offerings in color
   @author            : Arijeet
-  @last modified on  : 09-08-2024
+  @last modified on  : 06-04-2025
 -->
 <template>
     <lightning-card>
@@ -37,55 +37,57 @@
         </div>
         <div class="slds-card__body slds-card__body_inner">
             <template if:true={hasOpportunities}>
-                <table class="slds-table slds-table_bordered slds-table_cell-buffer slds-m-top_small">
-                    <thead>
-                        <tr class="slds-line-height_reset">
-                            <th>Cross Sell Policy</th>
-                            <th>Outreach Date</th>
-                            <th>Interest Level</th>
-                            <th>Is it currently Insured?</th>
-                            <th>Follow-Up Date</th>
-                            <th>Quick Notes</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <template for:each={opportunities} for:item="opp">
-                            <tr key={opp.Id}>
-                                <td>
-                                    <template if:true={opp.CrossSellPolicyUrl}>
-                                        <a href={opp.CrossSellPolicyUrl} target="_blank">{opp.CrossSellPolicyName}</a>
-                                    </template>
-                                </td>
-                                <td>
-                                    <lightning-formatted-date-time 
-                                        value={opp.CreatedDate}
-                                        year="numeric"
-                                        month="short"
-                                        day="numeric">
-                                    </lightning-formatted-date-time>
-                                </td>
-                                <td style={opp.rowStyle}>{opp.Interested__c}</td>
-                                <td>{opp.Is_it_currently_Insured__c}</td>
-                                <td> 
-                                    <lightning-formatted-date-time 
-                                        value={opp.Follow_Up_Date__c}
-                                        year="numeric"
-                                        month="short"
-                                        day="numeric">
-                                    </lightning-formatted-date-time>
-                                </td>
-                                <td>
-                                    <lightning-formatted-rich-text value={opp.Remarks__c}></lightning-formatted-rich-text>
-                                </td>
-                                <td class="slds-cell-shrink slds-text-align_right">
-                                    <lightning-button-icon icon-name="utility:edit" alternative-text="Edit" title="Edit" onclick={handleEdit} data-id={opp.Id} class="slds-m-right_xx-small"></lightning-button-icon>
-                                    <lightning-button-icon icon-name="utility:delete" alternative-text="Delete" title="Delete" onclick={handleDelete} data-id={opp.Id}></lightning-button-icon>
-                                </td>
+                <div class="slds-scrollable_x">
+                    <table class="slds-table slds-table_bordered slds-table_cell-buffer slds-m-top_small">
+                        <thead>
+                            <tr class="slds-line-height_reset">
+                                <th>Cross Sell Policy</th>
+                                <th>Outreach Date</th>
+                                <th>Interest Level</th>
+                                <th>Is it currently Insured?</th>
+                                <th>Follow-Up Date</th>
+                                <th>Quick Notes</th>
+                                <th>Actions</th>
                             </tr>
-                        </template>
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            <template for:each={opportunities} for:item="opp">
+                                <tr key={opp.Id}>
+                                    <td>
+                                        <template if:true={opp.CrossSellPolicyUrl}>
+                                            <a href={opp.CrossSellPolicyUrl} target="_blank">{opp.CrossSellPolicyName}</a>
+                                        </template>
+                                    </td>
+                                    <td>
+                                        <lightning-formatted-date-time 
+                                            value={opp.CreatedDate}
+                                            year="numeric"
+                                            month="short"
+                                            day="numeric">
+                                        </lightning-formatted-date-time>
+                                    </td>
+                                    <td style={opp.rowStyle}>{opp.Interested__c}</td>
+                                    <td>{opp.Is_it_currently_Insured__c}</td>
+                                    <td> 
+                                        <lightning-formatted-date-time 
+                                            value={opp.Follow_Up_Date__c}
+                                            year="numeric"
+                                            month="short"
+                                            day="numeric">
+                                        </lightning-formatted-date-time>
+                                    </td>
+                                    <td>
+                                        <lightning-formatted-rich-text value={opp.Remarks__c}></lightning-formatted-rich-text>
+                                    </td>
+                                    <td class="slds-cell-shrink slds-text-align_right">
+                                        <lightning-button-icon icon-name="utility:edit" alternative-text="Edit" title="Edit" onclick={handleEdit} data-id={opp.Id} class="slds-m-right_xx-small"></lightning-button-icon>
+                                        <lightning-button-icon icon-name="utility:delete" alternative-text="Delete" title="Delete" onclick={handleDelete} data-id={opp.Id}></lightning-button-icon>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
             </template>
             <template if:true={error}>
                 <p>Error: {error}</p>

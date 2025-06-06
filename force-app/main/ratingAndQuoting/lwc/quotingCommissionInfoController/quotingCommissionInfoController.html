@@ -1,13 +1,11 @@
 <template>
     <div class="slds-p-around_xx-small">
-        <!-- If we have richTextContent value, we show clickable Quick Lookup text -->
-        <template if:true={richTextContent}>
-            <span class="clickable-text" onclick={handleClick}>Preview</span>
-        </template>
-        <!-- Else just normal text -->
-        <template if:false={richTextContent}>
-            Upcoming
-        </template>
+        <div class="commission-container">
+            <span>{displayText}</span>
+            <template if:true={showPreviewButton}>
+                <span class="preview-text" onclick={handleClick}>Preview</span>
+            </template>
+        </div>
     </div>
     <!-- isModalOpen will be true if Quick Lookup text is clicked -->
     <template if:true={isModalOpen}>

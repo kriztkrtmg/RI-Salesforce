@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Policy__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>If the record is policy, this should have relationship with the policy and account.</description>
+    <externalId>false</externalId>
+    <label>Policy</label>
+    <referenceTo>VRNA__Policy__c</referenceTo>
+    <relationshipLabel>Notes</relationshipLabel>
+    <relationshipName>Notes</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>
