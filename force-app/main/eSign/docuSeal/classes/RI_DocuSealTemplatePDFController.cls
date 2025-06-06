@@ -1,14 +1,23 @@
 /**
- * @description       : Controller for the Users to create PDF e-Sign templates
- * @author            : ChangeMeIn@UserSettingsUnder.SFDoc
- * @group             : 
- * @last modified on  : 02-14-2025
- * @last modified by  : ChangeMeIn@UserSettingsUnder.SFDoc
+ * @description Controller for handling DocuSeal template PDF operations, including PDF retrieval and processing.
+ * @author            : Arijeet
+ * @group             : eSign
+ * @last modified on  : 06-06-2025
+ * @last modified by  : Arijeet
 **/
 
 @SuppressWarnings('PMD.ExcessiveParameterList')
 public with sharing class RI_DocuSealTemplatePDFController {
 
+    /**
+     * @description Uploads a file to DocuSeal
+     * @param parentID The parent ID
+     * @param templateName The template name
+     * @param fileName The file name
+     * @param base64Data The base64 data
+     * @param fieldParams The field parameters
+     * @return The response
+     */
     @AuraEnabled
     public static String uploadFile(String parentID, String templateName, String fileName, 
         String base64Data, 
@@ -55,9 +64,13 @@ public with sharing class RI_DocuSealTemplatePDFController {
         }
     }
 
+    /**
+     * @description Generates a JWT
+     * @param submissionBody The submission body
+     * @return The JWT
+     */
     @AuraEnabled
     public static String generateJWT(Map<String, String> submissionBody){
-        System.debug('@@ generateJWT -'+ JSON.serialize(submissionBody));
         if (submissionBody == null || submissionBody.isEmpty())
         {
             throw new AuraHandledException('Empty submission body');
@@ -65,6 +78,10 @@ public with sharing class RI_DocuSealTemplatePDFController {
         return RI_DocuSealHelper.generateJWT(submissionBody);
     }
 
+    /**
+     * @description Gets the Synergy URL for upload
+     * @return The Synergy URL
+     */
     @AuraEnabled
     public static string getSynergyUrlforUpload(){
         try {

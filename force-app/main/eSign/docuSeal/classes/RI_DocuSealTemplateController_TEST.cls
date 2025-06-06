@@ -1,12 +1,22 @@
 /**
- * @description       : Test class for RI_DocuSealTemplateController
+ * @description Test class for RI_DocuSealTemplateController, covering template retrieval and related logic.
  * @author            : Arijeet
- * @last modified on  : 05-06-2025
+ * @group             : eSign
+ * @last modified on  : 06-06-2025
+ * @last modified by  : Arijeet
 **/
 @isTest
 private class RI_DocuSealTemplateController_TEST {
 
+    /**
+     * @description Mock class for HTTP callouts
+     */
     private class DocuSealMockHttpCallout implements HttpCalloutMock {
+		/**
+		 * @description Responds to the HTTP request
+		 * @param req The HTTP request
+		 * @return The response
+		 */
 		public HTTPResponse respond(HTTPRequest req) {
 			HttpResponse res = new HttpResponse();
 			if (req.getMethod() == 'GET' && req.getEndpoint().contains('templates')) {
@@ -20,6 +30,9 @@ private class RI_DocuSealTemplateController_TEST {
 		}
 	}
     
+    /**
+     * @description Test method for the createTemplate method
+     */
     @isTest
     static void testCreateTemplateSuccess() {
         RI_DocuSeal_Creds__c testCred = new RI_DocuSeal_Creds__c(
@@ -46,6 +59,9 @@ private class RI_DocuSealTemplateController_TEST {
         System.assertNotEquals(null, response, 'Test response should not be null');
     }
 
+    /**
+     * @description Test method for the getTemplates method
+     */
     @isTest
     static void testGetTemplatesSuccess() {
         RI_DocuSeal_Creds__c testCred = new RI_DocuSeal_Creds__c(
@@ -70,6 +86,9 @@ private class RI_DocuSealTemplateController_TEST {
         System.assertNotEquals(null, templates, 'Expected a list of templates');
     }
 
+    /**
+     * @description Test method for the getTemplates method
+     */
     @isTest
     static void testGetTemplatesFailure() {
         RI_DocuSeal_Creds__c testCred = new RI_DocuSeal_Creds__c(
@@ -94,6 +113,9 @@ private class RI_DocuSealTemplateController_TEST {
         Test.stopTest();
     }
 
+    /**
+     * @description Test method for the getFieldMappings method
+     */
     @isTest
     static void testGetFieldMappingsSuccess() {
         // Create test data

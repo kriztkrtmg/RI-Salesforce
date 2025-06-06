@@ -1,13 +1,14 @@
 /**
- * @description       : Trigger handler for Webhook Events to create/update submissions
+ * @description Trigger handler for Webhook Events to create/update submissions
  * @author            : Arijeet
- * @last modified on  : 03-24-2025
+ * @group             : eSign
+ * @last modified on  : 06-06-2025
+ * @last modified by  : Arijeet
 **/
 public without sharing class RI_DocusealWebhookTriggerHandler {
 
     /**
-     * Handles webhook events after insert.
-     * 
+     * @description Handles webhook events after insert.
      * @param newEntries List of new Docuseal Webhook Entries.
      */
     public static void handleAfterInsert(List<Docuseal_Webhook_Entry__c> newEntries) {
@@ -24,8 +25,7 @@ public without sharing class RI_DocusealWebhookTriggerHandler {
     }
 
     /**
-     * Extracts submission and recipient IDs from a list of Docuseal Webhook Entries.
-     * 
+     * @description Extracts submission and recipient IDs from a list of Docuseal Webhook Entries.
      * @param entries List of Docuseal Webhook Entries.
      * @return Map of composite keys (submission ID + recipient email) to recipient emails.
      */
@@ -42,41 +42,54 @@ public without sharing class RI_DocusealWebhookTriggerHandler {
     }
 
     /**
-     * Gets a map of submissions from a submission recipient map.
-     * 
+     * @description Gets a map of submissions from a submission recipient map.
      * @param submissionRecipientMap Map of composite keys (submission ID + recipient email) to recipient emails.
      * @return Map of composite keys (submission ID + recipient email) to ESign Submissions.
      */
     private static Map<String, ESign_Submission__c> getSubmissionMap(Map<String, String> submissionRecipientMap) {
-        Set<String> submissionIds = new Set<String>();
-        Set<String> recipientEmails = new Set<String>();
-        
-        for (String compositeKey : submissionRecipientMap.keySet()) {
-            String submissionId = compositeKey.substringBefore('_');
-            String recipientEmail = submissionRecipientMap.get(compositeKey);
-            submissionIds.add(submissionId);
-            recipientEmails.add(recipientEmail);
-        }
-
-        Map<String, ESign_Submission__c> submissionMap = new Map<String, ESign_Submission__c>();
-        for (ESign_Submission__c submission : [
-            SELECT Id, Status__c, Opened_At__c, Completed_At__c, Declined_At__c, 
-            Submission_ID__c, Completed_Form_URL__c, Recipient_Email__c
-            FROM ESign_Submission__c
-            WHERE Submission_ID__c IN :submissionIds
-        ]) {
-            // Create composite key for mapping using lowercase email for case-insensitive comparison
-            String compositeKey = submission.Submission_ID__c + '_' + submission.Recipient_Email__c.toLowerCase();
-            if (submissionRecipientMap.containsKey(compositeKey)) {
-                submissionMap.put(compositeKey, submission);
+        try{
+            if (!Schema.sObjectType.ESign_Submission__c.isAccessible()) {
+                String error = 'Insufficient permissions to read ESign_Submission__c';
+                Logger.error('@@' + error);
+                throw new RI_DocuSealService.RI_DocuSealException(error);
             }
+            
+            Set<String> submissionIds = new Set<String>();
+            Set<String> recipientEmails = new Set<String>();
+            
+            for (String compositeKey : submissionRecipientMap.keySet()) {
+                String submissionId = compositeKey.substringBefore('_');
+                String recipientEmail = submissionRecipientMap.get(compositeKey);
+                submissionIds.add(submissionId);
+                recipientEmails.add(recipientEmail);
+            }
+
+            Map<String, ESign_Submission__c> submissionMap = new Map<String, ESign_Submission__c>();
+            for (ESign_Submission__c submission : [
+                SELECT Id, Status__c, Opened_At__c, Completed_At__c, Declined_At__c, 
+                Submission_ID__c, Completed_Form_URL__c, Recipient_Email__c
+                FROM ESign_Submission__c
+                WHERE Submission_ID__c IN :submissionIds
+            ]) {
+                // Create composite key for mapping using lowercase email for case-insensitive comparison
+                String compositeKey = submission.Submission_ID__c + '_' + submission.Recipient_Email__c.toLowerCase();
+                if (submissionRecipientMap.containsKey(compositeKey)) {
+                    submissionMap.put(compositeKey, submission);
+                }
+            }
+            return submissionMap;
         }
-        return submissionMap;
+        catch (Exception e) {
+            Logger.error('Error getting submission map: ' + e.getMessage());
+            throw e;
+        }
+        finally {
+            Logger.saveLog();
+        }
     }
 
     /**
-     * Processes webhook entries and returns a list of submissions to update.
-     * 
+     * @description Processes webhook entries and returns a list of submissions to update.
      * @param entries List of Docuseal Webhook Entries.
      * @param submissionMap Map of composite keys (submission ID + recipient email) to ESign Submissions.
      * @return List of ESign Submissions to update.
@@ -103,8 +116,7 @@ public without sharing class RI_DocusealWebhookTriggerHandler {
     }
 
     /**
-     * Checks if a webhook entry is valid for processing.
-     * 
+     * @description Checks if a webhook entry is valid for processing.
      * @param entry Docuseal Webhook Entry.
      * @param submissionMap Map of composite keys (submission ID + recipient email) to ESign Submissions.
      * @param compositeKey Composite key (submission ID + recipient email).
@@ -121,8 +133,7 @@ public without sharing class RI_DocusealWebhookTriggerHandler {
     }
 
     /**
-     * Updates a submission based on a webhook event.
-     * 
+     * @description Updates a submission based on a webhook event.
      * @param submission ESign Submission.
      * @param entry Docuseal Webhook Entry.
      * @return Updated ESign Submission.
@@ -155,8 +166,7 @@ public without sharing class RI_DocusealWebhookTriggerHandler {
     }
 
     /**
-     * Updates a list of submissions.
-     * 
+     * @description Updates a list of submissions.
      * @param submissions List of ESign Submissions to update.
      */
     private static void updateSubmissions(List<ESign_Submission__c> submissions) {
@@ -164,10 +174,15 @@ public without sharing class RI_DocusealWebhookTriggerHandler {
             return;
         }
         
-        try {
-            update submissions;
-        } catch (DmlException e) {
-            Logger.error('@@Error updating ESign_Submission__c records: ' + e.getMessage());
+        if (Schema.sObjectType.ESign_Submission__c.isUpdateable()) {
+            try {
+                update submissions;
+            } catch (DmlException e) {
+                Logger.error('@@Error updating ESign_Submission__c records: ' + e.getMessage());
+                Logger.saveLog();
+            }
+        } else {
+            Logger.error('Insufficient permissions to update ESign_Submission__c records');
             Logger.saveLog();
         }
     }

@@ -1,7 +1,10 @@
 /**
- * @description       : Handler to accept the webhook calls from docusel
+ * @description Handler to accept the webhook calls from DocuSeal, process incoming webhook data, 
+ *              update related records, and trigger notifications or file uploads as needed.
  * @author            : Arijeet
- * @last modified on  : 05-06-2025
+ * @group             : eSign
+ * @last modified on  : 06-06-2025
+ * @last modified by  : Arijeet
 **/
 @SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
 @RestResource(urlMapping='/api/webhooks/docuseal')
@@ -13,81 +16,11 @@ global without sharing class RI_DocusealWebhookHandler {
     private static final String DEFAULT_DOC_TYPE = 'OTH';
     private static final String DEFAULT_ROLE = 'Recipient';
 
-    // Inner class to match the webhook payload structure
-    @SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
-    global class WebhookPayload {
-        global String event_type;
-        global String timestamp;
-        global WebhookData data;
-    }
-    
-    @SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
-    global class WebhookData {
-        global String id;
-        global String source;
-        global String email;
-        global String status;
-        global DateTime sent_at;
-        global DateTime opened_at;
-        global DateTime completed_at;
-        global DateTime declined_at;
-        global String name;
-        global String phone;
-        global String role;
-        global List<SubmissionDetails> submitters;
-        global TemplateDetails template;
-        global List<DocumentDetails> documents;
-        global List<FieldValue> values;
-        global String submission_url;
-        global String submission_id;
-        global String decline_reason;
-        global Submission submission;
-        global String external_id;
-    }    
-    @SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
-    global class SubmissionDetails {        
-        global String id;
-        global String external_id;
-        global String submission_id;
-        global String name;
-        global String email;
-        global String phone;
-        global String role;
-        global String status;
-        global DateTime created_at;
-        global DateTime opened_at;
-        global DateTime sent_at;
-        global String slug;
-        global Map<String, Object> metadata;
-    }
-    
-    @SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
-    global class TemplateDetails {
-        global String id;
-        global String name;
-        global String folder_name;
-        global String external_id;
-    }
-
-    global class DocumentDetails {
-        global String name;
-        global String url;
-    }
-
-    global class FieldValue {
-        global String field;
-        global String value;
-    }
-
-    global class Submission {        
-        global String status;
-        global String url;
-        global String combined_document_url;
-    }
-
-    // Map to store document types and their corresponding abbreviations
-    // This needs to be updated when a new doc type is added to VDocs
-    // that needs to be enabled for eSign
+    /**
+     * @description Map to store document types and their corresponding abbreviations.
+     * This needs to be updated when a new doc type is added to VDocs
+     * that needs to be enabled for eSign
+     */
     private static final Map<String, String> DOCUMENT_TYPES = new Map<String, String> {
         'Driver Exclusion Documentation' => 'AUTODREXL',
         'Signed Application' => 'SIGNAPP',
@@ -116,24 +49,127 @@ global without sharing class RI_DocusealWebhookHandler {
         'Auto Policy Coverage Acknowledgement'=> 'WAIVER'
     };
 
+    /**
+     * @description Webhook payload structure for DocuSeal webhook events.
+     */
+    @SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
+    global class WebhookPayload {
+        global String event_type;
+        global String timestamp;
+        global WebhookData data;
+    }
+    
+    /**
+     * @description Data section of the webhook payload.
+     */
+    @SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
+    global class WebhookData {
+        global String id;
+        global String source;
+        global String email;
+        global String status;
+        global DateTime sent_at;
+        global DateTime opened_at;
+        global DateTime completed_at;
+        global DateTime declined_at;
+        global String name;
+        global String phone;
+        global String role;
+        global List<SubmissionDetails> submitters;
+        global TemplateDetails template;
+        global List<DocumentDetails> documents;
+        global List<FieldValue> values;
+        global String submission_url;
+        global String submission_id;
+        global String decline_reason;
+        global Submission submission;
+        global String external_id;
+    }    
+    /**
+     * @description Details of each submitter in the webhook payload.
+     */
+    @SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
+    global class SubmissionDetails {        
+        global String id;
+        global String external_id;
+        global String submission_id;
+        global String name;
+        global String email;
+        global String phone;
+        global String role;
+        global String status;
+        global DateTime created_at;
+        global DateTime opened_at;
+        global DateTime sent_at;
+        global String slug;
+        global Map<String, Object> metadata;
+    }
+    
+    /**
+     * @description Details of the template in the webhook payload.
+     */
+    @SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
+    global class TemplateDetails {
+        global String id;
+        global String name;
+        global String folder_name;
+        global String external_id;
+    }
 
+    /**
+     * @description Details of each document in the webhook payload.
+     */
+    global class DocumentDetails {
+        global String name;
+        global String url;
+    }
+
+    /**
+     * @description Field value mapping in the webhook payload.
+     */
+    global class FieldValue {
+        global String field;
+        global String value;
+    }
+
+    /**
+     * @description Submission status and URLs in the webhook payload.
+     */
+    global class Submission {        
+        global String status;
+        global String url;
+        global String combined_document_url;
+    }
+
+    /**
+     * @description Handles incoming POST requests from DocuSeal webhooks and processes the event.
+     */
     @HttpPost
     global static void handleWebhook() {
         WebhookProcessor processor = new WebhookProcessor();
         processor.process();
     }
+    /**
+     * @description Processor for webhook events, handling authentication, deserialization, event processing, and error handling.
+     */
     private class WebhookProcessor {
         private RestRequest req;
         private RestResponse res;
         private WebhookPayload payload;
         private Docuseal_Webhook_Entry__c webhookEntry;
 
+        /**
+         * @description Constructor for WebhookProcessor.
+         */
         public WebhookProcessor() {
             this.req = RestContext.request;
             this.res = RestContext.response;
             this.webhookEntry = new Docuseal_Webhook_Entry__c();
         }
 
+        /**
+         * @description Main process method for handling the webhook event.
+         */
         public void process() {
             try {
                 if (!authenticateRequest()) {return;}
@@ -152,6 +188,10 @@ global without sharing class RI_DocusealWebhookHandler {
             }
         }
 
+        /**
+         * @description Authenticates the webhook request using the Auth-Key header.
+         * @return Boolean True if authenticated, false otherwise.
+         */
         private Boolean authenticateRequest() {
             String secret = req.headers.get(AUTH_KEY);
             if (secret == '' || !validateAuth(secret)) {
@@ -164,6 +204,9 @@ global without sharing class RI_DocusealWebhookHandler {
             return true;
         }
 
+        /**
+         * @description Deserializes the webhook payload from the request body.
+         */
         private void deserializePayload() {
             String payloadBody = req.requestBody.toString();
             Logger.debug('@@Webhook Payload: ' + payloadBody);
@@ -174,6 +217,9 @@ global without sharing class RI_DocusealWebhookHandler {
             payload = (WebhookPayload)JSON.deserialize(payloadBody, WebhookPayload.class);
         }
 
+        /**
+         * @description Sets up the webhook entry SObject from the payload.
+         */
         private void setupWebhookEntry() {
             webhookEntry.Event_Type__c = payload.event_type;
             webhookEntry.Status__c = payload.data.status;
@@ -199,6 +245,9 @@ global without sharing class RI_DocusealWebhookHandler {
             }
         }
 
+        /**
+         * @description Processes the webhook event based on its type.
+         */
         private void processWebhookEvent() {
             switch on payload.event_type {
                 when 'submission.created' {
@@ -216,6 +265,9 @@ global without sharing class RI_DocusealWebhookHandler {
             }
         }
 
+        /**
+         * @description Handles the 'submission.created' webhook event.
+         */
         private void handleSubmissionCreated() {
             try {
                 if (!isApiSubmission()) {return;}
@@ -232,6 +284,10 @@ global without sharing class RI_DocusealWebhookHandler {
             }
         }
 
+        /**
+         * @description Checks if the submission was created via API.
+         * @return Boolean True if API submission, false otherwise.
+         */
         private Boolean isApiSubmission() {
             if(Test.isRunningTest()){
                 return true;
@@ -239,22 +295,35 @@ global without sharing class RI_DocusealWebhookHandler {
             return (payload.data.source == 'api');
         }
 
+        /**
+         * @description Processes a single recipient (submitter) from the webhook payload.
+         * @param recipient The submitter details.
+         */
         private void processRecipient(SubmissionDetails recipient) {
             Boolean isAccount = recipient.external_id.startsWith('001');
             insertESignSubmissions(recipient, payload.data.template.name, isAccount);
         }
 
+        /**
+         * @description Handles the 'form.viewed' webhook event.
+         */
         private void handleFormViewed() {
             webhookEntry.Event_At__c = payload.data.opened_at;
             insertWebhookEntry(webhookEntry);
         }
 
+        /**
+         * @description Handles the 'form.declined' webhook event.
+         */
         private void handleFormDeclined() {
             webhookEntry.Event_At__c = payload.data.declined_at;
             webhookEntry.Comments__c = payload.data.decline_reason;
             insertWebhookEntry(webhookEntry);
         }
 
+        /**
+         * @description Handles the 'form.completed' webhook event.
+         */
         private void handleFormCompleted() {
             for(DocumentDetails document : payload.data.documents) {
                 Logger.debug('document: ' + JSON.serialize(document));
@@ -264,6 +333,10 @@ global without sharing class RI_DocusealWebhookHandler {
             checkSignatureField();
         }
 
+        /**
+         * @description Processes a completed document from the webhook payload.
+         * @param document The document details.
+         */
         private void processCompletedDocument(DocumentDetails document) {
             Logger.debug('processCompletedDocument document: ' + JSON.serialize(document));
             Logger.saveLog();
@@ -279,6 +352,10 @@ global without sharing class RI_DocusealWebhookHandler {
             insertWebhookEntry(webhookEntry);
         }
 
+        /**
+         * @description Handles additional processing for a completed submission.
+         * @param document The document details.
+         */
         private void handleCompletedSubmission(DocumentDetails document) {
             Logger.debug('handleCompletedSubmission document: ' + JSON.serialize(document));
             Logger.saveLog();
@@ -287,17 +364,27 @@ global without sharing class RI_DocusealWebhookHandler {
             sendCompletedFormNotification(webhookEntry.External_ID__c, document.name);
         }
 
+        /**
+         * @description Checks for the presence of the default signature field in the payload values.
+         */
         private void checkSignatureField() {
             if (getFieldValue(payload.data.values, DEFAULT_SIGN_FIELD) != null) {
                 Logger.debug('Signature field is present');
             }
         }
 
+        /**
+         * @description Sends a success response to the webhook sender.
+         */
         private void sendSuccessResponse() {
             res.statusCode = 200;
             res.responseBody = Blob.valueOf('Webhook event processed successfully for ' + payload.event_type);
         }
 
+        /**
+         * @description Handles errors during webhook processing and sends an error response.
+         * @param e The exception thrown.
+         */
         private void handleError(Exception e) {
             Logger.error('@@Webhook processing error: ' + e.getMessage());
             res.statusCode = 500;
@@ -305,6 +392,10 @@ global without sharing class RI_DocusealWebhookHandler {
         }
     }
 
+    /**
+     * @description Inserts a Docuseal_Webhook_Entry__c record if the user has create permissions.
+     * @param webhookEntry The webhook entry SObject to insert.
+     */
     private static void insertWebhookEntry(Docuseal_Webhook_Entry__c webhookEntry){
         if (Schema.sObjectType.Docuseal_Webhook_Entry__c.isCreateable()) {
             insert webhookEntry;
@@ -313,6 +404,11 @@ global without sharing class RI_DocusealWebhookHandler {
         }
     }
 
+    /**
+     * @description Validates the Auth-Key header against the expected webhook key.
+     * @param secret The Auth-Key header value.
+     * @return Boolean True if the key is valid, false otherwise.
+     */
     private static Boolean validateAuth(String secret) {
         try {            
             String expectedSecret = RI_DocuSealHelper.getWebhookKey();    
@@ -330,8 +426,12 @@ global without sharing class RI_DocusealWebhookHandler {
         }
     }
     
-    // Helper method to extract field value 
-    // from values array on form completeion
+    /**
+     * @description Helper method to extract a field value from the values array on form completion.
+     * @param values The list of field values.
+     * @param fieldName The field name to search for.
+     * @return String The value of the field, or null if not found.
+     */
     private static String getFieldValue(List<FieldValue> values, String fieldName) {
         for (FieldValue fv : values) {
             if (fv.field == fieldName) {
@@ -341,6 +441,12 @@ global without sharing class RI_DocusealWebhookHandler {
         return null;
     }
 
+    /**
+     * @description Asynchronously uploads a file to VDoc after form completion.
+     * @param fileName The name of the file.
+     * @param fileUrl The URL of the file.
+     * @param externalId The external Id (Account or Policy Id).
+     */
     @future(callout=true)
     private static void insertFilestoVDoc(String fileName, String fileUrl, String externalId) {        
         
@@ -365,12 +471,21 @@ global without sharing class RI_DocusealWebhookHandler {
             Logger.saveLog();
         }
     }
+    /**
+     * @description Gets the document type code (genCode) for a given file name.
+     * @param fileName The name of the file.
+     * @return String The document type code.
+     */
     private static String getGenCode(String fileName) {
         String genCode = DOCUMENT_TYPES.get(fileName);
         return genCode != null? genCode : DEFAULT_DOC_TYPE;
     }
 
-    // Method to send custom notification
+    /**
+     * @description Sends a custom notification when a form is completed.
+     * @param externalId The external Id (Account or Policy Id).
+     * @param documentName The name of the completed document.
+     */
     private static void sendCompletedFormNotification(String externalId, String documentName) {
         try {
             List<SObject> parentRecords;
@@ -385,23 +500,26 @@ global without sharing class RI_DocusealWebhookHandler {
             }
 
             if (!parentRecords.isEmpty()) {
-                // Create custom notification
-                CustomNotificationType notificationType = [
-                    SELECT Id, DeveloperName 
-                    FROM CustomNotificationType 
-                    WHERE DeveloperName = 'E_Sign_Completed'
-                    LIMIT 1
-                ];
+                if (Schema.sObjectType.CustomNotificationType.isAccessible()) {
+                    CustomNotificationType notificationType = [
+                        SELECT Id, DeveloperName 
+                        FROM CustomNotificationType 
+                        WHERE DeveloperName = 'E_Sign_Completed'
+                        LIMIT 1
+                    ];
 
-                Messaging.CustomNotification notification = new Messaging.CustomNotification();                
-                notification.setTitle('eSign Received');
-                notification.setBody(documentName + ' request has been completed and the signed copy is now available in the Documents tab.');
-                notification.setNotificationTypeId(notificationType.Id);
-                notification.setTargetId(externalId);
-                
-                // Target the owner of the parent record
-                notification.send(new Set<String>{String.valueOf(parentRecords[0].get('CreatedById'))});
-                Logger.debug('Notification sent for external ID: ' + externalId);
+                    Messaging.CustomNotification notification = new Messaging.CustomNotification();                
+                    notification.setTitle('eSign Received');
+                    notification.setBody(documentName + ' request has been completed and the signed copy is now available in the Documents tab.');
+                    notification.setNotificationTypeId(notificationType.Id);
+                    notification.setTargetId(externalId);
+                    
+                    // Target the owner of the parent record
+                    notification.send(new Set<String>{String.valueOf(parentRecords[0].get('CreatedById'))});
+                    Logger.debug('Notification sent for external ID: ' + externalId);
+                } else {
+                    Logger.error('Insufficient permissions to read CustomNotificationType');                    
+                }
             } else {
                 Logger.warn('No parent record found for external ID: ' + externalId);
             }
@@ -413,6 +531,12 @@ global without sharing class RI_DocusealWebhookHandler {
         }
     }
     
+    /**
+     * @description Inserts an ESign_Submission__c record for a submitter.
+     * @param submitter The submitter details.
+     * @param templateName The template name.
+     * @param isAccount Boolean indicating if the submission is for an Account.
+     */
     private static void insertESignSubmissions(
         SubmissionDetails submitter, 
         String templateName, 

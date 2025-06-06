@@ -1,14 +1,14 @@
 /**
- * @description       :
+ * @description Test class for RI_DocuSealService, covering submission creation, status updates, and document handling.
  * @author            : Arijeet
- * @group             :
- * @last modified on  : 02-11-2025
- * @last modified by  : ChangeMeIn@UserSettingsUnder.SFDoc
+ * @group             : eSign
+ * @last modified on  : 06-06-2025
+ * @last modified by  : Arijeet
  **/
 @isTest
 private class RI_DocuSealService_TEST {
 	/**
-	 * Test Setup Method
+	 * @description Test Setup Method
 	 * Prepares test data for various test scenarios
 	 */
 	@testSetup
@@ -23,7 +23,7 @@ private class RI_DocuSealService_TEST {
 	}
 
 	/**
-	 * Test createSubmissions method
+	 * @description Test createSubmissions method
 	 * Validates successful submission creation
 	 */
 	@isTest
@@ -82,7 +82,7 @@ private class RI_DocuSealService_TEST {
 	}
 
 	/**
-	 * Test updateSubmissionViewed method
+	 * @description Test updateSubmissionViewed method
 	 */
 	@isTest
 	static void testUpdateSubmissionViewed() {
@@ -115,7 +115,7 @@ private class RI_DocuSealService_TEST {
 	}
 
 	/**
-	 * Test updateSubmissionStatus method
+	 * @description Test updateSubmissionStatus method
 	 */
 	@isTest
 	static void testUpdateSubmissionStatus() {
@@ -146,7 +146,7 @@ private class RI_DocuSealService_TEST {
 	}
 
 	/**
-	 * Test exception scenarios
+	 * @description Test exception scenarios
 	 */
 	@isTest
 	static void testExceptionScenarios() {

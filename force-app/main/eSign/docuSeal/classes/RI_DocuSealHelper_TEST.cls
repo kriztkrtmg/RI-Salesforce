@@ -1,5 +1,16 @@
+/**
+ * @description Test class for RI_DocuSealHelper, covering API key retrieval, 
+ *              webhook key, admin email, field mappings, and API request/response logic.
+ * @author            : Arijeet
+ * @group             : eSign
+ * @last modified on  : 06-06-2025
+ * @last modified by  : Arijeet
+ */
 @isTest
 public class RI_DocuSealHelper_TEST {
+	/**
+	 * @description Test method for the getApiKey method
+	 */
 	@isTest
 	static void testGetApiKey() {
 		// Setup: Insert a test custom setting record
@@ -16,6 +27,9 @@ public class RI_DocuSealHelper_TEST {
 		System.assertEquals('testApiKey', apiKey, 'API key should match the inserted value');
 	}
 
+	/**
+	 * @description Test method for the getWebhookKey method
+	 */
 	@isTest
 	static void testGetWebhookKey() {
 		// Setup: Insert a test custom setting record
@@ -33,6 +47,9 @@ public class RI_DocuSealHelper_TEST {
 		System.assertEquals('testWebhookKey', webhookKey, 'Webhook key should match the inserted value');
 	}
 
+	/**
+	 * @description Test method for the getAdminEmail method
+	 */
 	@isTest
 	static void testGetAdminEmail() {
 		// Setup: Insert a test custom setting record
@@ -47,9 +64,12 @@ public class RI_DocuSealHelper_TEST {
 		String adminEmail = RI_DocuSealHelper.getAdminEmail();
 
 		// Verify: Ensure the admin email matches the inserted value
-		System.assertEquals('admin@example.com', adminEmail);
+		System.assertEquals('admin@example.com', adminEmail, 'Admin email should match the inserted value');
 	}
 
+	/**
+	 * @description Test method for the prepareApiRequest method
+	 */
 	@isTest
 	static void testPrepareApiRequest() {
 		// Setup: Prepare test data
@@ -73,6 +93,9 @@ public class RI_DocuSealHelper_TEST {
 		System.assertNotEquals(null, req.getHeader('X-Auth-Token'), 'X-Auth-Token should be set'); // Ensure the API key is included
 	}
 
+	/**
+	 * @description Test method for the executeApiRequest method
+	 */
 	@isTest
 	static void testExecuteApiRequest() {
 		// Setup: Prepare a mock HttpRequest
@@ -100,6 +123,9 @@ public class RI_DocuSealHelper_TEST {
 		System.assertEquals('{"status":"success"}', responseBody, 'Response should match');
 	}
 
+	/**
+	 * @description Test method for the generateJWT method
+	 */
 	@isTest
 	static void testGenerateJWT() {
 		// Setup: Prepare payload for JWT generation
@@ -118,14 +144,24 @@ public class RI_DocuSealHelper_TEST {
 		System.assert(jwt.contains('.'), 'JWT should contain at least one dot'); // A valid JWT should contain 3 parts (header, payload, signature)
 	}
 
-	// Utility Mock for HttpCallout
+	/**
+	 * @description Utility Mock for HttpCallout
+	 */
 	class HttpCalloutMockImpl implements HttpCalloutMock {
 		private HttpResponse mockResponse;
-
+		/**
+		 * @description Constructor for HttpCalloutMockImpl
+		 * @param response The response to return
+		 */
 		public HttpCalloutMockImpl(HttpResponse response) {
 			this.mockResponse = response;
 		}
 
+		/**
+		 * @description Responds to the HTTP request
+		 * @param req The HTTP request
+		 * @return The response
+		 */
 		public HttpResponse respond(HttpRequest req) {
 			return mockResponse;
 		}
