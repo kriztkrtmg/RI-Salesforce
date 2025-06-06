@@ -72,16 +72,19 @@ const QUESTION_SETS = {
 // Mapping from policyType to the appropriate question set key
 const POLICY_TYPE_TO_QUESTION_SET = {
     'Personal Auto': 'Personal Auto Insurance',
-    Homeowners: 'Homeowners/Dwelling Fire/Condominium Insurance',
+    'Homeowners': 'Homeowners/Dwelling Fire/Condominium Insurance',
     'Dwelling Fire': 'Homeowners/Dwelling Fire/Condominium Insurance',
-    Condominium: 'Homeowners/Dwelling Fire/Condominium Insurance',
-    Flood: 'Flood Insurance',
+    'Condominium': 'Homeowners/Dwelling Fire/Condominium Insurance',
+    'Flood': 'Flood Insurance',
     'Personal Umbrella': 'Personal Umbrella Insurance',
     'Term Life': 'Term Life Insurance',
     'Whole Life': 'Whole/Universal Life Insurance',
     'Universal Life': 'Whole/Universal Life Insurance',
-    Commercial: 'All Commercial Line (CL) Policies',
-    Trucking: 'Trucking Insurance',
+};
+
+const DEPARTMENT_TO_QUESTION_SET = {
+    'Commercial': 'All Commercial Line (CL) Policies',
+    'Trucking': 'Trucking Insurance',
 };
 
 export default class Ri_ComplianceChecklistModal extends LightningElement {
@@ -92,6 +95,7 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
     @api proposedDate;
     @api policyId;
     @api policyType;
+    @api department;
     @api policyRecordTypeId;
 
     @track questionAnswers = {};
@@ -147,24 +151,30 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
             'Homeowners',
             'Mobile Homeowners',
             'Personal Liability',
-            'Renters'
+            'Renters',
         ];
         return eligiblePolicyTypes.includes(this.policyType);
     }
 
     get showInsuredPrefer100K() {
-        return this.show300KPersonalLiability && 
-               this.offered300KPersonalLiabilityLimit === 'No';
+        return (
+            this.show300KPersonalLiability &&
+            this.offered300KPersonalLiabilityLimit === 'No'
+        );
     }
 
     get showMoreDetail() {
-        return this.showInsuredPrefer100K && 
-               this.insuredPrefer100KOrCarrierLimit === 'Insured Request';
+        return (
+            this.showInsuredPrefer100K &&
+            this.insuredPrefer100KOrCarrierLimit === 'Insured Request'
+        );
     }
 
     get filteredPayModeOptions() {
         if (['Cheque', 'Cash', 'Money Order'].includes(this.paymentMethod)) {
-            return this.payModeOptions.filter(option => option.value === 'Manual');
+            return this.payModeOptions.filter(
+                (option) => option.value === 'Manual'
+            );
         }
         return this.payModeOptions;
     }
@@ -175,9 +185,18 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
 
     initializeQuestions() {
         if (this.policyType) {
-            const setKey = POLICY_TYPE_TO_QUESTION_SET[this.policyType];
-            if (setKey && QUESTION_SETS[setKey]) {
-                this.questions = QUESTION_SETS[setKey];
+            const setPolicyTypeKey = POLICY_TYPE_TO_QUESTION_SET[this.policyType];
+            const setDepartmentKey = DEPARTMENT_TO_QUESTION_SET[this.department];
+            console.log('department', this.department);
+            console.log('setDepartmentKey', setDepartmentKey);
+            if (setPolicyTypeKey && QUESTION_SETS[setPolicyTypeKey]) {
+                this.questions = QUESTION_SETS[setPolicyTypeKey];
+                // Initialize questionAnswers with empty values
+                this.questions.forEach((question) => {
+                    this.questionAnswers[question] = '';
+                });
+            } else if (setDepartmentKey && QUESTION_SETS[setDepartmentKey]) {
+                this.questions = QUESTION_SETS[setDepartmentKey];
                 // Initialize questionAnswers with empty values
                 this.questions.forEach((question) => {
                     this.questionAnswers[question] = '';
@@ -193,7 +212,7 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
             question: q,
             value: this.questionAnswers[q] || '',
             showUpload: this.showUploadSection[q] || false,
-            fileName: this.fileName[q] || ''
+            fileName: this.fileName[q] || '',
         }));
     }
 
@@ -203,7 +222,10 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
             { label: 'Yes', value: 'Yes' },
             { label: 'No', value: 'No' },
             { label: 'Upload Later', value: 'Upload Later' },
-            { label: 'Need to Send for eSign', value: 'Need to Send for eSign' },
+            {
+                label: 'Need to Send for eSign',
+                value: 'Need to Send for eSign',
+            },
             { label: 'Not Applicable', value: 'Not Applicable' },
         ];
     }
@@ -233,23 +255,41 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
         });
 
         // Validate conditional fields
-        if (this.show300KPersonalLiability && !this.offered300KPersonalLiabilityLimit) {
-            this.showErrorMessage('offered300KPersonalLiabilityLimit', 'Offered $300K Personal Liability limit is required');
+        if (
+            this.show300KPersonalLiability &&
+            !this.offered300KPersonalLiabilityLimit
+        ) {
+            this.showErrorMessage(
+                'offered300KPersonalLiabilityLimit',
+                'Offered $300K Personal Liability limit is required'
+            );
             isValid = false;
         }
 
-        if (this.showInsuredPrefer100K && !this.insuredPrefer100KOrCarrierLimit) {
-            this.showErrorMessage('insuredPrefer100KOrCarrierLimit', 'Insured prefer $100K or carrier limit is required');
+        if (
+            this.showInsuredPrefer100K &&
+            !this.insuredPrefer100KOrCarrierLimit
+        ) {
+            this.showErrorMessage(
+                'insuredPrefer100KOrCarrierLimit',
+                'Insured prefer $100K or carrier limit is required'
+            );
             isValid = false;
         }
 
         if (this.showMoreDetail && !this.moreDetail) {
-            this.showErrorMessage('moreDetail', 'Please provide more detail is required');
+            this.showErrorMessage(
+                'moreDetail',
+                'Please provide more detail is required'
+            );
             isValid = false;
         }
 
         if (this.showOfferedAutoPay && !this.offeredAutoPayDeclinedByInsured) {
-            this.showErrorMessage('offeredAutoPayDeclinedByInsured', 'Offered Auto-Pay? Declined by Insured? is required');
+            this.showErrorMessage(
+                'offeredAutoPayDeclinedByInsured',
+                'Offered Auto-Pay? Declined by Insured? is required'
+            );
             isValid = false;
         }
 
@@ -262,7 +302,9 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
     }
 
     showErrorMessage(fieldName, message) {
-        const inputField = this.template.querySelector(`[data-id="${fieldName}"]`);
+        const inputField = this.template.querySelector(
+            `[data-id="${fieldName}"]`
+        );
         if (inputField) {
             inputField.setCustomValidity(message);
             inputField.reportValidity();
@@ -282,7 +324,9 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
             combobox.setCustomValidity('');
             combobox.reportValidity();
         });
-        const recordPickers = this.template.querySelectorAll('lightning-record-picker');
+        const recordPickers = this.template.querySelectorAll(
+            'lightning-record-picker'
+        );
         recordPickers.forEach((recordPicker) => {
             recordPicker.setCustomValidity('');
             recordPicker.reportValidity();
@@ -292,12 +336,18 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
     handleAnswerChange(event) {
         const { name, value } = event.target;
         this.questionAnswers = { ...this.questionAnswers, [name]: value };
-        
+
         // Show upload section if answer is "No"
         if (value === 'No') {
-            this.showUploadSection = { ...this.showUploadSection, [name]: true };
+            this.showUploadSection = {
+                ...this.showUploadSection,
+                [name]: true,
+            };
         } else {
-            this.showUploadSection = { ...this.showUploadSection, [name]: false };
+            this.showUploadSection = {
+                ...this.showUploadSection,
+                [name]: false,
+            };
         }
     }
 
@@ -307,8 +357,14 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
         if (file) {
             this.fileName = { ...this.fileName, [question]: file.name };
             this.fileData = { ...this.fileData, [question]: file };
-            this.fileExtension = { ...this.fileExtension, [question]: file.name.split('.').pop() };
-            this.hasUploadedDocuments = { ...this.hasUploadedDocuments, [question]: true };
+            this.fileExtension = {
+                ...this.fileExtension,
+                [question]: file.name.split('.').pop(),
+            };
+            this.hasUploadedDocuments = {
+                ...this.hasUploadedDocuments,
+                [question]: true,
+            };
             this.isFileUploadedDisabled = false;
         }
     }
@@ -456,12 +512,17 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
     })
     wiredOffered300KPersonalLiabilityLimitPicklistValues({ data, error }) {
         if (data) {
-            this.offered300KPersonalLiabilityLimitOptions = data.values.map((item) => ({
-                label: item.label,
-                value: item.value,
-            }));
+            this.offered300KPersonalLiabilityLimitOptions = data.values.map(
+                (item) => ({
+                    label: item.label,
+                    value: item.value,
+                })
+            );
         } else if (error) {
-            console.error('Error loading offered 300K personal liability limit picklist:', error);
+            console.error(
+                'Error loading offered 300K personal liability limit picklist:',
+                error
+            );
         }
     }
     @wire(getPicklistValues, {
@@ -470,12 +531,17 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
     })
     wiredInsuredPrefer100KOrCarrierLimitPicklistValues({ data, error }) {
         if (data) {
-            this.insuredPrefer100KOrCarrierLimitOptions = data.values.map((item) => ({
-                label: item.label,
-                value: item.value,
-            }));
+            this.insuredPrefer100KOrCarrierLimitOptions = data.values.map(
+                (item) => ({
+                    label: item.label,
+                    value: item.value,
+                })
+            );
         } else if (error) {
-            console.error('Error loading insured prefer 100K or carrier limit picklist:', error);
+            console.error(
+                'Error loading insured prefer 100K or carrier limit picklist:',
+                error
+            );
         }
     }
 
@@ -485,12 +551,17 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
     })
     wiredOfferedAutoPayDeclinedByInsuredPicklistValues({ data, error }) {
         if (data) {
-            this.offeredAutoPayDeclinedByInsuredOptions = data.values.map((item) => ({
-                label: item.label,
-                value: item.value,
-            }));
+            this.offeredAutoPayDeclinedByInsuredOptions = data.values.map(
+                (item) => ({
+                    label: item.label,
+                    value: item.value,
+                })
+            );
         } else if (error) {
-            console.error('Error loading offered auto pay declined by insured picklist:', error);
+            console.error(
+                'Error loading offered auto pay declined by insured picklist:',
+                error
+            );
         }
     }
 
@@ -503,7 +574,11 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
         }
 
         // Add validation for initial premium amount and initial amount collected
-        if (name === 'initialPremiumAmount' || name === 'initialAmountCollected' || name === 'billingFrequency') {
+        if (
+            name === 'initialPremiumAmount' ||
+            name === 'initialAmountCollected' ||
+            name === 'billingFrequency'
+        ) {
             this.validatePremiumAmounts();
         }
     }
@@ -514,8 +589,12 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
         const billingFreq = this.billingFrequency;
 
         // Reset any existing error
-        const premiumField = this.template.querySelector('[data-id="initialPremiumAmount"]');
-        const collectedField = this.template.querySelector('[data-id="initialAmountCollected"]');
+        const premiumField = this.template.querySelector(
+            '[data-id="initialPremiumAmount"]'
+        );
+        const collectedField = this.template.querySelector(
+            '[data-id="initialAmountCollected"]'
+        );
         if (premiumField) premiumField.setCustomValidity('');
         if (collectedField) collectedField.setCustomValidity('');
 
@@ -523,9 +602,11 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
         if (billingFreq && billingFreq !== 'Full Payment') {
             // If amounts are equal, show error
             if (initialPremium === initialCollected && initialPremium !== 0) {
-                const errorMessage = 'When the Initial Amount Collected equals the Initial Premium Amount, the Billing Frequency should be set to Full Payment.';
+                const errorMessage =
+                    'When the Initial Amount Collected equals the Initial Premium Amount, the Billing Frequency should be set to Full Payment.';
                 if (premiumField) premiumField.setCustomValidity(errorMessage);
-                if (collectedField) collectedField.setCustomValidity(errorMessage);
+                if (collectedField)
+                    collectedField.setCustomValidity(errorMessage);
                 premiumField.reportValidity();
                 collectedField.reportValidity();
             }
@@ -560,7 +641,11 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
             if (!answer) {
                 allQuestionsAnswered = false;
                 isValid = false;
-                this.showToast('Error', `Please answer all compliance questions`, 'error');
+                this.showToast(
+                    'Error',
+                    `Please answer all compliance questions`,
+                    'error'
+                );
                 break;
             }
             if (answer === 'Need to Send for eSign') {
@@ -568,7 +653,11 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
             }
             if (answer === 'No') {
                 if (!this.hasUploadedDocuments[question]) {
-                    this.showToast('Error', `Please upload the required document for: ${question}`, 'error');
+                    this.showToast(
+                        'Error',
+                        `Please upload the required document for: ${question}`,
+                        'error'
+                    );
                     isValid = false;
                     break;
                 }
@@ -580,7 +669,9 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
     determinePolicyStatus(validationResult) {
         const { hasESignRequired, allQuestionsAnswered } = validationResult;
         // Check for 'Upload Later' in compliance answers
-        const hasUploadLater = Object.values(this.questionAnswers).includes('Upload Later');
+        const hasUploadLater = Object.values(this.questionAnswers).includes(
+            'Upload Later'
+        );
         if (hasESignRequired || hasUploadLater) {
             return 'Pending';
         }
@@ -620,14 +711,17 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
             payMode: this.payMode,
             policyTerm: this.policyTerm,
             initialAmountCollected: this.initialAmountCollected,
-            offered300KPersonalLiabilityLimit: this.offered300KPersonalLiabilityLimit,
-            insuredPrefer100KOrCarrierLimit: this.insuredPrefer100KOrCarrierLimit,
+            offered300KPersonalLiabilityLimit:
+                this.offered300KPersonalLiabilityLimit,
+            insuredPrefer100KOrCarrierLimit:
+                this.insuredPrefer100KOrCarrierLimit,
             moreDetail: this.moreDetail,
             naicsCode: this.naicsCode,
             detailedOperationsDescription: this.detailedOperationsDescription,
-            offeredAutoPayDeclinedByInsured: this.offeredAutoPayDeclinedByInsured,
+            offeredAutoPayDeclinedByInsured:
+                this.offeredAutoPayDeclinedByInsured,
             compliance: this.questionAnswers,
-            status: newStatus
+            status: newStatus,
         };
         this.dispatchEvent(new CustomEvent('save', { detail: allData }));
     }
@@ -643,7 +737,7 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
         const evt = new ShowToastEvent({
             title: title,
             message: message,
-            variant: variant
+            variant: variant,
         });
         this.dispatchEvent(evt);
     }

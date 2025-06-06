@@ -41,6 +41,7 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
     @api effectiveDate;
     @api fullAccountName;
     @api policyType;
+    @api department;
 
     isAddQuotes = false;
     isLaunchRater = false;
