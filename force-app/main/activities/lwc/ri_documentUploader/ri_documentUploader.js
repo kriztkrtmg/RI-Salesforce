@@ -26,7 +26,7 @@ export default class RiDocumentUploader extends LightningElement {
     @track error;
     @track uploadedDocuments = [];
     @track wiredDocumentsResult;
-
+    @track fileError = '';
     connectedCallback() {
         if (this.recordId) {
             this.loadExistingDocuments();
@@ -56,15 +56,12 @@ export default class RiDocumentUploader extends LightningElement {
     async uploadAllFiles() {
 
         if (this.isUploadRequired) {
-            if (this.selectedFiles.length === 0) {
-                this.showToast('Error', 'Please upload at least one file', 'error');
+            if (this.selectedFiles.length === 0 || this.documentType === null) {
+                this.fileError = 'Please select a document type and upload at least one file';
                 return Promise.reject(new Error('No files uploaded'));
             }
         }
-
-        if (this.selectedFiles.length === 0) {
-            return Promise.resolve();
-        }
+        this.fileError = '';
 
         this.isUploading = true;
         try {

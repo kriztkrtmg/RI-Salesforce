@@ -25,6 +25,10 @@ export default class RI_Notes extends LightningElement {
     @track showUploadButton = false;
     @track showDocumentType = true;
     @track isMultiple = true;
+    @track titleError = '';
+    @track contentError = '';
+    @track priorityError = '';
+    @track isUploadRequired = false;
     columns = [
         {
             label: 'Title',
@@ -136,14 +140,17 @@ export default class RI_Notes extends LightningElement {
 
     handleTitleChange(event) {
         this.newNoteTitle = event.target.value;
+        this.titleError = '';
     }
 
     handleContentChange(event) {
         this.newNoteContent = event.target.value;
+        this.contentError = '';
     }
 
     handlePriorityChange(event) {
         this.newNotePriority = event.target.value;
+        this.priorityError = '';
     }
 
     handleKeyPress(event) {
@@ -152,11 +159,31 @@ export default class RI_Notes extends LightningElement {
         }
     }
 
+    validateFields() {
+        let isValid = true;
+        
+        if (!this.newNoteTitle) {
+            this.titleError = 'Please enter a title';
+            isValid = false;
+        }
+        
+        if (!this.newNoteContent) {
+            this.contentError = 'Please enter content';
+            isValid = false;
+        }
+        
+        if (!this.newNotePriority) {
+            this.priorityError = 'Please select a priority';
+            isValid = false;
+        }
+        
+        return isValid;
+    }
+
     async saveNote() {
         try {
             // Validate required fields
-            if (!this.newNoteTitle || !this.newNoteContent || !this.newNotePriority) {
-                this.showToast('Error', 'Please fill in all required fields', 'error');
+            if (!this.validateFields()) {
                 return;
             }
 
@@ -243,6 +270,9 @@ export default class RI_Notes extends LightningElement {
         this.newNoteTitle = '';
         this.newNoteContent = '';
         this.newNotePriority = '';
+        this.titleError = '';
+        this.contentError = '';
+        this.priorityError = '';
         this.showAddForm = false;
     }
 }
