@@ -19,7 +19,6 @@ import createSubmission from '@salesforce/apex/RI_DocuSealSubmissionController.c
 import getTemplates from '@salesforce/apex/RI_DocuSealTemplateController.getTemplates';
 
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
-import { EnclosingUtilityId, minimize } from 'lightning/platformUtilityBarApi';
 import Id from '@salesforce/user/Id';
 import userEmailFIELD from '@salesforce/schema/User.Email';
 import userNameFIELD from '@salesforce/schema/User.Name';
@@ -552,7 +551,7 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
                         '\nPlease check it [here]({{submitter.link}}).' + 
                         '\n\nFeel free to contact us by replying to this email if you have any questions.' +  
                         '\n\nThanks,\n{{account.name}}';
-        this.submitters.forEach((submitter, index) => {            
+        this.submitters.forEach((submitter) => {            
             // Set email based on role
             if (submitter.role === 'Agent') {
                 submitter.email = this.currentUserEmail;
@@ -565,7 +564,7 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
                 submitter.phone = this.getFormattedPhoneNumber(this.recipientPhone);
             }
 
-            submitter.fields.forEach((field, fieldIndex) => {
+            submitter.fields.forEach((field) => {
                 
                 // Handle date fields
                 if (field.label.includes('Date')) {
@@ -617,25 +616,6 @@ export default class Ri_DocuSealSubmissionHandler extends LightningElement {
             this.template.querySelectorAll('lightning-combobox').forEach(element => {
                 element.value = '';
             });
-        }
-    }
-
-    /** @type {string} The ID of the enclosing utility bar */
-    @wire(EnclosingUtilityId) utilityId;
-
-    /**
-     * @description Minimizes the utility bar
-     * @returns {Promise<void>}
-     */
-    async handleMinimize() {
-        try {
-            if (!this.utilityId) {
-                return;
-            }
-            const isMinimized = await minimize(this.utilityId);
-        }
-        catch (error) {
-            console.error('Error minimizing the Utility:', error);
         }
     }
 }

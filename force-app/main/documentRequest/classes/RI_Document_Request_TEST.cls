@@ -1,6 +1,18 @@
+/**
+ * @description Test class for RI_Document_Request class.
+ * Tests document request creation, updates, and related functionality.
+ * @author            : Nabin Shrestha
+ * @group             : Document Request
+ * @last modified on  : 06-08-2025
+ * @last modified by  : Arijeet
+**/
 @IsTest
 public with sharing class RI_Document_Request_TEST {
 
+    /**
+     * @description Creates test data for document request testing
+     * @return Document_Request__c The created document request record
+     */
     public static Document_Request__c createDocumentRequest() {
         Account account = RI_TestUtility.createAccount('Personal Account');
         insert account;
@@ -18,9 +30,13 @@ public with sharing class RI_Document_Request_TEST {
         docRequestRecord.Product_Type__c = 'AUTO';
         docRequestRecord.Document_Types__c = 'Drivers_License';
         docRequestRecord.Other_Documents__c = 'Other Doc, Birth Certificate';
-		return docRequestRecord;
+        return docRequestRecord;
     }
 
+    /**
+     * @description Tests document request creation functionality
+     * Verifies that a document request can be successfully created
+     */
     @IsTest
     private static void testDocumentRequestInsert() {
         Boolean exp;
@@ -39,7 +55,10 @@ public with sharing class RI_Document_Request_TEST {
         Test.stopTest();
     }
 
-    
+    /**
+     * @description Tests document request update functionality
+     * Verifies that a document request can be successfully updated with status and link
+     */
     @IsTest
     private static void testDocumentRequestUpdate() {
         Boolean exp;

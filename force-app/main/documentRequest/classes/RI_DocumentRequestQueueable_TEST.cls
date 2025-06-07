@@ -1,3 +1,10 @@
+/**
+ * @description       : 
+ * @author            : Arijeet
+ * @group             : 
+ * @last modified on  : 06-08-2025
+ * @last modified by  : Arijeet
+**/
 @IsTest
 public with sharing class RI_DocumentRequestQueueable_TEST {
 	@IsTest
@@ -23,12 +30,13 @@ public with sharing class RI_DocumentRequestQueueable_TEST {
 
 		Test.setMock(HttpCalloutMock.class, mock);
 		Test.startTest();
-		Id jobId = System.enqueueJob(new RI_DocumentRequestQueueable(formRequests));
+		System.enqueueJob(new RI_DocumentRequestQueueable(formRequests));
 		Test.stopTest();
 
 		System.assertEquals(
 			'Sent',
-			[SELECT Id, Status__c FROM Document_Request__c WHERE Id = :documentRequest.Id][0].Status__c
+			[SELECT Id, Status__c FROM Document_Request__c WHERE Id = :documentRequest.Id][0].Status__c,
+			'Document request status should be Sent'
 		);
 	}
 
@@ -55,12 +63,13 @@ public with sharing class RI_DocumentRequestQueueable_TEST {
 
 		Test.setMock(HttpCalloutMock.class, mock);
 		Test.startTest();
-		Id jobId = System.enqueueJob(new RI_DocumentRequestQueueable(formRequests));
+		System.enqueueJob(new RI_DocumentRequestQueueable(formRequests));
 		Test.stopTest();
 
 		System.assertEquals(
 			'Error',
-			[SELECT Id, Status__c FROM Document_Request__c WHERE Id = :documentRequest.Id][0].Status__c
+			[SELECT Id, Status__c FROM Document_Request__c WHERE Id = :documentRequest.Id][0].Status__c,
+			'Document request status should be Error'
 		);
 	}
 
@@ -87,12 +96,13 @@ public with sharing class RI_DocumentRequestQueueable_TEST {
 
 		Test.setMock(HttpCalloutMock.class, mock);
 		Test.startTest();
-		Id jobId = System.enqueueJob(new RI_DocumentRequestQueueable(formRequests));
+		System.enqueueJob(new RI_DocumentRequestQueueable(formRequests));
 		Test.stopTest();
 
 		System.assertEquals(
 			'Error',
-			[SELECT Id, Status__c FROM Document_Request__c WHERE Id = :documentRequest.Id][0].Status__c
+			[SELECT Id, Status__c FROM Document_Request__c WHERE Id = :documentRequest.Id][0].Status__c,
+			'Document request status should be Error'
 		);
 	}
 }

@@ -1,10 +1,27 @@
+/**
+ * @description Queueable class for processing document requests asynchronously.
+ * Handles making callouts to external services and updating document request records.
+ * @author            : Binod Mishra
+ * @group             : Document Request
+ * @last modified on  : 06-08-2025
+ * @last modified by  : Arijeet
+**/
 public with sharing class RI_DocumentRequestQueueable implements Queueable, Database.AllowsCallouts {
+	/** @description Map of document request IDs to their payload objects */
 	public Map<Id, RI_DocumentRequestPayload> formRequests;
 
+	/**
+	 * @description Constructor for the queueable class
+	 * @param formRequests Map of document request IDs to their payload objects
+	 */
 	public RI_DocumentRequestQueueable(Map<Id, RI_DocumentRequestPayload> formRequests) {
 		this.formRequests = formRequests;
 	}
 
+	/**
+	 * @description Executes the queueable job, processing document requests and making callouts
+	 * @param context The QueueableContext provided by the system
+	 */
 	public void execute(QueueableContext context) {
 		List<Document_Request__c> docRequestsToUpdate = new List<Document_Request__c>();
 		List<Document_Request__c> documentRequests = RI_DocumentRequestSelector.getDocumentRequestByIds(

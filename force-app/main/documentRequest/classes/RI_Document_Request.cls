@@ -1,3 +1,11 @@
+/**
+ * @description Main class for handling document request operations including creation, updates, and email notifications.
+ * Manages document request processing, callouts to external services, and email communications.
+ * @author            : Nabin Shrestha
+ * @group             : Document Request
+ * @last modified on  : 06-08-2025
+ * @last modified by  : Arijeet
+**/
 @SuppressWarnings(
 	'PMD.CognitiveComplexity, PMD.NcssMethodCount, PMD.AvoidDeeplyNestedIfStmts, PMD.ExcessiveParameterList'
 )
@@ -8,11 +16,19 @@ public with sharing class RI_Document_Request {
 	private final String anyDocumentType = 'ANY';
 	private final String parentType = 'OPPORTUNITY';
 
+	/**
+	 * @description Constructor for the document request handler
+	 * @param newList List of new document request records
+	 * @param oldMap Map of old document request records
+	 */
 	public RI_Document_Request(List<Document_Request__c> newList, Map<Id, Document_Request__c> oldMap) {
 		this.newList = newList;
 		this.oldMap = oldMap;
 	}
 
+	/**
+	 * @description Main execution method that handles different trigger contexts
+	 */
 	public void execute() {
 		if (Trigger.isAfter && Trigger.isInsert) {
 			createCalloutToGenerateShortLink();
@@ -25,6 +41,12 @@ public with sharing class RI_Document_Request {
 		}
 	}
 
+	/**
+	 * @description Creates document types for the payload
+	 * @param productType The type of product
+	 * @param documents List of documents to include
+	 * @return RI_DocumentRequestPayload.DocumentTypes The created document types object
+	 */
 	private RI_DocumentRequestPayload.DocumentTypes getDocumentTypesForPayload(
 		String productType,
 		List<RI_DocumentRequestPayload.Documents> documents
@@ -35,6 +57,12 @@ public with sharing class RI_Document_Request {
 		return documentTypes;
 	}
 
+	/**
+	 * @description Creates a documents object for the payload
+	 * @param type The type of document
+	 * @param values List of values for the document
+	 * @return RI_DocumentRequestPayload.Documents The created documents object
+	 */
 	private RI_DocumentRequestPayload.Documents getDocuments(
 		String type,
 		List<RI_DocumentRequestPayload.Values> values
@@ -45,6 +73,14 @@ public with sharing class RI_Document_Request {
 		return documents;
 	}
 
+	/**
+	 * @description Creates a values object for the payload
+	 * @param label The display label
+	 * @param code The code identifier
+	 * @param genCode The generation code
+	 * @param description The description text
+	 * @return RI_DocumentRequestPayload.Values The created values object
+	 */
 	private RI_DocumentRequestPayload.Values getValues(String label, String code, String genCode, String description) {
 		RI_DocumentRequestPayload.Values values = new RI_DocumentRequestPayload.Values();
 		values.label = label;
@@ -55,7 +91,9 @@ public with sharing class RI_Document_Request {
 	}
 
 	/**
-	 * Create agent for Document request payload
+	 * @description Creates an agent object for the document request payload
+	 * @param user The user record to create agent from
+	 * @return RI_DocumentRequestPayload.Agent The created agent object
 	 */
 	private RI_DocumentRequestPayload.Agent getAgent(User user) {
 		RI_DocumentRequestPayload.Agent agent = new RI_DocumentRequestPayload.Agent();
@@ -68,7 +106,9 @@ public with sharing class RI_Document_Request {
 	}
 
 	/**
-	 * Create contact for Document request payload
+	 * @description Creates a contact object for the document request payload
+	 * @param sourceAccount The account record to create contact from
+	 * @return RI_DocumentRequestPayload.Contact The created contact object
 	 */
 	private RI_DocumentRequestPayload.Contact getContact(Account sourceAccount) {
 		RI_DocumentRequestPayload.Contact contact = new RI_DocumentRequestPayload.Contact();
@@ -79,6 +119,11 @@ public with sharing class RI_Document_Request {
 		return contact;
 	}
 
+	/**
+	 * @description Gets list of values for any document type
+	 * @param docRequest The document request record
+	 * @return List<RI_DocumentRequestPayload.Values> List of values for any document type
+	 */
 	private List<RI_DocumentRequestPayload.Values> getListOfValuesForAnyType(Document_Request__c docRequest) {
 		List<RI_DocumentRequestPayload.Values> listOfValuesForAnyType = new List<RI_DocumentRequestPayload.Values>();
 		if (String.isBlank(docRequest.Document_Types__c)) {
@@ -113,6 +158,11 @@ public with sharing class RI_Document_Request {
 		return listOfValuesForAnyType;
 	}
 
+	/**
+	 * @description Gets list of values for other document type
+	 * @param docRequest The document request record
+	 * @return List<RI_DocumentRequestPayload.Values> List of values for other document type
+	 */
 	private List<RI_DocumentRequestPayload.Values> getListOfValuesForOtherType(Document_Request__c docRequest) {
 		List<RI_DocumentRequestPayload.Values> listOfValuesForOtherType = new List<RI_DocumentRequestPayload.Values>();
 
@@ -144,7 +194,7 @@ public with sharing class RI_Document_Request {
 	}
 
 	/**
-	 * Method to create callout request to Precis
+	 * @description Creates callout request to generate short link
 	 */
 	private void createCalloutToGenerateShortLink() {
 		Map<Id, RI_DocumentRequestPayload> formRequests = new Map<Id, RI_DocumentRequestPayload>();
@@ -206,7 +256,11 @@ public with sharing class RI_Document_Request {
 	}
 
 	/**
-	 * Build document request payload to be sent
+	 * @description Builds document request payload for callout
+	 * @param docRequest The document request record
+	 * @param user The user record
+	 * @param associatedAccount The associated account record
+	 * @return RI_DocumentRequestPayload The built request payload
 	 */
 	private RI_DocumentRequestPayload buildRequestPayloadForCallout(
 		Document_Request__c docRequest,
@@ -254,7 +308,10 @@ public with sharing class RI_Document_Request {
 	}
 
 	/**
-	 * Send Document Request Email
+	 * @description Sends email for document request
+	 * @param policyIdVsAccount Map of policy IDs to accounts
+	 * @param accountToContactMap Map of account IDs to contact IDs
+	 * @param updatedDocReqRecords List of updated document request records
 	 */
 	private void sendEmailForDocumentRequest(
 		Map<Id, Account> policyIdVsAccount,
@@ -264,6 +321,13 @@ public with sharing class RI_Document_Request {
 		try {
 			Logger.info('sendEmailForDocumentRequest');
 			List<Messaging.SingleEmailMessage> emailList = new List<Messaging.SingleEmailMessage>();
+			
+			if (!EmailTemplate.SObjectType.getDescribe().isAccessible()) {
+				Logger.error('No access to EmailTemplate object');
+				Logger.saveLog();
+				return;
+			}
+			
 			EmailTemplate template = [
 				SELECT Id, Subject, Description, HtmlValue, DeveloperName, Body
 				FROM EmailTemplate
@@ -297,7 +361,7 @@ public with sharing class RI_Document_Request {
 	}
 
 	/**
-	 * Validate fields and send email containing short url to client
+	 * @description Validates fields and sends email containing short URL to client
 	 */
 	private void validateAndSendClientEmail() {
 		List<Id> policyIds = new List<Id>();
@@ -341,7 +405,8 @@ public with sharing class RI_Document_Request {
 
 		for (Account acc : associatedAccounts) {
 			if (String.isBlank(acc.VRNA__Email__c)) {
-				System.debug('Email not found in account ' + acc.Id);
+				Logger.error('Email not found in account ' + acc.Id);
+				Logger.saveLog();
 				continue;
 			}
 
@@ -360,9 +425,14 @@ public with sharing class RI_Document_Request {
 	}
 
 	/**
-	 * Get policies with account Ids
+	 * @description Gets policies with account IDs
+	 * @param policyIds List of policy IDs to query
+	 * @return List<VRNA__Policy__c> List of policies with account IDs
 	 */
 	private List<VRNA__Policy__c> getAssociatedPolicies(List<Id> policyIds) {
+		if (!VRNA__Policy__c.SObjectType.getDescribe().isAccessible()) {
+			return new List<VRNA__Policy__c>();
+		}
 		List<VRNA__Policy__c> policies = [
 			SELECT Id, VRNA__Account__c
 			FROM VRNA__Policy__c
@@ -372,7 +442,7 @@ public with sharing class RI_Document_Request {
 	}
 
 	/**
-	 * Update Document_Types_for_Email_Template__c field based on Document_Types__c and Other_Documents__c
+	 * @description Updates Document_Types_for_Email_Template__c field based on Document_Types__c and Other_Documents__c
 	 */
 	private void updateDocumentTypesForEmailTemplate() {
 		for (Document_Request__c docReq : newList) {
@@ -393,7 +463,8 @@ public with sharing class RI_Document_Request {
 	}
 
 	/**
-	 * Compare and update individual field when related fields are changed
+	 * @description Updates individual field when related fields are changed
+	 * @param docReq The document request record to update
 	 */
 	private void updateDocTypeField(Document_Request__c docReq) {
 		List<String> splittedDocTypes = new List<String>();
