@@ -1,0 +1,29 @@
+.document-uploader-container {
+    min-height: 250px;
+    max-height: 500px;
+    overflow-y: auto;
+}
+
+.document-list {
+    flex: 1;
+    overflow-y: auto;
+}
+
+/* Style the scrollbar */
+.document-uploader-container::-webkit-scrollbar {
+    width: 8px;
+}
+
+.document-uploader-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+}
+
+.document-uploader-container::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 4px;
+}
+
+.document-uploader-container::-webkit-scrollbar-thumb:hover {
+    background: #555;
+} 
