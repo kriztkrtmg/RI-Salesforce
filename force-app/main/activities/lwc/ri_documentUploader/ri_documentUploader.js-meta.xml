@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>58.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>Document Uploader</masterLabel>
+    <description>Standalone component for uploading documents to Synergy</description>
+    <targets>
+        <target>lightning__AppPage</target>
+        <target>lightning__RecordPage</target>
+        <target>lightning__HomePage</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__AppPage,lightning__RecordPage,lightning__HomePage">
+            <property name="recordId" type="String" label="Record ID" description="The ID of the record to attach the document to"/>
+            <property name="documentType" type="String" label="Document Type" description="The type of document being uploaded"/>
+            <property name="comments" type="String" label="Comments" description="Comments for the document"/>
+            <property name="customDocumentTypeName" type="String" label="Custom Document Type Name" description="Custom document type name" default="Custom"/>
+            <property name="fileAccept" type="String" label="Accepted File Types" description="Comma-separated list of accepted file extensions" default=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg"/>
+            <property name="showUploadButton" type="Boolean" label="Show Upload Button" description="Show the upload button" default="false"/>
+            <property name="showDocumentType" type="Boolean" label="Show Document Type" description="Show the document type" default="false"/>
+            <property name="isMultiple" type="Boolean" label="Is Multiple" description="Is multiple" default="false"/>
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle> 
