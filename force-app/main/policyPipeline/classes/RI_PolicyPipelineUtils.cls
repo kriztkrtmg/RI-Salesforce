@@ -2,7 +2,7 @@
  * @description       : 
  * @author            : Sankalpa KC
  * @group             : 
- * @last modified on  : 05-08-2025
+ * @last modified on  : 06-05-2025
  * @last modified by  : Sankalpa KC
 **/
 public class RI_PolicyPipelineUtils {
@@ -76,6 +76,25 @@ public class RI_PolicyPipelineUtils {
     }
 
     /**
+     * @description Get the count of policies by tag (As Tag is a formula field, aggregate query is not possible)
+     * @param policies List<VRNA__Policy__c> List of policies
+     * @param tagTypes List<String> List of tag types
+     * @return Map<String, Integer> Map of tag counts
+     */
+    public static Map<String, Integer> getTagCounts(List<VRNA__Policy__c> policies, List<String> tagTypes) {
+         Map<String, Integer> result = new Map<String, Integer>();
+         for (String tag : tagTypes) {
+             result.put(tag, 0); //Initialize all tag types with 0 count
+         }
+         for (VRNA__Policy__c policy : policies) {
+             String tag = policy.Tag__c;
+             if(tagTypes.contains(tag)){
+                     result.put(tag, result.get(tag) + 1);
+             }
+         }
+         return result;
+     }
+    /**
      * @description Formats a Date value into a string literal for use in dynamic SOQL queries
      * @param dt Date The date value to format
      * @return String The formatted date literal, either 'NULL' if date is null or the date wrapped in single quotes
@@ -109,19 +128,6 @@ public class RI_PolicyPipelineUtils {
         conditions += ') ';
         return conditions;
     }
-
-    /**
-     * @description Builds LOB filter conditions for the query
-     * @param filteredLobs Set<String> Filtered LOB values
-     * @return String LOB filter conditions
-     */
-    public static String buildLobFilterConditions(Set<String> filteredLobs) {
-        if (filteredLobs.isEmpty() || filteredLobs.size() >= RI_PolicyPipelineConstants.VALID_LOBS.size()) {
-            return '';
-        }
-        return ' AND VRNA__Department__c IN (\'' + String.join(new List<String>(filteredLobs), '\',\'') + '\')';
-    }
-
     /**
      * @description Builds premium range filter conditions for the query
      * @param minPremium String Minimum premium value

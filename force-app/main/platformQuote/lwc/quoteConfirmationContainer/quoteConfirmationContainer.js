@@ -36,6 +36,7 @@ export default class QuoteConfirmationContainer extends LightningElement {
     @track lobWarning;
     @track message = CONFIRMATION_LABEL;
     @track todaysDate = TODAY_DATE;
+    @track confirmButtonDisabled = false;
 
 
     connectedCallback() {
@@ -52,10 +53,17 @@ export default class QuoteConfirmationContainer extends LightningElement {
         }
     }
 
-    handleAddressConfirmed(event) {
-        const addressData = event.detail;
-        if (!addressData) return;
-        this.addressData = addressData;
+    handleConfirmAddressEvent(event) {
+        if(event.detail){
+            this.addressData = event.detail;
+            this.confirmButtonDisabled = false;
+        }
+    }
+
+    handleInvalidAddressEvent(event) {
+        if(event.detail){
+            this.confirmButtonDisabled = true;
+        }
     }
 
     async handleConfirm() {
@@ -91,10 +99,7 @@ export default class QuoteConfirmationContainer extends LightningElement {
                 const payload = {
                     quoteRequestId: this.quoteRequestId,
                     lobType: this.lineOfBusiness,
-                    dataPayload: {
-                        addressData: this.addressData,
-                        updatePrimary: this.addressData.updatePrimary || false
-                    }
+                    dataPayload: this.addressData
                 };
                 await saveAddressForOpportunity(payload);
             }

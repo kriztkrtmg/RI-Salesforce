@@ -1,45 +1,57 @@
 /**
- * @description       : 
+ * @description       :
  * @author            : Sumee
- * @group             : 
+ * @group             :
  * @last modified on  : 05-20-2025
  * @last modified by  : Ranjan Koirala
-**/
+ **/
 @isTest
 public class RI_RenewalPipelineExtractor_TEST {
-
     static final Id POLICY_PERSONAL_WRITTEN_ID = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName()
-		.get('Written_PL')
-		.getRecordTypeId();
-    
+        .get('Written_PL')
+        .getRecordTypeId();
+
+    /**
+     * @description       : Builder class to build the params for the Renewal Pipeline Extractor
+     **/
     private class ParamsBuilder {
         private RI_RenewalPipelineExtractorDto params;
-        
+
         public ParamsBuilder() {
             params = new RI_RenewalPipelineExtractorDto();
-            params.limitSize = 2; 
+            params.limitSize = 2;
             params.offsetSize = 0;
         }
-        
+
+        /*
+         * @description       : Method to set the tag filter
+         **/
         public ParamsBuilder withTagFilter(String[] tags) {
             params.tagFilter = tags;
             return this;
         }
-        
+
+        /*
+         * @description       : Method to set the lob filter
+         **/
         public ParamsBuilder withLobFilter(String[] lob) {
             params.lobFilter = lob;
             return this;
         }
-        
-        
+
+        /*
+         * @description       : Method to build the params
+         **/
         public RI_RenewalPipelineExtractorDto build() {
             return params;
         }
     }
 
+    /**
+     * @description       : Method to setup the test data
+     **/
     @testSetup
     static void setupTestData() {
-
         Map<String, Id> profileMap = new Map<String, Id>();
         for (Profile p : [SELECT Id, Name FROM Profile WHERE Name IN ('RNG Producer', 'RNG Account Manager')]) {
             profileMap.put(p.Name, p.Id);
@@ -56,19 +68,25 @@ public class RI_RenewalPipelineExtractor_TEST {
         ledger.Name = 'Renegade Insurance LLC'; // Match with Agency name
         insert ledger;
 
-        User accountManagerUser = RI_TestUtility.createUser('New', 'AccountManager', profileMap.get('RNG Account Manager'));
+        List<User> users = new List<User>();
+
+        User accountManagerUser = new User();
+        accountManagerUser = RI_TestUtility.createUser('New', 'AccountManager', profileMap.get('RNG Account Manager'));
         accountManagerUser.Username = 'accountManagerUser@renegadeinsurance.com';
         accountManagerUser.Email = 'accountManagerUser@renegadeinsurance.com';
         accountManagerUser.Id = null;
         accountManagerUser.VRNA__Account_Manager__c = true;
-        insert accountManagerUser;
 
         // Create users
-        User producerUser = RI_TestUtility.createUser('New', 'Producer', profileMap.get('RNG Producer'));
+        User producerUser = new User();
+        producerUser = RI_TestUtility.createUser('New', 'Producer', profileMap.get('RNG Producer'));
         producerUser.Username = 'producerUser@renegadeinsurance.com';
         producerUser.Email = 'producerUser@renegadeinsurance.com';
         producerUser.Id = null;
-        insert producerUser;
+
+        users.addAll(new List<User>{ producerUser, accountManagerUser });
+
+        insert users;
 
         // Create Carrier Account
         Account carrierAccount = RI_TestUtility.createCarrierAccount('Carrier Account');
@@ -101,7 +119,6 @@ public class RI_RenewalPipelineExtractor_TEST {
         carrier.Policy__c = preQualPolicy.Id;
         insert carrier;
 
-
         // Assign RecordTypeId before inserting — assume writtenPL is already defined
         preQualPolicy.RecordTypeId = writtenPL;
         preQualPolicy.VRNA__Policy_Type__c = 'Homeowners';
@@ -126,18 +143,19 @@ public class RI_RenewalPipelineExtractor_TEST {
         preQualPolicy.VRNA__Initial_Premium_Amount__c = 1000;
         preQualPolicy.RecordTypeId = POLICY_PERSONAL_WRITTEN_ID;
         preQualPolicy.VRNA__Status__c = 'New';
-        
+
         update preQualPolicy;
     }
 
+    /**
+     * @description       : Method to test the getRenewalPipelineData method with valid params
+     **/
     @isTest
     static void testGetRenewalPipelineDataValid() {
         // Act
         Test.startTest();
         List<VRNA__Policy__c> policies = RI_RenewalPipelineExtractor.getRenewalPipelineData(
-            new ParamsBuilder()
-                .withTagFilter(new String[]{'Expiring Soon'})
-                .build()
+            new ParamsBuilder().withTagFilter(new List<String>{ 'Expiring Soon' }).build()
         );
         Test.stopTest();
 
@@ -148,12 +166,15 @@ public class RI_RenewalPipelineExtractor_TEST {
         }
     }
 
+    /**
+     * @description       : Method to test the getRenewalPipelineData method with invalid params
+     **/
     @isTest
     static void testGetRenewalPipelineDataInvalid() {
         // Setup - Create invalid params to force exception
         RI_RenewalPipelineExtractorDto invalidParams = new RI_RenewalPipelineExtractorDto();
         invalidParams.addedDateFromFilter = 'invalid-date';
-        
+
         // Act & Assert
         Test.startTest();
         try {
@@ -166,14 +187,15 @@ public class RI_RenewalPipelineExtractor_TEST {
         Test.stopTest();
     }
 
+    /**
+     * @description       : Method to test the getRenewalPipelineCount method with valid params
+     **/
     @isTest
     static void testGetRenewalPipelineCountValid() {
         // Act
         Test.startTest();
         Integer count = RI_RenewalPipelineExtractor.getRenewalPipelineCount(
-            new ParamsBuilder()
-                .withTagFilter(new String[]{'Expiring Soon'})
-                .build()
+            new ParamsBuilder().withTagFilter(new List<String>{ 'Expiring Soon' }).build()
         );
         Test.stopTest();
 
@@ -181,12 +203,15 @@ public class RI_RenewalPipelineExtractor_TEST {
         System.assertEquals(1, count, 'Should count both Expiring Soon policies');
     }
 
+    /**
+     * @description       : Method to test the getRenewalPipelineCount method with invalid params
+     **/
     @isTest
     static void testGetRenewalPipelineCountInvalid() {
         // Setup - Create invalid params to force exception
         RI_RenewalPipelineExtractorDto invalidParams = new ParamsBuilder().build();
         invalidParams.addedDateFromFilter = 'invalid-date';
-        
+
         // Act & Assert
         Test.startTest();
         try {
@@ -198,15 +223,18 @@ public class RI_RenewalPipelineExtractor_TEST {
         }
         Test.stopTest();
     }
-    
+
+    /**
+     * @description       : Method to test the filterPoliciesByMultipleCriteria method
+     **/
     @isTest
     static void testFilterPoliciesByMultipleCriteria() {
         // Act
         Test.startTest();
         List<VRNA__Policy__c> policies = RI_RenewalPipelineExtractor.getRenewalPipelineData(
             new ParamsBuilder()
-                .withTagFilter(new String[]{'Expiring Soon'})
-                .withLobFilter(new String[]{'Personal'})
+                .withTagFilter(new List<String>{ 'Expiring Soon' })
+                .withLobFilter(new List<String>{ 'Personal' })
                 .build()
         );
         Test.stopTest();

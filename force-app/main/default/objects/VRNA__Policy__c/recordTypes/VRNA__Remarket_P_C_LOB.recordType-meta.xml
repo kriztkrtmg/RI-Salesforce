@@ -134,6 +134,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Excess_and_Surplus</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Lapsed_Policy_History</fullName>
             <default>false</default>
         </values>
@@ -714,6 +718,45 @@
         </values>
     </picklistValues>
     <picklistValues>
+        <picklist>Creation_Source__c</picklist>
+        <values>
+            <fullName>ILF</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Lead Conversion</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Manual</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>New Business Flow</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>QuickCreate</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Customer Onboarding</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>QuickCreate_global</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>QuickCreate_home</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>QuickCreate_utility</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
         <picklist>MVRs_provided_with_Quote_if_applicable__c</picklist>
         <values>
             <fullName>Need to Send for eSign</fullName>
@@ -816,6 +859,14 @@
         </values>
         <values>
             <fullName>Missed_Payments</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Premium_Increase_0_to_14</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Premium_Increase_15_to_24</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1393,6 +1444,10 @@
     </picklistValues>
     <picklistValues>
         <picklist>VRNA__Branch__c</picklist>
+        <values>
+            <fullName>AAD Group LLC</fullName>
+            <default>false</default>
+        </values>
         <values>
             <fullName>Active Auto Insurance</fullName>
             <default>false</default>

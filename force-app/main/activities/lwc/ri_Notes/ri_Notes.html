@@ -1,0 +1,191 @@
+<!--
+  @description       : Notes component for the RI_Notes object
+  @author            : Binod Mishra
+  @group             : Communication
+  @last modified on  : 06-05-2025
+  @last modified by  : Arijeet
+-->
+<template>
+    <div class="table-border">
+        <template if:true={isNotesLoaded}>
+            <!-- Notes Timeline Grouped -->
+            <div class="timeline-container slds-p-around_small">
+                <div class="slds-text-heading_x-small slds-p-bottom_x-small slds-border_bottom">
+                    Recent Notes
+                </div>
+
+                <template for:each={recentNotes} for:item="note">
+                    <div
+                        key={note.Id}
+                        class="slds-grid slds-wrap slds-m-vertical_small timeline-item"
+                    >
+                        <!-- Left timeline line + icon -->
+                        <div class="slds-col slds-size_1-of-12 slds-text-align_center">
+                            <div class="timeline-line"></div>
+                            <lightning-icon
+                                icon-name="standard:note"
+                                alternative-text="Note"
+                                title="Note"
+                                size="small"
+                                class="slds-m-top_xxx-small slds-m-right_x-small"
+                            ></lightning-icon>
+                        </div>
+
+                        <!-- Right content -->
+                        <div class="slds-col slds-size_11-of-12">
+                            <h5
+                                class="slds-text-heading_small slds-m-bottom_xxx-small slds-m-left_x-small"
+                            >
+                                <a
+                                    href={note.linkName}
+                                    target="_blank"
+                                    class="slds-text-link_small"
+                                >
+                                    {note.Name}
+                                </a>
+                            </h5>
+                            <div
+                                class="slds-text-color_weak slds-text-body_small slds-m-left_x-small"
+                            >
+                                <span>{note.displayText}</span>
+                                <br />
+                                <span>
+                                    {note.priority} • {note.createdDateFormatted} • 
+                                    <i> {note.CreatedByName}</i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </template>
+
+        <!-- View All + Add Notes Buttons -->
+
+        <div class="slds-grid slds-grid_align-spread">
+            <template if:true={hasMoreNotes}>
+                <lightning-button
+                    label="View All"
+                    onclick={handleViewAll}
+                    variant="neutral"
+                    class="slds-m-right_x-small"
+                ></lightning-button>
+            </template>
+            <!-- <template if:false={showAddForm}> -->
+            <lightning-button
+                label="+ Add Notes"
+                onclick={toggleAddForm}
+                variant="brand"
+                disabled={showAddForm}
+            ></lightning-button>
+            <!-- </template> -->
+        </div>
+    </div>
+
+    <!-- Add Note Form -->
+    <template if:true={showAddForm}>
+
+        <div
+            class="slds-box slds-theme_default slds-m-top_medium"
+            style="max-width: 100%; overflow-wrap: break-word"
+        >
+        <c-loading-status is-loading={loading} message={loadingMessage}></c-loading-status>
+
+            <h3 class="slds-text-heading_small slds-m-bottom_medium">Add Note</h3>
+
+            <!-- Note Form -->
+            <div class="slds-form">
+                <lightning-input
+                    label="Title"
+                    value={newNoteTitle}
+                    onchange={handleTitleChange}
+                    message-when-value-missing={titleError}
+                ></lightning-input>
+                <div class="slds-form-element__help slds-text-color_error" if:true={titleError}>
+                    {titleError}
+                </div>
+
+                <lightning-combobox
+                    label="Priority"
+                    options={priorityOptions}
+                    value={newNotePriority}
+                    onchange={handlePriorityChange}
+                    message-when-value-missing={priorityError}
+                ></lightning-combobox>
+                <div class="slds-form-element__help slds-text-color_error" if:true={priorityError}>
+                    {priorityError}
+                </div>
+                <br/>
+                <p>Content</p>
+                <lightning-input-rich-text
+                    id="noteContent"
+                    label="Content"
+                    value={newNoteContent}
+                    onchange={handleContentChange}
+                    required
+                    formats={formats}
+                    style="min-height: 200px; max-height: 500px; overflow-y: auto"
+                ></lightning-input-rich-text>
+                <div class="slds-form-element__help slds-text-color_error" if:true={contentError}>
+                    {contentError}
+                </div>
+
+                <c-ri_document-uploader
+                    record-id={recordId}
+                    document-type="NOTE"
+                    comments={newNoteContent}
+                    custom-document-type-name=""
+                    show-upload-button={showUploadButton}
+                    show-document-type={showDocumentType}
+                    is-multiple={isMultiple}
+                    is-upload-required={isUploadRequired}
+                    ref="documentUploader"
+                ></c-ri_document-uploader>
+
+                <div class="slds-grid slds-grid_align-end slds-m-top_small">
+                    <lightning-button
+                        label="Cancel"
+                        class="slds-m-right_x-small"
+                        onclick={toggleAddForm}
+                    ></lightning-button>
+                    <lightning-button
+                        label="Save"
+                        variant="brand"
+                        onclick={saveNote}
+                    ></lightning-button>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Modal -->
+    <template if:true={showModal}>
+        <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open" aria-modal="true">
+            <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <h2 class="slds-text-heading_medium">All Notes</h2>
+                    <button
+                        class="slds-button slds-button_icon slds-modal__close"
+                        onclick={handleCloseModal}
+                    >
+                        <lightning-icon
+                            icon-name="utility:close"
+                            alternative-text="Close"
+                            variant="bare-inverse"
+                            size="small"
+                        ></lightning-icon>
+                    </button>
+                </header>
+                <div class="slds-modal__content slds-p-around_medium">
+                    <lightning-datatable
+                        data={allNotes}
+                        columns={columns}
+                        key-field="Id"
+                        hide-checkbox-column
+                    ></lightning-datatable>
+                </div>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
+</template>

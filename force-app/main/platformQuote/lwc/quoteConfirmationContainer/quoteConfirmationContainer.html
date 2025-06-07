@@ -24,13 +24,15 @@
                 policy-id={recordId}
                 lob-type={lineOfBusiness}
                 quote-request-id={quoteRequestId}
-                onaddressconfirmed={handleAddressConfirmed}>
+                onconfirmaddressevent={handleConfirmAddressEvent}
+                oninvalidaddressevent={handleInvalidAddressEvent}>
             </c-quote-address-confirmation>
 
             <lightning-button
                 class="slds-float_right slds-p-top_medium"
                 variant="brand"
                 label="Confirm"
+                disabled={confirmButtonDisabled}
                 onclick={handleConfirm}>
             </lightning-button>
         </lightning-layout-item>

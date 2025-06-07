@@ -1,0 +1,425 @@
+import { LightningElement, track } from 'lwc';
+import getPolicyPipelineData from '@salesforce/apex/RI_PolicyPipelineExtractor.getPolicyPipelineData';
+import getPolicyPipelineCount from '@salesforce/apex/RI_PolicyPipelineExtractor.getPolicyPipelineCount';
+import getTotalOpportunityData from '@salesforce/apex/RI_PolicyPipelineExtractor.getTotalOpportunityData';
+import imageUrl from '@salesforce/resourceUrl/RI_Stay_Tuned';
+import createFollowUp from '@salesforce/apex/RI_PolicyPipelineExtractor.createFollowUp';
+import markAsLost from '@salesforce/apex/RI_PolicyPipelineExtractor.markAsLost';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+// import hasPermission from "@salesforce/customPermission/RNG_Beta_User_Visibility";
+
+export default class Ri_PolicyPipelineLandingPage extends LightningElement {
+    policies = [];
+    error;
+    loading = true;
+    isAppending = false;
+    pageSize = 25;
+    pageNumber = 1;
+    totalRecords = 0;
+    totalPages = 0;
+    totalPremium = null;
+    tagCounts = {};
+    @track selectedRows;
+    stayTunedImageUrl = imageUrl;
+    @track modals = {
+        filter: false,
+        bulkAction: false,
+        followUp: false,
+        markAsLost: false,
+    };
+    @track activeFilterSections = [];
+    @track filters = {
+        limitSize: null,
+        offsetSize: null,
+        searchTerm: '',
+        tagFilter: [],
+        lobFilter: [],
+        statusFilter: [],
+        addedDateFromFilter: '',
+        addedDateToFilter: '',
+        expirationDateFromFilter: '',
+        expirationDateToFilter: '',
+        effectiveDateFromFilter: '',
+        effectiveDateToFilter: '',
+        initialPremiumMinimumFilter: '',
+        initialPremiumMaximumFilter: '',
+    };
+    @track totalOpportunities = {};
+    connectedCallback() {
+        this.init();
+    }
+    // Component visible to only Beta Users
+    // Commented to make it visible to all users
+    get hasBetaPermission() {
+        // return hasPermission;
+        return true;
+    }
+
+    get totalPolicies() {
+        return this.policies.length;
+    }
+    get selectedPoliciesLength() {
+        return this.selectedRows?.length || 0;
+    }
+    get isActionButtonDisabled() {
+        return this.selectedPoliciesLength < 1;
+    }
+    get isLoadMoreDisabled() {
+        return this.policies.length >= this.totalRecords || this.isAppending;
+    }
+    get loadMoreLabel() {
+        return this.isAppending ? 'Loading...' : 'Load More';
+    }
+
+    /**
+     * @description Handles active sections change event from filter component
+     * @param {CustomEvent} event - Event with active sections detail
+     */
+    handleActiveSectionsChange(event) {
+        this.activeFilterSections = event.detail.activeSections;
+    }
+
+    /**
+     * @description Initializes component by loading policy data and count
+     * Handles loading state and error handling
+     * Fetches total count and policy data in parallel using Promise.all for better performance
+     */
+    async init() {
+        this.loading = true;
+        this.error = null;
+        try {
+            await Promise.all([this.fetchTotalCount(), this.loadData(), this.fetchTotalOpportunityData()]);
+        } catch (err) {
+            this.error = err;
+            this.policies = [];
+        } finally {
+            this.loading = false;
+        }
+    }
+
+    async fetchTotalCount() {
+        try {
+            const countParams = {
+                searchTerm: this.filters.searchTerm,
+                tagFilter: this.filters.tagFilter,
+                lobFilter: this.filters.lobFilter,
+                statusFilter: this.filters.statusFilter,
+                addedDateFromFilter: this.filters.addedDateFromFilter,
+                addedDateToFilter: this.filters.addedDateToFilter,
+                expirationDateFromFilter: this.filters.expirationDateFromFilter,
+                expirationDateToFilter: this.filters.expirationDateToFilter,
+                effectiveDateFromFilter: this.filters.effectiveDateFromFilter,
+                effectiveDateToFilter: this.filters.effectiveDateToFilter,
+                initialPremiumMinimumFilter:
+                    this.filters.initialPremiumMinimumFilter,
+                initialPremiumMaximumFilter:
+                    this.filters.initialPremiumMaximumFilter,
+            };
+            const count = await getPolicyPipelineCount({
+                params: countParams,
+            });
+            this.totalRecords = count;
+            this.totalPages = Math.ceil(count / this.pageSize);
+        } catch (err) {
+            console.error('Error fetching count:', err);
+            throw err;
+        }
+    }
+
+    async loadData() {
+        const offset = (this.pageNumber - 1) * this.pageSize;
+        try {
+            const params = {
+                limitSize: this.pageSize,
+                offsetSize: offset,
+                tagFilter: this.filters.tagFilter,
+                searchTerm: this.filters.searchTerm,
+                lobFilter: this.filters.lobFilter,
+                statusFilter: this.filters.statusFilter,
+                addedDateFromFilter: this.filters.addedDateFromFilter,
+                addedDateToFilter: this.filters.addedDateToFilter,
+                expirationDateFromFilter: this.filters.expirationDateFromFilter,
+                expirationDateToFilter: this.filters.expirationDateToFilter,
+                effectiveDateFromFilter: this.filters.effectiveDateFromFilter,
+                effectiveDateToFilter: this.filters.effectiveDateToFilter,
+                initialPremiumMinimumFilter:
+                    this.filters.initialPremiumMinimumFilter,
+                initialPremiumMaximumFilter:
+                    this.filters.initialPremiumMaximumFilter,
+            };
+            const data = await getPolicyPipelineData({ params: params });
+            const formattedData = data.map((policy) => {
+                return {
+                    ...policy,
+                    email: policy?.VRNA__Account__r?.VRNA__Email__c || '',
+                    phone: policy?.VRNA__Account__r?.Phone || '',
+                    accountLink: policy?.VRNA__Account__r?.Id
+                        ? `/lightning/r/Account/${policy.VRNA__Account__r.Id}/view`
+                        : '',
+                    accountName: policy?.VRNA__Account__r?.Name || '',
+                    policyLink: policy?.Id
+                        ? `/lightning/r/VRNA__Policy__c/${policy.Id}/view`
+                        : '',
+                    tag: policy?.Tag__c || '',
+                    Name: policy?.Name || '',
+                    CreatedDate: policy?.CreatedDate || null,
+                    VRNA__Status__c: policy?.VRNA__Status__c || '',
+                    VRNA__Effective_Date__c: policy?.VRNA__Effective_Date__c
+                        ? new Date(
+                              policy.VRNA__Effective_Date__c + 'T00:00:00'
+                          ).toLocaleDateString('en-US', {
+                              year: 'numeric',
+                              month: 'short',
+                              day: '2-digit',
+                          })
+                        : '',
+                    VRNA__Initial_Premium_Amount__c:
+                        policy?.VRNA__Initial_Premium_Amount__c || 0,
+                    VRNA__Expiration_Date__c: policy?.VRNA__Expiration_Date__c
+                        ? new Date(
+                              policy.VRNA__Expiration_Date__c + 'T00:00:00'
+                          ).toLocaleDateString('en-US', {
+                              year: 'numeric',
+                              month: 'short',
+                              day: '2-digit',
+                          })
+                        : '',
+                };
+            });
+
+            if (this.pageNumber === 1) {
+                this.policies = formattedData;
+            } else {
+                this.policies = [...this.policies, ...formattedData];
+               
+            }
+        } catch (err) {
+            console.error('Error loading data:', err);
+            throw err;
+        }
+    }
+
+    async fetchTotalOpportunityData() {
+        try {
+            const totalOpportunitiesData = await getTotalOpportunityData();
+            this.totalOpportunities = totalOpportunitiesData;
+            console.log('totalOpportunities top', JSON.stringify(this.totalOpportunities));
+        } catch (err) {
+            console.error('Error fetching total opportunity data:', err);
+            throw err;
+        }
+    }
+
+    async handleQuickFilterChange(event) {
+        // Update the tagFilter with the array of filters from the quick filter component
+        this.filters.tagFilter = event.detail.filter || [];
+        this.pageNumber = 1; // Reset to first page when filter changes
+        await this.init(); // Reload data with new filter
+    }
+
+    async handleFilterChange(event) {
+        // Update filters object with new filter values from event
+        const filterChanges = event.detail;
+        Object.keys(filterChanges).forEach((key) => {
+            this.filters[key] = filterChanges[key];
+        });
+        this.pageNumber = 1; // Reset to first page when filter changes
+        await this.init(); // Reload data with new filter
+    }
+
+    async handleResetFilters() {
+        this.filters = {
+            limitSize: null,
+            offsetSize: null,
+            searchTerm: '',
+            tagFilter: [],
+            lobFilter: [],
+            statusFilter: [],
+            addedDateFromFilter: '',
+            addedDateToFilter: '',
+            expirationDateFromFilter: '',
+            expirationDateToFilter: '',
+            effectiveDateFromFilter: '',
+            effectiveDateToFilter: '',
+            initialPremiumMinimumFilter: '',
+            initialPremiumMaximumFilter: '',
+        };
+        this.pageNumber = 1; // Reset to first page when filter changes
+        await this.init(); // Reload data with new filter
+    }
+
+    /**
+     * @description Handles search event from search bar component
+     * @param {CustomEvent} event - Search event with searchTerm
+     */
+    async handleSearch(event) {
+        this.filters.searchTerm = event.detail.searchTerm;
+        this.pageNumber = 1; // Reset to first page when search changes
+        await this.init(); // Reload data with new filter
+    }
+
+    handleOpenFilterModal() {
+        this.modals.filter = true;
+    }
+
+    handleCloseFilterModal() {
+        this.modals.filter = false;
+    }
+
+    handleOpenBulkActionModal() {
+        this.modals.bulkAction = true;
+    }
+
+    handleCloseBulkActionModal() {
+        this.modals.bulkAction = false;
+    }
+
+    handleOpenFollowUpModal() {
+        this.handleCloseBulkActionModal();
+        this.modals.followUp = true;
+    }
+
+    handleCloseFollowUpModal() {
+        this.modals.followUp = false;
+    }
+
+    handleOpenMarkAsLostModal() {
+        this.handleCloseBulkActionModal();
+        this.modals.markAsLost = true;
+    }
+
+    handleCloseMarkAsLostModal() {
+        this.modals.markAsLost = false;
+    }
+
+    /**
+     * @description Creates follow-up tasks for selected policies
+     * @param {CustomEvent} event - Event with follow-up form data
+     */
+    async handleCreateFollowUp(event) {
+        this.loading = true;
+        const formData = event.detail;
+        // Extract policy IDs from selected policies
+        const policyIds = this.selectedRows.map((policy) => policy.Id);
+
+        // Create a single DTO with multiple policy IDs
+        const requestDto = {
+            policyIds: policyIds,
+            followUpDate: formData.followUpDate,
+            priority: formData.priority,
+            subject: formData.followUpMode,
+            description: formData.description,
+        };
+
+        try {
+            // Call Apex method to create follow-up tasks
+            await createFollowUp({
+                requestDto: requestDto,
+            });
+
+            this.showToast(
+                'Success',
+                'Follow-up tasks created successfully',
+                'success'
+            );
+            this.resetTableSelection();
+            await this.init();
+        } catch (error) {
+            this.showToast(
+                'Error',
+                'Error creating follow-up tasks: ' +
+                    (error?.message || error?.body?.message || 'unknown error'),
+                'error'
+            );
+        } finally {
+            this.loading = false;
+        }
+    }
+
+    async handleMarkAsLost(event) {
+        this.loading = true;
+        const policies = event.detail.lostPoliciesData;
+        try {
+            await markAsLost({
+                requestDto: policies,
+            });
+
+            this.showToast(
+                'Success',
+                'Policies marked as lost successfully',
+                'success'
+            );
+            this.resetTableSelection();
+            await this.init();
+        } catch (error) {
+            this.showToast(
+                'Error',
+                'Error marking policies as lost: ' +
+                    (error?.message || error?.body?.message || 'unknown error'),
+                'error'
+            );
+        } finally {
+            this.loading = false;
+        }
+    }
+
+    /**
+     * @description Resets the selection in the datatable
+     */
+    resetTableSelection() {
+        const dataTable = this.template.querySelector(
+            'c-ri-_-policy-pipeline-table'
+        );
+        if (dataTable) {
+            dataTable.resetSelection();
+        }
+    }
+    // Show toast notification
+    showToast(title, message, variant) {
+        this.dispatchEvent(
+            new ShowToastEvent({
+                title,
+                message,
+                variant,
+            })
+        );
+    }
+
+    handleRowSelection(event) {
+        this.selectedRows = event.detail.dispatchedRows;
+    }
+
+    /**
+     * @description Restores the scroll position to the bottom of the page
+     *  The restoreScrollPosition is used to restore the scroll position after the data is loaded,
+     * this is used as a workaround to avoid the page from jumping to the top of the page
+     * when the data is loaded, which is caused by overflow anchoring issue.
+     */
+    restoreScrollPosition() {
+        setTimeout(() => {
+            window.scrollTo({
+                top: document.documentElement.scrollHeight,
+            });
+        }, 0);
+    }
+
+    /**
+     * @description Handles loading more data when the user clicks on the load more button
+     */
+    async handleLoadMore() {
+        if (!this.isLoadMoreDisabled && !this.isAppending) {
+            this.isAppending = true;
+            this.error = null;
+            try {
+                this.pageNumber++;
+                this.restoreScrollPosition();
+                await this.loadData();
+                this.restoreScrollPosition();
+            } catch (err) {
+                this.error = err;
+            } finally {
+                this.isAppending = false;
+            }
+        }
+    }
+}
