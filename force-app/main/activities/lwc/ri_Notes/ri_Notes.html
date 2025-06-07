@@ -6,8 +6,6 @@
   @last modified by  : Arijeet
 -->
 <template>
-    <c-loading-status is-loading={loading} message={loadingMessage}></c-loading-status>
-
     <div class="table-border">
         <template if:true={isNotesLoaded}>
             <!-- Notes Timeline Grouped -->
@@ -52,8 +50,8 @@
                                 <span>{note.displayText}</span>
                                 <br />
                                 <span>
-                                    {note.priority} • {note.createdDateFormatted} •
-                                    <i>{note.CreatedByName}</i>
+                                    {note.priority} • {note.createdDateFormatted} • 
+                                    <i> {note.CreatedByName}</i>
                                 </span>
                             </div>
                         </div>
@@ -86,58 +84,76 @@
 
     <!-- Add Note Form -->
     <template if:true={showAddForm}>
+
         <div
             class="slds-box slds-theme_default slds-m-top_medium"
             style="max-width: 100%; overflow-wrap: break-word"
         >
+        <c-loading-status is-loading={loading} message={loadingMessage}></c-loading-status>
+
             <h3 class="slds-text-heading_small slds-m-bottom_medium">Add Note</h3>
 
-            <lightning-input
-                label="Title"
-                value={newNoteTitle}
-                onchange={handleTitleChange}
-                required
-            ></lightning-input>
+            <!-- Note Form -->
+            <div class="slds-form">
+                <lightning-input
+                    label="Title"
+                    value={newNoteTitle}
+                    onchange={handleTitleChange}
+                    message-when-value-missing={titleError}
+                ></lightning-input>
+                <div class="slds-form-element__help slds-text-color_error" if:true={titleError}>
+                    {titleError}
+                </div>
 
-            <lightning-combobox
-                label="Priority"
-                options={priorityOptions}
-                value={newNotePriority}
-                onchange={handlePriorityChange}
-                required
-            ></lightning-combobox>
-            <br />
-            <lightning-input-rich-text
-                id="noteContent"
-                label="Content"
-                value={newNoteContent}
-                onchange={handleContentChange}
-                required
-                formats={formats}
-                style="min-height: 200px; max-height: 500px; overflow-y: auto"
-            ></lightning-input-rich-text>
-            <c-ri_document-uploader
-                record-id={recordId}
-                document-type="NOTE"
-                comments={newNoteContent}
-                custom-document-type-name=""
-                show-upload-button={showUploadButton}
-                show-document-type={showDocumentType}
-                is-multiple={isMultiple}
-                ref="documentUploader"
-            ></c-ri_document-uploader>
+                <lightning-combobox
+                    label="Priority"
+                    options={priorityOptions}
+                    value={newNotePriority}
+                    onchange={handlePriorityChange}
+                    message-when-value-missing={priorityError}
+                ></lightning-combobox>
+                <div class="slds-form-element__help slds-text-color_error" if:true={priorityError}>
+                    {priorityError}
+                </div>
+                <br/>
+                <p>Content</p>
+                <lightning-input-rich-text
+                    id="noteContent"
+                    label="Content"
+                    value={newNoteContent}
+                    onchange={handleContentChange}
+                    required
+                    formats={formats}
+                    style="min-height: 200px; max-height: 500px; overflow-y: auto"
+                ></lightning-input-rich-text>
+                <div class="slds-form-element__help slds-text-color_error" if:true={contentError}>
+                    {contentError}
+                </div>
 
-            <div class="slds-grid slds-grid_align-end slds-m-top_small">
-                <lightning-button
-                    label="Cancel"
-                    class="slds-m-right_x-small"
-                    onclick={toggleAddForm}
-                ></lightning-button>
-                <lightning-button
-                    label="Save"
-                    variant="brand"
-                    onclick={saveNote}
-                ></lightning-button>
+                <c-ri_document-uploader
+                    record-id={recordId}
+                    document-type="NOTE"
+                    comments={newNoteContent}
+                    custom-document-type-name=""
+                    show-upload-button={showUploadButton}
+                    show-document-type={showDocumentType}
+                    is-multiple={isMultiple}
+                    is-upload-required={isUploadRequired}
+                    ref="documentUploader"
+                ></c-ri_document-uploader>
+
+                <div class="slds-grid slds-grid_align-end slds-m-top_small">
+                    <lightning-button
+                        label="Cancel"
+                        class="slds-m-right_x-small"
+                        onclick={toggleAddForm}
+                    ></lightning-button>
+                    <lightning-button
+                        label="Save"
+                        variant="brand"
+                        onclick={saveNote}
+                    ></lightning-button>
+                </div>
             </div>
         </div>
     </template>
