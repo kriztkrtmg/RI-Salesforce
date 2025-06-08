@@ -33,6 +33,37 @@ import MORE_DETAIL_FIELD from '@salesforce/schema/VRNA__Policy__c.Please_Provide
 import OFFERED_300K_PERSONAL_LIABILITY_LIMIT_FIELD from '@salesforce/schema/VRNA__Policy__c.Offered_300K_Personal_Liability_Limit__c';
 import INSURED_PREFER_100K_OR_CARRIER_LIMIT_FIELD from '@salesforce/schema/VRNA__Policy__c.Insured_Prefer_100K_or_Carrier_Limit__c';
 import OFFERED_AUTO_PAY_DECLINED_BY_INSURED_FIELD from '@salesforce/schema/VRNA__Policy__c.Offered_Auto_Pay_Declined_by_Insured__c';
+import SIGNED_APPLICATION_PROVIDED_FIELD from '@salesforce/schema/VRNA__Policy__c.Signed_Application_provided__c';
+import PROOF_OF_PRIOR_FIELD from '@salesforce/schema/VRNA__Policy__c.Proof_of_Prior__c';
+import ANY_EXCLUDED_DRIVERS_FIELD from '@salesforce/schema/VRNA__Policy__c.Any_excluded_drivers__c';
+import UM_LIMITS_LESS_THAN_BI_FIELD from '@salesforce/schema/VRNA__Policy__c.UM_UIM_is_rejected_lower_limit_than_BI__c';
+import PIP_REJECTED_FIELD from '@salesforce/schema/VRNA__Policy__c.PIP_Rejected__c';
+import DEFENSIVE_DRIVING_DISCOUNT_APPLIED_FIELD from '@salesforce/schema/VRNA__Policy__c.Defensive_Driving_Discount_Applied__c';
+import GOOD_STUDENT_DISCOUNT_APPLIED_FIELD from '@salesforce/schema/VRNA__Policy__c.Good_Student_Discount_Applied__c';
+import PROOF_OF_HOMEOWNERSHIP_DISCOUNT_APPLIED_FIELD from '@salesforce/schema/VRNA__Policy__c.Proof_of_Homeownership_Discount_Applied__c';
+import ADDRESS_DISCREPANCIES_FIELD from '@salesforce/schema/VRNA__Policy__c.Address_Discrepancies__c';
+import CENTRAL_ALARM_DISCOUNT_APPLIED_FIELD from '@salesforce/schema/VRNA__Policy__c.Central_Alarm_Discount_Applied__c';
+import WIND_MITIGATION_DISCOUNT_APPLIED_FIELD from '@salesforce/schema/VRNA__Policy__c.Wind_Mitigation_discount__c';
+import FOUR_POINT_INSPECTION_FIELD from '@salesforce/schema/VRNA__Policy__c.Have_4_point_inspections_done__c';
+import FLOOD_POLICY_REJECTION_ACCEPTANCE_FORM_FIELD from '@salesforce/schema/VRNA__Policy__c.Flood_Policy_Rejection_Acceptance_Form__c';
+import PROOF_OF_PRIOR_OR_NEW_PURCHASE_FIELD from '@salesforce/schema/VRNA__Policy__c.Proof_of_Prior_New_Purchase_Provided__c';
+import NFIP_POLICY_SUBMITTED_FIELD from '@salesforce/schema/VRNA__Policy__c.NFIP_Policy_Submitted__c';
+import CARRIER_REQUESTED_PHOTOS_FIELD from '@salesforce/schema/VRNA__Policy__c.Carrier_Requested_Photos__c';
+import DIFFERENT_CARRIERS_FOR_UNDERLYING_POLICIES_FIELD from '@salesforce/schema/VRNA__Policy__c.Different_carriers_for_base_policies__c';
+import BENEFICIARY_FORMS_SUBMITTED_FIELD from '@salesforce/schema/VRNA__Policy__c.Beneficiary_Forms_Submitted__c';
+import BENEFICIARY_AND_TAX_FORMS_SUBMITTED_FIELD from '@salesforce/schema/VRNA__Policy__c.Beneficiary_and_Tax_Forms_Submitted__c';
+import LOSS_RUNS_PROVIDED_WITH_THE_QUOTE_FIELD from '@salesforce/schema/VRNA__Policy__c.Loss_Runs_Provided_with_the_Quote__c';
+import TERRORISM_FORM_SIGNED_IF_REJECTED_FIELD from '@salesforce/schema/VRNA__Policy__c.Terrorism_Form_Signed_if_Rejected__c';
+import QUOTE_PROPOSAL_SIGNED_FIELD from '@salesforce/schema/VRNA__Policy__c.Quote_Proposal_Signed__c';
+import SUPPLEMENTAL_APPLICATIONS_SUBMITTED_FIELD from '@salesforce/schema/VRNA__Policy__c.Supplemental_Applications_Submitted__c';
+import DILIGENT_EFFORT_FORMS_SUBMITTED_FIELD from '@salesforce/schema/VRNA__Policy__c.Diligent_Effort_Forms_Submitted__c';
+import UM_UIM_IS_REJECTED_FIELD from '@salesforce/schema/VRNA__Policy__c.UM_UIM_is_Rejected__c';
+import TERRORISM_FORM_SUBMITTED_FIELD from '@salesforce/schema/VRNA__Policy__c.Terrorism_Form_Submitted__c';
+import POLICY_BINDER_SUBMITTED_FIELD from '@salesforce/schema/VRNA__Policy__c.Policy_Binder_Submitted__c';
+import MVR_PROVIDED_WITH_QUOTE_FIELD from '@salesforce/schema/VRNA__Policy__c.MVRs_Provided_with_Quote_if_Applicable__c';
+import IFTA_REPORTS_PROVIDED_WITH_QUOTE_FIELD from '@salesforce/schema/VRNA__Policy__c.IFTA_reports_provided_with_the_quote__c';
+import FEIN_MC_DOT_NUMBERS_PROVIDED_FIELD from '@salesforce/schema/VRNA__Policy__c.FEIN_MC_DOT_numbers_provided__c';
+import QUOTE_PROPOSAL_SUBMITTED_FIELD from '@salesforce/schema/VRNA__Policy__c.Quote_Proposal_Submitted__c';
 
 export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
     LightningElement
@@ -699,7 +730,8 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
     async handleComplianceSave(event) {
         try {
             const allData = event.detail;
-            // 1. Build the fields object
+            
+            // Create fields object with standard policy fields
             const fields = {
                 [STATUS_FIELD.fieldApiName]: allData.status,
                 [EFFECTIVE_DATE_FIELD.fieldApiName]: allData.effectiveDate,
@@ -726,18 +758,60 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
                 [PAY_MODE_FIELD.fieldApiName]: allData.payMode,
                 [POLICY_TERM_FIELD.fieldApiName]: allData.policyTerm,
                 [INITIAL_PREMIUM_AMOUNT_FIELD.fieldApiName]: allData.initialPremiumAmount,
-                [BILLED_VIA_BROKER_FIELD.fieldApiName]: allData.billedViaBroker,
-                Id: this.policyId,
-                // ...add all other fields you want to update
+                Id: this.policyId
             };
+
+            // Map compliance fields from child component to Salesforce fields
+            if (allData.compliance) {
+                const complianceFieldMap = {
+                    'signedApplication': SIGNED_APPLICATION_PROVIDED_FIELD.fieldApiName,
+                    'proofOfPrior': PROOF_OF_PRIOR_FIELD.fieldApiName,
+                    'excludedDrivers': ANY_EXCLUDED_DRIVERS_FIELD.fieldApiName,
+                    'umUimRejection': UM_LIMITS_LESS_THAN_BI_FIELD.fieldApiName,
+                    'defensiveDriving': DEFENSIVE_DRIVING_DISCOUNT_APPLIED_FIELD.fieldApiName,
+                    'goodStudent': GOOD_STUDENT_DISCOUNT_APPLIED_FIELD.fieldApiName,
+                    'homeownershipProof': PROOF_OF_HOMEOWNERSHIP_DISCOUNT_APPLIED_FIELD.fieldApiName,
+                    'pipRejection': PIP_REJECTED_FIELD.fieldApiName,
+                    'addressDiscrepancy': ADDRESS_DISCREPANCIES_FIELD.fieldApiName,
+                    'centralAlarm': CENTRAL_ALARM_DISCOUNT_APPLIED_FIELD.fieldApiName,
+                    'windMitigation': WIND_MITIGATION_DISCOUNT_APPLIED_FIELD.fieldApiName,
+                    'fourPointInspection': FOUR_POINT_INSPECTION_FIELD.fieldApiName,
+                    'floodWaiverForm': FLOOD_POLICY_REJECTION_ACCEPTANCE_FORM_FIELD.fieldApiName,
+                    'proofOfPriorOrPurchase': PROOF_OF_PRIOR_OR_NEW_PURCHASE_FIELD.fieldApiName,
+                    'nfipPolicy': NFIP_POLICY_SUBMITTED_FIELD.fieldApiName,
+                    'carrierPhotos': CARRIER_REQUESTED_PHOTOS_FIELD.fieldApiName,
+                    'differentCarriers': DIFFERENT_CARRIERS_FOR_UNDERLYING_POLICIES_FIELD.fieldApiName,
+                    'beneficiaryForms': BENEFICIARY_FORMS_SUBMITTED_FIELD.fieldApiName,
+                    'beneficiaryAndTaxForms': BENEFICIARY_AND_TAX_FORMS_SUBMITTED_FIELD.fieldApiName,
+                    'lossRuns': LOSS_RUNS_PROVIDED_WITH_THE_QUOTE_FIELD.fieldApiName,
+                    'terrorismForm': TERRORISM_FORM_SIGNED_IF_REJECTED_FIELD.fieldApiName,
+                    'quoteProposal': QUOTE_PROPOSAL_SIGNED_FIELD.fieldApiName,
+                    'supplementalApplications': SUPPLEMENTAL_APPLICATIONS_SUBMITTED_FIELD.fieldApiName,
+                    'diligentEffortForms': DILIGENT_EFFORT_FORMS_SUBMITTED_FIELD.fieldApiName,
+                    'umUimRejected': UM_UIM_IS_REJECTED_FIELD.fieldApiName,
+                    'terrorismFormSubmitted': TERRORISM_FORM_SUBMITTED_FIELD.fieldApiName,
+                    'policyBinder': POLICY_BINDER_SUBMITTED_FIELD.fieldApiName,
+                    'mvrs': MVR_PROVIDED_WITH_QUOTE_FIELD.fieldApiName,
+                    'iftaReports': IFTA_REPORTS_PROVIDED_WITH_QUOTE_FIELD.fieldApiName,
+                    'identificationNumbers': FEIN_MC_DOT_NUMBERS_PROVIDED_FIELD.fieldApiName,
+                    'quoteProposalSubmitted': QUOTE_PROPOSAL_SUBMITTED_FIELD.fieldApiName
+                };
+
+                // Map each compliance field to its corresponding Salesforce field
+                Object.entries(allData.compliance).forEach(([key, value]) => {
+                    if (complianceFieldMap[key] && value !== undefined) {
+                        fields[complianceFieldMap[key]] = value;
+                    }
+                });
+            }
 
             // Log the fields object for debugging
             console.log('Fields sent to updateRecord:', fields);
 
-            // 2. Update policy
+            // Update policy
             await updateRecord({ fields });
 
-            // 3. Create task if needed
+            // Create task if needed
             const shouldCreateTask =
                 this.fileData ||
                 (this.proposalComments && this.proposalComments.trim() !== '');
@@ -811,54 +885,6 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
         } catch (error) {
             console.error('Error in handleFileUpload:', error);
             this.showToast('Error', 'Failed to prepare file upload: ' + (error.body?.message || error.message), 'error');
-        }
-    }
-
-    async fileUpload(file, uploadFileRequestMeta) {
-        if (!file || !uploadFileRequestMeta) {
-            console.error('File or meta data is missing:', { 
-                hasFile: !!file, 
-                hasMeta: !!uploadFileRequestMeta,
-                metaData: uploadFileRequestMeta 
-            });
-            this.showToast('Error', 'File or meta data is missing', 'error');
-            return;
-        }
-
-        this.isLoading = true;
-
-        try {
-            const [token, url] = await Promise.all([
-                getSynergyToken(),
-                getUploadUrl()
-            ]);
-
-            const myHeaders = new Headers();
-            myHeaders.append('Authorization', 'Bearer ' + token);
-            const formData = new FormData();
-            formData.append('file', file);
-            formData.append('uploadFileRequestMeta', uploadFileRequestMeta);
-
-            const response = await fetch(url, {
-                method: 'POST',
-                headers: myHeaders,
-                body: formData,
-                redirect: 'follow'
-            });
-
-            if (!response.ok) {
-                throw new Error(`Upload Failed HTTP status: ${response.status}`);
-            }
-
-            const result = await response.json();
-            
-            if (!result || !Object.values(result).includes('Successfully linked file')) {
-                throw new Error(`Upload Failed due to error result: ${JSON.stringify(result)}`);
-            }
-            this.showComplianceModal = false;
-        } catch (error) {
-            console.error('Error handling compliance save:', error, error.body);
-            this.showToast('Error', 'Failed to save compliance data', 'error');
         }
     }
 

@@ -12,6 +12,7 @@ import INSURED_PREFER_100K_OR_CARRIER_LIMIT_FIELD from '@salesforce/schema/VRNA_
 import OFFERED_AUTO_PAY_DECLINED_BY_INSURED_FIELD from '@salesforce/schema/VRNA__Policy__c.Offered_Auto_Pay_Declined_by_Insured__c';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 
+//TODO add documet type from VDocs
 const QUESTION_SETS = {
     'Personal Auto Insurance': [
       { question: 'Signed Application provided?', field: 'signedApplication', documentType: 'APP' },
@@ -94,11 +95,11 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
     @api dateBound;
     @api policyNumber;
     @api proposedDate;
-    @api policyId = 'a0WOy000006FmiPMAS';
-    @api policyType = 'Personal Auto';
-    @api department = 'Personal';
+    @api policyId;
+    @api policyType;
+    @api department;
     @api policyRecordTypeId;
-    @api recordId = 'a0WOy000006FmiPMAS';
+    @api recordId;
     @api questions = [];
 
     @track questionAnswers = {};
