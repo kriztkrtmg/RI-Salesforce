@@ -712,10 +712,10 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
         console.log('newStatus', newStatus);
 
         const compliance = {};
-        const policyQuestionSet = QUESTION_SETS[POLICY_TYPE_TO_QUESTION_SET[this.policyType]] || [];
+        let policyQuestionSet = QUESTION_SETS[POLICY_TYPE_TO_QUESTION_SET[this.policyType]] || [];
         console.log('policyQuestionSet', JSON.stringify(policyQuestionSet));
-        if(policyQuestionSet.length < 0){
-            policyQuestionSet = QUESTION_SETS[this.department] || [];
+        if(policyQuestionSet.length === 0){
+            policyQuestionSet = QUESTION_SETS[DEPARTMENT_TO_QUESTION_SET[this.department]] || [];
         }
         policyQuestionSet.forEach(({ question, field }) => {
         const answer = this.questionAnswers[question];

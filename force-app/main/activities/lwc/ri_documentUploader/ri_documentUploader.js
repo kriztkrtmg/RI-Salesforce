@@ -1,6 +1,5 @@
 import { LightningElement, api, track, wire } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
-import { refreshApex } from '@salesforce/apex';
 
 // Apex imports
 import getSynergyToken from '@salesforce/apex/RI_DocumentUploadController.getSynergyToken';

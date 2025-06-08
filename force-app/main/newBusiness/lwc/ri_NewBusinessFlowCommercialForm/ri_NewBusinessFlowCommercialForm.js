@@ -47,7 +47,6 @@ export default class Ri_NewBusinessFlow_Commercial_Form extends LightningElement
     @track coverageCity;
     @track coverageZip;
     @track coverageAddress;
-    @track coverageState;
 	@track department = "Commercial";
 
 	customerFilterCriteria = {
