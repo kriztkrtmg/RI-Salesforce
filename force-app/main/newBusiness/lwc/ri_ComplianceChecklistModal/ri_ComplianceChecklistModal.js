@@ -14,60 +14,61 @@ import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 
 const QUESTION_SETS = {
     'Personal Auto Insurance': [
-        'Signed Application provided?',
-        'Proof of Prior?',
-        'Any excluded drivers?',
-        'UM limits less than Bodily Injury or UM/UIM is rejected?',
-        'Defensive Driving Discount applied?',
-        'Good Student Discount applied?',
-        'Proof of Homeownership Discount applied?',
-        'PIP rejected?',
-        'Address discrepancies?',
+      { question: 'Signed Application provided?', field: 'signedApplication', documentType: 'APP' },
+      { question: 'Proof of Prior?', field: 'proofOfPrior', documentType: 'Proof' },
+      { question: 'Any excluded drivers?', field: 'excludedDrivers', documentType: 'Disclosure' },
+      { question: 'UM limits less than Bodily Injury or UM/UIM is rejected?', field: 'umUimRejection', documentType: 'Coverage Form' },
+      { question: 'Defensive Driving Discount applied?', field: 'defensiveDriving', documentType: 'Discount Form' },
+      { question: 'Good Student Discount applied?', field: 'goodStudent', documentType: 'Discount Form' },
+      { question: 'Proof of Homeownership Discount applied?', field: 'homeownershipProof', documentType: 'Proof' },
+      { question: 'PIP rejected?', field: 'pipRejection', documentType: 'Coverage Form' },
+      { question: 'Address discrepancies?', field: 'addressDiscrepancy', documentType: 'Validation Document' },
     ],
     'Homeowners/Dwelling Fire/Condominium Insurance': [
-        'Signed Application provided?',
-        'Central Alarm discount applied?',
-        'Wind Mitigation discount applied?',
-        'Have 4-point inspections done?',
-        'Waiver Form Submitted? Flood policy rejection/acceptance form.',
-        'Proof of Prior/New Purchase provided?',
+      { question: 'Signed Application provided?', field: 'signedApplication', documentType: 'Application' },
+      { question: 'Central Alarm discount applied?', field: 'centralAlarm', documentType: 'Discount Form' },
+      { question: 'Wind Mitigation discount applied?', field: 'windMitigation', documentType: 'Inspection Report' },
+      { question: 'Have 4-point inspections done?', field: 'fourPointInspection', documentType: 'Inspection Report' },
+      { question: 'Waiver Form Submitted? Flood policy rejection/acceptance form.', field: 'floodWaiverForm', documentType: 'Waiver' },
+      { question: 'Proof of Prior/New Purchase provided?', field: 'proofOfPriorOrPurchase', documentType: 'Proof' },
     ],
     'Flood Insurance': [
-        'Signed Application provided?',
-        'NFIP policy submitted?',
-        'Carrier requested photos?',
+      { question: 'Signed Application provided?', field: 'signedApplication', documentType: 'Application' },
+      { question: 'NFIP policy submitted?', field: 'nfipPolicy', documentType: 'Policy Document' },
+      { question: 'Carrier requested photos?', field: 'carrierPhotos', documentType: 'Photographs' },
     ],
     'Personal Umbrella Insurance': [
-        'Signed Application provided?',
-        'Different carriers for underlying policies?',
+      { question: 'Signed Application provided?', field: 'signedApplication', documentType: 'Application' },
+      { question: 'Different carriers for underlying policies?', field: 'differentCarriers', documentType: 'Policy Details' },
     ],
     'Term Life Insurance': [
-        'Signed Application provided?',
-        'Beneficiary forms submitted?',
+      { question: 'Signed Application provided?', field: 'signedApplication', documentType: 'Application' },
+      { question: 'Beneficiary forms submitted?', field: 'beneficiaryForms', documentType: 'Beneficiary Form' },
     ],
     'Whole/Universal Life Insurance': [
-        'Signed Application provided?',
-        'Beneficiary and tax forms submitted?',
+      { question: 'Signed Application provided?', field: 'signedApplication', documentType: 'Application' },
+      { question: 'Beneficiary and tax forms submitted?', field: 'beneficiaryAndTaxForms', documentType: 'Form Set' },
     ],
     'All Commercial Line (CL) Policies': [
-        'Loss Runs provided with the quote?',
-        'Terrorism Form signed if rejected?',
-        'Quote Proposal signed?',
-        'Supplemental Applications submitted?',
-        'Diligent effort forms submitted?',
+      { question: 'Loss Runs provided with the quote?', field: 'lossRuns', documentType: 'Loss History' },
+      { question: 'Terrorism Form signed if rejected?', field: 'terrorismForm', documentType: 'Coverage Form' },
+      { question: 'Quote Proposal signed?', field: 'quoteProposal', documentType: 'Proposal' },
+      { question: 'Supplemental Applications submitted?', field: 'supplementalApplications', documentType: 'Application' },
+      { question: 'Diligent effort forms submitted?', field: 'diligentEffortForms', documentType: 'Regulatory Form' },
     ],
     'Trucking Insurance': [
-        'Quote Proposal submitted?',
-        'Policy Binder submitted?',
-        'MVRs provided with Quote if applicable?',
-        'UM/UIM is rejected?',
-        'Terrorism Form submitted?',
-        'Loss Runs provided with the quote?',
-        'IFTA reports provided with the quote?',
-        'FEIN/MC/DOT numbers provided?',
-        'Diligent effort forms submitted?',
+      { question: 'Quote Proposal submitted?', field: 'quoteProposal', documentType: 'Proposal' },
+      { question: 'Policy Binder submitted?', field: 'policyBinder', documentType: 'Binder' },
+      { question: 'MVRs provided with Quote if applicable?', field: 'mvrs', documentType: 'Motor Vehicle Report' },
+      { question: 'UM/UIM is rejected?', field: 'umUimRejection', documentType: 'Coverage Form' },
+      { question: 'Terrorism Form submitted?', field: 'terrorismForm', documentType: 'Coverage Form' },
+      { question: 'Loss Runs provided with the quote?', field: 'lossRuns', documentType: 'Loss History' },
+      { question: 'IFTA reports provided with the quote?', field: 'iftaReports', documentType: 'Tax Report' },
+      { question: 'FEIN/MC/DOT numbers provided?', field: 'identificationNumbers', documentType: 'Regulatory Info' },
+      { question: 'Diligent effort forms submitted?', field: 'diligentEffortForms', documentType: 'Regulatory Form' },
     ],
-};
+  };
+  
 
 // Mapping from policyType to the appropriate question set key
 const POLICY_TYPE_TO_QUESTION_SET = {
@@ -93,13 +94,14 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
     @api dateBound;
     @api policyNumber;
     @api proposedDate;
-    @api policyId;
-    @api policyType;
-    @api department;
+    @api policyId = 'a0WOy000006FmiPMAS';
+    @api policyType = 'Personal Auto';
+    @api department = 'Personal';
     @api policyRecordTypeId;
+    @api recordId = 'a0WOy000006FmiPMAS';
+    @api questions = [];
 
     @track questionAnswers = {};
-    @track questions = [];
     @track isLoading = false;
     @track fileData = {};
     @track fileName = {};
@@ -107,6 +109,11 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
     @track isFileUploadedDisabled = true;
     @track hasUploadedDocuments = {};
     @track showUploadSection = {};
+    @track isUploadRequired = false;
+    @track showUploadButton = true;
+    @track showDocumentType = false;
+    @track isMultiple = false;
+    @track comments = '';
 
     // Billing fields
     @track billingType = '';
@@ -138,6 +145,7 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
     @track offeredAutoPayDeclinedByInsuredOptions = [];
     @track offeredAutoPayDeclinedByInsured = '';
     @track compliance = {};
+
 
     // Add new getter methods for conditional visibility
     get showOfferedAutoPay() {
@@ -190,13 +198,13 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
             console.log('department', this.department);
             console.log('setDepartmentKey', setDepartmentKey);
             if (setPolicyTypeKey && QUESTION_SETS[setPolicyTypeKey]) {
-                this.questions = QUESTION_SETS[setPolicyTypeKey];
+                this.questions = QUESTION_SETS[setPolicyTypeKey].map(item => item.question);
                 // Initialize questionAnswers with empty values
                 this.questions.forEach((question) => {
                     this.questionAnswers[question] = '';
                 });
             } else if (setDepartmentKey && QUESTION_SETS[setDepartmentKey]) {
-                this.questions = QUESTION_SETS[setDepartmentKey];
+                this.questions = QUESTION_SETS[setPolicyTypeKey].map(item => item.question);
                 // Initialize questionAnswers with empty values
                 this.questions.forEach((question) => {
                     this.questionAnswers[question] = '';
@@ -343,11 +351,20 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
                 ...this.showUploadSection,
                 [name]: true,
             };
+            // Set document type based on the question
+            const setPolicyTypeKey = POLICY_TYPE_TO_QUESTION_SET[this.policyType];
+            const setDepartmentKey = DEPARTMENT_TO_QUESTION_SET[this.department];
+
+            const documentType = QUESTION_SETS[setPolicyTypeKey].find(item => item.question === name)?.documentType || QUESTION_SETS[setDepartmentKey].find(item => item.question === name)?.documentType || 'OTH';
+
+            this.documentType = documentType;
+            this.isUploadRequired = true;
         } else {
             this.showUploadSection = {
                 ...this.showUploadSection,
                 [name]: false,
             };
+            this.isUploadRequired = false;
         }
     }
 
@@ -682,11 +699,29 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
     }
 
     handleSave() {
+        console.log('handleSave');
         if (!this.validateFields()) {
+            this.showToast('Error', 'Please fill in all required fields', 'error');
             return;
         }
+        console.log('this.questionAnswers', JSON.stringify(this.questionAnswers));
         const validationResult = this.validateAnswers();
+        console.log('validationResult', validationResult);
         const newStatus = this.determinePolicyStatus(validationResult);
+        console.log('newStatus', newStatus);
+
+        const compliance = {};
+        const policyQuestionSet = QUESTION_SETS[POLICY_TYPE_TO_QUESTION_SET[this.policyType]] || [];
+        console.log('policyQuestionSet', JSON.stringify(policyQuestionSet));
+        if(policyQuestionSet.length < 0){
+            policyQuestionSet = QUESTION_SETS[this.department] || [];
+        }
+        policyQuestionSet.forEach(({ question, field }) => {
+        const answer = this.questionAnswers[question];
+            if (answer !== undefined) {
+            compliance[field] = answer;
+        }
+        });
         // Combine all data from both modals
         const allData = {
             effectiveDate: this.effectiveDate,
@@ -720,9 +755,10 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
             detailedOperationsDescription: this.detailedOperationsDescription,
             offeredAutoPayDeclinedByInsured:
                 this.offeredAutoPayDeclinedByInsured,
-            compliance: this.questionAnswers,
-            status: newStatus,
+            compliance: compliance,
+            status: newStatus
         };
+        console.log('allData', JSON.stringify(allData));
         this.dispatchEvent(new CustomEvent('save', { detail: allData }));
     }
 
@@ -740,5 +776,28 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
             variant: variant,
         });
         this.dispatchEvent(evt);
+    }
+
+    handleUploadSuccess(event) {
+        const { documentType, fileName } = event.detail;
+        // Find the question that matches this document type
+        const setPolicyTypeKey = POLICY_TYPE_TO_QUESTION_SET[this.policyType];
+        const setDepartmentKey = DEPARTMENT_TO_QUESTION_SET[this.department];
+
+        const question = QUESTION_SETS[setPolicyTypeKey].find(item => item.documentType === documentType)?.question || QUESTION_SETS[setDepartmentKey].find(item => item.documentType === documentType)?.question;
+        if (question) {
+            // Update the answer to Yes
+            this.questionAnswers = {
+                ...this.questionAnswers,
+                [question]: 'Yes'
+            };
+            // Hide the upload section
+            this.showUploadSection = {
+                ...this.showUploadSection,
+                [question]: false
+            };
+            // Show success message
+            this.showToast('Success', `${fileName} uploaded successfully`, 'success');
+        }
     }
 }

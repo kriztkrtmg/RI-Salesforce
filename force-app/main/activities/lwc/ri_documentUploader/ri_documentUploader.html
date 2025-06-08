@@ -41,6 +41,7 @@
                                     title="Remove"
                                     onclick={handleRemoveFile}
                                     data-name={file.name}
+                                    disabled={isUploading}
                                     class="slds-m-left_x-small"
                                 ></lightning-button-icon>
                             </div>
@@ -75,16 +76,6 @@
                                     <p class="slds-text-body_small slds-text-color_weak">
                                         Type: {doc.documentType} | Uploaded: {doc.uploadDate}
                                     </p>
-                                </div>
-                                <div class="slds-col slds-col_bump-left">
-                                    <lightning-button-icon
-                                        icon-name="utility:delete"
-                                        alternative-text="Delete"
-                                        title="Delete"
-                                        onclick={handleDeleteDocument}
-                                        data-id={doc.docId}
-                                        class="slds-m-left_x-small"
-                                    ></lightning-button-icon>
                                 </div>
                             </div>
                         </li>

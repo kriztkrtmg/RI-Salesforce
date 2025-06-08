@@ -317,20 +317,24 @@
                             <!-- File Upload Section -->
                             <template if:true={item.showUpload}>
                                 <div class="slds-m-top_small slds-p-left_medium">
-                                    <lightning-input
-                                        type="file"
-                                        label="Upload Required Document"
-                                        accept={item.fileAccept}
-                                        multiple
-                                        onchange={handleFileChange}
-                                        data-id={item.question}
-                                    ></lightning-input>
+                                    <c-ri_document-uploader
+                                        record-id={recordId}
+                                        document-type={documentType}
+                                        comments={comments}
+                                        custom-document-type-name=""
+                                        show-upload-button={showUploadButton}
+                                        show-document-type={showDocumentType}
+                                        is-multiple={isMultiple}
+                                        is-upload-required={isUploadRequired}
+                                        onuploadsuccess={handleUploadSuccess}
+                                        ref="documentUploader">
+                                    </c-ri_document-uploader>
                                     <template if:true={item.fileName}>
                                         <div class="slds-m-top_x-small slds-p-left_small">
-                                            <p class="slds-text-color_success">
-                                                <lightning-icon icon-name="utility:check" size="xx-small" class="slds-m-right_x-small"></lightning-icon>
+                                            <span class="slds-text-color_success">
+                                                <lightning-icon icon-name="utility:success" size="x-small"></lightning-icon>
                                                 {item.fileName}
-                                            </p>
+                                            </span>
                                         </div>
                                     </template>
                                 </div>
