@@ -148,6 +148,10 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
     @api
     stopLoading() {
         this.isLoading = false;
+    }
+
+    @api
+    closeModal() {
         this.handleCancel();
     }
 
@@ -231,6 +235,8 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
         if (this.policyType) {
             const setPolicyTypeKey = POLICY_TYPE_TO_QUESTION_SET[this.policyType];
             const setDepartmentKey = DEPARTMENT_TO_QUESTION_SET[this.department];
+
+            console.log('department', this.department);
 
             if (setPolicyTypeKey && QUESTION_SETS[setPolicyTypeKey]) {
                 this.questions = QUESTION_SETS[setPolicyTypeKey].map(item => item.question);

@@ -835,7 +835,7 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
                         );
                     }
                 }
-
+                this.template.querySelector('c-ri-_-compliance-checklist-modal')?.closeModal();
                 this.isProposalModal = false;
                 this.resetProposalFields();
                 this.handleGoToPolicyPage();
@@ -870,6 +870,7 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
                 'error'
             );
         } finally {
+            this.template.querySelector('c-ri-_-compliance-checklist-modal')?.stopLoading();
             this.isProposalModalLoading = false;
         }
     }
