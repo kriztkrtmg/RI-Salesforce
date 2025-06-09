@@ -9,8 +9,7 @@
         {
             "files": "*.{auradoc,cmp,component,design,email,page}",
             "options": {
-                "bracketSameLine": false,
-                "htmlWhitespaceSensitivity": "ignore",
+                "bracketSameLine": true,
                 "parser": "html",
                 "printWidth": 120
             }
@@ -47,7 +46,6 @@
         {
             "files": "*.html",
             "options": {
-                "htmlWhitespaceSensitivity": "ignore",
                 "parser": "html",
                 "printWidth": 100
             }
@@ -55,7 +53,7 @@
         {
             "files": "*.js",
             "options": {
-                "parser": "babel",
+                "parser": "lwc",
                 "singleQuote": true,
                 "trailingComma": "es5"
             }
@@ -78,10 +76,8 @@
         {
             "files": "*.xml",
             "options": {
-                "htmlWhitespaceSensitivity": "ignore",
                 "parser": "xml",
-                "printWidth": 120,
-                "xmlWhitespaceSensitivity": "ignore"
+                "printWidth": 120
             }
         },
         {
