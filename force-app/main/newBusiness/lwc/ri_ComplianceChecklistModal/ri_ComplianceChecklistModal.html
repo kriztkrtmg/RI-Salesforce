@@ -302,48 +302,50 @@
                 </div>
                 <div class="section-gap"></div>
 
+                <template if:true={showComplianceQuestions}>
                 <!-- Compliance Questions Section -->
-                <h3 class="section-title">Compliance Details:</h3>
-                <div class="slds-grid slds-wrap">
-                    <template for:each={questionAnswersList} for:item="item">
-                        <div key={item.question} class="slds-col slds-size_1-of-1 slds-p-bottom_medium">
-                            <lightning-combobox
-                                name={item.question}
-                                label={item.question}
-                                value={item.value}
-                                options={yesNoOptions}
-                                onchange={handleAnswerChange}
-                                required
-                            ></lightning-combobox>
-                            
-                            <!-- File Upload Section -->
-                            <template if:true={item.showUpload}>
-                                <div class="slds-m-top_small slds-p-left_medium">
-                                    <c-ri_document-uploader
-                                        record-id={policyId}
-                                        document-type={documentType}
-                                        comments={comments}
-                                        custom-document-type-name=""
-                                        show-upload-button={showUploadButton}
-                                        show-document-type={showDocumentType}
-                                        is-multiple={isMultiple}
-                                        is-upload-required={isUploadRequired}
-                                        onuploadsuccess={handleUploadSuccess}
-                                        ref="documentUploader">
-                                    </c-ri_document-uploader>
-                                    <template if:true={item.fileName}>
-                                        <div class="slds-m-top_x-small slds-p-left_small">
-                                            <span class="slds-text-color_success">
-                                                <lightning-icon icon-name="utility:success" size="x-small"></lightning-icon>
-                                                {item.fileName}
-                                            </span>
-                                        </div>
-                                    </template>
-                                </div>
-                            </template>
-                        </div>
-                    </template>
-                </div>
+                    <h3 class="section-title">Compliance Details:</h3>
+                    <div class="slds-grid slds-wrap">
+                        <template for:each={questionAnswersList} for:item="item">
+                            <div key={item.question} class="slds-col slds-size_1-of-1 slds-p-bottom_medium">
+                                <lightning-combobox
+                                    name={item.question}
+                                    label={item.question}
+                                    value={item.value}
+                                    options={yesNoOptions}
+                                    onchange={handleAnswerChange}
+                                    required
+                                ></lightning-combobox>
+                                
+                                <!-- File Upload Section -->
+                                <template if:true={item.showUpload}>
+                                    <div class="slds-m-top_small slds-p-left_medium">
+                                        <c-ri_document-uploader
+                                            record-id={policyId}
+                                            document-type={documentType}
+                                            comments={comments}
+                                            custom-document-type-name=""
+                                            show-upload-button={showUploadButton}
+                                            show-document-type={showDocumentType}
+                                            is-multiple={isMultiple}
+                                            is-upload-required={isUploadRequired}
+                                            onuploadsuccess={handleUploadSuccess}
+                                            ref="documentUploader">
+                                        </c-ri_document-uploader>
+                                        <template if:true={item.fileName}>
+                                            <div class="slds-m-top_x-small slds-p-left_small">
+                                                <span class="slds-text-color_success">
+                                                    <lightning-icon icon-name="utility:success" size="x-small"></lightning-icon>
+                                                    {item.fileName}
+                                                </span>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+                    </div>
+                </template>
             </div>
 
             <footer class="slds-modal__footer">

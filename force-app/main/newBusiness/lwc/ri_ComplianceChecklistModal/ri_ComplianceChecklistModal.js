@@ -144,6 +144,7 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
     @track offeredAutoPayDeclinedByInsuredOptions = [];
     @track offeredAutoPayDeclinedByInsured = '';
     @track compliance = {};
+    @track showComplianceQuestions = false;
 
     @api
     stopLoading() {
@@ -257,6 +258,7 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
     }
 
     get questionAnswersList() {
+        this.showComplianceQuestions = this.questions.length > 0;
         return this.questions.map((q) => ({
             question: q,
             value: this.questionAnswers[q] || '',
