@@ -121,7 +121,6 @@
             <value>
                 <fullName>Divorced</fullName>
                 <default>false</default>
-                <isActive>false</isActive>
                 <label>Divorced</label>
             </value>
             <value>
