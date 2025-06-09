@@ -54,7 +54,7 @@ const QUESTION_SETS = {
       { question: 'Loss Runs provided with the quote?', field: 'lossRuns', documentType: 'Loss History' },
       { question: 'Terrorism Form signed if rejected?', field: 'terrorismForm', documentType: 'Coverage Form' },
       { question: 'Quote Proposal signed?', field: 'quoteProposal', documentType: 'Proposal' },
-      { question: 'Supplemental Applications submitted?', field: 'supplementalApplications', documentType: 'Application' },
+      { question: 'Supplemental Applications submitted?', field: 'supplementalApplications', documentType: 'APP' },
       { question: 'Diligent effort forms submitted?', field: 'diligentEffortForms', documentType: 'Regulatory Form' },
     ],
     'Trucking Insurance': [
@@ -397,7 +397,13 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
             const setPolicyTypeKey = POLICY_TYPE_TO_QUESTION_SET[this.policyType];
             const setDepartmentKey = DEPARTMENT_TO_QUESTION_SET[this.department];
 
-            const documentType = QUESTION_SETS[setPolicyTypeKey].find(item => item.question === name)?.documentType || QUESTION_SETS[setDepartmentKey].find(item => item.question === name)?.documentType || 'OTH';
+
+            const policySet = QUESTION_SETS[setPolicyTypeKey] || [];
+            const departmentSet = QUESTION_SETS[setDepartmentKey] || [];
+
+            const documentType = policySet.find(item => item.question === name)?.documentType
+                || departmentSet.find(item => item.question === name)?.documentType
+                || 'OTH';
 
             this.documentType = documentType;
             this.isUploadRequired = true;
@@ -733,10 +739,17 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
         const newStatus = this.determinePolicyStatus(validationResult);
 
         const compliance = {};
-        let policyQuestionSet = QUESTION_SETS[POLICY_TYPE_TO_QUESTION_SET[this.policyType]] || [];
-        if(policyQuestionSet.length < 0){
-            policyQuestionSet = QUESTION_SETS[DEPARTMENT_TO_QUESTION_SET[this.department]] || [];
+        const policyTypeKey = POLICY_TYPE_TO_QUESTION_SET[this.policyType];
+        const departmentKey = DEPARTMENT_TO_QUESTION_SET[this.department];
+        
+        let policyQuestionSet = [];
+        
+        if (policyTypeKey && QUESTION_SETS[policyTypeKey]) {
+            policyQuestionSet = QUESTION_SETS[policyTypeKey];
+        } else if (departmentKey && QUESTION_SETS[departmentKey]) {
+            policyQuestionSet = QUESTION_SETS[departmentKey];
         }
+        
         policyQuestionSet.forEach(({ question, field }) => {
         const answer = this.questionAnswers[question];
             if (answer !== undefined) {
@@ -804,8 +817,13 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
         // Find the question that matches this document type
         const setPolicyTypeKey = POLICY_TYPE_TO_QUESTION_SET[this.policyType];
         const setDepartmentKey = DEPARTMENT_TO_QUESTION_SET[this.department];
+        
 
-        const question = QUESTION_SETS[setPolicyTypeKey].find(item => item.documentType === documentType)?.question || QUESTION_SETS[setDepartmentKey].find(item => item.documentType === documentType)?.question;
+        const policySet = QUESTION_SETS[setPolicyTypeKey] || [];
+        const departmentSet = QUESTION_SETS[setDepartmentKey] || [];
+
+        const question = policySet.find(item => item.documentType === documentType)?.question
+            || departmentSet.find(item => item.documentType === documentType)?.question;
         if (question) {
             // Update the answer to Yes
             this.questionAnswers = {
