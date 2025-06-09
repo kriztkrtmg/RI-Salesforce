@@ -2,7 +2,7 @@
   @description       : Compliance Checklist Modal
   @author            : Sumee
   @group             : 
-  @last modified on  : 06-05-2025
+  @last modified on  : 06-09-2025
   @last modified by  : Sumee
 -->
 <template>
@@ -108,6 +108,7 @@
                             value={agentFee}
                             onchange={handleBillingFieldChange}
                             class="full-width"
+                            type="currency"
                         ></lightning-input>
                     </div>
 
@@ -297,6 +298,7 @@
                             onchange={handleDetailedOperationsDescriptionChange}
                             class="full-width"
                             data-id="detailedOperationsDescription"
+                            type="textarea"
                         ></lightning-input>
                     </div>
                 </div>
