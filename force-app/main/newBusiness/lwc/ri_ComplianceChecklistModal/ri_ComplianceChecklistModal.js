@@ -26,7 +26,7 @@ const QUESTION_SETS = {
       { question: 'Address discrepancies?', field: 'addressDiscrepancy', documentType: 'Validation Document' },
     ],
     'Homeowners/Dwelling Fire/Condominium Insurance': [
-      { question: 'Signed Application provided?', field: 'signedApplication', documentType: 'Application' },
+      { question: 'Signed Application provided?', field: 'signedApplication', documentType: 'APP' },
       { question: 'Central Alarm discount applied?', field: 'centralAlarm', documentType: 'Discount Form' },
       { question: 'Wind Mitigation discount applied?', field: 'windMitigation', documentType: 'Inspection Report' },
       { question: 'Have 4-point inspections done?', field: 'fourPointInspection', documentType: 'Inspection Report' },
@@ -34,20 +34,20 @@ const QUESTION_SETS = {
       { question: 'Proof of Prior/New Purchase provided?', field: 'proofOfPriorOrPurchase', documentType: 'Proof' },
     ],
     'Flood Insurance': [
-      { question: 'Signed Application provided?', field: 'signedApplication', documentType: 'Application' },
+      { question: 'Signed Application provided?', field: 'signedApplication', documentType: 'APP' },
       { question: 'NFIP policy submitted?', field: 'nfipPolicy', documentType: 'Policy Document' },
       { question: 'Carrier requested photos?', field: 'carrierPhotos', documentType: 'Photographs' },
     ],
     'Personal Umbrella Insurance': [
-      { question: 'Signed Application provided?', field: 'signedApplication', documentType: 'Application' },
+      { question: 'Signed Application provided?', field: 'signedApplication', documentType: 'APP' },
       { question: 'Different carriers for underlying policies?', field: 'differentCarriers', documentType: 'Policy Details' },
     ],
     'Term Life Insurance': [
-      { question: 'Signed Application provided?', field: 'signedApplication', documentType: 'Application' },
+      { question: 'Signed Application provided?', field: 'signedApplication', documentType: 'APP' },
       { question: 'Beneficiary forms submitted?', field: 'beneficiaryForms', documentType: 'Beneficiary Form' },
     ],
     'Whole/Universal Life Insurance': [
-      { question: 'Signed Application provided?', field: 'signedApplication', documentType: 'Application' },
+      { question: 'Signed Application provided?', field: 'signedApplication', documentType: 'APP' },
       { question: 'Beneficiary and tax forms submitted?', field: 'beneficiaryAndTaxForms', documentType: 'Form Set' },
     ],
     'All Commercial Line (CL) Policies': [
