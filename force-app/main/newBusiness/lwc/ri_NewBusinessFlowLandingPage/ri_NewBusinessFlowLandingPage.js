@@ -94,6 +94,8 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
     dateBound;
     policyNumber;
     hasValidStatus;
+    selectedCarrierAccountId;
+    quotePremiumAmount;
 
     showMarketAccess = true;
     @track isProposalModal = false;
@@ -707,6 +709,9 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
 
             // Use requestAnimationFrame to ensure DOM updates are complete
             requestAnimationFrame(() => {
+                const quickProposal = this.template.querySelector('c-ri-_quick-proposal');
+                const quotes = quickProposal.getAllQuotes();
+                const wonQuote = quotes.find(q => q.Status__c === 'Won');
                 this.complianceModalData = {
                     effectiveDate: this.effectiveDate,
                     expirationDate: this.expirationDate,
@@ -717,7 +722,8 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
                     fileData: this.fileData,
                     fileName: this.fileName,
                     fileExtension: this.fileExtension,
-                    // ...add any other won modal fields you want to pass
+                    selectedCarrierAccountId: wonQuote.Carrier_Name__c,
+                    quotePremiumAmount: wonQuote.Premium__c.replace('$', '')
                 };
                 this.showComplianceModal = true;
             });

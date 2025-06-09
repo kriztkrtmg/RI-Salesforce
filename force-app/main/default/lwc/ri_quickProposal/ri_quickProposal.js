@@ -513,6 +513,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 							record.Carrier_Name__r && record.Carrier_Name__r.Carrier_Short_Name__c
 								? record.Carrier_Name__r.Carrier_Short_Name__c
 								: record.Carrier_Name__r.Name,
+						Carrier_Name__c: record.Carrier_Name__c,
 						selected: false
 					};
 				});

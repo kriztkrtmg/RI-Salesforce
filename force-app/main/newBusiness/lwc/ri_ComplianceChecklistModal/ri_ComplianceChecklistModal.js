@@ -102,6 +102,8 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
     @api policyRecordTypeId;
     @api recordId;
     @api questions = [];
+    @api quotePremiumAmount;
+    @api selectedCarrierAccountId;
 
     @track questionAnswers = {};
     @track isLoading = false;
@@ -230,6 +232,8 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
 
     connectedCallback() {
         this.initializeQuestions();
+        this.initialPremiumAmount = this.quotePremiumAmount;
+        this.issuingCarrierId = this.selectedCarrierAccountId;
     }
 
     initializeQuestions() {

@@ -2,7 +2,7 @@
   @description       : html file for the new business flow landing page
   @author            : Sumee
   @group             : 
-  @last modified on  : 06-06-2025
+  @last modified on  : 06-09-2025
   @last modified by  : Sumee
 -->
 <template>
@@ -393,6 +393,8 @@
 					expiration-date={expirationDate}
 					policy-number={policyNumber}
 					date-bound={dateBound}
+					quote-premium-amount={complianceModalData.quotePremiumAmount}
+					selected-carrier-account-id={complianceModalData.selectedCarrierAccountId}
                     policy-record-type-id={policyRecordTypeId}
                     onsave={handleComplianceSave}
                     ondoitlater={handleComplianceDoItLater}
