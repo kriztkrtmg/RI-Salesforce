@@ -504,16 +504,6 @@
                 <identifier>RecordEmail_Body__cField</identifier>
             </fieldInstance>
         </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.SMS_Body__c</fieldItem>
-                <identifier>RecordSMS_Body__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
         <name>Facet-c82e23fc-3542-48c3-9f1f-1af0ffb48baf</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -524,8 +514,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Is_Communication_Triggered__c</fieldItem>
-                <identifier>RecordIs_Communication_Triggered__cField</identifier>
+                <fieldItem>Record.SMS_Body__c</fieldItem>
+                <identifier>RecordSMS_Body__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-5dfdb95d-c150-41cf-8e07-31cb3cf6caf4</name>
@@ -688,6 +678,13 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:fieldSection</componentName>
                 <identifier>flexipage_fieldSection19</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.Is_Communication_Triggered__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                </visibilityRule>
             </componentInstance>
         </itemInstances>
         <itemInstances>
