@@ -1,15 +1,29 @@
 /**
- * @description       : Test class for RI_Task
+ * @description Test class for RI_Task class.
+ * Tests various aspects of Task functionality including:
+ * - SLA calculations for different task types and time scenarios
+ * - Partner visit tracking and updates
+ * - Compliance action item validation
+ * - Task assignment and ownership changes
+ * - Follow-up task due date management
+ * - Cancellation task status updates
+ * 
  * @author            : Suman M
- * @group             :
- * @last modified on  : 05-28-2025
- **/
+ * @group             : Task Management
+ * @last modified on  : 06-08-2025
+ * @last modified by  : Arijeet
+**/
 @isTest
 private class RI_Task_TEST {
+    /** @description Record type ID for In-Person Meeting tasks */
     public static final Id IN_PERSON_MEETING = Schema.SObjectType.Task.getRecordTypeInfosByDeveloperName()
         .get('In_Person_Meeting')
         .getRecordTypeId();
 
+    /**
+     * @description Tests the after insert trigger functionality for partner visit tasks
+     * Verifies that partner's Last_Visited_Date__c and Last_Visit_Outcome__c are updated correctly
+     */
     @IsTest
     static void testAfterInsert() {
         Partner__c partner = new Partner__c(Name = 'Test Partner');
@@ -47,6 +61,10 @@ private class RI_Task_TEST {
         );
     }
 
+    /**
+     * @description Tests the after update trigger functionality for partner visit tasks
+     * Verifies that partner's visit information is updated when task details change
+     */
     @IsTest
     static void testAfterUpdate() {
         Partner__c partner = new Partner__c(Name = 'Test Partner');
@@ -91,6 +109,10 @@ private class RI_Task_TEST {
         );
     }
 
+    /**
+     * @description Tests SLA calculation for 16-hour tasks created before work hours
+     * Verifies SLA is set to end of second working day
+     */
     @isTest
     static void test16HrSLA1CalculationForBeforeWorkHour() {
         // Given: A task scheduled during a non-working hour
@@ -109,6 +131,10 @@ private class RI_Task_TEST {
         System.assertEquals(expectedEndTime, retrievedTask.SLA_1__c, 'SLA is not set to 2nd working day');
     }
 
+    /**
+     * @description Tests SLA calculation for 16-hour tasks created during work hours
+     * Verifies SLA is set to same time on second working day
+     */
     @isTest
     static void test16HrSLA1CalculationForDuringWorkHour() {
         // Given: A task scheduled during a working hour
@@ -127,6 +153,10 @@ private class RI_Task_TEST {
         System.assertEquals(expectedEndTime, retrievedTask.SLA_1__c, 'SLA is not set to 2nd working day');
     }
 
+    /**
+     * @description Tests SLA calculation for 16-hour tasks created before weekend
+     * Verifies SLA is set to next working day
+     */
     @isTest
     static void test16HrSLA1CalculationForBeforeWeekend() {
         // Given: A task scheduled during a working hour
@@ -145,6 +175,10 @@ private class RI_Task_TEST {
         System.assertEquals(expectedEndTime, retrievedTask.SLA_1__c, 'SLA is not set to 2nd working day');
     }
 
+    /**
+     * @description Tests SLA calculation for 16-hour tasks created during weekend
+     * Verifies SLA is set to next working day
+     */
     @isTest
     static void test16HrSLA1CalculationForDuringWeekend() {
         // Given: A task scheduled during a non-working hour
@@ -163,6 +197,10 @@ private class RI_Task_TEST {
         System.assertEquals(expectedEndTime, retrievedTask.SLA_1__c, 'SLA is not set to 2nd working day');
     }
 
+    /**
+     * @description Tests SLA calculation for 16-hour tasks created after work hours
+     * Verifies SLA is set to end of second working day
+     */
     @isTest
     static void test16HrSLA1CalculationForAfterWorkHour() {
         // Given: A task scheduled during a non-working hour
@@ -181,6 +219,10 @@ private class RI_Task_TEST {
         System.assertEquals(expectedEndTime, retrievedTask.SLA_1__c, 'SLA is not set to 2nd working day');
     }
 
+    /**
+     * @description Tests SLA calculation for 8-hour tasks created before work hours
+     * Verifies SLA is set to end of same working day
+     */
     @isTest
     static void test8HrSLA1CalculationForBeforeWorkHour() {
         // Given: A task scheduled during a non-working hour
@@ -199,6 +241,10 @@ private class RI_Task_TEST {
         System.assertEquals(expectedEndTime, retrievedTask.SLA_1__c, 'SLA is not set to next working day');
     }
 
+    /**
+     * @description Tests SLA calculation for 8-hour tasks created during work hours
+     * Verifies SLA is set to same time next working day
+     */
     @isTest
     static void test8HrSLA1CalculationForDuringWorkHour() {
         // Given: A task scheduled during a working hour
@@ -217,6 +263,10 @@ private class RI_Task_TEST {
         System.assertEquals(expectedEndTime, retrievedTask.SLA_1__c, 'SLA is not set to next working day');
     }
 
+    /**
+     * @description Tests SLA calculation for 8-hour tasks created after work hours
+     * Verifies SLA is set to end of next working day
+     */
     @isTest
     static void test8HrSLA1CalculationForAfterWorkHour() {
         // Given: A task scheduled during a non-working hour
@@ -235,6 +285,10 @@ private class RI_Task_TEST {
         System.assertEquals(expectedEndTime, retrievedTask.SLA_1__c, 'SLA is not set to next working day');
     }
 
+    /**
+     * @description Tests SLA calculation for 8-hour tasks created on Saturday
+     * Verifies SLA is set to end of next working day
+     */
     @isTest
     static void test8HrSLA1CalculationForSaturday() {
         // Given: A task scheduled during a non-working hour
@@ -253,6 +307,10 @@ private class RI_Task_TEST {
         System.assertEquals(expectedEndTime, retrievedTask.SLA_1__c, 'SLA is not set to next working day');
     }
 
+    /**
+     * @description Tests SLA calculation for 2-hour tasks created before work hours
+     * Verifies SLA is set to 2 hours from start of work day
+     */
     @isTest
     static void test2HrSLA1CalculationForBeforeWorkHour() {
         // Given: A task scheduled during a non-working hour
@@ -271,6 +329,10 @@ private class RI_Task_TEST {
         System.assertEquals(expectedEndTime, retrievedTask.SLA_1__c, 'SLA is not set to 2hrs from start day');
     }
 
+    /**
+     * @description Tests SLA calculation for 2-hour tasks created during work hours
+     * Verifies SLA is set to 2 hours from creation time
+     */
     @isTest
     static void test2HrSLA1CalculationDuringWorkHour() {
         // Given: A task scheduled during a working hour
@@ -289,6 +351,10 @@ private class RI_Task_TEST {
         System.assertEquals(expectedEndTime, retrievedTask.SLA_1__c, 'SLA is not set to 2hrs from creation time');
     }
 
+    /**
+     * @description Tests SLA calculation for 2-hour tasks created after work hours
+     * Verifies SLA is set to 2 hours from start of next work day
+     */
     @isTest
     static void test2HrSLA1CalculationForAfterWorkHour() {
         // Given: A task scheduled during a non-working hour
@@ -307,6 +373,10 @@ private class RI_Task_TEST {
         System.assertEquals(expectedEndTime, retrievedTask.SLA_1__c, 'SLA is not set to 2hrs from start of next day');
     }
 
+    /**
+     * @description Tests SLA calculation for 2-hour tasks created on Sunday
+     * Verifies SLA is set to 2 hours from start of next working day
+     */
     @isTest
     static void test2HrSLA1CalculationForSunday() {
         // Given: A task scheduled during a non-working hour
@@ -329,6 +399,10 @@ private class RI_Task_TEST {
         );
     }
 
+    /**
+     * @description Tests SLA calculation for 5PM tasks created before 3PM
+     * Verifies SLA is set to 5PM of same day
+     */
     @isTest
     static void test5PMSLA1CalculationBeforeThreePM() {
         // Given: A task scheduled during a working hour
@@ -347,6 +421,10 @@ private class RI_Task_TEST {
         System.assertEquals(expectedEndTime, retrievedTask.SLA_1__c, 'SLA is not set to 5pm of the same day');
     }
 
+    /**
+     * @description Tests SLA calculation for 5PM tasks created after 3PM
+     * Verifies SLA is set to 5PM of next day
+     */
     @isTest
     static void test5PMSLA1CalculationAfterThreePM() {
         // Given: A task scheduled during a non-working hour
@@ -365,6 +443,10 @@ private class RI_Task_TEST {
         System.assertEquals(expectedEndTime, retrievedTask.SLA_1__c, 'SLA is not set to 5pm of the next day');
     }
 
+    /**
+     * @description Tests task creation without SLA type
+     * Verifies SLA_1__c remains null
+     */
     @isTest
     static void testTaskWithoutSLA() {
         // Given: A task scheduled during a non-working hour
@@ -380,6 +462,10 @@ private class RI_Task_TEST {
         System.assertEquals(null, retrievedTask.SLA_1__c, 'SLA is not not null');
     }
 
+    /**
+     * @description Tests task update without SLA type
+     * Verifies SLA_1__c is cleared
+     */
     @isTest
     static void testTaskUpdateWithoutSLA() {
         // Given: A task scheduled during a non-working hour
@@ -399,6 +485,10 @@ private class RI_Task_TEST {
         System.assertEquals(null, retrievedTask.SLA_1__c, 'SLA is not null');
     }
 
+    /**
+     * @description Tests task type update and SLA recalculation
+     * Verifies SLA_1__c is updated based on new task type
+     */
     @isTest
     static void testTaskTypeUpdate() {
         // Given: A task scheduled during a non-working hour
@@ -419,6 +509,10 @@ private class RI_Task_TEST {
         System.assertEquals(expectedEndTime, retrievedTask.SLA_1__c, 'SLA is not updated as per the new Task Type');
     }
 
+    /**
+     * @description Tests task update without type change
+     * Verifies SLA_1__c remains unchanged
+     */
     @isTest
     static void testTaskUpdateWithoutTypeChange() {
         // Given: A task scheduled during a non-working hour
@@ -439,6 +533,10 @@ private class RI_Task_TEST {
         System.assertEquals(expectedEndTime, retrievedTask.SLA_1__c, 'SLA is not updated as per the new Task Type');
     }
 
+    /**
+     * @description Tests SLA calculation for user in PST timezone
+     * Verifies SLA calculations respect user's timezone
+     */
     @isTest
     static void testTaskWithUserInPstTz() {
         Profile p = [SELECT Id FROM Profile WHERE Name = 'RNG Producer'];
@@ -475,6 +573,10 @@ private class RI_Task_TEST {
         }
     }
 
+    /**
+     * @description Tests validation of compliance action items with overlapping entries
+     * Verifies error is added when same item appears in both applicable and inapplicable lists
+     */
     @isTest
     static void testValidateComplianceActionItemsWithOverlap() {
         // Create a Task with overlapping items in Applicable and Inapplicable lists
@@ -502,6 +604,10 @@ private class RI_Task_TEST {
         );
     }
 
+    /**
+     * @description Tests validation of compliance action items with empty lists
+     * Verifies no errors are added when both lists are empty
+     */
     @isTest
     static void testValidateComplianceActionItemsEmptyLists() {
         // Create a task with empty Applicable_Items_List__c and Inapplicable_Items_List__c
@@ -518,6 +624,10 @@ private class RI_Task_TEST {
         System.assertEquals(0, task.getErrors().size(), 'No error should be added when both lists are empty');
     }
 
+    /**
+     * @description Tests validation of compliance action items with no overlap
+     * Verifies no errors are added when lists have no common items
+     */
     @isTest
     static void testValidateComplianceActionItemsNoOverlapMultipleItems() {
         // Create a task with multiple items in Applicable_Items_List__c and no overlap with Inapplicable_Items_List__c
@@ -541,6 +651,10 @@ private class RI_Task_TEST {
         );
     }
 
+    /**
+     * @description Sets up test data including users, accounts, and policies
+     * Creates necessary test records for other test methods
+     */
     @testSetup
     private static void setupTestData() {
         Map<String, Id> profileMap = new Map<String, Id>();
@@ -615,6 +729,11 @@ private class RI_Task_TEST {
         testTask.RecordTypeId = IN_PERSON_MEETING;
         insert testTask;
     }
+
+    /**
+     * @description Tests assignee change date on task insert
+     * Verifies Assignee_Change_Date__c is set on insert
+     */
     @isTest
     static void testAssigneeChangeDateOnInsert() {
         Task testTask = [SELECT Id, Assignee_Change_Date__c FROM Task LIMIT 1];
@@ -625,6 +744,11 @@ private class RI_Task_TEST {
             'Assignee change date should not be empty'
         );
     }
+
+    /**
+     * @description Tests assignee change date on task update
+     * Verifies Assignee_Change_Date__c is updated when owner changes
+     */
     @isTest
     static void testAssigneeChangeDateOnUpdate() {
         Task testTask = [SELECT Id, Assignee_Change_Date__c, OwnerId FROM Task LIMIT 1];
@@ -650,6 +774,10 @@ private class RI_Task_TEST {
         );
     }
 
+    /**
+     * @description Tests cancellation task status update
+     * Verifies policy's Cancellation_Task_Status__c is updated when task status changes
+     */
     @isTest
     static void testCancellationTaskStatusOnUpdate() {
         Task taskToUpdate = [SELECT Id, WhatId, Status, Type FROM Task LIMIT 1];
@@ -719,6 +847,10 @@ private class RI_Task_TEST {
     // );
     // }
 
+    /**
+     * @description Tests update of Follow_Up_Task_Due_Date__c on policy when Follow_Up task is updated
+     * Verifies Follow_Up_Task_Due_Date__c is updated to match the task ActivityDate
+     */
     @isTest
     static void testUpdateFollowUpTaskDueDate() {
         // Get the 'Follow_Up' record type ID for Task

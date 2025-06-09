@@ -1,6 +1,16 @@
+/**
+ * @description Utility class for generating and setting insured application URLs for accounts.
+ * This class handles the creation of encrypted URLs that contain account and producer information
+ * for the insured application. It supports both invocable method and direct call functionality.
+ * 
+ * @author            : Christopher Thokar
+ * @group             : Account Management
+ * @last modified on  : 06-08-2025
+ * @last modified by  : Arijeet
+**/
 @SuppressWarnings('PMD.ApexSOQLInjection, PMD.ApexCRUDViolation, PMD.CognitiveComplexity, PMD.ExcessiveParameterList')
 public with sharing class RI_Account_SetInsuredUrl {
-	// Define the fields to be queried for Account
+	/** @description Set of fields to query from Account object */
 	private static Set<String> fieldListForAccount = new Set<String>{
 		'Id',
 		'Name',
@@ -23,13 +33,20 @@ public with sharing class RI_Account_SetInsuredUrl {
 		'Insured_App_Link__c'
 	};
 
-	// Inner class to hold producer details
+	/**
+	 * @description Inner class to hold producer/agent contact details
+	 */
 	private class ProducerDetails {
 		private String agentName;
 		private String agentPhone;
 		private String agentEmail;
 
-		// Constructor to initialize agent details
+		/**
+		 * @description Constructor to initialize producer details
+		 * @param name Producer/agent name
+		 * @param phone Producer/agent phone number
+		 * @param email Producer/agent email address
+		 */
 		private ProducerDetails(String name, String phone, String email) {
 			this.agentName = name;
 			this.agentPhone = phone;
@@ -37,6 +54,15 @@ public with sharing class RI_Account_SetInsuredUrl {
 		}
 	}
 
+	/**
+	 * @description Invocable method to set insured URLs for multiple accounts
+	 * Generates encrypted URLs containing account and producer information
+	 * 
+	 * @param accountIds List of Account IDs to process
+	 * @example
+	 * List<Id> accountIds = new List<Id>{'001000000000000'};
+	 * RI_Account_SetInsuredUrl.setInsuredUrl(accountIds);
+	 */
 	@InvocableMethod
 	public static void setInsuredUrl(List<Id> accountIds) {
 		// Retrieve custom label value for base URL
@@ -117,6 +143,11 @@ public with sharing class RI_Account_SetInsuredUrl {
 		}
 	}
 
+	/**
+	 * @description Converts an encrypted string to URL-safe format
+	 * @param result The encrypted string to convert
+	 * @return String URL-safe version of the encrypted string
+	 */
 	private static String convertToUrlSafe(String result) {
 		result = result.replace('+', '.');
 		result = result.replace('/', '_');
@@ -124,9 +155,15 @@ public with sharing class RI_Account_SetInsuredUrl {
 		return result;
 	}
 
+	/**
+	 * @description Retrieves producer details from an Account record
+	 * Checks Primary Producer, Account Manager, and Owner in that order
+	 * 
+	 * @param acc The Account record to get producer details from
+	 * @return ProducerDetails Object containing producer contact information
+	 */
 	private static ProducerDetails getProducerDetails(Account acc) {
 		List<String> producerDetails = new List<String>();
-		//return new ProducerDetails(null, null, null);
 		if (acc.VRNA__Primary_Producer__c != null) {
 			return new ProducerDetails(
 				getValue(acc.VRNA__Primary_Producer__r.Name),
@@ -144,11 +181,23 @@ public with sharing class RI_Account_SetInsuredUrl {
 		}
 	}
 
-	// Utility method to return value or null
+	/**
+	 * @description Utility method to safely handle null values
+	 * @param val The string value to check
+	 * @return String The input value or null if input is null
+	 */
 	private static String getValue(String val) {
 		return val != null ? val : null;
 	}
 
+	/**
+	 * @description Creates a log record for URL generation
+	 * @param accountId The ID of the Account being processed
+	 * @param url The generated URL
+	 * @param status The status of the URL generation
+	 * @param email The email address associated with the Account
+	 * @return RI_Log__c The created log record
+	 */
 	private static RI_Log__c setRILog(Id accountId, String url, String status, String email) {
 		return new RI_LoggingBuilder()
 			.setAction('Insured App/Service Request URL Generated')

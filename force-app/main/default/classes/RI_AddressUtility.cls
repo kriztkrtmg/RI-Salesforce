@@ -1,4 +1,16 @@
+/**
+ * @description Utility class for address-related operations
+ * This class provides methods to get state names from state codes
+ * 
+ * @author            : Nabin Shrestha
+ * @group             : Address Management
+ * @last modified on  : 06-08-2025
+ * @last modified by  : Arijeet
+**/
 public with sharing class RI_AddressUtility {
+	/**
+	 * @description Map of state codes to their full names
+	 */
 	private static Map<String, String> stateCodeNameMap = new Map<String, String>{
 		'AL' => 'Alabama',
 		'AK' => 'Alaska',
@@ -52,6 +64,11 @@ public with sharing class RI_AddressUtility {
 		'WY' => 'Wyoming'
 	};
 
+	/**
+	 * @description Gets the state name from a state code
+	 * @param stateCode The state code to get the name for
+	 * @return String The state name
+	 */
 	public static String getStateNameFromCode(String stateCode) {
 		return stateCodeNameMap.get(stateCode);
 	}

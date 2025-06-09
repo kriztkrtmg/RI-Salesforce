@@ -1,10 +1,22 @@
 /**
- * @description       : Helper class for QuickProposal
- * @author            : Binod
- * @last modified on  : 04-09-2025
- **/
+ * @description Helper class for QuickProposal functionality
+ * This class handles the creation and management of quick proposals, including
+ * account creation, policy management, and coverage handling.
+ * 
+ * @author            : Binod Mishra
+ * @group             : Proposal Management
+ * @last modified on  : 06-08-2025
+ * @last modified by  : Arijeet
+**/
 @SuppressWarnings('PMD.NcssMethodCount, PMD.CognitiveComplexity, PMD.ApexCRUDViolation')
 public with sharing class RI_QuickProposal {
+	
+	/**
+	 * @description Creates a new account or policy based on provided data
+	 * @param accountData Map containing account and policy information
+	 * @return Id The ID of the created policy
+	 * @throws AuraHandledException If there's an error during account/policy creation
+	 */
 	@AuraEnabled
 	public static Id createAccountOrPolicy(Map<String, String> accountData) {
 		try {
@@ -28,6 +40,12 @@ public with sharing class RI_QuickProposal {
 			throw new AuraHandledException('Error creating account: ' + e.getMessage());
 		}
 	}
+
+	/**
+	 * @description Creates a new Account record from provided data
+	 * @param accountData Map containing account field values
+	 * @return Account The created Account record
+	 */
 	private static Account createAccount(Map<String, String> accountData) {
 		Account account = new Account();
 		// Populate Account fields from the input map
@@ -152,6 +170,13 @@ public with sharing class RI_QuickProposal {
 		insert account;
 		return account;
 	}
+
+	/**
+	 * @description Creates a new Policy record for an Account
+	 * @param accountData Map containing policy field values
+	 * @param accountId ID of the associated Account
+	 * @return VRNA__Policy__c The created Policy record
+	 */
 	private static VRNA__Policy__c createPolicy(Map<String, String> accountData, Id accountId) {
 		VRNA__Policy__c policy = new VRNA__Policy__c();
 		if (accountId != null) {
@@ -227,9 +252,22 @@ public with sharing class RI_QuickProposal {
 		}
 		return policy;
 	}
+
+	/**
+	 * @description Utility method to check if a string is not null or empty
+	 * @param value String to check
+	 * @return Boolean True if string is not null or empty
+	 */
 	private static Boolean isNotNullOrEmpty(String value) {
 		return value != null && !String.isEmpty(value) && value != '';
 	}
+
+	/**
+	 * @description Creates a new quote (Proposed Carrier) record
+	 * @param quoteData Map containing quote field values
+	 * @return String ID of the created quote
+	 * @throws AuraHandledException If there's an error during quote creation
+	 */
 	@AuraEnabled
 	public static string createQuote(Map<String, String> quoteData) {
 		try {
@@ -276,6 +314,13 @@ public with sharing class RI_QuickProposal {
 			throw new AuraHandledException(e.getMessage());
 		}
 	}
+
+	/**
+	 * @description Creates or updates coverage records for a quote
+	 * @param coverages List of coverage data maps
+	 * @param quoteId ID of the associated quote
+	 * @param action Action to perform ('insert' or 'update')
+	 */
 	@AuraEnabled
 	public static void createOrUpdateCoverages(List<Map<String, String>> coverages, Id quoteId, String action) {
 		List<Proposed_Coverage__c> proposedCoverages = new List<Proposed_Coverage__c>();
@@ -316,6 +361,13 @@ public with sharing class RI_QuickProposal {
 			}
 		}
 	}
+
+	/**
+	 * @description Gets the Record Type ID for a Policy based on LOB
+	 * @param lob Line of Business
+	 * @param selectedAccountId ID of the selected Account
+	 * @return Id Record Type ID
+	 */
 	@AuraEnabled(cacheable=true)
 	public static Id getPolicyRecordTypeId(String lob, String selectedAccountId) {
 		String developerName;
@@ -336,6 +388,12 @@ public with sharing class RI_QuickProposal {
 		return rt != null ? rt.Id : null;
 	}
 
+	/**
+	 * @description Gets the department based on LOB or Account record type
+	 * @param lob Line of Business
+	 * @param selectedAccountId ID of the selected Account
+	 * @return String Department name
+	 */
 	@AuraEnabled(cacheable=true)
 	public static String getDepartmentForLobOrAccount(String lob, String selectedAccountId) {
 		if (selectedAccountId != null) {
@@ -350,6 +408,12 @@ public with sharing class RI_QuickProposal {
 		}
 		return lob;
 	}
+
+	/**
+	 * @description Gets the Record Type ID for an Account based on LOB
+	 * @param lob Line of Business
+	 * @return Id Record Type ID
+	 */
 	@AuraEnabled(cacheable=true)
 	public static Id getAccountRecordTypeIdForLOB(String lob) {
 		String developerName;
@@ -366,6 +430,12 @@ public with sharing class RI_QuickProposal {
 		];
 		return rt != null ? rt.Id : null;
 	}
+
+	/**
+	 * @description Retrieves proposals for a given policy
+	 * @param policyId ID of the policy
+	 * @return List<Proposed_Carrier__c> List of proposals
+	 */
 	@AuraEnabled(cacheable=true)
 	public static List<Proposed_Carrier__c> getProposals(String policyId) {
 		// Check if policyId is not null or empty
@@ -390,6 +460,12 @@ public with sharing class RI_QuickProposal {
 		]; // Adjust relationship and filters as needed
 		return proposals;
 	}
+
+	/**
+	 * @description Gets document IDs for selected quotes
+	 * @param quoteDetails List of quote details
+	 * @return Map<String, List<String>> Map of quote IDs to document IDs
+	 */
 	@AuraEnabled
 	public static Map<String, List<String>> getSelectedDocIds(List<Map<String, String>> quoteDetails) {
 		Map<String, List<String>> docIdsMap = new Map<String, List<String>>();
@@ -412,6 +488,12 @@ public with sharing class RI_QuickProposal {
 		}
 		return docIdsMap;
 	}
+
+	/**
+	 * @description Deletes a proposal record
+	 * @param proposalId ID of the proposal to delete
+	 * @throws AuraHandledException If there's an error during deletion
+	 */
 	@AuraEnabled
 	public static void deleteProposal(String proposalId) {
 		try {
@@ -430,6 +512,13 @@ public with sharing class RI_QuickProposal {
 			throw new AuraHandledException('Error deleting proposal: ' + e.getMessage());
 		}
 	}
+
+	/**
+	 * @description Updates an existing proposal record
+	 * @param quoteData Map containing updated quote field values
+	 * @return String ID of the updated quote
+	 * @throws AuraHandledException If there's an error during update
+	 */
 	@AuraEnabled
 	public static string updateProposal(Map<String, Object> quoteData) {
 		try {
@@ -474,17 +563,17 @@ public with sharing class RI_QuickProposal {
 		}
 	}
 
-	/*
-	 * @name: getCoverages
-	 * @description: Method to retrieve proposed coverages for a given quote Id
-	 * @param: String quoteId
-	 * @return: List<Proposed_Coverage__c>
+	/**
+	 * @description Retrieves coverage records for a quote
+	 * @param quoteId ID of the quote
+	 * @return List<Proposed_Coverage__c> List of coverage records
 	 */
 	@AuraEnabled(cacheable=true)
 	public static List<Proposed_Coverage__c> getCoverages(String quoteId) {
 		// Check if quoteId is not null or empty
-		System.debug('Get coverage requested for quote: ' + quoteId);
+		Logger.info('Get coverage requested for quote: ' + quoteId);
 		if (String.isEmpty(quoteId)) {
+			Logger.error('Quote ID is empty');
 			return new List<Proposed_Coverage__c>(); // Return an empty list if quoteId is empty
 		}
 		// Query for Proposed Coverages related to a quote
@@ -494,19 +583,19 @@ public with sharing class RI_QuickProposal {
 			WHERE Proposed_Carrier__c = :quoteId
 			ORDER BY CreatedDate DESC
 		]; // Adjust relationship and filters as needed
-		System.debug('Proposed coverages retrieved for quote: ' + quoteId);
+		Logger.info('Proposed coverages retrieved for quote: ' + quoteId);
+		Logger.saveLog();
 		return coverages;
 	}
 
-	/*
-	 * @name: deleteCoverage
-	 * @description: Method to delete a coverage record
-	 * @param: String coverageId
-	 * @return: void
+	/**
+	 * @description Deletes a coverage record
+	 * @param coverageId ID of the coverage to delete
+	 * @throws AuraHandledException If there's an error during deletion
 	 */
 	@AuraEnabled
 	public static void deleteCoverage(String coverageId) {
-		System.debug('Deleting coverage requested with coverageId: ' + coverageId);
+		Logger.info('Deleting coverage requested with coverageId: ' + coverageId);
 		try {
 			// Check if the coverage exists before deleting
 			Proposed_Coverage__c coverageToDelete = [
@@ -518,11 +607,14 @@ public with sharing class RI_QuickProposal {
 
 			// Perform the deletion
 			delete coverageToDelete;
-			System.debug('Coverage deleted with coverageId: '+ coverageId);
+			Logger.info('Coverage deleted with coverageId: '+ coverageId);
 		} catch (Exception e) {
-			System.debug('Error deleting coverage: ' + coverageId + e.getMessage());
+			Logger.error('Error deleting coverage: ' + coverageId + e.getMessage());
 			// Throw a custom exception that can be handled in the LWC
 			throw new AuraHandledException('Error deleting coverage: ' + e.getMessage());
+		}
+		finally{
+			Logger.saveLog();
 		}
 	}
 }

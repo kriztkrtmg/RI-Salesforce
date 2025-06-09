@@ -2,7 +2,7 @@
  * @description       :
  * @author            : Suman M
  * @group             :
- * @last modified on  : 05-28-2025
+ * @last modified on  : 06-08-2025
  **/
 @SuppressWarnings('PMD.CognitiveComplexity, PMD.ApexCRUDViolation')
 public with sharing class RI_Task {
@@ -252,8 +252,7 @@ public with sharing class RI_Task {
      * @param tasksToIterate List of tasks to update
      * @param oldTasks Map of old tasks for comparison
      */
-    private void updateSLA1ForTask(List<Task> taskToIterate, Map<Id, Task> oldTasks) {
-        List<Task> tasksToSave = new List<Task>();
+    private void updateSLA1ForTask(List<Task> taskToIterate, Map<Id, Task> oldTasks) {        
         for (Task task : taskToIterate) {
             if (task.Service_Request_Type__c == null && task.type == null) {
                 continue;

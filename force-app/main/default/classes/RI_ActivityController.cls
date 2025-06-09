@@ -1,4 +1,18 @@
+/**
+ * @description Controller class for managing activities associated with records
+ * This class provides methods to retrieve tasks and events associated with a given record
+ * 
+ * @author            : Binod Mishra
+ * @group             : Activity Management
+ * @last modified on  : 06-08-2025
+ * @last modified by  : Arijeet
+**/
 public with sharing class RI_ActivityController {
+	/**
+	 * @description Retrieves tasks and events associated with a given record
+	 * @param recordId The ID of the record to retrieve activities for
+	 * @return Map<String, List<Object>> Map of activity types to their respective records
+	 */
 	@AuraEnabled(cacheable=true)
 	public static Map<String, List<Object>> getActivities(Id recordId) {
 		if (Schema.sObjectType.Task.isAccessible() && Schema.sObjectType.Event.isAccessible()) {

@@ -1,22 +1,52 @@
 /**
- * @description       : Helper class for generating email preview for proposal
- * @author            : Binod
- * @last modified on  : 12-15-2024
- **/
+ * @description Helper class for generating email preview for proposal
+ * This class handles the creation and formatting of proposal emails, including
+ * quote tables, coverage details, and document attachments.
+ * 
+ * @author            : Binod Mishra
+ * @group             : Proposal Management
+ * @last modified on  : 06-08-2025
+ * @last modified by  : Arijeet
+**/
 @SuppressWarnings('PMD.ExcessiveParameterList, PMD.CognitiveComplexity')
 public with sharing class RI_ProposalEmailHelper {
+	
+	/** @description Default email template name for HTML content */
 	private static final String DEFAULT_TEMPLATE_NAME = 'Proposed_Carrier_Email_Template';
+	
+	/** @description Default email template name for plain text content */
 	private static final String DEFAULT_PLAIN_TEXT_TEMPLATE_NAME = 'Proposed_Carrier_Plain_Body';
+	
+	/** @description Placeholder for quotes section in email template */
 	private static final String QUOTES_PLACEHOLDER = 'proposed-quotes';
+	
+	/** @description Placeholder for introductory text in email template */
 	private static final String INTRO_PLACEHOLDER = 'introductory-placeholder-text';
+	
+	/** @description Placeholder for recommendation text in email template */
 	private static final String RECOMMENDATION_PLACEHOLDER = 'recommendation-placeholder-text';
+	
+	/** @description HTML header for recommendation section */
 	private static final String RECOMMENDATION_HEADER = '<p><b>Recommendation Summary</b></p>';
+	
+	/** @description HTML header for comments section */
 	private static final String COMMENT_HEADER = '<b>Comment:</b>';
+	
+	/** @description Default introductory text for proposal emails */
 	private static final String DEFAULT_INTRO_TEXT =
 		'Thank you for trusting us with your insurance needs. ' +
 		'I`m pleased to share the tailored insurance quote' +
 		'  we`ve prepared for you, offering excellent coverage and value.';
 
+	/**
+	 * @description Generates an email preview for proposal
+	 * @param selectedProposals List of selected proposal details
+	 * @param additionalParams Additional parameters for email customization
+	 * @param policyId ID of the policy
+	 * @param contactId ID of the contact
+	 * @param docIds Map of document IDs to include
+	 * @return EmailMessage The generated email message
+	 */
 	@AuraEnabled
 	public static EmailMessage generateEmailPreview(
 		List<Map<String, String>> selectedProposals,
@@ -28,6 +58,16 @@ public with sharing class RI_ProposalEmailHelper {
 		return mergeTemplate(selectedProposals, additionalParams, policyId, contactId, docIds);
 	}
 
+	/**
+	 * @description Merges template with proposal data to create email content
+	 * @param selectedProposals List of selected proposal details
+	 * @param additionalParams Additional parameters for email customization
+	 * @param policyId ID of the policy
+	 * @param contactId ID of the contact
+	 * @param docIds Map of document IDs to include
+	 * @return EmailMessage The merged email message
+	 * @throws AuraHandledException If there's an error during template merging
+	 */
 	private static EmailMessage mergeTemplate(
 		List<Map<String, String>> selectedProposals,
 		List<Map<String, String>> additionalParams,
@@ -73,11 +113,12 @@ public with sharing class RI_ProposalEmailHelper {
 	}
 
 	/**
-	 * Validate input parameters
-	 * @param additionalParams Map of parameters
-	 * @param policyId Policy record Id
-	 * @param contactId Contact record Id
-	 * @return Boolean indicating if input is invalid
+	 * @description Validates input parameters for email generation
+	 * @param selectedProposals List of selected proposal details
+	 * @param additionalParams Additional parameters for email customization
+	 * @param policyId ID of the policy
+	 * @param contactId ID of the contact
+	 * @return Boolean True if input is invalid
 	 */
 	private static Boolean isInvalidInput(
 		List<Map<String, String>> selectedProposals,
@@ -89,8 +130,9 @@ public with sharing class RI_ProposalEmailHelper {
 	}
 
 	/**
-	 * Fetch email template by developer name
-	 * @return EmailTemplate record
+	 * @description Fetches email template by developer name
+	 * @param templateName Developer name of the template
+	 * @return EmailTemplate The fetched email template
 	 */
 	private static EmailTemplate fetchEmailTemplate(String templateName) {
 		return [
@@ -102,9 +144,10 @@ public with sharing class RI_ProposalEmailHelper {
 	}
 
 	/**
-	 * Generate HTML table for quotes
-	 * @param proposals containing proposal details
-	 * @return HTML table string
+	 * @description Generates HTML table for quotes section
+	 * @param proposals List of proposal details
+	 * @param docIds Map of document IDs to include
+	 * @return String HTML table string
 	 */
 	private static String generateQuoteTable(List<Map<String, String>> proposals, Map<String, List<String>> docIds) {
 		// Table header
@@ -130,9 +173,10 @@ public with sharing class RI_ProposalEmailHelper {
 	}
 
 	/**
-	 * Generate table rows for quotes
-	 * @param proposals List of proposal objects
-	 * @return HTML table rows string
+	 * @description Generates table rows for quotes section
+	 * @param proposals List of proposal details
+	 * @param docIds Map of document IDs to include
+	 * @return String HTML table rows string
 	 */
 	private static String generateTableRows(List<Map<String, String>> proposals, Map<String, List<String>> docIds) {
 		String tableRows = '';
@@ -201,6 +245,13 @@ public with sharing class RI_ProposalEmailHelper {
 		return tableRows;
 	}
 
+	/**
+	 * @description Generates HTML list of document download URLs
+	 * @param docIds List of document IDs
+	 * @param carrierShortName Short name of the carrier
+	 * @return String HTML string containing document links
+	 * @throws Exception If there's an error creating download URLs
+	 */
 	private static String getDocumentDownloadUrls(List<String> docIds, String carrierShortName) {
 		try {
 			// Initialize the HTML string
@@ -219,11 +270,20 @@ public with sharing class RI_ProposalEmailHelper {
 			htmlString += '</ul>';
 			return htmlString;
 		} catch (Exception e) {
-			System.debug('Error Creating Synergy file download URL: ' + e.getMessage());
+			Logger.error('Error Creating Synergy file download URL: ' + e.getMessage());
 			throw e;
+		}
+		finally{
+			Logger.saveLog();
 		}
 	}
 
+	/**
+	 * @description Generates download URL for a document
+	 * @param docId ID of the document
+	 * @return String Download URL for the document
+	 * @throws AuraHandledException If there's an error getting org settings
+	 */
 	public static String getDocumentDownloadUrl(String docId) {
 		try {
 			// Initialize the HTML string
@@ -235,15 +295,18 @@ public with sharing class RI_ProposalEmailHelper {
 			}
 			throw new AuraHandledException('Failed to get Renegade Org wise Custom Settings');
 		} catch (Exception e) {
-			System.debug('Error Creating Synergy file download URL: ' + e.getMessage());
+			Logger.error('Error Creating Synergy file download URL: ' + e.getMessage());
 			throw e;
+		}
+		finally{
+			Logger.saveLog();
 		}
 	}
 
 	/**
-	 * Get introductory text from parameters
-	 * @param additionalParams Map containing parameters
-	 * @return Introductory text
+	 * @description Gets introductory text from parameters or returns default
+	 * @param additionalParams List of additional parameters
+	 * @return String Introductory text
 	 */
 	private static String getIntroText(List<Map<String, String>> additionalParams) {
 		if (additionalParams != null && !additionalParams.isEmpty()) {
@@ -257,9 +320,9 @@ public with sharing class RI_ProposalEmailHelper {
 	}
 
 	/**
-	 * Get recommendation text from parameters
-	 * @param additionalParams Map containing parameters
-	 * @return Recommendation text
+	 * @description Gets recommendation text from parameters
+	 * @param additionalParams List of additional parameters
+	 * @return String Recommendation text
 	 */
 	private static String getRecommendationText(List<Map<String, String>> additionalParams) {
 		if (additionalParams != null && !additionalParams.isEmpty()) {
@@ -273,8 +336,9 @@ public with sharing class RI_ProposalEmailHelper {
 	}
 
 	/**
-	 * Fetch coverages based on proposal ID
-	 * @return Coverage text
+	 * @description Fetches coverage details for a proposal
+	 * @param proposalID ID of the proposal
+	 * @return String HTML string containing coverage details
 	 */
 	private static String getCoverageOptionDetails(String proposalID) {
 		// Query the Proposed_Coverage__c records
@@ -309,10 +373,12 @@ public with sharing class RI_ProposalEmailHelper {
 	}
 
 	/**
-	 * Prepare email message with merged content
+	 * @description Prepares email message with merged content
 	 * @param templateResult Rendered email template
-	 * @param additionalParams Map containing proposal details
-	 * @return Prepared EmailMessage
+	 * @param selectedProposals List of selected proposal details
+	 * @param additionalParams Additional parameters for email customization
+	 * @param docIds Map of document IDs to include
+	 * @return EmailMessage The prepared email message
 	 */
 	private static EmailMessage prepareEmailMessage(
 		Messaging.SingleEmailMessage templateResult,
@@ -345,15 +411,28 @@ public with sharing class RI_ProposalEmailHelper {
 		return emailMessage;
 	}
 
+	/**
+	 * @description Inner class to hold email message details
+	 */
 	public class EmailMessage {
+		/** @description HTML body of the email */
 		@AuraEnabled
 		public String body { get; set; }
+		
+		/** @description Subject of the email */
 		@AuraEnabled
 		public String subject { get; set; }
+		
+		/** @description Plain text body of the email */
 		@AuraEnabled
 		public String plainBody { get; set; }
 	}
 
+	/**
+	 * @description Utility method to check if a string is not null or empty
+	 * @param value String to check
+	 * @return Boolean True if string is not null or empty
+	 */
 	private static Boolean isNotNullOrEmpty(String value) {
 		return value != null && !String.isEmpty(value) && value != '';
 	}

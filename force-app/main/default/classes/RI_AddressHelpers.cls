@@ -1,9 +1,25 @@
+/**
+ * @description Helper class for address-related operations
+ * This class provides methods to build Google address payloads,
+ * translate address data, and format street addresses.
+ * 
+ * @author            : Tridev Rai
+ * @group             : Address Management
+ * @last modified on  : 06-08-2025
+ * @last modified by  : Arijeet
+**/
 public class RI_AddressHelpers {
+    /**
+     * @description Set of street types
+     */
     public static final Set<String> STREET_TYPES = new Set<String>{
         'avenue', 'circle', 'court', 'close', 'crescent',
         'drive', 'east', 'estate', 'gardens', 'grove', 'lane', 'north', 'parkway',
         'place', 'point', 'road', 'south', 'square', 'street', 'way', 'west', 'yard'
     };
+    /**
+     * @description Map of street types to their abbreviated forms
+     */
     public static final Map<String, String> STREET_TYPE_MAPPINGS = new Map<String, String>{
         'avenue' => 'ave',
         'circle' => 'cir',
@@ -29,6 +45,11 @@ public class RI_AddressHelpers {
         'yard' => 'yd'
     };
 
+    /**
+     * @description Builds a Google address payload from a Google API response
+     * @param detailsResponse The Google API response containing address details
+     * @return Map<String, String> Map of address components
+     */
     public static Map<String, String> buildGoogleAddressPayload(RI_GoogleApiResponseClasses.GoogleDetailsResponse detailsResponse){
         List<RI_GoogleApiResponseClasses.AddressComponent> components = detailsResponse.result.address_components;
         Map<String, String> result = new Map<String, String>();
@@ -66,6 +87,12 @@ public class RI_AddressHelpers {
         return result;
     }
 
+    /**
+     * @description Pulls address data from an object with a given prefix
+     * @param obj The SObject to pull address data from
+     * @param prefix The prefix to use for the address data
+     * @return Map<String, String> Map of address components
+     */
     public static Map<String, String> pullAddressFromObjectWithPrefix(SObject obj, String prefix){
         // added the Shipping address for the metdata prefix type
         Map<String, String> response = new Map<String, String>();
@@ -122,6 +149,11 @@ public class RI_AddressHelpers {
         return response;
     }
 
+    /**
+     * @description Translates address data from a payload to a map of address components
+     * @param addressData The address data to translate
+     * @return Map<String, Object> Map of address components
+     */
     public static Map<String, Object> translateFromPayload(Map<String, Object> addressData){
         return new Map<String, Object>{
             'street' => addressData.get('line1'),
@@ -133,8 +165,11 @@ public class RI_AddressHelpers {
         };
     }
 
-    // Function to loop through an address and replacing any street mappings with the abbreviated ones that
-    // Google uses
+    /**
+     * @description Builds a formatted street address by replacing street types with their abbreviated forms
+     * @param street The street address to format
+     * @return String The formatted street address
+     */
     public static String buildFormattedStreet(String street) {
         String formattedStreet;
         List<String> streetValues = street.split(' ');

@@ -1,12 +1,32 @@
+/**
+ * @description Class to handle Agency trigger functionality
+ * This class provides methods to handle Agency trigger functionality
+ * 
+ * @author            : Ranjan Koirala
+ * @group             : Agency Management
+ * @last modified on  : 06-08-2025
+ * @last modified by  : Arijeet
+**/
 public with sharing class RI_Agency {
+	/**
+	 * @description Interface to handle trigger functionality
+	 */
 	interface HandleTrigger {
 		void handle(Agency__c[] history, Agency__c[] current);
 	}
 
+	/**
+	 * @description Map of trigger types to their respective handlers
+	 */
 	static Map<String, Type> handlerMap = new Map<String, Type>{
 		'BEFORE_INSERT' => BeforeInsert.class
 	};
 
+	/**
+	 * @description Executes the trigger functionality
+	 * @param history The history of the Agency__c records
+	 * @param current The current Agency__c records
+	 */
 	public static void execute(Agency__c[] history, Agency__c[] current) {
 		String key =
 			(Trigger.isBefore ? 'BEFORE_' : 'AFTER_') +
@@ -17,6 +37,9 @@ public with sharing class RI_Agency {
 		}
 	}
 
+	/**
+	 * @description Class to handle before insert functionality
+	 */
 	public with sharing class BeforeInsert implements HandleTrigger {
 		public void handle(Agency__c[] history, Agency__c[] current) {
             for (Agency__c agency : current) {

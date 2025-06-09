@@ -1,9 +1,24 @@
+/**
+ * @description Trigger handler class for Agency Member
+ * This class provides methods to handle Agency Member trigger functionality
+ * 
+ * @author            : Ranjan Koirala
+ * @group             : Agency Management
+ * @last modified on  : 06-08-2025
+ * @last modified by  : Arijeet
+**/
 @SuppressWarnings('PMD.ApexCRUDViolation')
 public with sharing class RI_AgencyMemberTriggerHandler {
+	/**
+	 * @description Interface to handle trigger functionality
+	 */
 	interface HandleTrigger {
 		void handle(Agency_Member__c[] history, Agency_Member__c[] current);
 	}
 
+	/**
+	 * @description Table of trigger handlers
+	 */
 	static Type[] vTable = new List<Type>{
 		BeforeInsert.class, // Before Insert
 		DoNothing.class, // After Insert
@@ -15,6 +30,11 @@ public with sharing class RI_AgencyMemberTriggerHandler {
 		DoNothing.class // After Undelete
 	};
 
+	/**
+	 * @description Executes the trigger functionality
+	 * @param history The history of the Agency Member__c records
+	 * @param current The current Agency Member__c records
+	 */
 	public static void execute(Agency_Member__c[] history, Agency_Member__c[] current) {
 		((HandleTrigger) (vTable[
 					(Trigger.isBefore ? 0 : 1) +
@@ -24,6 +44,9 @@ public with sharing class RI_AgencyMemberTriggerHandler {
 			.handle(history, current);
 	}
 
+	/**
+	 * @description Class to handle do nothing functionality
+	 */
 	@SuppressWarnings('PMD.EmptyStatementBlock')
 	public with sharing class DoNothing implements HandleTrigger {
 		public void handle(Agency_Member__c[] history, Agency_Member__c[] current) {
@@ -31,6 +54,9 @@ public with sharing class RI_AgencyMemberTriggerHandler {
 		}
 	}
 
+	/**
+	 * @description Class to handle before insert functionality
+	 */
 	public with sharing class BeforeInsert implements HandleTrigger {
 		public void handle(Agency_Member__c[] history, Agency_Member__c[] current) {
 			Map<Id, Id> employeeUserMap = getEmployeeUserMap(current);
@@ -46,6 +72,11 @@ public with sharing class RI_AgencyMemberTriggerHandler {
 		}
 	}
 
+	/**
+	 * @description Gets the employee user map
+	 * @param current The current Agency Member__c records
+	 * @return Map<Id, Id> Map of employee IDs to their user IDs
+	 */
 	private static Map<Id, Id> getEmployeeUserMap(Agency_Member__c[] current) {
 		Set<Id> allEmployeeRecords = new Set<Id>();
 		Map<Id, Id> employeeUserMap = new Map<Id, Id>();

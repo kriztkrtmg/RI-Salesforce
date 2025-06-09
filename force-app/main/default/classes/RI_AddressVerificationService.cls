@@ -1,15 +1,30 @@
 /**
- * Class to handle Address verification for different
+ * @description Class to handle Address verification for different
  * objects and populate county field in Account
+ * 
+ * @author            : Sudin Joshi
+ * @group             : Address Management
+ * @last modified on  : 06-08-2025
+ * @last modified by  : Arijeet
  */
 @SuppressWarnings( 'PMD.CognitiveComplexity, PMD.ApexSOQLInjection' )
 public with sharing class RI_AddressVerificationService {
 
+    /**
+     * @description Processes address verifications for a given object type and set of IDs
+     * @param objectType The type of object to process
+     * @param objectIds The IDs of the objects to process
+     */
     @Future(callout=true)
     public static void processAddressVerifications(String objectType, Set<Id> objectIds){
         queryAndProcessAddressVerification(objectType, objectIds);
     }
     
+    /**
+     * @description Queries and processes address verifications for a given object type and set of IDs
+     * @param objectType The type of object to process
+     * @param objectIds The IDs of the objects to process
+     */
     private static void queryAndProcessAddressVerification(String objectType, Set<Id> objectIds){
         try{
             List<SObject> sObjectsToProcess;
@@ -82,6 +97,12 @@ public with sharing class RI_AddressVerificationService {
         }
     }
     
+    /**
+     * @description Populates account fields with address data
+     * @param objectToUpdate The SObject to update
+     * @param addressMap The address data to populate
+     * @return Account The updated account
+     */
     public static Account populateAccountFields(SObject objectToUpdate, Map<String, String> addressMap) {
         Account account = (Account)objectToUpdate;
         account.ShippingStreet = addressMap.containsKey('street') ? addressMap.get('street') : account.ShippingStreet;
@@ -92,12 +113,22 @@ public with sharing class RI_AddressVerificationService {
         return account;
     }
     
+    /**
+     * @description Queries accounts with the specified IDs
+     * @param objectIds The IDs of the accounts to query
+     * @return List<SObject> The list of queried accounts
+     */
     public static List<SObject> queryAccounts(Set<Id> objectIds){
         String queryString = 'SELECT Id, ShippingStreet, ShippingCity, ShippingStateCode, ShippingPostalCode, Mailing_County__c FROM Account WHERE Id IN : objectIds';
         List<SObject> sobjects = Database.query(queryString);
         return sobjects;
     }
     
+    /**
+     * @description Builds an address map for a list of accounts
+     * @param objectsToProcess The list of accounts to process
+     * @return Map<Id, Map<String, String>> Map of account IDs to their address maps
+     */
     public static Map<Id, Map<String, String>> buildAccountAddressMap(List<SObject> objectsToProcess){
         Map<Id, Map<String, String>> addressMapByAccountIds = new Map<Id, Map<String, String>>();
         for(SObject objectToProcess : objectsToProcess){

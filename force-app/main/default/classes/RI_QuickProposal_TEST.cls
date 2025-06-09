@@ -1,5 +1,19 @@
+/**
+ * @description Test class for RI_QuickProposal
+ * This class contains test methods to verify the functionality of the RI_QuickProposal class,
+ * including account creation, policy management, quote handling, and coverage operations.
+ * 
+ * @author            : Binod Mishra
+ * @group             : Proposal Management
+ * @last modified on  : 06-08-2025
+ * @last modified by  : Arijeet
+**/
 @IsTest
 public class RI_QuickProposal_TEST {
+	/**
+	 * @description Tests account creation with valid data
+	 * Verifies that an account and policy are created successfully with valid input data
+	 */
 	@isTest
 	public static void testCreateAccountWithValidData() {
 		// Arrange: Create a map with account data
@@ -36,6 +50,10 @@ public class RI_QuickProposal_TEST {
 			'Policy Status should be Pre-Qualification'
 		);
 	}
+	/**
+	 * @description Tests account creation with missing required fields
+	 * Verifies that the system handles missing required fields appropriately
+	 */
 	@isTest
 	public static void testCreateAccountMissingRequiredFields() {
 		// Arrange: Create a map with missing required fields (e.g., Name)
@@ -54,6 +72,10 @@ public class RI_QuickProposal_TEST {
 			System.assertEquals(true, e.getMessage() != null, 'Exception message should contain error details');
 		}
 	}
+	/**
+	 * @description Tests account creation with invalid data
+	 * Verifies that the system handles invalid data appropriately and throws exceptions
+	 */
 	@isTest
 	public static void testCreateAccountWithException() {
 		// Arrange: Create a map with invalid data to trigger an exception
@@ -72,6 +94,10 @@ public class RI_QuickProposal_TEST {
 			System.assertEquals(true, e.getMessage() != null, 'Exception message should contain error details');
 		}
 	}
+	/**
+	 * @description Tests quote creation with valid data
+	 * Verifies that a quote (Proposed Carrier) is created successfully with valid input data
+	 */
 	@isTest
 	public static void testCreateQuote() {
 		// Insert a mock Policy record since it's required for the test
@@ -111,6 +137,10 @@ public class RI_QuickProposal_TEST {
 		);
 		System.assertEquals(policy.Id, createdCarrier.Policy__c, 'The Policy ID should be set correctly');
 	}
+	/**
+	 * @description Tests quote creation with missing required data
+	 * Verifies that the system handles missing required quote data appropriately
+	 */
 	@isTest
 	public static void testCreateQuoteWithMissingData() {
 		// Prepare mock data with missing 'Carrier_Name__c' to simulate failure
@@ -135,6 +165,10 @@ public class RI_QuickProposal_TEST {
 			);
 		}
 	}
+	/**
+	 * @description Tests getting policy record type ID for Personal LOB
+	 * Verifies that the correct record type ID is returned for Personal line of business
+	 */
 	@isTest
 	static void testGetPolicyRecordTypeIdForPersonalLOB() {
 		// Query RecordType for 'Personal' to get expected result
@@ -149,6 +183,10 @@ public class RI_QuickProposal_TEST {
 		// Assert that the returned RecordTypeId matches the expected 'Personal' RecordType Id
 		System.assertEquals(rtPersonal.Id, recordTypeId, 'RecordTypeId should match for Personal LOB');
 	}
+	/**
+	 * @description Tests getting policy record type ID for Commercial LOB
+	 * Verifies that the correct record type ID is returned for Commercial line of business
+	 */
 	@isTest
 	static void testGetPolicyRecordTypeIdForCommercialLOB() {
 		// Query RecordType for 'Commercial' to get expected result
@@ -163,6 +201,10 @@ public class RI_QuickProposal_TEST {
 		// Assert that the returned RecordTypeId matches the expected 'Commercial' RecordType Id
 		System.assertEquals(rtCommercial.Id, recordTypeId, 'RecordTypeId should match for Commercial LOB');
 	}
+	/**
+	 * @description Tests getting policy record type ID with selected account
+	 * Verifies that the correct record type ID is returned based on account record type
+	 */
 	@isTest
 	static void testGetPolicyRecordTypeIdWithSelectedAccount() {
 		// Fetch the test account created in the test setup
@@ -191,6 +233,10 @@ public class RI_QuickProposal_TEST {
 		// Assert that the returned RecordTypeId matches the expected RecordType Id
 		System.assertEquals(expectedRecordTypeId, recordTypeId, 'RecordTypeId should match based on selectedAccountId');
 	}
+	/**
+	 * @description Tests getting policy record type ID for invalid LOB
+	 * Verifies that the system handles invalid LOB values appropriately
+	 */
 	@isTest
 	static void testGetPolicyRecordTypeIdForInvalidLOB() {
 		// Call the method with an invalid LOB
@@ -198,6 +244,10 @@ public class RI_QuickProposal_TEST {
 		// Assert that commercial RecordTypeId is returned for invalid LOB
 		System.assertEquals(true, recordTypeId != null, 'RecordTypeId should be null for an invalid LOB');
 	}
+	/**
+	 * @description Tests getting account record type ID for Personal LOB
+	 * Verifies that the correct record type ID is returned for Personal accounts
+	 */
 	@isTest
 	static void testGetAccountRecordTypeIdForPersonalLOB() {
 		// Query RecordType for 'Personal' to get expected result
@@ -212,6 +262,10 @@ public class RI_QuickProposal_TEST {
 		// Assert that the returned RecordTypeId matches the expected 'Personal' RecordType Id
 		System.assertEquals(rtPersonal.Id, recordTypeId, 'RecordTypeId should match for Personal LOB');
 	}
+	/**
+	 * @description Tests getting account record type ID for Business LOB
+	 * Verifies that the correct record type ID is returned for Business accounts
+	 */
 	@isTest
 	static void testGetAccountRecordTypeIdForBusinessLOB() {
 		// Query RecordType for 'Business' to get expected result
@@ -226,6 +280,10 @@ public class RI_QuickProposal_TEST {
 		// Assert that the returned RecordTypeId matches the expected 'Business' RecordType Id
 		System.assertEquals(rtBusiness.Id, recordTypeId, 'RecordTypeId should match for Business LOB');
 	}
+	/**
+	 * @description Tests retrieving proposals with valid policy ID
+	 * Verifies that proposals are correctly retrieved for a given policy
+	 */
 	@isTest
 	static void testGetProposalsWithValidPolicyId() {
 		// Create a Policy record to use for testing
@@ -252,6 +310,10 @@ public class RI_QuickProposal_TEST {
 		System.assertEquals(testCarrier.Carrier_Name__c, carrierAccount.Id, 'Expected carrier name to match');
 		System.assertEquals(testCarrier.Premium__c, results[0].Premium__c, 'Expected carrier premium to match');
 	}
+	/**
+	 * @description Tests retrieving proposals with empty policy ID
+	 * Verifies that the system handles empty policy IDs appropriately
+	 */
 	@isTest
 	static void testGetProposalsWithEmptyPolicyId() {
 		// Call the method with an empty policyId
@@ -261,7 +323,10 @@ public class RI_QuickProposal_TEST {
 		// Assertions
 		System.assertEquals(0, results.size(), 'Expected an empty list when policyId is null');
 	}
-
+	/**
+	 * @description Tests retrieving coverages with valid quote ID
+	 * Verifies that coverages are correctly retrieved for a given quote
+	 */
 	@isTest
 	static void testGetCoveragesWithValidQuoteId() {
 		Id quoteId = createMockQuote();
@@ -274,21 +339,28 @@ public class RI_QuickProposal_TEST {
 		Test.stopTest();
 
 		// Assert
-		System.assertNotEquals(null, result);
-		System.assertEquals(1, result.size());
-		System.assertEquals('Other', result[0].Coverage_Type__c);
+		System.assertNotEquals(null, result, 'Result should not be null');
+		System.assertEquals(1, result.size(), 'Expected one coverage');
+		System.assertEquals(coverage.Id, result[0].Id, 'Expected coverage ID to match');
+		System.assertEquals('Other', result[0].Coverage_Type__c, 'Expected coverage type to be Other');
 	}
-
+	/**
+	 * @description Tests retrieving coverages with empty quote ID
+	 * Verifies that the system handles empty quote IDs appropriately
+	 */
 	@isTest
 	static void testGetCoveragesWithEmptyQuoteId() {
 		Test.startTest();
 		List<Proposed_Coverage__c> result = RI_QuickProposal.getCoverages('');
 		Test.stopTest();
 
-		System.assertNotEquals(null, result);
+		System.assertNotEquals(null, result, 'Result should not be null');
 		System.assertEquals(0, result.size(), 'Should return an empty list for empty quoteId');
 	}
-
+	/**
+	 * @description Tests successful coverage deletion
+	 * Verifies that a coverage record can be successfully deleted
+	 */
 	@isTest
 	static void testDeleteCoverageSuccess() {
 		// Arrange: Create mock Quote and Coverage
@@ -310,7 +382,10 @@ public class RI_QuickProposal_TEST {
 		];
 		System.assertEquals(true, deletedRecord.IsDeleted, 'Record should be deleted');
 	}
-
+	/**
+	 * @description Tests coverage deletion with invalid ID
+	 * Verifies that the system handles invalid coverage IDs appropriately
+	 */
 	@isTest
 	static void testDeleteCoverageWithInvalidId() {
 		Test.startTest();
@@ -318,11 +393,15 @@ public class RI_QuickProposal_TEST {
 			RI_QuickProposal.deleteCoverage('a01234567890123');
 			System.assert(false, 'Exception should have been thrown');
 		} catch (AuraHandledException e) {
-			System.assertNotEquals(null, e.getMessage());
+			System.assertNotEquals(null, e.getMessage(), 'Exception message should not be null');
 		}
 		Test.stopTest();
 	}
-
+	/**
+	 * @description Helper method to create a mock quote for testing
+	 * Creates test data including account, carrier account, policy, and proposed carrier
+	 * @return Id The ID of the created proposed carrier
+	 */
 	private static Id createMockQuote() {
 		// Create a Policy record to use for testing
 		Account account = RI_TestUtility.createAccount('Test Account');
