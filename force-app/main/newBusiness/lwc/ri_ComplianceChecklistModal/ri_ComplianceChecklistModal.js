@@ -237,8 +237,6 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
             const setPolicyTypeKey = POLICY_TYPE_TO_QUESTION_SET[this.policyType];
             const setDepartmentKey = DEPARTMENT_TO_QUESTION_SET[this.department];
 
-            console.log('department', this.department);
-
             if (setPolicyTypeKey && QUESTION_SETS[setPolicyTypeKey]) {
                 this.questions = QUESTION_SETS[setPolicyTypeKey].map(item => item.question);
                 // Initialize questionAnswers with empty values
@@ -246,7 +244,7 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
                     this.questionAnswers[question] = '';
                 });
             } else if (setDepartmentKey && QUESTION_SETS[setDepartmentKey]) {
-                this.questions = QUESTION_SETS[setPolicyTypeKey].map(item => item.question);
+                this.questions = QUESTION_SETS[setDepartmentKey].map(item => item.question);
                 // Initialize questionAnswers with empty values
                 this.questions.forEach((question) => {
                     this.questionAnswers[question] = '';
@@ -254,6 +252,7 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
             } else {
                 this.questions = [];
             }
+            this.showComplianceQuestions = this.questions.length > 0;
         }
     }
 
@@ -735,8 +734,7 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
 
         const compliance = {};
         let policyQuestionSet = QUESTION_SETS[POLICY_TYPE_TO_QUESTION_SET[this.policyType]] || [];
-        console.log('policyQuestionSet', JSON.stringify(policyQuestionSet));
-        if(policyQuestionSet.length === 0){
+        if(policyQuestionSet.length < 0){
             policyQuestionSet = QUESTION_SETS[DEPARTMENT_TO_QUESTION_SET[this.department]] || [];
         }
         policyQuestionSet.forEach(({ question, field }) => {
