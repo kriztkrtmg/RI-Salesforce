@@ -13,6 +13,16 @@
         aria-labelledby="modal-heading-cc"
         class="slds-modal slds-fade-in-open"
     >
+    <template if:true={isLoading}>
+        <div class="loading-overlay">
+            <c-loading-status
+                is-loading={isLoading}
+                is-success={isSuccess}
+                is-error={isError}
+                message="Hold on we are saving your compliance details"
+            ></c-loading-status>
+        </div>
+    </template>
         <div class="slds-modal__container modal-container">
             <header class="slds-modal__header">
                 <h2 class="slds-modal__title slds-hyphenate">We're getting closer!</h2>
@@ -20,16 +30,6 @@
             </header>
 
             <div class="slds-modal__content slds-p-around_medium modal-content">
-                <template if:true={isLoading}>
-                    <div class="loading-overlay">
-                        <c-loading-status
-                            is-loading={isLoading}
-                            is-success={isSuccess}
-                            is-error={isError}
-                            message="Hold on we are saving your compliance details"
-                        ></c-loading-status>
-                    </div>
-                </template>
 
                 <!-- Billing Details Section -->
                 <h3 class="section-title">Billing Details:</h3>
@@ -92,6 +92,7 @@
                             label="Billing Company:"
                             placeholder="Account to search"
                             object-api-name="Account"
+                            filter={billingCompanyFilterCriteria}
                             name="billingCompanyId"
                             onchange={handleBillingCompanyChange}
                             required
@@ -116,6 +117,7 @@
                             label="Issuing Carrier:"
                             placeholder="Select Issuing Carrier"
                             object-api-name="Account"
+							filter={carrierAccountFilterCriteria}
                             name="issuingCarrierId"
                             onchange={handleIssuingCarrierChange}
                             required
@@ -318,7 +320,7 @@
                             <template if:true={item.showUpload}>
                                 <div class="slds-m-top_small slds-p-left_medium">
                                     <c-ri_document-uploader
-                                        record-id={recordId}
+                                        record-id={policyId}
                                         document-type={documentType}
                                         comments={comments}
                                         custom-document-type-name=""

@@ -89,6 +89,7 @@ const DEPARTMENT_TO_QUESTION_SET = {
     'Trucking': 'Trucking Insurance',
 };
 
+
 export default class Ri_ComplianceChecklistModal extends LightningElement {
     @api effectiveDate;
     @api expirationDate;
@@ -104,10 +105,7 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
 
     @track questionAnswers = {};
     @track isLoading = false;
-    @track fileData = {};
     @track fileName = {};
-    @track fileExtension = {};
-    @track isFileUploadedDisabled = true;
     @track hasUploadedDocuments = {};
     @track showUploadSection = {};
     @track isUploadRequired = false;
@@ -147,6 +145,43 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
     @track offeredAutoPayDeclinedByInsured = '';
     @track compliance = {};
 
+    @api
+    stopLoading() {
+        this.isLoading = false;
+        this.handleCancel();
+    }
+
+    carrierAccountFilterCriteria = {
+        criteria: [
+            {
+                fieldPath: "RecordType.DeveloperName",
+                operator: "eq",
+                value: "Carrier_Broker_Billing_Company"
+            },
+            {
+                fieldPath: "VRNA__Issuing_Carrier__c",
+                operator: "eq",
+                value: true
+            }
+        ],
+        filterLogic: "1 AND 2"
+    };
+    
+    billingCompanyFilterCriteria = {
+        criteria: [
+            {
+                fieldPath: "RecordType.DeveloperName",
+                operator: "eq",
+                value: "Carrier_Broker_Billing_Company"
+            },
+            {
+                fieldPath: "VRNA__Billing_Company__c",
+                operator: "eq",
+                value: true
+            }
+        ],
+        filterLogic: "1 AND 2"
+    };
 
     // Add new getter methods for conditional visibility
     get showOfferedAutoPay() {
@@ -196,8 +231,7 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
         if (this.policyType) {
             const setPolicyTypeKey = POLICY_TYPE_TO_QUESTION_SET[this.policyType];
             const setDepartmentKey = DEPARTMENT_TO_QUESTION_SET[this.department];
-            console.log('department', this.department);
-            console.log('setDepartmentKey', setDepartmentKey);
+
             if (setPolicyTypeKey && QUESTION_SETS[setPolicyTypeKey]) {
                 this.questions = QUESTION_SETS[setPolicyTypeKey].map(item => item.question);
                 // Initialize questionAnswers with empty values
@@ -369,23 +403,6 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
         }
     }
 
-    handleFileChange(event) {
-        const question = event.target.dataset.id;
-        const file = event.target.files[0];
-        if (file) {
-            this.fileName = { ...this.fileName, [question]: file.name };
-            this.fileData = { ...this.fileData, [question]: file };
-            this.fileExtension = {
-                ...this.fileExtension,
-                [question]: file.name.split('.').pop(),
-            };
-            this.hasUploadedDocuments = {
-                ...this.hasUploadedDocuments,
-                [question]: true,
-            };
-            this.isFileUploadedDisabled = false;
-        }
-    }
 
     handleBillingCompanyChange(event) {
         this.billingCompanyId = event.detail.recordId;
@@ -700,16 +717,13 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
     }
 
     handleSave() {
-        console.log('handleSave');
         if (!this.validateFields()) {
             this.showToast('Error', 'Please fill in all required fields', 'error');
             return;
         }
-        console.log('this.questionAnswers', JSON.stringify(this.questionAnswers));
         const validationResult = this.validateAnswers();
-        console.log('validationResult', validationResult);
+
         const newStatus = this.determinePolicyStatus(validationResult);
-        console.log('newStatus', newStatus);
 
         const compliance = {};
         let policyQuestionSet = QUESTION_SETS[POLICY_TYPE_TO_QUESTION_SET[this.policyType]] || [];
@@ -759,7 +773,7 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
             compliance: compliance,
             status: newStatus
         };
-        console.log('allData', JSON.stringify(allData));
+        this.isLoading = true;
         this.dispatchEvent(new CustomEvent('save', { detail: allData }));
     }
 

@@ -805,50 +805,63 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
                 });
             }
 
-            // Log the fields object for debugging
-            console.log('Fields sent to updateRecord:', fields);
-
             // Update policy
-            await updateRecord({ fields });
-
-            // Create task if needed
-            const shouldCreateTask =
+            await updateRecord({ fields }).then(async () => {
+                // Create task if needed
+                const shouldCreateTask =
                 this.fileData ||
                 (this.proposalComments && this.proposalComments.trim() !== '');
-            if (shouldCreateTask) {
-                try {
-                    const taskId = await createTaskFromFiles({
-                        policyId: this.policyId,
-                        activityDate: this.proposedDate,
-                        subject: this.subject,
-                        status: this.status,
-                        type: this.type,
-                        priority: this.priority,
-                        description: this.proposalComments?.trim() || '',
-                    });
+                if (shouldCreateTask) {
+                    try {
+                        const taskId = await createTaskFromFiles({
+                            policyId: this.policyId,
+                            activityDate: this.proposedDate,
+                            subject: this.subject,
+                            status: this.status,
+                            type: this.type,
+                            priority: this.priority,
+                            description: this.proposalComments?.trim() || '',
+                        });
 
-                    if (taskId && this.fileData) {
-                        await this.handleWonFileUpload(taskId);
+                        if (taskId && this.fileData) {
+                            await this.handleWonFileUpload(taskId);
+                        }
+                    } catch (error) {
+                        console.error('Error creating task or uploading file:', error);
+                        this.showToast(
+                            'Error',
+                            'Failed to create task or upload file: ' + (error.body?.message || error.message),
+                            'error'
+                        );
                     }
-                } catch (error) {
-                    console.error('Error creating task or uploading file:', error);
-                    this.showToast(
-                        'Error',
-                        'Failed to create task or upload file: ' + (error.body?.message || error.message),
-                        'error'
-                    );
                 }
-            }
 
-            this.showToast(
-                'Success',
-                'Policy updated successfully' +
-                    (shouldCreateTask ? ' and task created.' : ''),
-                'success'
-            );
-            this.isProposalModal = false;
-            this.resetProposalFields();
-            this.handleGoToPolicyPage();
+                this.isProposalModal = false;
+                this.resetProposalFields();
+                this.handleGoToPolicyPage();
+                this.showToast(
+                    'Success',
+                    'Policy updated successfully' +
+                        (shouldCreateTask ? ' and task created.' : ''),
+                    'success'
+                );
+            }).catch((error) => {
+                console.error('Error updating policy:', error);
+
+                let message = 'Failed to update policy';
+
+                // Try to extract detailed message
+                if (error?.body?.output?.errors) {
+                    message = error.body.output.errors.map(e => e.message).join(', ');
+                } else if (error?.body?.message) {
+                    message = error.body.message;
+                }
+
+                this.showToast('Error', message, 'error');
+            }).finally(() => {
+                this.template.querySelector('c-ri-_-compliance-checklist-modal')?.stopLoading();
+            });
+
         } catch (error) {
             console.error('Error saving policy:', error);
             this.showToast(
