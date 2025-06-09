@@ -1,3 +1,8 @@
+/**
+ * @description Utility class for mapping RI_SFObjectDTO.PolicyDTO objects to Salesforce VRNA__Policy__c records.
+ *              Provides field mapping functionality to convert DTO field names to their corresponding
+ *              Salesforce field API names and populate Policy records for DML operations.
+ */
 public class RI_SFObjectDtoPolicyFieldMapper {
     /**
      * @description Field mapping configuration for Policy DTO to VRNA__Policy__c object.
@@ -28,7 +33,6 @@ public class RI_SFObjectDtoPolicyFieldMapper {
                 record.put(salesforceFieldName, fieldValue);
             }
         }
-
         return record;
     }
 

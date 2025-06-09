@@ -27,6 +27,16 @@ public class RI_SFObjectDtoFieldMapper {
             salesforceRecords.put('Account', accountRecord);
         }
 
+        if (data.plCoverage != null) {
+            VRNA__PL_Coverage_Options__c plCoverageRecord = RI_SFObjectDtoPLCoverageFieldMapper.doMap(data.plCoverage);
+            salesforceRecords.put('VRNA__PL_Coverage_Options__c', plCoverageRecord);
+        }
+
+        if (data.property != null) {
+            Property__c propertyRecord = RI_SFObjectDtoPropertyFieldMapper.doMap(data.property);
+            salesforceRecords.put('Property__c', propertyRecord);
+        }
+
         return salesforceRecords;
     }
 }

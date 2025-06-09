@@ -1,3 +1,8 @@
+/**
+ * @description Utility class for mapping RI_SFObjectDTO.AccountDTO objects to Salesforce Account records.
+ *              Provides field mapping functionality to convert DTO field names to their corresponding
+ *              Salesforce field API names and populate Account records for DML operations.
+ */
 public class RI_SFObjectDtoAccountFieldMapper {
     /**
      * @description Field mapping configuration for Account DTO to Account object.
@@ -29,7 +34,6 @@ public class RI_SFObjectDtoAccountFieldMapper {
                 record.put(salesforceFieldName, fieldValue);
             }
         }
-
         return record;
     }
 

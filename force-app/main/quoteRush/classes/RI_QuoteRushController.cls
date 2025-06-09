@@ -1,8 +1,6 @@
 /**
  * @description Controller class for Quote Rush functionality, providing methods to integrate with external Quote Rush API
  * and synchronize lead information with Salesforce records
- * @author Salesforce Team
- * @since 2024
  */
 public with sharing class RI_QuoteRushController {
     /**
@@ -40,35 +38,51 @@ public with sharing class RI_QuoteRushController {
     public static Boolean syncQuoteRushLeadInfo(RI_QuoteRushDTO.LeadInfoWrapper params) {
         try {
             RI_QuoteRushDTO.LeadInfoDTO leadInfo = RI_QuoteRushService.getLeadInfo(params.leadId);
-            RI_SFObjectDTO.DataContainer processedData = RI_QuoteRushMapper.processor(leadInfo, params.policyType);
+            RI_SFObjectDTO.DataContainer processedData = RI_QuoteRushMapper.processor(leadInfo, params);
             Map<String, Object> salesforceRecords = RI_SFObjectDtoFieldMapper.processor(processedData);
-            List<VRNA__Policy__c> policiesToUpdate = new List<VRNA__Policy__c>();
-            Account accountRecord;
 
-            // Loop through the records and check permissions before performing operations
-            for (String key : salesforceRecords.keySet()) {
-                if (!RI_QuoteRushHelper.hasObjectAccess(key)) {
-                    Logger.info('User does not have access to object: ' + key);
+            List<VRNA__Policy__c> policiesToUpdate = new List<VRNA__Policy__c>();
+            Property__c propertyRecord = null;
+            Account accountRecord = null;
+            VRNA__PL_Coverage_Options__c plCoverageRecord = null;
+
+            // Optimized loop with switch statement for better performance
+            for (String objectType : salesforceRecords.keySet()) {
+                if (!RI_QuoteRushHelper.hasObjectAccess(objectType)) {
+                    Logger.info('User does not have access to object: ' + objectType);
                     continue;
                 }
 
-                if (key == 'VRNA__Policy__c') {
-                    List<VRNA__Policy__c> policyRecords = (List<VRNA__Policy__c>) salesforceRecords.get(key);
-                    if (!policyRecords.isEmpty()) {
-                        VRNA__Policy__c policyRecord = policyRecords[0];
-                        policyRecord.Id = params.policyId;
-                        policiesToUpdate.add(policyRecord);
-                    }
-                }
+                Object recordData = salesforceRecords.get(objectType);
 
-                if (key == 'Account') {
-                    accountRecord = (Account) salesforceRecords.get(key);
-                    accountRecord.Id = params.accountId;
+                switch on objectType {
+                    when 'VRNA__Policy__c' {
+                        List<VRNA__Policy__c> policyRecords = (List<VRNA__Policy__c>) recordData;
+                        if (!policyRecords.isEmpty()) {
+                            VRNA__Policy__c policyRecord = policyRecords[0];
+                            policyRecord.Id = params.policyId;
+                            policiesToUpdate.add(policyRecord);
+                        }
+                    }
+                    when 'Account' {
+                        accountRecord = (Account) recordData;
+                        accountRecord.Id = params.accountId;
+                    }
+                    when 'VRNA__PL_Coverage_Options__c' {
+                        plCoverageRecord = (VRNA__PL_Coverage_Options__c) recordData;
+                        plCoverageRecord.VRNA__Policy__c = params.policyId;
+                    }
+                    when 'Property__c' {
+                        propertyRecord = (Property__c) recordData;
+                        propertyRecord.Account__c = params.accountId;
+                    }
                 }
             }
 
             updatePolicyRecords(policiesToUpdate);
             updateAccountRecord(accountRecord);
+            RI_QuoteRushPLCoverage.createOrUpdate(plCoverageRecord, params.policyId);
+            RI_QuoteRushPropertyAsset.createOrUpdate(propertyRecord, params);
             Logger.saveLog();
             return true;
         } catch (Exception e) {

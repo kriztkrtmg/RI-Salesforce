@@ -9,6 +9,7 @@ public class RI_SFObjectDTO {
         public AccountDTO account;
         public List<PolicyDTO> policyList;
         public PLCoverageDTO plCoverage;
+        public PropertyDTO property;
     }
 
     /**
@@ -25,7 +26,6 @@ public class RI_SFObjectDTO {
     public class AccountDTO {
         public Date dateOfBirth;
         public String gender;
-        public String stickyNotes;
         public String cellPhone;
     }
 
@@ -33,7 +33,6 @@ public class RI_SFObjectDTO {
      * @description PL Coverage data transfer object containing PL Coverage specific information
      */
     public class PLCoverageDTO {
-        public Id policyId;
         public Boolean autoCoverage;
         public Boolean homeownersCoverage;
         public Decimal dwellingLimit; // Coverage A
@@ -44,5 +43,16 @@ public class RI_SFObjectDTO {
         public Decimal medicalPayment; // Coverage F
         public Decimal windHailDeductible;
         public Decimal annualHurricaneDeductible;
+    }
+
+    /**
+     * @description Property data transfer object containing property-specific information
+     */
+    public class PropertyDTO {
+        public String propertyStateCode;
+        public String propertyStreet;
+        public String propertyPostalCode;
+        public String propertyCity;
+        public String propertyCounty;
     }
 }
