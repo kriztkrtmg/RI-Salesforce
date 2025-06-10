@@ -81,6 +81,7 @@ public with sharing class RI_Policy {
             updateParentPackageIdOnChildPolicies(current);
             updatePolicyLostDate(current, null);
             RI_PolicyRiskFlagging.evaluateAndFlagPaymentRelatedRisk(current);
+            RI_PolicyRiskFlagging.evaluateAndFlagCoverageRelatedRisk(current);
         }
     }
 

@@ -97,17 +97,6 @@ public with sharing class RI_PolicyRiskFlagging {
      * @param currentPolicies List of policies to evaluate
      */
     public static void evaluateAndFlagCoverageRelatedRisk(List<VRNA__Policy__c> currentPolicies) {
-        List<VRNA__Policy__c> monolinePolicies = new List<VRNA__Policy__c>();
-
-        for (VRNA__Policy__c policy : currentPolicies) {
-            if (policy.VRNA__Package_Type__c == 'Monoline') {
-                monolinePolicies.add(policy);
-            }
-        }
-
-        if (monolinePolicies.isEmpty()) {
-            return;
-        }
-        RI_CoverageRelatedRiskFlaggingHelper.updateCoverageRelatedRiskFlags(monolinePolicies);
+        RI_CoverageRelatedRiskFlaggingHelper.updateCoverageRelatedRiskFlags(currentPolicies);
     }
 }

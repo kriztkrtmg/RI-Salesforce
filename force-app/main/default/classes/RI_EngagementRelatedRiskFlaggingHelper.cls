@@ -114,18 +114,35 @@ public with sharing class RI_EngagementRelatedRiskFlaggingHelper {
             riskFlags.addAll(policy.Engagement_Related_Risk__c.split(';'));
         }
 
-        // Check for missing contact information
-        if (account.VRNA__Email__c == null || account.Phone == null) {
-            riskFlags.add('Missing_Contact_Information');
+        Boolean hasMissingContactInfo = false;
+
+        // Check for missing email or phone
+        if (String.isBlank(account.VRNA__Email__c) || String.isBlank(account.Phone)) {
+            hasMissingContactInfo = true;
         }
 
-        // Check if the account has any valid contacts
-        if (
-            accountContactsMap == null ||
-            accountContactsMap.get(account.Id) == null ||
-            accountContactsMap.get(account.Id).isEmpty()
-        ) {
+        // Check if account has no valid contacts
+        List<Contact> contacts = accountContactsMap != null ? accountContactsMap.get(account.Id) : null;
+        if (contacts == null || contacts.isEmpty()) {
+            hasMissingContactInfo = true;
+        }
+
+        // Add or remove Missing_Contact_Information flag
+        if (hasMissingContactInfo) {
             riskFlags.add('Missing_Contact_Information');
+        } else {
+            if (riskFlags.contains('Missing_Contact_Information')) {
+                riskFlags.remove('Missing_Contact_Information');
+            }
+        }
+
+        // Flagging and unflagging No_Recent_Contact based on call outcome logged
+        if (policy.Risk_Review_Call_Outcome_Logged__c != 'Connected') {
+            riskFlags.add('No_Recent_Contact');
+        } else if (policy.Risk_Review_Call_Outcome_Logged__c == 'Connected') {
+            if (riskFlags.contains('No_Recent_Contact')) {
+                riskFlags.remove('No_Recent_Contact');
+            }
         }
 
         return riskFlags;
