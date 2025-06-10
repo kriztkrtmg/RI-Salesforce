@@ -10,7 +10,6 @@ export default class Ri_PolicyPipelineDocumentRequest extends LightningElement {
     @track documentTypes = [];
     @track otherDocuments = '';
     @track newDocumentInput = '';
-    invalidDocument = false;
 
     handleOpenOtherDocumentModal() {
         this.otherDocumentModal = true;
