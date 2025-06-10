@@ -56,9 +56,7 @@ public with sharing class RI_CarrierRelatedRiskFlaggingHelper {
         if (policy.Billed_Via_Broker__c) {
             riskFlags.add('Excess_and_Surplus');
         } else {
-            if (riskFlags.contains('Excess_and_Surplus')) {
-                riskFlags.remove('Excess_and_Surplus');
-            }
+            riskFlags.remove('Excess_and_Surplus');
         }
 
         return riskFlags;

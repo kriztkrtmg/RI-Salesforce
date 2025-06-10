@@ -110,41 +110,56 @@ public with sharing class RI_EngagementRelatedRiskFlaggingHelper {
         Set<String> riskFlags = new Set<String>();
 
         // Maintain existing risk flags
-        if (policy.Engagement_Related_Risk__c != null) {
+        if (!String.isBlank(policy.Engagement_Related_Risk__c)) {
             riskFlags.addAll(policy.Engagement_Related_Risk__c.split(';'));
         }
 
-        Boolean hasMissingContactInfo = false;
+        // Handle Missing_Contact_Information flag
+        handleMissingContactInformationFlag(account, accountContactsMap, riskFlags);
 
-        // Check for missing email or phone
-        if (String.isBlank(account.VRNA__Email__c) || String.isBlank(account.Phone)) {
-            hasMissingContactInfo = true;
-        }
+        // Handle No_Recent_Contact flag
+        handleRecentContactFlag(policy, riskFlags);
 
-        // Check if account has no valid contacts
-        List<Contact> contacts = accountContactsMap != null ? accountContactsMap.get(account.Id) : null;
-        if (contacts == null || contacts.isEmpty()) {
-            hasMissingContactInfo = true;
-        }
+        return riskFlags;
+    }
 
-        // Add or remove Missing_Contact_Information flag
+    /**
+     * @description Handles the Missing_Contact_Information flag
+     * @param account Account related to the policy
+     * @param accountContactsMap Map of account IDs to the list of contacts
+     * @param riskFlags Set of risk flags
+     */
+    private static void handleMissingContactInformationFlag(
+        Account account,
+        Map<Id, List<Contact>> accountContactsMap,
+        Set<String> riskFlags
+    ) {
+        Boolean hasMissingContactInfo =
+            String.isBlank(account.VRNA__Email__c) ||
+            String.isBlank(account.Phone) ||
+            accountContactsMap == null ||
+            accountContactsMap.get(account.Id) == null ||
+            accountContactsMap.get(account.Id).isEmpty();
+
         if (hasMissingContactInfo) {
             riskFlags.add('Missing_Contact_Information');
         } else {
-            if (riskFlags.contains('Missing_Contact_Information')) {
-                riskFlags.remove('Missing_Contact_Information');
-            }
+            riskFlags.remove('Missing_Contact_Information');
         }
+    }
 
-        // Flagging and unflagging No_Recent_Contact based on call outcome logged
-        if (policy.Risk_Review_Call_Outcome_Logged__c != 'Connected') {
+    /**
+     * @description Handles the No_Recent_Contact flag
+     * @param policy Policy to evaluate
+     * @param riskFlags Set of risk flags
+     */
+    private static void handleRecentContactFlag(VRNA__Policy__c policy, Set<String> riskFlags) {
+        Boolean wasContacted = policy.Risk_Review_Call_Outcome_Logged__c == 'Connected';
+
+        if (wasContacted) {
+            riskFlags.remove('No_Recent_Contact');
+        } else {
             riskFlags.add('No_Recent_Contact');
-        } else if (policy.Risk_Review_Call_Outcome_Logged__c == 'Connected') {
-            if (riskFlags.contains('No_Recent_Contact')) {
-                riskFlags.remove('No_Recent_Contact');
-            }
         }
-
-        return riskFlags;
     }
 }

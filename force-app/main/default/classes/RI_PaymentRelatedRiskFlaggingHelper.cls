@@ -142,6 +142,16 @@ public with sharing class RI_PaymentRelatedRiskFlaggingHelper {
      * @param context Risk evaluation context
      */
     private static void addPremiumIncreaseRiskFlags(Set<String> riskFlags, RiskEvaluationContext context) {
+        // Always clean existing related flags first
+        riskFlags.removeAll(
+            new Set<String>{
+                'Premium_Increase_0_to_14',
+                'Premium_Increase_15_to_24',
+                'Premium_Increase_Greater_Than_25',
+                'Premium_Increase_Without_Endorsement'
+            }
+        );
+
         if (context.premiumIncrease >= 0 && context.premiumIncrease < 15) {
             riskFlags.add('Premium_Increase_0_to_14');
         } else if (context.premiumIncrease >= 15 && context.premiumIncrease < 25) {

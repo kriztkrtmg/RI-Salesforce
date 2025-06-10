@@ -119,27 +119,21 @@ public with sharing class RI_ClaimsRelatedRiskFlaggingHelper {
         if (relatedClaims.size() > 0) {
             riskFlags.add('Recent_Claims_Filed');
         } else {
-            if (riskFlags.contains('Recent_Claims_Filed')) {
-                riskFlags.remove('Recent_Claims_Filed');
-            }
+            riskFlags.remove('Recent_Claims_Filed');
         }
 
         // Flag or unflag 'Multiple_Claims'
         if (relatedClaims.size() > 1) {
             riskFlags.add('Multiple_Claims');
         } else {
-            if (riskFlags.contains('Multiple_Claims')) {
-                riskFlags.remove('Multiple_Claims');
-            }
+            riskFlags.remove('Multiple_Claims');
         }
 
         // Flag or unflag 'Open_or_Unresolved_Claims'
         if (hasAnyOpenClaims(relatedClaims)) {
             riskFlags.add('Open_or_Unresolved_Claims');
         } else {
-            if (riskFlags.contains('Open_or_Unresolved_Claims')) {
-                riskFlags.remove('Open_or_Unresolved_Claims');
-            }
+            riskFlags.remove('Open_or_Unresolved_Claims');
         }
 
         return riskFlags;
