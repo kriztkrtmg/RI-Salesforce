@@ -2,7 +2,7 @@
   @description       : html file for the new business flow landing page
   @author            : Sumee
   @group             : 
-  @last modified on  : 06-09-2025
+  @last modified on  : 06-10-2025
   @last modified by  : Sumee
 -->
 <template>
@@ -355,6 +355,20 @@
                             *based on information you fill to these fields your policy will be
                             updated with the corresponding stage!
                         </div>
+                        <template if:true={isCommercial}>
+                            <div class="slds-m-bottom_medium">
+                                <c-ri_-n-a-i-c-s-lookup-handler
+                                    record-id={policyId}
+                                    onsuccess={handleNaicsSuccess}
+                                    onerror={handleNaicsError}
+                                ></c-ri_-n-a-i-c-s-lookup-handler>
+                                <template if:false={isNaicsValid}>
+                                    <div class="slds-text-color_error slds-m-top_x-small">
+                                        NAICS code is required for Commercial policies.
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
                     </div>
                     <footer class="slds-modal__footer">
                         <button

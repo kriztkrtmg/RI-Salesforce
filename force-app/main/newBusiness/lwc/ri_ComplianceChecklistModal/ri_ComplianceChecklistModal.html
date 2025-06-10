@@ -2,7 +2,7 @@
   @description       : Compliance Checklist Modal
   @author            : Sumee
   @group             : 
-  @last modified on  : 06-09-2025
+  @last modified on  : 06-10-2025
   @last modified by  : Sumee
 -->
 <template>
@@ -202,6 +202,9 @@
                             class="full-width"
                             data-id="policyTerm"
                         ></lightning-combobox>
+                        <lightning-helptext
+                            content="PolicyTerm: Required only for the commercial policies"
+                        ></lightning-helptext>
                     </div>
                     <div class="slds-col slds-size_1-of-2">
                         <lightning-input
@@ -280,18 +283,6 @@
                     <!-- Row 12 -->
                     <div class="slds-col slds-size_1-of-2">
                         <lightning-input
-                            label="NAICS Code"
-                            name="naicsCode"
-                            value={naicsCode}
-                            onchange={handleNaicsCodeChange}
-                            class="full-width"
-                            data-id="naicsCode"
-                        ></lightning-input>
-                    </div>
-
-                    <!-- Row 13 -->
-                    <div class="slds-col slds-size_1-of-2">
-                        <lightning-input
                             label="Detailed Operations Description"
                             name="detailedOperationsDescription"
                             value={detailedOperationsDescription}
@@ -300,6 +291,9 @@
                             data-id="detailedOperationsDescription"
                             type="textarea"
                         ></lightning-input>
+                        <lightning-helptext
+                            content="Details Desc: Required only for the commercial policies"
+                        ></lightning-helptext>
                     </div>
                 </div>
                 <div class="section-gap"></div>

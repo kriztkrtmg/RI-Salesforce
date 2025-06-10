@@ -140,13 +140,13 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
     @track offered300KPersonalLiabilityLimitOptions = [];
     @track insuredPrefer100KOrCarrierLimitOptions = [];
     @track moreDetail = '';
-    @track naicsCode = '';
     @track detailedOperationsDescription = '';
     @track recordTypeId;
     @track offeredAutoPayDeclinedByInsuredOptions = [];
     @track offeredAutoPayDeclinedByInsured = '';
     @track compliance = {};
     @track showComplianceQuestions = false;
+    @track insertBillings = false;
 
     @api
     stopLoading() {
@@ -308,6 +308,14 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
             }
         });
 
+        // Validate insert billings when billing type is Agency and billing frequency is set as Annual
+        if (this.billingType === 'Agency' && this.billingFrequency === 'Annual') {
+            this.showToast('Warning', 'Insert Billings is required when Billing Type is Agency and Billing Frequency is Annual', 'warning');
+            this.insertBillings = true;
+        } else {
+            this.insertBillings = false;
+        }
+
         // Validate conditional fields
         if (
             this.show300KPersonalLiability &&
@@ -439,9 +447,6 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
     }
     handleMoreDetailChange(event) {
         this.moreDetail = event.detail.value;
-    }
-    handleNaicsCodeChange(event) {
-        this.naicsCode = event.detail.value;
     }
     handleDetailedOperationsDescriptionChange(event) {
         this.detailedOperationsDescription = event.detail.value;
@@ -724,7 +729,7 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
         const hasUploadLater = Object.values(this.questionAnswers).includes(
             'Upload Later'
         );
-        if (hasESignRequired || hasUploadLater) {
+        if (hasESignRequired || hasUploadLater || this.insertBillings) {
             return 'Pending';
         }
         if (allQuestionsAnswered) {
@@ -789,7 +794,7 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
             insuredPrefer100KOrCarrierLimit:
                 this.insuredPrefer100KOrCarrierLimit,
             moreDetail: this.moreDetail,
-            naicsCode: this.naicsCode,
+            insertBillings: this.insertBillings,
             detailedOperationsDescription: this.detailedOperationsDescription,
             offeredAutoPayDeclinedByInsured:
                 this.offeredAutoPayDeclinedByInsured,

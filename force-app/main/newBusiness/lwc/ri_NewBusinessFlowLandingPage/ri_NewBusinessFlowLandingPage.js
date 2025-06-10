@@ -27,7 +27,6 @@ import POLICY_TERM_FIELD from '@salesforce/schema/VRNA__Policy__c.Policy_Term__c
 import INITIAL_PREMIUM_AMOUNT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Initial_Premium_Amount__c';
 import BILLED_VIA_BROKER_FIELD from '@salesforce/schema/VRNA__Policy__c.Billed_via_Broker__c';
 import INITIAL_AMOUNT_COLLECTED_FIELD from '@salesforce/schema/VRNA__Policy__c.Initial_Amount_Collected__c';
-import NAICS_CODE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__NAICS_Code__c';
 import DETAILED_OPERATIONS_DESCRIPTION_FIELD from '@salesforce/schema/VRNA__Policy__c.Detailed_Operation_Descriptions__c';
 import MORE_DETAIL_FIELD from '@salesforce/schema/VRNA__Policy__c.Please_Provide_more_detail__c';
 import OFFERED_300K_PERSONAL_LIABILITY_LIMIT_FIELD from '@salesforce/schema/VRNA__Policy__c.Offered_300K_Personal_Liability_Limit__c';
@@ -111,6 +110,10 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
     @track policyRecordTypeId;
 
     @track complianceModalData = {};
+
+    @track naicsCode = '';
+    @track naicsDescription = '';
+    @track isNaicsValid = false;
 
     @wire(getPolicyRecordTypeId, {
         lob: '$policyType',
@@ -699,6 +702,10 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
     }
 
     handleWonModalSave() {
+        if (this.isCommercial && !this.isNaicsValid) {
+            this.showToast('Error', 'NAICS code is required for Commercial policies.', 'error');
+            return;
+        }
         if (!this.validateWonModalFields()) {
             return;
         }
@@ -749,7 +756,6 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
                 [BILLING_COMPANY_FIELD.fieldApiName]: allData.billingCompanyId,
                 [AGENT_FEE_FIELD.fieldApiName]: allData.agentFee,
                 [INITIAL_AMOUNT_COLLECTED_FIELD.fieldApiName]: allData.initialAmountCollected,
-                [NAICS_CODE_FIELD.fieldApiName]: allData.naicsCode,
                 [DETAILED_OPERATIONS_DESCRIPTION_FIELD.fieldApiName]: allData.detailedOperationsDescription,
                 [MORE_DETAIL_FIELD.fieldApiName]: allData.moreDetail,
                 [BILLED_VIA_BROKER_FIELD.fieldApiName]: allData.billedViaBroker,
@@ -766,6 +772,11 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
                 [INITIAL_PREMIUM_AMOUNT_FIELD.fieldApiName]: allData.initialPremiumAmount,
                 Id: this.policyId
             };
+
+            // Add NAICS fields for Commercial policies
+            if (this.isCommercial && this.naicsCode) {
+                fields['VRNA__NAICS_Code__c'] = this.naicsCode;
+            }
 
             // Map compliance fields from child component to Salesforce fields
             if (allData.compliance) {
@@ -925,5 +936,20 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
             console.error('Error handling compliance cancel:', error);
             this.showToast('Error', 'Failed to close modal', 'error');
         }
+    }
+
+    get isCommercial() {
+        return this.department === 'Commercial';
+    }
+
+    handleNaicsSuccess(event) {
+        this.naicsCode = event.detail.code;
+        this.naicsDescription = event.detail.description;
+        this.isNaicsValid = !!this.naicsCode;
+    }
+
+    handleNaicsError(event) {
+        this.isNaicsValid = false;
+        this.showToast('Error', 'Failed to update NAICS code: ' + (event.detail?.message || 'Unknown error'), 'error');
     }
 }
