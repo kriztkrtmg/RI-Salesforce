@@ -99,4 +99,20 @@ public with sharing class RI_PolicyRiskFlagging {
     public static void evaluateAndFlagCoverageRelatedRisk(List<VRNA__Policy__c> currentPolicies) {
         RI_CoverageRelatedRiskFlaggingHelper.updateCoverageRelatedRiskFlags(currentPolicies);
     }
+
+    /**
+     * @description Evaluates and flags carrier-related risks
+     * @param currentPolicies List of policies to evaluate
+     */
+    public static void evaluateAndFlagCarrierRelatedRisk(List<VRNA__Policy__c> currentPolicies) {
+        RI_CarrierRelatedRiskFlaggingHelper.updateCarrierRelatedRiskFlags(currentPolicies);
+    }
+
+    /**
+     * @description Evaluates and flags people-related risks
+     * @param currentPolicies List of policies to evaluate
+     */
+    public static void evaluateAndFlagPeopleRelatedRisk(List<VRNA__Policy__c> currentPolicies) {
+        RI_PeopleRelatedRiskFlaggingHelper.updatePeopleRelatedRiskFlags(currentPolicies);
+    }
 }

@@ -52,7 +52,7 @@ public with sharing class RI_CoverageRelatedRiskFlaggingHelper {
             riskFlags.addAll(policy.Coverage_Related_Risk__c.split(';'));
         }
 
-        // Add risk flags based on business conditions
+        // Flag or unflag 'Monoline_Policy'
         if (policy.VRNA__Package_Type__c == 'Monoline') {
             riskFlags.add('Monoline_Policy');
         } else {
