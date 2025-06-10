@@ -1,6 +1,6 @@
 <template>
     <template if:true={showQuoteUploaderScreen}>
-        <div class="slds-box slds-p-around_medium slide-in">
+        <div class="slds-box slds-p-around_medium slds-theme_default slds-box_shadow slide-in">
 
             <!-- Heading -->
             <h1 class="slds-text-heading_large slds-m-bottom_x-small">Upload Quotes</h1>
@@ -11,8 +11,16 @@
             <!-- Upload section per selected policy -->
             <template for:each={policiesWithFiles} for:item="policy">
                 <div key={policy.Id} class="slds-m-bottom_large">
+                    <span style="display: flex; align-items: center; gap: 0.5rem;">
+                        <lightning-icon 
+                            icon-name="standard:drafts" 
+                            size="x-small" 
+                            alternative-text="Policy">
+                        </lightning-icon>
+                        <span class="slds-form-element__label">
                     <h3 class="slds-text-title_bold">{policy.Name}</h3>
-
+                </span>
+                    </span>
                     <!-- Uploaded Files List -->
                     <template if:true={policy.uploadedFiles}>
                         <template for:each={policy.uploadedFiles} for:item="file">
@@ -27,7 +35,6 @@
                         type="file"
                         accept=".pdf"
                         multiple
-                        label="Upload Files"
                         data-id={policy.Id}
                         onchange={handleFileUpload}>
                     </lightning-input>
@@ -36,8 +43,8 @@
 
             <!-- Navigation Buttons -->
             <div class="slds-grid slds-grid_align-spread slds-m-top_large">
-                <lightning-button label="Prev" onclick={handlePrev}></lightning-button>
-                <lightning-button label="Next" variant="brand" onclick={handleNext}></lightning-button>
+                <lightning-button label="Back" onclick={handlePrev}></lightning-button>
+                <button class="launch-ai-button" onclick={handleNext}>Launch Ai!</button>
             </div>
         </div>
     </template>
@@ -46,7 +53,7 @@
     <template if:true={showPolicySelectorScreen}>
         <c-smart-proposal-policy-selector
             account-name={accountName}
-            onprevfromuploader={handlePrevFromUploader}
+            all-policies = {selectedPolicyIds}
             account-id={accountId}>
         </c-smart-proposal-policy-selector>
     </template>
@@ -66,7 +73,8 @@
     <template if:true={showSmartProposalPreviewSender}>
         <c-smart-proposal-preview-sender
         selected-policies = {selectedPolicies}
-        record-id={accountId} >
+        record-id={accountId}
+        comparison-summary-html={comparisonSummaryHtml} >
         </c-smart-proposal-preview-sender>
 
     </template>

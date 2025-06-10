@@ -1,20 +1,50 @@
 import { LightningElement, track , api} from 'lwc';
-import searchAccounts from '@salesforce/apex/SmartProposalAccountSearchController.searchAccounts';
+import searchAccounts from '@salesforce/apex/RI_SmartProposalAccountSearchController.searchAccounts';
 
 export default class SmartProposalAccountSearch extends LightningElement {
+    @track selectedType = 'existing';
     @track searchTerm = '';
     @track searchResults = [];
     @track selectedAccountId = '';
+    @track showStep1 = true;
+    @track showStep2 = false;
+    @track showError = false;
+    
     @api accoundId;
     @api accountName;
-    showStep1 = true;
-    showStep2 = false;
     isStartDisabled = true;
     debounceTimeout;
 
+    //getters for account search or creation
+    get isExistingSelected() {
+        return this.selectedType === 'existing';
+    }
+
+    get existingClass() {
+        return this.selectedType === 'existing' ? 'slds-button slds-button_brand slds-is-selected' : 'slds-button slds-button_neutral';
+    }
+
+    get newClass() {
+        return this.selectedType === 'new' ? 'slds-button slds-button_brand slds-is-selected' : 'slds-button slds-button_neutral';
+    }
+
+    selectExisting() {
+        this.selectedType = 'existing';
+        this.showError = false;
+    }
+
+    selectNew() {
+        this.selectedType = 'new';
+        this.showError = false;
+    }
+
+
     handleSearch(event) {
+        this.searchTerm = event.target.value;
+        this.showError = false;
         window.clearTimeout(this.debounceTimeout);
         this.searchTerm = event.target.value;
+        
 
         if (this.searchTerm.length < 2) {
             this.searchResults = [];
@@ -24,6 +54,8 @@ export default class SmartProposalAccountSearch extends LightningElement {
         this.debounceTimeout = setTimeout(() => {
             this.runSearch(this.searchTerm);
         }, 300);
+
+        
     }
 
     runSearch(searchTerm) {
@@ -66,17 +98,24 @@ export default class SmartProposalAccountSearch extends LightningElement {
                 ? 'slds-p-vertical_x-small selected-option'
                 : 'slds-p-vertical_x-small'
         }));
+        this.showError = false;
     }
     //dynamically hide add account button if a selection is made 
     get hasSearchResultsOrSelection() {
         if(this.selectedAccountId === null){
             return true;
+        }else{
+             return false;
         }
          
     }
     
 
     handleStart() {
+        if (this.selectedType === 'existing' && !this.selectedAccountId) {
+            this.showError = true;
+            return;
+        }
         this.showStep1 = false;
         this.showStep2 = true;
         const evt = new CustomEvent('accountselected', {

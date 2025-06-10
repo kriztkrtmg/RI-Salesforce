@@ -1,11 +1,11 @@
 import { LightningElement, api, track } from 'lwc';
-import getPoliciesByAccountId from '@salesforce/apex/SmartProposalPolicyController.getPoliciesByAccountId';
+import getPoliciesByAccountId from '@salesforce/apex/RI_SmartProposalPolicyController.getPoliciesByAccountId';
 
 export default class SmartProposalPolicySelector extends LightningElement {
     @api accountId;
     @api accountName;
     
-    @track allPolicies = [];
+    @api allPolicies = [];
     @track selectedPolicyIds = [];
     @track showAll = false;
     @track selectedPoliciesFull = []; // stores both Id and Name of selected policies
@@ -25,11 +25,12 @@ export default class SmartProposalPolicySelector extends LightningElement {
     }
 
     get toggleLabel() {
-        return this.showAll ? '▲ Less' : '▼ More';
+        return this.showAll ? '▲ Load Less' : '▼ Load More';
     }
     
 
     get visiblePolicies() {
+        
         return this.showAll ? this.allPolicies : this.allPolicies.slice(0, 2);
     }
 

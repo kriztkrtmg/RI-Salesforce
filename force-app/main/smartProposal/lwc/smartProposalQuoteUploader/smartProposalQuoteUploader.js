@@ -3,18 +3,20 @@ import getBearerToken from '@salesforce/apex/RI_SmartProposalTokenService.getBea
 import lottie from '@salesforce/resourceUrl/LottiePlayer';
 import animationData from '@salesforce/resourceUrl/AiScanAnimation';
 import { loadScript } from 'lightning/platformResourceLoader';
-import updateComparisonHtml from '@salesforce/apex/ProposalPDFController.updateComparisonHtml';
+import updateComparisonHtml from '@salesforce/apex/RI_ProposalPDFController.updateComparisonHtml';
 
 export default class SmartProposalQuoteUploader extends LightningElement {
     @api selectedPolicies = [];  // Array of { Id, Name }
     @api accountName;
     @api accountId;
+    @api selectedPolicyIds = []; // property for sending data back on prev button click
 
     @track uploadedFiles = {};  // { policyId: [ { name, base64 } ] }
     @track isLoading = false;
     showQuoteUploaderScreen = true;
     showPolicySelectorScreen = false;
     showSmartProposalPreviewSender = false;
+    @track comparisonSummaryHtml = '';
 
 
 
@@ -22,6 +24,8 @@ export default class SmartProposalQuoteUploader extends LightningElement {
         console.log('Received Account Name:', this.accountName);
         console.log('Received Selected Policies:', this.selectedPolicies.Name);
         console.log('Full selectedPoliciesFull:', JSON.stringify(this.selectedPolicies, null, 2));
+        this.selectedPolicyIds = this.selectedPolicies.map(p => p.Id);
+        console.log('Received Selected Policies Ids:', this.selectedPolicyIds);
     }
     renderedCallback() {
         if (this.isLoading && !this.lottieInitialized) {
@@ -37,7 +41,7 @@ export default class SmartProposalQuoteUploader extends LightningElement {
                         renderer: 'svg',
                         loop: true,
                         autoplay: true,
-                        path: animationData
+                        path: ''
                     });
                 }
             }).catch(error => {
@@ -99,6 +103,7 @@ export default class SmartProposalQuoteUploader extends LightningElement {
             }
         }));
     }
+    
 
     async handleNext() {
         if (!this.uploadedFiles || Object.keys(this.uploadedFiles).length === 0) {
@@ -218,6 +223,7 @@ export default class SmartProposalQuoteUploader extends LightningElement {
                 // Store or use compareData as needed
                 const html = compareData.data.comparison_result;
                 console.log('the data i am storing in the sfdc field is html : '+html);
+                this.comparisonSummaryHtml = html;
                 //await updateComparisonHtml(policyId, html);
                 await updateComparisonHtml({ policyId: policyId, htmlContent: html });
 

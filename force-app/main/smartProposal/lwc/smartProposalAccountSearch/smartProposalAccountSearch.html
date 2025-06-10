@@ -1,61 +1,102 @@
 <template>
     <template if:true={showStep1}>
-        <lightning-card class="slds-card_boundary">
-            <!-- Card Body Wrapper -->
-            <div class="slds-p-around_medium">
+        <div class="smart-proposal-container">
+            <lightning-card class="slds-card_boundary">
+                <div class="slds-p-around_medium">
 
-                <!-- Title and Subtitle -->
-                <div class="slds-m-bottom_medium">
+                    <!-- 1. Title -->
                     <h2 class="slds-text-heading_large slds-m-bottom_x-small">Smart Proposal</h2>
-                    <p class="slds-text-body_regular">
+
+                    <!-- 2. Description -->
+                    <p class="slds-text-body_regular slds-m-bottom_medium">
                         Upload quotes. AI generates professional PDF comparisons with summary, coverage, premiums, and more.
                     </p>
-                </div>
 
-                <!-- Search Input -->
-                <lightning-input 
-                    type="text" 
-                    label="Select an account of existing customer"
-                    value={searchTerm} 
-                    onchange={handleSearch}
-                    placeholder="Search...">
-                </lightning-input>
+                    <!-- 3. Toggle Prompt -->
+                    <p class="slds-text-title_bold slds-m-bottom_x-small">
+                        Start with:
+                    </p>
 
-                <!-- Search Results or Add Account -->
-                <template if:true={searchTerm}>
-                    <template if:true={searchResults.length}>
-                        <ul class="slds-box slds-box_xx-small slds-m-top_small" style="max-height: 150px; overflow-y: auto;">
-                            <template for:each={searchResults} for:item="account">
-                                <li key={account.Id}
-                                    class={account.className}
-                                    onclick={handleSelect}
-                                    data-id={account.Id}>
-                                    {account.Name}
-                                </li>
+                    <!-- 4. Toggle Buttons -->
+                    <div class="slds-button-group" role="group">
+                        <button class={existingClass} onclick={selectExisting}>Existing Customer</button>
+                        <button class={newClass} onclick={selectNew}>New Customer</button>
+                    </div>
+
+                    <!-- 5. Existing Account Search -->
+                    <template if:true={isExistingSelected}>
+                        <div class="slds-m-top_medium">
+                            <lightning-input 
+                                type="search"
+                                label="Search Customer"
+                                value={searchTerm}
+                                onchange={handleSearch}
+                                placeholder="Search customer by name …"
+                                icon-name="utility:search"
+                                required>
+                            </lightning-input>
+
+                            <!-- Search results -->
+                            <template if:true={searchTerm}>
+                                <template if:true={searchResults.length}>
+                                    <ul class="slds-box slds-box_xx-small slds-m-top_small" style="max-height: 150px; overflow-y: auto;">
+                                        <template for:each={searchResults} for:item="account">
+                                            <li key={account.Id}
+                                                class={account.className}
+                                                onclick={handleSelect}
+                                                data-id={account.Id}
+                                                style="display: flex; align-items: center; gap: 0.5rem;">
+                                                <!-- Account icon -->
+                                                <span class="slds-icon_container slds-icon-standard-account" title="account">
+                                                <svg class="slds-icon slds-icon_x-small" aria-hidden="true">
+                                                <use xlink:href="/_slds/icons/standard-sprite/svg/symbols.svg#account"></use>
+                                                </svg>
+                                                </span>
+
+                                             <!-- Account name -->
+                                                 <span>{account.Name}</span>
+                                            </li>
+                                        </template>
+                                    </ul>
+                                </template>
+
+                                <template if:false={hasSearchResultsOrSelection}>
+                                    <p class="slds-m-top_small">
+                                        <a href="/lightning/o/Account/new" target="_blank">+ Add Account</a>
+                                    </p>
+                                </template>
                             </template>
-                        </ul>
+
+                            <!-- 6. Error Message -->
+                            <template if:true={showError}>
+                                <p class="slds-text-color_error slds-m-top_small">
+                                    Please select an account before proceeding.
+                                </p>
+                            </template>
+                        </div>
                     </template>
 
-                    <template if:false={hasSearchResultsOrSelection}>
-                        <p class="slds-m-top_small">
-                            <a href="/lightning/o/Account/new" target="_blank">+ Add Account</a>
-                        </p>
-                    </template>
-                </template>
+                    <!-- 7. Button Row -->
+                    <div class="slds-grid slds-grid_align-end slds-m-top_large">
+                        <!-- <lightning-button 
+                            label="Cancel"
+                            variant="neutral"
+                            onclick={handleCancel}>
+                        </lightning-button> -->
 
-                <!-- Button Row aligned right -->
-                <div class="slds-grid slds-grid_align-end slds-m-top_medium">
-                    <lightning-button 
-                        label="Start"
-                        variant="brand"
-                        onclick={handleStart}
-                        disabled={isStartDisabled}>
-                    </lightning-button>
+                        <lightning-button 
+                            label="Get Started"
+                            variant="brand"
+                            onclick={handleStart}
+                            class="slds-m-left_small">
+                        </lightning-button>
+                    </div>
                 </div>
-            </div>
-        </lightning-card>
+            </lightning-card>
+        </div>
     </template>
 
+    <!-- Step 2 -->
     <template if:true={showStep2}>
         <c-smart-proposal-policy-selector
             account-id={selectedAccountId}
