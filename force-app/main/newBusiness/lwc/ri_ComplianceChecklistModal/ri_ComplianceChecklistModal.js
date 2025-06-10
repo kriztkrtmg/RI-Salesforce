@@ -23,7 +23,7 @@ const QUESTION_SETS = {
       { question: 'Good Student Discount applied?', field: 'goodStudent', documentType: 'AUTOGOODS' },
       { question: 'Proof of Homeownership Discount applied?', field: 'homeownershipProof', documentType: 'PLAUTOPOH' },
       { question: 'PIP rejected?', field: 'pipRejection', documentType: 'AUTOPIPREJ' },
-      { question: 'Address discrepancies?', field: 'addressDiscrepancy', documentType: 'Validation Document' },
+      { question: 'Address discrepancies?', field: 'addressDiscrepancy', documentType: 'OTH' },
     ],
     'Homeowners/Dwelling Fire/Condominium Insurance': [
       { question: 'Signed Application provided?', field: 'signedApplication', documentType: 'SIGNAPP' },
