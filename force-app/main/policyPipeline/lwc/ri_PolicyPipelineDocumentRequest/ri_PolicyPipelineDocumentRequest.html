@@ -6,35 +6,58 @@
   @last modified by  : Sankalpa KC
 -->
 <template>
-    <h1 class="slds-text-heading_large slds-m-bottom_small"><strong>Send Document Request</strong></h1>
-    <p class="slds-text-body_regular slds-m-bottom_large">Please select the document types to be requested from this customer</p>
-     <div class="document-request-container">
+
+  <div class="document-request-container">
+    <div class="document-request-header">
+        <h1><strong>Send Document Request</strong></h1>
+        <p>Please select the document types to be requested from this customer</p>
+    </div>
+     <div class="document-request-body">
       
      <div class="document-request-options">
         <lightning-dual-listbox
               name="documentTypes"
-              label="Select Document Types"
               source-label="Available"
               selected-label="Selected"
               options={documentRequestOptions}
-              value={selectedDocumentTypes}
-              onchange={handleDocumentRequestChange}
-              disabled={isDocumentTypesDisabled}>
+              value={documentTypes}
+              onchange={handleDocumentTypeChange}
+              >
         </lightning-dual-listbox>
-
-          <button onclick={handleDocumentRequestChange}>
-           + Add another document
+        <div class="add-document-button-container">
+          <button onclick={handleOpenOtherDocumentModal} class="add-document-button">
+            <span class="add-document-icon">+ </span>
+            <span class="add-document-text">Add another document</span>
           </button>
+        </div>
+        <template if:true={otherDocumentExists}>
+          <div class="other-document-list">
+            <p><strong>Other Documents: </strong></p>
+            <div class="other-document-tags">
+              <template for:each={otherDocumentTags} for:item="document">
+                <span key={document} class="other-document-tag">{document}</span>
+              </template>
+            </div>
+          </div>
+        </template>
+
     </div>
-
-
-    <button class="configure-template-button">
-        Configure Template
+    <button class="black-button" onclick={handleSaveDocumentRequest}>
+        Send Email
     </button>
+    <template if:true={otherDocumentModal}>
+      <c-popup-modal is-open={otherDocumentModal} onclosemodal={handleCloseOtherDocumentModal} size="extra-small"> 
+      <div class="other-document-modal-content">
+            <h1>More Documents</h1>
+            <p>Please separate the names with commas if there are multiple.</p>
+      <div class="other-document-modal-body">
+          <p class="other-document-label">Document Name:</p>
+          <input type="text" value={otherDocuments} onchange={handleDocumentInputChange} placeholder="Enter Document Name" class="other-document-input" id="other-document-input">
+      </div>
+      <button class="black-button" onclick={handleAddOtherDocument}>Add</button>
+      </div>
+      </c-popup-modal>
+    </template>
     </div>
-
-     
-
-
-     
+  </div>
 </template>

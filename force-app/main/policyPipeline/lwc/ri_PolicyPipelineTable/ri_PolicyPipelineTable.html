@@ -2,7 +2,7 @@
   @description       : 
   @author            : Sankalpa KC
   @group             : 
-  @last modified on  : 06-06-2025
+  @last modified on  : 06-10-2025
   @last modified by  : Sankalpa KC
 -->
 <template>
@@ -13,7 +13,6 @@
             </div>
         </template>
 
-        <div style="height: 520px;">
         <c-ri-_-policy-pipeline-datatable
             key-field="Id"
             data={policies}
@@ -22,13 +21,13 @@
             onrowselection={handleRowSelection}
             ondocumentrequest={handleActionEvent}
         ></c-ri-_-policy-pipeline-datatable>
-    </div>
         <!-- Document Request Modal -->
         <c-sliding-modal is-open={modals.documentRequest} onclosemodal={handleCloseDocumentRequestModal} size="large">
             <c-ri-_-policy-pipeline-document-request 
                 row-id={rowId}
                 policy-type={policyType}
                 department={department}
+                onsavedocumentrequest={handleDocumentRequest}
                 >
             </c-ri-_-policy-pipeline-document-request>
         </c-sliding-modal>

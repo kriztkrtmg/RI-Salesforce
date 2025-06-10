@@ -1,34 +1,125 @@
 .document-request-container {
     width: 100%;
+    padding: 2rem;
+}
+.document-request-header {
+    margin: 1rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.document-request-header h1 {
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+.document-request-header p {
+    font-size: 0.9rem;
+    font-weight: 300;
+}
+
+.document-request-body {
+    width: 100%;
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 10px;
+    gap: 2rem;
 }
 
 .document-request-options {
     display: flex;
+    width: 100%;
     flex-direction: column;
     border-bottom: 1px solid #b3b6bc;
-    padding-bottom: 10px;
-    gap: 10px;
+    padding-bottom: 2rem;
+    gap: 2rem;
 }
 
-.document-request-options button {
-    width: 25%;
-    margin-top: 10px;
+.add-document-button {
+    max-width: 25%;
     box-shadow: 0 0 0 1px #b3b6bc;
-    padding: 8px 12px;
-    background-color: #fff;
+    background-color:#F5F7FC;
+    padding: 4px 8px;
+    border: 1px solid #F5F7FC;
     border-radius: 4px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+}
+.add-document-icon {
+    font-size: 1.5rem;
+    font-weight: 200;
+}
+.add-document-text {
+    margin-top: 2px;
+    font-size: 0.9rem;
+    font-weight: 300;
 }
 
-.configure-template-button {
-    margin-top: 10px;
+.black-button {
     align-self: flex-end;
-    box-shadow: 0 0 0 1px #b3b6bc;
-    padding: 8px 12px;
+    padding: 10px 20px;
     background-color: #000000;
     color: #fff;
     border-radius: 4px;
+    
+}
+.other-document-modal-header {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.other-document-modal-content { 
+    width: 100%;
+    height: 200px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.other-document-modal-content h1 { 
+    font-size: 1.2rem;
+    font-weight: 600;
+}
+.other-document-modal-content p { 
+    font-size: 0.9rem;
+    font-weight: 300;
+}
+
+.other-document-modal-body {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.add-document-button-container {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+}
+.other-document-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+}
+.other-document-input {
+    padding: 10px 12px;
+    border-radius: 4px;
+    border: 1px solid #b3b6bc;
+}
+.other-document-list {  
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.other-document-tags {
+    font-size: 0.8rem;
+    font-weight: 300;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+.other-document-tag {
+    border-radius: 4px;
+    background-color: #e5e5e7;
+    padding: 5px 8px;
 }

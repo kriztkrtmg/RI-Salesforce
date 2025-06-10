@@ -69,7 +69,19 @@
     gap: 1rem;
     margin: 1rem;
 }
+.table-container{
+    max-height: 500px;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+.table{
+    flex-grow: 1;
+}
+.load-more-button{
+    align-self: center;
 
+}
 .bulk-action-info{
     font-size: 1rem;
     color: rgb(182, 182, 182);

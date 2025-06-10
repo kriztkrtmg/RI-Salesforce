@@ -6,6 +6,7 @@ import imageUrl from '@salesforce/resourceUrl/RI_Stay_Tuned';
 import createFollowUp from '@salesforce/apex/RI_PolicyPipelineExtractor.createFollowUp';
 import markAsLost from '@salesforce/apex/RI_PolicyPipelineExtractor.markAsLost';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import saveDocumentRequest from '@salesforce/apex/RI_DocumentRequestHandler.saveDocumentRequest';
 // import hasPermission from "@salesforce/customPermission/RNG_Beta_User_Visibility";
 
 export default class Ri_PolicyPipelineLandingPage extends LightningElement {
@@ -360,6 +361,40 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                     (error?.message || error?.body?.message || 'unknown error'),
                 'error'
             );
+        } finally {
+            this.loading = false;
+        }
+    }
+
+    /**
+     * @description Handles document request event from the child component
+     * @param {CustomEvent} event - Event with document request data
+     */
+    async handleDocumentRequest(event) {
+        event.stopPropagation();
+        const documentTypes = event.detail.documentTypes;
+        const otherDocuments = event.detail.otherDocuments;
+        const recordId = event.detail.recordId;
+        try {
+            this.loading = true;
+            await saveDocumentRequest({
+                documentTypes: documentTypes,
+                otherDocuments: otherDocuments,
+                recordId: recordId,
+            });
+            this.showToast(
+                'Success',
+                'Document request created successfully. Email will be sent to the customer.',
+                'success'
+            );
+        } catch (error) {
+            this.showToast(
+                'Error',
+                'Error saving document request: ' +
+                    (error?.message || error?.body?.message || 'unknown error'),
+                'error'
+            );
+            console.error('Error saving document request:', error);
         } finally {
             this.loading = false;
         }

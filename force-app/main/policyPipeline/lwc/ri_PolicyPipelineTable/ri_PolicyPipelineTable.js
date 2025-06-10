@@ -124,6 +124,12 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
             this.handleOpenDocumentRequestModal();
         }
     }
+
+    handleDocumentRequest() {
+        this.handleCloseDocumentRequestModal();
+        // This event is bubbled up to the parent component from the child component
+        // and the parent component will handle the document request
+    }
 }
 
 
