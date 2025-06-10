@@ -61,7 +61,6 @@
           </div>
           <!-- Content -->
           <template if:true={policies}>
-            <div class="table-container">
              <c-ri-_-policy-pipeline-table 
                 policies={policies} 
                 loading={loading}
@@ -70,15 +69,14 @@
                 class="table"
                 ></c-ri-_-policy-pipeline-table>
              <!-- Load More Section -->
-                <lightning-button
-                   label={loadMoreLabel}
-                   onclick={handleLoadMore}
-                   disabled={isLoadMoreDisabled}
-                   variant="brand-outline"
-                   class="load-more-button"
-                   >
-                </lightning-button>
-             </div>
+               <lightning-button
+                  label={loadMoreLabel}
+                  onclick={handleLoadMore}
+                  disabled={isLoadMoreDisabled}
+                  variant="brand-outline"
+                  class="load-more-button"
+                  >
+                  </lightning-button>
           </template>
           <!-- Error -->
           <template if:true={error}>

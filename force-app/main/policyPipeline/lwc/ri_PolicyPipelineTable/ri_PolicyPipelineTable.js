@@ -14,7 +14,7 @@ const COLUMNS = [
         label: 'Account',
         fieldName: 'accountLink',
         type: 'url',
-        initialWidth: 150,
+        // initialWidth: 150,
         typeAttributes: { label: { fieldName: 'accountName' }, target: '_blank' }
     },
     {
@@ -25,18 +25,19 @@ const COLUMNS = [
         wrapText: true,
         typeAttributes: { label: { fieldName: 'Name' }, target: '_self' }
     },
-    { label: 'Added Date', fieldName: 'CreatedDate', type: 'date', initialWidth: 120 },
-    { label: 'Status', fieldName: 'VRNA__Status__c', initialWidth: 200 },
-    { label: 'Effective Date', fieldName: 'VRNA__Effective_Date__c', type: 'text', initialWidth: 140 },
-    { label: 'Premium', fieldName: 'VRNA__Initial_Premium_Amount__c', initialWidth: 120, type: 'currency', cellAttributes:{
+    { label: 'Added Date', fieldName: 'CreatedDate', type: 'date', },
+    { label: 'Status', fieldName: 'VRNA__Status__c' },
+    { label: 'Effective Date', fieldName: 'VRNA__Effective_Date__c', type: 'text' },
+    { label: 'Premium', fieldName: 'VRNA__Initial_Premium_Amount__c', type: 'currency', cellAttributes:{
         alignment:'left'
     } },
-    { label: 'Email', fieldName: 'email', type:'email', initialWidth: 180 },
-    { label: 'Phone', fieldName: 'phone', type:'phone', initialWidth: 150 },
+    { label: 'Email', fieldName: 'email', type:'email'  },
+    { label: 'Phone', fieldName: 'phone', type:'phone' },
     {
         label: "Next Actions",
         type: "customAction",
-        wrapText: true,
+        wrapText: false,
+        initialWidth: 175,
         typeAttributes: {
             rowId: { fieldName: 'Id' },
             policyType: { fieldName: 'VRNA__Policy_Type__c' },

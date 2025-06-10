@@ -19,6 +19,7 @@
     display: flex;
     align-items: center;
     box-sizing: border-box;
+    flex-grow: 0;
 }
 
 .opportunities-heading {
@@ -69,18 +70,11 @@
     gap: 1rem;
     margin: 1rem;
 }
-.table-container{
-    max-height: 500px;
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-}
-.table{
-    flex-grow: 1;
-}
-.load-more-button{
-    align-self: center;
 
+.load-more-button{
+    margin-top: 10px;
+    min-height: 20px;
+    align-self: center;
 }
 .bulk-action-info{
     font-size: 1rem;

@@ -12,7 +12,8 @@
                 <lightning-spinner alternative-text="Loading Table" size="small"></lightning-spinner>
             </div>
         </template>
-
+        <!-- table is set a fixed height, to show the header -->
+        <div style="height: 300px;">
         <c-ri-_-policy-pipeline-datatable
             key-field="Id"
             data={policies}
@@ -21,6 +22,7 @@
             onrowselection={handleRowSelection}
             ondocumentrequest={handleActionEvent}
         ></c-ri-_-policy-pipeline-datatable>
+        </div>
         <!-- Document Request Modal -->
         <c-sliding-modal is-open={modals.documentRequest} onclosemodal={handleCloseDocumentRequestModal} size="large">
             <c-ri-_-policy-pipeline-document-request 
