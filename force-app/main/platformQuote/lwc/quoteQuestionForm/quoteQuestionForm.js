@@ -118,6 +118,7 @@ export default class QuoteQuestionForm extends LightningElement {
                     this._question.questionId === 'SAGE_PLAUTO_00001'
                         ? VEHICLE_ASSET_TYPE
                         : DRIVER_ASSET_TYPE;
+                this._getAssetsByType();      
             } else if (this._question.questionId === 'SAGE_PLAUTO_00018') {
                 this.selectedAssetType = ACCIDENT_VIOLATION_ASSET_TYPE;
             }
@@ -259,41 +260,8 @@ export default class QuoteQuestionForm extends LightningElement {
                 : nicknameInput.value;
             this._makeCard(nicknameInput.value, name, '', false);
             this._showEntryAddedToast(name);
-        } else {
-            var cardIndex = this.cardItems.findIndex(
-                (obj) => obj.id === this._assetSelected
-            );
-            var selectedFormEntry = this._formEntries.get(this._assetSelected);
-            if (
-                selectedFormEntry.find(
-                    (item) => item.category === 'SAGE_DRIVER'
-                )
-            ) {
-                let name =
-                    selectedFormEntry.find(
-                        (item) => item.label === 'First Name'
-                    ).answer +
-                    ' ' +
-                    selectedFormEntry.find((item) => item.label === 'Last Name')
-                        .answer;
-                if (name) {
-                    let cardItem = this.cardItems[cardIndex];
-                    cardItem.label = name;
-                    cardItem.name = name;
-                    this.cardItems[cardIndex] = { ...cardItem };
-                }
-            } else if (selectedFormEntry && cardIndex != -1) {
-                let cardItem = this.cardItems[cardIndex];
-                var updatedVinValue = selectedFormEntry.find(
-                    (item) =>
-                        item.label === 'Vehicle Identification Number (VIN)'
-                ).answer;
-                if (updatedVinValue) {
-                    cardItem.vin = updatedVinValue;
-                    this.cardItems[cardIndex] = { ...cardItem };
-                }
-            }
-        }
+        } 
+    
         this.closeForm();
     }
 
@@ -451,6 +419,7 @@ export default class QuoteQuestionForm extends LightningElement {
                             item.validationFailedMessage &&
                             item.validationFailedMessage.trim() !== ''
                     );
+                    // debug here to check the values and inputs being placed in the cardItems, Also, look if the card items already exists
                     // Create card with error state based on validation
                     this._makeCard(key, key, '', hasError);
 
@@ -479,48 +448,46 @@ export default class QuoteQuestionForm extends LightningElement {
                     let label = questionWrapper.displayName;
                     let vin = '';
 
-                    let questions = questionWrapper.questions;
-                    if (questions[0]?.category === 'SAGE_DRIVER') {
-                        const firstName = questions.find(
-                            (qn) => qn.label === 'First Name'
-                        )?.answer;
-                        const lastName = questions.find(
-                            (qn) => qn.label === 'Last Name'
-                        )?.answer;
+                    // let questions = questionWrapper.questions;
+                    // if (questions[0]?.category === 'SAGE_DRIVER') {
+                    //     const firstName = questions.find(
+                    //         (qn) => qn.label === 'First Name'
+                    //     )?.answer;
+                    //     const lastName = questions.find(
+                    //         (qn) => qn.label === 'Last Name'
+                    //     )?.answer;
 
-                        if (firstName && lastName) {
-                            label = `${firstName} ${lastName}`;
-                        }
-                    } else if (questions[0]?.category === 'SAGE_VEHICLE') {
-                        const make = questions.find(
-                            (qn) => qn.label === 'Make'
-                        )?.answer;
-                        const model = questions.find(
-                            (qn) => qn.label === 'Model'
-                        )?.answer;
-                        const foundVin = questions.find(
-                            (qn) =>
-                                qn.label ===
-                                'Vehicle Identification Number (VIN)'
-                        )?.answer;
+                    //     if (firstName && lastName) {
+                    //         label = `${firstName} ${lastName}`;
+                    //     }
+                    // } else if (questions[0]?.category === 'SAGE_VEHICLE') {
+                    //     const make = questions.find(
+                    //         (qn) => qn.label === 'Make'
+                    //     )?.answer;
+                    //     const model = questions.find(
+                    //         (qn) => qn.label === 'Model'
+                    //     )?.answer;
+                    //     const foundVin = questions.find(
+                    //         (qn) =>
+                    //             qn.label ===
+                    //             'Vehicle Identification Number (VIN)'
+                    //     )?.answer;
 
-                        if (make && model) {
-                            label = `${make} ${model}`;
-                        }
+                    //     if (make && model) {
+                    //         label = `${make} ${model}`;
+                    //     }
 
-                        if (foundVin) {
-                            vin = foundVin;
-                        }
-                    }
+                    //     if (foundVin) {
+                    //         vin = foundVin;
+                    //     }
+                    // }
                     this._makeCard(questionWrapper.nickname, label, vin, false);
                     this._formEntries.set(
                         questionWrapper.nickname,
                         questionWrapper.questions
                     ); // here this form entries should also be prefilled.
                 }
-            } else {
-                this._getAssetsByType();
-            }
+            } 
         });
     }
 
@@ -535,7 +502,7 @@ export default class QuoteQuestionForm extends LightningElement {
         );
     }
 
-    // Fetch all assets for particular quoteRequest
+    // Get the assets and put the data in the cardItems
     _getAssetsByType() {
         getAllAssetsByType({
             quoteRequestId: this.quoteRequestId,
@@ -557,7 +524,7 @@ export default class QuoteQuestionForm extends LightningElement {
                             asset.Last_Name__c;
                         this._makeCard(asset.Id, name, '');
                     }
-                    this._populateQuestionWithAsset(asset.Id);
+                    // this._populateQuestionWithAsset(asset.Id);
                 });
             })
             .catch((error) => {
@@ -572,6 +539,11 @@ export default class QuoteQuestionForm extends LightningElement {
         hasError = false,
         selected = true
     ) {
+        const exists = this.cardItems.some(card => card.id === assetId);
+        if (exists) {
+            return;
+        }
+
         let card = {
             label: label,
             name: label,
@@ -580,6 +552,7 @@ export default class QuoteQuestionForm extends LightningElement {
             hasError: hasError,
             selected: selected,
         };
+
         this.cardItems.push(card);
         this.showPillContainer = true;
     }
@@ -688,9 +661,17 @@ export default class QuoteQuestionForm extends LightningElement {
 
         if (!isChecked) {
             this._formEntries.delete(assetId);
-        } else {
+            return;
+        }
+
+        let formEntriesExisting = this._formEntries.get(assetId);
+        if (!formEntriesExisting) {
             this._populateQuestionWithAsset(assetId);
         }
+
+        // else {
+        //     this._populateQuestionWithAsset(assetId);
+        // }
     }
 
     handleLookupAsset() {

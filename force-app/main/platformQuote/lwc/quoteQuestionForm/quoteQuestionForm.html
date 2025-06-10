@@ -35,11 +35,8 @@
             <lightning-layout-item key={asset.id} size="4" class="custom-card">
                 <lightning-card>
                     <div class="toggle-wrapper">
-                        <!-- <button class="custom-plain-button slds-m-left_medium" onclick={handleEditEntry} data-asset-id={asset.id}> -->
                             <lightning-icon icon-name="custom:custom83" onclick={handleEditEntry} data-asset-id={asset.id} size="small"
-                                class="slds-m-left_x-small icon-no-color"></lightning-icon>
-                        <!-- </button> -->
-                        
+                                class="slds-m-left_x-small icon-no-color"></lightning-icon>                        
                         <lightning-input type="toggle" message-toggle-active="" message-toggle-inactive=""
                             variant="label-hidden" checked={asset.selected} onchange={handleAssetToggle} data-asset-id={asset.id}>
                         </lightning-input>
@@ -52,16 +49,16 @@
                     <template if:true={isVehicle}>
 
                         <h4 class="slds-text-heading_medium slds-text-align_center slds-m-bottom_x-small">
-                            <!-- {asset.Make__c} {asset.Model__c} --> {asset.label}
+                            {asset.label}
                         </h4>
 
                         <p class="slds-text-body_small slds-text-color_weak slds-text-align_center slds-m-bottom_small">
-                            <!-- VIN: {asset.VIN__c} --> VIN : {asset.vin}
+                            VIN : {asset.vin}
                         </p>
                     </template>
                     <template if:false={isVehicle}>
                         <h4 class="slds-text-heading_small slds-text-align_center slds-m-bottom_x-small">
-                            <!-- {asset.First_Name__c} {asset.Middle_Name__c} {asset.Last_Name__c} --> {asset.label}
+                            {asset.label}
                         </h4>
                     </template>
                     <template if:true={asset.hasError}>
