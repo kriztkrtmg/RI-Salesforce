@@ -11,7 +11,7 @@ export default class Ri_MarketAccessCarrierTable extends LightningDatatable {
         },
         commissionInfoType: {
             template: commissionInfo,
-            typeAttributes: ['richTextContent']
+            typeAttributes: ['richTextContent', 'textContent']
         },
         carrierPortalUrlType: {
             template: carrierPortal,
