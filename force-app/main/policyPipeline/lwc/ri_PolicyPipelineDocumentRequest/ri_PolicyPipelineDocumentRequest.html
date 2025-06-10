@@ -32,10 +32,13 @@
         </div>
         <template if:true={otherDocumentExists}>
           <div class="other-document-list">
-            <p><strong>Other Documents: </strong></p>
+            <p class="other-document-list-title"></p>Other Documents: </p>
             <div class="other-document-tags">
               <template for:each={otherDocumentTags} for:item="document">
-                <span key={document} class="other-document-tag">{document}</span>
+                <span key={document} class="other-document-tag">
+                  <p>{document}</p>
+                  <button class="remove-tag-button" data-document={document} onclick={handleRemoveDocument}>x</button>
+                </span>
               </template>
             </div>
           </div>
@@ -52,9 +55,9 @@
             <p>Please separate the names with commas if there are multiple.</p>
       <div class="other-document-modal-body">
           <p class="other-document-label">Document Name:</p>
-          <input type="text" value={otherDocuments} onchange={handleDocumentInputChange} placeholder="Enter Document Name" class="other-document-input" id="other-document-input">
+          <input type="text" value={newDocumentInput} onchange={handleDocumentInputChange} placeholder="Enter Document Name" class="other-document-input" id="other-document-input">
       </div>
-      <button class="black-button" onclick={handleAddOtherDocument}>Add</button>
+      <button class="black-button" onclick={handleAddOtherDocument} disabled={invalidDocument}>Add</button>
       </div>
       </c-popup-modal>
     </template>

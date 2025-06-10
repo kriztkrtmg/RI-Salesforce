@@ -9,7 +9,8 @@ export default class Ri_PolicyPipelineDocumentRequest extends LightningElement {
     otherDocumentModal = false;
     @track documentTypes = [];
     @track otherDocuments = '';
-    errorMessage = '';
+    @track newDocumentInput = '';
+    invalidDocument = false;
 
     handleOpenOtherDocumentModal() {
         this.otherDocumentModal = true;
@@ -35,11 +36,33 @@ export default class Ri_PolicyPipelineDocumentRequest extends LightningElement {
     }
 
     handleDocumentInputChange(event) {
-        this.otherDocuments = event.target.value;
+        this.newDocumentInput = event.target.value;
     }
 
     handleAddOtherDocument() {
-        this.otherDocumentModal = false;
+        const newDocs = this.newDocumentInput
+            .split(',')
+            .map(doc => doc.trim())
+            .filter(doc => doc && doc.length > 0);
+     
+        const existingDocs = this.otherDocumentTags;
+        const allDocs = [...existingDocs, ...newDocs];
+        const uniqueDocs = [...new Set(allDocs)];
+        
+        this.otherDocuments = uniqueDocs.join(', ');
+        this.newDocumentInput = '';
+        this.handleCloseOtherDocumentModal();
+     }
+
+    handleRemoveDocument(event) {
+        const documentToRemove = event.target.dataset.document;
+        const currentDocs = this.otherDocuments.split(',').map(doc => doc.trim()).filter(doc => doc);
+        const updatedDocs = currentDocs.filter(doc => doc !== documentToRemove);
+        this.otherDocuments = updatedDocs.join(', ');
+    }
+
+    get invalidDocument() {
+        return this.newDocumentInput.length < 1;
     }
 
     get otherDocumentExists() {
@@ -75,5 +98,6 @@ export default class Ri_PolicyPipelineDocumentRequest extends LightningElement {
     clearForm() {
 		this.documentTypes = [];
 		this.otherDocuments = '';
+		this.newDocumentInput = '';
 	}
 }
