@@ -84,9 +84,6 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
     }
     
     handleRowSelection(event) {  
-        // Store current scroll position
-        // const scrollPosition = document.documentElement.scrollTop;
-        
         this._selectedRows = event.detail.selectedRows.map(row => ({
             Id: row.Id,
             Name: row.Name,
@@ -100,12 +97,6 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
             }
         }));
 
-        // // Restore scroll position after a small delay
-        // setTimeout(() => {
-        //     window.scrollTo(0, scrollPosition, {
-        //         behavior: 'smooth'
-        //     });
-        // }, 0);
     }
 
     handleCloseDocumentRequestModal() {

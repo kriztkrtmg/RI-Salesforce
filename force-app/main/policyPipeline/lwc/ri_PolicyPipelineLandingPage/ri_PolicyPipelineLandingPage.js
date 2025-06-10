@@ -425,21 +425,6 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
     handleRowSelection(event) {
         this.selectedRows = event.detail.dispatchedRows;
     }
-
-    /**
-     * @description Restores the scroll position to the bottom of the page
-     *  The restoreScrollPosition is used to restore the scroll position after the data is loaded,
-     * this is used as a workaround to avoid the page from jumping to the top of the page
-     * when the data is loaded, which is caused by overflow anchoring issue.
-     */
-    // restoreScrollPosition() {
-    //     setTimeout(() => {
-    //         window.scrollTo({
-    //             top: document.documentElement.scrollHeight,
-    //         });
-    //     }, 0);
-    // }
-
     /**
      * @description Handles loading more data when the user clicks on the load more button
      */
@@ -449,9 +434,7 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
             this.error = null;
             try {
                 this.pageNumber++;
-                // this.restoreScrollPosition();
                 await this.loadData();
-                // this.restoreScrollPosition();
             } catch (err) {
                 this.error = err;
             } finally {
