@@ -92,8 +92,11 @@ public with sharing class RI_PaymentRelatedRiskFlaggingHelper {
                 String newRiskFlags = String.join(riskFlags, ';');
 
                 if (newRiskFlags != priorPolicy.Payment_Related_Risk__c) {
-                    priorPolicy.Payment_Related_Risk__c = newRiskFlags;
-                    policiesToUpdate.add(priorPolicy);
+                    VRNA__Policy__c updatedPolicy = new VRNA__Policy__c(
+                        Id = policy.Id,
+                        Payment_Related_Risk__c = newRiskFlags
+                    );
+                    policiesToUpdate.add(updatedPolicy);
                 }
             }
 

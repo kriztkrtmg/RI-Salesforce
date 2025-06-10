@@ -26,8 +26,11 @@ public with sharing class RI_PeopleRelatedRiskFlaggingHelper {
             String existingSortedRiskFlags = String.join(existingRiskFlags, ';');
 
             if (newSortedRiskFlags != existingSortedRiskFlags) {
-                policy.People_Related_Risk__c = newSortedRiskFlags;
-                policiesToUpdate.add(policy);
+                VRNA__Policy__c updatedPolicy = new VRNA__Policy__c(
+                    Id = policy.Id,
+                    People_Related_Risk__c = newSortedRiskFlags
+                );
+                policiesToUpdate.add(updatedPolicy);
             }
         }
 
@@ -77,11 +80,29 @@ public with sharing class RI_PeopleRelatedRiskFlaggingHelper {
      */
     private static Map<Id, Boolean> getProducerIsActiveMap(List<VRNA__Policy__c> currentPolicies) {
         Map<Id, Boolean> producerIsActiveMap = new Map<Id, Boolean>();
+
+        Set<Id> producerIds = new Set<Id>();
         for (VRNA__Policy__c policy : currentPolicies) {
             if (policy.VRNA__Primary_Producer__c != null) {
-                producerIsActiveMap.put(policy.VRNA__Primary_Producer__c, policy.VRNA__Primary_Producer__r.IsActive);
+                producerIds.add(policy.VRNA__Primary_Producer__c);
             }
         }
+
+        if (producerIds.isEmpty()) {
+            return producerIsActiveMap;
+        }
+
+        @SuppressWarnings('PMD.ApexCRUDViolation')
+        List<User> producers = [
+            SELECT Id, IsActive
+            FROM User
+            WHERE Id IN :producerIds
+        ];
+
+        for (User producer : producers) {
+            producerIsActiveMap.put(producer.Id, producer.IsActive);
+        }
+
         return producerIsActiveMap;
     }
 }

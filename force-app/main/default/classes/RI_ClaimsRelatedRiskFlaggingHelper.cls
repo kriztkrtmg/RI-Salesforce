@@ -88,8 +88,11 @@ public with sharing class RI_ClaimsRelatedRiskFlaggingHelper {
             String existingSortedRiskFlags = String.join(existingRiskFlags, ';');
 
             if (newSortedRiskFlags != existingSortedRiskFlags) {
-                policy.Claims_Related_Risk__c = newSortedRiskFlags;
-                policiesToUpdate.add(policy);
+                VRNA__Policy__c updatedPolicy = new VRNA__Policy__c(
+                    Id = policy.Id,
+                    Claims_Related_Risk__c = newSortedRiskFlags
+                );
+                policiesToUpdate.add(updatedPolicy);
             }
         }
 

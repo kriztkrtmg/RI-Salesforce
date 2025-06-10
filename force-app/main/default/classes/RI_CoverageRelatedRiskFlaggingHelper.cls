@@ -25,8 +25,11 @@ public with sharing class RI_CoverageRelatedRiskFlaggingHelper {
             String existingSortedRiskFlags = String.join(existingRiskFlags, ';');
 
             if (newSortedRiskFlags != existingSortedRiskFlags) {
-                policy.Coverage_Related_Risk__c = newSortedRiskFlags;
-                policiesToUpdate.add(policy);
+                VRNA__Policy__c updatedPolicy = new VRNA__Policy__c(
+                    Id = policy.Id,
+                    Coverage_Related_Risk__c = newSortedRiskFlags
+                );
+                policiesToUpdate.add(updatedPolicy);
             }
         }
 

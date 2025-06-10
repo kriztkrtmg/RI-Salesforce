@@ -85,8 +85,11 @@ public with sharing class RI_EngagementRelatedRiskFlaggingHelper {
 
             // Update the policy only if the risk flags have changed
             if (newSortedRiskFlags != existingSortedRiskFlags) {
-                policy.Engagement_Related_Risk__c = newSortedRiskFlags;
-                policiesToUpdate.add(policy);
+                VRNA__Policy__c updatedPolicy = new VRNA__Policy__c(
+                    Id = policy.Id,
+                    Engagement_Related_Risk__c = newSortedRiskFlags
+                );
+                policiesToUpdate.add(updatedPolicy);
             }
         }
 

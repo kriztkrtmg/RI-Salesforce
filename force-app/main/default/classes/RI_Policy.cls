@@ -80,8 +80,6 @@ public with sharing class RI_Policy {
             RI_Policy_UpdateDuplicateIdentifier.handleDuplicateIdentifier(current);
             updateParentPackageIdOnChildPolicies(current);
             updatePolicyLostDate(current, null);
-            RI_PolicyRiskFlagging.evaluateAndFlagPaymentRelatedRisk(current);
-            RI_PolicyRiskFlagging.evaluateAndFlagCoverageRelatedRisk(current);
         }
     }
 
@@ -104,6 +102,12 @@ public with sharing class RI_Policy {
                 RI_PolicyShare_Helper.sharePoliciesWithAgencyMembers(current);
             }
             RI_PolicyShare_Helper.sharePolicyRecordWithAccountOwner(current);
+
+            RI_PolicyRiskFlagging.evaluateAndFlagPaymentRelatedRisk(current);
+            RI_PolicyRiskFlagging.evaluateAndFlagCoverageRelatedRisk(current);
+            RI_PolicyRiskFlagging.evaluateAndFlagCarrierRelatedRisk(current);
+            RI_PolicyRiskFlagging.evaluateAndFlagPeopleRelatedRisk(current);
+            RI_PolicyRiskFlagging.evaluateAndFlagEngagementRelatedRisk(current);
 
             /* Commented out for now as this is not required for now.
 			if (!RI_Policy.bypassOfferingCreationTrigger) {
@@ -139,18 +143,6 @@ public with sharing class RI_Policy {
             RI_ProposedCarrier.handleProposalPolicy(current, historyMap);
             RI_Policy_ProposedCarrierMap.handleCarrierAndPremium(current, historyMap);
             RI_Policy_WrittenRestriction.handlePolicy(current, historyMap);
-
-            List<VRNA__Policy__c> initialPremiumUpdatedPolicies = new List<VRNA__Policy__c>();
-            for (VRNA__Policy__c policy : current) {
-                if (
-                    policy.VRNA__Initial_Premium_Amount__c != historyMap.get(policy.Id).VRNA__Initial_Premium_Amount__c
-                ) {
-                    initialPremiumUpdatedPolicies.add(policy);
-                }
-            }
-            if (!initialPremiumUpdatedPolicies.isEmpty()) {
-                RI_PolicyRiskFlagging.evaluateAndFlagPaymentRelatedRisk(initialPremiumUpdatedPolicies);
-            }
         }
     }
 
@@ -178,6 +170,26 @@ public with sharing class RI_Policy {
             if (!ownerUpdatedPolicies.isEmpty()) {
                 RI_PolicyShare_Helper.sharePoliciesWithAgencyMembers(ownerUpdatedPolicies);
             }
+
+            // Evaluate and flag payment-related risks if initial premium changes
+            List<VRNA__Policy__c> initialPremiumUpdatedPolicies = new List<VRNA__Policy__c>();
+            for (VRNA__Policy__c policy : current) {
+                if (
+                    policy.VRNA__Initial_Premium_Amount__c != historyMap.get(policy.Id).VRNA__Initial_Premium_Amount__c
+                ) {
+                    initialPremiumUpdatedPolicies.add(policy);
+                }
+            }
+            if (!initialPremiumUpdatedPolicies.isEmpty()) {
+                RI_PolicyRiskFlagging.evaluateAndFlagPaymentRelatedRisk(initialPremiumUpdatedPolicies);
+            }
+
+            // Evaluate and flag risk flags
+            RI_PolicyRiskFlagging.evaluateAndFlagCoverageRelatedRisk(current);
+            RI_PolicyRiskFlagging.evaluateAndFlagCarrierRelatedRisk(current);
+            RI_PolicyRiskFlagging.evaluateAndFlagPeopleRelatedRisk(current);
+            RI_PolicyRiskFlagging.evaluateAndFlagEngagementRelatedRisk(current);
+
             RI_PolicyRiskCategoryHelper.evaluateUpdatedRiskCategory(current, historyMap);
         }
     }
