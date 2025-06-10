@@ -7,3 +7,54 @@
 .card {
     display: block;
 }
+
+.custom-card {
+    width: auto;
+    margin-top: 5px;
+    padding: 1rem;
+    padding-top: 0.5rem;
+    border: 1px solid #b4a1a173;
+    box-shadow: 0px 2px 6px rgba(84, 76, 76, 0.53);
+    border-radius: 0.25rem;
+}
+
+
+.toggle-wrapper {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+}
+
+.select-asset-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 1.5rem;
+    padding: 1rem;
+}
+
+.custom-icon-size::part(icon) {
+    width: 2rem;
+    height: 2rem;
+}
+
+.custom-plain-button {
+    background: none;
+    border: none;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    color: #424A63;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none; 
+}
+
+.custom-plain-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.custom-plain-button:hover:not(:disabled) {
+    text-decoration: underline;
+}
