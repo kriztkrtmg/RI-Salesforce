@@ -70,7 +70,7 @@ export default class CarrierAttributeSearch extends LightningElement {
             }
         },
         { label: 'Apointment Fees', fieldName: 'Fee', sortable: true },
-        { label: 'Commission %', fieldName: 'Commission_Percent__c', sortable: true }
+        { label: 'Commission %', fieldName: 'CommissionPercent', sortable: true }
         // { label: 'Quoting Portal', fieldName: 'Quoting_Portal_URL__c' }
     ];
 
@@ -207,7 +207,7 @@ export default class CarrierAttributeSearch extends LightningElement {
                 raterColorClass: row.Rater_Available__c ? 
                     'slds-text-color_success' : 'slds-text-color_error',
                 CarrierUrl: `/lightning/r/Account/${row.Carrier__c}/view`,
-                Commission_Percent__c: row.Commission_Percent__c ? row.Commission_Percent__c : null
+                CommissionPercent: row.Commission_Percent__c ? row.Commission_Percent__c : null
             };
         });
     }
