@@ -3,7 +3,8 @@
     gap: 0.5rem;
 }
 .action-btn {
-    background-color: #0070d2;
+    background-color: #232A40;
+    font-weight: 600;
     color: #fff;
     border: none;
     padding: 0.5rem 0.5rem;

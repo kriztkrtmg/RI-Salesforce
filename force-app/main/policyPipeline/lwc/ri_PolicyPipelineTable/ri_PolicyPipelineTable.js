@@ -34,7 +34,7 @@ const COLUMNS = [
     { label: 'Email', fieldName: 'email', type:'email', initialWidth: 180 },
     { label: 'Phone', fieldName: 'phone', type:'phone', initialWidth: 150 },
     {
-        label: "Actions",
+        label: "Next Actions",
         type: "customAction",
         wrapText: true,
         typeAttributes: {
