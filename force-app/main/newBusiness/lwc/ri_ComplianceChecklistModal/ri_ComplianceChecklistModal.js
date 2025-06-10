@@ -230,12 +230,18 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
         return this.payModeOptions;
     }
 
+    /**
+     * Initializes the component and sets up initial state
+     */
     connectedCallback() {
         this.initializeQuestions();
         this.initialPremiumAmount = this.quotePremiumAmount;
         this.issuingCarrierId = this.selectedCarrierAccountId;
     }
 
+    /**
+     * Initializes the compliance questions based on policy type and department
+     */
     initializeQuestions() {
         if (this.policyType) {
             const setPolicyTypeKey = POLICY_TYPE_TO_QUESTION_SET[this.policyType];
@@ -428,30 +434,66 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
         }
     }
 
-
+    /**
+     * Handles changes to billing company selection
+     * @param {Event} event - The change event from the record picker
+     */
     handleBillingCompanyChange(event) {
         this.billingCompanyId = event.detail.recordId;
     }
+
+    /**
+     * Handles changes to issuing carrier selection
+     * @param {Event} event - The change event from the record picker
+     */
     handleIssuingCarrierChange(event) {
         this.issuingCarrierId = event.detail.recordId;
     }
+
+    /**
+     * Handles changes to sub-producer selection
+     * @param {Event} event - The change event from the record picker
+     */
     handleSubProducerChange(event) {
         this.subProducerId = event.detail.recordId;
     }
 
+    /**
+     * Handles changes to 300K personal liability limit selection
+     * @param {Event} event - The change event from the combobox
+     */
     handleOffered300KPersonalLiabilityLimitChange(event) {
         this.offered300KPersonalLiabilityLimit = event.detail.value;
     }
+
+    /**
+     * Handles changes to insured preference for 100K or carrier limit
+     * @param {Event} event - The change event from the combobox
+     */
     handleInsuredPrefer100KOrCarrierLimitChange(event) {
         this.insuredPrefer100KOrCarrierLimit = event.detail.value;
     }
+
+    /**
+     * Handles changes to more detail text area
+     * @param {Event} event - The change event from the textarea
+     */
     handleMoreDetailChange(event) {
         this.moreDetail = event.detail.value;
     }
+
+    /**
+     * Handles changes to detailed operations description
+     * @param {Event} event - The change event from the textarea
+     */
     handleDetailedOperationsDescriptionChange(event) {
         this.detailedOperationsDescription = event.detail.value;
     }
 
+    /**
+     * Handles changes to auto-pay declined status
+     * @param {Event} event - The change event from the combobox
+     */
     handleOfferedAutoPayDeclinedByInsuredChange(event) {
         this.offeredAutoPayDeclinedByInsured = event.detail.value;
     }
@@ -670,10 +712,18 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
         }
     }
 
+    /**
+     * Handles changes to post-bind inspection required field
+     * @param {Event} event - The change event from the combobox
+     */
     handlePostBindInspectionRequiredChange(event) {
         this.postBindInspectionRequired = event.detail.value;
     }
 
+    /**
+     * Handles changes to payment method selection
+     * @param {Event} event - The change event from the combobox
+     */
     handlePaymentMethodChange(event) {
         this.paymentMethod = event.detail.value;
         // Reset pay mode if payment method changes to one that only allows Manual
@@ -682,14 +732,26 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
         }
     }
 
+    /**
+     * Handles changes to pay mode selection
+     * @param {Event} event - The change event from the combobox
+     */
     handlePayModeChange(event) {
         this.payMode = event.detail.value;
     }
 
+    /**
+     * Handles changes to policy term selection
+     * @param {Event} event - The change event from the combobox
+     */
     handlePolicyTermChange(event) {
         this.policyTerm = event.detail.value;
     }
 
+    /**
+     * Validates all compliance question answers
+     * @returns {Object} Object containing validation results
+     */
     validateAnswers() {
         let isValid = true;
         let hasESignRequired = false;
@@ -723,6 +785,11 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
         return { isValid, hasESignRequired, allQuestionsAnswered };
     }
 
+    /**
+     * Determines the policy status based on validation results
+     * @param {Object} validationResult - The result of validateAnswers()
+     * @returns {string|null} The determined policy status
+     */
     determinePolicyStatus(validationResult) {
         const { hasESignRequired, allQuestionsAnswered } = validationResult;
         // Check for 'Upload Later' in compliance answers
@@ -738,6 +805,10 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
         return null;
     }
 
+    /**
+     * Handles the save operation for the compliance form
+     * Validates fields and dispatches save event
+     */
     handleSave() {
         if (!this.validateFields()) {
             this.showToast('Error', 'Please fill in all required fields', 'error');
@@ -805,13 +876,61 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
         this.dispatchEvent(new CustomEvent('save', { detail: allData }));
     }
 
-    handleDoItLater() {
-        this.dispatchEvent(new CustomEvent('doitlater'));
+    /**
+     * Returns all current values from the component
+     * @returns {Object} Object containing all current field values
+     */
+    @api
+    getCurrentValues() {
+        return {
+            billingType: this.billingType,
+            billingFrequency: this.billingFrequency,
+            billingCompanyId: this.billingCompanyId,
+            agentFee: this.agentFee,
+            initialAmountCollected: this.initialAmountCollected,
+            detailedOperationsDescription: this.detailedOperationsDescription,
+            moreDetail: this.moreDetail,
+            billedViaBroker: this.billedViaBroker,
+            offered300KPersonalLiabilityLimit: this.offered300KPersonalLiabilityLimit,
+            insuredPrefer100KOrCarrierLimit: this.insuredPrefer100KOrCarrierLimit,
+            offeredAutoPayDeclinedByInsured: this.offeredAutoPayDeclinedByInsured,
+            issuingCarrierId: this.issuingCarrierId,
+            agencyCode: this.agencyCode,
+            subProducerId: this.subProducerId,
+            postBindInspectionRequired: this.postBindInspectionRequired,
+            paymentMethod: this.paymentMethod,
+            payMode: this.payMode,
+            policyTerm: this.policyTerm,
+            initialPremiumAmount: this.initialPremiumAmount,
+            compliance: this.compliance
+        };
     }
+
+    /**
+     * Handles the "Do It Later" action
+     * Passes current values to parent component
+     */
+    handleDoItLater() {
+        this.isLoading = true;
+        this.dispatchEvent(new CustomEvent('doitlater', { 
+            detail: this.getCurrentValues()
+        }));
+    }
+
+    /**
+     * Handles the cancel action
+     * Dispatches cancel event
+     */
     handleCancel() {
         this.dispatchEvent(new CustomEvent('cancel'));
     }
 
+    /**
+     * Shows a toast notification
+     * @param {string} title - The title of the toast
+     * @param {string} message - The message to display
+     * @param {string} variant - The variant of the toast
+     */
     showToast(title, message, variant) {
         const evt = new ShowToastEvent({
             title: title,
@@ -821,6 +940,11 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
         this.dispatchEvent(evt);
     }
 
+    /**
+     * Handles successful file upload
+     * Updates question answers and UI state
+     * @param {Event} event - The event containing upload details
+     */
     handleUploadSuccess(event) {
         const { documentType, fileName } = event.detail;
         // Find the question that matches this document type

@@ -136,6 +136,10 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
         window.open(`/${this.policyId}`, '_blank');
     }
 
+    /**
+     * Handles the modal launch logic based on quote statuses
+     * Checks for Won status first, then Proposal and Quoting statuses
+     */
     handleGoToPopUpModal() {
         try {
             const childCmp = this.template.querySelector(
@@ -218,14 +222,26 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
         this.isPopUpModal = false;
     }
 
+    /**
+     * Handles changes to the effective date field
+     * @param {Event} event - The change event from the input field
+     */
     handleEffectiveDateChange(event) {
         this.effectiveDate = event.detail.value;
     }
 
+    /**
+     * Handles changes to the expiration date field
+     * @param {Event} event - The change event from the input field
+     */
     handleExpirationDateChange(event) {
         this.expirationDate = event.detail.value;
     }
 
+    /**
+     * Updates the policy status in Salesforce
+     * @param {string} newStatus - The new status to set on the policy
+     */
     async updatePolicyStatus(newStatus) {
         try {
             await updateRecord({
@@ -249,6 +265,10 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
         }
     }
 
+    /**
+     * Validates all required fields in the form
+     * @returns {boolean} - Returns true if all validations pass, false otherwise
+     */
     validateFields() {
         let isValid = true;
         this.resetFieldErrors();
@@ -288,6 +308,11 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
         return isValid;
     }
 
+    /**
+     * Shows an error message on a specific field
+     * @param {string} fieldName - The name of the field to show the error on
+     * @param {string} message - The error message to display
+     */
     showErrorMessage(fieldName, message) {
         const inputField = this.template.querySelector(
             `[data-id="${fieldName}"]`
@@ -298,6 +323,9 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
         }
     }
 
+    /**
+     * Resets all field validation errors
+     */
     resetFieldErrors() {
         // Reset lightning-input fields
         const fields = this.template.querySelectorAll('lightning-input');
@@ -314,6 +342,10 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
         });
     }
 
+    /**
+     * Handles the save operation for the form
+     * Updates policy status and dates
+     */
     async handleSave() {
         if (this.isSaving) return;
 
@@ -350,6 +382,13 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
         }
     }
 
+    /**
+     * Shows a toast notification
+     * @param {string} title - The title of the toast
+     * @param {string} message - The message to display
+     * @param {string} variant - The variant of the toast (success, error, warning)
+     * @param {string} mode - The mode of the toast (dismissible, pester, sticky)
+     */
     showToast(title, message, variant, mode = 'dismissible') {
         const event = new ShowToastEvent({
             title: title,
@@ -365,14 +404,26 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
         return this.showMarketAccess && !this.isAddQuotes;
     }
 
+    /**
+     * Handles changes to the proposed date field
+     * @param {Event} event - The change event from the input field
+     */
     handleProposedDateChange(event) {
         this.proposedDate = event.detail.value;
     }
 
+    /**
+     * Handles changes to the proposal comments field
+     * @param {Event} event - The change event from the input field
+     */
     handleProposalCommentsChange(event) {
         this.proposalComments = event.detail.value;
     }
 
+    /**
+     * Handles file selection and updates component state
+     * @param {Event} event - The change event from the file input
+     */
     handleFileChange(event) {
         const file = event.target.files[0];
         if (file) {
@@ -383,11 +434,17 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
         }
     }
 
+    /**
+     * Closes the proposal modal and resets form fields
+     */
     closeProposalModal() {
         this.isProposalModal = false;
         this.resetProposalFields();
     }
 
+    /**
+     * Resets all proposal-related fields to their initial state
+     */
     resetProposalFields() {
         this.proposedDate = '';
         this.proposalComments = '';
@@ -397,6 +454,10 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
         this.isFileUploadedDisabled = true;
     }
 
+    /**
+     * Handles the save operation for the proposal form
+     * Updates policy status and creates task if needed
+     */
     async handleProposalSave() {
         let isValid = true;
         this.resetFieldErrors();
@@ -522,6 +583,10 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
         }
     }
 
+    /**
+     * Handles file upload for a task
+     * @param {string} taskId - The ID of the task to attach the file to
+     */
     async handleFileUpload(taskId) {
         if (!this.fileData || !taskId) {
             console.error('File data or task ID is missing:', { fileData: !!this.fileData, taskId });
@@ -549,6 +614,11 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
         }
     }
 
+    /**
+     * Uploads a file to the server
+     * @param {File} file - The file to upload
+     * @param {Object} uploadFileRequestMeta - Metadata for the upload request
+     */
     async fileUpload(file, uploadFileRequestMeta) {
         if (!file || !uploadFileRequestMeta) {
             console.error('File or meta data is missing:', { 
@@ -600,18 +670,33 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
         }
     }
 
+    /**
+     * Closes the won modal
+     */
     closeWonModal() {
         this.isWonModal = false;
     }
 
+    /**
+     * Handles changes to the date bound field
+     * @param {Event} event - The change event from the input field
+     */
     handleDateBoundChange(event) {
         this.dateBound = event.detail.value;
     }
 
+    /**
+     * Handles changes to the policy number field
+     * @param {Event} event - The change event from the input field
+     */
     handlePolicyNumberChange(event) {
         this.policyNumber = event.detail.value;
     }
 
+    /**
+     * Validates all fields in the won modal
+     * @returns {boolean} - Returns true if all validations pass, false otherwise
+     */
     validateWonModalFields() {
         let isValid = true;
         this.resetFieldErrors();
@@ -701,6 +786,10 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
         return isValid;
     }
 
+    /**
+     * Handles the save operation for the won modal
+     * Prepares data for compliance modal
+     */
     handleWonModalSave() {
         if (this.isCommercial && !this.isNaicsValid) {
             this.showToast('Error', 'NAICS code is required for Commercial policies.', 'error');
@@ -740,6 +829,11 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
         }
     }
 
+    /**
+     * Handles the save operation from the compliance modal
+     * Updates policy with all compliance and billing information
+     * @param {Event} event - The event containing compliance data
+     */
     async handleComplianceSave(event) {
         try {
             const allData = event.detail;
@@ -892,6 +986,10 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
         }
     }
 
+    /**
+     * Handles file upload for won status
+     * @param {string} taskId - The ID of the task to attach the file to
+     */
     async handleWonFileUpload(taskId) {
         if (!this.fileData || !taskId) {
             console.error('File data or task ID is missing:', { fileData: !!this.fileData, taskId });
@@ -919,16 +1017,124 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
         }
     }
 
-    handleComplianceDoItLater() {
+    /**
+     * Handles the "Do It Later" action from compliance modal
+     * Saves the filled values to policy without changing status
+     */
+    async handleComplianceDoItLater() {
         try {
+            const complianceModal = this.template.querySelector('c-ri-_-compliance-checklist-modal');
+            if (!complianceModal) {
+                throw new Error('Compliance modal not found');
+            }
+
+            // Get all current values from the modal
+            const currentValues = await complianceModal.getCurrentValues();
+            
+            // Create fields object with standard policy fields
+            const fields = {
+                ...Object.entries(currentValues).reduce((acc, [key, value]) => {
+                    const fieldMap = {
+                        billingType: BILLING_TYPE_FIELD.fieldApiName,
+                        billingFrequency: BILLING_FREQUENCY_FIELD.fieldApiName,
+                        billingCompanyId: BILLING_COMPANY_FIELD.fieldApiName,
+                        agentFee: AGENT_FEE_FIELD.fieldApiName,
+                        initialAmountCollected: INITIAL_AMOUNT_COLLECTED_FIELD.fieldApiName,
+                        detailedOperationsDescription: DETAILED_OPERATIONS_DESCRIPTION_FIELD.fieldApiName,
+                        moreDetail: MORE_DETAIL_FIELD.fieldApiName,
+                        billedViaBroker: BILLED_VIA_BROKER_FIELD.fieldApiName,
+                        offered300KPersonalLiabilityLimit: OFFERED_300K_PERSONAL_LIABILITY_LIMIT_FIELD.fieldApiName,
+                        insuredPrefer100KOrCarrierLimit: INSURED_PREFER_100K_OR_CARRIER_LIMIT_FIELD.fieldApiName,
+                        offeredAutoPayDeclinedByInsured: OFFERED_AUTO_PAY_DECLINED_BY_INSURED_FIELD.fieldApiName,
+                        issuingCarrierId: ISSUING_CARRIER_FIELD.fieldApiName,
+                        agencyCode: AGENCY_CODE_FIELD.fieldApiName,
+                        subProducerId: SUB_PRODUCER_FIELD.fieldApiName,
+                        postBindInspectionRequired: POST_BIND_INSPECTION_REQUIRED_FIELD.fieldApiName,
+                        paymentMethod: PAYMENT_METHOD_FIELD.fieldApiName,
+                        payMode: PAY_MODE_FIELD.fieldApiName,
+                        policyTerm: POLICY_TERM_FIELD.fieldApiName,
+                        initialPremiumAmount: INITIAL_PREMIUM_AMOUNT_FIELD.fieldApiName
+                    };
+                    
+                    if (fieldMap[key] && value !== undefined) {
+                        acc[fieldMap[key]] = value;
+                    }
+                    return acc;
+                }, {}),
+                Id: this.policyId
+            };
+
+            // Add NAICS fields for Commercial policies
+            if (this.isCommercial && this.naicsCode) {
+                fields['VRNA__NAICS_Code__c'] = this.naicsCode;
+            }
+
+            // Map compliance fields
+            if (currentValues.compliance) {
+                const complianceFieldMap = {
+                    signedApplication: SIGNED_APPLICATION_PROVIDED_FIELD.fieldApiName,
+                    proofOfPrior: PROOF_OF_PRIOR_FIELD.fieldApiName,
+                    excludedDrivers: ANY_EXCLUDED_DRIVERS_FIELD.fieldApiName,
+                    umUimRejection: UM_LIMITS_LESS_THAN_BI_FIELD.fieldApiName,
+                    defensiveDriving: DEFENSIVE_DRIVING_DISCOUNT_APPLIED_FIELD.fieldApiName,
+                    goodStudent: GOOD_STUDENT_DISCOUNT_APPLIED_FIELD.fieldApiName,
+                    homeownershipProof: PROOF_OF_HOMEOWNERSHIP_DISCOUNT_APPLIED_FIELD.fieldApiName,
+                    pipRejection: PIP_REJECTED_FIELD.fieldApiName,
+                    addressDiscrepancy: ADDRESS_DISCREPANCIES_FIELD.fieldApiName,
+                    centralAlarm: CENTRAL_ALARM_DISCOUNT_APPLIED_FIELD.fieldApiName,
+                    windMitigation: WIND_MITIGATION_DISCOUNT_APPLIED_FIELD.fieldApiName,
+                    fourPointInspection: FOUR_POINT_INSPECTION_FIELD.fieldApiName,
+                    floodWaiverForm: FLOOD_POLICY_REJECTION_ACCEPTANCE_FORM_FIELD.fieldApiName,
+                    proofOfPriorOrPurchase: PROOF_OF_PRIOR_OR_NEW_PURCHASE_FIELD.fieldApiName,
+                    nfipPolicy: NFIP_POLICY_SUBMITTED_FIELD.fieldApiName,
+                    carrierPhotos: CARRIER_REQUESTED_PHOTOS_FIELD.fieldApiName,
+                    differentCarriers: DIFFERENT_CARRIERS_FOR_UNDERLYING_POLICIES_FIELD.fieldApiName,
+                    beneficiaryForms: BENEFICIARY_FORMS_SUBMITTED_FIELD.fieldApiName,
+                    beneficiaryAndTaxForms: BENEFICIARY_AND_TAX_FORMS_SUBMITTED_FIELD.fieldApiName,
+                    lossRuns: LOSS_RUNS_PROVIDED_WITH_THE_QUOTE_FIELD.fieldApiName,
+                    terrorismForm: TERRORISM_FORM_SIGNED_IF_REJECTED_FIELD.fieldApiName,
+                    quoteProposal: QUOTE_PROPOSAL_SIGNED_FIELD.fieldApiName,
+                    supplementalApplications: SUPPLEMENTAL_APPLICATIONS_SUBMITTED_FIELD.fieldApiName,
+                    diligentEffortForms: DILIGENT_EFFORT_FORMS_SUBMITTED_FIELD.fieldApiName,
+                    umUimRejected: UM_UIM_IS_REJECTED_FIELD.fieldApiName,
+                    terrorismFormSubmitted: TERRORISM_FORM_SUBMITTED_FIELD.fieldApiName,
+                    policyBinder: POLICY_BINDER_SUBMITTED_FIELD.fieldApiName,
+                    mvrs: MVR_PROVIDED_WITH_QUOTE_FIELD.fieldApiName,
+                    iftaReports: IFTA_REPORTS_PROVIDED_WITH_QUOTE_FIELD.fieldApiName,
+                    identificationNumbers: FEIN_MC_DOT_NUMBERS_PROVIDED_FIELD.fieldApiName,
+                    quoteProposalSubmitted: QUOTE_PROPOSAL_SUBMITTED_FIELD.fieldApiName
+                };
+
+                Object.entries(currentValues.compliance).forEach(([key, value]) => {
+                    if (complianceFieldMap[key] && value !== undefined) {
+                        fields[complianceFieldMap[key]] = value;
+                    }
+                });
+            }
+
+            await updateRecord({ fields });
+            this.showToast('Success', 'Policy information saved successfully', 'success');
             this.showComplianceModal = false;
-            // Add your "do it later" logic here
+            this.handleGoToPolicyPage();
         } catch (error) {
-            console.error('Error handling do it later:', error);
-            this.showToast('Error', 'Failed to process request', 'error');
+            console.error('Error saving policy information:', error);
+            this.showToast(
+                'Error',
+                error.body?.message || 'Failed to save policy information',
+                'error'
+            );
+        } finally {
+            // Stop loading in both components
+            const complianceModal = this.template.querySelector('c-ri-_-compliance-checklist-modal');
+            if (complianceModal) {
+                complianceModal.stopLoading();
+            }
         }
     }
 
+    /**
+     * Handles the cancel action from compliance modal
+     */
     handleComplianceCancel() {
         try {
             this.showComplianceModal = false;
@@ -942,12 +1148,20 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
         return this.department === 'Commercial';
     }
 
+    /**
+     * Handles successful NAICS code selection
+     * @param {Event} event - The event containing NAICS code data
+     */
     handleNaicsSuccess(event) {
         this.naicsCode = event.detail.code;
         this.naicsDescription = event.detail.description;
         this.isNaicsValid = !!this.naicsCode;
     }
 
+    /**
+     * Handles NAICS code selection error
+     * @param {Event} event - The event containing error information
+     */
     handleNaicsError(event) {
         this.isNaicsValid = false;
         this.showToast('Error', 'Failed to update NAICS code: ' + (event.detail?.message || 'Unknown error'), 'error');
