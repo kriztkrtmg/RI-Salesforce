@@ -39,6 +39,7 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
     @track hideAppointment = true; // Default to true (hide column) until we know for sure
     @track skipEffectiveDateConfirmation = false; // track if we need to continue to quote wizard
 
+    carrierListNotLoaded = true;
 
     quotingState; //Policy Risk State - VRNA__Policy_Issuing_State_picklist__c
     policyType; // VRNA__Policy_Type__c
@@ -155,11 +156,20 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
                         newBusiness: carrier.Rating__c,
                         selected: true,
                         carrierAccountId: carrier.Carrier__c,
+                        commissionBasePercent: carrier.Commission_Percent__c,
                         commissionStatement: carrier.Carrier__r.Commission_Percentage__c,
                         marketShareValue: 0,
                         marketShareName: '-'
                     };
                 });
+
+                // Sort by commission value
+                this.validCarriers.sort((a, b) => {
+                    const valueA = this.parseCommissionValue(a.commissionBasePercent);
+                    const valueB = this.parseCommissionValue(b.commissionBasePercent);
+                    return valueB - valueA;
+                });
+
                 this.loadPolicyMarketShare();
                 // Finally we are okay to show the headerInfo - html.
                 this.showHeaderInfo = true;
@@ -170,6 +180,12 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
         .catch(error => {
             console.error('Error getting carrier attribute record.', error);
         });
+    }
+
+    parseCommissionValue(commissionStr) {
+        const cleaned = (commissionStr || '').replace(/\s+/g, '').replace(/%/g, '');
+        const match = cleaned.match(/\d+(\.\d+)?/);
+        return match ? parseFloat(match[0]) : 0;
     }
 
     // Quick quote toggle button handle function to change boolean value
@@ -226,16 +242,16 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
                 });
 
                 // Sort validCarriers by marketShareValue in descending order, then by newBusiness alphabetically
-                this.validCarriers.sort((a, b) => {
-                    if (b.marketShareValue !== a.marketShareValue) {
-                        return b.marketShareValue - a.marketShareValue;
-                    }
-                    // If marketShareValue is the same, sort by newBusiness (NB Appetite)
-                    if (a.newBusiness && b.newBusiness) {
-                        return a.newBusiness.localeCompare(b.newBusiness);
-                    }
-                    return 0;
-                });
+                // this.validCarriers.sort((a, b) => {
+                //     if (b.marketShareValue !== a.marketShareValue) {
+                //         return b.marketShareValue - a.marketShareValue;
+                //     }
+                //     // If marketShareValue is the same, sort by newBusiness (NB Appetite)
+                //     if (a.newBusiness && b.newBusiness) {
+                //         return a.newBusiness.localeCompare(b.newBusiness);
+                //     }
+                //     return 0;
+                // });
                 
             }
         })
@@ -409,5 +425,9 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
             return false;
         }
         return true;
+    }
+
+    handleCarrierTableLoaded(event) {
+        this.carrierListNotLoaded = !event.detail;
     }
 }

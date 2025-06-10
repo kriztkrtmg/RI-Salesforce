@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Proposed_Carrier__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>If the record is Quote, this note record should have relationship with Proposed Carrier, Policy and Account</description>
+    <externalId>false</externalId>
+    <label>Proposed Carrier</label>
+    <referenceTo>Proposed_Carrier__c</referenceTo>
+    <relationshipLabel>Notes</relationshipLabel>
+    <relationshipName>Notes</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

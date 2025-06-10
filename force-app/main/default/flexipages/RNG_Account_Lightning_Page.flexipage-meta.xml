@@ -2480,8 +2480,8 @@
         </itemInstances>
         <itemInstances>
             <fieldInstance>
-                <fieldItem>Record.Business_NAICS_Code__r.NAICS_SIC__c</fieldItem>
-                <identifier>RecordBusiness_NAICS_Code_rNAICS_SIC_cField2</identifier>
+                <fieldItem>Record.Business_NAICS_Code__r.Industry_Title__c</fieldItem>
+                <identifier>RecordBusiness_NAICS_Code_rIndustry_Title_cField2</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -4300,6 +4300,12 @@
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentName>ri_Activities</componentName>
+                <identifier>c_ri_Activities</identifier>
+            </componentInstance>
+        </itemInstances>
         <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>

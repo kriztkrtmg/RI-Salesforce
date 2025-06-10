@@ -45,7 +45,8 @@
     ISPICKVAL({!$Record.Lost_Reason__c}, &quot;Work Completed&quot;),
     ISPICKVAL({!$Record.Lost_Reason__c}, &quot;Policy Rewritten&quot;),
     ISPICKVAL({!$Record.Lost_Reason__c}, &quot;Duplicate NFIP Policies&quot;),
-    ISPICKVAL({!$Record.Lost_Reason__c}, &quot;Unhappy with Agent&quot;)
+    ISPICKVAL({!$Record.Lost_Reason__c}, &quot;Unhappy with Agent&quot;),
+    ISPICKVAL({!$Record.Lost_Reason__c}, &quot;Divorced&quot;)
 )</expression>
     </formulas>
     <formulas>

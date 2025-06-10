@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Is_Communication_Triggered__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Indicates whether an automated communication (such as an email or message) was triggered by the system.</description>
+    <externalId>false</externalId>
+    <label>Is Communication Triggered?</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>
