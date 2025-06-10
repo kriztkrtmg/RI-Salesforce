@@ -13,18 +13,22 @@ public with sharing class RI_ClaimsRelatedRiskFlaggingHelper {
         if (!Schema.sObjectType.VRNA__Claims__c.isAccessible()) {
             return policiesToAllRelatedClaims;
         } else {
-            for (VRNA__Claims__c claim : [
-                SELECT Id, VRNA__Policy__c, VRNA__Status__c
-                FROM VRNA__Claims__c
-                WHERE VRNA__Policy__c IN :policyIds
-            ]) {
-                if (!policiesToAllRelatedClaims.containsKey(claim.VRNA__Policy__c)) {
-                    policiesToAllRelatedClaims.put(claim.VRNA__Policy__c, new List<VRNA__Claims__c>());
+            if (policyIds.isEmpty()) {
+                return policiesToAllRelatedClaims;
+            } else {
+                for (VRNA__Claims__c claim : [
+                    SELECT Id, VRNA__Policy__c, VRNA__Status__c
+                    FROM VRNA__Claims__c
+                    WHERE VRNA__Policy__c IN :policyIds
+                ]) {
+                    if (!policiesToAllRelatedClaims.containsKey(claim.VRNA__Policy__c)) {
+                        policiesToAllRelatedClaims.put(claim.VRNA__Policy__c, new List<VRNA__Claims__c>());
+                    }
+                    policiesToAllRelatedClaims.get(claim.VRNA__Policy__c).add(claim);
                 }
-                policiesToAllRelatedClaims.get(claim.VRNA__Policy__c).add(claim);
-            }
 
-            return policiesToAllRelatedClaims;
+                return policiesToAllRelatedClaims;
+            }
         }
     }
 
@@ -34,13 +38,17 @@ public with sharing class RI_ClaimsRelatedRiskFlaggingHelper {
      * @return Map of policy IDs to policy records
      */
     public static Map<Id, VRNA__Policy__c> fetchClaimsRelatedPolicies(Set<Id> policyIds) {
-        return new Map<Id, VRNA__Policy__c>(
-            [
-                SELECT Id, Claims_Related_Risk__c
-                FROM VRNA__Policy__c
-                WHERE Id IN :policyIds
-            ]
-        );
+        if (!Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
+            return new Map<Id, VRNA__Policy__c>();
+        } else {
+            return new Map<Id, VRNA__Policy__c>(
+                [
+                    SELECT Id, Claims_Related_Risk__c
+                    FROM VRNA__Policy__c
+                    WHERE Id IN :policyIds
+                ]
+            );
+        }
     }
 
     /**
@@ -60,13 +68,27 @@ public with sharing class RI_ClaimsRelatedRiskFlaggingHelper {
 
         for (Id policyId : policiesToAllRelatedClaims.keySet()) {
             VRNA__Policy__c policy = policiesMap.get(policyId);
+            if (policy == null) {
+                continue;
+            }
+
             List<VRNA__Claims__c> relatedClaims = policiesToAllRelatedClaims.get(policyId);
+            if (relatedClaims == null) {
+                continue;
+            }
 
-            Set<String> riskFlags = evaluateClaimsRelatedRiskFlags(policy, relatedClaims);
-            String newRiskFlags = String.join(new List<String>(riskFlags), ';');
+            List<String> newRiskFlags = new List<String>(evaluateClaimsRelatedRiskFlags(policy, relatedClaims));
+            newRiskFlags.sort();
+            String newSortedRiskFlags = String.join(newRiskFlags, ';');
 
-            if (newRiskFlags != policy.Claims_Related_Risk__c) {
-                policy.Claims_Related_Risk__c = newRiskFlags;
+            List<String> existingRiskFlags = policy.Claims_Related_Risk__c != null
+                ? policy.Claims_Related_Risk__c.split(';')
+                : new List<String>();
+            existingRiskFlags.sort();
+            String existingSortedRiskFlags = String.join(existingRiskFlags, ';');
+
+            if (newSortedRiskFlags != existingSortedRiskFlags) {
+                policy.Claims_Related_Risk__c = newSortedRiskFlags;
                 policiesToUpdate.add(policy);
             }
         }

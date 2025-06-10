@@ -14,11 +14,18 @@ public with sharing class RI_CoverageRelatedRiskFlaggingHelper {
         List<VRNA__Policy__c> policiesToUpdate = new List<VRNA__Policy__c>();
 
         for (VRNA__Policy__c policy : currentPolicies) {
-            Set<String> riskFlags = evaluateCoverageRelatedRiskFlags(policy);
-            String newRiskFlags = String.join(new List<String>(riskFlags), ';');
+            List<String> newRiskFlags = new List<String>(evaluateCoverageRelatedRiskFlags(policy));
+            newRiskFlags.sort();
+            String newSortedRiskFlags = String.join(newRiskFlags, ';');
 
-            if (newRiskFlags != policy.Coverage_Related_Risk__c) {
-                policy.Coverage_Related_Risk__c = newRiskFlags;
+            List<String> existingRiskFlags = policy.Coverage_Related_Risk__c != null
+                ? policy.Coverage_Related_Risk__c.split(';')
+                : new List<String>();
+            existingRiskFlags.sort();
+            String existingSortedRiskFlags = String.join(existingRiskFlags, ';');
+
+            if (newSortedRiskFlags != existingSortedRiskFlags) {
+                policy.Coverage_Related_Risk__c = newSortedRiskFlags;
                 policiesToUpdate.add(policy);
             }
         }
@@ -34,14 +41,18 @@ public with sharing class RI_CoverageRelatedRiskFlaggingHelper {
      * @return Set of risk flags
      */
     private static Set<String> evaluateCoverageRelatedRiskFlags(VRNA__Policy__c policy) {
+        if (policy == null) {
+            return new Set<String>();
+        }
+
         Set<String> riskFlags = new Set<String>();
 
         // Maintain existing risk flags
-        if (policy.Coverage_Related_Risk__c != null) {
+        if (!String.isBlank(policy.Coverage_Related_Risk__c)) {
             riskFlags.addAll(policy.Coverage_Related_Risk__c.split(';'));
         }
 
-        // Add risk flags based on conditions
+        // Add risk flags based on business conditions
         riskFlags.add('Monoline_Policy');
 
         return riskFlags;

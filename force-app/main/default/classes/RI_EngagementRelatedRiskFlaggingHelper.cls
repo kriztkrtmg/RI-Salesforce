@@ -8,13 +8,17 @@ public with sharing class RI_EngagementRelatedRiskFlaggingHelper {
      * @return Map of account IDs to account records
      */
     public static Map<Id, Account> fetchPoliciesRelatedAccounts(Set<Id> accountIds) {
-        return new Map<Id, Account>(
-            [
-                SELECT Id, VRNA__Email__c, Phone
-                FROM Account
-                WHERE Id IN :accountIds
-            ]
-        );
+        if (!Schema.sObjectType.Account.isAccessible()) {
+            return new Map<Id, Account>();
+        } else {
+            return new Map<Id, Account>(
+                [
+                    SELECT Id, VRNA__Email__c, Phone
+                    FROM Account
+                    WHERE Id IN :accountIds
+                ]
+            );
+        }
     }
 
     /**
@@ -63,13 +67,25 @@ public with sharing class RI_EngagementRelatedRiskFlaggingHelper {
         // Loop through policies and flag engagement-related risks
         for (VRNA__Policy__c policy : policies) {
             Account account = accountsMap.get(policy.VRNA__Account__c);
+            if (account == null) {
+                continue;
+            }
 
-            Set<String> riskFlags = evaluateEngagementRelatedRiskFlags(policy, account, accountContactsMap);
-            String newRiskFlags = String.join(new List<String>(riskFlags), ';');
+            List<String> newRiskFlags = new List<String>(
+                evaluateEngagementRelatedRiskFlags(policy, account, accountContactsMap)
+            );
+            newRiskFlags.sort();
+            String newSortedRiskFlags = String.join(newRiskFlags, ';');
+
+            List<String> existingRiskFlags = policy.Engagement_Related_Risk__c != null
+                ? policy.Engagement_Related_Risk__c.split(';')
+                : new List<String>();
+            existingRiskFlags.sort();
+            String existingSortedRiskFlags = String.join(existingRiskFlags, ';');
 
             // Update the policy only if the risk flags have changed
-            if (newRiskFlags != policy.Engagement_Related_Risk__c) {
-                policy.Engagement_Related_Risk__c = newRiskFlags;
+            if (newSortedRiskFlags != existingSortedRiskFlags) {
+                policy.Engagement_Related_Risk__c = newSortedRiskFlags;
                 policiesToUpdate.add(policy);
             }
         }
