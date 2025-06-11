@@ -468,7 +468,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Appoints_Independent_Agencies__c</fieldItem>
                 <identifier>RecordAppoints_Independent_Agencies_cField</identifier>
