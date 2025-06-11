@@ -338,14 +338,16 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(Light
 		if (this.fileData) {
 			const file = this.fileData;
 			this.isLoading = true;
-			prepareUploadRequest({
+            const documentUploadRequest = {
 				fileName: this.fileName,
 				fileExtension: this.fileExtension,
 				recordId: id,
 				documentType: 'QUOTE',
 				comments: this.proposalComments?.trim() || '',
                 customDocumentTypeName: "Custom"
-			})
+			}
+            
+			prepareUploadRequest({documentUploadRequest})
 				.then((uploadFileRequestMeta) => {
 					this.fileUpload(this.fileData, uploadFileRequestMeta);
 				})

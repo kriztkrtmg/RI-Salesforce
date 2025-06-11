@@ -136,15 +136,17 @@ export default class RiDocumentUploader extends LightningElement {
 
     async uploadSingleFile(fileData) {
         try {
-            const uploadFileRequestMeta = await prepareUploadRequest({
+            const documentUploadRequest = {
                 fileName: fileData.name,
                 fileExtension: fileData.extension,
                 recordId: this.recordId,
                 documentType: this.documentType,
-                comments: this.comments,
+                notes: this.comments,
                 customDocumentTypeName: this.customDocumentTypeName
-            });
-
+            };
+            
+            const uploadFileRequestMeta = await prepareUploadRequest({documentUploadRequest});
+            
             const [token, url] = await Promise.all([
                 getSynergyToken(),
                 getUploadUrl()
@@ -172,6 +174,7 @@ export default class RiDocumentUploader extends LightningElement {
                 throw new Error('Upload failed: Invalid response');
             }
         } catch (error) {
+            console.error('error: ' + JSON.stringify(error));
             throw new Error(`Failed to upload ${fileData.name}: ${error.message}`);
         }
     }

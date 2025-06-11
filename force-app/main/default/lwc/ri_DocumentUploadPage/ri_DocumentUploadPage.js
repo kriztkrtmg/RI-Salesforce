@@ -85,14 +85,15 @@ export default class DocumentUploadForm extends LightningElement {
 
         this.isFileUploadedDisabled = true;
         const file = this.fileData;
-        prepareUploadRequest({
-            fileName: this.fileName,
-            fileExtension: this.fileExtension,
-            recordId: this.recordId,
-            documentType: this.documentType,
-            notes: this.notes,
-            customDocumentTypeName: this.customDocumentType
-        })
+		const documentUploadRequest = {
+			fileName: this.fileName,
+			fileExtension: this.fileExtension,
+			recordId: this.recordId,
+			documentType: this.documentType,
+			notes: this.notes,
+			customDocumentTypeName: this.customDocumentType
+		}
+        prepareUploadRequest({documentUploadRequest})
         .then(uploadRequest => {
             this.handleFileUpload(file, uploadRequest);
         })
@@ -183,13 +184,14 @@ export default class DocumentUploadForm extends LightningElement {
 	}
 
 	handleCreateEvent() {
-
-		createEvent({
+		const eventData = {
 			whatId: this.recordId,
             subject: 'Document Uploaded - ' + this.fileName,
 			description: this.notes ? this.notes : "Document Name: " + this.fileName,
 			documentId : this.documentId
-        })
+		}
+
+		createEvent({eventData})
         .then(event => {
             console.log('Event Created, Event Subject: ' + event.Subject);
         })
