@@ -8118,6 +8118,10 @@
         <visible>true</visible>
     </recordTypeVisibilities>
     <recordTypeVisibilities>
+        <recordType>Event.SMS_Event_Record_Type</recordType>
+        <visible>true</visible>
+    </recordTypeVisibilities>
+    <recordTypeVisibilities>
         <recordType>Request__c.Agent_Success</recordType>
         <visible>true</visible>
     </recordTypeVisibilities>
