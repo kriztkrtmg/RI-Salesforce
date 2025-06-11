@@ -37,6 +37,7 @@ const COLUMNS = [
         type: "customAction",
         wrapText: true,
         initialWidth: 200,
+        hideDefaultActions: true,
         typeAttributes: {
             rowId: { fieldName: 'Id' },
             actionButtons: [{ label: 'Document Request', eventName: 'documentrequest' }]
