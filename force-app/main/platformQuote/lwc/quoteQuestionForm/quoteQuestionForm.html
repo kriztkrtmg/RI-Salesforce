@@ -30,82 +30,94 @@
         {selectedAssetType.selectionHeader}
     </h1>
 
-    <lightning-layout class="slds-var-m-around_large select-asset-container">
-        <template if:true={showAssetCards} for:each={cardItems} for:item="asset" for:index="index">
-            <lightning-layout-item key={asset.id} size="4" class="custom-card">
-                <lightning-card>
-                    <div class="toggle-wrapper">
-                        <lightning-icon if:true={asset.selected} icon-name="custom:custom83" onclick={handleEditEntry}
-                            data-asset-id={asset.id} size="small"
-                            class="slds-m-left_x-small icon-no-color"></lightning-icon>
-                        <div if:false={asset.selected} class="slds-m-left_x-small"
-                            style="width: 24px; height: 24px; display: inline-block;"></div>
-                        <lightning-input type="toggle" message-toggle-active="" message-toggle-inactive=""
-                            variant="label-hidden" checked={asset.selected} onchange={handleAssetToggle}
-                            data-asset-id={asset.id}>
-                        </lightning-input>
-                    </div>
+    <template if:true={isLoading}>
+        <div class="slds-is-relative slds-p-around_medium spinner-container">
+            <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+        </div>
+    </template>
+    <template if:false={isLoading}>
+        <lightning-layout class="slds-var-m-around_large select-asset-container">
+            <template if:true={showAssetCards} for:each={cardItems} for:item="asset" for:index="index">
+                <lightning-layout-item key={asset.id} size="4" class="custom-card">
+                    <lightning-card>
+                        <div class="toggle-wrapper">
+                            <lightning-icon if:true={asset.selected} icon-name="custom:custom83"
+                                onclick={handleEditEntry} data-asset-id={asset.id} size="small"
+                                class="slds-m-left_x-small icon-no-color"></lightning-icon>
+                            <div if:false={asset.selected} class="slds-m-left_x-small"
+                                style="width: 24px; height: 24px; display: inline-block;"></div>
+                            <lightning-input type="toggle" message-toggle-active="" message-toggle-inactive=""
+                                variant="label-hidden" checked={asset.selected} onchange={handleAssetToggle}
+                                data-asset-id={asset.id}>
+                            </lightning-input>
+                        </div>
 
-                    <div class="slds-align_absolute-center slds-m-top_small slds-m-bottom_small">
-                        <lightning-icon icon-name={selectedAssetType.iconName} size="large">
-                        </lightning-icon>
-                    </div>
-                    <template if:true={isVehicle}>
+                        <div class="slds-align_absolute-center slds-m-top_small slds-m-bottom_small">
+                            <lightning-icon icon-name={selectedAssetType.iconName} size="large">
+                            </lightning-icon>
+                        </div>
+                        <template if:true={isVehicle}>
 
-                        <h5 class="slds-text-heading_medium slds-text-align_center slds-m-bottom_x-small truncate-text">
-                            {asset.label}
-                        </h5>
+                            <h5
+                                class="slds-text-heading_medium slds-text-align_center slds-m-bottom_x-small truncate-text">
+                                {asset.label}
+                            </h5>
 
-                        <p class="slds-text-body_small slds-text-color_weak slds-text-align_center slds-m-bottom_small">
-                            VIN : {asset.vin}
-                        </p>
-                    </template>
-                    <template if:false={isVehicle}>
-                        <h5 class="slds-text-heading_small slds-text-align_center slds-m-bottom_x-small truncate-text">
-                            {asset.label}
-                        </h5>
-                    </template>
-                    <template if:true={asset.hasError}>
-                        <div class="slds-theme_error slds-p-around_small">
-                            <div class="slds-grid slds-grid_align-center slds-grid_vertical-align-center">
-                                <div class="slds-col slds-size_2-of-12">
-                                    <lightning-icon icon-name="utility:error" variant="inverse" size="small"
-                                        class="slds-m-right_small">
-                                    </lightning-icon>
-                                </div>
-                                <div class="slds-col slds-size_8-of-10">
-                                    <p class="slds-text-color_inverse">
-                                        Click "Edit" to fix errors in data.
-                                    </p>
+                            <p
+                                class="slds-text-body_small slds-text-color_weak slds-text-align_center slds-m-bottom_small">
+                                VIN : {asset.vin}
+                            </p>
+                        </template>
+                        <template if:false={isVehicle}>
+                            <h5
+                                class="slds-text-heading_small slds-text-align_center slds-m-bottom_x-small truncate-text">
+                                {asset.label}
+                            </h5>
+                        </template>
+                        <template if:true={asset.hasError}>
+                            <div class="slds-theme_error slds-p-around_small">
+                                <div class="slds-grid slds-grid_align-center slds-grid_vertical-align-center">
+                                    <div class="slds-col slds-size_2-of-12">
+                                        <lightning-icon icon-name="utility:error" variant="inverse" size="small"
+                                            class="slds-m-right_small">
+                                        </lightning-icon>
+                                    </div>
+                                    <div class="slds-col slds-size_8-of-10">
+                                        <p class="slds-text-color_inverse">
+                                            Click "Edit" to fix errors in data.
+                                        </p>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                    </template>
-                </lightning-card>
-            </lightning-layout-item>
-        </template>
-    </lightning-layout>
+                        </template>
+                    </lightning-card>
+                </lightning-layout-item>
+            </template>
+        </lightning-layout>
 
 
-    <lightning-layout-item if:true={lookupEnabled} size="12" padding="around-medium" class="slds-align_absolute-center">
-        <p class="slds-text-heading_medium" style="font-size: large;">
-            <strong>Not Listed?</strong>
-            <span class="slds-m-left_medium" style="font-size: large;">
-                <button class="custom-plain-button slds-m-left_medium" onclick={handleLookupAsset}>
-                    <lightning-icon icon-name="utility:search" size="small"
-                        class="slds-m-left_x-small icon-no-color"></lightning-icon>
-                    {selectedAssetType.lookupButtonLabel}
+        <lightning-layout-item if:true={lookupEnabled} size="12" padding="around-medium"
+            class="slds-align_absolute-center">
+            <p class="slds-text-heading_medium" style="font-size: large;">
+                <strong>Not Listed?</strong>
+                <span class="slds-m-left_medium" style="font-size: large;">
+                    <button class="custom-plain-button slds-m-left_medium" onclick={handleLookupAsset}>
+                        <lightning-icon icon-name="utility:search" size="small"
+                            class="slds-m-left_x-small icon-no-color"></lightning-icon>
+                        {selectedAssetType.lookupButtonLabel}
 
-                </button>
-            </span>
-        </p>
-    </lightning-layout-item>
-
-    <div>
-        <lightning-layout-item size="12" padding="around-small" class="slds-align_absolute-center">
-            <lightning-button variant="brand" onclick={initializeSubForm} label={question.label}
-                class="slds-align_absolute-center" data-id="showEntryFormButton" data-formbutton={question.questionId}>
-            </lightning-button>
+                    </button>
+                </span>
+            </p>
         </lightning-layout-item>
-    </div>
+
+        <div>
+            <lightning-layout-item size="12" padding="around-small" class="slds-align_absolute-center">
+                <lightning-button variant="brand" onclick={initializeSubForm} label={question.label}
+                    class="slds-align_absolute-center" data-id="showEntryFormButton"
+                    data-formbutton={question.questionId}>
+                </lightning-button>
+            </lightning-layout-item>
+        </div>
+    </template>
 </template>

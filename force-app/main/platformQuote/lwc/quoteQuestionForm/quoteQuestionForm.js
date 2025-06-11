@@ -7,8 +7,8 @@ import fetchSavedAssetQuestions from '@salesforce/apex/RI_QuotingQuestionHelper.
 import clearActiveAsset from '@salesforce/apex/RI_QuoteRequestHelper.clearActiveAsset';
 import { reduceErrors } from 'c/baseUtils';
 import { configureQuestion } from 'c/quoteQuestionUtils';
-import getAllAssetsByType from '@salesforce/apex/RI_QuotingPicklistController.getAllAssetsByType';
-import getPolicyIdByQuoteRequestId from '@salesforce/apex/RI_QuotingPicklistController.getPolicyIdByQuoteRequestId';
+import getAllAssetsByType from '@salesforce/apex/RI_QuotingPicklistControllerHelper.getAllAssetsByType';
+import getPolicyIdByQuoteRequestId from '@salesforce/apex/RI_QuotingPicklistControllerHelper.getPolicyIdByQuoteRequestId';
 import lookupDetails from '@salesforce/apex/RI_Lookup_Service.lookupDetails';
 
 const ERROR_TITLE = 'An error has occurred.';
@@ -76,6 +76,8 @@ export default class QuoteQuestionForm extends LightningElement {
 
     @track
     fetchedAssets; // list of assets fetched
+    @track
+    isLoading = false;
 
     /**
      * @param {string} value
@@ -210,6 +212,9 @@ export default class QuoteQuestionForm extends LightningElement {
 
     initializeSubForm(event) {
         this.launchForm();
+        if (event && event.target) {
+            event.target;
+        }
     }
 
     handleCreateEntry(event) {
@@ -271,7 +276,7 @@ export default class QuoteQuestionForm extends LightningElement {
             JSON.parse(JSON.stringify(answeredFormQuestions))
         );
         if (!overwritting) {
-            let name = !!this.selectedDisplayName
+            let name = this.selectedDisplayName
                 ? this.selectedDisplayName
                 : nicknameInput.value;
             this._makeCard(nicknameInput.value, name, '', false, true);
@@ -313,8 +318,10 @@ export default class QuoteQuestionForm extends LightningElement {
             }
             this._updateCard(nicknameInput.value, label, vin);
         }
-
         this.closeForm();
+        if (event && event.target) {
+            event.target;
+        }
     }
 
     getChoicesForNextQuestion(event) {
@@ -379,6 +386,7 @@ export default class QuoteQuestionForm extends LightningElement {
                 }
             })
             .catch((error) => {
+                console.log('error occured while fetching choices for dependent question', error);
                 this._showError(error);
             });
     }
@@ -491,7 +499,7 @@ export default class QuoteQuestionForm extends LightningElement {
                 questionCategory: question.category,
                 selectedAssetId: this._assetSelected,
                 questions: [...this._initialQuestionList],
-                formEntries: !!entriesQuestion
+                formEntries: entriesQuestion
                     ? entriesQuestion.formEntries
                     : undefined,
             },
@@ -706,7 +714,7 @@ export default class QuoteQuestionForm extends LightningElement {
         this.dispatchEvent(
             new ShowToastEvent({
                 title: 'Success',
-                message: `\"${nickname}\" entry added.`,
+                message: `${nickname} entry added.`,
                 variant: 'success',
                 mode: 'dismissable',
                 duration: 3000, //3 seconds
@@ -795,6 +803,7 @@ export default class QuoteQuestionForm extends LightningElement {
 
 
     handleLookupAsset() {
+        this.isLoading = true;
         if (this.lookupEnabled && this._policyId) {
             this._lookupDetails(this._policyId);
         } else {
@@ -805,6 +814,7 @@ export default class QuoteQuestionForm extends LightningElement {
                     }
                 })
                 .catch((error) => {
+                    console.log('error occured while fetching policy id', error);
                     this._showLookupToast(false, 'Failed to lookup');
                 });
         }
@@ -825,10 +835,12 @@ export default class QuoteQuestionForm extends LightningElement {
                 }
             })
             .catch((error) => {
+                console.log('error occured while fetching lookup details', error);
                 this._showLookupToast(false, 'Failed to lookup');
             })
             .finally(() => {
                 this.lookupEnabled = false;
+                this.isLoading = false;
             });
     }
 }

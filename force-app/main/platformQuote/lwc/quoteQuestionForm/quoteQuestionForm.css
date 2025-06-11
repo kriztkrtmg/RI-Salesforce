@@ -16,6 +16,7 @@
     border: 1px solid #b4a1a173;
     box-shadow: 0px 2px 6px rgba(84, 76, 76, 0.53);
     border-radius: 0.25rem;
+    max-width: 300px;
 }
 
 
@@ -63,4 +64,8 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+}
+
+.spinner-container {
+    margin-top: 20px;
 }

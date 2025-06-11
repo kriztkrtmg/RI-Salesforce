@@ -1,3 +1,6 @@
+/**
+ * @description Controller for the quoting picklist component
+ */
 @SuppressWarnings(
     'PMD.NcssMethodCount, PMD.AvoidDeeplyNestedIfStmts, PMD.EmptyStatementBlock, PMD.CognitiveComplexity, PMD.ExcessivePublicCount, PMD.ExcessiveParameterList'
 )
@@ -7,6 +10,12 @@ public without sharing class RI_QuotingPicklistController {
     public static final String RATER_AVAILABLE = 'RATER_AVAILABLE';
     public static final String RENEGADE_APPOINTED = 'RENEGADE_APPOINTED';
 
+    /**
+     * @description get address for confirmation
+     * @param lobType
+     * @param policyId
+     * @return List<Map<String, String>>
+     */
     @AuraEnabled
     public static List<Map<String, String>> getAddressForConfirmation(String lobType, Id policyId) {
         /**
@@ -15,6 +24,10 @@ public without sharing class RI_QuotingPicklistController {
          * If it’s Home and there is no property, default to the mailing address but then they can still add a different address to quote with
          *  -Eric
          */
+
+        if (!Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
+            return null;
+        }
 
         VRNA__Policy__c policy = [
             SELECT Id, VRNA__Account__c
@@ -36,6 +49,9 @@ public without sharing class RI_QuotingPicklistController {
         }
         // using Shipping address for now and making use of the Mailing County__c field
         // need to confirm which address to use and make it visible in the page layout.
+        if (!Schema.sObjectType.Account.isAccessible()) {
+            return null;
+        }
         Account associatedAccount = [
             SELECT
                 Id,
@@ -73,7 +89,9 @@ public without sharing class RI_QuotingPicklistController {
     }
 
     /**
-     * Called when you are searching for addresses in the type ahead
+     * @description Called when you are searching for addresses in the type ahead
+     * @param searchTerm
+     * @return List<Map<String, Object>>
      */
     @AuraEnabled
     public static List<Map<String, Object>> getAddressesForTerm(String searchTerm) {
@@ -87,6 +105,10 @@ public without sharing class RI_QuotingPicklistController {
         return choices;
     }
 
+    /**
+     * @description get all state codes for picklist
+     * @return List<Map<String, String>>
+     */
     @AuraEnabled
     public static List<Map<String, String>> getStateCodes() {
         List<Map<String, String>> options = new List<Map<String, String>>();
@@ -97,8 +119,12 @@ public without sharing class RI_QuotingPicklistController {
         }
         return options;
     }
+
     /**
-     * Called when wanting to get the list of Carriers that serve the State (Jurisdiction) for that LOB
+     * @description Called when wanting to get the list of Carriers that serve the State (Jurisdiction) for that LOB
+     * @param lobType
+     * @param quoteRequestId
+     * @return Map<String, List<RI_CarrierWrapper>>
      */
     @AuraEnabled
     public static Map<String, List<RI_CarrierWrapper>> getCarriersForOpportunityAndLOB(
@@ -126,6 +152,11 @@ public without sharing class RI_QuotingPicklistController {
         return groupCarrierWrapper(carriers);
     }
 
+    /**
+     * @description get all renegade appointed carriers for a quote request
+     * @param quoteRequestId
+     * @return List<RI_CarrierWrapper>
+     */
     @AuraEnabled
     public static List<RI_CarrierWrapper> fetchRenegadeAppointedCarriers(Id quoteRequestId) {
         try {
@@ -167,6 +198,11 @@ public without sharing class RI_QuotingPicklistController {
         }
     }
 
+    /**
+     * @description get all appointed carriers for a quote request
+     * @param quoteRequestId
+     * @return List<Carrier_Attribute__c>
+     */
     @AuraEnabled
     public static List<Carrier_Attribute__c> fetchAppointedCarriers(Id quoteRequestId) {
         List<Quote_Request__c> quoteRequests = RI_QuoteRequestSelector.getRequestById(quoteRequestId);
@@ -206,6 +242,11 @@ public without sharing class RI_QuotingPicklistController {
         }
     }
 
+    /**
+     * @description get all appointed carriers for a policy
+     * @param policyId
+     * @return List<Carrier_Attribute__c>
+     */
     @AuraEnabled
     public static List<Carrier_Attribute__c> fetchAppointedCarriersForPolicy(Id policyId) {
         List<VRNA__Policy__c> policies = RI_PolicySelector.getPolicyById(policyId);
@@ -245,6 +286,11 @@ public without sharing class RI_QuotingPicklistController {
         }
     }
 
+    /**
+     * @description extract rating state from quote request
+     * @param quoteRequest
+     * @return String
+     */
     public static String extractRatingState(Quote_Request__c quoteRequest) {
         try {
             if (quoteRequest.Line_of_Business_Type__c.equalsIgnoreCase('HOME') && quoteRequest.Property__c != null) {
@@ -264,6 +310,11 @@ public without sharing class RI_QuotingPicklistController {
         }
     }
 
+    /**
+     * @description group carrier wrappers by integration type
+     * @param carrierWrappers
+     * @return Map<String, List<RI_CarrierWrapper>>
+     */
     public static Map<String, List<RI_CarrierWrapper>> groupCarrierWrapper(List<RI_CarrierWrapper> carrierWrappers) {
         Map<String, List<RI_CarrierWrapper>> groupedCarrierWrapper = new Map<String, List<RI_CarrierWrapper>>();
         List<RI_CarrierWrapper> raterAvailableCarriers = new List<RI_CarrierWrapper>();
@@ -281,108 +332,5 @@ public without sharing class RI_QuotingPicklistController {
         groupedCarrierWrapper.put(RENEGADE_APPOINTED, renegadeAppointedCarriers);
 
         return groupedCarrierWrapper;
-    }
-
-    @AuraEnabled
-    public static List<RI_ChoiceWrapper> getAssetsByType(Id quoteRequestId, String assetType) {
-        Quote_Request__c quoteRequest = RI_QuoteRequestSelector.getRequestById(quoteRequestId)[0];
-        List<sObject> assets = new List<sObject>();
-        Id accountId = quoteRequest.Policy__r.VRNA__Account__c;
-        RI_LineOfBusinessType lob = RI_LineOfBusinessType.valueOf(quoteRequest.Line_of_Business_Type__c);
-        if (assetType == VEHICLE_TYPE) {
-            List<String> sfFields = RI_QuoteFieldDefinitionHelper.getSFFieldsFromDefinition(
-                lob,
-                RI_QuestionCategoryType.SAGE_VEHICLE
-            );
-            assets = RI_VehicleSelector.getVehiclesForAccount(sfFields, accountId);
-        } else if (assetType == DRIVER_TYPE) {
-            List<String> sfFields = RI_QuoteFieldDefinitionHelper.getSFFieldsFromDefinition(
-                lob,
-                RI_QuestionCategoryType.SAGE_DRIVER
-            );
-            assets = RI_DriverSelector.getDriversForAccount(sfFields, accountId);
-        }
-        List<RI_ChoiceWrapper> choices = new List<RI_ChoiceWrapper>();
-        Integer assetCount = 1;
-        for (sObject obj : assets) {
-            String assetName = assetType + ': #' + assetCount;
-            if (assetType == VEHICLE_TYPE) {
-                if (obj.get('Make__c') != null) {
-                    String year = obj.get('Year__c') != null ? String.valueOf(obj.get('Year__c')) : '';
-                    String make = obj.get('Make__c') != null ? String.valueOf(obj.get('Make__c')) : '';
-                    String model = obj.get('Model__c') != null ? String.valueOf(obj.get('Model__c')) : '';
-                    assetName = year + ', ' + make + ', ' + model;
-                    assetName = assetName.replace(', , ', ', '); //if no make remove comma
-                    assetName = assetName.endsWith(', ') ? assetName.substringBeforeLast(', ') : assetName; //if no model remove comma
-                } else if (obj.get('VIN__c') != null) {
-                    assetName = 'VIN: ' + obj.get('VIN__c');
-                }
-            } else if (assetType == DRIVER_TYPE) {
-                String firstName = String.valueOf(obj.get('First_Name__c'));
-                String lastName = String.valueOf(obj.get('Last_Name__c'));
-                String driverName = String.valueOf(obj.get('Name'));
-                if (String.isNotBlank(firstName) && String.isNotBlank(lastName)) {
-                    assetName = lastName + ', ' + firstName;
-                } else if (String.isNotBlank(driverName)) {
-                    String[] splitName = driverName.split(' ');
-                    if (splitName.size() == 1) {
-                        assetName = driverName;
-                    } else {
-                        String lastComponent = splitName.remove(splitName.size() - 1); //Grab what we expect to be the last name
-                        assetName = lastComponent + ', ' + String.join(splitName, ' '); //Put everything back together
-                    }
-                }
-            }
-            RI_ChoiceWrapper cwr = new RI_ChoiceWrapper();
-            cwr.name = assetName;
-            cwr.code = (String) obj.get('Id');
-            cwr.priority = String.valueOf(assetCount);
-            choices.add(cwr);
-            assetCount++;
-        }
-        return choices;
-    }
-
-    // get all existing assets by type
-    @AuraEnabled
-    public static List<sObject> getAllAssetsByType(Id quoteRequestId, String assetType) {
-        Quote_Request__c quoteRequest = RI_QuoteRequestSelector.getRequestById(quoteRequestId)[0];
-        List<sObject> assets = new List<sObject>();
-        Id accountId = quoteRequest.Policy__r.VRNA__Account__c;
-        RI_LineOfBusinessType lob = RI_LineOfBusinessType.valueOf(quoteRequest.Line_of_Business_Type__c);
-        if (assetType == VEHICLE_TYPE) {
-            List<String> sfFields = RI_QuoteFieldDefinitionHelper.getSFFieldsFromDefinition(
-                lob,
-                RI_QuestionCategoryType.SAGE_VEHICLE
-            );
-            assets = RI_VehicleSelector.getVehiclesForAccount(sfFields, accountId);
-        } else if (assetType == DRIVER_TYPE) {
-            List<String> sfFields = RI_QuoteFieldDefinitionHelper.getSFFieldsFromDefinition(
-                lob,
-                RI_QuestionCategoryType.SAGE_DRIVER
-            );
-            assets = RI_DriverSelector.getDriversForAccount(sfFields, accountId);
-        }
-        return assets;
-    }
-
-    // get policy id and if policy already looked up earlier
-    @AuraEnabled
-    public static Map<String, String> getPolicyIdByQuoteRequestId(Id quoteRequestId) {
-        if (!Quote_Request__c.sObjectType.getDescribe().isAccessible()) {
-            return new Map<String, String>{ 'policyId' => null, 'lookupStatus' => 'NO' };
-        }
-
-        Quote_Request__c quoteRequest = [
-            SELECT Policy__c, Policy__r.Lookup_Source__c
-            FROM Quote_Request__c
-            WHERE Id = :quoteRequestId
-            LIMIT 1
-        ];
-        String policyId = quoteRequest.Policy__c;
-        Boolean alreadyLookedUp = String.isNotBlank(quoteRequest.Policy__r.Lookup_Source__c);
-        String lookupStatus = alreadyLookedUp ? 'YES' : 'NO';
-
-        return new Map<String, String>{ 'policyId' => policyId, 'lookupStatus' => lookupStatus };
     }
 }

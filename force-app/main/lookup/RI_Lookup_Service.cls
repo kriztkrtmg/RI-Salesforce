@@ -7,6 +7,11 @@
  * @modified: 2025-05-22
  */
 public with sharing class RI_Lookup_Service {
+    /*
+     * @description lookup details using the Fenris Lookup service. It is a entry point for the lookup service
+     * @param policyId - policy id to lookup
+     * @return boolean - true if lookup is successful, false otherwise
+     */
     @AuraEnabled(cacheable=false)
     public static boolean lookupDetails(String policyId) {
         boolean lookupSuccess = false;
@@ -27,7 +32,7 @@ public with sharing class RI_Lookup_Service {
                 lookupSuccess = proceedWithHomeLookup(policy);
             }
 
-            if (lookupSuccess && VRNA__Policy__c.sObjectType.getDescribe().isUpdateable()) {
+            if (lookupSuccess && Schema.sObjectType.VRNA__Policy__c.isUpdateable()) {
                 policy.Lookup_Source__c = 'FENRIS';
                 update policy;
             }
@@ -40,14 +45,18 @@ public with sharing class RI_Lookup_Service {
         return lookupSuccess;
     }
 
-    // validate policy id and return policy object
+    /**
+     * @description validate policy id and return policy object
+     * @param policyId
+     * @return VRNA__Policy__c
+     */
     private static VRNA__Policy__c getPolicy(String policyId) {
         if (String.isBlank(policyId)) {
             Logger.error('Policy ID cannot be blank');
             return null;
         }
 
-        if (!VRNA__Policy__c.sObjectType.getDescribe().isAccessible()) {
+        if (!Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
             Logger.error('Policy is not accessible');
             return null;
         }
@@ -71,6 +80,11 @@ public with sharing class RI_Lookup_Service {
         return policy;
     }
 
+    /**
+     * @description proceed with auto lookup on Personal Auto policy
+     * @param policy
+     * @return boolean
+     */
     public static boolean proceedWithAutoLookup(VRNA__Policy__c policy) {
         if (policy == null) {
             Logger.error('No Policy Passed');
@@ -100,14 +114,23 @@ public with sharing class RI_Lookup_Service {
 
         request.validate();
         RI_Lookup_Auto_Prefill_Response_DTO response = RI_Lookup_APICallService.getAutoPrefill(request);
-        persistAutoPrefillDetails(response, policy.VRNA__Account__c);
+        RI_Lookup_Persist_Auto_Data.persistAutoPrefillDetails(response, policy.VRNA__Account__c);
         return true;
     }
 
-    // proceed with home lookup on Flood policy
+    /**
+     * @description proceed with home lookup on Flood policy
+     * @param policy
+     * @return boolean
+     */
     public static boolean proceedWithHomeLookup(VRNA__Policy__c policy) {
         if (policy == null) {
             Logger.error('No Policy Passed');
+            return false;
+        }
+
+        if (!Schema.sObjectType.Property__c.isAccessible()) {
+            Logger.error('Property is not accessible');
             return false;
         }
 
@@ -119,11 +142,6 @@ public with sharing class RI_Lookup_Service {
         // generating propertyKey value to match with formula field Unique_Key__c
         String propertyKey = (street + postal + state).replace(' ', '');
 
-        if (!Property__c.sObjectType.getDescribe().isAccessible()) {
-            Logger.error('Property is not accessible');
-            return false;
-        }
-
         List<Property__c> properties = [
             SELECT Id, Account__c, Unique_Key__c, Lookup_Source__c
             FROM Property__c
@@ -134,7 +152,7 @@ public with sharing class RI_Lookup_Service {
 
         Property__c property = properties.isEmpty() ? null : properties[0];
 
-        if (property != null || String.isNotBlank(property.Lookup_Source__c)) {
+        if (property != null && String.isNotBlank(property.Lookup_Source__c)) {
             return false;
         }
 
@@ -150,7 +168,12 @@ public with sharing class RI_Lookup_Service {
         return persistPropertyDetails(response, policy.VRNA__Account__c);
     }
 
-    // save the property details in object Property__c
+    /**
+     * @description save the property details in object Property__c
+     * @param response
+     * @param accountId
+     * @return boolean
+     */
     private static boolean persistPropertyDetails(RI_Lookup_Property_Response_DTO response, String accountId) {
         Logger.debug('persistPropertyDetails: ' + response);
 
@@ -161,7 +184,7 @@ public with sharing class RI_Lookup_Service {
         }
 
         Property__c property = createPropertyObject(response, accountId);
-        if (Property__c.sObjectType.getDescribe().isCreateable()) {
+        if (Schema.sObjectType.Property__c.isCreateable()) {
             insert property;
             return true;
         } else {
@@ -169,6 +192,12 @@ public with sharing class RI_Lookup_Service {
         }
     }
 
+    /**
+     * @description create property object with response and account id
+     * @param response
+     * @param accountId
+     * @return Property__c
+     */
     public static Property__c createPropertyObject(RI_Lookup_Property_Response_DTO response, String accountId) {
         Property__c property = new Property__c();
         property.Account__c = accountId;
@@ -219,6 +248,11 @@ public with sharing class RI_Lookup_Service {
         return property;
     }
 
+    /**
+     * @description assign property values
+     * @param response
+     * @param property
+     */
     private static void assignPropertyValues(RI_Lookup_Property_Response_DTO response, Property__c property) {
         assignIfNotBlankToField(response.assessorParcelNumber, property, 'Assessor_Parcel_Number__c');
         assignIfNotNullToField(response.estimatedMinimumMarketValue, property, 'Estimated_Minimum_Market_Value__c');
@@ -231,6 +265,11 @@ public with sharing class RI_Lookup_Service {
         assignIfNotNullToField(response.lastSalePrice, property, 'Purchase_Amount__c');
     }
 
+    /**
+     * @description assign mortgage details
+     * @param response
+     * @param property
+     */
     private static void assignMortgageDetails(RI_Lookup_Property_Response_DTO response, Property__c property) {
         assignIfNotNullToField(response.mortgageLoanToValue, property, 'Mortgagee_Loan_To_Value__c');
         assignIfNotNullToField(response.mortgageBalance, property, 'Mortgagee_Balance__c');
@@ -241,230 +280,11 @@ public with sharing class RI_Lookup_Service {
         assignIfNotBlankToField(response.mortgageTitleCompany, property, 'Mortgagee_Title_Company__c');
     }
 
-    private static void persistAutoPrefillDetails(RI_Lookup_Auto_Prefill_Response_DTO response, String accountId) {
-        Logger.debug('persistAutoPrefillDetails: ' + response);
-        if (response == null) {
-            return;
-        }
-
-        List<Driver__c> listDrivers = buildDriverRecord(response.drivers, accountId);
-        checkDuplicateAndInsertDrivers(listDrivers, accountId);
-
-        List<Vehicle__c> listVehicles = buildVehicleRecord(response.vehicles, accountId);
-        checkDuplicateAndInsertVehicles(listVehicles, accountId);
-    }
-
-    //Check if drivers already exist with same first and last name and insert if not
-    private static void checkDuplicateAndInsertDrivers(List<Driver__c> drivers, String accountId) {
-        if (drivers.isEmpty() || !Driver__c.sObjectType.getDescribe().isCreateable()) {
-            return;
-        }
-
-        // Build a set of first and last name combinations
-        Set<String> firstNameLastNameSet = new Set<String>();
-        for (Driver__c driver : drivers) {
-            if (String.isNotBlank(driver.First_Name__c) && String.isNotBlank(driver.Last_Name__c)) {
-                firstNameLastNameSet.add((driver.First_Name__c + ' ' + driver.Last_Name__c).toLowerCase());
-            }
-        }
-
-        if (firstNameLastNameSet.isEmpty()) {
-            return;
-        }
-
-        // Query existing drivers in SF
-        Map<String, Driver__c> existingDriversMap = new Map<String, Driver__c>();
-        List<Driver__c> existingDrivers = [
-            SELECT Id, First_Name__c, Last_Name__c
-            FROM Driver__c
-            WHERE Account__c = :accountId AND First_Name__c != NULL AND Last_Name__c != NULL
-        ];
-
-        for (Driver__c existingDriver : existingDrivers) {
-            String fullName = (existingDriver.First_Name__c + ' ' + existingDriver.Last_Name__c).toLowerCase();
-            existingDriversMap.put(fullName, existingDriver);
-        }
-
-        // Filter new drivers to insert
-        List<Driver__c> driversToInsert = new List<Driver__c>();
-        for (Driver__c driver : drivers) {
-            String fullName = (driver.First_Name__c + ' ' + driver.Last_Name__c).toLowerCase();
-            if (!existingDriversMap.containsKey(fullName)) {
-                driversToInsert.add(driver);
-            }
-        }
-
-        // Insert only the non-duplicate drivers
-        if (!driversToInsert.isEmpty()) {
-            insert driversToInsert;
-        }
-    }
-
-    //Check if vehicles already exist with same vin and insert if not
-    private static void checkDuplicateAndInsertVehicles(List<Vehicle__c> listVehicles, String accountId) {
-        if (listVehicles.isEmpty() || !Vehicle__c.sObjectType.getDescribe().isCreateable()) {
-            return;
-        }
-
-        // Build a set of vin
-        Set<String> vinSet = new Set<String>();
-        for (Vehicle__c vehicle : listVehicles) {
-            if (String.isNotBlank(vehicle.VIN__c)) {
-                vinSet.add(vehicle.VIN__c);
-            }
-        }
-
-        // Query existing vehicles in SF
-        List<Vehicle__c> existingVehicles = [
-            SELECT Id, VIN__c
-            FROM Vehicle__c
-            WHERE VIN__c IN :vinSet AND Account__c = :accountId
-        ];
-
-        Set<String> existingVins = new Set<String>();
-        for (Vehicle__c existingVehicle : existingVehicles) {
-            existingVins.add(existingVehicle.VIN__c);
-        }
-
-        // Filter new vehicles to insert
-        List<Vehicle__c> vehiclesToInsert = new List<Vehicle__c>();
-        for (Vehicle__c vehicle : listVehicles) {
-            if (!existingVins.contains(vehicle.VIN__c)) {
-                vehiclesToInsert.add(vehicle);
-            }
-        }
-
-        // Insert only the non-duplicate vehicles
-        if (!vehiclesToInsert.isEmpty()) {
-            insert vehiclesToInsert;
-        }
-    }
-
-    // build vehicle record
-    private static List<Vehicle__c> buildVehicleRecord(
-        List<RI_Lookup_Auto_Prefill_Response_DTO.Vehicle> response,
-        String accountId
-    ) {
-        List<Vehicle__c> listVehicles = new List<Vehicle__c>();
-
-        if (response == null || response.isEmpty()) {
-            return listVehicles;
-        }
-
-        for (RI_Lookup_Auto_Prefill_Response_DTO.Vehicle vehicle : response) {
-            if (vehicle == null) {
-                continue;
-            }
-
-            Vehicle__c newVehicle = new Vehicle__c();
-            newVehicle.Account__c = accountId;
-
-            assignIfNotNullToField(vehicle.confidence, newVehicle, 'Confidence__c');
-            assignIfNotBlankToField(vehicle.year, newVehicle, 'Year__c');
-            assignIfNotBlankToField(vehicle.make, newVehicle, 'Make__c');
-            assignIfNotBlankToField(vehicle.model, newVehicle, 'Model__c');
-            assignIfNotBlankToField(vehicle.vehicleUsageCode, newVehicle, 'Vehicle_Usage_Code__c');
-            assignIfNotBlankToField(vehicle.fuelType, newVehicle, 'Fuel_Type__c');
-            assignIfNotNullToField(vehicle.annualMileage, newVehicle, 'Annual_Mileage__c');
-            assignIfNotNullToField(vehicle.marketValue, newVehicle, 'Market_Value__c');
-            assignIfNotBlankToField(vehicle.vin, newVehicle, 'VIN__c');
-            assignIfNotBlankToField(vehicle.vehicleColor, newVehicle, 'Vehicle_Color__c');
-            assignIfNotBlankToField(vehicle.vehicleTrim, newVehicle, 'Vehicle_Trim__c');
-            assignIfNotBlankToField(vehicle.registeredState, newVehicle, 'Registered_State__c');
-
-            assignIfNotBlankToField(vehicle.plateType, newVehicle, 'Plate_Type__c');
-
-            assignIfNotNullToField(vehicle.brandedTitleIndicator, newVehicle, 'Branded_Title_Indicator__c');
-            assignIfNotNullToField(vehicle.newCostAmount, newVehicle, 'New_Cost_Amount__c');
-
-            // assignIfNotNullToField(vehicle.price, newVehicle, 'Price__c');
-            assignIfNotBlankToField(vehicle.driveSystem, newVehicle, 'Drive_System__c');
-
-            assignIfNotBlankToField(vehicle.bodyType, newVehicle, 'Body_Type__c');
-
-            assignIfNotBlankToField(vehicle.brandedTitleCode, newVehicle, 'Branded_Title_Code__c');
-
-            assignMappedVehicleFields(vehicle, newVehicle);
-            assignOwnerAndAddressFields(vehicle, newVehicle);
-            newVehicle.Lookup_Source__c = 'FENRIS';
-            listVehicles.add(newVehicle);
-        }
-
-        return listVehicles;
-    }
-
-    // assign mapped vehicle fields
-    private static void assignMappedVehicleFields(
-        RI_Lookup_Auto_Prefill_Response_DTO.Vehicle vehicle,
-        Vehicle__c newVehicle
-    ) {
-        if (String.isNotBlank(vehicle.registrationEndDate)) {
-            newVehicle.Registration_End_Date__c = parseToSFDate(vehicle.registrationEndDate);
-        }
-        if (vehicle.leaseIndicator != null && vehicle.leaseIndicator) {
-            newVehicle.Ownership_Code__c = 'Leased';
-        }
-        assignIfNotBlankToField(vehicle.vinChangeIndicator, newVehicle, 'VIN_Change_Indicator__c');
-        if (String.isNotBlank(vehicle.purchaseDate)) {
-            newVehicle.Purchase_Date__c = parseToSFDate(vehicle.purchaseDate);
-        }
-    }
-
-    private static void assignOwnerAndAddressFields(
-        RI_Lookup_Auto_Prefill_Response_DTO.Vehicle vehicle,
-        Vehicle__c newVehicle
-    ) {
-        assignIfNotBlankToField(vehicle.addressType, newVehicle, 'Address_Type__c');
-        assignIfNotBlankToField(vehicle.city, newVehicle, 'City__c');
-        assignIfNotBlankToField(vehicle.state, newVehicle, 'State__c');
-        assignIfNotBlankToField(vehicle.zipCode, newVehicle, 'Zip_Code__c');
-        assignIfNotNullToField(vehicle.weight, newVehicle, 'Weight__c');
-        assignIfNotBlankToField(vehicle.vehicleType, newVehicle, 'Vehicle_Type__c');
-        assignIfNotBlankToField(vehicle.ownerFirstname, newVehicle, 'Owner_First_Name__c');
-        assignIfNotBlankToField(vehicle.ownerLastname, newVehicle, 'Owner_Last_Name__c');
-        assignIfNotBlankToField(vehicle.ownerBusinessName, newVehicle, 'Owner_Business_Name__c');
-        assignIfNotBlankToField(vehicle.ownerBusinessEntityType, newVehicle, 'Owner_Business_Entity_Type__c');
-        // assignIfNotBlankToField(vehicle.ownershipType, newVehicle, 'Ownership_Type__c');
-    }
-
-    // build driver record
-    private static List<Driver__c> buildDriverRecord(
-        List<RI_Lookup_Auto_Prefill_Response_DTO.Driver> response,
-        String accountId
-    ) {
-        List<Driver__c> listDrivers = new List<Driver__c>();
-
-        if (response == null || response.isEmpty()) {
-            return listDrivers;
-        }
-
-        for (RI_Lookup_Auto_Prefill_Response_DTO.Driver driver : response) {
-            if (driver == null) {
-                continue;
-            }
-
-            Driver__c newDriver = new Driver__c();
-
-            newDriver.Account__c = accountId;
-            assignIfNotBlankToField(driver.firstName, newDriver, 'First_Name__c');
-            assignIfNotBlankToField(driver.middleName, newDriver, 'Middle_Name__c');
-            assignIfNotBlankToField(driver.lastName, newDriver, 'Last_Name__c');
-            assignIfNotBlankToField(driver.gender, newDriver, 'Gender__c');
-            assignIfNotBlankToField(driver.maritalStatus, newDriver, 'Marital_Status__c');
-            assignIfNotBlankToField(driver.memberCode, newDriver, 'Member_Code__c');
-
-            if (String.isNotBlank(driver.dateOfBirth)) {
-                newDriver.Date_of_Birth__c = parseToSFDate(driver.dateOfBirth);
-            }
-            if (String.isNotBlank(driver.verificationDate)) {
-                newDriver.Verification_Date__c = parseToSFDate(driver.verificationDate);
-            }
-            newDriver.Lookup_Source__c = 'FENRIS';
-            listDrivers.add(newDriver);
-        }
-        return listDrivers;
-    }
-
+    /**
+     * @description parse to SF date
+     * @param dateString
+     * @return Date
+     */
     private static Date parseToSFDate(String dateString) {
         if (String.isBlank(dateString)) {
             return null;
@@ -472,6 +292,12 @@ public with sharing class RI_Lookup_Service {
         return Date.valueOf(dateString);
     }
 
+    /**
+     * @description assign if not blank to field
+     * @param value
+     * @param obj
+     * @param fieldName
+     */
     private static void assignIfNotBlankToField(String value, SObject obj, String fieldName) {
         if (String.isBlank(value)) {
             return;
@@ -484,12 +310,23 @@ public with sharing class RI_Lookup_Service {
         }
     }
 
+    /**
+     * @description assign if not null to field
+     * @param value
+     * @param obj
+     * @param fieldName
+     */
     private static void assignIfNotNullToField(Object value, SObject obj, String fieldName) {
         if (value != null) {
             obj.put(fieldName, value);
         }
     }
 
+    /**
+     * @description safe get
+     * @param value
+     * @return String
+     */
     private static String safeGet(String value) {
         return String.isNotBlank(value) ? value : '';
     }
