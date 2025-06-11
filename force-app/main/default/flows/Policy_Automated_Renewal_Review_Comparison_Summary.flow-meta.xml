@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
-    <apiVersion>63.0</apiVersion>
+    <apiVersion>61.0</apiVersion>
     <environments>Default</environments>
-    <interviewLabel>Policy - Automated - Renewal - Review - Comparison - Summary {!$Flow.CurrentDateTime}</interviewLabel>
-    <label>Policy - Automated - Renewal - Review - Comparison - Summary</label>
+    <interviewLabel>Policy - Automated Renewal Review Comparison Summary {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Policy - Automated Renewal Review Comparison Summary</label>
     <processMetadataValues>
         <name>BuilderType</name>
         <value>
