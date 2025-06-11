@@ -4,13 +4,8 @@
     <available>true</available>
     <encodingKey>UTF-8</encodingKey>
     <name>Notify Agent On Doc Request Submission</name>
-    <packageVersions>
-        <majorNumber>1</majorNumber>
-        <minorNumber>774</minorNumber>
-        <namespace>VRNA</namespace>
-    </packageVersions>
     <style>none</style>
-    <subject>Your Client Uploaded a Document</subject>
+    <subject>Submit Documents for Your {!relatedTo.Policy__r.VRNA__Policy_Type__c} Policy</subject>
     <type>visualforce</type>
     <uiType>Aloha</uiType>
 </EmailTemplate>
