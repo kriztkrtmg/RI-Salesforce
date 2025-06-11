@@ -2,14 +2,14 @@
   @description       : 
   @author            : Sankalpa KC
   @group             : 
-  @last modified on  : 06-10-2025
+  @last modified on  : 06-11-2025
   @last modified by  : Sankalpa KC
 -->
 <template>
 
   <div class="document-request-container">
     <div class="document-request-header">
-        <h1><strong>Send Document Request</strong></h1>
+        <h1>Send Document Request</h1>
         <p>Please select the document types to be requested from this customer</p>
     </div>
      <div class="document-request-body">
@@ -32,13 +32,13 @@
         </div>
         <template if:true={otherDocumentExists}>
           <div class="other-document-list">
-            <p class="other-document-list-title"></p>Other Documents: </p>
+            <p class="other-document-list-title">Other Documents: </p>
             <div class="other-document-tags">
               <template for:each={otherDocumentTags} for:item="document">
-                <span key={document} class="other-document-tag">
+                <div key={document} class="other-document-tag">
                   <p>{document}</p>
                   <button class="remove-tag-button" data-document={document} onclick={handleRemoveDocument}>x</button>
-                </span>
+                </div>
               </template>
             </div>
           </div>

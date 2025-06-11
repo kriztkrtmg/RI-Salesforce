@@ -14,7 +14,6 @@ const COLUMNS = [
         label: 'Account',
         fieldName: 'accountLink',
         type: 'url',
-        // initialWidth: 150,
         typeAttributes: { label: { fieldName: 'accountName' }, target: '_blank' }
     },
     {
