@@ -49,6 +49,7 @@
 .add-document-icon {
     font-size: 1.5rem;
     font-weight: 200;
+    margin-top: -4px;
 }
 .add-document-text {
     margin-top: 2px;
@@ -62,8 +63,13 @@
     background-color: #000;
     color: #fff;
     border-radius: 4px;
-    
+    cursor: pointer;
 }
+.black-button:disabled {
+    background-color: #b3b6bc !important;
+    cursor: not-allowed !important;
+}
+
 .other-document-modal-header {
     display: flex;
     flex-direction: column;
@@ -96,6 +102,7 @@
     display: flex;
     flex-direction: row;
     justify-content: space-between;
+    text-wrap: nowrap;
 }
 .other-document-label {
     font-size: 0.7rem;
