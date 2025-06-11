@@ -88,13 +88,15 @@ public with sharing class RI_PaymentRelatedRiskFlaggingHelper {
                     continue;
                 }
 
-                Set<String> riskFlags = evaluatePaymentRelatedRiskFlags(policy, priorPolicy, priorPolicyHasPCH);
-                String newRiskFlags = String.join(riskFlags, ';');
+                String newFlags = getSortedRiskFlags(
+                    evaluatePaymentRelatedRiskFlags(policy, priorPolicy, priorPolicyHasPCH)
+                );
+                String existingFlags = getSortedRiskFlags(priorPolicy.Payment_Related_Risk__c);
 
-                if (newRiskFlags != priorPolicy.Payment_Related_Risk__c) {
+                if (newFlags != existingFlags) {
                     VRNA__Policy__c updatedPolicy = new VRNA__Policy__c(
-                        Id = policy.Id,
-                        Payment_Related_Risk__c = newRiskFlags
+                        Id = priorPolicy.Id,
+                        Payment_Related_Risk__c = newFlags
                     );
                     policiesToUpdate.add(updatedPolicy);
                 }
@@ -104,6 +106,28 @@ public with sharing class RI_PaymentRelatedRiskFlaggingHelper {
                 update policiesToUpdate;
             }
         }
+    }
+
+    /**
+     * @description Sorts risk flags and returns them as a string
+     * @param riskFlags Risk flags to sort
+     * @return Sorted risk flags as a string
+     */
+    private static String getSortedRiskFlags(Object riskFlags) {
+        List<String> flags;
+
+        if (riskFlags != null && riskFlags instanceof String) {
+            flags = ((String) riskFlags).split(';');
+        } else if (riskFlags != null && riskFlags instanceof List<String>) {
+            flags = (List<String>) riskFlags;
+        } else if (riskFlags != null && riskFlags instanceof Set<String>) {
+            flags = new List<String>((Set<String>) riskFlags);
+        } else {
+            flags = new List<String>();
+        }
+
+        flags.sort();
+        return String.join(flags, ';');
     }
 
     /**
@@ -155,7 +179,7 @@ public with sharing class RI_PaymentRelatedRiskFlaggingHelper {
             }
         );
 
-        if (context.premiumIncrease >= 0 && context.premiumIncrease < 15) {
+        if (context.premiumIncrease > 0 && context.premiumIncrease < 15) {
             riskFlags.add('Premium_Increase_0_to_14');
         } else if (context.premiumIncrease >= 15 && context.premiumIncrease < 25) {
             riskFlags.add('Premium_Increase_15_to_24');
