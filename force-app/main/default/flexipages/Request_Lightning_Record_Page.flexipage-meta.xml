@@ -218,6 +218,13 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Priority__c</fieldItem>
                 <identifier>RecordPriority_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.Request_Type__c}</leftValue>
+                        <operator>NE</operator>
+                        <rightValue>New Carrier Request</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -397,6 +404,13 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.RecordTypeId</fieldItem>
                 <identifier>RecordRecordTypeIdField2</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.Request_Type__c}</leftValue>
+                        <operator>NE</operator>
+                        <rightValue>New Carrier Request</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -412,6 +426,57 @@
                         <leftValue>{!Record.Request_Type__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Carrier Appointment</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Requested_Carrier_Name__c</fieldItem>
+                <identifier>RecordRequested_Carrier_Name__cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.Request_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>New Carrier Request</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Carrier_Website_Link__c</fieldItem>
+                <identifier>RecordCarrier_Website_Link__cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.Request_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>New Carrier Request</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Appoints_Independent_Agencies__c</fieldItem>
+                <identifier>RecordAppoints_Independent_Agencies_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.Request_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>New Carrier Request</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -471,7 +536,7 @@
                 <fieldItem>Record.Target_LOB__c</fieldItem>
                 <identifier>RecordTarget_LOB__cField</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 AND 2</booleanFilter>
+                    <booleanFilter>(1 AND 2) OR 3</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.Request_Type__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -481,6 +546,11 @@
                         <leftValue>{!Record.Request_Subtype__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Appointment</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Request_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>New Carrier Request</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -681,6 +751,23 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Carrier_Request_Status__c</fieldItem>
+                <identifier>RecordCarrier_Request_Status__cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.Request_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>New Carrier Request</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
                     <value>required</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Carrier_Name__c</fieldItem>
@@ -704,29 +791,12 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Request_Details__c</fieldItem>
-                <identifier>RecordRequest_Details_cField</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.Request_Type__c}</leftValue>
-                        <operator>NE</operator>
-                        <rightValue>Carrier Appointment</rightValue>
-                    </criteria>
-                </visibilityRule>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
                     <value>required</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Why_do_you_need_this_carrier__c</fieldItem>
                 <identifier>RecordWhy_do_you_need_this_carrier__cField</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 AND 2</booleanFilter>
+                    <booleanFilter>(1 AND 2) OR 3</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.Request_Type__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -736,6 +806,11 @@
                         <leftValue>{!Record.Request_Subtype__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Appointment</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Request_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>New Carrier Request</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -772,7 +847,7 @@
                 <fieldItem>Record.State_Applied_For__c</fieldItem>
                 <identifier>RecordState_Applied_For_cField</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 AND 2</booleanFilter>
+                    <booleanFilter>(1 AND 2) OR 3</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.Request_Type__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -782,6 +857,11 @@
                         <leftValue>{!Record.Request_Subtype__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Appointment</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Request_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>New Carrier Request</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -805,6 +885,29 @@
                         <leftValue>{!Record.Request_Subtype__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Appointment</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Request_Details__c</fieldItem>
+                <identifier>RecordRequest_Details_cField</identifier>
+                <visibilityRule>
+                    <booleanFilter>NOT(1 OR 2)</booleanFilter>
+                    <criteria>
+                        <leftValue>{!Record.Request_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Carrier Appointment</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Request_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>New Carrier Request</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>

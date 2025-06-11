@@ -380,6 +380,8 @@
             &apos;PreRenewalAutoPaySMS_7&apos;, {!PreRenewalAutoPaySMS_7_Template},
             &apos;PreRenewalAutoPaySMS_1&apos;, {!PreRenewalAutoPaySMS_1_Template},
             &apos;Non_Payment_Mortgagee_Follow_Up_SMS&apos;, {!Non_Payment_Mortgagee_Follow_Up_SMSTemplate},
+            &apos;ComparisonSummarySMS&apos;,{!Renewal_Review_Readiness_SMS},
+
             &apos;&apos;
         )</expression>
     </formulas>
@@ -811,6 +813,12 @@
         <isViewedAsPlainText>true</isViewedAsPlainText>
         <text
 		>Hi {!clientName}, your {!carrierShortName} trucking insurance renews in the next 7 days. {!paymentText} or call us at {!PolicyRecord.Agency_Phones__c} to avoid a cancellation and coverage lapse. - Renegade Ins</text>
+    </textTemplates>
+    <textTemplates>
+        <name>Renewal_Review_Readiness_SMS</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text
+        >Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} insurance renewal is ready for review. Visit your customer portal to view changes in coverages and premium: https://customer.renegadeinsurance.com/auth/login?utm_source=sms </text>
     </textTemplates>
     <textTemplates>
         <name>SuccessfulRenewalSMSTemplate</name>
