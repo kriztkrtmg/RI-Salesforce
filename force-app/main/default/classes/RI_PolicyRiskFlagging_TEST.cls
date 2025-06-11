@@ -17,7 +17,7 @@ public with sharing class RI_PolicyRiskFlagging_TEST {
     private static Account testAccount;
 
     /**
-     * Create basic test setup for all tests
+     * @description Create basic test setup for all tests
      */
     private static void setupTestData() {
         testUser = RI_TestUtility.createAdminUser();
@@ -48,7 +48,10 @@ public with sharing class RI_PolicyRiskFlagging_TEST {
     }
 
     /**
-     * Creates and returns a policy with standard fields populated
+     * @description Creates and returns a policy with standard fields populated
+     * @param policyType Policy type
+     * @param recordTypeId Record type ID
+     * @return Policy with standard fields populated
      */
     private static VRNA__Policy__c createStandardPolicy(String policyType, Id recordTypeId) {
         VRNA__Policy__c policy = RI_TestUtility.createPolicy(testAccount.Id, null, false);
@@ -73,7 +76,9 @@ public with sharing class RI_PolicyRiskFlagging_TEST {
     }
 
     /**
-     * Updates a policy to Written status with standard fields
+     * @description Updates a policy to Written status with standard fields
+     * @param policy Policy to update
+     * @param premiumAmount Premium amount
      */
     private static void updateToWrittenPolicy(VRNA__Policy__c policy, Decimal premiumAmount) {
         policy.VRNA__Target_Premium__c = premiumAmount;
@@ -92,7 +97,9 @@ public with sharing class RI_PolicyRiskFlagging_TEST {
     }
 
     /**
-     * Creates proposed carrier for a policy
+     * @description Creates proposed carrier for a policy
+     * @param policyId Policy ID
+     * @return Proposed carrier
      */
     private static Proposed_Carrier__c createWonProposedCarrier(Id policyId) {
         Proposed_Carrier__c proposedCarrier = RI_TestUtility.createProposedCarrier(billingCompany.Id, policyId);
