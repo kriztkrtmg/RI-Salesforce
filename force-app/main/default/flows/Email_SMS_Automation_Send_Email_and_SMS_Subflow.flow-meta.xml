@@ -818,7 +818,7 @@
         <name>Renewal_Review_Readiness_SMS</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
         <text
-        >Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} insurance renewal is ready for review. Visit your customer portal to view changes in coverages and premium. [portal link to Review my Renewal]  </text>
+        >Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} insurance renewal is ready for review. Visit your customer portal to view changes in coverages and premium: {!PolicyRecord.VRNA__Account__r.Insured_Short_Payment_Link__c} </text>
     </textTemplates>
     <textTemplates>
         <name>SuccessfulRenewalSMSTemplate</name>
