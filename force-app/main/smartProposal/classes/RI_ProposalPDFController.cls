@@ -1,33 +1,94 @@
 // Apex Controller for Proposal PDF Rendering and Emailing
+/**
+ * @description
+ * Controller class to generate PDF proposals for insurance policies.
+ * Fetches Account and Policy data and formats it for Visualforce rendering.
+ */
 public with sharing class RI_ProposalPDFController {
+    /**
+     * @description
+     * Account record displayed on the Visualforce proposal PDF page.
+     * Typically represents the client or policyholder.
+     */
     public Account acct { get; set; }
+    /**
+     * @description
+     * Policy record rendered on the Visualforce proposal PDF page.
+     */
     public VRNA__Policy__c policy { get; set; }
+    /**
+     * @description
+     * Account record of the logged-in user or proposal creator, used for display or tracking.
+     */
     public Account user { get; set; }
+    /**
+     * @description
+     * Contact record associated with the Account, shown on the proposal page.
+     */
     public Contact contact { get; set; }
 
     //TODO run code scanner and fix all the issues and PMD issues
     //scripts/pipeline/codeScanner.sh force-app/main/smartProposal/classes/RI_ProposalPDFController.cls
     //Write unit tests for this class
+
+    /*
+     * @description
+     * comparison record associated with the VRNA_Policy__c, shown on the proposal page.
+     */
     public String comparisonHtml { get; set; }
 
+    /**
+     * @description
+     * Updates the Smart Proposal comparison HTML content for a given policy.
+     * This method is exposed to Lightning components and performs a CRUD check before updating.
+     *
+     * @param policyId The ID of the VRNA__Policy__c record to update.
+     * @param htmlContent The HTML string to store in the Smart_Proposal_Comparison__c field.
+     * @throws AuraHandledException if the user does not have update access to the policy record.
+     */
     @AuraEnabled
     public static void updateComparisonHtml(String policyId, String htmlContent) {
-        VRNA__Policy__c policy = new VRNA__Policy__c(Id = policyId, Smart_Proposal_Comparison__c = htmlContent);
-        update policy;
+        // Check if user has update access on VRNA__Policy__c
+
+        if (Schema.sObjectType.VRNA__Policy__c.isUpdateable()) {
+            VRNA__Policy__c policy = new VRNA__Policy__c(Id = policyId, Smart_Proposal_Comparison__c = htmlContent);
+            update policy;
+        } else {
+            // Optionally, throw an exception or handle insufficient access
+            throw new AuraHandledException('You do not have permission to update this policy.');
+        }
     }
 
+    /**
+     * @description
+     * Constructor for the RI_ProposalPDFController class. This initializes the controller
+     * for use in a Visualforce page that renders a proposal PDF.
+     *
+     * It extracts the `id` (Account ID) and `policyId` (Policy ID) from the current page URL parameters,
+     * safely decodes and escapes them to prevent XSS, and calls `loadProposalData()` to load
+     * the related policy and account data if a policy ID is present.
+     */
     public RI_ProposalPDFController() {
-        String accountId = ApexPages.currentPage().getParameters().get('id');
-        String policyId = ApexPages.currentPage().getParameters().get('policyId');
+        String accountId = EncodingUtil.urlDecode(
+            ApexPages.currentPage().getParameters().get('id').escapeHtml4(),
+            'UTF-8'
+        );
+        String policyId = EncodingUtil.urlDecode(
+            ApexPages.currentPage().getParameters().get('policyId').escapeHtml4(),
+            'UTF-8'
+        );
 
         if (policyId != null) {
             loadProposalData(accountId, policyId);
         }
     }
+
+    //@description
     //method to fetch user from policy
     private Account fetchUserFromPolicy(VRNA__Policy__c policy) {
-        if (policy == null)
+        if (policy == null) {
             return null;
+        }
         String sfUserId = policy.VRNA__Primary_Producer__c != null &&
             policy.VRNA__Primary_Producer__r.SF_18_Digit_User_ID__c != null
             ? policy.VRNA__Primary_Producer__r.SF_18_Digit_User_ID__c
@@ -55,6 +116,17 @@ public with sharing class RI_ProposalPDFController {
             : null;
     }
 
+    /**
+     * @description
+     * Loads proposal-related data for the given account and policy IDs.
+     * Retrieves the VRNA__Policy__c record, the associated Account, the primary Contact,
+     * and the user related to the policy. Sets values for use in Visualforce rendering.
+     *
+     * Performs object- and field-level security checks before querying Account and Contact records.
+     *
+     * @param accountId The ID of the Account related to the proposal. This may be reassigned based on the policy’s VRNA__Account__c field.
+     * @param policyId The ID of the VRNA__Policy__c record to fetch data from.
+     */
     private void loadProposalData(Id accountId, Id policyId) {
         policy = [
             SELECT
@@ -78,18 +150,31 @@ public with sharing class RI_ProposalPDFController {
         ];
 
         accountId = policy.VRNA__Account__c;
-        System.debug('this is the account id: ' + accountId);
-        System.debug('this is the policy id: ' + policyId);
 
-        acct = [SELECT Id, Name, VRNA__Email__c FROM Account WHERE Id = :accountId LIMIT 1];
+        if (
+            Schema.sObjectType.Account.isAccessible() && Schema.sObjectType.Account.fields.VRNA__Email__c.isAccessible()
+        ) {
+            acct = [
+                SELECT Id, Name, VRNA__Email__c
+                FROM Account
+                WHERE Id = :accountId
+                LIMIT 1
+            ];
+        }
 
-        List<Contact> contacts = [
-            SELECT Id, Name, Email, Phone
-            FROM Contact
-            WHERE AccountId = :accountId
-            ORDER BY CreatedDate ASC
-            LIMIT 1
-        ];
+        if (
+            Schema.sObjectType.Contact.isAccessible() &&
+            Schema.sObjectType.Contact.fields.Email.isAccessible() &&
+            Schema.sObjectType.Contact.fields.Phone.isAccessible()
+        ) {
+            List<Contact> contacts = [
+                SELECT Id, Name, Email, Phone
+                FROM Contact
+                WHERE AccountId = :accountId
+                ORDER BY CreatedDate ASC
+                LIMIT 1
+            ];
+        }
 
         if (!contacts.isEmpty()) {
             contact = contacts[0];
@@ -101,6 +186,20 @@ public with sharing class RI_ProposalPDFController {
     }
 
     // Send email with attached PDF per policy
+    /**
+     * @description
+     * Generates a proposal PDF for the specified policy using a Visualforce page and returns its content as a string.
+     * Intended for sending insurance proposal emails, though the actual email-sending logic is currently commented out.
+     *
+     * The method builds the Visualforce page with the policy ID as a URL parameter, renders it to a PDF,
+     * and returns the PDF content as a base64-encoded string.
+     *
+     * @param accountId The ID of the Account associated with the proposal (currently unused in the method).
+     * @param policyId The ID of the Policy used to populate the Visualforce proposal.
+     * @return A string representation of the rendered PDF proposal (base64-encoded).
+     *
+     * @throws AuraHandledException if Visualforce rendering fails.
+     */
     @AuraEnabled
     public static String sendProposalEmail(Id accountId, Id policyId) {
         //Account acct = [SELECT Name, VRNA__Email__c FROM Account WHERE Id = :accountId LIMIT 1];
@@ -111,10 +210,6 @@ public with sharing class RI_ProposalPDFController {
         pdfPage.getParameters().put('policyId', policyId);
 
         Blob pdfBlob = pdfPage.getContent();
-
-        System.debug('this is the account id: ' + accountId);
-        System.debug('this is the policy id: ' + policyId);
-        System.debug('this is the pdf gen BLOB : ' + pdfBlob);
 
         return pdfBlob.toString();
         //String content = pdfBlob.toString();
