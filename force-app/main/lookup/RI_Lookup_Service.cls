@@ -134,9 +134,7 @@ public with sharing class RI_Lookup_Service {
 
         Property__c property = properties.isEmpty() ? null : properties[0];
 
-        if (property != null) {
-            return false;
-        } else if (String.isNotBlank(property.Lookup_Source__c)) {
+        if (property != null || String.isNotBlank(property.Lookup_Source__c)) {
             return false;
         }
 
@@ -250,13 +248,86 @@ public with sharing class RI_Lookup_Service {
         }
 
         List<Driver__c> listDrivers = buildDriverRecord(response.drivers, accountId);
-        if (!listDrivers.isEmpty() && Driver__c.sObjectType.getDescribe().isCreateable()) {
-            insert listDrivers;
-        }
+        checkDuplicateAndInsertDrivers(listDrivers, accountId);
 
         List<Vehicle__c> listVehicles = buildVehicleRecord(response.vehicles, accountId);
-        if (!listVehicles.isEmpty() && Vehicle__c.sObjectType.getDescribe().isCreateable()) {
-            insert listVehicles;
+        checkDuplicateAndInsertVehicles(listVehicles, accountId);
+    }
+
+    private static void checkDuplicateAndInsertDrivers(List<Driver__c> drivers, String accountId) {
+        if (drivers.isEmpty() || !Driver__c.sObjectType.getDescribe().isCreateable()) {
+            return;
+        }
+
+        Set<String> firstNameLastNameSet = new Set<String>();
+        for (Driver__c driver : drivers) {
+            if (String.isNotBlank(driver.First_Name__c) && String.isNotBlank(driver.Last_Name__c)) {
+                firstNameLastNameSet.add((driver.First_Name__c + ' ' + driver.Last_Name__c).toLowerCase());
+            }
+        }
+
+        if (firstNameLastNameSet.isEmpty()) {
+            return;
+        }
+
+        Map<String, Driver__c> existingDriversMap = new Map<String, Driver__c>();
+        List<Driver__c> existingDrivers = [
+            SELECT Id, First_Name__c, Last_Name__c
+            FROM Driver__c
+            WHERE Account__c = :accountId AND First_Name__c != NULL AND Last_Name__c != NULL
+        ];
+
+        for (Driver__c existingDriver : existingDrivers) {
+            String fullName = (existingDriver.First_Name__c + ' ' + existingDriver.Last_Name__c).toLowerCase();
+            existingDriversMap.put(fullName, existingDriver);
+        }
+
+        // Filter new drivers to insert
+        List<Driver__c> driversToInsert = new List<Driver__c>();
+        for (Driver__c driver : drivers) {
+            String fullName = (driver.First_Name__c + ' ' + driver.Last_Name__c).toLowerCase();
+            if (!existingDriversMap.containsKey(fullName)) {
+                driversToInsert.add(driver);
+            }
+        }
+
+        // Insert only the non-duplicate drivers
+        if (!driversToInsert.isEmpty()) {
+            insert driversToInsert;
+        }
+    }
+
+    private static void checkDuplicateAndInsertVehicles(List<Vehicle__c> listVehicles, String accountId) {
+        if (listVehicles.isEmpty() || !Vehicle__c.sObjectType.getDescribe().isCreateable()) {
+            return;
+        }
+        Set<String> vinSet = new Set<String>();
+        for (Vehicle__c vehicle : listVehicles) {
+            if (String.isNotBlank(vehicle.VIN__c)) {
+                vinSet.add(vehicle.VIN__c);
+            }
+        }
+
+        List<Vehicle__c> existingVehicles = [
+            SELECT Id, VIN__c
+            FROM Vehicle__c
+            WHERE VIN__c IN :vinSet AND Account__c = :accountId
+        ];
+
+        Set<String> existingVins = new Set<String>();
+        for (Vehicle__c existingVehicle : existingVehicles) {
+            existingVins.add(existingVehicle.VIN__c);
+        }
+
+        List<Vehicle__c> vehiclesToInsert = new List<Vehicle__c>();
+        for (Vehicle__c vehicle : listVehicles) {
+            if (!existingVins.contains(vehicle.VIN__c)) {
+                vehiclesToInsert.add(vehicle);
+            }
+        }
+
+        if (!vehiclesToInsert.isEmpty()) {
+            insert vehiclesToInsert;
         }
     }
 
