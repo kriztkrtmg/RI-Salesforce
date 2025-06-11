@@ -343,6 +343,7 @@ public without sharing class RI_QuotingPicklistController {
         return choices;
     }
 
+    // get all existing assets by type
     @AuraEnabled
     public static List<sObject> getAllAssetsByType(Id quoteRequestId, String assetType) {
         Quote_Request__c quoteRequest = RI_QuoteRequestSelector.getRequestById(quoteRequestId)[0];
@@ -365,9 +366,23 @@ public without sharing class RI_QuotingPicklistController {
         return assets;
     }
 
+    // get policy id and if policy already looked up earlier
     @AuraEnabled
-    public static String getPolicyIdByQuoteRequestId(Id quoteRequestId) {
-        Quote_Request__c quoteRequest = RI_QuoteRequestSelector.getRequestById(quoteRequestId)[0];
-        return quoteRequest.Policy__c;
+    public static Map<String, String> getPolicyIdByQuoteRequestId(Id quoteRequestId) {
+        if (!Quote_Request__c.sObjectType.getDescribe().isAccessible()) {
+            return new Map<String, String>{ 'policyId' => null, 'lookupStatus' => 'NO' };
+        }
+
+        Quote_Request__c quoteRequest = [
+            SELECT Policy__c, Policy__r.Lookup_Source__c
+            FROM Quote_Request__c
+            WHERE Id = :quoteRequestId
+            LIMIT 1
+        ];
+        String policyId = quoteRequest.Policy__c;
+        Boolean alreadyLookedUp = String.isNotBlank(quoteRequest.Policy__r.Lookup_Source__c);
+        String lookupStatus = alreadyLookedUp ? 'YES' : 'NO';
+
+        return new Map<String, String>{ 'policyId' => policyId, 'lookupStatus' => lookupStatus };
     }
 }

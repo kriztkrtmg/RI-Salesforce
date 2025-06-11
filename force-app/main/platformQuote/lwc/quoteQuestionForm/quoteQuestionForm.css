@@ -58,3 +58,9 @@
 .custom-plain-button:hover:not(:disabled) {
     text-decoration: underline;
 }
+
+.truncate-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}

@@ -254,11 +254,13 @@ public with sharing class RI_Lookup_Service {
         checkDuplicateAndInsertVehicles(listVehicles, accountId);
     }
 
+    //Check if drivers already exist with same first and last name and insert if not
     private static void checkDuplicateAndInsertDrivers(List<Driver__c> drivers, String accountId) {
         if (drivers.isEmpty() || !Driver__c.sObjectType.getDescribe().isCreateable()) {
             return;
         }
 
+        // Build a set of first and last name combinations
         Set<String> firstNameLastNameSet = new Set<String>();
         for (Driver__c driver : drivers) {
             if (String.isNotBlank(driver.First_Name__c) && String.isNotBlank(driver.Last_Name__c)) {
@@ -270,6 +272,7 @@ public with sharing class RI_Lookup_Service {
             return;
         }
 
+        // Query existing drivers in SF
         Map<String, Driver__c> existingDriversMap = new Map<String, Driver__c>();
         List<Driver__c> existingDrivers = [
             SELECT Id, First_Name__c, Last_Name__c
@@ -297,10 +300,13 @@ public with sharing class RI_Lookup_Service {
         }
     }
 
+    //Check if vehicles already exist with same vin and insert if not
     private static void checkDuplicateAndInsertVehicles(List<Vehicle__c> listVehicles, String accountId) {
         if (listVehicles.isEmpty() || !Vehicle__c.sObjectType.getDescribe().isCreateable()) {
             return;
         }
+
+        // Build a set of vin
         Set<String> vinSet = new Set<String>();
         for (Vehicle__c vehicle : listVehicles) {
             if (String.isNotBlank(vehicle.VIN__c)) {
@@ -308,6 +314,7 @@ public with sharing class RI_Lookup_Service {
             }
         }
 
+        // Query existing vehicles in SF
         List<Vehicle__c> existingVehicles = [
             SELECT Id, VIN__c
             FROM Vehicle__c
@@ -319,6 +326,7 @@ public with sharing class RI_Lookup_Service {
             existingVins.add(existingVehicle.VIN__c);
         }
 
+        // Filter new vehicles to insert
         List<Vehicle__c> vehiclesToInsert = new List<Vehicle__c>();
         for (Vehicle__c vehicle : listVehicles) {
             if (!existingVins.contains(vehicle.VIN__c)) {
@@ -326,6 +334,7 @@ public with sharing class RI_Lookup_Service {
             }
         }
 
+        // Insert only the non-duplicate vehicles
         if (!vehiclesToInsert.isEmpty()) {
             insert vehiclesToInsert;
         }

@@ -5,10 +5,10 @@ import getChoicesForDependentQuestion from '@salesforce/apex/RI_QuotingQuestionH
 import populateQuestionsWithAsset from '@salesforce/apex/RI_QuotingQuestionHelper.populateQuestionsWithAsset';
 import fetchSavedAssetQuestions from '@salesforce/apex/RI_QuotingQuestionHelper.fetchSavedAssetQuestions';
 import clearActiveAsset from '@salesforce/apex/RI_QuoteRequestHelper.clearActiveAsset';
-import getAssetsByType from '@salesforce/apex/RI_QuotingPicklistController.getAssetsByType';
 import { reduceErrors } from 'c/baseUtils';
 import { configureQuestion } from 'c/quoteQuestionUtils';
 import getAllAssetsByType from '@salesforce/apex/RI_QuotingPicklistController.getAllAssetsByType';
+import getPolicyIdByQuoteRequestId from '@salesforce/apex/RI_QuotingPicklistController.getPolicyIdByQuoteRequestId';
 import lookupDetails from '@salesforce/apex/RI_Lookup_Service.lookupDetails';
 
 const ERROR_TITLE = 'An error has occurred.';
@@ -43,9 +43,7 @@ const ACCIDENT_VIOLATION_ASSET_TYPE = {
 };
 export default class QuoteQuestionForm extends LightningElement {
     @track
-    isLookupDisabled = false;
-    @track
-    cardItems = [];
+    cardItems = []; // list of assets to display in the card
     @track
     showPillContainer = false;
     @track
@@ -72,9 +70,12 @@ export default class QuoteQuestionForm extends LightningElement {
     @api
     selectedQuestion;
     showAssetCards = false;
+    _policyId; // policyId of the quote request
+    @track
+    lookupEnabled = true; // flag to check if lookup button is enabled
 
     @track
-    fetchedAssets;
+    fetchedAssets; // list of assets fetched
 
     /**
      * @param {string} value
@@ -94,10 +95,9 @@ export default class QuoteQuestionForm extends LightningElement {
     set question(value) {
         if (this._question !== value) {
             // checking if question is not already available.
-            this._question = Object.assign({}, value); //assigning the question to our local variable.
+            this._question = Object.assign({}, value);
 
             //Have to do this because there is no indicator when the questions come back what is supposed to be the base line set of questions
-            //What??This is always true...
             this._initialQuestionList = Object.assign(
                 [],
                 this._question.formQuestions.filter(
@@ -118,11 +118,27 @@ export default class QuoteQuestionForm extends LightningElement {
                     this._question.questionId === 'SAGE_PLAUTO_00001'
                         ? VEHICLE_ASSET_TYPE
                         : DRIVER_ASSET_TYPE;
-                this._getAssetsByType();      
             } else if (this._question.questionId === 'SAGE_PLAUTO_00018') {
                 this.selectedAssetType = ACCIDENT_VIOLATION_ASSET_TYPE;
             }
             this._initEntries(this._question);
+
+            // get policy id and if policy already looked up earlier to enable/disable lookup button
+            getPolicyIdByQuoteRequestId({ quoteRequestId: this.quoteRequestId })
+                .then((data) => {
+                    if (data) {
+                        if (data.policyId) {
+                            this._policyId = data.policyId;
+                        }
+                        if (data.lookupStatus === 'YES') {
+                            this.lookupEnabled = false;
+                        }
+                    }
+                })
+                .catch((error) => {
+                    // Handle any errors that may occur in the async operation
+                    console.error('Error fetching policy data: ', error);
+                });
         }
     }
 
@@ -258,10 +274,46 @@ export default class QuoteQuestionForm extends LightningElement {
             let name = !!this.selectedDisplayName
                 ? this.selectedDisplayName
                 : nicknameInput.value;
-            this._makeCard(nicknameInput.value, name, '', false);
+            this._makeCard(nicknameInput.value, name, '', false, true);
             this._showEntryAddedToast(name);
-        } 
-    
+        } else {
+            let label = this.selectedDisplayName;
+            let vin = '';
+
+            // build the label for the card to display
+            if (answeredFormQuestions[0]?.category === 'SAGE_DRIVER') {
+                const firstName = answeredFormQuestions.find(
+                    (qn) => qn.label === 'First Name'
+                )?.answer;
+                const lastName = answeredFormQuestions.find(
+                    (qn) => qn.label === 'Last Name'
+                )?.answer;
+
+                if (firstName && lastName) {
+                    label = `${firstName} ${lastName}`;
+                }
+            } else if (answeredFormQuestions[0]?.category === 'SAGE_VEHICLE') {
+                const make = answeredFormQuestions.find(
+                    (qn) => qn.label === 'Make'
+                )?.answer;
+                const model = answeredFormQuestions.find(
+                    (qn) => qn.label === 'Model'
+                )?.answer;
+                const foundVin = answeredFormQuestions.find(
+                    (qn) => qn.label === 'Vehicle Identification Number (VIN)'
+                )?.answer;
+
+                if (make && model) {
+                    label = `${make} ${model}`;
+                }
+
+                if (foundVin) {
+                    vin = foundVin;
+                }
+            }
+            this._updateCard(nicknameInput.value, label, vin);
+        }
+
         this.closeForm();
     }
 
@@ -340,31 +392,33 @@ export default class QuoteQuestionForm extends LightningElement {
     handleEditEntry(event) {
         try {
             const entryToEdit = event.target.dataset.assetId;
-            this.selectedNickname = entryToEdit;
-            this._assetSelected = entryToEdit;
-            let configuredList = [];
-            this.selectedFormQuestions = this._formEntries.get(entryToEdit);
-            this._resetHasErrorToFalseForCardItem(entryToEdit);
+            if (this._formEntries.has(entryToEdit)) {
+                this.selectedNickname = entryToEdit;
+                this._assetSelected = entryToEdit;
+                let configuredList = [];
+                this.selectedFormQuestions = this._formEntries.get(entryToEdit);
+                this._resetHasErrorToFalseForCardItem(entryToEdit);
 
-            for (let q of [...this.selectedFormQuestions]) {
-                if (
-                    this._initialQuestionList.some(
-                        (obj) => obj.questionId === q.questionId
-                    )
-                ) {
-                    configureQuestion(q);
-                    configuredList.push(q);
+                for (let q of [...this.selectedFormQuestions]) {
+                    if (
+                        this._initialQuestionList.some(
+                            (obj) => obj.questionId === q.questionId
+                        )
+                    ) {
+                        configureQuestion(q);
+                        configuredList.push(q);
+                    }
                 }
+
+                this.modalQuestionList = configuredList.sort(
+                    (a, b) => a.questionDisplayOrder - b.questionDisplayOrder
+                );
+                this.prefillFollowUps = true;
+                this.formButtonLabel = 'Edit Entry';
+                this.isEditing = true;
+
+                this._modal.show();
             }
-
-            this.modalQuestionList = configuredList.sort(
-                (a, b) => a.questionDisplayOrder - b.questionDisplayOrder
-            );
-            this.prefillFollowUps = true;
-            this.formButtonLabel = 'Edit Entry';
-            this.isEditing = true;
-
-            this._modal.show();
         } catch (error) {
             this._showError(error);
         }
@@ -441,54 +495,66 @@ export default class QuoteQuestionForm extends LightningElement {
                     ? entriesQuestion.formEntries
                     : undefined,
             },
-        }).then((data) => {
-            console.log('data returned by fetchSavedAssetQuestions', data);
-            if (data && data.length > 0) {
-                for (let questionWrapper of data) {
-                    let label = questionWrapper.displayName;
-                    let vin = '';
+        })
+            .then((data) => {
+                if (data) {
+                    for (let questionWrapper of data) {
+                        let label = questionWrapper.displayName;
+                        let vin = '';
 
-                    // let questions = questionWrapper.questions;
-                    // if (questions[0]?.category === 'SAGE_DRIVER') {
-                    //     const firstName = questions.find(
-                    //         (qn) => qn.label === 'First Name'
-                    //     )?.answer;
-                    //     const lastName = questions.find(
-                    //         (qn) => qn.label === 'Last Name'
-                    //     )?.answer;
+                        // build the label for the card to display
+                        let questions = questionWrapper.questions;
+                        if (questions[0]?.category === 'SAGE_DRIVER') {
+                            const firstName = questions.find(
+                                (qn) => qn.label === 'First Name'
+                            )?.answer;
+                            const lastName = questions.find(
+                                (qn) => qn.label === 'Last Name'
+                            )?.answer;
 
-                    //     if (firstName && lastName) {
-                    //         label = `${firstName} ${lastName}`;
-                    //     }
-                    // } else if (questions[0]?.category === 'SAGE_VEHICLE') {
-                    //     const make = questions.find(
-                    //         (qn) => qn.label === 'Make'
-                    //     )?.answer;
-                    //     const model = questions.find(
-                    //         (qn) => qn.label === 'Model'
-                    //     )?.answer;
-                    //     const foundVin = questions.find(
-                    //         (qn) =>
-                    //             qn.label ===
-                    //             'Vehicle Identification Number (VIN)'
-                    //     )?.answer;
+                            if (firstName && lastName) {
+                                label = `${firstName} ${lastName}`;
+                            }
+                        } else if (questions[0]?.category === 'SAGE_VEHICLE') {
+                            const make = questions.find(
+                                (qn) => qn.label === 'Make'
+                            )?.answer;
+                            const model = questions.find(
+                                (qn) => qn.label === 'Model'
+                            )?.answer;
+                            const foundVin = questions.find(
+                                (qn) =>
+                                    qn.label ===
+                                    'Vehicle Identification Number (VIN)'
+                            )?.answer;
 
-                    //     if (make && model) {
-                    //         label = `${make} ${model}`;
-                    //     }
+                            if (make && model) {
+                                label = `${make} ${model}`;
+                            }
 
-                    //     if (foundVin) {
-                    //         vin = foundVin;
-                    //     }
-                    // }
-                    this._makeCard(questionWrapper.nickname, label, vin, false);
-                    this._formEntries.set(
-                        questionWrapper.nickname,
-                        questionWrapper.questions
-                    ); // here this form entries should also be prefilled.
+                            if (foundVin) {
+                                vin = foundVin;
+                            }
+                        }
+                        this._makeCard(
+                            questionWrapper.nickname,
+                            label,
+                            vin,
+                            false,
+                            true
+                        );
+                        if (!this._formEntries.get(questionWrapper.nickname)) {
+                            this._formEntries.set(
+                                questionWrapper.nickname,
+                                questionWrapper.questions
+                            ); // here this form entries should also be prefilled.
+                        }
+                    }
                 }
-            } 
-        });
+            })
+            .finally(() => {
+                this._getAssetsByType();
+            });
     }
 
     get isVehicle() {
@@ -510,21 +576,18 @@ export default class QuoteQuestionForm extends LightningElement {
         })
             .then((assets) => {
                 this.fetchedAssets = assets;
-                this.cardItems = [];
                 this.fetchedAssets.forEach((asset) => {
+                    if (this.cardItems.some((card) => card.id === asset.Id)) {
+                        return;
+                    }
                     if (this.selectedAssetType?.assetType === 'Vehicle') {
                         let label = asset.Make__c + ' ' + asset.Model__c;
                         this._makeCard(asset.Id, label, asset.VIN__c);
                     } else if (this.selectedAssetType?.assetType === 'Driver') {
                         let name =
-                            asset.First_Name__c +
-                            ' ' +
-                            asset.Middle_Name__c +
-                            ' ' +
-                            asset.Last_Name__c;
+                            asset.First_Name__c + ' ' + asset.Last_Name__c;
                         this._makeCard(asset.Id, name, '');
                     }
-                    // this._populateQuestionWithAsset(asset.Id);
                 });
             })
             .catch((error) => {
@@ -532,14 +595,15 @@ export default class QuoteQuestionForm extends LightningElement {
             });
     }
 
+    // make card of asset to display
     _makeCard(
         assetId,
         label,
         additionalInfo,
         hasError = false,
-        selected = true
+        selected = false
     ) {
-        const exists = this.cardItems.some(card => card.id === assetId);
+        const exists = this.cardItems.some((card) => card.id === assetId);
         if (exists) {
             return;
         }
@@ -557,6 +621,21 @@ export default class QuoteQuestionForm extends LightningElement {
         this.showPillContainer = true;
     }
 
+    // update the card item with the new label and additional info
+    _updateCard(assetId, label, additionalInfo) {
+        const index = this.cardItems.findIndex((obj) => obj.id === assetId);
+        if (index > -1) {
+            const updatedCard = { ...this.cardItems[index] };
+
+            if (label !== '') updatedCard.label = label;
+            if (label !== '') updatedCard.name = label;
+            if (additionalInfo !== '') updatedCard.vin = additionalInfo;
+
+            this.cardItems[index] = updatedCard;
+        }
+    }
+
+    // reset the hasError flag to false for the card item
     _resetHasErrorToFalseForCardItem(cardId) {
         const index = this.cardItems.findIndex((obj) => obj.id === cardId);
 
@@ -635,6 +714,31 @@ export default class QuoteQuestionForm extends LightningElement {
         );
     }
 
+    // show toast for lookup success or failure and message
+    _showLookupToast(success, message) {
+        if (success) {
+            this.dispatchEvent(
+                new ShowToastEvent({
+                    title: 'Success',
+                    message: message,
+                    variant: 'success',
+                    mode: 'dismissable',
+                    duration: 3000,
+                })
+            );
+        } else {
+            this.dispatchEvent(
+                new ShowToastEvent({
+                    title: 'Lookup Failed',
+                    message: message,
+                    variant: 'error',
+                    mode: 'dismissable',
+                    duration: 3000,
+                })
+            );
+        }
+    }
+
     _showSubformNotice() {
         this.dispatchEvent(
             new ShowToastEvent({
@@ -664,53 +768,67 @@ export default class QuoteQuestionForm extends LightningElement {
             return;
         }
 
-        let formEntriesExisting = this._formEntries.get(assetId);
-        if (!formEntriesExisting) {
-            this._populateQuestionWithAsset(assetId);
-        }
-
-        // else {
-        //     this._populateQuestionWithAsset(assetId);
-        // }
-    }
-
-    handleLookupAsset() {
-        getPolicyIdByQuoteRequestId({ quoteRequestId: this.quoteRequestId })
-            .then((policyId) => {
-                this._lookupDetails(policyId);
+        this._assetSelected = assetId;
+        populateQuestionsWithAsset({
+            quoteRequestId: this.quoteRequestId,
+            assetId: this._assetSelected,
+            questions: [...this._initialQuestionList],
+        })
+            .then((data) => {
+                if (data) {
+                    this.selectedNickname = data.nickname;
+                    this.selectedDisplayName = data.displayName;
+                    for (let populatedQuestion of data.questions) {
+                        configureQuestion(populatedQuestion); //Always configure questions before displaying them
+                    }
+                    this.modalQuestionList = data.questions;
+                    this.prefillFollowUps = true;
+                }
             })
             .catch((error) => {
-                console.error('Error looking up policyId', error);
+                this._showError(error);
+            })
+            .finally(() => {
+                this._modal.show();
             });
     }
 
-    _lookupDetails(policyId) {
-        lookupDetails({ policyId: policyId }).then((isLookupSuccess) => {
-            if (!isLookupSuccess) {
-            }
-        });
-    }
 
-    _populateQuestionWithAsset(assetId) {
-        if (assetId !== null && assetId !== undefined) {
-            populateQuestionsWithAsset({
-                quoteRequestId: this.quoteRequestId,
-                assetId: assetId,
-                questions: [...this._initialQuestionList],
-            })
+    handleLookupAsset() {
+        if (this.lookupEnabled && this._policyId) {
+            this._lookupDetails(this._policyId);
+        } else {
+            getPolicyIdByQuoteRequestId({ quoteRequestId: this.quoteRequestId })
                 .then((data) => {
-                    if (data && data.questions) {
-                        for (let populatedQuestion of data.questions) {
-                            configureQuestion(populatedQuestion);
-                        }
-                        this._formEntries.set(assetId, data.questions);
-                        this.modalQuestionList = data.questions;
-              this.prefillFollowUps = true;
+                    if (data && data.lookupStatus === 'NO' && data.policyId) {
+                        this._lookupDetails(data.policyId);
                     }
                 })
                 .catch((error) => {
-                    this._showError(error);
+                    this._showLookupToast(false, 'Failed to lookup');
                 });
         }
+    }
+
+    // lookup details using the Fenris Lookup service
+    _lookupDetails(policyId) {
+        lookupDetails({ policyId: policyId })
+            .then((isLookupSuccess) => {
+                if (isLookupSuccess) {
+                    this._getAssetsByType();
+                    this._showLookupToast(
+                        true,
+                        'Lookup Completed Successfully'
+                    );
+                } else {
+                    this._showLookupToast(true, 'No data found on Lookup');
+                }
+            })
+            .catch((error) => {
+                this._showLookupToast(false, 'Failed to lookup');
+            })
+            .finally(() => {
+                this.lookupEnabled = false;
+            });
     }
 }
