@@ -1,0 +1,37 @@
+<!--
+  @description       : Written Policy Action Button Group
+  @author            : Arijeet
+  @group             : Policy Management
+  @last modified on  : 06-10-2025
+  @last modified by  : Arijeet
+-->
+<template>
+    <div class="slds-grid slds-grid_align-end">
+        <lightning-button-group>
+            <lightning-button
+                label="Edit"
+                onclick={handleEdit}
+                if:true={showEdit}
+            ></lightning-button>
+            <lightning-button
+                label="Delete"
+                onclick={handleDelete}
+                if:true={showDelete}
+            ></lightning-button>
+            <lightning-button-menu
+                alternative-text="Show More Actions"
+                menu-alignment="right"
+                icon-size="small"
+                variant="border-filled"
+                class="slds-m-left_xx-small"
+            >
+                <lightning-menu-item
+                    label="Change Type"
+                    onclick={handleChangeType}
+                    if:true={showChangeType}
+                ></lightning-menu-item>
+                <!-- Add more menu items as needed -->
+            </lightning-button-menu>
+        </lightning-button-group>
+    </div>
+</template>
