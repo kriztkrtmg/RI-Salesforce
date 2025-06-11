@@ -6410,6 +6410,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Request__c.Appoints_Independent_Agencies__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Request__c.Areas__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -6436,6 +6441,16 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Request__c.Carrier_Name__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Request__c.Carrier_Request_Status__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Request__c.Carrier_Website_Link__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -6521,6 +6536,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Request__c.Request_Type__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Request__c.Requested_Carrier_Name__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
