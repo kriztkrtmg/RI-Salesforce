@@ -1,0 +1,75 @@
+/**
+ * @description       : Controller for the Linked Policies Summary LWC.
+ *                      Returns a flat list of all policies linked to the same account as the current policy,
+ *                      ordered by Policy / Coverage Type and expiration date (descending).
+ *                      Used to display related policies on the policy record page for quick reference.
+ * @author            : Arijeet
+ * @group             : Policy Management
+ * @last modified on  : 06-11-2025
+ * @last modified by  : Arijeet
+**/
+public with sharing class RI_LinkedPolicySummaryController {
+    
+    /**
+     * @description : Retrieves all policies for the given account, ordered by 
+     *                Policy / Coverage Type and expiration date (descending).
+     *                Returns a flat list; grouping is handled in the LWC.
+     * @param accountId The Id of the account.
+     * @return List<PolicyDisplay> - List of policies for the account
+     */
+    @AuraEnabled(cacheable=true)
+    public static List<PolicyDisplay> getPoliciesOnAccount(Id accountId) {
+        if (accountId == null) {
+            return new List<PolicyDisplay>();
+        }
+        if (!Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
+            throw new AuraHandledException('Insufficient permissions to access Policy records.');
+        }
+        try {
+            List<PolicyDisplay> result = new List<PolicyDisplay>();
+            for (VRNA__Policy__c policy : [
+                SELECT Id, Name, VRNA__Policy_Type__c, VRNA__Package_Type__c,
+                       VRNA__Status__c, VRNA__Effective_Date__c, VRNA__Expiration_Date__c
+                FROM VRNA__Policy__c
+                WHERE VRNA__Account__c = :accountId
+                ORDER BY VRNA__Policy_Type__c, VRNA__Expiration_Date__c DESC
+            ]) {
+                result.add(new PolicyDisplay(policy));
+            }
+            return result;
+        } catch (Exception e) {
+            throw new AuraHandledException('Error retrieving policies: ' + e.getMessage());
+        }
+    }
+    
+    /**
+     * @description : Wrapper class for policy display data returned to the LWC.
+     */
+    public class PolicyDisplay {
+        @AuraEnabled public Id id;
+        @AuraEnabled public String name;
+        @AuraEnabled public String policyType;
+        @AuraEnabled public String status;
+        @AuraEnabled public Date effectiveDate;
+        @AuraEnabled public Date expirationDate;
+        @AuraEnabled public String link;
+        
+        /**
+         * @description : Constructor for the PolicyDisplay class.
+         * @param policy The policy record to display.
+         */
+        public PolicyDisplay(VRNA__Policy__c policy) {
+            this.id = policy.Id;
+            this.name = policy.Name;
+            if (policy.VRNA__Package_Type__c != null && policy.VRNA__Package_Type__c != 'MonoLine') {
+                this.policyType = policy.VRNA__Package_Type__c + ' - ' + policy.VRNA__Policy_Type__c;
+            } else {
+                this.policyType = policy.VRNA__Policy_Type__c;
+            }
+            this.status = policy.VRNA__Status__c;
+            this.effectiveDate = policy.VRNA__Effective_Date__c;
+            this.expirationDate = policy.VRNA__Expiration_Date__c;
+            this.link = URL.getOrgDomainUrl().toExternalForm() + '/' + policy.Id;
+        }
+    }
+}

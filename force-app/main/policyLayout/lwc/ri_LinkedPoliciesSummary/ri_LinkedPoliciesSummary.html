@@ -1,0 +1,56 @@
+<!--
+  @description       : Displays all policies linked to the same account as the current policy.
+                       Policies are grouped by Policy / Coverage Type and ordered by expiration date (descending).
+                       Useful for quickly viewing related policies on the policy record page.
+  @author            : Arijeet
+  @group             : Policy Management
+  @last modified on  : 06-11-2025
+  @last modified by  : Arijeet
+-->
+<template>
+    <div class="slds-card">
+        <header class="slds-card__header slds-grid">
+            <div class="slds-media slds-media_center slds-has-flexi-truncate">
+                <div class="slds-media__figure">
+                    <lightning-icon icon-name="standard:bundle_policy" size="small"></lightning-icon>
+                </div>
+                <div class="slds-media__body">
+                    <h2 class="slds-card__header-title">
+                        <span>Policies on Account</span>
+                    </h2>
+                </div>
+            </div>
+        </header>
+        <div class="slds-card__body slds-card__body_inner">
+            <div class="slds-box slds-p-around_medium">
+                <template if:true={groupedPolicies}>
+                    <lightning-accordion allow-multiple-sections-open>
+                        <template for:each={groupedPolicies} for:item="group">
+                            <lightning-accordion-section key={group.type} name={group.type} label={group.type}>
+                                <div class="slds-m-top_small">
+                                    <template for:each={group.policies} for:item="policy">
+                                        <div key={policy.id} class="slds-box slds-theme_default slds-m-bottom_xx-small">
+                                            <div class="slds-grid slds-grid_align-spread slds-m-bottom_x-small">
+                                                <a href={policy.link} target="_blank" class="slds-text-link_bold">{policy.name} - Exp: {policy.expirationDate}</a>
+                                                <lightning-button-menu alternative-text="Show Actions" menu-alignment="right" icon-size="x-small">
+                                                    <lightning-menu-item label="View" value="view"></lightning-menu-item>
+                                                    <!-- Add more actions as needed -->
+                                                </lightning-button-menu>
+                                            </div>
+                                            <div>Policy / Coverage Type: {policy.policyType}</div>
+                                            <div>Status: {policy.status}</div>
+                                            <div>Effective Date: {policy.effectiveDate}</div>
+                                        </div>
+                                    </template>
+                                </div>
+                            </lightning-accordion-section>
+                        </template>
+                    </lightning-accordion>
+                </template>
+            </div>
+            <template if:true={error}>
+                <div class="slds-text-color_error">{error}</div>
+            </template>
+        </div>
+    </div>
+</template>
