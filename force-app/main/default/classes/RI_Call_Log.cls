@@ -61,6 +61,7 @@ public with sharing class RI_Call_Log {
          */
         public void handle(List<Call_Log__c> oldList, List<Call_Log__c> newList) {
             RI_CallLogJunctionHelper.createCallLogJunctionAndEvents(newList);
+            RI_CallLogCommunication.sendCommunication(newList, oldList);
         }
     }
 
