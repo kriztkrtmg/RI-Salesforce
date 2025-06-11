@@ -1,16 +1,18 @@
 @isTest
 public class RI_DocumentUploadController_TEST {
-    
     @testSetup
     static void setupTestData() {
         // Create a test Account to use as WhatId
         Account testAccount = RI_TestUtility.createAccount('Test Account');
         insert testAccount;
-        
-        RI_DocumentUploadController.createEvent(testAccount.Id, 'New Event', 'New Description', 'DOC123');
-
+        Map<String, Object> eventData = new Map<String, Object>();
+        eventData.put('whatId', testAccount.Id);
+        eventData.put('subject', 'New Event');
+        eventData.put('description', 'New Description');
+        eventData.put('documentId', 'DOC123');
+        RI_DocumentUploadController.createEvent(eventData);
     }
-    
+
     @isTest
     static void testCreateEvent() {
         // Get the test Account from setup
@@ -18,7 +20,12 @@ public class RI_DocumentUploadController_TEST {
 
         // Run the method inside startTest/stopTest for governor limits
         Test.startTest();
-        Event createdEvent = RI_DocumentUploadController.createEvent(testAccount.Id, 'New Event', 'New Description', 'DOC456');
+        Map<String, Object> eventData = new Map<String, Object>();
+        eventData.put('whatId', testAccount.Id);
+        eventData.put('subject', 'New Event');
+        eventData.put('description', 'New Description');
+        eventData.put('documentId', 'DOC456');
+        Event createdEvent = RI_DocumentUploadController.createEvent(eventData);
         Test.stopTest();
 
         // Assert the event was created correctly
@@ -39,11 +46,10 @@ public class RI_DocumentUploadController_TEST {
         Test.startTest();
         Boolean eventExists = RI_DocumentUploadController.isEAndOEvent(testAccount.Id, 'DOC123');
         Test.stopTest();
-        
-        System.assertEquals(true, eventExists, 'isEAndOEvent should return true');
 
+        System.assertEquals(true, eventExists, 'isEAndOEvent should return true');
     }
-    
+
     @isTest
     static void testIsEAndOEventFailed() {
         // Get the test Account from setup
@@ -56,5 +62,4 @@ public class RI_DocumentUploadController_TEST {
 
         System.assertEquals(false, noEvent, 'isEAndOEvent should return false');
     }
-
 }
