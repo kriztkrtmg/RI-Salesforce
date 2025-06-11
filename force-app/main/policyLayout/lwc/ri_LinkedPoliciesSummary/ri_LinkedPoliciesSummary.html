@@ -9,7 +9,7 @@
 -->
 <template>
     <div class="slds-card">
-        <header class="slds-card__header slds-grid">
+        <header class="slds-card__header slds-grid slds-m-top_small">
             <div class="slds-media slds-media_center slds-has-flexi-truncate">
                 <div class="slds-media__figure">
                     <lightning-icon icon-name="standard:bundle_policy" size="small"></lightning-icon>
@@ -22,7 +22,7 @@
             </div>
         </header>
         <div class="slds-card__body slds-card__body_inner">
-            <div class="slds-box slds-p-around_medium">
+            <div class="slds-box slds-p-around_medium slds-m-bottom_large">
                 <template if:true={groupedPolicies}>
                     <lightning-accordion allow-multiple-sections-open>
                         <template for:each={groupedPolicies} for:item="group">

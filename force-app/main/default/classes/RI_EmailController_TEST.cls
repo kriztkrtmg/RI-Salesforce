@@ -1,3 +1,10 @@
+/**
+ * @description       : Test class for RI_EmailController
+ * @author            : Binod Mishra
+ * @group             : Email Management
+ * @last modified on  : 06-11-2025
+ * @last modified by  : Arijeet
+**/
 @IsTest
 public class RI_EmailController_TEST {
 
@@ -118,6 +125,38 @@ public class RI_EmailController_TEST {
 
         List<ContentDocument> docs = [SELECT Id FROM ContentDocument WHERE Id IN (SELECT ContentDocumentId FROM ContentVersion WHERE Id = :contentVersion.Id)];
         System.assertEquals(0, docs.size(), 'The content document should be deleted');
+    }
+
+    @IsTest
+    public static void testGetRecentEmailsForRecord() {
+        Account acc = [SELECT Id FROM Account WHERE Name = 'Test Account' LIMIT 1];
+
+        List<EmailMessage> emails = new List<EmailMessage>();
+        for(Integer i = 0; i < 10; i++) {
+            emails.add(new EmailMessage(
+                Subject = 'Test Email ' + i,
+                FromAddress = 'from@example.com',
+                ToAddress = 'to@example.com',
+                CcAddress = 'cc@example.com',
+                BccAddress = 'bcc@example.com',
+                HtmlBody = '<p>Test body</p>',
+                Status = '3',
+                RelatedToId = acc.Id
+            ));
+        }
+        insert emails;
+
+        Test.startTest();
+        List<EmailMessage> recentEmails = RI_EmailController.getRecentEmailsForRecord(acc.Id);
+        Test.stopTest();
+
+        System.assertEquals(5, recentEmails.size(), 'Only the recent 5 emails should be returned');
+        System.assertEquals(emails[0].FromAddress, recentEmails[0].FromAddress, 'From addresses should match');    
+        System.assertEquals(emails[0].ToAddress, recentEmails[0].ToAddress, 'To addresses should match');
+        System.assertEquals(emails[0].HtmlBody, recentEmails[0].HtmlBody, 'Html bodies should match');
+        System.assertEquals(emails[0].Status, recentEmails[0].Status, 'Statuses should match');
+        System.assertEquals(emails[0].CcAddress, recentEmails[0].CcAddress, 'Cc addresses should match');
+        System.assertEquals(emails[0].BccAddress, recentEmails[0].BccAddress, 'Bcc addresses should match');        
     }
 
 }

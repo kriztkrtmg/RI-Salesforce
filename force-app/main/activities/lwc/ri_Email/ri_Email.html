@@ -7,7 +7,7 @@
 -->
 <template>
 
-    <div class="slds-box slds-m-around_small">
+    <div class="slds-box slds-m-around_xxx-small">
         <template if:true={recentEmails}>
             <div class="timeline-container slds-p-around_small">
                 <div class="slds-text-heading_x-small slds-p-bottom_x-small slds-border_bottom">Recent Emails</div>
@@ -27,7 +27,12 @@
                         <!-- Right content -->
                         <div class="slds-col slds-size_11-of-12">
                             <div class="slds-text-heading_small slds-m-bottom_xxx-small slds-m-left_x-small">
-                                <span>{email.subject}</span>
+                                <lightning-formatted-url
+                                    value={email.link}
+                                    label={email.subject}
+                                    target="_blank"
+                                    class="slds-text-link_small">
+                                </lightning-formatted-url>
                             </div>
                             <div class="slds-text-body_small slds-m-left_x-small slds-m-bottom_xx-small">
                                 <span>{email.truncatedBody}</span>
@@ -37,15 +42,15 @@
                                 <span> • </span>
                                 <span>{email.formattedDate}</span>
                                 <span> • </span>
-                                <i>{email.from}</i>
+                                <i>{email.createdBy}</i>
                             </div>
                         </div>
                     </div>
                 </template>
             </div>
         </template>
-
-        <div class="slds-m-around_medium">
+        <div class="slds-grid">
+            <div></div>
             <lightning-button
                 icon-name="utility:add"
                 label="Compose Email"

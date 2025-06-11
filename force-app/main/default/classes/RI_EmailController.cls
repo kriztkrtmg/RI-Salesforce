@@ -150,6 +150,7 @@ public with sharing class RI_EmailController {
 		}
 		if( !Contact.SObjectType.getDescribe().isAccessible() 
 		|| !Account.SObjectType.getDescribe().isAccessible() 
+		|| !VRNA__Policy__c.SObjectType.getDescribe().isAccessible()
 		|| !VRNA__Change_Request_Endorsement__c.SObjectType.getDescribe().isAccessible()
 		|| !Task.SObjectType.getDescribe().isAccessible()
 		){
@@ -472,6 +473,7 @@ public with sharing class RI_EmailController {
 	 * @return List<EmailMessage> - List of recent EmailMessage records.
 	 * @throws AuraHandledException if the user does not have access to EmailMessage records.
 	 */
+
 	@AuraEnabled(cacheable=true)
 	public static List<EmailMessage> getRecentEmailsForRecord(Id recordId) {
 		if (recordId == null) {
@@ -486,7 +488,7 @@ public with sharing class RI_EmailController {
 			FROM EmailMessage
 			WHERE RelatedToId = :recordId
 			ORDER BY MessageDate DESC
-			LIMIT 10
+			LIMIT 5
 		];
 	}
 }

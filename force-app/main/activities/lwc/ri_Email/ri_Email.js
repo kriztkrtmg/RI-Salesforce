@@ -54,7 +54,7 @@ export default class EmailSender extends LightningElement {
             this.recentEmails = data.map(email => {
                 let body = email.HtmlBody || email.TextBody || '';
                 let plainBody = body.replace(/<[^>]+>/g, ' ');
-                let truncatedBody = plainBody.length > 50 ? plainBody.slice(0, 50) + '...' : plainBody;
+                let truncatedBody = plainBody.length > 100 ? plainBody.slice(0, 100) + '...' : plainBody;
                 let formattedDate = '';
                 if (email.MessageDate) {
                     const d = new Date(email.MessageDate);
@@ -71,7 +71,8 @@ export default class EmailSender extends LightningElement {
                     createdBy: email.CreatedBy ? email.CreatedBy.Name : '',
                     body: body,
                     truncatedBody: truncatedBody,
-                    formattedDate: formattedDate
+                    formattedDate: formattedDate,
+                    link: '/' + email.Id
                 };
             });
         } else if (error) {

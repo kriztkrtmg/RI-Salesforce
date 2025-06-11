@@ -1,0 +1,74 @@
+<!--
+  @description       : Component to initiate 8x8 calls to customers
+					   ported over from RI_Invoke8x8Call component
+  @author            : Arijeet
+  @group             : Call Management
+  @last modified on  : 06-11-2025
+  @last modified by  : Arijeet
+-->
+<template>
+	<template if:true={isValidForCall}>
+		<div class="slds-box slds-m-around_xxx-small">
+			<template if:true={recentCalls}>
+				<div class="timeline-container slds-p-around_small">
+					<div class="slds-text-heading_x-small slds-p-bottom_x-small slds-border_bottom">Recent Calls</div>
+					<!-- Timeline items will go here -->
+				</div>
+			</template>
+
+			<div class="slds-grid">
+				<lightning-button 
+					variant="brand" 
+					label={callButtonLabel} 
+					icon-name="utility:outbound_call" 
+					title={callButtonLabel} 
+					onclick={handleCallClick} 
+					disabled={disableCallButton}>
+				</lightning-button>
+			</div>
+			<template if:true={isCallDisabled}>
+				<div class="slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_warning slds-m-top_small" role="alert">
+					<span class="slds-assistive-text">Warning</span>
+					<lightning-icon icon-name="utility:warning" alternative-text="Warning" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+					<span>The phone number on the Contact is missing. Please update the Contact to enable call functionality.</span>
+				</div>
+			</template>
+		</div>
+
+		<!-- Call Confirmation (Purpose Selection) -->
+		<template if:true={showDetails}>
+			<div class="slds-box slds-m-left_xxx-small slds-m-bottom_xxx-small slds-m-right_xxx-small slds-m-top_medium">
+				<p class="slds-text-heading_small slds-m-bottom_xxx-small">Calling {formattedPhoneNumber}</p>
+
+				<lightning-combobox
+					name="callPurpose"
+					value={callPurpose}
+					options={callPurposeOptions}
+					onchange={handleCallPurposeChange}>
+				</lightning-combobox>
+
+				<div class="slds-grid slds-grid_align-end slds-m-top_medium">
+					<lightning-button variant="neutral" label="Cancel" title="Cancel" onclick={handleCancel}
+						class="slds-m-right_x-small">
+					</lightning-button>
+
+					<lightning-button variant="brand" label="Call" title="Call"
+						onclick={handleConfirm}
+						disabled={isCallButtonDisabled}>
+					</lightning-button>
+				</div>
+			</div>
+		</template>
+	</template>
+
+	<!-- Unsupported Record -->
+	<template if:false={isValidForCall}>
+		<div class="slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_warning" role="alert">
+			<span class="slds-assistive-text">Warning</span>
+			<lightning-icon icon-name="utility:warning" alternative-text="Warning" size="small"
+				class="slds-m-right_x-small">
+			</lightning-icon>
+			<h2>Calling is allowed from Account, Policy, and Task Pages only.</h2>
+		</div>
+	</template>
+</template>
