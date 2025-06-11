@@ -2,6 +2,7 @@ import { LightningElement, api, track } from 'lwc';
 
 export default class SlidingModal extends LightningElement {
     @api isOpen = false;
+    @api size = 'small'; // 'small', 'medium', or 'large'
     @track isClosing = false;
     @track isOpening = false;
     scrollPosition = 0;
@@ -11,7 +12,7 @@ export default class SlidingModal extends LightningElement {
     }
 
     get containerClass() {
-        return `modal-container ${this.isOpen ? 'open' : ''} ${this.isClosing ? 'closing' : ''} ${this.isOpening ? 'opening' : ''}`;
+        return `modal-container ${this.isOpen ? 'open' : ''} ${this.isClosing ? 'closing' : ''} ${this.isOpening ? 'opening' : ''} ${this.size}`;
     }
 
     renderedCallback() {

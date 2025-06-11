@@ -2,7 +2,7 @@ import { LightningElement, api, track } from 'lwc';
 
 export default class PopupModal extends LightningElement {
     @api isOpen = false;
-    @api size = 'small'; // 'small', 'medium', or 'large'
+    @api size = 'small'; // 'small', 'medium', 'large', 'extra-small'
     @track isClosing = false;
     @track isOpening = false;
     scrollPosition = 0;

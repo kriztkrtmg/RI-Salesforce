@@ -6,6 +6,7 @@ import imageUrl from '@salesforce/resourceUrl/RI_Stay_Tuned';
 import createFollowUp from '@salesforce/apex/RI_PolicyPipelineExtractor.createFollowUp';
 import markAsLost from '@salesforce/apex/RI_PolicyPipelineExtractor.markAsLost';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import saveDocumentRequest from '@salesforce/apex/RI_DocumentRequestHandler.saveDocumentRequest';
 // import hasPermission from "@salesforce/customPermission/RNG_Beta_User_Visibility";
 
 export default class Ri_PolicyPipelineLandingPage extends LightningElement {
@@ -26,6 +27,7 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         bulkAction: false,
         followUp: false,
         markAsLost: false,
+        documentRequest: false,
     };
     @track activeFilterSections = [];
     @track filters = {
@@ -184,6 +186,8 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                               day: '2-digit',
                           })
                         : '',
+                    VRNA__Policy_Type__c: policy?.VRNA__Policy_Type__c || '',
+                    VRNA__Department__c: policy?.VRNA__Department__c || '',
                 };
             });
 
@@ -203,7 +207,6 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         try {
             const totalOpportunitiesData = await getTotalOpportunityData();
             this.totalOpportunities = totalOpportunitiesData;
-            console.log('totalOpportunities top', JSON.stringify(this.totalOpportunities));
         } catch (err) {
             console.error('Error fetching total opportunity data:', err);
             throw err;
@@ -364,6 +367,40 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
     }
 
     /**
+     * @description Handles document request event from the child component
+     * @param {CustomEvent} event - Event with document request data
+     */
+    async handleDocumentRequest(event) {
+        event.stopPropagation();
+        const documentTypes = event.detail.documentTypes;
+        const otherDocuments = event.detail.otherDocuments;
+        const recordId = event.detail.recordId;
+        try {
+            this.loading = true;
+            await saveDocumentRequest({
+                documentTypes: documentTypes,
+                otherDocuments: otherDocuments,
+                recordId: recordId,
+            });
+            this.showToast(
+                'Success',
+                'Document request created successfully. Email will be sent to the customer.',
+                'success'
+            );
+        } catch (error) {
+            this.showToast(
+                'Error',
+                'Error saving document request: ' +
+                    (error?.message || error?.body?.message || 'unknown error'),
+                'error'
+            );
+            console.error('Error saving document request:', error);
+        } finally {
+            this.loading = false;
+        }
+    }
+
+    /**
      * @description Resets the selection in the datatable
      */
     resetTableSelection() {
@@ -388,21 +425,6 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
     handleRowSelection(event) {
         this.selectedRows = event.detail.dispatchedRows;
     }
-
-    /**
-     * @description Restores the scroll position to the bottom of the page
-     *  The restoreScrollPosition is used to restore the scroll position after the data is loaded,
-     * this is used as a workaround to avoid the page from jumping to the top of the page
-     * when the data is loaded, which is caused by overflow anchoring issue.
-     */
-    restoreScrollPosition() {
-        setTimeout(() => {
-            window.scrollTo({
-                top: document.documentElement.scrollHeight,
-            });
-        }, 0);
-    }
-
     /**
      * @description Handles loading more data when the user clicks on the load more button
      */
@@ -412,9 +434,7 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
             this.error = null;
             try {
                 this.pageNumber++;
-                this.restoreScrollPosition();
                 await this.loadData();
-                this.restoreScrollPosition();
             } catch (err) {
                 this.error = err;
             } finally {
