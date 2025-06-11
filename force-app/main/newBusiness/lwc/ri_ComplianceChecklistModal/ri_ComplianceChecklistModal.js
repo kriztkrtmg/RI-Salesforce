@@ -244,11 +244,6 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
         this.initializeQuestions();
         this.initialPremiumAmount = this.quotePremiumAmount;
         this.issuingCarrierId = this.selectedCarrierAccountId;
-
-        // If you have the carrier name available, set it here as well
-        if (this.issuingCarrierName) {
-            this.issuingCarrierName = this.issuingCarrierName;
-        }
     }
 
     /**
