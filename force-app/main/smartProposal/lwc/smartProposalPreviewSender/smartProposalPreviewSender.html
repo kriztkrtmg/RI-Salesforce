@@ -1,4 +1,5 @@
 <template>
+    <template if:true = {showPreviewSenderScreen}>
     <lightning-card title="Proposal Actions">
         <div class="slds-p-around_medium">
             <template if:true={selectedPolicies}>
@@ -31,9 +32,26 @@
                         <template if:true={errorMessageMap[policy.Id]}>
                             <p class="slds-text-color_error slds-m-top_x-small">{errorMessageMap[policy.Id]}</p>
                         </template> -->
+
+                        <div class="slds-grid slds-grid_align-spread slds-m-top_large">
+                            <lightning-button label="Back" onclick={handlePrev}></lightning-button>
+                            <lightning-button label="Home" variant="brand" onclick={handleHome}></lightning-button>
+                        </div>
                     </div>
                 </template>
             </template>
         </div>
     </lightning-card>
+</template>
+
+<!--move back to the quote uploader screen-->
+<template if:true = {showQuoteUploaderScreen}>
+    <c-smart-proposal-quote-uploader></c-smart-proposal-quote-uploader>
+</template>
+
+<!--move back to home account search screen-->
+<template if:true={showAccountSearchScreen}>
+    <c-smart-proposal-account-search></c-smart-proposal-account-search>
+</template>
+
 </template>

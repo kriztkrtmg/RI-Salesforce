@@ -16,9 +16,6 @@ export default class SmartProposalPolicySelector extends LightningElement {
     showQuoteUploader = false;
     
 
-   
-
-
 
     connectedCallback() {
         this.fetchPolicies();

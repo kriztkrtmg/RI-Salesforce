@@ -15,6 +15,9 @@ export default class SmartProposalPreviewSender extends LightningElement {
     @track proposalHtmlContent = '';
     @track selectedPolicyId = '';
     @track templateResponse = '';
+    showQuoteUploaderScreen = false;
+    showPreviewSenderScreen = true;
+    showAccountSearchScreen = false;
 
     handlePreview(event) {
         this.isLoading = true; // Start loading indicator
@@ -125,5 +128,14 @@ export default class SmartProposalPreviewSender extends LightningElement {
         } finally {
             this.isSending = false;
         }
+    }
+
+    handlePrev(){
+        this.showQuoteUploaderScreen = true;
+        this.showPreviewSenderScreen = false;
+    }
+    handleHome(){
+        this.showAccountSearchScreen = true;
+        this.showPreviewSenderScreen = false;
     }
 }
