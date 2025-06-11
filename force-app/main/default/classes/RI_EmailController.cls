@@ -1,8 +1,26 @@
+/**
+ * @description       : Controller for email-related functionality, including folder management, 
+ * 						template retrieval, and email sending.
+ * @author            : Binod Mishra
+ * @group             : Email Management
+ * @last modified on  : 06-11-2025
+ * @last modified by  : Arijeet
+**/
 @SuppressWarnings('PMD.CognitiveComplexity, PMD.ExcessiveParameterList')
 public with sharing class RI_EmailController {
 	
+	/**
+	 * @description : Fetches email folders accessible to the current user.
+	 * @return List<RI_EmailFolderDto> - List of email folders with Id and Name.
+	 */
 	@AuraEnabled(cacheable=true)
 	public static List<RI_EmailFolderDto> getEmailFolders() {
+		if( !EmailTemplate.SObjectType.getDescribe().isAccessible() 
+		|| !UserRecordAccess.SObjectType.getDescribe().isAccessible()
+		){
+			throw new AuraHandledException('You do not have access to EmailTemplate or UserRecordAccess records');
+		}
+
 		Id userId = UserInfo.getUserId();
 
 		List<EmailTemplate> allEmailTemplates = 
@@ -40,8 +58,17 @@ public with sharing class RI_EmailController {
 		return emailFolderDtos;
 	}
 
+	/**
+	 * @description : Fetches email templates for a given folder.
+	 * @param recordId The Id of the record (e.g., Policy) to fetch templates for.
+	 * @param folderId The Id of the folder to fetch templates from.
+	 * @return List<EmailTemplate> - List of email templates.
+	 */
 	@AuraEnabled(cacheable=true)
 	public static List<EmailTemplate> getEmailTemplates(Id recordId, Id folderId) {
+		if( !EmailTemplate.SObjectType.getDescribe().isAccessible() ){
+			throw new AuraHandledException('You do not have access to EmailTemplate records');
+		}
 		List<EmailTemplate> allTemplates = [
 			SELECT Id, Name, Subject, Body, TemplateType, Markup, HtmlValue
 			FROM EmailTemplate
@@ -50,10 +77,19 @@ public with sharing class RI_EmailController {
 		return allTemplates;
 	}
 
+	/**
+	 * @description : Checks if an email template is supported for a given record.
+	 * @param recordId The Id of the record (e.g., Policy) to check template support for.
+	 * @param templateId The Id of the email template to check.
+	 * @return String - Error message if the template is not supported, null otherwise.
+	 */
 	@AuraEnabled(cacheable=true)
 	public static String getEmailTemplateAlert(Id recordId, Id templateId) {
 		String recordSObjectType = recordId.getSObjectType().getDescribe().getName();
 
+		if( !EmailTemplate.SObjectType.getDescribe().isAccessible()){
+			throw new AuraHandledException('You do not have access to EmailTemplate records');
+		}
 		EmailTemplate template = [
 			SELECT Body, TemplateType, Markup, HtmlValue, RelatedEntityType
 			FROM EmailTemplate
@@ -81,7 +117,6 @@ public with sharing class RI_EmailController {
 				return null;
 			}
 		}
-
 		return 'Selected email template is not supported in this record.';
 	}
 
@@ -94,15 +129,31 @@ public with sharing class RI_EmailController {
 		return null;
 	}
 
+	/**
+	 * @description : Fetches the email address of the current user.
+	 * @return String - The email address of the current user.
+	 */
 	@AuraEnabled(cacheable=true)
 	public static String getCurrentUserEmail() {
 		return [SELECT Email FROM User WHERE Id = :UserInfo.getUserId()].Email;
 	}
 
+	/**
+	 * @description : Fetches contacts associated with a given record.
+	 * @param recordId The Id of the record (e.g., Policy) to fetch contacts for.
+	 * @return List<Contact> - List of contacts associated with the record.
+	 */
 	@AuraEnabled(cacheable=true)
 	public static List<Contact> getContactsForRecord(Id recordId) {
 		if (recordId == null) {
 			return new List<Contact>();
+		}
+		if( !Contact.SObjectType.getDescribe().isAccessible() 
+		|| !Account.SObjectType.getDescribe().isAccessible() 
+		|| !VRNA__Change_Request_Endorsement__c.SObjectType.getDescribe().isAccessible()
+		|| !Task.SObjectType.getDescribe().isAccessible()
+		){
+			throw new AuraHandledException('You do not have access to Contact, Account, Change Request Endorsement or Task records');
 		}
 
 		String recordType = recordId.getSObjectType().getDescribe().getName();
@@ -146,6 +197,10 @@ public with sharing class RI_EmailController {
 		return new List<Contact>();
 	}
 
+	/**
+	 * @description : Fetches mortgage contacts.
+	 * @return List<Contact> - List of mortgage contacts.
+	 */
 	@AuraEnabled
 	public static List<Contact> getMortgageContacts() {
 			return [
@@ -158,6 +213,13 @@ public with sharing class RI_EmailController {
 			];
 		}
 
+	/**
+	 * @description : Fetches the content of an email template.
+	 * @param templateId The Id of the email template to fetch content for.
+	 * @param recordId The Id of the record (e.g., Policy) to fetch template content for.
+	 * @param contactId The Id of the contact to fetch template content for.
+	 * @return String - The content of the email template.
+	 */
 	@AuraEnabled(cacheable=true)
 	public static String getEmailTemplateContent(Id templateId, Id recordId, Id contactId) {
 		try {
@@ -173,6 +235,19 @@ public with sharing class RI_EmailController {
         }
 	}
 
+	/**
+	 * @description : Sends an email.
+	 * @param toAddress The email address of the recipient.
+	 * @param fromAddress The email address of the sender.
+	 * @param bccAddress The email address of the BCC recipient.
+	 * @param ccAddress The email address of the CC recipient.
+	 * @param subject The subject of the email.
+	 * @param body The body of the email.
+	 * @param fileIds The list of fileIds to attach to the email.
+	 * @param templateId The Id of the email template to use.
+	 * @param whatId The Id of the record (e.g., Policy) to send the email from.
+	 * @param contactId The Id of the contact to send the email to.
+	 */
 	@AuraEnabled
 	public static void sendEmail(
 		String toAddress,
@@ -202,6 +277,20 @@ public with sharing class RI_EmailController {
 		Messaging.sendEmail(new List<Messaging.SingleEmailMessage>{ mail });
 	}
 
+	/**
+	 * @description : Sends an email with attachments.
+	 * @param toAddress The email address of the recipient.
+	 * @param fromAddress The email address of the sender.
+	 * @param bccAddress The email address of the BCC recipient.
+	 * @param ccAddress The email address of the CC recipient.
+	 * @param subject The subject of the email.
+	 * @param body The body of the email.
+	 * @param templateId The Id of the email template to use.
+	 * @param whatId The Id of the record (e.g., Policy) to send the email from.
+	 * @param contactId The Id of the contact to send the email to.
+	 * @param replyTo The email address of the reply-to recipient.
+	 * @param base64Files The list of base64-encoded files to attach to the email.
+	 */
 	@AuraEnabled
 	public static void sendEmailWithFiles(
 		String toAddress,
@@ -233,6 +322,9 @@ public with sharing class RI_EmailController {
 	}
 
 	private static void setFromAddress(Messaging.SingleEmailMessage mail, String fromAddress) {
+		if( !OrgWideEmailAddress.SObjectType.getDescribe().isAccessible()){
+			throw new AuraHandledException('You do not have access to OrgWideEmailAddress records');
+		}
 		if (String.isNotBlank(fromAddress)) {
 			Set<String> orgWideEmailAddresses = new Set<String>{
 				'donotreply@renegadeinsurance.com',
@@ -323,9 +415,19 @@ public with sharing class RI_EmailController {
 		}
 	}
 
+	/**
+	 * @description : Removes files from the ContentDocument object.
+	 * @param contentVersionIds The list of ContentVersionIds to remove.
+	 */
 	@AuraEnabled
-	public static void removeFile(List<String> contentVersionIds) {
+	public static void removeFile(List<String> contentVersionIds) {		
 		try {
+			if( !ContentDocument.SObjectType.getDescribe().isAccessible() 
+				|| !ContentDocument.SObjectType.getDescribe().isDeletable()
+				|| !ContentVersion.SObjectType.getDescribe().isAccessible()
+			){
+				throw new AuraHandledException('You do not have access to ContentDocument or ContentVersion records');
+			}
 			List<ContentDocument> contentDocs = [
 				SELECT Id
 				FROM ContentDocument
@@ -339,6 +441,7 @@ public with sharing class RI_EmailController {
 			throw new AuraHandledException(e.getMessage());
 		}
 	}
+
 	private static String mergeTemplate(String body, String subject) {
 		try {
 			EmailTemplate defaultTemplate = [
@@ -359,5 +462,31 @@ public with sharing class RI_EmailController {
 		} catch (Exception e) {
 			throw new AuraHandledException(e.getMessage());
 		}
+	}
+
+	/**
+	 * @description : Fetches recent EmailMessage records linked to the given record (e.g., Policy) via RelatedToId.
+	 *                Returns the 10 most recent emails, ordered by MessageDate descending.
+	 *                Used for displaying a timeline of recent emails in the LWC.
+	 * @param recordId The Id of the record (e.g., Policy) to fetch emails for.
+	 * @return List<EmailMessage> - List of recent EmailMessage records.
+	 * @throws AuraHandledException if the user does not have access to EmailMessage records.
+	 */
+	@AuraEnabled(cacheable=true)
+	public static List<EmailMessage> getRecentEmailsForRecord(Id recordId) {
+		if (recordId == null) {
+			return new List<EmailMessage>();
+		}
+		if( !EmailMessage.SObjectType.getDescribe().isAccessible()){
+			throw new AuraHandledException('You do not have access to EmailMessage records');
+		}
+		// You can add more fields as needed
+		return [
+			SELECT Id, Subject, FromAddress, ToAddress, CcAddress, BccAddress, MessageDate, Status, TextBody, HtmlBody, CreatedBy.Name
+			FROM EmailMessage
+			WHERE RelatedToId = :recordId
+			ORDER BY MessageDate DESC
+			LIMIT 10
+		];
 	}
 }
