@@ -2,31 +2,52 @@ import { LightningElement, api } from 'lwc';
 
 export default class Ri_PolicyPipelineActionCell extends LightningElement {
     @api rowId;
-    @api policyType;
-    @api department;
-    @api actionButton;
-    
-    get buttonLabel() {
-        return this.actionButton?.label || 'Action';
+    @api actionButtons;
+        
+    get ActionButtonLabel() {
+        return this.actionButtons[0].label || 'Action';
     }
 
-    get eventName() {
-        return this.actionButton?.eventName || 'buttonclick';
+    get ActionButtonEventName() {
+        return this.actionButtons[0].eventName || 'buttonclick';
     }
 
-    handleActionButtonClick() {
-            const event = new CustomEvent(this.eventName, {
+    get hasDropDownActions() {
+        return this.actionButtons && this.actionButtons.length > 1;
+    }
+
+    get dropDownActions() {
+        return this.actionButtons ? this.actionButtons.slice(1) : [];
+    }
+
+    handleMainButtonClick() {
+        const eventName = this.ActionButtonEventName;
+        
+        const event = new CustomEvent('actionevent', {
+            detail: { 
+                rowId: this.rowId,
+                eventName: eventName,
+            },
+            bubbles: true,
+            composed: true  
+        });
+        this.dispatchEvent(event);
+    }
+
+    handleMenuSelect(event) {
+        const selectedLabel = event.detail.value;
+        const selectedAction = this.dropDownActions.find(action => action.label === selectedLabel);
+        
+        if (selectedAction) {            
+            const customEvent = new CustomEvent('actionevent', {
                 detail: { 
                     rowId: this.rowId,
-                    eventName: this.eventName,
-                    ...(this.eventName === 'documentrequest' && {
-                        policyType: this.policyType,
-                        department: this.department
-                    }),
+                    eventName: selectedAction.eventName,
                 },
-                bubbles: true,      // allow the event to bubble up
+                bubbles: true,
                 composed: true  
             });
-            this.dispatchEvent(event);
+            this.dispatchEvent(customEvent);
+        }
     }
 }

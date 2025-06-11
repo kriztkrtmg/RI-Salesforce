@@ -35,13 +35,11 @@ const COLUMNS = [
     {
         label: "Next Actions",
         type: "customAction",
-        wrapText: false,
-        initialWidth: 175,
+        wrapText: true,
+        initialWidth: 200,
         typeAttributes: {
             rowId: { fieldName: 'Id' },
-            policyType: { fieldName: 'VRNA__Policy_Type__c' },
-            department: { fieldName: 'VRNA__Department__c' },
-            actionButton: { label: 'Document Request', eventName: 'documentrequest' },
+            actionButtons: [{ label: 'Document Request', eventName: 'documentrequest' }]
         }
     }
 ];
@@ -54,6 +52,7 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
     @track modals = {
         documentRequest: false
     };
+
     
     /**
      * @description Resets all selected rows in the data table
@@ -110,8 +109,9 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
         event.stopPropagation();
         if (event.detail.eventName === 'documentrequest') {
             this.rowId = event.detail.rowId;
-            this.policyType = event.detail.policyType;
-            this.department = event.detail.department;
+            const selectedRow = this.policies.find(policy => policy.Id === event.detail.rowId);
+            this.department = selectedRow.VRNA__Department__c;
+            this.policyType = selectedRow.VRNA__Policy_Type__c;
             this.handleOpenDocumentRequestModal();
         }
     }
