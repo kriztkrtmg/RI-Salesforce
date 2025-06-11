@@ -26,11 +26,7 @@ public with sharing class RI_SmartProposalAccountSearchController {
             return new List<Account>();
         }
 
-        if (
-            Schema.sObjectType.Account.isAccessible() &&
-            Schema.sObjectType.Account.fields.Name.isAccessible() &&
-            Schema.sObjectType.Account.fields.RecordType.isAccessible()
-        ) {
+        if (Schema.sObjectType.Account.isAccessible() && Schema.sObjectType.Account.fields.Name.isAccessible()) {
             return [
                 SELECT Id, Name, RecordType.Name
                 FROM Account

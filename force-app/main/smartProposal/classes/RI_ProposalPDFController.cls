@@ -174,12 +174,11 @@ public with sharing class RI_ProposalPDFController {
                 ORDER BY CreatedDate ASC
                 LIMIT 1
             ];
-        }
 
-        if (!contacts.isEmpty()) {
-            contact = contacts[0];
+            if (!contacts.isEmpty()) {
+                contact = contacts[0];
+            }
         }
-
         comparisonHtml = policy.Comparison_Summary__c;
 
         user = fetchUserFromPolicy(policy);
