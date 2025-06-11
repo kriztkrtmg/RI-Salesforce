@@ -2684,6 +2684,16 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Call_Log__c.Email_Body__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Call_Log__c.Email_Subject__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Call_Log__c.Empathy_and_Engagement_Comments__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -2730,6 +2740,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Call_Log__c.Interaction_Type__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Call_Log__c.Is_Communication_Triggered__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -2820,6 +2835,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Call_Log__c.Sentiment__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Call_Log__c.SMS_Body__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
