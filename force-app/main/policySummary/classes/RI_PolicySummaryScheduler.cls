@@ -1,8 +1,7 @@
 /**
- * Start method for batch processing. It returns a query locator to fetch the list of policies.
- *
- * @param batchableContext - Context for the batch job execution.
- * @return Database.QueryLocator - The query locator used to fetch the data.
+ * @author: @Kishan Ghimire
+ * @date: 2025-06-02
+ * @description This class is used to process the policy summary for the policies.
  */
 @SuppressWarnings('PMD.ExcessiveParameterList, PMD.CognitiveComplexity')
 public class RI_PolicySummaryScheduler implements Database.Batchable<SObject>, Database.Stateful, Schedulable, Database.AllowsCallouts {
@@ -10,15 +9,23 @@ public class RI_PolicySummaryScheduler implements Database.Batchable<SObject>, D
 	public static final String ERROR_MESSAGE = 'Token could not be generated';
 
 	/**
-	 * Constructor to accept a Set of Policy Ids
+	 * @description Constructor to accept a Set of Policy Ids
 	 * @param policyIds Set of VRNA__Policy__c Ids to include in the batch processing
 	 */
 	public RI_PolicySummaryScheduler(Set<Id> policyIds) {
 		this.policyIds = policyIds;
 	}
 
+	/**
+	 * @description Start method to fetch the policy details
+	 * @param batchableContext - The context of the batch execution.
+	 * @return Database.QueryLocator - The query locator for the policy details.
+	 */
 	public Database.QueryLocator start(Database.BatchableContext batchableContext) {
-		System.debug('Batch Start Method Invoked');
+		Logger.info('Batch Start Method Invoked');
+		if (!Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
+			return null;
+		}
 		return Database.getQueryLocator(
 			[
 				SELECT
@@ -91,13 +98,13 @@ public class RI_PolicySummaryScheduler implements Database.Batchable<SObject>, D
 	}
 
 	/**
-	 * Executes the batch process. This method will be called after fetching the data in the start method.
+	 * @description Executes the batch process. This method will be called after fetching the data in the start method.
 	 *
 	 * @param bc - The context of the batch execution.
 	 * @param policyList - The list of policies to be processed.
 	 */
 	public void execute(Database.BatchableContext bc, List<SObject> policyList) {
-		System.debug('Executing batch for ' + policyList.size() + ' policies');
+		Logger.info('Executing batch for ' + policyList.size() + ' policies');
 		Map<Id, String> summaryRequestBodies = getPolicyDetailsByPolicies((List<VRNA__Policy__c>) policyList);
 
 		if (summaryRequestBodies.size() > 0) {
@@ -105,11 +112,16 @@ public class RI_PolicySummaryScheduler implements Database.Batchable<SObject>, D
 		}
 	}
 
+	/**
+	 * @description Generates the policy detail responses for the given policies.
+	 * @param policies - The list of policies to generate the responses for.
+	 * @return Map<Id, String> - The map of policy Ids to their corresponding responses.
+	 */
 	public static Map<Id, String> getPolicyDetailsByPolicies(List<VRNA__Policy__c> policies) {
-		System.debug('Generating policy detail responses for: ' + policies.size() + ' policies');
+		Logger.info('Generating policy detail responses for: ' + policies.size() + ' policies');
 
 		Map<Id, RI_PolicyDetailsResponse> responseMap = initializeResponseMap(policies);
-		System.debug('Initialized response map with ' + responseMap.size() + ' entries');
+		Logger.info('Initialized response map with ' + responseMap.size() + ' entries');
 
 		Set<Id> policyIds = new Set<Id>();
 		Map<Id, VRNA__Policy__c> policyMap = new Map<Id, VRNA__Policy__c>();
@@ -122,16 +134,16 @@ public class RI_PolicySummaryScheduler implements Database.Batchable<SObject>, D
 		Map<Id, Set<Id>> policyToScheduleIds = getPolicyToScheduleIds(policyIds);
 
 		Map<Id, List<VRNA__PL_Schedule__c>> policyToSchedules = getPolicyToSchedules(policyToScheduleIds);
-		System.debug('Retrieved schedules: ' + policyToSchedules.size());
+		Logger.info('Retrieved schedules: ' + policyToSchedules.size());
 
 		Map<Id, List<VRNA__PL_Coverage_Options__c>> policyToCoverages = getPolicyToCoverages(policyIds);
-		System.debug('Retrieved coverages: ' + policyToCoverages.size());
+		Logger.info('Retrieved coverages: ' + policyToCoverages.size());
 
 		Map<Id, List<VRNA__PL_Vehicle__c>> policyToVehicles = getPolicyToVehicles(policyIds);
-		System.debug('Retrieved vehicles: ' + policyToVehicles.size());
+		Logger.info('Retrieved vehicles: ' + policyToVehicles.size());
 
 		Map<Id, List<VRNA__Change_Request_Endorsement__c>> policyToEndorsement = getPolicyToEndorsement(policyIds);
-		System.debug('Retrieved endorsement: ' + policyToEndorsement.size());
+		Logger.info('Retrieved endorsement: ' + policyToEndorsement.size());
 
 		Map<Id, String> requestBody = getRequestBody(
 			responseMap,
@@ -140,13 +152,13 @@ public class RI_PolicySummaryScheduler implements Database.Batchable<SObject>, D
 			policyToVehicles,
 			policyToEndorsement
 		);
-		System.debug('Policy details updated');
+		Logger.info('Policy details updated');
 
 		return requestBody;
 	}
 
 	/**
-	 * Retrieves a mapping of Policy Ids to their related Change Request Endorsement records.
+	 * @description Retrieves a mapping of Policy Ids to their related Change Request Endorsement records.
 	 *
 	 * This method queries the `VRNA__Change_Request_Endorsement__c` records based on the given set
 	 * of Policy Ids and returns a map where each Policy Id is associated with a list of its endorsements.
@@ -162,6 +174,9 @@ public class RI_PolicySummaryScheduler implements Database.Batchable<SObject>, D
 			return policyToEndorsements;
 		}
 
+		if (!Schema.sObjectType.VRNA__Change_Request_Endorsement__c.isAccessible()) {
+			return policyToEndorsements;
+		}
 		List<VRNA__Change_Request_Endorsement__c> endorsements = [
 			SELECT
 				VRNA__Type__c,
@@ -182,20 +197,20 @@ public class RI_PolicySummaryScheduler implements Database.Batchable<SObject>, D
 			policyToEndorsements.get(policyId).add(endorsement);
 		}
 
-		System.debug('Found ' + policyToEndorsements.size() + ' endorsements records');
+		Logger.info('Found ' + policyToEndorsements.size() + ' endorsements records');
 
 		return policyToEndorsements;
 	}
 
 	/**
-	 * Initializes a map of policy Ids to their respective response objects.
+	 * @description Initializes a map of policy Ids to their respective response objects.
 	 *
 	 * @param policies - The list of policies to initialize the response map for.
 	 * @return Map<Id, RI_PolicyDetailsResponse> - A map of policy Ids to their corresponding response objects.
 	 */
 
 	private static Map<Id, RI_PolicyDetailsResponse> initializeResponseMap(List<VRNA__Policy__c> policies) {
-		System.debug('Initializing response map');
+		Logger.info('Initializing response map');
 
 		Map<Id, RI_PolicyDetailsResponse> responseMap = new Map<Id, RI_PolicyDetailsResponse>();
 		for (VRNA__Policy__c policy : policies) {
@@ -207,7 +222,7 @@ public class RI_PolicySummaryScheduler implements Database.Batchable<SObject>, D
 	}
 
 	/**
-	 * Retrieves a mapping of Policy IDs to related Schedule IDs.
+	 * @description Retrieves a mapping of Policy IDs to related Schedule IDs.
 	 *
 	 * This method queries the `VRNA__Policy_PL_Schedule_Item_Junction__c` junction object to find all
 	 * `VRNA__PL_Schedule__c` entries associated with each `VRNA__Policy__c` in the given set of policy IDs.
@@ -217,10 +232,13 @@ public class RI_PolicySummaryScheduler implements Database.Batchable<SObject>, D
 	 * @return A map with Policy IDs as keys and sets of associated Schedule IDs as values.
 	 */
 	private static Map<Id, Set<Id>> getPolicyToScheduleIds(Set<Id> policyIds) {
-		System.debug('Fetching schedule IDs for policies: ' + policyIds);
+		Logger.info('Fetching schedule IDs for policies: ' + policyIds);
 
 		Map<Id, Set<Id>> policyToScheduleIds = new Map<Id, Set<Id>>();
 
+		if (!Schema.sObjectType.VRNA__Policy_PL_Schedule_Item_Junction__c.isAccessible()) {
+			return policyToScheduleIds;
+		}
 		for (VRNA__Policy_PL_Schedule_Item_Junction__c junction : [
 			SELECT VRNA__Policy__c, VRNA__PL_Schedule__c
 			FROM VRNA__Policy_PL_Schedule_Item_Junction__c
@@ -234,15 +252,15 @@ public class RI_PolicySummaryScheduler implements Database.Batchable<SObject>, D
 			}
 		}
 
-		System.debug('Mapped policy to schedule IDs: ' + policyToScheduleIds);
+		Logger.info('Mapped policy to schedule IDs: ' + policyToScheduleIds);
 
 		return policyToScheduleIds;
 	}
 
 	/**
-	 * Retrieves the list of schedules associated with the given set of policy Ids.
+	 * @description Retrieves the list of schedules associated with the given set of policy Ids.
 	 *
-	 * @param policyIds - A set of policy Ids for which to fetch the schedules.
+	 * @param policyToScheduleIds - A map of policy Ids to their associated schedule Ids.
 	 * @return Map<Id, List<VRNA__PL_Schedule__c>> - A map of policy Ids to their associated schedules.
 	 */
 	private static Map<Id, List<VRNA__PL_Schedule__c>> getPolicyToSchedules(Map<Id, Set<Id>> policyToScheduleIds) {
@@ -254,6 +272,9 @@ public class RI_PolicySummaryScheduler implements Database.Batchable<SObject>, D
 		Map<Id, List<VRNA__PL_Schedule__c>> policyToSchedules = new Map<Id, List<VRNA__PL_Schedule__c>>();
 
 		if (allScheduleIds.isEmpty()) {
+			return policyToSchedules;
+		}
+		if (!Schema.sObjectType.VRNA__PL_Schedule__c.isAccessible()) {
 			return policyToSchedules;
 		}
 		List<VRNA__PL_Schedule__c> allSchedules = [
@@ -310,7 +331,7 @@ public class RI_PolicySummaryScheduler implements Database.Batchable<SObject>, D
 			FROM VRNA__PL_Schedule__c
 			WHERE Id IN :allScheduleIds
 		];
-		System.debug('Found ' + allSchedules.size() + ' schedule records');
+		Logger.info('Found ' + allSchedules.size() + ' schedule records');
 
 		for (VRNA__PL_Schedule__c sched : allSchedules) {
 			for (Id policyId : policyToScheduleIds.keySet()) {
@@ -327,7 +348,7 @@ public class RI_PolicySummaryScheduler implements Database.Batchable<SObject>, D
 	}
 
 	/**
-	 * Retrieves the list of coverage options for each policy based on the given set of policy IDs.
+	 * @description Retrieves the list of coverage options for each policy based on the given set of policy IDs.
 	 *
 	 * This method queries the VRNA__PL_Coverage_Options__c object and organizes the results into a map,
 	 * where the key is the policy ID and the value is a list of associated coverage option records.
@@ -337,8 +358,10 @@ public class RI_PolicySummaryScheduler implements Database.Batchable<SObject>, D
 	 */
 	private static Map<Id, List<VRNA__PL_Coverage_Options__c>> getPolicyToCoverages(Set<Id> policyIds) {
 		Map<Id, List<VRNA__PL_Coverage_Options__c>> policyToCoverages = new Map<Id, List<VRNA__PL_Coverage_Options__c>>();
-		System.debug('Fetching coverage options for policies');
-
+		Logger.info('Fetching coverage options for policies');
+		if (!Schema.sObjectType.VRNA__PL_Coverage_Options__c.isAccessible()) {
+			return policyToCoverages;
+		}
 		List<VRNA__PL_Coverage_Options__c> coverages = [
 			SELECT
 				Id,
@@ -489,7 +512,7 @@ public class RI_PolicySummaryScheduler implements Database.Batchable<SObject>, D
 	}
 
 	/**
-	 * Retrieves a map of policy IDs to their associated vehicle records.
+	 * @description Retrieves a map of policy IDs to their associated vehicle records.
 	 *
 	 * This method performs a two-step query process:
 	 * 1. It fetches all VRNA__PL_Vehicle_Junction__c records that link policies to vehicles.
@@ -503,8 +526,9 @@ public class RI_PolicySummaryScheduler implements Database.Batchable<SObject>, D
 	 */
 	private static Map<Id, List<VRNA__PL_Vehicle__c>> getPolicyToVehicles(Set<Id> policyIds) {
 		Map<Id, List<VRNA__PL_Vehicle__c>> policyToVehicles = new Map<Id, List<VRNA__PL_Vehicle__c>>();
-
-		// Query junctions and collect policy-to-vehicle mapping
+		if (!Schema.sObjectType.VRNA__PL_Vehicle_Junction__c.isAccessible()) {
+			return policyToVehicles;
+		}
 		List<VRNA__PL_Vehicle_Junction__c> junctionRecords = [
 			SELECT VRNA__PL_Vehicle__c, VRNA__Policy__c
 			FROM VRNA__PL_Vehicle_Junction__c
@@ -527,6 +551,9 @@ public class RI_PolicySummaryScheduler implements Database.Batchable<SObject>, D
 		// Query all vehicle records by collected vehicle IDs
 		List<VRNA__PL_Vehicle__c> allVehicles = new List<VRNA__PL_Vehicle__c>();
 		if (!vehicleIds.isEmpty()) {
+			if (!Schema.sObjectType.VRNA__PL_Vehicle__c.isAccessible()) {
+				return policyToVehicles;
+			}
 			allVehicles = [
 				SELECT
 					Id,
@@ -571,11 +598,14 @@ public class RI_PolicySummaryScheduler implements Database.Batchable<SObject>, D
 	}
 
 	/**
-	 * Updates the policy details in the response map with schedules and coverage options.
+	 * @description Updates the policy details in the response map with schedules and coverage options.
 	 *
-	 * @param responseMap - The map of policy Ids to their respective response objects.
-	 * @param policyToSchedules - The map of policy Ids to their associated schedules.
-	 * @param policyToCoverages - The map of policy Ids to their associated coverage options.
+	 * @param responseMap The map of policy Ids to their respective response objects.
+	 * @param policyToSchedules The map of policy Ids to their associated schedules.
+	 * @param policyToCoverages The map of policy Ids to their associated coverage options.
+	 * @param policyToVehicles The map of policy Ids to their associated vehicles.
+	 * @param policyToEndorsements The map of policy Ids to their associated endorsements.
+	 * @return Map<Id, String> - The map of policy Ids to their corresponding request bodies.
 	 */
 	private static Map<Id, String> getRequestBody(
 		Map<Id, RI_PolicyDetailsResponse> responseMap,
@@ -605,7 +635,7 @@ public class RI_PolicySummaryScheduler implements Database.Batchable<SObject>, D
 	}
 
 	/**
-	 * Converts an RI_PolicyDetailsResponse object into a structured JSON string
+	 * @description Converts an RI_PolicyDetailsResponse object into a structured JSON string
 	 * containing detailed policy information, including coverages, endorsements,
 	 * vehicles, drivers, and locations.
 	 *
@@ -687,7 +717,7 @@ public class RI_PolicySummaryScheduler implements Database.Batchable<SObject>, D
 	}
 
 	/**
-	 * Maps a list of VRNA__PL_Schedule__c objects to a list of maps, where each map
+	 * @description Maps a list of VRNA__PL_Schedule__c objects to a list of maps, where each map
 	 * contains the fields of a schedule object based on the specified record type.
 	 *
 	 * This method filters schedules by the provided record type name and converts
@@ -720,7 +750,7 @@ public class RI_PolicySummaryScheduler implements Database.Batchable<SObject>, D
 	}
 
 	/**
-	 * Maps a list of SObject records to a list of maps, where each map contains
+	 * @description Maps a list of SObject records to a list of maps, where each map contains
 	 * the fields of an SObject record. The method filters out null records and
 	 * only includes records where the map of fields is not empty.
 	 *
@@ -758,7 +788,7 @@ public class RI_PolicySummaryScheduler implements Database.Batchable<SObject>, D
 	}
 
 	/**
-	 * Maps the fields of a given SObject to a map of key-value pairs. The method
+	 * @description Maps the fields of a given SObject to a map of key-value pairs. The method
 	 * processes only custom fields (ending with '__c'), excludes certain fields,
 	 * and ensures that non-null and non-false values are included.
 	 *
@@ -771,7 +801,6 @@ public class RI_PolicySummaryScheduler implements Database.Batchable<SObject>, D
 		Map<String, Object> objectMap = new Map<String, Object>();
 
 		// Get the SObject type and the fields for this object
-		SObjectType sobjectType = obj.getSObjectType();
 		Map<String, Object> populated = obj.getPopulatedFieldsAsMap();
 
 		// Iterate over all fields in the object
@@ -792,7 +821,7 @@ public class RI_PolicySummaryScheduler implements Database.Batchable<SObject>, D
 					}
 				} catch (SObjectException e) {
 					// Handle case where field is not part of the query, and log the exception
-					System.debug('Field is not part of the query, skipping it: ' + e.getMessage());
+					Logger.info('Field is not part of the query, skipping it: ' + e.getMessage());
 				}
 			}
 		}
@@ -801,12 +830,14 @@ public class RI_PolicySummaryScheduler implements Database.Batchable<SObject>, D
 	}
 
 	/**
-	 * Final method executed after all batches have been processed.
+	 * @description Final method executed after all batches have been processed.
 	 *
-	 * This method logs the summary request payloads, performs an external callout to the Kaleidoscope
+	 * @description This method logs the summary request payloads, performs an external callout to the Kaleidoscope
 	 * API to retrieve policy summaries, and updates the corresponding policy records in Salesforce
 	 * with the retrieved human-readable summaries.
-	 *	 */
+	 *
+	 * @param summaryRequestBodies The map of policy Ids to their summary request bodies.
+	 */
 	public void performCallouts(Map<Id, String> summaryRequestBodies) {
 		// Log the request bodies used in the callout
 		Logger.info(
@@ -841,7 +872,7 @@ public class RI_PolicySummaryScheduler implements Database.Batchable<SObject>, D
 			List<VRNA__Policy__c> policiesToUpdate = new List<VRNA__Policy__c>();
 
 			for (RI_KaleidoscopeSummaryResponse.Data response : responses) {
-				Logger.debug('Processing response for policy_id: ' + response.policy_id);
+				Logger.info('Processing response for policy_id: ' + response.policy_id);
 
 				// Ensure required fields are populated before updating
 				if (String.isNotBlank(response.policy_id) && String.isNotBlank(response.human_summary)) {
@@ -850,7 +881,7 @@ public class RI_PolicySummaryScheduler implements Database.Batchable<SObject>, D
 						Policy_Summary__c = response.human_summary
 					);
 					policiesToUpdate.add(policy);
-					Logger.debug('Prepared update for Policy ID: ' + response.policy_id);
+					Logger.info('Prepared update for Policy ID: ' + response.policy_id);
 				} else {
 					Logger.warn(
 						'Skipped response due to missing policy_id or human_summary: ' + JSON.serialize(response)
@@ -862,25 +893,41 @@ public class RI_PolicySummaryScheduler implements Database.Batchable<SObject>, D
 			if (!policiesToUpdate.isEmpty()) {
 				Logger.info('RI_PolicySummaryScheduler: Updating ' + policiesToUpdate.size() + ' policy record(s).');
 				List<Database.SaveResult> results = Database.update(policiesToUpdate, false);
-				for (Database.SaveResult result : results) {
-					if (!result.isSuccess()) {
-						Logger.error('RI_PolicySummaryScheduler: Failed to save record. Errors: ' + result.getErrors());
-					}
-				}
+				handleSaveResults(results);
 			} else {
 				Logger.info('RI_PolicySummaryScheduler: No valid policies to update.');
 			}
 		} else {
 			Logger.warn('RI_PolicySummaryScheduler: No responses received from Kaleidoscope.');
 		}
+		Logger.saveLog();
 	}
 
+	/**
+	 * @description Handles the save results of the policy updates.
+	 * @param results - The list of save results.
+	 */
+	private void handleSaveResults(List<Database.SaveResult> results) {
+		for (Database.SaveResult result : results) {
+			if (!result.isSuccess()) {
+				Logger.error('RI_PolicySummaryScheduler: Failed to save record. Errors: ' + result.getErrors());
+			}
+		}
+	}
+
+	/**
+	 * @description Finishes the batch execution.
+	 * @param bc - The context of the batch execution.
+	 */
 	public void finish(Database.BatchableContext bc) {
 		Logger.info('RI_PolicySummaryScheduler: Finished batch execution.');
 		Logger.saveLog();
 	}
 
-	// Schedulable method
+	/**	
+	 * @description Schedulable method to execute the batch.
+	 * @param sc - The context of the schedulable execution.
+	 */
 	public void execute(SchedulableContext sc) {
 		Database.executeBatch(this, 100);
 	}

@@ -95,7 +95,7 @@ cleanup() {
         rm "$MANIFEST_FILE".tmp
     fi
     if [ -d "$TEMP_DIR" ]; then
-        rm -rf "$TEMP_DIR"
+    rm -rf "$TEMP_DIR"
     fi
 }
 
@@ -210,33 +210,39 @@ copy_file_to_temp() {
     fi
 }
 
+# Function to determine which deploy flag to use based on branch
+get_deploy_flag() {
+    local branch="$1"
+    case "$branch" in
+        "develop")
+            echo "$DEPLOY_ALL_FILES_DEV"
+            ;;
+        "qa")
+            echo "$DEPLOY_ALL_FILES_QA"
+            ;;
+        "uat")
+            echo "$DEPLOY_ALL_FILES_UAT"
+            ;;
+        "master")
+            echo "$DEPLOY_ALL_FILES_PROD"
+            ;;
+        *)
+            # For PRs and other branches, use PR flag
+            echo "$DEPLOY_ALL_FILES_PR"
+            ;;
+    esac
+}
+
 # ============================
 # MAIN SCRIPT EXECUTION
 # ============================
 
-# Add debug information about environment
-log_info "Script started"
-log_info "Current user: $(whoami)"
-# log_info "Current directory: $(pwd)"
-# log_info "Directory contents: $(ls -la)"
-log_info "FORCE_APP_PATH: $FORCE_APP_PATH"
-log_info "TEMP_DIR: $TEMP_DIR"
-log_info "MANIFEST_DIR: $MANIFEST_DIR"
-
-# Only skip for develop, qa, or uat branches if the corresponding variable is true
-if [[ "$BITBUCKET_BRANCH" == "develop" && "$DEPLOY_ALL_FILES_DEV" == "true" ]]; then
-    log_success "Skipping manifest generation for develop as DEPLOY_ALL_FILES_DEV is true."
-    exit 0
-elif [[ "$BITBUCKET_BRANCH" == "qa" && "$DEPLOY_ALL_FILES_QA" == "true" ]]; then
-    log_success "Skipping manifest generation for qa as DEPLOY_ALL_FILES_QA is true."
-    exit 0
-elif [[ "$BITBUCKET_BRANCH" == "uat" && "$DEPLOY_ALL_FILES_UAT" == "true" ]]; then
-    log_success "Skipping manifest generation for uat as DEPLOY_ALL_FILES_UAT is true."
-    exit 0
-fi
-
-# Check if deploy_all flag is provided
-DEPLOY_ALL=${3:-false}
+# Handle parameters with defaults
+# Usage: ./generateManifest.sh [source_branch] [destination_branch] [deploy_all]
+# If not provided, will use Bitbucket variables and environment-specific deploy flags
+SOURCE_BRANCH="${1:-$BITBUCKET_PR_DESTINATION_BRANCH}"
+DEST_BRANCH="${2:-$BITBUCKET_BRANCH}"
+DEPLOY_ALL="${3:-$(get_deploy_flag "$DEST_BRANCH")}"
 
 if [ "$DEPLOY_ALL" = "true" ]; then
     if [ -z "$(find "$FORCE_APP_PATH" -type f)" ]; then
@@ -263,8 +269,8 @@ fi
 mkdir -p "$MANIFEST_DIR"
 
 # Get source and destination branches
-SOURCE_BRANCH=$1
-DEST_BRANCH=$2
+SOURCE_BRANCH=$SOURCE_BRANCH
+DEST_BRANCH=$DEST_BRANCH
 
 if [ -z "$SOURCE_BRANCH" ] || [ -z "$DEST_BRANCH" ]; then
     log_error "Source and destination branches are required"
@@ -348,8 +354,6 @@ if [ ${#CHANGED_FILES_ARRAY[@]} -gt 0 ]; then
         log_success "No ApexClasses or ApexTriggers found in changed files. Manifest for only the changed files generated."
     fi
     
-    # Note: Temp directory is preserved for artifacts
-    log_info "Temporary directory preserved at $TEMP_DIR for pipeline artifacts"
 else
     log_success "No files changed in $FORCE_APP_PATH directory. Deployment should be skipped."
     cleanup # Ensure cleanup even if no changes

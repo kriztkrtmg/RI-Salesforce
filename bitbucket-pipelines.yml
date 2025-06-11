@@ -32,12 +32,23 @@ definitions:
                     echo "🔍 Running Code Scanner..."
                     chmod +x ./scripts/pipeline/codeScanner.sh
                     ./scripts/pipeline/codeScanner.sh   
+        - step: &generate-manifest
+            name: Generate Manifest
+            script:
+                - |
+                    set -e
+                    echo "📝 Generating manifest..."
+                    chmod +x ./scripts/pipeline/generateManifest.sh
+                    ./scripts/pipeline/generateManifest.sh
+            artifacts:
+                - manifest/changed-components.xml
 
 pipelines:
     pull-requests:
         "**":
             - step: *pmd-check
-            - step: *code-scanner            
+            - step: *code-scanner      
+            - step: *generate-manifest
             - step:
                   name: Validate Pull Request
                   script:
@@ -73,6 +84,7 @@ pipelines:
                     
     branches:
         develop:
+            - step: *pmd-check
             - step: *code-scanner
             - step:
                   name: Deploy Develop to Dev
@@ -85,15 +97,8 @@ pipelines:
                       # Deploy changes in Dev org
                       - sf project deploy start --target-org DEVORG -d "force-app/main" -c -w 60
         qa:
-            - step:
-                  name: Code Quality - PMD Check
-                  deployment: Validation
-                  script:
-                      # Install PMD
-                      - wget https://github.com/pmd/pmd/releases/download/pmd_releases%2F6.36.0/pmd-bin-6.36.0.zip
-                      - unzip pmd-bin-6.36.0.zip
-                      # PMD Code Scanner based on environment variable for PMD Minimum Priority environment variable
-                      - pmd-bin-6.36.0/bin/run.sh pmd -minimumpriority $PMD_MINIMUM_PRIORITY -d force-app -R custom-apex-rules.xml -f text -l apex
+            - step: *pmd-check
+            - step: *code-scanner
             - step:
                   name: Deploy to QA
                   deployment: QA
@@ -109,15 +114,8 @@ pipelines:
                       # Deploy changes in QA org
                       - sf project deploy start --target-org QA -d "force-app/main" -w 60
         uat:
-            - step:
-                  name: Code Quality - PMD Check
-                  deployment: Validation
-                  script:
-                      # Install PMD
-                      - wget https://github.com/pmd/pmd/releases/download/pmd_releases%2F6.36.0/pmd-bin-6.36.0.zip
-                      - unzip pmd-bin-6.36.0.zip
-                      # PMD Code Scanner based on environment variable for PMD Minimum Priority environment variable
-                      - pmd-bin-6.36.0/bin/run.sh pmd -minimumpriority $PMD_MINIMUM_PRIORITY -d force-app -R custom-apex-rules.xml -f text -l apex
+            - step: *pmd-check
+            - step: *code-scanner
             - step:
                   name: Deploy to UAT
                   deployment: UAT
@@ -133,15 +131,8 @@ pipelines:
                       - sf project deploy start --target-org UAT -d "force-app/main" -c -w 60
                       
         master:
-            - step:
-                  name: Code Quality - PMD Check
-                  deployment: Validation
-                  script:
-                      # Install PMD
-                      - wget https://github.com/pmd/pmd/releases/download/pmd_releases%2F6.36.0/pmd-bin-6.36.0.zip
-                      - unzip pmd-bin-6.36.0.zip
-                      # PMD Code Scanner based on environment variable for PMD Minimum Priority environment variable
-                      - pmd-bin-6.36.0/bin/run.sh pmd -minimumpriority $PMD_MINIMUM_PRIORITY -d force-app -R custom-apex-rules.xml -f text -l apex
+            - step: *pmd-check
+            - step: *code-scanner
             - step:
                   name: Deploy to Production
                   deployment: Production
