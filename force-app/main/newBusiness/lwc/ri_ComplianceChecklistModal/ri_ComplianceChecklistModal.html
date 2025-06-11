@@ -153,22 +153,6 @@
                         ></lightning-record-picker>
                     </div>
                     <div class="slds-col slds-size_1-of-2">
-                        <template if:true={showPostBindInspectionRequired}>
-                            <lightning-combobox
-                                label="Post-Bind Inspection Required:"
-                                name="postBindInspectionRequired"
-                                value={postBindInspectionRequired}
-                                options={postBindInspectionRequiredOptions}
-                                required
-                                onchange={handlePostBindInspectionRequiredChange}
-                                class="full-width"
-                                data-id="postBindInspectionRequired"
-                            ></lightning-combobox>
-                        </template>
-                    </div>
-
-                    <!-- Row 6 -->
-                    <div class="slds-col slds-size_1-of-2">
                         <lightning-combobox
                             label="Payment Method:"
                             name="paymentMethod"
@@ -180,6 +164,7 @@
                             data-id="paymentMethod"
                         ></lightning-combobox>
                     </div>
+                    <!-- Row 6 -->
                     <div class="slds-col slds-size_1-of-2">
                         <lightning-combobox
                             label="Pay Mode:"
@@ -192,8 +177,6 @@
                             data-id="payMode"
                         ></lightning-combobox>
                     </div>
-
-                    <!-- Row 7 -->
                     <div class="slds-col slds-size_1-of-2">
                         <lightning-helptext
                             content="PolicyTerm: Required only for the commercial policies"
@@ -208,6 +191,8 @@
                             data-id="policyTerm"
                         ></lightning-combobox>
                     </div>
+
+                    <!-- Row 7 -->
                     <div class="slds-col slds-size_1-of-2">
                         <lightning-input
                             label="Initial Amount Collected:"
@@ -221,7 +206,6 @@
                         ></lightning-input>
                     </div>
 
-                    <!-- Row 8 - Conditional 300K Personal Liability -->
                     <template if:true={show300KPersonalLiability}>
                         <div class="slds-col slds-size_1-of-2">
                             <lightning-combobox
@@ -236,7 +220,7 @@
                         </div>
                     </template>
 
-                    <!-- Row 9 - Conditional Insured Prefer 100K -->
+                    <!-- Row 8 - Conditional Insured Prefer 100K -->
                     <template if:true={showInsuredPrefer100K}>
                         <div class="slds-col slds-size_1-of-2">
                             <lightning-combobox
@@ -251,8 +235,6 @@
                             ></lightning-combobox>
                         </div>
                     </template>
-
-                    <!-- Row 10 - Conditional More Detail -->
                     <template if:true={showMoreDetail}>
                         <div class="slds-col slds-size_1-of-2">
                             <lightning-input
@@ -267,7 +249,7 @@
                         </div>
                     </template>
 
-                    <!-- Row 11 - Conditional Auto Pay -->
+                    <!-- Row 9 - Conditional Auto Pay -->
                     <template if:true={showOfferedAutoPay}>
                         <div class="slds-col slds-size_1-of-2">
                             <lightning-combobox
@@ -281,8 +263,6 @@
                             ></lightning-combobox>
                         </div>
                     </template>
-
-                    <!-- Row 12 -->
                     <div class="slds-col slds-size_1-of-2">
                         <lightning-helptext
                             content="Details Desc: Required only for the commercial policies"
@@ -296,6 +276,22 @@
                             data-id="detailedOperationsDescription"
                             type="textarea"
                         ></lightning-input>
+                    </div>
+
+                    <!-- Row 10 -->
+                    <div class="slds-col slds-size_1-of-2">
+                        <template if:true={showPostBindInspectionRequired}>
+                            <lightning-combobox
+                                label="Post-Bind Inspection Required:"
+                                name="postBindInspectionRequired"
+                                value={postBindInspectionRequired}
+                                options={postBindInspectionRequiredOptions}
+                                required
+                                onchange={handlePostBindInspectionRequiredChange}
+                                class="full-width"
+                                data-id="postBindInspectionRequired"
+                            ></lightning-combobox>
+                        </template>
                     </div>
                 </div>
                 <div class="section-gap"></div>
