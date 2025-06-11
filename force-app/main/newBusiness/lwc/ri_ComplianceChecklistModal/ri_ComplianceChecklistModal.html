@@ -2,7 +2,7 @@
   @description       : Compliance Checklist Modal
   @author            : Sumee
   @group             : 
-  @last modified on  : 06-10-2025
+  @last modified on  : 06-11-2025
   @last modified by  : Sumee
 -->
 <template>
@@ -153,16 +153,18 @@
                         ></lightning-record-picker>
                     </div>
                     <div class="slds-col slds-size_1-of-2">
-                        <lightning-combobox
-                            label="Post-Bind Inspection Required:"
-                            name="postBindInspectionRequired"
-                            value={postBindInspectionRequired}
-                            options={postBindInspectionRequiredOptions}
-                            required
-                            onchange={handlePostBindInspectionRequiredChange}
-                            class="full-width"
-                            data-id="postBindInspectionRequired"
-                        ></lightning-combobox>
+                        <template if:true={showPostBindInspectionRequired}>
+                            <lightning-combobox
+                                label="Post-Bind Inspection Required:"
+                                name="postBindInspectionRequired"
+                                value={postBindInspectionRequired}
+                                options={postBindInspectionRequiredOptions}
+                                required
+                                onchange={handlePostBindInspectionRequiredChange}
+                                class="full-width"
+                                data-id="postBindInspectionRequired"
+                            ></lightning-combobox>
+                        </template>
                     </div>
 
                     <!-- Row 6 -->
@@ -193,6 +195,9 @@
 
                     <!-- Row 7 -->
                     <div class="slds-col slds-size_1-of-2">
+                        <lightning-helptext
+                            content="PolicyTerm: Required only for the commercial policies"
+                        ></lightning-helptext>
                         <lightning-combobox
                             label="Policy Term"
                             name="policyTerm"
@@ -202,9 +207,6 @@
                             class="full-width"
                             data-id="policyTerm"
                         ></lightning-combobox>
-                        <lightning-helptext
-                            content="PolicyTerm: Required only for the commercial policies"
-                        ></lightning-helptext>
                     </div>
                     <div class="slds-col slds-size_1-of-2">
                         <lightning-input
@@ -282,6 +284,9 @@
 
                     <!-- Row 12 -->
                     <div class="slds-col slds-size_1-of-2">
+                        <lightning-helptext
+                            content="Details Desc: Required only for the commercial policies"
+                        ></lightning-helptext>
                         <lightning-input
                             label="Detailed Operations Description"
                             name="detailedOperationsDescription"
@@ -291,9 +296,6 @@
                             data-id="detailedOperationsDescription"
                             type="textarea"
                         ></lightning-input>
-                        <lightning-helptext
-                            content="Details Desc: Required only for the commercial policies"
-                        ></lightning-helptext>
                     </div>
                 </div>
                 <div class="section-gap"></div>

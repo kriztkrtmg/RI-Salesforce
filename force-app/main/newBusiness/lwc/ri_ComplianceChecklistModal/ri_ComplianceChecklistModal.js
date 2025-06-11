@@ -11,7 +11,8 @@ import OFFERED_300K_PERSONAL_LIABILITY_LIMIT_FIELD from '@salesforce/schema/VRNA
 import INSURED_PREFER_100K_OR_CARRIER_LIMIT_FIELD from '@salesforce/schema/VRNA__Policy__c.Insured_Prefer_100K_or_Carrier_Limit__c';
 import OFFERED_AUTO_PAY_DECLINED_BY_INSURED_FIELD from '@salesforce/schema/VRNA__Policy__c.Offered_Auto_Pay_Declined_by_Insured__c';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
-
+import { getRecord } from 'lightning/uiRecordApi';
+import NAME_FIELD from '@salesforce/schema/Account.Name';
 //TODO add documet type from VDocs
 const QUESTION_SETS = {
     'Personal Auto Insurance': [
@@ -147,6 +148,7 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
     @track compliance = {};
     @track showComplianceQuestions = false;
     @track insertBillings = false;
+    @track issuingCarrierName = '';
 
     @api
     stopLoading() {
@@ -195,6 +197,11 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
         return this.payMode === 'Manual' && this.billingType === 'Direct';
     }
 
+    get showPostBindInspectionRequired() {
+        const excludedCarriers = ['Orion180 Insurance Co', 'Orion180 Select Ins Co'];
+        return !excludedCarriers.includes(this.issuingCarrierName);
+    }
+
     get show300KPersonalLiability() {
         const eligiblePolicyTypes = [
             'Condominium',
@@ -237,6 +244,11 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
         this.initializeQuestions();
         this.initialPremiumAmount = this.quotePremiumAmount;
         this.issuingCarrierId = this.selectedCarrierAccountId;
+
+        // If you have the carrier name available, set it here as well
+        if (this.issuingCarrierName) {
+            this.issuingCarrierName = this.issuingCarrierName;
+        }
     }
 
     /**
@@ -301,10 +313,14 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
             billingCompanyId: 'Billing Company',
             issuingCarrierId: 'Issuing Carrier',
             agencyCode: 'Agency Code',
-            postBindInspectionRequired: 'Post Bind Inspection Required',
             paymentMethod: 'Payment Method',
             payMode: 'Pay Mode',
         };
+
+        // Add Post-Bind Inspection Required to required fields only if it should be shown
+        if (this.showPostBindInspectionRequired) {
+            requiredFields.postBindInspectionRequired = 'Post Bind Inspection Required';
+        }
 
         // Validate each required field
         Object.entries(requiredFields).forEach(([fieldName, label]) => {
@@ -970,6 +986,20 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
             };
             // Show success message
             this.showToast('Success', `${fileName} uploaded successfully`, 'success');
+        }
+    }
+
+    @wire(getRecord, { recordId: '$issuingCarrierId', fields: [NAME_FIELD] })
+    wiredCarrierRecord({ error, data }) {
+        if (data) {
+            this.issuingCarrierName = data.fields.Name.value;
+            // Optionally, clear the field if needed
+            const excludedCarriers = ['Orion180 Insurance Co', 'Orion180 Select Ins Co'];
+            if (excludedCarriers.includes(this.issuingCarrierName)) {
+                this.postBindInspectionRequired = '';
+            }
+        } else if (error) {
+            this.issuingCarrierName = '';
         }
     }
 }
