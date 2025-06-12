@@ -73,6 +73,10 @@ export default class Ri_PolicyPipelineDocumentRequest extends LightningElement {
         return this.otherDocuments.split(',').map(doc => doc.trim()).filter(doc => doc);
     }
 
+    get isDocumentRequestButtonDisabled() {
+        return !this.documentTypes.length && !this.otherDocuments;
+    }
+
     async handleSaveDocumentRequest() {
         if (!this.otherDocuments && this.documentTypes.length === 0) {
 			this.errorMessage = "Document Type is required.";
