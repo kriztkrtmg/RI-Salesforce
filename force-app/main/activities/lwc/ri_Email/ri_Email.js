@@ -14,7 +14,7 @@ import Renegade_Email_Template_Header from "@salesforce/resourceUrl/Renegade_Ema
 import getRecentEmailsForRecord from '@salesforce/apex/RI_EmailController.getRecentEmailsForRecord';
 
 
-export default class EmailSender extends LightningElement {
+export default class RiEmail extends LightningElement {
     @api recordId;
     @track toAddress = '';
     fromAddress = '';

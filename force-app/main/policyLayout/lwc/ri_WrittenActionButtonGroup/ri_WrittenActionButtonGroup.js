@@ -1,9 +1,11 @@
-import { LightningElement, api } from 'lwc';
+import { LightningElement, api, track } from 'lwc';
 import { NavigationMixin } from 'lightning/navigation';
 import { deleteRecord } from 'lightning/uiRecordApi';
 
 export default class RiWrittenActionButtonGroup extends NavigationMixin(LightningElement) {
     @api recordId;
+    @api showDocumentRequestPage;
+    @track showDocumentRequestModal = false;
     
     // Example visibility logic
     get showEdit() { return true; }
@@ -39,5 +41,15 @@ export default class RiWrittenActionButtonGroup extends NavigationMixin(Lightnin
                 recordId: this.recordId
             }
         });
+    }
+
+    handleSendDocumentRequest() {
+        this.showDocumentRequestModal = true;
+    }
+
+    closeModal(event) {
+        this.showDocumentRequestModal = false;
+        // Optionally refresh the page or show success message
+        this.dispatchEvent(new CustomEvent('close'));
     }
 }

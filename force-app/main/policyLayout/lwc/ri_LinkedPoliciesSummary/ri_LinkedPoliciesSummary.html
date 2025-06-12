@@ -9,7 +9,7 @@
 -->
 <template>
     <div class="slds-card">
-        <header class="slds-card__header slds-grid slds-m-top_small">
+        <header class="slds-card__header slds-grid slds-m-left_x-small slds-m-right_x-small slds-m-top_small">
             <div class="slds-media slds-media_center slds-has-flexi-truncate">
                 <div class="slds-media__figure">
                     <lightning-icon icon-name="standard:bundle_policy" size="small"></lightning-icon>
@@ -22,7 +22,7 @@
             </div>
         </header>
         <div class="slds-card__body slds-card__body_inner">
-            <div class="slds-box slds-p-around_medium slds-m-bottom_large">
+            <div class="slds-box slds-p-around_medium slds-m-left_x-small slds-m-right_x-small slds-m-bottom_large">
                 <template if:true={groupedPolicies}>
                     <lightning-accordion allow-multiple-sections-open>
                         <template for:each={groupedPolicies} for:item="group">
@@ -31,15 +31,20 @@
                                     <template for:each={group.policies} for:item="policy">
                                         <div key={policy.id} class="slds-box slds-theme_default slds-m-bottom_xx-small">
                                             <div class="slds-grid slds-grid_align-spread slds-m-bottom_x-small">
-                                                <a href={policy.link} target="_blank" class="slds-text-link_bold">{policy.name} - Exp: {policy.expirationDate}</a>
+                                                <lightning-formatted-url
+                                                    value={policy.link}
+                                                    label={policy.name}
+                                                    target="_blank"
+                                                    class="slds-text-heading_small slds-text-title_bold slds-text-link_bold">
+                                                </lightning-formatted-url>
                                                 <lightning-button-menu alternative-text="Show Actions" menu-alignment="right" icon-size="x-small">
                                                     <lightning-menu-item label="View" value="view"></lightning-menu-item>
                                                     <!-- Add more actions as needed -->
                                                 </lightning-button-menu>
                                             </div>
-                                            <div>Policy / Coverage Type: {policy.policyType}</div>
-                                            <div>Status: {policy.status}</div>
-                                            <div>Effective Date: {policy.effectiveDate}</div>
+                                            <div>Policy / Coverage Type: <strong>{policy.policyType}</strong></div>
+                                            <div>Status: <strong>{policy.status}</strong></div>
+                                            <div>Effective Date: <strong>{policy.effectiveDate}</strong></div>
                                         </div>
                                     </template>
                                 </div>
