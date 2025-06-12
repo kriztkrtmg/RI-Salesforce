@@ -8,8 +8,9 @@ export default class Ri_PolicyPipelineDocumentRequest extends LightningElement {
     @track documentRequestOptions = [];
     otherDocumentModal = false;
     @track documentTypes = [];
-    @track otherDocuments = '';
+    @track otherDocumentTags = [];
     @track newDocumentInput = '';
+
 
     handleOpenOtherDocumentModal() {
         this.otherDocumentModal = true;
@@ -39,53 +40,41 @@ export default class Ri_PolicyPipelineDocumentRequest extends LightningElement {
     }
 
     handleAddOtherDocument() {
+        if (!this.newDocumentInput?.trim()) return;
+        
         const newDocs = this.newDocumentInput
             .split(',')
             .map(doc => doc.trim())
-            .filter(doc => doc && doc.length > 0);
-     
-        const existingDocs = this.otherDocumentTags;
-        const allDocs = [...existingDocs, ...newDocs];
-        const uniqueDocs = [...new Set(allDocs)];
+            .filter(doc => doc && !this.otherDocumentTags.includes(doc)); // O(n) but minimal memory
         
-        this.otherDocuments = uniqueDocs.join(', ');
+        if (newDocs.length > 0) {
+            this.otherDocumentTags.push(...newDocs); // Modify existing array
+        }
+        
         this.newDocumentInput = '';
         this.handleCloseOtherDocumentModal();
-     }
+    }
 
     handleRemoveDocument(event) {
         const documentToRemove = event.target.dataset.document;
-        const currentDocs = this.otherDocuments.split(',').map(doc => doc.trim()).filter(doc => doc);
-        const updatedDocs = currentDocs.filter(doc => doc !== documentToRemove);
-        this.otherDocuments = updatedDocs.join(', ');
-    }
-
-    get invalidDocument() {
-        return this.newDocumentInput.length < 1;
+        this.otherDocumentTags = this.otherDocumentTags.filter(doc => doc !== documentToRemove);
     }
 
     get otherDocumentExists() {
-        return this.otherDocuments && this.otherDocuments.length > 0;
-    }
-
-    get otherDocumentTags() {
-        if (!this.otherDocuments) return [];
-        return this.otherDocuments.split(',').map(doc => doc.trim()).filter(doc => doc);
+        return this.otherDocumentTags && this.otherDocumentTags.length > 0;
     }
 
     get isDocumentRequestButtonDisabled() {
-        return !this.documentTypes.length && !this.otherDocuments;
+        return this.documentTypes.length === 0 && this.otherDocumentTags.length === 0;
     }
 
     async handleSaveDocumentRequest() {
-        if (!this.otherDocuments && this.documentTypes.length === 0) {
-			this.errorMessage = "Document Type is required.";
-			return;
-		}
+        if (this.documentTypes.length === 0 && this.otherDocumentTags.length === 0) return;
+        
 		try{
             this.dispatchEvent(new CustomEvent('savedocumentrequest', { detail: {
                 documentTypes: this.documentTypes.join(";"),
-                otherDocuments: this.otherDocuments,
+                otherDocuments: this.otherDocumentTags.join(','),
                 recordId: this.rowId
             },
             bubbles: true,
@@ -100,7 +89,7 @@ export default class Ri_PolicyPipelineDocumentRequest extends LightningElement {
 	}
     clearForm() {
 		this.documentTypes = [];
-		this.otherDocuments = '';
+		this.otherDocumentTags = [];
 		this.newDocumentInput = '';
 	}
 }
