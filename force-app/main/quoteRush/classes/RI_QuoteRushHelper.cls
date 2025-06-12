@@ -128,6 +128,9 @@ public with sharing class RI_QuoteRushHelper {
      * @return Date The calculated expiration date
      */
     public static Date calculateExpirationDate(Date effectiveDate, Integer months) {
+        if (effectiveDate == null) {
+            return null;
+        }
         Date tempDate = effectiveDate.addMonths(months);
         Date expirationDate;
         if (tempDate.day() != effectiveDate.day()) {

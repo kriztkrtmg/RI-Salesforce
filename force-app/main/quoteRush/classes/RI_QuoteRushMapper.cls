@@ -158,7 +158,7 @@ public class RI_QuoteRushMapper {
         property.dwellingUsage = RI_QuoteRushPropertyValueMapper.getPropertyValue(data.UsageType, 'dwellingUsage');
         property.electricalUpdate = RI_QuoteRushPropertyValueMapper.hasPropertyUpdate(data.UpdateElectricalYear);
         property.electricalUpdateType = RI_QuoteRushPropertyValueMapper.getPropertyValue(
-            data.UpdateRoofType,
+            data.ElectricalType,
             'electricalUpdateType'
         );
         property.electricalUpdateYear = '-1'.equals(data.UpdateElectricalYear) ? null : data.UpdateElectricalYear;
@@ -183,7 +183,7 @@ public class RI_QuoteRushMapper {
         property.heatingUpdateYear = '-1'.equals(data.UpdateHeatingYear) ? null : data.UpdateHeatingYear;
         property.plumbingUpdate = RI_QuoteRushPropertyValueMapper.hasPropertyUpdate(data.UpdatePlumbingYear);
         property.plumbingUpdateType = RI_QuoteRushPropertyValueMapper.getPropertyValue(
-            data.UpdateRoofType,
+            data.PlumbingType,
             'plumbingUpdateType'
         );
         property.plumbingUpdateYear = '-1'.equals(data.UpdatePlumbingYear) ? null : data.UpdatePlumbingYear;
@@ -218,7 +218,7 @@ public class RI_QuoteRushMapper {
         property.underConstruction = data.UnderConstruction;
         property.withinCityLimits = data.WithinCityLimits;
         property.woodBurningStove = data.WoodBurningStove;
-        property.yearBuilt = data.YearBuilt;
+        property.yearBuilt = '-1'.equals(data.YearBuilt) ? null : data.YearBuilt;
         return property;
     }
 }

@@ -10,7 +10,7 @@ public class RI_QuoteRushPLCoverageValueMapper {
      * @return Decimal value if conversion successful, 0 if null/empty/invalid
      */
     public static Decimal getDecimalValue(String value) {
-        if (value != null && value != '') {
+        if (String.isNotBlank(value) && value != '-1') {
             try {
                 return Decimal.valueOf(value);
             } catch (Exception e) {
