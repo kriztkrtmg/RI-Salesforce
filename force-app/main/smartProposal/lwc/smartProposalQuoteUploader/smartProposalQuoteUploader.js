@@ -100,7 +100,7 @@ export default class SmartProposalQuoteUploader extends LightningElement {
         setTimeout(() => {
             const policySelector = this.template.querySelector('c-smart-proposal-policy-selector');
             if (policySelector) {
-                console.log("Calling refreshOnBack with accountId:", this.accountId);
+                //console.log("Calling refreshOnBack with accountId:", this.accountId);
                 policySelector.refreshOnBack(this.accountId); // triggers fetchPolicies
             }else {
                 console.warn("policySelector component not found");

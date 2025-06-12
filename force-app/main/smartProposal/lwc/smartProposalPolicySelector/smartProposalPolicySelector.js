@@ -12,9 +12,9 @@ export default class SmartProposalPolicySelector extends LightningElement {
     @api        //property to retain policies when coming back to the policy selector screen
     refreshOnBack(accountId) {
     this.accountId = accountId;
-    console.log("this is the account id"+this.accountId);
+    //console.log("this is the account id"+this.accountId);
     this.fetchPolicies();
-    console.log("the fetch method is called upon using the back button");
+    //console.log("the fetch method is called upon using the back button");
     //console.log("this is the policies returned on coming back via apex :"+ this.allPolicies.Id);
     }
 
