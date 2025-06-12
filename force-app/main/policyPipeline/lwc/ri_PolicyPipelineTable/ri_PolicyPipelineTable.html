@@ -2,7 +2,7 @@
   @description       : 
   @author            : Sankalpa KC
   @group             : 
-  @last modified on  : 06-11-2025
+  @last modified on  : 06-12-2025
   @last modified by  : Sankalpa KC
 -->
 <template>
@@ -33,6 +33,14 @@
                 onsavedocumentrequest={handleDocumentRequest}
                 >
             </c-ri-_-policy-pipeline-document-request>
+        </c-sliding-modal>
+        <!-- Explore Markets Modal -->
+        <c-sliding-modal is-open={modals.exploreMarkets} onclosemodal={handleCloseExploreMarketsModal} size="large">
+            <c-ri-_-policy-pipeline-market-access 
+                row-id={rowId}
+                rater-available={raterAvailable}
+            >
+            </c-ri-_-policy-pipeline-market-access>
         </c-sliding-modal>
     </div>
 </template>
