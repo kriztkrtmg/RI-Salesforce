@@ -36,11 +36,11 @@ const COLUMNS = [
         label: "Next Actions",
         type: "customAction",
         wrapText: true,
-        initialWidth: 200,
+        initialWidth: 280,
         hideDefaultActions: true,
         typeAttributes: {
             rowId: { fieldName: 'Id' },
-            actionButtons: [{ label: 'Request Document', eventName: 'documentrequest' }]
+            actionButtons: [{ label: 'Request Document', eventName: 'documentrequest' }, {label:'Explore Markets', eventName: 'exploremarkets'}]
         }
     }
 ];
@@ -103,6 +103,14 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
         this.modals.documentRequest = true;
     }
 
+    handleOpenExploreMarketsModal() {
+        this.modals.exploreMarkets = true;
+    }
+
+    handleCloseExploreMarketsModal() {
+        this.modals.exploreMarkets = false;
+    }
+
     handleActionEvent(event) {
         event.stopPropagation();
         if (event.detail.eventName === 'documentrequest') {
@@ -111,6 +119,14 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
             this.department = selectedRow.VRNA__Department__c;
             this.policyType = selectedRow.VRNA__Policy_Type__c;
             this.handleOpenDocumentRequestModal();
+        }
+
+        if (event.detail.eventName === 'exploremarkets') {
+            this.rowId = event.detail.rowId;
+            const selectedRow = this.policies.find(policy => policy.Id === event.detail.rowId);
+            this.department = selectedRow.VRNA__Department__c;
+            this.policyType = selectedRow.VRNA__Policy_Type__c;
+            this.handleOpenExploreMarketsModal();
         }
     }
 
