@@ -24,8 +24,19 @@
                     <!-- Uploaded Files List -->
                     <template if:true={policy.uploadedFiles}>
                         <template for:each={policy.uploadedFiles} for:item="file">
-                            <div key={file.name} class="slds-box slds-box_xx-small slds-theme_shade slds-m-vertical_x-small">
-                                {file.name}
+                            <div key={file.name} class="slds-box slds-box_xx-small slds-theme_shade slds-m-vertical_x-small slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
+                                <span>{file.name}</span>
+                                    <lightning-button-icon 
+                                        icon-name="utility:close"
+                                        alternative-text="Remove"
+                                        title="Remove"
+                                        variant="bare"
+                                        size="medium"
+                                        data-policy-id={policy.Id}
+                                        data-file-index={index}
+                                        onclick={handleRemoveFile}
+                                        class="slds-m-left_small">
+                                    </lightning-button-icon>
                             </div>
                         </template>
                     </template>

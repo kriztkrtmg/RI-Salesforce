@@ -41,7 +41,7 @@ export default class SmartProposalQuoteUploader extends LightningElement {
                         renderer: 'svg',
                         loop: true,
                         autoplay: true,
-                        path: ''
+                        path: 'animationData'
                     });
                 }
             }).catch(error => {
@@ -91,6 +91,22 @@ export default class SmartProposalQuoteUploader extends LightningElement {
             reader.readAsDataURL(file);
         });
     }
+
+    //method to remove uploaded attachments
+    handleRemoveFile(event) {
+        const policyId = event.currentTarget.dataset.policyId;
+        const fileIndex = parseInt(event.currentTarget.dataset.fileIndex, 10);
+    
+        if (this.uploadedFiles[policyId]) {
+            this.uploadedFiles[policyId].splice(fileIndex, 1);
+    
+            // To trigger reactivity and re-render the template
+            this.uploadedFiles = { ...this.uploadedFiles };
+        }
+    }
+    
+
+    
 
     handlePrev() {
         
