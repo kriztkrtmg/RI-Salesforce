@@ -45,10 +45,10 @@ export default class Ri_PolicyPipelineDocumentRequest extends LightningElement {
         const newDocs = this.newDocumentInput
             .split(',')
             .map(doc => doc.trim())
-            .filter(doc => doc && !this.otherDocumentTags.includes(doc)); // O(n) but minimal memory
+            .filter(doc => doc && !this.otherDocumentTags.includes(doc));
         
         if (newDocs.length > 0) {
-            this.otherDocumentTags.push(...newDocs); // Modify existing array
+            this.otherDocumentTags.push(...newDocs);
         }
         
         this.newDocumentInput = '';
