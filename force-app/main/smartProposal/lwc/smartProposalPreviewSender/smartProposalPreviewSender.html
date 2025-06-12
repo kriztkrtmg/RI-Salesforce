@@ -1,6 +1,11 @@
 <template>
     <template if:true = {showPreviewSenderScreen}>
     <lightning-card title="Proposal Actions">
+            <div class="slds-card__header slds-text-heading_medium slds-p-around_medium">
+                 <h1 class="slds-text-heading_large slds-text-align_center">
+                     🎉 Congratulations, Your proposal is created!
+                    </h1>
+            </div>
         <div class="slds-p-around_medium">
             <template if:true={selectedPolicies}>
                 <template for:each={selectedPolicies} for:item="policy">
@@ -34,7 +39,7 @@
                         </template> -->
 
                         <div class="slds-grid slds-grid_align-spread slds-m-top_large">
-                            <lightning-button label="Back" onclick={handlePrev}></lightning-button>
+                            
                             <lightning-button label="Home" variant="brand" onclick={handleHome}></lightning-button>
                         </div>
                     </div>
