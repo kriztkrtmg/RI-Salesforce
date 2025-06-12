@@ -13,13 +13,9 @@ public class RI_SFObjectDtoFieldMapper {
     public static Map<String, Object> processor(RI_SFObjectDTO.DataContainer data) {
         Map<String, Object> salesforceRecords = new Map<String, Object>();
 
-        if (data.policyList != null && !data.policyList.isEmpty()) {
-            List<VRNA__Policy__c> policyRecords = new List<VRNA__Policy__c>();
-            for (RI_SFObjectDTO.PolicyDTO policy : data.policyList) {
-                VRNA__Policy__c policyRecord = RI_SFObjectDtoPolicyFieldMapper.doMap(policy);
-                policyRecords.add(policyRecord);
-            }
-            salesforceRecords.put('VRNA__Policy__c', policyRecords);
+        if (data.policy != null) {
+            VRNA__Policy__c policyRecord = RI_SFObjectDtoPolicyFieldMapper.doMap(data.policy);
+            salesforceRecords.put('VRNA__Policy__c', policyRecord);
         }
 
         if (data.account != null) {

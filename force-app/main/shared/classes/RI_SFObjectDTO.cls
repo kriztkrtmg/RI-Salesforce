@@ -1,13 +1,14 @@
 /**
  * @description Data Transfer Object (DTO) classes for Salesforce objects
  */
+@SuppressWarnings('PMD.ExcessivePublicCount, PMD.TooManyFields')
 public class RI_SFObjectDTO {
     /**
      * @description Container class that holds object data
      */
     public class DataContainer {
         public AccountDTO account;
-        public List<PolicyDTO> policyList;
+        public PolicyDTO policy;
         public PLCoverageDTO plCoverage;
         public PropertyDTO property;
     }
@@ -54,5 +55,47 @@ public class RI_SFObjectDTO {
         public String propertyPostalCode;
         public String propertyCity;
         public String propertyCounty;
+        public Boolean basement;
+        public Boolean burglarAlarm;
+        public String buildingQualityCode;
+        public Boolean businessOnPremises;
+        public String constructionStyle;
+        public String dwellingUsage;
+        public Boolean electricalUpdate;
+        public String electricalUpdateType;
+        public String electricalUpdateYear;
+        public String exteriorWallMaterial;
+        public Boolean fireExtinguisher;
+        public String floodZone;
+        public String foundationType;
+        public Integer fullBathCount;
+        public String gatedCommunityCode;
+        public Integer halfBathCount;
+        public Boolean heatingUpdate;
+        public String heatingUpdateType;
+        public String heatingUpdateYear;
+        public Boolean plumbingUpdate;
+        public String plumbingUpdateType;
+        public String plumbingUpdateYear;
+        public String primaryHeatSource;
+        public Date purchaseDate;
+        public Decimal purchasePrice;
+        public String roofMaterial;
+        public String roofShape;
+        public Boolean roofUpdate;
+        public String roofUpdateType;
+        public String roofUpdateYear;
+        public Boolean sprinklerProtectionDevice;
+        public Integer squareFeet;
+        public String stories;
+        public Boolean swimmingPool;
+        public Boolean swimmingPoolDivingBoard;
+        public Boolean swimmingPoolFence;
+        public String swimmingPoolType;
+        public Boolean trampolineOnPremises;
+        public Boolean underConstruction;
+        public Boolean withinCityLimits;
+        public Boolean woodBurningStove;
+        public String yearBuilt;
     }
 }

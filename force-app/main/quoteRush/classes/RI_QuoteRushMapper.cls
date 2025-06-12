@@ -39,7 +39,7 @@ public class RI_QuoteRushMapper {
         RI_QuoteRushDTO.LeadInfoDTO leadInfo
     ) {
         if (leadInfo.Client != null) {
-            container.account = mapClientToAccount(leadInfo);
+            container.account = mapClientToAccount(leadInfo.Client);
         }
     }
 
@@ -50,7 +50,7 @@ public class RI_QuoteRushMapper {
      */
     private static void processHOInfo(RI_SFObjectDTO.DataContainer container, RI_QuoteRushDTO.LeadInfoDTO leadInfo) {
         if (leadInfo.HO != null) {
-            container.policyList = mapHOToPolicy(leadInfo.HO);
+            container.policy = mapHOToPolicy(leadInfo.HO);
             container.plCoverage = mapHOToPlCoverage(leadInfo.HO);
             container.property = mapHOToProperty(leadInfo.HO);
         }
@@ -66,7 +66,7 @@ public class RI_QuoteRushMapper {
         RI_QuoteRushDTO.LeadInfoDTO leadInfo
     ) {
         if (leadInfo.AutoPolicy != null) {
-            container.policyList = mapAutoPolicyToPolicy(leadInfo.AutoPolicy);
+            container.policy = mapAutoPolicyToPolicy(leadInfo.AutoPolicy);
         }
     }
 
@@ -75,11 +75,11 @@ public class RI_QuoteRushMapper {
      * @param data The lead information data containing client details
      * @return RI_SFObjectDTO.AccountDTO Mapped account data transfer object
      */
-    private static RI_SFObjectDTO.AccountDTO mapClientToAccount(RI_QuoteRushDTO.LeadInfoDTO data) {
+    private static RI_SFObjectDTO.AccountDTO mapClientToAccount(RI_QuoteRushDTO.ClientDTO data) {
         RI_SFObjectDTO.AccountDTO account = new RI_SFObjectDTO.AccountDTO();
-        account.dateOfBirth = RI_Utils.convertToSalesforceDate(data.Client.DateOfBirth);
-        account.gender = RI_QuoteRushAccountValueMapper.transformGender(data.Client.Gender);
-        account.cellPhone = RI_QuoteRushAccountValueMapper.normalizePhoneNumber(data.Client.PhoneCell);
+        account.cellPhone = RI_QuoteRushAccountValueMapper.normalizePhoneNumber(data.PhoneCell);
+        account.dateOfBirth = RI_Utils.convertToSalesforceDate(data.DateOfBirth);
+        account.gender = data.Gender; // Direct assign - we have exact mapping from QuoteRush to Salesforce picklist.
         return account;
     }
 
@@ -88,13 +88,11 @@ public class RI_QuoteRushMapper {
      * @param data The lead information data containing HO details
      * @return List<RI_SFObjectDTO.PolicyDTO> List containing the mapped policy data transfer object
      */
-    private static List<RI_SFObjectDTO.PolicyDTO> mapHOToPolicy(RI_QuoteRushDTO.HomeownersDTO data) {
-        List<RI_SFObjectDTO.PolicyDTO> policyList = new List<RI_SFObjectDTO.PolicyDTO>();
+    private static RI_SFObjectDTO.PolicyDTO mapHOToPolicy(RI_QuoteRushDTO.HomeownersDTO data) {
         RI_SFObjectDTO.PolicyDTO policy = new RI_SFObjectDTO.PolicyDTO();
         policy.effectiveDate = RI_Utils.convertToSalesforceDate(data.PolicyEffectiveDate);
         policy.expirationDate = RI_QuoteRushHelper.calculateExpirationDate(policy.effectiveDate, 12);
-        policyList.add(policy);
-        return policyList;
+        return policy;
     }
 
     /**
@@ -102,13 +100,11 @@ public class RI_QuoteRushMapper {
      * @param data The lead information data containing AutoPolicy details
      * @return List<RI_SFObjectDTO.PolicyDTO> List containing the mapped policy data transfer object
      */
-    private static List<RI_SFObjectDTO.PolicyDTO> mapAutoPolicyToPolicy(RI_QuoteRushDTO.AutoPolicyDTO data) {
-        List<RI_SFObjectDTO.PolicyDTO> policyList = new List<RI_SFObjectDTO.PolicyDTO>();
+    private static RI_SFObjectDTO.PolicyDTO mapAutoPolicyToPolicy(RI_QuoteRushDTO.AutoPolicyDTO data) {
         RI_SFObjectDTO.PolicyDTO policy = new RI_SFObjectDTO.PolicyDTO();
         policy.effectiveDate = RI_Utils.convertToSalesforceDate(data.EffectiveDate);
         policy.expirationDate = RI_QuoteRushHelper.calculateExpirationDate(policy.effectiveDate, 6);
-        policyList.add(policy);
-        return policyList;
+        return policy;
     }
 
     /**
@@ -148,6 +144,81 @@ public class RI_QuoteRushMapper {
         property.propertyStateCode = data.State;
         property.propertyPostalCode = data.Zip;
         property.propertyCounty = data.County;
+        property.basement = RI_QuoteRushPropertyValueMapper.hasBasement(data.FoundationType);
+        property.burglarAlarm = RI_QuoteRushPropertyValueMapper.checkPropertyInfo(data.BurglarAlarm, 'burglarAlarm');
+        property.buildingQualityCode = data.BuildingCode; // Direct assign - we have all the mapping from QuoteRush to Salesforce picklist.
+        property.businessOnPremises = RI_QuoteRushPropertyValueMapper.checkPropertyInfo(
+            data.BusinessOnPremises,
+            'businessOnPremises'
+        );
+        property.constructionStyle = RI_QuoteRushPropertyValueMapper.getPropertyValue(
+            data.StructureType,
+            'constructionStyle'
+        );
+        property.dwellingUsage = RI_QuoteRushPropertyValueMapper.getPropertyValue(data.UsageType, 'dwellingUsage');
+        property.electricalUpdate = RI_QuoteRushPropertyValueMapper.hasPropertyUpdate(data.UpdateElectricalYear);
+        property.electricalUpdateType = RI_QuoteRushPropertyValueMapper.getPropertyValue(
+            data.UpdateRoofType,
+            'electricalUpdateType'
+        );
+        property.electricalUpdateYear = '-1'.equals(data.UpdateElectricalYear) ? null : data.UpdateElectricalYear;
+        property.exteriorWallMaterial = RI_QuoteRushPropertyValueMapper.getExteriorWallMaterial(data);
+        property.fireExtinguisher = data.underwriting.fireExtinguisher;
+        property.floodZone = data.FloodZone; // Direct assign - we have all the mapping from QuoteRush to Salesforce picklist.
+        property.foundationType = RI_QuoteRushPropertyValueMapper.getPropertyValue(
+            data.FoundationType,
+            'foundationType'
+        );
+        property.fullBathCount = RI_QuoteRushPropertyValueMapper.getIntegerValue(data.FullBathCount);
+        property.gatedCommunityCode = RI_QuoteRushPropertyValueMapper.getPropertyValue(
+            data.GatedCommunity,
+            'gatedCommunityCode'
+        );
+        property.halfBathCount = RI_QuoteRushPropertyValueMapper.getIntegerValue(data.HalfBathCount);
+        property.heatingUpdate = RI_QuoteRushPropertyValueMapper.hasPropertyUpdate(data.UpdateHeatingYear);
+        property.heatingUpdateType = RI_QuoteRushPropertyValueMapper.getPropertyValue(
+            data.PrimaryHeatSource,
+            'heatingUpdateType'
+        );
+        property.heatingUpdateYear = '-1'.equals(data.UpdateHeatingYear) ? null : data.UpdateHeatingYear;
+        property.plumbingUpdate = RI_QuoteRushPropertyValueMapper.hasPropertyUpdate(data.UpdatePlumbingYear);
+        property.plumbingUpdateType = RI_QuoteRushPropertyValueMapper.getPropertyValue(
+            data.UpdateRoofType,
+            'plumbingUpdateType'
+        );
+        property.plumbingUpdateYear = '-1'.equals(data.UpdatePlumbingYear) ? null : data.UpdatePlumbingYear;
+        property.primaryHeatSource = RI_QuoteRushPropertyValueMapper.getPropertyValue(
+            data.PrimaryHeatSource,
+            'primaryHeatSource'
+        );
+        property.purchaseDate = RI_Utils.convertToSalesforceDate(data.PurchaseDate);
+        property.purchasePrice = RI_QuoteRushPropertyValueMapper.getDecimalValue(data.PurchasePrice);
+        property.roofMaterial = RI_QuoteRushPropertyValueMapper.getPropertyValue(data.RoofMaterial, 'roofMaterial');
+        property.roofShape = RI_QuoteRushPropertyValueMapper.getPropertyValue(data.RoofShape, 'roofShape');
+        property.roofUpdate = RI_QuoteRushPropertyValueMapper.hasPropertyUpdate(data.UpdateRoofYear);
+        property.roofUpdateType = RI_QuoteRushPropertyValueMapper.getPropertyValue(
+            data.UpdateRoofType,
+            'roofUpdateType'
+        );
+        property.roofUpdateYear = '-1'.equals(data.UpdateRoofYear) ? null : data.UpdateRoofYear;
+        property.sprinklerProtectionDevice = RI_QuoteRushPropertyValueMapper.checkPropertyInfo(
+            data.Sprinklers,
+            'sprinklerProtectionDevice'
+        );
+        property.squareFeet = RI_QuoteRushPropertyValueMapper.getIntegerValue(data.SquareFeet);
+        property.stories = RI_QuoteRushPropertyValueMapper.getStories(data.Stories);
+        property.swimmingPool = RI_QuoteRushPropertyValueMapper.hasSwimmingPool(data.Pool);
+        property.swimmingPoolDivingBoard = data.PoolDivingboardSlide;
+        property.swimmingPoolFence = data.PoolFence;
+        property.swimmingPoolType = RI_QuoteRushPropertyValueMapper.getSwimmingPool(
+            data.Pool,
+            data.PoolDivingboardSlide
+        );
+        property.trampolineOnPremises = data.underwriting.Trampoline;
+        property.underConstruction = data.UnderConstruction;
+        property.withinCityLimits = data.WithinCityLimits;
+        property.woodBurningStove = data.WoodBurningStove;
+        property.yearBuilt = data.YearBuilt;
         return property;
     }
 }

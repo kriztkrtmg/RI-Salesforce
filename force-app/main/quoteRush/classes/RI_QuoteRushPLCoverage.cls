@@ -107,11 +107,6 @@ public with sharing class RI_QuoteRushPLCoverage {
             if (!fieldDescribe.isAccessible()) {
                 throw new SecurityException('Insufficient read permissions for field: ' + fieldName);
             }
-
-            // Check write permissions for non-system fields
-            if (!fieldName.equalsIgnoreCase('Id') && !fieldDescribe.isUpdateable()) {
-                throw new SecurityException('Insufficient write permissions for field: ' + fieldName);
-            }
         }
     }
 

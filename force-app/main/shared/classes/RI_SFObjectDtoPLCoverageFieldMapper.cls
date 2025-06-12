@@ -29,20 +29,57 @@ public class RI_SFObjectDtoPLCoverageFieldMapper {
      * @return Account A populated Account record ready for DML operations
      */
     public static VRNA__PL_Coverage_Options__c doMap(RI_SFObjectDTO.PLCoverageDTO data) {
-        Map<String, Object> fieldMap = (Map<String, Object>) JSON.deserializeUntyped(JSON.serialize(data));
         VRNA__PL_Coverage_Options__c record = new VRNA__PL_Coverage_Options__c();
 
         // Loop through all keys in FIELD_MAP
         for (String fieldKey : FIELD_MAP.keySet()) {
-            Object fieldValue = fieldMap.get(fieldKey);
+            String salesforceFieldName = FIELD_MAP.get(fieldKey);
+            Object fieldValue = getFieldValue(data, fieldKey);
 
             // Check if field value exists and is not null/empty
             if (fieldValue != null && String.valueOf(fieldValue) != '') {
-                String salesforceFieldName = FIELD_MAP.get(fieldKey);
                 record.put(salesforceFieldName, fieldValue);
             }
         }
 
         return record;
+    }
+
+    private static Object getFieldValue(RI_SFObjectDTO.PLCoverageDTO data, String fieldKey) {
+        switch on fieldKey {
+            when 'autoCoverage' {
+                return data.autoCoverage;
+            }
+            when 'homeownersCoverage' {
+                return data.homeownersCoverage;
+            }
+            when 'dwellingLimit' {
+                return data.dwellingLimit;
+            }
+            when 'otherStructureLimit' {
+                return data.otherStructureLimit;
+            }
+            when 'personalPropertyLimit' {
+                return data.personalPropertyLimit;
+            }
+            when 'lossOfUseLimit' {
+                return data.lossOfUseLimit;
+            }
+            when 'personalLiability' {
+                return data.personalLiability;
+            }
+            when 'medicalPayment' {
+                return data.medicalPayment;
+            }
+            when 'windHailDeductible' {
+                return data.windHailDeductible;
+            }
+            when 'annualHurricaneDeductible' {
+                return data.annualHurricaneDeductible;
+            }
+            when else {
+                return null;
+            }
+        }
     }
 }

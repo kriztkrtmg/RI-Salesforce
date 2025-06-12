@@ -5,32 +5,6 @@
  */
 public class RI_QuoteRushAccountValueMapper {
     /**
-     * @description Static map containing valid gender value mappings
-     */
-    private static final Map<String, String> GENDER_VALUE_MAP = new Map<String, String>{
-        'Male' => 'Male',
-        'Female' => 'Female'
-    };
-
-    /**
-     * @description Transforms and validates gender values using predefined mappings.
-     * This method ensures that only valid gender values are processed and returned.
-     *
-     * @param gender The input gender value to be transformed
-     * @return String The mapped gender value if valid, null if input is blank or invalid
-     *
-     * @example
-     * String result = RI_QuoteRushAccountValueMapper.transformGender('Male'); // Returns 'Male'
-     * String nullResult = RI_QuoteRushAccountValueMapper.transformGender(''); // Returns null
-     */
-    public static String transformGender(String gender) {
-        if (String.isBlank(gender)) {
-            return null;
-        }
-        return GENDER_VALUE_MAP.get(gender);
-    }
-
-    /**
      * @description Normalizes phone numbers by removing non-numeric characters and standardizing format.
      * This method strips all non-numeric characters and truncates to the last 10 digits
      * to ensure consistent phone number formatting across the system.

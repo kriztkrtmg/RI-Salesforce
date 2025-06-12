@@ -41,7 +41,7 @@ public with sharing class RI_QuoteRushController {
             RI_SFObjectDTO.DataContainer processedData = RI_QuoteRushMapper.processor(leadInfo, params);
             Map<String, Object> salesforceRecords = RI_SFObjectDtoFieldMapper.processor(processedData);
 
-            List<VRNA__Policy__c> policiesToUpdate = new List<VRNA__Policy__c>();
+            VRNA__Policy__c policyRecord = null;
             Property__c propertyRecord = null;
             Account accountRecord = null;
             VRNA__PL_Coverage_Options__c plCoverageRecord = null;
@@ -57,12 +57,8 @@ public with sharing class RI_QuoteRushController {
 
                 switch on objectType {
                     when 'VRNA__Policy__c' {
-                        List<VRNA__Policy__c> policyRecords = (List<VRNA__Policy__c>) recordData;
-                        if (!policyRecords.isEmpty()) {
-                            VRNA__Policy__c policyRecord = policyRecords[0];
-                            policyRecord.Id = params.policyId;
-                            policiesToUpdate.add(policyRecord);
-                        }
+                        policyRecord = (VRNA__Policy__c) recordData;
+                        policyRecord.Id = params.policyId;
                     }
                     when 'Account' {
                         accountRecord = (Account) recordData;
@@ -79,7 +75,7 @@ public with sharing class RI_QuoteRushController {
                 }
             }
 
-            updatePolicyRecords(policiesToUpdate);
+            updatePolicyRecord(policyRecord);
             updateAccountRecord(accountRecord);
             RI_QuoteRushPLCoverage.createOrUpdate(plCoverageRecord, params.policyId);
             RI_QuoteRushPropertyAsset.createOrUpdate(propertyRecord, params);
@@ -93,17 +89,17 @@ public with sharing class RI_QuoteRushController {
     }
 
     /**
-     * @description Updates policy records with security validation
-     * @param policiesToUpdate List of policy records to update
+     * @description Updates policy record with security validation
+     * @param policyRecord policy record to update
      */
-    private static void updatePolicyRecords(List<VRNA__Policy__c> policiesToUpdate) {
-        if (!policiesToUpdate.isEmpty()) {
+    private static void updatePolicyRecord(VRNA__Policy__c policyRecord) {
+        if (policyRecord != null) {
             if (
                 !Schema.sObjectType.VRNA__Policy__c.isAccessible() && !Schema.sObjectType.VRNA__Policy__c.isUpdateable()
             ) {
                 throw new SecurityException('Insufficient permissions to access Policy records');
             }
-            update policiesToUpdate;
+            update policyRecord;
         }
     }
 

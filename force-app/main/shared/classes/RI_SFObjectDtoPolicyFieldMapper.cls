@@ -25,11 +25,11 @@ public class RI_SFObjectDtoPolicyFieldMapper {
 
         // Loop through all keys in FIELD_MAP
         for (String fieldKey : FIELD_MAP.keySet()) {
+            String salesforceFieldName = FIELD_MAP.get(fieldKey);
             Object fieldValue = getFieldValue(data, fieldKey);
 
             // Check if field value exists and is not null/empty
             if (fieldValue != null && String.valueOf(fieldValue) != '') {
-                String salesforceFieldName = FIELD_MAP.get(fieldKey);
                 record.put(salesforceFieldName, fieldValue);
             }
         }
