@@ -2,20 +2,33 @@
   @description       : Policy Basic Details
   @author            : Arijeet
   @group             : Policy Management
-  @last modified on  : 06-10-2025
+  @last modified on  : 06-12-2025
   @last modified by  : Arijeet
 -->
 <template>
     <div class="slds-box slds-theme_default slds-p-around_small">
         <div class="slds-m-bottom_x-small slds-align-middle slds-grid slds-grid_vertical-align-center">
             <lightning-icon icon-name="standard:entitlement_policy" size="small" class="slds-m-right_x-small"></lightning-icon>
-            <span class="slds-text-title_bold"><h1>{name}</h1></span>
+            <!-- <span class="slds-text-title_bold"><h1>{name}</h1></span> -->
+            <span class="slds-text-title">Policy # <strong>{policyNumber}</strong></span>
         </div>
         <hr class="slds-m-vertical_small">
         <div class="slds-grid slds-wrap">
             <div class="slds-col slds-size_1-of-2">
-                <div class="slds-text-title slds-m-bottom_xx-small">Policy Number</div>
-                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{policyNumber}</div>
+                <div class="slds-text-title slds-m-bottom_xx-small">Primary Producer</div>
+                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{primaryProducer}</div>
+                <div class="slds-text-title slds-m-bottom_xx-small">Account Manager</div>
+                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{accountManager}</div>
+                <div class="slds-text-title slds-m-bottom_xx-small">Customer Service Representative</div>
+                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{csr}</div>
+                <div class="slds-text-title slds-m-bottom_xx-small">Department - Branch</div>
+                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{department} - {branch}</div>
+                <div class="slds-text-title slds-m-bottom_xx-small">Risk State</div>
+                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{riskState}</div>
+            </div>
+            <div class="slds-col slds-size_1-of-2">
+                <!-- <div class="slds-text-title slds-m-bottom_xx-small">Policy Number</div>
+                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{policyNumber}</div> -->
                 <div class="slds-text-title slds-m-bottom_xx-small">Current Premium</div>
                 <div class="slds-text-title slds-m-bottom_x-small">
                     <lightning-formatted-number 
@@ -31,18 +44,6 @@
                 <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{recordType}</div>
                 <div class="slds-text-title slds-m-bottom_xx-small">Status</div>
                 <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{status}</div>
-            </div>
-            <div class="slds-col slds-size_1-of-2">
-                <div class="slds-text-title slds-m-bottom_xx-small">Primary Producer</div>
-                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{primaryProducer}</div>
-                <div class="slds-text-title slds-m-bottom_xx-small">Account Manager</div>
-                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{accountManager}</div>
-                <div class="slds-text-title slds-m-bottom_xx-small">Customer Service Representative</div>
-                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{csr}</div>
-                <div class="slds-text-title slds-m-bottom_xx-small">Department - Branch</div>
-                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{department} - {branch}</div>
-                <div class="slds-text-title slds-m-bottom_xx-small">Risk State</div>
-                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{riskState}</div>
             </div>
         </div>
         <hr class="slds-m-vertical_x-small">

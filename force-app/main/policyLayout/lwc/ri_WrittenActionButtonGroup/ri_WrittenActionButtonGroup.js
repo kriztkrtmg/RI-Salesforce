@@ -4,8 +4,8 @@ import { deleteRecord } from 'lightning/uiRecordApi';
 
 export default class RiWrittenActionButtonGroup extends NavigationMixin(LightningElement) {
     @api recordId;
-    @api showDocumentRequestPage;
     @track showDocumentRequestModal = false;
+    @track showDocumentRequestButton = true;
     
     // Example visibility logic
     get showEdit() { return true; }
