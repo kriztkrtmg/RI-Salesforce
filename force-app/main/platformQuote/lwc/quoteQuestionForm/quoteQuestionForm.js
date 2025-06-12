@@ -279,7 +279,11 @@ export default class QuoteQuestionForm extends LightningElement {
             let name = this.selectedDisplayName
                 ? this.selectedDisplayName
                 : nicknameInput.value;
-            this._makeCard(nicknameInput.value, name, '', false, true);
+            if (answeredFormQuestions[0]?.category === 'SAGE_DRIVER'){
+                this._makeCard(nicknameInput.value, name, name, '', false, true);
+            } else {
+                this._makeCard(nicknameInput.value, name, nicknameInput.value,'', false, true);
+            }
             this._showEntryAddedToast(name);
         } else {
             let label = this.selectedDisplayName;
@@ -295,7 +299,7 @@ export default class QuoteQuestionForm extends LightningElement {
                 )?.answer;
 
                 if (firstName && lastName) {
-                    label = `${firstName} ${lastName}`;
+                    label = `${lastName}, ${firstName}`;
                 }
             } else if (answeredFormQuestions[0]?.category === 'SAGE_VEHICLE') {
                 const make = answeredFormQuestions.find(
@@ -483,7 +487,7 @@ export default class QuoteQuestionForm extends LightningElement {
                     );
                     // debug here to check the values and inputs being placed in the cardItems, Also, look if the card items already exists
                     // Create card with error state based on validation
-                    this._makeCard(key, key, '', hasError);
+                    this._makeCard(key, key, key, '', hasError);
 
                     // Deep clone the entire value list
                     return [key, JSON.parse(JSON.stringify(value))];
@@ -509,6 +513,7 @@ export default class QuoteQuestionForm extends LightningElement {
                     for (let questionWrapper of data) {
                         let label = questionWrapper.displayName;
                         let vin = '';
+                        let cardKey = questionWrapper.nickname;
 
                         // build the label for the card to display
                         let questions = questionWrapper.questions;
@@ -521,8 +526,9 @@ export default class QuoteQuestionForm extends LightningElement {
                             )?.answer;
 
                             if (firstName && lastName) {
-                                label = `${firstName} ${lastName}`;
+                                label = `${lastName}, ${firstName} `;
                             }
+                            cardKey = label;
                         } else if (questions[0]?.category === 'SAGE_VEHICLE') {
                             const make = questions.find(
                                 (qn) => qn.label === 'Make'
@@ -547,6 +553,7 @@ export default class QuoteQuestionForm extends LightningElement {
                         this._makeCard(
                             questionWrapper.nickname,
                             label,
+                            cardKey,
                             vin,
                             false,
                             true
@@ -590,11 +597,11 @@ export default class QuoteQuestionForm extends LightningElement {
                     }
                     if (this.selectedAssetType?.assetType === 'Vehicle') {
                         let label = asset.Make__c + ' ' + asset.Model__c;
-                        this._makeCard(asset.Id, label, asset.VIN__c);
+                        this._makeCard(asset.Id, label, asset.Id, asset.VIN__c);
                     } else if (this.selectedAssetType?.assetType === 'Driver') {
                         let name =
-                            asset.First_Name__c + ' ' + asset.Last_Name__c;
-                        this._makeCard(asset.Id, name, '');
+                            asset.Last_Name__c + ', ' + asset.First_Name__c;
+                        this._makeCard(asset.Id, name, name, '');
                     }
                 });
             })
@@ -607,11 +614,12 @@ export default class QuoteQuestionForm extends LightningElement {
     _makeCard(
         assetId,
         label,
+        cardKey,
         additionalInfo,
         hasError = false,
-        selected = false
-    ) {
-        const exists = this.cardItems.some((card) => card.id === assetId);
+        selected = false,
+        ) {
+        const exists = this.cardItems.some((card) => card.cardKey === cardKey);
         if (exists) {
             return;
         }
@@ -623,6 +631,7 @@ export default class QuoteQuestionForm extends LightningElement {
             vin: additionalInfo,
             hasError: hasError,
             selected: selected,
+            cardKey: cardKey,
         };
 
         this.cardItems.push(card);
