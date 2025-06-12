@@ -132,7 +132,7 @@ public with sharing class RI_CallLogCommunication {
                 WHERE AccountId IN :callLogToAccountMap.values() AND Email != NULL
             ]) {
                 if (!callLogToContactMap.containsKey(contact.AccountId)) {
-                    callLogToContactMap.put(contact.AccountId, contact);
+                    callLogToContactMap.put(contact.AccountId, contact.Id);
                 }
             }
         }
@@ -168,7 +168,7 @@ public with sharing class RI_CallLogCommunication {
         Id accountId,
         Id contactId
     ) {
-        return new TwilioSF.TwilioSendSMS.SmsDetail(record.Customer_Number__c, record.SMS__Body__c, contactId);
+        return new TwilioSF.TwilioSendSMS.SmsDetail(record.Customer_Number__c, record.SMS_Body__c, contactId);
     }
 
     /**
@@ -180,7 +180,7 @@ public with sharing class RI_CallLogCommunication {
      */
     private static RI_SMSEventBody getEventBody(Call_Log__c record, Id accountId, Id contactId) {
         return new RI_SMSEventBody(
-            record.SMS__Body__c,
+            record.SMS_Body__c,
             record.Policy__c != null ? record.Policy__c : accountId,
             record.Email_Subject__c + ' - ' + record.Customer_Number__c
         );

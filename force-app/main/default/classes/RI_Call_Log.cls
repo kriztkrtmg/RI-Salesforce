@@ -68,7 +68,7 @@ public with sharing class RI_Call_Log {
                     callLog.Is_Communication_Triggered__c == false &&
                     callLog.Email_Subject__c != null &&
                     callLog.Email_Body__c != null &&
-                    callLog.SMS__Body__c != null &&
+                    callLog.SMS_Body__c != null &&
                     callLog.Customer_Number__c != null
                 ) {
                     callLogsToProcess.add(callLog);
