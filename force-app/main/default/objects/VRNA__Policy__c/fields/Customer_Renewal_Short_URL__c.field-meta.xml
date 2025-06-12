@@ -3,6 +3,7 @@
     <fullName>Customer_Renewal_Short_URL__c</fullName>
     <externalId>false</externalId>
     <inlineHelpText>Customer Renewal Short URL for use in sending SMS</inlineHelpText>
+    <description>Customer Renewal Short URL for use in sending SMS</description>
     <label>Customer Renewal Short URL</label>
     <required>false</required>
     <trackHistory>false</trackHistory>

@@ -7704,6 +7704,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>VRNA__Policy__c.Customer_Renewal_Short_URL__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Website_Lead_Assignment__c.Lead_Assignee__c</field>
         <readable>true</readable>
     </fieldPermissions>

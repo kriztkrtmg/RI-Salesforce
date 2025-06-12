@@ -7924,7 +7924,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
+        <editable>false</editable>
         <field>VRNA__Policy__c.Customer_Renewal_Short_URL__c</field>
         <readable>true</readable>
     </fieldPermissions>
