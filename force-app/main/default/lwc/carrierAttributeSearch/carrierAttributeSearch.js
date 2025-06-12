@@ -69,7 +69,8 @@ export default class CarrierAttributeSearch extends LightningElement {
                 class: { fieldName: 'raterColorClass' }
             }
         },
-        { label: 'Apointment Fees', fieldName: 'Fee', sortable: true }
+        { label: 'Apointment Fees', fieldName: 'Fee', sortable: true },
+        { label: 'Commission %', fieldName: 'CommissionPercent', sortable: true }
         // { label: 'Quoting Portal', fieldName: 'Quoting_Portal_URL__c' }
     ];
 
@@ -192,9 +193,9 @@ export default class CarrierAttributeSearch extends LightningElement {
         this.handleSearch();
     }
 
-    handleMultiSelectChange(event) {
-        const field = event.target.dataset.id;
-    }
+    // handleMultiSelectChange(event) {
+    //     const field = event.target.dataset.id;
+    // }
 
     prepareData(data) {
         return data.map(row => {
@@ -205,7 +206,8 @@ export default class CarrierAttributeSearch extends LightningElement {
                 RaterCheck: row.Rater_Available__c ? 'Yes' : 'No',
                 raterColorClass: row.Rater_Available__c ? 
                     'slds-text-color_success' : 'slds-text-color_error',
-                CarrierUrl: `/lightning/r/Account/${row.Carrier__c}/view`
+                CarrierUrl: `/lightning/r/Account/${row.Carrier__c}/view`,
+                CommissionPercent: row.Commission_Percent__c ? row.Commission_Percent__c : null
             };
         });
     }
@@ -256,27 +258,27 @@ export default class CarrierAttributeSearch extends LightningElement {
             });
     }
 
-    updatePagedData() {
-        const start = (this.currentPage - 1) * PAGE_SIZE;
-        const end = start + PAGE_SIZE;
-        this.pagedData = this.data.slice(start, end);
-        this.disablePrevious = this.currentPage === 1;
-        this.disableNext = this.currentPage === this.totalPages;
-    }
+    // updatePagedData() {
+    //     const start = (this.currentPage - 1) * PAGE_SIZE;
+    //     const end = start + PAGE_SIZE;
+    //     this.pagedData = this.data.slice(start, end);
+    //     this.disablePrevious = this.currentPage === 1;
+    //     this.disableNext = this.currentPage === this.totalPages;
+    // }
 
-    handlePrevious() {
-        if (this.currentPage > 1) {
-            this.currentPage -= 1;
-            this.updatePagedData();
-        }
-    }
+    // handlePrevious() {
+    //     if (this.currentPage > 1) {
+    //         this.currentPage -= 1;
+    //         this.updatePagedData();
+    //     }
+    // }
 
-    handleNext() {
-        if (this.currentPage < this.totalPages) {
-            this.currentPage += 1;
-            this.updatePagedData();
-        }
-    }
+    // handleNext() {
+    //     if (this.currentPage < this.totalPages) {
+    //         this.currentPage += 1;
+    //         this.updatePagedData();
+    //     }
+    // }
 
     showErrorToast(error) {
         const evt = new ShowToastEvent({

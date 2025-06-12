@@ -2,81 +2,80 @@
    @description       : Landing page for policy pipeline with quick filters and data table
    @author            : Sankalpa KC
    @group             : Policy Pipeline
-   @last modified on  : 06-04-2025
+   @last modified on  : 06-11-2025
    @last modified by  : Sankalpa KC
    -->
    <template>
     <template if:true={hasBetaPermission}>
-       <!-- 
-          </div>  -->
-          <div class="pipeline-container">
-
-          <div class="heading-container">  
-          <div class="opportunities-heading">
-                  <h1 class="heading-title">New Opportunities:</h1>
-                  <p class="heading-description">All prospective policies you're working on!</p>
-          </div>
+       <div class="pipeline-container">
+          <!-- Header Section Container - Groups heading, quick filters, and bulk actions -->
+          <div>
+             <div class="heading-container">
+                <div class="opportunities-heading">
+                   <h1 class="heading-title">New Opportunities:</h1>
+                   <p class="heading-description">All prospective policies you're working on!</p>
+                </div>
                 <!--  Search Bar, Filter Button, Quick Filters, -->
-          <div class="search-filter-container">
-             <c-ri-_-policy-pipeline-search-bar
-                search-term={filters.searchTerm}
-                onsearch={handleSearch}
-                class="search-bar"
-                ></c-ri-_-policy-pipeline-search-bar>
-             <lightning-button
-                label="Filter"
-                icon-name="utility:filterList"
-                onclick={handleOpenFilterModal}
-                isopen={modals.filter}
-                class="filter-button"
-                variant="Brand Outline"
-                ></lightning-button>
-             <lightning-button
-                label="Reset Filters"
-                onclick={handleResetFilters}
-                isopen=""
-                variant="destructive-text"
-                class="filter-button"
-                ></lightning-button>
-          </div>
-          </div>
-
-
+                <div class="search-filter-container">
+                   <c-ri-_-policy-pipeline-search-bar
+                      search-term={filters.searchTerm}
+                      onsearch={handleSearch}
+                      class="search-bar"
+                      ></c-ri-_-policy-pipeline-search-bar>
+                   <lightning-button
+                      label="Filter"
+                      icon-name="utility:filterList"
+                      onclick={handleOpenFilterModal}
+                      isopen={modals.filter}
+                      class="filter-button"
+                      variant="Brand Outline"
+                      ></lightning-button>
+                   <lightning-button
+                      label="Reset Filters"
+                      onclick={handleResetFilters}
+                      variant="destructive-text"
+                      class="filter-button"
+                      ></lightning-button>
+                </div>
+             </div>
              <c-ri-_-policy-pipeline-quick-filters 
                 selected-quick-filter={filters.tagFilter}
                 onquickfilterchange={handleQuickFilterChange}
                 total-opportunities={totalOpportunities}
-                ></c-ri-_-policy-pipeline-quick-filters>
+                >
+             </c-ri-_-policy-pipeline-quick-filters>
+             <template if:true={policies}>
+                <div class="bulk-action-container">
+                   <div class="bulk-action-info">
+                      Selected: <strong>{selectedPoliciesLength}/{totalPolicies}</strong>
+                   </div>
+                   <lightning-button
+                      label="Actions"
+                      disabled={isActionButtonDisabled}
+                      onclick={handleOpenBulkActionModal}
+                      variant="brand-outline"
+                      ></lightning-button>
+                </div>
+             </template>
+          </div>
           <!-- Content -->
           <template if:true={policies}>
-            <div class="bulk-action-container">
-               <div class="bulk-action-info">
-                  Selected: <strong>{selectedPoliciesLength}/{totalPolicies}</strong>
-               </div>
-                   <lightning-button
-                   label="Actions"
-                   disabled={isActionButtonDisabled}
-                   onclick={handleOpenBulkActionModal}
-                   variant="brand-outline"
-                   ></lightning-button>
-            </div>
              <c-ri-_-policy-pipeline-table 
-                 policies={policies} 
-                 loading={loading}
-                 onrowselected={handleRowSelection}
-             ></c-ri-_-policy-pipeline-table>
-             
+                policies={policies} 
+                loading={loading}
+                onrowselected={handleRowSelection}
+                onsavedocumentrequest={handleDocumentRequest}
+                class="table"
+                ></c-ri-_-policy-pipeline-table>
              <!-- Load More Section -->
-             <div class="slds-p-around_medium slds-align_absolute-center"> 
-                <lightning-button
-                    label={loadMoreLabel}
-                    onclick={handleLoadMore}
-                    disabled={isLoadMoreDisabled}
-                    variant="brand-outline"
-                    class="load-more-button"
-                >
-                </lightning-button>
-             </div>
+               <lightning-button
+                  label={loadMoreLabel}
+                  onclick={handleLoadMore}
+                  disabled={isLoadMoreDisabled}
+                  variant="brand-outline"
+                  class="load-more-button"
+                  >
+                  </lightning-button>
           </template>
           <!-- Error -->
           <template if:true={error}>
@@ -86,42 +85,38 @@
           </template>
           <!-- Filter Modal -->
           <c-sliding-modal is-open={modals.filter} onclosemodal={handleCloseFilterModal}>
-              <c-ri-_-policy-pipeline-filters 
-                  filters={filters} 
-                  active-filter-sections={activeFilterSections}
-                  onfilterchange={handleFilterChange}
-                  onclosemodal={handleCloseFilterModal}
-                  onactivesectionschange={handleActiveSectionsChange}>
-              </c-ri-_-policy-pipeline-filters>
+             <c-ri-_-policy-pipeline-filters 
+                filters={filters} 
+                active-filter-sections={activeFilterSections}
+                onfilterchange={handleFilterChange}
+                onclosemodal={handleCloseFilterModal}
+                onactivesectionschange={handleActiveSectionsChange}>
+             </c-ri-_-policy-pipeline-filters>
           </c-sliding-modal>
-
           <!-- Bulk Action Modal -->
           <c-sliding-modal is-open={modals.bulkAction} onclosemodal={handleCloseBulkActionModal}>
-              <c-ri-_-policy-pipeline-bulk-actions 
-                  onopenfollowupmodal={handleOpenFollowUpModal}
-                  onopenmarkaslostmodal={handleOpenMarkAsLostModal}>
-              </c-ri-_-policy-pipeline-bulk-actions>
+             <c-ri-_-policy-pipeline-bulk-actions 
+                onopenfollowupmodal={handleOpenFollowUpModal}
+                onopenmarkaslostmodal={handleOpenMarkAsLostModal}>
+             </c-ri-_-policy-pipeline-bulk-actions>
           </c-sliding-modal>
-
           <!-- Follow Up Modal -->
           <c-popup-modal is-open={modals.followUp} onclosemodal={handleCloseFollowUpModal}>
-              <c-ri-_-policy-pipeline-create-follow-up 
-                  selected-policies={selectedRows}
-                  onclosemodal={handleCloseFollowUpModal}
-                  oncreatefollowup={handleCreateFollowUp}>
-              </c-ri-_-policy-pipeline-create-follow-up>
+             <c-ri-_-policy-pipeline-create-follow-up 
+                selected-policies={selectedRows}
+                onclosemodal={handleCloseFollowUpModal}
+                oncreatefollowup={handleCreateFollowUp}>
+             </c-ri-_-policy-pipeline-create-follow-up>
           </c-popup-modal>
-
           <!-- Mark as Lost Modal -->
           <c-popup-modal is-open={modals.markAsLost} onclosemodal={handleCloseMarkAsLostModal} size="large">
-              <c-ri-_-policy-pipeline-mark-as-lost 
-                  selected-policies={selectedRows}
-                  onclosemodal={handleCloseMarkAsLostModal}
-                  onmarkaslost={handleMarkAsLost}>
-              </c-ri-_-policy-pipeline-mark-as-lost>
+             <c-ri-_-policy-pipeline-mark-as-lost 
+                selected-policies={selectedRows}
+                onclosemodal={handleCloseMarkAsLostModal}
+                onmarkaslost={handleMarkAsLost}>
+             </c-ri-_-policy-pipeline-mark-as-lost>
           </c-popup-modal>
        </div>
-
     </template>
     <template if:false={hasBetaPermission}>
        <div class="image-container">

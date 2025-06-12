@@ -69,6 +69,12 @@
     margin: 1rem;
 }
 
+.load-more-button{
+    margin-top: 10px;
+    margin-bottom: 10px;
+    min-height: 20px;
+    align-self: center;
+}
 .bulk-action-info{
     font-size: 1rem;
     color: rgb(182, 182, 182);

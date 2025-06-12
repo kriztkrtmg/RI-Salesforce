@@ -20,10 +20,6 @@ public with sharing class RI_QuotingCredsController {
             return null;
         }
 
-        if (!Schema.sObjectType.Product2.fields.ProductCode.isAccessible()) {
-            throw new AuraHandledException('You do not have permission to access the ProductCode field.');
-        }
-
         Map<String, String> credentialMappings = validateAndParseCredentials(credsRequest);
 
         String userId = UserInfo.getUserId();
@@ -57,8 +53,11 @@ public with sharing class RI_QuotingCredsController {
 
     /**
      * @description Retrieves the list of supported products from the database.
+     * Note: The ApexCRUDViolation suppression is used because the Product2 object is a Standard Object
+     * And Edit, create, delete, read permission cannot be accessed via Salesforce Platform license which are all of our users
      * @return List<Product2> containing the supported products.
      */
+    @SuppressWarnings('PMD.ApexCRUDViolation')
     private static List<Product2> getProducts() {
         return [SELECT ProductCode FROM Product2 WHERE ProductCode IN :SUPPORTED_PRODUCT_CODES];
     }
