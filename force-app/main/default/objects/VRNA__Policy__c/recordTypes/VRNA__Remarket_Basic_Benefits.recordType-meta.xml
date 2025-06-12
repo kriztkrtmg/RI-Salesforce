@@ -1427,6 +1427,14 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Pari Business Group</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Torch Insurance Group</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>HIG Insurance</fullName>
             <default>false</default>
         </values>
