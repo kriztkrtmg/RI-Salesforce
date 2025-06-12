@@ -96,12 +96,16 @@ export default class SmartProposalQuoteUploader extends LightningElement {
         
         this.showQuoteUploaderScreen = false;
         this.showPolicySelectorScreen = true;
-        this.dispatchEvent(new CustomEvent('prevfromuploader', {
-            detail: {
-                accountId: this.accountId,
-                accountName: this.accountName
+
+        setTimeout(() => {
+            const policySelector = this.template.querySelector('c-smart-proposal-policy-selector');
+            if (policySelector) {
+                console.log("Calling refreshOnBack with accountId:", this.accountId);
+                policySelector.refreshOnBack(this.accountId); // triggers fetchPolicies
+            }else {
+                console.warn("policySelector component not found");
             }
-        }));
+        }, 0);
     }
     
 
