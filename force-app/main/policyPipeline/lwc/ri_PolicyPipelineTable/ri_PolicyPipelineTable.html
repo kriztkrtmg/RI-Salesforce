@@ -12,8 +12,9 @@
                 <lightning-spinner alternative-text="Loading Table" size="small"></lightning-spinner>
             </div>
         </template>
-        <!-- table is set a fixed height, to show the header -->
-        <div style="height: 350px;">
+        <!-- The calculated height is subtracted with the total height of viewport - the height of the header (LWC and salesforce header) -->
+        <!-- This is to ensure that the table header is always visible when the table is scrolled -->
+        <div style="height: calc(100vh - 485px);">
         <c-ri-_-policy-pipeline-datatable
             key-field="Id"
             data={policies}

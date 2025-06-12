@@ -16,7 +16,6 @@
  * @see RI_VoiceAICallQueueProcessor
  * @author Ranjan
  */
-@SuppressWarnings('PMD.ApexCRUDViolation')
 public with sharing class RI_VoiceAICallScheduler implements Schedulable, Database.AllowsCallouts {
     // Max number of emails to process per scheduler run
     private static final Integer BATCH_SIZE = 10;
@@ -33,6 +32,10 @@ public with sharing class RI_VoiceAICallScheduler implements Schedulable, Databa
      * Will be called automatically by the scheduler or manually via scheduleJob()
      */
     public void execute(SchedulableContext sc) {
+        if (!Schema.sObjectType.EmailMessage.isAccessible()) {
+            return;
+        }
+
         // Query for unprocessed cancellation emails
         List<EmailMessage> emailsToProcess = [
             SELECT Id, Subject, MessageDate, RelatedToId, Webhook_Error__c, Is_Webhook_Triggered__c
@@ -59,6 +62,7 @@ public with sharing class RI_VoiceAICallScheduler implements Schedulable, Databa
                 AND Is_Webhook_Triggered__c = FALSE
                 AND RelatedTo.Type = 'VRNA__Policy__c'
                 AND MessageDate >= :System.Today().addDays(-1)
+                AND CreatedBy.Name = 'Renegade System'
             LIMIT :BATCH_SIZE
         ];
 

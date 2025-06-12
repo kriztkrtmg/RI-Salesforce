@@ -1,4 +1,4 @@
-<messaging:emailTemplate subject="Submit Documents for Your {!relatedTo.Policy__r.VRNA__Policy_Type__c} Policy" recipientType="User" relatedToType="Document_Request__c">
+<messaging:emailTemplate subject="Your Client Uploaded a Document" recipientType="User" relatedToType="Document_Request__c">
 <messaging:htmlEmailBody >
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml"
     xmlns:o="urn:schemas-microsoft-com:office:office">
@@ -146,85 +146,80 @@
                                         <tbody>
                                           <tr>
                                                 <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
-                                                    <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:0px;text-align:left;color:#000000;">Hey <b>{!relatedTo.Policy__r.VRNA__Account__r.VRNA__First_Name__c}</b>,</div>
-                                                </td>
-                                            </tr>
-
-                                            <tr>
-                                                    <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
-                                                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                                                            The following documents are required to apply for your {!relatedTo.Policy__r.VRNA__Policy_Type__c} Policy:
-                                                          <p><b>
-                                                    <apex:outputPanel rendered="{!NOT(ISBLANK(relatedTo.Formatted_Uploaded_Docs__c))}">
-                                                        <ol>
-                                                            <apex:outputText value="<li>{!SUBSTITUTE(relatedTo.Formatted_Uploaded_Docs__c, ';', '</li><li>')}</li>" 
-                                                                escape="false" />
-                                                        </ol>
-                                                    </apex:outputPanel>
-                                                        </b></p>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-
-                                            <tr>
-                                                <td align="center" style="font-size:0px;padding:10px 25px;word-break:break-word;">
-                                                    <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="border-collapse:separate;line-height:100%;">
-                                                        <tbody>
-                                                            <tr>
-                                                                <td align="center" bgcolor="#2b6cb0" role="presentation" style="border:none;border-radius:4px;cursor:auto;mso-padding-alt:10px 25px;background:#007bff;" valign="middle">
-                                                                    <a href="{!relatedTo.Deep_Link__c}" style="display:inline-block;background:#2b6cb0;color:#ffffff;font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:120%;margin:0;text-decoration:none;text-transform:none;padding:10px 25px;mso-padding-alt:0px;border-radius:4px;" target="_blank">
-                                                                        Upload Documents
-                                                                    </a>
-                                                                </td>
-                                                            </tr>
-                                                        </tbody>
-                                                    </table>
+                                                    <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:0px;text-align:left;color:#000000;">Dear <b>{!relatedTo.Owner.Name}</b>,</div>
                                                 </td>
                                             </tr>
 
                                             <tr>
                                                 <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
-                                                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                                                            If you have any questions or need help, just reply or call me anytime. For your safety, only open links originating from an email ending with 
-                                                            <b>@renegadeinsurance.com.</b>
-                                                        </div>
-                                                    </td>
+                                                    <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
+                                                        This email is to notify you that your client, <b>{!relatedTo.Policy__r.VRNA__Account__r.VRNA__First_Name__c}</b>, has uploaded the following documents
+                                                    </div>
+                                                </td>
                                             </tr>
-                                                    <tr>
-                                                    <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
-                                                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                                                            Thanks for getting this done fast!
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td align="left" style="font-size:0px;padding:0 25px;word-break:break-word;">
-                                                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                                                            Best Regards,
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td align="left" style="font-size:0px;padding:0 25px;word-break:break-word;">
-                                                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                                                            {!relatedTo.Policy__r.VRNA__Primary_Producer__r.Name}
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td align="left" style="font-size:0px;padding:0 25px;word-break:break-word;">
-                                                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                                                            {!relatedTo.Policy__r.VRNA__Primary_Producer__r.Email}
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td align="left" style="font-size:0px;padding:0 25px;word-break:break-word;">
-                                                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                                                            <a href="https://www.renegadeinsurance.com" style="color: #007bff; text-decoration: none;">www.renegadeinsurance.com</a>
-                                                        </div>
-                                                    </td>
-                                                </tr>
+
+                                            <tr>
+                                                <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
+                                                    <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
+                                                        Document Type: <br/>
+                                                        <b>
+                                                          <apex:variable var="formattedDocs" value="{!BLANKVALUE(relatedTo.Formatted_Uploaded_Docs__c, '')}" />
+                                                          <apex:variable var="formattedDocsCommaSeparated" value="{!SUBSTITUTE(formattedDocs, ';', ', ')}" />
+                                                          
+                                                          <apex:outputText value="{!formattedDocsCommaSeparated}" />
+
+                                                        </b>
+                                                    </div>
+                                                </td>
+                                            </tr>
+
+                                            <tr>
+                                                <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
+                                                    <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
+                                                        Date and Time : <b>{!NOW()}</b> 
+                                                    </div>
+                                                </td>
+                                            </tr>
+
+                                            <tr>
+                                                <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
+                                                    <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
+                                                        Please log in to your <a href="{!relatedTo.Deep_Link__c}"> CRM</a> to access the documents.
+                                                    </div>
+                                                </td>
+                                            </tr>
+
+                                            <tr>
+                                                <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
+                                                    <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
+                                                        FYI, we also sent your client an acknowledgement letter on your behalf for uploading the documents.
+                                                    </div>
+                                                </td>
+                                            </tr>
+
+                                            <tr>
+                                                <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
+                                                    <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
+                                                        If you have any questions or need assistance, please do not hesitate to contact our Product Support team
+                                                    </div>
+                                                </td>
+                                            </tr>
+
+                                            <tr>
+                                                <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
+                                                    <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
+                                                        Thank you!
+                                                    </div>
+                                                </td>
+                                            </tr>
+
+                                            <tr>
+                                                <td align="left" style="font-size:0px;padding:10px 25px;padding-top:16px;word-break:break-word;">
+                                                    <div
+                                                    style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
+                                                    Team Renegade</div>
+                                                </td>
+                                            </tr>
                                         </tbody>
                                     </table>
                                 </div>
