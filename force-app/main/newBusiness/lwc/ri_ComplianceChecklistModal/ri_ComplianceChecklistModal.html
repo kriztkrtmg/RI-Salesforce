@@ -2,7 +2,7 @@
   @description       : Compliance Checklist Modal
   @author            : Sumee
   @group             : 
-  @last modified on  : 06-11-2025
+  @last modified on  : 06-12-2025
   @last modified by  : Sumee
 -->
 <template>
@@ -178,9 +178,6 @@
                         ></lightning-combobox>
                     </div>
                     <div class="slds-col slds-size_1-of-2">
-                        <lightning-helptext
-                            content="PolicyTerm: Required only for the commercial policies"
-                        ></lightning-helptext>
                         <lightning-combobox
                             label="Policy Term"
                             name="policyTerm"
@@ -189,6 +186,7 @@
                             onchange={handlePolicyTermChange}
                             class="full-width"
                             data-id="policyTerm"
+                            required={isCommercialOrTrucking}
                         ></lightning-combobox>
                     </div>
 
@@ -264,9 +262,6 @@
                         </div>
                     </template>
                     <div class="slds-col slds-size_1-of-2">
-                        <lightning-helptext
-                            content="Details Desc: Required only for the commercial policies"
-                        ></lightning-helptext>
                         <lightning-input
                             label="Detailed Operations Description"
                             name="detailedOperationsDescription"
@@ -275,6 +270,7 @@
                             class="full-width"
                             data-id="detailedOperationsDescription"
                             type="textarea"
+                            required={isCommercialOrTrucking}
                         ></lightning-input>
                     </div>
 

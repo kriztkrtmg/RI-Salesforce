@@ -149,7 +149,9 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
     @track showComplianceQuestions = false;
     @track insertBillings = false;
     @track issuingCarrierName = '';
-
+    @track offered300KPersonalLiabilityLimit = '';
+    @track insuredPrefer100KOrCarrierLimit = '';
+    
     @api
     stopLoading() {
         this.isLoading = false;
@@ -237,6 +239,10 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
         return this.payModeOptions;
     }
 
+    get isCommercialOrTrucking() {
+        return this.department === 'Commercial' || this.department === 'Trucking';
+    }
+
     /**
      * Initializes the component and sets up initial state
      */
@@ -312,6 +318,12 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
             payMode: 'Pay Mode',
         };
 
+        // Add Policy Term and Detailed Operations Description to required fields for Commercial/Trucking
+        if (this.isCommercialOrTrucking) {
+            requiredFields.policyTerm = 'Policy Term';
+            requiredFields.detailedOperationsDescription = 'Detailed Operations Description';
+        }
+
         // Add Post-Bind Inspection Required to required fields only if it should be shown
         if (this.showPostBindInspectionRequired) {
             requiredFields.postBindInspectionRequired = 'Post Bind Inspection Required';
@@ -324,6 +336,18 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
                 isValid = false;
             }
         });
+
+        // Additional validation for Detailed Operations Description length
+        if (this.isCommercialOrTrucking) {
+            const inputField = this.template.querySelector('[data-id="detailedOperationsDescription"]');
+            if (!this.detailedOperationsDescription || this.detailedOperationsDescription.length < 25) {
+                if (inputField) {
+                    inputField.setCustomValidity('Detailed Operation Description is required and must be more than 25 characters for Commercial or Trucking Written policies.');
+                    inputField.reportValidity();
+                }
+                isValid = false;
+            }
+        }
 
         // Validate insert billings when billing type is Agency and billing frequency is set as Annual
         if (this.billingType === 'Agency' && this.billingFrequency === 'Annual') {
@@ -451,6 +475,11 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
      */
     handleBillingCompanyChange(event) {
         this.billingCompanyId = event.detail.recordId;
+        const inputField = this.template.querySelector('[data-id="billingCompanyId"]');
+        if (inputField) {
+            inputField.setCustomValidity('');
+            inputField.reportValidity();
+        }
     }
 
     /**
@@ -474,7 +503,14 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
      * @param {Event} event - The change event from the combobox
      */
     handleOffered300KPersonalLiabilityLimitChange(event) {
+        // Clear error for this field
+        const inputField = this.template.querySelector('[data-id="offered300KPersonalLiabilityLimit"]');
+        if (inputField) {
+            inputField.setCustomValidity('');
+            inputField.reportValidity();
+        }
         this.offered300KPersonalLiabilityLimit = event.detail.value;
+        this.clearErrorsForHiddenFields();
     }
 
     /**
@@ -482,7 +518,13 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
      * @param {Event} event - The change event from the combobox
      */
     handleInsuredPrefer100KOrCarrierLimitChange(event) {
+        const inputField = this.template.querySelector('[data-id="insuredPrefer100KOrCarrierLimit"]');
+        if (inputField) {
+            inputField.setCustomValidity('');
+            inputField.reportValidity();
+        }
         this.insuredPrefer100KOrCarrierLimit = event.detail.value;
+        this.clearErrorsForHiddenFields();
     }
 
     /**
@@ -490,7 +532,13 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
      * @param {Event} event - The change event from the textarea
      */
     handleMoreDetailChange(event) {
+        const inputField = this.template.querySelector('[data-id="moreDetail"]');
+        if (inputField) {
+            inputField.setCustomValidity('');
+            inputField.reportValidity();
+        }
         this.moreDetail = event.detail.value;
+        this.clearErrorsForHiddenFields();
     }
 
     /**
@@ -499,6 +547,16 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
      */
     handleDetailedOperationsDescriptionChange(event) {
         this.detailedOperationsDescription = event.detail.value;
+        // Clear error for this field, or set error if not long enough for Commercial/Trucking
+        const inputField = this.template.querySelector('[data-id="detailedOperationsDescription"]');
+        if (inputField) {
+            if (this.isCommercialOrTrucking && (!this.detailedOperationsDescription || this.detailedOperationsDescription.length < 25)) {
+                inputField.setCustomValidity('Detailed Operation Description is required and must be more than 25 characters for Commercial or Trucking Written policies.');
+            } else {
+                inputField.setCustomValidity('');
+            }
+            inputField.reportValidity();
+        }
     }
 
     /**
@@ -506,7 +564,13 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
      * @param {Event} event - The change event from the combobox
      */
     handleOfferedAutoPayDeclinedByInsuredChange(event) {
+        const inputField = this.template.querySelector('[data-id="offeredAutoPayDeclinedByInsured"]');
+        if (inputField) {
+            inputField.setCustomValidity('');
+            inputField.reportValidity();
+        }
         this.offeredAutoPayDeclinedByInsured = event.detail.value;
+        this.clearErrorsForHiddenFields();
     }
 
     // First, fetch object info to handle default record type
@@ -683,6 +747,13 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
             this[name] = value;
         }
 
+        // Clear error for this field
+        const inputField = this.template.querySelector(`[data-id="${name}"]`);
+        if (inputField) {
+            inputField.setCustomValidity('');
+            inputField.reportValidity();
+        }
+
         // Add validation for initial premium amount and initial amount collected
         if (
             name === 'initialPremiumAmount' ||
@@ -729,6 +800,11 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
      */
     handlePostBindInspectionRequiredChange(event) {
         this.postBindInspectionRequired = event.detail.value;
+        const inputField = this.template.querySelector('[data-id="postBindInspectionRequired"]');
+        if (inputField) {
+            inputField.setCustomValidity('');
+            inputField.reportValidity();
+        }
     }
 
     /**
@@ -737,6 +813,11 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
      */
     handlePaymentMethodChange(event) {
         this.paymentMethod = event.detail.value;
+        const inputField = this.template.querySelector('[data-id="paymentMethod"]');
+        if (inputField) {
+            inputField.setCustomValidity('');
+            inputField.reportValidity();
+        }
         // Reset pay mode if payment method changes to one that only allows Manual
         if (['Cheque', 'Cash', 'Money Order'].includes(this.paymentMethod)) {
             this.payMode = 'Manual';
@@ -749,6 +830,11 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
      */
     handlePayModeChange(event) {
         this.payMode = event.detail.value;
+        const inputField = this.template.querySelector('[data-id="payMode"]');
+        if (inputField) {
+            inputField.setCustomValidity('');
+            inputField.reportValidity();
+        }
     }
 
     /**
@@ -757,6 +843,12 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
      */
     handlePolicyTermChange(event) {
         this.policyTerm = event.detail.value;
+        // Clear error for this field
+        const inputField = this.template.querySelector('[data-id="policyTerm"]');
+        if (inputField) {
+            inputField.setCustomValidity('');
+            inputField.reportValidity();
+        }
     }
 
     /**
@@ -995,6 +1087,41 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
             }
         } else if (error) {
             this.issuingCarrierName = '';
+        }
+    }
+
+    clearErrorsForHiddenFields() {
+        // Offered $300K Personal Liability limit?
+        if (!this.show300KPersonalLiability) {
+            const inputField = this.template.querySelector('[data-id="offered300KPersonalLiabilityLimit"]');
+            if (inputField) {
+                inputField.setCustomValidity('');
+                inputField.reportValidity();
+            }
+        }
+        // Insured prefer $100K or carrier limit?
+        if (!this.showInsuredPrefer100K) {
+            const inputField = this.template.querySelector('[data-id="insuredPrefer100KOrCarrierLimit"]');
+            if (inputField) {
+                inputField.setCustomValidity('');
+                inputField.reportValidity();
+            }
+        }
+        // Please provide more detail
+        if (!this.showMoreDetail) {
+            const inputField = this.template.querySelector('[data-id="moreDetail"]');
+            if (inputField) {
+                inputField.setCustomValidity('');
+                inputField.reportValidity();
+            }
+        }
+        // Offered Auto-Pay? Declined by Insured?
+        if (!this.showOfferedAutoPay) {
+            const inputField = this.template.querySelector('[data-id="offeredAutoPayDeclinedByInsured"]');
+            if (inputField) {
+                inputField.setCustomValidity('');
+                inputField.reportValidity();
+            }
         }
     }
 }
