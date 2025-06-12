@@ -1,5 +1,5 @@
-/*
- * @description: This class is used to lookup the details of a policy
+/**
+ * @description This class is used to lookup the details of a policy
  * It builds request, validates request, uses RI_Lookup_APICallService to call the API
  * and persist the details in the Salesforce object
  *
@@ -7,7 +7,7 @@
  * @modified: 2025-05-22
  */
 public with sharing class RI_Lookup_Service {
-    /*
+    /**
      * @description lookup details using the Fenris Lookup service. It is a entry point for the lookup service
      * @param policyId - policy id to lookup
      * @return boolean - true if lookup is successful, false otherwise
