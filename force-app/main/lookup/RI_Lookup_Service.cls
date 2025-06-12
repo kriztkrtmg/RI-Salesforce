@@ -114,7 +114,7 @@ public with sharing class RI_Lookup_Service {
 
         request.validate();
         RI_Lookup_Auto_Prefill_Response_DTO response = RI_Lookup_APICallService.getAutoPrefill(request);
-        RI_Lookup_Persist_Auto_Data.persistAutoPrefillDetails(response, policy.VRNA__Account__c);
+        RI_LookupPersistAutoData.persistAutoPrefillDetails(response, policy.VRNA__Account__c);
         return true;
     }
 

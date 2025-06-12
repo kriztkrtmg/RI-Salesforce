@@ -1,9 +1,9 @@
 /**
- * @description RI_Lookup_Persist_Vehicle_Helper
+ * @description RI_LookupPersistVehicleHelper
  * @author Sushant Babu Luitel
  * @date 2025-06-11
  */
-public with sharing class RI_Lookup_Persist_Vehicle_Helper {
+public with sharing class RI_LookupPersistVehicleHelper {
     /**
      * @description persist vehicle details
      * @param response

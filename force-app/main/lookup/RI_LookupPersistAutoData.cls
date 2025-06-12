@@ -1,9 +1,9 @@
 /**
- * @description RI_Lookup_Persist_Auto_Data
+ * @description RI_LookupPersistAutoData
  * @author Sushant Babu Luitel
  * @date 2025-06-11
  */
-public with sharing class RI_Lookup_Persist_Auto_Data {
+public with sharing class RI_LookupPersistAutoData {
     /**
      * @description persist auto prefill details
      * @param response
@@ -18,7 +18,7 @@ public with sharing class RI_Lookup_Persist_Auto_Data {
         List<Driver__c> listDrivers = buildDriverRecord(response.drivers, accountId);
         checkDuplicateAndInsertDrivers(listDrivers, accountId);
 
-        RI_Lookup_Persist_Vehicle_Helper.persistVehicleDetails(response.vehicles, accountId);
+        RI_LookupPersistVehicleHelper.persistVehicleDetails(response.vehicles, accountId);
     }
 
     /**
