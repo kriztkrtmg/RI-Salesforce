@@ -190,6 +190,9 @@ public with sharing class RI_PolicyRiskFlagging_TEST {
             renewalPolicy.VRNA__Prior_Expired_Policy__c = priorPolicy.Id;
             insert renewalPolicy;
 
+            List<VRNA__Policy__c> policiesToUpdate = new List<VRNA__Policy__c>{ renewalPolicy };
+            RI_PolicyRiskFlagging.evaluateAndFlagPaymentRelatedRisk(policiesToUpdate);
+
             Test.stopTest();
 
             // Verify no risk flag was set
@@ -247,6 +250,9 @@ public with sharing class RI_PolicyRiskFlagging_TEST {
             renewalPolicy.VRNA__Prior_Expired_Policy__c = priorPolicy.Id;
             insert renewalPolicy;
 
+            List<VRNA__Policy__c> policiesToUpdate = new List<VRNA__Policy__c>{ renewalPolicy };
+            RI_PolicyRiskFlagging.evaluateAndFlagPaymentRelatedRisk(policiesToUpdate);
+
             Test.stopTest();
 
             // Verify risk flag was set
@@ -292,6 +298,9 @@ public with sharing class RI_PolicyRiskFlagging_TEST {
             renewalPolicy.VRNA__Initial_Premium_Amount__c = 1200; // 20% increase
             renewalPolicy.VRNA__Prior_Expired_Policy__c = priorPolicy.Id;
             insert renewalPolicy;
+
+            List<VRNA__Policy__c> policiesToUpdate = new List<VRNA__Policy__c>{ renewalPolicy };
+            RI_PolicyRiskFlagging.evaluateAndFlagPaymentRelatedRisk(policiesToUpdate);
 
             Test.stopTest();
 
@@ -435,11 +444,14 @@ public with sharing class RI_PolicyRiskFlagging_TEST {
 
             // Verify account updates
             VRNA__Policy__c policyAfterAccountUpdate = [
-                SELECT Id, Engagement_Related_Risk__c
+                SELECT Id, Engagement_Related_Risk__c, VRNA__Account__c, Risk_Review_Call_Outcome_Logged__c
                 FROM VRNA__Policy__c
                 WHERE Id = :testPolicy.Id
                 LIMIT 1
             ];
+
+            List<VRNA__Policy__c> policiesToUpdate = new List<VRNA__Policy__c>{ policyAfterAccountUpdate };
+            RI_PolicyRiskFlagging.evaluateAndFlagEngagementRelatedRisk(policiesToUpdate);
 
             System.assert(
                 policyAfterAccountUpdate.Engagement_Related_Risk__c != null,
@@ -535,6 +547,10 @@ public with sharing class RI_PolicyRiskFlagging_TEST {
             testPolicy.Billed_Via_Broker__c = true;
             insert testPolicy;
 
+            List<VRNA__Policy__c> policiesToUpdate = new List<VRNA__Policy__c>{ testPolicy };
+            RI_PolicyRiskFlagging.evaluateAndFlagCoverageRelatedRisk(policiesToUpdate);
+            RI_PolicyRiskFlagging.evaluateAndFlagCarrierRelatedRisk(policiesToUpdate);
+
             VRNA__Policy__c policyAfterInsert = [
                 SELECT Id, Coverage_Related_Risk__c, Carrier_Related_Risk__c
                 FROM VRNA__Policy__c
@@ -600,7 +616,7 @@ public with sharing class RI_PolicyRiskFlagging_TEST {
 
             // Update to written policy
             VRNA__Policy__c policyToUpdate = [
-                SELECT Id, Risk_Review_Call_Outcome_Logged__c
+                SELECT Id, Risk_Review_Call_Outcome_Logged__c, VRNA__Primary_Producer__c, People_Related_Risk__c
                 FROM VRNA__Policy__c
                 WHERE Id = :testPolicy.Id
                 LIMIT 1
@@ -608,6 +624,9 @@ public with sharing class RI_PolicyRiskFlagging_TEST {
 
             policyToUpdate.Risk_Review_Call_Outcome_Logged__c = 'Dialed';
             update policyToUpdate;
+
+            List<VRNA__Policy__c> policiesToUpdate = new List<VRNA__Policy__c>{ policyToUpdate };
+            RI_PolicyRiskFlagging.evaluateAndFlagPeopleRelatedRisk(policiesToUpdate);
 
             // Verify risk flags are set
             VRNA__Policy__c policyAfterUpdate = [
