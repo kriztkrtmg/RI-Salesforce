@@ -27,7 +27,7 @@
         <div class="add-document-button-container">
           <button onclick={handleOpenOtherDocumentModal} class="add-document-button">
             <span class="add-document-icon">+ </span>
-            <span class="add-document-text">Add another document</span>
+            <span class="add-document-text">Request Additional Document</span>
           </button>
         </div>
         <template if:true={otherDocumentExists}>
@@ -45,7 +45,7 @@
         </template>
 
     </div>
-    <button class="black-button" onclick={handleSaveDocumentRequest}>
+    <button class="black-button" onclick={handleSaveDocumentRequest} disabled={isDocumentRequestButtonDisabled}>
         Send Email
     </button>
     <template if:true={otherDocumentModal}>

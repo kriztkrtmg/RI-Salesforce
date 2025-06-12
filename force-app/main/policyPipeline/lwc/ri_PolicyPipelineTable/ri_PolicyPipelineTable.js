@@ -40,7 +40,7 @@ const COLUMNS = [
         hideDefaultActions: true,
         typeAttributes: {
             rowId: { fieldName: 'Id' },
-            actionButtons: [{ label: 'Document Request', eventName: 'documentrequest' }]
+            actionButtons: [{ label: 'Request Document', eventName: 'documentrequest' }]
         }
     }
 ];
@@ -54,7 +54,6 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
         documentRequest: false
     };
 
-    
     /**
      * @description Resets all selected rows in the data table
      * @api
@@ -64,7 +63,7 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
         // Get a reference to the datatable
         const datatable = this.template.querySelector('c-ri-_-policy-pipeline-datatable');
 
-          // Eeset the datatable's selectedRows 
+          // Reset the datatable's selectedRows 
           if (datatable && typeof datatable.selectedRows !== 'undefined') {
             try {
                 datatable.selectedRows = [];
@@ -78,8 +77,6 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
                 selectedRows: []
             }
         }));
-        
-      
     }
     
     handleRowSelection(event) {  
