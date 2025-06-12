@@ -282,6 +282,11 @@
         )</expression>
     </formulas>
     <formulas>
+        <name>Customer_Renewal_Short_URL_Check</name>
+        <dataType>String</dataType>
+        <expression>IF(ISBLANK({!PolicyRecord.Customer_Renewal_Short_URL__c}), &apos;https://rngds.info/2p95fmaw&apos;, {!PolicyRecord.Customer_Renewal_Short_URL__c})</expression>
+    </formulas>
+    <formulas>
         <name>paymentText</name>
         <dataType>String</dataType>
         <expression
@@ -817,8 +822,7 @@
     <textTemplates>
         <name>Renewal_Review_Readiness_SMS</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
-        <text
-        >Hi {!clientName}, your {!carrierShortName} {!PolicyRecord.VRNA__Policy_Type__c} insurance renewal is ready for review. Visit your customer portal to view changes in coverages and premium: https://customer.renegadeinsurance.com/auth/login?utm_source=sms </text>
+        <text>Hi {!clientName}, your {!PolicyRecord.VRNA__Policy_Type__c} renewal is ready. Visit the customer portal to review coverage and premium: {!Customer_Renewal_Short_URL_Check}</text>
     </textTemplates>
     <textTemplates>
         <name>SuccessfulRenewalSMSTemplate</name>
