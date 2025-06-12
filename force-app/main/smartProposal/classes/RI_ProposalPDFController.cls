@@ -205,7 +205,7 @@ public with sharing class RI_ProposalPDFController {
 
         Map<String, String> htmlContentMap = new Map<String, String>();
         PageReference pdfPage = Page.Smart_Proposal_Pages; // Replace with actual VF Page Name
-        //pdfPage.getParameters().put('id', accountId);
+        pdfPage.getParameters().put('id', accountId);
         pdfPage.getParameters().put('policyId', policyId);
 
         Blob pdfBlob = pdfPage.getContent();
