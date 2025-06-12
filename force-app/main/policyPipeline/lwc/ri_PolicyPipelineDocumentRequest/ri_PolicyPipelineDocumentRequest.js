@@ -6,7 +6,7 @@ export default class Ri_PolicyPipelineDocumentRequest extends LightningElement {
     @api department;
     @api policyType;
     @track documentRequestOptions = [];
-    otherDocumentModal = false;
+    @track otherDocumentModal = false;
     @track documentTypes = [];
     @track otherDocumentTags = [];
     @track newDocumentInput = '';
@@ -41,16 +41,16 @@ export default class Ri_PolicyPipelineDocumentRequest extends LightningElement {
 
     handleAddOtherDocument() {
         if (!this.newDocumentInput?.trim()) return;
-        
+
         const newDocs = this.newDocumentInput
             .split(',')
             .map(doc => doc.trim())
             .filter(doc => doc && !this.otherDocumentTags.includes(doc));
-        
+
         if (newDocs.length > 0) {
             this.otherDocumentTags.push(...newDocs);
         }
-        
+
         this.newDocumentInput = '';
         this.handleCloseOtherDocumentModal();
     }
@@ -70,26 +70,26 @@ export default class Ri_PolicyPipelineDocumentRequest extends LightningElement {
 
     async handleSaveDocumentRequest() {
         if (this.documentTypes.length === 0 && this.otherDocumentTags.length === 0) return;
-        
-		try{
-            this.dispatchEvent(new CustomEvent('savedocumentrequest', { detail: {
-                documentTypes: this.documentTypes.join(";"),
-                otherDocuments: this.otherDocumentTags.join(','),
-                recordId: this.rowId
-            },
-            bubbles: true,
-            composed: true
-        }));
+
+        try {
+            this.dispatchEvent(new CustomEvent('savedocumentrequest', {
+                detail: {
+                    documentTypes: this.documentTypes.join(";"),
+                    otherDocuments: this.otherDocumentTags.join(','),
+                    recordId: this.rowId
+                },
+                bubbles: true,
+                composed: true
+            }));
             this.clearForm();
         }
-        catch(error)
-        {
+        catch (error) {
             console.error("Error saving document request:", error);
         }
-	}
+    }
     clearForm() {
-		this.documentTypes = [];
-		this.otherDocumentTags = [];
-		this.newDocumentInput = '';
-	}
+        this.documentTypes = [];
+        this.otherDocumentTags = [];
+        this.newDocumentInput = '';
+    }
 }
