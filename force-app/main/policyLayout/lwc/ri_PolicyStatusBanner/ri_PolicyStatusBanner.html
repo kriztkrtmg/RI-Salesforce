@@ -2,7 +2,7 @@
   @description       : Policy Status Banner
   @author            : Arijeet
   @group             : Policy Management
-  @last modified on  : 06-12-2025
+  @last modified on  : 06-13-2025
   @last modified by  : Arijeet
 -->
 <template>
@@ -17,14 +17,18 @@
             </lightning-icon>        
             <span class="slds-text-heading_small slds-truncate {textColorClass}">{prefixText} {statusText}</span>
         </div>
-        <!-- <div>
-            <c-ri-_-written-action-button-group record-id={recordId}></c-ri-_-written-action-button-group>
-        </div> -->
     </div>
-    <template if:true={stickyNote}>
+    <template if:true={accountStickyNote}>
         <div class="slds-p-left_medium slds-p-top_x-small slds-text-body_regular slds-theme_alert-texture slds-theme_info" style="text-align:left;">
             <div class="slds-p-around_x-small slds-text-body_regular">
-                <lightning-formatted-rich-text value={stickyNote}></lightning-formatted-rich-text>
+                <lightning-formatted-rich-text value={accountStickyNote}></lightning-formatted-rich-text>
+            </div>
+        </div>
+    </template>
+    <template if:true={policyStickyNote}>
+        <div class="slds-p-left_medium slds-p-top_x-small slds-text-body_regular slds-theme_alert-texture slds-theme_info" style="text-align:left;">
+            <div class="slds-p-around_x-small slds-text-body_regular">
+                <lightning-formatted-rich-text value={policyStickyNote}></lightning-formatted-rich-text>
             </div>
         </div>
     </template>

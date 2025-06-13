@@ -7,13 +7,14 @@ import DAYS_UNTIL_EXPIRED_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__D
 import STATUS_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Status__c';
 import STICKY_NOTES_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Account__r.Sticky_Notes__c';
 
-export default class Ri_PolicyStatusBanner extends LightningElement {
+export default class RiPolicyStatusBanner extends LightningElement {
     @api recordId;
 
     riskCategory;
     daysUntilExpired;
     status;
-    stickyNote;
+    accountStickyNote;
+    policyStickyNote;
 
     prefixText = '';
     statusText = '';
@@ -28,7 +29,8 @@ export default class Ri_PolicyStatusBanner extends LightningElement {
             this.riskCategory = getFieldValue(data, RISK_CATEGORY_FIELD);
             this.daysUntilExpired = getFieldValue(data, DAYS_UNTIL_EXPIRED_FIELD);
             this.status = getFieldValue(data, STATUS_FIELD);
-            this.stickyNote = getFieldValue(data, STICKY_NOTES_FIELD);
+            this.accountStickyNote = getFieldValue(data, STICKY_NOTES_FIELD);
+            this.policyStickyNote = undefined; // TODO: Add policy sticky note
             this.setSummary();
         } else if (error) {
             this.prefixText = '';
@@ -37,7 +39,8 @@ export default class Ri_PolicyStatusBanner extends LightningElement {
             this.iconVariant = 'error';
             this.iconAssistiveText = 'Error';
             this.textColorClass = 'slds-text-color_error';
-            this.stickyNote = undefined;
+            this.accountStickyNote = undefined;
+            this.policyStickyNote = undefined;
         }
     }
 

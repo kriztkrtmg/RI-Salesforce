@@ -5,7 +5,7 @@
  *                      Used to display related policies on the policy record page for quick reference.
  * @author            : Arijeet
  * @group             : Policy Management
- * @last modified on  : 06-11-2025
+ * @last modified on  : 06-13-2025
  * @last modified by  : Arijeet
 **/
 public with sharing class RI_LinkedPolicySummaryController {
@@ -53,6 +53,8 @@ public with sharing class RI_LinkedPolicySummaryController {
         @AuraEnabled public Date effectiveDate;
         @AuraEnabled public Date expirationDate;
         @AuraEnabled public String link;
+        @AuraEnabled public Integer quoteCount;
+        @AuraEnabled public Integer documentRequestCount;
         
         /**
          * @description : Constructor for the PolicyDisplay class.
@@ -70,6 +72,30 @@ public with sharing class RI_LinkedPolicySummaryController {
             this.effectiveDate = policy.VRNA__Effective_Date__c;
             this.expirationDate = policy.VRNA__Expiration_Date__c;
             this.link = URL.getOrgDomainUrl().toExternalForm() + '/' + policy.Id;
+            this.quoteCount = getQuoteCount(policy.Id);
+            this.documentRequestCount = getDocumentRequestCount(policy.Id);
+        }
+    }
+
+    private static Integer getQuoteCount(Id policyId) {
+        try {
+            if (!Schema.sObjectType.Quote__c.isAccessible()) {
+                throw new AuraHandledException('Insufficient permissions to access Quote records.');
+            }
+            return [SELECT COUNT() FROM Quote__c WHERE Policy__c = :policyId];
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    private static Integer getDocumentRequestCount(Id policyId) {
+        try {
+            if (!Schema.sObjectType.Document_Request__c.isAccessible()) {
+                throw new AuraHandledException('Insufficient permissions to access Document Request records.');
+            }
+            return [SELECT COUNT() FROM Document_Request__c WHERE Policy__c = :policyId];
+        } catch (Exception e) {
+            return 0;
         }
     }
 }

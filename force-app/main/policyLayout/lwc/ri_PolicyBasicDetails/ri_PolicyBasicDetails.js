@@ -103,4 +103,4 @@ export default class RiPolicyBasicDetails extends LightningElement {
     get supercededPolicyUrl() {
         return this.supercededPolicyId ? `/lightning/r/VRNA__Policy__c/${this.supercededPolicyId}/view` : null;
     }
-} 
+}

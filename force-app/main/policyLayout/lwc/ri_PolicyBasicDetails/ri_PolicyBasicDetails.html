@@ -2,15 +2,19 @@
   @description       : Policy Basic Details
   @author            : Arijeet
   @group             : Policy Management
-  @last modified on  : 06-12-2025
+  @last modified on  : 06-13-2025
   @last modified by  : Arijeet
 -->
 <template>
     <div class="slds-box slds-theme_default slds-p-around_small">
         <div class="slds-m-bottom_x-small slds-align-middle slds-grid slds-grid_vertical-align-center">
-            <lightning-icon icon-name="standard:entitlement_policy" size="small" class="slds-m-right_x-small"></lightning-icon>
-            <!-- <span class="slds-text-title_bold"><h1>{name}</h1></span> -->
-            <span class="slds-text-title">Policy # <strong>{policyNumber}</strong></span>
+            <div>
+                <lightning-icon icon-name="standard:entitlement_policy" size="medium" class="slds-m-right_x-small"></lightning-icon>
+            </div>
+            <div>
+                <small class="slds-text-body_x-small slds-text-color_weak">Policy #</small>
+                <div class="slds-text-heading_large slds-text-title_bold"><large>{policyNumber}</large></div>
+            </div>
         </div>
         <hr class="slds-m-vertical_small">
         <div class="slds-grid slds-wrap">
@@ -27,8 +31,6 @@
                 <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{riskState}</div>
             </div>
             <div class="slds-col slds-size_1-of-2">
-                <!-- <div class="slds-text-title slds-m-bottom_xx-small">Policy Number</div>
-                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{policyNumber}</div> -->
                 <div class="slds-text-title slds-m-bottom_xx-small">Current Premium</div>
                 <div class="slds-text-title slds-m-bottom_x-small">
                     <lightning-formatted-number 
@@ -49,7 +51,7 @@
         <hr class="slds-m-vertical_x-small">
         <div class="slds-grid slds-wrap">
             <div class="slds-col slds-size_1-of-2">
-                <div class="slds-text-title slds-m-bottom_xx-small">Prior Expired Policy</div>
+                <small class="slds-text-body_x-small slds-text-color_weak">Prior Policy</small>
                 <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">
                     <template if:true={priorPolicyUrl}>
                         <a href={priorPolicyUrl} target="_blank">{priorPolicyName}</a>
@@ -60,7 +62,7 @@
                 </div>
             </div>
             <div class="slds-col slds-size_1-of-2">
-                <div class="slds-text-title slds-m-bottom_xx-small">Superseded By</div>
+                <small class="slds-text-body_x-small slds-text-color_weak">Superseded By</small>
                 <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">
                     <template if:true={supercededPolicyUrl}>
                         <a href={supercededPolicyUrl} target="_blank">{supercededPolicyName}</a>
@@ -72,4 +74,4 @@
             </div>
         </div>
     </div>
-</template> 
+</template>

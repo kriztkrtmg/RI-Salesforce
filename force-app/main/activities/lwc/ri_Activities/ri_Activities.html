@@ -1,9 +1,9 @@
 <!--
   @description       : Displays activities related to the record, 
-                       including Notes and Emails tabs. 
+                       including Notes, Emails, Calls, Docs, Document tabs. 
   @author            : Binod Mishra
   @group             : Activities Management
-  @last modified on  : 06-11-2025
+  @last modified on  : 06-13-2025
   @last modified by  : Arijeet
 -->
 <template>
@@ -18,6 +18,32 @@
             </lightning-tab>
             <lightning-tab label="Calls" icon-name="utility:call">
                 <c-ri-_-call record-id={recordId} object-api-name={objectApiName}></c-ri-_-call>
+            </lightning-tab>
+            <lightning-tab label="Docs" icon-name="standard:document">
+                <div class="slds-box slds-p-around_xx-small">
+                <lightning-accordion allow-multiple-sections-open>
+                    <lightning-accordion-section name="uploadDocuments" label="Upload Documents">
+                        <c-ri_document-uploader
+                            record-id={recordId}
+                            comments="Add new Comments"
+                            show-upload-button="true"
+                            show-document-type="true"
+                            is-multiple="false"
+                            is-upload-required="false"
+                            ref="documentUploader"
+                        ></c-ri_document-uploader>
+                    </lightning-accordion-section>
+                    <lightning-accordion-section name="sendDocumentRequest" label="Send Document Request">
+                        <c-ri-_document-request-page record-id={recordId}>
+                        </c-ri-_document-request-page>
+                    </lightning-accordion-section>
+                    <lightning-accordion-section name="sendESignRequest" label="Send eSign Request">
+                        <c-ri-_-docu-seal-template-builder record-id={recordId} folder-name="OneTime">
+                        </c-ri-_-docu-seal-template-builder>
+                    </lightning-accordion-section>
+                    <!-- Add more accordion sections here as needed -->
+                </lightning-accordion>
+                </div>
             </lightning-tab>
             <!-- Add more tabs here as needed -->
         </lightning-tabset>
