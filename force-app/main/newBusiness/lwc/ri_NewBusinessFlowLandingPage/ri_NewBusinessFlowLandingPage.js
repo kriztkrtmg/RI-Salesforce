@@ -239,6 +239,11 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
      */
     handleEffectiveDateChange(event) {
         this.effectiveDate = event.detail.value;
+        const inputField = this.template.querySelector('[data-id="effectiveDate"]');
+        if (inputField) {
+            inputField.setCustomValidity('');
+            inputField.reportValidity();
+        }
     }
 
     /**
@@ -426,6 +431,11 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
      */
     handleProposedDateChange(event) {
         this.proposedDate = event.detail.value;
+        const inputField = this.template.querySelector('[data-id="proposedDate"]');
+        if (inputField) {
+            inputField.setCustomValidity('');
+            inputField.reportValidity();
+        }
     }
 
     /**
@@ -1176,23 +1186,5 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
     handleNaicsError(event) {
         this.isNaicsValid = false;
         this.showToast('Error', 'Failed to update NAICS code: ' + (event.detail?.message || 'Unknown error'), 'error');
-    }
-
-    handleEffectiveDateChange(event) {
-        this.effectiveDate = event.detail.value;
-        const inputField = this.template.querySelector('[data-id="effectiveDate"]');
-        if (inputField) {
-            inputField.setCustomValidity('');
-            inputField.reportValidity();
-        }
-    }
-
-    handleProposedDateChange(event) {
-        this.proposedDate = event.detail.value;
-        const inputField = this.template.querySelector('[data-id="proposedDate"]');
-        if (inputField) {
-            inputField.setCustomValidity('');
-            inputField.reportValidity();
-        }
     }
 }
