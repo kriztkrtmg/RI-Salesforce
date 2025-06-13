@@ -140,7 +140,7 @@ export default class Ri_MarketAccessTable extends LightningElement {
 						commissionPercent: carrier.commissionPercent
 					};
 				});
-
+				this.checkAndDispatchRaterAvailable();
 				if (this.carrierData.length > 0) {
 					// Simple sort by commission value
 					this.carrierData.sort((a, b) => {
@@ -156,6 +156,18 @@ export default class Ri_MarketAccessTable extends LightningElement {
 			.catch((error) => {
 				console.error("Error loading carrier attributes : ", error);
 			});
+	}
+
+	checkAndDispatchRaterAvailable() {
+		const yesCount = this.carrierData.filter(carrier => carrier.raterAvailable === "Yes").length;
+	
+		if (yesCount > 0) {
+			this.dispatchEvent(new CustomEvent('rateravailablefound', {
+				bubbles: true,
+				composed: true,
+				detail: { count: yesCount }
+			}));
+		}
 	}
 
 	parseCommissionValue(commissionStr) {
