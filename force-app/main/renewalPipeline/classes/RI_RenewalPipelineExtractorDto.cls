@@ -1,30 +1,40 @@
 /**
  * @description       : Data Transfer Object for Renewal Pipeline Extractor parameters
  * @author            : Sumee
- * @group             : 
+ * @group             :
  * @last modified on  : 05-07-2025
  * @last modified by  : Sumee
-**/
-@SuppressWarnings( 'PMD.ExcessivePublicCount' )
-public class RI_RenewalPipelineExtractorDto  {
-    @AuraEnabled public Integer limitSize { get; set; }
-    @AuraEnabled public Integer offsetSize { get; set; }
+ **/
+@SuppressWarnings('PMD.ExcessivePublicCount')
+public class RI_RenewalPipelineExtractorDto {
+    /**
+     * @description Maximum number of records to return for pagination
+     */
+    @AuraEnabled
+    public Integer limitSize { get; set; }
 
-    @AuraEnabled public String searchTerm { get; set; }
+    /**
+     * @description Number of records to skip for pagination offset
+     */
+    @AuraEnabled
+    public Integer offsetSize { get; set; }
 
-    @AuraEnabled public String[] tagFilter { get; set; }
-    @AuraEnabled public String[] lobFilter { get; set; }
-    @AuraEnabled public String[] statusFilter { get; set; }
+    /**
+     * @description Search term for filtering policies by name, account name, or policy number
+     */
+    @AuraEnabled
+    public String searchTerm { get; set; }
 
-    @AuraEnabled public String addedDateFromFilter { get; set; }
-    @AuraEnabled public String addedDateToFilter { get; set; }
+    /**
+     * @description Map of quick filter categories (Stage, Tag, Risk Flag, Risk Category) to their selected values
+     */
+    @AuraEnabled
+    public Map<String, List<String>> quickFilters { get; set; }
 
-    @AuraEnabled public String expirationDateFromFilter { get; set; }
-    @AuraEnabled public String expirationDateToFilter { get; set; }
-
-    @AuraEnabled public String effectiveDateFromFilter { get; set; }
-    @AuraEnabled public String effectiveDateToFilter { get; set; }
-
-    @AuraEnabled public String initialPremiumMinimumFilter { get; set; }
-    @AuraEnabled public String initialPremiumMaximumFilter { get; set; }
+    /**
+     * @description Constructor to initialize the quickFilters map
+     */
+    public RI_RenewalPipelineExtractorDto() {
+        this.quickFilters = new Map<String, List<String>>();
+    }
 }

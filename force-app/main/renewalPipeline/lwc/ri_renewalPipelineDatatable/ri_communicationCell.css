@@ -1,0 +1,10 @@
+.comm-row {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-bottom: 2px;
+}
+
+.comm-icon {
+    margin-right: 0.25rem;
+} 
