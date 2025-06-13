@@ -71,6 +71,11 @@ private class RI_TinyUrlService_TEST {
 
     // Mock HTTP Response for successful call
     private class TinyUrlMockHttpResponse implements HttpCalloutMock {
+        /**
+         * @description Respond to the HTTP request
+         * @param req The HTTP request
+         * @return The HTTP response
+         */
         public HTTPResponse respond(HTTPRequest req) {
             HttpResponse res = new HttpResponse();
             res.setHeader('Content-Type', 'application/json');
@@ -84,6 +89,11 @@ private class RI_TinyUrlService_TEST {
 
     // Mock HTTP Response for error case
     private class TinyUrlErrorMockHttpResponse implements HttpCalloutMock {
+        /**
+         * @description Respond to the HTTP request
+         * @param req The HTTP request
+         * @return The HTTP response
+         */
         public HTTPResponse respond(HTTPRequest req) {
             HttpResponse res = new HttpResponse();
             res.setHeader('Content-Type', 'application/json');
