@@ -21,7 +21,7 @@ public with sharing class RI_CallLogCommunication {
     public static void sendCommunication(List<Call_Log__c> callLogs) {
         // Map Call_Log Ids to Account and Contact for communication
         Map<Id, Id> callLogToAccountMap = getCallLogToAccountMap(callLogs);
-        Map<Id, Id> callLogToContactMap = getCallLogToContactMap(callLogToAccountMap);
+        Map<Id, Id> accountToContactMap = getAccountToContactMap(callLogToAccountMap);
 
         List<Messaging.SingleEmailMessage> emailsToSend = new List<Messaging.SingleEmailMessage>();
         List<TwilioSF.TwilioSendSMS.SmsDetail> smsMessagesToSend = new List<TwilioSF.TwilioSendSMS.SmsDetail>();
@@ -31,14 +31,17 @@ public with sharing class RI_CallLogCommunication {
         // Ensure necessary settings are loaded before processing
         if (EMAIL_TEMPLATE != null && ORG_WIDE_EMAIL != null) {
             for (Call_Log__c record : callLogs) {
-                if (callLogToAccountMap.containsKey(record.Id) && callLogToContactMap.containsKey(record.Id)) {
+                if (
+                    callLogToAccountMap.containsKey(record.Id) &&
+                    accountToContactMap.containsKey(callLogToAccountMap.get(record.Id))
+                ) {
                     Id accountId = callLogToAccountMap.get(record.Id);
-                    Id contactId = callLogToContactMap.get(record.Id);
+                    Id contactId = accountToContactMap.get(accountId);
 
                     // Build email, SMS, and SMS event payloads
-                    emailsToSend.add(getEmailToSend(record, accountId, contactId));
-                    smsMessagesToSend.add(getSMStoSendWithEventBody(record, accountId, contactId));
-                    smsEventsBody.add(getEventBody(record, accountId, contactId));
+                    emailsToSend.add(getEmailToSend(record, contactId));
+                    smsMessagesToSend.add(getSMStoSend(record, accountId));
+                    smsEventsBody.add(getEventBody(record, accountId));
 
                     // Mark as communication triggered
                     callLogsToUpdate.add(new Call_Log__c(Id = record.Id, Is_Communication_Triggered__c = true));
@@ -118,12 +121,12 @@ public with sharing class RI_CallLogCommunication {
     }
 
     /**
-     * @description Maps each Call_Log__c (via its Account) to a primary Contact with a valid email.
+     * @description Maps each Account__c to a primary Contact with a valid email.
      * @param callLogToAccountMap Map of Call_Log__c.Id → Account__c.Id
-     * @return Map of Call_Log__c.Id → Contact.Id
+     * @return Map of Account__c.Id → Contact.Id
      */
-    private static Map<Id, Id> getCallLogToContactMap(Map<Id, Id> callLogToAccountMap) {
-        Map<Id, Id> callLogToContactMap = new Map<Id, Id>();
+    private static Map<Id, Id> getAccountToContactMap(Map<Id, Id> callLogToAccountMap) {
+        Map<Id, Id> accountToContactMap = new Map<Id, Id>();
 
         if (Schema.sObjectType.Contact.isAccessible()) {
             for (Contact contact : [
@@ -131,28 +134,27 @@ public with sharing class RI_CallLogCommunication {
                 FROM Contact
                 WHERE AccountId IN :callLogToAccountMap.values() AND Email != NULL
             ]) {
-                if (!callLogToContactMap.containsKey(contact.AccountId)) {
-                    callLogToContactMap.put(contact.AccountId, contact.Id);
+                if (!accountToContactMap.containsKey(contact.AccountId)) {
+                    accountToContactMap.put(contact.AccountId, contact.Id);
                 }
             }
         }
-        return callLogToContactMap;
+        return accountToContactMap;
     }
 
     /**
      * @description Creates a SingleEmailMessage using the provided call log and contact info.
      * @param record Call_Log__c record to use for context.
-     * @param accountId Related Account Id.
      * @param contactId Related Contact Id.
      * @return Configured SingleEmailMessage object.
      */
-    private static Messaging.SingleEmailMessage getEmailToSend(Call_Log__c record, Id accountId, Id contactId) {
+    private static Messaging.SingleEmailMessage getEmailToSend(Call_Log__c record, Id contactId) {
         Messaging.SingleEmailMessage email = new Messaging.SingleEmailMessage();
         email.setTemplateId(EMAIL_TEMPLATE.Id);
         email.setTargetObjectId(contactId);
-        email.setWhatId(record.Policy__c != null ? record.Policy__c : accountId);
+        email.setWhatId(record.Id);
         email.setOrgWideEmailAddressId(ORG_WIDE_EMAIL.Id);
-        email.setSaveAsActivity(true);
+        email.setSaveAsActivity(false);
         return email;
     }
 
@@ -160,28 +162,22 @@ public with sharing class RI_CallLogCommunication {
      * @description Creates the SMS detail payload to send via Twilio.
      * @param record Call_Log__c record to use for SMS content.
      * @param accountId Related Account Id.
-     * @param contactId Related Contact Id.
      * @return SmsDetail object used by Twilio.
      */
-    private static TwilioSF.TwilioSendSMS.SmsDetail getSMStoSendWithEventBody(
-        Call_Log__c record,
-        Id accountId,
-        Id contactId
-    ) {
-        return new TwilioSF.TwilioSendSMS.SmsDetail(record.Customer_Number__c, record.SMS_Body__c, contactId);
+    private static TwilioSF.TwilioSendSMS.SmsDetail getSMStoSend(Call_Log__c record, Id accountId) {
+        return new TwilioSF.TwilioSendSMS.SmsDetail(record.Customer_Number__c, record.SMS_Body__c, accountId);
     }
 
     /**
      * @description Builds the Event body object used to log SMS communication.
      * @param record Call_Log__c record used to derive subject and description.
      * @param accountId Related Account Id.
-     * @param contactId Related Contact Id.
      * @return RI_SMSEventBody object for event logging.
      */
-    private static RI_SMSEventBody getEventBody(Call_Log__c record, Id accountId, Id contactId) {
+    private static RI_SMSEventBody getEventBody(Call_Log__c record, Id accountId) {
         return new RI_SMSEventBody(
             record.SMS_Body__c,
-            record.Policy__c != null ? record.Policy__c : accountId,
+            accountId,
             record.Email_Subject__c + ' - ' + record.Customer_Number__c
         );
     }

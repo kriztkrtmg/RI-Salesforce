@@ -61,22 +61,6 @@ public with sharing class RI_Call_Log {
          */
         public void handle(List<Call_Log__c> oldList, List<Call_Log__c> newList) {
             RI_CallLogJunctionHelper.createCallLogJunctionAndEvents(newList);
-
-            List<Call_Log__c> callLogsToProcess = new List<Call_Log__c>();
-            for (Call_Log__c callLog : newList) {
-                if (
-                    callLog.Is_Communication_Triggered__c == false &&
-                    callLog.Email_Subject__c != null &&
-                    callLog.Email_Body__c != null &&
-                    callLog.SMS_Body__c != null &&
-                    callLog.Customer_Number__c != null
-                ) {
-                    callLogsToProcess.add(callLog);
-                }
-            }
-            if (!callLogsToProcess.isEmpty()) {
-                RI_CallLogCommunication.sendCommunication(callLogsToProcess);
-            }
         }
     }
 
@@ -93,6 +77,22 @@ public with sharing class RI_Call_Log {
          */
         public void handle(List<Call_Log__c> oldList, List<Call_Log__c> newList) {
             updatePolicyCallLogOutcomes(newList, oldList);
+
+            List<Call_Log__c> callLogsToProcess = new List<Call_Log__c>();
+            for (Call_Log__c callLog : newList) {
+                if (
+                    callLog.Is_Communication_Triggered__c == false &&
+                    callLog.Email_Subject__c != null &&
+                    callLog.Email_Body__c != null &&
+                    callLog.SMS_Body__c != null &&
+                    callLog.Customer_Number__c != null
+                ) {
+                    callLogsToProcess.add(callLog);
+                }
+            }
+            if (!callLogsToProcess.isEmpty()) {
+                RI_CallLogCommunication.sendCommunication(callLogsToProcess);
+            }
         }
     }
 
