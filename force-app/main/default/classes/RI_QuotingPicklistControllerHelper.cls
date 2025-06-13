@@ -15,24 +15,8 @@ public without sharing class RI_QuotingPicklistControllerHelper {
      */
     @AuraEnabled
     public static List<RI_ChoiceWrapper> getAssetsByType(Id quoteRequestId, String assetType) {
-        Quote_Request__c quoteRequest = RI_QuoteRequestSelector.getRequestById(quoteRequestId)[0];
-        List<sObject> assets = new List<sObject>();
-        Id accountId = quoteRequest.Policy__r.VRNA__Account__c;
-        RI_LineOfBusinessType lob = RI_LineOfBusinessType.valueOf(quoteRequest.Line_of_Business_Type__c);
-        if (assetType == VEHICLE_TYPE) {
-            List<String> sfFields = RI_QuoteFieldDefinitionHelper.getSFFieldsFromDefinition(
-                lob,
-                RI_QuestionCategoryType.SAGE_VEHICLE
-            );
-            assets = RI_VehicleSelector.getVehiclesForAccount(sfFields, accountId);
-        } else if (assetType == DRIVER_TYPE) {
-            List<String> sfFields = RI_QuoteFieldDefinitionHelper.getSFFieldsFromDefinition(
-                lob,
-                RI_QuestionCategoryType.SAGE_DRIVER
-            );
-            assets = RI_DriverSelector.getDriversForAccount(sfFields, accountId);
-        }
-        return getChoiceWrappers(assets, assetType);
+        List<sObject> allAssets = getAllAssetsByType(quoteRequestId, assetType);
+        return getChoiceWrappers(allAssets, assetType);
     }
 
     /**

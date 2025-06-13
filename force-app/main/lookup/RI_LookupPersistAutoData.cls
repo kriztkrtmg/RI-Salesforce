@@ -140,18 +140,6 @@ public with sharing class RI_LookupPersistAutoData {
     }
 
     /**
-     * @description assign if not null to field
-     * @param value
-     * @param obj
-     * @param fieldName
-     */
-    private static void assignIfNotNullToField(Object value, SObject obj, String fieldName) {
-        if (value != null) {
-            obj.put(fieldName, value);
-        }
-    }
-
-    /**
      * @description build first name last name set
      * @param drivers
      * @return Set<String>
