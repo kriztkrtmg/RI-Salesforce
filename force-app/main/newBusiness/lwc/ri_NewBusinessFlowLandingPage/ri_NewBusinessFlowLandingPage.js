@@ -65,6 +65,7 @@ import IFTA_REPORTS_PROVIDED_WITH_QUOTE_FIELD from '@salesforce/schema/VRNA__Pol
 import FEIN_MC_DOT_NUMBERS_PROVIDED_FIELD from '@salesforce/schema/VRNA__Policy__c.FEIN_MC_DOT_numbers_provided__c';
 import QUOTE_PROPOSAL_SUBMITTED_FIELD from '@salesforce/schema/VRNA__Policy__c.Quote_Proposal_Submitted__c';
 import DEPARTMENT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Department__c';
+import RISK_STATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Issuing_State_picklist__c';
 
 export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
     LightningElement
@@ -74,6 +75,7 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
     @api fullAccountName;
     @api policyType;
     @api department;
+    @track riskState;
 
     isAddQuotes = false;
     isLaunchRater = false;
@@ -134,17 +136,18 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
         }
     }
 
-    @wire(getRecord, { recordId: '$policyId', fields: [DEPARTMENT_FIELD] })
+    @wire(getRecord, { recordId: '$policyId', fields: [DEPARTMENT_FIELD, RISK_STATE_FIELD] })
     wiredPolicyRecord({ error, data }) {
         if (data) {
             this.department = data.fields.VRNA__Department__c.value;
+            this.riskState = data.fields.VRNA__Policy_Issuing_State_picklist__c.value;
         } else if (error) {
             console.error('Error getting policy record:', error);
         }
     }
 
     handleGoToPolicyPage() {
-        window.open(`/${this.policyId}`, '_blank');
+        window.open(`/${this.policyId}`, '_self');
     }
 
     /**
@@ -389,7 +392,8 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
 
             this.showToast('Success', 'Policy updated successfully', 'success');
             this.closePopUpModal();
-            this.handleGoToPolicyPage();
+            window.open(`/${this.policyId}`, '_blank');
+
         } catch (error) {
             console.error('Error saving policy:', error);
             this.showToast(
@@ -970,7 +974,6 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
                 this.template.querySelector('c-ri-_-compliance-checklist-modal')?.closeModal();
                 this.isProposalModal = false;
                 this.resetProposalFields();
-                this.handleGoToPolicyPage();
                 this.showToast(
                     'Success',
                     'Policy updated successfully' +

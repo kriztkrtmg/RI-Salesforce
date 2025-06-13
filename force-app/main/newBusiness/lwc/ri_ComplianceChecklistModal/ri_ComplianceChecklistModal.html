@@ -57,6 +57,7 @@
                             class="full-width"
                             data-id="initialPremiumAmount"
                             type="currency"
+                            disabled="true"
                         ></lightning-input>
                     </div>
 
@@ -73,19 +74,44 @@
                             data-id="billingFrequency"
                         ></lightning-combobox>
                     </div>
-                    <div class="slds-col slds-size_1-of-2 broker-checkbox">
+                    <div class="slds-col slds-size_1-of-2">
                         <lightning-input
-                            type="checkbox"
-                            label="Billed via Broker?"
-                            name="billedViaBroker"
-                            checked={billedViaBroker}
+                            label="Initial Amount Collected:"
+                            name="initialAmountCollected"
+                            value={initialAmountCollected}
                             onchange={handleBillingFieldChange}
+                            required
+                            class="full-width"
+                            data-id="initialAmountCollected"
+                            type="currency"
                         ></lightning-input>
-                        <lightning-helptext
-                            content="Check this box if you're working with a broker/MGA"
-                        ></lightning-helptext>
                     </div>
-
+                    <br>
+                    <div class="slds-col slds-size_1-of-2 broker-checkbox slds-grid slds-align-center">
+                        <div class="slds-m-vertical_x-small">
+                            <lightning-input
+                                type="checkbox"
+                                label="Billed via Broker?"
+                                name="billedViaBroker"
+                                checked={billedViaBroker}
+                                onchange={handleBillingFieldChange}
+                            ></lightning-input>
+                            <lightning-helptext
+                                content="Check this box if you're working with a broker/MGA"
+                            ></lightning-helptext>
+                        </div>
+                    </div>                                   
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-input
+                            label="Agency Code:"
+                            name="agencyCode"
+                            value={agencyCode}
+                            onchange={handleBillingFieldChange}
+                            required
+                            class="full-width"
+                            data-id="agencyCode"
+                        ></lightning-input>
+                    </div>
                     <!-- Row 3 -->
                     <div class="slds-col slds-size_1-of-2">
                         <lightning-record-picker
@@ -101,17 +127,19 @@
                             data-id="billingCompanyId"
                         ></lightning-record-picker>
                     </div>
-                    <div class="slds-col slds-size_1-of-2">
-                        <lightning-input
-                            label="Agent Fee:"
-                            name="agentFee"
-                            value={agentFee}
-                            onchange={handleBillingFieldChange}
-                            class="full-width"
-                            type="currency"
-                        ></lightning-input>
-                    </div>
 
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-record-picker
+                            label="Sub-Producer:"
+                            placeholder="Select Sub-Producer"
+                            object-api-name="Account"
+                            name="subProducerId"
+                            onchange={handleSubProducerChange}
+                            value={subProducerId}
+                            class="full-width"
+                            data-id="subProducerId"
+                        ></lightning-record-picker>
+                    </div>
                     <!-- Row 4 -->
                     <div class="slds-col slds-size_1-of-2">
                         <lightning-record-picker
@@ -125,33 +153,11 @@
                             value={issuingCarrierId}
                             class="full-width"
                             data-id="issuingCarrierId"
-                        ></lightning-record-picker>
-                    </div>
-                    <div class="slds-col slds-size_1-of-2">
-                        <lightning-input
-                            label="Agency Code:"
-                            name="agencyCode"
-                            value={agencyCode}
-                            onchange={handleBillingFieldChange}
-                            required
-                            class="full-width"
-                            data-id="agencyCode"
-                        ></lightning-input>
+                            disabled="true"
+                            ></lightning-record-picker>
                     </div>
 
                     <!-- Row 5 -->
-                    <div class="slds-col slds-size_1-of-2">
-                        <lightning-record-picker
-                            label="Sub-Producer:"
-                            placeholder="Select Sub-Producer"
-                            object-api-name="Account"
-                            name="subProducerId"
-                            onchange={handleSubProducerChange}
-                            value={subProducerId}
-                            class="full-width"
-                            data-id="subProducerId"
-                        ></lightning-record-picker>
-                    </div>
                     <div class="slds-col slds-size_1-of-2">
                         <lightning-combobox
                             label="Payment Method:"
@@ -162,6 +168,18 @@
                             onchange={handlePaymentMethodChange}
                             class="full-width"
                             data-id="paymentMethod"
+                        ></lightning-combobox>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-combobox
+                            label="Policy Term"
+                            name="policyTerm"
+                            value={policyTerm}
+                            options={policyTermOptions}
+                            onchange={handlePolicyTermChange}
+                            class="full-width"
+                            data-id="policyTerm"
+                            required={isCommercialOrTrucking}
                         ></lightning-combobox>
                     </div>
                     <!-- Row 6 -->
@@ -177,32 +195,19 @@
                             data-id="payMode"
                         ></lightning-combobox>
                     </div>
-                    <div class="slds-col slds-size_1-of-2">
-                        <lightning-combobox
-                            label="Policy Term"
-                            name="policyTerm"
-                            value={policyTerm}
-                            options={policyTermOptions}
-                            onchange={handlePolicyTermChange}
-                            class="full-width"
-                            data-id="policyTerm"
-                            required={isCommercialOrTrucking}
-                        ></lightning-combobox>
-                    </div>
-
+                    <template if:true={isTexasRiskState}>
+                        <div class="slds-col slds-size_1-of-2">
+                            <lightning-input
+                                label="Agent Fee:"
+                                name="agentFee"
+                                value={agentFee}
+                                onchange={handleBillingFieldChange}
+                                class="full-width"
+                                type="currency"
+                            ></lightning-input>
+                        </div>
+                    </template>
                     <!-- Row 7 -->
-                    <div class="slds-col slds-size_1-of-2">
-                        <lightning-input
-                            label="Initial Amount Collected:"
-                            name="initialAmountCollected"
-                            value={initialAmountCollected}
-                            onchange={handleBillingFieldChange}
-                            required
-                            class="full-width"
-                            data-id="initialAmountCollected"
-                            type="currency"
-                        ></lightning-input>
-                    </div>
 
                     <template if:true={show300KPersonalLiability}>
                         <div class="slds-col slds-size_1-of-2">
@@ -217,7 +222,20 @@
                             ></lightning-combobox>
                         </div>
                     </template>
-
+                    <div class="slds-col slds-size_1-of-2">
+                        <template if:true={showPostBindInspectionRequired}>
+                            <lightning-combobox
+                                label="Post-Bind Inspection Required:"
+                                name="postBindInspectionRequired"
+                                value={postBindInspectionRequired}
+                                options={postBindInspectionRequiredOptions}
+                                required
+                                onchange={handlePostBindInspectionRequiredChange}
+                                class="full-width"
+                                data-id="postBindInspectionRequired"
+                            ></lightning-combobox>
+                        </template>
+                    </div>
                     <!-- Row 8 - Conditional Insured Prefer 100K -->
                     <template if:true={showInsuredPrefer100K}>
                         <div class="slds-col slds-size_1-of-2">
@@ -233,6 +251,19 @@
                             ></lightning-combobox>
                         </div>
                     </template>
+                    <template if:true={isCommercialOrTrucking}>
+                        <div class="slds-col slds-size_1-of-2">
+                            <lightning-textarea
+                                label="Description of Operations"
+                                name="detailedOperationsDescription"
+                                value={detailedOperationsDescription}
+                                onchange={handleDetailedOperationsDescriptionChange}
+                                class="full-width"
+                                data-id="detailedOperationsDescription"
+                                rows="4"
+                            ></lightning-textarea>
+                        </div>
+                     </template>
                     <template if:true={showMoreDetail}>
                         <div class="slds-col slds-size_1-of-2">
                             <lightning-input
@@ -261,34 +292,9 @@
                             ></lightning-combobox>
                         </div>
                     </template>
-                    <div class="slds-col slds-size_1-of-2">
-                        <lightning-input
-                            label="Description of Operations"
-                            name="detailedOperationsDescription"
-                            value={detailedOperationsDescription}
-                            onchange={handleDetailedOperationsDescriptionChange}
-                            class="full-width"
-                            data-id="detailedOperationsDescription"
-                            type="textarea"
-                            required={isCommercialOrTrucking}
-                        ></lightning-input>
-                    </div>
+
 
                     <!-- Row 10 -->
-                    <div class="slds-col slds-size_1-of-2">
-                        <template if:true={showPostBindInspectionRequired}>
-                            <lightning-combobox
-                                label="Post-Bind Inspection Required:"
-                                name="postBindInspectionRequired"
-                                value={postBindInspectionRequired}
-                                options={postBindInspectionRequiredOptions}
-                                required
-                                onchange={handlePostBindInspectionRequiredChange}
-                                class="full-width"
-                                data-id="postBindInspectionRequired"
-                            ></lightning-combobox>
-                        </template>
-                    </div>
                 </div>
                 <div class="section-gap"></div>
 
@@ -336,6 +342,10 @@
                         </template>
                     </div>
                 </template>
+                <div style="font-size: 12px; color: #888; margin-top: 12px">
+                    *based on information you fill to these fields your policy will be
+                    updated with the corresponding stage!
+                </div>
             </div>
 
             <footer class="slds-modal__footer">
