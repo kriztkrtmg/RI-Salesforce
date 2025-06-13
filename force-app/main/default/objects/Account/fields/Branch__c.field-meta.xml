@@ -134,6 +134,16 @@
                 <label>Harun Ciplak</label>
             </value>
             <value>
+                <fullName>Pari Business Group</fullName>
+                <default>false</default>
+                <label>Pari Business Group</label>
+            </value>
+            <value>
+                <fullName>Torch Insurance Group</fullName>
+                <default>false</default>
+                <label>Torch Insurance Group</label>
+            </value>
+            <value>
                 <fullName>Windi Attales</fullName>
                 <default>false</default>
                 <label>Windi Attales</label>
@@ -230,6 +240,14 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Harun Ciplak</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Pari Business Group</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Torch Insurance Group</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>

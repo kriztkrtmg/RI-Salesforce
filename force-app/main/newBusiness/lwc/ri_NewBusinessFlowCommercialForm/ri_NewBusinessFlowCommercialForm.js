@@ -47,7 +47,7 @@ export default class Ri_NewBusinessFlow_Commercial_Form extends LightningElement
     @track coverageCity;
     @track coverageZip;
     @track coverageAddress;
-    @track coverageState;
+	@track department = "Commercial";
 
 	customerFilterCriteria = {
 		criteria: [
@@ -345,6 +345,7 @@ export default class Ri_NewBusinessFlow_Commercial_Form extends LightningElement
 			this.effectiveDate = accountData.VRNA__Effective_Date__c;
 			this.fullAccountName = accountData.Name;
 			this.policyType = accountData.VRNA__Policy_Type__c;
+			this.department = accountData.Lob;
 			// Address mapping logic
 			if (this.Is_Quoting_Property__c) {
 				// When checkbox is checked (default) - use main address for both billing and shipping

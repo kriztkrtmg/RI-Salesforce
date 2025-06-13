@@ -1,6 +1,5 @@
 import { LightningElement, api, track, wire } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
-import { refreshApex } from '@salesforce/apex';
 
 // Apex imports
 import getSynergyToken from '@salesforce/apex/RI_DocumentUploadController.getSynergyToken';
@@ -90,6 +89,22 @@ export default class RiDocumentUploader extends LightningElement {
                 ...doc,
                 uploadDate: this.formatDate(doc.uploadDate)
             }));
+            
+            // Dispatch event for existing documents
+            if (result && result.length > 0) {
+                this.dispatchEvent(new CustomEvent('uploadsuccess', {
+                    detail: {
+                        documentType: this.documentType,
+                        fileName: result[0].fileName,
+                        complianceData: {
+                            documentsRelatedRisk: this.documentType,
+                            policyDocumentsUploaded: true,
+                            uploadDate: result[0].uploadDate,
+                            documentStatus: 'Existing'
+                        }
+                    }
+                }));
+            }
         })
         .catch(error => {
             this.error = error;
@@ -168,11 +183,25 @@ export default class RiDocumentUploader extends LightningElement {
             if (!response.ok) {
                 throw new Error(`Upload failed: ${response.status}`);
             }
-
             const result = await response.json();
             if (!Object.values(result).includes('Successfully linked file')) {
                 throw new Error('Upload failed: Invalid response');
             }
+
+            // Dispatch event for successful upload
+            this.dispatchEvent(new CustomEvent('uploadsuccess', {
+                detail: {
+                    documentType: this.documentType,
+                    fileName: fileData.name,
+                    complianceData: {
+                        documentsRelatedRisk: this.documentType,
+                        policyDocumentsUploaded: true,
+                        uploadDate: new Date().toISOString(),
+                        documentStatus: 'Uploaded'
+                    }
+                }
+            }));
+
         } catch (error) {
             console.error('error: ' + JSON.stringify(error));
             throw new Error(`Failed to upload ${fileData.name}: ${error.message}`);

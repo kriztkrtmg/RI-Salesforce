@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Carrier_Request_Status__c</fullName>
+    <description>Tracks the current progress of the carrier request, from initial submission to final decision by the Carrier Operations team.</description>
+    <externalId>false</externalId>
+    <label>Carrier Request Status</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Not Started</fullName>
+                <default>true</default>
+                <label>Not Started</label>
+            </value>
+            <value>
+                <fullName>In Progress</fullName>
+                <default>false</default>
+                <label>In Progress</label>
+            </value>
+            <value>
+                <fullName>Appointed</fullName>
+                <default>false</default>
+                <label>Appointed</label>
+            </value>
+            <value>
+                <fullName>Not Appointing</fullName>
+                <default>false</default>
+                <label>Not Appointing</label>
+            </value>
+            <value>
+                <fullName>Not Ideal To Get Appointed With</fullName>
+                <default>false</default>
+                <label>Not Ideal To Get Appointed With</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
