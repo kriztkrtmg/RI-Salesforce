@@ -2,7 +2,7 @@
   @description       : 
   @author            : Sankalpa KC
   @group             : 
-  @last modified on  : 06-12-2025
+  @last modified on  : 06-13-2025
   @last modified by  : Sankalpa KC
 -->
 <template>
@@ -24,6 +24,7 @@
             onactionevent={handleActionEvent}
         ></c-ri-_-policy-pipeline-datatable>
         </div>
+
         <!-- Document Request Modal -->
         <c-sliding-modal is-open={modals.documentRequest} onclosemodal={handleCloseDocumentRequestModal} size="large">
             <c-ri-_-policy-pipeline-document-request 
@@ -34,13 +35,22 @@
                 >
             </c-ri-_-policy-pipeline-document-request>
         </c-sliding-modal>
+
         <!-- Explore Markets Modal -->
         <c-sliding-modal is-open={modals.exploreMarkets} onclosemodal={handleCloseExploreMarketsModal} size="large">
             <c-ri-_-policy-pipeline-market-access 
-                row-id={rowId}
+                record-id={rowId}
                 rater-available={raterAvailable}
             >
             </c-ri-_-policy-pipeline-market-access>
         </c-sliding-modal>
+
+        <!-- Explore Esign Modal -->
+        <c-popup-modal is-open={modals.esign} onclosemodal={handleCloseEsignModal} size="medium">
+            <c-ri-_-policy-pipeline-esign 
+                record-id={rowId}
+            >
+            </c-ri-_-policy-pipeline-esign>
+        </c-popup-modal>
     </div>
 </template>

@@ -40,7 +40,10 @@ const COLUMNS = [
         hideDefaultActions: true,
         typeAttributes: {
             rowId: { fieldName: 'Id' },
-            actionButtons: [{ label: 'Request Document', eventName: 'documentrequest' }, {label:'Explore Markets', eventName: 'exploremarkets'}]
+            actionButtons: [{ label: 'Request Document', eventName: 'documentrequest' }, 
+                {label:'Explore Markets', eventName: 'exploremarkets'},
+                {label:'Send E-Sign Request', eventName: 'esign'}
+            ]
         }
     }
 ];
@@ -51,7 +54,9 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
     columns = COLUMNS;
     _selectedRows = [];
     @track modals = {
-        documentRequest: false
+        documentRequest: false,
+        exploreMarkets: false,
+        esign: false
     };
 
     /**
@@ -111,8 +116,17 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
         this.modals.exploreMarkets = false;
     }
 
+    handleOpenEsignModal() {
+        this.modals.esign = true;
+    }
+
+    handleCloseEsignModal() {
+        this.modals.esign = false;
+    }
+
     handleActionEvent(event) {
         event.stopPropagation();
+        console.log('event.detail.eventName', event.detail.eventName);
         if (event.detail.eventName === 'documentrequest') {
             this.rowId = event.detail.rowId;
             const selectedRow = this.policies.find(policy => policy.Id === event.detail.rowId);
@@ -123,10 +137,13 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
 
         if (event.detail.eventName === 'exploremarkets') {
             this.rowId = event.detail.rowId;
-            const selectedRow = this.policies.find(policy => policy.Id === event.detail.rowId);
-            this.department = selectedRow.VRNA__Department__c;
-            this.policyType = selectedRow.VRNA__Policy_Type__c;
+            this.raterAvailable = true;
             this.handleOpenExploreMarketsModal();
+        }
+
+        if (event.detail.eventName === 'esign') {
+            this.rowId = event.detail.rowId;
+            this.handleOpenEsignModal();
         }
     }
 
