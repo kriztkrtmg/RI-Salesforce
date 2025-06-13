@@ -63,4 +63,75 @@ public class RI_QuoteRushController_TEST {
 
         System.assertEquals(null, leadId, 'Expected leadId to be null because of non 200 response status.');
     }
+
+    @IsTest
+    static void testSyncQuoteRushLeadInfo() {
+        Account acct = [SELECT Id FROM Account LIMIT 1];
+        VRNA__Policy__c policy = [SELECT Id, VRNA__Policy_Type__c FROM VRNA__Policy__c LIMIT 1];
+
+        RI_QuoteRushDTO.LeadInfoWrapper wrapper = new RI_QuoteRushDTO.LeadInfoWrapper();
+        wrapper.accountId = acct.Id;
+        wrapper.policyId = policy.Id;
+        wrapper.policyType = policy.VRNA__Policy_Type__c;
+        wrapper.leadId = 77777;
+
+        Test.setMock(HttpCalloutMock.class, new RI_QuoteRushApiMock_TEST.GetLeadInfoHttpMock());
+
+        Test.startTest();
+        Boolean isSuccess = RI_QuoteRushController.syncQuoteRushLeadInfo(wrapper);
+        Test.stopTest();
+
+        System.assertEquals(true, isSuccess, 'Expected sync process to be success.');
+
+        // Confirm property record
+        Property__c property = [
+            SELECT Id, Square_Footage__c, Swimming_Pool_Type__c
+            FROM Property__c
+            WHERE Account__c = :acct.Id
+            ORDER BY LastModifiedDate
+            LIMIT 1
+        ];
+        System.assertNotEquals(null, property, 'Property record should be created');
+        System.assertEquals(2345, property.Square_Footage__c, 'Square footage should be 2345 as set in response mock.');
+        System.assertEquals(
+            'IN_GROUND_WITH_SLIDE',
+            property.Swimming_Pool_Type__c,
+            'Expecting IN_GROUND_WITH_SLIDE swimming pool type.'
+        );
+
+        // Confirm Schedule for property record
+        VRNA__PL_Schedule__c plSchedule = [
+            SELECT Id, VRNA__Policy__c, PL_Property_Assets__c
+            FROM VRNA__PL_Schedule__c
+            WHERE PL_Property_Assets__c = :property.Id
+            ORDER BY LastModifiedDate
+            LIMIT 1
+        ];
+        System.assertNotEquals(null, plSchedule, 'Schedule for property should be created');
+        System.assertEquals(
+            policy.Id,
+            plSchedule.VRNA__Policy__c,
+            'Schedule should be created for required policy record.'
+        );
+
+        // Confirm coverage record
+        VRNA__PL_Coverage_Options__c plCoverage = [
+            SELECT Id, VRNA__Dwelling_LimitAmount__c, VRNA__Annual_Hurricane_Deductible__c
+            FROM VRNA__PL_Coverage_Options__c
+            WHERE VRNA__Policy__c = :policy.Id
+            ORDER BY LastModifiedDate
+            LIMIT 1
+        ];
+        System.assertNotEquals(null, plCoverage, 'Coverage record should be created');
+        System.assertEquals(
+            200000,
+            plCoverage.VRNA__Dwelling_LimitAmount__c,
+            'Expecting 200000 as dwelling limit as set in response mock.'
+        );
+        System.assertEquals(
+            2000,
+            plCoverage.VRNA__Annual_Hurricane_Deductible__c,
+            'Expecting 2000 as hurricane deductible based on 1% value set in response mock.'
+        );
+    }
 }

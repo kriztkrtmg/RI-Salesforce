@@ -142,6 +142,7 @@ public with sharing class RI_QuoteRushPLCoverage {
             SELECT Id, VRNA__Policy__c
             FROM VRNA__PL_Coverage_Options__c
             WHERE VRNA__Policy__c = :policyId
+            ORDER BY LastModifiedDate DESC
             LIMIT 1
         ];
     }

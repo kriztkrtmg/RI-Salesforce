@@ -31,10 +31,7 @@ public class RI_QuoteRushPLCoverageValueMapper {
      * @return Decimal deductible amount, or null for excluded/invalid values
      */
     public static Decimal getDeductible(String value, Decimal dwellingLimit) {
-        if (String.isBlank(value)) {
-            return null;
-        }
-        if (value.equalsIgnoreCase('Excluded')) {
+        if (String.isBlank(value) || value.equalsIgnoreCase('Excluded')) {
             return null;
         }
         if (value.startsWith('$')) {

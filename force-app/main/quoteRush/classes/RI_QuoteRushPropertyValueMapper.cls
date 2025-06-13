@@ -46,6 +46,25 @@ public class RI_QuoteRushPropertyValueMapper {
     };
 
     /**
+     * @description Maps dwelling usage types to standardized occupancy codes
+     */
+    private static final Map<String, String> DWELLING_USAGE = new Map<String, String>{
+        'Primary' => 'OWNERPRIMARY',
+        'Secondary' => 'OWNERSECONDARY',
+        'Seasonal' => 'OWNERSECONDARY',
+        'Vacant' => 'VACANT'
+    };
+
+    /**
+     * @description Maps electrical system types to update classification codes
+     */
+    private static final Map<String, String> ELECTRICAL_UPDATE_TYPE = new Map<String, String>{
+        'Circuit Breakers' => 'FULL',
+        'Fuses' => 'PARTIAL',
+        'Knob and Tube' => 'FULL'
+    };
+
+    /**
      * @description Maps exterior wall material descriptions to standardized material type codes.
      * Includes both frame and masonry construction options.
      */
@@ -68,25 +87,6 @@ public class RI_QuoteRushPropertyValueMapper {
         'Solid Brick' => 'SOLIDBRICK',
         'Solid Stone' => 'SOLIDSTONE',
         'Superior' => 'POURED_CONCRETE'
-    };
-
-    /**
-     * @description Maps dwelling usage types to standardized occupancy codes
-     */
-    private static final Map<String, String> DWELLING_USAGE = new Map<String, String>{
-        'Primary' => 'OWNERPRIMARY',
-        'Secondary' => 'OWNERSECONDARY',
-        'Seasonal' => 'OWNERSECONDARY',
-        'Vacant' => 'VACANT'
-    };
-
-    /**
-     * @description Maps electrical system types to update classification codes
-     */
-    private static final Map<String, String> ELECTRICAL_UPDATE_TYPE = new Map<String, String>{
-        'Circuit Breakers' => 'FULL',
-        'Fuses' => 'PARTIAL',
-        'Knob and Tube' => 'FULL'
     };
 
     /**
