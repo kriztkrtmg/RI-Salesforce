@@ -618,8 +618,9 @@ export default class QuoteQuestionForm extends LightningElement {
         additionalInfo,
         hasError = false,
         selected = false,
-        ) {
-        const exists = this.cardItems.some((card) => card.cardKey === cardKey);
+    ) {
+        const key = cardKey.trim().toUpperCase().replace(/\s+/g, '');
+        const exists = this.cardItems.some((card) => card.cardKey === key);
         if (exists) {
             return;
         }
@@ -631,7 +632,7 @@ export default class QuoteQuestionForm extends LightningElement {
             vin: additionalInfo,
             hasError: hasError,
             selected: selected,
-            cardKey: cardKey,
+            cardKey: key,
         };
 
         this.cardItems.push(card);
