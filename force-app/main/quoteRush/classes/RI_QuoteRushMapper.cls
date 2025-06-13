@@ -163,7 +163,7 @@ public class RI_QuoteRushMapper {
         );
         property.electricalUpdateYear = '-1'.equals(data.UpdateElectricalYear) ? null : data.UpdateElectricalYear;
         property.exteriorWallMaterial = RI_QuoteRushPropertyValueMapper.getExteriorWallMaterial(data);
-        property.fireExtinguisher = data.underwriting.fireExtinguisher;
+        property.fireExtinguisher = data.underwriting.FireExtinguisher;
         property.floodZone = data.FloodZone; // Direct assign - we have all the mapping from QuoteRush to Salesforce picklist.
         property.foundationType = RI_QuoteRushPropertyValueMapper.getPropertyValue(
             data.FoundationType,
