@@ -196,7 +196,7 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
 
     // Add new getter methods for conditional visibility
     get showOfferedAutoPay() {
-        return this.payMode === 'Manual' && this.billingType === 'Direct';
+        return this.department === 'Personal' && this.payMode === 'Manual' && this.billingType === 'Direct';
     }
 
     get showPostBindInspectionRequired() {
@@ -340,9 +340,9 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
         // Additional validation for Detailed Operations Description length
         if (this.isCommercialOrTrucking) {
             const inputField = this.template.querySelector('[data-id="detailedOperationsDescription"]');
-            if (!this.detailedOperationsDescription || this.detailedOperationsDescription.length < 25) {
+            if (!this.detailedOperationsDescription || this.detailedOperationsDescription.length < 30) {
                 if (inputField) {
-                    inputField.setCustomValidity('Detailed Operation Description is required and must be more than 25 characters for Commercial or Trucking Written policies.');
+                    inputField.setCustomValidity('Description of Operations is required and must be more than 30 characters for Commercial or Trucking Written policies.');
                     inputField.reportValidity();
                 }
                 isValid = false;
@@ -550,8 +550,8 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
         // Clear error for this field, or set error if not long enough for Commercial/Trucking
         const inputField = this.template.querySelector('[data-id="detailedOperationsDescription"]');
         if (inputField) {
-            if (this.isCommercialOrTrucking && (!this.detailedOperationsDescription || this.detailedOperationsDescription.length < 25)) {
-                inputField.setCustomValidity('Detailed Operation Description is required and must be more than 25 characters for Commercial or Trucking Written policies.');
+            if (this.isCommercialOrTrucking && (!this.detailedOperationsDescription || this.detailedOperationsDescription.length < 30)) {
+                inputField.setCustomValidity('Description of Operations is required and must be more than 30 characters for Commercial or Trucking Written policies.');
             } else {
                 inputField.setCustomValidity('');
             }
@@ -752,6 +752,20 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
         if (inputField) {
             inputField.setCustomValidity('');
             inputField.reportValidity();
+        }
+
+        // If Billing Frequency is changed to 'Full Payment', clear both errors
+        if (name === 'billingFrequency' && value === 'Full Payment') {
+            const premiumField = this.template.querySelector('[data-id="initialPremiumAmount"]');
+            const collectedField = this.template.querySelector('[data-id="initialAmountCollected"]');
+            if (premiumField) {
+                premiumField.setCustomValidity('');
+                premiumField.reportValidity();
+            }
+            if (collectedField) {
+                collectedField.setCustomValidity('');
+                collectedField.reportValidity();
+            }
         }
 
         // Add validation for initial premium amount and initial amount collected

@@ -771,21 +771,6 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
             }
         }
 
-        // Validate Date Bound is not in the past
-        if (this.dateBound) {
-            const dateBound = new Date(this.dateBound);
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-
-            if (dateBound < today) {
-                this.showErrorMessage(
-                    'dateBound',
-                    'Date Bound cannot be in the past'
-                );
-                isValid = false;
-            }
-        }
-
         const shouldCreateTask =
             this.fileData ||
             (this.proposalComments && this.proposalComments.trim() !== '');
@@ -1191,5 +1176,23 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
     handleNaicsError(event) {
         this.isNaicsValid = false;
         this.showToast('Error', 'Failed to update NAICS code: ' + (event.detail?.message || 'Unknown error'), 'error');
+    }
+
+    handleEffectiveDateChange(event) {
+        this.effectiveDate = event.detail.value;
+        const inputField = this.template.querySelector('[data-id="effectiveDate"]');
+        if (inputField) {
+            inputField.setCustomValidity('');
+            inputField.reportValidity();
+        }
+    }
+
+    handleProposedDateChange(event) {
+        this.proposedDate = event.detail.value;
+        const inputField = this.template.querySelector('[data-id="proposedDate"]');
+        if (inputField) {
+            inputField.setCustomValidity('');
+            inputField.reportValidity();
+        }
     }
 }
