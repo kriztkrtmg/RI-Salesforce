@@ -101,7 +101,7 @@ public without sharing class RI_DocumentUploadController {
      * @return String The remote upload URL.
      * @throws AuraHandledException if the remote upload URL is not found.
      */
-    private static String getRemoteUploadUrl() {
+    public static String getRemoteUploadUrl() {
         try {
             Renegade_Org_Settings__c settings = Renegade_Org_Settings__c.getOrgDefaults();
             if (settings != null) {

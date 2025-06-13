@@ -17,14 +17,8 @@ public with sharing class RI_DocumentUploadControllerHelper {
             request.fileName = RI_Utils.getSanitizedFileName(request.fileName);
 
             RI_IncomingDocumentUploadRequest requestBody = buildUploadRequestBody(request);
-            Schema.SObjectType sObjectType = request.recordId.getSObjectType();
 
-            RI_VDocUploadFileRequest uploadRequest = RI_InboundDocumentUploadService.createUploadRequest(
-                sObjectType,
-                request.recordId,
-                requestBody,
-                request.notes
-            );
+            RI_VDocUploadFileRequest uploadRequest = RI_InboundDocumentUploadService.createUploadRequest(requestBody);
 
             if (uploadRequest == null) {
                 Logger.error('Failed to create Upload Request metadata');
@@ -52,11 +46,13 @@ public with sharing class RI_DocumentUploadControllerHelper {
         if (
             String.isEmpty(documentUploadRequest.fileName) ||
             String.isEmpty(documentUploadRequest.fileExtension) ||
-            documentUploadRequest.recordId == null ||
-            String.isEmpty(documentUploadRequest.documentType)
+            documentUploadRequest.recordId == null
         ) {
             throw new IllegalArgumentException('Missing required parameters.');
         }
+        documentUploadRequest.documentType = String.isEmpty(documentUploadRequest.documentType)
+            ? 'OTH'
+            : documentUploadRequest.documentType;
     }
 
     /**
@@ -91,20 +87,10 @@ public with sharing class RI_DocumentUploadControllerHelper {
         }
 
         Schema.SObjectType sObjectType = recordId.getSObjectType();
-        RI_VDocSearchRequestDto request = new RI_VDocSearchRequestDto(
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            genCode,
-            keyword
-        );
+        RI_VDocSearchRequestDto request = new RI_VDocSearchRequestDto.Builder()
+            .withGenCode(genCode)
+            .withKeywords(keyword)
+            .build();
 
         Map<Schema.SObjectType, String> fieldMapping = new Map<Schema.SObjectType, String>{
             Account.SObjectType => 'attachClientId',
@@ -112,6 +98,7 @@ public with sharing class RI_DocumentUploadControllerHelper {
             VRNA__Claims__c.SObjectType => 'data3',
             Task.SObjectType => 'data4',
             Agency__c.SObjectType => 'data7',
+            RI_Notes__c.SObjectType => 'data8',
             Document_Request__c.SObjectType => 'data11',
             Proposed_Carrier__c.SObjectType => 'data12'
         };
@@ -119,7 +106,7 @@ public with sharing class RI_DocumentUploadControllerHelper {
         if (fieldMapping.containsKey(sObjectType)) {
             String fieldToSet = fieldMapping.get(sObjectType);
             setFieldByName(request, fieldToSet, recordId);
-            return RI_VDocAPIService.searchDocuments(request);
+            return RI_VDocAPIService.searchDocuments(request.toDto());
         }
 
         return null;
@@ -161,12 +148,12 @@ public with sharing class RI_DocumentUploadControllerHelper {
             dto.data4 = recordId;
         } else if (fieldName == 'data7') {
             dto.data7 = recordId;
+        } else if (fieldName == 'data8') {
+            dto.data8 = recordId;
         } else if (fieldName == 'data11') {
             dto.data11 = recordId;
         } else if (fieldName == 'data12') {
             dto.data12 = recordId;
-        } else if (fieldName == 'genCode') {
-            dto.genCode = recordId;
         } else {
             Logger.warn('Unknown field name: ' + fieldName);
         }
