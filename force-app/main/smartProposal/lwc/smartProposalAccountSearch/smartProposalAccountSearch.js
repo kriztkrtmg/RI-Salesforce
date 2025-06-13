@@ -100,15 +100,15 @@ export default class SmartProposalAccountSearch extends LightningElement {
         }));
         this.showError = false;
     }
-    //dynamically hide add account button if a selection is made 
     get hasSearchResultsOrSelection() {
-        if(this.selectedAccountId === null){
+        if (this.selectedAccountId === null) {
             return true;
-        }else{
-             return false;
+        } else if (this.selectedAccountId !== null) {
+            return false;
         }
-         
+        return false; // fallback return to silence linter
     }
+    
     
 
     handleStart() {

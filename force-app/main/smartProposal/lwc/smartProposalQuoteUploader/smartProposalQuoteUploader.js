@@ -41,7 +41,7 @@ export default class SmartProposalQuoteUploader extends LightningElement {
                         renderer: 'svg',
                         loop: true,
                         autoplay: true,
-                        path: 'animationData'
+                        path: animationData
                     });
                 }
             }).catch(error => {
