@@ -1,6 +1,7 @@
 import { LightningElement, api, track, wire } from 'lwc';
 import { NavigationMixin } from 'lightning/navigation';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import { getRecord } from 'lightning/uiRecordApi';
 import imageUrl from '@salesforce/resourceUrl/Thumbs_Up';
 import { updateRecord } from 'lightning/uiRecordApi';
 import createTaskFromFiles from '@salesforce/apex/RI_CreateTaskFromFilesController.createTaskFromFiles';
@@ -63,6 +64,7 @@ import MVR_PROVIDED_WITH_QUOTE_FIELD from '@salesforce/schema/VRNA__Policy__c.MV
 import IFTA_REPORTS_PROVIDED_WITH_QUOTE_FIELD from '@salesforce/schema/VRNA__Policy__c.IFTA_reports_provided_with_the_quote__c';
 import FEIN_MC_DOT_NUMBERS_PROVIDED_FIELD from '@salesforce/schema/VRNA__Policy__c.FEIN_MC_DOT_numbers_provided__c';
 import QUOTE_PROPOSAL_SUBMITTED_FIELD from '@salesforce/schema/VRNA__Policy__c.Quote_Proposal_Submitted__c';
+import DEPARTMENT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Department__c';
 
 export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
     LightningElement
@@ -129,6 +131,15 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
                 'Failed to get policy record type ID',
                 'error'
             );
+        }
+    }
+
+    @wire(getRecord, { recordId: '$policyId', fields: [DEPARTMENT_FIELD] })
+    wiredPolicyRecord({ error, data }) {
+        if (data) {
+            this.department = data.fields.VRNA__Department__c.value;
+        } else if (error) {
+            console.error('Error getting policy record:', error);
         }
     }
 
@@ -228,6 +239,11 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
      */
     handleEffectiveDateChange(event) {
         this.effectiveDate = event.detail.value;
+        const inputField = this.template.querySelector('[data-id="effectiveDate"]');
+        if (inputField) {
+            inputField.setCustomValidity('');
+            inputField.reportValidity();
+        }
     }
 
     /**
@@ -236,6 +252,11 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
      */
     handleExpirationDateChange(event) {
         this.expirationDate = event.detail.value;
+        const inputField = this.template.querySelector('[data-id="expirationDate"]');
+        if (inputField) {
+            inputField.setCustomValidity('');
+            inputField.reportValidity();
+        }
     }
 
     /**
@@ -410,6 +431,11 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
      */
     handleProposedDateChange(event) {
         this.proposedDate = event.detail.value;
+        const inputField = this.template.querySelector('[data-id="proposedDate"]');
+        if (inputField) {
+            inputField.setCustomValidity('');
+            inputField.reportValidity();
+        }
     }
 
     /**
@@ -683,6 +709,11 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
      */
     handleDateBoundChange(event) {
         this.dateBound = event.detail.value;
+        const inputField = this.template.querySelector('[data-id="dateBound"]');
+        if (inputField) {
+            inputField.setCustomValidity('');
+            inputField.reportValidity();
+        }
     }
 
     /**
@@ -691,6 +722,11 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
      */
     handlePolicyNumberChange(event) {
         this.policyNumber = event.detail.value;
+        const inputField = this.template.querySelector('[data-id="policyNumber"]');
+        if (inputField) {
+            inputField.setCustomValidity('');
+            inputField.reportValidity();
+        }
     }
 
     /**
@@ -740,21 +776,6 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
                 this.showErrorMessage(
                     'expirationDate',
                     'Expiration date must be greater than Effective date'
-                );
-                isValid = false;
-            }
-        }
-
-        // Validate Date Bound is not in the past
-        if (this.dateBound) {
-            const dateBound = new Date(this.dateBound);
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-
-            if (dateBound < today) {
-                this.showErrorMessage(
-                    'dateBound',
-                    'Date Bound cannot be in the past'
                 );
                 isValid = false;
             }
@@ -1145,7 +1166,7 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
     }
 
     get isCommercial() {
-        return this.department === 'Commercial';
+        return this.department === 'Commercial' || this.department === 'Trucking';
     }
 
     /**
