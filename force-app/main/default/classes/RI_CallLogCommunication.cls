@@ -38,24 +38,26 @@ public with sharing class RI_CallLogCommunication {
                     Id accountId = callLogToAccountMap.get(record.Id);
                     Id contactId = accountToContactMap.get(accountId);
 
-                    // Build email, SMS, and SMS event payloads
-                    emailsToSend.add(getEmailToSend(record, contactId));
-                    smsMessagesToSend.add(getSMStoSend(record, accountId));
-                    smsEventsBody.add(getEventBody(record, accountId));
+                    try {
+                        // Build email, SMS, and SMS event payloads
+                        emailsToSend.add(getEmailToSend(record, contactId));
+                        smsMessagesToSend.add(getSMStoSend(record, accountId));
+                        smsEventsBody.add(getEventBody(record, accountId));
 
-                    // Mark as communication triggered
-                    callLogsToUpdate.add(new Call_Log__c(Id = record.Id, Is_Communication_Triggered__c = true));
+                        // Mark as communication triggered
+                        callLogsToUpdate.add(new Call_Log__c(Id = record.Id, Is_Communication_Triggered__c = true));
+                    } catch (Exception e) {
+                        Logger.error(
+                            'Error processing Communication for Call Log: ' + record.Id + ' - ' + e.getMessage()
+                        );
+                        Logger.saveLog();
+                        continue;
+                    }
                 }
             }
         }
 
-        // Bulk send email and SMS
-        bulkSendEmailsAndSMS(emailsToSend, smsMessagesToSend);
-
-        // Create corresponding Event records for SMS communications
-        if (!smsEventsBody.isEmpty()) {
-            createSMSEvent(smsEventsBody);
-        }
+        processBulkRecords(emailsToSend, smsMessagesToSend, smsEventsBody);
 
         // Update the call logs to indicate communication has been sent
         if (!callLogsToUpdate.isEmpty() && Schema.sObjectType.Call_Log__c.isUpdateable()) {
@@ -180,6 +182,26 @@ public with sharing class RI_CallLogCommunication {
             accountId,
             record.Email_Subject__c + ' - ' + record.Customer_Number__c
         );
+    }
+
+    /**
+     * @description Processes a bulk of records by sending emails and SMS messages, and creating Event records.
+     * @param emailsToSend List of email messages.
+     * @param smsMessagesToSend List of SMS messages.
+     * @param smsEventsBody List of Event bodies.
+     */
+    private static void processBulkRecords(
+        List<Messaging.SingleEmailMessage> emailsToSend,
+        List<TwilioSF.TwilioSendSMS.SmsDetail> smsMessagesToSend,
+        List<RI_SMSEventBody> smsEventsBody
+    ) {
+        // Bulk send email and SMS
+        bulkSendEmailsAndSMS(emailsToSend, smsMessagesToSend);
+
+        // Create corresponding Event records for SMS communications
+        if (!smsEventsBody.isEmpty()) {
+            createSMSEvent(smsEventsBody);
+        }
     }
 
     /**
