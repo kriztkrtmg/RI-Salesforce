@@ -3,7 +3,7 @@
     <apiVersion>61.0</apiVersion>
     <isExposed>true</isExposed>
     <masterLabel>Policy Pipeline Market Access</masterLabel>
-    <description>Market access for policy pipeline table</description>
+    <description>Market access for policy pipeline</description>
     <targets>
         <target>lightning__AppPage</target>
         <target>lightning__RecordPage</target>
