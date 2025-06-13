@@ -99,6 +99,7 @@ public with sharing class RI_QuoteRushController {
             ) {
                 throw new SecurityException('Insufficient permissions to access Policy records');
             }
+            policyRecord.QuoteRush_Synced__c = true;
             update policyRecord;
         }
     }

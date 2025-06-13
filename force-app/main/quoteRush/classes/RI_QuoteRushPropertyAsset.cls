@@ -32,6 +32,7 @@ public with sharing class RI_QuoteRushPropertyAsset {
         List<Property__c> properties = getExistingPropertyRecords(params.accountId, propertyKey);
 
         if (properties.isEmpty()) {
+            propertyRecord.Lookup_Source__c = 'QuoteRush';
             insert propertyRecord;
             createLocationSchedule(propertyRecord, params.policyId);
         } else {
