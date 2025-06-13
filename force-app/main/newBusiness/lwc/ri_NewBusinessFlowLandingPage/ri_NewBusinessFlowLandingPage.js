@@ -137,9 +137,7 @@ export default class Ri_NewBusinessFlowLandingPage extends NavigationMixin(
     @wire(getRecord, { recordId: '$policyId', fields: [DEPARTMENT_FIELD] })
     wiredPolicyRecord({ error, data }) {
         if (data) {
-            console.log('data:', data);
             this.department = data.fields.VRNA__Department__c.value;
-            console.log('department:', this.department);
         } else if (error) {
             console.error('Error getting policy record:', error);
         }
