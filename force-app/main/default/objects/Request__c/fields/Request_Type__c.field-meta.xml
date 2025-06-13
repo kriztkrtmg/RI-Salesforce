@@ -59,6 +59,11 @@
                 <default>false</default>
                 <label>General Application Change</label>
             </value>
+            <value>
+                <fullName>New Carrier Request</fullName>
+                <default>false</default>
+                <label>New Carrier Request</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>

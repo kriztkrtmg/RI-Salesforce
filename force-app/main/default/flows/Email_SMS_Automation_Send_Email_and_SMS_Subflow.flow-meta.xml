@@ -282,6 +282,11 @@
         )</expression>
     </formulas>
     <formulas>
+        <name>Customer_Renewal_Short_URL_Check</name>
+        <dataType>String</dataType>
+        <expression>IF(ISBLANK({!PolicyRecord.Customer_Renewal_Short_URL__c}), &apos;https://rngds.info/2p95fmaw&apos;, {!PolicyRecord.Customer_Renewal_Short_URL__c})</expression>
+    </formulas>
+    <formulas>
         <name>paymentText</name>
         <dataType>String</dataType>
         <expression
@@ -380,6 +385,8 @@
             &apos;PreRenewalAutoPaySMS_7&apos;, {!PreRenewalAutoPaySMS_7_Template},
             &apos;PreRenewalAutoPaySMS_1&apos;, {!PreRenewalAutoPaySMS_1_Template},
             &apos;Non_Payment_Mortgagee_Follow_Up_SMS&apos;, {!Non_Payment_Mortgagee_Follow_Up_SMSTemplate},
+            &apos;ComparisonSummarySMS&apos;,{!Renewal_Review_Readiness_SMS},
+
             &apos;&apos;
         )</expression>
     </formulas>
@@ -811,6 +818,11 @@
         <isViewedAsPlainText>true</isViewedAsPlainText>
         <text
 		>Hi {!clientName}, your {!carrierShortName} trucking insurance renews in the next 7 days. {!paymentText} or call us at {!PolicyRecord.Agency_Phones__c} to avoid a cancellation and coverage lapse. - Renegade Ins</text>
+    </textTemplates>
+    <textTemplates>
+        <name>Renewal_Review_Readiness_SMS</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text>Hi {!clientName}, your {!PolicyRecord.VRNA__Policy_Type__c} renewal is ready. Visit the customer portal to review coverage and premium: {!Customer_Renewal_Short_URL_Check}</text>
     </textTemplates>
     <textTemplates>
         <name>SuccessfulRenewalSMSTemplate</name>

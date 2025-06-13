@@ -119,7 +119,7 @@
         </scheduledPaths>
         <triggerType>RecordAfterSave</triggerType>
     </start>
-    <status>Active</status>
+    <status>Draft</status>
     <subflows>
         <name>Send_Email_SMS</name>
         <label>Send Email/SMS</label>
