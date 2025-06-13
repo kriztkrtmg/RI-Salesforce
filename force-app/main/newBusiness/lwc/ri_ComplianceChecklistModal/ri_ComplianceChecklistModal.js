@@ -105,6 +105,7 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
     @api questions = [];
     @api quotePremiumAmount;
     @api selectedCarrierAccountId;
+    @api riskState;
 
     @track questionAnswers = {};
     @track isLoading = false;
@@ -414,6 +415,10 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
         } else {
             this.showToast('Error', message, 'error');
         }
+    }
+
+    get isTexasRiskState() {
+        return this.riskState === 'TX';
     }
 
     resetFieldErrors() {
