@@ -494,7 +494,7 @@ export default class Ri_ComplianceChecklistModal extends LightningElement {
     }
 
     /**
-     * Handles changes to detailed operations description
+     * Handles changes to description of operations text area
      * @param {Event} event - The change event from the textarea
      */
     handleDetailedOperationsDescriptionChange(event) {
