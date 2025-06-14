@@ -9,7 +9,7 @@
     <exclude-pattern>.*/.sfdx/.*</exclude-pattern>
 
     <!-- COMPLEXITY -->
-    <rule ref="rulesets/apex/design.xml/ExcessiveClassLength" message="Avoid really long classes (lines of code)">
+    <rule ref="category/apex/design.xml/ExcessiveClassLength" message="Avoid really long classes (lines of code)">
         <priority>3</priority>
         <properties>
             <property name="minimum" value="1000" />
