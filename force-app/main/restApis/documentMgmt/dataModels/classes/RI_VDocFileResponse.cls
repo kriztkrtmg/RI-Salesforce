@@ -4,7 +4,7 @@
  * @group             :
  * @last modified on  : 07-29-2024
  **/
-@SuppressWarnings('PMD.ExcessiveParameterList, PMD.ExcessivePublicCount')
+@SuppressWarnings('PMD.ExcessivePublicCount')
 public without sharing class RI_VDocFileResponse extends RI_VDocApiResponse {
     public String attachKey { get; set; }
     public String attachClientId { get; set; }

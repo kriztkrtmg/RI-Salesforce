@@ -11,6 +11,7 @@ public class RI_SynergyHttpServiceMock_TEST implements HttpCalloutMock {
     private Map<String, String> responseHeaders;
     private Map<String, String> urlResponses;
 
+    @SuppressWarnings('PMD.ExcessiveParameterList')
     public RI_SynergyHttpServiceMock_TEST(
         Integer statusCode,
         String status,

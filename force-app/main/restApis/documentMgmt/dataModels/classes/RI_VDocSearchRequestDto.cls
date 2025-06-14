@@ -4,7 +4,7 @@
  * @group             :
  * @last modified on  : 06-11-2025
  **/
-@SuppressWarnings('PMD.ExcessiveParameterList, PMD.EmptyStatementBlock, PMD.ExcessivePublicCount')
+@SuppressWarnings('PMD.EmptyStatementBlock, PMD.ExcessivePublicCount')
 public with sharing class RI_VDocSearchRequestDto {
     /**
      * @description The client ID associated with the document attachment
