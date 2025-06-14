@@ -138,46 +138,67 @@ public with sharing class RI_DocumentUploadControllerHelper {
      * @param recordId The ID of the record to set the field value for.
      */
     private static void getFieldByName(RI_VDocSearchRequestDto dto, String fieldName, Id recordId) {
-        if (fieldName == 'attachClientId') {
-            dto.attachClientId = recordId;
-        } else if (fieldName == 'data1') {
-            dto.data1 = recordId;
-        } else if (fieldName == 'data2') {
-            dto.data2 = recordId;
-        } else if (fieldName == 'data3') {
-            dto.data3 = recordId;
-        } else if (fieldName == 'data4') {
-            dto.data4 = recordId;
-        } else if (fieldName == 'data5') {
-            dto.data5 = recordId;
-        } else if (fieldName == 'data6') {
-            dto.data6 = recordId;
-        } else if (fieldName == 'data7') {
-            dto.data7 = recordId;
-        } else if (fieldName == 'data8') {
-            dto.data8 = recordId;
-        } else if (fieldName == 'data11') {
-            dto.data11 = recordId;
-        } else if (fieldName == 'data12') {
-            dto.data12 = recordId;
-        } else if (fieldName == 'data13') {
-            dto.data13 = recordId;
-        } else if (fieldName == 'data14') {
-            dto.data14 = recordId;
-        } else if (fieldName == 'data15') {
-            dto.data15 = recordId;
-        } else if (fieldName == 'data16') {
-            dto.data16 = recordId;
-        } else if (fieldName == 'data17') {
-            dto.data17 = recordId;
-        } else if (fieldName == 'data18') {
-            dto.data18 = recordId;
-        } else if (fieldName == 'data19') {
-            dto.data19 = recordId;
-        } else if (fieldName == 'data20') {
-            dto.data20 = recordId;
-        } else {
-            Logger.warn('Unknown field name: ' + fieldName);
+        switch on fieldName {
+            when 'attachClientId' {
+                dto.attachClientId = recordId;
+            }
+            when 'data1' {
+                dto.data1 = recordId;
+            }
+            when 'data2' {
+                dto.data2 = recordId;
+            }
+            when 'data3' {
+                dto.data3 = recordId;
+            }
+            when 'data4' {
+                dto.data4 = recordId;
+            }
+            when 'data5' {
+                dto.data5 = recordId;
+            }
+            when 'data6' {
+                dto.data6 = recordId;
+            }
+            when 'data7' {
+                dto.data7 = recordId;
+            }
+            when 'data8' {
+                dto.data8 = recordId;
+            }
+            when 'data11' {
+                dto.data11 = recordId;
+            }
+            when 'data12' {
+                dto.data12 = recordId;
+            }
+            when 'data13' {
+                dto.data13 = recordId;
+            }
+            when 'data14' {
+                dto.data14 = recordId;
+            }
+            when 'data15' {
+                dto.data15 = recordId;
+            }
+            when 'data16' {
+                dto.data16 = recordId;
+            }
+            when 'data17' {
+                dto.data17 = recordId;
+            }
+            when 'data18' {
+                dto.data18 = recordId;
+            }
+            when 'data19' {
+                dto.data19 = recordId;
+            }
+            when 'data20' {
+                dto.data20 = recordId;
+            }
+            when else {
+                Logger.error('Failed to set field: ' + fieldName + ' - Field not found');
+            }
         }
     }
 
