@@ -140,12 +140,18 @@ public with sharing class RI_DocumentUploadControllerHelper {
     private static void getFieldByName(RI_VDocSearchRequestDto dto, String fieldName, Id recordId) {
         if (fieldName == 'attachClientId') {
             dto.attachClientId = recordId;
+        } else if (fieldName == 'data1') {
+            dto.data1 = recordId;
         } else if (fieldName == 'data2') {
             dto.data2 = recordId;
         } else if (fieldName == 'data3') {
             dto.data3 = recordId;
         } else if (fieldName == 'data4') {
             dto.data4 = recordId;
+        } else if (fieldName == 'data5') {
+            dto.data5 = recordId;
+        } else if (fieldName == 'data6') {
+            dto.data6 = recordId;
         } else if (fieldName == 'data7') {
             dto.data7 = recordId;
         } else if (fieldName == 'data8') {
@@ -154,6 +160,22 @@ public with sharing class RI_DocumentUploadControllerHelper {
             dto.data11 = recordId;
         } else if (fieldName == 'data12') {
             dto.data12 = recordId;
+        } else if (fieldName == 'data13') {
+            dto.data13 = recordId;
+        } else if (fieldName == 'data14') {
+            dto.data14 = recordId;
+        } else if (fieldName == 'data15') {
+            dto.data15 = recordId;
+        } else if (fieldName == 'data16') {
+            dto.data16 = recordId;
+        } else if (fieldName == 'data17') {
+            dto.data17 = recordId;
+        } else if (fieldName == 'data18') {
+            dto.data18 = recordId;
+        } else if (fieldName == 'data19') {
+            dto.data19 = recordId;
+        } else if (fieldName == 'data20') {
+            dto.data20 = recordId;
         } else {
             Logger.warn('Unknown field name: ' + fieldName);
         }
