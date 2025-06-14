@@ -228,13 +228,19 @@ public without sharing class RI_DocumentUploadController {
             if (token == null) {
                 Logger.error('Failed to get token');
                 Logger.saveLog();
-                return null;
+                HttpResponse errorResponse = new HttpResponse();
+                errorResponse.setStatusCode(401);
+                errorResponse.setBody('{"error": "Failed to get token"}');
+                return errorResponse;
             }
             String remoteUploadUrl = getRemoteUploadUrl();
             if (remoteUploadUrl == null) {
                 Logger.error('Failed to get upload URL');
                 Logger.saveLog();
-                return null;
+                HttpResponse errorResponse = new HttpResponse();
+                errorResponse.setStatusCode(500);
+                errorResponse.setBody('{"error": "Failed to get upload URL"}');
+                return errorResponse;
             }
             // Upload file
             return RI_SynergyHttpService.sendHttpRequest(
@@ -247,7 +253,10 @@ public without sharing class RI_DocumentUploadController {
         } catch (Exception e) {
             Logger.error('Error uploading file: ' + e.getMessage());
             Logger.saveLog();
-            return null;
+            HttpResponse errorResponse = new HttpResponse();
+            errorResponse.setStatusCode(500);
+            errorResponse.setBody('{"error": "' + e.getMessage() + '"}');
+            return errorResponse;
         }
     }
 }

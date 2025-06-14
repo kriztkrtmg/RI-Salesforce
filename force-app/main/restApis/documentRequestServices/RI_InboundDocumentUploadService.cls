@@ -26,7 +26,9 @@ public with sharing class RI_InboundDocumentUploadService {
             : 'OTH';
 
         requestBody.documentTypeCode = documentType;
-        requestBody.documentTypeLabel = documentTypeMap.get(documentType);
+        requestBody.documentTypeLabel = documentTypeMap != null && documentTypeMap.containsKey(documentType)
+            ? documentTypeMap.get(documentType)
+            : requestBody.documentTypeCode;
 
         if (!Schema.sObjectType.User.isAccessible()) {
             throw new AuraHandledException('You do not have permission to access the User object');

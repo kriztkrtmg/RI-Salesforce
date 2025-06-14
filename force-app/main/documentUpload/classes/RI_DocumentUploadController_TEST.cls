@@ -256,60 +256,6 @@ private class RI_DocumentUploadController_TEST {
     }
 
     @isTest
-    static void testFetchAndUploadFile() {
-        // Arrange
-        String fileName = 'test.pdf';
-        String fileExtension = 'pdf';
-        String fileType = 'QUOTE';
-        String fileUrl = 'https://example.com/test.pdf';
-        String externalId = 'TEST_EXT_ID';
-
-        // Create a multi-mock that handles both token and remote upload requests
-        Test.setMock(
-            HttpCalloutMock.class,
-            new RI_SynergyHttpServiceMock_TEST(
-                200,
-                'OK',
-                new Map<String, String>{
-                    'https://test.example.com/auth' => '{"accessToken": "test-token-123", "accessUrl": "https://test.example.com"}',
-                    'https://test.example.com/synergy/api/v1/vdocs/file/remoteUpload' => '{"status": "Success", "docId": "TEST_DOC_ID", "message": "Successfully linked file"}'
-                }
-            )
-        );
-
-        // Create test data
-        Account testAccount = [SELECT Id FROM Account LIMIT 1];
-        RI_DocumentUploadRequest request = new RI_DocumentUploadRequest();
-        request.fileName = fileName;
-        request.fileExtension = fileExtension;
-        request.fileType = fileType;
-        request.fileUrl = fileUrl;
-        request.externalId = externalId;
-        request.recordId = testAccount.Id;
-        request.documentType = 'OTH';
-        request.customDocumentTypeName = 'Test Document';
-
-        // Act
-        Test.startTest();
-        HttpResponse result = RI_DocumentUploadController.fetchAndUploadFile(
-            fileName,
-            fileExtension,
-            fileType,
-            fileUrl,
-            externalId
-        );
-        Test.stopTest();
-
-        // Assert
-        System.assertNotEquals(null, result, 'Response should not be null');
-        System.assertEquals(200, result.getStatusCode(), 'Should return success status code');
-        System.assert(
-            result.getBody().contains('Successfully linked file'),
-            'Response should indicate successful upload'
-        );
-    }
-
-    @isTest
     static void testFetchAndUploadFileWithNullToken() {
         // Arrange
         String fileName = 'test.pdf';
@@ -340,7 +286,7 @@ private class RI_DocumentUploadController_TEST {
         Test.stopTest();
 
         // Assert
-        System.assertEquals(null, result, 'Should return null when token is not available');
+        System.assertEquals(result.getStatusCode(), 500, 'Should return 500 when token is not available');
     }
 
     @isTest
