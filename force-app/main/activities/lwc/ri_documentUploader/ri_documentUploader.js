@@ -8,6 +8,7 @@ import prepareUploadRequest from '@salesforce/apex/RI_DocumentUploadController.p
 import getUploadedDocuments from '@salesforce/apex/RI_DocumentUploadController.searchDocuments';
 import deleteDocument from '@salesforce/apex/RI_VDocAPIService.deleteDocument';
 import getDocumentTypeOptions from "@salesforce/apex/RI_VDocAPIService.getGenCode";
+import createEvent from "@salesforce/apex/RI_DocumentUploadController.createEvent";
 
 export default class RiDocumentUploader extends LightningElement {
     @api recordId;
@@ -17,8 +18,12 @@ export default class RiDocumentUploader extends LightningElement {
     @api fileAccept = '.pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg';
     @api showUploadButton = false;
     @api showDocumentType = false;
+    @api showUploadedDocuments = false;
+    @api showErrorAndOmmissionToggle = false;
     @api isMultiple = false;
     @api isUploadRequired = false;
+    @api isErrorAndOmissionChecked = false;
+
     @track selectedFiles = [];
     @track isLoading = false;
     @track isUploading = false;
@@ -188,8 +193,11 @@ export default class RiDocumentUploader extends LightningElement {
                 throw new Error('Upload failed: Invalid response');
             }
 
+            if (this.isErrorAndOmissionChecked) {
+                this.handleCreateEvent(fileData.name, result.docId);
+            }
             // Dispatch event for successful upload
-            this.dispatchEvent(new CustomEvent('uploadsuccess', {
+            this.dispatchEvent(new CustomEvent('uploadsuccess', {   
                 detail: {
                     documentType: this.documentType,
                     fileName: fileData.name,
@@ -227,6 +235,28 @@ export default class RiDocumentUploader extends LightningElement {
             .finally(() => {
                 this.isLoading = false;
             });
+    }
+
+    handleErrorAndOmissionToggle(event) {
+        this.isErrorAndOmissionChecked = event.target.checked;
+    }
+
+    handleCreateEvent(fileName, documentId) {
+		const eventData = {
+			whatId: this.recordId,
+            subject: 'Document Uploaded - ' + fileName,
+			description: this.comments,
+			documentId : documentId
+		}
+
+		createEvent({eventData})
+        .then(event => {
+            console.log('Event Created, Event Subject: ' + event.Subject);
+        })
+        .catch((error) => {
+			console.error('Error creating event:', error);
+        });
+
     }
 
     showToast(title, message, variant) {

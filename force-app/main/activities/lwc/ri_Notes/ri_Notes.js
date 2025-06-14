@@ -205,6 +205,7 @@ export default class RI_Notes extends LightningElement {
                 const documentUploader = this.template.querySelector('c-ri_document-uploader');
                 if (documentUploader) {
                     documentUploader.recordId = this.noteId;
+                    documentUploader.isErrorAndOmissionChecked = true;
                     await documentUploader.uploadAllFiles();
                 }
     
