@@ -17,18 +17,7 @@ public with sharing class RI_InboundDocumentUploadService {
         }
         Id parentId = (Id) requestBody.parentId;
 
-        Map<String, String> documentTypeMap = null;
-        if (!Test.isRunningTest()) {
-            documentTypeMap = RI_VDocAPIService.getGenCode().codes;
-        }
-        String documentType = documentTypeMap != null && documentTypeMap.containsKey(requestBody.documentTypeCode)
-            ? requestBody.documentTypeCode
-            : 'OTH';
-
-        requestBody.documentTypeCode = documentType;
-        requestBody.documentTypeLabel = documentTypeMap != null && documentTypeMap.containsKey(documentType)
-            ? documentTypeMap.get(documentType)
-            : requestBody.documentTypeCode;
+        setDocumentType(requestBody);
 
         if (!Schema.sObjectType.User.isAccessible()) {
             throw new AuraHandledException('You do not have permission to access the User object');
@@ -59,6 +48,24 @@ public with sharing class RI_InboundDocumentUploadService {
             return RI_CustomObjectUploadFactory.createNoteUploadRequest(requestBody, currentUser);
         }
         return null;
+    }
+
+    /**
+     * @description Sets the document type.
+     * @param requestBody The request body.
+     */
+    private static void setDocumentType(RI_IncomingDocumentUploadRequest requestBody) {
+        Map<String, String> documentTypeMap = new Map<String, String>();
+        if (!Test.isRunningTest()) {
+            documentTypeMap = RI_VDocAPIService.getGenCode().codes;
+        }
+        String documentType = documentTypeMap.containsKey(requestBody.documentTypeCode)
+            ? requestBody.documentTypeCode
+            : 'OTH';
+        requestBody.documentTypeCode = documentType;
+        requestBody.documentTypeLabel = documentTypeMap.containsKey(documentType)
+            ? documentTypeMap.get(documentType)
+            : requestBody.documentTypeCode;
     }
 
     /**
