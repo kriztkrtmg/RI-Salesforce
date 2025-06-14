@@ -6,6 +6,11 @@
  **/
 public with sharing class RI_StandardObjectUploadFactory {
     /**
+     * @description The describe cache.
+     */
+    static Map<Schema.SObjectType, Schema.DescribeSObjectResult> describeCache = new Map<Schema.SObjectType, Schema.DescribeSObjectResult>();
+
+    /**
      * @description Creates an upload request for the account.
      * @param requestBody The request body.
      * @param user The user.
@@ -64,7 +69,8 @@ public with sharing class RI_StandardObjectUploadFactory {
         Id relatedId = selectedTask.WhatId;
 
         Schema.SObjectType sObjectType = relatedId.getSObjectType();
-        String objectApiName = sObjectType.getDescribe().getName();
+        String objectApiName = getObjectApiName(sObjectType);
+
         RI_VDocUploadFileRequest uploadRequest = new RI_VDocUploadFileRequest();
         switch on objectApiName {
             when 'Account' {
@@ -98,6 +104,18 @@ public with sharing class RI_StandardObjectUploadFactory {
         }
         uploadRequest.taskId = requestBody.parentId;
         return uploadRequest;
+    }
+
+    /**
+     * @description Gets the object API name.
+     * @param sObjectType The object type.
+     * @return The object API name.
+     */
+    private static String getObjectApiName(Schema.SObjectType sObjectType) {
+        if (!describeCache.containsKey(sObjectType)) {
+            describeCache.put(sObjectType, sObjectType.getDescribe());
+        }
+        return describeCache.get(sObjectType).getName();
     }
 
     /**
