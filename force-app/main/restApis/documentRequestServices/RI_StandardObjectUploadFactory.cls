@@ -4,6 +4,7 @@
  * @group             :
  * @last modified on  : 12-18-2024
  **/
+@SuppressWarnings('PMD.EagerlyLoadedDescribeSObjectResult')
 public with sharing class RI_StandardObjectUploadFactory {
     /**
      * @description The describe cache.
