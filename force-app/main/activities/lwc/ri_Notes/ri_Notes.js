@@ -21,7 +21,7 @@ export default class RI_Notes extends LightningElement {
     @track loading = false;
     @track loadingMessage = '';
     @track isNotesLoaded = false;
-    noteId = '';
+    @track noteId = '';
     @track showUploadButton = false;
     @track showDocumentType = true;
     @track isMultiple = true;
@@ -186,46 +186,38 @@ export default class RI_Notes extends LightningElement {
             if (!this.validateFields()) {
                 return;
             }
-
+    
             this.loading = true;
             this.loadingMessage = 'Saving note...';
-
-            // Create the note record
+    
+            // Prepare note data
             const noteData = {
                 parentId: this.recordId,
                 title: this.newNoteTitle,
                 content: this.newNoteContent,
                 priority: this.newNotePriority,
             };
-
-            // Save the note
-            try {
-                const result = await saveNoteRecord({ params: noteData });
-                if (result && result.length > 0) {
-                    // Get latest note by CreatedDate
-                    const sorted = result.sort((a, b) => new Date(b.CreatedDate) - new Date(a.CreatedDate));
-                    this.noteId = sorted[0].Id;
-            
-                    const documentUploader = this.template.querySelector('c-ri_document-uploader');
-                    if (documentUploader) {
-                        await documentUploader.uploadAllFiles();
-                    }
+            // Save the note record
+            const result = await saveNoteRecord({ params: noteData });
+            if (result) {
+                this.noteId = result.Id;
+                // Upload documents using the child component
+                const documentUploader = this.template.querySelector('c-ri_document-uploader');
+                if (documentUploader) {
+                    documentUploader.recordId = this.noteId;
+                    await documentUploader.uploadAllFiles();
                 }
-            } catch (error) {
-                console.error('Error saving note or uploading documents:', error);
+    
+                // Refresh the notes list
+                await refreshApex(this.wiredRecentNotesResult);
+                // Reset form and show success message
+                this.resetForm();
+                this.showToast('Success', 'Note saved successfully', 'success');
             }
-            
-
-            // Refresh the notes list
-            await refreshApex(this.wiredRecentNotesResult);
-            
-            // Reset form and show success message
-            this.resetForm();
-            this.showToast('Success', 'Note saved successfully', 'success');
-            
+    
         } catch (error) {
             console.error('Error saving note:', error);
-            this.showToast('Error', error.body?.message || 'Error saving note', 'error');
+            this.showToast('Error', error?.body?.message || error?.message || 'Error saving note', 'error');
         } finally {
             this.loading = false;
             this.loadingMessage = '';
