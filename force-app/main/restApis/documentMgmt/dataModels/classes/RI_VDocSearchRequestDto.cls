@@ -4,7 +4,7 @@
  * @group             :
  * @last modified on  : 06-11-2025
  **/
-@SuppressWarnings('PMD.ExcessiveParameterList')
+@SuppressWarnings('PMD.ExcessiveParameterList, PMD.EmptyStatementBlock, PMD.ExcessivePublicCount')
 public with sharing class RI_VDocSearchRequestDto {
     /**
      * @description The client ID associated with the document attachment
@@ -49,6 +49,12 @@ public with sharing class RI_VDocSearchRequestDto {
     public String data5 { get; set; }
 
     /**
+     * @description The Contact ID associated with the document (data6)
+     */
+    @AuraEnabled
+    public String data6 { get; set; }
+
+    /**
      * @description The Agency ID associated with the document (data7)
      */
     @AuraEnabled
@@ -59,6 +65,18 @@ public with sharing class RI_VDocSearchRequestDto {
      */
     @AuraEnabled
     public String data8 { get; set; }
+
+    /**
+     * @description The Note ID associated with the document (data9)
+     */
+    @AuraEnabled
+    public String data9 { get; set; }
+
+    /**
+     * @description The Note ID associated with the document (data10)
+     */
+    @AuraEnabled
+    public String data10 { get; set; }
 
     /**
      * @description The Document Request ID associated with the document (data11)
@@ -73,7 +91,55 @@ public with sharing class RI_VDocSearchRequestDto {
     public String data12 { get; set; }
 
     /**
-     * @description The generation code for the document type
+     * @description The Document ID associated with the document (data13)
+     */
+    @AuraEnabled
+    public String data13 { get; set; }
+
+    /**
+     * @description The Note ID associated with the document (data14)
+     */
+    @AuraEnabled
+    public String data14 { get; set; }
+
+    /**
+     * @description The Document ID associated with the document (data15)
+     */
+    @AuraEnabled
+    public String data15 { get; set; }
+
+    /**
+     * @description The Note ID associated with the document (data16)
+     */
+    @AuraEnabled
+    public String data16 { get; set; }
+
+    /**
+     * @description The Note ID associated with the document (data17)
+     */
+    @AuraEnabled
+    public String data17 { get; set; }
+
+    /**
+     * @description The Document ID associated with the document (data18)
+     */
+    @AuraEnabled
+    public String data18 { get; set; }
+
+    /**
+     * @description The Document ID associated with the document (data19)
+     */
+    @AuraEnabled
+    public String data19 { get; set; }
+
+    /**
+     * @description The Document ID associated with the document (data20)
+     */
+    @AuraEnabled
+    public String data20 { get; set; }
+
+    /**
+     * @description The generation code for the document type (genCode)
      */
     @AuraEnabled
     public String genCode { get; set; }
@@ -175,6 +241,16 @@ public with sharing class RI_VDocSearchRequestDto {
         }
 
         /**
+         * @description Sets the data6 field (Contact ID)
+         * @param val The Contact ID to set
+         * @return Builder instance for method chaining
+         */
+        public Builder withData6(String val) {
+            instance.data6 = val;
+            return this;
+        }
+
+        /**
          * @description Sets the data7 field (Agency ID)
          * @param val The Agency ID to set
          * @return Builder instance for method chaining
@@ -195,6 +271,26 @@ public with sharing class RI_VDocSearchRequestDto {
         }
 
         /**
+         * @description Sets the data9 field (Note ID)
+         * @param val The Note ID to set
+         * @return Builder instance for method chaining
+         */
+        public Builder withData9(String val) {
+            instance.data9 = val;
+            return this;
+        }
+
+        /**
+         * @description Sets the data10 field (Note ID)
+         * @param val The Note ID to set
+         * @return Builder instance for method chaining
+         */
+        public Builder withData10(String val) {
+            instance.data10 = val;
+            return this;
+        }
+
+        /**
          * @description Sets the data11 field (Document Request ID)
          * @param val The Document Request ID to set
          * @return Builder instance for method chaining
@@ -211,6 +307,86 @@ public with sharing class RI_VDocSearchRequestDto {
          */
         public Builder withData12(String val) {
             instance.data12 = val;
+            return this;
+        }
+
+        /**
+         * @description Sets the data13 field (Note ID)
+         * @param val The Note ID to set
+         * @return Builder instance for method chaining
+         */
+        public Builder withData13(String val) {
+            instance.data13 = val;
+            return this;
+        }
+
+        /**
+         * @description Sets the data14 field (Note ID)
+         * @param val The Note ID to set
+         * @return Builder instance for method chaining
+         */
+        public Builder withData14(String val) {
+            instance.data14 = val;
+            return this;
+        }
+
+        /**
+         * @description Sets the data15 field (Note ID)
+         * @param val The Note ID to set
+         * @return Builder instance for method chaining
+         */
+        public Builder withData15(String val) {
+            instance.data15 = val;
+            return this;
+        }
+
+        /**
+         * @description Sets the data16 field (Note ID)
+         * @param val The Note ID to set
+         * @return Builder instance for method chaining
+         */
+        public Builder withData16(String val) {
+            instance.data16 = val;
+            return this;
+        }
+
+        /**
+         * @description Sets the data17 field (Note ID)
+         * @param val The Note ID to set
+         * @return Builder instance for method chaining
+         */
+        public Builder withData17(String val) {
+            instance.data17 = val;
+            return this;
+        }
+
+        /**
+         * @description Sets the data18 field (Note ID)
+         * @param val The Note ID to set
+         * @return Builder instance for method chaining
+         */
+        public Builder withData18(String val) {
+            instance.data18 = val;
+            return this;
+        }
+
+        /**
+         * @description Sets the data19 field (Note ID)
+         * @param val The Note ID to set
+         * @return Builder instance for method chaining
+         */
+        public Builder withData19(String val) {
+            instance.data19 = val;
+            return this;
+        }
+
+        /**
+         * @description Sets the data20 field (Note ID)
+         * @param val The Note ID to set
+         * @return Builder instance for method chaining
+         */
+        public Builder withData20(String val) {
+            instance.data20 = val;
             return this;
         }
 
@@ -258,10 +434,21 @@ public with sharing class RI_VDocSearchRequestDto {
         dto.data3 = this.data3;
         dto.data4 = this.data4;
         dto.data5 = this.data5;
+        dto.data6 = this.data6;
         dto.data7 = this.data7;
         dto.data8 = this.data8;
+        dto.data9 = this.data9;
+        dto.data10 = this.data10;
         dto.data11 = this.data11;
         dto.data12 = this.data12;
+        dto.data13 = this.data13;
+        dto.data14 = this.data14;
+        dto.data15 = this.data15;
+        dto.data16 = this.data16;
+        dto.data17 = this.data17;
+        dto.data18 = this.data18;
+        dto.data19 = this.data19;
+        dto.data20 = this.data20;
         return dto;
     }
 }
