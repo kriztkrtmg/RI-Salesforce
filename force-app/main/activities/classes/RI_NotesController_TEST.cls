@@ -113,9 +113,9 @@ private class RI_NotesController_TEST {
             'content' => 'Test content',
             'priority' => 'High'
         };
-        List<RI_Notes__c> notes = RI_NotesController.saveNoteRecord(params);
-        System.assert(notes.size() > 0, 'Should save and return recent notes');
-        System.assertEquals('Test Save Note', notes[0].Name, 'Should return the correct note name');
+        RI_Notes__c note = RI_NotesController.saveNoteRecord(params);
+        System.assert(note != null, 'Should save and return recent notes');
+        System.assertEquals('Test Save Note', note.Name, 'Should return the correct note name');
     }
 
     /**
@@ -130,8 +130,8 @@ private class RI_NotesController_TEST {
             'content' => 'Contact note content',
             'priority' => 'Medium'
         };
-        List<RI_Notes__c> notes = RI_NotesController.saveNoteRecord(params);
-        System.assert(notes.size() > 0, 'Should save and return recent notes for Contact');
+        RI_Notes__c note = RI_NotesController.saveNoteRecord(params);
+        System.assert(note != null, 'Should save and return recent notes for Contact');
     }
 
     /**
@@ -146,8 +146,8 @@ private class RI_NotesController_TEST {
             'content' => 'Policy note content',
             'priority' => 'Low'
         };
-        List<RI_Notes__c> notes = RI_NotesController.saveNoteRecord(params);
-        System.assert(notes.size() > 0, 'Should save and return recent notes for Policy');
+        RI_Notes__c note = RI_NotesController.saveNoteRecord(params);
+        System.assert(note != null, 'Should save and return recent notes for Policy');
     }
 
     /**
@@ -162,8 +162,8 @@ private class RI_NotesController_TEST {
             'content' => 'Product note content',
             'priority' => 'High'
         };
-        List<RI_Notes__c> notes = RI_NotesController.saveNoteRecord(params);
-        System.assert(notes.size() > 0, 'Should save and return recent notes for Product Offering');
+        RI_Notes__c note = RI_NotesController.saveNoteRecord(params);
+        System.assert(note != null, 'Should save and return recent notes for Product Offering');
     }
 
     /**
@@ -178,8 +178,8 @@ private class RI_NotesController_TEST {
             'content' => 'Carrier note content',
             'priority' => 'Medium'
         };
-        List<RI_Notes__c> notes = RI_NotesController.saveNoteRecord(params);
-        System.assert(notes.size() > 0, 'Should save and return recent notes for Proposed Carrier');
+        RI_Notes__c note = RI_NotesController.saveNoteRecord(params);
+        System.assert(note != null, 'Should save and return recent notes for Proposed Carrier');
     }
 
     /**
@@ -194,8 +194,8 @@ private class RI_NotesController_TEST {
             'content' => 'Task note content',
             'priority' => 'Low'
         };
-        List<RI_Notes__c> notes = RI_NotesController.saveNoteRecord(params);
-        System.assert(notes.size() > 0, 'Should save and return recent notes for Task');
+        RI_Notes__c note = RI_NotesController.saveNoteRecord(params);
+        System.assert(note != null, 'Should save and return recent notes for Task');
     }
 
     @isTest
@@ -206,8 +206,8 @@ private class RI_NotesController_TEST {
             'content' => 'Missing parentId',
             'priority' => 'High'
         };
-        List<RI_Notes__c> notes = RI_NotesController.saveNoteRecord(params);
-        System.assertEquals(0, notes.size(), 'Should return empty list when parentId is missing');
+        RI_Notes__c note = RI_NotesController.saveNoteRecord(params);
+        System.assertEquals(null, note, 'Should return null when parentId is missing');
     }
 
     @isTest
@@ -219,8 +219,8 @@ private class RI_NotesController_TEST {
             'content' => 'Missing title',
             'priority' => 'High'
         };
-        List<RI_Notes__c> notes = RI_NotesController.saveNoteRecord(params);
-        System.assertEquals(0, notes.size(), 'Should return empty list when title is missing');
+        RI_Notes__c note = RI_NotesController.saveNoteRecord(params);
+        System.assertEquals(null, note, 'Should return null when title is missing');
     }
 
     @isTest
@@ -232,8 +232,8 @@ private class RI_NotesController_TEST {
             'title' => 'Missing Content',
             'priority' => 'High'
         };
-        List<RI_Notes__c> notes = RI_NotesController.saveNoteRecord(params);
-        System.assertEquals(0, notes.size(), 'Should return empty list when content is missing');
+        RI_Notes__c note = RI_NotesController.saveNoteRecord(params);
+        System.assertEquals(null, note, 'Should return null when content is missing');
     }
 
     /**
@@ -249,10 +249,10 @@ private class RI_NotesController_TEST {
             'content' => 'Test content',
             'priority' => 'High'
         };
-        List<RI_Notes__c> notes = RI_NotesController.saveNoteRecord(params);
+        RI_Notes__c note = RI_NotesController.saveNoteRecord(params);
         // Try to delete the note and expect a DMLException
         try {
-            delete notes;
+            delete note;
             System.assert(false, 'Delete should have thrown an exception');
         } catch (DmlException e) {
             System.assert(
@@ -275,11 +275,11 @@ private class RI_NotesController_TEST {
             'content' => 'Test content',
             'priority' => 'High'
         };
-        List<RI_Notes__c> notes = RI_NotesController.saveNoteRecord(params);
-        notes[0].Content__c = 'Updated content';
+        RI_Notes__c note = RI_NotesController.saveNoteRecord(params);
+        note.Content__c = 'Updated content';
         // Try to update the note and expect a DMLException
         try {
-            update notes;
+            update note;
             System.assert(false, 'Update should have thrown an exception');
         } catch (DmlException e) {
             System.assert(
