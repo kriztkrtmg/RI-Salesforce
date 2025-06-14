@@ -27,15 +27,15 @@ public without sharing class RI_DocumentUploadController {
         }
         return responses;
     }
+
     /**
      * @description Prepares the upload request for the document upload controller.
-     * @param request The document upload request.
+     * @param documentUploadRequest The document upload request.
      * @return String The upload request.
      * @throws AuraHandledException if the upload request is not created.
      */
     @AuraEnabled
     public static String prepareUploadRequest(RI_DocumentUploadRequest documentUploadRequest) {
-        System.debug('request: ' + JSON.serializePretty(documentUploadRequest));
         if (documentUploadRequest == null) {
             Logger.error('Request is null');
             Logger.saveLog();

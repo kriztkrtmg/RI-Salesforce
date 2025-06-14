@@ -16,12 +16,9 @@ public with sharing class RI_CustomObjectUploadFactory {
         User user
     ) {
         List<VRNA__Policy__c> policies = RI_PolicySelector.getPolicyById(requestBody.parentId);
-        System.debug('policies: ' + policies);
         if (policies != null && !policies.isEmpty()) {
             VRNA__Policy__c policy = policies[0];
-            System.debug('policy: ' + policy);
             Account account = RI_AccountHelper.getAccountByAccountId(policy.VRNA__Account__c);
-            System.debug('account: ' + account);
             if (account != null) {
                 String finalNotes = String.isNotBlank(requestBody.notes)
                     ? requestBody.notes

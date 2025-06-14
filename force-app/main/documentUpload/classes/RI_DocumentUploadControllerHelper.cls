@@ -39,7 +39,7 @@ public with sharing class RI_DocumentUploadControllerHelper {
 
     /**
      * @description Validates the required fields in the document upload request.
-     * @param request The document upload request.
+     * @param documentUploadRequest The document upload request.
      * @throws IllegalArgumentException if required fields are missing.
      */
     private static void validateRequest(RI_DocumentUploadRequest documentUploadRequest) {

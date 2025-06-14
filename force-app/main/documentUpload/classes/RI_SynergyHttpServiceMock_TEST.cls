@@ -11,6 +11,13 @@ public class RI_SynergyHttpServiceMock_TEST implements HttpCalloutMock {
     private Map<String, String> responseHeaders;
     private Map<String, String> urlResponses;
 
+    /**
+     * @description Constructor for RI_SynergyHttpServiceMock_TEST
+     * @param statusCode The status code.
+     * @param status The status.
+     * @param body The body.
+     * @param responseHeaders The response headers.
+     */
     @SuppressWarnings('PMD.ExcessiveParameterList')
     public RI_SynergyHttpServiceMock_TEST(
         Integer statusCode,
@@ -24,12 +31,23 @@ public class RI_SynergyHttpServiceMock_TEST implements HttpCalloutMock {
         this.responseHeaders = responseHeaders;
     }
 
+    /**
+     * @description Constructor for RI_SynergyHttpServiceMock_TEST
+     * @param statusCode The status code.
+     * @param status The status.
+     * @param urlResponses The URL responses.
+     */
     public RI_SynergyHttpServiceMock_TEST(Integer statusCode, String status, Map<String, String> urlResponses) {
         this.statusCode = statusCode;
         this.status = status;
         this.urlResponses = urlResponses;
     }
 
+    /**
+     * @description Responds to the HTTP request.
+     * @param req The HTTP request.
+     * @return The HTTP response.
+     */
     public HTTPResponse respond(HTTPRequest req) {
         HttpResponse res = new HttpResponse();
         res.setStatusCode(statusCode);

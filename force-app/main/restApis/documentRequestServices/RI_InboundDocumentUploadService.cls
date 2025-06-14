@@ -62,7 +62,6 @@ public with sharing class RI_InboundDocumentUploadService {
     /**
      * @description Processes the upload request.
      * @param uploadRequest The upload request.
-     * @param parentId The parent ID.
      * @return The success response.
      */
     public static RI_SuccessResponse processUploadRequest(RI_VDocUploadFileRequest uploadRequest) {
