@@ -97,7 +97,6 @@ export default class ActivityTimeline extends LightningElement {
         // Set line color for each group (use first activity type in group)
         Object.values(groups).forEach(group => {
             if (group.activities.length > 0) {
-                const type = group.activities[0].activityType;
                 group.lineStyle = `--timeline-line-color: #d8dde6;`;
             }
         });

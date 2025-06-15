@@ -298,8 +298,6 @@ public with sharing class RI_ActivityTimelineController {
         public String toName;
         @AuraEnabled
         public String assignedToId;
-        @AuraEnabled
-        public Boolean isEoChecked;
         /**
          * @description       : Constructor for the Task wrapper
          * @param t           : The Task object
@@ -336,10 +334,9 @@ public with sharing class RI_ActivityTimelineController {
             this.priority = 'Medium';
             this.relatedToName = priorPolicies != null ? priorPolicies.get(e.WhatId).Name : 'Self';
             this.relatedToId = e.WhatId;
-            this.docLink = e.Document_E_O_Checked__c ? e.Document_Download_URL__c : null;
+            this.docLink = e.Document_E_O_Checked__c && e.Type == 'E&O Notes' ? e.Document_Download_URL__c : null;
             this.assignedTo = e.Owner.Name;
             this.assignedToId = e.OwnerId;
-            this.isEoChecked = e.Document_E_O_Checked__c;
         }
 
         /**
