@@ -1,0 +1,185 @@
+import { LightningElement, api, track } from 'lwc';
+import getActivities from '@salesforce/apex/RI_ActivityTimelineController.getActivities';
+import getPriorPolicyActivities from '@salesforce/apex/RI_ActivityTimelineController.getPriorPolicyActivities';
+
+const TYPE_ICONS = {
+    Task: 'standard:task',
+    Event: 'standard:event',
+    Email: 'standard:email_chatter',
+    Document: 'standard:drafts',
+    Message: 'standard:sms'
+};
+const PAGE_SIZE = 5;
+
+export default class ActivityTimeline extends LightningElement {
+    @api recordId;
+    @track groupedActivities = [];
+    @track error;
+    searchTerm = '';
+    allActivities = [];
+    @track visibleCount = PAGE_SIZE;
+    isLoading = false;
+
+    connectedCallback() {
+        this.loadActivities();
+    }
+
+    async loadActivities() {
+        this.isLoading = true;
+        this.allActivities = [];
+        let activities = [];
+        try {
+            activities = await getActivities({ recordId: this.recordId });
+            // If Policy, get prior activities
+            if (this.recordId && this.recordId.startsWith('a0')) {
+                const prior = await getPriorPolicyActivities({ policyId: this.recordId });
+                activities = activities.concat(prior);
+            }
+            this.allActivities = activities;
+            this.groupActivities();
+        } catch (e) {
+            this.error = e;
+        } finally {
+            this.isLoading = false;
+        }
+    }
+
+    groupActivities() {
+        // Filter by search
+        let filtered = this.allActivities;
+        if (this.searchTerm) {
+            filtered = filtered.filter(a =>
+                (a.subject 
+                    || a.type 
+                    || a.status 
+                    || a.assignedTo 
+                    || a.relatedToName 
+                    || a.description 
+                    || a.fromName 
+                    || a.toName 
+                    || a.createdDate 
+                    || a.dueDate 
+                    || a.startDateTime 
+                    || a.endDateTime 
+                    || a.priority
+                    || a.whatId
+                    || a.whoId 
+                    || a.contextText
+                    || a.displayDateTime).toLowerCase().includes(this.searchTerm)
+            );
+        }
+        // Sort by date descending
+        filtered.sort((a, b) => {
+            const dateA = this.getActivityDate(a);
+            const dateB = this.getActivityDate(b);
+            return dateB - dateA;
+        });
+        // Only show up to visibleCount
+        filtered = filtered.slice(0, this.visibleCount);
+        // Group by Month Year
+        const groups = {};
+        filtered.forEach(activity => {
+            const date = this.getActivityDate(activity);
+            const monthLabel = date.toLocaleString('default', { month: 'long' });
+            const year = date.getFullYear();
+            const groupLabel = `${monthLabel} • ${year}`;
+            if (!groups[groupLabel]) {
+                groups[groupLabel] = {
+                    label: groupLabel,
+                    open: true,
+                    activities: [],
+                    lineStyle: ''
+                };
+            }
+            groups[groupLabel].activities.push(this.decorateActivity(activity));
+        });
+        // Set line color for each group (use first activity type in group)
+        Object.values(groups).forEach(group => {
+            if (group.activities.length > 0) {
+                const type = group.activities[0].activityType;
+                group.lineStyle = `--timeline-line-color: #d8dde6;`;
+            }
+        });
+        this.groupedActivities = Object.values(groups);
+    }
+
+    get showMore() {
+        return this.allActivities.length > this.visibleCount;
+    }
+
+    handleShowMore() {
+        this.visibleCount += PAGE_SIZE;
+        this.groupActivities();
+    }
+
+    decorateActivity(activity) {
+        const now = new Date();
+        const date = this.getActivityDate(activity);
+        let contextText = '';
+        let displayDateTime = '';
+        if (activity.activityType === 'Task') {
+            contextText = date < now ? 'You had a ' + activity.type + ' Task' : 'You have a ' + activity.type + ' Task';
+            displayDateTime = activity.dueDate ? new Date(activity.dueDate).toLocaleString() : '';
+        } else if (activity.activityType === 'Event') {
+            contextText = date < now ? 'You had a ' + activity.type + ' Event' : 'You have a ' + activity.type + ' Event';
+            displayDateTime = activity.startDateTime ? new Date(activity.startDateTime).toLocaleString() : '';
+        } else if (activity.activityType === 'Email') {
+            contextText = 'You had a ' + activity.status + ' email';
+            displayDateTime = activity.createdDate ? new Date(activity.createdDate).toLocaleString() : '';
+        }
+        return {
+            ...activity,
+            iconName: activity.isEoChecked ? TYPE_ICONS['Document'] : activity.type == 'SMS' ? TYPE_ICONS['Message'] : TYPE_ICONS[activity.activityType] || 'standard:log_a_call',
+            DueDateFormatted: activity.dueDate ? new Date(activity.dueDate).toLocaleString() : '',
+            StartDateTimeFormatted: activity.startDateTime ? new Date(activity.startDateTime).toLocaleString() : '',
+            EndDateTimeFormatted: activity.endDateTime ? new Date(activity.endDateTime).toLocaleString() : '',
+            CreatedDateFormatted: activity.createdDate ? new Date(activity.createdDate).toLocaleString() : '',
+            contextText,
+            displayDateTime,
+            link: `/${activity.id}`,
+            relatedToLink: activity.relatedToName ? `/${activity.relatedToId}` : '',
+            isTask: activity.activityType === 'Task',
+            isEvent: activity.activityType === 'Event',
+            isEmail: activity.activityType === 'Email',
+            open: false,
+            chevronIcon: 'utility:chevronright',
+            policyName: activity.relatedToName || '',
+            assignedToLink : activity.assignedToId ? `/${activity.assignedToId}` : '',
+            assignedToName: activity.assignedTo || ''
+        };
+    }
+
+    getActivityDate(activity) {
+        if (activity.activityType === 'Task') {
+            return new Date(activity.dueDate);
+        } else if (activity.activityType === 'Event') {
+            return new Date(activity.startDateTime);
+        } else {
+            return new Date(activity.createdDate);
+        }
+    }
+
+    handleSearch(event) {
+        this.searchTerm = event.target.value.toLowerCase();
+        this.visibleCount = PAGE_SIZE;
+        this.groupActivities();
+    }
+
+    toggleActivity(event) {
+        const activityId = event.currentTarget.dataset.id;
+        this.groupedActivities = this.groupedActivities.map(group => {
+            const updatedActivities = group.activities.map(activity => {
+                if (activity.id === activityId) {
+                    const open = !activity.open;
+                    return {
+                        ...activity,
+                        open,
+                        chevronIcon: open ? 'utility:chevrondown' : 'utility:chevronright'
+                    };
+                }
+                return activity;
+            });
+            return { ...group, activities: updatedActivities };
+        });
+    }
+} 
