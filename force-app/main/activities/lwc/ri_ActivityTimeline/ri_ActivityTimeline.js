@@ -8,7 +8,7 @@ const TYPE_ICONS = {
     Email: 'standard:email_chatter',
     Document: 'standard:drafts',
     Message: 'standard:sms',
-    Call: 'standard:log_a_call'
+    Call: 'standard:call'
 };
 const PAGE_SIZE = 5;
 
@@ -130,7 +130,7 @@ export default class ActivityTimeline extends LightningElement {
         }
         return {
             ...activity,
-            iconName: activity.isEoChecked 
+            iconName: activity.type == 'E&O Notes' 
                 ? TYPE_ICONS['Document'] 
                 : activity.type == 'SMS' 
                     ? TYPE_ICONS['Message'] 
