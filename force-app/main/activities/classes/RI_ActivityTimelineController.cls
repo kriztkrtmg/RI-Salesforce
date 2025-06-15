@@ -18,6 +18,42 @@ public with sharing class RI_ActivityTimelineController {
     public static List<ActivityWrapper> getActivities(Id recordId) {
         List<ActivityWrapper> activities = new List<ActivityWrapper>();
 
+        getTasks(recordId, activities);
+
+        getEvents(recordId, activities);
+
+        getEmails(recordId, activities);
+
+        return activities;
+    }
+
+    /**
+     * @description       : Get the emails for the given record
+     * @param recordId    : The ID of the record to get the emails for
+     * @param activities  : The list of activities to add the emails to
+     */
+    private static void getEmails(Id recordId, List<ActivityWrapper> activities) {
+        if (Schema.sObjectType.EmailMessage.isAccessible()) {
+            // Get Emails
+            List<EmailMessage> emails = [
+                SELECT Id, Subject, TextBody, MessageDate, Status, FromAddress, ToAddress, RelatedToId, FromName
+                FROM EmailMessage
+                WHERE RelatedToId = :recordId
+                ORDER BY MessageDate DESC
+            ];
+            // Process Emails
+            for (EmailMessage e : emails) {
+                activities.add(new ActivityWrapper(e, null));
+            }
+        }
+    }
+
+    /**
+     * @description       : Get the tasks for the given record
+     * @param recordId    : The ID of the record to get the tasks for
+     * @param activities  : The list of activities to add the tasks to
+     */
+    private static void getTasks(Id recordId, List<ActivityWrapper> activities) {
         // Get Tasks
         if (Schema.sObjectType.Task.isAccessible()) {
             List<Task> tasks = [
@@ -42,6 +78,14 @@ public with sharing class RI_ActivityTimelineController {
                 activities.add(new ActivityWrapper(t, null));
             }
         }
+    }
+
+    /**
+     * @description       : Get the events for the given record
+     * @param recordId    : The ID of the record to get the events for
+     * @param activities  : The list of activities to add the events to
+     */
+    private static void getEvents(Id recordId, List<ActivityWrapper> activities) {
         if (Schema.sObjectType.Event.isAccessible()) {
             // Get Events
             List<Event> events = [
@@ -67,23 +111,7 @@ public with sharing class RI_ActivityTimelineController {
                 activities.add(new ActivityWrapper(e, null));
             }
         }
-        if (Schema.sObjectType.EmailMessage.isAccessible()) {
-            // Get Emails
-            List<EmailMessage> emails = [
-                SELECT Id, Subject, TextBody, MessageDate, Status, FromAddress, ToAddress, RelatedToId, FromName
-                FROM EmailMessage
-                WHERE RelatedToId = :recordId
-                ORDER BY MessageDate DESC
-            ];
-            // Process Emails
-            for (EmailMessage e : emails) {
-                activities.add(new ActivityWrapper(e, null));
-            }
-        }
-
-        return activities;
     }
-
     /**
      * @description       : Get the activities for the given policy
      * @param policyId    : The ID of the policy to get the activities for
@@ -117,71 +145,115 @@ public with sharing class RI_ActivityTimelineController {
 
             // Get activities for prior policies
             if (!priorPolicyIds.isEmpty()) {
-                // Get Tasks
-                if (Schema.sObjectType.Task.isAccessible()) {
-                    List<Task> tasks = [
-                        SELECT
-                            Id,
-                            Subject,
-                            Description,
-                            ActivityDate,
-                            Status,
-                            Priority,
-                            Type,
-                            WhatId,
-                            WhoId,
-                            Owner.Name,
-                            Owner.Id
-                        FROM Task
-                        WHERE WhatId IN :priorPolicyIds
-                        ORDER BY ActivityDate DESC
-                    ];
-                    // Process Tasks
-                    for (Task t : tasks) {
-                        activities.add(new ActivityWrapper(t, priorPolicies));
-                    }
-                }
-                // Get Events
-                if (Schema.sObjectType.Event.isAccessible()) {
-                    List<Event> events = [
-                        SELECT
-                            Id,
-                            Subject,
-                            Description,
-                            StartDateTime,
-                            EndDateTime,
-                            Type,
-                            WhatId,
-                            WhoId,
-                            Document_Download_URL__c,
-                            Document_E_O_Checked__c,
-                            Owner.Name,
-                            Owner.Id
-                        FROM Event
-                        WHERE WhatId IN :priorPolicyIds
-                        ORDER BY StartDateTime DESC
-                    ];
-                    // Process Events
-                    for (Event e : events) {
-                        activities.add(new ActivityWrapper(e, priorPolicies));
-                    }
-                }
-                // Get Emails
-                if (Schema.sObjectType.EmailMessage.isAccessible()) {
-                    List<EmailMessage> emails = [
-                        SELECT Id, Subject, TextBody, MessageDate, Status, FromName, ToAddress, FromAddress, RelatedToId
-                        FROM EmailMessage
-                        WHERE RelatedToId IN :priorPolicyIds
-                        ORDER BY MessageDate DESC
-                    ];
-                    // Process Emails
-                    for (EmailMessage e : emails) {
-                        activities.add(new ActivityWrapper(e, priorPolicies));
-                    }
-                }
+                getPriorPolicyTasks(priorPolicyIds, activities, priorPolicies);
+
+                getPriorPolicyEvents(priorPolicyIds, activities, priorPolicies);
+
+                getPriorPolicyEmails(priorPolicyIds, activities, priorPolicies);
             }
         }
         return activities;
+    }
+
+    /**
+     * @description       : Get the tasks for the given prior policies
+     * @param priorPolicyIds : The IDs of the prior policies to get the tasks for
+     * @param activities     : The list of activities to add the tasks to
+     * @param priorPolicies  : The map of prior policies
+     */
+    private static void getPriorPolicyTasks(
+        Set<Id> priorPolicyIds,
+        List<ActivityWrapper> activities,
+        Map<Id, VRNA__Policy__c> priorPolicies
+    ) {
+        // Get Tasks
+        if (Schema.sObjectType.Task.isAccessible()) {
+            List<Task> tasks = [
+                SELECT
+                    Id,
+                    Subject,
+                    Description,
+                    ActivityDate,
+                    Status,
+                    Priority,
+                    Type,
+                    WhatId,
+                    WhoId,
+                    Owner.Name,
+                    Owner.Id
+                FROM Task
+                WHERE WhatId IN :priorPolicyIds
+                ORDER BY ActivityDate DESC
+            ];
+            // Process Tasks
+            for (Task t : tasks) {
+                activities.add(new ActivityWrapper(t, priorPolicies));
+            }
+        }
+    }
+
+    /**
+     * @description       : Get the events for the given prior policies
+     * @param priorPolicyIds : The IDs of the prior policies to get the events for
+     * @param activities     : The list of activities to add the events to
+     * @param priorPolicies  : The map of prior policies
+     */
+    private static void getPriorPolicyEvents(
+        Set<Id> priorPolicyIds,
+        List<ActivityWrapper> activities,
+        Map<Id, VRNA__Policy__c> priorPolicies
+    ) {
+        // Get Events
+        if (Schema.sObjectType.Event.isAccessible()) {
+            List<Event> events = [
+                SELECT
+                    Id,
+                    Subject,
+                    Description,
+                    StartDateTime,
+                    EndDateTime,
+                    Type,
+                    WhatId,
+                    WhoId,
+                    Document_Download_URL__c,
+                    Document_E_O_Checked__c,
+                    Owner.Name,
+                    Owner.Id
+                FROM Event
+                WHERE WhatId IN :priorPolicyIds
+                ORDER BY StartDateTime DESC
+            ];
+            // Process Events
+            for (Event e : events) {
+                activities.add(new ActivityWrapper(e, priorPolicies));
+            }
+        }
+    }
+
+    /**
+     * @description       : Get the emails for the given prior policies
+     * @param priorPolicyIds : The IDs of the prior policies to get the emails for
+     * @param activities     : The list of activities to add the emails to
+     * @param priorPolicies  : The map of prior policies
+     */
+    private static void getPriorPolicyEmails(
+        Set<Id> priorPolicyIds,
+        List<ActivityWrapper> activities,
+        Map<Id, VRNA__Policy__c> priorPolicies
+    ) {
+        // Get Emails
+        if (Schema.sObjectType.EmailMessage.isAccessible()) {
+            List<EmailMessage> emails = [
+                SELECT Id, Subject, TextBody, MessageDate, Status, FromName, ToAddress, FromAddress, RelatedToId
+                FROM EmailMessage
+                WHERE RelatedToId IN :priorPolicyIds
+                ORDER BY MessageDate DESC
+            ];
+            // Process Emails
+            for (EmailMessage e : emails) {
+                activities.add(new ActivityWrapper(e, priorPolicies));
+            }
+        }
     }
 
     /**
