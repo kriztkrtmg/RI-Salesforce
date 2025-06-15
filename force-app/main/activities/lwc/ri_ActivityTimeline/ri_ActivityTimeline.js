@@ -7,7 +7,8 @@ const TYPE_ICONS = {
     Event: 'standard:event',
     Email: 'standard:email_chatter',
     Document: 'standard:drafts',
-    Message: 'standard:sms'
+    Message: 'standard:sms',
+    Call: 'standard:log_a_call'
 };
 const PAGE_SIZE = 5;
 
@@ -129,7 +130,13 @@ export default class ActivityTimeline extends LightningElement {
         }
         return {
             ...activity,
-            iconName: activity.isEoChecked ? TYPE_ICONS['Document'] : activity.type == 'SMS' ? TYPE_ICONS['Message'] : TYPE_ICONS[activity.activityType] || 'standard:log_a_call',
+            iconName: activity.isEoChecked 
+                ? TYPE_ICONS['Document'] 
+                : activity.type == 'SMS' 
+                    ? TYPE_ICONS['Message'] 
+                    : activity.type == 'Call' 
+                        ? TYPE_ICONS['Call'] 
+                        : TYPE_ICONS[activity.activityType] || 'standard:log_a_call',
             DueDateFormatted: activity.dueDate ? new Date(activity.dueDate).toLocaleString() : '',
             StartDateTimeFormatted: activity.startDateTime ? new Date(activity.startDateTime).toLocaleString() : '',
             EndDateTimeFormatted: activity.endDateTime ? new Date(activity.endDateTime).toLocaleString() : '',
