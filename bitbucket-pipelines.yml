@@ -15,14 +15,19 @@ definitions:
                     wget https://github.com/pmd/pmd/releases/download/pmd_releases%2F${PMD_VERSION}/pmd-bin-${PMD_VERSION}.zip > /dev/null 2>&1
                     unzip -q pmd-bin-${PMD_VERSION}.zip > /dev/null 2>&1
                     echo "🔍 Running PMD Scan..."
-                    pmd-bin-${PMD_VERSION}/bin/run.sh pmd -minimumpriority $PMD_MINIMUM_PRIORITY -d force-app -R custom-apex-rules.xml -f csv -l apex > pmd_output.csv
+                    pmd-bin-${PMD_VERSION}/bin/run.sh pmd -minimumpriority $PMD_MINIMUM_PRIORITY -d force-app -R custom-apex-rules.xml -f csv -l apex > pmd_output.csv || true
+                    
+                    # Calculate the number of violations
                     VIOLATION_COUNT=$(($(wc -l < pmd_output.csv) - 1))
                     echo -e "\nVIOLATION_COUNT: $VIOLATION_COUNT"
+
+                    # If there are violations, exit with error
                     if [ "$VIOLATION_COUNT" -gt 0 ]; then
                         echo -e "\n\033[0;31mPMD Error Output:"
                         tail -n +2 pmd_output.csv
                         echo -e "\n\033[0;31mPMD found issues. Please fix them before proceeding."
                         exit 1
+                    # If there are no violations, exit with success
                     else
                         echo -e "\n\033[0;32mNo PMD issues found."
                         exit 0
