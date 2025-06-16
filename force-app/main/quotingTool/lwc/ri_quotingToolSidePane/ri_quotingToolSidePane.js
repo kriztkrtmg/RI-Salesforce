@@ -27,6 +27,8 @@ export default class Ri_quotingToolSidePane extends LightningElement {
         return this._recordId;
     }
 
+    @api hideGetQuoteBanner = false;
+
     @track numberOfCarriersAvailable;
     @track shouldLaunchQuotingTool = false;
     @api quoteRequestId = null;
@@ -78,6 +80,7 @@ export default class Ri_quotingToolSidePane extends LightningElement {
         });
     }
 
+    @api
     launchQuotingTool() {
         this.shouldLaunchQuotingTool = true;
         this.showConfirmation = true;
@@ -262,6 +265,10 @@ export default class Ri_quotingToolSidePane extends LightningElement {
 
     get quoteHistoryClass() {
         return this.listOfQuoteRequest.length > 2 ? "large-container" : "small-container";
+    }
+
+    get showQuoteBanner() {
+        return !this.hideGetQuoteBanner && Boolean(this.numberOfCarriersAvailable);
     }
 
 }
