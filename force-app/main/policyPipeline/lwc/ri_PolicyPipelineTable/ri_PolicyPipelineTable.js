@@ -36,7 +36,7 @@ const COLUMNS = [
         label: "Next Actions",
         type: "customAction",
         wrapText: true,
-        initialWidth: 280,
+        initialWidth: 300,
         hideDefaultActions: true,
         typeAttributes: {
             rowId: { fieldName: 'Id' },
