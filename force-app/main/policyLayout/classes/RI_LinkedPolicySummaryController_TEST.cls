@@ -1,7 +1,7 @@
 /**
  * @description       : Test class for RI_LinkedPolicySummaryController
  * @author            : Arijeet
- * @last modified on  : 06-11-2025
+ * @last modified on  : 06-16-2025
 **/
 @isTest
 private class RI_LinkedPolicySummaryController_TEST {
@@ -95,6 +95,7 @@ private class RI_LinkedPolicySummaryController_TEST {
             Test.startTest();
             try{
                 List<RI_LinkedPolicySummaryController.PolicyDisplay> result = RI_LinkedPolicySummaryController.getPoliciesOnAccount(acc.Id);
+                System.assert(false, 'Should have thrown an exception');
             } catch (Exception e) {
                 System.Assert.isNotNull(e.getMessage(), 'Should throw permission error');
             }

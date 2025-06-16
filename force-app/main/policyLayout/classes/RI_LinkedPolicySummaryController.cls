@@ -5,7 +5,7 @@
  *                      Used to display related policies on the policy record page for quick reference.
  * @author            : Arijeet
  * @group             : Policy Management
- * @last modified on  : 06-13-2025
+ * @last modified on  : 06-16-2025
  * @last modified by  : Arijeet
 **/
 public with sharing class RI_LinkedPolicySummaryController {
@@ -55,6 +55,8 @@ public with sharing class RI_LinkedPolicySummaryController {
         @AuraEnabled public String link;
         @AuraEnabled public Integer quoteCount;
         @AuraEnabled public Integer documentRequestCount;
+        @AuraEnabled public Integer claimCount;
+        @AuraEnabled public Integer changeRequestCount;
         
         /**
          * @description : Constructor for the PolicyDisplay class.
@@ -74,6 +76,8 @@ public with sharing class RI_LinkedPolicySummaryController {
             this.link = URL.getOrgDomainUrl().toExternalForm() + '/' + policy.Id;
             this.quoteCount = getQuoteCount(policy.Id);
             this.documentRequestCount = getDocumentRequestCount(policy.Id);
+            this.claimCount = getClaimCount(policy.Id);
+            this.changeRequestCount = getChangeRequestCount(policy.Id);
         }
     }
 
@@ -94,6 +98,28 @@ public with sharing class RI_LinkedPolicySummaryController {
                 throw new AuraHandledException('Insufficient permissions to access Document Request records.');
             }
             return [SELECT COUNT() FROM Document_Request__c WHERE Policy__c = :policyId];
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    private static Integer getClaimCount(Id policyId) {
+        try {
+            if (!Schema.sObjectType.VRNA__Claims__c.isAccessible()) {
+                throw new AuraHandledException('Insufficient permissions to access Claim records.');
+            }
+            return [SELECT COUNT() FROM VRNA__Claims__c WHERE VRNA__Policy__c = :policyId];
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    private static Integer getChangeRequestCount(Id policyId) {
+        try {
+            if (!Schema.sObjectType.VRNA__Change_Request_Endorsement__c.isAccessible()) {
+                throw new AuraHandledException('Insufficient permissions to access Change Request records.');
+            }
+            return [SELECT COUNT() FROM VRNA__Change_Request_Endorsement__c WHERE VRNA__Policy__c = :policyId];
         } catch (Exception e) {
             return 0;
         }
