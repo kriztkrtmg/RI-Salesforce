@@ -12,7 +12,7 @@ export default class Ri_PolicyPipelineMarketAccess extends LightningElement {
     }
 
     get isRiskStateAvailable() {
-        return Boolean(this.actionRow.VRNA__Policy_Issuing_State_picklist__c);
+        return !!this.actionRow.VRNA__Policy_Issuing_State_picklist__c;
     }
 
     get isQuoteViaQuoteRushAvailable() {
@@ -20,11 +20,11 @@ export default class Ri_PolicyPipelineMarketAccess extends LightningElement {
     }
 
     get isQuoteOnSalesforceAvailable() {
-        return Boolean(this._yesCount);
+        return !!this._yesCount;
     }
 
     get showNoCarriersMessage() {
-        return !Boolean(this._totalCount);
+        return !this._totalCount;
     }
 
     //this is to hide the get quote banner in the quoting tool side pane
