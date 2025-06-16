@@ -1,6 +1,7 @@
 .market-access-container {
-    width: 100%;
+    max-width: 95%;
     padding: 2rem;
+    overflow-y: auto;
 }
 .market-access-header {
     margin: 1rem 0;
