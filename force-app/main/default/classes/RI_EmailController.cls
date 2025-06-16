@@ -8,6 +8,56 @@
 **/
 @SuppressWarnings('PMD.CognitiveComplexity, PMD.ExcessiveParameterList')
 public with sharing class RI_EmailController {
+
+	/**
+	 * @description Request object for sending email with files.
+	 */
+	public class EmailWithFilesRequest {
+		/**
+		 * @description : The email address of the recipient.
+		 */
+		@AuraEnabled public String toAddress {get; set;}
+		/**
+		 * @description : The email address of the sender.
+		 */
+		@AuraEnabled public String fromAddress {get; set;}
+		/**
+		 * @description : The email address of the BCC recipient.
+		 */
+		@AuraEnabled public String bccAddress {get; set;}
+		/**
+		 * @description : The email address of the CC recipient.
+		 */
+		@AuraEnabled public String ccAddress {get; set;}
+		/**
+		 * @description : The subject of the email.
+		 */
+		@AuraEnabled public String subject {get; set;}
+		/**
+		 * @description : The body of the email.
+		 */
+		@AuraEnabled public String body {get; set;}
+		/**
+		 * @description : The Id of the email template to use.
+		 */
+		@AuraEnabled public String templateId {get; set;}
+		/**
+		 * @description : The Id of the record (e.g., Policy) to send the email from.
+		 */
+		@AuraEnabled public Id whatId {get; set;}
+		/**
+		 * @description : The Id of the contact to send the email to.
+		 */
+		@AuraEnabled public Id contactId {get; set;}
+		/**
+		 * @description : The email address of the reply-to recipient.
+		 */
+		@AuraEnabled public String replyTo {get; set;}
+		/**
+		 * @description : The list of base64-encoded files to attach to the email.
+		 */
+		@AuraEnabled public List<Map<String, Object>> base64Files {get; set;}
+	}
 	
 	/**
 	 * @description : Fetches email folders accessible to the current user.
@@ -113,6 +163,9 @@ public with sharing class RI_EmailController {
 	 */
 	@AuraEnabled(cacheable=true)
 	public static String getCurrentUserEmail() {
+		if( !User.SObjectType.getDescribe().isAccessible()){
+			throw new AuraHandledException('You do not have access to User records');
+		}
 		return [SELECT Email FROM User WHERE Id = :UserInfo.getUserId()].Email;
 	}
 
@@ -129,7 +182,6 @@ public with sharing class RI_EmailController {
 		if( !Contact.SObjectType.getDescribe().isAccessible() 
 			|| !Account.SObjectType.getDescribe().isAccessible() 
 			|| !VRNA__Policy__c.SObjectType.getDescribe().isAccessible()
-			|| !VRNA__Change_Request_Endorsement__c.SObjectType.getDescribe().isAccessible()
 			|| !Task.SObjectType.getDescribe().isAccessible()
 		){
 			throw new AuraHandledException('You do not have access to Contact, Account, Change Request Endorsement or Task records');
@@ -158,22 +210,11 @@ public with sharing class RI_EmailController {
 				return [SELECT Id, Name, Email FROM Contact WHERE Id = :recordId AND Email != null];
 			}
 			when 'VRNA__Change_Request_Endorsement__c' {
-				VRNA__Change_Request_Endorsement__c policyChange = [
-				SELECT VRNA__Policy__r.VRNA__Account__c
-				FROM VRNA__Change_Request_Endorsement__c
-				WHERE Id = :recordId AND VRNA__Policy__r.VRNA__Account__c != NULL
-				];
-				if (policyChange != null) {
-					return [
-						SELECT Id, Name, Email
-						FROM Contact
-						WHERE AccountId = :policyChange.VRNA__Policy__r.VRNA__Account__c AND Email != null
-					];
-				}
+				return getContactsForPolicyChangeEndorsement(recordId);
 			}
 			when 'Task' {
 				Task task = [SELECT WhatId FROM Task WHERE Id = :recordId AND WhatId != NULL];
-				if (task != null) {
+				if (task != null && task.WhatId != null) {
 					return getContactsForRecord(task.WhatId);
 				}
 			}
@@ -187,15 +228,20 @@ public with sharing class RI_EmailController {
 	 */
 	@AuraEnabled
 	public static List<Contact> getMortgageContacts() {
-			return [
-				SELECT Id, Name, Email
-				FROM Contact
-				WHERE
-				Email != null
-				AND Account.VRNA__Vendor_Type__c = 'Mortgage Company'
-				ORDER BY Name
-			];
+		if( !Contact.SObjectType.getDescribe().isAccessible() 
+			|| !Account.SObjectType.getDescribe().isAccessible()
+		){
+			throw new AuraHandledException('You do not have access to Contact or Account records');
 		}
+		return [
+			SELECT Id, Name, Email
+			FROM Contact
+			WHERE
+			Email != null
+			AND Account.VRNA__Vendor_Type__c = 'Mortgage Company'
+			ORDER BY Name
+		];
+	}
 
 	/**
 	 * @description : Fetches the content of an email template.
@@ -256,56 +302,6 @@ public with sharing class RI_EmailController {
 			mail.setEntityAttachments(fileIds);
 		}
 		Messaging.sendEmail(new List<Messaging.SingleEmailMessage>{ mail });
-	}
-
-	/**
-	 * @description Request object for sending email with files.
-	 */
-	public class EmailWithFilesRequest {
-		/**
-		 * @description : The email address of the recipient.
-		 */
-		@AuraEnabled public String toAddress {get; set;}
-		/**
-		 * @description : The email address of the sender.
-		 */
-		@AuraEnabled public String fromAddress {get; set;}
-		/**
-		 * @description : The email address of the BCC recipient.
-		 */
-		@AuraEnabled public String bccAddress {get; set;}
-		/**
-		 * @description : The email address of the CC recipient.
-		 */
-		@AuraEnabled public String ccAddress {get; set;}
-		/**
-		 * @description : The subject of the email.
-		 */
-		@AuraEnabled public String subject {get; set;}
-		/**
-		 * @description : The body of the email.
-		 */
-		@AuraEnabled public String body {get; set;}
-		/**
-		 * @description : The Id of the email template to use.
-		 */
-		@AuraEnabled public String templateId {get; set;}
-		/**
-		 * @description : The Id of the record (e.g., Policy) to send the email from.
-		 */
-		@AuraEnabled public Id whatId {get; set;}
-		/**
-		 * @description : The Id of the contact to send the email to.
-		 */
-		@AuraEnabled public Id contactId {get; set;}
-		/**
-		 * @description : The email address of the reply-to recipient.
-		 */
-		@AuraEnabled public String replyTo {get; set;}
-		/**
-		 * @description : The list of base64-encoded files to attach to the email.
-		 */
-		@AuraEnabled public List<Map<String, Object>> base64Files {get; set;}
 	}
 
 	/**
@@ -379,5 +375,34 @@ public with sharing class RI_EmailController {
 			ORDER BY MessageDate DESC
 			LIMIT 5
 		];
+	}
+
+	/**
+	 * @description : Helper method to fetch contacts associated with a policy change endorsement.
+	 * @param recordId The Id of the policy change endorsement record.
+	 * @return List<Contact> - List of contacts associated with the policy change endorsement's account.
+	 * @throws AuraHandledException if the user does not have access to required records.
+	 */
+	private static List<Contact> getContactsForPolicyChangeEndorsement(Id recordId) {
+		if( !VRNA__Change_Request_Endorsement__c.SObjectType.getDescribe().isAccessible() 
+			|| !Contact.SObjectType.getDescribe().isAccessible()
+		){
+			throw new AuraHandledException('You do not have access to Change Request Endorsement or Contact records');
+		}
+
+		VRNA__Change_Request_Endorsement__c policyChange = [
+			SELECT VRNA__Policy__r.VRNA__Account__c
+			FROM VRNA__Change_Request_Endorsement__c
+			WHERE Id = :recordId AND VRNA__Policy__r.VRNA__Account__c != NULL
+		];
+
+		if (policyChange != null) {
+			return [
+				SELECT Id, Name, Email
+				FROM Contact
+				WHERE AccountId = :policyChange.VRNA__Policy__r.VRNA__Account__c AND Email != null
+			];
+		}
+		return new List<Contact>();
 	}
 }

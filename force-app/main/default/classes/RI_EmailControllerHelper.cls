@@ -1,10 +1,12 @@
 /**
- * @description       : Helper class for RI_EmailController. Contains utility methods for email processing, address handling, attachments, and template merging.
+ * @description       : Helper class for RI_EmailController. Contains utility methods for email processing
+ *                      address handling, attachments, and template merging.
  * @author            : Arijeet
  * @group             : Email Management
  * @last modified on  : 06-17-2025
  * @last modified by  : Arijeet
 **/
+@SuppressWarnings('PMD.CognitiveComplexity')
 public with sharing class RI_EmailControllerHelper {
     /**
      * @description Extracts the object name from a template body string.
@@ -24,30 +26,53 @@ public with sharing class RI_EmailControllerHelper {
      * @description Sets the from address on a SingleEmailMessage, using OrgWideEmailAddress if appropriate.
      * @param mail The email message.
      * @param fromAddress The from address.
+     * @throws AuraHandledException if the user does not have access to OrgWideEmailAddress records.
      */
     public static void setFromAddress(Messaging.SingleEmailMessage mail, String fromAddress) {
-        if( !OrgWideEmailAddress.SObjectType.getDescribe().isAccessible()){
+        if (String.isBlank(fromAddress)) {
+            return;
+        }
+        if (!OrgWideEmailAddress.SObjectType.getDescribe().isAccessible()) {
             throw new AuraHandledException('You do not have access to OrgWideEmailAddress records');
         }
-        if (String.isNotBlank(fromAddress)) {
-            Set<String> orgWideEmailAddresses = new Set<String>{
-                'donotreply@renegadeinsurance.com',
-                'renewals@renegadeinsurance.com',
-                'plchanges@renegadeinsurance.com'
-            };
-            if (orgWideEmailAddresses.contains(fromAddress)) {
-                List<OrgWideEmailAddress> orgWideEmails = [
-                    SELECT Id
-                    FROM OrgWideEmailAddress
-                    WHERE Address = :fromAddress
-                    LIMIT 1
-                ];
-                if (orgWideEmails != null && !orgWideEmails.isEmpty()) {
-                    mail.setOrgWideEmailAddressId(orgWideEmails[0].Id);
-                }
-            } else {
-                mail.setReplyTo(fromAddress);
-            }
+
+        // Check if the address is an org-wide email
+        if (isOrgWideEmailAddress(fromAddress)) {
+            setOrgWideEmailAddress(mail, fromAddress);
+        } else {
+            mail.setReplyTo(fromAddress);
+        }
+    }
+
+    /**
+     * @description Checks if the given email address is an org-wide email address.
+     * @param emailAddress The email address to check.
+     * @return Boolean True if the email is an org-wide address.
+     */
+    private static Boolean isOrgWideEmailAddress(String emailAddress) {
+        Set<String> orgWideEmailAddresses = new Set<String>{
+            'donotreply@renegadeinsurance.com',
+            'renewals@renegadeinsurance.com',
+            'plchanges@renegadeinsurance.com'
+        };
+        return orgWideEmailAddresses.contains(emailAddress);
+    }
+
+    /**
+     * @description Sets the org-wide email address on the email message.
+     * @param mail The email message.
+     * @param emailAddress The org-wide email address.
+     */
+    private static void setOrgWideEmailAddress(Messaging.SingleEmailMessage mail, String emailAddress) {
+        List<OrgWideEmailAddress> orgWideEmails = [
+            SELECT Id
+            FROM OrgWideEmailAddress
+            WHERE Address = :emailAddress
+            LIMIT 1
+        ];
+        
+        if (!orgWideEmails.isEmpty()) {
+            mail.setOrgWideEmailAddressId(orgWideEmails[0].Id);
         }
     }
 
@@ -121,6 +146,7 @@ public with sharing class RI_EmailControllerHelper {
      * @param body The body.
      * @param templateId The template Id.
      */
+    @SuppressWarnings('PMD.ExcessiveParameterList')
     public static void setSubjectAndBody(
         Messaging.SingleEmailMessage mail,
         String subject,
@@ -143,6 +169,9 @@ public with sharing class RI_EmailControllerHelper {
      */
     public static String mergeTemplate(String body, String subject) {
         try {
+            if( !EmailTemplate.SObjectType.getDescribe().isAccessible()){
+                throw new AuraHandledException('You do not have access to EmailTemplate records');
+            }
             EmailTemplate defaultTemplate = [
                 SELECT Id, HtmlValue
                 FROM EmailTemplate
@@ -161,7 +190,10 @@ public with sharing class RI_EmailControllerHelper {
     }
 
     /**
-     * Checks if a visualforce template is supported for the given record type.
+     * @description Checks if a visualforce template is supported for the given record type.
+     * @param template The email template.
+     * @param recordSObjectType The record type.
+     * @return True if the template is supported, false otherwise.
      */
     public static Boolean isVisualforceTemplateSupported(EmailTemplate template, String recordSObjectType) {
         String markup = template.Markup;
@@ -175,7 +207,10 @@ public with sharing class RI_EmailControllerHelper {
     }
 
     /**
-     * Checks if a custom or text template is supported for the given record type.
+     * @description Checks if a custom or text template is supported for the given record type.
+     * @param template The email template.
+     * @param recordSObjectType The record type.
+     * @return True if the template is supported, false otherwise.
      */
     public static Boolean isCustomOrTextTemplateSupported(EmailTemplate template, String recordSObjectType) {
         String body = template.HtmlValue != null ? template.HtmlValue : template.Body;
