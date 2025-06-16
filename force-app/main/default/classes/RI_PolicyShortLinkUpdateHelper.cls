@@ -17,7 +17,7 @@ public with sharing class RI_PolicyShortLinkUpdateHelper {
 
         List<Id> policyIds = new List<Id>();
         for (VRNA__Policy__c policy : policies) {
-            if (!String.isBlank(policy.Customer_Renewal_Short_Url__c) && policy.VRNA__Prior_Expired_Policy__c != null) {
+            if (String.isBlank(policy.Customer_Renewal_Short_Url__c) && policy.VRNA__Prior_Expired_Policy__c != null) {
                 policyIds.add(policy.Id);
             }
         }

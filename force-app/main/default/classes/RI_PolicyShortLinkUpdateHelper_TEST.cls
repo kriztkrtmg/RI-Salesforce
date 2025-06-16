@@ -31,15 +31,29 @@ private class RI_PolicyShortLinkUpdateHelper_TEST {
     @isTest
     static void testUpdatePoliciesWithRenewalSummaryShortLink() {
         // Step 1: Create test data
-        VRNA__Policy__c policy = new VRNA__Policy__c(Name = 'Test Policy');
+
+        Account account = RI_TestUtility.createAccount('Test Account');
+        insert account;
+
+        VRNA__Policy__c priorExpiredPolicy = RI_TestUtility.createWrittenPolicy(account.Id, false);
+        insert priorExpiredPolicy;
+
+        VRNA__Policy__c policy = RI_TestUtility.createWrittenPolicy(account.Id, false);
+        policy.VRNA__Prior_Expired_Policy__c = priorExpiredPolicy.Id;
         insert policy;
+
+        List<VRNA__Policy__c> policies = [
+            SELECT Id, Name, VRNA__Prior_Expired_Policy__c
+            FROM VRNA__Policy__c
+            WHERE Id = :priorExpiredPolicy.Id OR Id = :policy.Id
+        ];
 
         // Step 2: Set mock callout
         Test.setMock(HttpCalloutMock.class, new TinyUrlCalloutMock());
 
         // Step 3: Call @future method in test context
         Test.startTest();
-        RI_PolicyShortLinkUpdateHelper.updatePoliciesWithRenewalSummaryShortLink(new List<Id>{ policy.Id });
+        RI_PolicyShortLinkUpdateHelper.updatePoliciesWithRenewalSummaryShortLink(new List<VRNA__Policy__c>{ policy });
         Test.stopTest(); // This ensures the @future method is run
 
         // Step 4: Query and assert the updated record
@@ -59,9 +73,9 @@ private class RI_PolicyShortLinkUpdateHelper_TEST {
     }
 
     @isTest
-    static void testUpdateWithEmptyList() {
+    static void testUpdateWithEmptyPolicyList() {
         Test.startTest();
-        RI_PolicyShortLinkUpdateHelper.updatePoliciesWithRenewalSummaryShortLink(new List<Id>());
+        RI_PolicyShortLinkUpdateHelper.updatePoliciesWithRenewalSummaryShortLink(new List<VRNA__Policy__c>());
         Test.stopTest();
         System.assert(true, 'Should not throw any error with empty list');
     }
@@ -77,7 +91,7 @@ private class RI_PolicyShortLinkUpdateHelper_TEST {
 
         // Step 3: Execute
         Test.startTest();
-        RI_PolicyShortLinkUpdateHelper.updatePoliciesWithRenewalSummaryShortLink(new List<Id>{ policy.Id });
+        RI_PolicyShortLinkUpdateHelper.updatePoliciesWithRenewalSummaryShortLink(new List<VRNA__Policy__c>{ policy });
         Test.stopTest();
 
         // Step 4: Verify no short URL is populated
