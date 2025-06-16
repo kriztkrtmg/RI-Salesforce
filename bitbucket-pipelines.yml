@@ -16,10 +16,9 @@ definitions:
                     unzip -q pmd-bin-${PMD_VERSION}.zip > /dev/null 2>&1
                     echo "🔍 Running PMD Scan..."
                     pmd-bin-${PMD_VERSION}/bin/run.sh pmd -minimumpriority $PMD_MINIMUM_PRIORITY -d force-app -R custom-apex-rules.xml -f csv -l apex > pmd_output.csv 2>&1
-                - |
+                    echo "PMD_OUTPUT: $(cat pmd_output.csv)"
                     VIOLATION_COUNT=$(($(wc -l < pmd_output.csv) - 1))
                     echo "VIOLATION_COUNT: $VIOLATION_COUNT"
-                - |
                     if [ "$VIOLATION_COUNT" -gt 0 ]; then
                         echo -e "\n\033[0;31mPMD Error Output:"
                         tail -n +2 pmd_output.csv
