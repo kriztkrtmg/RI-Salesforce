@@ -16,6 +16,10 @@ public with sharing class RI_ActivityTimelineController {
      */
     @AuraEnabled(cacheable=true)
     public static List<RI_ActivityWrapper> getActivities(Id recordId) {
+        if (recordId == null) {
+            throw new AuraHandledException('Record ID is required');
+        }
+
         List<RI_ActivityWrapper> activities = new List<RI_ActivityWrapper>();
 
         getTasks(recordId, activities);
