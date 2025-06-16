@@ -12,6 +12,7 @@ import getEmailTemplateAlert from '@salesforce/apex/RI_EmailController.getEmailT
 import Renegade_Email_Template_Footer from "@salesforce/resourceUrl/Renegade_Email_Template_Footer"; // Static resource
 import Renegade_Email_Template_Header from "@salesforce/resourceUrl/Renegade_Email_Template_Header"; // Static resource
 import getRecentEmailsForRecord from '@salesforce/apex/RI_EmailController.getRecentEmailsForRecord';
+import { getRecordNotifyChange } from 'lightning/uiRecordApi';
 
 
 export default class RiEmail extends LightningElement {
@@ -39,6 +40,7 @@ export default class RiEmail extends LightningElement {
     @track isMortgageContactVisible = false;
     @track selectedFolderLabel;
     @track recentEmails = [];
+    @track isEmailLoaded = false;
 
     @wire(getRecentEmailsForRecord, { recordId: '$recordId' })
     wiredRecentEmails({ error, data }) {
@@ -51,6 +53,7 @@ export default class RiEmail extends LightningElement {
             5: 'Draft'
         };
         if (data) {
+            this.isEmailLoaded = data.length > 0;
             this.recentEmails = data.map(email => {
                 let body = email.HtmlBody || email.TextBody || '';
                 let plainBody = body.replace(/<[^>]+>/g, ' ');
@@ -342,6 +345,7 @@ export default class RiEmail extends LightningElement {
         .then(() => {
             this.showToast('Success', 'Email sent successfully!', 'success');
             this.clearForm();
+            getRecordNotifyChange([{ recordId: this.recordId }]);
         })
         .catch(error => {
             console.error('Error sending email:', error);

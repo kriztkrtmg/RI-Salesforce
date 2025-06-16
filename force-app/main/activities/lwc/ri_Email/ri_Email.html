@@ -2,13 +2,13 @@
   @description       : Displays a button to compose an email. Opens a modal for email composition.
   @author            : Arijeet
   @group             : Email Management
-  @last modified on  : 06-11-2025
+  @last modified on  : 06-17-2025
   @last modified by  : Arijeet
 -->
 <template>
 
     <div class="slds-box slds-m-around_xxx-small">
-        <template if:true={recentEmails}>
+        <template if:true={isEmailLoaded}>
             <div class="timeline-container slds-p-around_small">
                 <div class="slds-text-heading_x-small slds-p-bottom_x-small slds-border_bottom">Recent Emails</div>
                 <template for:each={recentEmails} for:item="email">

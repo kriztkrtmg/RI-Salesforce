@@ -3,7 +3,7 @@
  * 						template retrieval, and email sending.
  * @author            : Binod Mishra
  * @group             : Email Management
- * @last modified on  : 06-11-2025
+ * @last modified on  : 06-17-2025
  * @last modified by  : Arijeet
 **/
 @SuppressWarnings('PMD.CognitiveComplexity, PMD.ExcessiveParameterList')
@@ -86,8 +86,7 @@ public with sharing class RI_EmailController {
 	@AuraEnabled(cacheable=true)
 	public static String getEmailTemplateAlert(Id recordId, Id templateId) {
 		String recordSObjectType = recordId.getSObjectType().getDescribe().getName();
-
-		if( !EmailTemplate.SObjectType.getDescribe().isAccessible()){
+		if (!EmailTemplate.SObjectType.getDescribe().isAccessible()) {
 			throw new AuraHandledException('You do not have access to EmailTemplate records');
 		}
 		EmailTemplate template = [
@@ -97,36 +96,15 @@ public with sharing class RI_EmailController {
 		];
 
 		if (template.TemplateType == 'visualforce') {
-			String markup = template.Markup;
-			Pattern pattern = Pattern.compile('relatedToType="([^"]+)"');
-			Matcher matcher = pattern.matcher(markup);
-			if (matcher.find()) {
-				String relatedToType = matcher.group(1);
-				if (relatedToType == recordSObjectType) {
-					return null;
-				}
+			if (RI_EmailControllerHelper.isVisualforceTemplateSupported(template, recordSObjectType)) {
+				return null;
 			}
 		} else if (template.TemplateType == 'custom' || template.TemplateType == 'text') {
-			String body = template.HtmlValue != null ? template.HtmlValue : template.Body;
-			if (body.contains('{!')) {
-				String objectName = extractObjectName(body);
-				if (objectName == recordSObjectType) {
-					return null;
-				}
-			} else if ( template.RelatedEntityType == recordSObjectType) {
+			if (RI_EmailControllerHelper.isCustomOrTextTemplateSupported(template, recordSObjectType)) {
 				return null;
 			}
 		}
 		return 'Selected email template is not supported in this record.';
-	}
-
-	private static String extractObjectName(String body) {
-		Pattern pattern = Pattern.compile('\\{!(\\w+)(\\.[\\w_]+)?\\}');
-		Matcher matcher = pattern.matcher(body);
-		if (matcher.find()) {
-			return matcher.group(1);
-		}
-		return null;
 	}
 
 	/**
@@ -149,18 +127,19 @@ public with sharing class RI_EmailController {
 			return new List<Contact>();
 		}
 		if( !Contact.SObjectType.getDescribe().isAccessible() 
-		|| !Account.SObjectType.getDescribe().isAccessible() 
-		|| !VRNA__Policy__c.SObjectType.getDescribe().isAccessible()
-		|| !VRNA__Change_Request_Endorsement__c.SObjectType.getDescribe().isAccessible()
-		|| !Task.SObjectType.getDescribe().isAccessible()
+			|| !Account.SObjectType.getDescribe().isAccessible() 
+			|| !VRNA__Policy__c.SObjectType.getDescribe().isAccessible()
+			|| !VRNA__Change_Request_Endorsement__c.SObjectType.getDescribe().isAccessible()
+			|| !Task.SObjectType.getDescribe().isAccessible()
 		){
 			throw new AuraHandledException('You do not have access to Contact, Account, Change Request Endorsement or Task records');
 		}
 
 		String recordType = recordId.getSObjectType().getDescribe().getName();
-
-		if (recordType == 'VRNA__Policy__c') {
-			return [
+		
+		switch on recordType {
+			when 'VRNA__Policy__c' {
+				return [
 				SELECT Id, Name, Email
 				FROM Contact
 				WHERE
@@ -171,30 +150,34 @@ public with sharing class RI_EmailController {
 						WHERE Id = :recordId AND VRNA__Account__c != NULL
 					)
 			];
-		} else if (recordType == 'Account') {
-			return [SELECT Id, Name, Email FROM Contact WHERE AccountId = :recordId AND Email != null];
-		} else if (recordType == 'Contact') {
-			return [SELECT Id, Name, Email FROM Contact WHERE Id = :recordId AND Email != null];
-		} else if (recordType == 'VRNA__Change_Request_Endorsement__c') {
-			VRNA__Change_Request_Endorsement__c policyChange = [
+			}
+			when 'Account' {
+				return [SELECT Id, Name, Email FROM Contact WHERE AccountId = :recordId AND Email != null];
+			}
+			when 'Contact' {
+				return [SELECT Id, Name, Email FROM Contact WHERE Id = :recordId AND Email != null];
+			}
+			when 'VRNA__Change_Request_Endorsement__c' {
+				VRNA__Change_Request_Endorsement__c policyChange = [
 				SELECT VRNA__Policy__r.VRNA__Account__c
 				FROM VRNA__Change_Request_Endorsement__c
 				WHERE Id = :recordId AND VRNA__Policy__r.VRNA__Account__c != NULL
-			];
-			if (policyChange != null) {
-				return [
-					SELECT Id, Name, Email
-					FROM Contact
-					WHERE AccountId = :policyChange.VRNA__Policy__r.VRNA__Account__c AND Email != null
 				];
+				if (policyChange != null) {
+					return [
+						SELECT Id, Name, Email
+						FROM Contact
+						WHERE AccountId = :policyChange.VRNA__Policy__r.VRNA__Account__c AND Email != null
+					];
+				}
 			}
-		} else if (recordType == 'Task') {
-			Task task = [SELECT WhatId FROM Task WHERE Id = :recordId AND WhatId != NULL];
-			if (task != null) {
-				return getContactsForRecord(task.WhatId);
+			when 'Task' {
+				Task task = [SELECT WhatId FROM Task WHERE Id = :recordId AND WhatId != NULL];
+				if (task != null) {
+					return getContactsForRecord(task.WhatId);
+				}
 			}
 		}
-
 		return new List<Contact>();
 	}
 
@@ -263,157 +246,86 @@ public with sharing class RI_EmailController {
 		Id contactId
 	) {
 		Messaging.SingleEmailMessage mail = new Messaging.SingleEmailMessage();
-
-		setFromAddress(mail, fromAddress);
-		setBccAddresses(mail, bccAddress);
-		setCcAddresses(mail, ccAddress);
-		setSubjectAndBody(mail, subject, body, templateId);
+		RI_EmailControllerHelper.setFromAddress(mail, fromAddress);
+		RI_EmailControllerHelper.setBccAddresses(mail, bccAddress);
+		RI_EmailControllerHelper.setCcAddresses(mail, ccAddress);
+		RI_EmailControllerHelper.setSubjectAndBody(mail, subject, body, templateId);
 		mail.setWhatId(whatId);
 		mail.setTargetObjectId(contactId);
-
 		if (fileIds != null && !fileIds.isEmpty()) {
 			mail.setEntityAttachments(fileIds);
 		}
-
 		Messaging.sendEmail(new List<Messaging.SingleEmailMessage>{ mail });
 	}
 
 	/**
+	 * @description Request object for sending email with files.
+	 */
+	public class EmailWithFilesRequest {
+		/**
+		 * @description : The email address of the recipient.
+		 */
+		@AuraEnabled public String toAddress {get; set;}
+		/**
+		 * @description : The email address of the sender.
+		 */
+		@AuraEnabled public String fromAddress {get; set;}
+		/**
+		 * @description : The email address of the BCC recipient.
+		 */
+		@AuraEnabled public String bccAddress {get; set;}
+		/**
+		 * @description : The email address of the CC recipient.
+		 */
+		@AuraEnabled public String ccAddress {get; set;}
+		/**
+		 * @description : The subject of the email.
+		 */
+		@AuraEnabled public String subject {get; set;}
+		/**
+		 * @description : The body of the email.
+		 */
+		@AuraEnabled public String body {get; set;}
+		/**
+		 * @description : The Id of the email template to use.
+		 */
+		@AuraEnabled public String templateId {get; set;}
+		/**
+		 * @description : The Id of the record (e.g., Policy) to send the email from.
+		 */
+		@AuraEnabled public Id whatId {get; set;}
+		/**
+		 * @description : The Id of the contact to send the email to.
+		 */
+		@AuraEnabled public Id contactId {get; set;}
+		/**
+		 * @description : The email address of the reply-to recipient.
+		 */
+		@AuraEnabled public String replyTo {get; set;}
+		/**
+		 * @description : The list of base64-encoded files to attach to the email.
+		 */
+		@AuraEnabled public List<Map<String, Object>> base64Files {get; set;}
+	}
+
+	/**
 	 * @description : Sends an email with attachments.
-	 * @param toAddress The email address of the recipient.
-	 * @param fromAddress The email address of the sender.
-	 * @param bccAddress The email address of the BCC recipient.
-	 * @param ccAddress The email address of the CC recipient.
-	 * @param subject The subject of the email.
-	 * @param body The body of the email.
-	 * @param templateId The Id of the email template to use.
-	 * @param whatId The Id of the record (e.g., Policy) to send the email from.
-	 * @param contactId The Id of the contact to send the email to.
-	 * @param replyTo The email address of the reply-to recipient.
-	 * @param base64Files The list of base64-encoded files to attach to the email.
+	 * @param request The EmailWithFilesRequest object containing all email parameters and files.
 	 */
 	@AuraEnabled
-	public static void sendEmailWithFiles(
-		String toAddress,
-		String fromAddress,
-		String bccAddress,
-		String ccAddress,
-		String subject,
-		String body,
-		String templateId,
-		Id whatId,
-		Id contactId,
-		String replyTo,
-		List<Map<String, Object>> base64Files
-	) {
+	public static void sendEmailWithFiles(EmailWithFilesRequest request) {
 		Messaging.SingleEmailMessage mail = new Messaging.SingleEmailMessage();
-
-		setFromAddress(mail, fromAddress);
-		setBccAddresses(mail, bccAddress);
-		setCcAddresses(mail, ccAddress);
-		setSubjectAndBody(mail, subject, body, templateId);
-		mail.setWhatId(whatId);
-		mail.setTargetObjectId(contactId);
-		if (replyTo != null && replyTo != '') {
-			mail.setReplyTo(replyTo);
+		RI_EmailControllerHelper.setFromAddress(mail, request.fromAddress);
+		RI_EmailControllerHelper.setBccAddresses(mail, request.bccAddress);
+		RI_EmailControllerHelper.setCcAddresses(mail, request.ccAddress);
+		RI_EmailControllerHelper.setSubjectAndBody(mail, request.subject, request.body, request.templateId);
+		mail.setWhatId(request.whatId);
+		mail.setTargetObjectId(request.contactId);
+		if (request.replyTo != null && request.replyTo != '') {
+			mail.setReplyTo(request.replyTo);
 		}
-		setFileAttachmentFromVdocs(mail, base64Files);
-
+		RI_EmailControllerHelper.setFileAttachmentFromVdocs(mail, request.base64Files);
 		Messaging.sendEmail(new List<Messaging.SingleEmailMessage>{ mail });
-	}
-
-	private static void setFromAddress(Messaging.SingleEmailMessage mail, String fromAddress) {
-		if( !OrgWideEmailAddress.SObjectType.getDescribe().isAccessible()){
-			throw new AuraHandledException('You do not have access to OrgWideEmailAddress records');
-		}
-		if (String.isNotBlank(fromAddress)) {
-			Set<String> orgWideEmailAddresses = new Set<String>{
-				'donotreply@renegadeinsurance.com',
-				'renewals@renegadeinsurance.com',
-				'plchanges@renegadeinsurance.com'
-			};
-			if (orgWideEmailAddresses.contains(fromAddress)) {
-				List<OrgWideEmailAddress> orgWideEmails = [
-					SELECT Id
-					FROM OrgWideEmailAddress
-					WHERE Address = :fromAddress
-					LIMIT 1
-				];
-
-				if (orgWideEmails != null && !orgWideEmails.isEmpty()) {
-					mail.setOrgWideEmailAddressId(orgWideEmails[0].Id);
-				}
-			} else {
-				mail.setReplyTo(fromAddress);
-			}
-		}
-	}
-
-	private static void setBccAddresses(Messaging.SingleEmailMessage mail, String bccAddress) {
-		if (String.isNotBlank(bccAddress)) {
-			List<String> bccList = new List<String>();
-			for (String email : bccAddress.split(',')) {
-				bccList.add(email.trim());
-			}
-			mail.setBccAddresses(bccList);
-		}
-	}
-
-	private static void setFileAttachmentFromVdocs(
-		Messaging.SingleEmailMessage mail,
-		List<Map<String, Object>> base64Files
-	) {
-		if (base64Files != null && !base64Files.isEmpty()) {
-			List<Messaging.Emailfileattachment> attachments = new List<Messaging.Emailfileattachment>();
-
-			for (Map<String, Object> fileData : base64Files) {
-				if (
-					fileData.containsKey('base64String') &&
-					fileData.containsKey('fileName') &&
-					fileData.get('base64String') != null &&
-					fileData.get('fileName') != null
-				) {
-					String base64String = (String) fileData.get('base64String');
-					String fileName = (String) fileData.get('fileName');
-
-					// Decode the Base64 string to Blob
-					Blob fileBlob = EncodingUtil.base64Decode(base64String);
-
-					Messaging.Emailfileattachment attachment = new Messaging.Emailfileattachment();
-					attachment.setBody(fileBlob);
-					attachment.setFileName(fileName);
-					attachments.add(attachment);
-				}
-			}
-
-			if (!attachments.isEmpty()) {
-				mail.setFileAttachments(attachments);
-			}
-		}
-	}
-
-	private static void setCcAddresses(Messaging.SingleEmailMessage mail, String ccAddress) {
-		if (String.isNotBlank(ccAddress)) {
-			List<String> ccList = new List<String>();
-			for (String email : ccAddress.split(',')) {
-				ccList.add(email.trim());
-			}
-			mail.setCcAddresses(ccList);
-		}
-	}
-
-	private static void setSubjectAndBody(
-		Messaging.SingleEmailMessage mail,
-		String subject,
-		String body,
-		String templateId
-	) {
-		if (templateId != null && !String.isEmpty(templateId)) {
-			mail.setTemplateId(templateId);
-		} else {
-			mail.setSubject(subject);
-			mail.setHtmlBody(mergeTemplate(body, subject));
-		}
 	}
 
 	/**
@@ -443,28 +355,6 @@ public with sharing class RI_EmailController {
 		}
 	}
 
-	private static String mergeTemplate(String body, String subject) {
-		try {
-			EmailTemplate defaultTemplate = [
-				SELECT Id, HtmlValue
-				FROM EmailTemplate
-				WHERE DeveloperName = 'Renegade_Email_Template'
-			];
-
-			Boolean hasImages = Pattern.matches('.*<img[^>]*>.*', body);
-
-			if (defaultTemplate != null && hasImages) {
-				String htmlValueWithoutImages = body.replaceAll('<img[^>]*>', '');
-				return defaultTemplate.HtmlValue.replace('body-here', htmlValueWithoutImages)
-					.replace('subject-here', subject);
-			}
-
-			return body;
-		} catch (Exception e) {
-			throw new AuraHandledException(e.getMessage());
-		}
-	}
-
 	/**
 	 * @description : Fetches recent EmailMessage records linked to the given record (e.g., Policy) via RelatedToId.
 	 *                Returns the 10 most recent emails, ordered by MessageDate descending.
@@ -477,12 +367,11 @@ public with sharing class RI_EmailController {
 	@AuraEnabled(cacheable=true)
 	public static List<EmailMessage> getRecentEmailsForRecord(Id recordId) {
 		if (recordId == null) {
-			return new List<EmailMessage>();
+			return null;
 		}
 		if( !EmailMessage.SObjectType.getDescribe().isAccessible()){
 			throw new AuraHandledException('You do not have access to EmailMessage records');
 		}
-		// You can add more fields as needed
 		return [
 			SELECT Id, Subject, FromAddress, ToAddress, CcAddress, BccAddress, MessageDate, Status, TextBody, HtmlBody, CreatedBy.Name
 			FROM EmailMessage
