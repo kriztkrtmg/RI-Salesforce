@@ -11,8 +11,12 @@ export default class Ri_PolicyPipelineMarketAccess extends LightningElement {
         return true;
     }
 
+    get isRiskStateAvailable() {
+        return Boolean(this.actionRow.VRNA__Policy_Issuing_State_picklist__c);
+    }
+
     get isQuoteViaQuoteRushAvailable() {
-        return this.actionRow.VRNA__State_txt__c === 'FL' && this.actionRow.VRNA__Department__c === 'Personal' && quoteRushVisibility;
+        return this.actionRow.VRNA__Policy_Issuing_State_picklist__c === 'FL' && this.actionRow.VRNA__Department__c === 'Personal' && quoteRushVisibility;
     }
 
     get isQuoteOnSalesforceAvailable() {

@@ -12,6 +12,8 @@
       <p>Quickly view which carriers are writing your appointment access and earning potential.</p>
     </div>
 
+
+    <template if:true={isRiskStateAvailable}>
     <div class="market-access-buttons">
       <template if:true={isQuoteOnSalesforceAvailable}>
         <lightning-button label="Quote on Salesforce" variant="brand"
@@ -30,13 +32,20 @@
     </c-ri-_-market-access-table>
 
     <template if:true={showNoCarriersMessage}>
-      <div style="text-align: center; margin-top: 20px; font-size: 1.2rem; color: red;">
-        <p>No carriers found</p>
+      <div style="text-align: center; margin-top: 20px; font-size: 1.5rem; color: #ff8400; white-space: pre-line;">
+        <p>No Market Access available for this state and LOB right now. <br/> We're working on expanding access!</p>
       </div>
     </template>
     </div>
 
     <c-ri_quoting-tool-side-pane record-id={recordId} hide-get-quote-banner={hideGetQuoteBanner}></c-ri_quoting-tool-side-pane>
     <c-create-quote-rush-lead record-id={recordId}></c-create-quote-rush-lead>
+  </template>
+  <template if:false={isRiskStateAvailable}>
+    <div style="text-align: center; margin-top: 20px; font-size: 1.5rem; color: #ff8400; white-space: pre-line;">
+      <p>The Risk State is missing from this policy, so we’re unable to show available carriers. <br/>
+        Please update the Risk State on the policy to explore carrier options, quoting access, and commissions.</p>
+    </div>
+  </template>
   </div>
 </template>

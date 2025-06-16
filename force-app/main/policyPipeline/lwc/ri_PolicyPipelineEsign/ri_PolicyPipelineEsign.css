@@ -1,7 +1,7 @@
 .esign-container {
     width: 100%;
     padding: 2rem;
-    max-height: 75vh;
+    max-height: 90vh;
     overflow-y: auto;
 }
 .esign-header {
