@@ -1,5 +1,5 @@
 @isTest
-private class RI_PolicyActiveFlaggingHelperTest {
+private class RI_PolicyActiveFlaggingHelper_TEST {
     /**
      * @description Creates test data for all test methods
      * @return Map<String, Object> Map containing test data
