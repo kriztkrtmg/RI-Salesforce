@@ -5,6 +5,7 @@
  * @last modified on  : 06/15/2025
  * @last modified by  : Binod Mishra
  */
+@SuppressWarnings('PMD.ExcessivePublicCount, PMD.TooManyFields')
 public with sharing class RI_ActivityWrapper {
     @AuraEnabled
     public Id id;
