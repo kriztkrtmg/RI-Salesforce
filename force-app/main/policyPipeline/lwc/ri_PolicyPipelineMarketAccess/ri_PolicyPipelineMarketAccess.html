@@ -13,17 +13,18 @@
     </div>
 
     <div class="market-access-buttons">
-      <template if:true={isQuoteViaSalesforceAvailable}>
-        <lightning-button label="Quote via Salesforce" variant="brand"
-          onclick={handleOpenMarketAccessModal}></lightning-button>
+      <template if:true={isQuoteOnSalesforceAvailable}>
+        <lightning-button label="Quote on Salesforce" variant="brand"
+          onclick={handleQuoteOnSalesforce}></lightning-button>
       </template>
 
       <template if:true={isQuoteViaQuoteRushAvailable}>
         <lightning-button label="Quote via QuoteRush" variant="brand"
-          onclick={handleOpenMarketAccessModal}></lightning-button>
+          onclick={handleQuoteViaQuoteRush}></lightning-button>
       </template>
     </div>
 
+    <div style="margin-bottom: 20px;">
     <c-ri-_-market-access-table record-id={recordId} rater-available={isRaterAvailable}
       onratercountfound={handleRaterCountFound} show-table-by-default={showTableByDefault}>
     </c-ri-_-market-access-table>
@@ -33,5 +34,9 @@
         <p>No carriers found</p>
       </div>
     </template>
+    </div>
+
+    <c-ri_quoting-tool-side-pane record-id={recordId} hide-get-quote-banner={hideGetQuoteBanner}></c-ri_quoting-tool-side-pane>
+    <c-create-quote-rush-lead record-id={recordId}></c-create-quote-rush-lead>
   </div>
 </template>
