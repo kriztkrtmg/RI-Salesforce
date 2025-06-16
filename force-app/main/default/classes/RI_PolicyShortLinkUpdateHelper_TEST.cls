@@ -42,12 +42,6 @@ private class RI_PolicyShortLinkUpdateHelper_TEST {
         policy.VRNA__Prior_Expired_Policy__c = priorExpiredPolicy.Id;
         insert policy;
 
-        List<VRNA__Policy__c> policies = [
-            SELECT Id, Name, VRNA__Prior_Expired_Policy__c
-            FROM VRNA__Policy__c
-            WHERE Id = :priorExpiredPolicy.Id OR Id = :policy.Id
-        ];
-
         // Step 2: Set mock callout
         Test.setMock(HttpCalloutMock.class, new TinyUrlCalloutMock());
 
@@ -105,6 +99,11 @@ private class RI_PolicyShortLinkUpdateHelper_TEST {
 
     // Helper mock to simulate a failed callout
     private class MockFailingTinyUrlCallout implements HttpCalloutMock {
+        /**
+         * @description Respond to the HTTP request
+         * @param req The HTTP request
+         * @return The HTTP response
+         */
         public HttpResponse respond(HttpRequest req) {
             HttpResponse res = new HttpResponse();
             res.setStatusCode(500);
