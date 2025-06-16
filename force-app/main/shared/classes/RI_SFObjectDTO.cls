@@ -78,6 +78,7 @@ public class RI_SFObjectDTO {
         public String plumbingUpdateType;
         public String plumbingUpdateYear;
         public String primaryHeatSource;
+        public String protectionClass;
         public Date purchaseDate;
         public Decimal purchasePrice;
         public String roofMaterial;

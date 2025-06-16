@@ -162,6 +162,23 @@ public class RI_QuoteRushPropertyValueMapper {
     };
 
     /**
+     * @description Maps protection class types to standardized protection class codes
+     */
+    private static final Map<String, String> PROTECTION_CLASS = new Map<String, String>{
+        '1' => 'ONE',
+        '2' => 'TWO',
+        '3' => 'THREE',
+        '4' => 'FOUR',
+        '5' => 'FIVE',
+        '6' => 'SIX',
+        '7' => 'SEVEN',
+        '8' => 'EIGHT',
+        '9' => 'NINE',
+        '98' => 'TEN',
+        '99' => 'TEN'
+    };
+
+    /**
      * @description Maps roof material types to standardized roofing codes
      */
     private static final Map<String, String> ROOF_MATERIAL = new Map<String, String>{
@@ -432,6 +449,9 @@ public class RI_QuoteRushPropertyValueMapper {
             }
             when 'primaryHeatSource' {
                 mapSelector = PRIMARY_HEAT_SOURCE;
+            }
+            when 'protectionClass' {
+                mapSelector = PROTECTION_CLASS;
             }
             when 'roofMaterial' {
                 mapSelector = ROOF_MATERIAL;

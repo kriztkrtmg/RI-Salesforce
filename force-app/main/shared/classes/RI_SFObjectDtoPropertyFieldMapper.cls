@@ -40,6 +40,7 @@ public class RI_SFObjectDtoPropertyFieldMapper {
         'propertyStreet' => 'Property_Street__c',
         'propertyStateCode' => 'Property_State__c',
         'propertyPostalCode' => 'Property_Postal_Code__c',
+        'protectionClass' => 'Protection_Class_Code__c',
         'purchasePrice' => 'Purchase_Amount__c',
         'purchaseDate' => 'Purchase_Date__c',
         'roofMaterial' => 'Roof_Material_Type__c',
@@ -228,6 +229,9 @@ public class RI_SFObjectDtoPropertyFieldMapper {
             }
             when 'floodZone' {
                 return data.floodZone;
+            }
+            when 'protectionClass' {
+                return data.protectionClass;
             }
             when 'sprinklerProtectionDevice' {
                 return data.sprinklerProtectionDevice;

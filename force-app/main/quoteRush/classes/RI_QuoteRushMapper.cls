@@ -191,6 +191,10 @@ public class RI_QuoteRushMapper {
             data.PrimaryHeatSource,
             'primaryHeatSource'
         );
+        property.protectionClass = RI_QuoteRushPropertyValueMapper.getPropertyValue(
+            data.ProtectionClass,
+            'protectionClass'
+        );
         property.purchaseDate = RI_Utils.convertToSalesforceDate(data.PurchaseDate);
         property.purchasePrice = RI_QuoteRushPropertyValueMapper.getDecimalValue(data.PurchasePrice);
         property.roofMaterial = RI_QuoteRushPropertyValueMapper.getPropertyValue(data.RoofMaterial, 'roofMaterial');
