@@ -18,13 +18,14 @@ definitions:
                     echo "🔍 Running PMD Scan..."
                     pmd-bin-${PMD_VERSION}/bin/run.sh pmd -minimumpriority $PMD_MINIMUM_PRIORITY -d force-app -R custom-apex-rules.xml -f text -l apex > pmd_output.txt
                     chmod +r pmd_output.txt
-                    echo "PMD output:"
-                    cat pmd_output.txt
+                    echo -e "\n\033[0;32mPMD Check completed."
                     if grep -q "^\[" pmd_output.txt; then
-                        echo "PMD found issues. Please fix them before proceeding."
+                        echo -e "\n\033[0;31mPMD Error Output:"
+                        cat pmd_output.txt
+                        echo -e "\n\033[0;31mPMD found issues. Please fix them before proceeding."
                         exit 1
                     else
-                        echo "No PMD issues found."
+                        echo -e "\n\033[0;32mNo PMD issues found."
                     fi
         - step: &code-scanner
             name: Code Scanner
