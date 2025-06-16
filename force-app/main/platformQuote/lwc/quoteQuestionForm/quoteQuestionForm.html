@@ -1,125 +1,123 @@
 <template>
     <c-modal onclosedialog={closeForm} header={question.label} is-followup={isFollowup}>
-        <lightning-input 
-            class="nicknameInput"
-            label="Entry Nickname"
-            name="entryNickname"
-            required="true"
-            disabled={isEditing}
-            value={selectedNickname}
-            placeholder="Enter Nickname">
+        <lightning-input class="nicknameInput" label="Entry Nickname" name="entryNickname" required="true"
+            disabled={isEditing} value={selectedNickname} placeholder="Enter Nickname">
         </lightning-input>
         <template for:each={modalQuestionList} for:item="question">
             <template if:true={question.hasFollowUp}>
-                <c-quote-followup-question
-                    key={question.questionId}
-                    quote-request-id={quoteRequestId}
-                    controlling-question={question}
-                    selected-asset-id={_assetSelected}
-                    selected-form-questions={selectedFormQuestions}
-                    prefill-questions={prefillFollowUps}
+                <c-quote-followup-question key={question.questionId} quote-request-id={quoteRequestId}
+                    controlling-question={question} selected-asset-id={_assetSelected}
+                    selected-form-questions={selectedFormQuestions} prefill-questions={prefillFollowUps}
                     class="quoteQuestion slds-m-bottom_medium">
                 </c-quote-followup-question>
             </template>
             <template if:false={question.hasFollowUp}>
-                <c-quote-question 
-                    key={question.questionId}
-                    onjourney={getChoicesForNextQuestion}
-                    quote-request-id={quoteRequestId}
-                    selected-asset-id={_assetSelected}
-                    selected-question={selectedQuestion}
-                    question={question}
-                    class="quoteQuestion"
+                <c-quote-question key={question.questionId} onjourney={getChoicesForNextQuestion}
+                    quote-request-id={quoteRequestId} selected-asset-id={_assetSelected}
+                    selected-question={selectedQuestion} question={question} class="quoteQuestion"
                     question-category={questionCategory}>
                 </c-quote-question>
             </template>
         </template>
         <div slot="footer">
-            <lightning-button 
-                label={formButtonLabel} 
-                variant="brand" 
-                class="slds-align_absolute-center"
+            <lightning-button label={formButtonLabel} variant="brand" class="slds-align_absolute-center"
                 onclick={handleCreateEntry}>
             </lightning-button>
         </div>
     </c-modal>
-    <lightning-layout multiple-rows>
-        <template if:true={showDropDown}>
-            <lightning-layout-item size="12" padding="around-small" class="slds-align_absolute-center">
-                <lightning-combobox class="slds-size_medium slds-p-right_small"
-                    dropdown-alignment="auto"
-                    name="Assets"
-                    label={selectedAssetType.ddLabel}
-                    options={options}
-                    placeholder={selectedAssetType.ddPlaceholder}
-                    onchange={handleAssetChanged}>
-                </lightning-combobox>
-                <lightning-button class="slds-p-top_large" label={selectedAssetType.addButtonLabel} variant="neutral" onclick={handleAddAssetClicked}></lightning-button>
-            </lightning-layout-item>
-        </template>
-            <template if:true={showPillContainer}>
-                <template if:true={useCards}>
-                    <template for:each={pillItems} for:item="entry">
-                        <lightning-layout-item size="3" padding="around-small" key={entry.id}>
-                            <lightning-card variant="Narrow"  icon-name={selectedAssetType.iconName} title={entry.label} class="card slds-card_boundary">
-                                <p class="slds-p-horizontal_small">{entry.body}</p>
-                                <!-- Error Message Section -->
-                                <template if:true={entry.hasError}>
-                                    <div class="slds-theme_error slds-p-around_medium">
-                                        <div class="slds-grid slds-grid_align-center slds-grid_vertical-align-center">
-                                            <div class="slds-col slds-size_2-of-12">
-                                                <lightning-icon 
-                                                    icon-name="utility:error" 
-                                                    variant="inverse" 
-                                                    size="small" 
-                                                    class="slds-m-right_small">
-                                                </lightning-icon>
-                                            </div>
-                                            <div class="slds-col slds-size_10-of-12">
-                                                <p class="slds-text-color_inverse">
-                                                    Please click "Edit" to review and fix errors before continuing.
-                                                </p>
-                                            </div>
-                                        </div>
+
+    <h1 class="slds-text-heading_medium slds-align_absolute-center">
+        {selectedAssetType.selectionHeader}
+    </h1>
+
+    <template if:true={isLoading}>
+        <div class="slds-is-relative slds-p-around_medium spinner-container">
+            <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+        </div>
+    </template>
+    <template if:false={isLoading}>
+        <lightning-layout class="slds-var-m-around_large select-asset-container">
+            <template if:true={showAssetCards} for:each={cardItems} for:item="asset" for:index="index">
+                <lightning-layout-item key={asset.id} size="4" class="custom-card">
+                    <lightning-card>
+                        <div class="toggle-wrapper">
+                            <lightning-icon if:true={asset.selected} icon-name="custom:custom83"
+                                onclick={handleEditEntry} data-asset-id={asset.id} size="small"
+                                class="slds-m-left_x-small icon-no-color"></lightning-icon>
+                            <div if:false={asset.selected} class="slds-m-left_x-small"
+                                style="width: 24px; height: 24px; display: inline-block;"></div>
+                            <lightning-input type="toggle" message-toggle-active="" message-toggle-inactive=""
+                                variant="label-hidden" checked={asset.selected} onchange={handleAssetToggle}
+                                data-asset-id={asset.id}>
+                            </lightning-input>
+                        </div>
+
+                        <div class="slds-align_absolute-center slds-m-top_small slds-m-bottom_small">
+                            <lightning-icon icon-name={selectedAssetType.iconName} size="large">
+                            </lightning-icon>
+                        </div>
+                        <template if:true={isVehicle}>
+
+                            <h5
+                                class="slds-text-heading_medium slds-text-align_center slds-m-bottom_x-small truncate-text">
+                                {asset.label}
+                            </h5>
+
+                            <p
+                                class="slds-text-body_small slds-text-color_weak slds-text-align_center slds-m-bottom_small">
+                                VIN : {asset.vin}
+                            </p>
+                        </template>
+                        <template if:false={isVehicle}>
+                            <h5
+                                class="slds-text-heading_small slds-text-align_center slds-m-bottom_x-small truncate-text">
+                                {asset.label}
+                            </h5>
+                        </template>
+                        <template if:true={asset.hasError}>
+                            <div class="slds-theme_error slds-p-around_small">
+                                <div class="slds-grid slds-grid_align-center slds-grid_vertical-align-center">
+                                    <div class="slds-col slds-size_2-of-12">
+                                        <lightning-icon icon-name="utility:error" variant="inverse" size="small"
+                                            class="slds-m-right_small">
+                                        </lightning-icon>
                                     </div>
-                                </template>
-                                
-                                <lightning-button 
-                                    onclick={handleItemRemove} 
-                                    label="Remove" 
-                                    variant="destructive-text" 
-                                    slot="footer" 
-                                    class="slds-p-horizontal_small"
-                                    data-id={entry.id}>
-                                </lightning-button>
-                                <lightning-button 
-                                    onclick={handleEditEntry} 
-                                    label="Edit" 
-                                    variant="neutral" 
-                                    slot="footer" 
-                                    class="slds-p-horizontal_small"
-                                    data-id={entry.id}>
-                                </lightning-button>
-                            </lightning-card>
-                        </lightning-layout-item>
-                    </template>
-                </template>
-                <template if:false={useCards}>
-                    <div class="slds-col">
-                        <lightning-pill-container items={pillItems} onitemremove={handleItemRemove}>
-                        </lightning-pill-container>
-                    </div>
-                </template>
+                                    <div class="slds-col slds-size_8-of-10">
+                                        <p class="slds-text-color_inverse">
+                                            Click "Edit" to fix errors in data.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                    </lightning-card>
+                </lightning-layout-item>
             </template>
-        <lightning-layout-item size="12" padding="around-small" class="slds-align_absolute-center">
-            <lightning-button 
-                variant="brand"
-                onclick={initializeSubForm}
-                label={question.label}
-                class="slds-align_absolute-center"
-                data-id="showEntryFormButton"
-                data-formbutton={question.questionId}>
-            </lightning-button>
+        </lightning-layout>
+
+
+        <lightning-layout-item if:true={lookupEnabled} size="12" padding="around-medium"
+            class="slds-align_absolute-center">
+            <p class="slds-text-heading_medium" style="font-size: large;">
+                <strong>Not Listed?</strong>
+                <span class="slds-m-left_medium" style="font-size: large;">
+                    <button class="custom-plain-button slds-m-left_medium" onclick={handleLookupAsset}>
+                        <lightning-icon icon-name="utility:search" size="small"
+                            class="slds-m-left_x-small icon-no-color"></lightning-icon>
+                        {selectedAssetType.lookupButtonLabel}
+
+                    </button>
+                </span>
+            </p>
         </lightning-layout-item>
-    </lightning-layout>
+
+        <div>
+            <lightning-layout-item size="12" padding="around-small" class="slds-align_absolute-center">
+                <lightning-button variant="brand" onclick={initializeSubForm} label={question.label}
+                    class="slds-align_absolute-center" data-id="showEntryFormButton"
+                    data-formbutton={question.questionId}>
+                </lightning-button>
+            </lightning-layout-item>
+        </div>
+    </template>
 </template>
