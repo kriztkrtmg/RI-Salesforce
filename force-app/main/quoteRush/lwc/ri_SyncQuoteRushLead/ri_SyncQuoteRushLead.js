@@ -1,7 +1,6 @@
 import { LightningElement, api, wire, track } from 'lwc';
 import { getRecord, getRecordNotifyChange } from 'lightning/uiRecordApi';
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
-import { loadScript, loadStyle } from 'lightning/platformResourceLoader';
 import syncQuoteRushLeadInfo from '@salesforce/apex/RI_QuoteRushController.syncQuoteRushLeadInfo';
 
 
