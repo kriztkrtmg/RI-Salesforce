@@ -2,7 +2,7 @@
  * @description       : Service to create a tiny url for the document
  * @author            : Binod Mishra
  * @group             :
- * @last modified on  : 06-13-2025
+ * @last modified on  : 06-16-2025
  **/
 public with sharing class RI_TinyUrlService {
     /**
@@ -43,7 +43,7 @@ public with sharing class RI_TinyUrlService {
     /**
      * @description Response payload inner structure (inside `data`)
      */
-    @SuppressWarnings('PMD.FieldNamingConventions')
+    @SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
     public class TinyUrlResponse {
         public String tiny_url;
         public String url;
