@@ -27,6 +27,7 @@ definitions:
                         exit 1
                     else
                         echo -e "\n\033[0;32mNo PMD issues found."
+                        exit 0
                     fi
         - step: &code-scanner
             name: Code Scanner
