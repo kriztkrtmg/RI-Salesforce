@@ -17,6 +17,8 @@ definitions:
                     unzip -q pmd-bin-${PMD_VERSION}.zip
                     echo "🔍 Running PMD Scan..."
                     pmd-bin-${PMD_VERSION}/bin/run.sh pmd -minimumpriority $PMD_MINIMUM_PRIORITY -d force-app -R custom-apex-rules.xml -f text -l apex > pmd_output.txt
+                    chmod +r pmd_output.txt
+                    echo "PMD output:"
                     cat pmd_output.txt
                     if grep -q "^\[" pmd_output.txt; then
                         echo "PMD found issues. Please fix them before proceeding."
