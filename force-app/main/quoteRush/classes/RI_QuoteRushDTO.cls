@@ -4,7 +4,9 @@
  * client information, and underwriting criteria.
  * @date Created
  */
-@SuppressWarnings('PMD.ExcessivePublicCount, PMD.TooManyFields, PMD.FieldNamingConventions')
+@SuppressWarnings(
+    'PMD.VariableNamingConventions, PMD.ExcessivePublicCount, PMD.TooManyFields, PMD.FieldNamingConventions'
+)
 public class RI_QuoteRushDTO {
     /**
      * @description Wrapper class for lead information containing policy and account references.
