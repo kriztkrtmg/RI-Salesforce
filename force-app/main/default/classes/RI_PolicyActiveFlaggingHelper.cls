@@ -1,3 +1,11 @@
+/**
+ * @description Helper class for managing the Active_Policy__c field on VRNA__Policy__c object.
+ * This class provides methods to update the Active_Policy__c field based on various policy conditions
+ * such as status, effective dates, and CCV status.
+ *
+ * @author Sandeep Sigdel
+ * @date 2025-06-16
+ */
 public with sharing class RI_PolicyActiveFlaggingHelper {
     private static final Set<String> VALID_STATUSES = new Set<String>{
         'New',
