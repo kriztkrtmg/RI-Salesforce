@@ -37,7 +37,7 @@ definitions:
                         exit 0
                     fi
 
-                    
+
         - step: &code-scanner
             name: Code Scanner
             script:
