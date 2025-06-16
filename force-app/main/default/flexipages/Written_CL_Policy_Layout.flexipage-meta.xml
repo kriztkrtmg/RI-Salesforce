@@ -335,8 +335,8 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
-                <componentName>ri_ActitiviesDetailPage</componentName>
-                <identifier>c_ri_ActitiviesDetailPage</identifier>
+                <componentName>ri_ActivityTimeline</componentName>
+                <identifier>c_ri_ActivityTimeline</identifier>
             </componentInstance>
         </itemInstances>
         <name>Facet-e7cec507-101c-4a3a-8bfc-9c895fdc4606</name>
