@@ -17,7 +17,13 @@ definitions:
                     unzip -q pmd-bin-${PMD_VERSION}.zip > /dev/null 2>&1
                     echo "🔍 Running PMD Scan..."
                     pmd-bin-${PMD_VERSION}/bin/run.sh pmd -minimumpriority $PMD_MINIMUM_PRIORITY -d force-app -R custom-apex-rules.xml -f text -l apex > pmd_output.txt
-                    grep -v -E "PMDException: Error while parsing| parseRuleReferenceNode| encourageToUseIncrementalAnalysis|WARNING:" pmd_output.txt > pmd_filtered.txt
+                    chmod +r pmd_output.txt
+                    grep -v -E "PMDException: Error while parsing|parseRuleReferenceNode|encourageToUseIncrementalAnalysis|WARNING:" pmd_output.txt > pmd_filtered.txt
+                    chmod +r pmd_filtered.txt
+                    echo "---- RAW PMD OUTPUT ----"
+                    cat pmd_output.txt
+                    echo "---- FILTERED PMD OUTPUT ----"
+                    cat pmd_filtered.txt
                     echo -e "\n\033[0;32mPMD Check completed."
                     if [ -s pmd_filtered.txt ]; then
                         echo -e "\n\033[0;31mPMD Error Output:"
