@@ -9,6 +9,7 @@ import POLICY_TYPE_FIELD from "@salesforce/schema/VRNA__Policy__c.VRNA__Policy_T
 import { getRecord } from "lightning/uiRecordApi";
 import getPoliciesByAccountId from "@salesforce/apex/RI_PolicySelector.getPoliciesByAccountId";
 import getLatestContactEmail from "@salesforce/apex/RI_OutreachFormService.getLatestContactEmail";
+import lookupDetails from "@salesforce/apex/RI_Lookup_Service.lookupDetails";
 
 
 const FIELDS = [
@@ -195,6 +196,9 @@ export default class Ri_NewBusinessFlowExistingAccountForm extends LightningElem
             createAccountOrPolicy({ accountData })
                 .then((result) => {
                     this.policyId = result;
+                    
+                    this.handleLookupDetails(result);
+
                     if (this.isOutreach) {
                         this.handleOutreach();
                     } else {
@@ -209,6 +213,18 @@ export default class Ri_NewBusinessFlowExistingAccountForm extends LightningElem
                     this.isLoading = false;
                 });
         }
+    }
+
+    handleLookupDetails(policyId) {
+        if (!policyId) {
+            return;
+        }
+
+        lookupDetails({ policyId: policyId }).then((isLookupSuccess) => {
+            console.log("isLookupSuccess", isLookupSuccess);
+        }).catch((error) => {
+            console.error("Error looking up details", error);
+        });
     }
 
     handleSendOutreach() {
