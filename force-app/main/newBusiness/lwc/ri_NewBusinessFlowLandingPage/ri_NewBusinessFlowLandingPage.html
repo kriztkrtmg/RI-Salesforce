@@ -351,10 +351,6 @@
                                 ></lightning-textarea>
                             </div>
                         </div>
-                        <div style="font-size: 12px; color: #888; margin-top: 12px">
-                            *based on information you fill to these fields your policy will be
-                            updated with the corresponding stage!
-                        </div>
                         <template if:true={isCommercial}>
                             <div class="slds-m-bottom_medium">
                                 <c-ri_-n-a-i-c-s-lookup-handler
@@ -369,6 +365,10 @@
                                 </template>
                             </div>
                         </template>
+						<div style="font-size: 12px; color: #888; margin-top: 12px">
+                            *based on information you fill to these fields your policy will be
+                            updated with the corresponding stage!
+                        </div>
                     </div>
                     <footer class="slds-modal__footer">
                         <button
@@ -410,6 +410,7 @@
 					quote-premium-amount={complianceModalData.quotePremiumAmount}
 					selected-carrier-account-id={complianceModalData.selectedCarrierAccountId}
                     policy-record-type-id={policyRecordTypeId}
+                    risk-state={riskState}
                     onsave={handleComplianceSave}
                     ondoitlater={handleComplianceDoItLater}
                     oncancel={handleComplianceCancel}
