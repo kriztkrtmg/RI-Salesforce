@@ -961,6 +961,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_QuotingPicklistControllerHelper</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_QuotingQuestionHelper</apexClass>
         <enabled>true</enabled>
     </classAccesses>
