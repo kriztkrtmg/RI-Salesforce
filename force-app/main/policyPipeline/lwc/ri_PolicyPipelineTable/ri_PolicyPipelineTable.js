@@ -58,6 +58,7 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
         exploreMarkets: false,
         esign: false
     };
+    @track actionRow;
 
     /**
      * @description Resets all selected rows in the data table
@@ -126,24 +127,20 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
 
     handleActionEvent(event) {
         event.stopPropagation();
-        console.log('event.detail.eventName', event.detail.eventName);
-        if (event.detail.eventName === 'documentrequest') {
-            this.rowId = event.detail.rowId;
-            const selectedRow = this.policies.find(policy => policy.Id === event.detail.rowId);
-            this.department = selectedRow.VRNA__Department__c;
-            this.policyType = selectedRow.VRNA__Policy_Type__c;
-            this.handleOpenDocumentRequestModal();
-        }
+        this.rowId = event.detail.rowId;
+        this.actionRow = this.policies.find(policy => policy.Id === event.detail.rowId);
 
-        if (event.detail.eventName === 'exploremarkets') {
-            this.rowId = event.detail.rowId;
-            this.raterAvailable = true;
-            this.handleOpenExploreMarketsModal();
-        }
-
-        if (event.detail.eventName === 'esign') {
-            this.rowId = event.detail.rowId;
-            this.handleOpenEsignModal();
+        switch (event.detail.eventName) 
+        {
+            case 'documentrequest':
+                this.handleOpenDocumentRequestModal();
+                break;
+            case 'exploremarkets':
+                this.handleOpenExploreMarketsModal();
+                break;
+            case 'esign':
+                this.handleOpenEsignModal();
+                break;
         }
     }
 
