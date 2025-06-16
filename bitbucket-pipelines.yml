@@ -16,10 +16,10 @@ definitions:
                     wget https://github.com/pmd/pmd/releases/download/pmd_releases%2F${PMD_VERSION}/pmd-bin-${PMD_VERSION}.zip > /dev/null 2>&1
                     unzip -q pmd-bin-${PMD_VERSION}.zip > /dev/null 2>&1
                     echo "🔍 Running PMD Scan..."
-                    pmd-bin-${PMD_VERSION}/bin/run.sh pmd -minimumpriority $PMD_MINIMUM_PRIORITY -d force-app -R custom-apex-rules.xml -f text -l apex > pmd_output.txt
+                    pmd-bin-${PMD_VERSION}/bin/run.sh pmd -minimumpriority $PMD_MINIMUM_PRIORITY -d force-app -R custom-apex-rules.xml -f text -l apex > pmd_output.txt 2>&1
                     chmod +r pmd_output.txt
                     echo -e "\n\033[0;32mPMD Check completed."
-                    if grep -q "^\[" pmd_output.txt; then
+                    if [ -s pmd_output.txt ]; then
                         echo -e "\n\033[0;31mPMD Error Output:"
                         cat pmd_output.txt
                         echo -e "\n\033[0;31mPMD found issues. Please fix them before proceeding."
