@@ -88,8 +88,6 @@ private class RI_ActivityTimelineController_TEST {
             // Verify results
             System.assertNotEquals(0, activities.size(), 'Should return activities for the account');
 
-            System.debug('activities: ' + JSON.serialize(activities));
-
             // Verify task
             Boolean foundTask = false;
             for (RI_ActivityWrapper activity : activities) {
@@ -276,7 +274,7 @@ private class RI_ActivityTimelineController_TEST {
         System.runAs(testUser) {
             Test.startTest();
             try {
-                List<RI_ActivityWrapper> activities = RI_ActivityTimelineController.getActivities(null);
+                RI_ActivityTimelineController.getActivities(null);
                 System.assert(false, 'Should have thrown an exception');
             } catch (Exception e) {
                 System.assert(e.getMessage() != null, 'Should throw appropriate error message');
