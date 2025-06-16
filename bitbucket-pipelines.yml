@@ -13,8 +13,8 @@ definitions:
                 - |
                     set -e
                     echo "📦 Downloading and setting up PMD..."
-                    wget https://github.com/pmd/pmd/releases/download/pmd_releases%2F${PMD_VERSION}/pmd-bin-${PMD_VERSION}.zip 2>dev/null
-                    unzip -q pmd-bin-${PMD_VERSION}.zip 2>dev/null
+                    wget https://github.com/pmd/pmd/releases/download/pmd_releases%2F${PMD_VERSION}/pmd-bin-${PMD_VERSION}.zip > /dev/null 2>&1
+                    unzip -q pmd-bin-${PMD_VERSION}.zip > /dev/null 2>&1
                     echo "🔍 Running PMD Scan..."
                     pmd-bin-${PMD_VERSION}/bin/run.sh pmd -minimumpriority $PMD_MINIMUM_PRIORITY -d force-app -R custom-apex-rules.xml -f text -l apex > pmd_output.txt
                     chmod +r pmd_output.txt
