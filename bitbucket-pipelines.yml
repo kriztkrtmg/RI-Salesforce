@@ -24,7 +24,11 @@ definitions:
                     # If there are violations, exit with error
                     if [ "$VIOLATION_COUNT" -gt 0 ]; then
                         echo -e "\n\033[0;31mPMD Error Output:"
-                        tail -n +2 pmd_output.csv
+                        echo -e "\n--------------------------------"
+                        tail -n +2 pmd_output.csv | awk -F',' '{
+                        gsub(/"/, "", $0);
+                        printf "File: \033[0;33m%s\033[0m\nLine: %s\nDescription: \033[0;31m%s\033[0m\n--------------------------------\n", $3, $5, $6
+                        }'
                         echo -e "\n\033[0;31mPMD found issues. Please fix them before proceeding."
                         exit 1
                     # If there are no violations, exit with success
