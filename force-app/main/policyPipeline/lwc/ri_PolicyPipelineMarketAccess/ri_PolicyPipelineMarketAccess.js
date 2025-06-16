@@ -4,7 +4,8 @@ import quoteRushVisibility from "@salesforce/customPermission/RNG_Quoterush_Visi
 export default class Ri_PolicyPipelineMarketAccess extends LightningElement {
     @api recordId;
     @api actionRow;
-    _raterCount = 0;
+    _yesCount = 0;
+    _totalCount = 0;
 
     get isRaterAvailable() {
         return true;
@@ -15,11 +16,21 @@ export default class Ri_PolicyPipelineMarketAccess extends LightningElement {
     }
 
     get isQuoteViaSalesforceAvailable() {
-        return this._raterCount > 0;
+        return Boolean(this._yesCount);
     }
 
-    handleRaterAvailableFound(event) {
+    get showNoCarriersMessage() {
+        return !Boolean(this._totalCount);
+    }
+
+    //this is for the table to be shown by default
+    get showTableByDefault() {
+        return true;
+    }
+    
+    handleRaterCountFound(event) {
         event.stopPropagation();
-        this._raterCount = event.detail.count;
+        this._yesCount = event.detail.yesCount;
+        this._totalCount = event.detail.totalCount;
     }
 }

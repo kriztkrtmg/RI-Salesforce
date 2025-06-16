@@ -6,28 +6,32 @@
   @last modified by  : Sankalpa KC
 -->
 <template>
-
-    <div class="market-access-container">
-      <div class="market-access-header">
-          <h1>Explore Markets</h1>
-          <p>Quickly view which carriers are writing your appointment access and earning potential.</p>
-      </div>
-    <div class="market-access-buttons"> 
-
-        <template if:true={isQuoteViaSalesforceAvailable}>
-        <lightning-button label="Quote via Salesforce" variant="brand" onclick={handleOpenMarketAccessModal}></lightning-button>
-        </template>
-
-        <template if:true={isQuoteViaQuoteRushAvailable}>
-            <lightning-button label="Quote via QuoteRush" variant="brand" onclick={handleOpenMarketAccessModal}></lightning-button>
-        </template>
-        
+  <div class="market-access-container">
+    <div class="market-access-header">
+      <h1>Explore Markets</h1>
+      <p>Quickly view which carriers are writing your appointment access and earning potential.</p>
     </div>
-    <c-ri-_-market-access-table 
-        record-id={recordId}
-        rater-available={isRaterAvailable}
-        onrateravailablefound={handleRaterAvailableFound}
-    >
+
+    <div class="market-access-buttons">
+      <template if:true={isQuoteViaSalesforceAvailable}>
+        <lightning-button label="Quote via Salesforce" variant="brand"
+          onclick={handleOpenMarketAccessModal}></lightning-button>
+      </template>
+
+      <template if:true={isQuoteViaQuoteRushAvailable}>
+        <lightning-button label="Quote via QuoteRush" variant="brand"
+          onclick={handleOpenMarketAccessModal}></lightning-button>
+      </template>
+    </div>
+
+    <c-ri-_-market-access-table record-id={recordId} rater-available={isRaterAvailable}
+      onratercountfound={handleRaterCountFound} show-table-by-default={showTableByDefault}>
     </c-ri-_-market-access-table>
+
+    <template if:true={showNoCarriersMessage}>
+      <div style="text-align: center; margin-top: 20px; font-size: 1.2rem; color: red;">
+        <p>No carriers found</p>
+      </div>
+    </template>
   </div>
-  </template>
+</template>
