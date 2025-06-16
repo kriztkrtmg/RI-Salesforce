@@ -121,3 +121,41 @@
 .slds-text-heading_small a:hover {
     text-decoration: underline;
 } 
+.tag-filter-container {
+    align-items: center;
+}
+.filter-tag {
+    display: inline-block;
+    padding: 0.4rem 0.9rem;
+    border-radius: 1rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-right: 0.5rem;
+    cursor: pointer;
+    text-transform: uppercase;
+    user-select: none;
+}
+.task-tag {
+    background-color: #d4edda;
+    color: #155724;
+}
+.event-tag {
+    background-color: #e2d5f9;
+    color: #4a148c;
+}
+.call-tag {
+    background-color: #d1ecf1;
+    color: #0c5460;
+}
+.email-tag {
+    background-color: #fff3cd;
+    color: #856404;
+}
+.note-tag {
+    background-color: #f0f0f0;
+    color: #555555;
+}
+.clear-tag {
+    background-color: #f8d7da;
+    color: #721c24;
+}

@@ -16,7 +16,8 @@ export default class ActivityTimeline extends LightningElement {
     @api recordId;
     @track groupedActivities = [];
     @track error;
-    searchTerm = '';
+    @track searchTerm = '';
+    tag = '';
     allActivities = [];
     @track visibleCount = PAGE_SIZE;
     isLoading = false;
@@ -45,29 +46,57 @@ export default class ActivityTimeline extends LightningElement {
         }
     }
 
+    filterByTags(event) {
+        const tag = event.currentTarget.dataset.type;
+        if (tag == 'Clear') {
+            this.tag = '';
+        } else {
+            this.tag = tag;
+        }
+        this.searchTerm = '';
+        this.groupActivities();
+    }
+
     groupActivities() {
         // Filter by search
         let filtered = this.allActivities;
         if (this.searchTerm) {
-            filtered = filtered.filter(a =>
-                (a.subject 
-                    || a.type 
-                    || a.status 
-                    || a.assignedTo 
-                    || a.relatedToName 
-                    || a.description 
-                    || a.fromName 
-                    || a.toName 
-                    || a.createdDate 
-                    || a.dueDate 
-                    || a.startDateTime 
-                    || a.endDateTime 
-                    || a.priority
-                    || a.whatId
-                    || a.whoId 
-                    || a.contextText
-                    || a.displayDateTime).toLowerCase().includes(this.searchTerm)
+            this.tag = '';
+            filtered = filtered.filter(activity =>
+                (activity.subject 
+                    || activity.type 
+                    || activity.status 
+                    || activity.assignedTo 
+                    || activity.relatedToName 
+                    || activity.description 
+                    || activity.fromName 
+                    || activity.toName 
+                    || activity.createdDate 
+                    || activity.dueDate 
+                    || activity.startDateTime 
+                    || activity.endDateTime 
+                    || activity.priority
+                    || activity.whatId
+                    || activity.whoId 
+                    || activity.contextText
+                    || activity.activityType
+                    || activity.fromName
+                    || activity.toName
+                    || activity.displayDateTime).toLowerCase().includes(this.searchTerm)
             );
+        }
+        if (this.tag) {
+            if (this.tag == 'Tasks') {
+                filtered = filtered.filter(a => a.activityType == 'Task');
+            } else if (this.tag == 'Events') {
+                filtered = filtered.filter(a => a.activityType == 'Event');
+            } else if (this.tag == 'Calls') {
+                filtered = filtered.filter(a => a.type== 'Call');
+            } else if (this.tag == 'Emails') {
+                filtered = filtered.filter(a => a.activityType == 'Email');
+            } else if (this.tag == 'Notes') {
+                filtered = filtered.filter(a => a.type == 'E&O Notes');
+            }
         }
         // Sort by date descending
         filtered.sort((a, b) => {
