@@ -6,7 +6,7 @@
  * @last modified on  : 06-17-2025
  * @last modified by  : Arijeet
 **/
-@SuppressWarnings('PMD.CognitiveComplexity, PMD.ExcessiveParameterList')
+@SuppressWarnings('PMD.CognitiveComplexity, PMD.ExcessiveParameterList, PMD.ExcessivePublicCount')
 public with sharing class RI_EmailController {
 
 	/**
