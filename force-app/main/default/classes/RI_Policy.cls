@@ -111,6 +111,10 @@ public with sharing class RI_Policy {
                 RI_PolicyRiskFlagging.evaluateAndFlagEngagementRelatedRisk(current);
             }
 
+            if (!Test.isRunningTest()) {
+                RI_PolicyShortLinkUpdateHelper.updatePoliciesWithRenewalSummaryShortLink(current);
+            }
+
             /* Commented out for now as this is not required for now.
 			if (!RI_Policy.bypassOfferingCreationTrigger) {
 				createOfferings(current);
