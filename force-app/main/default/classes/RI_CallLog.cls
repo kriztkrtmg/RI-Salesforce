@@ -1,5 +1,5 @@
 /**
- * @name        RI_Call_Log
+ * @name        RI_CallLog
  * @description Apex handler class to manage Call_Log__c trigger events using a strategy pattern.
  *              This class routes logic to appropriate internal handlers for each trigger context
  *              (AFTER_INSERT and AFTER_UPDATE).
@@ -9,7 +9,7 @@
  *                - AFTER_UPDATE: Updates the associated Policy record's outcome if call status changes to "Answered - ...".
  *
  */
-public with sharing class RI_Call_Log {
+public with sharing class RI_CallLog {
     /**
      * @description Interface for handling specific trigger contexts.
      */

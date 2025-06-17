@@ -1,5 +1,5 @@
 @isTest
-private class RI_Call_Log_TEST {
+private class RI_CallLog_TEST {
     @TestSetup
     static void setupTestData() {
         // Create test Account
