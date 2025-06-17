@@ -100,17 +100,17 @@
                                         <tbody>
                                           <tr>
                                                 <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
-                                                    <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:0px;text-align:left;color:#000000;">Hey <b>{!relatedTo.Policy__r.VRNA__Account__r.VRNA__First_Name__c}</b>,</div>
+                                                    <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:0px;text-align:left;color:#000000;">Hey {!relatedTo.Policy__r.VRNA__Account__r.VRNA__First_Name__c},</div>
                                                 </td>
                                             </tr>
 
                                             <tr>
                                                     <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
                                                         <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                                                            The following documents are required to apply for your {!relatedTo.Policy__r.VRNA__Policy_Type__c} Policy:
-                                                            <b><p>
+                                                            Please upload the following documents in the next 48-hours:
+                                                            <p>
                                                             <apex:outputText value="{!relatedTo.Document_Types_for_Email_Template__c}" escape="false"/>
-                                                            </p></b>
+                                                            </p>
                                                         </div>
                                                     </td>
                                                 </tr>
@@ -134,22 +134,15 @@
                                             <tr>
                                                 <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
                                                         <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                                                            If you have any questions or need help, just reply or call me anytime. For your safety, only open links originating from an email ending with 
-                                                            <b>@renegadeinsurance.com.</b>
+                                                            Please let me know if you have any questions.
                                                         </div>
                                                     </td>
                                             </tr>
-                                                    <tr>
-                                                    <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
-                                                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                                                            Thanks for getting this done fast!
-                                                        </div>
-                                                    </td>
-                                                </tr>
+                                                    
                                                 <tr>
                                                     <td align="left" style="font-size:0px;padding:0 25px;word-break:break-word;">
                                                         <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                                                            Best Regards,
+                                                            Regards,
                                                         </div>
                                                     </td>
                                                 </tr>
@@ -167,13 +160,7 @@
                                                         </div>
                                                     </td>
                                                 </tr>
-                                                <tr>
-                                                    <td align="left" style="font-size:0px;padding:0 25px;word-break:break-word;">
-                                                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                                                            <a href="https://www.renegadeinsurance.com" style="color: #007bff; text-decoration: none;">www.renegadeinsurance.com</a>
-                                                        </div>
-                                                    </td>
-                                                </tr>
+                                                
                                         </tbody>
                                     </table>
                                 </div>
