@@ -7,7 +7,8 @@ import syncQuoteRushLeadInfo from '@salesforce/apex/RI_QuoteRushController.syncQ
 const POLICY_FIELDS = [
     'VRNA__Policy__c.VRNA__Account__c',
     'VRNA__Policy__c.QuoteRush_LeadId__c',
-    'VRNA__Policy__c.VRNA__Policy_Type__c'
+    'VRNA__Policy__c.VRNA__Policy_Type__c',
+    'VRNA__Policy__c.VRNA__Policy_Issuing_State_picklist__c'
 ]
 
 export default class Ri_SyncQuoteRushLead extends LightningElement {
@@ -16,6 +17,7 @@ export default class Ri_SyncQuoteRushLead extends LightningElement {
     accountId;
     quoteRushLeadId;
     policyType;
+    riskState;
 
     @track isProcessing = false; // Track processing state
 
@@ -38,6 +40,7 @@ export default class Ri_SyncQuoteRushLead extends LightningElement {
             this.accountId = data.fields.VRNA__Account__c.value;
             this.quoteRushLeadId = data.fields.QuoteRush_LeadId__c.value;
             this.policyType = data.fields.VRNA__Policy_Type__c.value;
+            this.riskState = data.fields.VRNA__Policy_Issuing_State_picklist__c.value;
         } else if (error) {
             console.error('Error loading policy record.', error);
         }
@@ -63,7 +66,8 @@ export default class Ri_SyncQuoteRushLead extends LightningElement {
             accountId: this.accountId,
             policyId: this.recordId,
             policyType: this.policyType,
-            leadId: this.quoteRushLeadId
+            leadId: this.quoteRushLeadId,
+            state: this.riskState
         }
         syncQuoteRushLeadInfo({params: payload}).then(result => {
             if (result === true) {

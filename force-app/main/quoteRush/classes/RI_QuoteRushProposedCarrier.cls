@@ -28,7 +28,7 @@ public with sharing class RI_QuoteRushProposedCarrier {
             }
 
             Set<String> carrierNames = getCarrierNamesHO(filteredPropertyQuotes);
-            Map<String, String> carrierAccounts = getCarrierAccounts(carrierNames);
+            Map<String, String> carrierAccounts = getCarrierAccounts(carrierNames, params.state);
             if (carrierAccounts.isEmpty()) {
                 return;
             }
@@ -82,7 +82,7 @@ public with sharing class RI_QuoteRushProposedCarrier {
      * @param carrierNames Set of carrier names to lookup
      * @return Map<String, String> Map of carrier names to their corresponding Account IDs
      */
-    private static Map<String, String> getCarrierAccounts(Set<String> carrierNames) {
+    private static Map<String, String> getCarrierAccounts(Set<String> carrierNames, String state) {
         if (Test.isRunningTest()) {
             return getMockCarrierAccounts(carrierNames);
         }
@@ -91,9 +91,9 @@ public with sharing class RI_QuoteRushProposedCarrier {
             throw new SecurityException('Insufficient permissions to access QuoteRush Carrier Mapper records');
         }
         for (QuoteRush_Carrier_Mapper__mdt carrierAccountMapper : [
-            SELECT QuoteRush_Carrier_Name__c, AccountId__c
+            SELECT QuoteRush_Carrier_Name__c, AccountId__c, StateCode__c
             FROM QuoteRush_Carrier_Mapper__mdt
-            WHERE QuoteRush_Carrier_Name__c IN :carrierNames
+            WHERE QuoteRush_Carrier_Name__c IN :carrierNames AND StateCode__c = :state
         ]) {
             carrierAccounts.put(carrierAccountMapper.QuoteRush_Carrier_Name__c, carrierAccountMapper.AccountId__c);
         }

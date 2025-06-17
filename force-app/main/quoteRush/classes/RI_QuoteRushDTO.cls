@@ -25,6 +25,9 @@ public class RI_QuoteRushDTO {
         @AuraEnabled
         /** @description External lead identifier from third-party system */
         public Integer leadId { get; set; }
+        @AuraEnabled
+        /** @description State code associated with the lead */
+        public String state { get; set; }
     }
 
     /**
