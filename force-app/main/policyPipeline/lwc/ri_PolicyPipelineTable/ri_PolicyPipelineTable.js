@@ -36,11 +36,14 @@ const COLUMNS = [
         label: "Next Actions",
         type: "customAction",
         wrapText: true,
-        initialWidth: 200,
+        initialWidth: 300,
         hideDefaultActions: true,
         typeAttributes: {
             rowId: { fieldName: 'Id' },
-            actionButtons: [{ label: 'Request Document', eventName: 'documentrequest' }]
+            actionButtons: [{ label: 'Request Document', eventName: 'documentrequest' }, 
+                {label:'Explore Markets', eventName: 'exploremarkets'},
+                {label:'Send E-Sign Request', eventName: 'esign'}
+            ]
         }
     }
 ];
@@ -51,8 +54,11 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
     columns = COLUMNS;
     _selectedRows = [];
     @track modals = {
-        documentRequest: false
+        documentRequest: false,
+        exploreMarkets: false,
+        esign: false
     };
+    @track actionRow;
 
     /**
      * @description Resets all selected rows in the data table
@@ -103,14 +109,38 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
         this.modals.documentRequest = true;
     }
 
+    handleOpenExploreMarketsModal() {
+        this.modals.exploreMarkets = true;
+    }
+
+    handleCloseExploreMarketsModal() {
+        this.modals.exploreMarkets = false;
+    }
+
+    handleOpenEsignModal() {
+        this.modals.esign = true;
+    }
+
+    handleCloseEsignModal() {
+        this.modals.esign = false;
+    }
+
     handleActionEvent(event) {
         event.stopPropagation();
-        if (event.detail.eventName === 'documentrequest') {
-            this.rowId = event.detail.rowId;
-            const selectedRow = this.policies.find(policy => policy.Id === event.detail.rowId);
-            this.department = selectedRow.VRNA__Department__c;
-            this.policyType = selectedRow.VRNA__Policy_Type__c;
-            this.handleOpenDocumentRequestModal();
+        this.rowId = event.detail.rowId;
+        this.actionRow = this.policies.find(policy => policy.Id === event.detail.rowId);
+
+        switch (event.detail.eventName) 
+        {
+            case 'documentrequest':
+                this.handleOpenDocumentRequestModal();
+                break;
+            case 'exploremarkets':
+                this.handleOpenExploreMarketsModal();
+                break;
+            case 'esign':
+                this.handleOpenEsignModal();
+                break;
         }
     }
 

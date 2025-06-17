@@ -3,14 +3,19 @@ import getbydepartmentbypolicytype from '@salesforce/apex/RI_DocumentMapperContr
 export default class Ri_PolicyPipelineDocumentRequest extends LightningElement {
 
     @api rowId;
-    @api department;
-    @api policyType;
+    @api actionRow;
     @track documentRequestOptions = [];
     @track otherDocumentModal = false;
     @track documentTypes = [];
     @track otherDocumentTags = [];
     @track newDocumentInput = '';
 
+    get department() {
+        return this.actionRow?.VRNA__Department__c || '';
+    }
+    get policyType() {
+        return this.actionRow?.VRNA__Policy_Type__c || '';
+    }
 
     handleOpenOtherDocumentModal() {
         this.otherDocumentModal = true;
