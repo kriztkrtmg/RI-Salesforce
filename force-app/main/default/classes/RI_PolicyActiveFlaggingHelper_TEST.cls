@@ -13,6 +13,34 @@
 @isTest
 private class RI_PolicyActiveFlaggingHelper_TEST {
     /**
+     * @description Wrapper class for policy creation parameters
+     */
+    private class PolicyCreationParams {
+        public String name;
+        public String recordTypeName;
+        public String status;
+        public Integer effectiveDateOffset;
+        public Integer expirationDateOffset;
+        public Boolean isCCV;
+
+        public PolicyCreationParams(
+            String name,
+            String recordTypeName,
+            String status,
+            Integer effectiveDateOffset,
+            Integer expirationDateOffset,
+            Boolean isCCV
+        ) {
+            this.name = name;
+            this.recordTypeName = recordTypeName;
+            this.status = status;
+            this.effectiveDateOffset = effectiveDateOffset;
+            this.expirationDateOffset = expirationDateOffset;
+            this.isCCV = isCCV;
+        }
+    }
+
+    /**
      * @description Creates test data for all test methods
      * @return Map<String, Object> Map containing test data
      */
@@ -67,22 +95,56 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
         List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>();
 
         // Active policies
-        policies.add(createActivePolicy(accountId, recordTypes, 'Test Policy 1', 'New', -30, 335));
-        policies.add(createActivePolicy(accountId, recordTypes, 'Test Policy 2', 'Renewal', -15, 350));
+        policies.add(
+            createPolicy(
+                accountId,
+                recordTypes,
+                new PolicyCreationParams('Test Policy 1', 'Written PL', 'New', -30, 335, false)
+            )
+        );
+        policies.add(
+            createPolicy(
+                accountId,
+                recordTypes,
+                new PolicyCreationParams('Test Policy 2', 'Written PL', 'Renewal', -15, 350, false)
+            )
+        );
 
         // Inactive policies
-        policies.add(createInactivePolicy(accountId, recordTypes, 'Test Policy 3', 'Quote', 'New', -30, 335, false));
         policies.add(
-            createInactivePolicy(accountId, recordTypes, 'Test Policy 4', 'Written PL', 'New', 30, 395, false)
+            createPolicy(
+                accountId,
+                recordTypes,
+                new PolicyCreationParams('Test Policy 3', 'Quote', 'New', -30, 335, false)
+            )
         );
         policies.add(
-            createInactivePolicy(accountId, recordTypes, 'Test Policy 5', 'Written PL', 'New', -395, -30, false)
+            createPolicy(
+                accountId,
+                recordTypes,
+                new PolicyCreationParams('Test Policy 4', 'Written PL', 'New', 30, 395, false)
+            )
         );
         policies.add(
-            createInactivePolicy(accountId, recordTypes, 'Test Policy 6', 'Written PL', 'New', -30, 335, true)
+            createPolicy(
+                accountId,
+                recordTypes,
+                new PolicyCreationParams('Test Policy 5', 'Written PL', 'New', -395, -30, false)
+            )
         );
         policies.add(
-            createInactivePolicy(accountId, recordTypes, 'Test Policy 7', 'Written PL', 'Cancelled', -30, 335, false)
+            createPolicy(
+                accountId,
+                recordTypes,
+                new PolicyCreationParams('Test Policy 6', 'Written PL', 'New', -30, 335, true)
+            )
+        );
+        policies.add(
+            createPolicy(
+                accountId,
+                recordTypes,
+                new PolicyCreationParams('Test Policy 7', 'Written PL', 'Cancelled', -30, 335, false)
+            )
         );
 
         insert policies;
@@ -90,62 +152,24 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
     }
 
     /**
-     * @description Creates an active policy
+     * @description Creates a policy with the given parameters
      * @param accountId The ID of the account to associate with the policy
      * @param recordTypes Map of record type names to record types
-     * @param name The name of the policy
-     * @param status The status of the policy
-     * @param effectiveDateOffset Days offset from today for effective date
-     * @param expirationDateOffset Days offset from today for expiration date
+     * @param params The parameters for policy creation
      * @return VRNA__Policy__c The created policy
      */
-    private static VRNA__Policy__c createActivePolicy(
+    private static VRNA__Policy__c createPolicy(
         Id accountId,
         Map<String, RecordType> recordTypes,
-        String name,
-        String status,
-        Integer effectiveDateOffset,
-        Integer expirationDateOffset
+        PolicyCreationParams params
     ) {
         VRNA__Policy__c policy = RI_TestUtility.createPolicy(accountId, null, false);
-        policy.Name = name;
-        policy.RecordTypeId = recordTypes.get('Written PL').Id;
-        policy.VRNA__Status__c = status;
-        policy.VRNA__Effective_Date__c = Date.today().addDays(effectiveDateOffset);
-        policy.VRNA__Expiration_Date__c = Date.today().addDays(expirationDateOffset);
-        policy.CCV_Policy__c = false;
-        return policy;
-    }
-
-    /**
-     * @description Creates an inactive policy
-     * @param accountId The ID of the account to associate with the policy
-     * @param recordTypes Map of record type names to record types
-     * @param name The name of the policy
-     * @param recordTypeName The record type name
-     * @param status The status of the policy
-     * @param effectiveDateOffset Days offset from today for effective date
-     * @param expirationDateOffset Days offset from today for expiration date
-     * @param isCCV Whether the policy is a CCV policy
-     * @return VRNA__Policy__c The created policy
-     */
-    private static VRNA__Policy__c createInactivePolicy(
-        Id accountId,
-        Map<String, RecordType> recordTypes,
-        String name,
-        String recordTypeName,
-        String status,
-        Integer effectiveDateOffset,
-        Integer expirationDateOffset,
-        Boolean isCCV
-    ) {
-        VRNA__Policy__c policy = RI_TestUtility.createPolicy(accountId, null, false);
-        policy.Name = name;
-        policy.RecordTypeId = recordTypes.get(recordTypeName).Id;
-        policy.VRNA__Status__c = status;
-        policy.VRNA__Effective_Date__c = Date.today().addDays(effectiveDateOffset);
-        policy.VRNA__Expiration_Date__c = Date.today().addDays(expirationDateOffset);
-        policy.CCV_Policy__c = isCCV;
+        policy.Name = params.name;
+        policy.RecordTypeId = recordTypes.get(params.recordTypeName).Id;
+        policy.VRNA__Status__c = params.status;
+        policy.VRNA__Effective_Date__c = Date.today().addDays(params.effectiveDateOffset);
+        policy.VRNA__Expiration_Date__c = Date.today().addDays(params.expirationDateOffset);
+        policy.CCV_Policy__c = params.isCCV;
         return policy;
     }
 
