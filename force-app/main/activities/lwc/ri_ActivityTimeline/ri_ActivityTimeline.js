@@ -17,7 +17,7 @@ export default class ActivityTimeline extends LightningElement {
     @track groupedActivities = [];
     @track error;
     @track searchTerm = '';
-    tag = '';
+    @track selectedTags = [];
     allActivities = [];
     @track visibleCount = PAGE_SIZE;
     isLoading = false;
@@ -48,11 +48,17 @@ export default class ActivityTimeline extends LightningElement {
 
     filterByTags(event) {
         const tag = event.currentTarget.dataset.type;
-        if (tag == 'Clear') {
-            this.tag = '';
+        const tagElement = event.currentTarget;
+        
+        const index = this.selectedTags.indexOf(tag);
+        if (index === -1) {
+            this.selectedTags.push(tag);
+            tagElement.classList.add('selected');
         } else {
-            this.tag = tag;
+            this.selectedTags.splice(index, 1);
+            tagElement.classList.remove('selected');
         }
+        
         this.searchTerm = '';
         this.groupActivities();
     }
@@ -61,7 +67,6 @@ export default class ActivityTimeline extends LightningElement {
         // Filter by search
         let filtered = this.allActivities;
         if (this.searchTerm) {
-            this.tag = '';
             filtered = filtered.filter(activity =>
                 (activity.subject 
                     || activity.type 
@@ -85,19 +90,29 @@ export default class ActivityTimeline extends LightningElement {
                     || activity.displayDateTime).toLowerCase().includes(this.searchTerm)
             );
         }
-        if (this.tag) {
-            if (this.tag == 'Tasks') {
-                filtered = filtered.filter(a => a.activityType == 'Task');
-            } else if (this.tag == 'Events') {
-                filtered = filtered.filter(a => a.activityType == 'Event');
-            } else if (this.tag == 'Calls') {
-                filtered = filtered.filter(a => a.type== 'Call');
-            } else if (this.tag == 'Emails') {
-                filtered = filtered.filter(a => a.activityType == 'Email');
-            } else if (this.tag == 'Notes') {
-                filtered = filtered.filter(a => a.type == 'E&O Notes');
-            }
+
+        // Apply tag filters
+        if (this.selectedTags.length > 0) {
+            filtered = filtered.filter(activity => {
+                return this.selectedTags.some(tag => {
+                    switch(tag) {
+                        case 'Tasks':
+                            return activity.activityType === 'Task';
+                        case 'Events':
+                            return activity.activityType === 'Event';
+                        case 'Calls':
+                            return activity.type === 'Call';
+                        case 'Emails':
+                            return activity.activityType === 'Email';
+                        case 'Notes':
+                            return activity.type === 'E&O Notes';
+                        default:
+                            return false;
+                    }
+                });
+            });
         }
+
         // Sort by date descending
         filtered.sort((a, b) => {
             const dateA = this.getActivityDate(a);
