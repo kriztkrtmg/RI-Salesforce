@@ -120,11 +120,15 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
-                <field>Appoints_Independent_Agencies__c</field>
+                <field>Carrier_Request_Status__c</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
-                <field>Carrier_Request_Status__c</field>
+                <field>Appoint_Independent_Agencies__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Estimated_Monthly_Premium_Volume__c</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
