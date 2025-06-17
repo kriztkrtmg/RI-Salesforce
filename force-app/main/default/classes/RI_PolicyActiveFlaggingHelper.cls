@@ -21,20 +21,120 @@ public with sharing class RI_PolicyActiveFlaggingHelper {
      * 3. CCV_Policy__c is False
      *
      * @param newList List of new or updated policies to evaluate
+     * @throws AuraHandledException if user lacks required permissions
      */
     public static void evaluateActivePolicy(List<VRNA__Policy__c> newList) {
         if (newList == null || newList.isEmpty()) {
             return;
         }
 
-        Map<Id, VRNA__Policy__c> oldMap = getOldPolicyMap();
-        Date today = Date.today();
+        validatePermissions();
+        Map<Id, String> recordTypeNames = getRecordTypeNames(newList);
+        evaluatePolicies(newList, recordTypeNames);
+    }
 
-        for (VRNA__Policy__c policy : newList) {
+    /**
+     * @description Validates all required permissions for the operation
+     * @throws AuraHandledException if user lacks required permissions
+     */
+    private static void validatePermissions() {
+        // Check object-level permissions
+        Schema.DescribeSObjectResult policyDescribe = VRNA__Policy__c.SObjectType.getDescribe();
+        if (!policyDescribe.isUpdateable()) {
+            throw new AuraHandledException('Insufficient permissions to update policies');
+        }
+
+        // Check field-level permissions
+        validatePolicyFieldPermissions(policyDescribe);
+        validateRecordTypePermissions();
+    }
+
+    /**
+     * @description Validates field-level permissions for Policy object
+     * @param policyDescribe Describe result for Policy object
+     * @throws AuraHandledException if user lacks required field permissions
+     */
+    private static void validatePolicyFieldPermissions(Schema.DescribeSObjectResult policyDescribe) {
+        Map<String, Schema.SObjectField> fieldMap = policyDescribe.fields.getMap();
+        if (
+            !fieldMap.get('Active_Policy__c').getDescribe().isUpdateable() ||
+            !fieldMap.get('VRNA__Status__c').getDescribe().isAccessible() ||
+            !fieldMap.get('VRNA__Effective_Date__c').getDescribe().isAccessible() ||
+            !fieldMap.get('VRNA__Expiration_Date__c').getDescribe().isAccessible() ||
+            !fieldMap.get('CCV_Policy__c').getDescribe().isAccessible() ||
+            !fieldMap.get('RecordTypeId').getDescribe().isAccessible()
+        ) {
+            throw new AuraHandledException('Insufficient field-level permissions');
+        }
+    }
+
+    /**
+     * @description Validates permissions for RecordType object
+     * @throws AuraHandledException if user lacks required permissions
+     */
+    private static void validateRecordTypePermissions() {
+        Schema.DescribeSObjectResult recordTypeDescribe = RecordType.SObjectType.getDescribe();
+        if (!recordTypeDescribe.isAccessible()) {
+            throw new AuraHandledException('Insufficient permissions to read record types');
+        }
+
+        Map<String, Schema.SObjectField> recordTypeFieldMap = recordTypeDescribe.fields.getMap();
+        if (!recordTypeFieldMap.get('Name').getDescribe().isAccessible()) {
+            throw new AuraHandledException('Insufficient permissions to read record type names');
+        }
+    }
+
+    /**
+     * @description Gets record type names for the given policies
+     * @param policies List of policies to get record types for
+     * @return Map<Id, String> Map of record type IDs to names
+     * @throws AuraHandledException if error occurs while querying record types
+     */
+    private static Map<Id, String> getRecordTypeNames(List<VRNA__Policy__c> policies) {
+        Map<Id, String> recordTypeNames = new Map<Id, String>();
+        Set<Id> recordTypeIds = new Set<Id>();
+
+        // Collect record type IDs
+        for (VRNA__Policy__c policy : policies) {
+            if (policy.RecordTypeId != null) {
+                recordTypeIds.add(policy.RecordTypeId);
+            }
+        }
+
+        // Query record types if needed
+        if (!recordTypeIds.isEmpty()) {
+            try {
+                for (RecordType rt : [
+                    SELECT Id, Name
+                    FROM RecordType
+                    WHERE Id IN :recordTypeIds
+                    WITH SECURITY_ENFORCED
+                ]) {
+                    recordTypeNames.put(rt.Id, rt.Name);
+                }
+            } catch (QueryException e) {
+                throw new AuraHandledException('Error querying record types: ' + e.getMessage());
+            }
+        }
+
+        return recordTypeNames;
+    }
+
+    /**
+     * @description Evaluates and updates the active status for each policy
+     * @param policies List of policies to evaluate
+     * @param recordTypeNames Map of record type IDs to names
+     */
+    private static void evaluatePolicies(List<VRNA__Policy__c> policies, Map<Id, String> recordTypeNames) {
+        Map<Id, VRNA__Policy__c> oldMap = getOldPolicyMap();
+
+        for (VRNA__Policy__c policy : policies) {
             if (shouldSkipEvaluation(policy, oldMap)) {
                 continue;
             }
-            policy.Active_Policy__c = evaluatePolicyStatus(policy, today);
+
+            String recordTypeName = recordTypeNames.get(policy.RecordTypeId);
+            policy.Active_Policy__c = isPolicyEligibleForActive(policy, recordTypeName);
         }
     }
 
@@ -69,13 +169,39 @@ public with sharing class RI_PolicyActiveFlaggingHelper {
     }
 
     /**
-     * @description Evaluates if a policy should be marked as active based on all conditions
-     * @param policy Policy record to evaluate
-     * @param today Current date
-     * @return Boolean True if policy should be active
+     * @description Checks if a policy is eligible to be marked as active
+     * @param policy The policy to check
+     * @param recordTypeName The record type name of the policy
+     * @return Boolean True if the policy is eligible to be active
      */
-    private static Boolean evaluatePolicyStatus(VRNA__Policy__c policy, Date today) {
-        return isValidStatus(policy.VRNA__Status__c) && isInDateRange(policy, today) && isNotCCV(policy);
+    private static Boolean isPolicyEligibleForActive(VRNA__Policy__c policy, String recordTypeName) {
+        // Check if record type name starts with 'Written'
+        if (recordTypeName == null || !recordTypeName.startsWith('Written')) {
+            return false;
+        }
+
+        // Check if policy is a CCV policy
+        if (policy.CCV_Policy__c) {
+            return false;
+        }
+
+        // Check if policy status is valid
+        if (!isValidPolicyStatus(policy.VRNA__Status__c)) {
+            return false;
+        }
+
+        // Check if current date is within policy period
+        Date currentDate = Date.today();
+        if (
+            policy.VRNA__Effective_Date__c == null ||
+            policy.VRNA__Expiration_Date__c == null ||
+            currentDate < policy.VRNA__Effective_Date__c ||
+            currentDate > policy.VRNA__Expiration_Date__c
+        ) {
+            return false;
+        }
+
+        return true;
     }
 
     /**
@@ -83,7 +209,7 @@ public with sharing class RI_PolicyActiveFlaggingHelper {
      * @param status Policy status to check
      * @return Boolean True if status is valid
      */
-    private static Boolean isValidStatus(String status) {
+    private static Boolean isValidPolicyStatus(String status) {
         return VALID_STATUSES.contains(status);
     }
 
