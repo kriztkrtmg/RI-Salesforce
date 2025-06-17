@@ -38,7 +38,7 @@ public with sharing class RI_PolicyActiveFlaggingHelper {
      * @return DescribeSObjectResult The describe result
      */
     private static DescribeSObjectResult getPolicyDescribe() {
-        return VRNA__Policy__c.SObjectType.getDescribe();
+        return Schema.getGlobalDescribe().get('VRNA__Policy__c').getDescribe();
     }
 
     /**
@@ -46,7 +46,13 @@ public with sharing class RI_PolicyActiveFlaggingHelper {
      * @return DescribeFieldResult The describe result
      */
     private static DescribeFieldResult getActivePolicyFieldDescribe() {
-        return VRNA__Policy__c.Active_Policy__c.getDescribe();
+        return Schema.getGlobalDescribe()
+            .get('VRNA__Policy__c')
+            .getDescribe()
+            .fields
+            .getMap()
+            .get('Active_Policy__c')
+            .getDescribe();
     }
 
     /**

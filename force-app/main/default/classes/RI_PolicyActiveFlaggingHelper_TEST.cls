@@ -16,27 +16,109 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
      * @description Wrapper class for policy creation parameters
      */
     private class PolicyCreationParams {
+        /** @description The name of the policy */
         public String name;
+        /** @description The record type name of the policy */
         public String recordTypeName;
+        /** @description The status of the policy */
         public String status;
+        /** @description Days offset from today for effective date */
         public Integer effectiveDateOffset;
+        /** @description Days offset from today for expiration date */
         public Integer expirationDateOffset;
+        /** @description Whether the policy is a CCV policy */
         public Boolean isCCV;
 
-        public PolicyCreationParams(
-            String name,
-            String recordTypeName,
-            String status,
-            Integer effectiveDateOffset,
-            Integer expirationDateOffset,
-            Boolean isCCV
-        ) {
-            this.name = name;
-            this.recordTypeName = recordTypeName;
-            this.status = status;
-            this.effectiveDateOffset = effectiveDateOffset;
-            this.expirationDateOffset = expirationDateOffset;
-            this.isCCV = isCCV;
+        /**
+         * @description Private constructor to force use of builder
+         */
+        private PolicyCreationParams() {
+            // Private constructor to enforce builder pattern usage
+            // No initialization needed as all fields are set through the builder
+            return;
+        }
+
+        /**
+         * @description Builder class for PolicyCreationParams
+         */
+        public class Builder {
+            /** @description The parameters being built */
+            private PolicyCreationParams params;
+
+            /**
+             * @description Constructor for the Builder
+             */
+            public Builder() {
+                params = new PolicyCreationParams();
+            }
+
+            /**
+             * @description Sets the name of the policy
+             * @param name The name to set
+             * @return Builder The builder instance for method chaining
+             */
+            public Builder withName(String name) {
+                params.name = name;
+                return this;
+            }
+
+            /**
+             * @description Sets the record type name of the policy
+             * @param recordTypeName The record type name to set
+             * @return Builder The builder instance for method chaining
+             */
+            public Builder withRecordTypeName(String recordTypeName) {
+                params.recordTypeName = recordTypeName;
+                return this;
+            }
+
+            /**
+             * @description Sets the status of the policy
+             * @param status The status to set
+             * @return Builder The builder instance for method chaining
+             */
+            public Builder withStatus(String status) {
+                params.status = status;
+                return this;
+            }
+
+            /**
+             * @description Sets the effective date offset
+             * @param offset The number of days from today
+             * @return Builder The builder instance for method chaining
+             */
+            public Builder withEffectiveDateOffset(Integer offset) {
+                params.effectiveDateOffset = offset;
+                return this;
+            }
+
+            /**
+             * @description Sets the expiration date offset
+             * @param offset The number of days from today
+             * @return Builder The builder instance for method chaining
+             */
+            public Builder withExpirationDateOffset(Integer offset) {
+                params.expirationDateOffset = offset;
+                return this;
+            }
+
+            /**
+             * @description Sets whether the policy is a CCV policy
+             * @param isCCV The CCV flag to set
+             * @return Builder The builder instance for method chaining
+             */
+            public Builder withIsCCV(Boolean isCCV) {
+                params.isCCV = isCCV;
+                return this;
+            }
+
+            /**
+             * @description Builds the PolicyCreationParams instance
+             * @return PolicyCreationParams The built parameters
+             */
+            public PolicyCreationParams build() {
+                return params;
+            }
         }
     }
 
@@ -99,14 +181,29 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
             createPolicy(
                 accountId,
                 recordTypes,
-                new PolicyCreationParams('Test Policy 1', 'Written PL', 'New', -30, 335, false)
+                new PolicyCreationParams.Builder()
+                    .withName('Test Policy 1')
+                    .withRecordTypeName('Written PL')
+                    .withStatus('New')
+                    .withEffectiveDateOffset(-30)
+                    .withExpirationDateOffset(335)
+                    .withIsCCV(false)
+                    .build()
             )
         );
+
         policies.add(
             createPolicy(
                 accountId,
                 recordTypes,
-                new PolicyCreationParams('Test Policy 2', 'Written PL', 'Renewal', -15, 350, false)
+                new PolicyCreationParams.Builder()
+                    .withName('Test Policy 2')
+                    .withRecordTypeName('Written PL')
+                    .withStatus('Renewal')
+                    .withEffectiveDateOffset(-15)
+                    .withExpirationDateOffset(350)
+                    .withIsCCV(false)
+                    .build()
             )
         );
 
@@ -115,35 +212,74 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
             createPolicy(
                 accountId,
                 recordTypes,
-                new PolicyCreationParams('Test Policy 3', 'Quote', 'New', -30, 335, false)
+                new PolicyCreationParams.Builder()
+                    .withName('Test Policy 3')
+                    .withRecordTypeName('Quote')
+                    .withStatus('New')
+                    .withEffectiveDateOffset(-30)
+                    .withExpirationDateOffset(335)
+                    .withIsCCV(false)
+                    .build()
             )
         );
+
         policies.add(
             createPolicy(
                 accountId,
                 recordTypes,
-                new PolicyCreationParams('Test Policy 4', 'Written PL', 'New', 30, 395, false)
+                new PolicyCreationParams.Builder()
+                    .withName('Test Policy 4')
+                    .withRecordTypeName('Written PL')
+                    .withStatus('New')
+                    .withEffectiveDateOffset(30)
+                    .withExpirationDateOffset(395)
+                    .withIsCCV(false)
+                    .build()
             )
         );
+
         policies.add(
             createPolicy(
                 accountId,
                 recordTypes,
-                new PolicyCreationParams('Test Policy 5', 'Written PL', 'New', -395, -30, false)
+                new PolicyCreationParams.Builder()
+                    .withName('Test Policy 5')
+                    .withRecordTypeName('Written PL')
+                    .withStatus('New')
+                    .withEffectiveDateOffset(-395)
+                    .withExpirationDateOffset(-30)
+                    .withIsCCV(false)
+                    .build()
             )
         );
+
         policies.add(
             createPolicy(
                 accountId,
                 recordTypes,
-                new PolicyCreationParams('Test Policy 6', 'Written PL', 'New', -30, 335, true)
+                new PolicyCreationParams.Builder()
+                    .withName('Test Policy 6')
+                    .withRecordTypeName('Written PL')
+                    .withStatus('New')
+                    .withEffectiveDateOffset(-30)
+                    .withExpirationDateOffset(335)
+                    .withIsCCV(true)
+                    .build()
             )
         );
+
         policies.add(
             createPolicy(
                 accountId,
                 recordTypes,
-                new PolicyCreationParams('Test Policy 7', 'Written PL', 'Cancelled', -30, 335, false)
+                new PolicyCreationParams.Builder()
+                    .withName('Test Policy 7')
+                    .withRecordTypeName('Written PL')
+                    .withStatus('Cancelled')
+                    .withEffectiveDateOffset(-30)
+                    .withExpirationDateOffset(335)
+                    .withIsCCV(false)
+                    .build()
             )
         );
 
