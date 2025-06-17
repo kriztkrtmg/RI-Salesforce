@@ -122,4 +122,23 @@ public with sharing class RI_ActivityWrapper {
             }
         }
     }
+
+    /**
+     * @description       : Constructor for the Notes__c wrapper
+     * @param n           : The Notes__c object
+     * @param priorPolicies : The map of prior policies
+     */
+    public RI_ActivityWrapper(RI_Notes__c n, Map<Id, VRNA__Policy__c> priorPolicies) {
+        this.id = n.Id;
+        this.subject = n.Name;
+        this.description = n.Content__c;
+        this.activityType = 'Note';
+        this.createdDate = n.CreatedDate;
+        this.type = 'E&O';
+        this.priority = n.Priority__c;
+        this.relatedToName = priorPolicies != null ? priorPolicies.get(n.Policy__c).Name : 'Self';
+        this.relatedToId = n.Policy__c;
+        this.assignedTo = n.Owner.Name;
+        this.assignedToId = n.OwnerId;
+    }
 }

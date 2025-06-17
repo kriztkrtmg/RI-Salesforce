@@ -28,6 +28,8 @@ public with sharing class RI_ActivityTimelineController {
 
         getEmails(new Set<Id>{ recordId }, activities, null);
 
+        getNotes(new Set<Id>{ recordId }, activities, null);
+
         return activities;
     }
     /**
@@ -72,6 +74,8 @@ public with sharing class RI_ActivityTimelineController {
                 getEvents(priorPolicyIds, activities, priorPolicies);
 
                 getEmails(priorPolicyIds, activities, priorPolicies);
+
+                getNotes(priorPolicyIds, activities, priorPolicies);
             }
         }
         return activities;
@@ -79,8 +83,8 @@ public with sharing class RI_ActivityTimelineController {
 
     /**
      * @description       : Get the tasks for the given prior policies
-     * @param priorPolicyIds : The IDs of the prior policies to get the tasks for
-     * @param activities     : The list of activities to add the tasks to
+     * @param policyIds   : The IDs of the policies to get the tasks for
+     * @param activities  : The list of activities to add the tasks to
      * @param priorPolicies  : The map of prior policies
      */
     private static void getTasks(
@@ -116,8 +120,8 @@ public with sharing class RI_ActivityTimelineController {
 
     /**
      * @description       : Get the events for the given prior policies
-     * @param priorPolicyIds : The IDs of the prior policies to get the events for
-     * @param activities     : The list of activities to add the events to
+     * @param policyIds   : The IDs of the policies to get the events for
+     * @param activities  : The list of activities to add the events to
      * @param priorPolicies  : The map of prior policies
      */
     private static void getEvents(
@@ -154,8 +158,8 @@ public with sharing class RI_ActivityTimelineController {
 
     /**
      * @description       : Get the emails for the given prior policies
-     * @param priorPolicyIds : The IDs of the prior policies to get the emails for
-     * @param activities     : The list of activities to add the emails to
+     * @param policyIds   : The IDs of the policies to get the emails for
+     * @param activities  : The list of activities to add the emails to
      * @param priorPolicies  : The map of prior policies
      */
     private static void getEmails(
@@ -174,6 +178,32 @@ public with sharing class RI_ActivityTimelineController {
             // Process Emails
             for (EmailMessage e : emails) {
                 activities.add(new RI_ActivityWrapper(e, priorPolicies));
+            }
+        }
+    }
+
+    /**
+     * @description       : Get the notes for the given prior policies
+     * @param policyIds   : The IDs of the policies to get the notes for
+     * @param activities  : The list of activities to add the notes to
+     * @param priorPolicies  : The map of prior policies
+     */
+    private static void getNotes(
+        Set<Id> policyIds,
+        List<RI_ActivityWrapper> activities,
+        Map<Id, VRNA__Policy__c> priorPolicies
+    ) {
+        // Get Notes
+        if (Schema.sObjectType.RI_Notes__c.isAccessible()) {
+            List<RI_Notes__c> notes = [
+                SELECT Id, Name, Content__c, CreatedDate, Owner.Name, Owner.Id, Policy__c, Priority__c
+                FROM RI_Notes__c
+                WHERE Policy__c IN :policyIds
+                ORDER BY CreatedDate DESC
+            ];
+            // Process Notes
+            for (RI_Notes__c n : notes) {
+                activities.add(new RI_ActivityWrapper(n, priorPolicies));
             }
         }
     }
