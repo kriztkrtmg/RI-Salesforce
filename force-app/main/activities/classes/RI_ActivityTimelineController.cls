@@ -22,99 +22,13 @@ public with sharing class RI_ActivityTimelineController {
 
         List<RI_ActivityWrapper> activities = new List<RI_ActivityWrapper>();
 
-        getTasks(recordId, activities);
+        getTasks(new Set<Id>{ recordId }, activities, null);
 
-        getEvents(recordId, activities);
+        getEvents(new Set<Id>{ recordId }, activities, null);
 
-        getEmails(recordId, activities);
+        getEmails(new Set<Id>{ recordId }, activities, null);
 
         return activities;
-    }
-
-    /**
-     * @description       : Get the emails for the given record
-     * @param recordId    : The ID of the record to get the emails for
-     * @param activities  : The list of activities to add the emails to
-     */
-    private static void getEmails(Id recordId, List<RI_ActivityWrapper> activities) {
-        if (Schema.sObjectType.EmailMessage.isAccessible()) {
-            // Get Emails
-            List<EmailMessage> emails = [
-                SELECT Id, Subject, TextBody, MessageDate, Status, FromAddress, ToAddress, RelatedToId, FromName
-                FROM EmailMessage
-                WHERE RelatedToId = :recordId
-                ORDER BY MessageDate DESC
-            ];
-            // Process Emails
-            for (EmailMessage e : emails) {
-                activities.add(new RI_ActivityWrapper(e, null));
-            }
-        }
-    }
-
-    /**
-     * @description       : Get the tasks for the given record
-     * @param recordId    : The ID of the record to get the tasks for
-     * @param activities  : The list of activities to add the tasks to
-     */
-    private static void getTasks(Id recordId, List<RI_ActivityWrapper> activities) {
-        // Get Tasks
-        if (Schema.sObjectType.Task.isAccessible()) {
-            List<Task> tasks = [
-                SELECT
-                    Id,
-                    Subject,
-                    Description,
-                    ActivityDate,
-                    Status,
-                    Priority,
-                    Type,
-                    WhatId,
-                    WhoId,
-                    Owner.Name,
-                    Owner.Id
-                FROM Task
-                WHERE WhatId = :recordId OR WhoId = :recordId
-                ORDER BY ActivityDate DESC
-            ];
-            // Process Tasks
-            for (Task t : tasks) {
-                activities.add(new RI_ActivityWrapper(t, null));
-            }
-        }
-    }
-
-    /**
-     * @description       : Get the events for the given record
-     * @param recordId    : The ID of the record to get the events for
-     * @param activities  : The list of activities to add the events to
-     */
-    private static void getEvents(Id recordId, List<RI_ActivityWrapper> activities) {
-        if (Schema.sObjectType.Event.isAccessible()) {
-            // Get Events
-            List<Event> events = [
-                SELECT
-                    Id,
-                    Subject,
-                    Description,
-                    StartDateTime,
-                    EndDateTime,
-                    Type,
-                    WhatId,
-                    WhoId,
-                    Document_Download_URL__c,
-                    Document_E_O_Checked__c,
-                    Owner.Name,
-                    Owner.Id
-                FROM Event
-                WHERE WhatId = :recordId OR WhoId = :recordId
-                ORDER BY StartDateTime DESC
-            ];
-            // Process Events
-            for (Event e : events) {
-                activities.add(new RI_ActivityWrapper(e, null));
-            }
-        }
     }
     /**
      * @description       : Get the activities for the given policy
@@ -123,6 +37,10 @@ public with sharing class RI_ActivityTimelineController {
      */
     @AuraEnabled(cacheable=true)
     public static List<RI_ActivityWrapper> getPriorPolicyActivities(Id policyId) {
+        if (policyId == null) {
+            throw new AuraHandledException('Policy ID is required');
+        }
+
         List<RI_ActivityWrapper> activities = new List<RI_ActivityWrapper>();
 
         if (Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
@@ -149,11 +67,11 @@ public with sharing class RI_ActivityTimelineController {
 
             // Get activities for prior policies
             if (!priorPolicyIds.isEmpty()) {
-                getPriorPolicyTasks(priorPolicyIds, activities, priorPolicies);
+                getTasks(priorPolicyIds, activities, priorPolicies);
 
-                getPriorPolicyEvents(priorPolicyIds, activities, priorPolicies);
+                getEvents(priorPolicyIds, activities, priorPolicies);
 
-                getPriorPolicyEmails(priorPolicyIds, activities, priorPolicies);
+                getEmails(priorPolicyIds, activities, priorPolicies);
             }
         }
         return activities;
@@ -165,8 +83,8 @@ public with sharing class RI_ActivityTimelineController {
      * @param activities     : The list of activities to add the tasks to
      * @param priorPolicies  : The map of prior policies
      */
-    private static void getPriorPolicyTasks(
-        Set<Id> priorPolicyIds,
+    private static void getTasks(
+        Set<Id> policyIds,
         List<RI_ActivityWrapper> activities,
         Map<Id, VRNA__Policy__c> priorPolicies
     ) {
@@ -186,7 +104,7 @@ public with sharing class RI_ActivityTimelineController {
                     Owner.Name,
                     Owner.Id
                 FROM Task
-                WHERE WhatId IN :priorPolicyIds
+                WHERE WhatId IN :policyIds
                 ORDER BY ActivityDate DESC
             ];
             // Process Tasks
@@ -202,8 +120,8 @@ public with sharing class RI_ActivityTimelineController {
      * @param activities     : The list of activities to add the events to
      * @param priorPolicies  : The map of prior policies
      */
-    private static void getPriorPolicyEvents(
-        Set<Id> priorPolicyIds,
+    private static void getEvents(
+        Set<Id> policyIds,
         List<RI_ActivityWrapper> activities,
         Map<Id, VRNA__Policy__c> priorPolicies
     ) {
@@ -224,7 +142,7 @@ public with sharing class RI_ActivityTimelineController {
                     Owner.Name,
                     Owner.Id
                 FROM Event
-                WHERE WhatId IN :priorPolicyIds
+                WHERE WhatId IN :policyIds
                 ORDER BY StartDateTime DESC
             ];
             // Process Events
@@ -240,8 +158,8 @@ public with sharing class RI_ActivityTimelineController {
      * @param activities     : The list of activities to add the emails to
      * @param priorPolicies  : The map of prior policies
      */
-    private static void getPriorPolicyEmails(
-        Set<Id> priorPolicyIds,
+    private static void getEmails(
+        Set<Id> policyIds,
         List<RI_ActivityWrapper> activities,
         Map<Id, VRNA__Policy__c> priorPolicies
     ) {
@@ -250,7 +168,7 @@ public with sharing class RI_ActivityTimelineController {
             List<EmailMessage> emails = [
                 SELECT Id, Subject, TextBody, MessageDate, Status, FromName, ToAddress, FromAddress, RelatedToId
                 FROM EmailMessage
-                WHERE RelatedToId IN :priorPolicyIds
+                WHERE RelatedToId IN :policyIds
                 ORDER BY MessageDate DESC
             ];
             // Process Emails

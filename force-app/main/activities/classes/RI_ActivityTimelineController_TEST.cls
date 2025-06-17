@@ -86,7 +86,7 @@ private class RI_ActivityTimelineController_TEST {
             Test.stopTest();
 
             // Verify results
-            System.assertNotEquals(0, activities.size(), 'Should return activities for the account');
+            System.assertEquals(4, activities.size(), 'Should return 4 activities for the account');
 
             // Verify task
             Boolean foundTask = false;
@@ -135,7 +135,7 @@ private class RI_ActivityTimelineController_TEST {
             Test.stopTest();
 
             // Verify results
-            System.assertNotEquals(0, activities.size(), 'Should return activities for the policy');
+            System.assertEquals(4, activities.size(), 'Should return 4 activities for the policy');
 
             // Verify task
             Boolean foundTask = false;
@@ -213,7 +213,7 @@ private class RI_ActivityTimelineController_TEST {
             Test.stopTest();
 
             // Verify results
-            System.assertNotEquals(0, activities.size(), 'Should return activities for prior policies');
+            System.assertEquals(4, activities.size(), 'Should return 4 activities for prior policies');
 
             // Verify task
             Boolean foundTask = false;
@@ -290,17 +290,8 @@ private class RI_ActivityTimelineController_TEST {
     static void testGetActivitiesWithoutAccess() {
         // Create a user without access
         Profile p = [SELECT Id FROM Profile WHERE Name = 'Standard User'];
-        User restrictedUser = new User(
-            Username = 'restricted@renegadeinsurance.com',
-            Email = 'restricted@renegadeinsurance.com',
-            LastName = 'Restricted',
-            Alias = 'rest',
-            TimeZoneSidKey = 'America/Los_Angeles',
-            EmailEncodingKey = 'UTF-8',
-            LanguageLocaleKey = 'en_US',
-            LocaleSidKey = 'en_US',
-            ProfileId = p.Id
-        );
+        User restrictedUser = RI_TestUtility.createUser('Restricted', 'User', p.Id);
+        restrictedUser.Id = null;
         insert restrictedUser;
 
         Account testAccount = [SELECT Id FROM Account WHERE Name = 'Test Account' LIMIT 1];
