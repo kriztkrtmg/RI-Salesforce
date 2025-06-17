@@ -76,7 +76,7 @@ private class RI_ActivityTimelineController_TEST {
      */
     @IsTest
     static void testGetActivitiesForAccount() {
-        User testUser = [SELECT Id FROM User WHERE Username = 'unitTestUser@renegadeinsurance.com' LIMIT 1];
+        User testUser = getTestUser();
 
         System.runAs(testUser) {
             Account testAccount = [SELECT Id FROM Account WHERE Name = 'Test Account' LIMIT 1];
@@ -125,7 +125,7 @@ private class RI_ActivityTimelineController_TEST {
      */
     @IsTest
     static void testGetActivitiesForPolicy() {
-        User testUser = [SELECT Id FROM User WHERE Username = 'unitTestUser@renegadeinsurance.com' LIMIT 1];
+        User testUser = getTestUser();
 
         System.runAs(testUser) {
             VRNA__Policy__c testPolicy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
@@ -174,7 +174,7 @@ private class RI_ActivityTimelineController_TEST {
      */
     @IsTest
     static void testGetPriorPolicyActivities() {
-        User testUser = [SELECT Id FROM User WHERE Username = 'unitTestUser@renegadeinsurance.com' LIMIT 1];
+        User testUser = getTestUser();
 
         System.runAs(testUser) {
             // Get the test policy
@@ -252,7 +252,7 @@ private class RI_ActivityTimelineController_TEST {
      */
     @IsTest
     static void testGetActivitiesWithInvalidId() {
-        User testUser = [SELECT Id FROM User WHERE Username = 'unitTestUser@renegadeinsurance.com' LIMIT 1];
+        User testUser = getTestUser();
 
         System.runAs(testUser) {
             Test.startTest();
@@ -269,8 +269,7 @@ private class RI_ActivityTimelineController_TEST {
      */
     @IsTest
     static void testGetActivitiesWithNullId() {
-        User testUser = [SELECT Id FROM User WHERE Username = 'unitTestUser@renegadeinsurance.com' LIMIT 1];
-
+        User testUser = getTestUser();
         System.runAs(testUser) {
             Test.startTest();
             try {
@@ -281,6 +280,11 @@ private class RI_ActivityTimelineController_TEST {
             }
             Test.stopTest();
         }
+    }
+
+    static User getTestUser() {
+        User testUser = [SELECT Id FROM User WHERE Username = 'unitTestUser@renegadeinsurance.com' LIMIT 1];
+        return testUser;
     }
 
     /**
