@@ -12,6 +12,7 @@ public class RI_QuoteRushController_TEST {
 
         Account acct = RI_TestUtility.createAccount('Test Account1');
         Account carrierAcct = RI_TestUtility.createCarrierAccount('Travelers');
+        carrierAcct.VRNA__NAIC__c = '12345';
         List<Account> accountsToInsert = new List<Account>{ acct, carrierAcct };
         insert accountsToInsert;
 
@@ -76,6 +77,7 @@ public class RI_QuoteRushController_TEST {
         wrapper.policyId = policy.Id;
         wrapper.policyType = policy.VRNA__Policy_Type__c;
         wrapper.leadId = 77777;
+        wrapper.state = 'FL';
 
         Test.setMock(HttpCalloutMock.class, new RI_QuoteRushApiMock_TEST.GetLeadInfoHttpMock());
 

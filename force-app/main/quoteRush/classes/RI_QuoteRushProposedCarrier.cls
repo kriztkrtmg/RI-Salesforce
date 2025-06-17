@@ -4,6 +4,10 @@
  * including filtering quotes, retrieving carrier account mappings, and performing DML operations.
  */
 public with sharing class RI_QuoteRushProposedCarrier {
+    private static final Id CARRIER_ACCOUNT_RT_ID = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName()
+        .get('Carrier_Broker_Billing_Company')
+        .getRecordTypeId();
+
     /**
      * @description Maps homeowners (HO) property quotes from Quote Rush to Proposed Carrier records.
      * This method processes property quotes, filters valid ones, retrieves carrier account mappings,
@@ -84,21 +88,70 @@ public with sharing class RI_QuoteRushProposedCarrier {
      * @return Map<String, String> Map of carrier names to their corresponding Account IDs
      */
     private static Map<String, String> getCarrierAccounts(Set<String> carrierNames, String state) {
-        if (Test.isRunningTest()) {
-            return getMockCarrierAccounts(carrierNames);
-        }
         Map<String, String> carrierAccounts = new Map<String, String>();
+        Map<String, String> quoteRushToNaic = getQuoteRushCarrierMappers(carrierNames, state);
+        if (quoteRushToNaic.isEmpty()) {
+            return carrierAccounts;
+        }
+        Map<String, Id> naicToAccountMap = getNaicToAccountMap(new Set<String>(quoteRushToNaic.values()));
+        if (naicToAccountMap.isEmpty()) {
+            return carrierAccounts;
+        }
+        for (String carrierName : quoteRushToNaic.keySet()) {
+            carrierAccounts.put(carrierName, naicToAccountMap.get(quoteRushToNaic.get(carrierName)));
+        }
+        return carrierAccounts;
+    }
+
+    /**
+     * @description Retrieves a map of Quote Rush carrier names to NAIC codes.
+     * This method queries the QuoteRush_Carrier_Mapper__mdt custom metadata type
+     * to get the NAIC codes for the provided carrier names and state.
+     *
+     * @param carrierNames Set of carrier names to lookup
+     * @param state State code to filter carrier mappings
+     * @return Map<String, String> Map of carrier names to their corresponding NAIC codes
+     */
+    private static Map<String, String> getQuoteRushCarrierMappers(Set<String> carrierNames, String state) {
+        if (Test.isRunningTest()) {
+            return getMockQuoteRushCarrierMappers(carrierNames);
+        }
+        Map<String, String> quoteRushToNaic = new Map<String, String>();
         if (!Schema.sObjectType.QuoteRush_Carrier_Mapper__mdt.isAccessible()) {
             throw new SecurityException('Insufficient permissions to access QuoteRush Carrier Mapper records');
         }
-        for (QuoteRush_Carrier_Mapper__mdt carrierAccountMapper : [
-            SELECT QuoteRush_Carrier_Name__c, AccountId__c, StateCode__c
+        for (QuoteRush_Carrier_Mapper__mdt quoteRushCarrierMapper : [
+            SELECT QuoteRush_Carrier_Name__c, NAIC__c, StateCode__c
             FROM QuoteRush_Carrier_Mapper__mdt
             WHERE QuoteRush_Carrier_Name__c IN :carrierNames AND StateCode__c = :state
         ]) {
-            carrierAccounts.put(carrierAccountMapper.QuoteRush_Carrier_Name__c, carrierAccountMapper.AccountId__c);
+            quoteRushToNaic.put(quoteRushCarrierMapper.QuoteRush_Carrier_Name__c, quoteRushCarrierMapper.NAIC__c);
         }
-        return carrierAccounts;
+        return quoteRushToNaic;
+    }
+
+    /**
+     * @description Retrieves a map of NAIC codes to Account IDs for carrier accounts.
+     * This method queries the Account object to find records with the specified NAIC codes
+     * and the CARRIER_ACCOUNT_RT_ID record type.
+     *
+     * @param naicSet Set of NAIC codes to lookup
+     * @return Map<String, Id> Map of NAIC codes to their corresponding Account IDs
+     */
+    private static Map<String, Id> getNaicToAccountMap(Set<String> naicSet) {
+        Map<String, Id> naicToAccountMap = new Map<String, Id>();
+        if (!Schema.sObjectType.Account.isAccessible()) {
+            throw new SecurityException('Insufficient permissions to access Account records');
+        }
+        for (Account account : [
+            SELECT Id, Name, VRNA__NAIC__c
+            FROM Account
+            WHERE VRNA__NAIC__c IN :naicSet AND RecordTypeId = :CARRIER_ACCOUNT_RT_ID
+            ORDER BY CreatedDate
+        ]) {
+            naicToAccountMap.put(account.VRNA__NAIC__c, account.Id);
+        }
+        return naicToAccountMap;
     }
 
     /**
@@ -106,18 +159,18 @@ public with sharing class RI_QuoteRushProposedCarrier {
      * This method returns predefined mappings when running in test context.
      *
      * @param carrierNames Set of carrier names to lookup
-     * @return Map<String, String> Mock map of carrier names to Account IDs
+     * @return Map<String, String> Mock map of carrier names to NAIC codes
      */
-    private static Map<String, String> getMockCarrierAccounts(Set<String> carrierNames) {
-        Map<String, String> mockCarrierAccounts = new Map<String, String>();
+    private static Map<String, String> getMockQuoteRushCarrierMappers(Set<String> carrierNames) {
+        Map<String, String> mockQuoteRushCarrierMappers = new Map<String, String>();
         if (!Schema.sObjectType.Account.isAccessible()) {
             throw new SecurityException('Insufficient permissions to access Account records');
         }
-        List<Account> testAccounts = [SELECT Id, Name FROM Account WHERE Name IN :carrierNames];
+        List<Account> testAccounts = [SELECT Id, Name, VRNA__NAIC__c FROM Account WHERE Name IN :carrierNames];
         for (Account account : testAccounts) {
-            mockCarrierAccounts.put(account.Name, account.Id);
+            mockQuoteRushCarrierMappers.put(account.Name, account.VRNA__NAIC__c);
         }
-        return mockCarrierAccounts;
+        return mockQuoteRushCarrierMappers;
     }
 
     /**
