@@ -55,6 +55,62 @@ private class RI_RenewalPipelineQueryService_TEST {
         }
 
         /**
+         * @description Sets billing company filter for the DTO
+         * @param companies List of billing company filters
+         * @return ParamsBuilder for chaining
+         */
+        public ParamsBuilder withBillingCompanyFilter(
+            List<RI_RenewalPipelineExtractorDto.BillingCompanyFilter> companies
+        ) {
+            params.billingCompanyFilter = companies;
+            return this;
+        }
+
+        /**
+         * @description Sets house filter for the DTO
+         * @param isHouse Boolean indicating if house filter is active
+         * @return ParamsBuilder for chaining
+         */
+        public ParamsBuilder withHouseFilter(Boolean isHouse) {
+            params.houseFilter = isHouse;
+            return this;
+        }
+
+        /**
+         * @description Sets expiration date range filter for the DTO
+         * @param fromDate Start date
+         * @param toDate End date
+         * @return ParamsBuilder for chaining
+         */
+        public ParamsBuilder withExpirationDateFilter(Date fromDate, Date toDate) {
+            params.expirationDateFromFilter = fromDate != null ? String.valueOf(fromDate) : null;
+            params.expirationDateToFilter = toDate != null ? String.valueOf(toDate) : null;
+            return this;
+        }
+
+        /**
+         * @description Sets line of business filter for the DTO
+         * @param lobs List of selected lines of business
+         * @return ParamsBuilder for chaining
+         */
+        public ParamsBuilder withLobFilter(List<String> lobs) {
+            params.lobFilter = lobs;
+            return this;
+        }
+
+        /**
+         * @description Sets premium range filter for the DTO
+         * @param minPremium Minimum premium value
+         * @param maxPremium Maximum premium value
+         * @return ParamsBuilder for chaining
+         */
+        public ParamsBuilder withPremiumRangeFilter(String minPremium, String maxPremium) {
+            params.initialPremiumMinimumFilter = minPremium;
+            params.initialPremiumMaximumFilter = maxPremium;
+            return this;
+        }
+
+        /**
          * @description Returns the built RI_RenewalPipelineExtractorDto instance
          * @return RI_RenewalPipelineExtractorDto
          */
@@ -112,6 +168,8 @@ private class RI_RenewalPipelineQueryService_TEST {
         policy.VRNA__House__c = true;
         policy.CCV_Policy__c = false;
         policy.VRNA__Policy_Number__c = '123456789';
+        policy.VRNA__Initial_Premium_Amount__c = 1000;
+        policy.VRNA__Expiration_Date__c = System.today().addDays(10);
 
         insert policy;
 
@@ -119,6 +177,10 @@ private class RI_RenewalPipelineQueryService_TEST {
         renewalPolicy.VRNA__Prior_Expired_Policy__c = policy.Id;
         renewalPolicy.VRNA__Expiration_Date__c = System.today().addDays(10);
         renewalPolicy.RecordTypeId = POLICY_REMARKET_ID;
+        renewalPolicy.VRNA__Initial_Premium_Amount__c = 1000;
+        renewalPolicy.VRNA__House__c = true;
+        renewalPolicy.VRNA__Department__c = 'Personal';
+        renewalPolicy.VRNA__Billing_Company__c = carrierAcct.Id;
         insert renewalPolicy;
     }
 
@@ -171,12 +233,15 @@ private class RI_RenewalPipelineQueryService_TEST {
     }
 
     @isTest
-    static void testQueryRenewalsWithMultipleFilters() {
+    static void testQueryRenewalsWithBillingCompanyFilter() {
         // Setup
+        Account carrierAcct = [SELECT Id, Name FROM Account WHERE Name = 'Carrier Account' LIMIT 1];
+        RI_RenewalPipelineExtractorDto.BillingCompanyFilter companyFilter = new RI_RenewalPipelineExtractorDto.BillingCompanyFilter();
+        companyFilter.id = carrierAcct.Id;
+        companyFilter.name = carrierAcct.Name;
+
         RI_RenewalPipelineExtractorDto params = new ParamsBuilder()
-            .withQuickFilter('Stage', new List<String>{ 'Pre-Renewal' })
-            .withQuickFilter('Tag', new List<String>{ 'Late' })
-            .withSearchTerm('Test Account')
+            .withBillingCompanyFilter(new List<RI_RenewalPipelineExtractorDto.BillingCompanyFilter>{ companyFilter })
             .build();
 
         // Execute
@@ -185,7 +250,112 @@ private class RI_RenewalPipelineQueryService_TEST {
         Test.stopTest();
 
         // Verify
-        System.assertEquals(1, policies.size(), 'Should return exactly one matching policy');
+        System.assertEquals(1, policies.size(), 'Should return policies for the selected billing company');
+        System.assertEquals(
+            carrierAcct.Id,
+            policies[0].VRNA__Billing_Company__c,
+            'Policy should match the selected billing company'
+        );
+    }
+
+    @isTest
+    static void testQueryRenewalsWithHouseFilter() {
+        // Setup
+        RI_RenewalPipelineExtractorDto params = new ParamsBuilder().withHouseFilter(true).build();
+
+        // Execute
+        Test.startTest();
+        List<VRNA__Policy__c> policies = RI_RenewalPipelineQueryService.queryRenewals(params);
+        Test.stopTest();
+
+        // Verify
+        System.assertEquals(1, policies.size(), 'Should return only house policies');
+        System.assertEquals(true, policies[0].VRNA__House__c, 'Policy should be a house policy');
+    }
+
+    @isTest
+    static void testQueryRenewalsWithExpirationDateFilter() {
+        // Setup
+        Date fromDate = Date.today().addDays(5);
+        Date toDate = Date.today().addDays(15);
+
+        RI_RenewalPipelineExtractorDto params = new ParamsBuilder().withExpirationDateFilter(fromDate, toDate).build();
+
+        // Execute
+        Test.startTest();
+        List<VRNA__Policy__c> policies = RI_RenewalPipelineQueryService.queryRenewals(params);
+        Test.stopTest();
+
+        // Verify
+        System.assertEquals(1, policies.size(), 'Should return policies within the expiration date range');
+    }
+
+    @isTest
+    static void testQueryRenewalsWithLobFilter() {
+        // Setup
+        RI_RenewalPipelineExtractorDto params = new ParamsBuilder()
+            .withLobFilter(new List<String>{ 'Personal' })
+            .build();
+
+        // Execute
+        Test.startTest();
+        List<VRNA__Policy__c> policies = RI_RenewalPipelineQueryService.queryRenewals(params);
+        Test.stopTest();
+
+        // Verify
+        System.assertEquals(1, policies.size(), 'Should return policies for the selected line of business');
+        System.assertEquals(
+            'Personal',
+            policies[0].VRNA__Department__c,
+            'Policy should match the selected line of business'
+        );
+    }
+
+    @isTest
+    static void testQueryRenewalsWithPremiumRangeFilter() {
+        // Setup
+        RI_RenewalPipelineExtractorDto params = new ParamsBuilder().withPremiumRangeFilter('500', '1500').build();
+
+        // Execute
+        Test.startTest();
+        List<VRNA__Policy__c> policies = RI_RenewalPipelineQueryService.queryRenewals(params);
+        Test.stopTest();
+
+        // Verify
+        System.assertEquals(1, policies.size(), 'Should return policies within the premium range');
+        System.assertEquals(
+            1000,
+            policies[0].VRNA__Initial_Premium_Amount__c,
+            'Policy premium should be within the range'
+        );
+    }
+
+    @isTest
+    static void testQueryRenewalsWithMultipleFilters() {
+        // Setup
+        Account carrierAcct = [SELECT Id, Name FROM Account WHERE Name = 'Carrier Account' LIMIT 1];
+        RI_RenewalPipelineExtractorDto.BillingCompanyFilter companyFilter = new RI_RenewalPipelineExtractorDto.BillingCompanyFilter();
+        companyFilter.id = carrierAcct.Id;
+        companyFilter.name = carrierAcct.Name;
+
+        Date fromDate = Date.today().addDays(5);
+        Date toDate = Date.today().addDays(15);
+
+        RI_RenewalPipelineExtractorDto params = new ParamsBuilder()
+            .withBillingCompanyFilter(new List<RI_RenewalPipelineExtractorDto.BillingCompanyFilter>{ companyFilter })
+            .withHouseFilter(true)
+            .withExpirationDateFilter(fromDate, toDate)
+            .withLobFilter(new List<String>{ 'Personal' })
+            .withPremiumRangeFilter('500', '1500')
+            .build();
+
+        // Execute
+        Test.startTest();
+        List<VRNA__Policy__c> policies = RI_RenewalPipelineQueryService.queryRenewals(params);
+        Test.stopTest();
+
+        // Verify
+        System.assertEquals(1, policies.size(), 'Should return policies matching all filter criteria');
     }
 
     @isTest

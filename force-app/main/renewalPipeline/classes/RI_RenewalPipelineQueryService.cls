@@ -2,7 +2,7 @@
  * @description       : Service class for renewal pipeline query operations
  * @author            : Kishan
  * @group             :
- * @last modified on  : 06-11-2025
+ * @last modified on  : 06-17-2025
  * @last modified by  : Kishan
  **/
 public with sharing class RI_RenewalPipelineQueryService {
@@ -30,12 +30,20 @@ public with sharing class RI_RenewalPipelineQueryService {
             queryBuilder.addQuickFilters(params.quickFilters);
         }
 
+        // Add new filters
+        queryBuilder.addBillingCompanyFilter(params.billingCompanyFilter)
+            .addHouseFilter(params.houseFilter)
+            .addExpirationDateFilter(params.expirationDateFromFilter, params.expirationDateToFilter)
+            .addLobFilter(params.lobFilter)
+            .addPremiumRangeFilter(params.initialPremiumMinimumFilter, params.initialPremiumMaximumFilter);
+
         queryBuilder.addUserAccessFilter()
             .addOrderBy('VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c ASC')
             .addPagination(params.limitSize, params.offsetSize);
 
         // Execute query and return results
         String query = queryBuilder.build();
+        System.debug('Final query: ' + query);
         List<VRNA__Policy__c> rawRenewals = Database.query(query);
         return rawRenewals;
     }
@@ -55,6 +63,13 @@ public with sharing class RI_RenewalPipelineQueryService {
         if (params.quickFilters != null && !params.quickFilters.isEmpty()) {
             queryBuilder.addQuickFilters(params.quickFilters);
         }
+
+        // Add new filters
+        queryBuilder.addBillingCompanyFilter(params.billingCompanyFilter)
+            .addHouseFilter(params.houseFilter)
+            .addExpirationDateFilter(params.expirationDateFromFilter, params.expirationDateToFilter)
+            .addLobFilter(params.lobFilter)
+            .addPremiumRangeFilter(params.initialPremiumMinimumFilter, params.initialPremiumMaximumFilter);
 
         queryBuilder.addUserAccessFilter();
 
@@ -110,6 +125,84 @@ public with sharing class RI_RenewalPipelineQueryService {
         public QueryBuilder addBaseConditions() {
             conditions.add('CCV_Policy__c = false');
             conditions.add('VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c >= :ONE_HUNDRED_TWENTY_DAYS_AGO');
+            return this;
+        }
+
+        /**
+         * @description Adds billing company filter conditions to the SOQL query
+         * @param billingCompanies List of selected billing companies
+         * @return QueryBuilder for chaining
+         */
+        public QueryBuilder addBillingCompanyFilter(
+            List<RI_RenewalPipelineExtractorDto.BillingCompanyFilter> billingCompanies
+        ) {
+            if (billingCompanies != null && !billingCompanies.isEmpty()) {
+                List<String> companyIds = new List<String>();
+                for (RI_RenewalPipelineExtractorDto.BillingCompanyFilter company : billingCompanies) {
+                    companyIds.add('\'' + company.id + '\'');
+                }
+                conditions.add('VRNA__Billing_Company__c IN (' + String.join(companyIds, ',') + ')');
+            }
+            return this;
+        }
+
+        /**
+         * @description Adds house filter condition to the SOQL query
+         * @param isHouse Boolean indicating if house filter is active
+         * @return QueryBuilder for chaining
+         */
+        public QueryBuilder addHouseFilter(Boolean isHouse) {
+            if (isHouse != null && isHouse) {
+                conditions.add('VRNA__House__c = true');
+            }
+            return this;
+        }
+
+        /**
+         * @description Adds expiration date range filter conditions to the SOQL query
+         * @param fromDate Start date in YYYY-MM-DD format
+         * @param toDate End date in YYYY-MM-DD format
+         * @return QueryBuilder for chaining
+         */
+        public QueryBuilder addExpirationDateFilter(String fromDate, String toDate) {
+            if (String.isNotBlank(fromDate)) {
+                conditions.add('VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c >= ' + fromDate);
+            }
+            if (String.isNotBlank(toDate)) {
+                conditions.add('VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c <= ' + toDate);
+            }
+            return this;
+        }
+
+        /**
+         * @description Adds line of business filter conditions to the SOQL query
+         * @param lobs List of selected lines of business
+         * @return QueryBuilder for chaining
+         */
+        public QueryBuilder addLobFilter(List<String> lobs) {
+            if (lobs != null && !lobs.isEmpty()) {
+                List<String> quotedLobs = new List<String>();
+                for (String lob : lobs) {
+                    quotedLobs.add('\'' + lob + '\'');
+                }
+                conditions.add('VRNA__Department__c IN (' + String.join(quotedLobs, ',') + ')');
+            }
+            return this;
+        }
+
+        /**
+         * @description Adds premium range filter conditions to the SOQL query
+         * @param minPremium Minimum premium value
+         * @param maxPremium Maximum premium value
+         * @return QueryBuilder for chaining
+         */
+        public QueryBuilder addPremiumRangeFilter(String minPremium, String maxPremium) {
+            if (String.isNotBlank(minPremium)) {
+                conditions.add('VRNA__Initial_Premium_Amount__c >= ' + minPremium);
+            }
+            if (String.isNotBlank(maxPremium)) {
+                conditions.add('VRNA__Initial_Premium_Amount__c <= ' + maxPremium);
+            }
             return this;
         }
 

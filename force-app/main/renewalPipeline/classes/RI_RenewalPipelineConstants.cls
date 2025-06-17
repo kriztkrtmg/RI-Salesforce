@@ -50,12 +50,13 @@ public class RI_RenewalPipelineConstants {
         'Id, Name, VRNA__Status__c, VRNA__Effective_Date__c, VRNA__Expiration_Date__c, VRNA__Policy_Type__c, ' +
         'VRNA__Initial_Premium_Amount__c, VRNA__Superseded_By__r.VRNA__Initial_Premium_Amount__c, VRNA__Policy_Number__c, ' +
         'VRNA__Superseded_By__r.VRNA__Status__c, VRNA__Superseded_By__r.CCV_Policy__c, ' +
-        'VRNA__Prior_Expired_Policy__r.Risk_Category__c, ' +
+        'VRNA__Prior_Expired_Policy__r.Risk_Category__c, VRNA__Department__c, VRNA__Billing_Company__c, ' +
         'VRNA__Prior_Expired_Policy__r.Coverage_Related_Risk__c, VRNA__Prior_Expired_Policy__r.Risk_Profile_Related_Risk__c, Carrier_Related_Risk__c, ' +
         'VRNA__Prior_Expired_Policy__r.Claims_Related_Risk__c, VRNA__Prior_Expired_Policy__r.Documents_Related_Risk__c, VRNA__Prior_Expired_Policy__r.Engagement_Related_Risk__c, ' +
         'VRNA__Prior_Expired_Policy__r.Payment_Related_Risk__c, VRNA__Prior_Expired_Policy__r.People_Related_Risk__c, ' +
         'VRNA__Account__c, VRNA__Account__r.Name, VRNA__Account__r.VRNA__Email__c, VRNA__Account__r.Phone, ' +
-        'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c, VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c, Renewal_Stage__c';
+        'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c, VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c, Renewal_Stage__c, ' +
+        'VRNA__House__c';
 
     /**
      * @description Mapping from UI Stage to actual Status value(s) for SOQL
