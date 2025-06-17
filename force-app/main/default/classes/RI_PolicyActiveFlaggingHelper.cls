@@ -34,53 +34,35 @@ public with sharing class RI_PolicyActiveFlaggingHelper {
     }
 
     /**
-     * @description Validates all required permissions for the operation
-     * @throws AuraHandledException if user lacks required permissions
+     * @description Gets the describe result for VRNA__Policy__c object
+     * @return DescribeSObjectResult The describe result
+     */
+    private static DescribeSObjectResult getPolicyDescribe() {
+        return VRNA__Policy__c.SObjectType.getDescribe();
+    }
+
+    /**
+     * @description Gets the describe result for Active_Policy__c field
+     * @return DescribeFieldResult The describe result
+     */
+    private static DescribeFieldResult getActivePolicyFieldDescribe() {
+        return VRNA__Policy__c.Active_Policy__c.getDescribe();
+    }
+
+    /**
+     * @description Validates if the current user has sufficient permissions to update policies
+     * @throws AuraHandledException If the user lacks required permissions
      */
     private static void validatePermissions() {
-        // Check object-level permissions
-        Schema.DescribeSObjectResult policyDescribe = VRNA__Policy__c.SObjectType.getDescribe();
+        DescribeSObjectResult policyDescribe = getPolicyDescribe();
+        DescribeFieldResult activePolicyFieldDescribe = getActivePolicyFieldDescribe();
+
         if (!policyDescribe.isUpdateable()) {
             throw new AuraHandledException('Insufficient permissions to update policies');
         }
 
-        // Check field-level permissions
-        validatePolicyFieldPermissions(policyDescribe);
-        validateRecordTypePermissions();
-    }
-
-    /**
-     * @description Validates field-level permissions for Policy object
-     * @param policyDescribe Describe result for Policy object
-     * @throws AuraHandledException if user lacks required field permissions
-     */
-    private static void validatePolicyFieldPermissions(Schema.DescribeSObjectResult policyDescribe) {
-        Map<String, Schema.SObjectField> fieldMap = policyDescribe.fields.getMap();
-        if (
-            !fieldMap.get('Active_Policy__c').getDescribe().isUpdateable() ||
-            !fieldMap.get('VRNA__Status__c').getDescribe().isAccessible() ||
-            !fieldMap.get('VRNA__Effective_Date__c').getDescribe().isAccessible() ||
-            !fieldMap.get('VRNA__Expiration_Date__c').getDescribe().isAccessible() ||
-            !fieldMap.get('CCV_Policy__c').getDescribe().isAccessible() ||
-            !fieldMap.get('RecordTypeId').getDescribe().isAccessible()
-        ) {
+        if (!activePolicyFieldDescribe.isUpdateable()) {
             throw new AuraHandledException('Insufficient field-level permissions');
-        }
-    }
-
-    /**
-     * @description Validates permissions for RecordType object
-     * @throws AuraHandledException if user lacks required permissions
-     */
-    private static void validateRecordTypePermissions() {
-        Schema.DescribeSObjectResult recordTypeDescribe = RecordType.SObjectType.getDescribe();
-        if (!recordTypeDescribe.isAccessible()) {
-            throw new AuraHandledException('Insufficient permissions to read record types');
-        }
-
-        Map<String, Schema.SObjectField> recordTypeFieldMap = recordTypeDescribe.fields.getMap();
-        if (!recordTypeFieldMap.get('Name').getDescribe().isAccessible()) {
-            throw new AuraHandledException('Insufficient permissions to read record type names');
         }
     }
 
@@ -169,39 +151,47 @@ public with sharing class RI_PolicyActiveFlaggingHelper {
     }
 
     /**
-     * @description Checks if a policy is eligible to be marked as active
-     * @param policy The policy to check
+     * @description Determines if a policy is eligible to be marked as active
+     * @param policy The policy to evaluate
      * @param recordTypeName The record type name of the policy
      * @return Boolean True if the policy is eligible to be active
      */
     private static Boolean isPolicyEligibleForActive(VRNA__Policy__c policy, String recordTypeName) {
-        // Check if record type name starts with 'Written'
-        if (recordTypeName == null || !recordTypeName.startsWith('Written')) {
+        return isWrittenRecordType(recordTypeName) &&
+            !isCCVPolicy(policy) &&
+            isValidPolicyStatus(policy.VRNA__Status__c) &&
+            isWithinPolicyPeriod(policy);
+    }
+
+    /**
+     * @description Checks if the record type is a Written record type
+     * @param recordTypeName The record type name to check
+     * @return Boolean True if the record type starts with 'Written'
+     */
+    private static Boolean isWrittenRecordType(String recordTypeName) {
+        return recordTypeName != null && recordTypeName.startsWith('Written');
+    }
+
+    /**
+     * @description Checks if the policy is a CCV policy
+     * @param policy The policy to check
+     * @return Boolean True if the policy is a CCV policy
+     */
+    private static Boolean isCCVPolicy(VRNA__Policy__c policy) {
+        return policy.CCV_Policy__c;
+    }
+
+    /**
+     * @description Checks if the policy is within its effective period
+     * @param policy The policy to check
+     * @return Boolean True if the current date is within the policy period
+     */
+    private static Boolean isWithinPolicyPeriod(VRNA__Policy__c policy) {
+        if (policy.VRNA__Effective_Date__c == null || policy.VRNA__Expiration_Date__c == null) {
             return false;
         }
-
-        // Check if policy is a CCV policy
-        if (policy.CCV_Policy__c) {
-            return false;
-        }
-
-        // Check if policy status is valid
-        if (!isValidPolicyStatus(policy.VRNA__Status__c)) {
-            return false;
-        }
-
-        // Check if current date is within policy period
         Date currentDate = Date.today();
-        if (
-            policy.VRNA__Effective_Date__c == null ||
-            policy.VRNA__Expiration_Date__c == null ||
-            currentDate < policy.VRNA__Effective_Date__c ||
-            currentDate > policy.VRNA__Expiration_Date__c
-        ) {
-            return false;
-        }
-
-        return true;
+        return currentDate >= policy.VRNA__Effective_Date__c && currentDate <= policy.VRNA__Expiration_Date__c;
     }
 
     /**
