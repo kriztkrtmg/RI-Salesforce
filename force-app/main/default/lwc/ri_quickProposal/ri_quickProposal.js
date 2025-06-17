@@ -49,7 +49,7 @@ import PROPOSED_COVERAGE_OBJECT from "@salesforce/schema/Proposed_Coverage__c";
 import PROPOSAL_OBJECT from "@salesforce/schema/Proposed_Carrier__c";
 
 // Custom Permissions
-import hasPermission from "@salesforce/customPermission/RNG_Beta_User_Visibility";
+//import hasPermission from "@salesforce/customPermission/RNG_Beta_User_Visibility";
 
 export default class QuickProposal extends NavigationMixin(LightningElement) {
 	@api recordId;
@@ -161,9 +161,9 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	wiredDocumentsResult;
 	@api isNewBusinessFlow = false;
 
-	get hasPermission() {
+	/*get hasPermission() {
 		return true;
-	}
+	}*/
 
 	quoteColumns = [
 		{ label: "Issuing Carrier", fieldName: "carrierName" },
@@ -513,6 +513,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 							record.Carrier_Name__r && record.Carrier_Name__r.Carrier_Short_Name__c
 								? record.Carrier_Name__r.Carrier_Short_Name__c
 								: record.Carrier_Name__r.Name,
+						Carrier_Name__c: record.Carrier_Name__c,
 						selected: false
 					};
 				});
@@ -1444,14 +1445,14 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 			if (this.validateQuote()) {
 				this.isLoading = true;
 				// Create the new quote detail object
-				const displayQuoteDetail = {
-					carrierName: this.carrierName,
-					premiumAmount: "$" + this.quotePremiumAmount,
-					policyTerm: this.policyTerm,
-					recommendedQuote: this.recommendedQuote,
-					fileName: this.fileName,
-					proposalStatus: this.proposalStatus
-				};
+				// const displayQuoteDetail = {
+				// 	carrierName: this.carrierName,
+				// 	premiumAmount: "$" + this.quotePremiumAmount,
+				// 	policyTerm: this.policyTerm,
+				// 	recommendedQuote: this.recommendedQuote,
+				// 	fileName: this.fileName,
+				// 	proposalStatus: this.proposalStatus
+				// };
 				const createQuoteData = {
 					Carrier_Name__c: this.selectedCarrierAccountId,
 					Premium__c: this.quotePremiumAmount,

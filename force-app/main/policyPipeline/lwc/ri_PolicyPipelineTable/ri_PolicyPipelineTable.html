@@ -2,7 +2,7 @@
   @description       : 
   @author            : Sankalpa KC
   @group             : 
-  @last modified on  : 06-04-2025
+  @last modified on  : 06-11-2025
   @last modified by  : Sankalpa KC
 -->
 <template>
@@ -12,13 +12,27 @@
                 <lightning-spinner alternative-text="Loading Table" size="small"></lightning-spinner>
             </div>
         </template>
-
+        <!-- The calculated height is subtracted with the total height of viewport - the height of the header (LWC and salesforce header) -->
+        <!-- This is to ensure that the table header is always visible when the table is scrolled -->
+        <div style="height: calc(100vh - 485px);">
         <c-ri-_-policy-pipeline-datatable
             key-field="Id"
             data={policies}
             columns={columns}
             show-row-number-column
             onrowselection={handleRowSelection}
+            onactionevent={handleActionEvent}
         ></c-ri-_-policy-pipeline-datatable>
+        </div>
+        <!-- Document Request Modal -->
+        <c-sliding-modal is-open={modals.documentRequest} onclosemodal={handleCloseDocumentRequestModal} size="large">
+            <c-ri-_-policy-pipeline-document-request 
+                row-id={rowId}
+                policy-type={policyType}
+                department={department}
+                onsavedocumentrequest={handleDocumentRequest}
+                >
+            </c-ri-_-policy-pipeline-document-request>
+        </c-sliding-modal>
     </div>
 </template>

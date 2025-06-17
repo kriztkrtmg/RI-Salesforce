@@ -61,6 +61,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Divorced</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Failed Inspection</fullName>
             <default>false</default>
         </values>
