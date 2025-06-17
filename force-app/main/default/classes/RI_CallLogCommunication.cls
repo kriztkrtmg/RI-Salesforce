@@ -214,7 +214,7 @@ public with sharing class RI_CallLogCommunication {
         List<TwilioSF.TwilioSendSMS.SmsDetail> smsMessagesToSend
     ) {
         if (!emailsToSend.isEmpty()) {
-            Messaging.sendEmail(emailsToSend);
+            Messaging.sendEmail(emailsToSend, false);
         }
         if (!smsMessagesToSend.isEmpty()) {
             TwilioSF.TwilioSendSMS.sendSMSToNumber(smsMessagesToSend);
