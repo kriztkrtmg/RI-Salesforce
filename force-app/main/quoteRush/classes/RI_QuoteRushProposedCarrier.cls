@@ -80,6 +80,7 @@ public with sharing class RI_QuoteRushProposedCarrier {
      * corresponding to the provided carrier names.
      *
      * @param carrierNames Set of carrier names to lookup
+     * @param state State code to filter carrier mappings
      * @return Map<String, String> Map of carrier names to their corresponding Account IDs
      */
     private static Map<String, String> getCarrierAccounts(Set<String> carrierNames, String state) {
@@ -109,6 +110,9 @@ public with sharing class RI_QuoteRushProposedCarrier {
      */
     private static Map<String, String> getMockCarrierAccounts(Set<String> carrierNames) {
         Map<String, String> mockCarrierAccounts = new Map<String, String>();
+        if (!Schema.sObjectType.Account.isAccessible()) {
+            throw new SecurityException('Insufficient permissions to access Account records');
+        }
         List<Account> testAccounts = [SELECT Id, Name FROM Account WHERE Name IN :carrierNames];
         for (Account account : testAccounts) {
             mockCarrierAccounts.put(account.Name, account.Id);
