@@ -8,7 +8,8 @@ const TYPE_ICONS = {
     Email: 'standard:email_chatter',
     Document: 'standard:drafts',
     Message: 'standard:sms',
-    Call: 'standard:call'
+    Call: 'standard:call',
+    Note: 'standard:note'
 };
 const PAGE_SIZE = 5;
 
@@ -37,6 +38,7 @@ export default class ActivityTimeline extends LightningElement {
                 const prior = await getPriorPolicyActivities({ policyId: this.recordId });
                 activities = activities.concat(prior);
             }
+            console.log('activities', activities);
             this.allActivities = activities;
             this.groupActivities();
         } catch (e) {
@@ -105,7 +107,7 @@ export default class ActivityTimeline extends LightningElement {
                         case 'Emails':
                             return activity.activityType === 'Email';
                         case 'Notes':
-                            return activity.type === 'E&O Notes';
+                            return activity.type === 'E&O Notes' || activity.activityType === 'Note';
                         default:
                             return false;
                     }
@@ -170,10 +172,13 @@ export default class ActivityTimeline extends LightningElement {
         } else if (activity.activityType === 'Email') {
             contextText = 'You had a ' + activity.status + ' email';
             displayDateTime = activity.createdDate ? new Date(activity.createdDate).toLocaleString() : '';
+        } else if (activity.activityType === 'Note') {
+            contextText = 'You had an ' + activity.type + ' Note';
+            displayDateTime = activity.createdDate ? new Date(activity.createdDate).toLocaleString() : '';
         }
         return {
             ...activity,
-            iconName: activity.type == 'E&O Notes' 
+            iconName: activity.type == 'E&O Notes' || activity.activityType == 'Note'
                 ? TYPE_ICONS['Document'] 
                 : activity.type == 'SMS' 
                     ? TYPE_ICONS['Message'] 
@@ -191,14 +196,23 @@ export default class ActivityTimeline extends LightningElement {
             isTask: activity.activityType === 'Task',
             isEvent: activity.activityType === 'Event',
             isEmail: activity.activityType === 'Email',
+            isNote: activity.activityType === 'Note',
             open: false,
             chevronIcon: 'utility:chevronright',
             policyName: activity.relatedToName || '',
             assignedToLink : activity.assignedToId ? `/${activity.assignedToId}` : '',
-            assignedToName: activity.assignedTo || ''
+            assignedToName: activity.assignedTo || '',
+            sanitizedDescription: this.sanitizeHtmlContent(activity.description)
         };
     }
 
+    sanitizeHtmlContent(html) {
+        if (!html) return '';
+        let result = html.replace(/<\/p>/gi, '.');
+        result = result.replace(/<[^>]*>/g, '');
+        return result.trim();
+    }
+    
     getActivityDate(activity) {
         if (activity.activityType === 'Task') {
             return new Date(activity.dueDate);
