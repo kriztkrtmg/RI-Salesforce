@@ -21,7 +21,8 @@
     background-color: rgba(255, 255, 255, 0.9);
     display: flex;
     justify-content: center;
-    align-items: center;
+    align-items: flex-start;
+    padding-top: 15%;
 }
 
 .ai-loader-card {
@@ -29,6 +30,8 @@
     text-align: center;
     border-radius: 12px;
     padding: 2rem;
+    max-width: 400px;
+    width: 90%;
 }
 
 .lottie-wrapper {

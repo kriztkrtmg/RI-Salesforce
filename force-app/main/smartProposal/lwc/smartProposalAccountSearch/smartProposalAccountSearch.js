@@ -101,13 +101,9 @@ export default class SmartProposalAccountSearch extends LightningElement {
         this.showError = false;
     }
     get hasSearchResultsOrSelection() {
-        if (this.selectedAccountId === null) {
-            return true;
-        } else if (this.selectedAccountId !== null) {
-            return false;
-        }
-        return false; // fallback return to silence linter
+        return this.selectedAccountId === null;
     }
+    
     
     
 
