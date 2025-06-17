@@ -37,88 +37,88 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
             // No initialization needed as all fields are set through the builder
             return;
         }
+    }
+
+    /**
+     * @description Builder class for PolicyCreationParams
+     */
+    private class PolicyCreationParamsBuilder {
+        /** @description The parameters being built */
+        private PolicyCreationParams params;
 
         /**
-         * @description Builder class for PolicyCreationParams
+         * @description Constructor for the Builder
          */
-        public class Builder {
-            /** @description The parameters being built */
-            private PolicyCreationParams params;
+        public PolicyCreationParamsBuilder() {
+            params = new PolicyCreationParams();
+        }
 
-            /**
-             * @description Constructor for the Builder
-             */
-            public Builder() {
-                params = new PolicyCreationParams();
-            }
+        /**
+         * @description Sets the name of the policy
+         * @param name The name to set
+         * @return PolicyCreationParamsBuilder The builder instance for method chaining
+         */
+        public PolicyCreationParamsBuilder withName(String name) {
+            params.name = name;
+            return this;
+        }
 
-            /**
-             * @description Sets the name of the policy
-             * @param name The name to set
-             * @return Builder The builder instance for method chaining
-             */
-            public Builder withName(String name) {
-                params.name = name;
-                return this;
-            }
+        /**
+         * @description Sets the record type name of the policy
+         * @param recordTypeName The record type name to set
+         * @return PolicyCreationParamsBuilder The builder instance for method chaining
+         */
+        public PolicyCreationParamsBuilder withRecordTypeName(String recordTypeName) {
+            params.recordTypeName = recordTypeName;
+            return this;
+        }
 
-            /**
-             * @description Sets the record type name of the policy
-             * @param recordTypeName The record type name to set
-             * @return Builder The builder instance for method chaining
-             */
-            public Builder withRecordTypeName(String recordTypeName) {
-                params.recordTypeName = recordTypeName;
-                return this;
-            }
+        /**
+         * @description Sets the status of the policy
+         * @param status The status to set
+         * @return PolicyCreationParamsBuilder The builder instance for method chaining
+         */
+        public PolicyCreationParamsBuilder withStatus(String status) {
+            params.status = status;
+            return this;
+        }
 
-            /**
-             * @description Sets the status of the policy
-             * @param status The status to set
-             * @return Builder The builder instance for method chaining
-             */
-            public Builder withStatus(String status) {
-                params.status = status;
-                return this;
-            }
+        /**
+         * @description Sets the effective date offset
+         * @param offset The number of days from today
+         * @return PolicyCreationParamsBuilder The builder instance for method chaining
+         */
+        public PolicyCreationParamsBuilder withEffectiveDateOffset(Integer offset) {
+            params.effectiveDateOffset = offset;
+            return this;
+        }
 
-            /**
-             * @description Sets the effective date offset
-             * @param offset The number of days from today
-             * @return Builder The builder instance for method chaining
-             */
-            public Builder withEffectiveDateOffset(Integer offset) {
-                params.effectiveDateOffset = offset;
-                return this;
-            }
+        /**
+         * @description Sets the expiration date offset
+         * @param offset The number of days from today
+         * @return PolicyCreationParamsBuilder The builder instance for method chaining
+         */
+        public PolicyCreationParamsBuilder withExpirationDateOffset(Integer offset) {
+            params.expirationDateOffset = offset;
+            return this;
+        }
 
-            /**
-             * @description Sets the expiration date offset
-             * @param offset The number of days from today
-             * @return Builder The builder instance for method chaining
-             */
-            public Builder withExpirationDateOffset(Integer offset) {
-                params.expirationDateOffset = offset;
-                return this;
-            }
+        /**
+         * @description Sets whether the policy is a CCV policy
+         * @param isCCV The CCV flag to set
+         * @return PolicyCreationParamsBuilder The builder instance for method chaining
+         */
+        public PolicyCreationParamsBuilder withIsCCV(Boolean isCCV) {
+            params.isCCV = isCCV;
+            return this;
+        }
 
-            /**
-             * @description Sets whether the policy is a CCV policy
-             * @param isCCV The CCV flag to set
-             * @return Builder The builder instance for method chaining
-             */
-            public Builder withIsCCV(Boolean isCCV) {
-                params.isCCV = isCCV;
-                return this;
-            }
-
-            /**
-             * @description Builds the PolicyCreationParams instance
-             * @return PolicyCreationParams The built parameters
-             */
-            public PolicyCreationParams build() {
-                return params;
-            }
+        /**
+         * @description Builds the PolicyCreationParams instance
+         * @return PolicyCreationParams The built parameters
+         */
+        public PolicyCreationParams build() {
+            return params;
         }
     }
 
@@ -181,7 +181,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
             createPolicy(
                 accountId,
                 recordTypes,
-                new PolicyCreationParams.Builder()
+                new PolicyCreationParamsBuilder()
                     .withName('Test Policy 1')
                     .withRecordTypeName('Written PL')
                     .withStatus('New')
@@ -196,7 +196,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
             createPolicy(
                 accountId,
                 recordTypes,
-                new PolicyCreationParams.Builder()
+                new PolicyCreationParamsBuilder()
                     .withName('Test Policy 2')
                     .withRecordTypeName('Written PL')
                     .withStatus('Renewal')
@@ -212,7 +212,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
             createPolicy(
                 accountId,
                 recordTypes,
-                new PolicyCreationParams.Builder()
+                new PolicyCreationParamsBuilder()
                     .withName('Test Policy 3')
                     .withRecordTypeName('Quote')
                     .withStatus('New')
@@ -227,7 +227,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
             createPolicy(
                 accountId,
                 recordTypes,
-                new PolicyCreationParams.Builder()
+                new PolicyCreationParamsBuilder()
                     .withName('Test Policy 4')
                     .withRecordTypeName('Written PL')
                     .withStatus('New')
@@ -242,7 +242,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
             createPolicy(
                 accountId,
                 recordTypes,
-                new PolicyCreationParams.Builder()
+                new PolicyCreationParamsBuilder()
                     .withName('Test Policy 5')
                     .withRecordTypeName('Written PL')
                     .withStatus('New')
@@ -257,7 +257,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
             createPolicy(
                 accountId,
                 recordTypes,
-                new PolicyCreationParams.Builder()
+                new PolicyCreationParamsBuilder()
                     .withName('Test Policy 6')
                     .withRecordTypeName('Written PL')
                     .withStatus('New')
@@ -272,7 +272,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
             createPolicy(
                 accountId,
                 recordTypes,
-                new PolicyCreationParams.Builder()
+                new PolicyCreationParamsBuilder()
                     .withName('Test Policy 7')
                     .withRecordTypeName('Written PL')
                     .withStatus('Cancelled')
