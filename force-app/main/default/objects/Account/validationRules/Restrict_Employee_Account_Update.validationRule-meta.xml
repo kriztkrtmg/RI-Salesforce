@@ -8,8 +8,7 @@
     RecordType.DeveloperName = &quot;Employee&quot;,
     NOT(
         OR(
-            $Permission.Bypass_Object_Validation_Rules,
-            $Permission.RNG_Carrier_Info_Management
+            $Permission.Bypass_Object_Validation_Rules
         )
     )
 )</errorConditionFormula>
