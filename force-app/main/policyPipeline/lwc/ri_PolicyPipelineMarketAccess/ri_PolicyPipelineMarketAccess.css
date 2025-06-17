@@ -1,0 +1,34 @@
+.market-access-container {
+    max-width: 95%;
+    padding: 2rem;
+    overflow-y: auto;
+}
+.market-access-header {
+    margin: 1rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.market-access-header h1 {
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+.market-access-header p {
+    font-size: 0.9rem;
+    font-weight: 300;
+}
+.market-access-buttons {
+    display: flex;
+    width: 100%;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-bottom: 2rem;
+}
+.warning-text{
+    text-align: center; 
+    margin-top: 20px; 
+    font-size: 1.5rem; 
+    color: #ff9e37; 
+    white-space: pre-line;
+    padding: 10px;
+}

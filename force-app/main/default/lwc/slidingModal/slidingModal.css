@@ -46,6 +46,10 @@
     width: 1000px;
 }
 
+.modal-container.xlarge {
+    width: 1400px;
+}
+
 .modal-container.open {
     display: block;
     transform: translateX(0);
