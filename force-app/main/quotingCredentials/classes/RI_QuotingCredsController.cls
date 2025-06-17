@@ -20,10 +20,6 @@ public with sharing class RI_QuotingCredsController {
             return null;
         }
 
-        if (!Schema.sObjectType.Product2.fields.ProductCode.isAccessible()) {
-            throw new AuraHandledException('You do not have permission to access the ProductCode field.');
-        }
-
         Map<String, String> credentialMappings = validateAndParseCredentials(credsRequest);
 
         String userId = UserInfo.getUserId();
