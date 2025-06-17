@@ -11,7 +11,9 @@ public class RI_QuoteRushController_TEST {
         insert settings;
 
         Account acct = RI_TestUtility.createAccount('Test Account1');
-        insert acct;
+        Account carrierAcct = RI_TestUtility.createCarrierAccount('Travelers');
+        List<Account> accountsToInsert = new List<Account>{ acct, carrierAcct };
+        insert accountsToInsert;
 
         VRNA__Policy__c policy = RI_TestUtility.createPolicy(acct.Id, 'Quoting', false);
         policy.VRNA__Expiration_Date__c = Date.today().addDays(10);
@@ -23,7 +25,7 @@ public class RI_QuoteRushController_TEST {
 
     @IsTest
     static void testCreateLeadId() {
-        Account acct = [SELECT Id FROM Account LIMIT 1];
+        Account acct = [SELECT Id FROM Account WHERE Name = 'Test Account1' LIMIT 1];
 
         Test.setMock(HttpCalloutMock.class, new RI_QuoteRushApiMock_TEST.CreateLeadHttpMock());
 
@@ -36,7 +38,7 @@ public class RI_QuoteRushController_TEST {
 
     @IsTest
     static void testCreateLeadIdInvalid() {
-        Account acct = [SELECT Id FROM Account LIMIT 1];
+        Account acct = [SELECT Id FROM Account WHERE Name = 'Test Account1' LIMIT 1];
 
         Test.setMock(HttpCalloutMock.class, new RI_QuoteRushApiMock_TEST.CreateLeadHttpMockInvalid());
 
@@ -53,7 +55,7 @@ public class RI_QuoteRushController_TEST {
 
     @IsTest
     static void testCreateLeadIdInvalidStatus() {
-        Account acct = [SELECT Id FROM Account LIMIT 1];
+        Account acct = [SELECT Id FROM Account WHERE Name = 'Test Account1' LIMIT 1];
 
         Test.setMock(HttpCalloutMock.class, new RI_QuoteRushApiMock_TEST.CreateLeadHttpMockInvalidStatus());
 
@@ -65,8 +67,8 @@ public class RI_QuoteRushController_TEST {
     }
 
     @IsTest
-    static void testSyncQuoteRushLeadInfo() {
-        Account acct = [SELECT Id FROM Account LIMIT 1];
+    static void testSyncQuoteRushLeadInfoHome() {
+        Account acct = [SELECT Id FROM Account WHERE Name = 'Test Account1' LIMIT 1];
         VRNA__Policy__c policy = [SELECT Id, VRNA__Policy_Type__c FROM VRNA__Policy__c LIMIT 1];
 
         RI_QuoteRushDTO.LeadInfoWrapper wrapper = new RI_QuoteRushDTO.LeadInfoWrapper();
@@ -91,7 +93,7 @@ public class RI_QuoteRushController_TEST {
             ORDER BY LastModifiedDate
             LIMIT 1
         ];
-        System.assertNotEquals(null, property, 'Property record should be created');
+        System.assertNotEquals(null, property, 'Property record should be created.');
         System.assertEquals(2345, property.Square_Footage__c, 'Square footage should be 2345 as set in response mock.');
         System.assertEquals(
             'IN_GROUND_WITH_SLIDE',
@@ -107,7 +109,7 @@ public class RI_QuoteRushController_TEST {
             ORDER BY LastModifiedDate
             LIMIT 1
         ];
-        System.assertNotEquals(null, plSchedule, 'Schedule for property should be created');
+        System.assertNotEquals(null, plSchedule, 'Schedule for property should be created.');
         System.assertEquals(
             policy.Id,
             plSchedule.VRNA__Policy__c,
@@ -122,7 +124,7 @@ public class RI_QuoteRushController_TEST {
             ORDER BY LastModifiedDate
             LIMIT 1
         ];
-        System.assertNotEquals(null, plCoverage, 'Coverage record should be created');
+        System.assertNotEquals(null, plCoverage, 'Coverage record should be created.');
         System.assertEquals(
             200000,
             plCoverage.VRNA__Dwelling_LimitAmount__c,
@@ -132,6 +134,21 @@ public class RI_QuoteRushController_TEST {
             2000,
             plCoverage.VRNA__Annual_Hurricane_Deductible__c,
             'Expecting 2000 as hurricane deductible based on 1% value set in response mock.'
+        );
+
+        // Confirm Proposed Carrier record
+        List<Proposed_Carrier__c> proposedCarriers = [
+            SELECT Id, Carrier_Name__c, Policy_Term__c, Premium__c, Policy__c
+            FROM Proposed_Carrier__c
+            WHERE Policy__c = :policy.Id
+        ];
+        Account carrierAcct = [SELECT Id FROM Account WHERE Name = 'Travelers' LIMIT 1];
+        System.assertEquals(1, proposedCarriers.size(), 'Exactly one Proposed Carrier record should be found');
+        System.assertEquals('12 months', proposedCarriers[0].Policy_Term__c, 'Policy Term should be 12 months');
+        System.assertEquals(
+            carrierAcct.Id,
+            proposedCarriers[0].Carrier_Name__c,
+            'Expecting Travelers carrier account for created proposed carrier.'
         );
     }
 }

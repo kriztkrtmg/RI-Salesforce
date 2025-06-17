@@ -11,6 +11,7 @@ public class RI_SFObjectDTO {
         public PolicyDTO policy;
         public PLCoverageDTO plCoverage;
         public PropertyDTO property;
+        public List<ProposedCarrierDTO> proposedCarriers;
     }
 
     /**
@@ -98,5 +99,17 @@ public class RI_SFObjectDTO {
         public Boolean withinCityLimits;
         public Boolean woodBurningStove;
         public String yearBuilt;
+    }
+
+    /**
+     * @description Proposed Carrier data transfer object containing quote-specific information
+     */
+    public class ProposedCarrierDTO {
+        public Id policyId;
+        public Id carrierAccountId;
+        public String policyTerm;
+        public Decimal premium;
+        public String source;
+        public String status;
     }
 }

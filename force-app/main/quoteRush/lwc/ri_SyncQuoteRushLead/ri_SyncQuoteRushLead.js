@@ -1,5 +1,5 @@
 import { LightningElement, api, wire, track } from 'lwc';
-import { getRecord, getRecordNotifyChange } from 'lightning/uiRecordApi';
+import { getRecord } from 'lightning/uiRecordApi';
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
 import syncQuoteRushLeadInfo from '@salesforce/apex/RI_QuoteRushController.syncQuoteRushLeadInfo';
 
@@ -67,11 +67,15 @@ export default class Ri_SyncQuoteRushLead extends LightningElement {
         }
         syncQuoteRushLeadInfo({params: payload}).then(result => {
             if (result === true) {
-                this.showToast('Success', 'Quote Rush lead synced successfully. Please verify the data.', 'success');
+                // Show success toast message
+                this.showToast('Success', 'Synced successfully. Reloading page...', 'success');
+                // Reload the entire page after a short delay
+                setTimeout(() => {
+                    window.location.reload();
+                }, 3000);
             } else {
                 this.showToast('Error', 'Failed to sync Quote Rush lead. Please contact support.', 'error');
             }
-            getRecordNotifyChange([{recordId: this.recordId}]);
         }).catch(error => {
             console.error('Error syncing Quote Rush lead.', error);
             this.showToast('Error', 'An unexpected error occurred while syncing Quote Rush lead.', 'error');

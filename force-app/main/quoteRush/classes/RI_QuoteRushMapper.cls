@@ -18,6 +18,7 @@ public class RI_QuoteRushMapper {
         switch on params.policyType {
             when 'Homeowners' {
                 processHOInfo(container, leadInfo);
+                RI_QuoteRushProposedCarrier.mapHOToProposedCarriers(container, leadInfo, params);
             }
             when 'Personal Auto' {
                 processAutoPolicyInfo(container, leadInfo);

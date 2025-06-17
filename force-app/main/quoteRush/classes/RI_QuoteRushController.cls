@@ -45,6 +45,7 @@ public with sharing class RI_QuoteRushController {
             Property__c propertyRecord = null;
             Account accountRecord = null;
             VRNA__PL_Coverage_Options__c plCoverageRecord = null;
+            List<Proposed_Carrier__c> proposedCarrierRecords = null;
 
             // Optimized loop with switch statement for better performance
             for (String objectType : salesforceRecords.keySet()) {
@@ -72,11 +73,15 @@ public with sharing class RI_QuoteRushController {
                         propertyRecord = (Property__c) recordData;
                         propertyRecord.Account__c = params.accountId;
                     }
+                    when 'Proposed_Carrier__c' {
+                        proposedCarrierRecords = (List<Proposed_Carrier__c>) recordData;
+                    }
                 }
             }
 
             updatePolicyRecord(policyRecord);
             updateAccountRecord(accountRecord);
+            RI_QuoteRushProposedCarrier.deleteAndCreateProposedCarriers(proposedCarrierRecords, params);
             RI_QuoteRushPLCoverage.createOrUpdate(plCoverageRecord, params.policyId);
             RI_QuoteRushPropertyAsset.createOrUpdate(propertyRecord, params);
             Logger.saveLog();
@@ -100,6 +105,7 @@ public with sharing class RI_QuoteRushController {
                 throw new SecurityException('Insufficient permissions to access Policy records');
             }
             policyRecord.QuoteRush_Synced__c = true;
+            policyRecord.VRNA__Status__c = 'Quoting';
             update policyRecord;
         }
     }

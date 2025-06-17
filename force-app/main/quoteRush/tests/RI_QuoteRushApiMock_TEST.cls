@@ -120,7 +120,21 @@ public class RI_QuoteRushApiMock_TEST {
         '"FireExtinguisher": true,' +
         '"Trampoline": false' +
         '}' +
+        '},' +
+        '"PropertyQuotes": [' +
+        '{' +
+        '"Premium": 2022.44,' +
+        '"SiteName": "Travelers"' +
+        '},' +
+        '{' +
+        '"Premium": 0,' +
+        '"SiteName": "Encompass"' +
+        '},' +
+        '{' +
+        '"Premium": 1500,' +
+        '"SiteName": "Safeco"' +
         '}' +
+        ']' +
         '}';
 
     /**

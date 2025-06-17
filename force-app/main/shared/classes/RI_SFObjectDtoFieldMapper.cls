@@ -33,6 +33,17 @@ public class RI_SFObjectDtoFieldMapper {
             salesforceRecords.put('Property__c', propertyRecord);
         }
 
+        if (data.proposedCarriers != null) {
+            List<Proposed_Carrier__c> proposedCarrierRecords = new List<Proposed_Carrier__c>();
+            for (RI_SFObjectDTO.ProposedCarrierDTO proposedCarrier : data.proposedCarriers) {
+                Proposed_Carrier__c proposedCarrierRecord = RI_SFObjectDtoProposedCarrierFieldMapper.doMap(
+                    proposedCarrier
+                );
+                proposedCarrierRecords.add(proposedCarrierRecord);
+            }
+            salesforceRecords.put('Proposed_Carrier__c', proposedCarrierRecords);
+        }
+
         return salesforceRecords;
     }
 }

@@ -35,6 +35,7 @@ public class RI_QuoteRushDTO {
         public AutoPolicyDTO AutoPolicy;
         public HomeownersDTO HO;
         public ClientDTO Client;
+        public List<PropertyQuoteDTO> PropertyQuotes;
     }
 
     /**
@@ -377,6 +378,15 @@ public class RI_QuoteRushDTO {
         public String Province;
         public String State;
         public String Zip;
+    }
+
+    /**
+     * @description Data Transfer Object for property quote information.
+     * Contains quote details for a specific property.
+     */
+    public class PropertyQuoteDTO {
+        public Decimal Premium;
+        public String SiteName;
     }
 
     /**
