@@ -2,7 +2,7 @@
  * @description Helper class for policy short link update
  */
 public with sharing class RI_PolicyShortLinkUpdateHelper {
-    private static final String BASE_URL = 'https://customer.renegadeinsurance.com/app/renewal-summary/';
+    private static final String BASE_URL = Label.Insured_App_Base_URL;
     private static final String DOMAIN = 'rngds.info';
     private static final String TAG = 'RenewalSummary';
 
@@ -34,8 +34,7 @@ public with sharing class RI_PolicyShortLinkUpdateHelper {
         List<VRNA__Policy__c> recordsToUpdate = new List<VRNA__Policy__c>();
 
         for (Id recordId : recordIds) {
-            String longUrl = BASE_URL + recordId;
-
+            String longUrl = BASE_URL + 'login?redirect_url=/app/renewal-summary/' + recordId + '&utm_source=sms';
             try {
                 RI_TinyUrlService.TinyUrlResponse response = RI_TinyUrlService.createShortUrl(longUrl, DOMAIN, TAG);
 
