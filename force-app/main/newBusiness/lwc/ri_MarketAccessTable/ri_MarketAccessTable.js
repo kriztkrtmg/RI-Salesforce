@@ -87,10 +87,10 @@ const RATER_AVAILABLE_COLUMNS = {
 export default class Ri_MarketAccessTable extends LightningElement {
 	@api recordId;
 	@api raterAvailable; // This will be string true or false
+	@api showTableByDefault = false;
 	@track carrierData = [];
 	@track showHeaderInfo = false;
-	@track showCarriers = false;
-
+	@track showCarriers;
 	get columns() {
 		let cols = [...COLUMNS];
 		if (String(this.raterAvailable).toLowerCase() === "true") {
@@ -140,7 +140,7 @@ export default class Ri_MarketAccessTable extends LightningElement {
 						commissionPercent: carrier.commissionPercent
 					};
 				});
-
+				this.checkAndDispatchRaterAvailable();
 				if (this.carrierData.length > 0) {
 					// Simple sort by commission value
 					this.carrierData.sort((a, b) => {
@@ -156,6 +156,18 @@ export default class Ri_MarketAccessTable extends LightningElement {
 			.catch((error) => {
 				console.error("Error loading carrier attributes : ", error);
 			});
+	}
+
+	checkAndDispatchRaterAvailable() {
+		const totalCount = this.carrierData.length;
+		const yesCount = this.carrierData.filter(carrier => carrier.raterAvailable === "Yes").length;
+		if (totalCount > 0) {
+			this.dispatchEvent(new CustomEvent('ratercountfound', {
+				detail: { yesCount: yesCount, totalCount: totalCount },
+				bubbles: true,
+				composed: true
+			}));
+		}
 	}
 
 	parseCommissionValue(commissionStr) {
@@ -190,7 +202,10 @@ export default class Ri_MarketAccessTable extends LightningElement {
                 }
                 return carrier;
             });
-			this.showHeaderInfo = this.carrierData.length > 0;
+            this.showHeaderInfo = this.carrierData.length > 0;
+			if (this.showHeaderInfo) {
+				this.showCarriers = this.showTableByDefault;
+			}
         })
         .catch(error => {
             console.error('Error loading carrier requests:', error);
