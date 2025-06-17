@@ -21,16 +21,17 @@ public with sharing class RI_PolicyActiveFlaggingHelper {
      * 3. CCV_Policy__c is False
      *
      * @param newList List of new or updated policies to evaluate
+     * @param historyMap Map of old policy records (null for insert operations)
      * @throws AuraHandledException if user lacks required permissions
      */
-    public static void evaluateActivePolicy(List<VRNA__Policy__c> newList) {
+    public static void evaluateActivePolicy(List<VRNA__Policy__c> newList, Map<Id, VRNA__Policy__c> historyMap) {
         if (newList == null || newList.isEmpty()) {
             return;
         }
 
         validatePermissions();
         Map<Id, String> recordTypeNames = getRecordTypeNames(newList);
-        evaluatePolicies(newList, recordTypeNames);
+        evaluatePolicies(newList, recordTypeNames, historyMap);
     }
 
     /**
@@ -112,12 +113,15 @@ public with sharing class RI_PolicyActiveFlaggingHelper {
      * @description Evaluates and updates the active status for each policy
      * @param policies List of policies to evaluate
      * @param recordTypeNames Map of record type IDs to names
+     * @param historyMap Map of old policy records
      */
-    private static void evaluatePolicies(List<VRNA__Policy__c> policies, Map<Id, String> recordTypeNames) {
-        Map<Id, VRNA__Policy__c> oldMap = getOldPolicyMap();
-
+    private static void evaluatePolicies(
+        List<VRNA__Policy__c> policies,
+        Map<Id, String> recordTypeNames,
+        Map<Id, VRNA__Policy__c> historyMap
+    ) {
         for (VRNA__Policy__c policy : policies) {
-            if (shouldSkipEvaluation(policy, oldMap)) {
+            if (shouldSkipEvaluation(policy, historyMap)) {
                 continue;
             }
 
@@ -127,25 +131,17 @@ public with sharing class RI_PolicyActiveFlaggingHelper {
     }
 
     /**
-     * @description Gets the map of old policies based on trigger context
-     * @return Map<Id, VRNA__Policy__c> Map of old policies
-     */
-    private static Map<Id, VRNA__Policy__c> getOldPolicyMap() {
-        return Trigger.isInsert ? new Map<Id, VRNA__Policy__c>() : (Map<Id, VRNA__Policy__c>) Trigger.oldMap;
-    }
-
-    /**
      * @description Determines if the policy evaluation should be skipped
      * @param policy Current policy record
-     * @param oldMap Map of old policy records
+     * @param historyMap Map of old policy records
      * @return Boolean True if evaluation should be skipped
      */
-    private static Boolean shouldSkipEvaluation(VRNA__Policy__c policy, Map<Id, VRNA__Policy__c> oldMap) {
-        if (Trigger.isInsert) {
+    private static Boolean shouldSkipEvaluation(VRNA__Policy__c policy, Map<Id, VRNA__Policy__c> historyMap) {
+        if (historyMap == null) {
             return false;
         }
 
-        VRNA__Policy__c oldPolicy = oldMap.get(policy.Id);
+        VRNA__Policy__c oldPolicy = historyMap.get(policy.Id);
         if (oldPolicy == null) {
             return false;
         }
