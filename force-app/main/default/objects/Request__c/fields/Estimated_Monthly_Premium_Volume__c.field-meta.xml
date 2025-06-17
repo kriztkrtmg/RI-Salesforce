@@ -3,6 +3,7 @@
     <fullName>Estimated_Monthly_Premium_Volume__c</fullName>
     <description>Captures the estimated monthly premium (in USD) expected if this carrier were added to our platform.</description>
     <externalId>false</externalId>
+    <inlineHelpText>How much premium do you expect to write each month with this carrier?</inlineHelpText>
     <label>Estimated Monthly Premium Volume ($)</label>
     <precision>18</precision>
     <required>false</required>

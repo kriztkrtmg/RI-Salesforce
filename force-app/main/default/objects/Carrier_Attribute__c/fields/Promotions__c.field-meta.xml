@@ -3,6 +3,7 @@
     <fullName>Promotions__c</fullName>
     <description>Captures promotional commission information or special incentives offered by the carrier to encourage business growth.</description>
     <externalId>false</externalId>
+    <inlineHelpText>Shows any special commissions, bonuses, or incentive programs offered by this carrier</inlineHelpText>
     <label>Promotions</label>
     <length>5000</length>
     <trackHistory>false</trackHistory>
