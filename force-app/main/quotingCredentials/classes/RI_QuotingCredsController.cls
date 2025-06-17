@@ -1,7 +1,7 @@
 /**
  * @description       : Controller for managing quoting credentials, including creation, editing,
  *                      deletion, and retrieval of carrier credentials for quoting.
- * @author            : Tridev
+ * @author            : Tridev R
  * @group             :
  * @last modified on  : 06-03-2025
  **/
