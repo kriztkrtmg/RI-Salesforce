@@ -14,14 +14,14 @@
         <valueSetDefinition>
             <sorted>false</sorted>
             <value>
-                <fullName>Engaging</fullName>
+                <fullName>Nurturing</fullName>
                 <default>true</default>
-                <label>Engaging</label>
+                <label>Nurturing</label>
             </value>
             <value>
-                <fullName>In-play</fullName>
+                <fullName>Dropped</fullName>
                 <default>false</default>
-                <label>In-play</label>
+                <label>Dropped</label>
             </value>
             <value>
                 <fullName>Active</fullName>
