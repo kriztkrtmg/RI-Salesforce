@@ -43,7 +43,6 @@ public with sharing class RI_RenewalPipelineQueryService {
 
         // Execute query and return results
         String query = queryBuilder.build();
-        System.debug('Final query: ' + query);
         List<VRNA__Policy__c> rawRenewals = Database.query(query);
         return rawRenewals;
     }
