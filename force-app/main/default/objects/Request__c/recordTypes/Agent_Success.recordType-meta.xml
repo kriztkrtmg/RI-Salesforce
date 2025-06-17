@@ -146,13 +146,36 @@
         </values>
     </picklistValues>
     <picklistValues>
-        <picklist>Code_Type__c</picklist>
+        <picklist>Carrier_Request_Status__c</picklist>
         <values>
-            <fullName>Independent Code</fullName>
+            <fullName>Appointed</fullName>
             <default>false</default>
         </values>
         <values>
+            <fullName>In Progress</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Not Appointing</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Not Ideal To Get Appointed With</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Not Started</fullName>
+            <default>true</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Code_Type__c</picklist>
+        <values>
             <fullName>Grandparent code</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Independent Code</fullName>
             <default>false</default>
         </values>
         <values>
@@ -210,6 +233,10 @@
         </values>
         <values>
             <fullName>General Issue%2FRequest</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>New Carrier Request</fullName>
             <default>false</default>
         </values>
         <values>
