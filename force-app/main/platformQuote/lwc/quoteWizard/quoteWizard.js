@@ -508,6 +508,7 @@ export default class QuoteWizard extends LightningElement {
                         this.lobTypeToQuestionCategories["AUTO"] = [...data.autoCategories].sort((a, b) => a.priority - b.priority);
                         this.lobTypeToQuestionCategories["HOME"] = [...data.homeCategories].sort((a, b) => a.priority - b.priority);
                         this.lobTypeToQuestionCategories["FLOOD"] = [...data.floodCategories].sort((a, b) => a.priority - b.priority);
+                        this.currentQuestionCategory = this.lobTypeToQuestionCategories[this.lineOfBusiness][0];
                         getQuoteRequestData({ quoteRequestId: this._quoteRequestId })
                         .then(data => {
                             if(data && data[0] != null){
