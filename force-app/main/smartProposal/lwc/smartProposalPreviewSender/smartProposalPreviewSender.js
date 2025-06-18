@@ -1,6 +1,9 @@
 import { LightningElement, api, track } from 'lwc';
 import sendProposalEmail from '@salesforce/apex/RI_ProposalPDFController.sendProposalEmail';
 import createTemplate from '@salesforce/apex/RI_DocuSealTemplateController.createTemplate';
+import sendProposalEmailToAccount from '@salesforce/apex/RI_ProposalPDFController.sendProposalEmailToAccount';
+
+
 
 //import updateComparisonHtml from '@salesforce/apex/ProposalPDFController.sendProposalEmail';
 
@@ -117,14 +120,15 @@ export default class SmartProposalPreviewSender extends LightningElement {
         this.isSending = true;
         this.successMessage = '';
         this.errorMessage = '';
-
+    
         try {
-            await sendProposalEmail({ accountId: this.recordId });
-            this.successMessage = 'Proposal sent successfully!';
+            const result = await sendProposalEmailToAccount({
+                accountId: this.recordId,
+                policyId: this.selectedPolicyId
+            });
+            this.successMessage = result;
         } catch (error) {
-            this.errorMessage =
-                'Error sending proposal: ' +
-                (error.body?.message || error.message);
+            this.errorMessage = 'Error sending proposal: ' + (error.body?.message || error.message);
         } finally {
             this.isSending = false;
         }

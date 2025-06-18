@@ -227,4 +227,46 @@ public with sharing class RI_ProposalPDFController {
 
         //Messaging.sendEmail(new Messaging.SingleEmailMessage[] { email });
     }
+
+    @AuraEnabled
+    public static String sendProposalEmailToAccount(Id accountId, Id policyId) {
+        // Step 1: Get recipient email from account
+        Account acct = [
+            SELECT Name, VRNA__Email__c
+            FROM Account
+            WHERE Id = :accountId
+            LIMIT 1
+        ];
+
+        if (String.isBlank(acct.VRNA__Email__c)) {
+            throw new AuraHandledException('Missing VRNA__Email__c on Account.');
+        }
+
+        // Step 2: Generate the proposal PDF
+        PageReference pdfPage = Page.Smart_Proposal_Pages;
+        pdfPage.getParameters().put('id', accountId);
+        pdfPage.getParameters().put('policyId', policyId);
+
+        Blob pdfBlob = pdfPage.getContentAsPDF();
+
+        // Step 3: Build the PDF attachment
+        Messaging.EmailFileAttachment attachment = new Messaging.EmailFileAttachment();
+        attachment.setFileName('Proposal_' + policyId + '.pdf');
+        attachment.setBody(pdfBlob);
+        attachment.setContentType('application/pdf');
+
+        // Step 4: Create the email message
+        Messaging.SingleEmailMessage email = new Messaging.SingleEmailMessage();
+        email.setToAddresses(new List<String>{ acct.VRNA__Email__c });
+        email.setSubject('Your Insurance Proposal from Renegade');
+        email.setPlainTextBody(
+            'Hello ' + acct.Name + ',\n\nAttached is your proposal document.\n\nBest regards,\nRenegade Insurance'
+        );
+        email.setFileAttachments(new List<Messaging.EmailFileAttachment>{ attachment });
+
+        // Step 5: Send the email
+        Messaging.sendEmail(new List<Messaging.SingleEmailMessage>{ email });
+
+        return 'Email sent successfully to ' + acct.VRNA__Email__c;
+    }
 }
