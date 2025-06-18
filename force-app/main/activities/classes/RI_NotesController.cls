@@ -69,9 +69,9 @@ public with sharing class RI_NotesController {
      * @return List of recent RI_Notes__c records after insert
      */
     @AuraEnabled
-    public static List<RI_Notes__c> saveNoteRecord(Map<String, Object> params) {
+    public static RI_Notes__c saveNoteRecord(Map<String, Object> params) {
         if (!validateNoteData(params)) {
-            return new List<RI_Notes__c>();
+            return null;
         }
 
         Id parentId = (Id) params.get('parentId');
@@ -86,7 +86,7 @@ public with sharing class RI_NotesController {
 
         validateNoteData(note, parentId);
 
-        return getRecentNotes(parentId);
+        return note;
     }
 
     /**
