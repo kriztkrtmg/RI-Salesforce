@@ -1380,6 +1380,10 @@
         <enabled>true</enabled>
         <name>Quote_Lob_Mapper__mdt</name>
     </customMetadataTypeAccesses>
+    <customMetadataTypeAccesses>
+        <enabled>true</enabled>
+        <name>QuoteRush_Carrier_Mapper__mdt</name>
+    </customMetadataTypeAccesses>
     <customPermissions>
         <enabled>true</enabled>
         <name>RNG_Insert_Billing_Permission</name>
@@ -5470,6 +5474,21 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Partner__c.Reason__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Partner__c.Next_Followup_Date__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Partner__c.Partner_Notes__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Partner__c.Company_Website__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -6224,7 +6243,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>Proposed_Carrier__c.Source__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -8486,6 +8505,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.QuoteRush_LeadId__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.QuoteRush_Synced__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
