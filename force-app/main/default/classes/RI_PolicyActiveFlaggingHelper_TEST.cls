@@ -559,7 +559,6 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
     static void testDebugRecordTypeAndStatus() {
         User testUser = [SELECT Id FROM User WHERE Username = 'testuser@renegadeinsurance.com' LIMIT 1];
         Account testAccount = [SELECT Id FROM Account WHERE Name = 'Test Account' LIMIT 1];
-        Account billingCompany = [SELECT Id FROM Account WHERE Name = 'Test Billing Company' LIMIT 1];
 
         System.runAs(testUser) {
             // Create a Prospective PL policy using RI_TestUtility
