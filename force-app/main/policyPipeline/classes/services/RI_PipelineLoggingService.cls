@@ -5,7 +5,6 @@
  * @last modified on  : 06-18-2025
  * @last modified by  : Sankalpa KC
  **/
-@SuppressWarnings('PMD.ApexCRUDViolation')
 public with sharing class RI_PipelineLoggingService {
     /**
      * @description Creates a log entry
@@ -13,7 +12,14 @@ public with sharing class RI_PipelineLoggingService {
      */
     public static void addLog(RI_PipelineLoggerDto loggerDto) {
             RI_Log__c logEntry = buildLog(loggerDto);
-            insert logEntry;
+            if (!Schema.sObjectType.RI_Log__c.isAccessible() && !Schema.sObjectType.RI_Log__c.isCreateable()) {
+                throw new AuraHandledException('Insufficient permissions to create log');
+            }
+            try {
+                insert logEntry;
+            } catch (Exception e) {
+                throw new AuraHandledException('Error creating log: ' + e.getMessage());
+            }
     }
 
     /**

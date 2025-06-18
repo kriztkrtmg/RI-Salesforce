@@ -5,7 +5,7 @@
  * @last modified on  : 06-18-2025
  * @last modified by  : Sankalpa KC
 **/
-@SuppressWarnings('PMD.ExcessivePublicCount')
+
 public class RI_PipelineLoggerDto {
     /**
      * @description The action that was performed
