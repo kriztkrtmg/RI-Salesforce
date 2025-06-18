@@ -1,9 +1,9 @@
 /**
- * @description       : Generic Utils class for shared Utility Methods
+ * @description       :
  * @author            : Binod M
- * @last modified by  : Sandeep
- * @group             : Shared Utilities
- * @last modified on  : 2025-01-27
+ * @last modified by  : Sankalpa KC
+ * @group             :
+ * @last modified on  : 05-23-2025
  **/
 @SuppressWarnings('PMD.ExcessivePublicCount')
 // Generic Utils class for shared Utility Methods
@@ -343,52 +343,5 @@ public with sharing class RI_Utils {
      */
     public static String getUserProfileName() {
         return [SELECT Name FROM Profile WHERE Id = :UserInfo.getProfileId()].Name;
-    }
-
-    /**
-     * @description Retrieves all record type developer names for a given SObject type using schema cache
-     * @param sObjectType The API name of the sObject (e.g., 'Account', 'VRNA__Policy__c')
-     * @return Map<Id, String> Map of record type IDs to developer names for all record types
-     * @example
-     * Map<Id, String> allDevNames = RI_Utils.getAllRecordTypeDeveloperNames('VRNA__Policy__c');
-     *
-     * @note This uses schema describe calls, which are governor-limited. Cache if needed.
-     */
-    @AuraEnabled(cacheable=true)
-    public static Map<Id, String> getAllRecordTypeDeveloperNames(String sObjectType) {
-        Map<Id, String> recordTypeDeveloperNames = new Map<Id, String>();
-
-        try {
-            // Get the global map of all sObjects
-            Map<String, Schema.SObjectType> globalDescribe = Schema.getGlobalDescribe();
-
-            // Validate the provided sObjectType
-            if (!globalDescribe.containsKey(sObjectType)) {
-                Logger.error('getAllRecordTypeDeveloperNames: sObject type not found: ' + sObjectType);
-                Logger.saveLog();
-                return recordTypeDeveloperNames;
-            }
-
-            // Get all record type infos by ID using schema cache
-            Map<Id, Schema.RecordTypeInfo> recordTypeInfosById = globalDescribe.get(sObjectType)
-                .getDescribe()
-                .getRecordTypeInfosById();
-
-            // Build the result map for all record types
-            for (Id recordTypeId : recordTypeInfosById.keySet()) {
-                Schema.RecordTypeInfo recordTypeInfo = recordTypeInfosById.get(recordTypeId);
-                if (recordTypeInfo != null && recordTypeInfo.isActive()) {
-                    recordTypeDeveloperNames.put(recordTypeId, recordTypeInfo.getDeveloperName());
-                }
-            }
-        } catch (Exception e) {
-            Logger.error(
-                'getAllRecordTypeDeveloperNames: Error retrieving record type information: ' + e.getMessage(),
-                e
-            );
-            Logger.saveLog();
-        }
-
-        return recordTypeDeveloperNames;
     }
 }

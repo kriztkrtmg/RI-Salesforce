@@ -1,9 +1,9 @@
 /**
- * @description       : Test class for RI_Utils utility methods
+ * @description       :
  * @author            : Binod M
- * @last modified by  : Sandeep
- * @group             : Test Classes
- * @last modified on  : 2025-01-27
+ * @last modified by  : Sumee
+ * @group             :
+ * @last modified on  : 05-13-2025
  **/
 @SuppressWarnings('PMD.MethodNamingConventions')
 @IsTest
@@ -261,21 +261,21 @@ private class RI_Utils_TEST {
         System.assertEquals(false, isWeekendMonday, 'Monday should not be identified as a weekend.');
     }
 
-    @IsTest
+    @isTest
     static void testGetSanitizedFileName_NullInput() {
         // Test with null input
         String result = RI_Utils.getSanitizedFileName(null);
         System.assertEquals(null, result, 'Null input should return null');
     }
 
-    @IsTest
+    @isTest
     static void testGetSanitizedFileName_EmptyString() {
         // Test with empty string
         String result = RI_Utils.getSanitizedFileName('');
         System.assertEquals('', result, 'Empty string should return empty string');
     }
 
-    @IsTest
+    @isTest
     static void testGetSanitizedFileName_ValidCharacters() {
         // Test with string containing only valid characters
         String input = 'abcABC123-._~/';
@@ -283,7 +283,7 @@ private class RI_Utils_TEST {
         System.assertEquals(input, result, 'String with only valid characters should remain unchanged');
     }
 
-    @IsTest
+    @isTest
     static void testGetSanitizedFileName_InvalidCharacters() {
         // Test with string containing invalid characters
         String input = 'Hello World! @#$%^&*()';
@@ -292,7 +292,7 @@ private class RI_Utils_TEST {
         System.assertEquals(expected, result, 'Invalid characters should be removed');
     }
 
-    @IsTest
+    @isTest
     static void testGetSanitizedFileName_MultipleSpaces() {
         // Test with string containing multiple spaces
         String input = 'Hello   World   Test';
@@ -301,7 +301,7 @@ private class RI_Utils_TEST {
         System.assertEquals(expected, result, 'Multiple spaces should be condensed to single space');
     }
 
-    @IsTest
+    @isTest
     static void testGetSanitizedFileName_LeadingTrailingSpaces() {
         // Test with string containing leading and trailing spaces
         String input = '  Hello World  ';
@@ -310,7 +310,7 @@ private class RI_Utils_TEST {
         System.assertEquals(expected, result, 'Leading and trailing spaces should be removed');
     }
 
-    @IsTest
+    @isTest
     static void testGetSanitizedFileName_MixedScenario() {
         // Test with a mix of scenarios
         String input = '  Hello @#$% World!   123  ';
@@ -319,13 +319,13 @@ private class RI_Utils_TEST {
         System.assertEquals(expected, result, 'Mixed scenario should be handled correctly');
     }
 
-    @IsTest
+    @isTest
     static void testConvertStringMMYYYYToDate_Valid() {
         Date result = RI_Utils.convertStringMMYYYYToDate('04/2025');
         System.assertEquals(Date.newInstance(2025, 4, 1), result, 'Expected April 1st, 2025');
     }
 
-    @IsTest
+    @isTest
     static void testConvertStringMMYYYYToDate_Invalid() {
         Date result = RI_Utils.convertStringMMYYYYToDate('invalid');
         System.assertEquals(null, result, 'Expected null for invalid format');
@@ -334,7 +334,7 @@ private class RI_Utils_TEST {
     /*
     Retrieve the Record Type Id based on record type api name and object api name
     */
-    @IsTest
+    @isTest
     static void testgetRecordTypeIdByDevName_Valid() {
         // Arrange
         String sObjectType = 'VRNA__PL_Schedule__c';
@@ -351,7 +351,7 @@ private class RI_Utils_TEST {
         );
     }
 
-    @IsTest
+    @isTest
     static void testgetRecordTypeIdByDevName_InvalidSObject() {
         // Arrange
         String sObjectType = 'Invalid_Object';
@@ -363,7 +363,7 @@ private class RI_Utils_TEST {
         System.assertEquals(null, rtId, 'Expected null for an invalid sObject type.');
     }
 
-    @IsTest
+    @isTest
     static void testgetRecordTypeIdByDevName_InvalidRecordTypeDevName() {
         // Arrange
         String sObjectType = 'VRNA__PL_Schedule__c';
@@ -376,7 +376,7 @@ private class RI_Utils_TEST {
         System.assertEquals(null, rtId, 'Expected null for an invalid record type developer name.');
     }
 
-    @IsTest
+    @isTest
     static void testgetRecordTypeIdByDevName_BothInvalid() {
         // Arrange
         String sObjectType = 'DoesNotExist__c';
@@ -408,55 +408,5 @@ private class RI_Utils_TEST {
             System.assert(result.containsKey(fieldApi), 'Result should contain field: ' + fieldApi);
             System.assertNotEquals(null, result.get(fieldApi), 'Field map should not be null for: ' + fieldApi);
         }
-    }
-
-    @IsTest
-    static void testGetAllRecordTypeDeveloperNames_Valid() {
-        // Act
-        Test.startTest();
-        Map<Id, String> result = RI_Utils.getAllRecordTypeDeveloperNames('Account');
-        Test.stopTest();
-
-        // Assert
-        System.assertNotEquals(null, result, 'Result should not be null');
-        System.assert(result.size() > 0, 'Should return at least one record type developer name');
-
-        // Verify that we get developer names (not display names)
-        for (String developerName : result.values()) {
-            System.assertNotEquals(null, developerName, 'Developer name should not be null');
-            System.assert(developerName.length() > 0, 'Developer name should not be empty');
-        }
-    }
-
-    @IsTest
-    static void testGetAllRecordTypeDeveloperNames_InvalidSObject() {
-        // Act
-        Map<Id, String> result = RI_Utils.getAllRecordTypeDeveloperNames('Invalid_Object__c');
-
-        // Assert
-        System.assertNotEquals(null, result, 'Result should not be null');
-        System.assertEquals(0, result.size(), 'Should return empty map for invalid sObject');
-    }
-
-    @IsTest
-    static void testGetAllRecordTypeDeveloperNames_PolicyObject() {
-        // Act
-        Test.startTest();
-        Map<Id, String> result = RI_Utils.getAllRecordTypeDeveloperNames('VRNA__Policy__c');
-        Test.stopTest();
-
-        // Assert
-        System.assertNotEquals(null, result, 'Result should not be null');
-        System.assert(result.size() > 0, 'Should return at least one record type developer name for Policy object');
-
-        // Verify that we get developer names for Policy object
-        Boolean hasWrittenRecordType = false;
-        for (String developerName : result.values()) {
-            if (developerName.startsWith('Written')) {
-                hasWrittenRecordType = true;
-                break;
-            }
-        }
-        System.assert(hasWrittenRecordType, 'Should contain at least one Written record type developer name');
     }
 }
