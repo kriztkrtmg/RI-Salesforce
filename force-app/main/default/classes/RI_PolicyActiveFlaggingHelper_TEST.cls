@@ -163,7 +163,25 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
      * @return Map<String, Id> Map of record type developer names to record type IDs
      */
     private static Map<String, Id> getRecordTypes() {
-        return RI_ObjectUtils.getAllRecordTypeDeveloperNames('VRNA__Policy__c');
+        return reverseMap(RI_ObjectUtils.getAllRecordTypeDeveloperNames('VRNA__Policy__c'));
+    }
+
+    /**
+     * @description Converts a Map<Id, String> to Map<String, Id>
+     * @param inputMap The original map with keys as Id and values as String
+     * @return A new map with keys as String and values as Id
+     */
+    public static Map<String, Id> reverseMap(Map<Id, String> inputMap) {
+        Map<String, Id> reversedMap = new Map<String, Id>();
+
+        for (Id key : inputMap.keySet()) {
+            String value = inputMap.get(key);
+            if (value != null) {
+                reversedMap.put(value, key);
+            }
+        }
+
+        return reversedMap;
     }
 
     /**
