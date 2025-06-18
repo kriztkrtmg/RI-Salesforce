@@ -6,7 +6,7 @@
     <encodingKey>UTF-8</encodingKey>
     <name>Document Outreach Request</name>
     <style>none</style>
-    <subject>Submit Documents for Your {!relatedTo.Policy__r.VRNA__Policy_Type__c} Policy</subject>
+    <subject>Action Required: Documents needed for your policy</subject>
     <type>visualforce</type>
     <uiType>Aloha</uiType>
 </EmailTemplate>
