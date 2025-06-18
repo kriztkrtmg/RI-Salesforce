@@ -14,12 +14,16 @@ public with sharing class RI_AccountCustomerTierHandler {
     /**
      * @description Main method to process records and update customer tiers
      * @param newList List of new Account records
-     * @param oldMap Map of old Account records
      */
-    public static void processRecords(List<Account> newList, Map<Id, Account> oldMap) {
+    public static void processRecords(List<Account> newList) {
         if (newList == null || newList.isEmpty()) {
             return;
         }
+
+        if (!hasUpdatePermission()) {
+            return;
+        }
+
         updateCustomerTiers(newList);
     }
 
@@ -33,7 +37,7 @@ public with sharing class RI_AccountCustomerTierHandler {
             try {
                 RI_CustomerTierCalculator.TierCriteria criteria = buildCriteriaFromAccount(acc);
                 String newTier = RI_CustomerTierCalculator.calculateTier(criteria);
-                if (shouldUpdateTier(acc, newTier)) {
+                if (acc.get(TIER_FIELD) != newTier) {
                     accountsToUpdate.add(buildAccountForUpdate(acc.Id, newTier));
                 }
             } catch (Exception e) {
@@ -43,10 +47,14 @@ public with sharing class RI_AccountCustomerTierHandler {
         }
 
         if (!accountsToUpdate.isEmpty()) {
-            if (!hasUpdatePermission()) {
-                return;
-            }
             try {
+                // Validate CRUD permissions before DML
+                if (
+                    !Schema.sObjectType.Account.isUpdateable() ||
+                    !Schema.sObjectType.Account.fields.getMap().get(TIER_FIELD).getDescribe().isUpdateable()
+                ) {
+                    throw new RI_AccountCustomerTierException('Insufficient permissions to update Account records');
+                }
                 update accountsToUpdate;
             } catch (DmlException e) {
                 // If update fails, throw the exception to be handled by the caller
@@ -74,16 +82,6 @@ public with sharing class RI_AccountCustomerTierHandler {
      */
     private static String normalize(Object value) {
         return value != null ? String.valueOf(value).toLowerCase().trim() : null;
-    }
-
-    /**
-     * @description Checks if the account's tier needs to be updated
-     * @param acc The account to check
-     * @param newTier The newly calculated tier
-     * @return Boolean True if the tier needs to be updated
-     */
-    private static Boolean shouldUpdateTier(Account acc, String newTier) {
-        return acc.get(TIER_FIELD) != newTier;
     }
 
     /**
