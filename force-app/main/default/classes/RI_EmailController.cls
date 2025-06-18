@@ -3,7 +3,7 @@
  * 						template retrieval, and email sending.
  * @author            : Binod Mishra
  * @group             : Email Management
- * @last modified on  : 06-17-2025
+ * @last modified on  : 06-18-2025
  * @last modified by  : Arijeet
 **/
 @SuppressWarnings('PMD.CognitiveComplexity, PMD.ExcessiveParameterList, PMD.ExcessivePublicCount')
@@ -353,17 +353,16 @@ public with sharing class RI_EmailController {
 
 	/**
 	 * @description : Fetches recent EmailMessage records linked to the given record (e.g., Policy) via RelatedToId.
-	 *                Returns the 10 most recent emails, ordered by MessageDate descending.
+	 *                Returns the 5 most recent emails, ordered by MessageDate descending.
 	 *                Used for displaying a timeline of recent emails in the LWC.
 	 * @param recordId The Id of the record (e.g., Policy) to fetch emails for.
 	 * @return List<EmailMessage> - List of recent EmailMessage records.
 	 * @throws AuraHandledException if the user does not have access to EmailMessage records.
 	 */
-
 	@AuraEnabled(cacheable=true)
 	public static List<EmailMessage> getRecentEmailsForRecord(Id recordId) {
 		if (recordId == null) {
-			return null;
+			return new List<EmailMessage>();
 		}
 		if( !EmailMessage.SObjectType.getDescribe().isAccessible()){
 			throw new AuraHandledException('You do not have access to EmailMessage records');

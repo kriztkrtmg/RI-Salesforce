@@ -52,7 +52,9 @@ export default class DocumentRequestForm extends LightningElement {
 
 	closeModal() {
 		this.dispatchEvent(new CloseActionScreenEvent());
-		this.dispatchEvent(new CustomEvent('close'));
+        this.dispatchEvent(
+            new CustomEvent('close', { bubbles: true, composed: true })
+        );
 	}
 
 	handleDocumentTypeChange(event) {

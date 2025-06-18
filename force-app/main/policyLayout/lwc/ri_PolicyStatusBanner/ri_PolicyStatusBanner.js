@@ -104,6 +104,17 @@ export default class RiPolicyStatusBanner extends LightningElement {
             this.iconVariant = 'error';
             this.iconAssistiveText = expiryText;
             this.textColorClass = expiryColor;
+        } else {
+            this.prefixText = '';  // TODO: Add placeholder text
+            this.statusText = '';
+            this.iconName = '';
+            this.iconVariant = '';
+            this.iconAssistiveText = '';
+            this.textColorClass = '';
         }
+    }
+
+    get computedTextClasses() {
+        return `slds-text-heading_small slds-truncate ${this.textColorClass || ''}`;
     }
 } 

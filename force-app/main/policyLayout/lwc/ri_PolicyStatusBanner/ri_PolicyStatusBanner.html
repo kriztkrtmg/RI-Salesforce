@@ -2,7 +2,7 @@
   @description       : Policy Status Banner
   @author            : Arijeet
   @group             : Policy Management
-  @last modified on  : 06-13-2025
+  @last modified on  : 06-18-2025
   @last modified by  : Arijeet
 -->
 <template>
@@ -15,7 +15,7 @@
                 size="small"
                 class="slds-m-right_small">
             </lightning-icon>        
-            <span class="slds-text-heading_small slds-truncate {textColorClass}">{prefixText} {statusText}</span>
+            <span class={computedTextClasses}>{prefixText} {statusText}</span>
         </div>
     </div>
     <template if:true={accountStickyNote}>

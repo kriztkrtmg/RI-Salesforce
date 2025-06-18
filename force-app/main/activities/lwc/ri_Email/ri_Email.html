@@ -2,7 +2,7 @@
   @description       : Displays a button to compose an email. Opens a modal for email composition.
   @author            : Arijeet
   @group             : Email Management
-  @last modified on  : 06-17-2025
+  @last modified on  : 06-18-2025
   @last modified by  : Arijeet
 -->
 <template>
@@ -91,7 +91,6 @@
                                 placeholder="Select a Sender">
                             </lightning-combobox>
                         </div>
-                        <template if:false={isMortgageContactVisible}>
                         <div class="slds-col slds-size_1-of-2">
                             <lightning-combobox
                                 label="To:"
@@ -101,18 +100,6 @@
                                 placeholder="Select a Recipient">
                             </lightning-combobox>
                         </div>
-                        </template>
-                        <template if:true={isMortgageContactVisible}>
-                            <div class="slds-col slds-size_1-of-2">
-                                <lightning-combobox
-                                    label="To:"
-                                    options={contacts}
-                                    value={selectedContactId}
-                                    onchange={handleContactChange}
-                                    placeholder="Select a Recipient">
-                                </lightning-combobox>
-                            </div>
-                            </template>
                     </div>
 
                     <div class="slds-grid slds-gutters">

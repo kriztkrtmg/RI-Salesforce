@@ -185,7 +185,7 @@ export default class RI_Invoke8x8Call extends LightningElement {
 			this.isValidForCall = false;
 		}
 
-		this.callPurpose = this.taskType + " Call" || "Follow-up Call";
+		this.callPurpose = this.taskType ? `${this.taskType} Call` : "Follow-up Call";
 	}
 
 	@wire(getRecord, { recordId: "$accountId", fields: FIELD_MAPPINGS.ACCOUNT })
@@ -321,7 +321,8 @@ export default class RI_Invoke8x8Call extends LightningElement {
 
 	get formattedPhoneNumber() {
 		// Basic US phone format - adjust as needed
-		const cleaned = this.contactNumber.replace(/\D/g, "");
+		const raw = this.contactNumber || '';
+		const cleaned = raw.replace(/\D/g, '');
 		if (cleaned.length === 10) {
 			return `(${cleaned.slice(0, 3)}) ${cleaned.slice(3, 6)}-${cleaned.slice(6)}`;
 		}

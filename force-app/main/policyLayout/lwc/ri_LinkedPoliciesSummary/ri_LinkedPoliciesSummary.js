@@ -7,6 +7,7 @@ const ACCOUNT_FIELD = 'VRNA__Policy__c.VRNA__Account__c';
 
 export default class RiLinkedPoliciesSummary extends LightningElement {
     @api recordId; // Current Policy Id
+    error;
     accountId;
     @track policies = [];
     @track groupedPolicies = [];
@@ -31,10 +32,6 @@ export default class RiLinkedPoliciesSummary extends LightningElement {
             this.policies = [];
             this.groupedPolicies = [];
         }
-    }
-
-    connectedCallback() {
-        this.groupAndCategorizePolicies();
     }
 
     groupAndCategorizePolicies() {
