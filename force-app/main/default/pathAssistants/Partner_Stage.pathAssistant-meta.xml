@@ -5,20 +5,20 @@
     <fieldName>Stage__c</fieldName>
     <masterLabel>Partner Stage</masterLabel>
     <pathAssistantSteps>
-        <info>&lt;p&gt;&lt;span style=&quot;font-size: 13px;&quot;&gt;This stage indicates that your partner is referring at least 4 leads per month to you. Congratulations – keep up the good work!&lt;/span&gt;&lt;/p&gt;</info>
+        <info>&lt;p&gt;&lt;span style=&quot;font-size: 13px;&quot;&gt;This stage indicates that your partner is referring at least a lead in the last 30 days. Congratulations – keep up the good work!&lt;/span&gt;&lt;/p&gt;</info>
         <picklistValueName>Active</picklistValueName>
     </pathAssistantSteps>
     <pathAssistantSteps>
-        <info>&lt;p&gt;This stage indicates that you&amp;#39;ve started conversations with your referral partner, but no leads have been referred yet. Consider coffee meetups or office visits.&lt;/p&gt;</info>
-        <picklistValueName>Engaging</picklistValueName>
+        <info>&lt;p&gt;&lt;span style=&quot;font-size: 13px;&quot;&gt;This stage indicates that your partner is no longer associated with Renegade.&lt;/span&gt;&lt;/p&gt;</info>
+        <picklistValueName>Dropped</picklistValueName>
     </pathAssistantSteps>
     <pathAssistantSteps>
-        <info>&lt;p&gt;&lt;span style=&quot;font-size: 13px;&quot;&gt;This stage indicates that your partner has sent at least one lead in the last 90 days. Try calling or stopping by their office.&lt;/span&gt;&lt;/p&gt;</info>
-        <picklistValueName>In-play</picklistValueName>
-    </pathAssistantSteps>
-    <pathAssistantSteps>
-        <info>&lt;p&gt;This stage indicates that your partner hasn&amp;#39;t sent you any leads in the past 90 days. Act now – reconnect to revive the partnership.&lt;/p&gt;</info>
+        <info>&lt;p&gt;This stage indicates that your partner hasn&amp;#39;t sent you any leads in the past 60 days. Act now – reconnect to revive the partnership.&lt;/p&gt;</info>
         <picklistValueName>Inactive</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <info>&lt;p&gt;This stage indicates that you&amp;#39;ve started conversations with your referral partner, but no leads have been referred yet. Schedule regular check-ins and share success stories to build momentum.&lt;/p&gt;</info>
+        <picklistValueName>Nurturing</picklistValueName>
     </pathAssistantSteps>
     <recordTypeName>__MASTER__</recordTypeName>
 </PathAssistant>
