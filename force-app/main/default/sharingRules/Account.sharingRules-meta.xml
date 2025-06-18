@@ -11,7 +11,7 @@
         <description>Sharing for Accounts owned by the user (Unclaimed Account)</description>
         <label>Accounts Owned By The User Unclaimed Account</label>
         <sharedTo>
-            <allInternalUsers />
+            <allInternalUsers></allInternalUsers>
         </sharedTo>
         <criteriaItems>
             <field>OwnerId</field>
@@ -19,6 +19,25 @@
             <value>005Hn00000IFXOKIA5</value>
         </criteriaItems>
         <includeRecordsOwnedByAll>true</includeRecordsOwnedByAll>
+    </sharingCriteriaRules>
+    <sharingCriteriaRules>
+        <fullName>FL_Website_Lead_Rule</fullName>
+        <accessLevel>Edit</accessLevel>
+        <accountSettings>
+            <caseAccessLevel>Edit</caseAccessLevel>
+            <contactAccessLevel>Edit</contactAccessLevel>
+            <opportunityAccessLevel>Edit</opportunityAccessLevel>
+        </accountSettings>
+        <label>FL Website Lead Rule</label>
+        <sharedTo>
+            <group>FL_Website_Lead</group>
+        </sharedTo>
+        <criteriaItems>
+            <field>OwnerId</field>
+            <operation>equals</operation>
+            <value>005PY000002yqAfYAI</value>
+        </criteriaItems>
+        <includeRecordsOwnedByAll>false</includeRecordsOwnedByAll>
     </sharingCriteriaRules>
     <sharingCriteriaRules>
         <fullName>Share_Carrier_Records</fullName>
@@ -30,31 +49,12 @@
         </accountSettings>
         <label>Share Carrier Records</label>
         <sharedTo>
-            <allInternalUsers />
+            <allInternalUsers></allInternalUsers>
         </sharedTo>
         <criteriaItems>
             <field>RecordTypeId</field>
             <operation>equals</operation>
             <value>Carrier/Broker/Billing Company</value>
-        </criteriaItems>
-        <includeRecordsOwnedByAll>true</includeRecordsOwnedByAll>
-    </sharingCriteriaRules>
-    <sharingCriteriaRules>
-        <fullName>Share_Employee_Records</fullName>
-        <accessLevel>Read</accessLevel>
-        <accountSettings>
-            <caseAccessLevel>None</caseAccessLevel>
-            <contactAccessLevel>Read</contactAccessLevel>
-            <opportunityAccessLevel>None</opportunityAccessLevel>
-        </accountSettings>
-        <label>Share Employee Records</label>
-        <sharedTo>
-            <allInternalUsers />
-        </sharedTo>
-        <criteriaItems>
-            <field>RecordTypeId</field>
-            <operation>equals</operation>
-            <value>Employee</value>
         </criteriaItems>
         <includeRecordsOwnedByAll>true</includeRecordsOwnedByAll>
     </sharingCriteriaRules>
