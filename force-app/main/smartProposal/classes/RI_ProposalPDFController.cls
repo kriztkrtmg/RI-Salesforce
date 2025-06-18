@@ -228,45 +228,59 @@ public with sharing class RI_ProposalPDFController {
         //Messaging.sendEmail(new Messaging.SingleEmailMessage[] { email });
     }
 
-    @AuraEnabled
-    public static String sendProposalEmailToAccount(Id accountId, Id policyId) {
-        // Step 1: Get recipient email from account
-        Account acct = [
-            SELECT Name, VRNA__Email__c
-            FROM Account
-            WHERE Id = :accountId
-            LIMIT 1
-        ];
+    // /**
+    // * @description Sends an insurance proposal email with a PDF attachment to the primary email address on the specified Account.
+    // *
+    // * This method performs the following steps:
+    // * - Retrieves the Account record to obtain the email address from the VRNA__Email__c field.
+    // * - Renders a Visualforce page (Smart_Proposal_Pages) to generate the proposal as a PDF.
+    // * - Attaches the generated PDF to an email.
+    // * - Sends the email to the Account's email address.
+    // *
+    // * @param accountId The ID of the Account receiving the proposal.
+    // * @param policyId The ID of the associated policy used for the proposal PDF.
+    // * @return A confirmation message indicating successful email delivery.
+    // * @throws AuraHandledException if the Account email is missing or PDF generation fails.
+    // */
+    // @AuraEnabled
+    // public static String sendProposalEmailToAccount(Id accountId, Id policyId) {
+    //     // Step 1: Get recipient email from account
+    //     Account acct = [
+    //         SELECT Name, VRNA__Email__c
+    //         FROM Account
+    //         WHERE Id = :accountId
+    //         LIMIT 1
+    //     ];
 
-        if (String.isBlank(acct.VRNA__Email__c)) {
-            throw new AuraHandledException('Missing VRNA__Email__c on Account.');
-        }
+    //     if (String.isBlank(acct.VRNA__Email__c)) {
+    //         throw new AuraHandledException('Missing VRNA__Email__c on Account.');
+    //     }
 
-        // Step 2: Generate the proposal PDF
-        PageReference pdfPage = Page.Smart_Proposal_Pages;
-        pdfPage.getParameters().put('id', accountId);
-        pdfPage.getParameters().put('policyId', policyId);
+    //     // Step 2: Generate the proposal PDF
+    //     PageReference pdfPage = Page.Smart_Proposal_Pages;
+    //     pdfPage.getParameters().put('id', accountId);
+    //     pdfPage.getParameters().put('policyId', policyId);
 
-        Blob pdfBlob = pdfPage.getContentAsPDF();
+    //     Blob pdfBlob = pdfPage.getContentAsPDF();
 
-        // Step 3: Build the PDF attachment
-        Messaging.EmailFileAttachment attachment = new Messaging.EmailFileAttachment();
-        attachment.setFileName('Proposal_' + policyId + '.pdf');
-        attachment.setBody(pdfBlob);
-        attachment.setContentType('application/pdf');
+    //     // Step 3: Build the PDF attachment
+    //     Messaging.EmailFileAttachment attachment = new Messaging.EmailFileAttachment();
+    //     attachment.setFileName('Proposal_' + policyId + '.pdf');
+    //     attachment.setBody(pdfBlob);
+    //     attachment.setContentType('application/pdf');
 
-        // Step 4: Create the email message
-        Messaging.SingleEmailMessage email = new Messaging.SingleEmailMessage();
-        email.setToAddresses(new List<String>{ acct.VRNA__Email__c });
-        email.setSubject('Your Insurance Proposal from Renegade');
-        email.setPlainTextBody(
-            'Hello ' + acct.Name + ',\n\nAttached is your proposal document.\n\nBest regards,\nRenegade Insurance'
-        );
-        email.setFileAttachments(new List<Messaging.EmailFileAttachment>{ attachment });
+    //     // Step 4: Create the email message
+    //     Messaging.SingleEmailMessage email = new Messaging.SingleEmailMessage();
+    //     email.setToAddresses(new List<String>{ acct.VRNA__Email__c });
+    //     email.setSubject('Your Insurance Proposal from Renegade');
+    //     email.setPlainTextBody(
+    //         'Hello ' + acct.Name + ',\n\nAttached is your proposal document.\n\nBest regards,\nRenegade Insurance'
+    //     );
+    //     email.setFileAttachments(new List<Messaging.EmailFileAttachment>{ attachment });
 
-        // Step 5: Send the email
-        Messaging.sendEmail(new List<Messaging.SingleEmailMessage>{ email });
+    //     // Step 5: Send the email
+    //     Messaging.sendEmail(new List<Messaging.SingleEmailMessage>{ email });
 
-        return 'Email sent successfully to ' + acct.VRNA__Email__c;
-    }
+    //     return 'Email sent successfully to ' + acct.VRNA__Email__c;
+    // }
 }
