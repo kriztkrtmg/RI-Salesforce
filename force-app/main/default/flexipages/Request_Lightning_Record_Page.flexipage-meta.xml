@@ -468,10 +468,10 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>required</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Appoints_Independent_Agencies__c</fieldItem>
-                <identifier>RecordAppoints_Independent_Agencies_cField</identifier>
+                <fieldItem>Record.Appoint_Independent_Agencies__c</fieldItem>
+                <identifier>RecordAppoint_Independent_Agencies_cField</identifier>
                 <visibilityRule>
                     <criteria>
                         <leftValue>{!Record.Request_Type__c}</leftValue>
@@ -807,6 +807,23 @@
                         <operator>EQUAL</operator>
                         <rightValue>Appointment</rightValue>
                     </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Request_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>New Carrier Request</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Estimated_Monthly_Premium_Volume__c</fieldItem>
+                <identifier>RecordEstimated_Monthly_Premium_Volume_cField</identifier>
+                <visibilityRule>
                     <criteria>
                         <leftValue>{!Record.Request_Type__c}</leftValue>
                         <operator>EQUAL</operator>
