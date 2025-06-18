@@ -26,8 +26,11 @@
         </div>
     </c-modal>
 
-    <h1 class="slds-text-heading_medium slds-align_absolute-center">
+    <h1 if:true={hasCardItems} class="slds-text-heading_medium slds-align_absolute-center">
         {selectedAssetType.selectionHeader}
+    </h1>
+    <h1 if:false={hasCardItems} class="slds-text-heading_medium slds-align_absolute-center">
+        {selectedAssetType.noDataHeader}
     </h1>
 
     <template if:true={isLoading}>
@@ -59,11 +62,11 @@
                         <template if:true={isVehicle}>
 
                             <h5
-                                class="slds-text-heading_medium slds-text-align_center slds-m-bottom_x-small truncate-text">
+                                class="slds-text-heading_small slds-text-align_center slds-m-bottom_x-small truncate-text">
                                 {asset.label}
                             </h5>
 
-                            <p
+                            <p if:true={asset.vin}
                                 class="slds-text-body_small slds-text-color_weak slds-text-align_center slds-m-bottom_small">
                                 VIN : {asset.vin}
                             </p>

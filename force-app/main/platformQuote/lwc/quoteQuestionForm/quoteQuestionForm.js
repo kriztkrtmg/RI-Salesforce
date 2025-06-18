@@ -24,8 +24,9 @@ const DRIVER_ASSET_TYPE = {
     iconName: 'custom:custom15',
     assetType: 'Driver',
     selectionHeader:
-        "Please select the drivers you'd like to include in your quote.",
+        "Please select or add the drivers you'd like to include in your quote.",
     lookupButtonLabel: 'Lookup Driver',
+    noDataHeader: 'No drivers found. Please add a driver to proceed with your quote'
 };
 const VEHICLE_ASSET_TYPE = {
     ddPlaceholder: 'Select Vehicle',
@@ -34,8 +35,9 @@ const VEHICLE_ASSET_TYPE = {
     iconName: 'custom:custom31',
     assetType: 'Vehicle',
     selectionHeader:
-        "Please select the vehicles you'd like to include in your quote.",
+        "Please select or add the vehicles you'd like to include in your quote.",
     lookupButtonLabel: 'Lookup Vehicle',
+    noDataHeader: 'No vehicles found. Please add a vehicle to proceed with your quote.'
 };
 const ACCIDENT_VIOLATION_ASSET_TYPE = {
     addButtonLabel: 'Add Violation',
@@ -93,6 +95,10 @@ export default class QuoteQuestionForm extends LightningElement {
         return this._assetSelected;
     }
 
+    get hasCardItems() {
+        return this.cardItems.length > 0;
+    }
+
     @api
     set question(value) {
         if (this._question !== value) {
@@ -120,6 +126,7 @@ export default class QuoteQuestionForm extends LightningElement {
                     this._question.questionId === 'SAGE_PLAUTO_00001'
                         ? VEHICLE_ASSET_TYPE
                         : DRIVER_ASSET_TYPE;
+                this.question.label = this.selectedAssetType.addButtonLabel;
             } else if (this._question.questionId === 'SAGE_PLAUTO_00018') {
                 this.selectedAssetType = ACCIDENT_VIOLATION_ASSET_TYPE;
             }
@@ -141,6 +148,7 @@ export default class QuoteQuestionForm extends LightningElement {
                     // Handle any errors that may occur in the async operation
                     console.error('Error fetching policy data: ', error);
                 });
+                this._firePrefillEvents();
         }
     }
 
@@ -194,6 +202,15 @@ export default class QuoteQuestionForm extends LightningElement {
 
     closeForm() {
         // reset to initial value
+        
+        if (!this.isEditing && !this._formEntries.has(this._assetSelected)){
+            this.cardItems = this.cardItems.map((card) => {
+                if (card.id === this._assetSelected) {
+                    return { ...card, selected: false };
+                }
+                return card;
+            });
+        }
         this.formButtonLabel = 'Create Entry';
         this.isEditing = false;
         this.selectedDisplayName = '';
@@ -279,10 +296,31 @@ export default class QuoteQuestionForm extends LightningElement {
             let name = this.selectedDisplayName
                 ? this.selectedDisplayName
                 : nicknameInput.value;
-            if (answeredFormQuestions[0]?.category === 'SAGE_DRIVER'){
+            if (answeredFormQuestions[0]?.category === 'SAGE_DRIVER') {
                 this._makeCard(nicknameInput.value, name, name, '', false, true);
             } else {
-                this._makeCard(nicknameInput.value, name, nicknameInput.value,'', false, true);
+                let vin = '';
+                const make = answeredFormQuestions.find(
+                    (qn) => qn.label === 'Make'
+                )?.answer;
+                const model = answeredFormQuestions.find(
+                    (qn) => qn.label === 'Model'
+                )?.answer;
+                const foundVin = answeredFormQuestions.find(
+                    (qn) => qn.label === 'Vehicle Identification Number (VIN)'
+                )?.answer;
+
+                if (make && model) {
+                    name = `${make} ${model}`;
+                } else if (foundVin) {
+                    name = foundVin;
+                }
+
+
+                if (foundVin) {
+                    vin = foundVin;
+                }
+                this._makeCard(nicknameInput.value, name, nicknameInput.value, vin, false, true);
             }
             this._showEntryAddedToast(name);
         } else {
@@ -320,7 +358,7 @@ export default class QuoteQuestionForm extends LightningElement {
                     vin = foundVin;
                 }
             }
-            this._updateCard(nicknameInput.value, label, vin);
+            this._updateCard(nicknameInput.value, label, vin, true);
         }
         this.closeForm();
         if (event && event.target) {
@@ -596,7 +634,15 @@ export default class QuoteQuestionForm extends LightningElement {
                         return;
                     }
                     if (this.selectedAssetType?.assetType === 'Vehicle') {
-                        let label = asset.Make__c + ' ' + asset.Model__c;
+                        let label = '';
+                        let make = asset.Make__c;
+                        let model = asset.Model__c;
+                        if (make && model) {
+                            label = make + ' ' + model;
+                        }
+                        if (label === '') {
+                            label = asset.VIN__c;
+                        }
                         this._makeCard(asset.Id, label, asset.Id, asset.VIN__c);
                     } else if (this.selectedAssetType?.assetType === 'Driver') {
                         let name =
@@ -625,6 +671,8 @@ export default class QuoteQuestionForm extends LightningElement {
             return;
         }
 
+        label = this.cleanseDisplayName(label);
+
         let card = {
             label: label,
             name: label,
@@ -640,7 +688,7 @@ export default class QuoteQuestionForm extends LightningElement {
     }
 
     // update the card item with the new label and additional info
-    _updateCard(assetId, label, additionalInfo) {
+    _updateCard(assetId, label, additionalInfo, toggleChecked) {
         const index = this.cardItems.findIndex((obj) => obj.id === assetId);
         if (index > -1) {
             const updatedCard = { ...this.cardItems[index] };
@@ -648,6 +696,7 @@ export default class QuoteQuestionForm extends LightningElement {
             if (label !== '') updatedCard.label = label;
             if (label !== '') updatedCard.name = label;
             if (additionalInfo !== '') updatedCard.vin = additionalInfo;
+            if (toggleChecked !== undefined) updatedCard.selected = toggleChecked;
 
             this.cardItems[index] = updatedCard;
         }
@@ -773,20 +822,21 @@ export default class QuoteQuestionForm extends LightningElement {
     handleAssetToggle(event) {
         const assetId = event.target.dataset.assetId;
         const isChecked = event.target.checked;
-
-        const index = this.cardItems.findIndex((obj) => obj.id === assetId);
-        if (index === -1) {
-            return;
-        }
-        const card = { ...this.cardItems[index], selected: isChecked };
-        this.cardItems[index] = card;
+    
+        this.cardItems = this.cardItems.map((card) => {
+            if (card.id === assetId) {
+                return { ...card, selected: isChecked };
+            }
+            return card;
+        });
 
         if (!isChecked) {
             this._formEntries.delete(assetId);
             return;
-        }
-
+        }         
+    
         this._assetSelected = assetId;
+    
         populateQuestionsWithAsset({
             quoteRequestId: this.quoteRequestId,
             assetId: this._assetSelected,
@@ -797,7 +847,7 @@ export default class QuoteQuestionForm extends LightningElement {
                     this.selectedNickname = data.nickname;
                     this.selectedDisplayName = data.displayName;
                     for (let populatedQuestion of data.questions) {
-                        configureQuestion(populatedQuestion); //Always configure questions before displaying them
+                        configureQuestion(populatedQuestion);
                     }
                     this.modalQuestionList = data.questions;
                     this.prefillFollowUps = true;
@@ -810,6 +860,7 @@ export default class QuoteQuestionForm extends LightningElement {
                 this._modal.show();
             });
     }
+    
 
 
     handleLookupAsset() {
@@ -852,5 +903,29 @@ export default class QuoteQuestionForm extends LightningElement {
                 this.lookupEnabled = false;
                 this.isLoading = false;
             });
+    }
+
+    cleanseDisplayName(displayName) {
+        let cleanedName = displayName;
+
+        // Remove "VIN:" if it appears anywhere in the string
+        cleanedName = cleanedName.replace(/VIN:\s*/i, '').trim();
+
+        // Remove a 4-digit year if it appears anywhere in the string
+        cleanedName = cleanedName.replace(/\b\d{4},\s*/g, '').trim();
+
+        // Remove extra spaces after removal
+        cleanedName = cleanedName.replace(/\s{2,}/g, ' '); 
+
+        return cleanedName;
+    }
+
+
+    _firePrefillEvents(){
+        if (this._question.hasDependentQuestion) {
+            this.dispatchEvent(
+                new CustomEvent("journey", {detail: this._question})
+            );
+        }
     }
 }
