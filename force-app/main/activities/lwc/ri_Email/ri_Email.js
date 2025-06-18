@@ -143,8 +143,8 @@ export default class RiEmail extends LightningElement {
         this.selectedFolderId = event.detail.value;
         const RENEWALS_EMAIL = 'renewals@renegadeinsurance.com';
         const selectedFolderLabel = this.folderOptions.find(opt => opt.value === this.selectedFolderId);
-    
-        if (selectedFolderLabel.label === 'Mortgage Email Template') {
+     
+        if (selectedFolderLabel && selectedFolderLabel.label === 'Mortgage Email Template') {
             this.isMortgageContactVisible = true;
             this.fetchMortgageContacts();
     
@@ -157,12 +157,16 @@ export default class RiEmail extends LightningElement {
                 this.fromAddress = RENEWALS_EMAIL;
             }
         } else {
-            this.isMortgageContactVisible = false;
-            this.fetchContacts();
-    
-            // Optionally remove renewals email if not Mortgage folder
-            this.fromOptions = this.fromOptions.filter(option => option.value !== RENEWALS_EMAIL);
-        }
+             this.isMortgageContactVisible = false;
+             this.fetchContacts();
+     
+             // Optionally remove renewals email if not Mortgage folder
+            const wasRenewalsSelected = this.fromAddress === RENEWALS_EMAIL;
+             this.fromOptions = this.fromOptions.filter(option => option.value !== RENEWALS_EMAIL);
+            if (wasRenewalsSelected && this.fromOptions.length > 0) {
+                this.fromAddress = this.fromOptions[0].value;
+            }
+         }
     
         this.fetchTemplates();
         this.emailTemplateAlert = '';
@@ -331,16 +335,16 @@ export default class RiEmail extends LightningElement {
     
         this.isLoading = true;
         sendEmail({
-            toAddress: this.toAddress,
-            fromAddress: this.fromAddress,
-            bccAddress: this.bccAddress,
-            ccAddress: this.ccAddress,
-            subject: this.subject,
-            body: this.emailBody,
-            fileIds: this.fileIds,
-            templateId: this.selectedTemplateId,
-            whatId: this.recordId,
-            contactId: this.selectedContactId
+                toAddress: this.toAddress,
+                fromAddress: this.fromAddress,
+                bccAddress: this.bccAddress,
+                ccAddress: this.ccAddress,
+                subject: this.subject,
+                body: this.emailBody,
+                fileIds: this.fileIds,
+                templateId: this.selectedTemplateId,
+                whatId: this.recordId,
+                contactId: this.selectedContactId
         })
         .then(() => {
             this.showToast('Success', 'Email sent successfully!', 'success');

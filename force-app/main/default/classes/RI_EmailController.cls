@@ -11,7 +11,7 @@ public with sharing class RI_EmailController {
 
 	/**
 	 * @description Request object for sending email with files.
-	 */
+	 */	
 	public class EmailWithFilesRequest {
 		/**
 		 * @description : The email address of the recipient.
@@ -213,9 +213,9 @@ public with sharing class RI_EmailController {
 				return getContactsForPolicyChangeEndorsement(recordId);
 			}
 			when 'Task' {
-				Task task = [SELECT WhatId FROM Task WHERE Id = :recordId AND WhatId != NULL];
-				if (task != null && task.WhatId != null) {
-					return getContactsForRecord(task.WhatId);
+				List<Task> tasks = [SELECT WhatId FROM Task WHERE Id = :recordId AND WhatId != NULL LIMIT 1];
+				if (!tasks.isEmpty() && tasks[0].WhatId != null) {
+					return getContactsForRecord(tasks[0].WhatId);
 				}
 			}
 		}

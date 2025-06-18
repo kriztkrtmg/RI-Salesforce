@@ -36,6 +36,8 @@ export default class Ri_Messages extends LightningElement {
     @track relatedRecordId;
     @track accountId;
     @track policyId;
+    @track accountName;
+    @track contactNumber;
     error;
 
     /**
@@ -49,6 +51,7 @@ export default class Ri_Messages extends LightningElement {
 	 * Initialize component based on object type
 	 */
 	initializeComponent() {
+        this.isLoading = true;
 		Promise.resolve()
 			.then(() => {
 				switch (this.objectApiName) {

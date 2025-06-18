@@ -77,7 +77,7 @@ export default class RiPolicyStatusBanner extends LightningElement {
             Number(this.daysUntilExpired) <= 30 &&
             (this.status === 'New' || this.status === 'Renewal')
         ) {
-            expiryText = 'Expiring Soon';
+            expiryText = 'Expiring in ' + this.daysUntilExpired + ' days';
             expiryIcon = 'utility:event';
             expiryColor = 'slds-text-color_error';
         }

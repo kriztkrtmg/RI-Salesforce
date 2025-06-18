@@ -15,9 +15,9 @@ import DEPARTMENT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Departmen
 import RISK_STATE_FIELD from '@salesforce/schema/VRNA__Policy__c.Policy_Risk_State__c';
 import POLICY_NUMBER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Number__c';
 import PRIOR_POLICY_NUMBER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Prior_Expired_Policy__c';
-import SUPERCEDED_POLICY_NUMBER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Superseded_By__c';
+import SUPERSEDED_POLICY_NUMBER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Superseded_By__c';
 import PRIOR_POLICY_NAME_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Prior_Expired_Policy__r.Name';
-import SUPERCEDED_POLICY_NAME_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Superseded_By__r.Name';
+import SUPERSEDED_POLICY_NAME_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Superseded_By__r.Name';
 
 export default class RiPolicyBasicDetails extends LightningElement {
     @api recordId;
@@ -31,12 +31,14 @@ export default class RiPolicyBasicDetails extends LightningElement {
     accountManager;
     csr;
     branch;
+    department;
+    primaryProducer;
     policyNumber;
     riskState;
     priorPolicyId;
     priorPolicyName;
-    supercededPolicyId;
-    supercededPolicyName;
+    supersededPolicyId;
+    supersededPolicyName;
 
     @wire(getRecord, { recordId: '$recordId', fields: [
         NAME_FIELD,
@@ -54,8 +56,8 @@ export default class RiPolicyBasicDetails extends LightningElement {
         POLICY_NUMBER_FIELD,
         PRIOR_POLICY_NUMBER_FIELD,
         PRIOR_POLICY_NAME_FIELD,
-        SUPERCEDED_POLICY_NUMBER_FIELD,
-        SUPERCEDED_POLICY_NAME_FIELD
+        SUPERSEDED_POLICY_NUMBER_FIELD,
+        SUPERSEDED_POLICY_NAME_FIELD
     ] })
     wiredPolicy({ error, data }) {
         if (data) {
@@ -74,8 +76,8 @@ export default class RiPolicyBasicDetails extends LightningElement {
             this.policyNumber = getFieldValue(data, POLICY_NUMBER_FIELD);
             this.priorPolicyId = getFieldValue(data, PRIOR_POLICY_NUMBER_FIELD);
             this.priorPolicyName = getFieldValue(data, PRIOR_POLICY_NAME_FIELD);
-            this.supercededPolicyId = getFieldValue(data, SUPERCEDED_POLICY_NUMBER_FIELD);
-            this.supercededPolicyName = getFieldValue(data, SUPERCEDED_POLICY_NAME_FIELD);
+            this.supersededPolicyId = getFieldValue(data, SUPERSEDED_POLICY_NUMBER_FIELD);
+            this.supersededPolicyName = getFieldValue(data, SUPERSEDED_POLICY_NAME_FIELD);
         } else if (error) {
             this.name = 'Error';
             this.recordType = '';
@@ -92,15 +94,15 @@ export default class RiPolicyBasicDetails extends LightningElement {
             this.policyNumber = '';
             this.priorPolicyId = '';
             this.priorPolicyName = '';
-            this.supercededPolicyId = '';
-            this.supercededPolicyName = '';
+            this.supersededPolicyId = '';
+            this.supersededPolicyName = '';
         }
     }
 
     get priorPolicyUrl() {
         return this.priorPolicyId ? `/lightning/r/VRNA__Policy__c/${this.priorPolicyId}/view` : null;
     }
-    get supercededPolicyUrl() {
-        return this.supercededPolicyId ? `/lightning/r/VRNA__Policy__c/${this.supercededPolicyId}/view` : null;
+    get supersededPolicyUrl() {
+        return this.supersededPolicyId ? `/lightning/r/VRNA__Policy__c/${this.supersededPolicyId}/view` : null;
     }
 }

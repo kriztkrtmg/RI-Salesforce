@@ -194,9 +194,13 @@
                                     <tr key={file.id}>
                                         <td>{file.name}</td>
                                         <td>
-                                            <button class="slds-button slds-button_destructive" icon-name="utility:delete" data-id={file.id} onclick={handleRemoveFile}>
-                                                Remove
-                                            </button>
+                                        <lightning-button-icon
+                                            icon-name="utility:delete"
+                                            variant="destructive"
+                                            alternative-text="Remove"
+                                            data-id={file.id}
+                                            onclick={handleRemoveFile}>
+                                        </lightning-button-icon>
                                         </td>
                                     </tr>
                                 </template>

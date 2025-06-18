@@ -126,12 +126,12 @@ public with sharing class RI_LinkedPolicySummaryController {
             return result;
         }
         for (AggregateResult ar : [
-            SELECT Policy__c policyId, COUNT(Id) cnt
+            SELECT Policy__c , COUNT(Id) cnt
             FROM Quote__c
             WHERE Policy__c IN :policyIds
             GROUP BY Policy__c
         ]) {
-            result.put((Id)ar.get('policyId'), (Integer)ar.get('cnt'));
+            result.put((Id)ar.get('Policy__c'), (Integer)ar.get('cnt'));
         }
         return result;
     }
@@ -142,12 +142,12 @@ public with sharing class RI_LinkedPolicySummaryController {
             return result;
         }
         for (AggregateResult ar : [
-            SELECT Policy__c policyId, COUNT(Id) cnt
+            SELECT Policy__c, COUNT(Id) cnt
             FROM Document_Request__c
             WHERE Policy__c IN :policyIds
             GROUP BY Policy__c
         ]) {
-            result.put((Id)ar.get('policyId'), (Integer)ar.get('cnt'));
+            result.put((Id)ar.get('Policy__c'), (Integer)ar.get('cnt'));
         }
         return result;
     }
@@ -158,12 +158,12 @@ public with sharing class RI_LinkedPolicySummaryController {
             return result;
         }
         for (AggregateResult ar : [
-            SELECT VRNA__Policy__c policyId, COUNT(Id) cnt
+            SELECT VRNA__Policy__c, COUNT(Id) cnt
             FROM VRNA__Claims__c
             WHERE VRNA__Policy__c IN :policyIds
             GROUP BY VRNA__Policy__c
         ]) {
-            result.put((Id)ar.get('policyId'), (Integer)ar.get('cnt'));
+            result.put((Id)ar.get('VRNA__Policy__c'), (Integer)ar.get('cnt'));
         }
         return result;
     }
@@ -174,12 +174,12 @@ public with sharing class RI_LinkedPolicySummaryController {
             return result;
         }
         for (AggregateResult ar : [
-            SELECT VRNA__Policy__c policyId, COUNT(Id) cnt
+            SELECT VRNA__Policy__c , COUNT(Id) cnt
             FROM VRNA__Change_Request_Endorsement__c
             WHERE VRNA__Policy__c IN :policyIds
             GROUP BY VRNA__Policy__c
         ]) {
-            result.put((Id)ar.get('policyId'), (Integer)ar.get('cnt'));
+            result.put((Id)ar.get('VRNA__Policy__c'), (Integer)ar.get('cnt'));
         }
         return result;
     }
@@ -190,12 +190,12 @@ public with sharing class RI_LinkedPolicySummaryController {
             return result;
         }
         for (AggregateResult ar : [
-            SELECT WhatId policyId, COUNT(Id) cnt
+            SELECT WhatId, COUNT(Id) cnt
             FROM Task
             WHERE WhatId IN :policyIds AND Status != 'Completed'
             GROUP BY WhatId
         ]) {
-            result.put((Id)ar.get('policyId'), (Integer)ar.get('cnt'));
+            result.put((Id)ar.get('WhatId'), (Integer)ar.get('cnt'));
         }
         return result;
     }

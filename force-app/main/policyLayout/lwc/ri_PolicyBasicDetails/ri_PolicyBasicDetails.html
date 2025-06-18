@@ -64,10 +64,10 @@
             <div class="slds-col slds-size_1-of-2">
                 <small class="slds-text-body_x-small slds-text-color_weak">Superseded By</small>
                 <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">
-                    <template if:true={supercededPolicyUrl}>
-                        <a href={supercededPolicyUrl} target="_blank">{supercededPolicyName}</a>
+                <template if:true={supersededPolicyUrl}>
+                    <a href={supersededPolicyUrl} target="_blank">{supersededPolicyName}</a>
                     </template>
-                    <template if:false={supercededPolicyUrl}>
+                    <template if:false={supersededPolicyUrl}>
                         &mdash;
                     </template>
                 </div>
