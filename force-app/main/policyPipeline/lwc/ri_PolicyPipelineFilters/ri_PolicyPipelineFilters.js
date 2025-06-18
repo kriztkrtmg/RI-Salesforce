@@ -1,6 +1,5 @@
 import { LightningElement, api, track } from 'lwc';
-import createLog from '@salesforce/apex/RI_PolicyPipelineExtractor.createLog';
-
+import { logInteraction } from 'c/ri_PolicyPipelineUtils';
 export default class Ri_PolicyPipelineFilters extends LightningElement {
     @api filters;
     @api activeFilterSections = []; // Controlled by parent component
@@ -86,15 +85,7 @@ export default class Ri_PolicyPipelineFilters extends LightningElement {
                 nonEmptyValues[key] = value;
             }
         });
-
-        const loggerDto = {
-            action: 'Filter Applied',
-            sObjectType: 'VRNA__Policy__c',
-            apiPath: 'Policy_Pipeline',
-            status: 'Success',
-            description: 'Filters applied: ' + JSON.stringify(nonEmptyValues),
-        };
-        createLog({ loggerDto });
+        logInteraction({ actionName: 'Filter Applied', description: 'Filters applied: ' + JSON.stringify(nonEmptyValues) });
     }
     
     handleApplyFilters() {

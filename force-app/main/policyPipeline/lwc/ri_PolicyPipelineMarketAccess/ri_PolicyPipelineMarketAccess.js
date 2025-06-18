@@ -1,5 +1,6 @@
 import { LightningElement, api } from 'lwc';
 import quoteRushVisibility from "@salesforce/customPermission/RNG_Quoterush_Visibility";
+import { logInteraction } from 'c/ri_PolicyPipelineUtils';
 
 export default class Ri_PolicyPipelineMarketAccess extends LightningElement {
     @api recordId;
@@ -42,6 +43,7 @@ export default class Ri_PolicyPipelineMarketAccess extends LightningElement {
         if (quotingTool) {
             quotingTool.launchQuotingTool();
         }
+        logInteraction({ actionName: 'Quote On Salesforce', description: 'Quote On Salesforce button clicked.', policyId: this.recordId });
     }
 
     handleQuoteViaQuoteRush() {
@@ -49,6 +51,7 @@ export default class Ri_PolicyPipelineMarketAccess extends LightningElement {
         if (createQuoteRushLead) {
             createQuoteRushLead.invoke();
         }
+        logInteraction({ actionName: 'Quote Via Quote Rush', description: 'Quote Via Quote Rush button clicked.', policyId: this.recordId });
     }
 
     handleRaterCountFound(event) {

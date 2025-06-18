@@ -2,7 +2,7 @@
  * @description       : Main entry point for Policy Pipeline data extraction
  * @author            : Sankalpa KC
  * @group             :
- * @last modified on  : 06-17-2025
+ * @last modified on  : 06-18-2025
  * @last modified by  : Sankalpa KC
  **/
 public without sharing class RI_PolicyPipelineExtractor {
@@ -66,27 +66,22 @@ public without sharing class RI_PolicyPipelineExtractor {
      * @description Retrieves total opportunity data including counts and premium values
      * @return Map<String, Object> Map containing total opportunity statistics
      */
-     @AuraEnabled
-     public static Map<String, Object> getTotalOpportunityData() {
-         try {
-             return RI_PolicyPipelineQueryService.getTotalOpportunityData();
-         } catch (Exception e) {
-             throw new AuraHandledException('Error getting total opportunity data: ' + e.getMessage());
-         }
-     }
+    @AuraEnabled
+    public static Map<String, Object> getTotalOpportunityData() {
+        try {
+            return RI_PolicyPipelineQueryService.getTotalOpportunityData();
+        } catch (Exception e) {
+            throw new AuraHandledException('Error getting total opportunity data: ' + e.getMessage());
+        }
+    }
 
     /**
-     * @description Creates a log for the event
-     * @param event The event to create a log for
-     * @return The created log
+     * @description Creates a log for the interaction
+     * @param loggerDto The DTO containing the log details
      */
     @AuraEnabled
     public static void createLog(RI_PipelineLoggerDto loggerDto) {
-        try {
-            RI_PipelineLoggingService.createLog(loggerDto);
-        } catch (Exception e) {
-            throw new AuraHandledException('Error creating log: ' + e.getMessage());
-        }
+            RI_PipelineLoggingService.addLog(loggerDto);
     }
 
     /**
@@ -100,14 +95,14 @@ public without sharing class RI_PolicyPipelineExtractor {
             'Follow up date' => requestDto.followUpDate,
             'Priority' => requestDto.priority
         };
-        
+
         // Validate required string fields
         for (String field : validations.keySet()) {
-            if (String.isBlank((String)validations.get(field))) {
+            if (String.isBlank((String) validations.get(field))) {
                 throw new HandledException(field + ' is required');
             }
         }
-        
+
         // Validate policy IDs
         if (requestDto.policyIds == null || requestDto.policyIds.isEmpty()) {
             throw new HandledException('At least one policy is required');

@@ -1,25 +1,29 @@
 /**
  * @description       : Service class for handling logging operations
  * @author            : Sankalpa KC
- * @group             : 
- * @last modified on  : 06-17-2025
+ * @group             :
+ * @last modified on  : 06-18-2025
  * @last modified by  : Sankalpa KC
-**/
+ **/
 @SuppressWarnings('PMD.ApexCRUDViolation')
 public with sharing class RI_PipelineLoggingService {
-    public static void createLog(RI_PipelineLoggerDto loggerDto) {
-        try {
-        RI_Log__c logEntry = addLog(loggerDto);
-        insert logEntry;
-        } catch (Exception e) {
-            throw new AuraHandledException('Error creating log: ' + e.getMessage());
-        }
+    /**
+     * @description Creates a log entry
+     * @param loggerDto The DTO containing the log details
+     */
+    public static void addLog(RI_PipelineLoggerDto loggerDto) {
+            RI_Log__c logEntry = buildLog(loggerDto);
+            insert logEntry;
     }
 
-    private static RI_Log__c addLog(RI_PipelineLoggerDto loggerDto) {
+    /**
+     * @description builds a log entry
+     * @param loggerDto The DTO containing the log details
+     * @return The log entry
+     */
+    private static RI_Log__c buildLog(RI_PipelineLoggerDto loggerDto) {
         RI_Log__c logEntry = new RI_LoggingBuilder()
             .setAction(loggerDto.action)
-            .setRecordId(loggerDto.recordId)
             .setPolicy(loggerDto.policyId)
             .setSObjectType(loggerDto.sObjectType)
             .setApiPath(loggerDto.apiPath)
@@ -27,6 +31,7 @@ public with sharing class RI_PipelineLoggingService {
             .setDescription(loggerDto.description)
             .setUser(UserInfo.getUserId())
             .setOwnerId(UserInfo.getUserId())
+            .setNumberOfRecords(loggerDto.numberOfRecords == null ? 0 : Integer.valueOf(loggerDto.numberOfRecords))
             .build();
         return logEntry;
     }
