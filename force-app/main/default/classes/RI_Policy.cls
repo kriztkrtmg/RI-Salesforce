@@ -103,12 +103,16 @@ public with sharing class RI_Policy {
             }
             RI_PolicyShare_Helper.sharePolicyRecordWithAccountOwner(current);
 
-            if (!Test.isRunningTest()) {
+            if (!Test.isRunningTest() && current.size() == 1) {
                 RI_PolicyRiskFlagging.evaluateAndFlagPaymentRelatedRisk(current);
                 RI_PolicyRiskFlagging.evaluateAndFlagCoverageRelatedRisk(current);
                 RI_PolicyRiskFlagging.evaluateAndFlagCarrierRelatedRisk(current);
                 RI_PolicyRiskFlagging.evaluateAndFlagPeopleRelatedRisk(current);
                 RI_PolicyRiskFlagging.evaluateAndFlagEngagementRelatedRisk(current);
+            }
+
+            if (!Test.isRunningTest()) {
+                RI_PolicyShortLinkUpdateHelper.updatePoliciesWithRenewalSummaryShortLink(current);
             }
 
             /* Commented out for now as this is not required for now.
@@ -187,7 +191,7 @@ public with sharing class RI_Policy {
             }
 
             // Evaluate and flag risk flags
-            if (!Test.isRunningTest()) {
+            if (!Test.isRunningTest() && current.size() == 1) {
                 RI_PolicyRiskFlagging.evaluateAndFlagCoverageRelatedRisk(current);
                 RI_PolicyRiskFlagging.evaluateAndFlagCarrierRelatedRisk(current);
                 RI_PolicyRiskFlagging.evaluateAndFlagPeopleRelatedRisk(current);
