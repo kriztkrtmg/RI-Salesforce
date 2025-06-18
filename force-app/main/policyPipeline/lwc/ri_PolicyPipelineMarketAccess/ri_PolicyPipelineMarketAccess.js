@@ -7,6 +7,7 @@ export default class Ri_PolicyPipelineMarketAccess extends LightningElement {
     @api actionRow;
     _yesCount = 0;
     _totalCount = 0;
+    isLoading = true;
 
     get isRaterAvailable() {
         return true;
@@ -58,5 +59,6 @@ export default class Ri_PolicyPipelineMarketAccess extends LightningElement {
         event.stopPropagation();
         this._yesCount = event.detail.yesCount;
         this._totalCount = event.detail.totalCount;
+        this.isLoading = false;
     }
 }
