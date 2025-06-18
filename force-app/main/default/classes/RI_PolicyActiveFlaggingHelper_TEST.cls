@@ -33,6 +33,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
          * @param expirationDate The expiration date of the policy
          * @param isCCV Whether the policy is a CCV policy
          */
+        @SuppressWarnings('PMD.ExcessiveParameterList')
         public PolicyCreationParams(
             User testUser,
             Account testAccount,
