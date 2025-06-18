@@ -171,26 +171,4 @@ public with sharing class RI_PolicyActiveFlaggingHelper {
     private static Boolean isValidPolicyStatus(String status) {
         return VALID_STATUSES.contains(status);
     }
-
-    /**
-     * @description Checks if the current date is within the policy's effective and expiration dates
-     * @param policy Policy record to check
-     * @param today Current date
-     * @return Boolean True if current date is within range
-     */
-    private static Boolean isInDateRange(VRNA__Policy__c policy, Date today) {
-        return policy.VRNA__Effective_Date__c != null &&
-            policy.VRNA__Expiration_Date__c != null &&
-            policy.VRNA__Effective_Date__c <= today &&
-            today <= policy.VRNA__Expiration_Date__c;
-    }
-
-    /**
-     * @description Checks if the policy is not a CCV policy
-     * @param policy Policy record to check
-     * @return Boolean True if policy is not CCV
-     */
-    private static Boolean isNotCCV(VRNA__Policy__c policy) {
-        return !policy.CCV_Policy__c;
-    }
 }
