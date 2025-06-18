@@ -1,5 +1,12 @@
+<!--
+  @description       : 
+  @author            : Sankalpa KC
+  @group             : 
+  @last modified on  : 06-16-2025
+  @last modified by  : Sankalpa KC
+-->
 <template>
-    <template if:true={numberOfCarriersAvailable}>
+    <template if:true={showQuoteBanner}>
         <div class="carrier-available-info" onclick={launchQuotingTool} style="cursor: pointer;">
             <span>
             <strong>{numberOfCarriersAvailable} carrier(s) available on the Rater</strong>

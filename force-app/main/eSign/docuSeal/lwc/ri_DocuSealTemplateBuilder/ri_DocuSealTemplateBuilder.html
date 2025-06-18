@@ -1,7 +1,7 @@
 <!--
   @description       : HTML for the PDF Template Builder
   @author            : Arijeet
-  @last modified on  : 02-14-2025
+  @last modified on  : 06-13-2025
 -->
 <template>
     <lightning-card title="Create eSign request" icon-name="standard:record_signature_task">
@@ -83,19 +83,12 @@
                 </lightning-layout>
             </lightning-layout-item>
             <template if:true={isModalOpen}>
-                <section role="dialog" tabindex="-1" aria-labelledby="modal-heading-01" aria-modal="true" aria-describedby="modal-content-id-1" class="slds-modal slds-fade-in-open large-page-modal">
-                    <header class="slds-modal__header">
-                        <button class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse" title="Close" onclick={closeModal}>
-                            <lightning-icon icon-name="utility:close" size="small"></lightning-icon>
-                            <span class="slds-assistive-text">Close</span>
-                        </button>
-                        <h2 id="modal-heading-01" class="slds-text-heading_medium slds-hyphenate">E-Sign Request Builder</h2>
-                    </header>
-                    <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-1">
-                        <div lwc:dom="manual" class="builder-container"></div>
+                <c-popup-modal is-open={isModalOpen} onclosemodal={closeModal} size="large">
+                    <div style="max-height: 80vh; overflow-y: auto;">
+                        <h1 style="font-size: 1.5rem; font-weight: 500; text-align: center; margin-bottom: 1rem; border-bottom: 1px solid #ccc; padding-bottom: 1rem;">E-Sign Request Builder</h1>
+                        <div class="builder-container" lwc:dom="manual"></div>
                     </div>
-                </section>
-                <div class="slds-backdrop slds-backdrop_open"></div>
+                </c-popup-modal>
             </template>
         </div>
     </lightning-card>
