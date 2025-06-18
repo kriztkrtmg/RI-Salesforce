@@ -45,7 +45,7 @@
 }
 
 .policy-title {
-    font-size: 0.75rem;
+    font-size: 0.875rem;
     font-weight: 400;
 }
 
@@ -61,7 +61,7 @@
     color: #218c5a;            /* green text */
 }
 
-/* Pending/New: Pastel green */
+/* Pending/New: Pastel green (already present) */
 .pending-tag, .new-tag {
     background-color: #d0f5e8; /* pastel green */
     color: #218c5a;            /* green text */

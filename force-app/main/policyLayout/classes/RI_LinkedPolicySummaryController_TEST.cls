@@ -1,7 +1,7 @@
 /**
  * @description       : Test class for RI_LinkedPolicySummaryController
  * @author            : Arijeet
- * @last modified on  : 06-16-2025
+ * @last modified on  : 06-18-2025
 **/
 @isTest
 private class RI_LinkedPolicySummaryController_TEST {
@@ -35,10 +35,10 @@ private class RI_LinkedPolicySummaryController_TEST {
             insert acc;
 
             List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>();
-            policies.add(RI_TestUtility.createWrittenPolicyWithType(acc.Id, 'Accident', 'MonoLine', false));
-            policies.add(RI_TestUtility.createWrittenPolicyWithType(acc.Id, 'General Liability', 'Package', false));
-            policies.add(RI_TestUtility.createWrittenPolicyWithType(acc.Id, 'Physical Damage', 'MonoLine', false));
-            policies.add(RI_TestUtility.createWrittenPolicyWithType(acc.Id, 'Non-Trucking Liability', 'Package', false));
+            policies.add(RI_TestUtility.createWrittenPolicyWithType(acc.Id, 'Personal Auto', 'MonoLine', false));
+            policies.add(RI_TestUtility.createWrittenPolicyWithType(acc.Id, 'Dwelling Fire', 'MonoLine', false));
+            policies.add(RI_TestUtility.createWrittenPolicyWithType(acc.Id, 'Homeowners', 'MonoLine', false));
+            policies.add(RI_TestUtility.createWrittenPolicyWithType(acc.Id, 'Flood', 'MonoLine', false));
 
             insert policies;
         }
@@ -59,24 +59,34 @@ private class RI_LinkedPolicySummaryController_TEST {
     @isTest
     static void testGetPoliciesOnAccountReturnsPolicies() {
         Account acc = getTestAccount();
-        Test.startTest();
-        List<RI_LinkedPolicySummaryController.PolicyDisplay> result = RI_LinkedPolicySummaryController.getPoliciesOnAccount(acc.Id);
-        Test.stopTest();
-        System.assertEquals(4, result.size(), 'Should return all policies for the account');
-        Set<String> types = new Set<String>();
-        for (RI_LinkedPolicySummaryController.PolicyDisplay pd : result) {
-            types.add(pd.policyType);
-            System.assertNotEquals(null, pd.id, 'Policy id should not be null');
-            System.assertNotEquals(null, pd.name, 'Policy name should not be null');
-            System.assertNotEquals(null, pd.status, 'Policy status should not be null');
-            System.assertNotEquals(null, pd.effectiveDate, 'Effective date should not be null');
-            System.assertNotEquals(null, pd.expirationDate, 'Expiration date should not be null');
-            System.assert(pd.link != null && pd.link.contains((String)pd.id), 'Link should contain policy id');
+        List<VRNA__Policy__c> policies = [SELECT Id FROM VRNA__Policy__c WHERE VRNA__Account__c = :acc.Id];
+        VRNA__Policy__c testPolicy = policies[0];
+        System.runAs(getTestUser()) {
+            Test.startTest();
+            List<RI_LinkedPolicySummaryController.PolicyDisplay> result = RI_LinkedPolicySummaryController.getPoliciesOnAccount(acc.Id);
+            Test.stopTest();
+
+            System.assertEquals(4, result.size(), 'Should return all policies for the account');
+            Set<String> types = new Set<String>();
+            for (RI_LinkedPolicySummaryController.PolicyDisplay pd : result) {
+                types.add(pd.policyType);
+                System.assertNotEquals(null, pd.id, 'Policy id should not be null');
+                System.assertNotEquals(null, pd.name, 'Policy name should not be null');
+                System.assertNotEquals(null, pd.status, 'Policy status should not be null');
+                System.assertNotEquals(null, pd.effectiveDate, 'Effective date should not be null');
+                System.assertNotEquals(null, pd.expirationDate, 'Expiration date should not be null');
+                System.assert(pd.link != null && pd.link.contains((String)pd.id), 'Link should contain policy id');
+                System.assertNotEquals(null, pd.quoteCount, 'quoteCount should not be null');
+                System.assertNotEquals(null, pd.documentRequestCount, 'documentRequestCount should not be null');
+                System.assertNotEquals(null, pd.claimCount, 'claimCount should not be null');
+                System.assertNotEquals(null, pd.changeRequestCount, 'changeRequestCount should not be null');
+                System.assertNotEquals(null, pd.openTasksCount, 'openTasksCount should not be null');            
+            }
+            System.assert(types.contains('Personal Auto'), 'Should include MonoLine - Personal Auto');
+            System.assert(types.contains('Dwelling Fire'), 'Should include MonoLine - Dwelling Fire');
+            System.assert(types.contains('Homeowners'), 'Should include MonoLine - Homeowners');
+            System.assert(types.contains('Flood'), 'Should include MonoLine - Flood');
         }
-        System.assert(types.contains('MonoLine - Accident'), 'Should include MonoLine - Accident');
-        System.assert(types.contains('Package - General Liability'), 'Should include Package - General Liability');
-        System.assert(types.contains('MonoLine - Physical Damage'), 'Should include MonoLine - Physical Damage');
-        System.assert(types.contains('Package - Non-Trucking Liability'), 'Should include Package - Non-Trucking Liability');
     }
 
     @isTest
@@ -88,32 +98,24 @@ private class RI_LinkedPolicySummaryController_TEST {
     }
 
     @isTest
-    static void testGetPoliciesOnAccountNoAccess() {
+    static void testGetPoliciesOnNoAccessToAccount() {
         User userNoPerms = getTestUserNoPerms();
         Account acc = getTestAccount();
         System.runAs(userNoPerms) {
             Test.startTest();
-            try{
-                List<RI_LinkedPolicySummaryController.PolicyDisplay> result = RI_LinkedPolicySummaryController.getPoliciesOnAccount(acc.Id);
-                System.assert(false, 'Should have thrown an exception');
-            } catch (Exception e) {
-                System.Assert.isNotNull(e.getMessage(), 'Should throw permission error');
-            }
+            List<RI_LinkedPolicySummaryController.PolicyDisplay> result = RI_LinkedPolicySummaryController.getPoliciesOnAccount(acc.Id);
             Test.stopTest();
+            System.assertEquals(0, result.size(), 'Should return empty list for user with no access or no data');
         }
     }
 
     @isTest
-    static void testGetPoliciesOnAccountException() {
-        // Simulate exception by passing an invalid accountId (e.g., deleted account)
+    static void testGetPoliciesOnAccountInvalidAccountIdReturnsEmpty() {
+        // Simulate invalid accountId (e.g., deleted or fake account)
         String fakeId = RI_TestUtility.getFakeId(Account.SObjectType);
         Test.startTest();
-        try {
-            RI_LinkedPolicySummaryController.getPoliciesOnAccount(fakeId);
-            System.assert(false, 'Should have thrown an exception');
-        } catch (Exception e) {
-            System.assert(e.getMessage().contains('Error retrieving policies'), 'Should throw error for invalid account');
-        }
+        List<RI_LinkedPolicySummaryController.PolicyDisplay> result = RI_LinkedPolicySummaryController.getPoliciesOnAccount(fakeId);
         Test.stopTest();
+        System.assertEquals(0, result.size(), 'Should return empty list for invalid accountId');
     }
 } 

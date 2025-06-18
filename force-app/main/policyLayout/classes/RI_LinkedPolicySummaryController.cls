@@ -26,16 +26,36 @@ public with sharing class RI_LinkedPolicySummaryController {
             throw new AuraHandledException('Insufficient permissions to access Policy records.');
         }
         try {
-            List<PolicyDisplay> result = new List<PolicyDisplay>();
-            for (VRNA__Policy__c policy : [
+            List<VRNA__Policy__c> policies = [
                 SELECT Id, Name, VRNA__Policy_Type__c, VRNA__Package_Type__c,
                        VRNA__Status__c, VRNA__Effective_Date__c, VRNA__Expiration_Date__c, 
                        VRNA__Target_Premium__c, VRNA__Initial_Premium_Amount__c, VRNA__Current_Annual_Premium__c
                 FROM VRNA__Policy__c
                 WHERE VRNA__Account__c = :accountId
                 ORDER BY VRNA__Policy_Type__c, VRNA__Expiration_Date__c DESC
-            ]) {
-                result.add(new PolicyDisplay(policy));
+            ];
+            Set<Id> policyIds = new Set<Id>();
+            for (VRNA__Policy__c p : policies) {
+                policyIds.add(p.Id);
+            }
+
+            // Aggregate counts for all related objects
+            Map<Id, Integer> quoteCounts = getQuoteCounts(policyIds);
+            Map<Id, Integer> docReqCounts = getDocumentRequestCounts(policyIds);
+            Map<Id, Integer> claimCounts = getClaimCounts(policyIds);
+            Map<Id, Integer> changeReqCounts = getChangeRequestCounts(policyIds);
+            Map<Id, Integer> openTasksCounts = getOpenTasksCounts(policyIds);
+
+            List<PolicyDisplay> result = new List<PolicyDisplay>();
+            for (VRNA__Policy__c policy : policies) {
+                result.add(new PolicyDisplay(
+                    policy,
+                    quoteCounts,
+                    docReqCounts,
+                    claimCounts,
+                    changeReqCounts,
+                    openTasksCounts
+                ));
             }
             return result;
         } catch (Exception e) {
@@ -67,7 +87,15 @@ public with sharing class RI_LinkedPolicySummaryController {
          * @description : Constructor for the PolicyDisplay class.
          * @param policy The policy record to display.
          */
-        public PolicyDisplay(VRNA__Policy__c policy) {
+        @SuppressWarnings('PMD.ExcessiveParameters')
+        public PolicyDisplay(
+            VRNA__Policy__c policy,
+            Map<Id, Integer> quoteCounts,
+            Map<Id, Integer> docReqCounts,
+            Map<Id, Integer> claimCounts,
+            Map<Id, Integer> changeReqCounts,
+            Map<Id, Integer> openTasksCounts
+        ) {
             this.id = policy.Id;
             this.name = policy.Name;
             if (policy.VRNA__Package_Type__c != null && policy.VRNA__Package_Type__c != 'MonoLine') {
@@ -82,66 +110,93 @@ public with sharing class RI_LinkedPolicySummaryController {
             this.initialPremium = policy.VRNA__Initial_Premium_Amount__c;
             this.currentAnnualPremium = policy.VRNA__Current_Annual_Premium__c;
             this.link = URL.getOrgDomainUrl().toExternalForm() + '/' + policy.Id;
-            this.quoteCount = getQuoteCount(policy.Id);
-            this.documentRequestCount = getDocumentRequestCount(policy.Id);
-            this.claimCount = getClaimCount(policy.Id);
-            this.changeRequestCount = getChangeRequestCount(policy.Id);
-            this.openTasksCount = getOpenTasksCount(policy.Id);
+            this.quoteCount = quoteCounts.containsKey(policy.Id) ? quoteCounts.get(policy.Id) : 0;
+            this.documentRequestCount = docReqCounts.containsKey(policy.Id) ? docReqCounts.get(policy.Id) : 0;
+            this.claimCount = claimCounts.containsKey(policy.Id) ? claimCounts.get(policy.Id) : 0;
+            this.changeRequestCount = changeReqCounts.containsKey(policy.Id) ? changeReqCounts.get(policy.Id) : 0;
+            this.openTasksCount = openTasksCounts.containsKey(policy.Id) ? openTasksCounts.get(policy.Id) : 0;
         }
     }
 
-    private static Integer getQuoteCount(Id policyId) {
-        try {
-            if (!Schema.sObjectType.Quote__c.isAccessible()) {
-                throw new AuraHandledException('Insufficient permissions to access Quote records.');
-            }
-            return [SELECT COUNT() FROM Quote__c WHERE Policy__c = :policyId];
-        } catch (Exception e) {
-            return 0;
+    // --- Private aggregate helper methods ---
+
+    private static Map<Id, Integer> getQuoteCounts(Set<Id> policyIds) {
+        Map<Id, Integer> result = new Map<Id, Integer>();
+        if (policyIds.isEmpty() || !Schema.sObjectType.Quote__c.isAccessible()) {
+            return result;
         }
+        for (AggregateResult ar : [
+            SELECT Policy__c policyId, COUNT(Id) cnt
+            FROM Quote__c
+            WHERE Policy__c IN :policyIds
+            GROUP BY Policy__c
+        ]) {
+            result.put((Id)ar.get('policyId'), (Integer)ar.get('cnt'));
+        }
+        return result;
     }
 
-    private static Integer getDocumentRequestCount(Id policyId) {
-        try {
-            if (!Schema.sObjectType.Document_Request__c.isAccessible()) {
-                throw new AuraHandledException('Insufficient permissions to access Document Request records.');
-            }
-            return [SELECT COUNT() FROM Document_Request__c WHERE Policy__c = :policyId];
-        } catch (Exception e) {
-            return 0;
+    private static Map<Id, Integer> getDocumentRequestCounts(Set<Id> policyIds) {
+        Map<Id, Integer> result = new Map<Id, Integer>();
+        if (policyIds.isEmpty() || !Schema.sObjectType.Document_Request__c.isAccessible()) {
+            return result;
         }
+        for (AggregateResult ar : [
+            SELECT Policy__c policyId, COUNT(Id) cnt
+            FROM Document_Request__c
+            WHERE Policy__c IN :policyIds
+            GROUP BY Policy__c
+        ]) {
+            result.put((Id)ar.get('policyId'), (Integer)ar.get('cnt'));
+        }
+        return result;
     }
 
-    private static Integer getClaimCount(Id policyId) {
-        try {
-            if (!Schema.sObjectType.VRNA__Claims__c.isAccessible()) {
-                throw new AuraHandledException('Insufficient permissions to access Claim records.');
-            }
-            return [SELECT COUNT() FROM VRNA__Claims__c WHERE VRNA__Policy__c = :policyId];
-        } catch (Exception e) {
-            return 0;
+    private static Map<Id, Integer> getClaimCounts(Set<Id> policyIds) {
+        Map<Id, Integer> result = new Map<Id, Integer>();
+        if (policyIds.isEmpty() || !Schema.sObjectType.VRNA__Claims__c.isAccessible()) {
+            return result;
         }
+        for (AggregateResult ar : [
+            SELECT VRNA__Policy__c policyId, COUNT(Id) cnt
+            FROM VRNA__Claims__c
+            WHERE VRNA__Policy__c IN :policyIds
+            GROUP BY VRNA__Policy__c
+        ]) {
+            result.put((Id)ar.get('policyId'), (Integer)ar.get('cnt'));
+        }
+        return result;
     }
 
-    private static Integer getChangeRequestCount(Id policyId) {
-        try {
-            if (!Schema.sObjectType.VRNA__Change_Request_Endorsement__c.isAccessible()) {
-                throw new AuraHandledException('Insufficient permissions to access Change Request records.');
-            }
-            return [SELECT COUNT() FROM VRNA__Change_Request_Endorsement__c WHERE VRNA__Policy__c = :policyId];
-        } catch (Exception e) {
-            return 0;
+    private static Map<Id, Integer> getChangeRequestCounts(Set<Id> policyIds) {
+        Map<Id, Integer> result = new Map<Id, Integer>();
+        if (policyIds.isEmpty() || !Schema.sObjectType.VRNA__Change_Request_Endorsement__c.isAccessible()) {
+            return result;
         }
+        for (AggregateResult ar : [
+            SELECT VRNA__Policy__c policyId, COUNT(Id) cnt
+            FROM VRNA__Change_Request_Endorsement__c
+            WHERE VRNA__Policy__c IN :policyIds
+            GROUP BY VRNA__Policy__c
+        ]) {
+            result.put((Id)ar.get('policyId'), (Integer)ar.get('cnt'));
+        }
+        return result;
     }
 
-    private static Integer getOpenTasksCount(Id policyId) {
-        try {
-            if (!Schema.sObjectType.Task.isAccessible()) {
-                throw new AuraHandledException('Insufficient permissions to access Task records.');
-            }
-            return [SELECT COUNT() FROM Task WHERE WhatId = :policyId AND Status != 'Completed'];
-        } catch (Exception e) {
-            return 0;
+    private static Map<Id, Integer> getOpenTasksCounts(Set<Id> policyIds) {
+        Map<Id, Integer> result = new Map<Id, Integer>();
+        if (policyIds.isEmpty() || !Schema.sObjectType.Task.isAccessible()) {
+            return result;
         }
+        for (AggregateResult ar : [
+            SELECT WhatId policyId, COUNT(Id) cnt
+            FROM Task
+            WHERE WhatId IN :policyIds AND Status != 'Completed'
+            GROUP BY WhatId
+        ]) {
+            result.put((Id)ar.get('policyId'), (Integer)ar.get('cnt'));
+        }
+        return result;
     }
 }

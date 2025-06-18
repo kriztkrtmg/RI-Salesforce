@@ -560,7 +560,7 @@ public class RI_TestUtility {
         }
         policy.RecordTypeId = POLICY_PERSONAL_WRITTEN_ID;
         policy.VRNA__Effective_Date__c = System.today();
-        policy.VRNA__Expiration_Date__c = System.today();
+        policy.VRNA__Expiration_Date__c = System.today().addMonths(12);
         policy.VRNA__Agency__c = 'Renegade Insurance LLC';
         policy.VRNA__Branch__c = 'Platform';
         policy.VRNA__Target_Premium__c = 1200;
@@ -568,6 +568,7 @@ public class RI_TestUtility {
         policy.VRNA__Initial_Premium_Amount__c = 1200;
         policy.VRNA__Policy_Type__c = policyType;
         policy.VRNA__Package_Type__c = packageType;
+        policy.VRNA__Status__c = 'Pre-Qualification';
         return policy;
     }
 
