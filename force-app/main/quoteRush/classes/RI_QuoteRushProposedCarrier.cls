@@ -195,7 +195,7 @@ public with sharing class RI_QuoteRushProposedCarrier {
                 proposedCarrier.carrierAccountId = carrierAccounts.get(propertyQuote.SiteName);
                 proposedCarrier.policyId = params.policyId;
                 proposedCarrier.policyTerm = '12 months';
-                proposedCarrier.premium = propertyQuote.Premium;
+                proposedCarrier.premium = propertyQuote.Premium.setScale(2, RoundingMode.HALF_UP);
                 proposedCarrier.source = 'QuoteRush';
                 proposedCarrier.status = 'Received from Carrier';
                 proposedCarriers.add(proposedCarrier);
