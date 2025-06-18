@@ -16,26 +16,21 @@ public with sharing class RI_AccountCustomerTierHandler {
      * @param newList List of new Account records
      */
     public static void processRecords(List<Account> newList) {
+        // Fail fast if no records or no permissions
         if (newList == null || newList.isEmpty()) {
             return;
         }
 
-        if (!hasUpdatePermission()) {
-            return;
-        }
+        // Validate permissions upfront
+        validateUpdatePermissions();
 
-        updateCustomerTiers(newList);
-    }
-
-    /**
-     * @description Updates customer tiers for the provided accounts
-     * @param accounts List of accounts to update
-     */
-    private static void updateCustomerTiers(List<Account> accounts) {
-        List<Account> accountsToUpdate = getAccountsWithUpdatedTiers(accounts);
-
+        List<Account> accountsToUpdate = getAccountsWithUpdatedTiers(newList);
         if (!accountsToUpdate.isEmpty()) {
-            updateAccountRecords(accountsToUpdate);
+            try {
+                update accountsToUpdate;
+            } catch (DmlException e) {
+                throw new RI_AccountCustomerTierException('Failed to update account tiers: ' + e.getMessage());
+            }
         }
     }
 
@@ -46,54 +41,22 @@ public with sharing class RI_AccountCustomerTierHandler {
      */
     private static List<Account> getAccountsWithUpdatedTiers(List<Account> accounts) {
         List<Account> accountsToUpdate = new List<Account>();
+
         for (Account acc : accounts) {
-            Account updatedAccount = processAccountTier(acc);
-            if (updatedAccount != null) {
-                accountsToUpdate.add(updatedAccount);
+            try {
+                RI_CustomerTierCalculator.TierCriteria criteria = buildCriteriaFromAccount(acc);
+                String newTier = RI_CustomerTierCalculator.calculateTier(criteria);
+
+                // Direct comparison instead of separate method
+                if (acc.get(TIER_FIELD) != newTier) {
+                    accountsToUpdate.add(new Account(Id = acc.Id, Customer_Tier__c = newTier));
+                }
+            } catch (Exception e) {
+                // Skip this account if there's an error in processing
+                continue;
             }
         }
         return accountsToUpdate;
-    }
-
-    /**
-     * @description Processes a single account's tier and returns an updated account if needed
-     * @param acc The account to process
-     * @return Account Updated account record or null if no update needed
-     */
-    private static Account processAccountTier(Account acc) {
-        try {
-            RI_CustomerTierCalculator.TierCriteria criteria = buildCriteriaFromAccount(acc);
-            String newTier = RI_CustomerTierCalculator.calculateTier(criteria);
-            return acc.get(TIER_FIELD) != newTier ? buildAccountForUpdate(acc.Id, newTier) : null;
-        } catch (Exception e) {
-            return null;
-        }
-    }
-
-    /**
-     * @description Updates account records with new tier values
-     * @param accountsToUpdate List of accounts to update
-     */
-    private static void updateAccountRecords(List<Account> accountsToUpdate) {
-        validateUpdatePermissions();
-        try {
-            update accountsToUpdate;
-        } catch (DmlException e) {
-            throw new RI_AccountCustomerTierException('Failed to update account tiers: ' + e.getMessage());
-        }
-    }
-
-    /**
-     * @description Validates CRUD permissions for account updates
-     * @throws RI_AccountCustomerTierException if insufficient permissions
-     */
-    private static void validateUpdatePermissions() {
-        if (
-            !Schema.sObjectType.Account.isUpdateable() ||
-            !Schema.sObjectType.Account.fields.getMap().get(TIER_FIELD).getDescribe().isUpdateable()
-        ) {
-            throw new RI_AccountCustomerTierException('Insufficient permissions to update Account records');
-        }
     }
 
     /**
@@ -118,22 +81,16 @@ public with sharing class RI_AccountCustomerTierHandler {
     }
 
     /**
-     * @description Builds an account record for update with the new tier
-     * @param accId The account ID
-     * @param newTier The new tier value
-     * @return Account The account record for update
+     * @description Validates CRUD permissions for account updates
+     * @throws RI_AccountCustomerTierException if insufficient permissions
      */
-    private static Account buildAccountForUpdate(Id accId, String newTier) {
-        return new Account(Id = accId, Customer_Tier__c = newTier);
-    }
-
-    /**
-     * @description Checks if the current user has permission to update Account records
-     * @return Boolean True if the user has update permission
-     */
-    private static Boolean hasUpdatePermission() {
-        return Schema.sObjectType.Account.isUpdateable() &&
-            Schema.sObjectType.Account.fields.getMap().get(TIER_FIELD).getDescribe().isUpdateable();
+    private static void validateUpdatePermissions() {
+        if (
+            !Schema.sObjectType.Account.isUpdateable() ||
+            !Schema.sObjectType.Account.fields.getMap().get(TIER_FIELD).getDescribe().isUpdateable()
+        ) {
+            throw new RI_AccountCustomerTierException('Insufficient permissions to update Account records');
+        }
     }
 
     /**
