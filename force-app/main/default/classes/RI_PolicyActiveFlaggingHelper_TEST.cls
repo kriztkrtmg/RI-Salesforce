@@ -136,12 +136,8 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
         Account testAccount = createTestAccount();
         testData.put('account', testAccount);
 
-        // Get record types
-        Map<String, Id> recordTypes = getRecordTypes();
-        testData.put('recordTypes', recordTypes);
-
         // Create test policies
-        List<VRNA__Policy__c> policies = createTestPolicies(testAccount.Id, recordTypes);
+        List<VRNA__Policy__c> policies = createTestPolicies(testAccount.Id);
         testData.put('policies', policies);
 
         return testData;
@@ -159,171 +155,75 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
     }
 
     /**
-     * @description Gets record types for VRNA__Policy__c using RI_ObjectUtils utility method
-     * @return Map<String, Id> Map of record type developer names to record type IDs
-     */
-    private static Map<String, Id> getRecordTypes() {
-        return reverseMap(RI_ObjectUtils.getAllRecordTypeDeveloperNames('VRNA__Policy__c'));
-    }
-
-    /**
-     * @description Converts a Map<Id, String> to Map<String, Id>
-     * @param inputMap The original map with keys as Id and values as String
-     * @return A new map with keys as String and values as Id
-     */
-    public static Map<String, Id> reverseMap(Map<Id, String> inputMap) {
-        Map<String, Id> reversedMap = new Map<String, Id>();
-
-        for (Id key : inputMap.keySet()) {
-            String value = inputMap.get(key);
-            if (value != null) {
-                reversedMap.put(value, key);
-            }
-        }
-
-        return reversedMap;
-    }
-
-    /**
-     * @description Creates test policies with different scenarios
+     * @description Creates test policies with different scenarios using RI_TestUtility methods
      * @param accountId The ID of the account to associate with policies
-     * @param recordTypes Map of record type developer names to record type IDs
      * @return List<VRNA__Policy__c> List of created test policies
      */
-    private static List<VRNA__Policy__c> createTestPolicies(Id accountId, Map<String, Id> recordTypes) {
+    private static List<VRNA__Policy__c> createTestPolicies(Id accountId) {
         List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>();
 
-        // Active policies
-        policies.add(
-            createPolicy(
-                accountId,
-                recordTypes,
-                new PolicyCreationParamsBuilder()
-                    .withName('Test Policy 1')
-                    .withRecordTypeDeveloperName('Written_PL')
-                    .withStatus('New')
-                    .withEffectiveDateOffset(-30)
-                    .withExpirationDateOffset(335)
-                    .withIsCCV(false)
-                    .build()
-            )
-        );
+        // Active policies - using RI_TestUtility.createWrittenPolicy()
+        VRNA__Policy__c policy1 = RI_TestUtility.createWrittenPolicy(accountId, false);
+        policy1.Name = 'Test Policy 1';
+        policy1.VRNA__Status__c = 'New';
+        policy1.VRNA__Effective_Date__c = Date.today().addDays(-30);
+        policy1.VRNA__Expiration_Date__c = Date.today().addDays(335);
+        policy1.CCV_Policy__c = false;
+        policies.add(policy1);
 
-        policies.add(
-            createPolicy(
-                accountId,
-                recordTypes,
-                new PolicyCreationParamsBuilder()
-                    .withName('Test Policy 2')
-                    .withRecordTypeDeveloperName('Written_PL')
-                    .withStatus('Renewal')
-                    .withEffectiveDateOffset(-15)
-                    .withExpirationDateOffset(350)
-                    .withIsCCV(false)
-                    .build()
-            )
-        );
+        VRNA__Policy__c policy2 = RI_TestUtility.createWrittenPolicy(accountId, false);
+        policy2.Name = 'Test Policy 2';
+        policy2.VRNA__Status__c = 'Renewal';
+        policy2.VRNA__Effective_Date__c = Date.today().addDays(-15);
+        policy2.VRNA__Expiration_Date__c = Date.today().addDays(350);
+        policy2.CCV_Policy__c = false;
+        policies.add(policy2);
 
-        // Inactive policies
-        policies.add(
-            createPolicy(
-                accountId,
-                recordTypes,
-                new PolicyCreationParamsBuilder()
-                    .withName('Test Policy 3')
-                    .withRecordTypeDeveloperName('Prospective_PL')
-                    .withStatus('New')
-                    .withEffectiveDateOffset(-30)
-                    .withExpirationDateOffset(335)
-                    .withIsCCV(false)
-                    .build()
-            )
-        );
+        // Inactive policies - using RI_TestUtility.createPolicy() for non-written
+        VRNA__Policy__c policy3 = RI_TestUtility.createPolicy(accountId, null, false);
+        policy3.Name = 'Test Policy 3';
+        policy3.RecordTypeId = RI_TestUtility.POLICY_PERSONAL_RT_ID; // Prospective_PL
+        policy3.VRNA__Status__c = 'New';
+        policy3.VRNA__Effective_Date__c = Date.today().addDays(-30);
+        policy3.VRNA__Expiration_Date__c = Date.today().addDays(335);
+        policy3.CCV_Policy__c = false;
+        policies.add(policy3);
 
-        policies.add(
-            createPolicy(
-                accountId,
-                recordTypes,
-                new PolicyCreationParamsBuilder()
-                    .withName('Test Policy 4')
-                    .withRecordTypeDeveloperName('Written_PL')
-                    .withStatus('New')
-                    .withEffectiveDateOffset(30)
-                    .withExpirationDateOffset(395)
-                    .withIsCCV(false)
-                    .build()
-            )
-        );
+        // Inactive written policies
+        VRNA__Policy__c policy4 = RI_TestUtility.createWrittenPolicy(accountId, false);
+        policy4.Name = 'Test Policy 4';
+        policy4.VRNA__Status__c = 'New';
+        policy4.VRNA__Effective_Date__c = Date.today().addDays(30); // Future date
+        policy4.VRNA__Expiration_Date__c = Date.today().addDays(395);
+        policy4.CCV_Policy__c = false;
+        policies.add(policy4);
 
-        policies.add(
-            createPolicy(
-                accountId,
-                recordTypes,
-                new PolicyCreationParamsBuilder()
-                    .withName('Test Policy 5')
-                    .withRecordTypeDeveloperName('Written_PL')
-                    .withStatus('New')
-                    .withEffectiveDateOffset(-395)
-                    .withExpirationDateOffset(-30)
-                    .withIsCCV(false)
-                    .build()
-            )
-        );
+        VRNA__Policy__c policy5 = RI_TestUtility.createWrittenPolicy(accountId, false);
+        policy5.Name = 'Test Policy 5';
+        policy5.VRNA__Status__c = 'New';
+        policy5.VRNA__Effective_Date__c = Date.today().addDays(-395); // Past effective
+        policy5.VRNA__Expiration_Date__c = Date.today().addDays(-30); // Past expiration
+        policy5.CCV_Policy__c = false;
+        policies.add(policy5);
 
-        policies.add(
-            createPolicy(
-                accountId,
-                recordTypes,
-                new PolicyCreationParamsBuilder()
-                    .withName('Test Policy 6')
-                    .withRecordTypeDeveloperName('Written_PL')
-                    .withStatus('New')
-                    .withEffectiveDateOffset(-30)
-                    .withExpirationDateOffset(335)
-                    .withIsCCV(true)
-                    .build()
-            )
-        );
+        VRNA__Policy__c policy6 = RI_TestUtility.createWrittenPolicy(accountId, false);
+        policy6.Name = 'Test Policy 6';
+        policy6.VRNA__Status__c = 'New';
+        policy6.VRNA__Effective_Date__c = Date.today().addDays(-30);
+        policy6.VRNA__Expiration_Date__c = Date.today().addDays(335);
+        policy6.CCV_Policy__c = true; // CCV Policy
+        policies.add(policy6);
 
-        policies.add(
-            createPolicy(
-                accountId,
-                recordTypes,
-                new PolicyCreationParamsBuilder()
-                    .withName('Test Policy 7')
-                    .withRecordTypeDeveloperName('Written_PL')
-                    .withStatus('Cancelled')
-                    .withEffectiveDateOffset(-30)
-                    .withExpirationDateOffset(335)
-                    .withIsCCV(false)
-                    .build()
-            )
-        );
+        VRNA__Policy__c policy7 = RI_TestUtility.createWrittenPolicy(accountId, false);
+        policy7.Name = 'Test Policy 7';
+        policy7.VRNA__Status__c = 'Cancelled'; // Invalid status
+        policy7.VRNA__Effective_Date__c = Date.today().addDays(-30);
+        policy7.VRNA__Expiration_Date__c = Date.today().addDays(335);
+        policy7.CCV_Policy__c = false;
+        policies.add(policy7);
 
         insert policies;
         return policies;
-    }
-
-    /**
-     * @description Creates a policy with the given parameters
-     * @param accountId The ID of the account to associate with the policy
-     * @param recordTypes Map of record type developer names to record type IDs
-     * @param params The parameters for policy creation
-     * @return VRNA__Policy__c The created policy
-     */
-    private static VRNA__Policy__c createPolicy(
-        Id accountId,
-        Map<String, Id> recordTypes,
-        PolicyCreationParams params
-    ) {
-        VRNA__Policy__c policy = RI_TestUtility.createPolicy(accountId, null, false);
-        policy.Name = params.name;
-        policy.RecordTypeId = recordTypes.get(params.recordTypeDeveloperName);
-        policy.VRNA__Status__c = params.status;
-        policy.VRNA__Effective_Date__c = Date.today().addDays(params.effectiveDateOffset);
-        policy.VRNA__Expiration_Date__c = Date.today().addDays(params.expirationDateOffset);
-        policy.CCV_Policy__c = params.isCCV;
-        return policy;
     }
 
     /**
@@ -379,12 +279,11 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
         // Given
         Map<String, Object> testData = setupTestData();
         List<VRNA__Policy__c> policies = (List<VRNA__Policy__c>) testData.get('policies');
-        Map<String, Id> recordTypes = (Map<String, Id>) testData.get('recordTypes');
         VRNA__Policy__c policyToUpdate = policies[2]; // Test Policy 3 (Non-Written record type)
 
         // When
         Test.startTest();
-        policyToUpdate.RecordTypeId = recordTypes.get('Written_PL');
+        policyToUpdate.RecordTypeId = RI_TestUtility.POLICY_PERSONAL_WRITTEN_ID;
         RI_PolicyActiveFlaggingHelper.evaluateActivePolicy(new List<VRNA__Policy__c>{ policyToUpdate }, null);
         Test.stopTest();
 
@@ -514,7 +413,6 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
         // Given
         Map<String, Object> testData = setupTestData();
         List<VRNA__Policy__c> policies = (List<VRNA__Policy__c>) testData.get('policies');
-        Map<String, Id> recordTypes = (Map<String, Id>) testData.get('recordTypes');
         VRNA__Policy__c policyToUpdate = policies[6]; // Test Policy 7 (Invalid status)
 
         // When
@@ -522,7 +420,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
         policyToUpdate.VRNA__Status__c = 'New';
         policyToUpdate.VRNA__Effective_Date__c = Date.today().addDays(-15);
         policyToUpdate.VRNA__Expiration_Date__c = Date.today().addDays(350);
-        policyToUpdate.RecordTypeId = recordTypes.get('Written_PL');
+        policyToUpdate.RecordTypeId = RI_TestUtility.POLICY_PERSONAL_WRITTEN_ID;
         RI_PolicyActiveFlaggingHelper.evaluateActivePolicy(new List<VRNA__Policy__c>{ policyToUpdate }, null);
         Test.stopTest();
 
