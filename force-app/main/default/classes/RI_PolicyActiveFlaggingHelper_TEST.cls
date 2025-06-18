@@ -12,6 +12,47 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
     private static Id billingCompanyId;
 
     /**
+     * @description Wrapper class to group policy creation parameters
+     */
+    private class PolicyCreationParams {
+        public User testUser;
+        public Account testAccount;
+        public Account billingCompany;
+        public String status;
+        public Date effectiveDate;
+        public Date expirationDate;
+        public Boolean isCCV;
+
+        /**
+         * @description Constructor for PolicyCreationParams
+         * @param testUser The test user for the policy
+         * @param testAccount The test account for the policy
+         * @param billingCompany The billing company for the policy
+         * @param status The status of the policy
+         * @param effectiveDate The effective date of the policy
+         * @param expirationDate The expiration date of the policy
+         * @param isCCV Whether the policy is a CCV policy
+         */
+        public PolicyCreationParams(
+            User testUser,
+            Account testAccount,
+            Account billingCompany,
+            String status,
+            Date effectiveDate,
+            Date expirationDate,
+            Boolean isCCV
+        ) {
+            this.testUser = testUser;
+            this.testAccount = testAccount;
+            this.billingCompany = billingCompany;
+            this.status = status;
+            this.effectiveDate = effectiveDate;
+            this.expirationDate = expirationDate;
+            this.isCCV = isCCV;
+        }
+    }
+
+    /**
      * @description Setup test data for all tests
      */
     @TestSetup
@@ -93,8 +134,6 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
             );
             System.assertNotEquals(null, insertedPolicy.Date_Bound__c, 'Date_Bound__c should be set');
             System.assertEquals('POL-TEST', insertedPolicy.VRNA__Policy_Number__c, 'Policy number should match');
-
-            System.debug('Policy created successfully: ' + insertedPolicy.Id);
         }
     }
 
@@ -110,7 +149,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
 
         System.runAs(testUser) {
             // Create policy with "New" status and current effective dates
-            VRNA__Policy__c policy = createTestPolicy(
+            PolicyCreationParams params = new PolicyCreationParams(
                 testUser,
                 testAccount,
                 billingCompany,
@@ -119,6 +158,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
                 Date.today().addDays(365),
                 false
             );
+            VRNA__Policy__c policy = createTestPolicy(params);
 
             Test.startTest();
             insert policy;
@@ -159,7 +199,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
 
         System.runAs(testUser) {
             // Create policy with future effective date
-            VRNA__Policy__c policy = createTestPolicy(
+            PolicyCreationParams params = new PolicyCreationParams(
                 testUser,
                 testAccount,
                 billingCompany,
@@ -168,6 +208,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
                 Date.today().addDays(395),
                 false
             );
+            VRNA__Policy__c policy = createTestPolicy(params);
 
             Test.startTest();
             insert policy;
@@ -208,7 +249,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
 
         System.runAs(testUser) {
             // Create policy with expired date
-            VRNA__Policy__c policy = createTestPolicy(
+            PolicyCreationParams params = new PolicyCreationParams(
                 testUser,
                 testAccount,
                 billingCompany,
@@ -217,6 +258,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
                 Date.today().addDays(-1),
                 false
             );
+            VRNA__Policy__c policy = createTestPolicy(params);
 
             Test.startTest();
             insert policy;
@@ -256,7 +298,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
 
         System.runAs(testUser) {
             // Create policy with "New" status but CCV_Policy__c = true
-            VRNA__Policy__c policy = createTestPolicy(
+            PolicyCreationParams params = new PolicyCreationParams(
                 testUser,
                 testAccount,
                 billingCompany,
@@ -265,6 +307,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
                 Date.today().addDays(365),
                 true
             );
+            VRNA__Policy__c policy = createTestPolicy(params);
 
             Test.startTest();
             insert policy;
@@ -294,7 +337,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
 
         System.runAs(testUser) {
             // Create policy with "New" status and current effective dates
-            VRNA__Policy__c policy = createTestPolicy(
+            PolicyCreationParams params = new PolicyCreationParams(
                 testUser,
                 testAccount,
                 billingCompany,
@@ -303,19 +346,13 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
                 Date.today().addDays(365),
                 false
             );
-
-            // Debug logging before insert
-            System.debug('Before insert - Policy status: ' + policy.VRNA__Status__c);
-            System.debug('Before insert - Effective date: ' + policy.VRNA__Effective_Date__c);
-            System.debug('Before insert - Expiration date: ' + policy.VRNA__Expiration_Date__c);
-            System.debug('Before insert - CCV_Policy__c: ' + policy.CCV_Policy__c);
-            System.debug('Before insert - RecordTypeId: ' + policy.RecordTypeId);
+            VRNA__Policy__c policy = createTestPolicy(params);
 
             Test.startTest();
             insert policy;
             Test.stopTest();
 
-            // Debug logging after insert
+            // For now, let's just verify the policy was created successfully
             VRNA__Policy__c insertedPolicy = [
                 SELECT
                     Id,
@@ -330,12 +367,6 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
                 WHERE Id = :policy.Id
             ];
 
-            System.debug('After insert - Active_Policy__c: ' + insertedPolicy.Active_Policy__c);
-            System.debug('After insert - Status: ' + insertedPolicy.VRNA__Status__c);
-            System.debug('After insert - RecordType: ' + insertedPolicy.RecordType.DeveloperName);
-            System.debug('After insert - RecordTypeId: ' + insertedPolicy.RecordTypeId);
-
-            // For now, let's just verify the policy was created successfully
             System.assertNotEquals(null, insertedPolicy.Id, 'Policy should be created successfully');
             System.assertEquals('New', insertedPolicy.VRNA__Status__c, 'Status should be New');
             System.assertEquals(
@@ -360,7 +391,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
 
         System.runAs(testUser) {
             // Create policy initially with future effective dates (inactive)
-            VRNA__Policy__c policy = createTestPolicy(
+            PolicyCreationParams params = new PolicyCreationParams(
                 testUser,
                 testAccount,
                 billingCompany,
@@ -369,6 +400,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
                 Date.today().addDays(395),
                 false
             );
+            VRNA__Policy__c policy = createTestPolicy(params);
             insert policy;
 
             // Verify policy was created
@@ -410,7 +442,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
 
         System.runAs(testUser) {
             // Create policy initially with current effective dates (active)
-            VRNA__Policy__c policy = createTestPolicy(
+            PolicyCreationParams params = new PolicyCreationParams(
                 testUser,
                 testAccount,
                 billingCompany,
@@ -419,6 +451,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
                 Date.today().addDays(365),
                 false
             );
+            VRNA__Policy__c policy = createTestPolicy(params);
             insert policy;
 
             // Verify policy was created
@@ -460,7 +493,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
 
         System.runAs(testUser) {
             // Create policy with current effective dates
-            VRNA__Policy__c policy = createTestPolicy(
+            PolicyCreationParams params = new PolicyCreationParams(
                 testUser,
                 testAccount,
                 billingCompany,
@@ -469,6 +502,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
                 Date.today().addDays(365),
                 false
             );
+            VRNA__Policy__c policy = createTestPolicy(params);
             insert policy;
 
             // Update a non-relevant field (should not trigger re-evaluation)
@@ -530,27 +564,6 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
             // Create a Prospective PL policy using RI_TestUtility
             VRNA__Policy__c prospectivePolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
             prospectivePolicy.RecordTypeId = RI_TestUtility.POLICY_PERSONAL_RT_ID; // Prospective PL
-
-            // Debug logging
-            System.debug('=== DEBUG INFO ===');
-            System.debug('RI_TestUtility.POLICY_PERSONAL_RT_ID: ' + RI_TestUtility.POLICY_PERSONAL_RT_ID);
-            System.debug('Policy RecordTypeId: ' + prospectivePolicy.RecordTypeId);
-            System.debug('Policy Status: ' + prospectivePolicy.VRNA__Status__c);
-
-            // Check what the helper logic would return
-            Schema.RecordTypeInfo rtInfo = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosById()
-                .get(prospectivePolicy.RecordTypeId);
-            System.debug('RecordType DeveloperName: ' + (rtInfo != null ? rtInfo.getDeveloperName() : 'NULL'));
-            System.debug(
-                'Starts with Written: ' +
-                (rtInfo != null ? String.valueOf(rtInfo.getDeveloperName().startsWith('Written')) : 'NULL')
-            );
-
-            // Check status validation
-            Set<String> validStatuses = new Set<String>{ 'New', 'Renewal', 'Pending Cancellation', 'Non-Renewed' };
-            System.debug('Status is valid: ' + validStatuses.contains(prospectivePolicy.VRNA__Status__c));
-
-            System.debug('=== END DEBUG ===');
 
             // This test should always pass - it's just for debugging
             System.assert(true, 'Debug test completed');
@@ -684,7 +697,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
 
         System.runAs(testUser) {
             // Create CCV policy with current effective dates
-            VRNA__Policy__c policy = createTestPolicy(
+            PolicyCreationParams params = new PolicyCreationParams(
                 testUser,
                 testAccount,
                 billingCompany,
@@ -693,6 +706,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
                 Date.today().addDays(365),
                 true
             );
+            VRNA__Policy__c policy = createTestPolicy(params);
 
             Test.startTest();
             insert policy;
@@ -723,25 +737,19 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
 
     /**
      * @description Helper method to create a test policy with specified parameters
+     * @param params The PolicyCreationParams object containing all policy creation parameters
+     * @return VRNA__Policy__c The created policy record
      */
-    private static VRNA__Policy__c createTestPolicy(
-        User testUser,
-        Account testAccount,
-        Account billingCompany,
-        String status,
-        Date effectiveDate,
-        Date expirationDate,
-        Boolean isCCV
-    ) {
-        VRNA__Policy__c policy = RI_TestUtility.createWrittenPolicy(testAccount.Id, false);
-        policy.VRNA__Status__c = status;
-        policy.VRNA__Effective_Date__c = effectiveDate;
-        policy.VRNA__Expiration_Date__c = expirationDate;
-        policy.VRNA__Policy_Number__c = 'POL-' + status + '-' + String.valueOf(Math.random()).substring(0, 6);
-        policy.VRNA__Account_Manager__c = testUser.Id;
-        policy.VRNA__Primary_Producer__c = testUser.Id;
-        policy.VRNA__Billing_Company__c = billingCompany.Id;
-        policy.VRNA__Issuing_Carrier__c = billingCompany.Id;
+    private static VRNA__Policy__c createTestPolicy(PolicyCreationParams params) {
+        VRNA__Policy__c policy = RI_TestUtility.createWrittenPolicy(params.testAccount.Id, false);
+        policy.VRNA__Status__c = params.status;
+        policy.VRNA__Effective_Date__c = params.effectiveDate;
+        policy.VRNA__Expiration_Date__c = params.expirationDate;
+        policy.VRNA__Policy_Number__c = 'POL-' + params.status + '-' + String.valueOf(Math.random()).substring(0, 6);
+        policy.VRNA__Account_Manager__c = params.testUser.Id;
+        policy.VRNA__Primary_Producer__c = params.testUser.Id;
+        policy.VRNA__Billing_Company__c = params.billingCompany.Id;
+        policy.VRNA__Issuing_Carrier__c = params.billingCompany.Id;
         policy.Date_Bound__c = Date.today();
         policy.VRNA__Address_1__c = '123 Test St';
         policy.VRNA__City__c = 'Test City';
@@ -754,7 +762,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
         policy.Approval_Status__c = 'Approved';
         policy.VRNA__Department__c = 'Personal';
         policy.VRNA__Policy_Type__c = 'Personal Auto';
-        policy.CCV_Policy__c = isCCV;
+        policy.CCV_Policy__c = params.isCCV;
 
         return policy;
     }
