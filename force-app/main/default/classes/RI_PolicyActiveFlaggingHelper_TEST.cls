@@ -204,7 +204,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
                 testUser,
                 testAccount,
                 billingCompany,
-                'Active',
+                'Quoting',
                 Date.today().addDays(30),
                 Date.today().addDays(395),
                 false
@@ -230,11 +230,8 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
 
             // Basic verification - policy should be created successfully
             System.assertNotEquals(null, insertedPolicy.Id, 'Policy should be created successfully');
-            System.assertEquals('Active', insertedPolicy.VRNA__Status__c, 'Status should be Active');
+            System.assertEquals('Quoting', insertedPolicy.VRNA__Status__c, 'Status should be Quoting');
             System.assertEquals(false, insertedPolicy.CCV_Policy__c, 'CCV_Policy should be false');
-
-            // Note: Active_Policy__c assertion removed for now due to potential trigger execution issues
-            // Will be investigated separately
         }
     }
 
@@ -254,7 +251,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
                 testUser,
                 testAccount,
                 billingCompany,
-                'Active',
+                'Quoting',
                 Date.today().addDays(-30),
                 Date.today().addDays(-1),
                 false
@@ -280,7 +277,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
 
             // Basic verification - policy should be created successfully
             System.assertNotEquals(null, insertedPolicy.Id, 'Policy should be created successfully');
-            System.assertEquals('Active', insertedPolicy.VRNA__Status__c, 'Status should be Active');
+            System.assertEquals('Quoting', insertedPolicy.VRNA__Status__c, 'Status should be Quoting');
             System.assertEquals(false, insertedPolicy.CCV_Policy__c, 'CCV_Policy should be false');
 
             // Note: Active_Policy__c assertion removed for now due to potential trigger execution issues
@@ -696,15 +693,15 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
         Account billingCompany = [SELECT Id FROM Account WHERE Id = :billingCompanyId LIMIT 1];
 
         System.runAs(testUser) {
-            // Create CCV policy with current effective dates
+            // Create CCV policy with current effective dates and valid status
             PolicyCreationParams params = new PolicyCreationParams(
                 testUser,
                 testAccount,
                 billingCompany,
-                'Active',
+                'New', // Use valid status from VALID_STATUSES set
                 Date.today(),
                 Date.today().addDays(365),
-                true
+                true // CCV policy
             );
             VRNA__Policy__c policy = createTestPolicy(params);
 
@@ -727,11 +724,126 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
 
             // Basic verification - policy should be created successfully
             System.assertNotEquals(null, insertedPolicy.Id, 'Policy should be created successfully');
-            System.assertEquals('Active', insertedPolicy.VRNA__Status__c, 'Status should be Active');
+            System.assertEquals('New', insertedPolicy.VRNA__Status__c, 'Status should be New');
             System.assertEquals(true, insertedPolicy.CCV_Policy__c, 'CCV_Policy should be true');
 
-            // Note: Active_Policy__c assertion removed for now due to potential trigger execution issues
-            // Will be investigated separately
+            // Key assertion: CCV policies should NOT be marked as active
+            // Even with valid status, Written record type, and current dates, CCV policies should be inactive
+            System.assertEquals(
+                false,
+                insertedPolicy.Active_Policy__c,
+                'CCV policy should not be marked as active regardless of other conditions'
+            );
+        }
+    }
+
+    /**
+     * @description Test non-CCV policy with valid status that should be marked as active
+     */
+    @isTest
+    static void testNonCCVPolicyShouldBeActive() {
+        // Use stored IDs instead of querying by hardcoded email
+        User testUser = [SELECT Id FROM User WHERE Id = :testUserId LIMIT 1];
+        Account testAccount = [SELECT Id FROM Account WHERE Id = :testAccountId LIMIT 1];
+        Account billingCompany = [SELECT Id FROM Account WHERE Id = :billingCompanyId LIMIT 1];
+
+        System.runAs(testUser) {
+            // Create non-CCV policy with current effective dates and valid status
+            PolicyCreationParams params = new PolicyCreationParams(
+                testUser,
+                testAccount,
+                billingCompany,
+                'New', // Use valid status from VALID_STATUSES set
+                Date.today(),
+                Date.today().addDays(365),
+                false // Non-CCV policy
+            );
+            VRNA__Policy__c policy = createTestPolicy(params);
+
+            Test.startTest();
+            insert policy;
+            Test.stopTest();
+
+            // Verify policy was created successfully
+            VRNA__Policy__c insertedPolicy = [
+                SELECT
+                    Id,
+                    Active_Policy__c,
+                    VRNA__Status__c,
+                    VRNA__Effective_Date__c,
+                    VRNA__Expiration_Date__c,
+                    CCV_Policy__c
+                FROM VRNA__Policy__c
+                WHERE Id = :policy.Id
+            ];
+
+            // Basic verification - policy should be created successfully
+            System.assertNotEquals(null, insertedPolicy.Id, 'Policy should be created successfully');
+            System.assertEquals('New', insertedPolicy.VRNA__Status__c, 'Status should be New');
+            System.assertEquals(false, insertedPolicy.CCV_Policy__c, 'CCV_Policy should be false');
+
+            // Key assertion: Non-CCV policies with valid status should be marked as active
+            // Written record type + valid status + current dates + not CCV = should be active
+            System.assertEquals(
+                true,
+                insertedPolicy.Active_Policy__c,
+                'Non-CCV policy with valid status should be marked as active'
+            );
+        }
+    }
+
+    /**
+     * @description Test policy with invalid status that should not be marked as active
+     */
+    @isTest
+    static void testInvalidStatusPolicyShouldNotBeActive() {
+        // Use stored IDs instead of querying by hardcoded email
+        User testUser = [SELECT Id FROM User WHERE Id = :testUserId LIMIT 1];
+        Account testAccount = [SELECT Id FROM Account WHERE Id = :testAccountId LIMIT 1];
+        Account billingCompany = [SELECT Id FROM Account WHERE Id = :billingCompanyId LIMIT 1];
+
+        System.runAs(testUser) {
+            // Create policy with invalid status (not in VALID_STATUSES set)
+            PolicyCreationParams params = new PolicyCreationParams(
+                testUser,
+                testAccount,
+                billingCompany,
+                'Quoting', // Invalid status - not in VALID_STATUSES set
+                Date.today(),
+                Date.today().addDays(365),
+                false // Non-CCV policy
+            );
+            VRNA__Policy__c policy = createTestPolicy(params);
+
+            Test.startTest();
+            insert policy;
+            Test.stopTest();
+
+            // Verify policy was created successfully
+            VRNA__Policy__c insertedPolicy = [
+                SELECT
+                    Id,
+                    Active_Policy__c,
+                    VRNA__Status__c,
+                    VRNA__Effective_Date__c,
+                    VRNA__Expiration_Date__c,
+                    CCV_Policy__c
+                FROM VRNA__Policy__c
+                WHERE Id = :policy.Id
+            ];
+
+            // Basic verification - policy should be created successfully
+            System.assertNotEquals(null, insertedPolicy.Id, 'Policy should be created successfully');
+            System.assertEquals('Quoting', insertedPolicy.VRNA__Status__c, 'Status should be Quoting');
+            System.assertEquals(false, insertedPolicy.CCV_Policy__c, 'CCV_Policy should be false');
+
+            // Key assertion: Policies with invalid status should NOT be marked as active
+            // Even with Written record type, current dates, and not CCV, invalid status = should not be active
+            System.assertEquals(
+                false,
+                insertedPolicy.Active_Policy__c,
+                'Policy with invalid status should not be marked as active'
+            );
         }
     }
 
