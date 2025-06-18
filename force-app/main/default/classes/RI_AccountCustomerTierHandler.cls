@@ -37,7 +37,8 @@ public with sharing class RI_AccountCustomerTierHandler {
                     accountsToUpdate.add(buildAccountForUpdate(acc.Id, newTier));
                 }
             } catch (Exception e) {
-                System.debug(LoggingLevel.ERROR, 'Error processing Account ' + acc.Id + ': ' + e.getMessage());
+                // Skip this account if there's an error in processing
+                continue;
             }
         }
 
@@ -48,7 +49,8 @@ public with sharing class RI_AccountCustomerTierHandler {
             try {
                 update accountsToUpdate;
             } catch (DmlException e) {
-                System.debug(LoggingLevel.ERROR, 'Error updating accounts: ' + e.getMessage());
+                // If update fails, throw the exception to be handled by the caller
+                throw new RI_AccountCustomerTierException('Failed to update account tiers: ' + e.getMessage());
             }
         }
     }
@@ -101,5 +103,11 @@ public with sharing class RI_AccountCustomerTierHandler {
     private static Boolean hasUpdatePermission() {
         return Schema.sObjectType.Account.isUpdateable() &&
             Schema.sObjectType.Account.fields.getMap().get(TIER_FIELD).getDescribe().isUpdateable();
+    }
+
+    /**
+     * @description Custom exception class for Account Customer Tier processing
+     */
+    public class RI_AccountCustomerTierException extends Exception {
     }
 }
