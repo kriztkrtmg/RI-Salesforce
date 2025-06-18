@@ -8,7 +8,7 @@
 @IsTest
 public with sharing class RI_ObjectUtils_TEST {
     @IsTest
-    static void testGetAllRecordTypeDeveloperNames_Valid() {
+    static void testGetAllRecordTypeDeveloperNamesValid() {
         // Act
         Test.startTest();
         Map<Id, String> result = RI_ObjectUtils.getAllRecordTypeDeveloperNames('Account');
@@ -26,7 +26,7 @@ public with sharing class RI_ObjectUtils_TEST {
     }
 
     @IsTest
-    static void testGetAllRecordTypeDeveloperNames_InvalidSObject() {
+    static void testGetAllRecordTypeDeveloperNamesInvalidSObject() {
         // Act
         Map<Id, String> result = RI_ObjectUtils.getAllRecordTypeDeveloperNames('Invalid_Object__c');
 
@@ -36,7 +36,7 @@ public with sharing class RI_ObjectUtils_TEST {
     }
 
     @IsTest
-    static void testGetAllRecordTypeDeveloperNames_PolicyObject() {
+    static void testGetAllRecordTypeDeveloperNamesPolicyObject() {
         // Act
         Test.startTest();
         Map<Id, String> result = RI_ObjectUtils.getAllRecordTypeDeveloperNames('VRNA__Policy__c');
@@ -58,7 +58,7 @@ public with sharing class RI_ObjectUtils_TEST {
     }
 
     @IsTest
-    static void testGetAllRecordTypeDeveloperNames_TaskObject() {
+    static void testGetAllRecordTypeDeveloperNamesTaskObject() {
         // Act
         Test.startTest();
         Map<Id, String> result = RI_ObjectUtils.getAllRecordTypeDeveloperNames('Task');
@@ -80,7 +80,7 @@ public with sharing class RI_ObjectUtils_TEST {
     }
 
     @IsTest
-    static void testGetAllRecordTypeDeveloperNames_ContactObject() {
+    static void testGetAllRecordTypeDeveloperNamesContactObject() {
         // Act
         Test.startTest();
         Map<Id, String> result = RI_ObjectUtils.getAllRecordTypeDeveloperNames('Contact');
@@ -102,7 +102,7 @@ public with sharing class RI_ObjectUtils_TEST {
     }
 
     @IsTest
-    static void testGetAllRecordTypeDeveloperNames_EmptyString() {
+    static void testGetAllRecordTypeDeveloperNamesEmptyString() {
         // Act
         Map<Id, String> result = RI_ObjectUtils.getAllRecordTypeDeveloperNames('');
 
@@ -112,7 +112,7 @@ public with sharing class RI_ObjectUtils_TEST {
     }
 
     @IsTest
-    static void testGetAllRecordTypeDeveloperNames_NullString() {
+    static void testGetAllRecordTypeDeveloperNamesNullString() {
         // Act
         Map<Id, String> result = RI_ObjectUtils.getAllRecordTypeDeveloperNames(null);
 
