@@ -500,6 +500,11 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>true</editable>
+        <field>Carrier_Attribute__c.Promotions__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>false</editable>
         <field>Carrier_Attribute__c.Quoting_Portal_URL__c</field>
         <readable>true</readable>
@@ -721,6 +726,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Request__c.Appoint_Independent_Agencies__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Request__c.Appoints_Independent_Agencies__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -797,6 +807,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Request__c.Employee_Record__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Request__c.Estimated_Monthly_Premium_Volume__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

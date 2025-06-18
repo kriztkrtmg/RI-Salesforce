@@ -13,6 +13,14 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_ActivityTimelineController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_ActivityWrapper</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_AgentAcquisitionFormController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -130,6 +138,14 @@
     </classAccesses>
     <classAccesses>
         <apexClass>RI_CancellationPipelineConstants</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_CallLogJunctionHelper</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RI_CallLogCommunication</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
@@ -4213,6 +4229,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Carrier_Attribute__c.Promotions__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Carrier_Attribute__c.Quoting_Carrier_Code__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -6468,6 +6489,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Request__c.Appoint_Independent_Agencies__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Request__c.Appointment_Requirement__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -6559,6 +6585,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Request__c.Employee_Record__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Request__c.Estimated_Monthly_Premium_Volume__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
