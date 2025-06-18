@@ -19,11 +19,6 @@
                 <label>Nurturing</label>
             </value>
             <value>
-                <fullName>Dropped</fullName>
-                <default>false</default>
-                <label>Dropped</label>
-            </value>
-            <value>
                 <fullName>Active</fullName>
                 <default>false</default>
                 <label>Active</label>
@@ -32,6 +27,11 @@
                 <fullName>Inactive</fullName>
                 <default>false</default>
                 <label>Inactive</label>
+            </value>
+            <value>
+                <fullName>Dropped</fullName>
+                <default>false</default>
+                <label>Dropped</label>
             </value>
         </valueSetDefinition>
     </valueSet>

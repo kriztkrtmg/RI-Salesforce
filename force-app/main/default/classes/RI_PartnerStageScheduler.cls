@@ -49,8 +49,7 @@ public class RI_PartnerStageScheduler implements Database.Batchable<sObject>, Sc
             SELECT Id, Partner__c, CreatedDate 
             FROM Account 
             WHERE CreatedDate >= LAST_N_DAYS:60 
-            AND Partner__c IN :partners 
-            AND Partner__c != null
+            AND Partner__c IN :partners
         ]) {
             Id partnerId = lead.Partner__c;
             leadsLast60Days.put(partnerId, leadsLast60Days.get(partnerId) + 1);
