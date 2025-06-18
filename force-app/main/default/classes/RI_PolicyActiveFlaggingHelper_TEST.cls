@@ -6,9 +6,12 @@
  * - Bulk insert and update scenarios
  * - Field change scenarios that should and should not trigger active status updates
  * - Permission validation scenarios
+ * Updated to use optimized static caching for record type lookups.
  *
  * @author Sandeep Sigdel
- * @date 2025-06-15
+ * @last modified by Sandeep
+ * @group Test Classes
+ * @last modified on 2025-01-27
  */
 @isTest
 private class RI_PolicyActiveFlaggingHelper_TEST {
@@ -18,8 +21,8 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
     private class PolicyCreationParams {
         /** @description The name of the policy */
         public String name;
-        /** @description The record type name of the policy */
-        public String recordTypeName;
+        /** @description The record type developer name of the policy */
+        public String recordTypeDeveloperName;
         /** @description The status of the policy */
         public String status;
         /** @description Days offset from today for effective date */
@@ -64,12 +67,12 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
         }
 
         /**
-         * @description Sets the record type name of the policy
-         * @param recordTypeName The record type name to set
+         * @description Sets the record type developer name of the policy
+         * @param recordTypeDeveloperName The record type developer name to set
          * @return PolicyCreationParamsBuilder The builder instance for method chaining
          */
-        public PolicyCreationParamsBuilder withRecordTypeName(String recordTypeName) {
-            params.recordTypeName = recordTypeName;
+        public PolicyCreationParamsBuilder withRecordTypeDeveloperName(String recordTypeDeveloperName) {
+            params.recordTypeDeveloperName = recordTypeDeveloperName;
             return this;
         }
 
@@ -134,7 +137,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
         testData.put('account', testAccount);
 
         // Get record types
-        Map<String, RecordType> recordTypes = getRecordTypes();
+        Map<String, Id> recordTypes = getRecordTypes();
         testData.put('recordTypes', recordTypes);
 
         // Create test policies
@@ -156,24 +159,20 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
     }
 
     /**
-     * @description Gets record types for VRNA__Policy__c
-     * @return Map<String, RecordType> Map of record type names to record types
+     * @description Gets record types for VRNA__Policy__c using RI_Utils utility method
+     * @return Map<String, Id> Map of record type developer names to record type IDs
      */
-    private static Map<String, RecordType> getRecordTypes() {
-        Map<String, RecordType> recordTypes = new Map<String, RecordType>();
-        for (RecordType rt : [SELECT Id, Name FROM RecordType WHERE SObjectType = 'VRNA__Policy__c']) {
-            recordTypes.put(rt.Name, rt);
-        }
-        return recordTypes;
+    private static Map<String, Id> getRecordTypes() {
+        return RI_Utils.getAllRecordTypeDeveloperNames('VRNA__Policy__c');
     }
 
     /**
      * @description Creates test policies with different scenarios
      * @param accountId The ID of the account to associate with policies
-     * @param recordTypes Map of record type names to record types
+     * @param recordTypes Map of record type developer names to record type IDs
      * @return List<VRNA__Policy__c> List of created test policies
      */
-    private static List<VRNA__Policy__c> createTestPolicies(Id accountId, Map<String, RecordType> recordTypes) {
+    private static List<VRNA__Policy__c> createTestPolicies(Id accountId, Map<String, Id> recordTypes) {
         List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>();
 
         // Active policies
@@ -183,7 +182,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
                 recordTypes,
                 new PolicyCreationParamsBuilder()
                     .withName('Test Policy 1')
-                    .withRecordTypeName('Written PL')
+                    .withRecordTypeDeveloperName('Written_PL')
                     .withStatus('New')
                     .withEffectiveDateOffset(-30)
                     .withExpirationDateOffset(335)
@@ -198,7 +197,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
                 recordTypes,
                 new PolicyCreationParamsBuilder()
                     .withName('Test Policy 2')
-                    .withRecordTypeName('Written PL')
+                    .withRecordTypeDeveloperName('Written_PL')
                     .withStatus('Renewal')
                     .withEffectiveDateOffset(-15)
                     .withExpirationDateOffset(350)
@@ -214,7 +213,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
                 recordTypes,
                 new PolicyCreationParamsBuilder()
                     .withName('Test Policy 3')
-                    .withRecordTypeName('Quote')
+                    .withRecordTypeDeveloperName('Prospective_PL')
                     .withStatus('New')
                     .withEffectiveDateOffset(-30)
                     .withExpirationDateOffset(335)
@@ -229,7 +228,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
                 recordTypes,
                 new PolicyCreationParamsBuilder()
                     .withName('Test Policy 4')
-                    .withRecordTypeName('Written PL')
+                    .withRecordTypeDeveloperName('Written_PL')
                     .withStatus('New')
                     .withEffectiveDateOffset(30)
                     .withExpirationDateOffset(395)
@@ -244,7 +243,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
                 recordTypes,
                 new PolicyCreationParamsBuilder()
                     .withName('Test Policy 5')
-                    .withRecordTypeName('Written PL')
+                    .withRecordTypeDeveloperName('Written_PL')
                     .withStatus('New')
                     .withEffectiveDateOffset(-395)
                     .withExpirationDateOffset(-30)
@@ -259,7 +258,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
                 recordTypes,
                 new PolicyCreationParamsBuilder()
                     .withName('Test Policy 6')
-                    .withRecordTypeName('Written PL')
+                    .withRecordTypeDeveloperName('Written_PL')
                     .withStatus('New')
                     .withEffectiveDateOffset(-30)
                     .withExpirationDateOffset(335)
@@ -274,7 +273,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
                 recordTypes,
                 new PolicyCreationParamsBuilder()
                     .withName('Test Policy 7')
-                    .withRecordTypeName('Written PL')
+                    .withRecordTypeDeveloperName('Written_PL')
                     .withStatus('Cancelled')
                     .withEffectiveDateOffset(-30)
                     .withExpirationDateOffset(335)
@@ -290,18 +289,18 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
     /**
      * @description Creates a policy with the given parameters
      * @param accountId The ID of the account to associate with the policy
-     * @param recordTypes Map of record type names to record types
+     * @param recordTypes Map of record type developer names to record type IDs
      * @param params The parameters for policy creation
      * @return VRNA__Policy__c The created policy
      */
     private static VRNA__Policy__c createPolicy(
         Id accountId,
-        Map<String, RecordType> recordTypes,
+        Map<String, Id> recordTypes,
         PolicyCreationParams params
     ) {
         VRNA__Policy__c policy = RI_TestUtility.createPolicy(accountId, null, false);
         policy.Name = params.name;
-        policy.RecordTypeId = recordTypes.get(params.recordTypeName).Id;
+        policy.RecordTypeId = recordTypes.get(params.recordTypeDeveloperName);
         policy.VRNA__Status__c = params.status;
         policy.VRNA__Effective_Date__c = Date.today().addDays(params.effectiveDateOffset);
         policy.VRNA__Expiration_Date__c = Date.today().addDays(params.expirationDateOffset);
@@ -362,12 +361,12 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
         // Given
         Map<String, Object> testData = setupTestData();
         List<VRNA__Policy__c> policies = (List<VRNA__Policy__c>) testData.get('policies');
-        Map<String, RecordType> recordTypes = (Map<String, RecordType>) testData.get('recordTypes');
+        Map<String, Id> recordTypes = (Map<String, Id>) testData.get('recordTypes');
         VRNA__Policy__c policyToUpdate = policies[2]; // Test Policy 3 (Non-Written record type)
 
         // When
         Test.startTest();
-        policyToUpdate.RecordTypeId = recordTypes.get('Written PL').Id;
+        policyToUpdate.RecordTypeId = recordTypes.get('Written_PL');
         RI_PolicyActiveFlaggingHelper.evaluateActivePolicy(new List<VRNA__Policy__c>{ policyToUpdate }, null);
         Test.stopTest();
 
@@ -497,7 +496,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
         // Given
         Map<String, Object> testData = setupTestData();
         List<VRNA__Policy__c> policies = (List<VRNA__Policy__c>) testData.get('policies');
-        Map<String, RecordType> recordTypes = (Map<String, RecordType>) testData.get('recordTypes');
+        Map<String, Id> recordTypes = (Map<String, Id>) testData.get('recordTypes');
         VRNA__Policy__c policyToUpdate = policies[6]; // Test Policy 7 (Invalid status)
 
         // When
@@ -505,7 +504,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
         policyToUpdate.VRNA__Status__c = 'New';
         policyToUpdate.VRNA__Effective_Date__c = Date.today().addDays(-15);
         policyToUpdate.VRNA__Expiration_Date__c = Date.today().addDays(350);
-        policyToUpdate.RecordTypeId = recordTypes.get('Written PL').Id;
+        policyToUpdate.RecordTypeId = recordTypes.get('Written_PL');
         RI_PolicyActiveFlaggingHelper.evaluateActivePolicy(new List<VRNA__Policy__c>{ policyToUpdate }, null);
         Test.stopTest();
 

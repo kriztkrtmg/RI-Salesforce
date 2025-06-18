@@ -1,10 +1,12 @@
 /**
  * @description Helper class for managing the Active_Policy__c field on VRNA__Policy__c object.
  * This class provides methods to update the Active_Policy__c field based on various policy conditions
- * such as status, effective dates, and CCV status.
+ * such as status, effective dates, and CCV status. Uses optimized static caching for record type lookups.
  *
  * @author Sandeep Sigdel
- * @date 2025-06-16
+ * @last modified by Sandeep
+ * @group Policy Management
+ * @last modified on 2025-01-27
  */
 public with sharing class RI_PolicyActiveFlaggingHelper {
     private static final Set<String> VALID_STATUSES = new Set<String>{
@@ -13,6 +15,11 @@ public with sharing class RI_PolicyActiveFlaggingHelper {
         'Pending Cancellation',
         'Non-Renewed'
     };
+
+    // Cache all record type developer names for Policy object
+    private static final Map<Id, String> POLICY_RECORD_TYPE_DEVELOPER_NAMES = RI_Utils.getAllRecordTypeDeveloperNames(
+        'VRNA__Policy__c'
+    );
 
     /**
      * @description Evaluates and updates the Active_Policy__c field based on the following conditions:
@@ -30,8 +37,7 @@ public with sharing class RI_PolicyActiveFlaggingHelper {
         }
 
         validatePermissions();
-        Map<Id, String> recordTypeNames = getRecordTypeNames(newList);
-        evaluatePolicies(newList, recordTypeNames, historyMap);
+        evaluatePolicies(newList, historyMap);
     }
 
     /**
@@ -74,59 +80,17 @@ public with sharing class RI_PolicyActiveFlaggingHelper {
     }
 
     /**
-     * @description Gets record type names for the given policies
-     * @param policies List of policies to get record types for
-     * @return Map<Id, String> Map of record type IDs to names
-     * @throws AuraHandledException if error occurs while querying record types
-     */
-    private static Map<Id, String> getRecordTypeNames(List<VRNA__Policy__c> policies) {
-        Map<Id, String> recordTypeNames = new Map<Id, String>();
-        Set<Id> recordTypeIds = new Set<Id>();
-
-        // Collect record type IDs
-        for (VRNA__Policy__c policy : policies) {
-            if (policy.RecordTypeId != null) {
-                recordTypeIds.add(policy.RecordTypeId);
-            }
-        }
-
-        // Query record types if needed
-        if (!recordTypeIds.isEmpty()) {
-            try {
-                for (RecordType rt : [
-                    SELECT Id, Name
-                    FROM RecordType
-                    WHERE Id IN :recordTypeIds
-                    WITH SECURITY_ENFORCED
-                ]) {
-                    recordTypeNames.put(rt.Id, rt.Name);
-                }
-            } catch (QueryException e) {
-                throw new AuraHandledException('Error querying record types: ' + e.getMessage());
-            }
-        }
-
-        return recordTypeNames;
-    }
-
-    /**
      * @description Evaluates and updates the active status for each policy
      * @param policies List of policies to evaluate
-     * @param recordTypeNames Map of record type IDs to names
      * @param historyMap Map of old policy records
      */
-    private static void evaluatePolicies(
-        List<VRNA__Policy__c> policies,
-        Map<Id, String> recordTypeNames,
-        Map<Id, VRNA__Policy__c> historyMap
-    ) {
+    private static void evaluatePolicies(List<VRNA__Policy__c> policies, Map<Id, VRNA__Policy__c> historyMap) {
         for (VRNA__Policy__c policy : policies) {
             if (shouldSkipEvaluation(policy, historyMap)) {
                 continue;
             }
 
-            String recordTypeName = recordTypeNames.get(policy.RecordTypeId);
-            policy.Active_Policy__c = isPolicyEligibleForActive(policy, recordTypeName);
+            policy.Active_Policy__c = isPolicyEligibleForActive(policy);
         }
     }
 
@@ -155,11 +119,10 @@ public with sharing class RI_PolicyActiveFlaggingHelper {
     /**
      * @description Determines if a policy is eligible to be marked as active
      * @param policy The policy to evaluate
-     * @param recordTypeName The record type name of the policy
      * @return Boolean True if the policy is eligible to be active
      */
-    private static Boolean isPolicyEligibleForActive(VRNA__Policy__c policy, String recordTypeName) {
-        return isWrittenRecordType(recordTypeName) &&
+    private static Boolean isPolicyEligibleForActive(VRNA__Policy__c policy) {
+        return isWrittenRecordType(policy.RecordTypeId) &&
             !isCCVPolicy(policy) &&
             isValidPolicyStatus(policy.VRNA__Status__c) &&
             isWithinPolicyPeriod(policy);
@@ -167,11 +130,15 @@ public with sharing class RI_PolicyActiveFlaggingHelper {
 
     /**
      * @description Checks if the record type is a Written record type
-     * @param recordTypeName The record type name to check
+     * @param recordTypeId The record type ID to check
      * @return Boolean True if the record type starts with 'Written'
      */
-    private static Boolean isWrittenRecordType(String recordTypeName) {
-        return recordTypeName != null && recordTypeName.startsWith('Written');
+    private static Boolean isWrittenRecordType(Id recordTypeId) {
+        if (recordTypeId == null) {
+            return false;
+        }
+        String developerName = POLICY_RECORD_TYPE_DEVELOPER_NAMES.get(recordTypeId);
+        return developerName != null && developerName.startsWith('Written');
     }
 
     /**
