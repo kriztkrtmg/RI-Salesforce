@@ -5,11 +5,11 @@
     <fieldName>Stage__c</fieldName>
     <masterLabel>Partner Stage</masterLabel>
     <pathAssistantSteps>
-        <info>&lt;p&gt;&lt;span style=&quot;font-size: 13px;&quot;&gt;This stage indicates that your partner is referring at least 1 leads in last 30 days. Congratulations – keep up the good work!&lt;/span&gt;&lt;/p&gt;</info>
+        <info>&lt;p&gt;&lt;span style=&quot;font-size: 13px;&quot;&gt;This stage indicates that your partner is referring at least a lead in the last 30 days. Congratulations – keep up the good work!&lt;/span&gt;&lt;/p&gt;</info>
         <picklistValueName>Active</picklistValueName>
     </pathAssistantSteps>
     <pathAssistantSteps>
-        <info>&lt;p&gt;&lt;span style=&quot;font-size: 13px;&quot;&gt;This stage indicates that your partner is no longer active with us.&lt;/span&gt;&lt;/p&gt;</info>
+        <info>&lt;p&gt;&lt;span style=&quot;font-size: 13px;&quot;&gt;This stage indicates that your partner is no longer associated with Renegade.&lt;/span&gt;&lt;/p&gt;</info>
         <picklistValueName>Dropped</picklistValueName>
     </pathAssistantSteps>
     <pathAssistantSteps>
