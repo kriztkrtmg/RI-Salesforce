@@ -1,7 +1,8 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Why_do_you_need_this_carrier__c</fullName>
     <externalId>false</externalId>
+    <inlineHelpText>Explain how this carrier helps you write more business include LOBs, target markets, appetite, pricing, or coverage gaps it fills.</inlineHelpText>
     <label>Why do you need this carrier?</label>
     <required>false</required>
     <trackHistory>false</trackHistory>
