@@ -5,6 +5,7 @@ import getLobFromPolicyType from '@salesforce/apex/RI_RNQ_Controller.getLobFromP
 import getQuoteRequests from "@salesforce/apex/RI_QuotingController.getQuoteRequests";
 import cloneQuoteRequest from "@salesforce/apex/RI_QuotingController.cloneQuoteRequest";
 import getQuoteRequest from "@salesforce/apex/RI_QuoteRequestSelector.getRequestById";
+import lookupAssets from "@salesforce/apex/RI_Lookup_Service.lookupDetails";
 
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { reduceErrors } from 'c/baseUtils';
@@ -26,6 +27,8 @@ export default class Ri_quotingToolSidePane extends LightningElement {
     get recordId(){
         return this._recordId;
     }
+
+    @api hideGetQuoteBanner = false;
 
     @track numberOfCarriersAvailable;
     @track shouldLaunchQuotingTool = false;
@@ -78,6 +81,7 @@ export default class Ri_quotingToolSidePane extends LightningElement {
         });
     }
 
+    @api
     launchQuotingTool() {
         this.shouldLaunchQuotingTool = true;
         this.showConfirmation = true;
@@ -199,6 +203,23 @@ export default class Ri_quotingToolSidePane extends LightningElement {
         this.showConfirmation = false;
         this.showCarriers = true;
         this.quoteRequestId = event.detail.quoteRequestId;
+        this._createAssetsViaLookup();
+    }
+    /**
+     * This method is used to call the lookupDetails method if the policy type is not Personal Auto.
+     * If the policy type is Personal Auto, then we don't need to call the lookupDetails method, as
+     * Auto lookup is done by the user themselves.
+     */
+    _createAssetsViaLookup(){
+        // Lookup is done by the user themselves for Personal Auto.
+        // Initiate lookup for all other policy types via system.
+        const notPersonalAuto = this.policyType != 'Personal Auto';
+        if(notPersonalAuto){
+            lookupAssets({ policyId: this.recordId })
+            .catch(error => {
+                console.error('Error while calling lookup API:', error);
+            });
+        }
     }
 
 
@@ -262,6 +283,10 @@ export default class Ri_quotingToolSidePane extends LightningElement {
 
     get quoteHistoryClass() {
         return this.listOfQuoteRequest.length > 2 ? "large-container" : "small-container";
+    }
+
+    get showQuoteBanner() {
+        return !this.hideGetQuoteBanner && Boolean(this.numberOfCarriersAvailable);
     }
 
 }
