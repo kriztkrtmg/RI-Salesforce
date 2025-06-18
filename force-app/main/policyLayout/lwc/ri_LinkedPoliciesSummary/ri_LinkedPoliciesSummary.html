@@ -4,7 +4,7 @@
                        Useful for quickly viewing related policies on the policy record page.
   @author            : Arijeet
   @group             : Policy Management
-  @last modified on  : 06-16-2025
+  @last modified on  : 06-18-2025
   @last modified by  : Arijeet
 -->
 <template>
@@ -22,7 +22,7 @@
             </div>
         </header>
         <div class="slds-card__body slds-card__body_inner">
-            <div class="slds-box slds-p-around_medium slds-m-left_xx-small slds-m-right_xx-small">
+            <div class="slds-box slds-p-around_small slds-m-left_xx-small slds-m-right_xx-small">
                 <lightning-accordion allow-multiple-sections-open>
                     <template for:each={groupedPolicies} for:item="group">
                         <lightning-accordion-section key={group.type} name={group.type} label={group.type}>
@@ -39,16 +39,28 @@
                                                         value={policy.link}
                                                         label={policy.name}
                                                         target="_blank"
-                                                        class="slds-text-heading_small slds-text-title_bold slds-text-link_bold">
+                                                        class="policy-title slds-text-title_bold">
                                                     </lightning-formatted-url>
+                                                    <!--
                                                     <lightning-button-menu alternative-text="Show Actions" menu-alignment="right" icon-size="x-small">
                                                         <lightning-menu-item label="View" value="view"></lightning-menu-item>
-                                                        <!-- Add more actions as needed -->
                                                     </lightning-button-menu>
+                                                    -->
                                                 </div>
-                                                <div>Policy / Coverage Type: <strong>{policy.policyType}</strong></div>
-                                                <div>Status: <strong>{policy.status}</strong></div>
-                                                <div>Effective Date: <strong>{policy.effectiveDate}</strong></div>
+                                                <div class="slds-grid slds-grid_vertical-align-center slds-grid_align-spread slds-m-top_x-small">
+                                                    <div>
+                                                        <span class="policy-meta slds-m-right_small">{policy.currentAnnualPremium}</span>
+                                                        <span class={policy.statusPillClass}>{policy.status}</span>
+                                                    </div>
+                                                    <div>
+                                                        <a href={policy.claimRelatedListUrl} class="slds-text-link slds-m-left_small" title="Claims">
+                                                            <lightning-icon icon-name="standard:partner_fund_claim" size="x-small"></lightning-icon> {policy.claimCount}
+                                                        </a> 
+                                                        <a href={policy.openTasksRelatedListUrl} class="slds-text-link slds-m-left_small" title="Open Tasks">
+                                                            <lightning-icon icon-name="standard:task" size="x-small"></lightning-icon> {policy.openTasksCount}
+                                                        </a>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </template>
                                     </lightning-tab>
@@ -62,34 +74,34 @@
                                                         value={policy.link}
                                                         label={policy.name}
                                                         target="_blank"
-                                                        class="slds-text-heading_small slds-text-title_bold slds-text-link_bold">
+                                                        class="policy-title slds-text-title_bold">
                                                     </lightning-formatted-url>
+                                                    <!--
                                                     <lightning-button-menu alternative-text="Show Actions" menu-alignment="right" icon-size="x-small">
                                                         <lightning-menu-item label="View" value="view"></lightning-menu-item>
-                                                        <!-- Add more actions as needed -->
                                                     </lightning-button-menu>
+                                                    -->
                                                 </div>
-                                                <div>Policy / Coverage Type: <strong>{policy.policyType}</strong></div>
-                                                <div>Status: <strong>{policy.status}</strong></div>
-                                                <div>Effective Date: <strong>{policy.effectiveDate}</strong></div>
-                                                <div class="slds-grid slds-grid_align-left slds-m-top_x-small">
-                                                    <lightning-icon icon-name="standard:partner_fund_claim" size="xx-small"></lightning-icon>
-                                                    <a href={policy.claimRelatedListUrl} class="slds-text-link slds-m-left_x-small">
-                                                        Claims ({policy.claimCount})
-                                                    </a>
-                                                </div>
-                                                <div class="slds-grid slds-grid_align-left slds-m-top_x-small">
-                                                    <lightning-icon icon-name="standard:change_request" size="xx-small"></lightning-icon>
-                                                    <a href={policy.changeRequestRelatedListUrl} class="slds-text-link slds-m-left_x-small">
-                                                        Change Requests ({policy.changeRequestCount})
-                                                    </a>
+                                                <div class="slds-grid slds-grid_vertical-align-center slds-grid_align-spread slds-m-top_x-small">
+                                                    <div>
+                                                        <span class="policy-meta slds-m-right_small">{policy.currentAnnualPremium}</span>
+                                                        <span class={policy.statusPillClass}>{policy.status}</span>
+                                                    </div>
+                                                    <div>
+                                                        <a href={policy.claimRelatedListUrl} class="slds-text-link slds-m-left_small" title="Claims">
+                                                            <lightning-icon icon-name="standard:partner_fund_claim" size="x-small"></lightning-icon> {policy.claimCount}
+                                                        </a> 
+                                                        <a href={policy.changeRequestRelatedListUrl} class="slds-text-link slds-m-left_x-small" title="Change Requests">
+                                                            <lightning-icon icon-name="standard:change_request" size="x-small"></lightning-icon> {policy.changeRequestCount}
+                                                        </a>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </template>
                                     </lightning-tab>
                                 </template>
                                 <template if:true={group.policiesByTab.Prospect.length}>
-                                    <lightning-tab label="Prospect" value="Prospect">
+                                    <lightning-tab label="Future" value="Prospect">
                                         <template for:each={group.policiesByTab.Prospect} for:item="policy">
                                             <div key={policy.id} class="slds-box slds-theme_default slds-m-bottom_xx-small">
                                                 <div class="slds-grid slds-grid_align-spread slds-m-bottom_x-small">
@@ -97,27 +109,30 @@
                                                         value={policy.link}
                                                         label={policy.name}
                                                         target="_blank"
-                                                        class="slds-text-heading_small slds-text-title_bold slds-text-link_bold">
+                                                        class="policy-title slds-text-title_bold">
                                                     </lightning-formatted-url>
+                                                    <!--
                                                     <lightning-button-menu alternative-text="Show Actions" menu-alignment="right" icon-size="x-small">
                                                         <lightning-menu-item label="View" value="view"></lightning-menu-item>
-                                                        <!-- Add more actions as needed -->
                                                     </lightning-button-menu>
+                                                    -->
                                                 </div>
-                                                <div>Policy / Coverage Type: <strong>{policy.policyType}</strong></div>
-                                                <div>Status: <strong>{policy.status}</strong></div>
-                                                <div>Effective Date: <strong>{policy.effectiveDate}</strong></div>
-                                                <div class="slds-grid slds-grid_align-left slds-m-top_x-small">
-                                                    <lightning-icon icon-name="standard:quotes" size="xx-small"></lightning-icon>
-                                                    <a href={policy.quotesRelatedListUrl} class="slds-text-link slds-m-left_x-small">
-                                                        Quotes ({policy.quoteCount})
-                                                    </a>
-                                                </div>
-                                                <div class="slds-grid slds-grid_align-left slds-m-top_x-small">
-                                                    <lightning-icon icon-name="utility:contract_doc" size="xx-small"></lightning-icon>
-                                                    <a href={policy.documentRequestRelatedListUrl} class="slds-text-link slds-m-left_x-small">
-                                                        Document Requests ({policy.documentRequestCount})
-                                                    </a>
+                                                <div class="slds-grid slds-grid_vertical-align-center slds-grid_align-spread slds-m-top_x-small" style="width: 100%;">
+                                                    <div>
+                                                        <span class="policy-meta slds-m-right_small">{policy.targetPremium}</span>
+                                                        <span class={policy.statusPillClass}>{policy.status}</span>
+                                                        <span class="slds-m-left_small policy-meta">
+                                                            <span>{policy.shortEffectiveDate}</span>
+                                                        </span>
+                                                    </div>
+                                                    <div>
+                                                        <a href={policy.quotesRelatedListUrl} class="slds-text-link slds-m-left_small" title="Quotes">
+                                                            <lightning-icon icon-name="standard:quotes" size="x-small"></lightning-icon> {policy.quoteCount}
+                                                        </a> 
+                                                        <a href={policy.documentRequestRelatedListUrl} class="slds-text-link slds-m-left_small" title="Document Requests">
+                                                            <lightning-icon icon-name="utility:contract_doc" size="x-small"></lightning-icon> {policy.documentRequestCount}
+                                                        </a>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </template>

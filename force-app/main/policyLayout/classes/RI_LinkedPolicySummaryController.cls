@@ -5,7 +5,7 @@
  *                      Used to display related policies on the policy record page for quick reference.
  * @author            : Arijeet
  * @group             : Policy Management
- * @last modified on  : 06-16-2025
+ * @last modified on  : 06-18-2025
  * @last modified by  : Arijeet
 **/
 public with sharing class RI_LinkedPolicySummaryController {
@@ -29,7 +29,8 @@ public with sharing class RI_LinkedPolicySummaryController {
             List<PolicyDisplay> result = new List<PolicyDisplay>();
             for (VRNA__Policy__c policy : [
                 SELECT Id, Name, VRNA__Policy_Type__c, VRNA__Package_Type__c,
-                       VRNA__Status__c, VRNA__Effective_Date__c, VRNA__Expiration_Date__c
+                       VRNA__Status__c, VRNA__Effective_Date__c, VRNA__Expiration_Date__c, 
+                       VRNA__Target_Premium__c, VRNA__Initial_Premium_Amount__c, VRNA__Current_Annual_Premium__c
                 FROM VRNA__Policy__c
                 WHERE VRNA__Account__c = :accountId
                 ORDER BY VRNA__Policy_Type__c, VRNA__Expiration_Date__c DESC
@@ -52,11 +53,15 @@ public with sharing class RI_LinkedPolicySummaryController {
         @AuraEnabled public String status;
         @AuraEnabled public Date effectiveDate;
         @AuraEnabled public Date expirationDate;
+        @AuraEnabled public Decimal targetPremium;
+        @AuraEnabled public Decimal initialPremium;
+        @AuraEnabled public Decimal currentAnnualPremium;
         @AuraEnabled public String link;
         @AuraEnabled public Integer quoteCount;
         @AuraEnabled public Integer documentRequestCount;
         @AuraEnabled public Integer claimCount;
         @AuraEnabled public Integer changeRequestCount;
+        @AuraEnabled public Integer openTasksCount;
         
         /**
          * @description : Constructor for the PolicyDisplay class.
@@ -73,11 +78,15 @@ public with sharing class RI_LinkedPolicySummaryController {
             this.status = policy.VRNA__Status__c;
             this.effectiveDate = policy.VRNA__Effective_Date__c;
             this.expirationDate = policy.VRNA__Expiration_Date__c;
+            this.targetPremium = policy.VRNA__Target_Premium__c;
+            this.initialPremium = policy.VRNA__Initial_Premium_Amount__c;
+            this.currentAnnualPremium = policy.VRNA__Current_Annual_Premium__c;
             this.link = URL.getOrgDomainUrl().toExternalForm() + '/' + policy.Id;
             this.quoteCount = getQuoteCount(policy.Id);
             this.documentRequestCount = getDocumentRequestCount(policy.Id);
             this.claimCount = getClaimCount(policy.Id);
             this.changeRequestCount = getChangeRequestCount(policy.Id);
+            this.openTasksCount = getOpenTasksCount(policy.Id);
         }
     }
 
@@ -120,6 +129,17 @@ public with sharing class RI_LinkedPolicySummaryController {
                 throw new AuraHandledException('Insufficient permissions to access Change Request records.');
             }
             return [SELECT COUNT() FROM VRNA__Change_Request_Endorsement__c WHERE VRNA__Policy__c = :policyId];
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    private static Integer getOpenTasksCount(Id policyId) {
+        try {
+            if (!Schema.sObjectType.Task.isAccessible()) {
+                throw new AuraHandledException('Insufficient permissions to access Task records.');
+            }
+            return [SELECT COUNT() FROM Task WHERE WhatId = :policyId AND Status != 'Completed'];
         } catch (Exception e) {
             return 0;
         }

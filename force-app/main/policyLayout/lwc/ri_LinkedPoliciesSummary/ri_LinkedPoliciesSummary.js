@@ -83,13 +83,85 @@ export default class RiLinkedPoliciesSummary extends LightningElement {
         );
     }
 
+    formatShortDate(dateString) {
+        if (!dateString) return '';
+        const date = new Date(dateString);
+        const day = String(date.getDate()).padStart(2, '0');
+        const month = date.toLocaleString('en-US', { month: 'short' });
+        const year = String(date.getFullYear()).slice(-2);
+        const currentYear = new Date().getFullYear();
+
+        // Only show year if it's not the current year
+        return date.getFullYear() === currentYear
+            ? `${day}-${month}`
+            : `${day}-${month}-${year}`;
+    }
+
     processPolicies(policies) {
+        console.log('@@policies', JSON.stringify(policies));
         return policies.map(policy => ({
             ...policy,
             quotesRelatedListUrl: `/lightning/r/VRNA__Policy__c/${policy.id}/related/Quotes1__r/view`,
             documentRequestRelatedListUrl: `/lightning/r/VRNA__Policy__c/${policy.id}/related/Document_Requests__r/view`,
             claimRelatedListUrl: `/lightning/r/VRNA__Policy__c/${policy.id}/related/VRNA__Claims6__r/view`,
-            changeRequestRelatedListUrl: `/lightning/r/VRNA__Policy__c/${policy.id}/related/VRNA__Change_Requests_Endorsements__r/view`
+            changeRequestRelatedListUrl: `/lightning/r/VRNA__Policy__c/${policy.id}/related/VRNA__Change_Requests_Endorsements__r/view`,
+            openTasksRelatedListUrl: `/lightning/r/VRNA__Policy__c/${policy.id}/related/Tasks/view`,
+            statusPillClass: this.getStatusPillClass(policy.status),
+            shortEffectiveDate: this.formatShortDate(policy.effectiveDate),
+            currentAnnualPremium: Number(policy.currentAnnualPremium || 0).toLocaleString('en-US', {
+                style: 'currency',
+                currency: 'USD',
+                minimumFractionDigits: 2
+            }),
+            initialPremium: Number(policy.initialPremium || 0).toLocaleString('en-US', {
+                style: 'currency',
+                currency: 'USD',
+                minimumFractionDigits: 2
+            }),
+            targetPremium: Number(policy.targetPremium || 0).toLocaleString('en-US', {
+                style: 'currency',
+                currency: 'USD',
+                minimumFractionDigits: 2
+            })
         }));
+    }
+    getStatusPillClass(status) {
+        // Group statuses by color/category  
+        const prospectingStatuses = ['Pre-Qualification'];
+        const quotingStatuses = ['Quoting'];
+        const proposalStatuses = ['Proposal'];
+        const pendingStatuses = ['Pending'];
+        const expiredStatuses = ['Expired'];
+        const cancelledStatuses = ['Cancelled', 'Not Written (Not Sold)', 'Flat Cancelled'];
+        const pendingCancellationStatuses = ['Pending Cancellation','Non-Renewed'];
+        const newStatuses = ['New'];
+        // All others are considered "in-effect" (active)
+
+        if (prospectingStatuses.includes(status)) {
+            return 'filter-tag prospecting-tag';
+        }
+        if (quotingStatuses.includes(status)) {
+            return 'filter-tag quoting-tag';
+        }
+        if (proposalStatuses.includes(status)) {
+            return 'filter-tag proposal-tag';
+        }
+        if (pendingStatuses.includes(status)) {
+            return 'filter-tag pending-tag';
+        }
+        if (expiredStatuses.includes(status)) {
+            return 'filter-tag expired-tag';
+        }
+        if (cancelledStatuses.includes(status)) {
+            return 'filter-tag cancelled-tag';
+        }
+        if (pendingCancellationStatuses.includes(status)) {
+            return 'filter-tag pending-cancellation-tag';
+        }
+        if (newStatuses.includes(status)) {
+            return 'filter-tag new-tag';
+        }
+        // Default: in-effect/active
+        return 'filter-tag';
     }
 } 

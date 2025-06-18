@@ -1,0 +1,68 @@
+.filter-tag {
+    display: inline-block;
+    padding: 0.4rem 0.9rem;
+    border-radius: 1rem;
+    font-size: 0.5rem;
+    font-weight: 600;
+    margin-right: 0.5rem;
+    cursor: pointer;
+    text-transform: uppercase;
+    user-select: none;
+    background-color: #98d0dc;
+    color: #423838;
+    transition: all 0.2s ease-in-out;
+}
+
+.prospecting-tag {
+    background-color: #e0f7fa;
+    color: #00796b;
+}
+
+.expired-tag {
+    background-color: #f5f5f5;
+    color: #757575;
+}
+
+.cancelled-tag {
+    background-color: #f8bbd0;
+    color: #b71c5a;
+}
+
+.pending-cancellation-tag {
+    background-color: #ffe0ec;
+    color: #b71c5a;
+    border: 1px dashed #b71c5a;
+}
+
+.new-tag {
+    background-color: #d0f5e8;
+    color: #218c5a;
+}
+
+.policy-meta {
+    font-size: 0.75rem;
+    color: #666;
+}
+
+.policy-title {
+    font-size: 0.75rem;
+    font-weight: 400;
+}
+
+/* Quoting: Pastel yellow-green (lime) */
+.quoting-tag {
+    background-color: #e6f7b2; /* pastel lime */
+    color: #7a9a01;            /* olive/greenish text */
+}
+
+/* Proposal: Pastel light green */
+.proposal-tag {
+    background-color: #c8f7c5; /* pastel light green */
+    color: #218c5a;            /* green text */
+}
+
+/* Pending/New: Pastel green */
+.pending-tag, .new-tag {
+    background-color: #d0f5e8; /* pastel green */
+    color: #218c5a;            /* green text */
+}
