@@ -17,7 +17,7 @@ public with sharing class RI_PolicyActiveFlaggingHelper {
     };
 
     // Cache all record type developer names for Policy object
-    private static final Map<Id, String> POLICY_RECORD_TYPE_DEVELOPER_NAMES = RI_Utils.getAllRecordTypeDeveloperNames(
+    private static final Map<Id, String> POLICY_RECORD_TYPE_DEVELOPER_NAMES = RI_ObjectUtils.getAllRecordTypeDeveloperNames(
         'VRNA__Policy__c'
     );
 

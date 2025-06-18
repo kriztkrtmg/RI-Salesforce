@@ -159,11 +159,11 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
     }
 
     /**
-     * @description Gets record types for VRNA__Policy__c using RI_Utils utility method
+     * @description Gets record types for VRNA__Policy__c using RI_ObjectUtils utility method
      * @return Map<String, Id> Map of record type developer names to record type IDs
      */
     private static Map<String, Id> getRecordTypes() {
-        return RI_Utils.getAllRecordTypeDeveloperNames('VRNA__Policy__c');
+        return RI_ObjectUtils.getAllRecordTypeDeveloperNames('VRNA__Policy__c');
     }
 
     /**
