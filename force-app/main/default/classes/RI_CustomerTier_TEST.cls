@@ -7,11 +7,18 @@
  **/
 @isTest
 private class RI_CustomerTier_TEST {
-    // Test data container class
+    /**
+     * @description Test data container class for holding test account and expected tier
+     */
     private class TestCase {
         private final Account testAccount;
         private final String expectedTier;
 
+        /**
+         * @description Constructor for TestCase class
+         * @param testAccount The test account
+         * @param expectedTier The expected tier value
+         */
         private TestCase(Account testAccount, String expectedTier) {
             this.testAccount = testAccount;
             this.expectedTier = expectedTier;
@@ -27,6 +34,10 @@ private class RI_CustomerTier_TEST {
         private final String policyDensity;
         private final String crossSellCategory;
 
+        /**
+         * @description Constructor for TierTestData class
+         * @param builder The builder instance containing test data
+         */
         private TierTestData(TierTestDataBuilder builder) {
             this.expectedTier = builder.expectedTier;
             this.premiumCategory = builder.premiumCategory;
@@ -44,26 +55,50 @@ private class RI_CustomerTier_TEST {
         private String policyDensity;
         private String crossSellCategory;
 
+        /**
+         * @description Sets the expected tier value
+         * @param expectedTier The expected tier value
+         * @return TierTestDataBuilder The builder instance
+         */
         public TierTestDataBuilder withExpectedTier(String expectedTier) {
             this.expectedTier = expectedTier;
             return this;
         }
 
+        /**
+         * @description Sets the premium category value
+         * @param premiumCategory The premium category value
+         * @return TierTestDataBuilder The builder instance
+         */
         public TierTestDataBuilder withPremiumCategory(String premiumCategory) {
             this.premiumCategory = premiumCategory;
             return this;
         }
 
+        /**
+         * @description Sets the policy density value
+         * @param policyDensity The policy density value
+         * @return TierTestDataBuilder The builder instance
+         */
         public TierTestDataBuilder withPolicyDensity(String policyDensity) {
             this.policyDensity = policyDensity;
             return this;
         }
 
+        /**
+         * @description Sets the cross sell category value
+         * @param crossSellCategory The cross sell category value
+         * @return TierTestDataBuilder The builder instance
+         */
         public TierTestDataBuilder withCrossSellCategory(String crossSellCategory) {
             this.crossSellCategory = crossSellCategory;
             return this;
         }
 
+        /**
+         * @description Builds the TierTestData instance
+         * @return TierTestData The built test data instance
+         */
         public TierTestData build() {
             return new TierTestData(this);
         }
@@ -77,6 +112,12 @@ private class RI_CustomerTier_TEST {
         private final String policyDensity;
         private final String crossSellCategory;
 
+        /**
+         * @description Constructor for TierCriteria class
+         * @param premiumCategory The premium category value
+         * @param policyDensity The policy density value
+         * @param crossSellCategory The cross sell category value
+         */
         private TierCriteria(String premiumCategory, String policyDensity, String crossSellCategory) {
             this.premiumCategory = premiumCategory;
             this.policyDensity = policyDensity;
@@ -127,7 +168,7 @@ private class RI_CustomerTier_TEST {
     }
 
     /**
-     * @description Tests tier calculator directly
+     * @description Tests tier calculator directly with various scenarios
      */
     @isTest
     private static void shouldCalculateTierCorrectly() {
@@ -192,6 +233,12 @@ private class RI_CustomerTier_TEST {
         private final String expectedTier;
         private final Account input;
 
+        /**
+         * @description Constructor for TestResult class
+         * @param actual The actual account result
+         * @param expectedTier The expected tier value
+         * @param input The input account
+         */
         private TestResult(Account actual, String expectedTier, Account input) {
             this.actual = actual;
             this.expectedTier = expectedTier;
@@ -205,10 +252,18 @@ private class RI_CustomerTier_TEST {
     private class TierAssertionMessageBuilder {
         private final TestResult testResult;
 
+        /**
+         * @description Constructor for TierAssertionMessageBuilder class
+         * @param testResult The test result to build message for
+         */
         private TierAssertionMessageBuilder(TestResult testResult) {
             this.testResult = testResult;
         }
 
+        /**
+         * @description Builds the assertion message
+         * @return String The formatted assertion message
+         */
         public String build() {
             return String.format(
                 'Expected {0} tier but got {1} for Premium: {2}, Policy Density: {3}, Cross Sell: {4}',
