@@ -8,214 +8,214 @@
 @SuppressWarnings('PMD.MethodNamingConventions')
 @IsTest
 private class RI_Utils_TEST {
-    @isTest
-    static void testTitleCaseConversion() {
-        String phrase = 'the quick brown fox';
-        String expectedTitleCase = 'The Quick Brown Fox';
+	@isTest
+	static void testTitleCaseConversion() {
+		String phrase = 'the quick brown fox';
+		String expectedTitleCase = 'The Quick Brown Fox';
 
-        String result = RI_Utils.toTitleCase(phrase);
+		String result = RI_Utils.toTitleCase(phrase);
 
-        System.assertEquals(expectedTitleCase, result, 'Title case conversion is incorrect');
-    }
+		System.assertEquals(expectedTitleCase, result, 'Title case conversion is incorrect');
+	}
 
-    @isTest
-    static void testTitleCaseWithForceLowerWords() {
-        String phrase = 'the day of the jackal';
-        String expectedTitleCase = 'The Day of the Jackal';
+	@isTest
+	static void testTitleCaseWithForceLowerWords() {
+		String phrase = 'the day of the jackal';
+		String expectedTitleCase = 'The Day of the Jackal';
 
-        String result = RI_Utils.toTitleCase(phrase);
+		String result = RI_Utils.toTitleCase(phrase);
 
-        System.assertEquals(expectedTitleCase, result, 'Title case conversion with force-lower words is incorrect');
-    }
+		System.assertEquals(expectedTitleCase, result, 'Title case conversion with force-lower words is incorrect');
+	}
 
-    @isTest
-    static void testEmptyInput() {
-        String phrase = '';
-        String expectedTitleCase = '';
+	@isTest
+	static void testEmptyInput() {
+		String phrase = '';
+		String expectedTitleCase = '';
 
-        String result = RI_Utils.toTitleCase(phrase);
+		String result = RI_Utils.toTitleCase(phrase);
 
-        System.assertEquals(expectedTitleCase, result, 'Title case conversion for empty input is incorrect');
-    }
+		System.assertEquals(expectedTitleCase, result, 'Title case conversion for empty input is incorrect');
+	}
 
-    @IsTest
-    private static void testConvertEpochStringToDate() {
-        // Define an epoch timestamp string (e.g., "1640966400000" for January 1, 2022)
-        String epochString = '1640966400000';
+	@IsTest
+	private static void testConvertEpochStringToDate() {
+		// Define an epoch timestamp string (e.g., "1640966400000" for January 1, 2022)
+		String epochString = '1640966400000';
 
-        // Call the method for conversion
-        Test.startTest();
-        Date convertedDate = RI_Utils.convertEpochStringToDate(epochString);
-        Test.stopTest();
+		// Call the method for conversion
+		Test.startTest();
+		Date convertedDate = RI_Utils.convertEpochStringToDate(epochString);
+		Test.stopTest();
 
-        // Verify that the conversion is correct
-        System.assertEquals(Date.newInstance(2021, 12, 31), convertedDate, 'Datetime converted did not match');
-    }
+		// Verify that the conversion is correct
+		System.assertEquals(Date.newInstance(2021, 12, 31), convertedDate, 'Datetime converted did not match');
+	}
 
-    @IsTest
-    private static void testConvertEpochStringToDatetimeStringSuccess() {
-        String epochDateString = '1668098546000';
-        Test.startTest();
-        String convertedDateString = RI_Utils.convertEpochStringToDatetimeString(epochDateString);
-        Test.stopTest();
+	@IsTest
+	private static void testConvertEpochStringToDatetimeStringSuccess() {
+		String epochDateString = '1668098546000';
+		Test.startTest();
+		String convertedDateString = RI_Utils.convertEpochStringToDatetimeString(epochDateString);
+		Test.stopTest();
 
-        System.assertEquals(true, convertedDateString.contains('2022-11-10'), 'Datetime converted did not match epoch');
-    }
+		System.assertEquals(true, convertedDateString.contains('2022-11-10'), 'Datetime converted did not match epoch');
+	}
 
-    @IsTest
-    private static void testConvertEpochStringToDatetimeSuccess() {
-        String epochDateString = '1668098546000';
+	@IsTest
+	private static void testConvertEpochStringToDatetimeSuccess() {
+		String epochDateString = '1668098546000';
 
-        Test.startTest();
-        Datetime convertedDatetime = RI_Utils.convertEpochStringToDatetime(epochDateString);
-        Test.stopTest();
+		Test.startTest();
+		Datetime convertedDatetime = RI_Utils.convertEpochStringToDatetime(epochDateString);
+		Test.stopTest();
 
-        System.assertEquals(
-            Long.valueOf(epochDateString),
-            convertedDatetime.getTime(),
-            'Datetime converted did not match epoch'
-        );
-    }
+		System.assertEquals(
+			Long.valueOf(epochDateString),
+			convertedDatetime.getTime(),
+			'Datetime converted did not match epoch'
+		);
+	}
 
-    @IsTest
-    private static void testConvertEpochLongToDatetimeSuccess() {
-        Long epochLong = Long.valueOf('1668098546000');
+	@IsTest
+	private static void testConvertEpochLongToDatetimeSuccess() {
+		Long epochLong = Long.valueOf('1668098546000');
 
-        Test.startTest();
-        Datetime convertedDatetime = RI_Utils.convertEpochLongToDatetime(epochLong);
-        Test.stopTest();
+		Test.startTest();
+		Datetime convertedDatetime = RI_Utils.convertEpochLongToDatetime(epochLong);
+		Test.stopTest();
 
-        System.assertEquals(epochLong, convertedDatetime.getTime(), 'Datetime converted did not match epoch');
-    }
+		System.assertEquals(epochLong, convertedDatetime.getTime(), 'Datetime converted did not match epoch');
+	}
 
-    @IsTest
-    private static void testConvertDatetimeToEpochLongSuccess() {
-        Datetime dt = Datetime.now();
+	@IsTest
+	private static void testConvertDatetimeToEpochLongSuccess() {
+		Datetime dt = Datetime.now();
 
-        Test.startTest();
-        Long epochLong = RI_Utils.convertDatetimeToEpochLong(dt);
-        Test.stopTest();
+		Test.startTest();
+		Long epochLong = RI_Utils.convertDatetimeToEpochLong(dt);
+		Test.stopTest();
 
-        System.assertEquals(dt, Datetime.newInstance(epochLong), 'Long converted did not match datetime');
-    }
+		System.assertEquals(dt, Datetime.newInstance(epochLong), 'Long converted did not match datetime');
+	}
 
-    @IsTest
-    private static void testConvertDateTimeStringToEpochLong() {
-        String dateString = '2022-11-14';
+	@IsTest
+	private static void testConvertDateTimeStringToEpochLong() {
+		String dateString = '2022-11-14';
 
-        Test.startTest();
-        Long epochLong = RI_Utils.convertDateStringToEpochLong(dateString);
-        Test.stopTest();
-        //We have to test this way and not for a specific value, since we use Time.Now in the conversion
-        //Depending on how long the test takes to run the seconds could be off throwing an incorrect failure.
-        System.assert(epochLong != null && epochLong > 0, 'The epoch time should be returned.');
-    }
+		Test.startTest();
+		Long epochLong = RI_Utils.convertDateStringToEpochLong(dateString);
+		Test.stopTest();
+		//We have to test this way and not for a specific value, since we use Time.Now in the conversion
+		//Depending on how long the test takes to run the seconds could be off throwing an incorrect failure.
+		System.assert(epochLong != null && epochLong > 0, 'The epoch time should be returned.');
+	}
 
-    @IsTest
-    private static void testConvertEpochStringToDateWithTimeReset() {
-        // Test input
-        String epochString = '1025136000000'; // Example epoch timestamp: June 27, 2002 00:00:00 UTC
-        Test.startTest();
-        // Expected output
-        Date expectedDate = DateTime.newInstance(2002, 6, 27).date(); // June 27, 2002
+	@IsTest
+	private static void testConvertEpochStringToDateWithTimeReset() {
+		// Test input
+		String epochString = '1025136000000'; // Example epoch timestamp: June 27, 2002 00:00:00 UTC
+		Test.startTest();
+		// Expected output
+		Date expectedDate = DateTime.newInstance(2002, 6, 27).date(); // June 27, 2002
 
-        // Actual output
-        Date actualDate = RI_Utils.convertEpochStringToDateWithTimeReset(epochString);
-        Test.stopTest();
-        // Assertion
-        System.assertEquals(expectedDate, actualDate);
-    }
+		// Actual output
+		Date actualDate = RI_Utils.convertEpochStringToDateWithTimeReset(epochString);
+		Test.stopTest();
+		// Assertion
+		System.assertEquals(expectedDate, actualDate);
+	}
 
-    @IsTest
-    static void testConvertDateAndTimeToDate() {
-        Test.startTest();
-        // Test input
-        DateTime inputDateTime = DateTime.newInstance(2023, 7, 13, 15, 30, 0);
-        // Expected output
-        String expectedDate = '07/13/2023';
-        String format = 'MM/dd/yyyy';
-        // Actual output
-        String result = RI_Utils.convertDateAndTimeToDate(inputDateTime, format);
-        // Assertion
-        System.assertEquals(expectedDate, result, 'Conversion of date and time to date failed.');
-        Test.stopTest();
-    }
+	@IsTest
+	static void testConvertDateAndTimeToDate() {
+		Test.startTest();
+		// Test input
+		DateTime inputDateTime = DateTime.newInstance(2023, 7, 13, 15, 30, 0);
+		// Expected output
+		String expectedDate = '07/13/2023';
+		String format = 'MM/dd/yyyy';
+		// Actual output
+		String result = RI_Utils.convertDateAndTimeToDate(inputDateTime, format);
+		// Assertion
+		System.assertEquals(expectedDate, result, 'Conversion of date and time to date failed.');
+		Test.stopTest();
+	}
 
-    @IsTest
-    static void testConvertYearToDate() {
-        Test.startTest();
-        Date expectedDate = DateTime.newInstance(2000, 1, 1).date();
-        // Actual output
-        Date result = RI_Utils.convertYearToDate(2000);
-        // Assertion
-        System.assertEquals(expectedDate, result, 'Conversion of year to date failed.');
-        Test.stopTest();
-    }
+	@IsTest
+	static void testConvertYearToDate() {
+		Test.startTest();
+		Date expectedDate = DateTime.newInstance(2000, 1, 1).date();
+		// Actual output
+		Date result = RI_Utils.convertYearToDate(2000);
+		// Assertion
+		System.assertEquals(expectedDate, result, 'Conversion of year to date failed.');
+		Test.stopTest();
+	}
 
-    @IsTest
-    static void testConvertDateToMMYYYY() {
-        // Create a test date
-        Date testDate = Date.newInstance(2023, 11, 21);
-        // Actual output
-        String formattedDate = RI_Utils.convertDateToStringMMYYYY(testDate);
-        // Verify the result
-        System.assertEquals('11/2023', formattedDate, 'Conversion to MM/YYYY failed');
-    }
+	@IsTest
+	static void testConvertDateToMMYYYY() {
+		// Create a test date
+		Date testDate = Date.newInstance(2023, 11, 21);
+		// Actual output
+		String formattedDate = RI_Utils.convertDateToStringMMYYYY(testDate);
+		// Verify the result
+		System.assertEquals('11/2023', formattedDate, 'Conversion to MM/YYYY failed');
+	}
 
-    @IsTest
-    static void testConvertDateToDDMMYYYY() {
-        // Create a test date
-        Date testDate = Date.newInstance(2023, 11, 21);
-        // Actual output
-        String formattedDate = RI_Utils.convertDateToStringDDMMYYYY(testDate);
-        // Verify the result
-        System.assertEquals('21/11/2023', formattedDate, 'Conversion to dd/MM/yyyy failed');
-    }
+	@IsTest
+	static void testConvertDateToDDMMYYYY() {
+		// Create a test date
+		Date testDate = Date.newInstance(2023, 11, 21);
+		// Actual output
+		String formattedDate = RI_Utils.convertDateToStringDDMMYYYY(testDate);
+		// Verify the result
+		System.assertEquals('21/11/2023', formattedDate, 'Conversion to dd/MM/yyyy failed');
+	}
 
-    @testSetup
-    static void setup() {
-        RI_Crypto_Key__c setting = new RI_Crypto_Key__c();
-        setting.Key__c = 'ahQG8T9cIqXGXUw6HmT88E7qu24kYKi4RCjEVqVBoik=';
-        insert setting;
-    }
+	@testSetup
+	static void setup() {
+		RI_Crypto_Key__c setting = new RI_Crypto_Key__c();
+		setting.Key__c = 'ahQG8T9cIqXGXUw6HmT88E7qu24kYKi4RCjEVqVBoik=';
+		insert setting;
+	}
 
-    @IsTest
-    static void testEncryptionDecryption() {
-        String plainText = 'Hello, World!';
-        String encryptedString = RI_Utils.encryptString(plainText);
+	@IsTest
+	static void testEncryptionDecryption() {
+		String plainText = 'Hello, World!';
+		String encryptedString = RI_Utils.encryptString(plainText);
 
-        String decryptedString = RI_Utils.decryptString(encryptedString);
+		String decryptedString = RI_Utils.decryptString(encryptedString);
 
-        System.assertEquals(plainText, decryptedString, 'The plain text should be equal to the decrypted text.');
-    }
+		System.assertEquals(plainText, decryptedString, 'The plain text should be equal to the decrypted text.');
+		}
 
-    @IsTest
-    private static void testGetNextWorkingDayWeekday() {
-        // Given
-        Date currentDate = Date.newInstance(2023, 1, 1); // Monday
-        Date expectedNextWorkingDay = Date.newInstance(2023, 1, 2); // Tuesday
+	@IsTest
+	private static void testGetNextWorkingDayWeekday() {
+		// Given
+		Date currentDate = Date.newInstance(2023, 1, 1); // Monday
+		Date expectedNextWorkingDay = Date.newInstance(2023, 1, 2); // Tuesday
 
-        // When
-        DateTime nextWorkingDay = RI_Utils.getNextWorkingDay(currentDate);
+		// When
+		DateTime nextWorkingDay = RI_Utils.getNextWorkingDay(currentDate);
 
-        // Then
-        System.assertEquals(expectedNextWorkingDay, nextWorkingDay.date(), 'The next working day should be a weekday.');
-    }
+		// Then
+		System.assertEquals(expectedNextWorkingDay, nextWorkingDay.date(), 'The next working day should be a weekday.');
+	}
 
-    @isTest
-    static void testGetNextWorkingDaySkipsWeekends() {
-        // Given
-        Date currentDate = Date.newInstance(2024, 9, 7); // Saturday
-        Date expectedNextWorkingDay = Date.newInstance(2024, 9, 9); // Monday
+	@isTest
+	static void testGetNextWorkingDaySkipsWeekends() {
+		// Given
+		Date currentDate = Date.newInstance(2024, 9, 7); // Saturday
+		Date expectedNextWorkingDay = Date.newInstance(2024, 9, 9); // Monday
 
-        // When
-        DateTime nextWorkingDay = RI_Utils.getNextWorkingDay(currentDate);
+		// When
+		DateTime nextWorkingDay = RI_Utils.getNextWorkingDay(currentDate);
 
-        // Then
-        System.assertEquals(expectedNextWorkingDay, nextWorkingDay.date(), 'The next working day should be a weekday.');
-    }
+		// Then
+		System.assertEquals(expectedNextWorkingDay, nextWorkingDay.date(), 'The next working day should be a weekday.');
+	}
 
-    @isTest
+	@isTest
     static void testGetNextWorkingDaySkipsWeekdays() {
         // Given
         Date currentDate = Date.newInstance(2023, 1, 1); // Monday
@@ -246,7 +246,7 @@ private class RI_Utils_TEST {
         System.assertEquals(false, isFridayWeekend, 'Friday should not be a weekend.');
     }
 
-    @isTest
+	@isTest
     static void testIsWeekend() {
         // Given
         Date weekendDay = Date.newInstance(2024, 9, 7); // Saturday
@@ -261,28 +261,28 @@ private class RI_Utils_TEST {
         System.assertEquals(false, isWeekendMonday, 'Monday should not be identified as a weekend.');
     }
 
-    @isTest
+	@isTest
     static void testGetSanitizedFileName_NullInput() {
         // Test with null input
         String result = RI_Utils.getSanitizedFileName(null);
         System.assertEquals(null, result, 'Null input should return null');
     }
-
+    
     @isTest
     static void testGetSanitizedFileName_EmptyString() {
         // Test with empty string
         String result = RI_Utils.getSanitizedFileName('');
         System.assertEquals('', result, 'Empty string should return empty string');
     }
-
-    @isTest
+    
+	@isTest
     static void testGetSanitizedFileName_ValidCharacters() {
         // Test with string containing only valid characters
         String input = 'abcABC123-._~/';
         String result = RI_Utils.getSanitizedFileName(input);
         System.assertEquals(input, result, 'String with only valid characters should remain unchanged');
     }
-
+    
     @isTest
     static void testGetSanitizedFileName_InvalidCharacters() {
         // Test with string containing invalid characters
@@ -291,7 +291,7 @@ private class RI_Utils_TEST {
         String result = RI_Utils.getSanitizedFileName(input);
         System.assertEquals(expected, result, 'Invalid characters should be removed');
     }
-
+    
     @isTest
     static void testGetSanitizedFileName_MultipleSpaces() {
         // Test with string containing multiple spaces
@@ -300,7 +300,7 @@ private class RI_Utils_TEST {
         String result = RI_Utils.getSanitizedFileName(input);
         System.assertEquals(expected, result, 'Multiple spaces should be condensed to single space');
     }
-
+    
     @isTest
     static void testGetSanitizedFileName_LeadingTrailingSpaces() {
         // Test with string containing leading and trailing spaces
@@ -309,7 +309,7 @@ private class RI_Utils_TEST {
         String result = RI_Utils.getSanitizedFileName(input);
         System.assertEquals(expected, result, 'Leading and trailing spaces should be removed');
     }
-
+    
     @isTest
     static void testGetSanitizedFileName_MixedScenario() {
         // Test with a mix of scenarios
@@ -318,7 +318,7 @@ private class RI_Utils_TEST {
         String result = RI_Utils.getSanitizedFileName(input);
         System.assertEquals(expected, result, 'Mixed scenario should be handled correctly');
     }
-
+	
     @isTest
     static void testConvertStringMMYYYYToDate_Valid() {
         Date result = RI_Utils.convertStringMMYYYYToDate('04/2025');
@@ -330,7 +330,7 @@ private class RI_Utils_TEST {
         Date result = RI_Utils.convertStringMMYYYYToDate('invalid');
         System.assertEquals(null, result, 'Expected null for invalid format');
     }
-
+    
     /*
     Retrieve the Record Type Id based on record type api name and object api name
     */
@@ -344,13 +344,9 @@ private class RI_Utils_TEST {
         Id rtId = RI_Utils.getRecordTypeIdByDevName(sObjectType, recordTypeName);
 
         // Assert
-        System.assertNotEquals(
-            null,
-            rtId,
-            'RecordTypeId should not be null for valid sObject and record type developer name.'
-        );
+        System.assertNotEquals(null, rtId, 'RecordTypeId should not be null for valid sObject and record type developer name.');
     }
-
+    
     @isTest
     static void testgetRecordTypeIdByDevName_InvalidSObject() {
         // Arrange
@@ -375,16 +371,16 @@ private class RI_Utils_TEST {
         // Assert
         System.assertEquals(null, rtId, 'Expected null for an invalid record type developer name.');
     }
-
+    
     @isTest
     static void testgetRecordTypeIdByDevName_BothInvalid() {
         // Arrange
         String sObjectType = 'DoesNotExist__c';
         String recordTypeName = 'NoSuchRT';
-
+    
         // Act
         Id rtId = RI_Utils.getRecordTypeIdByDevName(sObjectType, recordTypeName);
-
+    
         // Assert
         System.assertEquals(null, rtId, 'Expected null when both sObject and record type name are invalid.');
     }
@@ -392,7 +388,10 @@ private class RI_Utils_TEST {
     @IsTest
     static void testGetPicklistLabels() {
         // Test with Account object and standard picklist fields
-        List<String> fieldApiNames = new List<String>{ 'Type', 'Industry' };
+        List<String> fieldApiNames = new List<String>{
+            'Type',
+            'Industry'
+        };
 
         // Call the method
         Test.startTest();
