@@ -109,7 +109,7 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
                 (this.documentType === 'Multiple'? file.name.split('.')[0] : this.documentType), 
                 file);
         };
-        reader.onerror = (error) => {
+        reader.onerror = () => {
             this.showToast('Error', 'Error reading file', 'error');
             this.isLoading = false;
         };
