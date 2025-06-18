@@ -320,7 +320,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
 
         // When
         Test.startTest();
-        RI_PolicyActiveFlaggingHelper.evaluateActivePolicy(policies);
+        RI_PolicyActiveFlaggingHelper.evaluateActivePolicy(policies, null);
         Test.stopTest();
 
         // Then
@@ -368,7 +368,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
         // When
         Test.startTest();
         policyToUpdate.RecordTypeId = recordTypes.get('Written PL').Id;
-        RI_PolicyActiveFlaggingHelper.evaluateActivePolicy(new List<VRNA__Policy__c>{ policyToUpdate });
+        RI_PolicyActiveFlaggingHelper.evaluateActivePolicy(new List<VRNA__Policy__c>{ policyToUpdate }, null);
         Test.stopTest();
 
         // Then
@@ -397,7 +397,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
         // When
         Test.startTest();
         policyToUpdate.VRNA__Status__c = 'New';
-        RI_PolicyActiveFlaggingHelper.evaluateActivePolicy(new List<VRNA__Policy__c>{ policyToUpdate });
+        RI_PolicyActiveFlaggingHelper.evaluateActivePolicy(new List<VRNA__Policy__c>{ policyToUpdate }, null);
         Test.stopTest();
 
         // Then
@@ -422,7 +422,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
         // When
         Test.startTest();
         policyToUpdate.VRNA__Effective_Date__c = Date.today().addDays(-15);
-        RI_PolicyActiveFlaggingHelper.evaluateActivePolicy(new List<VRNA__Policy__c>{ policyToUpdate });
+        RI_PolicyActiveFlaggingHelper.evaluateActivePolicy(new List<VRNA__Policy__c>{ policyToUpdate }, null);
         Test.stopTest();
 
         // Then
@@ -447,7 +447,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
         // When
         Test.startTest();
         policyToUpdate.CCV_Policy__c = false;
-        RI_PolicyActiveFlaggingHelper.evaluateActivePolicy(new List<VRNA__Policy__c>{ policyToUpdate });
+        RI_PolicyActiveFlaggingHelper.evaluateActivePolicy(new List<VRNA__Policy__c>{ policyToUpdate }, null);
         Test.stopTest();
 
         // Then
@@ -473,7 +473,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
         // When
         Test.startTest();
         policyToUpdate.Name = 'Updated Name';
-        RI_PolicyActiveFlaggingHelper.evaluateActivePolicy(new List<VRNA__Policy__c>{ policyToUpdate });
+        RI_PolicyActiveFlaggingHelper.evaluateActivePolicy(new List<VRNA__Policy__c>{ policyToUpdate }, null);
         Test.stopTest();
 
         // Then
@@ -506,7 +506,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
         policyToUpdate.VRNA__Effective_Date__c = Date.today().addDays(-15);
         policyToUpdate.VRNA__Expiration_Date__c = Date.today().addDays(350);
         policyToUpdate.RecordTypeId = recordTypes.get('Written PL').Id;
-        RI_PolicyActiveFlaggingHelper.evaluateActivePolicy(new List<VRNA__Policy__c>{ policyToUpdate });
+        RI_PolicyActiveFlaggingHelper.evaluateActivePolicy(new List<VRNA__Policy__c>{ policyToUpdate }, null);
         Test.stopTest();
 
         // Then
@@ -550,7 +550,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
         System.runAs(limitedUser) {
             Test.startTest();
             try {
-                RI_PolicyActiveFlaggingHelper.evaluateActivePolicy(policies);
+                RI_PolicyActiveFlaggingHelper.evaluateActivePolicy(policies, null);
                 System.assert(false, 'Should have thrown an exception for insufficient permissions');
             } catch (AuraHandledException e) {
                 System.assertEquals(
@@ -591,7 +591,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
         System.runAs(limitedUser) {
             Test.startTest();
             try {
-                RI_PolicyActiveFlaggingHelper.evaluateActivePolicy(policies);
+                RI_PolicyActiveFlaggingHelper.evaluateActivePolicy(policies, null);
                 System.assert(false, 'Should have thrown an exception for insufficient permissions');
             } catch (AuraHandledException e) {
                 System.assertEquals(
@@ -614,7 +614,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
 
         // When
         Test.startTest();
-        RI_PolicyActiveFlaggingHelper.evaluateActivePolicy(emptyList);
+        RI_PolicyActiveFlaggingHelper.evaluateActivePolicy(emptyList, null);
         Test.stopTest();
 
         // Then
@@ -632,7 +632,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
 
         // When
         Test.startTest();
-        RI_PolicyActiveFlaggingHelper.evaluateActivePolicy(nullList);
+        RI_PolicyActiveFlaggingHelper.evaluateActivePolicy(nullList, null);
         Test.stopTest();
 
         // Then
@@ -655,7 +655,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
         // When - Change status to invalid status
         Test.startTest();
         policyToUpdate.VRNA__Status__c = 'Cancelled';
-        RI_PolicyActiveFlaggingHelper.evaluateActivePolicy(new List<VRNA__Policy__c>{ policyToUpdate });
+        RI_PolicyActiveFlaggingHelper.evaluateActivePolicy(new List<VRNA__Policy__c>{ policyToUpdate }, null);
         Test.stopTest();
 
         // Then
@@ -688,7 +688,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
         // When - Change expiration date to past date
         Test.startTest();
         policyToUpdate.VRNA__Expiration_Date__c = Date.today().addDays(-1);
-        RI_PolicyActiveFlaggingHelper.evaluateActivePolicy(new List<VRNA__Policy__c>{ policyToUpdate });
+        RI_PolicyActiveFlaggingHelper.evaluateActivePolicy(new List<VRNA__Policy__c>{ policyToUpdate }, null);
         Test.stopTest();
 
         // Then
@@ -725,7 +725,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
         // When - Set CCV flag to true
         Test.startTest();
         policyToUpdate.CCV_Policy__c = true;
-        RI_PolicyActiveFlaggingHelper.evaluateActivePolicy(new List<VRNA__Policy__c>{ policyToUpdate });
+        RI_PolicyActiveFlaggingHelper.evaluateActivePolicy(new List<VRNA__Policy__c>{ policyToUpdate }, null);
         Test.stopTest();
 
         // Then
