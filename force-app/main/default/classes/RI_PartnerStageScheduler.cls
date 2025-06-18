@@ -73,23 +73,18 @@ public class RI_PartnerStageScheduler implements Database.Batchable<sObject>, Sc
         List<Partner__c> partnersToUpdate = new List<Partner__c>();
 
         for (Partner__c partner : partners) {
-            // Double-check that partner isn't Dropped 
-            if (partner.Stage__c == 'Dropped') {
-                continue;
-            }
-
+            
             String newStage = null;
             Integer leadCount30Days = leadsLast30Days.get(partner.Id);
             Integer leadCount60Days = leadsLast60Days.get(partner.Id);
             
-            if (partner.Stage__c == null) {
-                newStage = 'Nurturing';
-            } 
-            else if (leadCount30Days >= 1) {
+        
+            if (leadCount30Days >= 1) {
                 newStage = 'Active';
-            } 
-            else if (leadCount60Days == 0) {
+            } else if (leadCount60Days == 0) {
                 newStage = 'Inactive';
+            } else{
+                continue;
             }
             
             if (newStage != null && newStage != partner.Stage__c) {
