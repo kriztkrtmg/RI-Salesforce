@@ -16,6 +16,11 @@
                 <default>false</default>
                 <label>Quoting Tool</label>
             </value>
+            <value>
+                <fullName>QuoteRush</fullName>
+                <default>false</default>
+                <label>QuoteRush</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>

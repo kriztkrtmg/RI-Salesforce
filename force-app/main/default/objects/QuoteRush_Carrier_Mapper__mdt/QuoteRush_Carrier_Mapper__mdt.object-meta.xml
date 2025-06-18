@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Maps QuoteRush carrier names to their corresponding Salesforce Account IDs, enabling seamless integration and data synchronization between QuoteRush and Salesforce carrier records.</description>
+    <label>QuoteRush Carrier Mapper</label>
+    <pluralLabel>QuoteRush Carrier Mappers</pluralLabel>
+    <visibility>Public</visibility>
+</CustomObject>
