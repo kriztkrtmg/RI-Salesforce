@@ -2,7 +2,7 @@
  * @description       : Main entry point for Policy Pipeline data extraction
  * @author            : Sankalpa KC
  * @group             :
- * @last modified on  : 06-03-2025
+ * @last modified on  : 06-18-2025
  * @last modified by  : Sankalpa KC
  **/
 public without sharing class RI_PolicyPipelineExtractor {
@@ -73,6 +73,15 @@ public without sharing class RI_PolicyPipelineExtractor {
         } catch (Exception e) {
             throw new AuraHandledException('Error getting total opportunity data: ' + e.getMessage());
         }
+    }
+
+    /**
+     * @description Creates a log for the interaction
+     * @param loggerDto The DTO containing the log details
+     */
+    @AuraEnabled
+    public static void createLog(RI_PipelineLoggerDto loggerDto) {
+        RI_PipelineLoggingService.addLog(loggerDto);
     }
 
     /**
