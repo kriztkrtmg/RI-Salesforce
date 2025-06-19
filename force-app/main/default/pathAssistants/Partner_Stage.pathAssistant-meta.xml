@@ -9,7 +9,7 @@
         <picklistValueName>Active</picklistValueName>
     </pathAssistantSteps>
     <pathAssistantSteps>
-        <info>&lt;p&gt;&lt;span style=&quot;font-size: 13px;&quot;&gt;This stage indicates that your partner is no longer associated with Renegade.&lt;/span&gt;&lt;/p&gt;</info>
+        <info>&lt;p&gt;&lt;span style=&quot;font-size: 13px;&quot;&gt;This stage indicates that the partner is no longer being pursued.&lt;/span&gt;&lt;/p&gt;</info>
         <picklistValueName>Dropped</picklistValueName>
     </pathAssistantSteps>
     <pathAssistantSteps>
