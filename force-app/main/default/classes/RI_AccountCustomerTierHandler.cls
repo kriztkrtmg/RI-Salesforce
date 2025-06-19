@@ -2,7 +2,7 @@
  * @description       : Handler class for Account Customer Tier trigger
  * @author            : Sumee
  * @group             :
- * @last modified on  : 06-18-2025
+ * @last modified on  : 06-19-2025
  * @last modified by  : Sumee
  **/
 public with sharing class RI_AccountCustomerTierHandler {
@@ -47,7 +47,6 @@ public with sharing class RI_AccountCustomerTierHandler {
                 RI_CustomerTierCalculator.TierCriteria criteria = buildCriteriaFromAccount(acc);
                 String newTier = RI_CustomerTierCalculator.calculateTier(criteria);
 
-                // Direct comparison instead of separate method
                 if (acc.get(TIER_FIELD) != newTier) {
                     accountsToUpdate.add(new Account(Id = acc.Id, Customer_Tier__c = newTier));
                 }

@@ -69,7 +69,6 @@ public with sharing class RI_Account {
             }
             RI_EmployeeAccountNIPRSync.syncNIPR(accountIds);
 
-            //pass empty for historyMap as it is an insert operation
             RI_AccountCustomerTierHandler.processRecords(current);
         }
     }
