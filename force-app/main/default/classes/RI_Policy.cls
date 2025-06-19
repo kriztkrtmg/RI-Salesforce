@@ -11,6 +11,7 @@
  * - Flagging payment-related risks
  * - Handling package relationship updates
  * - Conditional logic for creating offerings (currently disabled)
+ * - Updating customer segmentation premium category
  *
  *
  * @date
@@ -90,6 +91,7 @@ public with sharing class RI_Policy {
      * - Sharing policies with agency members
      * - Sharing policies with account owners
      * - (Optionally) creates offerings based on policy type
+     * - Updates customer segmentation premium category
      */
     public with sharing class AfterInsert implements HandleTrigger {
         /**
@@ -115,6 +117,9 @@ public with sharing class RI_Policy {
             if (!Test.isRunningTest()) {
                 RI_PolicyShortLinkUpdateHelper.updatePoliciesWithRenewalSummaryShortLink(current);
             }
+
+            // Update customer segmentation premium category for affected accounts
+            updateCustomerSegmentationPremiumCategory(current);
 
             /* Commented out for now as this is not required for now.
 			if (!RI_Policy.bypassOfferingCreationTrigger) {
@@ -159,6 +164,7 @@ public with sharing class RI_Policy {
      * Performs:
      * - Shares policies with agency members if OwnerId changed
      * - Evaluates updated risk categories
+     * - Updates customer segmentation premium category
      */
     public with sharing class AfterUpdate implements HandleTrigger {
         /**
@@ -201,7 +207,84 @@ public with sharing class RI_Policy {
             }
 
             RI_PolicyRiskCategoryHelper.evaluateUpdatedRiskCategory(current, historyMap);
+
+            // Update customer segmentation premium category for affected accounts
+            updateCustomerSegmentationPremiumCategory(current, historyMap);
         }
+    }
+
+    /**
+     * @description Updates customer segmentation premium category for accounts based on policy changes
+     * @param current List of current policy records
+     * @param historyMap Map of old policy records (optional, for update scenarios)
+     */
+    private static void updateCustomerSegmentationPremiumCategory(
+        VRNA__Policy__c[] current,
+        Map<Id, VRNA__Policy__c> historyMap
+    ) {
+        Set<Id> accountIdsToUpdate = new Set<Id>();
+
+        for (VRNA__Policy__c policy : current) {
+            // Check if the policy is active and has a valid premium amount
+            if (isActivePolicy(policy) && hasValidPremium(policy)) {
+                accountIdsToUpdate.add(policy.VRNA__Account__c);
+            }
+
+            // For updates, check if relevant fields changed
+            if (historyMap != null && historyMap.containsKey(policy.Id)) {
+                VRNA__Policy__c oldPolicy = historyMap.get(policy.Id);
+                if (hasRelevantFieldChanged(policy, oldPolicy)) {
+                    accountIdsToUpdate.add(policy.VRNA__Account__c);
+                }
+            }
+        }
+
+        // Update the customer segmentation premium category for affected accounts
+        if (!accountIdsToUpdate.isEmpty()) {
+            RI_PremiumCategoryHandler.updateCustomerSegmentationPremiumCategory(accountIdsToUpdate);
+        }
+    }
+
+    /**
+     * @description Updates customer segmentation premium category for accounts based on policy changes (insert scenario)
+     * @param current List of current policy records
+     */
+    private static void updateCustomerSegmentationPremiumCategory(VRNA__Policy__c[] current) {
+        updateCustomerSegmentationPremiumCategory(current, null);
+    }
+
+    /**
+     * @description Helper method to check if a policy is active
+     * @param policy The policy record
+     * @return True if the policy is active
+     */
+    private static Boolean isActivePolicy(VRNA__Policy__c policy) {
+        return policy.VRNA__Status__c == 'New' || policy.VRNA__Status__c == 'Renewal';
+    }
+
+    /**
+     * @description Helper method to check if a policy has a valid premium amount
+     * @param policy The policy record
+     * @return True if the policy has a valid premium amount
+     */
+    private static Boolean hasValidPremium(VRNA__Policy__c policy) {
+        return policy.VRNA__Initial_Premium_Amount__c != null &&
+            policy.VRNA__Initial_Premium_Amount__c > 0 &&
+            policy.CCV_Policy__c == false;
+    }
+
+    /**
+     * @description Helper method to check if relevant fields have changed
+     * @param newPolicy The new policy record
+     * @param oldPolicy The old policy record
+     * @return True if relevant fields have changed
+     */
+    private static Boolean hasRelevantFieldChanged(VRNA__Policy__c newPolicy, VRNA__Policy__c oldPolicy) {
+        return newPolicy.VRNA__Status__c != oldPolicy.VRNA__Status__c ||
+            newPolicy.VRNA__Initial_Premium_Amount__c != oldPolicy.VRNA__Initial_Premium_Amount__c ||
+            newPolicy.VRNA__Policy_Type__c != oldPolicy.VRNA__Policy_Type__c ||
+            newPolicy.CCV_Policy__c != oldPolicy.CCV_Policy__c ||
+            newPolicy.VRNA__Account__c != oldPolicy.VRNA__Account__c;
     }
 
     /**
