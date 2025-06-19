@@ -16,6 +16,11 @@
                 <default>false</default>
                 <label>New Business Flow</label>
             </value>
+            <value>
+                <fullName>QuickCreate_utility</fullName>
+                <default>false</default>
+                <label>QuickCreate_utility</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>
