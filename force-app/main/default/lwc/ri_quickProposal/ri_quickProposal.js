@@ -1496,14 +1496,15 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		if (this.fileData) {
 			const file = this.fileData;
 			this.isLoading = true;
-			prepareUploadRequest({
+			const documentUploadRequest = {
 				fileName: this.fileName,
 				fileExtension: this.fileExtension,
 				recordId: id,
 				documentType: this.documentType,
 				comments: this.comments,
 				customDocumentTypeName: "Custom"
-			})
+			}
+			prepareUploadRequest({documentUploadRequest})
 				.then((uploadFileRequestMeta) => {
 					console.debug("uploadRequest:", uploadFileRequestMeta);
 					this.fileUpload(file, uploadFileRequestMeta);
