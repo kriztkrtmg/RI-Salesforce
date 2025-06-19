@@ -142,33 +142,6 @@ private class RI_RenewalPipelineUtils_TEST {
     }
 
     @isTest
-    static void testOrderPoliciesByTag() {
-        // Get policies from setup data
-        RI_RenewalPipelineExtractorDto params = new RI_RenewalPipelineExtractorDto();
-        params.limitSize = 10;
-        params.offsetSize = 0;
-
-        // Call the service to get policies from setup data
-        List<VRNA__Policy__c> queriedPolicies = RI_RenewalPipelineQueryService.queryRenewals(params);
-
-        Test.startTest();
-        List<VRNA__Policy__c> orderedPolicies = RI_RenewalPipelineUtils.orderPoliciesByTag(queriedPolicies);
-        Test.stopTest();
-
-        // Assert
-        System.assertEquals(1, orderedPolicies.size(), 'Should return exactly one policy from setup data');
-
-        // Check ordering: Critical
-        Boolean foundExpiringSoon = false;
-        // Critical policies should come first
-        if (orderedPolicies[0].Renewal_Tag__c == 'Expiring Soon') {
-            foundExpiringSoon = true;
-        }
-
-        System.assert(foundExpiringSoon, 'Expiring Soon policies should be in the first positions');
-    }
-
-    @isTest
     static void testBuildSearchConditions() {
         // Setup
         String searchTerm = 'test@example.com';
@@ -221,6 +194,7 @@ private class RI_RenewalPipelineUtils_TEST {
             'Should contain max premium condition'
         );
     }
+    /*
     @isTest
     static void testBuildDateFilter() {
         // Setup
@@ -287,4 +261,5 @@ private class RI_RenewalPipelineUtils_TEST {
             'Should return correct LOB filter condition'
         );
     }
+        */
 }

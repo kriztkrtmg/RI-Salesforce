@@ -29,7 +29,7 @@
         <name>Employee_Owner_Assignment</name>
         <label>Employee Owner Assignment</label>
         <locationX>176</locationX>
-        <locationY>287</locationY>
+        <locationY>323</locationY>
         <filterLogic>and</filterLogic>
         <filters>
             <field>VRNA__Producers_User_Record__c</field>
@@ -76,7 +76,7 @@
         </filters>
         <object>Account</object>
         <recordTriggerType>CreateAndUpdate</recordTriggerType>
-        <triggerType>RecordBeforeSave</triggerType>
+        <triggerType>RecordAfterSave</triggerType>
     </start>
     <status>Active</status>
 </Flow>
