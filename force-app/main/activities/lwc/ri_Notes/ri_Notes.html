@@ -6,7 +6,7 @@
   @last modified by  : Arijeet
 -->
 <template>
-    <div class="table-border">
+    <div class="slds-box slds-m-around_xxx-small">
         <template if:true={isNotesLoaded}>
             <!-- Notes Timeline Grouped -->
             <div class="timeline-container slds-p-around_small">
@@ -27,7 +27,7 @@
                                 alternative-text="Note"
                                 title="Note"
                                 size="small"
-                                class="slds-m-top_xxx-small slds-m-right_x-small"
+                                class="timeline-icon slds-m-top_xxx-small slds-m-right_x-small"
                             ></lightning-icon>
                         </div>
 
@@ -131,14 +131,15 @@
                 </div>
 
                 <c-ri_document-uploader
-                    record-id={recordId}
-                    document-type="NOTE"
+                    record-id={noteId}
+                    document-type=""
                     comments={newNoteContent}
                     custom-document-type-name=""
                     show-upload-button={showUploadButton}
                     show-document-type={showDocumentType}
                     is-multiple={isMultiple}
                     is-upload-required={isUploadRequired}
+                    show-uploaded-documents="false"
                     ref="documentUploader"
                 ></c-ri_document-uploader>
 
