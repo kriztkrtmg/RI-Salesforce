@@ -37,13 +37,13 @@ const COLUMNS = [
         label: "Next Actions",
         type: "customAction",
         wrapText: true,
-        initialWidth: 300,
+        initialWidth: 200,
         hideDefaultActions: true,
         typeAttributes: {
             rowId: { fieldName: 'Id' },
             actionButtons: [{ label: 'Request Document', eventName: 'documentrequest' }, 
                 {label:'Explore Markets', eventName: 'exploremarkets'},
-                {label:'Send E-Sign Request', eventName: 'esign'}
+                {label:'Send E-Sign Request', eventName: 'esign'},
             ]
         }
     }
@@ -60,6 +60,8 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
         esign: false
     };
     @track actionRow;
+
+    @api isAppending; 
 
     /**
      * @description Resets all selected rows in the data table
@@ -152,6 +154,10 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
         this.handleCloseDocumentRequestModal();
         // This event is bubbled up to the parent component from the child component
         // and the parent component will handle the document request
+    }
+
+    handleLoadMore() {
+        this.dispatchEvent(new CustomEvent('loadmore', { bubbles: true, composed: true }));
     }
 }
 
