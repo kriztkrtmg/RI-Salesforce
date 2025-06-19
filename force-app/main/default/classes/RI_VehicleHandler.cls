@@ -12,7 +12,7 @@
  * @date
  * 2025-06-18
  */
-public with sharing class RI_Vehicle {
+public with sharing class RI_VehicleHandler {
     /**
      * @description Interface for handling trigger events
      */

@@ -5,7 +5,7 @@
  */
 
 @isTest
-public class RI_Vehicle_TEST {
+public class RI_VehicleHandler_TEST {
     /**
      * @description Test method for the trigger of Vehicle__c to verify unique key is set to record ID
      */
