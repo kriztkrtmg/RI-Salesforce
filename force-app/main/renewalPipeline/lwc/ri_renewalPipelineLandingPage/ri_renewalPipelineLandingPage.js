@@ -254,7 +254,6 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			const tagValue = policy.Renewal_Stage__c || '';
 			const email = policy?.VRNA__Account__r?.VRNA__Email__c || "";
 			const phone = policy?.VRNA__Account__r?.Phone || "";
-			const communication = email && phone ? `${email}\n${phone}` : (email || phone);
 
 			// Only show 'Person Account - Personal Auto' (no expiration date)
 			const name = `${policy?.VRNA__Account__r?.Name || ''} - ${policy?.VRNA__Policy_Type__c || ''}`;
