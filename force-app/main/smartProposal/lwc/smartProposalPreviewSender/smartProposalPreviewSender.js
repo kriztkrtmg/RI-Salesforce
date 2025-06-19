@@ -1,7 +1,7 @@
 import { LightningElement, api, track } from 'lwc';
 import sendProposalEmail from '@salesforce/apex/RI_ProposalPDFController.sendProposalEmail';
 import createTemplate from '@salesforce/apex/RI_DocuSealTemplateController.createTemplate';
-import sendProposalEmailToAccount from '@salesforce/apex/RI_ProposalPDFController.sendProposalEmailToAccount';
+//import sendProposalEmailToAccount from '@salesforce/apex/RI_ProposalPDFController.sendProposalEmailToAccount';
 
 
 
@@ -37,13 +37,23 @@ export default class SmartProposalPreviewSender extends LightningElement {
                     if (!result || !this.comparisonSummaryHtml) {
                         throw new Error('Failed to generate preview content.');
                     }
+
+                    const html = this.comparisonSummaryHtml[policyId] || '';
+                    
                     console.log('this is the result: ' + result);
                     console.log('this is the next comparison summary html: ' + this.comparisonSummaryHtml);
-                    this.comparisonSummaryHtml = this.comparisonSummaryHtml.replace('```html', '');
-                    this.comparisonSummaryHtml = this.comparisonSummaryHtml.replace('```', '');
-                    result = result.replace('Comparison_Summary_HTML', this.comparisonSummaryHtml);
+
+                    // this.comparisonSummaryHtml = this.comparisonSummaryHtml.replace('```html', '');
+                    // this.comparisonSummaryHtml = this.comparisonSummaryHtml.replace('```', '');
+
+                    const cleanedHtml = html.replace('```html', '').replace('```', '');
+
+                    let updatedResult = result.replace('Comparison_Summary_HTML', cleanedHtml);
+
+                    //result = result.replace('Comparison_Summary_HTML', this.comparisonSummaryHtml);
                     console.log('this is the next result: ' + result);
-                    this.proposalHtmlContent = result;
+                    // this.proposalHtmlContent = result;
+                    this.proposalHtmlContent = updatedResult;
                     this.handleGenerateProposalPDF();
                 } catch (error) {
                     this.isLoading = false;
@@ -122,7 +132,7 @@ export default class SmartProposalPreviewSender extends LightningElement {
         this.errorMessage = '';
     
         try {
-            const result = await sendProposalEmailToAccount({
+            const result = await sendProposalEmail({
                 accountId: this.recordId,
                 policyId: this.selectedPolicyId
             });

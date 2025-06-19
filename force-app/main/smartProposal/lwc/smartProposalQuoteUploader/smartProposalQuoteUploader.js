@@ -16,7 +16,7 @@ export default class SmartProposalQuoteUploader extends LightningElement {
     showQuoteUploaderScreen = true;
     showPolicySelectorScreen = false;
     showSmartProposalPreviewSender = false;
-    @track comparisonSummaryHtml = '';
+    @track comparisonSummaryHtml = {};
 
 
 
@@ -243,7 +243,12 @@ export default class SmartProposalQuoteUploader extends LightningElement {
                 // Store or use compareData as needed
                 const html = compareData.data.comparison_result;
                 console.log('the data i am storing in the sfdc field is html : '+html);
-                this.comparisonSummaryHtml = html;
+                //this.comparisonSummaryHtml = html;
+                this.comparisonSummaryHtml = {
+                    ...this.comparisonSummaryHtml,
+                    [policyId]: html
+                };
+
                 //await updateComparisonHtml(policyId, html);
                 await updateComparisonHtml({ policyId: policyId, htmlContent: html });
 
