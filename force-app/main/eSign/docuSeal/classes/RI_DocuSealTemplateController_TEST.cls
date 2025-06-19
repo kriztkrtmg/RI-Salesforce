@@ -1,12 +1,22 @@
 /**
  * @description       : Test class for RI_DocuSealTemplateController
  * @author            : Arijeet
- * @last modified on  : 05-06-2025
+ * @group             : eSign
+ * @last modified on  : 06-19-2025
+ * @last modified by  : Arijeet
 **/
 @isTest
 private class RI_DocuSealTemplateController_TEST {
 
+    /**
+     * @description Mock class for HTTP callouts
+     */
     private class DocuSealMockHttpCallout implements HttpCalloutMock {
+        /**
+         * @description Responds to the HTTP request
+         * @param req The HTTP request
+         * @return HttpResponse The response
+         */
 		public HTTPResponse respond(HTTPRequest req) {
 			HttpResponse res = new HttpResponse();
 			if (req.getMethod() == 'GET' && req.getEndpoint().contains('templates')) {
