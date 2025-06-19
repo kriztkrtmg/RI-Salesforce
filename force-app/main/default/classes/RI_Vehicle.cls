@@ -22,7 +22,7 @@ public with sharing class RI_Vehicle {
          * @param history List of old Vehicle__c records
          * @param current List of new Vehicle__c records
          */
-        void handle(Vehicle__c[] history, Vehicle__c[] current);
+        void handle(List<Vehicle__c> history, List<Vehicle__c> current);
     }
 
     /**
@@ -35,7 +35,7 @@ public with sharing class RI_Vehicle {
      * @param history List of old Vehicle__c records
      * @param current List of current Vehicle__c records
      */
-    public static void execute(Vehicle__c[] history, Vehicle__c[] current) {
+    public static void execute(List<Vehicle__c> history, List<Vehicle__c> current) {
         String key =
             (Trigger.isBefore ? 'BEFORE_' : 'AFTER_') +
             (Trigger.isInsert ? 'INSERT' : Trigger.isUpdate ? 'UPDATE' : Trigger.isDelete ? 'DELETE' : 'UNDELETE');
@@ -54,7 +54,7 @@ public with sharing class RI_Vehicle {
          * @param history List of old Vehicle__c records (empty for insert)
          * @param current List of new Vehicle__c records that were inserted
          */
-        public void handle(Vehicle__c[] history, Vehicle__c[] current) {
+        public void handle(List<Vehicle__c> history, List<Vehicle__c> current) {
             updateVehicleUniqueKey(current);
         }
     }
@@ -63,7 +63,7 @@ public with sharing class RI_Vehicle {
      * @description Updates the unique key field on Vehicle__c records with their record IDs
      * @param current List of Vehicle__c records that were inserted
      */
-    public static void updateVehicleUniqueKey(Vehicle__c[] current) {
+    public static void updateVehicleUniqueKey(List<Vehicle__c> current) {
         List<Vehicle__c> vehiclesToUpdate = new List<Vehicle__c>();
 
         for (Vehicle__c vehicle : current) {
