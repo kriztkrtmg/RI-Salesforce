@@ -201,24 +201,17 @@ export default class QuoteQuestionForm extends LightningElement {
 
     closeForm() {
         // reset to initial value
-        
-        if (this.selectedAssetType.assetType === 'Vehicle' && !this.isEditing && !this._formEntries.has(this._assetSelected)){
-            this.cardItems = this.cardItems.map((card) => {
-                if (card.id === this._assetSelected) {
-                    return { ...card, selected: false };
-                }
-                return card;
-            });
-        }
 
-        if (this.selectedAssetType.assetType === 'Driver' && !this.isEditing && !this._formEntries.has(this.selectedNickname)){
-            this.cardItems = this.cardItems.map((card) => {
-                if (card.id === this._assetSelected) {
-                    return { ...card, selected: false };
-                }
-                return card;
-            });
+        // makes toggle off if instant closed with out any submission button click
+        if (!this._formEntries.has(this._assetSelected)){
+                this.cardItems = this.cardItems.map((card) => {
+                    if (card.id === this._assetSelected) {
+                        return { ...card, selected: false };
+                    }
+                    return card;
+                });
         }
+        
         this.formButtonLabel = 'Create Entry';
         this.isEditing = false;
         this.selectedDisplayName = '';
@@ -366,7 +359,9 @@ export default class QuoteQuestionForm extends LightningElement {
                     vin = foundVin;
                 }
             }
-            this._updateCard(nicknameInput.value, label, vin, true);
+
+            let id = this._assetSelected !== undefined ? this._assetSelected : nicknameInput.value;
+            this._updateCard(id, label, vin, true);
         }
         this.closeForm();
         if (event && event.target) {
@@ -452,7 +447,7 @@ export default class QuoteQuestionForm extends LightningElement {
             const entryToEdit = event.target.dataset.assetId;
             if (this._formEntries.has(entryToEdit)) {
                 this.selectedNickname = entryToEdit;
-                this._assetSelected = entryToEdit; // not this for driver
+                this._assetSelected = entryToEdit;
                 let configuredList = [];
                 this.selectedFormQuestions = this._formEntries.get(entryToEdit);
                 this._resetHasErrorToFalseForCardItem(entryToEdit);
@@ -542,6 +537,7 @@ export default class QuoteQuestionForm extends LightningElement {
             return;
         }
 
+        // todo babu
         fetchSavedAssetQuestions({
             questionRequestWrapper: {
                 quoteRequestId: this.quoteRequestId,
@@ -655,7 +651,7 @@ export default class QuoteQuestionForm extends LightningElement {
                     } else if (this.selectedAssetType?.assetType === 'Driver') {
                         let name =
                             asset.Last_Name__c + ', ' + asset.First_Name__c;
-                        this._makeCard(asset.Name, name, name, '');
+                        this._makeCard(asset.Name, name, name, ''); 
                     }
                 });
             })
@@ -830,24 +826,27 @@ export default class QuoteQuestionForm extends LightningElement {
     handleAssetToggle(event) {
         const assetId = event.target.dataset.assetId;
         const isChecked = event.target.checked;
-    
-        this.cardItems = this.cardItems.map((card) => {
-            if (card.id === assetId) {
-                return { ...card, selected: isChecked };
-            }
-            return card;
-        });
+
+        const index = this.cardItems.findIndex((obj) => obj.id === assetId);
+        if (index === -1) {
+            return;
+        }
+        const card = { ...this.cardItems[index], selected: isChecked };
+        this.cardItems[index] = card;
 
         if (!isChecked) {
             this._formEntries.delete(assetId);
             return;
-        }         
-    
-        this._assetSelected = assetId; // here for driver it is not handle assetId
-    
+        }
+
+        // assetId in card is nickname, however the populateQuestionsWithAsset expects the actual assetId.
+        this._assetSelected = assetId;
+        const id = this.fetchedAssets.find(a => a.Unique_Key__c === assetId)?.Id;
+        if(id !== null && id !== undefined){
+
         populateQuestionsWithAsset({
             quoteRequestId: this.quoteRequestId,
-            assetId: this._assetSelected,
+            assetId: id,
             questions: [...this._initialQuestionList],
         })
             .then((data) => {
@@ -855,7 +854,7 @@ export default class QuoteQuestionForm extends LightningElement {
                     this.selectedNickname = data.nickname;
                     this.selectedDisplayName = data.displayName;
                     for (let populatedQuestion of data.questions) {
-                        configureQuestion(populatedQuestion);
+                        configureQuestion(populatedQuestion); //Always configure questions before displaying them
                     }
                     this.modalQuestionList = data.questions;
                     this.prefillFollowUps = true;
@@ -867,8 +866,8 @@ export default class QuoteQuestionForm extends LightningElement {
             .finally(() => {
                 this._modal.show();
             });
+        }
     }
-    
 
 
     handleLookupAsset() {
