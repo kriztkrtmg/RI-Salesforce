@@ -4,6 +4,7 @@ import initiatePhoneCallToCustomer from "@salesforce/apex/RI_EightByEightCallCon
 import getTaskInfo from "@salesforce/apex/RI_EightByEightCallController.getTaskInfo";
 import { getRecord, getFieldValue } from "lightning/uiRecordApi";
 import { refreshApex } from "@salesforce/apex";
+import getRecentCallLogsById from '@salesforce/apex/RI_CallLogController.getRecentCallLogsById';
 
 // Constants for better organization and maintainability
 const OBJECT_TYPES = {
@@ -63,9 +64,9 @@ const STATUS_CALL_PURPOSE_MAP = [
 
 /**
  * Component for initiating 8x8 calls to customers
- * @module RI_Invoke8x8Call
+ * @module RiCall
  */
-export default class RI_Invoke8x8Call extends LightningElement {
+export default class RiCall extends LightningElement {
 	@api recordId;
 	@api objectApiName;
 
@@ -94,6 +95,9 @@ export default class RI_Invoke8x8Call extends LightningElement {
 	_accountWiredResult;
 	_policyWiredResult;
 	_taskWiredResult;
+
+	recentCalls = [];
+	isRecentCallsLoaded = false;
 
 	/**
 	 * Initial component setup
@@ -363,5 +367,40 @@ export default class RI_Invoke8x8Call extends LightningElement {
 
 	get isCallButtonDisabled() {
 		return !this.callPurpose;
+	}
+
+	@wire(getRecentCallLogsById, { relatedId: '$recordId' })
+	wiredRecentCalls({ error, data }) {		
+		if (data) {
+			this.recentCalls = data.map(call => {
+				return {
+					...call,
+					callLog: call.Call_Log__r ,
+					agentNames: call.Call_Log__r.Agent_Names__c ,
+					callReason: call.Call_Log__r.Call_Reason__c ,
+					callOutcome: call.Call_Log__r.Outcome__c ,
+					linkName: `/lightning/r/${call.Call_Log__c}/view`,
+					formattedDate: call.CreatedDate
+						? new Date(call.CreatedDate).toLocaleString('en-US', {
+							month: 'short',
+							day: 'numeric',
+							year: 'numeric',
+							hour: '2-digit',
+							minute: '2-digit'
+						})
+						: '',
+					summary: call.Call_Log__r.Summary__c 
+				};
+			});
+			this.isRecentCallsLoaded = this.recentCalls.length > 0;
+		} else if (error) {
+			console.log('@@Recent calls error: ', JSON.stringify(error));
+			this.recentCalls = [];
+			this.isRecentCallsLoaded = false;
+		}
+	}
+
+	get recentCallsAvailable() {
+		return this.recentCalls.length > 0;
 	}
 }

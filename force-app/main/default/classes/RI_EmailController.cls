@@ -3,7 +3,7 @@
  * 						template retrieval, and email sending.
  * @author            : Binod Mishra
  * @group             : Email Management
- * @last modified on  : 06-18-2025
+ * @last modified on  : 06-19-2025
  * @last modified by  : Arijeet
 **/
 @SuppressWarnings('PMD.CognitiveComplexity, PMD.ExcessiveParameterList, PMD.ExcessivePublicCount')
@@ -65,8 +65,8 @@ public with sharing class RI_EmailController {
 	 */
 	@AuraEnabled(cacheable=true)
 	public static List<RI_EmailFolderDto> getEmailFolders() {
-		if( !EmailTemplate.SObjectType.getDescribe().isAccessible() 
-		|| !UserRecordAccess.SObjectType.getDescribe().isAccessible()
+		if( !Schema.sObjectType.EmailTemplate.isAccessible()
+		||!Schema.sObjectType.UserRecordAccess.isAccessible()
 		){
 			throw new AuraHandledException('You do not have access to EmailTemplate or UserRecordAccess records');
 		}
@@ -116,7 +116,7 @@ public with sharing class RI_EmailController {
 	 */
 	@AuraEnabled(cacheable=true)
 	public static List<EmailTemplate> getEmailTemplates(Id recordId, Id folderId) {
-		if( !EmailTemplate.SObjectType.getDescribe().isAccessible() ){
+		if( !Schema.sObjectType.EmailTemplate.isAccessible() ){
 			throw new AuraHandledException('You do not have access to EmailTemplate records');
 		}
 		List<EmailTemplate> allTemplates = [
@@ -136,7 +136,7 @@ public with sharing class RI_EmailController {
 	@AuraEnabled(cacheable=true)
 	public static String getEmailTemplateAlert(Id recordId, Id templateId) {
 		String recordSObjectType = recordId.getSObjectType().getDescribe().getName();
-		if (!EmailTemplate.SObjectType.getDescribe().isAccessible()) {
+		if (!Schema.sObjectType.EmailTemplate.isAccessible()) {
 			throw new AuraHandledException('You do not have access to EmailTemplate records');
 		}
 		EmailTemplate template = [
@@ -163,7 +163,7 @@ public with sharing class RI_EmailController {
 	 */
 	@AuraEnabled(cacheable=true)
 	public static String getCurrentUserEmail() {
-		if( !User.SObjectType.getDescribe().isAccessible()){
+		if( !Schema.sObjectType.User.isAccessible()){
 			throw new AuraHandledException('You do not have access to User records');
 		}
 		return [SELECT Email FROM User WHERE Id = :UserInfo.getUserId()].Email;
@@ -179,12 +179,13 @@ public with sharing class RI_EmailController {
 		if (recordId == null) {
 			return new List<Contact>();
 		}
-		if( !Contact.SObjectType.getDescribe().isAccessible() 
-			|| !Account.SObjectType.getDescribe().isAccessible() 
-			|| !VRNA__Policy__c.SObjectType.getDescribe().isAccessible()
-			|| !Task.SObjectType.getDescribe().isAccessible()
+		if( 
+			!Schema.sObjectType.Contact.isAccessible()
+			|| !Schema.sObjectType.Account.isAccessible()
+			|| !Schema.sObjectType.VRNA__Policy__c.isAccessible()
+			|| !Schema.sObjectType.Task.isAccessible()
 		){
-			throw new AuraHandledException('You do not have access to Contact, Account, Change Request Endorsement or Task records');
+			throw new AuraHandledException('You do not have access to Contact, Account, Policy, or Task records');
 		}
 
 		String recordType = recordId.getSObjectType().getDescribe().getName();
@@ -228,8 +229,8 @@ public with sharing class RI_EmailController {
 	 */
 	@AuraEnabled
 	public static List<Contact> getMortgageContacts() {
-		if( !Contact.SObjectType.getDescribe().isAccessible() 
-			|| !Account.SObjectType.getDescribe().isAccessible()
+		if( !Schema.sObjectType.Contact.isAccessible() 
+			|| !Schema.sObjectType.Account.isAccessible()
 		){
 			throw new AuraHandledException('You do not have access to Contact or Account records');
 		}
@@ -331,9 +332,9 @@ public with sharing class RI_EmailController {
 	@AuraEnabled
 	public static void removeFile(List<String> contentVersionIds) {		
 		try {
-			if( !ContentDocument.SObjectType.getDescribe().isAccessible() 
-				|| !ContentDocument.SObjectType.getDescribe().isDeletable()
-				|| !ContentVersion.SObjectType.getDescribe().isAccessible()
+			if( !Schema.sObjectType.ContentDocument.isAccessible() 
+				|| !Schema.sObjectType.ContentDocument.isDeletable()
+				|| !Schema.sObjectType.ContentVersion.isAccessible()
 			){
 				throw new AuraHandledException('You do not have access to ContentDocument or ContentVersion records');
 			}
@@ -364,7 +365,7 @@ public with sharing class RI_EmailController {
 		if (recordId == null) {
 			return new List<EmailMessage>();
 		}
-		if( !EmailMessage.SObjectType.getDescribe().isAccessible()){
+		if( !Schema.sObjectType.EmailMessage.isAccessible()){
 			throw new AuraHandledException('You do not have access to EmailMessage records');
 		}
 		return [
@@ -383,8 +384,8 @@ public with sharing class RI_EmailController {
 	 * @throws AuraHandledException if the user does not have access to required records.
 	 */
 	private static List<Contact> getContactsForPolicyChangeEndorsement(Id recordId) {
-		if( !VRNA__Change_Request_Endorsement__c.SObjectType.getDescribe().isAccessible() 
-			|| !Contact.SObjectType.getDescribe().isAccessible()
+		if( !Schema.sObjectType.VRNA__Change_Request_Endorsement__c.isAccessible() 
+			|| !Schema.sObjectType.Contact.isAccessible()
 		){
 			throw new AuraHandledException('You do not have access to Change Request Endorsement or Contact records');
 		}

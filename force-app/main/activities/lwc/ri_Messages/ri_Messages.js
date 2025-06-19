@@ -29,7 +29,7 @@ const FIELD_MAPPINGS = {
 
 const TRUNCATE_LENGTH = 30;
 
-export default class Ri_Messages extends LightningElement {
+export default class RiMessages extends LightningElement {
     @api recordId;
 	@api objectApiName;
     @track messages = [];
@@ -59,7 +59,8 @@ export default class Ri_Messages extends LightningElement {
                         this.accountId = this.recordId;
                         this.relatedRecordId = this.accountId;
 						break;
-					case OBJECT_TYPES.POLICY:                        this.policyId = this.recordId;
+					case OBJECT_TYPES.POLICY:
+                        this.policyId = this.recordId;
                         this.relatedRecordId = undefined; // Will be set in processPolicyData
 						break;
 					default:

@@ -95,7 +95,6 @@ export default class RiLinkedPoliciesSummary extends LightningElement {
     }
 
     processPolicies(policies) {
-        console.log('@@policies', JSON.stringify(policies));
         return policies.map(policy => ({
             ...policy,
             quotesRelatedListUrl: `/lightning/r/VRNA__Policy__c/${policy.id}/related/Quotes1__r/view`,

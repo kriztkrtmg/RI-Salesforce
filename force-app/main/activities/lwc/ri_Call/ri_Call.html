@@ -6,16 +6,46 @@
 					   This component is used in the Account, Policy, and Task pages.
   @author            : Arijeet
   @group             : Call Management
-  @last modified on  : 06-11-2025
+  @last modified on  : 06-20-2025
   @last modified by  : Arijeet
 -->
 <template>
 	<template if:true={isValidForCall}>
 		<div class="slds-box slds-m-around_xxx-small">
-			<template if:true={recentCalls}>
+			<template if:true={recentCallsAvailable}>
 				<div class="timeline-container slds-p-around_small">
 					<div class="slds-text-heading_x-small slds-p-bottom_x-small slds-border_bottom">Recent Calls</div>
-					<!-- Timeline items will go here -->
+					<template for:each={recentCalls} for:item="call">
+						<div key={call.Id} class="slds-grid slds-wrap slds-m-vertical_small timeline-item">
+							<!-- Left timeline line + icon -->
+							<div class="slds-col slds-size_1-of-12 slds-text-align_center">
+								<div class="timeline-line"></div>
+								<lightning-icon 
+									icon-name="standard:voice_call"
+									alternative-text="Call"
+									title="Call"
+									size="small"
+									class="slds-m-top_xxx-small slds-m-right_x-small">
+								</lightning-icon>
+							</div>
+							<!-- Right content -->
+							<div class="slds-col slds-size_11-of-12">
+								<div class="slds-text-heading_small slds-m-bottom_xxx-small slds-m-left_x-small">
+									<a href={call.linkName} target="_blank" class="slds-text-link_small">{call.callReason}</a>
+								</div>
+								<div class="slds-text-body_small slds-m-left_x-small slds-m-bottom_xx-small">
+									<span>{call.summary}</span>
+								</div>
+								<div class="slds-text-color_weak slds-text-body_x-small slds-m-left_x-small">
+									<span>{call.callOutcome}</span>
+									<span> • </span>
+									<span>{call.formattedDate}</span>
+									<span> • </span>
+									<i>{call.agentNames}</i>
+								</div>
+							</div>
+						</div>
+					</template>
 				</div>
 			</template>
 
