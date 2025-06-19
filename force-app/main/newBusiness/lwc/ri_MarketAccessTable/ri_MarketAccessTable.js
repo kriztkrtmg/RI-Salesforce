@@ -161,13 +161,11 @@ export default class Ri_MarketAccessTable extends LightningElement {
 	checkAndDispatchRaterAvailable() {
 		const totalCount = this.carrierData.length;
 		const yesCount = this.carrierData.filter(carrier => carrier.raterAvailable === "Yes").length;
-		if (totalCount > 0) {
 			this.dispatchEvent(new CustomEvent('ratercountfound', {
 				detail: { yesCount: yesCount, totalCount: totalCount },
 				bubbles: true,
 				composed: true
 			}));
-		}
 	}
 
 	parseCommissionValue(commissionStr) {

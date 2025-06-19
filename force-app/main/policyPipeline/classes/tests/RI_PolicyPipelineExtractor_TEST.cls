@@ -2,8 +2,8 @@
  * @description       : Test class for Policy Pipeline Extractor
  * @author            : Sankalpa KC
  * @group             : Policy Pipeline
- * @last modified on  : 06-03-2025
- **/
+ * @last modified on  : 06-19-2025
+**/
 @isTest
 public class RI_PolicyPipelineExtractor_TEST {
     /**
@@ -505,20 +505,57 @@ public class RI_PolicyPipelineExtractor_TEST {
     /**
      * @description Test method for getting total opportunity data with invalid parameters
      */
-    @isTest
-    static void testGetTotalOpportunityDataNegative() {
-        // Delete all test data to simulate empty result scenario
-        delete [SELECT Id FROM VRNA__Policy__c];
+@isTest
+ static void testGetTotalOpportunityDataNegative() {
+     // Delete all test data to simulate empty result scenario
+         delete [SELECT Id FROM VRNA__Policy__c];
+     
+     // Act
+         Test.startTest();
+         try {
+             RI_PolicyPipelineExtractor.getTotalOpportunityData();
+             // If method handles empty data gracefully, this should pass
+             System.assert(true, 'Method should handle empty data without exception');
+         } catch (AuraHandledException e) {
+             System.assert(true, 'Exception was thrown as expected for empty data');
+         }
+         Test.stopTest();
+ }
 
-        // Act
+    /**
+     * @description Test method for creating a log entry
+     */
+    @isTest
+    static void testCreateLog() {
+        // Create logger DTO
+        RI_PipelineLoggerDto loggerDto = new RI_PipelineLoggerDto();
+        loggerDto.action = 'Filter_Applied';
+        loggerDto.apiPath = 'Policy_Pipeline';
+        loggerDto.description = 'Test filter changes';
+        loggerDto.sObjectType = 'VRNA__Policy__c';
+        loggerDto.status = 'Success';
+        
         Test.startTest();
-        try {
-            RI_PolicyPipelineExtractor.getTotalOpportunityData();
-            // If method handles empty data gracefully, this should pass
-            System.assert(true, 'Method should handle empty data without exception');
-        } catch (AuraHandledException e) {
-            System.assert(true, 'Exception was thrown as expected for empty data');
-        }
+        RI_PolicyPipelineExtractor.createLog(loggerDto);
+        
+        // Verify log creation
+        List<RI_Log__c> logs = [
+            SELECT Action__c, API_Path__c, Description__c, 
+                   SObject_Type__c, Status__c
+            FROM RI_Log__c 
+            ORDER BY CreatedDate DESC
+            LIMIT 1
+        ];
+        
+        System.assertEquals(1, logs.size(), 'One log record should be created');
+        RI_Log__c createdLog = logs[0];
+        
+        // Verify all fields
+        System.assertEquals(loggerDto.action, createdLog.Action__c, 'Action should match');
+        System.assertEquals(loggerDto.apiPath, createdLog.API_Path__c, 'API Path should match');
+        System.assertEquals(loggerDto.description, createdLog.Description__c, 'Description should match');
+        System.assertEquals(loggerDto.sObjectType, createdLog.SObject_Type__c, 'SObject Type should match');
+        System.assertEquals(loggerDto.status, createdLog.Status__c, 'Status should match');
         Test.stopTest();
     }
 }

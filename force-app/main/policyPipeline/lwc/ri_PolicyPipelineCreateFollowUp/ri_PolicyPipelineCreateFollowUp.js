@@ -2,6 +2,7 @@ import { LightningElement, api, track, wire } from 'lwc';
 import followUpIconResource from '@salesforce/resourceUrl/RI_Follow_Up';
 import getUserName from '@salesforce/apex/RI_Utils.getUserName';
 import getPicklistLabels from '@salesforce/apex/RI_Utils.getPicklistLabels';
+import { logInteraction } from 'c/ri_PolicyPipelineUtils';
 
 export default class Ri_PolicyPipelineCreateFollowUp extends LightningElement {
     @api selectedPolicies = [];
@@ -147,6 +148,7 @@ export default class Ri_PolicyPipelineCreateFollowUp extends LightningElement {
         });
 
         this.dispatchEvent(createFollowUpEvent);
+        logInteraction({ actionName: 'Follow-up Task Created', sObjectType: 'Task', description: 'Follow-up created successfully: ' + JSON.stringify(this.formData), numberOfRecords: this.selectedPoliciesCount });
         this.closeModal();
     }
     // Close the modal
