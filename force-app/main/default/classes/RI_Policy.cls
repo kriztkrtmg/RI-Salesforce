@@ -80,7 +80,6 @@ public with sharing class RI_Policy {
             RI_Policy_UpdateDuplicateIdentifier.handleDuplicateIdentifier(current);
             RI_PolicyUpdateHelper.updateParentPackageIdOnChildPolicies(current);
             RI_PolicyUpdateHelper.updatePolicyLostDate(current, null);
-            RI_PolicyActiveFlaggingHelper.evaluateActivePolicy(current, null);
         }
     }
 
@@ -150,7 +149,6 @@ public with sharing class RI_Policy {
             RI_ProposedCarrier.handleProposalPolicy(current, historyMap);
             RI_Policy_ProposedCarrierMap.handleCarrierAndPremium(current, historyMap);
             RI_Policy_WrittenRestriction.handlePolicy(current, historyMap);
-            RI_PolicyActiveFlaggingHelper.evaluateActivePolicy(current, historyMap);
         }
     }
 
