@@ -262,7 +262,6 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 				...policy,
 				email,
 				phone,
-				communication,
 				name,
 				policyLink: policy?.Id ? `/lightning/r/VRNA__Policy__c/${policy.Id}/view` : "",
 				priorExpiredPolicyExpirationDate: this.formatDate(policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Expiration_Date__c),
