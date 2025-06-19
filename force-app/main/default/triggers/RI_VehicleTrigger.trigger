@@ -5,5 +5,5 @@
  *
  */
 trigger RI_VehicleTrigger on Vehicle__c(after insert, after update) {
-    RI_Vehicle.execute(Trigger.old, Trigger.new);
+    RI_VehicleHandler.execute(Trigger.old, Trigger.new);
 }
