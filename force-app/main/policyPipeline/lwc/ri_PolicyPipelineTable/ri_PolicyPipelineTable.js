@@ -1,4 +1,5 @@
-import { LightningElement, api } from 'lwc';
+import { LightningElement, api, track } from 'lwc';
+import { logInteraction } from 'c/ri_PolicyPipelineUtils';
 
 const COLUMNS = [
     {
@@ -14,25 +15,38 @@ const COLUMNS = [
         label: 'Account',
         fieldName: 'accountLink',
         type: 'url',
-        initialWidth: 130,
         typeAttributes: { label: { fieldName: 'accountName' }, target: '_blank' }
     },
     {
         label: 'Policy Name',
         fieldName: 'policyLink',
         type: 'url',
+        initialWidth: 400,
         wrapText: true,
-        initialWidth: 310,
         typeAttributes: { label: { fieldName: 'Name' }, target: '_self' }
     },
-    { label: 'Added Date', fieldName: 'CreatedDate', type: 'date', initialWidth: 120 },
-    { label: 'Status', fieldName: 'VRNA__Status__c', initialWidth: 180 },
-    { label: 'Effective Date', fieldName: 'VRNA__Effective_Date__c', type: 'text', initialWidth: 140 },
-    { label: 'Premium', fieldName: 'VRNA__Initial_Premium_Amount__c', initialWidth: 120, type: 'currency', cellAttributes:{
+    { label: 'Added Date', fieldName: 'CreatedDate', type: 'date', },
+    { label: 'Status', fieldName: 'VRNA__Status__c' },
+    { label: 'Effective Date', fieldName: 'VRNA__Effective_Date__c', type: 'text' },
+    { label: 'Premium', fieldName: 'VRNA__Initial_Premium_Amount__c', type: 'currency', cellAttributes:{
         alignment:'left'
     } },
-    { label: 'Email', fieldName: 'email', type:'email' },
-    { label: 'Phone', fieldName: 'phone', type:'phone' }
+    { label: 'Email', fieldName: 'email', type:'email'  },
+    { label: 'Phone', fieldName: 'phone', type:'phone' },
+    {
+        label: "Next Actions",
+        type: "customAction",
+        wrapText: true,
+        initialWidth: 300,
+        hideDefaultActions: true,
+        typeAttributes: {
+            rowId: { fieldName: 'Id' },
+            actionButtons: [{ label: 'Request Document', eventName: 'documentrequest' }, 
+                {label:'Explore Markets', eventName: 'exploremarkets'},
+                {label:'Send E-Sign Request', eventName: 'esign'}
+            ]
+        }
+    }
 ];
 
 export default class Ri_PolicyPipelineTable extends LightningElement {
@@ -40,7 +54,13 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
     @api loading;
     columns = COLUMNS;
     _selectedRows = [];
-    
+    @track modals = {
+        documentRequest: false,
+        exploreMarkets: false,
+        esign: false
+    };
+    @track actionRow;
+
     /**
      * @description Resets all selected rows in the data table
      * @api
@@ -50,7 +70,7 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
         // Get a reference to the datatable
         const datatable = this.template.querySelector('c-ri-_-policy-pipeline-datatable');
 
-          // Eeset the datatable's selectedRows 
+          // Reset the datatable's selectedRows 
           if (datatable && typeof datatable.selectedRows !== 'undefined') {
             try {
                 datatable.selectedRows = [];
@@ -64,14 +84,9 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
                 selectedRows: []
             }
         }));
-        
-      
     }
     
     handleRowSelection(event) {  
-        // Store current scroll position
-        const scrollPosition = document.documentElement.scrollTop;
-        
         this._selectedRows = event.detail.selectedRows.map(row => ({
             Id: row.Id,
             Name: row.Name,
@@ -85,12 +100,58 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
             }
         }));
 
-        // Restore scroll position after a small delay
-        setTimeout(() => {
-            window.scrollTo(0, scrollPosition, {
-                behavior: 'smooth'
-            });
-        }, 0);
+    }
+
+    handleCloseDocumentRequestModal() {
+        this.modals.documentRequest = false;
+    }
+
+    handleOpenDocumentRequestModal() {
+        this.modals.documentRequest = true;
+        logInteraction({ actionName: 'Document Request Button', description: 'Document Request button clicked.', policyId: this.rowId });
+    }
+
+    handleOpenExploreMarketsModal() {
+        this.modals.exploreMarkets = true;
+        logInteraction({ actionName: 'Explore Markets Button', description: 'Explore Markets button clicked.', policyId: this.rowId });
+    }
+
+    handleCloseExploreMarketsModal() {
+        this.modals.exploreMarkets = false;
+    }
+
+    handleOpenEsignModal() {
+        this.modals.esign = true;
+        logInteraction({ actionName: 'E-Sign Request Button', description: 'E-Sign Request button clicked.', policyId: this.rowId });
+    }
+
+    handleCloseEsignModal() {
+        this.modals.esign = false;
+    }
+
+    handleActionEvent(event) {
+        event.stopPropagation();
+        this.rowId = event.detail.rowId;
+        this.actionRow = this.policies.find(policy => policy.Id === event.detail.rowId);
+
+        switch (event.detail.eventName) 
+        {
+            case 'documentrequest':
+                this.handleOpenDocumentRequestModal();
+                break;
+            case 'exploremarkets':
+                this.handleOpenExploreMarketsModal();
+                break;
+            case 'esign':
+                this.handleOpenEsignModal();
+                break;
+        }
+    }
+
+    handleDocumentRequest() {
+        this.handleCloseDocumentRequestModal();
+        // This event is bubbled up to the parent component from the child component
+        // and the parent component will handle the document request
     }
 }
 

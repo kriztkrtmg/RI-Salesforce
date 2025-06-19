@@ -54,6 +54,7 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
     @track coverageCity;
     @track coverageZip;
     @track coverageAddress;
+	@track department = "Personal";
 
 	customerFilterCriteria = {
 		criteria: [
@@ -297,8 +298,8 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
 			accountData.VRNA__Effective_Date__c = this.formData.effectiveDate;
 			accountData.VRNA__Policy_Type__c = this.formData.policyCoverageType;
 			accountData.VRNA__Referral_Source__c = this.formData.howDidCustomerFindUs;
-			accountData.Partner__c = this.formData.selectedPartnerId;
-			accountData.Customer_Name__c = this.formData.selectedCustomerId;
+			accountData.Partner__c = this.selectedPartnerId;
+			accountData.Customer_Name__c = this.selectedCustomerId;
 			accountData.BillingStreet = this.street;
 			accountData.BillingCity = this.city;
 			accountData.BillingStateCode = this.state;
@@ -311,6 +312,7 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
 			this.effectiveDate = accountData.VRNA__Effective_Date__c;
 			this.fullAccountName = accountData.Name;
 			this.policyType = accountData.VRNA__Policy_Type__c;
+			this.department = accountData.VRNA__Department__c;
 			// Address mapping logic
 			if (this.Is_Quoting_Property__c) {
 				// When checkbox is checked (default) - use main address for both billing and shipping

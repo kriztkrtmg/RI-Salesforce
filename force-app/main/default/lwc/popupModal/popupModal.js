@@ -2,10 +2,11 @@ import { LightningElement, api, track } from 'lwc';
 
 export default class PopupModal extends LightningElement {
     @api isOpen = false;
-    @api size = 'small'; // 'small', 'medium', or 'large'
+    @api size = 'small'; // 'small', 'medium', 'large', 'extra-small'
     @track isClosing = false;
     @track isOpening = false;
     scrollPosition = 0;
+    previousIsOpen = false;
 
     get backdropClass() {
         return `custom-backdrop ${this.isOpen ? 'open' : ''} ${this.isClosing ? 'closing' : ''} ${this.isOpening ? 'opening' : ''}`;
@@ -16,19 +17,24 @@ export default class PopupModal extends LightningElement {
     }
 
     renderedCallback() {
-        if (this.isOpen && !this.isClosing) {
+        // Opened just now
+        if (this.isOpen && !this.previousIsOpen) {
             this.isOpening = true;
-            // Save current scroll position
             this.scrollPosition = window.scrollY;
-            // Apply styles to prevent scrolling
             this.disableBodyScroll();
-            setTimeout(() => {
+            clearTimeout(this.openTimeout);
+            this.openTimeout = setTimeout(() => {
                 this.isOpening = false;
             }, 300);
-        } else if (!this.isOpen && !this.isOpening) {
-            // Re-enable scrolling
+        }
+
+        // Closed just now
+        if (!this.isOpen && this.previousIsOpen) {
             this.enableBodyScroll();
         }
+
+        // Save current state
+        this.previousIsOpen = this.isOpen;
     }
 
     // Method to disable body scrolling
@@ -56,7 +62,7 @@ export default class PopupModal extends LightningElement {
         setTimeout(() => {
             this.isClosing = false;
             this.dispatchEvent(new CustomEvent('closemodal'));
-        }, 300); 
+        }, 300);
     }
 
     handleBackdropClick(event) {

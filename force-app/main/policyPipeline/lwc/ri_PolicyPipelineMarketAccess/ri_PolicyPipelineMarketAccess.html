@@ -1,0 +1,60 @@
+<!--
+  @description       : 
+  @author            : Sankalpa KC
+  @group             : 
+  @last modified on  : 06-18-2025
+  @last modified by  : Sankalpa KC
+-->
+<template>
+  <div class="market-access-container">
+    <div class="market-access-header">
+      <h1>Explore Markets</h1>
+      <p>Quickly view which carriers are writing your appointment access and earning potential.</p>
+    </div>
+
+
+    <template if:true={isRiskStateAvailable}>
+    <div class="market-access-buttons">
+      <template if:true={isQuoteOnSalesforceAvailable}>
+        <lightning-button label="Quote on Salesforce" variant="brand"
+          onclick={handleQuoteOnSalesforce}></lightning-button>
+      </template>
+
+      <template if:true={isQuoteViaQuoteRushAvailable}>
+        <lightning-button label="Quote via QuoteRush" variant="brand"
+          onclick={handleQuoteViaQuoteRush}></lightning-button>
+      </template>
+    </div>
+
+
+    <div class="slds-is-relative">
+      <template if:true={isLoading}>
+        <div style="position: absolute; display: flex; justify-content: center; align-items: center; width: 100%; height: 100%; background-color: white; z-index: 999; min-height: 200px;">
+          <lightning-spinner alternative-text="Loading..." size="medium"></lightning-spinner>
+        </div>
+      </template>
+      
+      <c-ri-_-market-access-table record-id={recordId} rater-available={isRaterAvailable}
+        onratercountfound={handleRaterCountFound} show-table-by-default={showTableByDefault}>
+      </c-ri-_-market-access-table>
+
+      <template if:true={showNoCarriersMessage}>
+        <template if:false={isLoading}>
+          <div class="warning-text">
+            <p>No Market Access available for this state and LOB right now. <br/> We're working on expanding access!</p>
+          </div>
+        </template>
+      </template>
+    </div>
+
+    <c-ri_quoting-tool-side-pane record-id={recordId} hide-get-quote-banner={hideGetQuoteBanner}></c-ri_quoting-tool-side-pane>
+    <c-create-quote-rush-lead record-id={recordId}></c-create-quote-rush-lead>
+  </template>
+  <template if:false={isRiskStateAvailable}>
+    <div class="warning-text">
+      <p>The Risk State is missing from this policy, so we're unable to show available carriers. <br/>
+        Please update the Risk State on the policy to explore carrier options, quoting access, and commissions.</p>
+    </div>
+  </template>
+  </div>
+</template>
