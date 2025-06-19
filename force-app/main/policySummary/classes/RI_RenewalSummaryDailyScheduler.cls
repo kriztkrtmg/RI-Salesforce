@@ -47,7 +47,10 @@ public with sharing class RI_RenewalSummaryDailyScheduler implements Schedulable
      * @return List<VRNA__Policy__c> List of policies to process
      */
     private List<VRNA__Policy__c> getPoliciesToProcess(Datetime last30Hours) {
-        if (!Schema.sObjectType.VRNA__Policy__c.isAccessible() || !Schema.sObjectType.VRNA__Policy_Download_Detail__c.isAccessible()) {
+        if (
+            !Schema.sObjectType.VRNA__Policy__c.isAccessible() ||
+            !Schema.sObjectType.VRNA__Policy_Download_Detail__c.isAccessible()
+        ) {
             return new List<VRNA__Policy__c>();
         }
         return [
@@ -77,7 +80,7 @@ public with sharing class RI_RenewalSummaryDailyScheduler implements Schedulable
 
         if (!policyIds.isEmpty()) {
             // Process renewal summaries
-            processRenewalBatch(policyIds, 'RENEWAL');
+            processRenewalBatch(policyIds, 'COMPARE');
 
             // Process comparison summaries(Commenting this for now)
             // processRenewalBatch(policyIds, 'COMPARE');
