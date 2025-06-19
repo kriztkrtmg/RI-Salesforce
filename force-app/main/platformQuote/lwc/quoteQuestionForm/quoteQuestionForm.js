@@ -148,7 +148,6 @@ export default class QuoteQuestionForm extends LightningElement {
                     // Handle any errors that may occur in the async operation
                     console.error('Error fetching policy data: ', error);
                 });
-                this._firePrefillEvents();
         }
     }
 
@@ -203,7 +202,16 @@ export default class QuoteQuestionForm extends LightningElement {
     closeForm() {
         // reset to initial value
         
-        if (!this.isEditing && !this._formEntries.has(this._assetSelected)){
+        if (this.selectedAssetType.assetType === 'Vehicle' && !this.isEditing && !this._formEntries.has(this._assetSelected)){
+            this.cardItems = this.cardItems.map((card) => {
+                if (card.id === this._assetSelected) {
+                    return { ...card, selected: false };
+                }
+                return card;
+            });
+        }
+
+        if (this.selectedAssetType.assetType === 'Driver' && !this.isEditing && !this._formEntries.has(this.selectedNickname)){
             this.cardItems = this.cardItems.map((card) => {
                 if (card.id === this._assetSelected) {
                     return { ...card, selected: false };
@@ -444,7 +452,7 @@ export default class QuoteQuestionForm extends LightningElement {
             const entryToEdit = event.target.dataset.assetId;
             if (this._formEntries.has(entryToEdit)) {
                 this.selectedNickname = entryToEdit;
-                this._assetSelected = entryToEdit;
+                this._assetSelected = entryToEdit; // not this for driver
                 let configuredList = [];
                 this.selectedFormQuestions = this._formEntries.get(entryToEdit);
                 this._resetHasErrorToFalseForCardItem(entryToEdit);
@@ -647,7 +655,7 @@ export default class QuoteQuestionForm extends LightningElement {
                     } else if (this.selectedAssetType?.assetType === 'Driver') {
                         let name =
                             asset.Last_Name__c + ', ' + asset.First_Name__c;
-                        this._makeCard(asset.Id, name, name, '');
+                        this._makeCard(asset.Name, name, name, '');
                     }
                 });
             })
@@ -835,7 +843,7 @@ export default class QuoteQuestionForm extends LightningElement {
             return;
         }         
     
-        this._assetSelected = assetId;
+        this._assetSelected = assetId; // here for driver it is not handle assetId
     
         populateQuestionsWithAsset({
             quoteRequestId: this.quoteRequestId,
@@ -921,11 +929,4 @@ export default class QuoteQuestionForm extends LightningElement {
     }
 
 
-    _firePrefillEvents(){
-        if (this._question.hasDependentQuestion) {
-            this.dispatchEvent(
-                new CustomEvent("journey", {detail: this._question})
-            );
-        }
-    }
 }
