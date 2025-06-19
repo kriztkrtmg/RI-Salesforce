@@ -31,33 +31,34 @@ public with sharing class RI_SmartProposalPolicyController {
             return new List<VRNA__Policy__c>();
         }
 
-        // Check object- and field-level read access
-        if (
-            Schema.sObjectType.VRNA__Policy__c.isAccessible() &&
+        if (!hasPolicyFieldAccess()) {
+            throw new SecurityException('User does not have read access to VRNA__Policy__c or required fields.');
+        }
+
+        return [
+            SELECT
+                Id,
+                Name,
+                VRNA__Address_1__c,
+                VRNA__Address_2__c,
+                VRNA__City__c,
+                VRNA__State_txt__c,
+                VRNA__Postal_Code__c,
+                CreatedDate
+            FROM VRNA__Policy__c
+            WHERE VRNA__Account__c = :accountId
+            ORDER BY CreatedDate DESC
+        ];
+    }
+
+    private static Boolean hasPolicyFieldAccess() {
+        return Schema.sObjectType.VRNA__Policy__c.isAccessible() &&
             Schema.sObjectType.VRNA__Policy__c.fields.Name.isAccessible() &&
             Schema.sObjectType.VRNA__Policy__c.fields.VRNA__Address_1__c.isAccessible() &&
             Schema.sObjectType.VRNA__Policy__c.fields.VRNA__Address_2__c.isAccessible() &&
             Schema.sObjectType.VRNA__Policy__c.fields.VRNA__City__c.isAccessible() &&
             Schema.sObjectType.VRNA__Policy__c.fields.VRNA__State_txt__c.isAccessible() &&
             Schema.sObjectType.VRNA__Policy__c.fields.VRNA__Postal_Code__c.isAccessible() &&
-            Schema.sObjectType.VRNA__Policy__c.fields.CreatedDate.isAccessible()
-        ) {
-            return [
-                SELECT
-                    Id,
-                    Name,
-                    VRNA__Address_1__c,
-                    VRNA__Address_2__c,
-                    VRNA__City__c,
-                    VRNA__State_txt__c,
-                    VRNA__Postal_Code__c,
-                    CreatedDate
-                FROM VRNA__Policy__c
-                WHERE VRNA__Account__c = :accountId
-                ORDER BY CreatedDate DESC
-            ];
-        } else {
-            throw new SecurityException('User does not have read access to VRNA__Policy__c or required fields.');
-        }
+            Schema.sObjectType.VRNA__Policy__c.fields.CreatedDate.isAccessible();
     }
 }

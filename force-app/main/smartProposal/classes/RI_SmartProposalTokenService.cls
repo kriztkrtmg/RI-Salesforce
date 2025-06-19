@@ -30,7 +30,7 @@ public with sharing class RI_SmartProposalTokenService {
         }
 
         // Ensure base URL ends with slash
-        String baseUrl = settings.url__c.endsWith('/') ? settings.url__c : settings.url__c + '/';
+        // String baseUrl = settings.url__c.endsWith('/') ? settings.url__c : settings.url__c + '/';
 
         // Step 2: Retrieve Bearer Token
         String token = RI_KaleidoscopeHTTPService.getToken(settings);

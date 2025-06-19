@@ -55,7 +55,7 @@ private class RI_ProposalPDFController_TEST {
             ApexPages.currentPage().getParameters().put('id', acct.Id);
             ApexPages.currentPage().getParameters().put('policyId', policy.Id);
         } catch (DmlException e) {
-            System.debug('DML failed: ' + e.getMessage());
+            //System.debug('DML failed: ' + e.getMessage());
             throw e;
         }
 
@@ -209,7 +209,7 @@ private class RI_ProposalPDFController_TEST {
             RI_SmartProposalTokenService.getBearerToken();
             System.assert(false, 'Expected AuraHandledException due to missing credentials');
         } catch (AuraHandledException e) {
-            System.debug('Actual Exception Message: ' + e.getMessage());
+            //System.debug('Actual Exception Message: ' + e.getMessage());
             System.assertNotEquals(null, e.getMessage(), 'Exception should include a message');
         }
         Test.stopTest();

@@ -26,12 +26,7 @@ public with sharing class RI_ProposalPDFController {
      * Contact record associated with the Account, shown on the proposal page.
      */
     public Contact contact { get; set; }
-
-    //TODO run code scanner and fix all the issues and PMD issues
-    //scripts/pipeline/codeScanner.sh force-app/main/smartProposal/classes/RI_ProposalPDFController.cls
-    //Write unit tests for this class
-
-    /*
+    /**
      * @description
      * comparison record associated with the VRNA_Policy__c, shown on the proposal page.
      */
@@ -203,7 +198,7 @@ public with sharing class RI_ProposalPDFController {
     public static String sendProposalEmail(Id accountId, Id policyId) {
         //Account acct = [SELECT Name, VRNA__Email__c FROM Account WHERE Id = :accountId LIMIT 1];
 
-        Map<String, String> htmlContentMap = new Map<String, String>();
+        //Map<String, String> htmlContentMap = new Map<String, String>();
         PageReference pdfPage = Page.Smart_Proposal_Pages; // Replace with actual VF Page Name
         pdfPage.getParameters().put('id', accountId);
         pdfPage.getParameters().put('policyId', policyId);
