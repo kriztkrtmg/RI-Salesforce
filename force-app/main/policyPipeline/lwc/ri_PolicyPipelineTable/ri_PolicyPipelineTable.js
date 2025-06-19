@@ -1,4 +1,5 @@
 import { LightningElement, api, track } from 'lwc';
+import { logInteraction } from 'c/ri_PolicyPipelineUtils';
 
 const COLUMNS = [
     {
@@ -107,6 +108,25 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
 
     handleOpenDocumentRequestModal() {
         this.modals.documentRequest = true;
+        logInteraction({ actionName: 'Document Request Button', description: 'Document Request button clicked.', policyId: this.rowId });
+    }
+
+    handleOpenExploreMarketsModal() {
+        this.modals.exploreMarkets = true;
+        logInteraction({ actionName: 'Explore Markets Button', description: 'Explore Markets button clicked.', policyId: this.rowId });
+    }
+
+    handleCloseExploreMarketsModal() {
+        this.modals.exploreMarkets = false;
+    }
+
+    handleOpenEsignModal() {
+        this.modals.esign = true;
+        logInteraction({ actionName: 'E-Sign Request Button', description: 'E-Sign Request button clicked.', policyId: this.rowId });
+    }
+
+    handleCloseEsignModal() {
+        this.modals.esign = false;
     }
 
     handleOpenExploreMarketsModal() {

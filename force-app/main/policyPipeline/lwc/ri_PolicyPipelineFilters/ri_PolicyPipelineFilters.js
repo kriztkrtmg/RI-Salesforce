@@ -1,5 +1,5 @@
 import { LightningElement, api, track } from 'lwc';
-
+import { logInteraction } from 'c/ri_PolicyPipelineUtils';
 export default class Ri_PolicyPipelineFilters extends LightningElement {
     @api filters;
     @api activeFilterSections = []; // Controlled by parent component
@@ -71,6 +71,22 @@ export default class Ri_PolicyPipelineFilters extends LightningElement {
             this.localFilters[fieldName] = fieldValue;
         }
     }
+
+       /**
+     * @description Filters non-empty values and creates a log entry for filter changes
+     * @param {Object} filterChanges - The filter changes to process and log
+     */
+       logFilterChanges(filterChanges) {
+        const nonEmptyValues = {};
+        Object.entries(filterChanges).forEach(([key, value]) => {
+            if (Array.isArray(value) && value.length > 0) {
+                nonEmptyValues[key] = value;
+            } else if (typeof value === 'string' && value.trim() !== '') {
+                nonEmptyValues[key] = value;
+            }
+        });
+        logInteraction({ actionName: 'Filter Applied', description: 'Filters applied: ' + JSON.stringify(nonEmptyValues) });
+    }
     
     handleApplyFilters() {
         // Dispatch a single event with all filter changes
@@ -78,8 +94,9 @@ export default class Ri_PolicyPipelineFilters extends LightningElement {
             detail: this.localFilters
         });
         
+        this.logFilterChanges(this.localFilters);
         this.dispatchEvent(filterChangeEvent);
-        
+
         // Dispatch an event to close the modal after applying filters
         this.dispatchEvent(new CustomEvent('closemodal'));
     }

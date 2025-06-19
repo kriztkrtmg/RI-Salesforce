@@ -1,5 +1,6 @@
 import { LightningElement, wire, api, track } from 'lwc';
 import getbydepartmentbypolicytype from '@salesforce/apex/RI_DocumentMapperController.getDocumentTypesByDepartmentByPolicyType';
+import { logInteraction } from 'c/ri_PolicyPipelineUtils';
 export default class Ri_PolicyPipelineDocumentRequest extends LightningElement {
 
     @api rowId;
@@ -86,6 +87,7 @@ export default class Ri_PolicyPipelineDocumentRequest extends LightningElement {
                 bubbles: true,
                 composed: true
             }));
+            logInteraction({ actionName: 'Document Request Sent', description: 'Document Request Sent.', policyId: this.rowId });
             this.clearForm();
         }
         catch (error) {
