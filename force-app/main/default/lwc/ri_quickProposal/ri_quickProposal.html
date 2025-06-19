@@ -1,11 +1,11 @@
 <!--
   @description       : HTML for the quick proposal component
   @author            : Binod
-  @last modified on  : 04-14-2025
+  @last modified on  : 06-10-2025
 -->
 <template>
 	<div>
-		<template if:true={hasPermission}>
+		<!--<template if:true={hasPermission}>-->
 			<c-ri-_-outlook-launcher></c-ri-_-outlook-launcher>
 			<template if:true={isLoading}>
 				<div class="loading-overlay">
@@ -999,8 +999,8 @@
 				</section>
 				<div class="slds-backdrop slds-backdrop_open" role="presentation"></div>
 			</template>
-		</template>
-		<template if:false={hasPermission}>
+		<!--</template>-->
+		<!--<template if:false={hasPermission}
 			<div
 				style="
 					display: flex;
@@ -1020,7 +1020,7 @@
 					<strong>Stay Tuned. Coming Soon!</strong>
 				</div>
 			</div>
-		</template>
+		</template>-->
 	</div>
 	<c-ri-_-create-log lwc:ref="logger"></c-ri-_-create-log>
 </template>

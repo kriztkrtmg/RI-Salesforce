@@ -20,8 +20,15 @@ export default class RI_Notes extends LightningElement {
     @track hasMoreNotes = false;
     @track loading = false;
     @track loadingMessage = '';
-    @track groupedNotes = [];
     @track isNotesLoaded = false;
+    @track noteId = '';
+    @track showUploadButton = false;
+    @track showDocumentType = true;
+    @track isMultiple = true;
+    @track titleError = '';
+    @track contentError = '';
+    @track priorityError = '';
+    @track isUploadRequired = false;
     columns = [
         {
             label: 'Title',
@@ -53,7 +60,6 @@ export default class RI_Notes extends LightningElement {
         if (data) {
             this.isNotesLoaded = data.length > 0;
             this.recentNotes = data.map(this.mapNote);
-            this.groupNotesByDate();
             this.loadNotes();
         } else if (error) {
             console.error('Error loading notes:', error);
@@ -81,22 +87,7 @@ export default class RI_Notes extends LightningElement {
             displayText
         };
     }
-    
 
-    groupNotesByDate() {
-        const groups = {};
-        this.recentNotes.forEach(note => {
-            const dateLabel = this.getDateLabel(note.createdDateObj);
-            if (!groups[dateLabel]) {
-                groups[dateLabel] = [];
-            }
-            groups[dateLabel].push(note);
-        });
-        this.groupedNotes = Object.keys(groups).map(label => ({
-            label,
-            notes: groups[label]
-        }));
-    }
 
     getDateLabel(date) {
         const today = new Date();
@@ -149,14 +140,17 @@ export default class RI_Notes extends LightningElement {
 
     handleTitleChange(event) {
         this.newNoteTitle = event.target.value;
+        this.titleError = '';
     }
 
     handleContentChange(event) {
         this.newNoteContent = event.target.value;
+        this.contentError = '';
     }
 
     handlePriorityChange(event) {
         this.newNotePriority = event.target.value;
+        this.priorityError = '';
     }
 
     handleKeyPress(event) {
@@ -165,38 +159,70 @@ export default class RI_Notes extends LightningElement {
         }
     }
 
-    saveNote() {
-        if (!this.newNoteTitle || !this.newNoteContent || !this.newNotePriority) {
-            this.showToast('Error', 'Please fill in all fields', 'error');
-            return;
+    validateFields() {
+        let isValid = true;
+        
+        if (!this.newNoteTitle) {
+            this.titleError = 'Please enter a title';
+            isValid = false;
         }
+        
+        if (!this.newNoteContent) {
+            this.contentError = 'Please enter content';
+            isValid = false;
+        }
+        
+        if (!this.newNotePriority) {
+            this.priorityError = 'Please select a priority';
+            isValid = false;
+        }
+        
+        return isValid;
+    }
 
-        this.loading = true;
-
-        const params = {
-            parentId: this.recordId,
-            title: this.newNoteTitle,
-            content: this.newNoteContent,
-            priority: this.newNotePriority
-        };
-
-        saveNoteRecord({ params: params })
-            .then(() => {
-                return refreshApex(this.wiredRecentNotesResult);
-            })
-            .then(() => {
-                this.newNoteTitle = '';
-                this.newNoteContent = '';
-                this.showAddForm = false;
+    async saveNote() {
+        try {
+            // Validate required fields
+            if (!this.validateFields()) {
+                return;
+            }
+    
+            this.loading = true;
+            this.loadingMessage = 'Saving note...';
+    
+            // Prepare note data
+            const noteData = {
+                parentId: this.recordId,
+                title: this.newNoteTitle,
+                content: this.newNoteContent,
+                priority: this.newNotePriority,
+            };
+            // Save the note record
+            const result = await saveNoteRecord({ params: noteData });
+            if (result) {
+                this.noteId = result.Id;
+                // Upload documents using the child component
+                const documentUploader = this.template.querySelector('c-ri_document-uploader');
+                if (documentUploader) {
+                    documentUploader.recordId = this.noteId;
+                    documentUploader.isErrorAndOmissionChecked = true;
+                    await documentUploader.uploadAllFiles();
+                }
+    
+                // Refresh the notes list
+                await refreshApex(this.wiredRecentNotesResult);
+                // Reset form and show success message
+                this.resetForm();
                 this.showToast('Success', 'Note saved successfully', 'success');
-            })
-            .catch(error => {
-                console.error('Error saving note', error);
-                this.showToast('Error', 'Error saving note: ' + error.body.message, 'error');
-            })
-            .finally(() => {
-                this.loading = false;
-            });
+            }
+    
+        } catch (error) {
+            console.error('Error saving note:', error);
+            this.showToast('Error', error?.body?.message || error?.message || 'Error saving note', 'error');
+        } finally {
+            this.loading = false;
+            this.loadingMessage = '';
+        }
     }
 
     handleViewAll(event) {
@@ -231,5 +257,15 @@ export default class RI_Notes extends LightningElement {
             message: message,
             variant: variant
         }));
+    }
+
+    resetForm() {
+        this.newNoteTitle = '';
+        this.newNoteContent = '';
+        this.newNotePriority = '';
+        this.titleError = '';
+        this.contentError = '';
+        this.priorityError = '';
+        this.showAddForm = false;
     }
 }

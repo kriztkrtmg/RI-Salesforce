@@ -1,0 +1,159 @@
+/**
+ * @description       : Utility class for adding filter conditions to renewal pipeline SOQL queries
+ * @author            : Kishan
+ * @group             : Renewal Pipeline
+ * @last modified on  : 06-11-2025
+ * @last modified by  : Kishan
+ **/
+public class RI_RenewalPipelineQueryFilters {
+    // Constants for risk flag filters
+    private static final String CARRIER_NON_RENEWAL = 'Carrier Non Renewal';
+    private static final String MULTIPLE_CLAIMS = 'Multiple Claims';
+    private static final String HIGH_PREMIUM_VALUE = 'High Premium Value';
+    private static final String PRICE_INCREASE = 'Price Increase';
+
+    // Field name constants
+    private static final String FIELD_RECORD_TYPE = 'RecordType.DeveloperName';
+    private static final String FIELD_STATUS = 'VRNA__Status__c';
+    private static final String FIELD_RENEWAL_STAGE = 'Renewal_Stage__c';
+    private static final String FIELD_RISK_CATEGORY = 'VRNA__Prior_Expired_Policy__r.Risk_Category__c';
+    private static final String FIELD_CARRIER_RISK = 'VRNA__Prior_Expired_Policy__r.Carrier_Related_Risk__c';
+    private static final String FIELD_CLAIMS_RISK = 'VRNA__Prior_Expired_Policy__r.Claims_Related_Risk__c';
+    private static final String FIELD_RISK_PROFILE = 'VRNA__Prior_Expired_Policy__r.Risk_Profile_Related_Risk__c';
+    private static final String FIELD_PAYMENT_RISK = 'VRNA__Prior_Expired_Policy__r.Payment_Related_Risk__c';
+
+    /**
+     * @description Adds stage filter conditions to the SOQL query conditions list
+     * @param stageFilters List of selected stage filter values
+     * @param conditions List of SOQL conditions to append to
+     */
+    public static void addStageFilters(List<String> stageFilters, List<String> conditions) {
+        if (isEmpty(stageFilters)) {
+            return;
+        }
+
+        Set<String> statusFilters = buildStatusFilters(stageFilters);
+        List<String> recordTypesList = getRecordTypesForStages(stageFilters);
+
+        addConditionIfNotEmpty(conditions, FIELD_RECORD_TYPE, recordTypesList);
+        addConditionIfNotEmpty(conditions, FIELD_STATUS, new List<String>(statusFilters));
+    }
+
+    /**
+     * @description Builds status filters from stage filters using the mapping
+     * @param stageFilters List of selected stage filter values
+     * @return Set<String> Unique status values
+     */
+    private static Set<String> buildStatusFilters(List<String> stageFilters) {
+        Set<String> statusFilters = new Set<String>();
+
+        for (String stage : stageFilters) {
+            if (RI_RenewalPipelineConstants.STAGE_TO_STATUS_MAP.containsKey(stage)) {
+                statusFilters.addAll(RI_RenewalPipelineConstants.STAGE_TO_STATUS_MAP.get(stage));
+            } else {
+                statusFilters.add(stage);
+            }
+        }
+
+        return statusFilters;
+    }
+
+    /**
+     * @description Returns a list of record type developer names for the given stage filters
+     * @param stageFilters List of selected stage filter values
+     * @return List<String> List of record type developer names
+     */
+    private static List<String> getRecordTypesForStages(List<String> stageFilters) {
+        Set<String> recordTypes = new Set<String>();
+
+        for (String stage : stageFilters) {
+            if (RI_RenewalPipelineConstants.STAGE_TO_RECORDTYPES_MAP.containsKey(stage)) {
+                recordTypes.addAll(RI_RenewalPipelineConstants.STAGE_TO_RECORDTYPES_MAP.get(stage));
+            }
+        }
+
+        return new List<String>(recordTypes);
+    }
+
+    /**
+     * @description Adds tag filter conditions to the SOQL query conditions list
+     * @param tagFilters List of selected tag filter values
+     * @param conditions List of SOQL conditions to append to
+     */
+    public static void addTagFilters(List<String> tagFilters, List<String> conditions) {
+        if (isEmpty(tagFilters)) {
+            return;
+        }
+
+        addConditionIfNotEmpty(conditions, FIELD_RENEWAL_STAGE, tagFilters);
+    }
+
+    /**
+     * @description Adds risk flag filter conditions to the SOQL query conditions list
+     * @param riskFlagFilters List of selected risk flag filter values
+     * @param conditions List of SOQL conditions to append to
+     */
+    public static void addRiskFlagFilters(List<String> riskFlagFilters, List<String> conditions) {
+        if (isEmpty(riskFlagFilters)) {
+            return;
+        }
+
+        Set<String> riskFilterSet = new Set<String>(riskFlagFilters);
+
+        if (riskFilterSet.contains(CARRIER_NON_RENEWAL)) {
+            conditions.add(FIELD_CARRIER_RISK + ' INCLUDES (\'Carrier_Non_Renewal\')');
+        }
+
+        if (riskFilterSet.contains(MULTIPLE_CLAIMS)) {
+            conditions.add(FIELD_CLAIMS_RISK + ' INCLUDES (\'Multiple_Claims\')');
+        }
+
+        if (riskFilterSet.contains(HIGH_PREMIUM_VALUE)) {
+            conditions.add(FIELD_RISK_PROFILE + ' INCLUDES (\'High_Premium_Value\')');
+        }
+
+        if (riskFilterSet.contains(PRICE_INCREASE)) {
+            List<String> priceIncreaseValues = new List<String>{
+                'Premium_Increase_0_to_14',
+                'Premium_Increase_15_to_24',
+                'Premium_Increase_Greater_Than_25',
+                'Premium_Increase_Without_Endorsement'
+            };
+            conditions.add(FIELD_PAYMENT_RISK + ' INCLUDES (\'' + String.join(priceIncreaseValues, '\',\'') + '\')');
+        }
+    }
+
+    /**
+     * @description Adds risk category filter conditions to the SOQL query conditions list
+     * @param riskCategoryFilters List of selected risk category filter values
+     * @param conditions List of SOQL conditions to append to
+     */
+    public static void addRiskCategoryFilters(List<String> riskCategoryFilters, List<String> conditions) {
+        if (isEmpty(riskCategoryFilters)) {
+            return;
+        }
+
+        addConditionIfNotEmpty(conditions, FIELD_RISK_CATEGORY, riskCategoryFilters);
+    }
+
+    /**
+     * @description Helper method to check if a list is null or empty
+     * @param values List to check
+     * @return Boolean true if list is null or empty
+     */
+    private static Boolean isEmpty(List<String> values) {
+        return values == null || values.isEmpty();
+    }
+
+    /**
+     * @description Helper method to add IN condition if values list is not empty
+     * @param conditions List of conditions to add to
+     * @param fieldName Field name for the condition
+     * @param values Values for the IN clause
+     */
+    private static void addConditionIfNotEmpty(List<String> conditions, String fieldName, List<String> values) {
+        if (!isEmpty(values)) {
+            conditions.add(fieldName + ' IN (\'' + String.join(values, '\',\'') + '\')');
+        }
+    }
+}

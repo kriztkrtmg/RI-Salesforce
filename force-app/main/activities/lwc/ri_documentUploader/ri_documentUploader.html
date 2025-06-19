@@ -1,0 +1,120 @@
+<template>
+        <!-- Document Type Combobox -->
+    <template if:true={showDocumentType}>
+        <lightning-combobox
+            name="documentType"
+            label="Document Type"
+            value={documentType}
+            placeholder="Select Document Type"
+            options={documentTypeOptions}
+            onchange={handleDocumentTypeChange}
+            class="slds-m-bottom_xx-small"
+        ></lightning-combobox>
+    </template>
+    <lightning-input
+        type="file"
+        accept={fileAccept}
+        onchange={handleFileChange}
+        label="Upload Documents"
+        multiple={isMultiple}
+        class="slds-p-bottom_small"
+        required={isUploadRequired}
+    ></lightning-input>
+    <div class="slds-form-element__help slds-text-color_error" if:true={fileError}>
+        {fileError}
+    </div>
+    <template if:true={showErrorAndOmmissionToggle}>
+        <div class="slds-form-element slds-m-bottom_xx-small">
+            <label class="slds-checkbox_toggle slds-grid">
+                <span
+                    class="slds-form-element__label slds-m-bottom_none slds-m-right_small"
+                >
+                    Add to E&amp;O Notes
+                </span>
+                <input
+                    type="checkbox"
+                    name="checkbox-toggle-15"
+                    value="checkbox-toggle-15"
+                    aria-describedby="checkbox-toggle-15"
+                    data-id="eoToggle"
+                    onchange={handleErrorAndOmissionToggle}
+                    checked={isErrorAndOmissionChecked}
+                />
+                <span
+                    id="checkbox-toggle-15"
+                    class="slds-checkbox_faux_container"
+                    aria-live="assertive"
+                >
+                    <span class="slds-checkbox_faux"></span>
+                </span>
+            </label>
+        </div>
+    </template>
+    <!-- Display current files if exists -->
+    <template if:true={selectedFiles.length}>
+        <div class="slds-box slds-box_small slds-m-top_small">
+            <div class="slds-text-title_caps slds-p-bottom_x-small">Selected Files</div>
+            <ul class="slds-has-dividers_bottom-space">
+                <template for:each={selectedFiles} for:item="file">
+                    <li key={file.name} class="slds-item slds-p-around_xx-small">
+                        <div class="slds-grid slds-grid_align-spread">
+                            <div class="slds-col">
+                                <p class="slds-text-body_small">{file.name}</p>
+                            </div>
+                            <div class="slds-col slds-col_bump-left">
+                                <lightning-button-icon
+                                    icon-name="utility:delete"
+                                    alternative-text="Remove"
+                                    title="Remove"
+                                    onclick={handleRemoveFile}
+                                    data-name={file.name}
+                                    disabled={isUploading}
+                                    class="slds-m-left_x-small"
+                                ></lightning-button-icon>
+                            </div>
+                        </div>
+                    </li>
+                </template>
+            </ul>
+            <template if:true={showUploadButton}>
+                <div class="slds-grid slds-grid_align-end slds-m-top_small">
+                    <lightning-button
+                        label="Upload"
+                        variant="brand"
+                        onclick={handleUploadAll}
+                        disabled={isUploading}
+                    ></lightning-button>
+                </div>
+            </template>
+        </div>
+    </template>
+    <!-- Document List Section -->
+    <template if:true={showUploadedDocuments}>
+        <template if:true={uploadedDocuments.length}>
+            <div class="slds-col slds-p-top_small document-list">
+                <div class="slds-text-title_caps slds-p-bottom_x-small">Uploaded Documents</div>
+                <div class="slds-box slds-box_small">
+                    <ul class="slds-has-dividers_bottom-space">
+                        <template for:each={uploadedDocuments} for:item="doc">
+                            <li key={doc.docId} class="slds-item slds-p-around_xx-small">
+                                <div class="slds-grid slds-grid_align-spread">
+                                    <div class="slds-col">
+                                        <p class="slds-text-body_small">{doc.fileName}</p>
+                                        <p class="slds-text-body_small slds-text-color_weak">
+                                            Type: {doc.documentType} | Uploaded: {doc.uploadDate}
+                                        </p>
+                                    </div>
+                                </div>
+                            </li>
+                        </template>
+                    </ul>
+                </div>
+            </div>
+        </template>
+    </template>
+    <template if:true={isLoading}>
+        <div class="slds-is-relative slds-p-around_medium">
+            <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+        </div>
+    </template>
+</template>

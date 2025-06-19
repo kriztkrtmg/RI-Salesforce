@@ -2419,10 +2419,6 @@
         <visible>true</visible>
     </recordTypeVisibilities>
     <recordTypeVisibilities>
-        <recordType>Account.VRNA__Employee</recordType>
-        <visible>true</visible>
-    </recordTypeVisibilities>
-    <recordTypeVisibilities>
         <recordType>Account.VRNA__Individual_Account_Customer</recordType>
         <visible>true</visible>
     </recordTypeVisibilities>
