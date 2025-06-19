@@ -1,7 +1,6 @@
 import { LightningElement, track } from "lwc";
 import getRenewalPipelineData from "@salesforce/apex/RI_RenewalPipelineExtractor.getRenewalPipelineData";
 import getRenewalPipelineCount from "@salesforce/apex/RI_RenewalPipelineExtractor.getRenewalPipelineCount";
-import hasPermission from "@salesforce/customPermission/RNG_Beta_User_Visibility";
 import imageUrl from "@salesforce/resourceUrl/RI_Stay_Tuned";
 import getPicklistLabels from '@salesforce/apex/RI_Utils.getPicklistLabels';
 
@@ -47,11 +46,6 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 		this.fetchPicklistLabels().then(() => {
 			this.init();
 		});
-	}
-
-	// Getters
-	get hasBetaPermission() {
-		return hasPermission;
 	}
 
 	get isPreviousPageDisabled() {
@@ -270,6 +264,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 				priorRiskFlags,
 				riskCategory: policy?.VRNA__Prior_Expired_Policy__r?.Risk_Category__c || "",
 				tagValue,
+				primaryProducer: policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Primary_Producer__r?.Name || ""
 			};
 		});
 	}
