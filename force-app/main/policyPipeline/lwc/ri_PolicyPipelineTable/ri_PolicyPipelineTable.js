@@ -129,22 +129,6 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
         this.modals.esign = false;
     }
 
-    handleOpenExploreMarketsModal() {
-        this.modals.exploreMarkets = true;
-    }
-
-    handleCloseExploreMarketsModal() {
-        this.modals.exploreMarkets = false;
-    }
-
-    handleOpenEsignModal() {
-        this.modals.esign = true;
-    }
-
-    handleCloseEsignModal() {
-        this.modals.esign = false;
-    }
-
     handleActionEvent(event) {
         event.stopPropagation();
         this.rowId = event.detail.rowId;

@@ -1,9 +1,9 @@
 /**
  * @description       : Constants class for Policy Pipeline
  * @author            : Sankalpa KC
- * @group             : 
- * @last modified on  : 06-19-2025
- * @last modified by  : Arijeet
+ * @group             :
+ * @last modified on  : 06-16-2025
+ * @last modified by  : Sankalpa KC
  **/
 public class RI_PolicyPipelineConstants {
     /**
@@ -51,4 +51,4 @@ public class RI_PolicyPipelineConstants {
         'VRNA__Initial_Premium_Amount__c, VRNA__Account__r.Id, VRNA__Account__r.Name, ' +
         'VRNA__Account__r.VRNA__Email__c, VRNA__Account__r.Phone, Tag__c, VRNA__Expiration_Date__c, ' +
         'VRNA__Policy_Type__c, VRNA__Department__c, VRNA__Policy_Issuing_State_picklist__c';
-} 
+}

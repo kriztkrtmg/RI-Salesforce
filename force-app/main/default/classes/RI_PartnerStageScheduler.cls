@@ -7,7 +7,6 @@
  */
 @SuppressWarnings('PMD.EmptyStatementBlock')
 public class RI_PartnerStageScheduler implements Database.Batchable<sObject>, Schedulable {
-
     /**
      * @description Executes the batch job when scheduled
      * @param sc The SchedulableContext for the scheduled job
@@ -15,7 +14,7 @@ public class RI_PartnerStageScheduler implements Database.Batchable<sObject>, Sc
     public void execute(SchedulableContext sc) {
         Database.executeBatch(this);
     }
-    
+
     /**
      * @description Returns the query locator for partners to process
      * @param batchableContext The BatchableContext for the batch job
@@ -23,7 +22,9 @@ public class RI_PartnerStageScheduler implements Database.Batchable<sObject>, Sc
      */
     public Database.QueryLocator start(Database.BatchableContext batchableContext) {
         // Explicitly exclude Dropped partners from processing
-        return Database.getQueryLocator('SELECT Id, Name, CreatedDate, Stage__c FROM Partner__c WHERE Stage__c != \'Dropped\'');
+        return Database.getQueryLocator(
+            'SELECT Id, Name, CreatedDate, Stage__c FROM Partner__c WHERE Stage__c != \'Dropped\''
+        );
     }
 
     /**
@@ -35,10 +36,10 @@ public class RI_PartnerStageScheduler implements Database.Batchable<sObject>, Sc
         if (partners.isEmpty()) {
             return;
         }
-        
+
         Map<Id, Integer> leadsLast30Days = new Map<Id, Integer>();
         Map<Id, Integer> leadsLast60Days = new Map<Id, Integer>();
-        
+
         for (Partner__c partner : partners) {
             leadsLast30Days.put(partner.Id, 0);
             leadsLast60Days.put(partner.Id, 0);
@@ -46,14 +47,13 @@ public class RI_PartnerStageScheduler implements Database.Batchable<sObject>, Sc
 
         // Get all leads from last 60 days in one query
         for (Account lead : [
-            SELECT Id, Partner__c, CreatedDate 
-            FROM Account 
-            WHERE CreatedDate >= LAST_N_DAYS:60 
-            AND Partner__c IN :partners
+            SELECT Id, Partner__c, CreatedDate
+            FROM Account
+            WHERE CreatedDate >= LAST_N_DAYS:60 AND Partner__c IN :partners
         ]) {
             Id partnerId = lead.Partner__c;
             leadsLast60Days.put(partnerId, leadsLast60Days.get(partnerId) + 1);
-            
+
             if (lead.CreatedDate >= Date.today().addDays(-30)) {
                 leadsLast30Days.put(partnerId, leadsLast30Days.get(partnerId) + 1);
             }
@@ -67,32 +67,32 @@ public class RI_PartnerStageScheduler implements Database.Batchable<sObject>, Sc
      * @param leadsLast30Days Map of partner IDs to their lead count in last 30 days
      * @param leadsLast60Days Map of partner IDs to their lead count in last 60 days
      */
-    private void updatePartnerStages(List<Partner__c> partners, 
-                                    Map<Id, Integer> leadsLast30Days,
-                                    Map<Id, Integer> leadsLast60Days) {
+    private void updatePartnerStages(
+        List<Partner__c> partners,
+        Map<Id, Integer> leadsLast30Days,
+        Map<Id, Integer> leadsLast60Days
+    ) {
         List<Partner__c> partnersToUpdate = new List<Partner__c>();
 
         for (Partner__c partner : partners) {
-            
             String newStage = null;
             Integer leadCount30Days = leadsLast30Days.get(partner.Id);
             Integer leadCount60Days = leadsLast60Days.get(partner.Id);
-            
-        
+
             if (leadCount30Days >= 1) {
                 newStage = 'Active';
             } else if (leadCount60Days == 0 && partner.CreatedDate < Date.today().addDays(-60)) {
                 newStage = 'Inactive';
-            } else{
+            } else {
                 continue;
             }
-            
+
             if (newStage != null && newStage != partner.Stage__c) {
                 partner.Stage__c = newStage;
                 partnersToUpdate.add(partner);
             }
         }
-		
+
         if (!partnersToUpdate.isEmpty()) {
             update partnersToUpdate;
         }
@@ -103,6 +103,5 @@ public class RI_PartnerStageScheduler implements Database.Batchable<sObject>, Sc
      * @param batchableContext The BatchableContext for the batch job
      */
     public void finish(Database.BatchableContext batchableContext) {
-        
     }
 }

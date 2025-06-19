@@ -2,8 +2,8 @@
  * @description       : Main entry point for Policy Pipeline data extraction
  * @author            : Sankalpa KC
  * @group             :
- * @last modified on  : 06-19-2025
- * @last modified by  : Arijeet
+ * @last modified on  : 06-18-2025
+ * @last modified by  : Sankalpa KC
  **/
 public without sharing class RI_PolicyPipelineExtractor {
     /**
@@ -74,14 +74,6 @@ public without sharing class RI_PolicyPipelineExtractor {
             throw new AuraHandledException('Error getting total opportunity data: ' + e.getMessage());
         }
     }
-    @AuraEnabled
-    public static Map<String, Object> getTotalOpportunityData() {
-        try {
-            return RI_PolicyPipelineQueryService.getTotalOpportunityData();
-        } catch (Exception e) {
-            throw new AuraHandledException('Error getting total opportunity data: ' + e.getMessage());
-        }
-    }
 
     /**
      * @description Creates a log for the interaction
@@ -89,7 +81,7 @@ public without sharing class RI_PolicyPipelineExtractor {
      */
     @AuraEnabled
     public static void createLog(RI_PipelineLoggerDto loggerDto) {
-            RI_PipelineLoggingService.addLog(loggerDto);
+        RI_PipelineLoggingService.addLog(loggerDto);
     }
 
     /**
@@ -104,15 +96,12 @@ public without sharing class RI_PolicyPipelineExtractor {
             'Priority' => requestDto.priority
         };
 
-
         // Validate required string fields
         for (String field : validations.keySet()) {
-            if (String.isBlank((String) validations.get(field))) {
             if (String.isBlank((String) validations.get(field))) {
                 throw new HandledException(field + ' is required');
             }
         }
-
 
         // Validate policy IDs
         if (requestDto.policyIds == null || requestDto.policyIds.isEmpty()) {
