@@ -11,6 +11,9 @@ export default class RiLinkedPoliciesSummary extends LightningElement {
     accountId;
     @track policies = [];
     @track groupedPolicies = [];
+    @track selectedPolicyId;
+    @track isModalOpen = false;
+    closeTimeout;
 
     @wire(getRecord, { recordId: '$recordId', fields: [ACCOUNT_FIELD] })
     wiredPolicy({ error, data }) {
@@ -36,48 +39,80 @@ export default class RiLinkedPoliciesSummary extends LightningElement {
 
     groupAndCategorizePolicies() {
         const today = new Date();
-        const groups = {};
+        const tabGroups = {
+            Current: {},
+            Prior: {},
+            Prospect: {}
+        };
 
         (this.policies || []).forEach(policy => {
             const lob = policy.policyType || 'Other';
-            if (!groups[lob]) {
-                groups[lob] = { Current: [], Prior: [], Prospect: [] };
-            }
             const eff = policy.effectiveDate ? new Date(policy.effectiveDate) : null;
             const exp = policy.expirationDate ? new Date(policy.expirationDate) : null;
 
+            let tabKey;
             if (!eff) {
                 // No effective date, treat as Prospect
-                groups[lob].Prospect.push(policy);
+                tabKey = 'Prospect';
             } else if (exp && exp < today) {
-                groups[lob].Prior.push(policy);
+                tabKey = 'Prior';
             } else if (eff > today) {
-                groups[lob].Prospect.push(policy);
+                tabKey = 'Prospect';
             } else {
-                groups[lob].Current.push(policy);
+                tabKey = 'Current';
             }
+
+            if (!tabGroups[tabKey][lob]) {
+                tabGroups[tabKey][lob] = [];
+            }
+            tabGroups[tabKey][lob].push(policy);
         });
 
-        this.groupedPolicies = Object.keys(groups).map(lob => {
-            const tabs = [];
-            if (groups[lob].Current.length) tabs.push('Current');
-            if (groups[lob].Prior.length) tabs.push('Prior');
-            if (groups[lob].Prospect.length) tabs.push('Prospect');
-            return {
-                type: lob,
-                policiesByTab: groups[lob],
-                availableTabs: tabs,
-                activeTab: tabs[0] // default to first available
-            };
-        });
+        this.groupedPolicies = [
+            {
+                tabName: 'Current',
+                label: 'Current',
+                lobGroups: Object.keys(tabGroups.Current).map(lob => ({
+                    type: lob,
+                    policies: tabGroups.Current[lob]
+                })).filter(group => group.policies.length > 0)
+            },
+            {
+                tabName: 'Prospect',
+                label: 'Future',
+                lobGroups: Object.keys(tabGroups.Prospect).map(lob => ({
+                    type: lob,
+                    policies: tabGroups.Prospect[lob]
+                })).filter(group => group.policies.length > 0)
+            },
+            {
+                tabName: 'Prior',
+                label: 'Prior',
+                lobGroups: Object.keys(tabGroups.Prior).map(lob => ({
+                    type: lob,
+                    policies: tabGroups.Prior[lob]
+                })).filter(group => group.policies.length > 0)
+            }
+        ].filter(tab => tab.lobGroups.length > 0);
     }
 
-    handleTabChange(event) {
-        const lob = event.target.dataset.lob;
-        const tab = event.target.value;
-        this.groupedPolicies = this.groupedPolicies.map(group =>
-            group.type === lob ? { ...group, activeTab: tab } : group
-        );
+    handlePolicyHover(event) {
+        if (this.closeTimeout) {
+            clearTimeout(this.closeTimeout);
+            this.closeTimeout = null;
+        }
+        const policyId = event.currentTarget.dataset.policyId;
+        this.selectedPolicyId = policyId;
+        this.isModalOpen = true;
+    }
+
+    handleModalClose() {
+        // Add a small delay before closing to prevent flickering
+        this.closeTimeout = setTimeout(() => {
+            this.isModalOpen = false;
+            this.selectedPolicyId = null;
+            this.closeTimeout = null;
+        }, 500);
     }
 
     formatShortDate(dateString) {
@@ -86,12 +121,9 @@ export default class RiLinkedPoliciesSummary extends LightningElement {
         const day = String(date.getDate()).padStart(2, '0');
         const month = date.toLocaleString('en-US', { month: 'short' });
         const year = String(date.getFullYear()).slice(-2);
-        const currentYear = new Date().getFullYear();
 
         // Only show year if it's not the current year
-        return date.getFullYear() === currentYear
-            ? `${day}-${month}`
-            : `${day}-${month}-${year}`;
+        return `${day}-${month}-${year}`;
     }
 
     processPolicies(policies) {

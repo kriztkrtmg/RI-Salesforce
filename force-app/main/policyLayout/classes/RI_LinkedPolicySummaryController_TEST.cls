@@ -1,7 +1,7 @@
 /**
  * @description       : Test class for RI_LinkedPolicySummaryController
  * @author            : Arijeet
- * @last modified on  : 06-18-2025
+ * @last modified on  : 06-20-2025
 **/
 @isTest
 private class RI_LinkedPolicySummaryController_TEST {
@@ -10,7 +10,7 @@ private class RI_LinkedPolicySummaryController_TEST {
     @testSetup
     static void setup() {
         List<User> testUsers = new List<User>();
-        
+
         // Create test user with RNG Producer profile
         Id profileId = [SELECT Id FROM Profile WHERE Name = 'RNG Producer'].Id;
         User user = RI_TestUtility.createUser('Test', 'UserA', profileId);
@@ -59,8 +59,6 @@ private class RI_LinkedPolicySummaryController_TEST {
     @isTest
     static void testGetPoliciesOnAccountReturnsPolicies() {
         Account acc = getTestAccount();
-        List<VRNA__Policy__c> policies = [SELECT Id FROM VRNA__Policy__c WHERE VRNA__Account__c = :acc.Id];
-        VRNA__Policy__c testPolicy = policies[0];
         System.runAs(getTestUser()) {
             Test.startTest();
             List<RI_LinkedPolicySummaryController.PolicyDisplay> result = RI_LinkedPolicySummaryController.getPoliciesOnAccount(acc.Id);
@@ -80,8 +78,9 @@ private class RI_LinkedPolicySummaryController_TEST {
                 System.assertNotEquals(null, pd.documentRequestCount, 'documentRequestCount should not be null');
                 System.assertNotEquals(null, pd.claimCount, 'claimCount should not be null');
                 System.assertNotEquals(null, pd.changeRequestCount, 'changeRequestCount should not be null');
-                System.assertNotEquals(null, pd.openTasksCount, 'openTasksCount should not be null');            
+                System.assertNotEquals(null, pd.openTasksCount, 'openTasksCount should not be null');
             }
+            System.assertEquals(4, result.size(), 'Should return all policies for the account');
             System.assert(types.contains('Personal Auto'), 'Should include MonoLine - Personal Auto');
             System.assert(types.contains('Dwelling Fire'), 'Should include MonoLine - Dwelling Fire');
             System.assert(types.contains('Homeowners'), 'Should include MonoLine - Homeowners');
@@ -91,10 +90,13 @@ private class RI_LinkedPolicySummaryController_TEST {
 
     @isTest
     static void testGetPoliciesOnAccountNullAccountId() {
-        Test.startTest();
-        List<RI_LinkedPolicySummaryController.PolicyDisplay> result = RI_LinkedPolicySummaryController.getPoliciesOnAccount(null);
-        Test.stopTest();
-        System.assertEquals(0, result.size(), 'Should return empty list for null accountId');
+        User testUser = getTestUser();
+        System.runAs(testUser) {
+            Test.startTest();
+            List<RI_LinkedPolicySummaryController.PolicyDisplay> result = RI_LinkedPolicySummaryController.getPoliciesOnAccount(null);
+            Test.stopTest();
+            System.assertEquals(0, result.size(), 'Should return empty list for null accountId');
+        }
     }
 
     @isTest
@@ -112,10 +114,13 @@ private class RI_LinkedPolicySummaryController_TEST {
     @isTest
     static void testGetPoliciesOnAccountInvalidAccountIdReturnsEmpty() {
         // Simulate invalid accountId (e.g., deleted or fake account)
-        String fakeId = RI_TestUtility.getFakeId(Account.SObjectType);
-        Test.startTest();
-        List<RI_LinkedPolicySummaryController.PolicyDisplay> result = RI_LinkedPolicySummaryController.getPoliciesOnAccount(fakeId);
-        Test.stopTest();
-        System.assertEquals(0, result.size(), 'Should return empty list for invalid accountId');
+        User testUser = getTestUser();
+        System.runAs(testUser) {
+            String fakeId = RI_TestUtility.getFakeId(Account.SObjectType);
+            Test.startTest();
+            List<RI_LinkedPolicySummaryController.PolicyDisplay> result = RI_LinkedPolicySummaryController.getPoliciesOnAccount(fakeId);
+            Test.stopTest();
+            System.assertEquals(0, result.size(), 'Should return empty list for invalid accountId');
+        }
     }
 } 
