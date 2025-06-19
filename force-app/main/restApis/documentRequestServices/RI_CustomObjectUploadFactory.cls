@@ -266,7 +266,12 @@ public with sharing class RI_CustomObjectUploadFactory {
             .withFileName(requestBody.attachmentLabel)
             .withFile(requestBody.attachmentBlob)
             .withNoteId(requestBody.parentId)
-            .withNotes(note.Content__c)
+            .withNotes(
+                note.Content__c != null &&
+                    note.Content__c != ''
+                    ? note.Content__c.replaceAll('<[^>]+>', ' ').trim()
+                    : ''
+            )
             .withCabinetId('Policy')
             .build();
     }
