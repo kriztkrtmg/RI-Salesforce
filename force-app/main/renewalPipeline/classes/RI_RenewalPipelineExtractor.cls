@@ -6,13 +6,6 @@
  * @last modified by  : Sumee
  **/
 public without sharing class RI_RenewalPipelineExtractor {
-    private static final Set<String> VALID_FILTER_CATEGORIES = new Set<String>{
-        'Stage',
-        'Tag',
-        'Risk Flag',
-        'Risk Category'
-    };
-
     /**
      * @description Retrieves paginated renewal pipeline data with optional renewal tag filtering and search functionality
      * @param params RI_RenewalPipelineExtractorDto DTO containing all filtering and pagination parameters
