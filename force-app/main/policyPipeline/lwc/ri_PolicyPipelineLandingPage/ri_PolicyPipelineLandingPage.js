@@ -14,7 +14,7 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
     error;
     loading = true;
     @track isAppending = false;
-    pageSize = 5;
+    pageSize = 25;
     pageNumber = 1;
     totalRecords = 0;
     totalPages = 0;
