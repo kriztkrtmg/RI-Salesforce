@@ -298,6 +298,16 @@ export default class QuoteQuestionForm extends LightningElement {
                 ? this.selectedDisplayName
                 : nicknameInput.value;
             if (answeredFormQuestions[0]?.category === 'SAGE_DRIVER') {
+                const firstName = answeredFormQuestions.find(
+                    (qn) => qn.label === 'First Name'
+                )?.answer;
+                const lastName = answeredFormQuestions.find(
+                    (qn) => qn.label === 'Last Name'
+                )?.answer;
+
+                if (firstName && lastName) {
+                    name = `${lastName}, ${firstName}`;
+                }
                 this._makeCard(nicknameInput.value, name, name, '', false, true);
             } else {
                 let vin = '';
