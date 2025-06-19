@@ -61,11 +61,6 @@ export default class QuoteQuestionsDisplay extends LightningElement {
     }
     
     evaluateQuestionHeader(){
-        if (!this._questionCategory || !this.quoteRequestSource) {
-            // Wait until all values are available
-            this.showPreviousButton = true;
-            return;
-        }
         getFirstQuestionHeaderApi({lob: this.lineOfBusiness})
             .then(headerApiName => {
                 if (headerApiName === this._questionCategory.apiName) {

@@ -1,0 +1,171 @@
+.timeline-group {
+    margin-bottom: 2rem;
+}
+.timeline-group-header {
+    font-weight: bold;
+    font-size: 14px;
+    margin-bottom: 5px;
+}
+
+.timeline-outer {
+    padding-left: 8px;
+    position: relative;
+}
+.timeline-container {
+    position: relative;
+    padding: 0;
+}
+.timeline-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -2px;
+    height: 100%;
+    width: 2px;
+    background: var(--timeline-line-color, #d8dde6);
+    border-radius: 2px;
+    z-index: 0;
+}
+.timeline-item {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 10px;
+}
+.timeline-dot {
+    position: relative;
+    left: -8px;
+    z-index: 1;
+    width: 16px;
+    height: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0;
+    margin-top: 13px;
+}
+.timeline-content {
+    background: #fff;
+    padding: 7px 10px 7px 10px;
+    border-radius: 6px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.07);
+    transition: box-shadow 0.2s;
+    margin-bottom: 1px;
+    flex: 1;
+    margin-left: 4px;
+}
+.timeline-content:hover {
+    box-shadow: 0 2px 8px rgba(0,0,0,0.13);
+}
+.timeline-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    gap: 6px;
+    padding-bottom: 1px;
+}
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.header-main {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+.activity-subject {
+    font-size: 12px;
+    font-weight: 500;
+    color: #222;
+    margin-bottom: 0;
+    line-height: 1.1;
+}
+.activity-context {
+    font-size: 12px;
+    color: #666;
+    margin-top: 1px;
+}
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+.activity-date {
+    font-size: 12px;
+    color: #888;
+    font-weight: 400;
+}
+.timeline-header .chevron {
+    margin-left: 2px;
+    color: #888;
+}
+.timeline-card {
+    background: #f7f9fb;
+    border-radius: 4px;
+    padding: 6px 8px;
+    margin-top: 5px;
+    font-size: 12px;
+    color: #222;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+}
+.slds-text-heading_small a {
+    color: #4b3fa7;
+    text-decoration: none;
+    font-weight: 600;
+}
+.slds-text-heading_small a:hover {
+    text-decoration: underline;
+} 
+.tag-filter-container {
+    align-items: center;
+}
+.filter-tag {
+    display: inline-block;
+    padding: 0.4rem 0.9rem;
+    border-radius: 1rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-right: 0.5rem;
+    cursor: pointer;
+    text-transform: uppercase;
+    user-select: none;
+    background-color: #f0f0f0;
+    color: #555555;
+    transition: all 0.2s ease-in-out;
+}
+
+/* Remove the default color classes and only apply colors when selected */
+.task-tag, .event-tag, .call-tag, .email-tag, .note-tag {
+    background-color: #f0f0f0;
+    color: #555555;
+}
+
+.task-tag.selected {
+    background-color: #c8e6c9;
+    color: #1b5e20;
+}
+
+.event-tag.selected {
+    background-color: #e1bee7;
+    color: #4a148c;
+}
+
+.note-tag.selected {
+    background-color: #bbdefb;
+    color: #0d47a1;
+}
+
+.email-tag.selected {
+    background-color: #fff3c4;
+    color: #856404;
+}
+
+.call-tag.selected {
+    background-color: #f8bbd0;
+    color: #880e4f;
+}

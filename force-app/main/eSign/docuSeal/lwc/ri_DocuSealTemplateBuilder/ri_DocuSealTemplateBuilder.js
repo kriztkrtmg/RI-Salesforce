@@ -16,6 +16,7 @@ import POLICY_ACCOUNT_PHONE_FIELD from "@salesforce/schema/VRNA__Policy__c.VRNA_
 import Id from '@salesforce/user/Id';
 import userEmailFIELD from '@salesforce/schema/User.Email';
 import userNameFIELD from '@salesforce/schema/User.Name';
+import { logInteraction } from 'c/ri_PolicyPipelineUtils';
 
 export default class RiDocuSealTemplateBuilder extends LightningElement {
     @api folderName;
@@ -108,7 +109,7 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
                 (this.documentType === 'Multiple'? file.name.split('.')[0] : this.documentType), 
                 file);
         };
-        reader.onerror = (error) => {
+        reader.onerror = () => {
             this.showToast('Error', 'Error reading file', 'error');
             this.isLoading = false;
         };
@@ -240,12 +241,18 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
             builder.setAttribute('data-email-body', body); 
         builder.addEventListener('send', (e) => {
             this.handleSignerClose(e.detail, e.detail.submitters[0].status == 'sent',e.detail.error ); 
+            this.sendButtonLog();
         });
        
         // Append to the container
         const container = this.template.querySelector('.builder-container');
         container.innerHTML = ''; // Clear previous content
         container.appendChild(builder);
+    }
+
+    sendButtonLog() {
+        const segments = window.location.pathname.split('/');
+        logInteraction({ actionName: 'E-Sign Request Sent', apiPath: segments[3], description: 'E-Sign Request Sent.', policyId: this.recordId });
     }
 
     getEmailSubject(){
