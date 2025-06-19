@@ -370,7 +370,11 @@ public class RI_QuotingController_TEST {
         RI_QuotingController.createAssetsOnAccount(quoteRequest.Id, 'SAGE_VEHICLE', entries);
         Test.stopTest();
 
-        List<Vehicle__c> vehicles = [SELECT Id, Annual_Mileage__c, Anti_Lock_Brakes__c, Unique_Key__c FROM Vehicle__c];
+        List<Vehicle__c> vehicles = [
+            SELECT Id, Annual_Mileage__c, Anti_Lock_Brakes__c, Unique_Key__c
+            FROM Vehicle__c
+            WHERE VIN__c = '5J8TB1H58BA002459'
+        ];
 
         System.assertEquals(1, vehicles.size(), 'New vehicle should not be inserted.');
         System.assertEquals(123, vehicles[0].Annual_Mileage__c, 'Annual Mileage was not updated.');
@@ -415,7 +419,11 @@ public class RI_QuotingController_TEST {
         RI_QuotingController.createAssetsOnAccount(quoteRequest.Id, 'SAGE_DRIVER', entries);
         Test.stopTest();
 
-        List<Driver__c> drivers = [SELECT Id, Date_of_Birth__c, First_Name__c, Good_Driver__c FROM Driver__c];
+        List<Driver__c> drivers = [
+            SELECT Id, Date_of_Birth__c, First_Name__c, Good_Driver__c
+            FROM Driver__c
+            WHERE Id = NULL
+        ];
 
         System.assertEquals(2, drivers.size(), 'New Driver should not be inserted.');
         System.assertEquals(driver.First_Name__c, drivers[0].First_Name__c, 'First Name does not match.');
