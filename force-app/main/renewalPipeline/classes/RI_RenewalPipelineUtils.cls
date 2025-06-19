@@ -1,12 +1,11 @@
 /**
  * @description       : Utility class for Renewal Pipeline operations
- * @author            : Sumee
- * @group             : 
- * @last modified on  : 05-08-2025
- * @last modified by  : Sumee
-**/
+ * @author            : Kishan
+ * @group             :
+ * @last modified on  : 06-11-2025
+ * @last modified by  : Kishan
+ **/
 public class RI_RenewalPipelineUtils {
-
     /**
      * @description Filter values from an input array against a list of valid values
      * @param inputValues String[] Array of input values to filter
@@ -46,36 +45,6 @@ public class RI_RenewalPipelineUtils {
     }
 
     /**
-     * @description Orders policies by Renewal_Tag__c according to priority
-     * @param policies List<VRNA__Policy__c> Unordered list of policies
-     * @return List<VRNA__Policy__c> Policies ordered based on the Renewal tag priority
-     */
-    public static List<VRNA__Policy__c> orderPoliciesByTag(List<VRNA__Policy__c> policies) {
-        Map<String, List<VRNA__Policy__c>> grouped = new Map<String, List<VRNA__Policy__c>>();
-        List<String> validTagTypes = RI_RenewalPipelineConstants.VALID_TAG_TYPES;
-
-        // Initialize buckets for tags in desired order
-        for (String tag : validTagTypes) {
-            grouped.put(tag, new List<VRNA__Policy__c>());
-        }
-
-        // Group policies by their tag into the pre-initialized buckets
-        for (VRNA__Policy__c policy : policies) {
-            if (grouped.containsKey(policy.Renewal_Tag__c)) {
-                grouped.get(policy.Renewal_Tag__c).add(policy);
-            }
-        }
-
-        // Flatten grouped lists back into a single list, maintaining order defined by valid tag types
-        List<VRNA__Policy__c> ordered = new List<VRNA__Policy__c>();
-        for (String tag : validTagTypes) {
-            ordered.addAll(grouped.get(tag));
-        }
-
-        return ordered;
-    }
-
-    /**
      * @description Formats a Date value into a string literal for use in dynamic SOQL queries
      * @param dt Date The date value to format
      * @return String The formatted date literal
@@ -89,41 +58,41 @@ public class RI_RenewalPipelineUtils {
      * @param params RI_RenewalPipelineExtractorDto containing date filter parameters
      * @return String SOQL conditions for date range filters
      */
-    public static String buildDateRangeFilterConditions(RI_RenewalPipelineExtractorDto params) {
-        String conditions = '';
-        
-        if (String.isNotBlank(params.addedDateFromFilter)) {
-            String addedDateFrom = params.addedDateFromFilter + 'T00:00:00Z';
-            conditions += ' AND CreatedDate >= ' + addedDateFrom;
-        }
-        
-        if (String.isNotBlank(params.addedDateToFilter)) {
-            String addedDateTo = params.addedDateToFilter + 'T00:00:00Z';
-            conditions += ' AND CreatedDate < ' + addedDateTo;
-        }
-        
-        if (String.isNotBlank(params.expirationDateFromFilter)) {
-            Date expirationDateFrom = Date.valueOf(params.expirationDateFromFilter);
-            conditions += ' AND VRNA__Expiration_Date__c >= ' + formatDateLiteral(expirationDateFrom);
-        }
-        
-        if (String.isNotBlank(params.expirationDateToFilter)) {
-            Date expirationDateTo = Date.valueOf(params.expirationDateToFilter);
-            conditions += ' AND VRNA__Expiration_Date__c <= ' + formatDateLiteral(expirationDateTo);
-        }
-        
-        if (String.isNotBlank(params.effectiveDateFromFilter)) {
-            Date effectiveDateFrom = Date.valueOf(params.effectiveDateFromFilter);
-            conditions += ' AND VRNA__Effective_Date__c >= ' + formatDateLiteral(effectiveDateFrom);
-        }
-        
-        if (String.isNotBlank(params.effectiveDateToFilter)) {
-            Date effectiveDateTo = Date.valueOf(params.effectiveDateToFilter);
-            conditions += ' AND VRNA__Effective_Date__c <= ' + formatDateLiteral(effectiveDateTo);
-        }
-        
-        return conditions;
-    }
+    // public static String buildDateRangeFilterConditions(RI_RenewalPipelineExtractorDto params) {
+    //     String conditions = '';
+
+    //     if (String.isNotBlank(params.addedDateFromFilter)) {
+    //         String addedDateFrom = params.addedDateFromFilter + 'T00:00:00Z';
+    //         conditions += ' AND CreatedDate >= ' + addedDateFrom;
+    //     }
+
+    //     if (String.isNotBlank(params.addedDateToFilter)) {
+    //         String addedDateTo = params.addedDateToFilter + 'T00:00:00Z';
+    //         conditions += ' AND CreatedDate < ' + addedDateTo;
+    //     }
+
+    //     if (String.isNotBlank(params.expirationDateFromFilter)) {
+    //         Date expirationDateFrom = Date.valueOf(params.expirationDateFromFilter);
+    //         conditions += ' AND VRNA__Expiration_Date__c >= ' + formatDateLiteral(expirationDateFrom);
+    //     }
+
+    //     if (String.isNotBlank(params.expirationDateToFilter)) {
+    //         Date expirationDateTo = Date.valueOf(params.expirationDateToFilter);
+    //         conditions += ' AND VRNA__Expiration_Date__c <= ' + formatDateLiteral(expirationDateTo);
+    //     }
+
+    //     if (String.isNotBlank(params.effectiveDateFromFilter)) {
+    //         Date effectiveDateFrom = Date.valueOf(params.effectiveDateFromFilter);
+    //         conditions += ' AND VRNA__Effective_Date__c >= ' + formatDateLiteral(effectiveDateFrom);
+    //     }
+
+    //     if (String.isNotBlank(params.effectiveDateToFilter)) {
+    //         Date effectiveDateTo = Date.valueOf(params.effectiveDateToFilter);
+    //         conditions += ' AND VRNA__Effective_Date__c <= ' + formatDateLiteral(effectiveDateTo);
+    //     }
+
+    //     return conditions;
+    // }
 
     /**
      * @description Builds premium range filter conditions for the query
@@ -133,18 +102,18 @@ public class RI_RenewalPipelineUtils {
      */
     public static String buildPremiumFilterConditions(String minPremium, String maxPremium) {
         String conditions = '';
-        
+
         if (String.isNotBlank(minPremium)) {
             Decimal premiumMin = Decimal.valueOf(minPremium);
             conditions += ' AND VRNA__Initial_Premium_Amount__c >= ' + String.valueOf(premiumMin);
         }
-        
+
         if (String.isNotBlank(maxPremium)) {
             Decimal premiumMax = Decimal.valueOf(maxPremium);
             conditions += ' AND VRNA__Initial_Premium_Amount__c <= ' + String.valueOf(premiumMax);
         }
-        
-        return conditions; 
+
+        return conditions;
     }
 
     /**
@@ -168,18 +137,39 @@ public class RI_RenewalPipelineUtils {
         if (String.isBlank(searchTerm)) {
             return '';
         }
-        
+
         String searchPattern = '%' + String.escapeSingleQuotes(searchTerm) + '%';
         String exactSearchPattern = String.escapeSingleQuotes(searchTerm);
-        String conditions = ' AND (Name LIKE \'' + searchPattern + '\' ' +
-            'OR VRNA__Policy_Number__c LIKE \'' + searchPattern + '\' ' +
-            'OR VRNA__Account__r.Name LIKE \'' + searchPattern + '\' ' +
-            'OR VRNA__Account__r.VRNA__Email__c LIKE \'' + searchPattern + '\' ' +
-            'OR VRNA__Account__r.Phone LIKE \'' + searchPattern + '\' ';
+        String conditions =
+            '(Name LIKE \'' +
+            searchPattern +
+            '\' ' +
+            'OR VRNA__Policy_Number__c LIKE \'' +
+            searchPattern +
+            '\' ' +
+            'OR VRNA__Account__r.Name LIKE \'' +
+            searchPattern +
+            '\' ' +
+            'OR VRNA__Account__r.VRNA__Email__c LIKE \'' +
+            searchPattern +
+            '\' ' +
+            'OR VRNA__Account__r.Phone LIKE \'' +
+            searchPattern +
+            '\' ';
         // Inline Salesforce Id validation
-        if (searchTerm != null && (searchTerm.length() == 15 || searchTerm.length() == 18) && Pattern.matches('^[a-zA-Z0-9]+$', searchTerm)) {
-            conditions += 'OR Id = \'' + exactSearchPattern + '\' ' +
-                          'OR VRNA__Account__r.Id = \'' + exactSearchPattern + '\' ';
+        if (
+            searchTerm != null &&
+            (searchTerm.length() == 15 ||
+            searchTerm.length() == 18) &&
+            Pattern.matches('^[a-zA-Z0-9]+$', searchTerm)
+        ) {
+            conditions +=
+                'OR Id = \'' +
+                exactSearchPattern +
+                '\' ' +
+                'OR VRNA__Account__c = \'' +
+                exactSearchPattern +
+                '\' ';
         }
         conditions += ') ';
         return conditions;

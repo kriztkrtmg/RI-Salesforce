@@ -81,7 +81,7 @@ public class RI_PartnerStageScheduler implements Database.Batchable<sObject>, Sc
 
             if (leadCount30Days >= 1) {
                 newStage = 'Active';
-            } else if (leadCount60Days == 0) {
+            } else if (leadCount60Days == 0 && partner.CreatedDate < Date.today().addDays(-60)) {
                 newStage = 'Inactive';
             } else {
                 continue;
