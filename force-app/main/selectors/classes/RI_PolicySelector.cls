@@ -3,28 +3,8 @@
  * @author            : Arijeet
  * @last modified on  : 02-04-2025
  **/
-@SuppressWarnings('PMD.ApexSOQLInjection, PMD.ApexCRUDViolation, PMD.CognitiveComplexity, PMD.AvoidDeeplyNestedIfStmts')
-public without sharing class RI_PolicySelector {
-    @TestVisible
-    static List<VRNA__Policy__c> mockedData;
-    static Set<String> fieldList = new Set<String>{
-        'Id',
-        'VRNA__Account__c',
-        'Name',
-        'VRNA__Department__c',
-        'VRNA__Policy_Type__c',
-        'VRNA__Effective_Date__c',
-        'VRNA__Policy_Issuing_State_picklist__c',
-        'VRNA__Account__r.Name'
-    };
-
-    public static List<VRNA__Policy__c> getPolicyById(Id policyId) {
-        String query = 'SELECT ' + String.join(fieldList, ',') + ' FROM VRNA__Policy__c';
-        query += ' WHERE Id = \'' + policyId + '\'';
-        return queryData(query);
-    }
-
-    static Set<String> fieldListForPolicyNumber = new Set<String>{
+public with sharing class RI_PolicySelector {
+    static Set<String> fieldListForPolicy = new Set<String>{
         'CCV_Policy__c',
         'VRNA__Account__c',
         'VRNA__Status__c',
@@ -101,131 +81,6 @@ public without sharing class RI_PolicySelector {
         'VRNA__Prior_Expired_Policy__r.RecordType.Name',
         'VRNA__Prior_Expired_Policy__r.Pay_Mode__c'
     };
-
-    public static RI_PolicyDetailsResponse getPoliciesByPolicyNumber(String policyNumber) {
-        RI_PolicyDetailsResponse policyDetailsResponse = new RI_PolicyDetailsResponse();
-
-        policyNumber = String.escapeSingleQuotes(policyNumber);
-        String query = 'SELECT ' + String.join(fieldListForPolicyNumber, ',') + ' FROM VRNA__Policy__c';
-        query += ' WHERE VRNA__Policy_Number__c = \'' + policyNumber + '\'';
-        query += ' ORDER BY VRNA__Effective_Date__c DESC';
-
-        System.debug('Get policy query: ' + query);
-        List<VRNA__Policy__c> policies = queryData(query);
-        policyDetailsResponse.policies = policies;
-
-        List<VRNA__PL_Vehicle__c> vehicles = [
-            SELECT VRNA__Policy__c, VRNA__Vehicle_VINIdentifier__c
-            FROM VRNA__PL_Vehicle__c
-            WHERE
-                VRNA__Policy__r.vrna__policy_number__c = :policyNumber
-                AND VRNA__Policy__r.VRNA__Policy_Type__c = 'Personal Auto'
-                AND VRNA__Vehicle_VINIdentifier__c != NULL
-        ];
-
-        if (!vehicles.isEmpty()) {
-            policyDetailsResponse.vehicles = vehicles;
-        }
-
-        List<VRNA__PL_Schedule__c> schedules = [
-            SELECT Id, VRNA__Policy__c, VRNA__Reference_Loan__c
-            FROM VRNA__PL_Schedule__c
-            WHERE
-                VRNA__Policy__r.vrna__policy_number__c = :policyNumber
-                AND VRNA__Policy__r.VRNA__Policy_Type__c = 'Homeowners'
-                AND VRNA__Reference_Loan__c != NULL
-        ];
-
-        if (!schedules.isEmpty()) {
-            policyDetailsResponse.schedules = schedules;
-        }
-
-        return policyDetailsResponse;
-    }
-
-    public static RI_PolicyDetailsResponse getPoliciesByNameAndZip(String lastName, String firstName, String zipCode) {
-        RI_PolicyDetailsResponse policyDetailsResponse = new RI_PolicyDetailsResponse();
-
-        firstName = String.escapeSingleQuotes(firstName);
-        lastName = String.escapeSingleQuotes(lastName);
-        zipCode = String.escapeSingleQuotes(zipCode);
-
-        String query = 'SELECT ' + String.join(fieldListForPolicyNumber, ',') + ' FROM VRNA__Policy__c';
-        query += ' WHERE VRNA__Account__r.VRNA__First_Name__c = \'' + firstName + '\'';
-        query += ' AND VRNA__Account__r.VRNA__Last_Name__c = \'' + lastName + '\'';
-        query += ' AND (VRNA__Account__r.BillingPostalCode = \'' + zipCode + '\'';
-        query += ' OR VRNA__Account__r.ShippingPostalCode = \'' + zipCode + '\')';
-        query += ' ORDER BY VRNA__Effective_Date__c DESC';
-
-        System.debug('Get policy query: ' + query);
-        List<VRNA__Policy__c> policies = queryData(query);
-        policyDetailsResponse.policies = policies;
-
-        List<VRNA__PL_Vehicle__c> vehicles = [
-            SELECT VRNA__Policy__c, VRNA__Vehicle_VINIdentifier__c
-            FROM VRNA__PL_Vehicle__c
-            WHERE
-                VRNA__Policy__r.VRNA__Account__r.VRNA__First_Name__c = :firstName
-                AND VRNA__Policy__r.VRNA__Account__r.VRNA__Last_Name__c = :lastName
-                AND (VRNA__Policy__r.VRNA__Account__r.BillingPostalCode = :zipCode
-                OR VRNA__Policy__r.VRNA__Account__r.ShippingPostalCode = :zipCode)
-                AND VRNA__Policy__r.VRNA__Policy_Type__c = 'Personal Auto'
-                AND VRNA__Vehicle_VINIdentifier__c != NULL
-        ];
-
-        if (!vehicles.isEmpty()) {
-            policyDetailsResponse.vehicles = vehicles;
-        }
-
-        List<VRNA__PL_Schedule__c> schedules = [
-            SELECT Id, VRNA__Policy__c, VRNA__Reference_Loan__c
-            FROM VRNA__PL_Schedule__c
-            WHERE
-                VRNA__Policy__r.VRNA__Account__r.VRNA__First_Name__c = :firstName
-                AND VRNA__Policy__r.VRNA__Account__r.VRNA__Last_Name__c = :lastName
-                AND (VRNA__Policy__r.VRNA__Account__r.BillingPostalCode = :zipCode
-                OR VRNA__Policy__r.VRNA__Account__r.ShippingPostalCode = :zipCode)
-                AND VRNA__Policy__r.VRNA__Policy_Type__c = 'Homeowners'
-                AND VRNA__Reference_Loan__c != NULL
-        ];
-
-        if (!schedules.isEmpty()) {
-            policyDetailsResponse.schedules = schedules;
-        }
-
-        return policyDetailsResponse;
-    }
-
-    public static RI_PolicyDetailsResponse getPoliciesByVINNumber(String vinNumber) {
-        RI_PolicyDetailsResponse policyDetailsResponse = new RI_PolicyDetailsResponse();
-
-        vinNumber = String.escapeSingleQuotes(vinNumber);
-
-        String query = 'SELECT ' + String.join(fieldListForPolicyNumber, ',') + ' FROM VRNA__Policy__c';
-        query += ' WHERE Id IN (SELECT VRNA__Policy__c FROM VRNA__PL_Vehicle__c';
-        query += ' WHERE VRNA__Vehicle_VINIdentifier__c = \'' + vinNumber + '\')';
-        query += ' ORDER BY VRNA__Effective_Date__c DESC';
-
-        System.debug('Get policy query: ' + query);
-        List<VRNA__Policy__c> policies = queryData(query);
-        policyDetailsResponse.policies = policies;
-
-        return policyDetailsResponse;
-    }
-
-    @AuraEnabled(cacheable=true)
-    public static List<VRNA__Policy__c> getPoliciesByAccountId(Id accountId) {
-        String query = 'SELECT ' + String.join(fieldListForPolicyNumber, ',') + ' FROM VRNA__Policy__c';
-        query += ' WHERE VRNA__Account__c = \'' + accountId + '\'';
-        return queryData(query);
-    }
-
-    static List<VRNA__Policy__c> queryData(String query) {
-        if (Test.isRunningTest() && mockedData != null) {
-            return mockedData;
-        }
-        return Database.query(query);
-    }
 
     static Set<String> fieldListToGetPolicyDetailsForPolicyNumber = new Set<String>{
         'Name',
@@ -481,169 +336,66 @@ public without sharing class RI_PolicySelector {
         'VRNA__Theft_Deductible__c',
         'VRNA__Wind_Hail_Deductible__c'
     };
-    public static RI_PolicyDetailsResponse getPolicyDetailsByPolicyNumber(String policyNumber) {
-        RI_PolicyDetailsResponse policyDetailsResponse = new RI_PolicyDetailsResponse();
-        policyNumber = String.escapeSingleQuotes(policyNumber);
-        RI_PolicyDetailsResponse policyResponse = getPoliciesByPolicyNumber(policyNumber);
-        if (policyResponse == null || policyResponse.policies.isEmpty()) {
-            return policyDetailsResponse;
-        }
-        List<VRNA__Policy__c> policies = policyResponse.policies;
-        List<VRNA__PL_Schedule__c> schedules = new List<VRNA__PL_Schedule__c>();
 
-        // Fetch junction records and store in a map
-        List<VRNA__Policy_PL_Schedule_Item_Junction__c> scheduleJunctions = new List<VRNA__Policy_PL_Schedule_Item_Junction__c>(
-            [
-                SELECT Id, VRNA__Policy__c, VRNA__PL_Schedule__c
-                FROM VRNA__Policy_PL_Schedule_Item_Junction__c
-                WHERE VRNA__Policy__c = :policies[0].Id
-            ]
-        );
-
-        if (!scheduleJunctions.isEmpty()) {
-            List<Id> scheduleIds = new List<Id>();
-            for (VRNA__Policy_PL_Schedule_Item_Junction__c scheduleJunction : scheduleJunctions) {
-                scheduleIds.add(scheduleJunction.VRNA__PL_Schedule__c);
-            }
-
-            if (!scheduleIds.isEmpty()) {
-                String policyQuery =
-                    'SELECT ' +
-                    String.join(fieldListToGetPolicyDetailsForPolicyNumber, ', ') +
-                    ' FROM VRNA__PL_Schedule__c WHERE ID IN :scheduleIds ' +
-                    'ORDER BY CreatedDate DESC';
-
-                schedules = Database.query(policyQuery);
-            }
-        }
-
-        if (!schedules.isEmpty()) {
-            String coverageQuery =
-                'SELECT ' +
-                String.join(fieldListToGetLocationCoverage, ', ') +
-                ' FROM VRNA__PL_Coverage_Options__c WHERE VRNA__Policy__c = \'' +
-                policies[0].Id +
-                '\'';
-            List<VRNA__PL_Coverage_Options__c> coverages = Database.query(coverageQuery);
-            policyDetailsResponse.coverages = coverages;
-        }
-
-        if (policies[0].VRNA__Policy_Type__c == 'Personal Auto') {
-            String vehicleQuery =
-                'SELECT ' +
-                String.join(fieldListToGetVehicleDetails, ',') +
-                ' FROM VRNA__PL_Vehicle__c WHERE VRNA__Policy__c = \'' +
-                policies[0].Id +
-                '\'';
-            List<VRNA__PL_Vehicle__c> vehicles = Database.query(vehicleQuery);
-            System.debug('vehicleQuery: ' + vehicleQuery);
-            policyDetailsResponse.vehicles = vehicles;
-        }
-
-        String policyChangeQuery =
-            'SELECT VRNA__Type__c, VRNA__Cancellation_Method__c, VRNA__Endorsement_Effective_Date__c, VRNA__Cancellation_Reason__c ' +
-            'FROM VRNA__Change_Request_Endorsement__c ' +
-            'WHERE VRNA__Policy__c = \'' +
-            policies[0].Id +
-            '\' ' +
-            'ORDER BY VRNA__Type__c, VRNA__Endorsement_Effective_Date__c DESC';
-
-        List<VRNA__Change_Request_Endorsement__c> policyChanges = Database.query(policyChangeQuery);
-
-        if (!policyChanges.isEmpty()) {
-            policyDetailsResponse.policyChanges = policyChanges;
-        }
-
-        policyDetailsResponse.schedules = schedules;
-        policyDetailsResponse.policy = policies[0];
-
-        return policyDetailsResponse;
+    /**
+     * @description Get a policy by its ID
+     * @param policyId The ID of the policy to get
+     * @return The policy
+     */
+    public static List<VRNA__Policy__c> getPolicyById(Id policyId) {
+        return RI_PolicySelectorHelper.getPoliciesById(policyId, fieldListForPolicy);
     }
 
-    public static RI_PolicyDetailsResponse getPolicyDetailsByPolicyId(String policyId) {
+    /**
+     * @description Get policies by policy number with CRUD check
+     * @param policyNumber The policy number to get
+     * @return The policies
+     */
+    public static RI_PolicyDetailsResponse getPoliciesByPolicyNumber(String policyNumber) {
         RI_PolicyDetailsResponse policyDetailsResponse = new RI_PolicyDetailsResponse();
-        policyId = String.escapeSingleQuotes(policyId);
 
-        String query = 'SELECT ' + String.join(fieldListForPolicyNumber, ',') + ' FROM VRNA__Policy__c';
-        query += ' WHERE Id = \'' + policyId + '\'';
-
-        List<VRNA__Policy__c> policies = queryData(query);
-
-        if (policies == null || policies.isEmpty()) {
-            return null;
-        }
-        VRNA__Policy__c policy = policies[0];
-        policyDetailsResponse.policy = policy;
-
-        List<VRNA__Policy_PL_Schedule_Item_Junction__c> scheduleJunctionRecords = [
-            SELECT VRNA__PL_Schedule__c
-            FROM VRNA__Policy_PL_Schedule_Item_Junction__c
-            WHERE VRNA__Policy__c = :policyId
-        ];
-
-        // Extract vehicle IDs from the junction object
-        Set<Id> scheduleIds = new Set<Id>();
-        for (VRNA__Policy_PL_Schedule_Item_Junction__c junction : scheduleJunctionRecords) {
-            if (junction.VRNA__PL_Schedule__c != null) {
-                scheduleIds.add(junction.VRNA__PL_Schedule__c);
-            }
+        if (!Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
+            return policyDetailsResponse;
         }
 
-        if (scheduleIds != null && !scheduleIds.isEmpty()) {
-            String policyQuery =
-                'SELECT ' +
-                String.join(fieldListToGetPolicyDetailsForPolicyNumber, ', ') +
-                ' FROM VRNA__PL_Schedule__c WHERE Id IN :scheduleIds ';
+        policyNumber = String.escapeSingleQuotes(policyNumber);
+        String query = 'SELECT ' + String.join(fieldListForPolicy, ',') + ' FROM VRNA__Policy__c';
+        query += ' WHERE VRNA__Policy_Number__c = \'' + policyNumber + '\'';
+        query += ' ORDER BY VRNA__Effective_Date__c DESC';
 
-            List<VRNA__PL_Schedule__c> schedules = Database.query(policyQuery);
+        List<VRNA__Policy__c> policies = RI_PolicySelectorHelper.queryData(query);
+        policyDetailsResponse.policies = policies;
 
-            if (schedules != null && !schedules.isEmpty()) {
-                String coverageQuery =
-                    'SELECT ' +
-                    String.join(fieldListToGetLocationCoverage, ', ') +
-                    ' FROM VRNA__PL_Coverage_Options__c WHERE VRNA__Policy__c = \'' +
-                    policyId +
-                    '\'';
-                List<VRNA__PL_Coverage_Options__c> coverages = Database.query(coverageQuery);
+        if (!policies.isEmpty()) {
+            List<VRNA__PL_Vehicle__c> vehicles = new List<VRNA__PL_Vehicle__c>();
+            List<VRNA__PL_Schedule__c> schedules = new List<VRNA__PL_Schedule__c>();
 
-                if (coverages != null && !coverages.isEmpty()) {
-                    policyDetailsResponse.coverages = coverages;
-                }
-                policyDetailsResponse.schedules = schedules;
-            }
-
-            if (policy.VRNA__Policy_Type__c == 'Personal Auto') {
-                // Query the junction object to get the related vehicle IDs
-                List<VRNA__PL_Vehicle_Junction__c> junctionRecords = [
-                    SELECT VRNA__PL_Vehicle__c
-                    FROM VRNA__PL_Vehicle_Junction__c
-                    WHERE VRNA__Policy__c = :policyId
+            if (Schema.sObjectType.VRNA__PL_Vehicle__c.isAccessible()) {
+                vehicles = [
+                    SELECT VRNA__Policy__c, VRNA__Vehicle_VINIdentifier__c
+                    FROM VRNA__PL_Vehicle__c
+                    WHERE
+                        VRNA__Policy__c IN :policies
+                        AND VRNA__Policy__r.VRNA__Policy_Type__c = 'Personal Auto'
+                        AND VRNA__Vehicle_VINIdentifier__c != NULL
                 ];
+            }
+            if (!vehicles.isEmpty()) {
+                policyDetailsResponse.vehicles = vehicles;
+            }
 
-                // Extract vehicle IDs from the junction object
-                Set<Id> vehicleIds = new Set<Id>();
-                for (VRNA__PL_Vehicle_Junction__c junction : junctionRecords) {
-                    if (junction.VRNA__PL_Vehicle__c != null) {
-                        vehicleIds.add(junction.VRNA__PL_Vehicle__c);
-                    }
-                }
-
-                // Query vehicle details using the retrieved IDs
-                if (!vehicleIds.isEmpty()) {
-                    // Construct the query string by joining the list of field names and ensuring proper format for the IN clause
-                    String vehicleQuery =
-                        'SELECT Id, ' +
-                        String.join(fieldListToGetVehicleDetails, ', ') +
-                        ' FROM VRNA__PL_Vehicle__c WHERE Id IN :vehicleIds';
-
-                    // Execute the query
-                    List<VRNA__PL_Vehicle__c> vehicles = Database.query(vehicleQuery);
-
-                    // If vehicles are found, assign them to the response object
-                    if (vehicles != null && !vehicles.isEmpty()) {
-                        policyDetailsResponse.vehicles = vehicles;
-                    }
-                }
+            if (Schema.sObjectType.VRNA__PL_Schedule__c.isAccessible()) {
+                schedules = [
+                    SELECT Id, VRNA__Policy__c, VRNA__Reference_Loan__c
+                    FROM VRNA__PL_Schedule__c
+                    WHERE
+                        VRNA__Policy__c IN :policies
+                        AND VRNA__Policy__r.VRNA__Policy_Type__c = 'Homeowners'
+                        AND VRNA__Reference_Loan__c != NULL
+                ];
+            }
+            if (!schedules.isEmpty()) {
+                policyDetailsResponse.schedules = schedules;
             }
         }
 
@@ -651,48 +403,213 @@ public without sharing class RI_PolicySelector {
     }
 
     /**
-     * Retrieves policies based on the provided phone number
-     *
-     * @param phoneNumber The phone number to search for policies.//+
-     * @return A RI_PolicyDetailsResponse object containing the policies, vehicles,
-     * and schedules associated with the phone number.
+     * @description Get policies by name and zip code
+     * @param lastName The last name to get
+     * @param firstName The first name to get
+     * @param zipCode The zip code to get
+     * @return The policies
+     */
+    public static RI_PolicyDetailsResponse getPoliciesByNameAndZip(String lastName, String firstName, String zipCode) {
+        RI_PolicyDetailsResponse policyDetailsResponse = new RI_PolicyDetailsResponse();
+
+        firstName = String.escapeSingleQuotes(firstName);
+        lastName = String.escapeSingleQuotes(lastName);
+        zipCode = String.escapeSingleQuotes(zipCode);
+
+        String query = 'SELECT ' + String.join(fieldListForPolicy, ',') + ' FROM VRNA__Policy__c';
+        query += ' WHERE VRNA__Account__r.VRNA__First_Name__c = \'' + firstName + '\'';
+        query += ' AND VRNA__Account__r.VRNA__Last_Name__c = \'' + lastName + '\'';
+        query += ' AND (VRNA__Account__r.BillingPostalCode = \'' + zipCode + '\'';
+        query += ' OR VRNA__Account__r.ShippingPostalCode = \'' + zipCode + '\')';
+        query += ' ORDER BY VRNA__Effective_Date__c DESC';
+
+        List<VRNA__Policy__c> policies = RI_PolicySelectorHelper.queryData(query);
+        policyDetailsResponse.policies = policies;
+
+        if (!policies.isEmpty()) {
+            List<VRNA__PL_Vehicle__c> vehicles = new List<VRNA__PL_Vehicle__c>();
+            List<VRNA__PL_Schedule__c> schedules = new List<VRNA__PL_Schedule__c>();
+
+            if (Schema.sObjectType.VRNA__PL_Vehicle__c.isAccessible()) {
+                vehicles = [
+                    SELECT VRNA__Policy__c, VRNA__Vehicle_VINIdentifier__c
+                    FROM VRNA__PL_Vehicle__c
+                    WHERE
+                        VRNA__Policy__c IN :policies
+                        AND VRNA__Policy__r.VRNA__Policy_Type__c = 'Personal Auto'
+                        AND VRNA__Vehicle_VINIdentifier__c != NULL
+                ];
+            }
+            if (!vehicles.isEmpty()) {
+                policyDetailsResponse.vehicles = vehicles;
+            }
+
+            if (Schema.sObjectType.VRNA__PL_Schedule__c.isAccessible()) {
+                schedules = [
+                    SELECT Id, VRNA__Policy__c, VRNA__Reference_Loan__c
+                    FROM VRNA__PL_Schedule__c
+                    WHERE
+                        VRNA__Policy__c IN :policies
+                        AND VRNA__Policy__r.VRNA__Policy_Type__c = 'Homeowners'
+                        AND VRNA__Reference_Loan__c != NULL
+                ];
+            }
+            if (!schedules.isEmpty()) {
+                policyDetailsResponse.schedules = schedules;
+            }
+        }
+
+        return policyDetailsResponse;
+    }
+
+    /**
+     * @description Get policies by VIN number
+     * @param vinNumber The VIN number to get
+     * @return The policies
+     */
+    public static RI_PolicyDetailsResponse getPoliciesByVINNumber(String vinNumber) {
+        RI_PolicyDetailsResponse policyDetailsResponse = new RI_PolicyDetailsResponse();
+
+        vinNumber = String.escapeSingleQuotes(vinNumber);
+
+        String query = 'SELECT ' + String.join(fieldListForPolicy, ',') + ' FROM VRNA__Policy__c';
+        query += ' WHERE Id IN (SELECT VRNA__Policy__c FROM VRNA__PL_Vehicle__c';
+        query += ' WHERE VRNA__Vehicle_VINIdentifier__c = \'' + vinNumber + '\')';
+        query += ' ORDER BY VRNA__Effective_Date__c DESC';
+
+        List<VRNA__Policy__c> policies = RI_PolicySelectorHelper.queryData(query);
+        policyDetailsResponse.policies = policies;
+
+        return policyDetailsResponse;
+    }
+
+    /**
+     * @description Get policies by account ID
+     * @param accountId The ID of the account to get
+     * @return The policies
+     */
+    @AuraEnabled(cacheable=true)
+    public static List<VRNA__Policy__c> getPoliciesByAccountId(Id accountId) {
+        accountId = String.escapeSingleQuotes(accountId);
+
+        String query = 'SELECT ' + String.join(fieldListForPolicy, ',') + ' FROM VRNA__Policy__c';
+        query += ' WHERE VRNA__Account__c = \'' + accountId + '\'';
+        return RI_PolicySelectorHelper.queryData(query);
+    }
+
+    /**
+     * @description Get policy details by policy number
+     * @param policyNumber The policy number to get details for
+     * @return The policy details response
+     */
+    public static RI_PolicyDetailsResponse getPolicyDetailsByPolicyNumber(String policyNumber) {
+        RI_PolicyDetailsResponse response = new RI_PolicyDetailsResponse();
+
+        policyNumber = String.escapeSingleQuotes(policyNumber);
+        RI_PolicyDetailsResponse policyResponse = getPoliciesByPolicyNumber(policyNumber);
+
+        if (policyResponse == null || policyResponse.policies == null || policyResponse.policies.isEmpty()) {
+            return response;
+        }
+
+        response.policies = policyResponse.policies;
+        response.coverages = policyResponse.coverages;
+        response.schedules = policyResponse.schedules;
+        response.vehicles = policyResponse.vehicles;
+        response.policyChanges = RI_PolicySelectorHelper.getEndorsementsForPolicies(policyResponse.policies);
+
+        return response;
+    }
+
+    /**
+     * @description Get policy details by policy ID
+     * @param policyId The ID of the policy to get
+     * @return The policy details
+     */
+    public static RI_PolicyDetailsResponse getPolicyDetailsByPolicyId(String policyId) {
+        policyId = String.escapeSingleQuotes(policyId);
+        List<VRNA__Policy__c> policies = RI_PolicySelectorHelper.getPoliciesById(policyId, fieldListForPolicy);
+
+        if (policies == null || policies.isEmpty()) {
+            return null;
+        }
+        VRNA__Policy__c policy = policies[0];
+
+        RI_PolicyDetailsResponse response = new RI_PolicyDetailsResponse();
+        response.policy = policy;
+
+        Set<Id> scheduleIds = RI_PolicySelectorHelper.getScheduleIdsForPolicy(policyId);
+        if (scheduleIds.isEmpty()) {
+            return response;
+        }
+
+        List<VRNA__PL_Schedule__c> schedules = RI_PolicySelectorHelper.getSchedulesByIds(
+            scheduleIds,
+            fieldListToGetPolicyDetailsForPolicyNumber
+        );
+        if (!schedules.isEmpty()) {
+            response.schedules = schedules;
+            response.coverages = RI_PolicySelectorHelper.getCoveragesForPolicy(
+                policyId,
+                fieldListToGetLocationCoverage
+            );
+        }
+
+        if (policy.VRNA__Policy_Type__c == 'Personal Auto') {
+            response.vehicles = RI_PolicySelectorHelper.getVehiclesForPolicy(policyId, fieldListToGetVehicleDetails);
+        }
+
+        return response;
+    }
+
+    /**
+     * @description Get policies by phone number
+     * @param phoneNumber The phone number to get
+     * @return The policies
      */
     public static RI_PolicyDetailsResponse getPoliciesByPhoneNumber(String phoneNumber) {
         RI_PolicyDetailsResponse policyDetailsResponse = new RI_PolicyDetailsResponse();
 
         phoneNumber = String.escapeSingleQuotes(phoneNumber);
 
-        String query = 'SELECT ' + String.join(fieldListForPolicyNumber, ',') + ' FROM VRNA__Policy__c';
+        String query = 'SELECT ' + String.join(fieldListForPolicy, ',') + ' FROM VRNA__Policy__c';
         query += ' WHERE VRNA__Account__r.Phone = \'' + phoneNumber + '\'';
         query += ' ORDER BY VRNA__Effective_Date__c DESC';
 
-        List<VRNA__Policy__c> policies = queryData(query);
+        List<VRNA__Policy__c> policies = RI_PolicySelectorHelper.queryData(query);
         policyDetailsResponse.policies = policies;
 
-        List<VRNA__PL_Vehicle__c> vehicles = [
-            SELECT VRNA__Policy__c, VRNA__Vehicle_VINIdentifier__c
-            FROM VRNA__PL_Vehicle__c
-            WHERE
-                VRNA__Policy__r.VRNA__Account__r.Phone = :phoneNumber
-                AND VRNA__Policy__r.VRNA__Policy_Type__c = 'Personal Auto'
-                AND VRNA__Vehicle_VINIdentifier__c != NULL
-        ];
+        if (!policies.isEmpty()) {
+            List<VRNA__PL_Vehicle__c> vehicles = new List<VRNA__PL_Vehicle__c>();
+            List<VRNA__PL_Schedule__c> schedules = new List<VRNA__PL_Schedule__c>();
 
-        if (!vehicles.isEmpty()) {
-            policyDetailsResponse.vehicles = vehicles;
-        }
+            if (Schema.sObjectType.VRNA__PL_Vehicle__c.isAccessible()) {
+                vehicles = [
+                    SELECT VRNA__Policy__c, VRNA__Vehicle_VINIdentifier__c
+                    FROM VRNA__PL_Vehicle__c
+                    WHERE
+                        VRNA__Policy__c IN :policies
+                        AND VRNA__Policy__r.VRNA__Policy_Type__c = 'Personal Auto'
+                        AND VRNA__Vehicle_VINIdentifier__c != NULL
+                ];
+            }
+            if (!vehicles.isEmpty()) {
+                policyDetailsResponse.vehicles = vehicles;
+            }
 
-        List<VRNA__PL_Schedule__c> schedules = [
-            SELECT Id, VRNA__Policy__c, VRNA__Reference_Loan__c
-            FROM VRNA__PL_Schedule__c
-            WHERE
-                VRNA__Policy__r.VRNA__Account__r.Phone = :phoneNumber
-                AND VRNA__Policy__r.VRNA__Policy_Type__c = 'Homeowners'
-                AND VRNA__Reference_Loan__c != NULL
-        ];
-
-        if (!schedules.isEmpty()) {
-            policyDetailsResponse.schedules = schedules;
+            if (Schema.sObjectType.VRNA__PL_Schedule__c.isAccessible()) {
+                schedules = [
+                    SELECT Id, VRNA__Policy__c, VRNA__Reference_Loan__c
+                    FROM VRNA__PL_Schedule__c
+                    WHERE
+                        VRNA__Policy__c IN :policies
+                        AND VRNA__Policy__r.VRNA__Policy_Type__c = 'Homeowners'
+                        AND VRNA__Reference_Loan__c != NULL
+                ];
+            }
+            if (!schedules.isEmpty()) {
+                policyDetailsResponse.schedules = schedules;
+            }
         }
 
         return policyDetailsResponse;
