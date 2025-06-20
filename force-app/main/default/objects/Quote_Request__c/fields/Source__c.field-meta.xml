@@ -21,6 +21,41 @@
                 <default>false</default>
                 <label>QuickCreate_utility</label>
             </value>
+            <value>
+                <fullName>QuickCreate</fullName>
+                <default>false</default>
+                <label>QuickCreate</label>
+            </value>
+            <value>
+                <fullName>ILF</fullName>
+                <default>false</default>
+                <label>ILF</label>
+            </value>
+            <value>
+                <fullName>Manual</fullName>
+                <default>false</default>
+                <label>Manual</label>
+            </value>
+            <value>
+                <fullName>Lead Conversion</fullName>
+                <default>false</default>
+                <label>Lead Conversion</label>
+            </value>
+            <value>
+                <fullName>QuickCreate_global</fullName>
+                <default>false</default>
+                <label>QuickCreate_global</label>
+            </value>
+            <value>
+                <fullName>QuickCreate_home</fullName>
+                <default>false</default>
+                <label>QuickCreate_home</label>
+            </value>
+            <value>
+                <fullName>Customer Onboarding</fullName>
+                <default>false</default>
+                <label>Customer Onboarding</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>
