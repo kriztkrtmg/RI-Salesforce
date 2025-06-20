@@ -1,0 +1,346 @@
+import { LightningElement, track } from "lwc";
+import getRenewalPipelineData from "@salesforce/apex/RI_RenewalPipelineExtractor.getRenewalPipelineData";
+import getRenewalPipelineCount from "@salesforce/apex/RI_RenewalPipelineExtractor.getRenewalPipelineCount";
+import imageUrl from "@salesforce/resourceUrl/RI_Stay_Tuned";
+import getPicklistLabels from '@salesforce/apex/RI_Utils.getPicklistLabels';
+
+// Constants
+const DEFAULT_PAGE_SIZE = 25;
+const DEFAULT_FILTERS = {
+	limitSize: null,
+	offsetSize: null,
+	searchTerm: "",
+	quickFilters: {
+		Stage: ["Pre-Renewal", "Risk Review", "Quoting", "Proposal", "Pending"]
+	}
+};
+
+export default class RI_RenewalPipelineLandingPage extends LightningElement {
+	// Properties
+	policies = [];
+	error;
+	loading = true;
+	pageSize = DEFAULT_PAGE_SIZE;
+	pageNumber = 1;
+	totalRecords = 0;
+	totalPages = 0;
+	stayTunedImageUrl = imageUrl;
+	isModalOpen = false;
+	picklistLabelMap = {};
+	riskFlagFields = [
+		'Carrier_Related_Risk__c',
+		'Claims_Related_Risk__c',
+		'Coverage_Related_Risk__c',
+		'Documents_Related_Risk__c',
+		'Engagement_Related_Risk__c',
+		'Payment_Related_Risk__c',
+		'People_Related_Risk__c',
+		'Risk_Profile_Related_Risk__c'
+	];
+
+	@track activeFilterSections = [];
+	@track filters = { ...DEFAULT_FILTERS };
+
+	// Lifecycle methods
+	connectedCallback() {
+		this.fetchPicklistLabels().then(() => {
+			this.init();
+		});
+	}
+
+	get isPreviousPageDisabled() {
+		return this.pageNumber <= 1 || this.loading;
+	}
+
+	get isNextPageDisabled() {
+		return this.pageNumber >= this.totalPages || this.loading;
+	}
+
+	// Public methods
+	/**
+	 * @description Handles the active sections change event
+	 * @param {Event} event - The event object
+	 */
+	handleActiveSectionsChange(event) {
+		this.activeFilterSections = event.detail.activeSections;
+	}
+
+	/**
+	 * @description Handles quick filter changes (e.g., tag filters)
+	 * @param {Event} event - The event object containing filter details
+	 */
+	async handleQuickFilterChange(event) {
+		console.log("handleQuickFilterChange filters:", event.detail.filters);
+		this.filters.quickFilters = event.detail.filters || {};
+		
+		const quickFiltersComponent = this.template.querySelector('c-ri-_renewal-pipeline-quick-filters');
+		if (quickFiltersComponent) {
+			quickFiltersComponent.selectedQuickFilter = this.filters.quickFilters;
+		}
+		
+		console.log("handleQuickFilterChange filters:", this.filters.quickFilters);
+		this.pageNumber = 1;
+		await this.init();
+	}
+
+	/**
+	 * @description Handles general filter changes
+	 * @param {Event} event - The event object containing filter changes
+	 */
+	async handleFilterChange(event) {
+		const filterChanges = event.detail;
+		this.updateFilters(filterChanges);
+		await this.resetToFirstPageAndRefresh();
+	}
+
+	/**
+	 * @description Resets all filters to their default values
+	 */
+	async handleResetFilters() {
+		this.filters = { ...DEFAULT_FILTERS };
+		this.pageNumber = 1;
+		await this.init();
+	}
+
+	/**
+	 * @description Handles search functionality
+	 * @param {Event} event - The event object containing search term
+	 */
+	async handleSearch(event) {
+		this.filters.searchTerm = event.detail.searchTerm;
+		await this.resetToFirstPageAndRefresh();
+	}
+
+	/**
+	 * @description Opens the modal
+	 */
+	handleOpenModal() {
+		this.isModalOpen = true;
+	}
+
+	/**
+	 * @description Closes the modal
+	 */
+	handleCloseModal() {
+		this.isModalOpen = false;
+	}
+
+	/**
+	 * @description Navigates to the previous page
+	 */
+	async handlePreviousPage() {
+		if (this.isPreviousPageDisabled) return;
+		
+		await this.navigateToPage(this.pageNumber - 1);
+	}
+
+	/**
+	 * @description Navigates to the next page
+	 */
+	async handleNextPage() {
+		if (this.isNextPageDisabled) return;
+		
+		await this.navigateToPage(this.pageNumber + 1);
+	}
+
+	// Private methods
+	/**
+	 * @description Initializes the component by fetching data
+	 */
+	async init() {
+		await this.executeWithLoading(async () => {
+			await Promise.all([this.fetchTotalCount(), this.loadData()]);
+		});
+	}
+
+	/**
+	 * @description Fetches the total count of records
+	 */
+	async fetchTotalCount() {
+		try {
+			const countParams = { ...this.filters };
+			const count = await getRenewalPipelineCount({ params: countParams });
+			this.totalRecords = count;
+			this.totalPages = Math.ceil(count / this.pageSize);
+		} catch (err) {
+			const errorMessage = this.extractErrorMessage(err);
+			console.error("Error fetching count:", errorMessage);
+			throw err;
+		}
+	}
+
+	/**
+	 * @description Loads the policy data with current filters and pagination
+	 */
+	async loadData() {
+		try {
+			const params = this.buildQueryParams();
+			console.log('Sending params to Apex:', JSON.stringify(params));
+			const data = await getRenewalPipelineData({ params });
+			this.policies = this.transformPolicyData(data);
+		} catch (err) {
+			console.error("Error loading data:", err);
+			throw err;
+		}
+	}
+
+	/**
+	 * @description Builds query parameters for API calls
+	 * @returns {Object} The query parameters object
+	 */
+	buildQueryParams() {
+		const offset = (this.pageNumber - 1) * this.pageSize;
+		const params = {
+			...this.filters,
+			limitSize: this.pageSize,
+			offsetSize: offset
+		};
+		console.log('Built query params:', JSON.stringify(params));
+		return params;
+	}
+
+	/**
+	 * @description Fetches picklist labels for risk flag fields
+	 */
+	async fetchPicklistLabels() {
+		try {
+			this.picklistLabelMap = await getPicklistLabels({
+				sObjectName: 'VRNA__Policy__c',
+				fieldApiNames: this.riskFlagFields
+			});
+		} catch (e) {
+			this.picklistLabelMap = {};
+		}
+	}
+
+	/**
+	 * @description Transforms raw policy data into component-friendly format
+	 * @param {Array} data - Raw policy data from Apex
+	 * @returns {Array} Transformed policy data
+	 */
+	transformPolicyData(data) {
+		return data.map(policy => {
+			const expiringPremium = policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Initial_Premium_Amount__c || 0;
+			const renewalPremium = policy?.VRNA__Initial_Premium_Amount__c || 0;
+			
+			// Calculate percentage increase using formula: (RP-EP)/EP * 100
+			let premiumIncrease = 0;
+			if (expiringPremium > 0) {
+				premiumIncrease = ((renewalPremium - expiringPremium) / expiringPremium);
+			}
+
+			// Collect all risk flag fields from prior expired policy and map API values to labels
+			const prior = policy?.VRNA__Prior_Expired_Policy__r || {};
+			let allFlags = [];
+			this.riskFlagFields.forEach(field => {
+				if (prior[field]) {
+					allFlags = allFlags.concat(
+						prior[field]
+							.split(';')
+							.map(f => this.picklistLabelMap[field]?.[f.trim()] || f.trim())
+							.filter(Boolean)
+					);
+				}
+			});
+			const priorRiskFlags = allFlags.join(', ');
+
+			// Tag value and color
+			const tagValue = policy.Renewal_Stage__c || '';
+			const email = policy?.VRNA__Account__r?.VRNA__Email__c || "";
+			const phone = policy?.VRNA__Account__r?.Phone || "";
+
+			// Only show 'Person Account - Personal Auto' (no expiration date)
+			const name = `${policy?.VRNA__Account__r?.Name || ''} - ${policy?.VRNA__Policy_Type__c || ''}`;
+
+			return {
+				...policy,
+				email,
+				phone,
+				name,
+				policyLink: policy?.Id ? `/lightning/r/VRNA__Policy__c/${policy.Id}/view` : "",
+				priorExpiredPolicyExpirationDate: this.formatDate(policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Expiration_Date__c),
+				priorExpiredPolicyPremium: policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Initial_Premium_Amount__c,
+				premiumIncrease: premiumIncrease.toFixed(2),
+				priorRiskFlags,
+				riskCategory: policy?.VRNA__Prior_Expired_Policy__r?.Risk_Category__c || "",
+				tagValue,
+				primaryProducer: policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Primary_Producer__r?.Name || ""
+			};
+		});
+	}
+
+	/**
+	 * @description Formats a date string for display
+	 * @param {string} dateString - The date string to format
+	 * @returns {string} Formatted date or empty string
+	 */
+	formatDate(dateString) {
+		if (!dateString) return "";
+		
+		return new Date(dateString + 'T00:00:00').toLocaleDateString('en-US', {
+			year: 'numeric',
+			month: 'short',
+			day: '2-digit'
+		});
+	}
+
+
+
+	/**
+	 * @description Updates filters with new values
+	 * @param {Object} filterChanges - Object containing filter changes
+	 */
+	updateFilters(filterChanges) {
+		Object.keys(filterChanges).forEach(key => {
+			this.filters[key] = filterChanges[key];
+		});
+	}
+
+	/**
+	 * @description Resets to first page and refreshes data
+	 */
+	async resetToFirstPageAndRefresh() {
+		this.pageNumber = 1;
+		await this.init();
+	}
+
+	/**
+	 * @description Navigates to a specific page
+	 * @param {number} pageNumber - The page number to navigate to
+	 */
+	async navigateToPage(pageNumber) {
+		await this.executeWithLoading(async () => {
+			this.pageNumber = pageNumber;
+			await this.loadData();
+		});
+	}
+
+	/**
+	 * @description Executes a function with loading state management
+	 * @param {Function} asyncFunction - The async function to execute
+	 */
+	async executeWithLoading(asyncFunction) {
+		this.loading = true;
+		this.error = null;
+		
+		try {
+			await asyncFunction();
+		} catch (err) {
+			this.error = this.extractErrorMessage(err);
+			this.policies = [];
+		} finally {
+			this.loading = false;
+		}
+	}
+
+	/**
+	 * @description Extracts error message from error object
+	 * @param {Error} err - The error object
+	 * @returns {string} The extracted error message
+	 */
+	extractErrorMessage(err) {
+		return (err && err.body && err.body.message) || 
+			   (err && err.message) || 
+			   "An error occurred while loading data";
+	}
+}

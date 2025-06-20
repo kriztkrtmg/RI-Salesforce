@@ -8,5 +8,5 @@
     ISCHANGED(Stage__c),
     NOT(ISPICKVAL(Stage__c, &quot;Dropped&quot;))
 )</errorConditionFormula>
-    <errorMessage>You can only manually select &quot;Dropped&quot; as the Stage. All other stages are automated.</errorMessage>
+    <errorMessage>You are only allowed to select the Dropped option. Please contact the admin for further assistance</errorMessage>
 </ValidationRule>
