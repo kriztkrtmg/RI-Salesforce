@@ -124,9 +124,9 @@ pipelines:
                       - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA --jwt-key-file server.key --username $USERNAME_QA --alias QA
                       # Disable 
                       # Run Unit test QA org
-                      - sf apex run test -c -l RunLocalTests --target-org QA -r human -w 60
+                      # - sf apex run test -c -l RunLocalTests --target-org QA -r human -w 60
                       # Deploy changes in QA org
-                      - sf project deploy start --target-org QA -d "force-app/main" -w 60
+                      - sf project deploy start --target-org QA -l RunLocalTests --ignore-conflicts  -d "force-app/main" -w 90
         uat:
             - step: *pmd-check
             - step: *code-scanner
@@ -140,9 +140,9 @@ pipelines:
                       # JWT Authentication to UAT Environment
                       - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_UAT --jwt-key-file server.key --username $USERNAME_UAT --alias UAT
                       # Run Unit test UAT org
-                      - sf apex run test -c -l RunLocalTests --target-org UAT -r human -w 60 -y
+                      # - sf apex run test -c -l RunLocalTests --target-org UAT -r human -w 60 -y
                       # Deploy changes in UAT org
-                      - sf project deploy start --target-org UAT -d "force-app/main" -c -w 60
+                      - sf project deploy start --target-org UAT -l RunLocalTests --ignore-conflicts  -d "force-app/main" -w 90
                       
         master:
             - step: *pmd-check
@@ -157,4 +157,4 @@ pipelines:
                       # JWT Authentication to Production Environment
                       - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_PROD --jwt-key-file server.key --username $USERNAME_PROD --alias PROD
                       # Deploy changes in Prod org
-                      - sf start deploy project -o PROD -d "force-app/main" -w 60
+                      - sf start deploy project -o PROD -d "force-app/main" -w 90

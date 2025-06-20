@@ -7,7 +7,6 @@
  **/
 public with sharing class RI_RenewalPipelineQueryService {
     private static final Date TODAY = Date.today();
-    private static final Date ONE_HUNDRED_TWENTY_DAYS_AGO = TODAY.addDays(-120);
     private static final Id USER_ID = UserInfo.getUserId();
     private static final String USER_PROFILE_NAME = RI_Utils.getUserProfileName();
 
@@ -118,12 +117,13 @@ public with sharing class RI_RenewalPipelineQueryService {
         }
 
         /**
-         * @description Adds base conditions to the SOQL query (e.g., CCV exclusion, prior expired policy date)
+         * @description Adds base conditions to the SOQL query
          * @return QueryBuilder for chaining
          */
         public QueryBuilder addBaseConditions() {
             conditions.add('CCV_Policy__c = false');
-            conditions.add('VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c >= :ONE_HUNDRED_TWENTY_DAYS_AGO');
+            conditions.add('VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c >= TODAY');
+            conditions.add('VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c <= NEXT_N_DAYS:120');
             return this;
         }
 

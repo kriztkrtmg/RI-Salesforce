@@ -25,6 +25,7 @@ const COLUMNS = [
         initialWidth: 200,
         typeAttributes: { label: { fieldName: 'name' }, target: '_self' }
     },
+    { label: 'Producer', fieldName: 'primaryProducer', type: 'text', initialWidth: 130 },
     { label: 'Expiry Date', fieldName: 'priorExpiredPolicyExpirationDate', type: 'text', initialWidth: 130 },
     { label: 'Expiring Premium', fieldName: 'priorExpiredPolicyPremium', type: 'currency', initialWidth: 170, cellAttributes:{
         alignment:'left'

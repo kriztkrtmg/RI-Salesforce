@@ -7,37 +7,45 @@
   OR(
     ISBLANK(VRNA__Effective_Date__c),
     CONTAINS($RecordType.Name, &quot;LOB&quot;),
-				CCV_Policy__c = true
+    CCV_Policy__c = true
   ), 
   &quot;&quot;,
   IF(
-    ISPICKVAL(VRNA__Policy_Type__c, &quot;Personal Auto&quot;),
+    OR(
+      ISPICKVAL(VRNA__Policy_Type__c, &quot;Personal Auto&quot;),
+      AND(
+        ISPICKVAL(VRNA__Department__c, &quot;Personal&quot;),
+        NOT(ISPICKVAL(VRNA__Policy_Type__c, &quot;Homeowners&quot;))
+      )
+    ),
     IF(
-      VRNA__Effective_Date__c - TODAY() &gt; 60, 
+      VRNA__Effective_Date__c - TODAY() &gt; 120, 
       &quot;&quot;,
       CASE(TEXT(VRNA__Status__c),
         &quot;Pre-Renewal&quot;,
-          IF(VRNA__Effective_Date__c - TODAY() &gt;= 45, &quot;On track&quot;,
-            IF(VRNA__Effective_Date__c - TODAY() &gt;= 16, &quot;Needs Attention&quot;, &quot;Late&quot;)
+          IF(VRNA__Effective_Date__c - TODAY() &gt;= 45, &quot;On Track&quot;,
+            IF(VRNA__Effective_Date__c - TODAY() &gt;= 8, &quot;Needs Attention&quot;, &quot;Late&quot;)
           ),
-        &quot;Renewal Review&quot;,
-          IF(VRNA__Effective_Date__c - TODAY() &gt;= 16, &quot;On track&quot;,
+        &quot;Risk Review&quot;,
+          IF(VRNA__Effective_Date__c - TODAY() &gt;= 16, &quot;On Track&quot;,
             IF(VRNA__Effective_Date__c - TODAY() &gt;= 8, &quot;Needs Attention&quot;, &quot;Late&quot;)
           ),
         &quot;Quoting&quot;,
-          IF(VRNA__Effective_Date__c - TODAY() &gt;= 8, &quot;On track&quot;, &quot;Late&quot;),
+          IF(VRNA__Effective_Date__c - TODAY() &gt;= 8, &quot;On Track&quot;, &quot;Late&quot;),
         &quot;Proposal&quot;,
-          IF(VRNA__Effective_Date__c - TODAY() &gt;= 8, &quot;On track&quot;, &quot;Late&quot;),
+          IF(VRNA__Effective_Date__c - TODAY() &gt;= 8, &quot;On Track&quot;, &quot;Late&quot;),
         &quot;Pending&quot;,
           IF(
             BEGINS($RecordType.Name, &quot;Remarket&quot;),
-            IF(VRNA__Effective_Date__c &gt;= TODAY(), &quot;On track&quot;, &quot;Late&quot;),
+            IF(VRNA__Effective_Date__c &gt;= TODAY(), &quot;On Track&quot;, &quot;Late&quot;),
             &quot;&quot;
           ),
         &quot;Renewal&quot;,
-          &quot;On track&quot;,
+          &quot;On Track&quot;,
         &quot;Not Written (Not Sold)&quot;,
-          &quot;On track&quot;,
+          &quot;On Track&quot;,
+        &quot;Flat Cancelled&quot;,
+          &quot;On Track&quot;,
         &quot;&quot;
       )
     ),
@@ -48,27 +56,29 @@
         &quot;&quot;,
         CASE(TEXT(VRNA__Status__c),
           &quot;Pre-Renewal&quot;,
-            IF(VRNA__Effective_Date__c - TODAY() &gt;= 91, &quot;On track&quot;,
+            IF(VRNA__Effective_Date__c - TODAY() &gt;= 91, &quot;On Track&quot;,
               IF(VRNA__Effective_Date__c - TODAY() &gt;= 31, &quot;Needs Attention&quot;, &quot;Late&quot;)
             ),
-          &quot;Renewal Review&quot;,
-            IF(VRNA__Effective_Date__c - TODAY() &gt;= 31, &quot;On track&quot;,
+          &quot;Risk Review&quot;,
+            IF(VRNA__Effective_Date__c - TODAY() &gt;= 31, &quot;On Track&quot;,
               IF(VRNA__Effective_Date__c - TODAY() &gt;= 8, &quot;Needs Attention&quot;, &quot;Late&quot;)
             ),
           &quot;Quoting&quot;,
-            IF(VRNA__Effective_Date__c - TODAY() &gt;= 8, &quot;On track&quot;, &quot;Late&quot;),
+            IF(VRNA__Effective_Date__c - TODAY() &gt;= 8, &quot;On Track&quot;, &quot;Late&quot;),
           &quot;Proposal&quot;,
-            IF(VRNA__Effective_Date__c - TODAY() &gt;= 8, &quot;On track&quot;, &quot;Late&quot;),
+            IF(VRNA__Effective_Date__c - TODAY() &gt;= 8, &quot;On Track&quot;, &quot;Late&quot;),
           &quot;Pending&quot;,
             IF(
               BEGINS($RecordType.Name, &quot;Remarket&quot;),
-              IF(VRNA__Effective_Date__c &gt;= TODAY(), &quot;On track&quot;, &quot;Late&quot;),
+              IF(VRNA__Effective_Date__c &gt;= TODAY(), &quot;On Track&quot;, &quot;Late&quot;),
               &quot;&quot;
             ),
           &quot;Renewal&quot;,
-            &quot;On track&quot;,
+            &quot;On Track&quot;,
           &quot;Not Written (Not Sold)&quot;,
-            &quot;On track&quot;,
+            &quot;On Track&quot;,
+          &quot;Flat Cancelled&quot;,
+            &quot;On Track&quot;,
           &quot;&quot;
         )
       ),
@@ -82,27 +92,29 @@
           &quot;&quot;,
           CASE(TEXT(VRNA__Status__c),
             &quot;Pre-Renewal&quot;,
-              IF(VRNA__Effective_Date__c - TODAY() &gt;= 61, &quot;On track&quot;,
+              IF(VRNA__Effective_Date__c - TODAY() &gt;= 61, &quot;On Track&quot;,
                 IF(VRNA__Effective_Date__c - TODAY() &gt;= 8, &quot;Needs Attention&quot;, &quot;Late&quot;)
               ),
-            &quot;Renewal Review&quot;,
-              IF(VRNA__Effective_Date__c - TODAY() &gt;= 31, &quot;On track&quot;,
+            &quot;Risk Review&quot;,
+              IF(VRNA__Effective_Date__c - TODAY() &gt;= 31, &quot;On Track&quot;,
                 IF(VRNA__Effective_Date__c - TODAY() &gt;= 8, &quot;Needs Attention&quot;, &quot;Late&quot;)
               ),
             &quot;Quoting&quot;,
-              IF(VRNA__Effective_Date__c - TODAY() &gt;= 8, &quot;On track&quot;, &quot;Late&quot;),
+              IF(VRNA__Effective_Date__c - TODAY() &gt;= 8, &quot;On Track&quot;, &quot;Late&quot;),
             &quot;Proposal&quot;,
-              IF(VRNA__Effective_Date__c - TODAY() &gt;= 8, &quot;On track&quot;, &quot;Late&quot;),
+              IF(VRNA__Effective_Date__c - TODAY() &gt;= 8, &quot;On Track&quot;, &quot;Late&quot;),
             &quot;Pending&quot;,
               IF(
                 BEGINS($RecordType.Name, &quot;Remarket&quot;),
-                IF(VRNA__Effective_Date__c &gt;= TODAY(), &quot;On track&quot;, &quot;Late&quot;),
+                IF(VRNA__Effective_Date__c &gt;= TODAY(), &quot;On Track&quot;, &quot;Late&quot;),
                 &quot;&quot;
               ),
             &quot;Renewal&quot;,
-              &quot;On track&quot;,
+              &quot;On Track&quot;,
             &quot;Not Written (Not Sold)&quot;,
-              &quot;On track&quot;,
+              &quot;On Track&quot;,
+            &quot;Flat Cancelled&quot;,
+              &quot;On Track&quot;,
             &quot;&quot;
           )
         ),
