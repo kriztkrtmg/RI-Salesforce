@@ -1,0 +1,26 @@
+<!--
+  @description       : 
+  @author            : Kishan
+  @group             : 
+  @last modified on  : 06-10-2025
+  @last modified by  : Kishan
+-->
+<template>
+    <div class="slds-is-relative">
+        <template if:true={loading}>
+            <div class="slds-spinner_container">
+                <lightning-spinner alternative-text="Loading Table" size="small"></lightning-spinner>
+            </div>
+        </template>
+
+        <c-ri-_renewal-pipeline-datatable
+            key-field="Id"
+            data={policies}
+            columns={columns}
+            show-row-number-column
+            onrowaction={handleRowAction}
+            class="slds-p-around_medium"
+            hide-checkbox-column="true"
+        ></c-ri-_renewal-pipeline-datatable>
+    </div>
+</template>

@@ -1,6 +1,7 @@
 import { LightningElement, api, wire, track } from 'lwc';
 import followUpIconResource from '@salesforce/resourceUrl/RI_Follow_Up';
 import getPicklistLabels from '@salesforce/apex/RI_Utils.getPicklistLabels';
+import { logInteraction } from 'c/ri_PolicyPipelineUtils';
 
 export default class Ri_PolicyPipelineMarkAsLost extends LightningElement {
     followUpIcon = followUpIconResource;
@@ -95,6 +96,7 @@ export default class Ri_PolicyPipelineMarkAsLost extends LightningElement {
                     },
                 })
             );
+            logInteraction({ actionName: 'Policy Marked as Lost', description: 'Policy marked as lost and NextX date set.', numberOfRecords: this.policiesData.length });
             this.closeModal();
         } catch (error) {
             console.error('Error marking policies as lost:', error);

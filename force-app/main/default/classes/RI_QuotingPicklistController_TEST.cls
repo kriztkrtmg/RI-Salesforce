@@ -55,11 +55,9 @@ public class RI_QuotingPicklistController_TEST {
 
         // Create Vehicles
         Vehicle__c vehicle1 = RI_TestUtility.createVehicle(account.Id);
-        vehicle1.Unique_Key__c = 'Redbull';
         vehicle1.VIN__c = '5J8TB1H58BA002459';
 
         Vehicle__c vehicle2 = RI_TestUtility.createVehicle(account.Id);
-        vehicle2.Unique_Key__c = 'BlackPanda';
         vehicle2.VIN__c = '5J8TB1H58BA002459';
 
         insert new List<Vehicle__c>{ vehicle1, vehicle2 };
