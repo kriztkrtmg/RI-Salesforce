@@ -18,10 +18,11 @@ public class RI_QuoteRushMapper {
         switch on params.policyType {
             when 'Homeowners' {
                 processHOInfo(container, leadInfo);
-                RI_QuoteRushProposedCarrier.mapHOToProposedCarriers(container, leadInfo, params);
+                RI_QuoteRushProposedCarrier.mapToProposedCarriers(container, leadInfo, params);
             }
             when 'Personal Auto' {
                 processAutoPolicyInfo(container, leadInfo);
+                RI_QuoteRushProposedCarrier.mapToProposedCarriers(container, leadInfo, params);
             }
             when else {
                 Logger.error('Unknown policy type: ' + params.policyType);
@@ -104,7 +105,8 @@ public class RI_QuoteRushMapper {
     private static RI_SFObjectDTO.PolicyDTO mapAutoPolicyToPolicy(RI_QuoteRushDTO.AutoPolicyDTO data) {
         RI_SFObjectDTO.PolicyDTO policy = new RI_SFObjectDTO.PolicyDTO();
         policy.effectiveDate = RI_Utils.convertToSalesforceDate(data.EffectiveDate);
-        policy.expirationDate = RI_QuoteRushHelper.calculateExpirationDate(policy.effectiveDate, 6);
+        Integer policyTerm = '6 Month'.equals(data.CurrentPolicyTerm) ? 6 : 12;
+        policy.expirationDate = RI_QuoteRushHelper.calculateExpirationDate(policy.effectiveDate, policyTerm);
         return policy;
     }
 

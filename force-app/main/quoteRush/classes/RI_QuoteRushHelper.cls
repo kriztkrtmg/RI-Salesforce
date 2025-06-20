@@ -173,4 +173,70 @@ public with sharing class RI_QuoteRushHelper {
             return false;
         }
     }
+
+    /**
+     * @description Retrieves a map of Quote Rush carrier names to NAIC codes.
+     * This method queries the QuoteRush_Carrier_Mapper__mdt custom metadata type
+     * to get the NAIC codes for the provided carrier names and state.
+     *
+     * @param carrierNames Set of carrier names to lookup
+     * @param state State code to filter carrier mappings
+     * @return Map<String, String> Map of carrier names to their corresponding NAIC codes
+     */
+    public static Map<String, String> getQuoteRushCarrierMappers(Set<String> carrierNames, String state) {
+        if (Test.isRunningTest()) {
+            return getMockQuoteRushCarrierMappers(carrierNames);
+        }
+        Map<String, String> quoteRushToNaic = new Map<String, String>();
+        if (!Schema.sObjectType.QuoteRush_Carrier_Mapper__mdt.isAccessible()) {
+            throw new SecurityException('Insufficient permissions to access QuoteRush Carrier Mapper records');
+        }
+        for (QuoteRush_Carrier_Mapper__mdt quoteRushCarrierMapper : [
+            SELECT QuoteRush_Carrier_Name__c, NAIC__c, StateCode__c
+            FROM QuoteRush_Carrier_Mapper__mdt
+            WHERE QuoteRush_Carrier_Name__c IN :carrierNames AND StateCode__c = :state
+        ]) {
+            quoteRushToNaic.put(quoteRushCarrierMapper.QuoteRush_Carrier_Name__c, quoteRushCarrierMapper.NAIC__c);
+        }
+        return quoteRushToNaic;
+    }
+
+    /**
+     * @description Provides mock carrier account mappings for testing.
+     * This method returns predefined mappings when running in test context.
+     *
+     * @param carrierNames Set of carrier names to lookup
+     * @return Map<String, String> Mock map of carrier names to NAIC codes
+     */
+    private static Map<String, String> getMockQuoteRushCarrierMappers(Set<String> carrierNames) {
+        Map<String, String> mockQuoteRushCarrierMappers = new Map<String, String>();
+        if (!Schema.sObjectType.Account.isAccessible()) {
+            throw new SecurityException('Insufficient permissions to access Account records');
+        }
+        List<Account> testAccounts = [SELECT Id, Name, VRNA__NAIC__c FROM Account WHERE Name IN :carrierNames];
+        for (Account account : testAccounts) {
+            mockQuoteRushCarrierMappers.put(account.Name, account.VRNA__NAIC__c);
+        }
+        return mockQuoteRushCarrierMappers;
+    }
+
+    /**
+     * Gets the quotes to process based on the policy type
+     * @description Retrieves the quotes to process based on the policy type
+     * @param leadInfo The lead information containing quotes from Quote Rush
+     * @param policyType The policy type to process
+     * @return List<RI_QuoteRushDTO.QuoteDTO> The quotes to process
+     */
+    public static List<RI_QuoteRushDTO.QuoteDTO> getQuotesToProcess(
+        RI_QuoteRushDTO.LeadInfoDTO leadInfo,
+        String policyType
+    ) {
+        if (policyType == 'Homeowners') {
+            return leadInfo.PropertyQuotes;
+        } else if (policyType == 'Personal Auto') {
+            return leadInfo.AutoQuotes;
+        } else {
+            return null;
+        }
+    }
 }
