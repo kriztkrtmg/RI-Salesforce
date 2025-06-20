@@ -40,6 +40,7 @@ public class RI_QuoteRushDTO {
         public ClientDTO Client;
         public List<QuoteDTO> PropertyQuotes;
         public List<QuoteDTO> AutoQuotes;
+        public List<QuoteDTO> FloodQuotes;
     }
 
     /**

@@ -24,6 +24,9 @@ public class RI_QuoteRushMapper {
                 processAutoPolicyInfo(container, leadInfo);
                 RI_QuoteRushProposedCarrier.mapToProposedCarriers(container, leadInfo, params);
             }
+            when 'Flood' {
+                RI_QuoteRushProposedCarrier.mapToProposedCarriers(container, leadInfo, params);
+            }
             when else {
                 Logger.error('Unknown policy type: ' + params.policyType);
             }

@@ -235,6 +235,8 @@ public with sharing class RI_QuoteRushHelper {
             return leadInfo.PropertyQuotes;
         } else if (policyType == 'Personal Auto') {
             return leadInfo.AutoQuotes;
+        } else if (policyType == 'Flood') {
+            return leadInfo.FloodQuotes;
         } else {
             return null;
         }
