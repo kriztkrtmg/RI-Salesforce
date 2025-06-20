@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Expected_Policies_Bound_per_Month__c</fullName>
+    <description>Estimated number of policies an agent intends to bind with this carrier each month.</description>
     <externalId>false</externalId>
     <inlineHelpText>Estimated number of policies to be bound with this carrier each month.</inlineHelpText>
     <label>Expected Policies Bound per Month</label>
