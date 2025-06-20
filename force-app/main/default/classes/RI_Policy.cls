@@ -1,7 +1,7 @@
 /**
  * @description
  * RI_Policy is a trigger handler framework for the VRNA__Policy__c object.
- * It supports BEFORE_INSERT, AFTER_INSERT, BEFORE_UPDATE, and AFTER_UPDATE trigger events.
+ * It supports BEFORE_INSERT, AFTER_INSERT, BEFORE_UPDATE, AFTER_UPDATE, BEFORE_DELETE, and AFTER_DELETE trigger events.
  *
  * The class follows a modular, maintainable design using an interface-based strategy pattern for each trigger context.
  *
@@ -43,7 +43,8 @@ public with sharing class RI_Policy {
         'BEFORE_INSERT' => BeforeInsert.class,
         'AFTER_INSERT' => AfterInsert.class,
         'BEFORE_UPDATE' => BeforeUpdate.class,
-        'AFTER_UPDATE' => AfterUpdate.class
+        'AFTER_UPDATE' => AfterUpdate.class,
+        'AFTER_DELETE' => AfterDelete.class
     };
 
     /**
@@ -239,7 +240,7 @@ public with sharing class RI_Policy {
 
         // Update the customer segmentation premium category for affected accounts
         if (!accountIdsToUpdate.isEmpty()) {
-            RI_PremiumCategoryHandler.updateCustomerSegmentationPremiumCategory(accountIdsToUpdate);
+            RI_PremiumCategoryHandler.updatePremiumCategory(accountIdsToUpdate);
         }
     }
 
@@ -378,4 +379,41 @@ public with sharing class RI_Policy {
 		}
 	}
 	 */
+
+    /**
+     * @description AFTER DELETE handler for VRNA__Policy__c.
+     * Performs:
+     * - Updates premium category for affected accounts
+     */
+    public with sharing class AfterDelete implements HandleTrigger {
+        /**
+         * @description Handles the AFTER DELETE trigger for VRNA__Policy__c.
+         *
+         * @param history List of old records (the records that were deleted)
+         * @param current List of new/current records (empty for delete operations)
+         */
+        public void handle(VRNA__Policy__c[] history, VRNA__Policy__c[] current) {
+            // Update customer segmentation premium category for affected accounts
+            updatePremiumCategoryAfterDelete(history);
+        }
+    }
+
+    /**
+     * @description Updates customer segmentation premium category for accounts after policy deletion
+     * @param deletedPolicies List of deleted policy records
+     */
+    private static void updatePremiumCategoryAfterDelete(VRNA__Policy__c[] deletedPolicies) {
+        Set<Id> accountIdsToUpdate = new Set<Id>();
+
+        for (VRNA__Policy__c deletedPolicy : deletedPolicies) {
+            // Always update the account when a policy is deleted, regardless of its status
+            // This ensures the category is recalculated based on remaining policies
+            accountIdsToUpdate.add(deletedPolicy.VRNA__Account__c);
+        }
+
+        // Update the customer segmentation premium category for affected accounts
+        if (!accountIdsToUpdate.isEmpty()) {
+            RI_PremiumCategoryHandler.updatePremiumCategory(accountIdsToUpdate);
+        }
+    }
 }

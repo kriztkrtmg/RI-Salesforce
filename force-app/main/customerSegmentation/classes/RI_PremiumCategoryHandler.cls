@@ -16,7 +16,7 @@ public with sharing class RI_PremiumCategoryHandler {
      *
      * @param accountIds Set of Account IDs to update with their calculated premium categories
      */
-    public static void updateCustomerSegmentationPremiumCategory(Set<Id> accountIds) {
+    public static void updatePremiumCategory(Set<Id> accountIds) {
         if (accountIds == null || accountIds.isEmpty()) {
             return;
         }
