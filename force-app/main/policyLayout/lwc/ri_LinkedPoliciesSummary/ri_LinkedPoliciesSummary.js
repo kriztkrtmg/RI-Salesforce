@@ -136,6 +136,7 @@ export default class RiLinkedPoliciesSummary extends LightningElement {
             openTasksRelatedListUrl: `/lightning/r/VRNA__Policy__c/${policy.id}/related/Tasks/view`,
             statusPillClass: this.getStatusPillClass(policy.status),
             shortEffectiveDate: this.formatShortDate(policy.effectiveDate),
+            isFuturePolicy: policy.effectiveDate > new Date(),
             currentAnnualPremium: Number(policy.currentAnnualPremium || 0).toLocaleString('en-US', {
                 style: 'currency',
                 currency: 'USD',
@@ -155,7 +156,7 @@ export default class RiLinkedPoliciesSummary extends LightningElement {
     }
     getStatusPillClass(status) {
         // Group statuses by color/category  
-        const prospectingStatuses = ['Pre-Qualification'];
+        const prospectingStatuses = ['Pre-Qualification', 'Pre-Renewal'];
         const quotingStatuses = ['Quoting'];
         const proposalStatuses = ['Proposal'];
         const pendingStatuses = ['Pending'];
@@ -163,6 +164,7 @@ export default class RiLinkedPoliciesSummary extends LightningElement {
         const cancelledStatuses = ['Cancelled', 'Not Written (Not Sold)', 'Flat Cancelled'];
         const pendingCancellationStatuses = ['Pending Cancellation','Non-Renewed'];
         const newStatuses = ['New'];
+        const riskReviewStatuses = ['Risk Review'];
         // All others are considered "in-effect" (active)
 
         if (prospectingStatuses.includes(status)) {
@@ -188,6 +190,9 @@ export default class RiLinkedPoliciesSummary extends LightningElement {
         }
         if (newStatuses.includes(status)) {
             return 'filter-tag new-tag';
+        }
+        if (riskReviewStatuses.includes(status)) {
+            return 'filter-tag risk-review-tag';
         }
         // Default: in-effect/active
         return 'filter-tag';

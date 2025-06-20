@@ -51,14 +51,14 @@
                                                 <div class="slds-grid slds-grid_vertical-align-center slds-grid_align-spread slds-m-top_xx-small">
                                                     <div class="slds-col slds-size_2-of-4 slds-text-align_left">
                                                         <span class="policy-meta slds-m-right_small">
-                                                            <template if:true={policy.currentAnnualPremium}>
+                                                            <template if:false={policy.isFuturePolicy}>
                                                                 {policy.currentAnnualPremium}
                                                             </template>
-                                                            <template if:true={policy.targetPremium}>
+                                                            <template if:true={policy.isFuturePolicy}>
                                                                 {policy.targetPremium}
                                                             </template>
                                                         </span>
-                                                        <template if:true={policy.shortEffectiveDate}>
+                                                        <template if:true={policy.isFuturePolicy}>
                                                             <span class="policy-meta slds-m-left_small">{policy.shortEffectiveDate}</span>
                                                         </template>
                                                     </div>
@@ -142,6 +142,7 @@
                                 
                             </div>
                             <div class="slds-col slds-size_1-of-2">
+                                <lightning-output-field field-name="Risk_Category__c"></lightning-output-field>
                                 <lightning-output-field field-name="VRNA__Issuing_Carrier__c"></lightning-output-field>
                                 <lightning-output-field field-name="VRNA__Effective_Date__c"></lightning-output-field>
                                 <lightning-output-field field-name="VRNA__Expiration_Date__c"></lightning-output-field>
