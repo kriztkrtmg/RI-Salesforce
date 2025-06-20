@@ -122,26 +122,11 @@ public with sharing class RI_PolicyActiveFlaggingHelper {
      * @return Boolean True if the policy is eligible to be active
      */
     private static Boolean isPolicyEligibleForActive(VRNA__Policy__c policy) {
-        Boolean isWritten = isWrittenRecordType(policy.RecordTypeId);
-        Boolean isNotCCV = !isCCVPolicy(policy);
         Boolean isValidStatus = isValidPolicyStatus(policy.VRNA__Status__c);
+        Boolean isNotCCV = !isCCVPolicy(policy);
         Boolean isWithinPeriod = isWithinPolicyPeriod(policy);
 
-        return isWritten && isNotCCV && isValidStatus && isWithinPeriod;
-    }
-
-    /**
-     * @description Checks if the record type is a Written record type
-     * @param recordTypeId The record type ID to check
-     * @return Boolean True if the record type starts with 'Written'
-     */
-    private static Boolean isWrittenRecordType(Id recordTypeId) {
-        if (recordTypeId == null) {
-            return false;
-        }
-        // Use direct schema call to get developer name
-        Schema.RecordTypeInfo rtInfo = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosById().get(recordTypeId);
-        return rtInfo != null && rtInfo.getDeveloperName().startsWith('Written');
+        return isValidStatus && isNotCCV && isWithinPeriod;
     }
 
     /**
