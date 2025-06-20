@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Agent_Visibility__c</fullName>
+    <description>Indicates whether this carrier should be visible to agents</description>
     <defaultValue>false</defaultValue>
     <externalId>false</externalId>
     <label>Agent Visibility</label>
