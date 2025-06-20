@@ -153,6 +153,197 @@ private class RI_PolicySelector_TEST {
     }
 
     @isTest
+    static void testgetPolicyDetailsByPolicyIdWithSchedulesAndCoverages() {
+        // Arrange - Create a policy with schedules and coverages
+        Account account = [SELECT Id FROM Account WHERE Name = 'Test Account' LIMIT 1];
+        VRNA__Policy__c policyWithSchedules = RI_TestUtility.createPolicy(account.Id, null, false);
+        policyWithSchedules.VRNA__Policy_Number__c = 'POL With Schedules';
+        policyWithSchedules.VRNA__Policy_Type__c = 'Homeowners';
+        policyWithSchedules.VRNA__Effective_Date__c = Date.today().addDays(-5);
+        insert policyWithSchedules;
+
+        // Create schedule
+        VRNA__PL_Schedule__c schedule = new VRNA__PL_Schedule__c(
+            VRNA__Policy__c = policyWithSchedules.Id,
+            VRNA__Reference_Loan__c = 'Loan 456'
+        );
+        insert schedule;
+
+        // Create coverage
+        VRNA__PL_Coverage_Options__c coverage = new VRNA__PL_Coverage_Options__c(
+            VRNA__Policy__c = policyWithSchedules.Id,
+            VRNA__Bodily_Injury_Liability_Each_Person__c = 25000
+        );
+        insert coverage;
+
+        // Act
+        RI_PolicyDetailsResponse response = RI_PolicySelector.getPolicyDetailsByPolicyId(
+            (String) policyWithSchedules.Id
+        );
+
+        // Assert
+        System.assertNotEquals(null, response, 'Response should not be null');
+        System.assertNotEquals(null, response.policy, 'Policy should not be null');
+        System.assertEquals('POL With Schedules', response.policy.VRNA__Policy_Number__c, 'Policy number mismatch');
+        System.assertNotEquals(null, response.schedules, 'Schedules should not be null');
+        System.assertEquals(1, response.schedules.size(), 'Expected 1 schedule');
+        System.assertNotEquals(null, response.coverages, 'Coverages should not be null');
+        System.assertEquals(1, response.coverages.size(), 'Expected 1 coverage');
+    }
+
+    @isTest
+    static void testgetPolicyDetailsByPolicyIdWithPersonalAutoAndVehicles() {
+        // Arrange - Create a Personal Auto policy with vehicles
+        Account account = [SELECT Id FROM Account WHERE Name = 'Test Account' LIMIT 1];
+        VRNA__Policy__c policyWithVehicles = RI_TestUtility.createPolicy(account.Id, null, false);
+        policyWithVehicles.VRNA__Policy_Number__c = 'POL With Vehicles';
+        policyWithVehicles.VRNA__Policy_Type__c = 'Personal Auto';
+        policyWithVehicles.VRNA__Effective_Date__c = Date.today().addDays(-6);
+        insert policyWithVehicles;
+
+        // Create vehicle
+        VRNA__PL_Vehicle__c vehicle = new VRNA__PL_Vehicle__c(
+            VRNA__Policy__c = policyWithVehicles.Id,
+            VRNA__Vehicle_VINIdentifier__c = '1HGCM82633A123456'
+        );
+        insert vehicle;
+
+        // Act
+        RI_PolicyDetailsResponse response = RI_PolicySelector.getPolicyDetailsByPolicyId(
+            (String) policyWithVehicles.Id
+        );
+
+        // Assert
+        System.assertNotEquals(null, response, 'Response should not be null');
+        System.assertNotEquals(null, response.policy, 'Policy should not be null');
+        System.assertEquals('POL With Vehicles', response.policy.VRNA__Policy_Number__c, 'Policy number mismatch');
+        System.assertEquals('Personal Auto', response.policy.VRNA__Policy_Type__c, 'Policy type mismatch');
+        System.assertNotEquals(null, response.vehicles, 'Vehicles should not be null');
+        System.assertEquals(1, response.vehicles.size(), 'Expected 1 vehicle');
+    }
+
+    @isTest
+    static void testgetPolicyDetailsByPolicyIdWithEmptyScheduleIds() {
+        // Arrange - Create a policy without any schedule junctions
+        Account account = [SELECT Id FROM Account WHERE Name = 'Test Account' LIMIT 1];
+        VRNA__Policy__c policyNoSchedules = RI_TestUtility.createPolicy(account.Id, null, false);
+        policyNoSchedules.VRNA__Policy_Number__c = 'POL No Schedules';
+        policyNoSchedules.VRNA__Policy_Type__c = 'Personal Auto';
+        policyNoSchedules.VRNA__Effective_Date__c = Date.today().addDays(-7);
+        insert policyNoSchedules;
+
+        // Act
+        RI_PolicyDetailsResponse response = RI_PolicySelector.getPolicyDetailsByPolicyId((String) policyNoSchedules.Id);
+
+        // Assert
+        System.assertNotEquals(null, response, 'Response should not be null');
+        System.assertNotEquals(null, response.policy, 'Policy should not be null');
+        System.assertEquals('POL No Schedules', response.policy.VRNA__Policy_Number__c, 'Policy number mismatch');
+        System.assertEquals(null, response.schedules, 'Schedules should be null when no schedule IDs');
+        System.assertEquals(null, response.coverages, 'Coverages should be null when no schedule IDs');
+        System.assertEquals(null, response.vehicles, 'Vehicles should be null for non-Personal Auto policy');
+    }
+
+    @isTest
+    static void testgetPolicyDetailsByPolicyIdWithEmptySchedules() {
+        // Arrange - Create a policy with schedule junction but no actual schedule
+        Account account = [SELECT Id FROM Account WHERE Name = 'Test Account' LIMIT 1];
+        VRNA__Policy__c policyEmptySchedules = RI_TestUtility.createPolicy(account.Id, null, false);
+        policyEmptySchedules.VRNA__Policy_Number__c = 'POL Empty Schedules';
+        policyEmptySchedules.VRNA__Policy_Type__c = 'Homeowners';
+        policyEmptySchedules.VRNA__Effective_Date__c = Date.today().addDays(-8);
+        insert policyEmptySchedules;
+
+        // Act
+        RI_PolicyDetailsResponse response = RI_PolicySelector.getPolicyDetailsByPolicyId(
+            (String) policyEmptySchedules.Id
+        );
+
+        // Assert
+        System.assertNotEquals(null, response, 'Response should not be null');
+        System.assertNotEquals(null, response.policy, 'Policy should not be null');
+        System.assertEquals('POL Empty Schedules', response.policy.VRNA__Policy_Number__c, 'Policy number mismatch');
+        System.assertEquals(null, response.schedules, 'Schedules should be null when schedules are empty');
+        System.assertEquals(null, response.coverages, 'Coverages should be null when schedules are empty');
+    }
+
+    @isTest
+    static void testgetPolicyDetailsByPolicyIdNonPersonalAutoPolicy() {
+        // Arrange - Create a non-Personal Auto policy
+        Account account = [SELECT Id FROM Account WHERE Name = 'Test Account' LIMIT 1];
+        VRNA__Policy__c policyNonAuto = RI_TestUtility.createPolicy(account.Id, null, false);
+        policyNonAuto.VRNA__Policy_Number__c = 'POL Non Auto';
+        policyNonAuto.VRNA__Policy_Type__c = 'Homeowners';
+        policyNonAuto.VRNA__Effective_Date__c = Date.today().addDays(-9);
+        insert policyNonAuto;
+
+        // Act
+        RI_PolicyDetailsResponse response = RI_PolicySelector.getPolicyDetailsByPolicyId((String) policyNonAuto.Id);
+
+        System.debug('response' + JSON.serializePretty(response));
+
+        // Assert
+        System.assertNotEquals(null, response, 'Response should not be null');
+        System.assertNotEquals(null, response.policy, 'Policy should not be null');
+        System.assertEquals('POL Non Auto', response.policy.VRNA__Policy_Number__c, 'Policy number mismatch');
+        System.assertEquals('Homeowners', response.policy.VRNA__Policy_Type__c, 'Policy type mismatch');
+        System.assertEquals(null, response.vehicles, 'Vehicles should be null for non-Personal Auto policy');
+    }
+
+    @isTest
+    static void testgetPolicyDetailsByPolicyIdCompleteFlow() {
+        // Arrange - Create a Personal Auto policy with schedules, coverages, and vehicles
+        Account account = [SELECT Id FROM Account WHERE Name = 'Test Account' LIMIT 1];
+        VRNA__Policy__c policyComplete = RI_TestUtility.createPolicy(account.Id, null, false);
+        policyComplete.VRNA__Policy_Number__c = 'POL Complete';
+        policyComplete.VRNA__Policy_Type__c = 'Personal Auto';
+        policyComplete.VRNA__Effective_Date__c = Date.today().addDays(-10);
+        insert policyComplete;
+
+        // Create schedule
+        VRNA__PL_Schedule__c schedule = new VRNA__PL_Schedule__c(
+            VRNA__Policy__c = policyComplete.Id,
+            VRNA__Reference_Loan__c = 'Loan 789'
+        );
+        insert schedule;
+
+        // Create coverage
+        VRNA__PL_Coverage_Options__c coverage = new VRNA__PL_Coverage_Options__c(
+            VRNA__Policy__c = policyComplete.Id,
+            VRNA__Bodily_Injury_Liability_Each_Person__c = 50000
+        );
+        insert coverage;
+        // Create vehicle
+        VRNA__PL_Vehicle__c vehicle = new VRNA__PL_Vehicle__c(
+            VRNA__Policy__c = policyComplete.Id,
+            VRNA__Vehicle_VINIdentifier__c = '3HGCM82633A987654'
+        );
+        insert vehicle;
+
+        // Create vehicle junction
+        VRNA__PL_Vehicle_Junction__c vehicleJunction = new VRNA__PL_Vehicle_Junction__c(
+            VRNA__Policy__c = policyComplete.Id,
+            VRNA__PL_Vehicle__c = vehicle.Id
+        );
+        insert vehicleJunction;
+
+        // Act
+        RI_PolicyDetailsResponse response = RI_PolicySelector.getPolicyDetailsByPolicyId((String) policyComplete.Id);
+
+        // Assert
+        System.assertNotEquals(null, response, 'Response should not be null');
+        System.assertNotEquals(null, response.policy, 'Policy should not be null');
+        System.assertEquals('POL Complete', response.policy.VRNA__Policy_Number__c, 'Policy number mismatch');
+        System.assertEquals('Personal Auto', response.policy.VRNA__Policy_Type__c, 'Policy type mismatch');
+        System.assertNotEquals(null, response.schedules, 'Schedules should not be null');
+        System.assertEquals(1, response.schedules.size(), 'Expected 1 schedule');
+        System.assertNotEquals(null, response.coverages, 'Coverages should not be null');
+        System.assertEquals(1, response.coverages.size(), 'Expected 1 coverage');
+        System.assertNotEquals(null, response.vehicles, 'Vehicles should not be null');
+        System.assertEquals(1, response.vehicles.size(), 'Expected 1 vehicle');
+    }
+
+    @isTest
     static void testgetPoliciesByVINNumber() {
         // Act
         RI_PolicyDetailsResponse response = RI_PolicySelector.getPoliciesByVINNumber('1HGCM82633A123456');

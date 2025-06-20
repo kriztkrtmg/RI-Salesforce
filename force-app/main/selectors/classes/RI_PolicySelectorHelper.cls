@@ -50,10 +50,23 @@ public without sharing class RI_PolicySelectorHelper {
      * @return List of schedule records
      */
     public static List<VRNA__PL_Schedule__c> getSchedulesByIds(Set<Id> scheduleIds, Set<String> fieldList) {
+        if (scheduleIds == null || scheduleIds.isEmpty() || fieldList == null || fieldList.isEmpty()) {
+            return new List<VRNA__PL_Schedule__c>();
+        }
+
+        // Convert Ids to string list for joining
+        List<String> idList = new List<String>();
+        for (Id id : scheduleIds) {
+            idList.add('\'' + String.valueOf(id) + '\''); // Quote each Id for SOQL
+        }
+
         String policyQuery =
             'SELECT ' +
-            String.join(fieldList, ', ') +
-            ' FROM VRNA__PL_Schedule__c WHERE Id IN :scheduleIds';
+            String.join(new List<String>(fieldList), ', ') +
+            ' FROM VRNA__PL_Schedule__c WHERE Id IN (' +
+            String.join(idList, ',') +
+            ')';
+
         return queryData(policyQuery);
     }
 
@@ -101,10 +114,19 @@ public without sharing class RI_PolicySelectorHelper {
             return new List<VRNA__PL_Vehicle__c>();
         }
 
+        // Convert Ids to strings and quote them
+        List<String> quotedIds = new List<String>();
+        for (Id id : vehicleIds) {
+            quotedIds.add('\'' + String.valueOf(id) + '\'');
+        }
+
         String vehicleQuery =
-            'SELECT Id, ' +
-            String.join(fieldList, ', ') +
-            ' FROM VRNA__PL_Vehicle__c WHERE Id IN :vehicleIds';
+            'SELECT ' +
+            String.join(new List<String>(fieldList), ', ') +
+            ' FROM VRNA__PL_Vehicle__c WHERE Id IN (' +
+            String.join(quotedIds, ',') +
+            ')';
+
         return queryData(vehicleQuery);
     }
 
