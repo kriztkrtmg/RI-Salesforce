@@ -5762,6 +5762,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>VRNA__Policy__c.Renewal_Preparation_Status__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>VRNA__Policy__c.Follow_Up_Task_Due_Date__c</field>
         <readable>true</readable>
     </fieldPermissions>
