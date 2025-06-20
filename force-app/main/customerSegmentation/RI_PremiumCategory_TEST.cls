@@ -1,5 +1,5 @@
 /**
- * Test class for RI_PremiumCategory_TEST
+ * @description Test class for RI_PremiumCategory_TEST
  * Tests the logic for updating Customer Segmentation Premium Category on Account
  */
 @IsTest
@@ -215,7 +215,6 @@ private class RI_PremiumCategory_TEST {
     static void testMultiplePoliciesHighestCategory() {
         // Get the test account and policy from setup
         Account testAccount = [SELECT Id FROM Account WHERE Name = 'TestAccount One' LIMIT 1];
-        VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c WHERE VRNA__Account__c = :testAccount.Id LIMIT 1];
 
         // Create a carrier account for the proposed carrier
         Account carrierAccount = RI_TestUtility.createCarrierAccount('Test Carrier');
