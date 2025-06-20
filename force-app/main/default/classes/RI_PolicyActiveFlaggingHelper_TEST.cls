@@ -71,13 +71,18 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
         basePolicy.VRNA__State_txt__c = 'CA';
         basePolicy.VRNA__Policy_Issuing_State_picklist__c = 'CA';
         basePolicy.VRNA__Agency_Code__c = 'TEST001';
+        basePolicy.VRNA__Agency__c = 'Renegade Insurance LLC';
+        basePolicy.VRNA__Branch__c = 'Platform';
         basePolicy.VRNA__Billing_Type__c = 'Direct';
         basePolicy.Payment_Type__c = 'Wire Transfer';
         basePolicy.Pay_Mode__c = 'Autopay';
         basePolicy.Approval_Status__c = 'Approved';
         basePolicy.VRNA__Department__c = 'Personal';
-        basePolicy.VRNA__Policy_Type__c = 'Personal Auto';
+        basePolicy.VRNA__Policy_Type__c = 'Homeowners';
         basePolicy.VRNA__Status__c = 'Pre-Qualification';
+        basePolicy.RecordTypeId = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName()
+            .get('Written_PL')
+            .getRecordTypeId();
         return basePolicy;
     }
 
@@ -105,7 +110,41 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
                 LIMIT 1
             ];
             carrier = [SELECT Id FROM Account WHERE Name = 'Test Carrier' LIMIT 1];
-            basePolicy = [SELECT Id FROM VRNA__Policy__c WHERE VRNA__Policy_Number__c = 'POL-TEST' LIMIT 1];
+            basePolicy = [
+                SELECT
+                    Id,
+                    VRNA__Effective_Date__c,
+                    VRNA__Expiration_Date__c,
+                    CCV_Policy__c,
+                    VRNA__Status__c,
+                    VRNA__Policy_Number__c,
+                    VRNA__Account_Manager__c,
+                    VRNA__Primary_Producer__c,
+                    VRNA__Billing_Company__c,
+                    VRNA__Issuing_Carrier__c,
+                    VRNA__Agency__c,
+                    VRNA__Branch__c,
+                    Date_Bound__c,
+                    VRNA__Address_1__c,
+                    VRNA__City__c,
+                    VRNA__Postal_Code__c,
+                    VRNA__State_txt__c,
+                    VRNA__Policy_Issuing_State_picklist__c,
+                    VRNA__Agency_Code__c,
+                    VRNA__Billing_Type__c,
+                    Payment_Type__c,
+                    Pay_Mode__c,
+                    RecordTypeId,
+                    Approval_Status__c,
+                    VRNA__Department__c,
+                    VRNA__Policy_Type__c,
+                    VRNA__Target_Premium__c,
+                    VRNA__Annualized_Premium__c,
+                    VRNA__Initial_Premium_Amount__c
+                FROM VRNA__Policy__c
+                WHERE VRNA__Policy_Number__c = 'POL-TEST'
+                LIMIT 1
+            ];
         }
     }
 
@@ -116,13 +155,16 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
      * @return VRNA__Policy__c - A new policy record ready for insert with Id copied and cleared
      */
     private static VRNA__Policy__c clonePolicyWithReference(VRNA__Policy__c originalPolicy) {
-        // Clone with Id but not system fields
-        VRNA__Policy__c clonedPolicy = originalPolicy.clone();
+        // Clone without system fields
+        VRNA__Policy__c clonedPolicy = originalPolicy.clone(false, true, false, false);
+
         clonedPolicy.VRNA__Primary_Producer__c = producerUser.Id;
         clonedPolicy.VRNA__Account_Manager__c = accountManagerUser.Id;
         clonedPolicy.VRNA__Account__c = testAccount.Id;
         clonedPolicy.VRNA__Issuing_Carrier__c = carrier.Id;
         clonedPolicy.VRNA__Billing_Company__c = carrier.Id;
+
+        // Clear Id to ensure it's treated as a new insert
         clonedPolicy.Id = null;
         return clonedPolicy;
     }
@@ -136,6 +178,8 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
 
         VRNA__Policy__c policy = clonePolicyWithReference(basePolicy);
         policy.VRNA__Status__c = 'New';
+        policy.VRNA__Policy_Number__c = 'POL-TEST1';
+        System.debug('Single policy as JSON: ' + JSON.serializePretty(policy));
         insert policy;
 
         Test.startTest();
@@ -155,6 +199,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
 
         VRNA__Policy__c policy = clonePolicyWithReference(basePolicy);
         policy.VRNA__Status__c = 'Renewal';
+        policy.VRNA__Policy_Number__c = 'POL-TEST2';
         insert policy;
 
         Test.startTest();
@@ -174,6 +219,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
 
         VRNA__Policy__c policy = clonePolicyWithReference(basePolicy);
         policy.VRNA__Status__c = 'Pending Cancellation';
+        policy.VRNA__Policy_Number__c = 'POL-TEST3';
         insert policy;
 
         Test.startTest();
@@ -197,6 +243,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
 
         VRNA__Policy__c policy = clonePolicyWithReference(basePolicy);
         policy.VRNA__Status__c = 'Non-Renewed';
+        policy.VRNA__Policy_Number__c = 'POL-TEST4';
         insert policy;
 
         Test.startTest();
@@ -216,6 +263,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
 
         VRNA__Policy__c policy = clonePolicyWithReference(basePolicy);
         policy.VRNA__Status__c = 'Quoting';
+        policy.VRNA__Policy_Number__c = 'POL-TEST5';
         insert policy;
 
         Test.startTest();
@@ -236,6 +284,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
         VRNA__Policy__c policy = clonePolicyWithReference(basePolicy);
         policy.VRNA__Effective_Date__c = Date.today().addDays(30);
         policy.VRNA__Expiration_Date__c = Date.today().addDays(395);
+        policy.VRNA__Policy_Number__c = 'POL-TEST6';
         insert policy;
 
         Test.startTest();
@@ -260,6 +309,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
         VRNA__Policy__c policy = clonePolicyWithReference(basePolicy);
         policy.VRNA__Effective_Date__c = Date.today().addDays(-400);
         policy.VRNA__Expiration_Date__c = Date.today().addDays(-10);
+        policy.VRNA__Policy_Number__c = 'POL-TEST7';
         insert policy;
 
         Test.startTest();
@@ -279,6 +329,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
 
         VRNA__Policy__c policy = clonePolicyWithReference(basePolicy);
         policy.CCV_Policy__c = true; // CCV policy
+        policy.VRNA__Policy_Number__c = 'POL-TEST8';
         insert policy;
 
         Test.startTest();
@@ -297,6 +348,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
         getTestData();
 
         VRNA__Policy__c policy = clonePolicyWithReference(basePolicy);
+        policy.VRNA__Policy_Number__c = 'POL-TEST9';
         insert policy;
 
         // Create old policy record for update scenario
@@ -327,6 +379,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
         getTestData();
 
         VRNA__Policy__c policy = clonePolicyWithReference(basePolicy);
+        policy.VRNA__Policy_Number__c = 'POL-TEST10';
         insert policy;
 
         // Create old policy record with same values
@@ -386,6 +439,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
         getTestData();
 
         VRNA__Policy__c policy = clonePolicyWithReference(basePolicy);
+        policy.VRNA__Policy_Number__c = 'POL-TEST11';
         policy.VRNA__Effective_Date__c = null;
         insert policy;
 
@@ -409,6 +463,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
         getTestData();
 
         VRNA__Policy__c policy = clonePolicyWithReference(basePolicy);
+        policy.VRNA__Policy_Number__c = 'POL-TEST12';
         policy.VRNA__Expiration_Date__c = null;
         insert policy;
 
@@ -421,62 +476,6 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
             false,
             updatedPolicy.Active_Policy__c,
             'Policy with null expiration date should not be active'
-        );
-    }
-
-    /**
-     * @description Test written policy with "New" status that should be marked as active
-     */
-    @isTest
-    static void testWrittenPolicyNewStatusShouldBeActive() {
-        getTestData();
-
-        VRNA__Policy__c policy = clonePolicyWithReference(basePolicy);
-        policy.VRNA__Status__c = 'New';
-        policy.VRNA__Effective_Date__c = Date.today().addDays(-10);
-        policy.VRNA__Expiration_Date__c = Date.today().addDays(355);
-        policy.CCV_Policy__c = false;
-        policy.VRNA__Primary_Producer__c = producerUser.Id;
-        policy.Date_Bound__c = Date.today();
-        policy.VRNA__Issuing_Carrier__c = carrier.Id;
-        policy.VRNA__Billing_Company__c = carrier.Id;
-        insert policy;
-
-        Test.startTest();
-        RI_PolicyActiveFlaggingHelper.evaluateAndUpdateActiveFlag(null, new List<VRNA__Policy__c>{ policy });
-        Test.stopTest();
-
-        VRNA__Policy__c updatedPolicy = [SELECT Active_Policy__c FROM VRNA__Policy__c WHERE Id = :policy.Id];
-        System.assertEquals(true, updatedPolicy.Active_Policy__c, 'Written policy with New status should be active');
-    }
-
-    /**
-     * @description Test written policy with "Renewal" status that should be marked as active
-     */
-    @isTest
-    static void testWrittenPolicyRenewalStatusShouldBeActive() {
-        getTestData();
-
-        VRNA__Policy__c policy = clonePolicyWithReference(basePolicy);
-        policy.VRNA__Status__c = 'Renewal';
-        policy.VRNA__Effective_Date__c = Date.today().addDays(-10);
-        policy.VRNA__Expiration_Date__c = Date.today().addDays(355);
-        policy.CCV_Policy__c = false;
-        policy.VRNA__Primary_Producer__c = producerUser.Id;
-        policy.Date_Bound__c = Date.today();
-        policy.VRNA__Issuing_Carrier__c = carrier.Id;
-        policy.VRNA__Billing_Company__c = carrier.Id;
-        insert policy;
-
-        Test.startTest();
-        RI_PolicyActiveFlaggingHelper.evaluateAndUpdateActiveFlag(null, new List<VRNA__Policy__c>{ policy });
-        Test.stopTest();
-
-        VRNA__Policy__c updatedPolicy = [SELECT Active_Policy__c FROM VRNA__Policy__c WHERE Id = :policy.Id];
-        System.assertEquals(
-            true,
-            updatedPolicy.Active_Policy__c,
-            'Written policy with Renewal status should be active'
         );
     }
 }
