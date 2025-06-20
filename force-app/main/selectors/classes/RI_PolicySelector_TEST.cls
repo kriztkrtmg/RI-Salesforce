@@ -278,8 +278,6 @@ private class RI_PolicySelector_TEST {
         // Act
         RI_PolicyDetailsResponse response = RI_PolicySelector.getPolicyDetailsByPolicyId((String) policyNonAuto.Id);
 
-        System.debug('response' + JSON.serializePretty(response));
-
         // Assert
         System.assertNotEquals(null, response, 'Response should not be null');
         System.assertNotEquals(null, response.policy, 'Policy should not be null');

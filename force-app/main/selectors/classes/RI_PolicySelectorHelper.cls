@@ -6,6 +6,12 @@
 @SuppressWarnings('PMD.ApexSOQLInjection')
 public without sharing class RI_PolicySelectorHelper {
     /**
+     * @description Mocked data
+     */
+    @TestVisible
+    static List<VRNA__Policy__c> mockedData;
+
+    /**
      * @description Get policy record by ID
      * @param policyId The ID of the policy to get
      * @param fieldList Set of fields to get
@@ -143,22 +149,6 @@ public without sharing class RI_PolicySelectorHelper {
 
         return Database.query(query);
     }
-
-    /**
-     * @description Mocked data
-     */
-    @TestVisible
-    static List<VRNA__Policy__c> mockedData;
-    static Set<String> fieldList = new Set<String>{
-        'Id',
-        'VRNA__Account__c',
-        'Name',
-        'VRNA__Department__c',
-        'VRNA__Policy_Type__c',
-        'VRNA__Effective_Date__c',
-        'VRNA__Policy_Issuing_State_picklist__c',
-        'VRNA__Account__r.Name'
-    };
 
     /**
      * @description Get endorsements for a list of policies
