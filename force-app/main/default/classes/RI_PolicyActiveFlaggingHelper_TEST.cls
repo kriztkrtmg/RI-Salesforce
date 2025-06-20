@@ -53,6 +53,7 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
 
     /**
      * @description Helper method to create template for policy
+     * @return VRNA__Policy__c A base policy with default values for testing
      */
     private static VRNA__Policy__c createBasePolicy() {
         VRNA__Policy__c basePolicy = RI_TestUtility.createPolicy(testAccount.Id, 'New', false);
@@ -179,7 +180,6 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
         VRNA__Policy__c policy = clonePolicyWithReference(basePolicy);
         policy.VRNA__Status__c = 'New';
         policy.VRNA__Policy_Number__c = 'POL-TEST1';
-        System.debug('Single policy as JSON: ' + JSON.serializePretty(policy));
         insert policy;
 
         Test.startTest();

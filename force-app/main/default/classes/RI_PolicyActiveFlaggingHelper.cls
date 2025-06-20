@@ -86,6 +86,10 @@ public with sharing class RI_PolicyActiveFlaggingHelper {
      * @param policyIds List of policy IDs to process
      */
     private static void updateActiveFlags(List<Id> policyIds) {
+        if (!Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
+            throw new AuraHandledException('User does not have permission to read policy records.');
+        }
+
         List<VRNA__Policy__c> policies = [
             SELECT
                 Id,
@@ -96,6 +100,7 @@ public with sharing class RI_PolicyActiveFlaggingHelper {
                 Active_Policy__c
             FROM VRNA__Policy__c
             WHERE Id IN :policyIds
+            WITH USER_MODE
         ];
 
         List<VRNA__Policy__c> toUpdate = new List<VRNA__Policy__c>();
@@ -108,6 +113,9 @@ public with sharing class RI_PolicyActiveFlaggingHelper {
         }
 
         if (!toUpdate.isEmpty()) {
+            if (!Schema.sObjectType.VRNA__Policy__c.isUpdateable()) {
+                throw new AuraHandledException('User does not have permission to update policy records.');
+            }
             update toUpdate;
         }
     }
