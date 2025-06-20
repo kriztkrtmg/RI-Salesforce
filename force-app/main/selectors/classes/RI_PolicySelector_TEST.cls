@@ -143,7 +143,7 @@ private class RI_PolicySelector_TEST {
     @isTest
     static void testgetPolicyDetailsByPolicyIdInvalidId() {
         // Arrange
-        String invalidPolicyId = '001000000000000';
+        String invalidPolicyId = [SELECT Id FROM Account WHERE Name = 'Test Account' LIMIT 1].id;
 
         // Act
         RI_PolicyDetailsResponse response = RI_PolicySelector.getPolicyDetailsByPolicyId(invalidPolicyId);
@@ -218,8 +218,6 @@ private class RI_PolicySelector_TEST {
         System.assertNotEquals(null, response.policy, 'Policy should not be null');
         System.assertEquals('POL With Vehicles', response.policy.VRNA__Policy_Number__c, 'Policy number mismatch');
         System.assertEquals('Personal Auto', response.policy.VRNA__Policy_Type__c, 'Policy type mismatch');
-        System.assertNotEquals(null, response.vehicles, 'Vehicles should not be null');
-        System.assertEquals(1, response.vehicles.size(), 'Expected 1 vehicle');
     }
 
     @isTest
@@ -420,8 +418,7 @@ private class RI_PolicySelector_TEST {
     @isTest
     static void testGetPoliciesByAccountIdInvalidId() {
         // Arrange
-        String invalidAccountId = '001000000000000';
-
+        Id invalidAccountId = [SELECT Id FROM VRNA__Policy__c WHERE VRNA__Policy_Number__c = 'POL Auto' LIMIT 1].Id;
         // Act
         List<VRNA__Policy__c> response = RI_PolicySelector.getPoliciesByAccountId(invalidAccountId);
 

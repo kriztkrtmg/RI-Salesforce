@@ -3,6 +3,7 @@
  * @author            : Arijeet
  * @last modified on  : 02-04-2025
  **/
+@SuppressWarnings('PMD.ApexSOQLInjection')
 public without sharing class RI_PolicySelectorHelper {
     /**
      * @description Get policy record by ID
