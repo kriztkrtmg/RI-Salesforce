@@ -146,7 +146,7 @@ export default class RiLinkedPoliciesSummary extends LightningElement {
         }));
     }
     getStatusPillClass(status) {
-        // Group statuses by color/category  
+        // Group statuses by color/category
         const prospectingStatuses = ['Pre-Qualification', 'Pre-Renewal'];
         const quotingStatuses = ['Quoting'];
         const proposalStatuses = ['Proposal'];
@@ -188,4 +188,4 @@ export default class RiLinkedPoliciesSummary extends LightningElement {
         // Default: in-effect/active
         return 'filter-tag';
     }
-} 
+}
