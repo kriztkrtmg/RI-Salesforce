@@ -155,12 +155,6 @@
         </itemInstances>
         <itemInstances>
             <fieldInstance>
-                <fieldItem>Record.VRNA__Account__r.VRNA__Communication_Preference__pc</fieldItem>
-                <identifier>RecordVRNA_Account_rVRNA_Communication_Preference_pcField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
                 <fieldItem>Record.VRNA__Account__r.ShippingAddress</fieldItem>
                 <identifier>RecordVRNA_Account_rShippingAddressField</identifier>
             </fieldInstance>
