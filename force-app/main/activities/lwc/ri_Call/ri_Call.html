@@ -1,0 +1,107 @@
+<!--
+  @description       : Displays a timeline of recent calls and allows users to initiate a call 
+                       to the account, policy, or task. Includes a call purpose selection and 
+					   disables the call button if no phone is available or a purpose is not selected.
+					   Ported over from RI_Invoke8x8Call component.
+					   This component is used in the Account, Policy, and Task pages.
+  @author            : Arijeet
+  @group             : Call Management
+  @last modified on  : 06-20-2025
+  @last modified by  : Arijeet
+-->
+<template>
+	<template if:true={isValidForCall}>
+		<div class="slds-box slds-m-around_xxx-small">
+			<template if:true={recentCallsAvailable}>
+				<div class="timeline-container slds-p-around_small">
+					<div class="slds-text-heading_x-small slds-p-bottom_x-small slds-border_bottom">Recent Calls</div>
+					<template for:each={recentCalls} for:item="call">
+						<div key={call.Id} class="slds-grid slds-wrap slds-m-vertical_small timeline-item">
+							<!-- Left timeline line + icon -->
+							<div class="slds-col slds-size_1-of-12 slds-text-align_center">
+								<div class="timeline-line"></div>
+								<lightning-icon 
+									icon-name="standard:voice_call"
+									alternative-text="Call"
+									title="Call"
+									size="small"
+									class="slds-m-top_xxx-small slds-m-right_x-small">
+								</lightning-icon>
+							</div>
+							<!-- Right content -->
+							<div class="slds-col slds-size_11-of-12">
+								<div class="slds-text-heading_small slds-m-bottom_xxx-small slds-m-left_x-small">
+									<a href={call.linkName} target="_blank" class="slds-text-link_small">{call.callReason}</a>
+								</div>
+								<div class="slds-text-body_small slds-m-left_x-small slds-m-bottom_xx-small">
+									<span>{call.summary}</span>
+								</div>
+								<div class="slds-text-color_weak slds-text-body_x-small slds-m-left_x-small">
+									<span>{call.callOutcome}</span>
+									<span> • </span>
+									<span>{call.formattedDate}</span>
+									<span> • </span>
+									<i>{call.agentNames}</i>
+								</div>
+							</div>
+						</div>
+					</template>
+				</div>
+			</template>
+
+			<div class="slds-grid">
+				<lightning-button 
+					variant="brand" 
+					label={callButtonLabel} 
+					icon-name="utility:outbound_call" 
+					title={callButtonLabel} 
+					onclick={handleCallClick} 
+					disabled={disableCallButton}>
+				</lightning-button>
+			</div>
+			<template if:true={isCallDisabled}>
+				<div class="slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_warning slds-m-top_small" role="alert">
+					<span class="slds-assistive-text">Warning</span>
+					<lightning-icon icon-name="utility:warning" alternative-text="Warning" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+					<span>The phone number on the Contact is missing. Please update the Contact to enable call functionality.</span>
+				</div>
+			</template>
+		</div>
+
+		<!-- Call Confirmation (Purpose Selection) -->
+		<template if:true={showDetails}>
+			<div class="slds-box slds-m-left_xxx-small slds-m-bottom_xxx-small slds-m-right_xxx-small slds-m-top_medium">
+				<p class="slds-text-heading_small slds-m-bottom_xxx-small">Calling {formattedPhoneNumber}</p>
+
+				<lightning-combobox
+					name="callPurpose"
+					value={callPurpose}
+					options={callPurposeOptions}
+					onchange={handleCallPurposeChange}>
+				</lightning-combobox>
+
+				<div class="slds-grid slds-grid_align-end slds-m-top_medium">
+					<lightning-button variant="neutral" label="Cancel" title="Cancel" onclick={handleCancel}
+						class="slds-m-right_x-small">
+					</lightning-button>
+
+					<lightning-button variant="brand" label="Call" title="Call"
+						onclick={handleConfirm}
+						disabled={isCallButtonDisabled}>
+					</lightning-button>
+				</div>
+			</div>
+		</template>
+	</template>
+
+	<!-- Unsupported Record -->
+	<template if:false={isValidForCall}>
+		<div class="slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_warning" role="alert">
+			<span class="slds-assistive-text">Warning</span>
+			<lightning-icon icon-name="utility:warning" alternative-text="Warning" size="small"
+				class="slds-m-right_x-small">
+			</lightning-icon>
+			<h2>Calling is allowed from Account, Policy, and Task Pages only.</h2>
+		</div>
+	</template>
+</template>
