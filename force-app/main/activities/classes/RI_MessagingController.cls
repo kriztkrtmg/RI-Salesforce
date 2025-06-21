@@ -2,7 +2,7 @@
  * @description       : Controller for fetching recent SMS messages related to a Policy or Account.
  * @author            : Arijeet
  * @group             : Messaging
- * @last modified on  : 06-20-2025
+ * @last modified on  : 06-21-2025
  * @last modified by  : Arijeet
 **/
 public with sharing class RI_MessagingController {
@@ -14,7 +14,7 @@ public with sharing class RI_MessagingController {
      */
     @AuraEnabled(cacheable=true)
     public static List<Event> getRecentMessages(Id recordId) {
-        if (!Event.SObjectType.getDescribe().isAccessible()) {
+        if (!Schema.sObjectType.Event.isAccessible()) {
             throw new AuraHandledException('You do not have access to Event records');
         }
         return [
@@ -26,4 +26,4 @@ public with sharing class RI_MessagingController {
             LIMIT 5
         ];
     }
-} 
+}
