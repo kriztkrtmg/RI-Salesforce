@@ -107,12 +107,6 @@
         </itemInstances>
         <itemInstances>
             <fieldInstance>
-                <fieldItem>Record.VRNA__Account__r.ShippingAddress</fieldItem>
-                <identifier>RecordVRNA_Account_rShippingAddressField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
                 <fieldItem>Record.VRNA__Account__r.VRNA__Email__c</fieldItem>
                 <identifier>RecordVRNA_Account_rVRNA_Email_cField</identifier>
             </fieldInstance>
@@ -127,6 +121,48 @@
             <fieldInstance>
                 <fieldItem>Record.VRNA__Account__r.AcctSeed__Billing_Contact__r.Name</fieldItem>
                 <identifier>RecordVRNA_Account_rAcctSeed_Billing_Contact_rNameField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldItem>Record.VRNA__Account__r.AnnualRevenue</fieldItem>
+                <identifier>RecordVRNA_Account_rAnnualRevenueField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldItem>Record.VRNA__Account__r.CL_Premium_Closed_Past_12_Months__c</fieldItem>
+                <identifier>RecordVRNA_Account_rCL_Premium_Closed_Past_12_Months_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldItem>Record.VRNA__Account__r.PL_Premium_Closed_Past_12_Months__c</fieldItem>
+                <identifier>RecordVRNA_Account_rPL_Premium_Closed_Past_12_Months_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldItem>Record.VRNA__Account__r.Premium_per_month_score__c</fieldItem>
+                <identifier>RecordVRNA_Account_rPremium_per_month_score_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldItem>Record.VRNA__Account__r.Customer_Segmentation_Annual_Premium__c</fieldItem>
+                <identifier>RecordVRNA_Account_rCustomer_Segmentation_Annual_Premium_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldItem>Record.VRNA__Account__r.VRNA__Communication_Preference__pc</fieldItem>
+                <identifier>RecordVRNA_Account_rVRNA_Communication_Preference_pcField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldItem>Record.VRNA__Account__r.ShippingAddress</fieldItem>
+                <identifier>RecordVRNA_Account_rShippingAddressField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-21e47ead-a70e-45ed-91ef-1cdee7274d98</name>
@@ -2276,16 +2312,13 @@
                     <name>actionNames</name>
                     <valueList>
                         <valueListItems>
+                            <value>VRNA__Policy__c.RI_Renew</value>
+                        </valueListItems>
+                        <valueListItems>
                             <value>Edit</value>
                         </valueListItems>
                         <valueListItems>
-                            <value>VRNA__Policy__c.Send_Document_Request</value>
-                        </valueListItems>
-                        <valueListItems>
                             <value>CustomButton.VRNA__Policy__c.VRNA__ACORD_Application1</value>
-                        </valueListItems>
-                        <valueListItems>
-                            <value>VRNA__Policy__c.RI_Renew</value>
                         </valueListItems>
                         <valueListItems>
                             <value>CustomButton.VRNA__Policy__c.VRAS__Insert_Accounting_Records</value>
@@ -2480,16 +2513,6 @@
         <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
-                    <name>hideHeader</name>
-                    <value>false</value>
-                </componentInstanceProperties>
-                <componentName>force:relatedListQuickLinksContainer</componentName>
-                <identifier>force_relatedListQuickLinksContainer</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
                     <name>parentFieldApiName</name>
                     <value>VRNA__Policy__c.Id</value>
                 </componentInstanceProperties>
@@ -2536,6 +2559,16 @@
                 </componentInstanceProperties>
                 <componentName>force:relatedListSingleContainer</componentName>
                 <identifier>force_relatedListSingleContainer6</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>hideHeader</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentName>force:relatedListQuickLinksContainer</componentName>
+                <identifier>force_relatedListQuickLinksContainer</identifier>
             </componentInstance>
         </itemInstances>
         <name>rightsidebar</name>
