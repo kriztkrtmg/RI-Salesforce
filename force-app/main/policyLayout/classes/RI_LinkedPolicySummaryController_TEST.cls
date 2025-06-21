@@ -1,7 +1,7 @@
 /**
  * @description       : Test class for RI_LinkedPolicySummaryController
  * @author            : Arijeet
- * @last modified on  : 06-20-2025
+ * @last modified on  : 06-21-2025
 **/
 @isTest
 private class RI_LinkedPolicySummaryController_TEST {
@@ -123,4 +123,4 @@ private class RI_LinkedPolicySummaryController_TEST {
             System.assertEquals(0, result.size(), 'Should return empty list for invalid accountId');
         }
     }
-} 
+}

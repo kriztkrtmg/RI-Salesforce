@@ -13,7 +13,6 @@ export default class RiLinkedPoliciesSummary extends LightningElement {
     @track groupedPolicies = [];
     @track selectedPolicyId;
     @track isModalOpen = false;
-    closeTimeout;
 
     @wire(getRecord, { recordId: '$recordId', fields: [ACCOUNT_FIELD] })
     wiredPolicy({ error, data }) {
@@ -97,22 +96,14 @@ export default class RiLinkedPoliciesSummary extends LightningElement {
     }
 
     handlePolicyHover(event) {
-        if (this.closeTimeout) {
-            clearTimeout(this.closeTimeout);
-            this.closeTimeout = null;
-        }
         const policyId = event.currentTarget.dataset.policyId;
         this.selectedPolicyId = policyId;
         this.isModalOpen = true;
     }
 
     handleModalClose() {
-        // Add a small delay before closing to prevent flickering
-        this.closeTimeout = setTimeout(() => {
-            this.isModalOpen = false;
-            this.selectedPolicyId = null;
-            this.closeTimeout = null;
-        }, 500);
+        this.isModalOpen = false;
+        this.selectedPolicyId = null;
     }
 
     formatShortDate(dateString) {

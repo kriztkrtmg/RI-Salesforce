@@ -5,13 +5,13 @@
  *                      Used to display related policies on the policy record page for quick reference.
  * @author            : Arijeet
  * @group             : Policy Management
- * @last modified on  : 06-20-2025
+ * @last modified on  : 06-21-2025
  * @last modified by  : Arijeet
 **/
 public with sharing class RI_LinkedPolicySummaryController {
-    
+
     /**
-     * @description : Retrieves all policies for the given account, ordered by 
+     * @description : Retrieves all policies for the given account, ordered by
      *                Policy / Coverage Type and expiration date (descending).
      *                Returns a flat list; grouping is handled in the LWC.
      * @param accountId The Id of the account.
@@ -28,7 +28,7 @@ public with sharing class RI_LinkedPolicySummaryController {
         try {
             List<VRNA__Policy__c> policies = [
                 SELECT Id, Name, VRNA__Policy_Type__c, VRNA__Package_Type__c,
-                       VRNA__Status__c, VRNA__Effective_Date__c, VRNA__Expiration_Date__c, 
+                       VRNA__Status__c, VRNA__Effective_Date__c, VRNA__Expiration_Date__c,
                        VRNA__Target_Premium__c, VRNA__Initial_Premium_Amount__c, VRNA__Current_Annual_Premium__c
                 FROM VRNA__Policy__c
                 WHERE VRNA__Account__c = :accountId
@@ -62,7 +62,7 @@ public with sharing class RI_LinkedPolicySummaryController {
             throw new AuraHandledException('Error retrieving policies: ' + e.getMessage());
         }
     }
-    
+
     /**
      * @description : Wrapper class for policy display data returned to the LWC.
      */
@@ -82,12 +82,17 @@ public with sharing class RI_LinkedPolicySummaryController {
         @AuraEnabled public Integer claimCount;
         @AuraEnabled public Integer changeRequestCount;
         @AuraEnabled public Integer openTasksCount;
-        
+
         /**
          * @description : Constructor for the PolicyDisplay class.
          * @param policy The policy record to display.
+         * @param quoteCounts The number of quotes related to the policy.
+         * @param docReqCounts The number of document requests related to the policy.
+         * @param claimCounts The number of claims related to the policy.
+         * @param changeReqCounts The number of change requests related to the policy.
+         * @param openTasksCounts The number of open tasks related to the policy.
          */
-        @SuppressWarnings('PMD.ExcessiveParameters')
+        @SuppressWarnings('PMD.ExcessiveParameterList')
         public PolicyDisplay(
             VRNA__Policy__c policy,
             Map<Id, Integer> quoteCounts,
