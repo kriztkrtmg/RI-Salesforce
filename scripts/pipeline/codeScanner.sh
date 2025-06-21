@@ -261,14 +261,14 @@ echo -e "${YELLOW}● MEDIUM${NC}         | Important issues that should be addr
 echo -e "${BLUE}● LOW${NC}            | Minor issues or suggestions for improvement"
 echo -e "${WHITE}● OTHER${NC}          | Best practices and other issues"
 
-echo -e "\n${WHITE}${BOLD}CATEGORIES:${NC}"
-echo -e "${PURPLE}● Security${NC}       | Security-related issues"
-echo -e "${CYAN}● Performance${NC}    | Performance optimization opportunities"  
-echo -e "${BLUE}● Design${NC}         | Code design and architecture"
-echo -e "${GREEN}● Best Practices${NC} | Salesforce best practices"
-echo -e "${YELLOW}● Code Style${NC}     | Code formatting and style"
-echo -e "${RED}● Problem${NC}        | Avoidable issues that need attention"
-echo -e "${GRAY}● Documentation${NC}  | Documentation-related issues"
+# echo -e "\n${WHITE}${BOLD}CATEGORIES:${NC}"
+# echo -e "${PURPLE}● Security${NC}       | Security-related issues"
+# echo -e "${CYAN}● Performance${NC}    | Performance optimization opportunities"  
+# echo -e "${BLUE}● Design${NC}         | Code design and architecture"
+# echo -e "${GREEN}● Best Practices${NC} | Salesforce best practices"
+# echo -e "${YELLOW}● Code Style${NC}     | Code formatting and style"
+# echo -e "${RED}● Problem${NC}        | Avoidable issues that need attention"
+# echo -e "${GRAY}● Documentation${NC}  | Documentation-related issues"
 
 
 # Check for missing ApexDoc comment violations
@@ -280,15 +280,18 @@ fi
 
 # Show warning if any cyclomatic complexity violation exists
 if grep -q 'CyclomaticComplexity' "$SCAN_OUTPUT" ; then
-    log_warning "\nCyclomatic complexity warning: One or more classes or methods exceed the recommended complexity."
+    printf '\n'
+    log_warning "Cyclomatic complexity warning: One or more classes or methods exceed the recommended complexity."
 fi
 
 # Show warning if any NCSS line count violation exists
 if grep -q 'NcssMethodCount' "$SCAN_OUTPUT" ; then
-    log_warning "\nNCSS warning: One or more methods hit or exceed the NCSS line count limit."
+    printf '\n'
+    log_warning "NCSS warning: One or more methods hit or exceed the NCSS line count limit."
 fi
 
 # Show warning for cognitive complexity
 if grep -q 'CognitiveComplexity' "$SCAN_OUTPUT" ; then
-    log_warning "\nCognitive complexity warning: One or more methods exceed the recommended cognitive complexity."
+    printf '\n'
+    log_warning "Cognitive complexity warning: One or more methods exceed the recommended cognitive complexity."
 fi
