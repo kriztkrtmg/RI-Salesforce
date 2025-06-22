@@ -1,8 +1,10 @@
 /**
- * @description:        Centralized configuration and metadata management for DocuSeal integration
- * @author:             Arijeet
- * @last modified:      11-28-2024
- */
+ * @description       : Centralized configuration and metadata management for DocuSeal integration
+ * @author            : Arijeet
+ * @group             : eSign
+ * @last modified on  : 06-19-2025
+ * @last modified by  : Arijeet
+**/
 public with sharing class RI_DocuSealHelper {
     // Endpoint Constants
     public static final String SUBMISSIONS_ENDPOINT = '/submissions';
@@ -14,8 +16,9 @@ public with sharing class RI_DocuSealHelper {
     public static final String TEMPLATE_NAME_DELIMITER = '~';
     
     /**
-    * Retrieves the API key securely using Named Credential
+    * @description Retrieves the API key securely using Named Credential
     * @return API Key
+    * @throws AuraHandledException if user doesn't have access to the DocuSeal credentials object
     */
     public static String getApiKey() {
         if (!Schema.sObjectType.RI_DocuSeal_Creds__c.isAccessible()) {
@@ -30,8 +33,9 @@ public with sharing class RI_DocuSealHelper {
     }
 
     /**
-    * Retrieves the API key securely using Named Credential
+    * @description Retrieves the API key securely using Named Credential
     * @return API Key
+    * @throws AuraHandledException if user doesn't have access to the DocuSeal credentials object
     */
     public static String getWebhookKey() {
         if (!Schema.sObjectType.RI_DocuSeal_Creds__c.isAccessible()) {
@@ -46,8 +50,9 @@ public with sharing class RI_DocuSealHelper {
     }
 
     /**
-    * Retrieves the Admin Email securely using Named Credential
+    * @description Retrieves the Admin Email securely using Named Credential
     * @return Admin Email
+    * @throws AuraHandledException if user doesn't have access to the DocuSeal credentials object
     */
     public static String getAdminEmail() {
         if (!Schema.sObjectType.RI_DocuSeal_Creds__c.isAccessible()) {
@@ -86,10 +91,10 @@ public with sharing class RI_DocuSealHelper {
     }
 
     /**
-    * Prepares standard HTTP request for DocuSeal API
+    * @description Prepares standard HTTP request for DocuSeal API
     * @param endpoint The specific endpoint to call
     * @param method HTTP method
-    * @return Prepared HttpRequest
+    * @return Prepared HttpRequest    
     */
     public static HttpRequest prepareApiRequest(String endpoint, String method) {
         HttpRequest req = new HttpRequest();
@@ -104,9 +109,10 @@ public with sharing class RI_DocuSealHelper {
 
 
     /**
-    * Executes an HTTP request to DocuSeal API
+    * @description Executes an HTTP request to DocuSeal API
     * @param req Prepared HttpRequest
     * @return API response
+    * @throws AuraHandledException if API request fails
     */
     public static String executeApiRequest(HttpRequest req) {
         try {
@@ -126,7 +132,10 @@ public with sharing class RI_DocuSealHelper {
     }
 
     /**
-     * Generates a JWT token using HMAC-SHA256.
+     * @description Generates a JWT token using HMAC-SHA256.
+     * @param payload The payload to be encoded
+     * @return String JWT token
+     * @throws AuraHandledException if JWT generation fails
      */
     public static String generateJWT(Map<String, String> payload) {
         try {

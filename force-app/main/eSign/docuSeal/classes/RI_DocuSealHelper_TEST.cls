@@ -1,5 +1,13 @@
+/**
+ * @description       : Test class for RI_DocuSealHelper
+ * @author            : Arijeet
+ * @group             : eSign
+ * @last modified on  : 06-19-2025
+ * @last modified by  : Arijeet
+**/
 @isTest
 public class RI_DocuSealHelper_TEST {
+	
 	@isTest
 	static void testGetApiKey() {
 		// Setup: Insert a test custom setting record
@@ -47,7 +55,7 @@ public class RI_DocuSealHelper_TEST {
 		String adminEmail = RI_DocuSealHelper.getAdminEmail();
 
 		// Verify: Ensure the admin email matches the inserted value
-		System.assertEquals('admin@example.com', adminEmail);
+		System.assertEquals('admin@example.com', adminEmail, 'Admin email should match the inserted value');
 	}
 
 	@isTest
@@ -119,13 +127,25 @@ public class RI_DocuSealHelper_TEST {
 	}
 
 	// Utility Mock for HttpCallout
+	/**
+	 * @description Mock implementation of HttpCalloutMock
+	 */
 	class HttpCalloutMockImpl implements HttpCalloutMock {
 		private HttpResponse mockResponse;
 
+		/**
+		 * @description Constructor for HttpCalloutMockImpl
+		 * @param response The mock response
+		 */
 		public HttpCalloutMockImpl(HttpResponse response) {
 			this.mockResponse = response;
 		}
 
+		/**
+		 * @description Respond to the HTTP request
+		 * @param req The HTTP request
+		 * @return The mock response
+		 */
 		public HttpResponse respond(HttpRequest req) {
 			return mockResponse;
 		}
