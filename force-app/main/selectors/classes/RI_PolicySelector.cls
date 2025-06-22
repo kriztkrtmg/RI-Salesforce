@@ -502,7 +502,7 @@ public with sharing class RI_PolicySelector {
      */
     public static RI_PolicyDetailsResponse getPolicyDetailsByPolicyId(String policyId) {
         policyId = String.escapeSingleQuotes(policyId);
-        List<VRNA__Policy__c> policies = RI_PolicySelectorHelper.getPoliciesById(policyId, fieldListToGetPolicyDetails);
+        List<VRNA__Policy__c> policies = RI_PolicySelectorHelper.getPoliciesById(policyId, fieldListForPolicy);
 
         if (policies == null || policies.isEmpty()) {
             return null;

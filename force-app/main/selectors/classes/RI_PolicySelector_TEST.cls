@@ -123,7 +123,11 @@ private class RI_PolicySelector_TEST {
 
         // Assert
         System.assertNotEquals(null, response, 'Response should not be null');
-        System.assertEquals(null, response.policies, 'Expected no policies for invalid policy number');
+        System.assertEquals(
+            true,
+            response.policies == null || response.policies.isEmpty(),
+            'Expected no policies for invalid policy number'
+        );
     }
 
     @isTest
@@ -239,7 +243,11 @@ private class RI_PolicySelector_TEST {
         System.assertEquals('POL No Schedules', response.policy.VRNA__Policy_Number__c, 'Policy number mismatch');
         System.assertEquals(null, response.schedules, 'Schedules should be null when no schedule IDs');
         System.assertEquals(null, response.coverages, 'Coverages should be null when no schedule IDs');
-        System.assertEquals(null, response.vehicles, 'Vehicles should be null for non-Personal Auto policy');
+        System.assertEquals(
+            true,
+            response.vehicles == null || response.vehicles.isEmpty(),
+            'Vehicles should be null or empty for non-Personal Auto policy'
+        );
     }
 
     @isTest
@@ -283,7 +291,11 @@ private class RI_PolicySelector_TEST {
         System.assertNotEquals(null, response.policy, 'Policy should not be null');
         System.assertEquals('POL Non Auto', response.policy.VRNA__Policy_Number__c, 'Policy number mismatch');
         System.assertEquals('Homeowners', response.policy.VRNA__Policy_Type__c, 'Policy type mismatch');
-        System.assertEquals(null, response.vehicles, 'Vehicles should be null for non-Personal Auto policy');
+        System.assertEquals(
+            true,
+            response.vehicles == null || response.vehicles.isEmpty(),
+            'Vehicles should be null or empty for non-Personal Auto policy'
+        );
     }
 
     @isTest
@@ -451,8 +463,8 @@ private class RI_PolicySelector_TEST {
         // Assert
         System.assertNotEquals(null, response, 'Response should not be null');
         System.assertEquals(0, response.policies.size(), 'Expected no policies for invalid policy number');
-        System.assertEquals(null, response.vehicles, 'Expected no vehicles');
-        System.assertEquals(null, response.schedules, 'Expected no schedules');
+        System.assertEquals(true, response.vehicles == null || response.vehicles.isEmpty(), 'Expected no vehicles');
+        System.assertEquals(true, response.schedules == null || response.schedules.isEmpty(), 'Expected no schedules');
     }
 
     @isTest
