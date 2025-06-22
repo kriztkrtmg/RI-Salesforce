@@ -30,15 +30,15 @@ public without sharing class RI_PolicySelectorHelper {
      * @param policyId The ID of the policy
      * @return Set of schedule IDs
      */
-    public static Set<Id> getScheduleIdsForPolicy(String policyId) {
+    public static List<VRNA__PL_Schedule__c> getSchedulesForPolicy(Set<Id> policyIds, Set<String> fieldList) {
         if (!Schema.sObjectType.VRNA__Policy_PL_Schedule_Item_Junction__c.isAccessible()) {
-            return new Set<Id>();
+            return new List<VRNA__PL_Schedule__c>();
         }
 
         List<VRNA__Policy_PL_Schedule_Item_Junction__c> scheduleJunctionRecords = [
             SELECT VRNA__PL_Schedule__c
             FROM VRNA__Policy_PL_Schedule_Item_Junction__c
-            WHERE VRNA__Policy__c = :policyId
+            WHERE VRNA__Policy__c IN :policyIds
         ];
 
         Set<Id> scheduleIds = new Set<Id>();
@@ -47,7 +47,10 @@ public without sharing class RI_PolicySelectorHelper {
                 scheduleIds.add(junction.VRNA__PL_Schedule__c);
             }
         }
-        return scheduleIds;
+        if (scheduleIds.isEmpty()) {
+            return new List<VRNA__PL_Schedule__c>();
+        }
+        return getSchedulesByIds(scheduleIds, fieldList);
     }
 
     /**
@@ -83,13 +86,17 @@ public without sharing class RI_PolicySelectorHelper {
      * @param fieldList Set of fields to get
      * @return List of coverage records
      */
-    public static List<VRNA__PL_Coverage_Options__c> getCoveragesForPolicy(String policyId, Set<String> fieldList) {
+    public static List<VRNA__PL_Coverage_Options__c> getCoveragesForPolicy(Set<Id> policyIds, Set<String> fieldList) {
+        List<String> idList = new List<String>();
+        for (Id id : policyIds) {
+            idList.add('\'' + String.valueOf(id) + '\'');
+        }
         String coverageQuery =
             'SELECT ' +
             String.join(fieldList, ', ') +
-            ' FROM VRNA__PL_Coverage_Options__c WHERE VRNA__Policy__c = \'' +
-            policyId +
-            '\'';
+            ' FROM VRNA__PL_Coverage_Options__c WHERE VRNA__Policy__c IN (' +
+            String.join(idList, ',') +
+            ')';
         return queryData(coverageQuery);
     }
 
@@ -99,7 +106,7 @@ public without sharing class RI_PolicySelectorHelper {
      * @param fieldList Set of fields to get
      * @return List of vehicle records
      */
-    public static List<VRNA__PL_Vehicle__c> getVehiclesForPolicy(String policyId, Set<String> fieldList) {
+    public static List<VRNA__PL_Vehicle__c> getVehiclesForPolicy(Set<Id> policyIds, Set<String> fieldList) {
         if (!Schema.sObjectType.VRNA__PL_Vehicle_Junction__c.isAccessible()) {
             return new List<VRNA__PL_Vehicle__c>();
         }
@@ -107,7 +114,7 @@ public without sharing class RI_PolicySelectorHelper {
         List<VRNA__PL_Vehicle_Junction__c> junctionRecords = [
             SELECT VRNA__PL_Vehicle__c
             FROM VRNA__PL_Vehicle_Junction__c
-            WHERE VRNA__Policy__c = :policyId
+            WHERE VRNA__Policy__c IN :policyIds
         ];
 
         Set<Id> vehicleIds = new Set<Id>();
