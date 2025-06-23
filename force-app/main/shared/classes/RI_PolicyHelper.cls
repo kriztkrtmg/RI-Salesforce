@@ -1,113 +1,132 @@
 /**
- * @description       :
+ * @description       : Helper class for Policy operations including cloning and date adjustments
  * @author            : Sumee
- * @group             :
- * @last modified on  : 06-21-2025
+ * @group             : 
+ * @last modified on  : 06-23-2025
  * @last modified by  : Sumee
- **/
+**/
 @SuppressWarnings('PMD.ApexCRUDViolation')
 @TestVisible
 public with sharing class RI_PolicyHelper {
-    public static final String WRITTEN_COMMERCIAL = 'Written_P_and_C';
-    public static final String REMARKET_COMMERCIAL = 'Remarket_P_C';
-    public static final String WRITTEN_COMMERCIAL_LOB = 'Written_CL_PL_LOB';
-    public static final String REMARKET_COMMERCIAL_LOB = 'Remarket_P_C_LOB';
-    public static final String WRITTEN_PL_LOB = 'Written_PL_LOB';
-    public static final String REMARKET_PL_LOB = 'Remarket_PL_LOB';
-    public static final String WRITTEN_BENIFITS = 'Written_Benefits';
-    public static final String REMARKET_BENEFITS = 'Remarket_Basic_Benefits';
-    public static final String WRITTEN_PL = 'Written_PL';
-    public static final String REMARKET_PL = 'Remarket_PL';
+	public static final String WRITTEN_COMMERCIAL = 'Written_P_and_C';
+	public static final String REMARKET_COMMERCIAL = 'Remarket_P_C';
+	public static final String WRITTEN_COMMERCIAL_LOB = 'Written_CL_PL_LOB';
+	public static final String REMARKET_COMMERCIAL_LOB = 'Remarket_P_C_LOB';
+	public static final String WRITTEN_PL_LOB = 'Written_PL_LOB';
+	public static final String REMARKET_PL_LOB = 'Remarket_PL_LOB';
+	public static final String WRITTEN_BENIFITS = 'Written_Benefits';
+	public static final String REMARKET_BENEFITS = 'Remarket_Basic_Benefits';
+	public static final String WRITTEN_PL = 'Written_PL';
+	public static final String REMARKET_PL = 'Remarket_PL';
 
-    private static final Map<String, RecordTypeInfo> POLICY_RECORD_TYPE_INFOS = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName();
-    public static final Map<String, Id> PL_TO_RTID = new Map<String, Id>{
-        REMARKET_COMMERCIAL => POLICY_RECORD_TYPE_INFOS.get(REMARKET_COMMERCIAL).getRecordTypeId(),
-        WRITTEN_COMMERCIAL => POLICY_RECORD_TYPE_INFOS.get(WRITTEN_COMMERCIAL).getRecordTypeId(),
-        REMARKET_PL => POLICY_RECORD_TYPE_INFOS.get(REMARKET_PL).getRecordTypeId(),
-        WRITTEN_PL => POLICY_RECORD_TYPE_INFOS.get(WRITTEN_PL).getRecordTypeId(),
-        REMARKET_COMMERCIAL_LOB => POLICY_RECORD_TYPE_INFOS.get(REMARKET_COMMERCIAL_LOB).getRecordTypeId(),
-        WRITTEN_COMMERCIAL_LOB => POLICY_RECORD_TYPE_INFOS.get(WRITTEN_COMMERCIAL_LOB).getRecordTypeId(),
-        REMARKET_PL_LOB => POLICY_RECORD_TYPE_INFOS.get(REMARKET_PL_LOB).getRecordTypeId(),
-        WRITTEN_PL_LOB => POLICY_RECORD_TYPE_INFOS.get(WRITTEN_PL_LOB).getRecordTypeId(),
-        REMARKET_BENEFITS => POLICY_RECORD_TYPE_INFOS.get(REMARKET_BENEFITS).getRecordTypeId(),
-        WRITTEN_BENIFITS => POLICY_RECORD_TYPE_INFOS.get(WRITTEN_BENIFITS).getRecordTypeId()
-    };
+	private static final Map<String, RecordTypeInfo> POLICY_RECORD_TYPE_INFOS = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName();
+	public static final Map<String, Id> PL_TO_RTID = new Map<String, Id>{
+		REMARKET_COMMERCIAL => POLICY_RECORD_TYPE_INFOS.get(REMARKET_COMMERCIAL).getRecordTypeId(),
+		WRITTEN_COMMERCIAL => POLICY_RECORD_TYPE_INFOS.get(WRITTEN_COMMERCIAL).getRecordTypeId(),
+		REMARKET_PL => POLICY_RECORD_TYPE_INFOS.get(REMARKET_PL).getRecordTypeId(),
+		WRITTEN_PL => POLICY_RECORD_TYPE_INFOS.get(WRITTEN_PL).getRecordTypeId(),
+		REMARKET_COMMERCIAL_LOB => POLICY_RECORD_TYPE_INFOS.get(REMARKET_COMMERCIAL_LOB).getRecordTypeId(),
+		WRITTEN_COMMERCIAL_LOB => POLICY_RECORD_TYPE_INFOS.get(WRITTEN_COMMERCIAL_LOB).getRecordTypeId(),
+		REMARKET_PL_LOB => POLICY_RECORD_TYPE_INFOS.get(REMARKET_PL_LOB).getRecordTypeId(),
+		WRITTEN_PL_LOB => POLICY_RECORD_TYPE_INFOS.get(WRITTEN_PL_LOB).getRecordTypeId(),
+		REMARKET_BENEFITS => POLICY_RECORD_TYPE_INFOS.get(REMARKET_BENEFITS).getRecordTypeId(),
+		WRITTEN_BENIFITS => POLICY_RECORD_TYPE_INFOS.get(WRITTEN_BENIFITS).getRecordTypeId()
+	};
 
-    public static VRNA__Policy__c getPolicyClonedForRemarket(VRNA__Policy__c originalPolicy) {
-        String finalRecordTypeId;
-        if (originalPolicy.RecordTypeId == PL_TO_RTID.get(WRITTEN_COMMERCIAL)) {
-            finalRecordTypeId = PL_TO_RTID.get(REMARKET_COMMERCIAL);
-        } else if (originalPolicy.RecordTypeId == PL_TO_RTID.get(WRITTEN_PL)) {
-            finalRecordTypeId = PL_TO_RTID.get(REMARKET_PL);
-        } else if (originalPolicy.RecordTypeId == PL_TO_RTID.get(WRITTEN_COMMERCIAL_LOB)) {
-            finalRecordTypeId = PL_TO_RTID.get(REMARKET_COMMERCIAL_LOB);
-        } else if (originalPolicy.RecordTypeId == PL_TO_RTID.get(WRITTEN_PL_LOB)) {
-            finalRecordTypeId = PL_TO_RTID.get(REMARKET_PL_LOB);
-        } else if (originalPolicy.RecordTypeId == PL_TO_RTID.get(WRITTEN_BENIFITS)) {
-            finalRecordTypeId = PL_TO_RTID.get(REMARKET_BENEFITS);
-        }
+	/**
+	 * @description Clones a policy for remarket with appropriate record type mapping and date adjustments
+	 * @param originalPolicy The original policy to clone
+	 * @return VRNA__Policy__c The cloned policy configured for remarket
+	 */
+	public static VRNA__Policy__c getPolicyClonedForRemarket(VRNA__Policy__c originalPolicy) {
+		String finalRecordTypeId;
+		if (originalPolicy.RecordTypeId == PL_TO_RTID.get(WRITTEN_COMMERCIAL)) {
+			finalRecordTypeId = PL_TO_RTID.get(REMARKET_COMMERCIAL);
+		} else if (originalPolicy.RecordTypeId == PL_TO_RTID.get(WRITTEN_PL)) {
+			finalRecordTypeId = PL_TO_RTID.get(REMARKET_PL);
+		} else if (originalPolicy.RecordTypeId == PL_TO_RTID.get(WRITTEN_COMMERCIAL_LOB)) {
+			finalRecordTypeId = PL_TO_RTID.get(REMARKET_COMMERCIAL_LOB);
+		} else if (originalPolicy.RecordTypeId == PL_TO_RTID.get(WRITTEN_PL_LOB)) {
+			finalRecordTypeId = PL_TO_RTID.get(REMARKET_PL_LOB);
+		} else if (originalPolicy.RecordTypeId == PL_TO_RTID.get(WRITTEN_BENIFITS)) {
+			finalRecordTypeId = PL_TO_RTID.get(REMARKET_BENEFITS);
+		}
 
-        VRNA__Policy__c clonedPolicy = originalPolicy.clone(false, true, false, false);
-        clonedPolicy.RecordTypeId = finalRecordTypeId;
-        clonedPolicy.VRNA__Effective_Date__c = originalPolicy.VRNA__Expiration_Date__c;
-        if (originalPolicy.VRNA__Effective_Date__c != null && originalPolicy.VRNA__Expiration_Date__c != null) {
-            Date expiryDate = adjustClonedPolicyExpiration(
-                originalPolicy.VRNA__Effective_Date__c,
-                originalPolicy.VRNA__Expiration_Date__c
-            );
-            clonedPolicy.VRNA__Expiration_Date__c = expiryDate;
-            clonedPolicy.Name =
-                originalPolicy.VRNA__First_Named_Insured__c +
-                ' - ' +
-                originalPolicy.VRNA__Policy_Type__c +
-                ' Exp: ' +
-                RI_Utils.convertDateToStringDDMMYYYY(expiryDate);
-        }
-        clonedPolicy.VRNA__Prior_Expired_Policy__c = originalPolicy.Id;
-        clonedPolicy.OwnerId = originalPolicy.OwnerId;
-        clonedPolicy.VRNA__Status__c = 'Renewal Prep';
-        clonedPolicy.VRNA__Policy_Issuing_State_picklist__c = originalPolicy.VRNA__Policy_Issuing_State_picklist__c;
-        clonedPolicy.VRNA__Department__c = originalPolicy.VRNA__Department__c;
-        clonedPolicy.VRNA__Package_Type__c = originalPolicy.VRNA__Package_Type__c;
-        clonedPolicy.VRNA__Agency_Business_Type__c = 'Renewal';
-        clonedPolicy.VRNA__Carrier_Business_Type__c = 'Renewal';
-        clonedPolicy.VRNA__Billing_Company__c = null;
-        clonedPolicy.VRNA__Billing_Frequency__c = null;
-        clonedPolicy.VRNA__Billing_Type__c = null;
+		VRNA__Policy__c clonedPolicy = originalPolicy.clone(false, true, false, false);
+		clonedPolicy.RecordTypeId = finalRecordTypeId;
+		clonedPolicy.VRNA__Effective_Date__c = originalPolicy.VRNA__Expiration_Date__c;
+		if (originalPolicy.VRNA__Effective_Date__c != null && originalPolicy.VRNA__Expiration_Date__c != null) {
+			Date expiryDate = adjustClonedPolicyExpiration(
+				originalPolicy.VRNA__Effective_Date__c,
+				originalPolicy.VRNA__Expiration_Date__c
+			);
+			clonedPolicy.VRNA__Expiration_Date__c = expiryDate;
+			clonedPolicy.Name =
+				originalPolicy.VRNA__First_Named_Insured__c +
+				' - ' +
+				originalPolicy.VRNA__Policy_Type__c +
+				' Exp: ' +
+				RI_Utils.convertDateToStringDDMMYYYY(expiryDate);
+		}
+		clonedPolicy.VRNA__Prior_Expired_Policy__c = originalPolicy.Id;
+		clonedPolicy.OwnerId = originalPolicy.OwnerId;
+		clonedPolicy.VRNA__Status__c = 'Renewal_Prep';
+		clonedPolicy.VRNA__Policy_Issuing_State_picklist__c = originalPolicy.VRNA__Policy_Issuing_State_picklist__c;
+		clonedPolicy.VRNA__Department__c = originalPolicy.VRNA__Department__c;
+		clonedPolicy.VRNA__Package_Type__c = originalPolicy.VRNA__Package_Type__c;
+		clonedPolicy.VRNA__Agency_Business_Type__c = 'Renewal';
+		clonedPolicy.VRNA__Carrier_Business_Type__c = 'Renewal';
+		clonedPolicy.VRNA__Billing_Company__c = null;
+		clonedPolicy.VRNA__Billing_Frequency__c = null;
+		clonedPolicy.VRNA__Billing_Type__c = null;
 
-        return clonedPolicy;
-    }
+		return clonedPolicy;
+	}
 
-    private static Date adjustClonedPolicyExpiration(Date originalEffectiveDate, Date originalExpirationDate) {
-        Integer totalMonths = originalEffectiveDate.monthsBetween(originalExpirationDate);
-        Date tempExpirationDate = originalEffectiveDate.addMonths(totalMonths);
-        if (originalExpirationDate.day() > originalEffectiveDate.day()) {
-            totalMonths++;
-        }
-        return originalExpirationDate.addMonths(totalMonths);
-    }
+	/**
+	 * @description Adjusts the expiration date for a cloned policy based on original effective and expiration dates
+	 * @param originalEffectiveDate The original effective date
+	 * @param originalExpirationDate The original expiration date
+	 * @return Date The adjusted expiration date for the cloned policy
+	 */
+	private static Date adjustClonedPolicyExpiration(Date originalEffectiveDate, Date originalExpirationDate) {
+		Integer totalMonths = originalEffectiveDate.monthsBetween(originalExpirationDate);
+		if (originalExpirationDate.day() > originalEffectiveDate.day()) {
+			totalMonths++;
+		}
+		return originalExpirationDate.addMonths(totalMonths);
+	}
 
-    public static Long determineEffectiveDate(Quote_Request__c quoteRequest) {
-        Date effectiveDate = quoteRequest.Policy__r.VRNA__Effective_Date__c;
-        if (RI_Utils.isPastDate(effectiveDate)) {
-            System.debug('Effective Date is in Past Defaulting to Now for transactionId ' + quoteRequest.Id);
-            return RI_Utils.epochLongNow();
-        }
-        return RI_Utils.convertDateStringToEpochLong(String.valueOf(effectiveDate));
-    }
+	/**
+	 * @description Determines the effective date for a quote request, defaulting to current time if past
+	 * @param quoteRequest The quote request to determine effective date for
+	 * @return Long The effective date as epoch timestamp
+	 */
+	public static Long determineEffectiveDate(Quote_Request__c quoteRequest) {
+		Date effectiveDate = quoteRequest.Policy__r.VRNA__Effective_Date__c;
+		if (RI_Utils.isPastDate(effectiveDate)) {
+			Logger.debug('Effective Date is in Past Defaulting to Now for transactionId ' + quoteRequest.Id);
+			return RI_Utils.epochLongNow();
+		}
+		return RI_Utils.convertDateStringToEpochLong(String.valueOf(effectiveDate));
+	}
 
-    public static void checkIfEffectiveDateIsPastThenUpdateToNow(Id policyId) {
-        VRNA__Policy__c policy = [SELECT Id, VRNA__Effective_Date__c FROM VRNA__Policy__c WHERE Id = :policyId];
-        Date effectiveDate = policy.VRNA__Effective_Date__c;
-        if (RI_Utils.isPastDate(effectiveDate)) {
-            policy.VRNA__Effective_Date__c = Date.today();
-            try {
-                update policy;
-            } catch (Exception e) {
-                Logger.error(e.getMessage(), e);
-                Logger.saveLog();
-                throw new AuraHandledException(e.getMessage());
-            }
-        }
-    }
+	/**
+	 * @description Checks if policy effective date is in the past and updates it to current date if needed
+	 * @param policyId The ID of the policy to check and potentially update
+	 */
+	public static void checkIfEffectiveDateIsPastThenUpdateToNow(Id policyId) {
+		VRNA__Policy__c policy = [SELECT Id, VRNA__Effective_Date__c FROM VRNA__Policy__c WHERE Id = :policyId];
+		Date effectiveDate = policy.VRNA__Effective_Date__c;
+		if (RI_Utils.isPastDate(effectiveDate)) {
+			policy.VRNA__Effective_Date__c = Date.today();
+			try {
+				update policy;
+			} catch (Exception e) {
+				Logger.error(e.getMessage(), e);
+				Logger.saveLog();
+				throw new AuraHandledException(e.getMessage());
+			}
+		}
+	}
 }
