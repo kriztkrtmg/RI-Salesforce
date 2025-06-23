@@ -1,0 +1,17 @@
+<!--
+  @description       : 
+  @author            : Sankalpa KC
+  @group             : 
+  @last modified on  : 06-20-2025
+  @last modified by  : Sankalpa KC
+-->
+<template>
+    <div class="counter-bar-container">
+        <template for:each={counterBarItems} for:item="item">
+            <div class="counter-bar-item" key={item.label}>
+                <span class="counter-bar-item-label">{item.label}</span>
+                <span class="counter-bar-item-value">{item.value}</span>
+            </div>
+        </template>
+    </div>
+</template>

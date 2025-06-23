@@ -2,8 +2,8 @@
    @description       : Landing page for renewal pipeline with filters and data table
    @author            : Kishan
    @group             : Renewal Pipeline
-   @last modified on  : 06-17-2025
-   @last modified by  : Kishan
+   @last modified on  : 06-20-2025
+   @last modified by  : Sankalpa KC
 -->
 <template>
     <div class="pipeline-container">
@@ -40,6 +40,7 @@
                 selected-quick-filter={filters.quickFilters}
                 onquickfilterchange={handleQuickFilterChange}>
             </c-ri-_renewal-pipeline-quick-filters>
+            <c-ri-_renewal-pipeline-counter-bar></c-ri-_renewal-pipeline-counter-bar>
         </div>
 
         <!-- Table -->
