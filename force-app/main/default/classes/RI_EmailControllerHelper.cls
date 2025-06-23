@@ -5,7 +5,7 @@
  * @group             : Email Management
  * @last modified on  : 06-19-2025
  * @last modified by  : Arijeet
- **/
+**/
 @SuppressWarnings('PMD.CognitiveComplexity')
 public with sharing class RI_EmailControllerHelper {
     /**
@@ -73,7 +73,7 @@ public with sharing class RI_EmailControllerHelper {
             WHERE Address = :emailAddress
             LIMIT 1
         ];
-
+        
         if (!orgWideEmails.isEmpty()) {
             mail.setOrgWideEmailAddressId(orgWideEmails[0].Id);
         }
@@ -172,7 +172,7 @@ public with sharing class RI_EmailControllerHelper {
      */
     public static String mergeTemplate(String body, String subject) {
         try {
-            if (!Schema.sObjectType.EmailTemplate.isAccessible()) {
+            if( !Schema.sObjectType.EmailTemplate.isAccessible()){
                 throw new AuraHandledException('You do not have access to EmailTemplate records');
             }
             EmailTemplate defaultTemplate = [

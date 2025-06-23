@@ -7,6 +7,7 @@
  **/
 @isTest
 public class RI_CallLogController_TEST {
+
     /**
      * @description Test data setup method
      */

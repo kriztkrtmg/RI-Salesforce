@@ -2,9 +2,10 @@
  * @description       : Test class for RI_DocuSealTemplatePDFController
  * @author            : Arijeet
  * @last modified on  : 06-21-2025
- **/
+**/
 @isTest
 private class RI_DocuSealTemplatePDFController_TEST {
+
     @isTest
     static void testUploadFileSuccess() {
         User testUser = RI_TestUtility.createAdminUser();
@@ -24,13 +25,7 @@ private class RI_DocuSealTemplatePDFController_TEST {
 
             // Act
             Test.startTest();
-            String result = RI_DocuSealTemplatePDFController.uploadFile(
-                parentID,
-                templateName,
-                fileName,
-                base64Data,
-                fieldParams
-            );
+            String result = RI_DocuSealTemplatePDFController.uploadFile(parentID, templateName, fileName, base64Data, fieldParams);
             Test.stopTest();
 
             // Assert
@@ -76,8 +71,8 @@ private class RI_DocuSealTemplatePDFController_TEST {
 
             // Act
             Test.startTest();
-            submissionBody.put('key1', 'value1');
-            submissionBody.put('key2', 'value2');
+            submissionBody.put('key1','value1');
+            submissionBody.put('key2','value2');
             String jwt = RI_DocuSealTemplatePDFController.generateJWT(submissionBody);
             Test.stopTest();
 
@@ -109,9 +104,9 @@ private class RI_DocuSealTemplatePDFController_TEST {
     static void testGetSynergyUrlforUpload() {
         User testUser = RI_TestUtility.createAdminUser();
         System.runAs(testUser) {
-            Test.startTest();
-            try {
-                String url = RI_DocuSealTemplatePDFController.getSynergyUrlforUpload();
+                Test.startTest();
+                try {
+                    String url = RI_DocuSealTemplatePDFController.getSynergyUrlforUpload();
                 System.assertNotEquals(null, url, 'URL was expected');
             } catch (Exception e) {
                 System.assertEquals('Script-thrown exception', e.getMessage(), 'Expected an exception to be thrown');

@@ -551,12 +551,7 @@ public class RI_TestUtility {
      * @return VRNA__Policy__c The created policy record
      */
     @TestVisible
-    static VRNA__Policy__c createWrittenPolicyWithType(
-        Id accountId,
-        String policyType,
-        String packageType,
-        Boolean setMockId
-    ) {
+    static VRNA__Policy__c createWrittenPolicyWithType(Id accountId, String policyType, String packageType, Boolean setMockId) {
         VRNA__Policy__c policy = new VRNA__Policy__c();
         if (setMockId) {
             policy.Id = getFakeId(VRNA__Policy__c.SObjectType);
@@ -1861,11 +1856,7 @@ public class RI_TestUtility {
      * @return VRNA__Policy_Download_Detail__c The created policy download detail record
      */
     @TestVisible
-    static VRNA__Policy_Download_Detail__c createPolicyDownloadDetail(
-        Id policyId,
-        String transactionCode,
-        String status
-    ) {
+    static VRNA__Policy_Download_Detail__c createPolicyDownloadDetail(Id policyId, String transactionCode, String status) {
         VRNA__Policy_Download_Detail__c downloadDetail = new VRNA__Policy_Download_Detail__c(
             VRNA__System_Policy__c = policyId,
             VRNA__Transaction_Code__c = transactionCode,

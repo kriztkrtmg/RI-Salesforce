@@ -4,103 +4,104 @@
  * @group             : eSign
  * @last modified on  : 06-19-2025
  * @last modified by  : Arijeet
- **/
+**/
 @isTest
 public class RI_DocuSealSubmissionController_TEST {
-    /**
-     * @description Mock class for HTTP callouts
-     */
-    private class DocuSealMockHttpCallout implements HttpCalloutMock {
-        /**
-         * @description Responds to the HTTP request
-         * @param req The HTTP request
-         * @return HttpResponse The response
-         */
-        public HTTPResponse respond(HTTPRequest req) {
-            HttpResponse res = new HttpResponse();
+	
+	/**
+	 * @description Mock class for HTTP callouts
+	 */
+	private class DocuSealMockHttpCallout implements HttpCalloutMock {
+		/**
+		 * @description Responds to the HTTP request
+		 * @param req The HTTP request
+		 * @return HttpResponse The response
+		 */
+		public HTTPResponse respond(HTTPRequest req) {
+			HttpResponse res = new HttpResponse();
 
-            if (req.getMethod() == 'POST' && req.getEndpoint().contains('submissions')) {
-                res.setStatusCode(200);
-                res.setBody('{"success": true, "submissionId": "12345"}');
-            } else if (req.getMethod() == 'GET' && req.getEndpoint().contains('sample.pdf')) {
-                res.setStatusCode(200);
-                res.setBody('Mock PDF Content');
-            } else {
-                res.setStatusCode(404);
-                res.setBody('{"error": "Endpoint not found"}');
-            }
-            return res;
-        }
-    }
+			if (req.getMethod() == 'POST' && req.getEndpoint().contains('submissions')) {
+				res.setStatusCode(200);
+				res.setBody('{"success": true, "submissionId": "12345"}');
+			} else if (req.getMethod() == 'GET' && req.getEndpoint().contains('sample.pdf')) {
+				res.setStatusCode(200);
+				res.setBody('Mock PDF Content');
+			} else {
+				res.setStatusCode(404);
+				res.setBody('{"error": "Endpoint not found"}');
+			}
+			return res;
+		}
+	}
 
-    @isTest
-    static void testCreateSubmission() {
-        RI_DocuSeal_Creds__c testCred = new RI_DocuSeal_Creds__c(
-            webhook_key__c = 'testWebhookKey',
-            key__c = 'adminKey',
-            adminEmail__c = 'admin@renegadeinsurance.com'
-        );
-        insert testCred;
-        Test.setMock(HttpCalloutMock.class, new DocuSealMockHttpCallout());
+	@isTest
+	static void testCreateSubmission() {
+		RI_DocuSeal_Creds__c testCred = new RI_DocuSeal_Creds__c(
+			webhook_key__c = 'testWebhookKey',
+			key__c = 'adminKey',
+			adminEmail__c = 'admin@renegadeinsurance.com'
+		);
+		insert testCred;
+		Test.setMock(HttpCalloutMock.class, new DocuSealMockHttpCallout());
 
-        // Prepare test data
-        String templateId = 'template123';
-        String externalId = 'externalId123';
-        List<Map<String, Object>> submitterDetails = new List<Map<String, Object>>{
-            new Map<String, Object>{
-                'email' => 'test1@example.com',
-                'name' => 'Test User 1',
-                'role' => 'Signer',
-                'phone' => '1234567890',
-                'values' => new Map<String, Object>{ 'key1' => 'value1' },
-                'fields' => new List<Object>{ 'field1' },
-                'sendEmail' => true,
-                'sendSms' => false
-            }
-        };
-        Map<String, Object> additionalConfig = new Map<String, Object>{
-            'order' => 'preserved',
-            'message' => 'Please sign the document',
-            'bcc_completed' => 'bcc@example.com',
-            'reply_to' => 'reply@example.com'
-        };
+		// Prepare test data
+		String templateId = 'template123';
+		String externalId = 'externalId123';
+		List<Map<String, Object>> submitterDetails = new List<Map<String, Object>>{
+			new Map<String, Object>{
+				'email' => 'test1@example.com',
+				'name' => 'Test User 1',
+				'role' => 'Signer',
+				'phone' => '1234567890',
+				'values' => new Map<String, Object>{ 'key1' => 'value1' },
+				'fields' => new List<Object>{ 'field1' },
+				'sendEmail' => true,
+				'sendSms' => false
+			}
+		};
+		Map<String, Object> additionalConfig = new Map<String, Object>{
+			'order' => 'preserved',
+			'message' => 'Please sign the document',
+			'bcc_completed' => 'bcc@example.com',
+			'reply_to' => 'reply@example.com'
+		};
 
-        // Call the method
-        Test.startTest();
-        String response = RI_DocuSealSubmissionController.createSubmission(
-            templateId,
-            externalId,
-            submitterDetails,
-            additionalConfig
-        );
-        Test.stopTest();
+		// Call the method
+		Test.startTest();
+		String response = RI_DocuSealSubmissionController.createSubmission(
+			templateId,
+			externalId,
+			submitterDetails,
+			additionalConfig
+		);
+		Test.stopTest();
 
-        // Verify the result
-        System.assertNotEquals(null, response, 'Response should not be null');
-    }
+		// Verify the result
+		System.assertNotEquals(null, response, 'Response should not be null');
+	}
 
-    @isTest
-    static void testFetchPDF() {
-        RI_DocuSeal_Creds__c testCred = new RI_DocuSeal_Creds__c(
-            webhook_key__c = 'testWebhookKey',
-            key__c = 'adminKey',
-            adminEmail__c = 'admin@renegadeinsurance.com'
-        );
-        insert testCred;
-        Test.setMock(HttpCalloutMock.class, new DocuSealMockHttpCallout());
+	@isTest
+	static void testFetchPDF() {
+		RI_DocuSeal_Creds__c testCred = new RI_DocuSeal_Creds__c(
+			webhook_key__c = 'testWebhookKey',
+			key__c = 'adminKey',
+			adminEmail__c = 'admin@renegadeinsurance.com'
+		);
+		insert testCred;
+		Test.setMock(HttpCalloutMock.class, new DocuSealMockHttpCallout());
 
-        String pdfUrl = 'https://api.docuseal.com/sample.pdf';
+		String pdfUrl = 'https://api.docuseal.com/sample.pdf';
 
-        // Call the method
-        Test.startTest();
-        String pdfContent = RI_DocuSealSubmissionController.fetchPDF(pdfUrl);
-        Test.stopTest();
+		// Call the method
+		Test.startTest();
+		String pdfContent = RI_DocuSealSubmissionController.fetchPDF(pdfUrl);
+		Test.stopTest();
 
-        // Verify the result
-        System.assertNotEquals(null, pdfContent, 'PDF content should not be null');
-    }
+		// Verify the result
+		System.assertNotEquals(null, pdfContent, 'PDF content should not be null');
+	}
 
-    /*
+	/*
 	@isTest
 	static void testGetSubmissions() {
 		// Create a test Policy and ESign_Submission__c records
