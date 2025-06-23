@@ -16,7 +16,7 @@ public class RI_QuoteRushMapper {
         RI_SFObjectDTO.DataContainer container = new RI_SFObjectDTO.DataContainer();
         processClientInfo(container, leadInfo);
         switch on params.policyType {
-            when 'Homeowners' {
+            when 'Homeowners', 'Renters', 'Condominium', 'Dwelling Fire' {
                 processHOInfo(container, leadInfo);
                 RI_QuoteRushProposedCarrier.mapToProposedCarriers(container, leadInfo, params);
             }
