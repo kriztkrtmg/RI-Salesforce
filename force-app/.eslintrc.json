@@ -1,0 +1,43 @@
+{
+  "root": true,
+  "extends": [
+    "eslint:recommended",
+    "plugin:lwc/recommended",
+    "plugin:@salesforce/lightning",
+    "plugin:@salesforce/eslint-plugin-aura/recommended",
+    "plugin:eslint-plugin-lwc/recommended"
+  ],
+  "parserOptions": {
+    "ecmaVersion": 2020,
+    "sourceType": "module"
+  },
+  "overrides": [
+    {
+      "files": [
+        "force-app/main/**/lwc/**/*.js",
+        "force-app/main/**/_tests_/*.test.js"
+      ],
+      "rules": {
+        "@lwc/lwc/no-unexpected-wire-adapter-usages": "off"
+      }
+    },
+    {
+      "files": [
+        "force-app/main/**/aura/**/*.js"
+      ],
+      "rules": {
+        "vars-on-top": "off",
+        "no-unused-expressions": "off"
+      }
+    },
+    {
+      "files": [
+        "force-app/main/**/*.cls"
+      ],
+      "rules": {
+        "no-unused-vars": "warn",
+        "no-console": "warn"
+      }
+    }
+  ]
+}

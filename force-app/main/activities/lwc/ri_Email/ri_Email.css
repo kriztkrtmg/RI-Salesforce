@@ -1,0 +1,13 @@
+.email-body-preview {
+    max-height: 200px; /* Limit the height to 200px */
+    overflow-y: auto;  /* Add vertical scrolling */
+    padding: 1rem;     /* Optional: add some padding */
+    border: 1px solid #dcdcdc; /* Optional: a subtle border for better visibility */
+    background-color: #f3f3f3; /* Optional: light background color */
+}
+
+.table-border {
+    border: 1px solid #d8dde6;
+    border-radius: 0.25rem;
+    padding: 0.5rem;
+}

@@ -1,7 +1,7 @@
 /**
  * @description Helper class for managing the Active_Policy__c field on VRNA__Policy__c object.
  * This class provides methods to update the Active_Policy__c field based on various policy conditions
- * such as status, effective dates, and CCV status. Uses optimized static caching for record type lookups.
+ * such as status, effective dates, and CCV status.
  *
  * @author Sandeep Sigdel
  * @last modified by Sandeep
@@ -17,103 +17,107 @@ public with sharing class RI_PolicyActiveFlaggingHelper {
     };
 
     /**
-     * @description Evaluates and updates the Active_Policy__c field based on the following conditions:
-     * 1. VRNA__Status__c is New, Renewal, Pending Cancellation, or Non-Renewed
-     * 2. Current date is between Effective Date and Expiration Date
-     * 3. CCV_Policy__c is False
+     * @description Evaluates and updates the Active_Policy__c field for policies.
+     * For INSERT operations, pass null as oldPolicies.
+     * For UPDATE operations, pass the old policy records for optimization.
      *
-     * @param newList List of new or updated policies to evaluate
-     * @param historyMap Map of old policy records (null for insert operations)
-     * @throws AuraHandledException if user lacks required permissions
+     * @param oldPolicies List of old policy records (null for insert operations)
+     * @param newPolicies List of new policy records
      */
-    public static void evaluateActivePolicy(List<VRNA__Policy__c> newList, Map<Id, VRNA__Policy__c> historyMap) {
-        if (newList == null || newList.isEmpty()) {
+    public static void evaluateAndUpdateActiveFlag(
+        List<VRNA__Policy__c> oldPolicies,
+        List<VRNA__Policy__c> newPolicies
+    ) {
+        if (newPolicies == null || newPolicies.isEmpty()) {
             return;
         }
 
-        validatePermissions();
-        evaluatePolicies(newList, historyMap);
-    }
+        // Determine which policies need processing
+        List<Id> policyIdsToProcess = getRelevantPolicyIds(oldPolicies, newPolicies);
 
-    /**
-     * @description Gets the describe result for VRNA__Policy__c object
-     * @return DescribeSObjectResult The describe result
-     */
-    private static DescribeSObjectResult getPolicyDescribe() {
-        return Schema.getGlobalDescribe().get('VRNA__Policy__c').getDescribe();
-    }
-
-    /**
-     * @description Gets the describe result for Active_Policy__c field
-     * @return DescribeFieldResult The describe result
-     */
-    private static DescribeFieldResult getActivePolicyFieldDescribe() {
-        return Schema.getGlobalDescribe()
-            .get('VRNA__Policy__c')
-            .getDescribe()
-            .fields
-            .getMap()
-            .get('Active_Policy__c')
-            .getDescribe();
-    }
-
-    /**
-     * @description Validates if the current user has sufficient permissions to update policies
-     * @throws AuraHandledException If the user lacks required permissions
-     */
-    private static void validatePermissions() {
-        // Skip permission validation in test context
-        if (Test.isRunningTest()) {
+        if (policyIdsToProcess.isEmpty()) {
             return;
         }
-        DescribeSObjectResult policyDescribe = getPolicyDescribe();
-        DescribeFieldResult activePolicyFieldDescribe = getActivePolicyFieldDescribe();
 
-        if (!policyDescribe.isUpdateable()) {
-            throw new AuraHandledException('Insufficient permissions to update policies');
-        }
-
-        if (!activePolicyFieldDescribe.isUpdateable()) {
-            throw new AuraHandledException('Insufficient field-level permissions');
-        }
+        // Query latest state and update
+        updateActiveFlags(policyIdsToProcess);
     }
 
     /**
-     * @description Evaluates and updates the active status for each policy
-     * @param policies List of policies to evaluate
-     * @param historyMap Map of old policy records
+     * @description Determines which policies need processing based on field changes
+     * @param oldPolicies List of old policy records
+     * @param newPolicies List of new policy records
+     * @return List<Id> List of policy IDs that need processing
      */
-    private static void evaluatePolicies(List<VRNA__Policy__c> policies, Map<Id, VRNA__Policy__c> historyMap) {
-        for (VRNA__Policy__c policy : policies) {
-            if (shouldSkipEvaluation(policy, historyMap)) {
-                continue;
+    private static List<Id> getRelevantPolicyIds(List<VRNA__Policy__c> oldPolicies, List<VRNA__Policy__c> newPolicies) {
+        List<Id> relevantPolicyIds = new List<Id>();
+
+        // If no old policies (INSERT), process all
+        if (oldPolicies == null) {
+            for (VRNA__Policy__c policy : newPolicies) {
+                relevantPolicyIds.add(policy.Id);
             }
-
-            Boolean isEligible = isPolicyEligibleForActive(policy);
-            policy.Active_Policy__c = isEligible;
+            return relevantPolicyIds;
         }
+
+        // For UPDATE, only process if relevant fields changed
+        Map<Id, VRNA__Policy__c> oldPolicyMap = new Map<Id, VRNA__Policy__c>(oldPolicies);
+
+        for (VRNA__Policy__c newPolicy : newPolicies) {
+            VRNA__Policy__c oldPolicy = oldPolicyMap.get(newPolicy.Id);
+
+            // Process if relevant fields changed
+            if (
+                oldPolicy == null ||
+                newPolicy.VRNA__Status__c != oldPolicy.VRNA__Status__c ||
+                newPolicy.VRNA__Effective_Date__c != oldPolicy.VRNA__Effective_Date__c ||
+                newPolicy.VRNA__Expiration_Date__c != oldPolicy.VRNA__Expiration_Date__c ||
+                newPolicy.CCV_Policy__c != oldPolicy.CCV_Policy__c
+            ) {
+                relevantPolicyIds.add(newPolicy.Id);
+            }
+        }
+
+        return relevantPolicyIds;
     }
 
     /**
-     * @description Determines if the policy evaluation should be skipped
-     * @param policy Current policy record
-     * @param historyMap Map of old policy records
-     * @return Boolean True if evaluation should be skipped
+     * @description Queries and updates the Active_Policy__c field for the given policy IDs
+     * @param policyIds List of policy IDs to process
      */
-    private static Boolean shouldSkipEvaluation(VRNA__Policy__c policy, Map<Id, VRNA__Policy__c> historyMap) {
-        if (historyMap == null) {
-            return false;
+    private static void updateActiveFlags(List<Id> policyIds) {
+        if (!Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
+            throw new AuraHandledException('User does not have permission to read policy records.');
         }
 
-        VRNA__Policy__c oldPolicy = historyMap.get(policy.Id);
-        if (oldPolicy == null) {
-            return false;
+        List<VRNA__Policy__c> policies = [
+            SELECT
+                Id,
+                VRNA__Status__c,
+                VRNA__Effective_Date__c,
+                VRNA__Expiration_Date__c,
+                CCV_Policy__c,
+                Active_Policy__c
+            FROM VRNA__Policy__c
+            WHERE Id IN :policyIds
+            WITH USER_MODE
+        ];
+
+        List<VRNA__Policy__c> toUpdate = new List<VRNA__Policy__c>();
+        for (VRNA__Policy__c policy : policies) {
+            Boolean isActive = isPolicyEligibleForActive(policy);
+            if (policy.Active_Policy__c != isActive) {
+                policy.Active_Policy__c = isActive;
+                toUpdate.add(policy);
+            }
         }
 
-        return policy.VRNA__Status__c == oldPolicy.VRNA__Status__c &&
-            policy.VRNA__Effective_Date__c == oldPolicy.VRNA__Effective_Date__c &&
-            policy.VRNA__Expiration_Date__c == oldPolicy.VRNA__Expiration_Date__c &&
-            policy.CCV_Policy__c == oldPolicy.CCV_Policy__c;
+        if (!toUpdate.isEmpty()) {
+            if (!Schema.sObjectType.VRNA__Policy__c.isUpdateable()) {
+                throw new AuraHandledException('User does not have permission to update policy records.');
+            }
+            update toUpdate;
+        }
     }
 
     /**
@@ -122,35 +126,16 @@ public with sharing class RI_PolicyActiveFlaggingHelper {
      * @return Boolean True if the policy is eligible to be active
      */
     private static Boolean isPolicyEligibleForActive(VRNA__Policy__c policy) {
-        Boolean isWritten = isWrittenRecordType(policy.RecordTypeId);
-        Boolean isNotCCV = !isCCVPolicy(policy);
-        Boolean isValidStatus = isValidPolicyStatus(policy.VRNA__Status__c);
-        Boolean isWithinPeriod = isWithinPolicyPeriod(policy);
-
-        return isWritten && isNotCCV && isValidStatus && isWithinPeriod;
+        return isValidPolicyStatus(policy.VRNA__Status__c) && !policy.CCV_Policy__c && isWithinPolicyPeriod(policy);
     }
 
     /**
-     * @description Checks if the record type is a Written record type
-     * @param recordTypeId The record type ID to check
-     * @return Boolean True if the record type starts with 'Written'
+     * @description Checks if the policy status is valid
+     * @param status Policy status to check
+     * @return Boolean True if status is valid
      */
-    private static Boolean isWrittenRecordType(Id recordTypeId) {
-        if (recordTypeId == null) {
-            return false;
-        }
-        // Use direct schema call to get developer name
-        Schema.RecordTypeInfo rtInfo = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosById().get(recordTypeId);
-        return rtInfo != null && rtInfo.getDeveloperName().startsWith('Written');
-    }
-
-    /**
-     * @description Checks if the policy is a CCV policy
-     * @param policy The policy to check
-     * @return Boolean True if the policy is a CCV policy
-     */
-    private static Boolean isCCVPolicy(VRNA__Policy__c policy) {
-        return policy.CCV_Policy__c;
+    private static Boolean isValidPolicyStatus(String status) {
+        return VALID_STATUSES.contains(status);
     }
 
     /**
@@ -164,14 +149,5 @@ public with sharing class RI_PolicyActiveFlaggingHelper {
         }
         Date currentDate = Date.today();
         return currentDate >= policy.VRNA__Effective_Date__c && currentDate <= policy.VRNA__Expiration_Date__c;
-    }
-
-    /**
-     * @description Checks if the policy status is valid
-     * @param status Policy status to check
-     * @return Boolean True if status is valid
-     */
-    private static Boolean isValidPolicyStatus(String status) {
-        return VALID_STATUSES.contains(status);
     }
 }

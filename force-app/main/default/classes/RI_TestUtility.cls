@@ -543,6 +543,41 @@ public class RI_TestUtility {
     }
 
     /**
+     * @description Creates a written policy record for testing
+     * @param accountId The ID of the account
+     * @param policyType The type of policy
+     * @param packageType The type of package
+     * @param setMockId Whether to set a mock ID
+     * @return VRNA__Policy__c The created policy record
+     */
+    @TestVisible
+    static VRNA__Policy__c createWrittenPolicyWithType(
+        Id accountId,
+        String policyType,
+        String packageType,
+        Boolean setMockId
+    ) {
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        if (setMockId) {
+            policy.Id = getFakeId(VRNA__Policy__c.SObjectType);
+        } else {
+            policy.VRNA__Account__c = accountId;
+        }
+        policy.RecordTypeId = POLICY_PERSONAL_WRITTEN_ID;
+        policy.VRNA__Effective_Date__c = System.today();
+        policy.VRNA__Expiration_Date__c = System.today().addMonths(12);
+        policy.VRNA__Agency__c = 'Renegade Insurance LLC';
+        policy.VRNA__Branch__c = 'Platform';
+        policy.VRNA__Target_Premium__c = 1200;
+        policy.VRNA__Annualized_Premium__c = 1200;
+        policy.VRNA__Initial_Premium_Amount__c = 1200;
+        policy.VRNA__Policy_Type__c = policyType;
+        policy.VRNA__Package_Type__c = packageType;
+        policy.VRNA__Status__c = 'Pre-Qualification';
+        return policy;
+    }
+
+    /**
      * @description Creates auto coverage options for testing
      * @param policyId The ID of the policy
      * @param biEachPerson Bodily injury each person limit
@@ -1826,7 +1861,11 @@ public class RI_TestUtility {
      * @return VRNA__Policy_Download_Detail__c The created policy download detail record
      */
     @TestVisible
-    static VRNA__Policy_Download_Detail__c createPolicyDownloadDetail(Id policyId, String transactionCode, String status) {
+    static VRNA__Policy_Download_Detail__c createPolicyDownloadDetail(
+        Id policyId,
+        String transactionCode,
+        String status
+    ) {
         VRNA__Policy_Download_Detail__c downloadDetail = new VRNA__Policy_Download_Detail__c(
             VRNA__System_Policy__c = policyId,
             VRNA__Transaction_Code__c = transactionCode,
