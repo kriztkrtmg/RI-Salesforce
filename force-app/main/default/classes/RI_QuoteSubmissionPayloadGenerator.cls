@@ -21,10 +21,18 @@ public class RI_QuoteSubmissionPayloadGenerator {
     Boolean useExistingPolicyData = false;
     Boolean finalBuildForQuoteSubmission = false;
 
+    /**
+     * @description Default constructor to initialize the payload generator.
+     */
     public RI_QuoteSubmissionPayloadGenerator(){
         objectPayload = new Map<String, Object>();
     }
 
+    /**
+     * @description Sets the list of questions to be processed into the payload.
+     * @param questionData A list of RI_QuestionWrapper objects.
+     * @return The instance of the payload generator for chaining.
+     */
     public RI_QuoteSubmissionPayloadGenerator setQuestions(List<RI_QuestionWrapper> questionData){
         if (questionData != null) {
             this.questions = questionData;
@@ -34,21 +42,41 @@ public class RI_QuoteSubmissionPayloadGenerator {
         return this;
     }
 
+    /**
+     * @description Sets the quote request record to be used.
+     * @param request The Quote_Request__c record.
+     * @return The instance of the payload generator for chaining.
+     */
     public RI_QuoteSubmissionPayloadGenerator setQuoteRequest(Quote_Request__c request){
         this.quoteRequest = request;
         return this;
     }
 
+    /**
+     * @description Sets a flag to determine whether to use existing policy data from the payload.
+     * @param value Boolean flag.
+     * @return The instance of the payload generator for chaining.
+     */
     public RI_QuoteSubmissionPayloadGenerator setUseExistingPolicyData(Boolean value){
         this.useExistingPolicyData = value;
         return this;
     }
 
+    /**
+     * @description Sets a flag to indicate if this is the final build for submission, which adds transaction status.
+     * @param value Boolean flag.
+     * @return The instance of the payload generator for chaining.
+     */
     public RI_QuoteSubmissionPayloadGenerator setBuildForQuoteSubmission(Boolean value){
         this.finalBuildForQuoteSubmission = value;
         return this;
     }
 
+    /**
+     * @description Main method to build the final JSON payload string. It deserializes an existing payload if present,
+     *              processes questions to update the policy data, and adds carrier and address information.
+     * @return A JSON-serialized string representing the final payload.
+     */
     public String build(){
         Map<String, Object> objectPayload = new Map<String, Object>();
         Boolean buildDefaultPayload = true;
@@ -308,6 +336,11 @@ public class RI_QuoteSubmissionPayloadGenerator {
         return answer;
     }
 
+    /**
+     * @description Determines if a question can be processed based on its properties.
+     * @param question The RI_QuestionWrapper to check.
+     * @return True if the question has a path, an answer, and is not a form question; false otherwise.
+     */
     Boolean canProcessQuestion(RI_QuestionWrapper question){
         return String.isNotBlank(question.acordPath) //need a path to write the data to
                 && question.answer != null //need an answer for the question
