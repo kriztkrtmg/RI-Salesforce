@@ -429,3 +429,15 @@ The refactored code follows Salesforce best practices and provides a solid found
 ---
 
 *This combined strategy enables comprehensive testing of email composer improvements while implementing modern software architecture principles for long-term maintainability and scalability.*
+
+## Directory Structure Update (June 2025)
+
+To improve modularity and maintainability, all new email-related Apex classes have been moved to:
+
+- `force-app/main/activities/email/classes`
+
+The new Lightning Web Component for the compact email composer (`ri_EmailCompact`) has been moved to:
+
+- `force-app/main/activities/email/lwc/ri_EmailCompact`
+
+This change ensures a clear separation between legacy and new email composer logic, and makes it easier to manage, test, and evolve the new architecture independently from the legacy codebase.
