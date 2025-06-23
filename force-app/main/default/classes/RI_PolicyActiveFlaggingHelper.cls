@@ -100,7 +100,6 @@ public with sharing class RI_PolicyActiveFlaggingHelper {
                 Active_Policy__c
             FROM VRNA__Policy__c
             WHERE Id IN :policyIds
-            WITH USER_MODE
         ];
 
         List<VRNA__Policy__c> toUpdate = new List<VRNA__Policy__c>();
