@@ -4,9 +4,10 @@
  * @group             : Messaging
  * @last modified on  : 06-21-2025
  * @last modified by  : Arijeet
- **/
+**/
 @IsTest
 private class RI_MessagingController_TEST {
+
     /**
      * @description Test data setup method. Creates a test user, account, policy, and
      *              related SMS and non-SMS events to be used by test methods.
@@ -82,7 +83,7 @@ private class RI_MessagingController_TEST {
             System.assertEquals(5, messages.size(), 'Should return the 5 most recent SMS messages for the account.');
 
             DateTime lastDate = System.now().addYears(1); // Initialize with a future date
-            for (Event msg : messages) {
+            for(Event msg : messages) {
                 System.assertEquals('SMS', msg.Type, 'Should only return SMS messages.');
                 System.assert(msg.CreatedDate <= lastDate, 'Messages should be in descending order of creation date.');
                 lastDate = msg.CreatedDate;
@@ -106,7 +107,7 @@ private class RI_MessagingController_TEST {
 
             System.assertEquals(3, messages.size(), 'Should return 3 SMS messages for the policy.');
 
-            for (Event msg : messages) {
+            for(Event msg : messages) {
                 System.assertEquals('SMS', msg.Type, 'Should only return SMS messages.');
                 System.assertEquals(testPolicy.Id, msg.Policy__c, 'Message should be linked to the policy.');
             }
@@ -130,4 +131,5 @@ private class RI_MessagingController_TEST {
             System.assertEquals(0, messages.size(), 'Should return an empty list for an unrelated record Id.');
         }
     }
+
 }

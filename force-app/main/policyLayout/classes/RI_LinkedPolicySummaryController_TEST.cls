@@ -2,7 +2,7 @@
  * @description       : Test class for RI_LinkedPolicySummaryController
  * @author            : Arijeet
  * @last modified on  : 06-21-2025
- **/
+**/
 @isTest
 private class RI_LinkedPolicySummaryController_TEST {
     private static final String TEST_ACCOUNT_NAME = 'Test Account for Policy Summary';
@@ -61,9 +61,7 @@ private class RI_LinkedPolicySummaryController_TEST {
         Account acc = getTestAccount();
         System.runAs(getTestUser()) {
             Test.startTest();
-            List<RI_LinkedPolicySummaryController.PolicyDisplay> result = RI_LinkedPolicySummaryController.getPoliciesOnAccount(
-                acc.Id
-            );
+            List<RI_LinkedPolicySummaryController.PolicyDisplay> result = RI_LinkedPolicySummaryController.getPoliciesOnAccount(acc.Id);
             Test.stopTest();
 
             System.assertEquals(4, result.size(), 'Should return all policies for the account');
@@ -75,7 +73,7 @@ private class RI_LinkedPolicySummaryController_TEST {
                 System.assertNotEquals(null, pd.status, 'Policy status should not be null');
                 System.assertNotEquals(null, pd.effectiveDate, 'Effective date should not be null');
                 System.assertNotEquals(null, pd.expirationDate, 'Expiration date should not be null');
-                System.assert(pd.link != null && pd.link.contains((String) pd.id), 'Link should contain policy id');
+                System.assert(pd.link != null && pd.link.contains((String)pd.id), 'Link should contain policy id');
                 System.assertNotEquals(null, pd.quoteCount, 'quoteCount should not be null');
                 System.assertNotEquals(null, pd.documentRequestCount, 'documentRequestCount should not be null');
                 System.assertNotEquals(null, pd.claimCount, 'claimCount should not be null');
@@ -95,9 +93,7 @@ private class RI_LinkedPolicySummaryController_TEST {
         User testUser = getTestUser();
         System.runAs(testUser) {
             Test.startTest();
-            List<RI_LinkedPolicySummaryController.PolicyDisplay> result = RI_LinkedPolicySummaryController.getPoliciesOnAccount(
-                null
-            );
+            List<RI_LinkedPolicySummaryController.PolicyDisplay> result = RI_LinkedPolicySummaryController.getPoliciesOnAccount(null);
             Test.stopTest();
             System.assertEquals(0, result.size(), 'Should return empty list for null accountId');
         }
@@ -109,9 +105,7 @@ private class RI_LinkedPolicySummaryController_TEST {
         Account acc = getTestAccount();
         System.runAs(userNoPerms) {
             Test.startTest();
-            List<RI_LinkedPolicySummaryController.PolicyDisplay> result = RI_LinkedPolicySummaryController.getPoliciesOnAccount(
-                acc.Id
-            );
+            List<RI_LinkedPolicySummaryController.PolicyDisplay> result = RI_LinkedPolicySummaryController.getPoliciesOnAccount(acc.Id);
             Test.stopTest();
             System.assertEquals(0, result.size(), 'Should return empty list for user with no access or no data');
         }
@@ -124,9 +118,7 @@ private class RI_LinkedPolicySummaryController_TEST {
         System.runAs(testUser) {
             String fakeId = RI_TestUtility.getFakeId(Account.SObjectType);
             Test.startTest();
-            List<RI_LinkedPolicySummaryController.PolicyDisplay> result = RI_LinkedPolicySummaryController.getPoliciesOnAccount(
-                fakeId
-            );
+            List<RI_LinkedPolicySummaryController.PolicyDisplay> result = RI_LinkedPolicySummaryController.getPoliciesOnAccount(fakeId);
             Test.stopTest();
             System.assertEquals(0, result.size(), 'Should return empty list for invalid accountId');
         }
