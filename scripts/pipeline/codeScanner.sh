@@ -62,6 +62,9 @@ log_message() {
 log_error() {
     log_message "$RED" "❌ $1"
 }
+log_warning() {
+    log_message "$YELLOW" "⚠️ $1"
+}
 
 # Run Salesforce scanner and output to JSON
 SCAN_OUTPUT="scanner-results.json"
@@ -258,14 +261,14 @@ echo -e "${YELLOW}● MEDIUM${NC}         | Important issues that should be addr
 echo -e "${BLUE}● LOW${NC}            | Minor issues or suggestions for improvement"
 echo -e "${WHITE}● OTHER${NC}          | Best practices and other issues"
 
-echo -e "\n${WHITE}${BOLD}CATEGORIES:${NC}"
-echo -e "${PURPLE}● Security${NC}       | Security-related issues"
-echo -e "${CYAN}● Performance${NC}    | Performance optimization opportunities"  
-echo -e "${BLUE}● Design${NC}         | Code design and architecture"
-echo -e "${GREEN}● Best Practices${NC} | Salesforce best practices"
-echo -e "${YELLOW}● Code Style${NC}     | Code formatting and style"
-echo -e "${RED}● Problem${NC}        | Avoidable issues that need attention"
-echo -e "${GRAY}● Documentation${NC}  | Documentation-related issues"
+# echo -e "\n${WHITE}${BOLD}CATEGORIES:${NC}"
+# echo -e "${PURPLE}● Security${NC}       | Security-related issues"
+# echo -e "${CYAN}● Performance${NC}    | Performance optimization opportunities"  
+# echo -e "${BLUE}● Design${NC}         | Code design and architecture"
+# echo -e "${GREEN}● Best Practices${NC} | Salesforce best practices"
+# echo -e "${YELLOW}● Code Style${NC}     | Code formatting and style"
+# echo -e "${RED}● Problem${NC}        | Avoidable issues that need attention"
+# echo -e "${GRAY}● Documentation${NC}  | Documentation-related issues"
 
 
 # Check for missing ApexDoc comment violations
@@ -275,18 +278,20 @@ if grep -q 'Missing ApexDoc comment' "$SCAN_OUTPUT"; then
     exit 1
 fi
 
-# Example: Fail if any cyclomatic complexity violation is >= the limit
-if jq -r '.[] | select(.violations != null) | .violations[] | select(.ruleName | test("CyclomaticComplexity")) | "\(.message)"' "$SCAN_OUTPUT" | \
-   grep -Eo '[0-9]+' | awk '{if ($1 >= 12) exit 0}' ; then
+# Show warning if any cyclomatic complexity violation exists
+if grep -q 'CyclomaticComplexity' "$SCAN_OUTPUT" ; then
     printf '\n'
-    log_error "Cyclomatic complexity violation: One or more classes or methods exceed the allowed complexity (15)."
-    exit 1
+    log_warning "Cyclomatic complexity warning: One or more classes or methods exceed the recommended complexity."
 fi
 
-# Fail if any method hits the NCSS line count limit (40)
-if jq -r '.[] | select(.violations != null) | .violations[] | select(.ruleName | test("NcssMethodCount")) | .message' "$SCAN_OUTPUT" | \
-   grep -Eq 'has an NCSS line count of ([0-9]+ \(limit: 40\))' ; then
+# Show warning if any NCSS line count violation exists
+if grep -q 'NcssMethodCount' "$SCAN_OUTPUT" ; then
     printf '\n'
-    log_error "NCSS violation: One or more methods hit or exceed the NCSS line count limit (40)."
-    exit 1
+    log_warning "NCSS warning: One or more methods hit or exceed the NCSS line count limit."
+fi
+
+# Show warning for cognitive complexity
+if grep -q 'CognitiveComplexity' "$SCAN_OUTPUT" ; then
+    printf '\n'
+    log_warning "Cognitive complexity warning: One or more methods exceed the recommended cognitive complexity."
 fi

@@ -1,15 +1,28 @@
 /**
  * @description       : Service to create ESign Submissions
  * @author            : Arijeet
- * @last modified on  : 01-14-2025
+ * @group             : eSign
+ * @last modified on  : 06-19-2025
+ * @last modified by  : Arijeet
 **/
 public without sharing class RI_DocuSealService {
 
-    public class RI_DocuSealException extends Exception {}
-
     private static final String SLUG_HOST = 'https://docuseal.com/s/';
     private static final String DEFAULT_ROLE = 'Recipient';
-    
+
+    /**
+     * @description Exception class for DocuSeal service
+     */
+    public class RI_DocuSealException extends Exception {}
+
+    /**
+     * @description Creates the submissions
+     * @param submissionId The submission ID
+     * @param templateName The template name
+     * @param externalId The external ID
+     * @param documentType The document type
+     * @param submitters The submitters
+     */
     @AuraEnabled
     @SuppressWarnings('PMD.ExcessiveParameterList')
     public static void createSubmissions(
@@ -21,7 +34,7 @@ public without sharing class RI_DocuSealService {
     ) {
         try {
 
-            System.debug('@@Submitters: ' + JSON.serialize(submitters));
+            Logger.debug('@@Submitters: ' + JSON.serialize(submitters));
             List<RI_DocuSealWebhookHandler.SubmissionDetails> submittersList = 
             (List<RI_DocuSealWebhookHandler.SubmissionDetails>)JSON.deserialize(
                 submitters,
@@ -47,11 +60,22 @@ public without sharing class RI_DocuSealService {
             }
         } catch (Exception e) {
             Logger.error('@@Error creating submissions: ' + e.getMessage());
-            Logger.saveLog();
             throw e;
+        }
+        finally {
+            Logger.saveLog();
         }
     }
 
+    /**
+     * @description Creates a submission record
+     * @param submissionId The submission ID
+     * @param templateName The template name
+     * @param externalId The external ID
+     * @param documentType The document type
+     * @param submitter The submitter details
+     * @return ESign_Submission__c The submission record
+     */
     @SuppressWarnings('PMD.ExcessiveParameterList')
     private static ESign_Submission__c createSubmissionRecord(
         String submissionId,
@@ -78,6 +102,12 @@ public without sharing class RI_DocuSealService {
         return newSubmission;
     }
 
+    /**
+     * @description Sets the linked object on the submission record
+     * @param submission The submission record
+     * @param externalId The external ID
+     * @param templateName The template name
+     */
     private static void setLinkedObject(
         ESign_Submission__c submission,
         String externalId,
@@ -93,6 +123,10 @@ public without sharing class RI_DocuSealService {
         }
     }
 
+    /**
+     * @description Inserts the submissions
+     * @param submissions The submissions to insert
+     */
     private static void insertSubmissions(List<ESign_Submission__c> submissions) {
         if (!Schema.sObjectType.ESign_Submission__c.isCreateable()) {
             String error = 'Insufficient permissions to create records in ESign_Submission__c';
@@ -103,6 +137,12 @@ public without sharing class RI_DocuSealService {
         insert submissions;
     }
 
+    /**
+     * @description Updates the submission viewed status
+     * @param submissionId The submission ID
+     * @param openedAt The opened at date
+     * @param status The status
+     */
     @AuraEnabled
     public static void updateSubmissionViewed(
         String submissionId,
@@ -121,6 +161,11 @@ public without sharing class RI_DocuSealService {
         }
     }
 
+    /**
+     * @description Updates the submission status
+     * @param submissionId The submission ID
+     * @param status The status
+     */
     @AuraEnabled
     public static void updateSubmissionStatus(
         String submissionId,
@@ -137,6 +182,13 @@ public without sharing class RI_DocuSealService {
         }
     }
 
+    /**
+     * @description Updates the submission completion
+     * @param submissionId The submission ID
+     * @param status The status
+     * @param completedAt The completed at date
+     * @param declinedAt The declined at date
+     */
     @SuppressWarnings('PMD.ExcessiveParameterList')
     @AuraEnabled
     public static void updateSubmissionCompletion(
@@ -168,10 +220,20 @@ public without sharing class RI_DocuSealService {
         }
     }
 
+    /**
+     * @description Updates the submission status
+     * @param submissionId The submission ID
+     * @param fieldsToUpdate The fields to update
+     */
     private static void updateSubmissionStatus(
         String submissionId, 
         Map<String, Object> fieldsToUpdate
     ) {
+        if (!Schema.sObjectType.ESign_Submission__c.isUpdateable()) {
+            String error = 'Insufficient permissions to update records in ESign_Submission__c';
+            Logger.error('@@' + error);
+            Logger.saveLog();
+        }
 
         List<ESign_Submission__c> submissions = [
             SELECT Id , Linked_Policy__c, Linked_Account__c
@@ -196,6 +258,10 @@ public without sharing class RI_DocuSealService {
         update submission;
     }
 
+    /**
+     * @description Handles the completed submission documents
+     * @param submissionId The submission ID
+     */
     private static void handleCompletedSubmissionDocuments(String submissionId) {
         try {            
             List<ESign_Submission__c> submissions = [
