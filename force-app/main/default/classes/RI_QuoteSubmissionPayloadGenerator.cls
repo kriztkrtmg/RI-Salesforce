@@ -245,104 +245,102 @@ public class RI_QuoteSubmissionPayloadGenerator {
     }
 
     /**
-     * Recursive function to build the nodes based on acord path.
+     * @description A wrapper class to hold the state for the recursive node path traversal.
+     *              This helps to reduce the number of parameters passed between helper methods.
      */
-    static Map<String, Object> traverseNodePath(List<String> nodePath, Object nodeValue, Object parentObject){
+    private class TraversalState {
         Map<String, Object> parent;
-        //Have to run these seperate, key is final node name
-        String currentNodeName = nodePath[0];
-        String currentNodeKey = nodePath[0].substringBefore('[');
-        Integer acordIndex = nodePath[0].contains(']') ? Integer.valueOf(nodePath[0].substringBetween('[', ']')) : null;
-        //We have to be able to handle the parent as a map<String, Object> so get to that map
-        if (parentObject instanceof List<Map<String, Object>>){
-            List<Map<String, Object>> conversionObject = ( List<Map<String,Object>> ) parentObject;
-            parent = conversionObject[0];
+        List<String> nodePath;
+        Object nodeValue;
+        String currentNodeKey;
+        Boolean isArrayElement;
+
+        TraversalState(Map<String, Object> parent, List<String> nodePath, Object nodeValue) {
+            this.parent = parent;
+            this.nodePath = nodePath;
+            this.nodeValue = nodeValue;
+            
+            String currentNodeName = nodePath[0];
+            this.currentNodeKey = currentNodeName.substringBefore('[');
+            this.isArrayElement = currentNodeName.contains('[');
+        }
+    }
+
+    /**
+     * @description Recursively builds a nested map structure from a path list (e.g., ['grandparent', 'parent', 'child']).
+     *              This method serves as the entry point and orchestrator for the traversal logic.
+     * @param nodePath A list of strings representing the path to the node.
+     * @param nodeValue The value to set at the final node.
+     * @param parentObject The initial object to build upon, can be a Map or List.
+     * @return A map representing the fully constructed path.
+     */
+    static Map<String, Object> traverseNodePath(List<String> nodePath, Object nodeValue, Object parentObject) {
+        Map<String, Object> parent;
+        if (parentObject instanceof Map<String, Object>) {
+            parent = (Map<String, Object>) parentObject;
         } else if (parentObject instanceof List<Object>) {
-            List<Object> conversionListObject = ( List<Object> ) parentObject;
-            parent = (Map<String, Object>) conversionListObject[0];
-        } else if (parentObject instanceof Map<String, Object>) {
-            parent = ( Map<String, Object> ) parentObject;
+            List<Object> parentList = (List<Object>) parentObject;
+            parent = parentList.isEmpty() ? new Map<String, Object>() : (Map<String, Object>) parentList[0];
+        } else {
+            parent = new Map<String, Object>();
         }
 
-        if(nodePath.size()-1 > 0){
-            //No matter what we are going one level deeper, so trim the list now.
-            nodePath.remove(0);
-            Map<String, Object> currentNode;
-            if(parent.containsKey(currentNodeKey)){
-                Object nextNode;
-                Boolean useDefaultNextNode = true;
-                //Check if the child is a LIST and if it is grab the correct element for the acordPath
-                //Need more testing to determine if this is needed, since the child checks the parent later on as well.
-                if (parent.get(currentNodeKey) instanceof List<Map<String, Object>> && acordIndex != null){
-                    List<Map<String, Object>> conversionObject = ( List<Map<String,Object>> ) parent.get(currentNodeKey);
-                    if (conversionObject.size()-1 >= acordIndex) {
-                        nextNode = conversionObject[acordIndex];
-                        useDefaultNextNode = false;
-                    }
-                } else if (parent.get(currentNodeKey) instanceof List<Object> && acordIndex != null) {
-                    List<Object> conversionListObject = ( List<Object> ) parent.get(currentNodeKey);
-                    if (conversionListObject.size()-1 >= acordIndex) {
-                        nextNode = (Map<String, Object>) conversionListObject[acordIndex];
-                        useDefaultNextNode = false;
-                    }
-                }
-                //Use boolean instead of a bunch of else statements
-                if(useDefaultNextNode){
-                    nextNode = parent.get(currentNodeKey);
-                }
-                //Go a node deeper into the existing stack
-                currentNode = traverseNodePath(nodePath, nodeValue, nextNode);
-            }else{
-                //Go a node deeper with a fresh parent object
-                currentNode = traverseNodePath(nodePath, nodeValue, new Map<String, Object>());
-            }
-            if(!currentNode.isEmpty()){
-                if(currentNodeName == currentNodeKey){
-                    //push the currentNode node as a map
-                    parent.put(currentNodeKey, currentNode);
-                }else{
-                    //The current node is now an element that goes into the parent list
-                    //We must check if the parent held elements.
-                    //If the parent had elements, check if we have an index to replace that node
-                    //Else create a new list
-                    //THIS MAKES US ACORD PATH STRICT. TWO QUESTIONS WITH `insured.emails[0].email` WILL OVERWRITE EACHOTHER.
-                    Boolean createNewList = true;
-                    if (parent.get(currentNodeKey) instanceof List<Map<String, Object>> && acordIndex != null){
-                        List<Map<String, Object>> conversionObject = ( List<Map<String,Object>> ) parent.get(currentNodeKey);
-                        if(conversionObject.size() - 1 >= acordIndex){
-                            conversionObject[acordIndex] = currentNode;
-                            createNewList = false;
-                        }
-                    } else if (parent.get(currentNodeKey) instanceof List<Object> && acordIndex != null) {
-                        List<Object> conversionObject = ( List<Object> ) parent.get(currentNodeKey);
-                        if(conversionObject.size() - 1 >= acordIndex){
-                            conversionObject[acordIndex] = currentNode;
-                            createNewList = false;
-                        }
-                    }
-                    //Use this boolean instead of a bunch of ELSE statements
-                    if(createNewList){
-                        parent.put(currentNodeKey, new List<Map<String, Object>>{currentNode});
-                    }
-                }
-            }
-        }else{
-            if(currentNodeName != currentNodeKey){
-                //The last node is an array, and we need to check if it already exists so we can add to the array
-                //Addresses[0] nodes should only ever have one element inside of them.
-                if (parent.containsKey(currentNodeKey) && currentNodeKey != 'addresses') {
-                    List<Object> nodeValues = (List<Object>) parent.get(currentNodeKey);
-                    nodeValues.add(nodeValue);
-                    parent.put(currentNodeKey, nodeValues);
-                } else {
-                    parent.put(currentNodeKey, new List<Object>{ nodeValue });
-                }
-            }else{
-                //The last node is a map
-                parent.put(currentNodeKey, nodeValue);
-            }
+        TraversalState state = new TraversalState(parent, nodePath, nodeValue);
+        
+        if (state.nodePath.size() > 1) {
+            handleRecursiveStep(state);
+        } else {
+            setFinalNodeValue(state);
         }
-        return parent;
+        
+        return state.parent;
+    }
+
+    /**
+     * @description Handles the recursive step of the node path traversal. It finds the next node,
+     *              triggers the next recursive call, and updates the parent with the result.
+     * @param state The current state of the traversal.
+     */
+    private static void handleRecursiveStep(TraversalState state) {
+        Object nextNodeObject = state.parent.containsKey(state.currentNodeKey) ? state.parent.get(state.currentNodeKey) : new Map<String, Object>();
+        
+        List<String> nextNodePath = new List<String>(state.nodePath);
+        nextNodePath.remove(0);
+        
+        Map<String, Object> resultingNode = traverseNodePath(nextNodePath, state.nodeValue, nextNodeObject);
+        
+        if (!resultingNode.isEmpty()) {
+            updateParentNode(state, resultingNode);
+        }
+    }
+
+    /**
+     * @description Updates the parent map with the processed child node from a recursive call.
+     * @param state The current state of the traversal.
+     * @param childNode The resulting node from the recursive call.
+     */
+    private static void updateParentNode(TraversalState state, Map<String, Object> childNode) {
+        if (state.isArrayElement) {
+            state.parent.put(state.currentNodeKey, new List<Map<String, Object>>{ childNode });
+        } else {
+            state.parent.put(state.currentNodeKey, childNode);
+        }
+    }
+
+    /**
+     * @description Sets the final value on a node when the end of the path is reached (the base case for the recursion).
+     * @param state The current state of the traversal.
+     */
+    private static void setFinalNodeValue(TraversalState state) {
+        if (state.isArrayElement) {
+            if (state.parent.containsKey(state.currentNodeKey) && state.parent.get(state.currentNodeKey) instanceof List<Object> && state.currentNodeKey != 'addresses') {
+                ((List<Object>)state.parent.get(state.currentNodeKey)).add(state.nodeValue);
+            } else {
+                state.parent.put(state.currentNodeKey, new List<Object>{ state.nodeValue });
+            }
+        } else {
+            state.parent.put(state.currentNodeKey, state.nodeValue);
+        }
     }
 
     /**
