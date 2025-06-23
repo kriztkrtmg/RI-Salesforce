@@ -80,7 +80,7 @@ public class RI_RenewalPipelineConstants {
         'Quoting' => VALID_RECORD_TYPES,
         'Proposal' => VALID_RECORD_TYPES,
         'Pending' => VALID_RECORD_TYPES,
-        'Renewed' => new List<String>{ 'Written_PL', 'Written_P_C', 'Written_Basic_Benefits' },
-        'Lost' => new List<String>{ 'Written_PL', 'Written_P_C', 'Written_Basic_Benefits' }
+        'Renewed' => new List<String>{ 'Written_PL', 'Written_P_and_C', 'Written_Basic_Benefits' },
+        'Lost' => new List<String>{ 'Written_PL', 'Written_P_and_C', 'Written_Basic_Benefits' }
     };
 }
