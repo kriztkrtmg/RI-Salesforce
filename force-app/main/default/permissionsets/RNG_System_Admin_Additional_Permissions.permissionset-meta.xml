@@ -329,6 +329,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Account.Agent_Visibility__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Account.Agent_Potential__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -2220,6 +2225,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>RI_Log__c.Submitted_Date__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Agency_Member__c.Active_Status__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -5095,6 +5105,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Request__c.Estimated_Monthly_Premium_Volume__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Request__c.Expected_Policies_Bound_per_Month__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

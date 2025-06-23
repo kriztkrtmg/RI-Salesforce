@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Active_Status__c</fullName>
+    <description>Displays the employee&apos;s active status as &apos;Active&apos; or &apos;Inactive&apos; based on the &apos;Active Employee&apos; checkbox on the related Employee Account record.</description>
+    <externalId>false</externalId>
+    <formula>IF(Employee_Record_Account__r.VRNA__Active_Employee__c, &apos;Active&apos;, &apos;Inactive&apos;)</formula>
+    <label>Active Status</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

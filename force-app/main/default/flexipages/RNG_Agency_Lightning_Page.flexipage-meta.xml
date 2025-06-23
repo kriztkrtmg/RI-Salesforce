@@ -656,6 +656,9 @@
                         <valueListItems>
                             <value>Employee_Record_Account__c</value>
                         </valueListItems>
+                        <valueListItems>
+                            <value>Active_Status__c</value>
+                        </valueListItems>
                     </valueList>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
