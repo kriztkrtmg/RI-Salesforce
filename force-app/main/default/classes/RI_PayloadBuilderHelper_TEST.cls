@@ -1,5 +1,5 @@
 @IsTest
-private class RI_QuoteSubmissionPayloadGen_TEST {
+private class RI_PayloadBuilderHelper_TEST {
     @IsTest
     static void testDeepMerge() {
         // 1. Setup original map
@@ -31,7 +31,7 @@ private class RI_QuoteSubmissionPayloadGen_TEST {
 
         // 3. Perform deep merge
         Test.startTest();
-        Map<String, Object> result = RI_QuoteSubmissionPayloadGenerator.deepMerge(originalMap, newMap);
+        Map<String, Object> result = RI_PayloadBuilderHelper.deepMerge(originalMap, newMap);
         Test.stopTest();
 
         // 4. Assertions
