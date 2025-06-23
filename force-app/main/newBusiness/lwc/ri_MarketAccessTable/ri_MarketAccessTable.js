@@ -34,7 +34,14 @@ const COLUMNS = [
 		hideDefaultActions: true
 	},
 	{
-		label: "Portal",
+		label: "NB Appetite",
+		fieldName: "newBusiness",
+		cellAttributes: {
+			style: "background-color: #FFFFFF"
+		}
+	},
+	{
+		label: "Carrier Link",
 		fieldName: "carrierPortalUrl",
 		type: "carrierPortalUrlType",
 		typeAttributes: {
@@ -59,26 +66,12 @@ const COLUMNS = [
 		hideDefaultActions: true
 	},
 	{
-        label: 'Policy Share',
+        label: 'Policy Share %',
         fieldName: 'marketShareName',
         cellAttributes: {
             style: "background-color: #FFFFFF",
         }
-    },
-	{
-		label: "NB Appetite",
-		fieldName: "newBusiness",
-		cellAttributes: {
-			style: "background-color: #FFFFFF"
-		}
-	},
-	{
-		label: "Promotions",
-		fieldName: "promotions",
-		cellAttributes: {
-			style: "background-color: #FFFFFF"
-		}
-	}
+    }
 ];
 
 const RATER_AVAILABLE_COLUMNS = {
