@@ -14,7 +14,12 @@
                 <c-ri-_-notes record-id={recordId}></c-ri-_-notes>
             </lightning-tab>
             <lightning-tab icon-name="standard:email_chatter">
-                <c-ri-_-email record-id={recordId}></c-ri-_-email>
+                <template if:true={useCompactVersion}>
+                    <c-ri_-email record-id={recordId}></c-ri_-email>
+                </template>
+                <template if:false={useCompactVersion}>
+                    <c-ri_-email record-id={recordId}></c-ri_-email>
+                </template>
             </lightning-tab>
             <lightning-tab  icon-name="standard:voice_call">
                 <c-ri-_-call record-id={recordId} object-api-name={objectApiName}></c-ri-_-call>
