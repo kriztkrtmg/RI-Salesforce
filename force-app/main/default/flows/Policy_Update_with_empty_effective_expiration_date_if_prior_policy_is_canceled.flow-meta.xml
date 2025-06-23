@@ -180,7 +180,7 @@
         <locationX>254</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Update_triggered_policy_status_to_Pre_Renewal</targetReference>
+            <targetReference>Update_triggered_policy_status_to_Renewal_Prep</targetReference>
         </connector>
         <filterLogic>1 AND (2 OR 3)</filterLogic>
         <filters>
@@ -201,7 +201,7 @@
             <field>VRNA__Status__c</field>
             <operator>EqualTo</operator>
             <value>
-                <stringValue>Renewal Prep</stringValue>
+                <stringValue>Pre-Renewal</stringValue>
             </value>
         </filters>
         <object>VRNA__Policy__c</object>
