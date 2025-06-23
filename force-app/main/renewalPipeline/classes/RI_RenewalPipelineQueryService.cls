@@ -2,8 +2,8 @@
  * @description       : Service class for renewal pipeline query operations
  * @author            : Kishan
  * @group             :
- * @last modified on  : 06-17-2025
- * @last modified by  : Kishan
+ * @last modified on  : 06-20-2025
+ * @last modified by  : Sankalpa KC
  **/
 public with sharing class RI_RenewalPipelineQueryService {
     private static final Date TODAY = Date.today();
@@ -73,6 +73,40 @@ public with sharing class RI_RenewalPipelineQueryService {
 
         String query = queryBuilder.build();
         return Database.countQuery(query);
+    }
+
+    public static Map<String, Decimal> getStaticCounts() {
+        Map<String, Decimal> staticCounts = new Map<String, Decimal>();
+        
+        // Get total count of all policies
+        QueryBuilder totalQueryBuilder = new QueryBuilder();
+        totalQueryBuilder.selectCount().fromObject('VRNA__Policy__c').addBaseConditions();
+        String totalQuery = totalQueryBuilder.build();
+        Integer totalCount = Database.countQuery(totalQuery);
+        
+        // Get count of policies in renewal stage
+        QueryBuilder renewalQueryBuilder = new QueryBuilder();
+        renewalQueryBuilder.selectCount().fromObject('VRNA__Policy__c').addBaseConditions();
+        renewalQueryBuilder.addQuickFilters(new Map<String, List<String>>{
+            'Stage' => new List<String>{'Renewal'}
+        });
+        String renewalQuery = renewalQueryBuilder.build();
+        Integer renewalCount = Database.countQuery(renewalQuery);
+        
+        // Get count of policies in lost stage
+        QueryBuilder lostQueryBuilder = new QueryBuilder();
+        lostQueryBuilder.selectCount().fromObject('VRNA__Policy__c').addBaseConditions();
+        lostQueryBuilder.addQuickFilters(new Map<String, List<String>>{
+            'Stage' => new List<String>{'Lost'}
+        });
+        String lostQuery = lostQueryBuilder.build();
+        Integer lostCount = Database.countQuery(lostQuery);
+        
+        staticCounts.put('Total Policies', totalCount);
+        staticCounts.put('Renewal Stage Policies', renewalCount);
+        staticCounts.put('Lost Stage Policies', lostCount);
+        
+        return staticCounts;
     }
 
     /**
