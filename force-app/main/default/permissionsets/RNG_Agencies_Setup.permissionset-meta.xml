@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
-    <description
-	>This permission set grants access to the Agency object, enabling the user to create and edit agency and agency member records.</description>
+    <description>This permission set grants access to the Agency object, enabling the user to create and edit agency and agency member records.</description>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Agency_Member__c.Active_Status__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
         <field>Agency_Member__c.Employee_Record_Account__c</field>
