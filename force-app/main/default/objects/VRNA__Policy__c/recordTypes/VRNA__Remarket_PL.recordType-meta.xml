@@ -2642,7 +2642,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Pre-Renewal</fullName>
+            <fullName>Renewal Prep</fullName>
             <default>false</default>
         </values>
         <values>
@@ -2654,7 +2654,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Risk Review</fullName>
+            <fullName>Policy Review</fullName>
             <default>false</default>
         </values>
         <values>

@@ -22,9 +22,9 @@
                 <label>Pre-Renewal Meeting</label>
             </value>
             <value>
-                <fullName>Pre-Renewal</fullName>
+                <fullName>Renewal Prep</fullName>
                 <default>false</default>
-                <label>Pre-Renewal</label>
+                <label>Renewal Prep</label>
             </value>
             <value>
                 <fullName>Remarket Needed</fullName>
@@ -37,9 +37,9 @@
                 <label>Remarketing</label>
             </value>
             <value>
-                <fullName>Risk Review</fullName>
+                <fullName>Policy Review</fullName>
                 <default>false</default>
-                <label>Risk Review</label>
+                <label>Policy Review</label>
             </value>
             <value>
                 <fullName>Quoting</fullName>
