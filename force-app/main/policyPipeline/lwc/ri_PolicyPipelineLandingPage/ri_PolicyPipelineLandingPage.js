@@ -429,7 +429,6 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
      * @description Handles loading more data when the user clicks on the load more button
      */
     async handleLoadMore(event) {
-        console.log('handleLoadMore');
         event.stopPropagation();
         if (!this.isLoadMoreDisabled && !this.isAppending) {
             this.error = null;
