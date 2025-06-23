@@ -60,8 +60,7 @@
     </template>
     <!-- Display current files if exists -->
     <template if:true={selectedFiles.length}>
-        <div class="slds-box slds-box_small slds-m-top_small">
-            <div class="slds-text-title_caps slds-p-bottom_x-small">Selected Files</div>
+        <div class="slds-text slds-p-bottom_x-small">Selected Files</div>
             <ul class="slds-has-dividers_bottom-space">
                 <template for:each={selectedFiles} for:item="file">
                     <li key={file.name} class="slds-item slds-p-around_xx-small">
@@ -94,7 +93,6 @@
                     ></lightning-button>
                 </div>
             </template>
-        </div>
     </template>
     <!-- Document List Section -->
     <template if:true={showUploadedDocuments}>
