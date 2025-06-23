@@ -1,11 +1,11 @@
 /**
  * @description       : Controller for the Admin to create e-Sign templates
  * @author            : Arijeet
- * @last modified on  : 04-15-2025
+ * @last modified on  : 06-21-2025
 **/
 @SuppressWarnings('PMD.ExcessiveParameterList')
 public with sharing class RI_DocuSealTemplateController {
-    
+
     /**
      * @description Builds the request body for creating a Docuseal template
      * @param templateName Name of the template to be created
@@ -15,29 +15,29 @@ public with sharing class RI_DocuSealTemplateController {
      * @return Map<String, Object> Request body map for template creation
      */
     private static Map<String, Object> buildCreateTemplateRequestBody(
-        String templateName, 
-        String htmlContent, 
-        String folderName, 
+        String templateName,
+        String htmlContent,
+        String folderName,
         Map<String, Object> additionalConfig
     ) {
         Map<String, Object> requestBody = new Map<String, Object>{
             'html' => htmlContent,
             'name' => templateName,
-            'folder_name' => String.isBlank(folderName) 
+            'folder_name' => String.isBlank(folderName)
                 ? RI_DocuSealHelper.DEFAULT_FOLDER
                 : folderName,
             'size' => 'Letter',
             'application_key' => RI_DocuSealHelper.getApiKey(),
             'external_id' => 'SFDC-' + templateName + '-' + System.now().getTime()
         };
-        
+
         if (additionalConfig != null) {
             requestBody.putAll(additionalConfig);
         }
-        
+
         return requestBody;
     }
-    
+
     /**
      * @description Makes API call to create a Docuseal template
      * @param templateName Name of the template to be created
@@ -47,26 +47,26 @@ public with sharing class RI_DocuSealTemplateController {
      * @return String API response containing the created template details
      */
     public static String callCreateTemplateAPI(
-        String templateName, 
-        String htmlContent, 
+        String templateName,
+        String htmlContent,
         String folderName,
         Map<String, Object> additionalConfig
     ) {
-        
+
         Map<String, Object> requestBody = buildCreateTemplateRequestBody(
-                                            templateName, 
-                                            htmlContent, 
-                                            folderName, 
+                                            templateName,
+                                            htmlContent,
+                                            folderName,
                                             additionalConfig
-                                        ); 
+                                        );
         HttpRequest req = RI_DocuSealHelper.prepareApiRequest(
-            RI_DocuSealHelper.HTML_TEMPLATES_ENDPOINT, 
+            RI_DocuSealHelper.HTML_TEMPLATES_ENDPOINT,
             'POST'
         );
         if(Test.isRunningTest()){
             return '';
         }
-        req.setBody(JSON.serialize(requestBody));        
+        req.setBody(JSON.serialize(requestBody));
         return RI_DocuSealHelper.executeApiRequest(req);
     }
 
@@ -81,25 +81,25 @@ public with sharing class RI_DocuSealTemplateController {
      */
     @AuraEnabled
     public static String createTemplate(
-        String templateName, 
-        String htmlContent, 
+        String templateName,
+        String htmlContent,
         String folderName,
         Map<String, Object> additionalConfig
-    ) {        
+    ) {
         try
         {
             String responseBody = callCreateTemplateAPI(
-                                            templateName, 
-                                            htmlContent, 
-                                            folderName, 
+                                            templateName,
+                                            htmlContent,
+                                            folderName,
                                             additionalConfig
-                                        ); 
+                                        );
             return responseBody;
         } catch (Exception e) {
             Logger.error('API Request Error: ' + e.getMessage());
-            Logger.saveLog(); 
+            Logger.saveLog();
             throw new AuraHandledException('Failed to create template: ' + e.getMessage());
-        }   
+        }
     }
 
     /**
@@ -111,16 +111,16 @@ public with sharing class RI_DocuSealTemplateController {
     @AuraEnabled
     public static String callGetTemplateAPI(String folder) {
     try {
-        // Prepare the request to fetch templates            
-        String endpoint = RI_DocuSealHelper.GET_TEMPLATES_ENDPOINT + 
-                        (String.isBlank(folder) ? '' : '?folder=' + 
+        // Prepare the request to fetch templates
+        String endpoint = RI_DocuSealHelper.GET_TEMPLATES_ENDPOINT +
+                        (String.isBlank(folder) ? '' : '?folder=' +
                         EncodingUtil.urlEncode(folder, 'UTF-8'));
-        
+
         HttpRequest req = RI_DocuSealHelper.prepareApiRequest(endpoint, 'GET');
         return RI_DocuSealHelper.executeApiRequest(req);
         } catch (Exception e) {
             Logger.error('API Request Error: ' + e.getMessage());
-            Logger.saveLog(); 
+            Logger.saveLog();
             throw new AuraHandledException('Failed to fetch templates: ' + e.getMessage());
         }
     }
@@ -138,7 +138,7 @@ public with sharing class RI_DocuSealTemplateController {
         for (Object templateObj : templates) {
             formattedTemplates.add(formatTemplate((Map<String, Object>) templateObj));
         }
-        
+
         return formattedTemplates;
     }
 
@@ -228,9 +228,9 @@ public with sharing class RI_DocuSealTemplateController {
     /**
      * @description Retrieves field mappings for a Docuseal template mapping
      * @param objectApiName The API name of the Salesforce object to get mappings for
-     * @return List<RI_Docuseal_Template_Field_Map__c> List of active field mappings 
+     * @return List<RI_Docuseal_Template_Field_Map__c> List of active field mappings
      * containing template field and Salesforce field names
-     * @throws AuraHandledException if user doesn't have access to the template 
+     * @throws AuraHandledException if user doesn't have access to the template
      * field mappings object
      */
     @AuraEnabled(cacheable=true)

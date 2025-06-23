@@ -1,7 +1,9 @@
 /**
  * @description       : Test for RI_DocusealWebhookHandler
  * @author            : Arijeet
- * @last modified on  : 03-07-2025
+ * @group             : eSign
+ * @last modified on  : 06-19-2025
+ * @last modified by  : Arijeet
 **/
 @isTest
 private class RI_DocusealWebhookHandler_TEST {
@@ -11,7 +13,7 @@ private class RI_DocusealWebhookHandler_TEST {
 		.getRecordTypeId();
     
     /**
-     * Test Setup Method
+     * @description Test Setup Method
      * Prepares test data for various test scenarios
      */
     @testSetup
@@ -34,7 +36,7 @@ private class RI_DocusealWebhookHandler_TEST {
     }
 
     /**
-     * Test successful webhook processing for form viewed event
+     * @description Test successful webhook processing for form viewed event
      */
     @isTest
     static void testHandleWebhookFormViewed() {
@@ -60,7 +62,7 @@ private class RI_DocusealWebhookHandler_TEST {
     }
 
     /**
-     * Test successful webhook processing for form declined event
+     * @description Test successful webhook processing for form declined event
      */
     @isTest
     static void testHandleWebhookFormDeclined() {
@@ -87,7 +89,7 @@ private class RI_DocusealWebhookHandler_TEST {
     }
 
     /**
-     * Test successful webhook processing for form completed event
+     * @description Test successful webhook processing for form completed event
      */
     @isTest
     static void testHandleWebhookFormCompleted() {
@@ -114,7 +116,7 @@ private class RI_DocusealWebhookHandler_TEST {
     }
 
     /**
-     * Test successful webhook processing for form completed event
+     * @description Test successful webhook processing for form completed event
      */
     @isTest
     static void testHandleWebhookSubmissionCreated() {
@@ -140,14 +142,19 @@ private class RI_DocusealWebhookHandler_TEST {
     }
 
     /**
-     * Helper method to prepare RestRequest with test payload
+     * @description Helper method to prepare RestRequest with test payload
+     * @param eventType The event type
+     * @return RestRequest The request
      */
     private static RestRequest prepareRestRequest(String eventType) {
         return prepareRestRequest(eventType, 'test-secret-key');
     }
 
     /**
-     * Helper method to prepare RestRequest with custom secret
+     * @description Helper method to prepare RestRequest with custom secret
+     * @param eventType The event type
+     * @param secret The secret
+     * @return RestRequest The request
      */
     private static RestRequest prepareRestRequest(String eventType, String secret) {
         RestRequest req = new RestRequest();
@@ -158,7 +165,9 @@ private class RI_DocusealWebhookHandler_TEST {
     }
 
     /**
-     * Helper method to create mock webhook payload
+     * @description Helper method to create mock webhook payload
+     * @param eventType The event type
+     * @return String The mock payload
      */
     private static String createMockPayload(String eventType) {
         
