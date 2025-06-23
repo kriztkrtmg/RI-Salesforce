@@ -112,6 +112,7 @@ export default class RiDocuSealTemplateBuilder extends LightningElement {
         reader.onerror = () => {
             this.showToast('Error', 'Error reading file', 'error');
             this.isLoading = false;
+            console.error('@@Error reading file:', error);
         };
         reader.readAsDataURL(file);
     }

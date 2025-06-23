@@ -1,5 +1,14 @@
 import { LightningElement, api } from 'lwc';
 
-export default class RI_Activities extends LightningElement {
+export default class RiActivities extends LightningElement {
     @api recordId;
-} 
+    @api objectApiName;
+
+    get isAccount() {
+        return this.objectApiName === 'Account';
+    }
+
+    get activeSections() {
+        return this.isAccount ? ['uploadDocuments'] : [];
+    }
+}
