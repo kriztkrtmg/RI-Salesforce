@@ -4,7 +4,7 @@
  * @group             : Call Management
  * @last modified on  : 06-20-2025
  * @last modified by  : Arijeet
- **/
+**/
 public with sharing class RI_CallLogController {
 
     /**

@@ -4,7 +4,7 @@
  * @group             : Messaging
  * @last modified on  : 06-21-2025
  * @last modified by  : Arijeet
- **/
+**/
 public with sharing class RI_MessagingController {
     /**
      * @description : Fetches recent SMS messages for a given record (Policy or Account).

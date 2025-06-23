@@ -5,8 +5,7 @@
  * @last modified on  : 06-16-2025
  * @last modified by  : Arijeet
 **/
-
- @IsTest
+@IsTest
 public class RI_EmailController_TEST {
 
     /**

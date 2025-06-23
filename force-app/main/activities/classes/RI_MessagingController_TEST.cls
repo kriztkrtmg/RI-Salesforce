@@ -4,7 +4,7 @@
  * @group             : Messaging
  * @last modified on  : 06-21-2025
  * @last modified by  : Arijeet
- **/
+**/
 @IsTest
 private class RI_MessagingController_TEST {
 
