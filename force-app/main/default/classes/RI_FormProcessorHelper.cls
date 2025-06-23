@@ -36,6 +36,56 @@ public class RI_FormProcessorHelper {
     }
 
     /**
+     * @description A wrapper class to hold the state for processing a single form entry.
+     */
+    private class FormEntryState {
+        List<RI_QuestionWrapper> formEntry;
+        Map<String, Object> currentQuestionMap;
+        String currentNodeName;
+        Integer entryIndex;
+
+        /**
+         * @description Sets the form entry questions.
+         * @param formEntry The list of question wrappers for the entry.
+         * @return The instance of the state object for chaining.
+         */
+        public FormEntryState withFormEntry(List<RI_QuestionWrapper> formEntry) {
+            this.formEntry = formEntry;
+            return this;
+        }
+
+        /**
+         * @description Sets the map of existing data for the parent question.
+         * @param qMap The map of existing data.
+         * @return The instance of the state object for chaining.
+         */
+        public FormEntryState withCurrentQuestionMap(Map<String, Object> qMap) {
+            this.currentQuestionMap = qMap;
+            return this;
+        }
+
+        /**
+         * @description Sets the ACORD node name for the parent question.
+         * @param name The ACORD node name.
+         * @return The instance of the state object for chaining.
+         */
+        public FormEntryState withCurrentNodeName(String name) {
+            this.currentNodeName = name;
+            return this;
+        }
+
+        /**
+         * @description Sets the index of the current entry.
+         * @param index The entry index.
+         * @return The instance of the state object for chaining.
+         */
+        public FormEntryState withEntryIndex(Integer index) {
+            this.entryIndex = index;
+            return this;
+        }
+    }
+
+    /**
      * @description Builds the list of entries for a form question by processing each entry.
      * @param question The form question wrapper.
      * @param currentQuestionMap A map of the current question's existing data.
@@ -47,7 +97,12 @@ public class RI_FormProcessorHelper {
         String currentNodeName = QUESTION_PATH_TO_NODE_NAME.get(question.acordPath);
 
         for (List<RI_QuestionWrapper> formEntry : question.formEntries) {
-            Map<String, Object> processedEntry = processSingleFormEntry(formEntry, currentQuestionMap, currentNodeName, formEntryCounter);
+            FormEntryState state = new FormEntryState()
+                .withFormEntry(formEntry)
+                .withCurrentQuestionMap(currentQuestionMap)
+                .withCurrentNodeName(currentNodeName)
+                .withEntryIndex(formEntryCounter);
+            Map<String, Object> processedEntry = processSingleFormEntry(state);
             allEntries.add(processedEntry);
             formEntryCounter++;
         }
@@ -56,20 +111,17 @@ public class RI_FormProcessorHelper {
 
     /**
      * @description Processes a single entry within a form, including its sub-questions and data merging.
-     * @param formEntry The list of question wrappers for the single entry.
-     * @param currentQuestionMap The map of existing data for the parent question.
-     * @param currentNodeName The ACORD node name for the parent question.
-     * @param entryIndex The index of the current entry, used for assigning IDs.
+     * @param state The state object for the form entry being processed.
      * @return A map representing the processed form entry.
      */
-    private static Map<String, Object> processSingleFormEntry(List<RI_QuestionWrapper> formEntry, Map<String, Object> currentQuestionMap, String currentNodeName, Integer entryIndex) {
-        Map<String, Object> temp = processSubQuestions(formEntry);
+    private static Map<String, Object> processSingleFormEntry(FormEntryState state) {
+        Map<String, Object> temp = processSubQuestions(state.formEntry);
 
-        if (NODE_NAMES_FOR_IDS.contains(currentNodeName)) {
-            temp.put('id', String.valueOf(entryIndex));
+        if (NODE_NAMES_FOR_IDS.contains(state.currentNodeName)) {
+            temp.put('id', String.valueOf(state.entryIndex));
         }
         
-        mergeWithExistingData(temp, currentQuestionMap);
+        mergeWithExistingData(temp, state.currentQuestionMap);
 
         return temp;
     }
