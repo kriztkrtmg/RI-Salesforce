@@ -231,7 +231,12 @@ public with sharing class RI_QuoteRushHelper {
         RI_QuoteRushDTO.LeadInfoDTO leadInfo,
         String policyType
     ) {
-        if (policyType == 'Homeowners') {
+        if (
+            policyType == 'Homeowners' ||
+            policyType == 'Renters' ||
+            policyType == 'Condominium' ||
+            policyType == 'Dwelling Fire'
+        ) {
             return leadInfo.PropertyQuotes;
         } else if (policyType == 'Personal Auto') {
             return leadInfo.AutoQuotes;
