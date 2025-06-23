@@ -60,7 +60,18 @@ public class RI_QuoteSubmissionPayloadGenerator {
                 Map<String, Object> policyData = (Map<String, Object>)objectPayload.get(POLICY_DATA_KEY);
                 if (!this.useExistingPolicyData) {
                     //Currently only for follow ups
-                    policyData.putAll(buildQuoteSubmissionFromQuestions(null));
+                    Map<String, Object> quoteSubmissionData = buildQuoteSubmissionFromQuestions(null);
+                    Map<String, Object> mergedData = deepMerge(policyData, quoteSubmissionData);
+                    policyData.clear();
+                    /**
+                     * In case of Follow up, only the triggering question will be in the payload. @see {quoteFollowupQuestion.js #getFollowupQuestions()}
+                     * This is not sufficient to build the final payload to get appropriate question from Phoenix Service.
+                     * For example, question SAGE_EZLYNX_HOME_0027 is a follow up question for its controlling question SAGE_EZLYNX_HOME_0104.
+                     * Since SAGE_EZLYNX_HOME_0027 is a choice type question which again has conditional choices based on another question SAGEPLHOME0012.
+                     * Therefore if we only returned response from buildQuoteSubmissionFromQuestions(null) then we will not have correct choices for SAGE_EZLYNX_HOME_0027.
+                     * So we send merged one that has both old and new context.
+                     */
+                    policyData.putAll(mergedData);
                 } else {
                     policyData.putAll(buildQuoteSubmissionFromQuestions(policyData));
                 }
@@ -332,5 +343,33 @@ public class RI_QuoteSubmissionPayloadGenerator {
             }
         }
         return parent;
+    }
+
+    /**
+     * @description Recursively merges two maps. If a key exists in both maps and its value is a map, 
+     * it merges the nested maps. Otherwise, it overwrites the value in the original map 
+     * with the value from the new map.
+     * @param original The base map to merge into.
+     * @param newMap The map with new data to merge from.
+     * @return A new map containing the merged data.
+     */
+    public static Map<String, Object> deepMerge(Map<String, Object> original, Map<String, Object> newMap) {
+        Map<String, Object> mergedMap = new Map<String, Object>();
+        mergedMap.putAll(original);
+
+        for (String key : newMap.keySet()) {
+            Object newValue = newMap.get(key);
+            if (mergedMap.containsKey(key)) {
+                Object originalValue = mergedMap.get(key);
+                if (originalValue instanceof Map<String, Object> && newValue instanceof Map<String, Object>) {
+                    mergedMap.put(key, deepMerge((Map<String, Object>) originalValue, (Map<String, Object>) newValue));
+                } else {
+                    mergedMap.put(key, newValue);
+                }
+            } else {
+                mergedMap.put(key, newValue);
+            }
+        }
+        return mergedMap;
     }
 }
