@@ -294,7 +294,7 @@ private class RI_RenewalPipelineQueryService_TEST {
     static void testQueryRenewalsWithLobFilter() {
         // Setup
         RI_RenewalPipelineExtractorDto params = new ParamsBuilder()
-            .withLobFilter(new List<String>{ 'Personal' })
+            .withLobFilter(new List<String>{ 'Homeowners' })
             .build();
 
         // Execute
@@ -305,8 +305,8 @@ private class RI_RenewalPipelineQueryService_TEST {
         // Verify
         System.assertEquals(1, policies.size(), 'Should return policies for the selected line of business');
         System.assertEquals(
-            'Personal',
-            policies[0].VRNA__Department__c,
+            'Homeowners',
+            policies[0].VRNA__Policy_Type__c,
             'Policy should match the selected line of business'
         );
     }
@@ -345,7 +345,7 @@ private class RI_RenewalPipelineQueryService_TEST {
             .withBillingCompanyFilter(new List<RI_RenewalPipelineExtractorDto.BillingCompanyFilter>{ companyFilter })
             .withHouseFilter(true)
             .withExpirationDateFilter(fromDate, toDate)
-            .withLobFilter(new List<String>{ 'Personal' })
+            .withLobFilter(new List<String>{ 'Homeowners' })
             .withPremiumRangeFilter('500', '1500')
             .build();
 

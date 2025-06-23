@@ -1,9 +1,21 @@
+.clickable-text{
+    cursor: pointer;
+    color: #0070d2; /* Salesforce blue */
+    text-decoration: underline;
+ 
+}
+
+.clickable-text:hover {
+    text-decoration: none;
+}
 .commission-container{
     display: flex;
     flex-wrap: nowrap;
     gap: 2px;
 }
 
-.preview-icon {
-    --slds-c-icon-color-foreground-default: #232A40;
+.preview-text {
+    color: #0070d2;
+    cursor: pointer;
+    text-decoration: none;
 }

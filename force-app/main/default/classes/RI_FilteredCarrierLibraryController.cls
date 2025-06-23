@@ -41,8 +41,7 @@ public with sharing class RI_FilteredCarrierLibraryController {
                 Rating__c,
                 Accepting_Appointments__c,
                 Rater_Available__c,
-                Commission_Percent__c,
-                Promotions__c
+                Commission_Percent__c
             FROM Carrier_Attribute__c
             WHERE
                 Additional_Qualifier_c__c LIKE :departmentFilter
@@ -75,7 +74,7 @@ public with sharing class RI_FilteredCarrierLibraryController {
             carrierWrapper.carrierUrl = ca.Carrier__r?.Carrier_Portal_URL__c;
             carrierWrapper.newBusiness = ca.Rating__c;
             carrierWrapper.raterAvailable = ca.Rater_Available__c ? 'Yes' : 'No';
-            carrierWrapper.promotions = ca.Promotions__c;
+
             results.add(carrierWrapper);
         }
 
@@ -102,8 +101,7 @@ public with sharing class RI_FilteredCarrierLibraryController {
             'Rating__c',
             'Accepting_Appointments__c',
             'Rater_Available__c',
-            'Commission_Percent__c',
-            'Promotions__c'
+            'Commission_Percent__c'
         };
 
         List<String> accountFields = new List<String>{ 'Commission_Percentage__c', 'Carrier_Portal_URL__c', 'Name' };
@@ -142,8 +140,7 @@ public with sharing class RI_FilteredCarrierLibraryController {
         public String newBusiness;
         @AuraEnabled
         public String raterAvailable;
-        @AuraEnabled
-        public String promotions;
+
         /**
          * @description Default constructor required for Lightning component serialization.
          */
@@ -161,7 +158,6 @@ public with sharing class RI_FilteredCarrierLibraryController {
          * @param carrierUrl Portal URL for the carrier.
          * @param newBusiness Rating information (new business acceptance).
          * @param raterAvailable String indicating if rater is available ('Yes' or 'No').
-         * @param promotions String containing promotions information.
          */
         public CarrierAttributeWrapper(
             Id carrierId,
@@ -170,8 +166,7 @@ public with sharing class RI_FilteredCarrierLibraryController {
             String commissionPercent,
             String carrierUrl,
             String newBusiness,
-            String raterAvailable,
-            String promotions
+            String raterAvailable
         ) {
             this.carrierId = carrierId;
             this.carrierName = carrierName;
@@ -180,7 +175,6 @@ public with sharing class RI_FilteredCarrierLibraryController {
             this.carrierUrl = carrierUrl;
             this.newBusiness = newBusiness;
             this.raterAvailable = raterAvailable;
-            this.promotions = promotions;
         }
     }
 }

@@ -11,7 +11,7 @@ export default class QuotingCommissionInfoController extends LightningElement {
             return 'Upcoming';
         }
         if (this.textContent && this.richTextContent) {
-            return `${this.textContent}`;
+            return `${this.textContent} - `;
         }
         return this.textContent;
     }
