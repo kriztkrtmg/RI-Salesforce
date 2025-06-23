@@ -91,6 +91,7 @@ public with sharing class RI_Policy {
      * - Sharing policies with agency members
      * - Sharing policies with account owners
      * - (Optionally) creates offerings based on policy type
+     * - Active policy flagging (ensures final state after all automations)
      * - Updates customer segmentation premium category
      */
     public with sharing class AfterInsert implements HandleTrigger {
@@ -117,6 +118,9 @@ public with sharing class RI_Policy {
             if (!Test.isRunningTest()) {
                 RI_PolicyShortLinkUpdateHelper.updatePoliciesWithRenewalSummaryShortLink(current);
             }
+
+            // Active policy flagging - ensures final state after all automations
+            RI_PolicyActiveFlaggingHelper.evaluateAndUpdateActiveFlag(null, current);
 
             // Update customer segmentation premium category for affected accounts
             updateCustomerSegmentationPremiumCategory(current);
@@ -163,6 +167,7 @@ public with sharing class RI_Policy {
      * Performs:
      * - Shares policies with agency members if OwnerId changed
      * - Evaluates updated risk categories
+     * - Active policy flagging (ensures final state after all automations)
      * - Updates customer segmentation premium category
      */
     public with sharing class AfterUpdate implements HandleTrigger {
@@ -206,6 +211,9 @@ public with sharing class RI_Policy {
             }
 
             RI_PolicyRiskCategoryHelper.evaluateUpdatedRiskCategory(current, historyMap);
+
+            // Active policy flagging - ensures final state after all automations
+            RI_PolicyActiveFlaggingHelper.evaluateAndUpdateActiveFlag(history, current);
 
             // Update customer segmentation premium category for affected accounts
             updateCustomerSegmentationPremiumCategory(current, historyMap);
