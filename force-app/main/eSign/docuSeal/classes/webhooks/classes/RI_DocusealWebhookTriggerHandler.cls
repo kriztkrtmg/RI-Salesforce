@@ -1,13 +1,12 @@
 /**
  * @description       : Trigger handler for Webhook Events to create/update submissions
  * @author            : Arijeet
- * @last modified on  : 03-24-2025
+ * @last modified on  : 06-19-2025
 **/
 public without sharing class RI_DocusealWebhookTriggerHandler {
 
     /**
-     * Handles webhook events after insert.
-     * 
+     * @description Handles webhook events after insert.
      * @param newEntries List of new Docuseal Webhook Entries.
      */
     public static void handleAfterInsert(List<Docuseal_Webhook_Entry__c> newEntries) {
@@ -24,8 +23,7 @@ public without sharing class RI_DocusealWebhookTriggerHandler {
     }
 
     /**
-     * Extracts submission and recipient IDs from a list of Docuseal Webhook Entries.
-     * 
+     * @description Extracts submission and recipient IDs from a list of Docuseal Webhook Entries.
      * @param entries List of Docuseal Webhook Entries.
      * @return Map of composite keys (submission ID + recipient email) to recipient emails.
      */
@@ -42,12 +40,17 @@ public without sharing class RI_DocusealWebhookTriggerHandler {
     }
 
     /**
-     * Gets a map of submissions from a submission recipient map.
-     * 
+     * @description Gets a map of submissions from a submission recipient map.
      * @param submissionRecipientMap Map of composite keys (submission ID + recipient email) to recipient emails.
      * @return Map of composite keys (submission ID + recipient email) to ESign Submissions.
      */
     private static Map<String, ESign_Submission__c> getSubmissionMap(Map<String, String> submissionRecipientMap) {
+        if (!Schema.sObjectType.ESign_Submission__c.isAccessible()) {
+            Logger.error('Insufficient permissions to access ESign_Submission__c records');
+            Logger.saveLog();
+            throw new RI_DocuSealService.RI_DocuSealException(
+                'Insufficient permissions to access ESign_Submission__c records');
+        }
         Set<String> submissionIds = new Set<String>();
         Set<String> recipientEmails = new Set<String>();
         
@@ -75,8 +78,7 @@ public without sharing class RI_DocusealWebhookTriggerHandler {
     }
 
     /**
-     * Processes webhook entries and returns a list of submissions to update.
-     * 
+     * @description Processes webhook entries and returns a list of submissions to update.
      * @param entries List of Docuseal Webhook Entries.
      * @param submissionMap Map of composite keys (submission ID + recipient email) to ESign Submissions.
      * @return List of ESign Submissions to update.
@@ -103,8 +105,7 @@ public without sharing class RI_DocusealWebhookTriggerHandler {
     }
 
     /**
-     * Checks if a webhook entry is valid for processing.
-     * 
+     * @description Checks if a webhook entry is valid for processing.
      * @param entry Docuseal Webhook Entry.
      * @param submissionMap Map of composite keys (submission ID + recipient email) to ESign Submissions.
      * @param compositeKey Composite key (submission ID + recipient email).
@@ -121,8 +122,7 @@ public without sharing class RI_DocusealWebhookTriggerHandler {
     }
 
     /**
-     * Updates a submission based on a webhook event.
-     * 
+     * @description Updates a submission based on a webhook event.
      * @param submission ESign Submission.
      * @param entry Docuseal Webhook Entry.
      * @return Updated ESign Submission.
@@ -155,15 +155,19 @@ public without sharing class RI_DocusealWebhookTriggerHandler {
     }
 
     /**
-     * Updates a list of submissions.
-     * 
+     * @description Updates a list of submissions.
      * @param submissions List of ESign Submissions to update.
      */
     private static void updateSubmissions(List<ESign_Submission__c> submissions) {
         if (submissions.isEmpty()) {
             return;
         }
-        
+        if (!Schema.sObjectType.ESign_Submission__c.isUpdateable()) {
+            Logger.error('Insufficient permissions to update ESign_Submission__c records');
+            Logger.saveLog();
+            throw new RI_DocuSealService.RI_DocuSealException(
+                'Insufficient permissions to update ESign_Submission__c records');
+        }
         try {
             update submissions;
         } catch (DmlException e) {

@@ -1100,7 +1100,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 					];
 				}
 
-				await sendEmailWithFiles({
+				await sendEmailWithFiles({ request: {
 					toAddress: null,
 					fromAddress: "donotreply@renegadeinsurance.com",
 					bccAddress: null,
@@ -1112,7 +1112,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 					contactId: this.selectedContactId,
 					replyTo: this.replyToEmailAddress,
 					base64Files: this.base64Files
-				})
+				}})
 					.then(() => {
 						this.showToast("Success", "Proposal sent successfully!", "success");
 						//Log the success to the RI_Log__c
