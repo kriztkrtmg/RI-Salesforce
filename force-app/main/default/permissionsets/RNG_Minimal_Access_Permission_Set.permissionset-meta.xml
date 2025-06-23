@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
     <applicationVisibilities>
         <application>My_Agency</application>
@@ -305,10 +305,6 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>RI_EmailHelper</apexClass>
-        <enabled>true</enabled>
-    </classAccesses>
-    <classAccesses>
         <apexClass>RI_EngagementRelatedRiskFlaggingHelper</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -598,10 +594,6 @@
     </classAccesses>
     <classAccesses>
         <apexClass>RI_Lookup_Service_TEST</apexClass>
-        <enabled>true</enabled>
-    </classAccesses>
-    <classAccesses>
-        <apexClass>RI_MessageController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
@@ -1440,7 +1432,8 @@
         <enabled>true</enabled>
         <name>VRNA__Veruna_Support__c</name>
     </customSettingAccesses>
-    <description>This permission set provides essential default access for all users, with additional permissions added as
+    <description
+    >This permission set provides essential default access for all users, with additional permissions added as
         needed.</description>
     <fieldPermissions>
         <editable>true</editable>
@@ -6764,6 +6757,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Request__c.Expected_Policies_Bound_per_Month__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Request__c.Fulfilled_By__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -8138,7 +8136,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>VRNA__Policy__c.Active_Policy__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -8740,11 +8738,6 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.Renewal_Payment_Confirmed__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>VRNA__Policy__c.Renewal_Preparation_Status__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
