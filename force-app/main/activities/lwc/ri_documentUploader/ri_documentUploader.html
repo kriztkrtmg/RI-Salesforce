@@ -1,3 +1,10 @@
+<!--
+  @description       : Document Uploader Component
+  @author            : Binod Mishra
+  @group             : Document Management
+  @last modified on  : 06-23-2025
+  @last modified by  : Arijeet
+-->
 <template>
         <!-- Document Type Combobox -->
     <template if:true={showDocumentType}>
@@ -19,6 +26,7 @@
         multiple={isMultiple}
         class="slds-p-bottom_small"
         required={isUploadRequired}
+        disabled={isTypeNotSelected}
     ></lightning-input>
     <div class="slds-form-element__help slds-text-color_error" if:true={fileError}>
         {fileError}
@@ -52,8 +60,7 @@
     </template>
     <!-- Display current files if exists -->
     <template if:true={selectedFiles.length}>
-        <div class="slds-box slds-box_small slds-m-top_small">
-            <div class="slds-text-title_caps slds-p-bottom_x-small">Selected Files</div>
+        <div class="slds-text slds-p-bottom_x-small">Selected Files</div>
             <ul class="slds-has-dividers_bottom-space">
                 <template for:each={selectedFiles} for:item="file">
                     <li key={file.name} class="slds-item slds-p-around_xx-small">
@@ -86,7 +93,6 @@
                     ></lightning-button>
                 </div>
             </template>
-        </div>
     </template>
     <!-- Document List Section -->
     <template if:true={showUploadedDocuments}>
