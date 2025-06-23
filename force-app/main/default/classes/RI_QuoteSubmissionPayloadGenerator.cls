@@ -95,122 +95,192 @@ public class RI_QuoteSubmissionPayloadGenerator {
         return JSON.serialize(objectPayload);
     }
 
+    /**
+     * @description Orchestrates the construction of the final payload map from a list of questions.
+     *              It initializes the payload, processes simple and form-based questions, and returns the result.
+     * @param existingData An optional map of existing data to build upon.
+     * @return A map representing the complete quote submission payload derived from the questions.
+     */
     @TestVisible
-    Map<String, Object> buildQuoteSubmissionFromQuestions(Map<String, Object> existingData){
+    Map<String, Object> buildQuoteSubmissionFromQuestions(Map<String, Object> existingData) {
         Map<String, Object> finalPayload = new Map<String, Object>();
-        if(existingData != null && !existingData.isEmpty()){
+        if (existingData != null && !existingData.isEmpty()) {
             finalPayload = existingData;
         }
-        Double dwellingLimit = 0;
-        // Loop through to make sure we get the Dwelling Limit for HOME coverage limit calcuations first.
-        for (RI_QuestionWrapper questionWrapper : questions) {
-            if (
-                questionWrapper.questionId == RI_QIDs.QUESTION_ID_DWELLING_LIMIT &&
-                questionWrapper.answer != null
-            ) {
-                dwellingLimit = Double.valueOf(questionWrapper.answer);
-                break;
-            }
-            if(questionWrapper.isMultiSelect && questionWrapper.acordPath.endsWithIgnoreCase('[0]')){
-                //The UI returns a list of string for multi-selects
-                //so we don't need to do any conversion, just treat them as a normal key:value pair
-                questionWrapper.acordPath = questionWrapper.acordPath.substringBeforeLast('[0]');
-            }
-        }
 
-        for(RI_QuestionWrapper currentQuestion : questions){
-            Map<String, Object> currentQuestionMap = new Map<String, Object>();
-            if(QUESTION_PATH_TO_NODE_NAME.get(currentQuestion.acordPath) != null && existingData != null && existingData.containsKey(QUESTION_PATH_TO_NODE_NAME.get(currentQuestion.acordPath))){
-                List<Object> currentQuestionList = (List<Object> ) existingData.get(QUESTION_PATH_TO_NODE_NAME.get(currentQuestion.acordPath));
-                if(currentQuestionList != null && !currentQuestionList.isEmpty()){
-                    currentQuestionMap = (Map<String, Object> )currentQuestionList[0];
-                }
+        Double dwellingLimit = getDwellingLimit(questions);
+
+        for (RI_QuestionWrapper currentQuestion : questions) {
+            if (canProcessQuestion(currentQuestion)) {
+                processSimpleQuestion(currentQuestion, finalPayload, dwellingLimit);
             }
-            if(canProcessQuestion(currentQuestion)){
-                Object questionAnswer;
-                if (RI_QuestionWrapperHelper.QUESTION_IDS_FOR_PERCENTAGE_OVERRIDE.contains(currentQuestion.questionId)) {
-                    questionAnswer = Double.valueOf(currentQuestion.answer) * dwellingLimit / 100;
-                } else if (currentQuestion.questionId == RI_QIDs.QUESTION_ID_DRIVER_TO_VEHICLE) {
-                    // We need to insert the relationship of vehicleId, since we're never given the acordpath for it.
-                    // This needs to be in addition the driverId answer in the payload.
-                    Map<String, Object> driverVehicle = new Map<String, Object>{
-                        'driverId' => currentQuestion.answer,
-                        'vehicleId' => currentQuestion.relatedSubheaderCode
-                    };
-                    // Splitting the acordPath so we only use the driverVehicles[n] portion, and submit the
-                    // driverVehicle map we've created with both the vehicleId and driverId as the questionAnswer.
-                    List<String> splitAcordPath = currentQuestion.acordPath.split('\\.');
-                    currentQuestion.acordPath = splitAcordPath[0];
-                    questionAnswer = driverVehicle;
-                } else {
-                    questionAnswer = convertAnswerForType(currentQuestion.answer, currentQuestion.inputType);
-                }
-                finalPayload.putAll(traverseNodePath(currentQuestion.acordPath.split('\\.'), questionAnswer, finalPayload));
-            }
-            if(currentQuestion.hasFormQuestions){
-                String currentNodeName = QUESTION_PATH_TO_NODE_NAME.get(currentQuestion.acordPath);
-                Integer formEntryCounter = 1;
-                List<Map<String, Object>> allEntries = new List<Map<String, Object>>();
-                for(List<RI_QuestionWrapper> formEntry : currentQuestion.formEntries){
-                    Map<String, Object> temp = new Map<String, Object>();
-                    for(RI_QuestionWrapper subQuestion : formEntry){
-                        // One step deeper for Forms within Forms (Violations/Accidents under Driver)
-                        // TODO figure out a better way to make this more efficient.
-                        if (subQuestion.hasFormQuestions) {
-                            String subQuestionNodeName = QUESTION_PATH_TO_NODE_NAME.get(subQuestion.acordPath);
-                            List<Map<String, Object>> allSubFormEntries = new List<Map<String,Object>>();
-                            for (List<RI_QuestionWrapper> subFormEntries : subQuestion.formEntries) {
-                                Map<String, Object> tempSubform = new Map<String,Object>();
-                                for(RI_QuestionWrapper subFormEntry : subFormEntries) {
-                                    if(subFormEntry.acordPath.contains(subQuestionnodeName)){
-                                        //We need to remove extra acord path elements before we continue
-                                        String splitPath = subFormEntry.acordPath.substringAfter(subQuestionNodeName);
-                                        //Now that we have our new start path lets move forward
-                                        List<String> pathToBeTrimmed = splitPath.split('\\.');
-                                        if(pathToBeTrimmed.size() > 1){
-                                            pathToBeTrimmed.remove(0);
-                                            subFormEntry.acordPath = String.join(pathToBeTrimmed, '.');
-                                        }
-                                    }
-                                    List<String> modAcordPath = subFormEntry.acordPath.split('\\.');
-                                    if(modAcordPath.size() > 1){
-                                        modAcordPath.remove(0);
-                                    }
-                                    Object subQA = convertAnswerForType(subFormEntry.answer, subFormEntry.inputType);
-                                    tempSubform.putAll(traverseNodePath(modAcordPath, subQA, tempSubform));
-                                }
-                                allSubFormEntries.add(tempSubform);
-                            }
-                            temp.put(subQuestionNodeName, allSubFormEntries);
-                        } else {
-                            if(subQuestion.acordPath != null){
-                                List<String> modAcordPath = subQuestion.acordPath.split('\\.');
-                                if(modAcordPath.size() > 1){
-                                    modAcordPath.remove(0);//trim the first path since we handled it
-                                }
-                                Object subQA = convertAnswerForType(subQuestion.answer, subQuestion.inputType);
-                                temp.putAll(traverseNodePath(modAcordPath, subQA, temp));
-                            }
-                        }
-                    }
-                    if(NODE_NAMES_FOR_IDS.contains(currentNodeName)) {
-                        temp.put('id', String.valueOf(formEntryCounter));
-                        formEntryCounter++;
-                    }
-                    for(String existingKey : currentQuestionMap.keyset()){
-                        if(!temp.keySet().contains(existingKey)){
-                            temp.put(existingKey, currentQuestionMap.get(existingKey));
-                        }
-                    }
-                    allEntries.add(temp);
-                }
-                //Rebuild the entry node every time
-                finalPayload.put(currentNodeName, allEntries);
+            if (currentQuestion.hasFormQuestions) {
+                processFormQuestion(currentQuestion, finalPayload, existingData);
             }
         }
         return finalPayload;
     }
 
+    /**
+     * @description Extracts the dwelling limit from the list of questions and handles multi-select path adjustments.
+     * @param questions The list of question wrappers.
+     * @return The dwelling limit value.
+     */
+    private Double getDwellingLimit(List<RI_QuestionWrapper> questions) {
+        Double dwellingLimit = 0;
+        for (RI_QuestionWrapper questionWrapper : questions) {
+            if (questionWrapper.questionId == RI_QIDs.QUESTION_ID_DWELLING_LIMIT && questionWrapper.answer != null) {
+                dwellingLimit = Double.valueOf(questionWrapper.answer);
+                break;
+            }
+            if (questionWrapper.isMultiSelect && questionWrapper.acordPath.endsWithIgnoreCase('[0]')) {
+                // The UI returns a list of string for multi-selects so we don't need to do any conversion
+                questionWrapper.acordPath = questionWrapper.acordPath.substringBeforeLast('[0]');
+            }
+        }
+        return dwellingLimit;
+    }
+
+    /**
+     * @description Processes a single, non-form question and updates the payload.
+     * @param question The question wrapper to process.
+     * @param payload The main payload map to update.
+     * @param dwellingLimit The dwelling limit for percentage-based calculations.
+     */
+    private void processSimpleQuestion(RI_QuestionWrapper question, Map<String, Object> payload, Double dwellingLimit) {
+        Object questionAnswer = getQuestionAnswer(question, dwellingLimit);
+        String[] pathParts = question.acordPath.split('\\.');
+        payload.putAll(traverseNodePath(new List<String>(pathParts), questionAnswer, payload));
+    }
+
+    /**
+     * @description Determines the correct value for a question's answer based on its type and special handling rules.
+     * @param question The question wrapper.
+     * @param dwellingLimit The dwelling limit for percentage-based calculations.
+     * @return The processed answer object.
+     */
+    private Object getQuestionAnswer(RI_QuestionWrapper question, Double dwellingLimit) {
+        if (RI_QuestionWrapperHelper.QUESTION_IDS_FOR_PERCENTAGE_OVERRIDE.contains(question.questionId)) {
+            return Double.valueOf(question.answer) * dwellingLimit / 100;
+        } else if (question.questionId == RI_QIDs.QUESTION_ID_DRIVER_TO_VEHICLE) {
+            List<String> splitAcordPath = question.acordPath.split('\\.');
+            question.acordPath = splitAcordPath[0];
+            return new Map<String, Object>{
+                'driverId' => question.answer,
+                'vehicleId' => question.relatedSubheaderCode
+            };
+        }
+        return convertAnswerForType(question.answer, question.inputType);
+    }
+
+    /**
+     * @description Processes a question that contains a form with multiple entries.
+     * @param question The form question wrapper.
+     * @param payload The main payload map to update.
+     * @param existingData The existing data map to reference.
+     */
+    private void processFormQuestion(RI_QuestionWrapper question, Map<String, Object> payload, Map<String, Object> existingData) {
+        String currentNodeName = QUESTION_PATH_TO_NODE_NAME.get(question.acordPath);
+        Map<String, Object> currentQuestionMap = new Map<String, Object>();
+
+        if (existingData != null && existingData.containsKey(currentNodeName)) {
+            List<Object> currentQuestionList = (List<Object>) existingData.get(currentNodeName);
+            if (currentQuestionList != null && !currentQuestionList.isEmpty()) {
+                currentQuestionMap = (Map<String, Object>) currentQuestionList[0];
+            }
+        }
+
+        List<Map<String, Object>> allEntries = buildFormEntries(question, currentQuestionMap);
+        payload.put(currentNodeName, allEntries);
+    }
+
+    /**
+     * @description Builds the list of entries for a form question by processing each entry.
+     * @param question The form question wrapper.
+     * @param currentQuestionMap A map of the current question's existing data.
+     * @return A list of maps, where each map is a single form entry.
+     */
+    private List<Map<String, Object>> buildFormEntries(RI_QuestionWrapper question, Map<String, Object> currentQuestionMap) {
+        List<Map<String, Object>> allEntries = new List<Map<String, Object>>();
+        Integer formEntryCounter = 1;
+        String currentNodeName = QUESTION_PATH_TO_NODE_NAME.get(question.acordPath);
+
+        for (List<RI_QuestionWrapper> formEntry : question.formEntries) {
+            Map<String, Object> temp = processSubQuestions(formEntry);
+
+            if (NODE_NAMES_FOR_IDS.contains(currentNodeName)) {
+                temp.put('id', String.valueOf(formEntryCounter++));
+            }
+
+            for (String existingKey : currentQuestionMap.keySet()) {
+                if (!temp.containsKey(existingKey)) {
+                    temp.put(existingKey, currentQuestionMap.get(existingKey));
+                }
+            }
+            allEntries.add(temp);
+        }
+        return allEntries;
+    }
+
+    /**
+     * @description Processes the sub-questions within a single form entry.
+     * @param formEntry A list of sub-question wrappers for one entry.
+     * @return A map representing the payload for a single form entry.
+     */
+    private Map<String, Object> processSubQuestions(List<RI_QuestionWrapper> formEntry) {
+        Map<String, Object> temp = new Map<String, Object>();
+        for (RI_QuestionWrapper subQuestion : formEntry) {
+            if (subQuestion.hasFormQuestions) {
+                processNestedForm(subQuestion, temp);
+            } else if (subQuestion.acordPath != null) {
+                List<String> modAcordPath = new List<String>(subQuestion.acordPath.split('\\.'));
+                if (modAcordPath.size() > 1) {
+                    modAcordPath.remove(0);
+                }
+                Object subQA = convertAnswerForType(subQuestion.answer, subQuestion.inputType);
+                temp.putAll(traverseNodePath(modAcordPath, subQA, temp));
+            }
+        }
+        return temp;
+    }
+
+    /**
+     * @description Processes a nested form within a form entry.
+     * @param subQuestion The nested form question wrapper.
+     * @param temp The payload map for the current form entry to update.
+     */
+    private void processNestedForm(RI_QuestionWrapper subQuestion, Map<String, Object> temp) {
+        String subQuestionNodeName = QUESTION_PATH_TO_NODE_NAME.get(subQuestion.acordPath);
+        List<Map<String, Object>> allSubFormEntries = new List<Map<String, Object>>();
+        for (List<RI_QuestionWrapper> subFormEntries : subQuestion.formEntries) {
+            Map<String, Object> tempSubform = new Map<String, Object>();
+            for (RI_QuestionWrapper subFormEntry : subFormEntries) {
+                if (subFormEntry.acordPath.contains(subQuestionNodeName)) {
+                    String splitPath = subFormEntry.acordPath.substringAfter(subQuestionNodeName);
+                    List<String> pathToBeTrimmed = new List<String>(splitPath.split('\\.'));
+                    if (pathToBeTrimmed.size() > 1) {
+                        pathToBeTrimmed.remove(0);
+                        subFormEntry.acordPath = String.join(pathToBeTrimmed, '.');
+                    }
+                }
+                List<String> modAcordPath = new List<String>(subFormEntry.acordPath.split('\\.'));
+                if (modAcordPath.size() > 1) {
+                    modAcordPath.remove(0);
+                }
+                Object subQA = convertAnswerForType(subFormEntry.answer, subFormEntry.inputType);
+                tempSubform.putAll(traverseNodePath(modAcordPath, subQA, tempSubform));
+            }
+            allSubFormEntries.add(tempSubform);
+        }
+        temp.put(subQuestionNodeName, allSubFormEntries);
+    }
+
+    /**
+     * @description Converts a raw answer object to the appropriate data type or format based on the question's input type.
+     * @param answer The raw answer value from the question.
+     * @param questionType The input type of the question (e.g., 'date', 'address', 'year').
+     * @return The converted answer object, or the original object if no specific conversion is needed.
+     */
     @TestVisible
     Object convertAnswerForType(Object answer, String questionType){
         if (questionType.equalsIgnorecase('date') && (answer instanceof String)) {
