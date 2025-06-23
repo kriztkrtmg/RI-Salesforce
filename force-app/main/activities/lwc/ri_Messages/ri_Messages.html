@@ -1,0 +1,63 @@
+<!--
+  @description       : Displays recent messages sent out for a record.
+  @author            : Arijeet
+  @group             : Messaging
+  @last modified on  : 06-18-2025
+  @last modified by  : Arijeet
+-->
+<template>
+    <div class="slds-box slds-m-around_xxx-small table-border">
+        <template if:true={messages}>
+            <div class="timeline-container slds-p-around_small">                
+                <template if:true={isMessagesLoaded}>
+                    <div class="slds-text-heading_x-small slds-p-bottom_x-small slds-border_bottom">
+                        Recent Messages
+                    </div>
+                    <template for:each={messages} for:item="msg">
+                        <div key={msg.Id} class="slds-grid slds-wrap slds-m-vertical_small timeline-item">
+                            <!-- Left timeline line + icon -->
+                            <div class="slds-col slds-size_1-of-12 slds-text-align_center">
+                                <div class="timeline-line"></div>
+                                <lightning-icon
+                                    icon-name="standard:sms"
+                                    alternative-text="Message"
+                                    title="Message"
+                                    size="small"
+                                    class="slds-m-top_xxx-small slds-m-right_x-small">
+                                </lightning-icon>
+                            </div>
+                            <!-- Right content -->
+                            <div class="slds-col slds-size_11-of-12">
+                                <div class="slds-text-heading_small slds-m-bottom_xxx-small slds-m-left_x-small">
+                                    <span>{msg.formattedSubject}</span>
+                                </div>
+                                <div class="slds-text-color_weak slds-text-body_x-small slds-m-left_x-small">
+                                    <span>
+                                        <template if:true={msg.expanded}>
+                                            {msg.Description}
+                                            <a href="javascript:void(0);" data-id={msg.Id} onclick={handleToggleExpand}> Show less</a>
+                                        </template>
+                                        <template if:false={msg.expanded}>
+                                            {msg.truncatedDescription}
+                                            <template if:true={msg.isTruncated}>
+                                                <a href="javascript:void(0);" data-id={msg.Id} onclick={handleToggleExpand}> Show more</a>
+                                            </template>
+                                        </template>
+                                    </span>
+                                    <br/>                                
+                                    <span><i>{msg.phoneNumber}</i> • {msg.createdDateFormatted}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                </template>
+                <template if:false={isMessagesLoaded}>
+                    <div>No recent messages found.</div>
+                </template>
+            </div>
+        </template>
+        <template if:true={error}>
+            <div class="slds-text-color_error">{error}</div>
+        </template>
+    </div>
+</template> 

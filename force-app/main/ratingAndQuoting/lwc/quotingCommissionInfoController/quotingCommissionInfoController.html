@@ -1,11 +1,14 @@
 <template>
     <div class="slds-p-around_xx-small">
-        <div class="commission-container">
-            <span>{displayText}</span>
-            <template if:true={showPreviewButton}>
-                <span class="preview-text" onclick={handleClick}>Preview</span>
-            </template>
-        </div>
+        <template if:true={showPreviewButton}>
+            <div class="commission-container" onclick={handleClick}>
+                <span>{displayText}</span>
+                <lightning-icon icon-name='utility:preview' size="x-small" class="slds-m-left_x-small preview-icon"></lightning-icon>
+            </div>
+        </template>
+        <template if:false={showPreviewButton}>
+            <div>{displayText}</div>
+        </template> 
     </div>
     <!-- isModalOpen will be true if Quick Lookup text is clicked -->
     <template if:true={isModalOpen}>

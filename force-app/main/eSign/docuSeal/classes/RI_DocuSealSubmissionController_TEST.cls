@@ -1,7 +1,22 @@
+/**
+ * @description       : Test class for RI_DocuSealSubmissionController
+ * @author            : Arijeet
+ * @group             : eSign
+ * @last modified on  : 06-19-2025
+ * @last modified by  : Arijeet
+**/
 @isTest
 public class RI_DocuSealSubmissionController_TEST {
-	// Mock class for HTTP callouts
+	
+	/**
+	 * @description Mock class for HTTP callouts
+	 */
 	private class DocuSealMockHttpCallout implements HttpCalloutMock {
+		/**
+		 * @description Responds to the HTTP request
+		 * @param req The HTTP request
+		 * @return HttpResponse The response
+		 */
 		public HTTPResponse respond(HTTPRequest req) {
 			HttpResponse res = new HttpResponse();
 
@@ -62,7 +77,7 @@ public class RI_DocuSealSubmissionController_TEST {
 		Test.stopTest();
 
 		// Verify the result
-		System.assertNotEquals(null, response);
+		System.assertNotEquals(null, response, 'Response should not be null');
 	}
 
 	@isTest
@@ -83,7 +98,7 @@ public class RI_DocuSealSubmissionController_TEST {
 		Test.stopTest();
 
 		// Verify the result
-		System.assertNotEquals(null, pdfContent);
+		System.assertNotEquals(null, pdfContent, 'PDF content should not be null');
 	}
 
 	/*
