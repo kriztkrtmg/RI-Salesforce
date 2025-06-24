@@ -126,6 +126,13 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	}
 
 	/**
+	 * @description Handles refresh data event from the table component
+	 */
+	async handleRefreshData() {
+		await this.resetToFirstPageAndRefresh();
+	}
+
+	/**
 	 * @description Navigates to the previous page
 	 */
 	async handlePreviousPage() {
@@ -283,8 +290,6 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			day: '2-digit'
 		});
 	}
-
-
 
 	/**
 	 * @description Updates filters with new values
