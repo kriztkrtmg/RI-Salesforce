@@ -14,7 +14,6 @@ export default class Ri_SubmissionHandler extends LightningElement {
     get getLineOfBusiness() {
         return this.actionRow.VRNA__Policy_Type__c || '';
     }
-
     get isQuotes() {
         return this.activeTab === 'quotes';
     }

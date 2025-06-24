@@ -1,0 +1,147 @@
+<!--
+  @description       : 
+  @author            : Sankalpa KC
+  @group             : 
+  @last modified on  : 06-24-2025
+  @last modified by  : Sankalpa KC
+-->
+<template>
+  <div class="quote-tab-container">
+    <h1>Upload Quote for {getLineOfBusiness}</h1>
+    <template if:true={isLoading}>
+      <c-loading-status is-loading={isLoading}></c-loading-status>
+    </template>
+    <template if:false={isLoading}>
+      <lightning-datatable key-field="id" data={proposals} columns={proposalColumns}
+        onrowselection={handleProposalRowSelection} onrowaction={handleProposalRowAction}></lightning-datatable>
+      <div class="quote-manual-add" onclick={handleManualAdd}>
+        Click to add Quote Information Manually
+      </div>
+    </template>
+  </div>
+  <!-- Manual Add Modal -->
+  <c-popup-modal is-open={isManualAddModalOpen} onclosemodal={handleCloseManualAddModal} size="medium">
+    <div class="modal-form">
+      <h1 class="modal-title">Verify your quote information</h1>
+      <div class="form-row">
+        <div class="form-col">
+          <lightning-record-picker
+            label="Issuing Carrier"
+            placeholder="Search Carrier Account..."
+            object-api-name="Account"
+            value={selectedCarrierAccountId}
+            onchange={handleCarrierSelectChange}
+            required
+            data-id="carrierPicker"
+          ></lightning-record-picker>
+        </div>
+        <div class="form-col">
+          <lightning-input
+            type="currency"
+            name="quotePremiumAmount"
+            label="Premium (in $)"
+            value={quotePremiumAmount}
+            onchange={handleFieldChange}
+            required
+            data-id="quotePremiumAmount"
+          ></lightning-input>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-col">
+          <lightning-input
+            type="text"
+            name="policyTerm"
+            label="Term (in months)"
+            value={policyTerm}
+            onchange={handleFieldChange}
+            required
+            data-id="policyTerm"
+          ></lightning-input>
+        </div>
+        <div class="form-col">
+          <lightning-combobox
+            name="proposalStatus"
+            label="Status"
+            value={proposalStatus}
+            options={proposalStatusOptions}
+            onchange={handleFieldChange}
+            required
+            data-id="proposalStatus"
+          ></lightning-combobox>
+        </div>
+      </div>
+      <div class="form-section">
+        <lightning-textarea
+          name="comments"
+          label="Additional Notes"
+          placeholder="Type any additional notes here..."
+          value={comments}
+          onchange={handleFieldChange}
+          required
+          data-id="comments"
+        ></lightning-textarea>
+      </div>
+      <div class="upload-area">
+        <label class="upload-label">Upload Quote Document</label>
+          <lightning-file-upload
+            name="quoteFileUpload"
+            accept={fileAccept}
+            record-id={recordId}
+            onuploadfinished={handleFileUploadFinished}
+            class="upload-input"
+          ></lightning-file-upload>
+          <template if:true={fileName}>
+            <div class="upload-success">
+              <lightning-icon icon-name="utility:success" size="x-small" class="upload-success-icon"></lightning-icon>
+              {fileName}
+            </div>
+          </template>
+      </div>
+      <div class="form-section">
+        <h2 class="section-title">Add Coverages/Deductibles/Optionals/Exclusions</h2>
+        <div class="form-row coverages-row">
+          <div class="form-col">
+            <lightning-combobox
+              name="selectedCoverageOption"
+              label="Option"
+              value={selectedCoverageOption}
+              options={coverageOptions}
+              onchange={handleFieldChange}
+              required
+            ></lightning-combobox>
+          </div>
+          <div class="form-col">
+            <lightning-combobox
+              name="coverageType"
+              label="Type"
+              value={coverageType}
+              options={coverageTypeOptions}
+              onchange={handleFieldChange}
+              required
+            ></lightning-combobox>
+          </div>
+          <div class="form-col">
+            <lightning-input
+              name="coverageValue"
+              label="Value"
+              value={coverageValue}
+              onchange={handleFieldChange}
+              required
+            ></lightning-input>
+          </div>
+          <div class="form-col form-col-icon">
+            <lightning-button-icon icon-name="utility:delete" alternative-text="Remove" title="Remove" class="remove-icon"></lightning-button-icon>
+          </div>
+        </div>
+        <div class="add-another-item">
+          <a href="javascript:void(0);" class="add-link" onclick={handleCoverageAddMore}>+ Add another item</a>
+        </div>
+      </div>
+      <div class="action-buttons">
+        <lightning-button label="Cancel" onclick={handleCloseManualAddModal} class="cancel-btn"></lightning-button>
+        <lightning-button variant="brand" label="Verify and Save" onclick={handleVerifyAndSave} class="save-btn"></lightning-button>
+      </div>
+    </div>
+  </c-popup-modal>
+</template>
