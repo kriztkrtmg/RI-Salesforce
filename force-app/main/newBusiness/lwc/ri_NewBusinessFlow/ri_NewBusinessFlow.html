@@ -2,11 +2,10 @@
   @description       : 
   @author            : Sumee
   @group             : 
-  @last modified on  : 05-09-2025
+  @last modified on  : 06-20-2025
   @last modified by  : Sumee
 -->
 <template>
-	<template if:true={hasBetaPermission}>
 		<div class="bg-light">
 			<!-- Display business setup section if Next button hasn't been clicked -->
 			<template if:false={isNextButtonClicked}>
@@ -91,14 +90,4 @@
 				</template>
 			</template>
 		</div>
-	</template>
-
-	<template if:false={hasBetaPermission}>
-		<div class="pic-container">
-			<img
-				src={stayTunedImageUrl}
-				alt="Stay Tuned!"
-				class="image-style" />
-		</div>
-	</template>
 </template>
