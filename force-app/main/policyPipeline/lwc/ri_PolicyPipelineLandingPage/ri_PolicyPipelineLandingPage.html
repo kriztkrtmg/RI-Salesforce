@@ -2,7 +2,7 @@
    @description       : Landing page for policy pipeline with quick filters and data table
    @author            : Sankalpa KC
    @group             : Policy Pipeline
-   @last modified on  : 06-11-2025
+   @last modified on  : 06-23-2025
    @last modified by  : Sankalpa KC
    -->
    <template>
@@ -65,17 +65,10 @@
                 loading={loading}
                 onrowselected={handleRowSelection}
                 onsavedocumentrequest={handleDocumentRequest}
+                onloadmore={handleLoadMore}
                 class="table"
+                is-appending={isAppending}
                 ></c-ri-_-policy-pipeline-table>
-             <!-- Load More Section -->
-               <lightning-button
-                  label={loadMoreLabel}
-                  onclick={handleLoadMore}
-                  disabled={isLoadMoreDisabled}
-                  variant="brand-outline"
-                  class="load-more-button"
-                  >
-                  </lightning-button>
           </template>
           <!-- Error -->
           <template if:true={error}>
