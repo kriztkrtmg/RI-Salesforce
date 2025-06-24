@@ -80,12 +80,17 @@ public with sharing class RI_CallLog {
 
             List<Call_Log__c> callLogsToProcess = new List<Call_Log__c>();
             for (Call_Log__c callLog : newList) {
+                Integer roundedHourDifference = Math.round(
+                    (callLog.LastModifiedDate.getTime() - callLog.CreatedDate.getTime()) / (1000 * 60 * 60)
+                );
+
                 if (
                     callLog.Is_Communication_Triggered__c == false &&
                     callLog.Email_Subject__c != null &&
                     callLog.Email_Body__c != null &&
                     callLog.SMS_Body__c != null &&
-                    callLog.Customer_Number__c != null
+                    callLog.Customer_Number__c != null &&
+                    roundedHourDifference <= 3
                 ) {
                     callLogsToProcess.add(callLog);
                 }

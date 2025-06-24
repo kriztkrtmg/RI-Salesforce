@@ -13,7 +13,7 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
     policies = [];
     error;
     loading = true;
-    isAppending = false;
+    @track isAppending = false;
     pageSize = 25;
     pageNumber = 1;
     totalRecords = 0;
@@ -428,10 +428,11 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
     /**
      * @description Handles loading more data when the user clicks on the load more button
      */
-    async handleLoadMore() {
+    async handleLoadMore(event) {
+        event.stopPropagation();
         if (!this.isLoadMoreDisabled && !this.isAppending) {
-            this.isAppending = true;
             this.error = null;
+            this.isAppending = true;
             try {
                 this.pageNumber++;
                 await this.loadData();

@@ -18,10 +18,14 @@ public with sharing class RI_RenewalPipelineQueryService {
     public static List<VRNA__Policy__c> queryRenewals(RI_RenewalPipelineExtractorDto params) {
         QueryBuilder queryBuilder = new QueryBuilder();
 
+        // Determine if user has selected custom expiration date filters
+        Boolean hasCustomExpirationDateFilter =
+            String.isNotBlank(params.expirationDateFromFilter) || String.isNotBlank(params.expirationDateToFilter);
+
         // Build base query
         queryBuilder.selectFields(RI_RenewalPipelineConstants.POLICY_QUERY_FIELDS)
             .fromObject('VRNA__Policy__c')
-            .addBaseConditions()
+            .addBaseConditions(!hasCustomExpirationDateFilter)
             .addSearchFilter(params.searchTerm);
 
         // Add quick filters if present
@@ -54,8 +58,15 @@ public with sharing class RI_RenewalPipelineQueryService {
     public static Integer countRenewals(RI_RenewalPipelineExtractorDto params) {
         QueryBuilder queryBuilder = new QueryBuilder();
 
+        // Determine if user has selected custom expiration date filters
+        Boolean hasCustomExpirationDateFilter =
+            String.isNotBlank(params.expirationDateFromFilter) || String.isNotBlank(params.expirationDateToFilter);
+
         // Build count query
-        queryBuilder.selectCount().fromObject('VRNA__Policy__c').addBaseConditions().addSearchFilter(params.searchTerm);
+        queryBuilder.selectCount()
+            .fromObject('VRNA__Policy__c')
+            .addBaseConditions(!hasCustomExpirationDateFilter)
+            .addSearchFilter(params.searchTerm);
 
         // Add quick filters if present
         if (params.quickFilters != null && !params.quickFilters.isEmpty()) {
@@ -118,12 +129,22 @@ public with sharing class RI_RenewalPipelineQueryService {
 
         /**
          * @description Adds base conditions to the SOQL query
+         * @param includeExpirationDateConditions Whether to include the default expiration date range conditions
          * @return QueryBuilder for chaining
          */
-        public QueryBuilder addBaseConditions() {
+        public QueryBuilder addBaseConditions(Boolean includeExpirationDateConditions) {
             conditions.add('CCV_Policy__c = false');
-            conditions.add('VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c >= TODAY');
-            conditions.add('VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c <= NEXT_N_DAYS:120');
+            if (includeExpirationDateConditions) {
+                conditions.add(
+                    '(' +
+                        '(VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c >= THIS_MONTH ' +
+                        'AND VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c <= THIS_MONTH)' +
+                        ' OR ' +
+                        '(VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c > TODAY ' +
+                        'AND VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c <= NEXT_N_DAYS:120)' +
+                        ')'
+                );
+            }
             return this;
         }
 
@@ -184,7 +205,7 @@ public with sharing class RI_RenewalPipelineQueryService {
                 for (String lob : lobs) {
                     quotedLobs.add('\'' + lob + '\'');
                 }
-                conditions.add('VRNA__Department__c IN (' + String.join(quotedLobs, ',') + ')');
+                conditions.add('VRNA__Policy_Type__c IN (' + String.join(quotedLobs, ',') + ')');
             }
             return this;
         }
