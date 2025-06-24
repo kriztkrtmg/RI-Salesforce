@@ -78,12 +78,13 @@ public with sharing class RI_NotesController {
         String title = (String) params.get('title');
         String content = (String) params.get('content');
         String priority = params.containsKey('priority') ? (String) params.get('priority') : null;
+        Boolean isHighlight = params.containsKey('isHighlight') ? (Boolean) params.get('isHighlight') : false;
 
         RI_Notes__c note = new RI_Notes__c();
         note.Name = title;
         note.Content__c = content;
         note.Priority__c = priority;
-
+        note.Show_In_Highlight__c = isHighlight;
         validateNoteData(note, parentId);
 
         return note;
