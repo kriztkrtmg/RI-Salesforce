@@ -184,8 +184,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Company__c</fieldItem>
-                <identifier>RecordCompany_cField</identifier>
+                <fieldItem>Record.Partner_Company__c</fieldItem>
+                <identifier>RecordPartner_Company_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
