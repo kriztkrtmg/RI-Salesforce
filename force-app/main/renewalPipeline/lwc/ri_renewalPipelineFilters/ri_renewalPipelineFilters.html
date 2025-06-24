@@ -72,10 +72,19 @@
         </lightning-accordion-section>
 
         <!-- Line of Business Filter -->
-        <lightning-accordion-section name="lob" label="Line of Business">
+        <lightning-accordion-section name="lob" label="Coverages Type">
+            <lightning-input
+                name="lobSearch"
+                label="Search Coverages"
+                variant="label-hidden"
+                placeholder="Search Coverages..."
+                type="search"
+                onkeyup={handleLobSearch}
+                class="slds-m-bottom_x-small">
+            </lightning-input>
             <lightning-dual-listbox
                 name="lobFilter"
-                label="Select Line of Business"
+                label="Select Coverages Type"
                 source-label="Available"
                 selected-label="Selected"
                 options={lobOptions}
