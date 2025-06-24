@@ -2,7 +2,7 @@
   @description       : 
   @author            : Sankalpa KC
   @group             : 
-  @last modified on  : 06-19-2025
+  @last modified on  : 06-24-2025
   @last modified by  : Sankalpa KC
 -->
 <template>
@@ -46,5 +46,13 @@
             <c-ri-_-policy-pipeline-esign record-id={rowId}>
             </c-ri-_-policy-pipeline-esign>
         </c-popup-modal>
+
+        <!-- Submit Policy Modal -->
+        <c-sliding-modal is-open={modals.submitPolicy} onclosemodal={handleCloseSubmitPolicyModal} size="medium">
+            <div class="slds-p-around_medium slds-p-x_large ">
+                <c-ri-_-submission-handler record-id={rowId} action-row={actionRow}>
+                </c-ri-_-submission-handler>
+            </div>
+        </c-sliding-modal>
     </div>
 </template>

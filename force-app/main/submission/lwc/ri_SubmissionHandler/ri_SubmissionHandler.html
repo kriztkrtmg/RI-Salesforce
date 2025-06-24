@@ -1,0 +1,33 @@
+<!--
+  @description       : 
+  @author            : Sankalpa KC
+  @group             : 
+  @last modified on  : 06-24-2025
+  @last modified by  : Sankalpa KC
+-->
+<template>
+    <div class="top-section">
+        <template if:true={isActionRowAvailable}>
+        <div>
+            <h1 class="slds-text-heading_medium">{getAccountName}</h1>
+            <p class="slds-text-body_regular margin-top-x-small">{getLineOfBusiness}</p>
+        </div>
+        </template>
+        <div>
+            <button class="slds-button slds-button_neutral">Save and Exit</button>
+            <button class="slds-button slds-button_neutral">Submit</button>
+        </div>
+    </div>
+    <div class="custom-tabs">
+        <button class={quotesTabClass} onclick={selectQuotes}>Quotes</button>
+        <button class={submissionTabClass} onclick={selectSubmission}>Submission</button>
+    </div>
+    <div class="tab-content">
+        <template if:true={isQuotes}>
+            <p>Quotes Content</p>
+        </template>
+        <template if:true={isSubmission}>
+            <p>Submission Content</p>
+        </template>
+    </div>
+</template>
