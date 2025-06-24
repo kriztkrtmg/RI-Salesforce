@@ -1,9 +1,9 @@
 <!--
-  @description       : Displays activities related to the record, 
-                       including Notes, Emails, Calls, Docs, Document tabs. 
+  @description       : Displays activities related to the record,
+                       including Notes, Emails, Calls, Docs, Document tabs.
   @author            : Binod Mishra
   @group             : Activities Management
-  @last modified on  : 06-18-2025
+  @last modified on  : 06-23-2025
   @last modified by  : Arijeet
 -->
 <template>
@@ -13,15 +13,16 @@
             <lightning-tab icon-name="standard:note">
                 <c-ri-_-notes record-id={recordId}></c-ri-_-notes>
             </lightning-tab>
-            <lightning-tab icon-name="standard:email_chatter">                
+            <lightning-tab icon-name="standard:email_chatter">
                 <c-ri-_-email record-id={recordId}></c-ri-_-email>
             </lightning-tab>
             <lightning-tab  icon-name="standard:voice_call">
                 <c-ri-_-call record-id={recordId} object-api-name={objectApiName}></c-ri-_-call>
             </lightning-tab>
-            <lightning-tab icon-name="standard:document">
+            <lightning-tab icon-name="standard:document_preview">
                 <div class="slds-box slds-p-around_xx-small">
-                <lightning-accordion allow-multiple-sections-open>
+                <lightning-accordion allow-multiple-sections-open
+                                     active-section-name={activeSections}>
                     <lightning-accordion-section name="uploadDocuments" label="Upload Documents">
                         <c-ri_document-uploader
                             record-id={recordId}
@@ -34,14 +35,21 @@
                             ref="documentUploader"
                         ></c-ri_document-uploader>
                     </lightning-accordion-section>
-                    <lightning-accordion-section name="sendDocumentRequest" label="Send Document Request">
-                        <c-ri-_document-request-page record-id={recordId}>
-                        </c-ri-_document-request-page>
-                    </lightning-accordion-section>
-                    <lightning-accordion-section name="sendESignRequest" label="Send eSign Request">
-                        <c-ri-_-docu-seal-template-builder record-id={recordId} folder-name="OneTime">
-                        </c-ri-_-docu-seal-template-builder>
-                    </lightning-accordion-section>
+                    <template if:false={isAccount}>
+                        <lightning-accordion-section name="sendDocumentRequest" label="Send Document Request">
+                            <c-ri-_document-request-page record-id={recordId}>
+                            </c-ri-_document-request-page>
+                        </lightning-accordion-section>
+                        <lightning-accordion-section name="sendESignRequest" label="Send eSign Request">
+                            <c-ri-_-docu-seal-template-builder record-id={recordId} folder-name="OneTime">
+                            </c-ri-_-docu-seal-template-builder>
+                        </lightning-accordion-section>
+                        <lightning-accordion-section name="waiver" label="Waiver Requests">
+                            <c-ri-_-docu-seal-submission-handler record-id={recordId} object-api-name="VRNA__Policy__c"
+                            folder-name="Waivers" widget-title="" widget-icon="">
+                            </c-ri-_-docu-seal-submission-handler>
+                        </lightning-accordion-section>
+                    </template>
                     <!-- Add more accordion sections here as needed -->
                 </lightning-accordion>
                 </div>
@@ -52,4 +60,4 @@
             <!-- Add more tabs here as needed -->
         </lightning-tabset>
     </div>
-</template> 
+</template>
