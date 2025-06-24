@@ -13,34 +13,9 @@
         <valueSetDefinition>
             <sorted>false</sorted>
             <value>
-                <fullName>Associations</fullName>
-                <default>false</default>
-                <label>Associations</label>
-            </value>
-            <value>
-                <fullName>Clients with Business Ties</fullName>
-                <default>false</default>
-                <label>Clients with Business Ties</label>
-            </value>
-            <value>
                 <fullName>Events</fullName>
                 <default>false</default>
                 <label>Events</label>
-            </value>
-            <value>
-                <fullName>Lunch &amp; Learn</fullName>
-                <default>false</default>
-                <label>Lunch &amp; Learn</label>
-            </value>
-            <value>
-                <fullName>Met at another Partner Office</fullName>
-                <default>false</default>
-                <label>Met at another Partner Office</label>
-            </value>
-            <value>
-                <fullName>Online websites</fullName>
-                <default>false</default>
-                <label>Online websites</label>
             </value>
             <value>
                 <fullName>Open House</fullName>
@@ -48,9 +23,34 @@
                 <label>Open House</label>
             </value>
             <value>
-                <fullName>Others</fullName>
+                <fullName>Lunch &amp; Learn</fullName>
                 <default>false</default>
-                <label>Others</label>
+                <label>Lunch &amp; Learn</label>
+            </value>
+            <value>
+                <fullName>Associations</fullName>
+                <default>false</default>
+                <label>Associations</label>
+            </value>
+            <value>
+                <fullName>Online websites</fullName>
+                <default>false</default>
+                <label>Online websites</label>
+            </value>
+            <value>
+                <fullName>Social Media</fullName>
+                <default>false</default>
+                <label>Social Media</label>
+            </value>
+            <value>
+                <fullName>Met at another Partner Office</fullName>
+                <default>false</default>
+                <label>Met at another Partner Office</label>
+            </value>
+            <value>
+                <fullName>Clients with Business Ties</fullName>
+                <default>false</default>
+                <label>Clients with Business Ties</label>
             </value>
             <value>
                 <fullName>Personal Network</fullName>
@@ -58,9 +58,9 @@
                 <label>Personal Network</label>
             </value>
             <value>
-                <fullName>Social Media</fullName>
+                <fullName>Others</fullName>
                 <default>false</default>
-                <label>Social Media</label>
+                <label>Others</label>
             </value>
         </valueSetDefinition>
     </valueSet>
