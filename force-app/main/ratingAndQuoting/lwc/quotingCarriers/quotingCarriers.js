@@ -159,7 +159,8 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
                         commissionBasePercent: carrier.Commission_Percent__c,
                         commissionStatement: carrier.Carrier__r.Commission_Percentage__c,
                         marketShareValue: 0,
-                        marketShareName: '-'
+                        marketShareName: '-',
+                        promotions: carrier.Promotions__c
                     };
                 });
 
