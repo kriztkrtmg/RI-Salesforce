@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <FlexiPage xmlns="http://soap.sforce.com/2006/04/metadata">
     <flexiPageRegions>
         <itemInstances>
@@ -90,6 +90,12 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Product_Type__c</fieldItem>
                 <identifier>RecordProduct_Type_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldItem>Record.Policy__c</fieldItem>
+                <identifier>RecordPolicy__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-8515d88a-d22f-4b77-94c0-ebc9968d34e0</name>

@@ -8,6 +8,9 @@ import createOutreach from "@salesforce/apex/RI_OutreachFormService.createOutrea
 import POLICY_TYPE_FIELD from "@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c";
 import { getRecord } from "lightning/uiRecordApi";
 import getPoliciesByAccountId from "@salesforce/apex/RI_PolicySelector.getPoliciesByAccountId";
+import getLatestContactEmail from "@salesforce/apex/RI_OutreachFormService.getLatestContactEmail";
+import lookupDetails from "@salesforce/apex/RI_Lookup_Service.lookupDetails";
+
 
 const FIELDS = [
 	"Account.Phone",
@@ -17,7 +20,8 @@ const FIELDS = [
 	"Account.ShippingPostalCode",
     "Account.ShippingCountry",
 	"Account.VRNA__Email__c",
-	"Account.Record_Type_Initial__c"
+	"Account.Record_Type_Initial__c",
+    "Account.Name"
 ];
 
 export default class Ri_NewBusinessFlowExistingAccountForm extends LightningElement {
@@ -40,8 +44,10 @@ export default class Ri_NewBusinessFlowExistingAccountForm extends LightningElem
     @track showOutreachSucess = false;
     isOutreach = false;
     isSaved = false;
+    @track emailParameter = "";
     @track policyType = "";
-    sendOutreachUrl = "https://s3.us-east-1.amazonaws.com/ri.sage-image/new_business/send_outreach_sample.png"
+    sendOutreachUrl = "https://s3.us-east-1.amazonaws.com/ri.sage-image/new_business/send_outreach_sample.png";
+    fullAccountName = "";
 
     connectedCallback() {
         if (!this.selectedAccountId) {
@@ -129,6 +135,16 @@ export default class Ri_NewBusinessFlowExistingAccountForm extends LightningElem
         }
     }
 
+    @wire(getLatestContactEmail, { accountId: "$selectedAccountId" })
+        wiredContactEmail({ data, error }) {
+        if (data) {
+        this.emailParameter = data;
+        } else if (error) {
+        console.error("Error fetching contact email:", error);
+        this.emailParameter = "your name";
+        }
+    }
+
     handleFieldChange(event) {
         const { name, value } = event.target;
         if (name === "policyCoverageType") {
@@ -180,6 +196,9 @@ export default class Ri_NewBusinessFlowExistingAccountForm extends LightningElem
             createAccountOrPolicy({ accountData })
                 .then((result) => {
                     this.policyId = result;
+                    
+                    this.handleLookupDetails(result);
+
                     if (this.isOutreach) {
                         this.handleOutreach();
                     } else {
@@ -194,6 +213,18 @@ export default class Ri_NewBusinessFlowExistingAccountForm extends LightningElem
                     this.isLoading = false;
                 });
         }
+    }
+
+    handleLookupDetails(policyId) {
+        if (!policyId) {
+            return;
+        }
+
+        lookupDetails({ policyId: policyId }).then((isLookupSuccess) => {
+            console.log("isLookupSuccess", isLookupSuccess);
+        }).catch((error) => {
+            console.error("Error looking up details", error);
+        });
     }
 
     handleSendOutreach() {
@@ -241,6 +272,7 @@ export default class Ri_NewBusinessFlowExistingAccountForm extends LightningElem
             const state = this.account?.ShippingState?.value;
             const postalCode = this.account?.ShippingPostalCode?.value;
             const country = this.account?.ShippingCountry?.value;
+            this.fullAccountName = this.account?.Name?.value || "";
     
             this.address = street || city || state || postalCode || country
                 ? `${street || ""}, ${city || ""}, ${state || ""}, ${postalCode || ""}, ${country || ""}`.replace(/(, )+/g, ", ").replace(/^, |, $/g, "")

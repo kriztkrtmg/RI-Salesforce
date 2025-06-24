@@ -1,10 +1,8 @@
 @isTest
 public class RI_ProposalVisualForcePageHelper_TEST {
-
     // Test Setup Method
     @testSetup
     static void setupTestData() {
-
         Account account = RI_TestUtility.createAccount('Test Account');
         insert account;
 
@@ -20,21 +18,20 @@ public class RI_ProposalVisualForcePageHelper_TEST {
         // Create Proposals
         List<Proposed_Carrier__c> proposals = new List<Proposed_Carrier__c>();
         for (Integer i = 0; i < 3; i++) {
-            proposals.add(new Proposed_Carrier__c(
-                Carrier_Name__c = carrier.Id,
-                Premium__c = 100 * i
-            ));
+            proposals.add(new Proposed_Carrier__c(Carrier_Name__c = carrier.Id, Premium__c = 100 * i));
         }
         insert proposals;
 
         // Create Coverages
         List<Proposed_Coverage__c> coverages = new List<Proposed_Coverage__c>();
         for (Proposed_Carrier__c proposal : proposals) {
-            coverages.add(new Proposed_Coverage__c(
-                Proposed_Carrier__c = proposal.Id,
-                Coverage_Value__c = String.valueOf(1000),
-                Coverage_Type__c = 'Dwelling Limit'
-            ));
+            coverages.add(
+                new Proposed_Coverage__c(
+                    Proposed_Carrier__c = proposal.Id,
+                    Coverage_Value__c = String.valueOf(1000),
+                    Coverage_Type__c = 'Dwelling Limit'
+                )
+            );
         }
         insert coverages;
     }
@@ -53,7 +50,6 @@ public class RI_ProposalVisualForcePageHelper_TEST {
         Test.stopTest();
     }
 
- 
     @isTest
     static void testGeneratePagePreviewSuccess() {
         Contact testContact = [SELECT Id FROM Contact LIMIT 1];
@@ -61,15 +57,15 @@ public class RI_ProposalVisualForcePageHelper_TEST {
         Proposed_Carrier__c testProposal = [SELECT Id FROM Proposed_Carrier__c LIMIT 1];
 
         List<Map<String, String>> selectedProposals = new List<Map<String, String>>();
-        selectedProposals.add(new Map<String, String>{'Id' => testProposal.Id});
+        selectedProposals.add(new Map<String, String>{ 'Id' => testProposal.Id });
 
         // Mocking the PageContentUtility response
         Test.startTest();
         String preview = RI_ProposalVisualForcePageHelper.generatePagePreview(
-            selectedProposals, 
-            new List<Map<String, String>>(), 
-            testPolicy.Id, 
-            testContact.Id, 
+            selectedProposals,
+            new List<Map<String, String>>(),
+            testPolicy.Id,
+            testContact.Id,
             new Map<String, List<String>>(),
             new List<String>()
         );
@@ -81,12 +77,17 @@ public class RI_ProposalVisualForcePageHelper_TEST {
     @isTest
     static void testGeneratePagePreviewFailure() {
         Test.startTest();
-        String preview = RI_ProposalVisualForcePageHelper.generatePagePreview(
-            null, null, null, null, null,null
-        );
+        String preview = RI_ProposalVisualForcePageHelper.generatePagePreview(null, null, null, null, null, null);
         Test.stopTest();
 
         System.assertEquals(null, preview, 'Preview should be null due to invalid input.');
     }
 
+    @isTest
+    static void getFormattedAgencyPhoneTest() {
+        Test.startTest();
+        String formattedPhone = RI_ProposalVisualForcePageHelper.getFormattedAgencyPhone('1234567890');
+        Test.stopTest();
+        System.assertEquals('+1 (123) 456-7890', formattedPhone, 'Phone number should be formatted correctly.');
+    }
 }

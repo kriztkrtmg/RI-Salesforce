@@ -1,0 +1,25 @@
+<!--
+  @description       : 
+  @author            : Sumee
+  @group             : 
+  @last modified on  : 05-05-2025
+  @last modified by  : Sumee
+-->
+<template>
+    <div class="slds-is-relative">
+        <template if:true={loading}>
+            <div class="slds-spinner_container">
+                <lightning-spinner alternative-text="Loading Table" size="small"></lightning-spinner>
+            </div>
+        </template>
+
+        <c-renewal-pipeline-datatable
+            key-field="Id"
+            data={policies}
+            columns={columns}
+            show-row-number-column
+            onrowaction={handleRowAction}
+            class="slds-p-around_medium"
+        ></c-renewal-pipeline-datatable>
+    </div>
+</template>

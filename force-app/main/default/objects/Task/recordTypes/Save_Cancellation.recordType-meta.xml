@@ -37,6 +37,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Change of Agent</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Changes in Business Insurance Needs</fullName>
             <default>false</default>
         </values>
@@ -54,6 +58,10 @@
         </values>
         <values>
             <fullName>Duplicate NFIP Policies</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Divorced</fullName>
             <default>false</default>
         </values>
         <values>

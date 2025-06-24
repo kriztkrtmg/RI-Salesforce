@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <FlexiPage xmlns="http://soap.sforce.com/2006/04/metadata">
     <flexiPageRegions>
         <itemInstances>
@@ -113,36 +113,6 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Customer_Service_Rep__c</fieldItem>
-                <identifier>RecordCustomer_Service_Rep_cField3</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>readonly</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Split_Commission_With__c</fieldItem>
-                <identifier>RecordSplit_Commission_With_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>readonly</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Referred_by__c</fieldItem>
-                <identifier>RecordReferred_by__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
                 <fieldItem>Record.Learn_About_Us_Source__c</fieldItem>
                 <identifier>RecordLearn_About_Us_Source_cField</identifier>
             </fieldInstance>
@@ -184,16 +154,6 @@
                 <identifier>RecordBranch_cField2</identifier>
             </fieldInstance>
         </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Language_Preference__c</fieldItem>
-                <identifier>RecordLanguage_Preference_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
         <name>Facet-b47bfbd7-5a5b-42e2-ad21-13696e618dcb</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -212,40 +172,10 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Phone</fieldItem>
-                <identifier>RecordPhoneField2</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>required</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.VRNA__Email__c</fieldItem>
-                <identifier>RecordVRNA_Email_cField2</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Description</fieldItem>
                 <identifier>RecordDescriptionField2</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Automated_Insured_Communication__c</fieldItem>
-                <identifier>RecordAutomated_Insured_Communication_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -416,37 +346,135 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.VRNA__First_Name__c</fieldItem>
-                <identifier>RecordVRNA_First_Name_cField2</identifier>
+                <fieldItem>Record.VRNA__Date_Business_Started__c</fieldItem>
+                <identifier>RecordVRNA__Date_Business_Started_cField</identifier>
             </fieldInstance>
         </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>required</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.VRNA__Last_Name__c</fieldItem>
-                <identifier>RecordVRNA_Last_Name_cField2</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <name>Facet-76346eac-263a-4a6e-9a99-88529ffd0dd8</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
         <itemInstances>
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.VRNA__Middle_Name__c</fieldItem>
-                <identifier>RecordVRNA_Middle_Name_cField2</identifier>
+                <fieldItem>Record.DOT_Number__c</fieldItem>
+                <identifier>RecordDOT_Number_cField</identifier>
             </fieldInstance>
         </itemInstances>
-        <name>Facet-62ffeebf-094a-4540-ba64-1948c8fc55b4</name>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.MC_Number__c</fieldItem>
+                <identifier>RecordMC_Number_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.VRNA__Federal_TaxID__c</fieldItem>
+                <identifier>RecordVRNA__Federal_TaxID_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Radius_of_Operation__c</fieldItem>
+                <identifier>RecordRadius_of_Operation_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Commodities_Hauled__c</fieldItem>
+                <identifier>RecordCommodities_Hauled_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Combined_Single_Limit__c</fieldItem>
+                <identifier>RecordCombined_Single_Limit_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-5092bcaf-20ff-4267-a0b2-f0fa1a878353</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldItem>Record.Business_NAICS_Code__r.NAICS_Code__c</fieldItem>
+                <identifier>RecordBusiness_NAICS_Code_rNAICS_Code_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldItem>Record.Business_NAICS_Code__r.NAICS_Description__c</fieldItem>
+                <identifier>RecordBusiness_NAICS_Code_rNAICS_Description_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldItem>Record.Business_NAICS_Code__r.Industry_Title__c</fieldItem>
+                <identifier>RecordBusiness_NAICS_Code_rIndustry_Title_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Motor_Truck_Cargo_Limit__c</fieldItem>
+                <identifier>RecordMotor_Truck_Cargo_Limit_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Trailer_Interchange_Limit__c</fieldItem>
+                <identifier>RecordTrailer_Interchange_Limit_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Non_Owned_Trailer_Limit__c</fieldItem>
+                <identifier>RecordNon_Owned_Trailer_Limit_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.GeneralLiability__c</fieldItem>
+                <identifier>RecordGeneral_Liability_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-225dc27a-58b3-4429-8606-57a3e694721c</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -454,23 +482,23 @@
             <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
-                    <value>Facet-76346eac-263a-4a6e-9a99-88529ffd0dd8</value>
+                    <value>Facet-5092bcaf-20ff-4267-a0b2-f0fa1a878353</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:column</componentName>
-                <identifier>flexipage_column16</identifier>
+                <identifier>flexipage_column11</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
-                    <value>Facet-62ffeebf-094a-4540-ba64-1948c8fc55b4</value>
+                    <value>Facet-225dc27a-58b3-4429-8606-57a3e694721c</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:column</componentName>
-                <identifier>flexipage_column17</identifier>
+                <identifier>flexipage_column12</identifier>
             </componentInstance>
         </itemInstances>
-        <name>Facet-7418aa0a-59a5-43ac-a2be-46556c3d4eda</name>
+        <name>Facet-16fe07d0-dd72-4b45-a7c9-9fceb7eea839</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -495,7 +523,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>readonly</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Primary_Producer__c</fieldItem>
                 <identifier>RecordVRNA_Primary_Producer_cField4</identifier>
@@ -686,10 +714,30 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Referred_by__c</fieldItem>
+                <identifier>RecordReferred_by__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Referred_By_Contact__c</fieldItem>
                 <identifier>RecordVRNA_Referred_By_Contact_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Split_Commission_With__c</fieldItem>
+                <identifier>RecordSplit_Commission_With_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-74f24138-7d51-47ca-a012-1f797d73387c</name>
@@ -909,7 +957,7 @@
             <componentInstance>
                 <componentInstanceProperties>
                     <name>columns</name>
-                    <value>Facet-7418aa0a-59a5-43ac-a2be-46556c3d4eda</value>
+                    <value>Facet-16fe07d0-dd72-4b45-a7c9-9fceb7eea839</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>horizontalAlignment</name>
@@ -917,16 +965,17 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>label</name>
-                    <value>Contact Information</value>
+                    <value>Business Information</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:fieldSection</componentName>
-                <identifier>flexipage_fieldSection9</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentName>ri_ShowProductOfferings</componentName>
-                <identifier>c_ri_ShowProductOfferings</identifier>
+                <identifier>flexipage_fieldSection6</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Record_Type_Name__c}</leftValue>
+                        <operator>CONTAINS</operator>
+                        <rightValue>Business</rightValue>
+                    </criteria>
+                </visibilityRule>
             </componentInstance>
         </itemInstances>
         <itemInstances>
@@ -2212,26 +2261,6 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Phone</fieldItem>
-                <identifier>RecordPhoneField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>required</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.VRNA__Email__c</fieldItem>
-                <identifier>RecordVRNA_Email_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Description</fieldItem>
@@ -2360,6 +2389,166 @@
             </componentInstance>
         </itemInstances>
         <name>Facet-c9a32af6-9d4a-4c41-9898-118145090ecd</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.VRNA__Date_Business_Started__c</fieldItem>
+                <identifier>RecordVRNA__Date_Business_Started_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.DOT_Number__c</fieldItem>
+                <identifier>RecordDOT_Number_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.MC_Number__c</fieldItem>
+                <identifier>RecordMC_Number_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.VRNA__Federal_TaxID__c</fieldItem>
+                <identifier>RecordVRNA__Federal_TaxID_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Radius_of_Operation__c</fieldItem>
+                <identifier>RecordRadius_of_Operation_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Commodities_Hauled__c</fieldItem>
+                <identifier>RecordCommodities_Hauled_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Combined_Single_Limit__c</fieldItem>
+                <identifier>RecordCombined_Single_Limit_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-b6a530cd-ea30-43d6-9678-2d724a50108d</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldItem>Record.Business_NAICS_Code__r.NAICS_Code__c</fieldItem>
+                <identifier>RecordBusiness_NAICS_Code_rNAICS_Code_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldItem>Record.Business_NAICS_Code__r.NAICS_Description__c</fieldItem>
+                <identifier>RecordBusiness_NAICS_Code_rNAICS_Description_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldItem>Record.Business_NAICS_Code__r.Industry_Title__c</fieldItem>
+                <identifier>RecordBusiness_NAICS_Code_rIndustry_Title_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Motor_Truck_Cargo_Limit__c</fieldItem>
+                <identifier>RecordMotor_Truck_Cargo_Limit_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Trailer_Interchange_Limit__c</fieldItem>
+                <identifier>RecordTrailer_Interchange_Limit_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Non_Owned_Trailer_Limit__c</fieldItem>
+                <identifier>RecordNon_Owned_Trailer_Limit_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.GeneralLiability__c</fieldItem>
+                <identifier>RecordGeneral_Liability_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-cffce1ec-f9f8-4411-93e7-be027db962b4</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-b6a530cd-ea30-43d6-9678-2d724a50108d</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:column</componentName>
+                <identifier>flexipage_column13</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-cffce1ec-f9f8-4411-93e7-be027db962b4</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:column</componentName>
+                <identifier>flexipage_column24</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-00f10fb4-a9e4-45f7-ad49-c2a838071db2</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -2676,6 +2865,31 @@
             <componentInstance>
                 <componentInstanceProperties>
                     <name>columns</name>
+                    <value>Facet-00f10fb4-a9e4-45f7-ad49-c2a838071db2</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>horizontalAlignment</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>label</name>
+                    <value>Business Information</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:fieldSection</componentName>
+                <identifier>flexipage_fieldSection7</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Record_Type_Name__c}</leftValue>
+                        <operator>CONTAINS</operator>
+                        <rightValue>Business</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>columns</name>
                     <value>Facet-28651ea3-5f50-49a2-9d38-d92b38a2f5cf</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
@@ -2706,15 +2920,6 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:fieldSection</componentName>
                 <identifier>flexipage_fieldSection3</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>recordId</name>
-                </componentInstanceProperties>
-                <componentName>ri_ShowProductOfferings</componentName>
-                <identifier>c_ri_ShowProductOfferings2</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
@@ -2969,12 +3174,6 @@
                 <componentInstanceProperties>
                     <name>relatedListFieldAliases</name>
                     <valueList>
-                        <valueListItems>
-                            <value>First_Name__c</value>
-                        </valueListItems>
-                        <valueListItems>
-                            <value>Last_Name__c</value>
-                        </valueListItems>
                         <valueListItems>
                             <value>First_Name__c</value>
                         </valueListItems>
@@ -4014,6 +4213,100 @@
     </flexiPageRegions>
     <flexiPageRegions>
         <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.VRNA__First_Name__c</fieldItem>
+                <identifier>RecordVRNA_First_Name_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.VRNA__Middle_Name__c</fieldItem>
+                <identifier>RecordVRNA_Middle_Name_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.VRNA__Last_Name__c</fieldItem>
+                <identifier>RecordVRNA_Last_Name_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.VRNA__Email__c</fieldItem>
+                <identifier>RecordVRNA_Email_cField3</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Phone</fieldItem>
+                <identifier>RecordPhoneField3</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Language_Preference__c</fieldItem>
+                <identifier>RecordLanguage_Preference_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Automated_Insured_Communication__c</fieldItem>
+                <identifier>RecordAutomated_Insured_Communication_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-76346eac-263a-4a6e-9a99-88529ffd0dd8</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-76346eac-263a-4a6e-9a99-88529ffd0dd8</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:column</componentName>
+                <identifier>flexipage_column16</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-7418aa0a-59a5-43ac-a2be-46556c3d4eda</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentName>ri_Activities</componentName>
+                <identifier>c_ri_Activities</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
                     <name>fieldApiName</name>
@@ -4033,6 +4326,49 @@
                 </componentInstanceProperties>
                 <componentName>ri_StickyNotes</componentName>
                 <identifier>c_ri_StickyNotes</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>ri_Invoke8x8Call</componentName>
+                <identifier>c_ri_Invoke8x8Call</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>ri_ShowProductOfferings</componentName>
+                <identifier>c_ri_ShowProductOfferings</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>columns</name>
+                    <value>Facet-7418aa0a-59a5-43ac-a2be-46556c3d4eda</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>horizontalAlignment</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>label</name>
+                    <value>Contact Information</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:fieldSection</componentName>
+                <identifier>flexipage_fieldSection9</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>ri_NAICSLookupHandler</componentName>
+                <identifier>c_ri_NAICSLookupHandler</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Record_Type_Name__c}</leftValue>
+                        <operator>CONTAINS</operator>
+                        <rightValue>Business</rightValue>
+                    </criteria>
+                </visibilityRule>
             </componentInstance>
         </itemInstances>
         <name>sidebar</name>

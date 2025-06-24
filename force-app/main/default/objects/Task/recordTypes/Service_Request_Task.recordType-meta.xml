@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Service_Request_Task</fullName>
     <active>true</active>
@@ -226,6 +226,14 @@
     <picklistValues>
         <picklist>Service_Request_Type__c</picklist>
         <values>
+            <fullName>Add %2F Remove Drivers</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Add %2F Remove Vehicles</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Billing Inquiry</fullName>
             <default>false</default>
         </values>
@@ -254,7 +262,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>ID Cards / Proof of Insurance</fullName>
+            <fullName>ID Cards %2F Proof of Insurance</fullName>
             <default>false</default>
         </values>
         <values>
@@ -267,6 +275,10 @@
         </values>
         <values>
             <fullName>New Policy Inquiry</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Beat the Premium</fullName>
             <default>false</default>
         </values>
         <values>
@@ -316,15 +328,23 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Add Driver</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Add Vehicle</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Auto ID Cards %2F Dec pages</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Changes to Renewal Terms</fullName>
+            <fullName>COI %2F POI</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>COI %2F POI</fullName>
+            <fullName>Changes to Renewal Terms</fullName>
             <default>false</default>
         </values>
         <values>
@@ -344,7 +364,23 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Remove Driver</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Remove Vehicle</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Renewal Review</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Request Renewal Quote</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Request to Reinstate</fullName>
             <default>false</default>
         </values>
         <values>

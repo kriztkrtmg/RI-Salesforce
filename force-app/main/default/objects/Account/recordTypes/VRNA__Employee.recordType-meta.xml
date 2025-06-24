@@ -203,6 +203,10 @@
     <picklistValues>
         <picklist>Branch__c</picklist>
         <values>
+            <fullName>AAD Group LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Active Auto Insurance</fullName>
             <default>false</default>
         </values>
@@ -231,6 +235,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Galaxy Quote LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Gary L Harrington Insurance</fullName>
             <default>false</default>
         </values>
@@ -240,6 +248,18 @@
         </values>
         <values>
             <fullName>Harun Ciplak</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Lawrence Golden Agency</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Pari Business Group</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Torch Insurance Group</fullName>
             <default>false</default>
         </values>
         <values>
@@ -279,7 +299,19 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Lauderdale Lakes</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Robert Brownlie Agency</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Savannah</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Windi Attales</fullName>
             <default>false</default>
         </values>
     </picklistValues>

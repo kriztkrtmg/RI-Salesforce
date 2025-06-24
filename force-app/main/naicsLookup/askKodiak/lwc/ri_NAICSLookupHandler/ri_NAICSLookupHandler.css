@@ -1,0 +1,53 @@
+.naics-input {
+    box-shadow: none;
+    font-size: 0.8125rem;
+    height: 2.25rem;
+    transition: border 0.1s linear, background-color 0.1s linear;
+}
+
+.search-results-container {
+    position: absolute;
+    z-index: 7000;
+    width: 100%;
+    max-height: 300px;
+    overflow-y: auto;
+    background: white;
+    border-radius: 0.25rem;
+    box-shadow: 0 2px 5px 0 rgba(0, 0, 0, 0.16);
+    border: 1px solid #dddbda;
+    margin-top: 0.25rem;
+}
+
+.slds-listbox__option {
+    padding: 0.5rem;
+    cursor: pointer;
+    border-left: 3px solid transparent;
+}
+
+.slds-listbox__option:hover {
+    background-color: #f3f2f2;
+    border-left: 3px solid #dddbda;
+}
+
+.selected-option {
+    background-color: #eef1f6 !important;
+    border-left: 3px solid #0176d3 !important;
+}
+
+.slds-media__figure {
+    margin-right: 0.75rem;
+}
+
+.slds-listbox__item:not(:last-child) {
+    border-bottom: 1px solid #f3f2f2;
+}
+
+/* Prevent dropdown from disappearing too quickly */
+.slds-dropdown {
+    transition: visibility 0s, opacity 0.2s linear;
+}
+
+/* Fix for icon alignment */
+.slds-input__icon {
+    margin-top: -0.5rem !important;
+}

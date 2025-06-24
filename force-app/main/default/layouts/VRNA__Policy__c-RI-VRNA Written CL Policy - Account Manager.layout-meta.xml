@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <Layout xmlns="http://soap.sforce.com/2006/04/metadata">
     <customButtons>VRNA__Log_an_Activity</customButtons>
     <customButtons>VRNA__ACORD_Application</customButtons>
@@ -134,6 +134,10 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
+                <field>Detailed_Operation_Descriptions__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
                 <field>Risk_Priority_Level_Set__c</field>
             </layoutItems>
             <layoutItems>
@@ -231,6 +235,10 @@
             <layoutItems>
                 <behavior>Edit</behavior>
                 <field>Final_Documentation_Check__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Readonly</behavior>
+                <field>Business_NAICS__c</field>
             </layoutItems>
         </layoutColumns>
         <layoutColumns>
@@ -520,7 +528,7 @@
         <customLabel>false</customLabel>
         <detailHeading>true</detailHeading>
         <editHeading>true</editHeading>
-        <label>Address</label>
+        <label>Risk Address</label>
         <layoutColumns>
             <layoutItems>
                 <behavior>Edit</behavior>
@@ -619,9 +627,9 @@
         <detailHeading>false</detailHeading>
         <editHeading>true</editHeading>
         <label>Custom Links</label>
-        <layoutColumns />
-        <layoutColumns />
-        <layoutColumns />
+        <layoutColumns/>
+        <layoutColumns/>
+        <layoutColumns/>
         <style>CustomLinks</style>
     </layoutSections>
     <platformActionList>
@@ -693,6 +701,16 @@
         </platformActionListItems>
     </platformActionList>
     <relatedLists>
+        <customButtons>VRNA__New_CL_Change_Request_Endorsement_Billing</customButtons>
+        <excludeButtons>MassChangeOwner</excludeButtons>
+        <excludeButtons>New</excludeButtons>
+        <fields>NAME</fields>
+        <fields>VRNA__Description__c</fields>
+        <fields>VRNA__Type__c</fields>
+        <fields>VRNA__Endorsement_Effective_Date__c</fields>
+        <relatedList>VRNA__Change_Request_Endorsement__c.VRNA__Policy__c</relatedList>
+    </relatedLists>
+    <relatedLists>
         <fields>NAME</fields>
         <fields>Cash_Disbursement_Reference__c</fields>
         <fields>Cash_Disbursement_Payment_Status__c</fields>
@@ -706,33 +724,13 @@
         <relatedList>Commission_Statement_Details__c.Policy_Id__c</relatedList>
     </relatedLists>
     <relatedLists>
-        <excludeButtons>New</excludeButtons>
         <fields>NAME</fields>
-        <fields>VRNA__Policy_Type__c</fields>
-        <fields>VRNA__Status__c</fields>
-        <fields>VRNA__Effective_Date__c</fields>
-        <fields>VRNA__Expiration_Date__c</fields>
-        <relatedList>VRNA__Policy__c.VRNA__LOBs_Parent_Policy__c</relatedList>
-    </relatedLists>
-    <relatedLists>
-        <relatedList>RelatedContentNoteList</relatedList>
-    </relatedLists>
-    <relatedLists>
-        <fields>NAME</fields>
+        <fields>Status__c</fields>
+        <fields>Document_Request_Link__c</fields>
+        <fields>Document_Types__c</fields>
+        <fields>Uploaded_Documents__c</fields>
+        <fields>CREATED_DATE</fields>
         <relatedList>Document_Request__c.Policy__c</relatedList>
-    </relatedLists>
-    <relatedLists>
-        <relatedList>RelatedFileList</relatedList>
-    </relatedLists>
-    <relatedLists>
-        <customButtons>Task.VRNA__New_Task_Policy</customButtons>
-        <excludeButtons>NewTask</excludeButtons>
-        <fields>TASK.SUBJECT</fields>
-        <fields>TASK.TYPE</fields>
-        <fields>TASK.DUE_DATE</fields>
-        <fields>TASK.STATUS</fields>
-        <fields>CORE.USERS.FULL_NAME</fields>
-        <relatedList>RelatedActivityList</relatedList>
     </relatedLists>
     <relatedLists>
         <fields>CreatedDate</fields>
@@ -741,42 +739,6 @@
         <fields>Actor</fields>
         <fields>Comments</fields>
         <relatedList>RelatedProcessHistoryList</relatedList>
-    </relatedLists>
-    <relatedLists>
-        <excludeButtons>MassChangeOwner</excludeButtons>
-        <fields>NAME</fields>
-        <fields>VRNA__PropertyCoverage_Other_CoverageCode__c</fields>
-        <fields>VRNA__PropertyCoverage_Other_CoverageDesc__c</fields>
-        <fields>VRNA__Property_Coverage__c</fields>
-        <fields>VRNA__PropertyCoverage_Other_LimitAmount__c</fields>
-        <fields>VRNA__PropertyCoverage_Other_DeductibleAmount__c</fields>
-        <fields>VRNA__PropertyCoverage_Other_PremiumAmount__c</fields>
-        <relatedList>VRNA__BOP_Policy_Level_Coverage__c.VRNA__Policy__c</relatedList>
-    </relatedLists>
-    <relatedLists>
-        <excludeButtons>LogCall</excludeButtons>
-        <excludeButtons>MailMerge</excludeButtons>
-        <excludeButtons>RequestUpdate</excludeButtons>
-        <excludeButtons>SendEmail</excludeButtons>
-        <fields>TASK.SUBJECT</fields>
-        <fields>TASK.TYPE</fields>
-        <fields>TASK.WHO_NAME</fields>
-        <fields>ACTIVITY.TASK</fields>
-        <fields>TASK.DUE_DATE</fields>
-        <fields>CORE.USERS.FULL_NAME</fields>
-        <fields>VRNA__Comments_short__c</fields>
-        <fields>TASK.LAST_UPDATE</fields>
-        <relatedList>RelatedHistoryList</relatedList>
-    </relatedLists>
-    <relatedLists>
-        <customButtons>VRNA__New_CL_Change_Request_Endorsement_Billing</customButtons>
-        <excludeButtons>MassChangeOwner</excludeButtons>
-        <excludeButtons>New</excludeButtons>
-        <fields>NAME</fields>
-        <fields>VRNA__Description__c</fields>
-        <fields>VRNA__Type__c</fields>
-        <fields>VRNA__Endorsement_Effective_Date__c</fields>
-        <relatedList>VRNA__Change_Request_Endorsement__c.VRNA__Policy__c</relatedList>
     </relatedLists>
     <relatedLists>
         <excludeButtons>New</excludeButtons>
@@ -834,26 +796,6 @@
         <fields>VRNA__Endorsement_Effective_Date__c</fields>
         <fields>LAST_UPDATE</fields>
         <relatedList>VRNA__Policy_Download_Detail__c.VRNA__System_Policy__c</relatedList>
-    </relatedLists>
-    <relatedLists>
-        <excludeButtons>MassChangeOwner</excludeButtons>
-        <fields>NAME</fields>
-        <fields>VRNA__State__c</fields>
-        <fields>VRNA__RateState_DepositPremiumAmount__c</fields>
-        <fields>VRNA__RateState_MinimumPremiumAmount__c</fields>
-        <fields>VRNA__RateState_TotalEstimatedAnnualPremiumAmt__c</fields>
-        <relatedList>VRNA__WC_State_Rate_Premium_Info__c.VRNA__Policy__c</relatedList>
-    </relatedLists>
-    <relatedLists>
-        <excludeButtons>MassChangeOwner</excludeButtons>
-        <excludeButtons>New</excludeButtons>
-        <fields>NAME</fields>
-        <fields>Status__c</fields>
-        <fields>Quote_Number__c</fields>
-        <fields>Expected_Premium__c</fields>
-        <fields>Carrier_Code__c</fields>
-        <fields>CREATEDBY_USER</fields>
-        <relatedList>Quote__c.Policy__c</relatedList>
     </relatedLists>
     <relatedLists>
         <relatedList>RelatedEntityHistoryList</relatedList>

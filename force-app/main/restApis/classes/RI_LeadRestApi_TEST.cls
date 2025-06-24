@@ -11,10 +11,7 @@ private class RI_LeadRestApi_TEST {
             WHERE Name = 'System Administrator'
         ];
 
-        UserRole role = new UserRole(
-            DeveloperName = 'Role',
-            Name = 'Role'
-        );
+        UserRole role = new UserRole(DeveloperName = 'Role', Name = 'Role');
         insert role;
 
         User adminUser = new User(
@@ -63,19 +60,16 @@ private class RI_LeadRestApi_TEST {
         }
         Test.stopTest();
     }
-    
+
     @IsTest
-    private static void updateAccount_success() {
+    private static void updateLead_success() {
         List<Profile> adminProfiles = [
             SELECT Id
             FROM Profile
             WHERE Name = 'System Administrator'
         ];
 
-        UserRole role = new UserRole(
-            DeveloperName = 'Role',
-            Name = 'Role'
-        );
+        UserRole role = new UserRole(DeveloperName = 'Role', Name = 'Role');
         insert role;
 
         User adminUser = new User(
@@ -92,7 +86,7 @@ private class RI_LeadRestApi_TEST {
             MobilePhone = '3035555555'
         );
         insert adminUser;
-		Account account;
+        Account account;
         System.runAs(adminUser) {
             Inbound_Lead_Form__c inboundLeadForm1 = createInboundLeadForm(adminUser);
             testInboundLeadForms.add(inboundLeadForm1);
@@ -107,26 +101,26 @@ private class RI_LeadRestApi_TEST {
         Test.startTest();
         {
             System.runAs(adminUser) {
-                RI_LeadRestApi.updateAccount();
+                RI_LeadRestApi.updateLead();
                 System.assertEquals(200, RestContext.response.statusCode);
             }
         }
         Test.stopTest();
     }
-    
+
     @IsTest
-    private static void updateAccount_failure() {
+    private static void updateLead_failure() {
         RestContext.request = constructRequest(true, 'PUT', null);
         RestContext.response = new RestResponse();
 
         Test.startTest();
         {
-            RI_LeadRestApi.updateAccount();
+            RI_LeadRestApi.updateLead();
             System.assertEquals(500, RestContext.response.statusCode);
         }
         Test.stopTest();
     }
-    
+
     @IsTest
     private static void patchAccount_success() {
         List<Profile> adminProfiles = [
@@ -135,10 +129,7 @@ private class RI_LeadRestApi_TEST {
             WHERE Name = 'System Administrator'
         ];
 
-        UserRole role = new UserRole(
-            DeveloperName = 'Role',
-            Name = 'Role'
-        );
+        UserRole role = new UserRole(DeveloperName = 'Role', Name = 'Role');
         insert role;
 
         User adminUser = new User(
@@ -155,7 +146,7 @@ private class RI_LeadRestApi_TEST {
             MobilePhone = '3035555555'
         );
         insert adminUser;
-		Account account;
+        Account account;
         System.runAs(adminUser) {
             Inbound_Lead_Form__c inboundLeadForm1 = createInboundLeadForm(adminUser);
             testInboundLeadForms.add(inboundLeadForm1);
@@ -176,7 +167,7 @@ private class RI_LeadRestApi_TEST {
         }
         Test.stopTest();
     }
-    
+
     @IsTest
     private static void patchAccount_failure() {
         RestContext.request = constructRequest(true, 'PATCH', null);
@@ -192,14 +183,14 @@ private class RI_LeadRestApi_TEST {
 
     private static RestRequest constructRequest(Boolean fail, String method, Id accountId) {
         RestRequest request = new RestRequest();
-        if ( fail ) {
+        if (fail) {
             RI_IncomingInboundLeadRequest inboundLeadRequest = new RI_IncomingInboundLeadRequest();
             inboundLeadRequest.insuranceType = 'invalid';
 
             request.requestBody = Blob.valueOf(JSON.serialize(inboundLeadRequest));
         } else {
             RI_IncomingInboundLeadRequest inboundLeadRequest = createRequest(testInboundLeadForms[0]);
-            if(null != accountId){
+            if (null != accountId) {
                 inboundLeadRequest.leadId = accountId;
             }
             request.requestBody = Blob.valueOf(JSON.serialize(inboundLeadRequest));
@@ -230,7 +221,7 @@ private class RI_LeadRestApi_TEST {
         request.agentEmail = 'admin@renegadeinsurance.com';
         request.businessName = 'Big Business';
         request.insuredFormId = inboundLeadForm.Id;
-        request.interestedProducts = new List<String>{'HOME'};
+        request.interestedProducts = new List<String>{ 'HOME' };
 
         RI_Address address = new RI_Address();
         address.line1 = 'Line 123';
@@ -259,5 +250,4 @@ private class RI_LeadRestApi_TEST {
 
         return request;
     }
-
 }

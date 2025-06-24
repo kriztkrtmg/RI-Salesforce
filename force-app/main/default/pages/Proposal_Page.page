@@ -3,7 +3,7 @@
     <head>
       <meta charset="UTF-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-      <link href="https://insured.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css" />
+      <link href="https://customer.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css" />
       <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" />
       <title>Proposal Coverpage</title>
       <style>
@@ -432,15 +432,15 @@
       </div>
       <div class="section">
         <h2>Our Commitment</h2>
-        <p> Thank you for giving us the opportunity to earn your trust. At Renegade Insurance, we believe insurance is about more than policies—it’s about protecting what matters most to you. </p>
+        <p> Thank you for giving us the opportunity to earn your trust. At Renegade Insurance, we believe insurance is about more than policies—it's about protecting what matters most to you. </p>
         <p> As an independent agency, we compare options from top-rated carriers to deliver the best coverage, value, and peace of mind. </p>
-        <p> Our mission is to simplify insurance. Using advanced technology and personalized service, we make the process clear and tailored to your needs. Whether it’s your home, car, or business, we’re here to guide you with transparent advice and ongoing support. </p>
+        <p> Our mission is to simplify insurance. Using advanced technology and personalized service, we make the process clear and tailored to your needs. Whether it's your home, car, or business, we're here to guide you with transparent advice and ongoing support. </p>
         <br />
         <h2>Meet Your Agent</h2>
         <div class="agent-card">
           <div class="agent-profile">
             <div class="agent-photo">
-              <img class="agent-image" src="https://s3.us-east-1.amazonaws.com/ri.employee.profiles/{!LOWER(user.VRNA__First_Name__c)}-{!LOWER(user.VRNA__Last_Name__c)}.jpg" alt="Agent Image" onerror="this.onerror=null; this.src='https://qa-insured.renegadeinsurance.com/logo/white-logo-navy-bg--rounded.svg';" />
+              <img class="agent-image" src="https://s3.us-east-1.amazonaws.com/ri.employee.profiles/{!LOWER(user.VRNA__First_Name__c)}-{!LOWER(user.VRNA__Last_Name__c)}.jpg" alt="Agent Image" onerror="this.onerror=null; this.src='https://customer.renegadeinsurance.com/logo/white-logo-navy-bg--rounded.svg';" />
             </div>
             <div class="agent-details">
               <h2>
@@ -461,7 +461,7 @@
             </div>
           </div>
           <div class="agent-bio">
-            <em> I'm {!JSENCODE(user.Name)}, and I’m dedicated to helping you protect what matters most. I understand how important it is to have insurance that works for you, and I’m here to make the process simple and stress-free. </em>
+            <em> I'm {!JSENCODE(user.Name)}, and I'm dedicated to helping you protect what matters most. I understand how important it is to have insurance that works for you, and I'm here to make the process simple and stress-free. </em>
           </div>
           <apex:outputPanel rendered="{!NOT(ISNULL(user.Approach__c)) || NOT(ISNULL(user.Certifications__c)) || NOT(ISNULL(user.Community_Involvement__c)) || NOT(ISNULL(user.Expertise__c))}">
             <table class="agent-table">
@@ -568,7 +568,7 @@
                   </tr>
                   <tr>
                     <td style="font-weight: bold"> Collision Coverage </td>
-                    <td> Covers damage to the insured’s vehicle resulting from an accident, regardless of fault. </td>
+                    <td> Covers damage to the insured's vehicle resulting from an accident, regardless of fault. </td>
                     <td>Helps repair or replace the vehicle without significant financial burden.</td>
                   </tr>
                   <tr>
@@ -604,7 +604,7 @@
                   <tr>
                     <td style="font-weight: bold">Property Damage</td>
                     <td> Protects against structural damage to the home caused by perils like fire, windstorms, hail, or vandalism. </td>
-                    <td> Property damage can result in significant repair costs that exceed a homeowner’s budget. </td>
+                    <td> Property damage can result in significant repair costs that exceed a homeowner's budget. </td>
                   </tr>
                   <tr>
                     <td style="font-weight: bold"> Liability Protection </td>
@@ -881,7 +881,7 @@
                   <h3 class="card-heading">
                     <strong>Home + Auto</strong>
                   </h3>
-                  <p> Save up to 20% on premiums! Our network of carriers offers bundling discounts when you purchase home and auto insurance together. And don’t worry about switching—our seamless AOR process ensures your policies are transferred to us in no time! </p>
+                  <p> Save up to 20% on premiums! Our network of carriers offers bundling discounts when you purchase home and auto insurance together. And don't worry about switching—our seamless AOR process ensures your policies are transferred to us in no time! </p>
                 </div>
               </div>
             </div>
@@ -961,7 +961,7 @@
       </apex:outputPanel>
       <div class="section">
         <h2>Thank You For Choosing Us!</h2>
-        <p> Thank you for trusting <strong>{!JSENCODE(user.Name)}</strong> and <strong>Renegade Insurance</strong> to help protect what matters most. We’re here for you every step of the way. We value the trust you have placed in us and look forward to serving your insurance needs. Please reach out with any questions. </p>
+        <p> Thank you for trusting <strong>{!JSENCODE(user.Name)}</strong> and <strong>Renegade Insurance</strong> to help protect what matters most. We're here for you every step of the way. We value the trust you have placed in us and look forward to serving your insurance needs. Please reach out with any questions. </p>
         <br />
         <div class="contact-card">
           <h3>{!JSENCODE(user.Name)}</h3>
@@ -976,8 +976,8 @@
         <div class="contact-card">
           <h3>Renegade Support</h3>
           <div class="contact-info">
-            <img src="https://insured.s3.us-east-1.amazonaws.com/factfinder/common/images/plain-icons/phone.png" class="contact-icon" /> &nbsp;&nbsp; +1 (888) 926-9471 <br />
-            <img src="https://insured.s3.us-east-1.amazonaws.com/factfinder/common/images/plain-icons/mail.png" class="contact-icon" /> &nbsp;&nbsp; support@renegadeinsurance.com
+            <img src="https://insured.s3.us-east-1.amazonaws.com/factfinder/common/images/plain-icons/phone.png" class="contact-icon" /> &nbsp;&nbsp; {!agencyPhoneNumberFormatted} <br />
+            <img src="https://insured.s3.us-east-1.amazonaws.com/factfinder/common/images/plain-icons/mail.png" class="contact-icon" /> &nbsp;&nbsp; info@renegadeinsurance.com
           </div>
         </div>
         <div class="disclaimer-container">
@@ -987,7 +987,7 @@
       <footer class="footer">
         <div class="footer-content">
           <span class="page-number"></span>
-          <span>Customer service: +1 (888)-926-9471 | support@renegadeinsurance.com</span>
+          <span>Customer service: {!agencyPhoneNumberFormatted} | info@renegadeinsurance.com</span>
         </div>
         <img src="https://s3.us-east-1.amazonaws.com/ri.website.artifacts/public/Renegade+Logo+HD.png" alt="Renegade Logo" class="footer-logo" />
       </footer>

@@ -1,0 +1,32 @@
+<!--
+  @description       : Search bar component for policy pipeline
+  @author            : Sankalpa KC
+  @group             : Policy Pipeline
+  @last modified on  : 05-05-2025
+  @last modified by  : Sankalpa KC
+-->
+<template>
+    <div class="search-container">
+        <div class="search-input-wrapper">
+            <lightning-icon icon-name="utility:search" size="x-small" class="search-icon"></lightning-icon>
+            <input 
+                type="search" 
+                class="search-input" 
+                placeholder="Search by name, email, phone, or ID" 
+                value={searchTerm}
+                onkeyup={handleSearch}
+            />
+            <template if:true={searchTerm}>
+                <div class="clear-button-wrapper">
+                    <lightning-button
+                        icon-name="utility:clear" 
+                        variant="base" 
+                        title="Clear" 
+                        onclick={handleClearSearch}
+                        class="clear-button"
+                    ></lightning-button>
+                </div>
+            </template>
+        </div>
+    </div>
+</template>

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <FlexiPage xmlns="http://soap.sforce.com/2006/04/metadata">
     <flexiPageRegions>
         <itemInstances>
@@ -405,6 +405,16 @@
                 <identifier>RecordBillingAddressField5</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Residence_Address__c</fieldItem>
+                <identifier>RecordResidence_Address_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-24d2490e-76e6-44bc-a96e-a420bec49c14</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -415,8 +425,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Resident_State__c</fieldItem>
-                <identifier>RecordResident_State_cField</identifier>
+                <fieldItem>Record.Mailing_Address__c</fieldItem>
+                <identifier>RecordMailing_Address_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-e57ea9fe-62cc-440f-aa7f-93b131eff791</name>
@@ -2386,6 +2396,14 @@
                 <componentInstanceProperties>
                     <name>folderName</name>
                     <value>Agency</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>widgetIcon</name>
+                    <value>custom:custom55</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>widgetTitle</name>
+                    <value>Create an E-Sign Submission</value>
                 </componentInstanceProperties>
                 <componentName>ri_DocuSealSubmissionHandler</componentName>
                 <identifier>c_ri_DocuSealSubmissionHandler</identifier>

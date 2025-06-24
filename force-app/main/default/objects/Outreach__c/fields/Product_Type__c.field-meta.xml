@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Product_Type__c</fullName>
     <description>The product type(s) that this Outreach is for.</description>
@@ -23,6 +23,11 @@
                 <default>false</default>
                 <label>AUTO</label>
             </value>
+            <value>
+                <fullName>TRUCKING</fullName>
+                <default>false</default>
+                <label>TRUCKING</label>
+            </value>
         </valueSetDefinition>
         <valueSettings>
             <controllingFieldValue>Personal</controllingFieldValue>
@@ -31,6 +36,10 @@
         <valueSettings>
             <controllingFieldValue>Personal</controllingFieldValue>
             <valueName>AUTO</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Trucking</controllingFieldValue>
+            <valueName>TRUCKING</valueName>
         </valueSettings>
     </valueSet>
     <visibleLines>4</visibleLines>

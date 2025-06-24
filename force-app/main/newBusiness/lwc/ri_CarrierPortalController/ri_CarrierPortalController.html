@@ -1,0 +1,16 @@
+<!--
+  @description       : 
+  @author            : Sumee
+  @group             : 
+  @last modified on  : 04-29-2025
+  @last modified by  : Sumee
+-->
+<template>
+    <template if:true={portalUrl}>
+        <a href={formattedUrl} class="clickable-text" target="_blank">Launch Portal</a>
+    </template>
+    <!-- Else just normal text -->
+    <template if:false={portalUrl}>
+        Updating
+    </template>
+</template>

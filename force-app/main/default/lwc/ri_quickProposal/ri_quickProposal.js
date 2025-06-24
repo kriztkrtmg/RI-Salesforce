@@ -49,7 +49,7 @@ import PROPOSED_COVERAGE_OBJECT from "@salesforce/schema/Proposed_Coverage__c";
 import PROPOSAL_OBJECT from "@salesforce/schema/Proposed_Carrier__c";
 
 // Custom Permissions
-import hasPermission from "@salesforce/customPermission/RNG_Beta_User_Visibility";
+//import hasPermission from "@salesforce/customPermission/RNG_Beta_User_Visibility";
 
 export default class QuickProposal extends NavigationMixin(LightningElement) {
 	@api recordId;
@@ -161,9 +161,9 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	wiredDocumentsResult;
 	@api isNewBusinessFlow = false;
 
-	get hasPermission() {
+	/*get hasPermission() {
 		return true;
-	}
+	}*/
 
 	quoteColumns = [
 		{ label: "Issuing Carrier", fieldName: "carrierName" },
@@ -513,6 +513,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 							record.Carrier_Name__r && record.Carrier_Name__r.Carrier_Short_Name__c
 								? record.Carrier_Name__r.Carrier_Short_Name__c
 								: record.Carrier_Name__r.Name,
+						Carrier_Name__c: record.Carrier_Name__c,
 						selected: false
 					};
 				});
@@ -1099,7 +1100,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 					];
 				}
 
-				await sendEmailWithFiles({
+				await sendEmailWithFiles({ request: {
 					toAddress: null,
 					fromAddress: "donotreply@renegadeinsurance.com",
 					bccAddress: null,
@@ -1111,7 +1112,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 					contactId: this.selectedContactId,
 					replyTo: this.replyToEmailAddress,
 					base64Files: this.base64Files
-				})
+				}})
 					.then(() => {
 						this.showToast("Success", "Proposal sent successfully!", "success");
 						//Log the success to the RI_Log__c
@@ -1444,14 +1445,14 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 			if (this.validateQuote()) {
 				this.isLoading = true;
 				// Create the new quote detail object
-				const displayQuoteDetail = {
-					carrierName: this.carrierName,
-					premiumAmount: "$" + this.quotePremiumAmount,
-					policyTerm: this.policyTerm,
-					recommendedQuote: this.recommendedQuote,
-					fileName: this.fileName,
-					proposalStatus: this.proposalStatus
-				};
+				// const displayQuoteDetail = {
+				// 	carrierName: this.carrierName,
+				// 	premiumAmount: "$" + this.quotePremiumAmount,
+				// 	policyTerm: this.policyTerm,
+				// 	recommendedQuote: this.recommendedQuote,
+				// 	fileName: this.fileName,
+				// 	proposalStatus: this.proposalStatus
+				// };
 				const createQuoteData = {
 					Carrier_Name__c: this.selectedCarrierAccountId,
 					Premium__c: this.quotePremiumAmount,
@@ -1495,14 +1496,15 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		if (this.fileData) {
 			const file = this.fileData;
 			this.isLoading = true;
-			prepareUploadRequest({
+			const documentUploadRequest = {
 				fileName: this.fileName,
 				fileExtension: this.fileExtension,
 				recordId: id,
 				documentType: this.documentType,
 				comments: this.comments,
 				customDocumentTypeName: "Custom"
-			})
+			}
+			prepareUploadRequest({documentUploadRequest})
 				.then((uploadFileRequestMeta) => {
 					console.debug("uploadRequest:", uploadFileRequestMeta);
 					this.fileUpload(file, uploadFileRequestMeta);
@@ -2265,5 +2267,10 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 		this.dispatchEvent(new CustomEvent('notify', {
             detail: this.selectedProposal
         }));
+	}
+
+	@api
+	getAllQuotes() { // this is used to get all the quotes for the new business flow landing page
+		return this.proposals;
 	}
 }

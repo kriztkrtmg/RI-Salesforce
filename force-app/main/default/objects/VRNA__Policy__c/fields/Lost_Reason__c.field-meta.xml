@@ -2,7 +2,7 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Lost_Reason__c</fullName>
     <description
-	>Lost Reason field should be visible in policy detail page below the Status field only if Status is Not Written (Not Sold)</description>
+    >Lost Reason field should be visible in policy detail page below the Status field only if Status is Not Written (Not Sold)</description>
     <externalId>false</externalId>
     <label>Lost Reason</label>
     <required>false</required>
@@ -48,6 +48,11 @@
                 <label>Chargeback or Fraudulent Transaction</label>
             </value>
             <value>
+                <fullName>Change of Agent</fullName>
+                <default>false</default>
+                <label>Change of Agent</label>
+            </value>
+            <value>
                 <fullName>Contents Sold/Out of Business/Risk Covered is Sold</fullName>
                 <default>false</default>
                 <label>Contents Sold/Out of Business/Risk Covered is Sold</label>
@@ -61,6 +66,11 @@
                 <fullName>Duplicate NFIP Policies</fullName>
                 <default>false</default>
                 <label>Duplicate NFIP Policies</label>
+            </value>
+            <value>
+                <fullName>Divorced</fullName>
+                <default>false</default>
+                <label>Divorced</label>
             </value>
             <value>
                 <fullName>Failed Inspection</fullName>

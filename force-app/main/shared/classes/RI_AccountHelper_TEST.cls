@@ -10,10 +10,7 @@ private class RI_AccountHelper_TEST {
             WHERE Name = 'System Administrator'
         ];
 
-        UserRole role = new UserRole(
-            DeveloperName = 'Role',
-            Name = 'Role'
-        );
+        UserRole role = new UserRole(DeveloperName = 'Role', Name = 'Role');
         insert role;
 
         User adminUser = new User(
@@ -83,10 +80,7 @@ private class RI_AccountHelper_TEST {
             WHERE Name = 'System Administrator'
         ];
 
-        UserRole role = new UserRole(
-            DeveloperName = 'Role',
-            Name = 'Role'
-        );
+        UserRole role = new UserRole(DeveloperName = 'Role', Name = 'Role');
         insert role;
 
         User adminUser = new User(
@@ -140,6 +134,20 @@ private class RI_AccountHelper_TEST {
 
         System.assertEquals(true, exceptionThrown, 'Exception not thrown, account was found.');
         System.assertEquals(null, queriedAccount, 'Account was found.');
+    }
+
+    @IsTest
+    private static void testGetAccountByPolicyId() {
+        // Create a test Account
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
+        insert testAccount;
+        // Create test policy
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(testAccount.Id, null, false);
+        insert policy;
+        Test.startTest();
+        Account queriedAccount = RI_AccountHelper.getAccountByPolicyId(policy.Id);
+        Test.stopTest();
+        System.assertNotEquals(null, queriedAccount, 'Account should be found.');
     }
 
     private static Inbound_Lead_Form__c createInboundLeadForm(User user) {

@@ -3,9 +3,9 @@
     <apiVersion>61.0</apiVersion>
     <available>true</available>
     <encodingKey>UTF-8</encodingKey>
-    <name>Insured - Resend App Login Details</name>
+    <name>Customer - Resend App Login Details</name>
     <style>none</style>
-    <subject>Unlock Full Access to Your Insured Portal</subject>
+    <subject>Unlock Full Access to Your Customer Portal</subject>
     <type>visualforce</type>
     <uiType>Aloha</uiType>
 </EmailTemplate>

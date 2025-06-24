@@ -1,16 +1,104 @@
 {
-  "trailingComma": "none",
-  "overrides": [
-    {
-      "files": "**/lwc/**/*.html",
-      "options": { "parser": "lwc" }
-    },
-    {
-      "files": "*.{cmp,page,component}",
-      "options": { "parser": "html" }
-    }
-  ],
-  "useTabs": true,
-  "tabWidth": 4,
-  "printWidth": 120
+    "arrowParens": "always",
+    "bracketSameLine": false,
+    "bracketSpacing": true,
+    "endOfLine": "lf",
+    "htmlWhitespaceSensitivity": "ignore",
+    "jsxSingleQuote": true,
+    "overrides": [
+        {
+            "files": "*.{auradoc,cmp,component,design,email,page}",
+            "options": {
+                "bracketSameLine": true,
+                "parser": "html",
+                "printWidth": 120
+            }
+        },
+        {
+            "files": "*.{cls,trigger}",
+            "options": {
+                "parser": "apex",
+                "printWidth": 120
+            }
+        },
+        {
+            "files": "*.{sh}",
+            "options": {
+                "parser": "bash",
+                "printWidth": 120
+            }
+        },
+        {
+            "files": "**/*.{soql,sosl}",
+            "options": {
+                "keywordCase": "upper",
+                "parser": "sql",
+                "printWidth": 120
+            }
+        },
+        {
+            "files": "*.css",
+            "options": {
+                "parser": "css",
+                "singleQuote": false
+            }
+        },
+        {
+            "files": "*.html",
+            "options": {
+                "parser": "html",
+                "printWidth": 100
+            }
+        },
+        {
+            "files": "*.js",
+            "options": {
+                "parser": "lwc",
+                "singleQuote": true,
+                "trailingComma": "es5"
+            }
+        },
+        {
+            "files": "*.json",
+            "options": {
+                "parser": "json",
+                "trailingComma": "none"
+            }
+        },
+        {
+            "files": "*.md",
+            "options": {
+                "parser": "markdown",
+                "printWidth": 100,
+                "proseWrap": "always"
+            }
+        },
+        {
+            "files": "*.xml",
+            "options": {
+                "parser": "xml",
+                "printWidth": 120
+            }
+        },
+        {
+            "files": "*.{yml,yaml}",
+            "options": {
+                "parser": "yaml",
+                "singleQuote": true
+            }
+        }
+    ],
+    "plugins": [
+        "prettier-plugin-apex",
+        "prettier-plugin-sh",
+        "prettier-plugin-sql",
+        "@prettier/plugin-xml"
+    ],
+    "printWidth": 80,
+    "quoteProps": "as-needed",
+    "semi": true,
+    "singleQuote": true,
+    "tabWidth": 4,
+    "trailingComma": "es5",
+    "useTabs": false
 }

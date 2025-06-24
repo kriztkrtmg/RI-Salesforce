@@ -1,4 +1,4 @@
-import {LightningElement, api, wire, track} from "lwc";
+import {LightningElement, api, track} from "lwc";
 import {ShowToastEvent}                     from "lightning/platformShowToastEvent";
 
 import createQuoteRequest              from "@salesforce/apex/RI_QuotingController.createQuoteRequest";
@@ -101,7 +101,7 @@ export default class QuoteWizard extends LightningElement {
     /**
      * Step : Effective Date Confirmed
      */
-    proceedToAddressConfirmation(event){
+    proceedToAddressConfirmation(){
         //Have to do this here since confirmation LWC lifecycle hooks are called before we have lob
         createQuoteRequest({lobType: this.lineOfBusiness, opportunityId: this.recordId})
             .then(quoteRequestId =>{
@@ -117,7 +117,7 @@ export default class QuoteWizard extends LightningElement {
     /**
      * Step : Address Confirmed`
      */
-    proceedToCarrierSelect(event){
+    proceedToCarrierSelect(){
         getCarriersForOpportunityAndLOB({ lobType:this.lineOfBusiness, quoteRequestId: this._quoteRequestId })
             .then(carrierWrappersMap => {
                 let carrierMap = new Map(Object.entries(carrierWrappersMap));
@@ -279,7 +279,7 @@ export default class QuoteWizard extends LightningElement {
             return;
         }else if(nextQuestionCategoryIndex === -1) {//Signifying start of categories/headers
             //Go back to carrier Select
-            this.proceedToCarrierSelect(event);
+            this.proceedToCarrierSelect();
             return;
         }
 
@@ -454,7 +454,7 @@ export default class QuoteWizard extends LightningElement {
         this.selectedQuoteCodes = event.detail;
     }
 
-    handleFailedQuoteSelected(event){
+    handleFailedQuoteSelected(){
         this._showWarningNotice(INVALID_QUOTE_NOTICE);
     }
 
@@ -465,7 +465,7 @@ export default class QuoteWizard extends LightningElement {
     /**
      * Step : Save Quotes
      */
-    handleSavePresentedQuotes(event){
+    handleSavePresentedQuotes(){
         if (this.selectedQuoteCodes.length > 0) {
             this._savePresentedQuotes();
         } else {
@@ -493,13 +493,10 @@ export default class QuoteWizard extends LightningElement {
         this._initComponent();
         const payload = {policyId: this.recordId};
         getOnloadValues(payload)
-            .then(data => {
-                //Do nothing
-            })
             .catch(error => {
                 this._showError(error);
             })
-            .finally(onFinal => {
+            .finally(() => {
                 this.lobTypeToQuestionCategories = {};
                 //For Existing QR flow
                 if (this._quoteRequestId !== undefined && this._quoteRequestId !== null) { //For new QRs the id will be null
@@ -508,6 +505,7 @@ export default class QuoteWizard extends LightningElement {
                         this.lobTypeToQuestionCategories["AUTO"] = [...data.autoCategories].sort((a, b) => a.priority - b.priority);
                         this.lobTypeToQuestionCategories["HOME"] = [...data.homeCategories].sort((a, b) => a.priority - b.priority);
                         this.lobTypeToQuestionCategories["FLOOD"] = [...data.floodCategories].sort((a, b) => a.priority - b.priority);
+                        this.currentQuestionCategory = this.lobTypeToQuestionCategories[this.lineOfBusiness][0];
                         getQuoteRequestData({ quoteRequestId: this._quoteRequestId })
                         .then(data => {
                             if(data && data[0] != null){
@@ -567,7 +565,7 @@ export default class QuoteWizard extends LightningElement {
             .catch(error => {
                 this._showError(error);
             })
-            .finally(onFinal => {
+            .finally(() => {
                 const qStep = "Q&A: " + this.currentQuestionCategory.label;
                 saveQuoteRequestStep({quoteRequestId: this._quoteRequestId, step: qStep});
             });
@@ -655,12 +653,17 @@ export default class QuoteWizard extends LightningElement {
     _savePresentedQuotes() {
         this._jumpToWizardStep(this.quote_save_step);
         saveQuotes({ quoteRequestId:this._quoteRequestId, selectedCarriers:this.selectedQuoteCodes })
-            .then(data => {
+            .then(() => {
                 this._jumpToWizardStep(this.quote_success_step);
                 this._showSuccessNotice();
                 //window.location.reload();
                 this.dispatchEvent(new CustomEvent('resettool'));
                 this.dispatchEvent(new RefreshEvent());
+                /**
+                 * this is needed to close the lwc and route to policy page if
+                 * quoting tool is called from external pipeline (for example: New Business Flow).
+                */
+                this.dispatchEvent(new CustomEvent('finishtool'));
             })
             .catch(error => {
                 this._showError(error);

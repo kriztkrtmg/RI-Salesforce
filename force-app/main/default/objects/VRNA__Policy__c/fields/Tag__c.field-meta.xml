@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Tag__c</fullName>
+    <description>Returns a tag based on key engagement conditions:
+
+1. Win-back: VRNA__Status__c = &quot;Not Written (Not Sold)&quot; and VRNA__Next_X_Date__c is not blank, falls on today or within the next 7 days, policies with a superseding shell are excluded
+2. Follow-up: When a policy has a Follow_Up_Task_Id__c, has an active status, and the Follow_Up_Task_Due_Date__c is in the future or today
+3. Late: Policy with Follow_Up_Task_Id__c and Follow_Up_Task_Due_Date__c earlier than today (overdue)
+4. Cross-sell: For records created within the last 24 hours with active status and Cross_sell__c = TRUE
+5. Fresh: For records created within the last 24 hours with active status and Cross_sell__c = FALSE
+6. Late: For records created more than 24 hours ago with active status
+
+The conditions are prioritized in the above order. If none match, the field returns a blank value.
+
+Active status values are: &apos;Pre-Qualification&apos;, &apos;Quoting&apos;, &apos;Submission to Carrier(s)&apos;, &apos;Proposal&apos;, or &apos;Pending&apos;</description>
+    <externalId>false</externalId>
+    <formula>/* Check Win-back condition first */
+IF(
+    AND(
+        ISPICKVAL(VRNA__Status__c, &quot;Not Written (Not Sold)&quot;),
+        ISBLANK(VRNA__Superseded_By__c),
+        NOT(ISBLANK(VRNA__Next_X_Date__c)),
+        VRNA__Next_X_Date__c &gt;= TODAY(),
+        VRNA__Next_X_Date__c &lt;= (TODAY() + 7)
+    ),
+    &quot;Win-back&quot;,
+    
+    /* Check if policy has active status */
+    IF(
+        OR(
+            ISPICKVAL(VRNA__Status__c, &quot;Pre-Qualification&quot;),
+            ISPICKVAL(VRNA__Status__c, &quot;Quoting&quot;),
+            ISPICKVAL(VRNA__Status__c, &quot;Submission to Carrier(s)&quot;),
+            ISPICKVAL(VRNA__Status__c, &quot;Proposal&quot;),
+            ISPICKVAL(VRNA__Status__c, &quot;Pending&quot;)
+        ),
+        /* Policy has active status, now check for follow-up task */
+        IF(
+            NOT(ISBLANK(Follow_Up_Task_Id__c)),
+            /* Has follow-up task, check due date */
+            IF(
+                Follow_Up_Task_Due_Date__c &gt;= TODAY(),
+                &quot;Follow-up&quot;,
+                /* Overdue follow-up */
+                IF(
+                    Follow_Up_Task_Due_Date__c &lt; TODAY(),
+                    &quot;Late&quot;,
+                    &quot;&quot; /* Fallback for tasks with no due date */
+                )
+            ),
+            /* No follow-up task, check creation date */
+            IF(
+                CreatedDate &gt;= (NOW() - 1),
+                IF(
+                    Cross_Sell__c = TRUE,
+                    &quot;Cross-sell&quot;,
+                    &quot;Fresh&quot;
+                ),
+                &quot;Late&quot;
+            )
+        ),
+        &quot;&quot; /* Not an active status, return blank */
+    )
+)</formula>
+    <label>Tag</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

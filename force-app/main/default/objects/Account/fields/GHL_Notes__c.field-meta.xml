@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>GHL_Notes__c</fullName>
+    <description>Captures lead follow-up notes synced from Go High Level (GHL), entered by BDMs. Provides centralized visibility in Salesforce to support efficient engagement and informed decision-making</description>
+    <externalId>false</externalId>
+    <label>GHL Notes</label>
+    <length>3000</length>
+    <trackHistory>false</trackHistory>
+    <type>LongTextArea</type>
+    <visibleLines>3</visibleLines>
+</CustomField>

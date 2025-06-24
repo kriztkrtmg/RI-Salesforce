@@ -1,0 +1,60 @@
+/* Search container styles */
+.search-container {
+    width: 400px;
+    margin: 0;
+}
+/* Input wrapper styles */
+.search-input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    border: 1px solid #616060;
+    border-radius: 4px;
+    background-color: white;
+    padding: 0 8px;
+    height: 32px;
+}
+.search-input-wrapper:focus-within {
+    border-color: #1589ee;
+    box-shadow: 0 0 3px #0070d2;
+}
+/* Search icon styles */
+.search-icon {
+    position: absolute;
+    left: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 1;
+}
+/* Input field styles */
+.search-input {
+    flex: 1;
+    border: none;
+    outline: none;
+    padding: 0 8px 0 30px;
+    height: 100%;
+    font-size: 14px;
+    background: transparent;
+    width: 100%;
+    color: #16325c;
+}
+/* Clear button styles */
+.clear-button-wrapper {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+.clear-button {
+    --sds-c-button-color-background: transparent;
+    --sds-c-button-text-color-hover: none;
+    --sds-c-button-color-border-hover: none;
+    min-width: 24px;
+    width: 24px;
+    height: 24px;
+}
+/* Make the search box focus style more prominent */
+.slds-input:focus {
+    border-color: #1589ee;
+    box-shadow: 0 0 3px #0070d2;
+} 

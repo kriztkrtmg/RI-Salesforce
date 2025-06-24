@@ -30,6 +30,11 @@
                 <label>Cancellation on Behalf of Carrier/Lost Appointment</label>
             </value>
             <value>
+                <fullName>Change of Agent</fullName>
+                <default>false</default>
+                <label>Change of Agent</label>
+            </value>
+            <value>
                 <fullName>Change in Business Operations</fullName>
                 <default>false</default>
                 <label>Change in Business Operations</label>
@@ -58,6 +63,11 @@
                 <fullName>Duplicate NFIP Policies</fullName>
                 <default>false</default>
                 <label>Duplicate NFIP Policies</label>
+            </value>
+            <value>
+                <fullName>Divorced</fullName>
+                <default>false</default>
+                <label>Divorced</label>
             </value>
             <value>
                 <fullName>Failed Inspection</fullName>

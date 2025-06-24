@@ -58,9 +58,9 @@
         </style>
         <![endif]-->
   <!--[if !mso]><!-->
-  <link href="https://qa-insured.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css"> </link>
+  <link href="https://customer.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css"> </link>
   <style type="text/css">
-    @import url(https://qa-insured.renegadeinsurance.com/fonts/index.css);
+    @import url(https://customer.renegadeinsurance.com/fonts/index.css);
   </style>
   <!--<![endif]-->
   <style type="text/css">
@@ -121,9 +121,9 @@
   <style type="text/css">
     @font-face {
       font-family: "NoirNo1";
-      src: url("https://insured.renegadeinsurance.com/fonts/noirno1.woff2") format("woff2"),
-        url("https://insured.renegadeinsurance.com/fonts/noirno1.woff") format("woff"),
-        url("https://insured.renegadeinsurance.com/fonts/noirno1.ttf") format("ttf");
+      src: url("https://customer.renegadeinsurance.com/fonts/noirno1.woff2") format("woff2"),
+        url("https://customer.renegadeinsurance.com/fonts/noirno1.woff") format("woff"),
+        url("https://customer.renegadeinsurance.com/fonts/noirno1.ttf") format("ttf");
       font-weight: 400;
       font-style: normal;
       font-display: swap;
@@ -208,8 +208,6 @@
                                 <b>Policy Number: </b>{!relatedTo.Policy__r.VRNA__Policy_Number__c}<br />
                                 <b>Service Requested: </b>{!relatedTo.Subject}<br />
                                 <b>Due Date: </b><apex:outputText value="{0, date,d MMMM yyyy}"><apex:param value="{!relatedTo.ActivityDate}" /></apex:outputText><br />
-                                <b>Details: </b>
-                                <pre style="border: 2px solid #ccc; padding: 10px;white-space:pre-wrap;font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">{!SUBSTITUTE(SUBSTITUTE(relatedTo.Description, '💬 ', ''),'✖ ','')}</pre>
                             </div>
                         </td>
                      </tr>

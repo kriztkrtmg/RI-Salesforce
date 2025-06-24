@@ -57,14 +57,13 @@
             </value>
         </inputParameters>
         <nameSegment>emailSimple</nameSegment>
-        <versionSegment>1</versionSegment>
     </actionCalls>
     <apiVersion>59.0</apiVersion>
     <assignments>
         <name>Assign_Task</name>
         <label>Assign Task</label>
         <locationX>182</locationX>
-        <locationY>924</locationY>
+        <locationY>1032</locationY>
         <assignmentItems>
             <assignToReference>Record_Variable_Task.Subject</assignToReference>
             <operator>Assign</operator>
@@ -111,7 +110,7 @@
             <assignToReference>Record_Variable_Task.Description</assignToReference>
             <operator>Assign</operator>
             <value>
-                <elementReference>$Record.Description</elementReference>
+                <elementReference>Get_Related_Audit_Trail_Records.VRNA__Audit_Trail__c</elementReference>
             </value>
         </assignmentItems>
         <assignmentItems>
@@ -350,7 +349,7 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
         <locationX>182</locationX>
         <locationY>816</locationY>
         <connector>
-            <targetReference>Assign_Task</targetReference>
+            <targetReference>Get_Related_Audit_Trail_Records</targetReference>
         </connector>
         <inputAssignments>
             <field>Name</field>
@@ -377,7 +376,7 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
         <name>Create_Task</name>
         <label>Create Task</label>
         <locationX>182</locationX>
-        <locationY>1032</locationY>
+        <locationY>1140</locationY>
         <inputReference>Record_Variable_Task</inputReference>
     </recordCreates>
     <recordLookups>
@@ -483,6 +482,31 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>VRNA__Policy__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Related_Audit_Trail_Records</name>
+        <label>Get Related Audit Trail Records</label>
+        <locationX>182</locationX>
+        <locationY>924</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Assign_Task</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>VRNA__Task_ID__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Task_18_Digit_SF_ID__c</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>VRNA__Task_Audit_Trail__c</object>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>VRNA__Audit_Trail__c</queriedFields>
+        <sortField>CreatedDate</sortField>
+        <sortOrder>Desc</sortOrder>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
@@ -640,10 +664,10 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
             margin: 13px 0;
         }
     &lt;/style&gt;
-    &lt;link href=&quot;https://qa-insured.renegadeinsurance.com/fonts/index.css&quot; rel=&quot;stylesheet&quot; type=&quot;text/css&quot;&gt;
+    &lt;link href=&quot;https://customer.renegadeinsurance.com/fonts/index.css&quot; rel=&quot;stylesheet&quot; type=&quot;text/css&quot;&gt;
     &lt;/link&gt;
     &lt;style type=&quot;text/css&quot;&gt;
-        @import url(https://qa-insured.renegadeinsurance.com/fonts/index.css);
+        @import url(https://customer.renegadeinsurance.com/fonts/index.css);
     &lt;/style&gt;
     &lt;!--&lt;![endif]--&gt;
     &lt;style type=&quot;text/css&quot;&gt;
@@ -704,9 +728,9 @@ TEXT({!Get_Policy_for_Task.VRNA__Policy_Type__c}), 80)</expression>
     &lt;style type=&quot;text/css&quot;&gt;
         @font-face {
             font-family: &quot;NoirNo1&quot;;
-            src: url(&quot;https://insured.renegadeinsurance.com/fonts/noirno1.woff2&quot;) format(&quot;woff2&quot;),
-                url(&quot;https://insured.renegadeinsurance.com/fonts/noirno1.woff&quot;) format(&quot;woff&quot;),
-                url(&quot;https://insured.renegadeinsurance.com/fonts/noirno1.ttf&quot;) format(&quot;ttf&quot;);
+            src: url(&quot;https://customer.renegadeinsurance.com/fonts/noirno1.woff2&quot;) format(&quot;woff2&quot;),
+                url(&quot;https://customer.renegadeinsurance.com/fonts/noirno1.woff&quot;) format(&quot;woff&quot;),
+                url(&quot;https://customer.renegadeinsurance.com/fonts/noirno1.ttf&quot;) format(&quot;ttf&quot;);
             font-weight: 400;
             font-style: normal;
             font-display: swap;

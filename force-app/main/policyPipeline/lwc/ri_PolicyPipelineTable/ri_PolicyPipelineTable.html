@@ -1,0 +1,50 @@
+<!--
+  @description       : 
+  @author            : Sankalpa KC
+  @group             : 
+  @last modified on  : 06-19-2025
+  @last modified by  : Sankalpa KC
+-->
+<template>
+    <div class="slds-is-relative">
+        <template if:true={loading}>
+            <div class="slds-spinner_container">
+                <lightning-spinner alternative-text="Loading Table" size="small"></lightning-spinner>
+            </div>
+        </template>
+        <!-- The calculated height is subtracted with the total height of viewport - the height of the header (LWC and salesforce header) -->
+        <!-- This is to ensure that the table header is always visible when the table is scrolled -->
+        <div style="height: calc(100vh - 420px); position: relative;">
+            <c-ri-_-policy-pipeline-datatable key-field="Id" data={policies} columns={columns} show-row-number-column
+                enable-infinite-loading onloadmore={handleLoadMore} onrowselection={handleRowSelection}
+                onactionevent={handleActionEvent}></c-ri-_-policy-pipeline-datatable>
+
+            <template if:true={isAppending}>
+                <div class="slds-p-around_x-small slds-align_absolute-center" style="padding-top: 15px;">
+                    <div class="slds-spinner slds-spinner_small slds-spinner_inline">
+                        <div class="slds-spinner__dot-a"></div>
+                        <div class="slds-spinner__dot-b"></div>
+                    </div>
+                </div>
+            </template>
+        </div>
+
+        <!-- Document Request Modal -->
+        <c-sliding-modal is-open={modals.documentRequest} onclosemodal={handleCloseDocumentRequestModal} size="large">
+            <c-ri-_-policy-pipeline-document-request row-id={rowId} action-row={actionRow}>
+            </c-ri-_-policy-pipeline-document-request>
+        </c-sliding-modal>
+
+        <!-- Explore Markets Modal -->
+        <c-sliding-modal is-open={modals.exploreMarkets} onclosemodal={handleCloseExploreMarketsModal} size="xlarge">
+            <c-ri-_-policy-pipeline-market-access record-id={rowId} action-row={actionRow}>
+            </c-ri-_-policy-pipeline-market-access>
+        </c-sliding-modal>
+
+        <!-- Explore Esign Modal -->
+        <c-popup-modal is-open={modals.esign} onclosemodal={handleCloseEsignModal} size="medium">
+            <c-ri-_-policy-pipeline-esign record-id={rowId}>
+            </c-ri-_-policy-pipeline-esign>
+        </c-popup-modal>
+    </div>
+</template>

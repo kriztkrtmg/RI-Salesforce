@@ -1,0 +1,86 @@
+/**
+ * @description       : Constants class for Renewal Pipeline
+ * @author            : Sumee
+ * @group             :
+ * @last modified on  : 05-12-2025
+ * @last modified by  : Sumee
+ **/
+public class RI_RenewalPipelineConstants {
+    /**
+     * @description List of valid policy statuses for renewal pipeline
+     */
+    public static final List<String> VALID_STATUSES = new List<String>{
+        'Pre-Renewal',
+        'Risk Review',
+        'Quoting',
+        'Proposal',
+        'Pending'
+    };
+
+    /**
+     * @description List of valid record types for renewal pipeline
+     */
+    public static final List<String> VALID_RECORD_TYPES = new List<String>{
+        'Remarket_PL',
+        'Remarket_P_C',
+        'Remarket_Basic_Benefits'
+    };
+
+    /**
+     * @description List of valid LOBs for renewal pipeline
+     */
+    public static final List<String> VALID_LOBS = new List<String>{ 'Personal', 'Commercial', 'Trucking', 'Benefits' };
+
+    /**
+     * @description List of valid tag types for renewal tags, ordered by priority
+     */
+    public static final List<String> VALID_TAG_TYPES = new List<String>{
+        'Critical',
+        'High Risk',
+        'High Premium Value',
+        'Post Expiry',
+        'Cross Sell Opportunities',
+        'Expiring Soon'
+    };
+
+    /**
+     * @description Query fields for renewal pipeline
+     */
+    public static final String POLICY_QUERY_FIELDS =
+        'Id, Name, VRNA__Status__c, VRNA__Effective_Date__c, VRNA__Expiration_Date__c, VRNA__Policy_Type__c, ' +
+        'VRNA__Initial_Premium_Amount__c, VRNA__Superseded_By__r.VRNA__Initial_Premium_Amount__c, VRNA__Policy_Number__c, ' +
+        'VRNA__Superseded_By__r.VRNA__Status__c, VRNA__Superseded_By__r.CCV_Policy__c, ' +
+        'VRNA__Prior_Expired_Policy__r.Risk_Category__c, VRNA__Department__c, VRNA__Billing_Company__c, ' +
+        'VRNA__Prior_Expired_Policy__r.Coverage_Related_Risk__c, VRNA__Prior_Expired_Policy__r.Risk_Profile_Related_Risk__c, VRNA__Prior_Expired_Policy__r.Carrier_Related_Risk__c, ' +
+        'VRNA__Prior_Expired_Policy__r.Claims_Related_Risk__c, VRNA__Prior_Expired_Policy__r.Documents_Related_Risk__c, VRNA__Prior_Expired_Policy__r.Engagement_Related_Risk__c, ' +
+        'VRNA__Prior_Expired_Policy__r.Payment_Related_Risk__c, VRNA__Prior_Expired_Policy__r.People_Related_Risk__c, ' +
+        'VRNA__Account__c, VRNA__Account__r.Name, VRNA__Account__r.VRNA__Email__c, VRNA__Account__r.Phone, ' +
+        'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c, VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c, Renewal_Stage__c, ' +
+        'VRNA__House__c, VRNA__Prior_Expired_Policy__r.VRNA__Primary_Producer__r.Name';
+
+    /**
+     * @description Mapping from UI Stage to actual Status value(s) for SOQL
+     */
+    public static final Map<String, List<String>> STAGE_TO_STATUS_MAP = new Map<String, List<String>>{
+        'Pre-Renewal' => new List<String>{ 'Pre-Renewal' },
+        'Risk Review' => new List<String>{ 'Risk Review' },
+        'Quoting' => new List<String>{ 'Quoting' },
+        'Proposal' => new List<String>{ 'Proposal' },
+        'Pending' => new List<String>{ 'Pending' },
+        'Renewed' => new List<String>{ 'Renewal' },
+        'Lost' => new List<String>{ 'Not Written (Not Sold)', 'Flat Cancelled' }
+    };
+
+    /**
+     * @description Mapping from UI Stage to record types for SOQL
+     */
+    public static final Map<String, List<String>> STAGE_TO_RECORDTYPES_MAP = new Map<String, List<String>>{
+        'Pre-Renewal' => VALID_RECORD_TYPES,
+        'Risk Review' => VALID_RECORD_TYPES,
+        'Quoting' => VALID_RECORD_TYPES,
+        'Proposal' => VALID_RECORD_TYPES,
+        'Pending' => VALID_RECORD_TYPES,
+        'Renewed' => new List<String>{ 'Written_PL', 'Written_P_and_C', 'Written_Basic_Benefits' },
+        'Lost' => new List<String>{ 'Written_PL', 'Written_P_and_C', 'Written_Basic_Benefits' }
+    };
+}

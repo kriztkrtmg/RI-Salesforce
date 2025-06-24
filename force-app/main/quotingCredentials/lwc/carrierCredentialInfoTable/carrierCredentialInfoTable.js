@@ -1,4 +1,3 @@
-import { api, track } from 'lwc';
 import LightningDatatable from 'lightning/datatable';
 import carrierInfo from './carrierInfo.html';
 import carrierActions from './carrierActions.html'

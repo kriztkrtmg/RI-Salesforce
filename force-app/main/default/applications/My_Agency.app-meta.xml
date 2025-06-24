@@ -977,8 +977,10 @@
         <profile>RNG Producer</profile>
     </profileActionOverrides>
     <tabs>standard-home</tabs>
+<tabs>Policy_Pipeline</tabs>
     <tabs>New_Business_Flow</tabs>
     <tabs>Inbound_Lead_Form__c</tabs>
+    <tabs>Renewal_Pipeline</tabs>
     <tabs>standard-Account</tabs>
     <tabs>standard-Contact</tabs>
     <tabs>Partner__c</tabs>
@@ -989,6 +991,7 @@
     <tabs>Website_Lead_Assignment__c</tabs>
     <tabs>standard-report</tabs>
     <tabs>standard-Dashboard</tabs>
+    <tabs>Carrier_Appointment_List</tabs>
     <uiType>Lightning</uiType>
     <utilityBar>My_Agency_UtilityBar</utilityBar>
 </CustomApplication>

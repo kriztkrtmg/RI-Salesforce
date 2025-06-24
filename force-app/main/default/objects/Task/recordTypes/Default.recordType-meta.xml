@@ -106,6 +106,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Quote Proposal</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Send Letter</fullName>
             <default>false</default>
         </values>

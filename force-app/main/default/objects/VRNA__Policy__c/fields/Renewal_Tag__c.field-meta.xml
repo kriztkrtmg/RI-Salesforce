@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Renewal_Tag__c</fullName>
+    <description>Returns a Renewal tag based on risk and policy criteria:
+1. "Critical" if Risk_Category__c = "Critical"
+2. "High Risk" if Risk_Category__c = "High"
+3. "High Premium Value" if Risk_Profile_Related_Risk__c includes "High Premium Value"
+4. "Post Expiry" if Status__c = "Expired" and Expiration_Date__c is within the last 30 days
+5. "Cross Sell Opportunities" if Risk_Profile_Related_Risk__c includes "No Cross-Sell products"
+6. "Expiring Soon" if:
+   - Status = "New" AND Expiration_Date__c within 60 days
+   - OR Risk_Category__c is None/Moderate/Low
+   - OR Risk_Profile_Related_Risk__c does NOT include "No Cross-Sell products"
+
+The first matching condition in the order above is returned. Blank if none match.</description>
+    <externalId>false</externalId>
+    <formula>
+        IF(
+            ISPICKVAL(Risk_Category__c, "Critical"),
+            "Critical",
+            IF(
+                ISPICKVAL(Risk_Category__c, "High"),
+                "High Risk",
+                IF(
+                    INCLUDES(Risk_Profile_Related_Risk__c, "High_Premium_Value"),
+                    "High Premium Value",
+                    IF(
+                        AND(
+                            ISPICKVAL(VRNA__Status__c, "Expired"),
+                            VRNA__Expiration_Date__c &gt;= (TODAY() - 30)
+                        ),
+                        "Post Expiry",
+                        IF(
+                            INCLUDES(Coverage_Related_Risk__c, "No_Cross_Sell_Products"),
+                            "Cross Sell Opportunities",
+                            IF(
+                                OR(
+                                    AND(
+                                        ISPICKVAL(VRNA__Status__c, "New"),
+                                        VRNA__Expiration_Date__c &lt;= (TODAY() + 60)
+                                    ),
+                                    ISPICKVAL(Risk_Category__c, "None"),
+                                    ISPICKVAL(Risk_Category__c, "Moderate"),
+                                    ISPICKVAL(Risk_Category__c, "Low"),
+                                    NOT(INCLUDES(Coverage_Related_Risk__c, "No_Cross_Sell_Products"))
+                                ),
+                                "Expiring Soon",
+                                ""
+                            )
+                        )
+                    )
+                )
+            )
+        )
+    </formula>
+    <label>Renewal Tag</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

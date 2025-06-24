@@ -6,7 +6,7 @@
     <encodingKey>UTF-8</encodingKey>
     <name>Renewal Review Call - No Answer Initial Call</name>
     <style>none</style>
-    <subject>URGENT - Upcoming non-renewal of insurance</subject>
+    <subject>URGENT - Upcoming renewal of insurance</subject>
     <type>visualforce</type>
     <uiType>Aloha</uiType>
 </EmailTemplate>

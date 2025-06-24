@@ -15,5 +15,17 @@ public with sharing class RI_AccountHelper {
         return accounts[0];
     }
 
-    public class AccountHelperException extends Exception {}
+    /**
+     * Get the account by the policy id
+     */
+    public static Account getAccountByPolicyId(Id policyId) {
+        List<Account> accounts = RI_AccountSelector.getAccountByPolicyId(policyId);
+        if (accounts.size() == 0) {
+            throw new AccountHelperException('No Accounts Found');
+        }
+        return accounts[0];
+    }
+
+    public class AccountHelperException extends Exception {
+    }
 }

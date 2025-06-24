@@ -53,8 +53,7 @@
         <inputParameters>
             <name>ccRecipientAddressList</name>
             <value>
-                <stringValue
-				>agentappointment@renegadeinsurance.com,ajaya.sharma@renegadeinsurance.com,shashwat.gautam@renegadeinsurance.com,siddharth.iyer@renegadeinsurance.com</stringValue>
+                <stringValue>agentappointment@renegadeinsurance.com,ajaya.sharma@renegadeinsurance.com,shashwat.gautam@renegadeinsurance.com,siddharth.iyer@renegadeinsurance.com,siddharth.sachar@renegadeinsurance.com, mitali.runwal@renegadeinsurance.com, gaurav.karakoti@renegadeinsurance.com</stringValue>
             </value>
         </inputParameters>
         <nameSegment>emailSimple</nameSegment>
@@ -112,7 +111,7 @@
     <decisions>
         <name>Did_we_find_the_org_wide_email_address</name>
         <label>Did we find the org wide email address?</label>
-        <locationX>336</locationX>
+        <locationX>380</locationX>
         <locationY>431</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
@@ -285,7 +284,7 @@
     <recordLookups>
         <name>Get_Do_Not_Reply_org_wide_email_address</name>
         <label>Get Do Not Reply org wide email address</label>
-        <locationX>336</locationX>
+        <locationX>380</locationX>
         <locationY>323</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -367,7 +366,7 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <start>
-        <locationX>210</locationX>
+        <locationX>254</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Get_Do_Not_Reply_org_wide_email_address</targetReference>
