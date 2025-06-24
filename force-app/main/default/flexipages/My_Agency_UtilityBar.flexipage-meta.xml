@@ -139,7 +139,7 @@
                 <componentInstanceProperties>
                     <name>width</name>
                     <type>decorator</type>
-                    <value>600</value>
+                    <value>800</value>
                 </componentInstanceProperties>
                 <componentName>ri_QuickPartner</componentName>
                 <identifier>ri_QuickPartner</identifier>
