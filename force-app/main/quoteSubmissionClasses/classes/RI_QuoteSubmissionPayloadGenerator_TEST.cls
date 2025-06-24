@@ -85,7 +85,7 @@ public class RI_QuoteSubmissionPayloadGenerator_TEST {
 
         Map<String, Object> quoteSubmissions = new Map<String, Object>();
         Test.startTest();
-        quoteSubmissions = RI_PayloadBuilderHelper.buildQuoteSubmissionFromQuestions(null);
+        quoteSubmissions = RI_PayloadBuilderHelper.buildQuoteSubmissionFromQuestions(questions,null);
         Test.stopTest();
 
         System.assertNotEquals(0, quoteSubmissions.size(), 'Map is empty.');
