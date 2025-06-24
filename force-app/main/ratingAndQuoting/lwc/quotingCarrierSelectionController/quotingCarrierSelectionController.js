@@ -134,7 +134,6 @@ export default class QuotingCarrierSelectionController extends LightningElement 
             carrierAccountIds: this.providerData.map(
                 (provider) => provider.carrierAccountId
             ),
-            policyType: this.policyType,
             quotingState: this.quotingState,
         })
             .then((result) => {

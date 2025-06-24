@@ -178,7 +178,6 @@ export default class Ri_MarketAccessTable extends LightningElement {
         this.isLoading = true;
         getCarrierAppointmentRequests({
             carrierAccountIds: this.carrierData.map(carrier => carrier.carrierId),
-            policyType: this.policyType,
             quotingState: this.riskState
         })
         .then(result => {

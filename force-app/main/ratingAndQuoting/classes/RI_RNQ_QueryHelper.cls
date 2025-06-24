@@ -23,28 +23,10 @@ public with sharing class RI_RNQ_QueryHelper {
      */
     public static List<Carrier_Attribute__c> fetchCarrierAttributes(RI_RNQ_CarrierAttributeDto filter, String query) {
         if (filter != null && String.isNotBlank(query)) {
-            query = query + ' WHERE ' + getFilterClauses(filter) + ' ORDER BY Rating__c DESC';
+            query = query + ' WHERE ' + RI_RNQUtils.getFilterClauses(filter) + ' ORDER BY Rating__c DESC';
         }
         List<Carrier_Attribute__c> results = Database.query(query);
         return (List<Carrier_Attribute__c>) Security.stripInaccessible(AccessType.READABLE, results).getRecords();
-    }
-
-    // /**
-    //  * @description Builds WHERE clause conditions based on filter criteria
-    //  * @param filter DTO containing filter criteria to convert to SOQL conditions
-    //  * @return String containing the WHERE clause conditions joined with AND
-    //  */
-    // // Appends Filter clauses in SOQL query string
-    private static String getFilterClauses(RI_RNQ_CarrierAttributeDto filter) {
-        List<String> clauses = new List<String>();
-
-        RI_RNQUtils.addClauseForStateCode(filter.stateCode, clauses);
-        RI_RNQUtils.addClauseForPolicyType(filter.policyType, clauses);
-        RI_RNQUtils.addClauseForCarrierCodes(filter.carrierCodes, clauses);
-        RI_RNQUtils.addClauseForPolicyDepartment(filter.policyDepartment, clauses);
-        RI_RNQUtils.addClauseForRaterAvailability(filter.raterAvailable, clauses);
-
-        return String.join(clauses, ' AND ');
     }
 
     /**
@@ -152,46 +134,33 @@ public with sharing class RI_RNQ_QueryHelper {
     }
 
     /**
-     * @description Retrives carrier appointment requests from the carrier account ids, policy type, risk state and employee account id
+     * @description Retrives carrier appointments from the carrier account ids, risk state and employee account id
      * @param carrierAccountIds - List of carrier account ids
-     * @param policyType - Policy type
      * @param quotingState - Risk state
      * @param employeeAccountId - Id of the employee account
-     * @return List of carrier appointment requests
+     * @return List of carrier appointments
      */
-    public static List<Request__c> getAppointmentRequests(
+    public static List<Appointment__c> getAppointments(
         List<String> carrierAccountIds,
-        String policyType,
         String quotingState,
         String employeeAccountId
     ) {
         try {
-            if (!Schema.sObjectType.Request__c.isAccessible()) {
-                throw new SecurityException('Insufficient permissions to access Request records');
+            if (!Schema.sObjectType.Appointment__c.isAccessible()) {
+                throw new SecurityException('Insufficient permissions to access Appointment records');
             }
             return [
-                SELECT
-                    Id,
-                    Request_Type__c,
-                    Request_Subtype__c,
-                    State_Applied_For__c,
-                    Target_LOB__c,
-                    Carrier_Name__c,
-                    Carrier_Appointment_Status__c,
-                    Agent__c
-                FROM Request__c
+                SELECT Id, State__c, Carrier__c, Carrier_Appointment_Status__c, Agent__c
+                FROM Appointment__c
                 WHERE
-                    Request_Type__c = 'Carrier Appointment'
-                    AND Request_Subtype__c = 'Appointment'
-                    AND State_Applied_For__c INCLUDES (:quotingState)
-                    AND Target_LOB__c INCLUDES (:policyType)
-                    AND Carrier_Name__c IN :carrierAccountIds
+                    State__c INCLUDES (:quotingState)
+                    AND Carrier__c IN :carrierAccountIds
                     AND Agent__c = :employeeAccountId
             ];
         } catch (Exception e) {
-            Logger.error('Error in getCarrierAppointmentRequests: ' + e.getMessage(), e);
+            Logger.error('Error in getAppointments: ' + e.getMessage(), e);
             Logger.saveLog();
-            return new List<Request__c>();
+            return new List<Appointment__c>();
         }
     }
 
