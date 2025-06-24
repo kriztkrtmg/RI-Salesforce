@@ -266,7 +266,7 @@ public with sharing class RI_Policy {
      * @return True if the policy is active
      */
     private static Boolean isActivePolicy(VRNA__Policy__c policy) {
-        return policy.VRNA__Status__c == 'New' || policy.VRNA__Status__c == 'Renewal';
+        return policy.Active_Policy__c == true;
     }
 
     /**
@@ -277,7 +277,7 @@ public with sharing class RI_Policy {
     private static Boolean hasValidPremium(VRNA__Policy__c policy) {
         return policy.VRNA__Initial_Premium_Amount__c != null &&
             policy.VRNA__Initial_Premium_Amount__c > 0 &&
-            policy.CCV_Policy__c == false;
+            policy.Active_Policy__c == true;
     }
 
     /**
@@ -287,11 +287,9 @@ public with sharing class RI_Policy {
      * @return True if relevant fields have changed
      */
     private static Boolean hasRelevantFieldChanged(VRNA__Policy__c newPolicy, VRNA__Policy__c oldPolicy) {
-        return newPolicy.VRNA__Status__c != oldPolicy.VRNA__Status__c ||
-            newPolicy.VRNA__Initial_Premium_Amount__c != oldPolicy.VRNA__Initial_Premium_Amount__c ||
-            newPolicy.VRNA__Policy_Type__c != oldPolicy.VRNA__Policy_Type__c ||
-            newPolicy.CCV_Policy__c != oldPolicy.CCV_Policy__c ||
-            newPolicy.VRNA__Account__c != oldPolicy.VRNA__Account__c;
+        return newPolicy.VRNA__Initial_Premium_Amount__c != oldPolicy.VRNA__Initial_Premium_Amount__c ||
+            newPolicy.VRNA__Account__c != oldPolicy.VRNA__Account__c ||
+            newPolicy.Active_Policy__c != oldPolicy.Active_Policy__c;
     }
 
     /**
