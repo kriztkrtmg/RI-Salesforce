@@ -55,7 +55,7 @@
                         onchange={handleChange}
                         required>
                     </lightning-combobox>
-                    <lightning-input label="Company Website" type="text" data-id="companyWebsite" value={companyWebsite} onchange={handleChange}></lightning-input>
+                    <lightning-input label="Partner Company" type="text" data-id="partnerCompany" value={partnerCompany} onchange={handleChange}></lightning-input>
                     <lightning-input label="Partner Profile Link" type="text" data-id="partnerProfileLink" value={partnerProfileLink} onchange={handleChange}></lightning-input>
                     <lightning-combobox
                         data-id="leadPotential"
@@ -68,7 +68,7 @@
                 </lightning-layout-item>
             </lightning-layout>
         </div>
-        <div class="slds-p-around_x-small slds-text-align_center">
+        <div class="slds-p-around-small slds-text-align_right">
             <lightning-button class="save-btn-wide" label="Save" variant="brand" onclick={handleSave} disabled={isLoading}></lightning-button>
         </div>
     </div>

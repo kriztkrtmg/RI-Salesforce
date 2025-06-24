@@ -12,7 +12,7 @@ import PARTNER_PHONE_FIELD from '@salesforce/schema/Partner__c.Phone__c';
 import PARTNER_STAGE_FIELD from '@salesforce/schema/Partner__c.Stage__c';
 import PARTNER_NOTES_FIELD from '@salesforce/schema/Partner__c.Partner_Notes__c';
 import PARTNER_NEXT_FOLLOWUP_DATE_FIELD from '@salesforce/schema/Partner__c.Next_Followup_Date__c';
-import PARTNER_WEBSITE_FIELD from '@salesforce/schema/Partner__c.Company_Website__c';
+import PARTNER_COMPANY_FIELD from '@salesforce/schema/Partner__c.Partner_Company__c';
 import PARTNER_PROFILE_LINK_FIELD from '@salesforce/schema/Partner__c.Partner_Profile_Link__c';
 import PARTNER_SOURCE_FIELD from '@salesforce/schema/Partner__c.Source__c';
 import LEAD_POTENTIAL_FIELD from '@salesforce/schema/Partner__c.Lead_Potential__c';
@@ -35,7 +35,7 @@ export default class Ri_QuickPartner extends LightningElement {
     nextFollowupDate = null;
     partnerSource = '';
     partnerType = '';
-    companyWebsite = '';
+    partnerCompany = '';
     partnerProfileLink = '';
     leadPotential = 'Unknown';
     // Address properties for the Partner_Full_Address__c field
@@ -179,7 +179,7 @@ export default class Ri_QuickPartner extends LightningElement {
         fields[PARTNER_NEXT_FOLLOWUP_DATE_FIELD.fieldApiName] = this.nextFollowupDate;
         fields[PARTNER_SOURCE_FIELD.fieldApiName] = this.partnerSource;
         fields[PARTNER_TYPE_FIELD.fieldApiName] = this.partnerType;
-        fields[PARTNER_WEBSITE_FIELD.fieldApiName] = this.companyWebsite;
+        fields[PARTNER_COMPANY_FIELD.fieldApiName] = this.partnerCompany;
         fields[PARTNER_PROFILE_LINK_FIELD.fieldApiName] = this.partnerProfileLink;
         fields[LEAD_POTENTIAL_FIELD.fieldApiName] = this.leadPotential;
         fields[OWNER_FIELD.fieldApiName] = this.currentUserId;
@@ -259,7 +259,7 @@ export default class Ri_QuickPartner extends LightningElement {
         this.nextFollowupDate = null;
         this.partnerSource = '';
         this.partnerType = '';
-        this.companyWebsite = '';
+        this.partnerCompany = '';
         this.partnerProfileLink = '';
         this.leadPotential = 'Unknown';
         // Address fields
