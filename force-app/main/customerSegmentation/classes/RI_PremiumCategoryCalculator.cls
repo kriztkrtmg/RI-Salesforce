@@ -56,6 +56,7 @@ public with sharing class RI_PremiumCategoryCalculator {
         'Agriculture Liability' => new PremiumThresholds(8000, 2000),
         'Agriculture Property' => new PremiumThresholds(8000, 2000),
         'Agriculture Package' => new PremiumThresholds(8000, 2000),
+        'Accident' => new PremiumThresholds(8000, 2000),
         'Agriculture Scheduled & Unscheduled Personal Property' => new PremiumThresholds(8000, 2000),
         'Architects Professional' => new PremiumThresholds(8000, 2000),
         'Artisans' => new PremiumThresholds(8000, 2000),
