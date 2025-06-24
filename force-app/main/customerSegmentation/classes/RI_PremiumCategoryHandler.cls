@@ -60,8 +60,7 @@ public with sharing class RI_PremiumCategoryHandler {
             FROM VRNA__Policy__c
             WHERE
                 VRNA__Account__c IN :accountIds
-                AND VRNA__Status__c IN ('New', 'Renewal')
-                AND CCV_Policy__c = FALSE
+                AND Active_Policy__c = TRUE
                 AND VRNA__Initial_Premium_Amount__c != NULL
                 AND VRNA__Initial_Premium_Amount__c > 0
             WITH USER_MODE
