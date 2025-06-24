@@ -8,7 +8,7 @@ public class RI_QuoteSubmissionPayloadGenerator_TEST {
         String questionType = 'DATE';
         Test.startTest();
             RI_QuoteSubmissionPayloadGenerator generator = new RI_QuoteSubmissionPayloadGenerator();
-            Object finalDate = generator.convertAnswerForType(dateString, questionType);
+            Object finalDate = RI_PayloadBuilderHelper.convertAnswerForType(dateString, questionType);
         Test.stopTest();
         //We have to test this way and not for a specific value, since we use Time.Now in the conversion
         //Depending on how long the test takes to run the seconds could be off throwing an incorrect failure.
@@ -26,7 +26,7 @@ public class RI_QuoteSubmissionPayloadGenerator_TEST {
         };
         Test.startTest();
             RI_QuoteSubmissionPayloadGenerator generator = new RI_QuoteSubmissionPayloadGenerator();
-            Object answer = generator.convertAnswerForType(addressData, 'address');
+            Object answer = RI_PayloadBuilderHelper.convertAnswerForType(addressData, 'address');
         Test.stopTest();
         System.assert(answer instanceof Map<String, Object>, 'The answer should be a map.');
         Map<String, Object> convertedAnswer = ( Map<String, Object> ) answer;
@@ -85,7 +85,7 @@ public class RI_QuoteSubmissionPayloadGenerator_TEST {
 
         Map<String, Object> quoteSubmissions = new Map<String, Object>();
         Test.startTest();
-        quoteSubmissions = payloadGenerator.buildQuoteSubmissionFromQuestions(null);
+        quoteSubmissions = RI_PayloadBuilderHelper.buildQuoteSubmissionFromQuestions(null);
         Test.stopTest();
 
         System.assertNotEquals(0, quoteSubmissions.size(), 'Map is empty.');
