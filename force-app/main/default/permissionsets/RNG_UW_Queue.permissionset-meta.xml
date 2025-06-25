@@ -183,16 +183,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>VRNA__Policy__c.Coverage_and_Limits__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>VRNA__Policy__c.Create_Compliance_Task__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>VRNA__Policy__c.Creation_Source__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -209,11 +199,6 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.Cross_Sell__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>VRNA__Policy__c.Custom_Effective_Date__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -383,16 +368,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>VRNA__Policy__c.Is_Account_And_Policy_Agency_Equal__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>VRNA__Policy__c.Is_Account_And_Policy_Branch_Equal__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
         <field>VRNA__Policy__c.Is_Account_And_Policy_Owner_Equal__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -503,22 +478,12 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>VRNA__Policy__c.MEP_Percentage__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>VRNA__Policy__c.MVRs_provided_with_Quote_if_applicable__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.Migration_Source__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>VRNA__Policy__c.Minimum_Earned_Premium__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -588,11 +553,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>VRNA__Policy__c.PCH_Agent_Fee__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>VRNA__Policy__c.PIP_rejected__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -929,11 +889,6 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.UM_UIM_is_rejected_lower_limit_than_BI__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>VRNA__Policy__c.Underwriter_Submission_Reason__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
