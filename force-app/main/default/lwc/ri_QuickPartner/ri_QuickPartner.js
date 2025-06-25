@@ -1,4 +1,4 @@
-import { LightningElement, wire } from 'lwc';
+import { LightningElement, wire,track } from 'lwc';
 import { getObjectInfo, getPicklistValues } from 'lightning/uiObjectInfoApi';
 import { createRecord, getRecord } from 'lightning/uiRecordApi';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
@@ -45,6 +45,7 @@ export default class Ri_QuickPartner extends LightningElement {
     currentUserName = '';
     minFollowupDate = new Date().toISOString().split('T')[0]; // Today's date in YYYY-MM-DD format
     isLoading = false;
+    @track addressComponentResetFlag = false;
 
     @wire(getRecord, { recordId: USER_ID, fields: [USER_NAME_FIELD] })
     wiredUser({ error, data }) {
@@ -179,10 +180,7 @@ export default class Ri_QuickPartner extends LightningElement {
             });
     }
 
-    /**
-     * Builds the fields object for creating a partner record
-     * @returns {Object} - The fields object with all partner data
-     */
+
     buildFieldsObject() {
         const fields = {};
         // Basic partner fields
@@ -208,41 +206,37 @@ export default class Ri_QuickPartner extends LightningElement {
         return fields;
     }
 
-    /**
-     * Validates all required fields and shows field-level error messages
-     * @returns {boolean} - true if all validations pass, false otherwise
-     */
     validateFields() {
         let isValid = true;
         this.resetFieldErrors();
 
         // Validate Partner Name
         if (!this.partnerName || this.partnerName.trim() === '') {
-            this.showErrorMessage('partnerName', 'Partner Name is required');
+            this.showErrorMessage('partnerName', 'Partner Name is required.');
             isValid = false;
         }
 
         // Validate Email
         if (!this.email || this.email.trim() === '') {
-            this.showErrorMessage('email', 'Email is required');
+            this.showErrorMessage('email', 'Email is required.');
             isValid = false;
         }
 
         // Validate Partner Source
         if (!this.partnerSource) {
-            this.showErrorMessage('partnerSource', 'Partner Source is required');
+            this.showErrorMessage('partnerSource', 'Partner Source is required.');
             isValid = false;
         }
 
         // Validate Partner Type
         if (!this.partnerType) {
-            this.showErrorMessage('partnerType', 'Partner Type is required');
+            this.showErrorMessage('partnerType', 'Partner Type is required.');
             isValid = false;
         }
 
         // Validate Next Followup Date
         if (this.nextFollowupDate && this.nextFollowupDate < this.minFollowupDate) {
-            this.showErrorMessage('nextFollowupDate', 'Follow-up date cannot be in the past');
+            this.showErrorMessage('nextFollowupDate', 'Follow-up date cannot be in the past.');
             isValid = false;
         }
 
@@ -270,11 +264,6 @@ export default class Ri_QuickPartner extends LightningElement {
         return isValid;
     }
 
-    /**
-     * Shows an error message on a specific field
-     * @param {string} fieldName - The name of the field to show the error on
-     * @param {string} message - The error message to display
-     */
     showErrorMessage(fieldName, message) {
         const inputField = this.template.querySelector(
             `[data-id="${fieldName}"]`
@@ -285,9 +274,7 @@ export default class Ri_QuickPartner extends LightningElement {
         }
     }
 
-    /**
-     * Resets all field validation errors
-     */
+
     resetFieldErrors() {
         // Reset lightning-input fields
         const fields = this.template.querySelectorAll('lightning-input');
@@ -318,27 +305,29 @@ export default class Ri_QuickPartner extends LightningElement {
         this.partnerProfileLink = '';
         this.leadPotential = 'Unknown';
         
+        // Reset address fields and force component refresh
+        this.resetAddressComponent();
+
         // Clear all field validation errors
-        this.resetFieldErrors();
-        
-        // Reset the lightning-input-address component using setTimeout workaround
-            const addressComponent = this.template.querySelector('[data-id="partnerAddress"]');
-            if (addressComponent) {
-                addressComponent.street = '';
-                addressComponent.city = '';
-                addressComponent.province = '';
-                addressComponent.postalCode = '';
-                addressComponent.country = '';
-                
-            }
-        
+        this.resetFieldErrors();    
     }
 
-    /**
-     * Gets country code from country name
-     * @param {string} countryName - The country name
-     * @returns {string|null} - The country code or null if not found
-     */
+    resetAddressComponent() {
+        this.addressComponentResetFlag = true;
+        // Clear all address properties
+        this.street = '';
+        this.city = '';
+        this.province = '';
+        this.postalCode = '';
+        this.country = '';
+        this.countryCode = '';
+        // Force re-render after a small delay
+        setTimeout(() => {
+            this.addressComponentResetFlag = false;
+        }, 50);
+    }
+
+
     getCountryCode(countryName) {
         const countryMapping = {
             'United States': 'US',
@@ -349,12 +338,7 @@ export default class Ri_QuickPartner extends LightningElement {
         
         return countryMapping[countryName] || null;
     }
-    /**
-     * Shows a toast message
-     * @param {string} title - The message title
-     * @param {string} message - The message content
-     * @param {string} variant - The variant (success, error, warning, info)
-     */
+   
     showToastMessage(title, message, variant = 'error') {
         this.dispatchEvent(
             new ShowToastEvent({
