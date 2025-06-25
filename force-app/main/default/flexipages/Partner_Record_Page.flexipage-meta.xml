@@ -55,7 +55,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>required</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Email__c</fieldItem>
                 <identifier>RecordEmail_cField</identifier>
@@ -130,36 +130,6 @@
                     <name>uiBehavior</name>
                     <value>readonly</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Last_Visited_Date__c</fieldItem>
-                <identifier>RecordLast_Visited_Date_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>readonly</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Last_Visit_Outcome__c</fieldItem>
-                <identifier>RecordLast_Visit_Outcome_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Partner_Source__c</fieldItem>
-                <identifier>RecordPartner_Source__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>readonly</value>
-                </fieldInstanceProperties>
                 <fieldItem>Record.Sales_in_last_12_months__c</fieldItem>
                 <identifier>RecordSales_in_last_12_months__cField</identifier>
             </fieldInstance>
@@ -192,7 +162,17 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Source__c</fieldItem>
+                <identifier>RecordSource_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Partner_Type__c</fieldItem>
                 <identifier>RecordPartner_Type_cField</identifier>
@@ -204,38 +184,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Other_Partner_Type__c</fieldItem>
-                <identifier>RecordOther_Partner_Type_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Company__c</fieldItem>
-                <identifier>RecordCompany_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Job_Title__c</fieldItem>
-                <identifier>RecordJob_Title_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>readonly</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Total_Premium_Amount__c</fieldItem>
-                <identifier>RecordTotal_Premium_Amount_cField</identifier>
+                <fieldItem>Record.Partner_Company__c</fieldItem>
+                <identifier>RecordPartner_Company_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -256,6 +206,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Partner_Profile_Link__c</fieldItem>
                 <identifier>RecordPartner_Profile_Link__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Lead_Potential__c</fieldItem>
+                <identifier>RecordLead_Potential_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-8ea4d929-ee2d-466f-b17f-0fd2325c98a8</name>

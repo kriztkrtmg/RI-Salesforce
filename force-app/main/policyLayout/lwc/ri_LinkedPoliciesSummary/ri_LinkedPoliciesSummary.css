@@ -71,3 +71,11 @@
     background-color: #a1d2fa;
     color: #0056b3;
 }
+
+:host ::ng-deep .slds-form-element {
+    margin-bottom: 0.15rem; /* Reduce space between fields */
+}
+
+:host ::ng-deep .slds-form-element__control {
+    margin-bottom: 0.15rem; /* Reduce space between fields */
+}
