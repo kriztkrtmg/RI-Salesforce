@@ -14,18 +14,20 @@ public with sharing class RI_AccountCustomerTierHandler {
     /**
      * @description Main method to process records and update customer tiers
      * @param newList List of new Account records
+     * @param oldList List of old Account records
      */
-    public static void processRecords(List<Account> newList) {
+    public static void processRecords(List<Account> newList, List<Account> oldList) {
         // Fail fast if no records or no permissions
-        if (newList == null || newList.isEmpty()) {
+        if (newList == null || newList.isEmpty() || !validateUpdatePermissions()) {
+            return;
+        }
+        List<Account> accountsWithChangedFields = getAccountsWithChangedFields(newList, oldList);
+        if (accountsWithChangedFields.isEmpty()) {
             return;
         }
 
-        // Validate permissions upfront
-        validateUpdatePermissions();
-
-        List<Account> accountsToUpdate = getAccountsWithUpdatedTiers(newList);
-        if (!accountsToUpdate.isEmpty()) {
+        List<Account> accountsToUpdate = getAccountsWithUpdatedTiers(accountsWithChangedFields);
+        if (!accountsToUpdate.isEmpty() && Schema.sObjectType.Account.isUpdateable()) {
             try {
                 update accountsToUpdate;
             } catch (DmlException e) {
@@ -81,15 +83,40 @@ public with sharing class RI_AccountCustomerTierHandler {
 
     /**
      * @description Validates CRUD permissions for account updates
-     * @throws RI_AccountCustomerTierException if insufficient permissions
+     * @return Boolean True if permissions are valid, false otherwise
      */
-    private static void validateUpdatePermissions() {
+    private static boolean validateUpdatePermissions() {
         if (
             !Schema.sObjectType.Account.isUpdateable() ||
             !Schema.sObjectType.Account.fields.getMap().get(TIER_FIELD).getDescribe().isUpdateable()
         ) {
-            throw new RI_AccountCustomerTierException('Insufficient permissions to update Account records');
+            return false;
         }
+        return true;
+    }
+
+    /**
+     * @description Gets accounts with changed fields
+     * @param newList List of new Account records
+     * @param oldList List of old Account records
+     * @return List<Account> List of accounts with changed fields
+     */
+    private static List<Account> getAccountsWithChangedFields(List<Account> newList, List<Account> oldList) {
+        if (oldList == null || oldList.isEmpty()) {
+            return newList;
+        }
+        List<Account> accountsWithChangedFields = new List<Account>();
+        for (Account acc : newList) {
+            Account oldAcc = oldList.get(newList.indexOf(acc));
+            if (
+                acc.get(PREMIUM_FIELD) != oldAcc.get(PREMIUM_FIELD) ||
+                acc.get(POLICY_DENSITY_FIELD) != oldAcc.get(POLICY_DENSITY_FIELD) ||
+                acc.get(CROSS_SELL_FIELD) != oldAcc.get(CROSS_SELL_FIELD)
+            ) {
+                accountsWithChangedFields.add(acc);
+            }
+        }
+        return accountsWithChangedFields;
     }
 
     /**
