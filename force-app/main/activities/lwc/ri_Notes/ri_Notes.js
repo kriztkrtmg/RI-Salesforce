@@ -228,6 +228,8 @@ export default class RI_Notes extends LightningElement {
         } finally {
             this.loading = false;
             this.loadingMessage = '';
+            // Fire event to close parent modal always
+            this.dispatchEvent(new CustomEvent('closeparentmodal', { bubbles: true, composed: true }));
         }
     }
 
