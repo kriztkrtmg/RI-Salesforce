@@ -413,6 +413,13 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Residence_Address__c</fieldItem>
                 <identifier>RecordResidence_Address_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!$Permission.CustomPermission.RNG_Carrier_Info_Management}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <name>Facet-24d2490e-76e6-44bc-a96e-a420bec49c14</name>
@@ -677,6 +684,13 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Social_Security_Number__c</fieldItem>
                 <identifier>RecordVRNA_Social_Security_Number_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!$Permission.CustomPermission.RNG_Carrier_Info_Management}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -687,6 +701,13 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Birthdate__c</fieldItem>
                 <identifier>RecordVRNA_Birthdate_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!$Permission.CustomPermission.RNG_Carrier_Info_Management}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
