@@ -2122,7 +2122,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
+        <editable>false</editable>
         <field>Account.Residence_Address__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -2322,7 +2322,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
+        <editable>false</editable>
         <field>Account.VRNA__Birthdate__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -2767,7 +2767,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
+        <editable>false</editable>
         <field>Account.VRNA__Social_Security_Number__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -12596,6 +12596,10 @@
     </tabSettings>
     <tabSettings>
         <tab>VRNA__SIC_NAICS_Code__c</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
+    <tabSettings>
+        <tab>Renewal_Pipeline</tab>
         <visibility>Visible</visibility>
     </tabSettings>
 </PermissionSet>

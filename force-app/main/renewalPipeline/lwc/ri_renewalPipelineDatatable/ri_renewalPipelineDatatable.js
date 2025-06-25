@@ -1,6 +1,6 @@
 import LightningDatatable from 'lightning/datatable';
 import renewalPipelineTag from './ri_renewalPipelineTag.html';
-import communicationCell from './ri_communicationCell.html';
+import quickActionCell from './ri_renewalPipelineQuickActionCell.html';
 
 export default class RI_RenewalPipelineDatatable extends LightningDatatable {
     static customTypes = {
@@ -11,12 +11,11 @@ export default class RI_RenewalPipelineDatatable extends LightningDatatable {
                 'tagValue'
             ]
         },
-        communicationCell: {
-            template: communicationCell,
+        quickActionCell: {
+            template: quickActionCell,
             standardCellLayout: true,
             typeAttributes: [
-                'email',
-                'phone'
+                'rowId'
             ]
         }
     };
