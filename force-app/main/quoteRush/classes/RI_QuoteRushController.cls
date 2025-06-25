@@ -98,6 +98,7 @@ public with sharing class RI_QuoteRushController {
      * @param policyRecord policy record to update
      */
     private static void updatePolicyRecord(VRNA__Policy__c policyRecord) {
+        Set<String> validStatuses = new Set<String>{ 'Pre-Qualification', 'Pre-Renewal', 'Risk-Review' };
         if (policyRecord != null) {
             if (
                 !Schema.sObjectType.VRNA__Policy__c.isAccessible() && !Schema.sObjectType.VRNA__Policy__c.isUpdateable()
@@ -105,9 +106,25 @@ public with sharing class RI_QuoteRushController {
                 throw new SecurityException('Insufficient permissions to access Policy records');
             }
             policyRecord.QuoteRush_Synced__c = true;
-            policyRecord.VRNA__Status__c = 'Quoting';
+            String policyStatus = getPolicyStatus(policyRecord.Id);
+            if (validStatuses.contains(policyStatus)) {
+                policyRecord.VRNA__Status__c = 'Quoting';
+            }
             update policyRecord;
         }
+    }
+
+    /**
+     * @description Retrieves the status of a policy
+     * @param policyId The ID of the policy to retrieve the status for
+     * @return String The status of the policy
+     */
+    private static String getPolicyStatus(Id policyId) {
+        if (!Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
+            throw new SecurityException('Insufficient permissions to access Policy records');
+        }
+        VRNA__Policy__c policy = [SELECT Id, VRNA__Status__c FROM VRNA__Policy__c WHERE Id = :policyId LIMIT 1];
+        return policy.VRNA__Status__c;
     }
 
     /**
