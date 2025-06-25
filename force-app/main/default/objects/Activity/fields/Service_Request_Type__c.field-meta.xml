@@ -105,6 +105,11 @@
                 <default>false</default>
                 <label>Add / Remove Drivers</label>
             </value>
+            <value>
+                <fullName>Scheduled a call</fullName>
+                <default>false</default>
+                <label>Scheduled a call</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>
