@@ -843,11 +843,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>VRNA__Policy__c.Smart_Proposal_Comparison__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>VRNA__Policy__c.Submitted_Date__c</field>
         <readable>true</readable>
     </fieldPermissions>
