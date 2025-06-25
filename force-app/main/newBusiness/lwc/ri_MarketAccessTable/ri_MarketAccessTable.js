@@ -73,12 +73,16 @@ const COLUMNS = [
 		}
 	},
 	{
-		label: "Promotions",
-		fieldName: "promotions",
-		cellAttributes: {
-			style: "background-color: #FFFFFF"
-		}
-	}
+        label: 'Promotions',
+        fieldName: 'promotionContent',
+        type: 'promotionInfoType',
+        typeAttributes: {
+            promotionContent: { fieldName: 'promotions' },
+        },
+        cellAttributes: {
+            style: 'background-color: #FFFFFF',
+        },
+    }
 ];
 
 const RATER_AVAILABLE_COLUMNS = {

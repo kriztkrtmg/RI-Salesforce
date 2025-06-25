@@ -63,7 +63,11 @@ const COLUMNS = [
     },
     {
         label: 'Promotions',
-        fieldName: 'promotions',
+        fieldName: 'promotionContent',
+        type: 'promotionInfoType',
+        typeAttributes: {
+            promotionContent: { fieldName: 'promotions' },
+        },
         cellAttributes: {
             style: 'background-color: #FFFFFF',
         },
