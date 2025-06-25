@@ -6632,6 +6632,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>RI_Notes__c.Show_In_Highlight__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>RI_Notes__c.Policy__c</field>
         <readable>true</readable>
     </fieldPermissions>
