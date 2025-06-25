@@ -1,0 +1,15 @@
+.clickable-text{
+    cursor: pointer;
+    color: #0070d2; /* Salesforce blue */
+    text-decoration: underline;
+}
+
+.clickable-text:hover {
+    text-decoration: none;
+}
+
+.promotion-content{
+    font-size: 0.75rem;
+    line-height: 1.1rem;
+    text-wrap: pretty;
+}
