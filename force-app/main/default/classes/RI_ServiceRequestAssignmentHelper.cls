@@ -1,16 +1,35 @@
+/**
+ * @description Helper class for managing service request assignment rules and configurations.
+ *              Provides functionality to retrieve assignment information including priority,
+ *              assignment type, and SLA hours based on service request type and sub-category.
+ */
 @SuppressWarnings('PMD.ExcessiveParameterList')
 public class RI_ServiceRequestAssignmentHelper {
+	/** The priority level for the service request (High, Medium, Low) */
 	public String priority;
+	
+	/** The assignment type indicating who should handle the request (CSR, AM, Producer) */
 	public String assignment;
+	
+	/** The Service Level Agreement hours for the service request */
 	public Integer slaHours;
 
+	/** Static map containing all assignment rules organized by request type and sub-category */
+	private static Map<String, Map<String, RI_ServiceRequestAssignmentHelper>> rulesMap = new Map<String, Map<String, RI_ServiceRequestAssignmentHelper>>();
+
+	/**
+	 * @description Constructor for creating assignment helper instances with priority, assignment, and SLA configuration.
+	 *
+	 * @param priority The priority level for the service request (High, Medium, Low)
+	 * @param assignment The assignment type (CSR, AM, Producer, null)
+	 * @param slaHours The SLA hours for the service request
+	 */
 	public RI_ServiceRequestAssignmentHelper(String priority, String assignment, Integer slaHours) {
 		this.priority = priority;
 		this.assignment = assignment;
 		this.slaHours = slaHours;
 	}
 
-	private static Map<String, Map<String, RI_ServiceRequestAssignmentHelper>> rulesMap = new Map<String, Map<String, RI_ServiceRequestAssignmentHelper>>();
 
 	private static void addRule(
 		String requestType,
@@ -26,6 +45,15 @@ public class RI_ServiceRequestAssignmentHelper {
 			.put(subCategory, new RI_ServiceRequestAssignmentHelper(priority, assignment, slaHours));
 	}
 
+	/**
+	 * @description Retrieves assignment information for a given service request type and sub-category.
+	 *              This method searches the rules map for a matching request type and sub-category combination. 
+	 *              If an exact match is not found, it falls back to the default assignment rule for the request type.
+	 * 
+	 * @param requestType Service request associated with task
+	 * @param subCategory Subtype of the service request
+	 * @return RI_ServiceRequestAssignmentHelper object containing priority, assignment, and SLA hours
+	 */
 	public static RI_ServiceRequestAssignmentHelper getAssignmentInfo(String requestType, String subCategory) {
 		if (rulesMap.containsKey(requestType)) {
 			Map<String, RI_ServiceRequestAssignmentHelper> subCategoryMap = rulesMap.get(requestType);
@@ -39,6 +67,11 @@ public class RI_ServiceRequestAssignmentHelper {
 		return null; // No match found
 	}
 
+	/**
+	 * @description Initializes the assignment rules map with all service request types and subcategories.
+	 *              This method needs to be called before using the getAssignmentInfo method.
+	 *              It ensures that each service request type has a default assignment rule, even if no specific sub-category exists.
+	 */
 	public static void initializeAssignmentRules() {
 		addRule('Cancellation', 'Insured Request', 'High', 'AM', 24);
 		addRule('Cancellation', 'Underwriting', 'High', 'AM', 24);
@@ -71,5 +104,6 @@ public class RI_ServiceRequestAssignmentHelper {
 		addRule('Add / Remove Vehicles', 'Remove Vehicle', 'High', 'CSR', 24);
 		addRule('Add / Remove Drivers', 'Remove Driver', 'High', 'CSR', 24);
 		addRule('Beat the Premium', null, 'High', 'AM', 24);
+		addRule('Scheduled a Call', null, 'High', null, null);
 	}
 }
