@@ -5,23 +5,9 @@
  * @group             : Email Management
  * @last modified on  : 06-19-2025
  * @last modified by  : Arijeet
-**/
+ **/
 @SuppressWarnings('PMD.CognitiveComplexity')
 public with sharing class RI_EmailControllerHelper {
-    /**
-     * @description Extracts the object name from a template body string.
-     * @param body The template body string.
-     * @return The extracted object name, or null if not found.
-     */
-    public static String extractObjectName(String body) {
-        Pattern pattern = Pattern.compile('\\{!(\\w+)(\\.[\\w_]+)?\\}');
-        Matcher matcher = pattern.matcher(body);
-        if (matcher.find()) {
-            return matcher.group(1);
-        }
-        return null;
-    }
-
     /**
      * @description Sets the from address on a SingleEmailMessage, using OrgWideEmailAddress if appropriate.
      * @param mail The email message.
@@ -33,7 +19,8 @@ public with sharing class RI_EmailControllerHelper {
             return;
         }
         if (!Schema.sObjectType.OrgWideEmailAddress.isAccessible()) {
-            throw new AuraHandledException('You do not have access to OrgWideEmailAddress records');
+            Logger.error('You do not have access to OrgWideEmailAddress records');
+            Logger.saveLog();
         }
 
         // Check if the address is an org-wide email
@@ -65,7 +52,8 @@ public with sharing class RI_EmailControllerHelper {
      */
     private static void setOrgWideEmailAddress(Messaging.SingleEmailMessage mail, String emailAddress) {
         if (!Schema.sObjectType.OrgWideEmailAddress.isAccessible()) {
-            throw new AuraHandledException('You do not have access to OrgWideEmailAddress records');
+            Logger.error('You do not have access to OrgWideEmailAddress records');
+            Logger.saveLog();
         }
         List<OrgWideEmailAddress> orgWideEmails = [
             SELECT Id
@@ -73,7 +61,7 @@ public with sharing class RI_EmailControllerHelper {
             WHERE Address = :emailAddress
             LIMIT 1
         ];
-        
+
         if (!orgWideEmails.isEmpty()) {
             mail.setOrgWideEmailAddressId(orgWideEmails[0].Id);
         }
@@ -171,25 +159,7 @@ public with sharing class RI_EmailControllerHelper {
      * @return The merged HTML content.
      */
     public static String mergeTemplate(String body, String subject) {
-        try {
-            if( !Schema.sObjectType.EmailTemplate.isAccessible()){
-                throw new AuraHandledException('You do not have access to EmailTemplate records');
-            }
-            EmailTemplate defaultTemplate = [
-                SELECT Id, HtmlValue
-                FROM EmailTemplate
-                WHERE DeveloperName = 'Renegade_Email_Template'
-            ];
-            Boolean hasImages = Pattern.matches('.*<img[^>]*>.*', body);
-            if (defaultTemplate != null && hasImages) {
-                String htmlValueWithoutImages = body.replaceAll('<img[^>]*>', '');
-                return defaultTemplate.HtmlValue.replace('body-here', htmlValueWithoutImages)
-                    .replace('subject-here', subject);
-            }
-            return body;
-        } catch (Exception e) {
-            throw new AuraHandledException(e.getMessage());
-        }
+        return RI_EmailControllerUtil.mergeTemplate(body, subject);
     }
 
     /**
@@ -199,14 +169,7 @@ public with sharing class RI_EmailControllerHelper {
      * @return True if the template is supported, false otherwise.
      */
     public static Boolean isVisualforceTemplateSupported(EmailTemplate template, String recordSObjectType) {
-        String markup = template.Markup;
-        Pattern pattern = Pattern.compile('relatedToType=\"([^\"]+)\"');
-        Matcher matcher = pattern.matcher(markup);
-        if (matcher.find()) {
-            String relatedToType = matcher.group(1);
-            return relatedToType == recordSObjectType;
-        }
-        return false;
+        return RI_EmailControllerUtil.isVisualforceTemplateSupported(template, recordSObjectType);
     }
 
     /**
@@ -216,11 +179,6 @@ public with sharing class RI_EmailControllerHelper {
      * @return True if the template is supported, false otherwise.
      */
     public static Boolean isCustomOrTextTemplateSupported(EmailTemplate template, String recordSObjectType) {
-        String body = template.HtmlValue != null ? template.HtmlValue : template.Body;
-        if (body.contains('{!')) {
-            String objectName = extractObjectName(body);
-            return objectName == recordSObjectType;
-        }
-        return template.RelatedEntityType == recordSObjectType;
+        return RI_EmailControllerUtil.isCustomOrTextTemplateSupported(template, recordSObjectType);
     }
 }
