@@ -26,38 +26,27 @@ public with sharing class RI_AccountCustomerTierHandler {
             return;
         }
 
-        List<Account> accountsToUpdate = getAccountsWithUpdatedTiers(accountsWithChangedFields);
-        if (!accountsToUpdate.isEmpty() && Schema.sObjectType.Account.isUpdateable()) {
-            try {
-                update accountsToUpdate;
-            } catch (DmlException e) {
-                throw new RI_AccountCustomerTierException('Failed to update account tiers: ' + e.getMessage());
-            }
-        }
+        getAccountsWithUpdatedTiers(accountsWithChangedFields);
     }
 
     /**
      * @description Processes accounts and returns a list of accounts that need tier updates
      * @param accounts List of accounts to process
-     * @return List<Account> List of accounts that need tier updates
      */
-    private static List<Account> getAccountsWithUpdatedTiers(List<Account> accounts) {
-        List<Account> accountsToUpdate = new List<Account>();
-
+    private static void getAccountsWithUpdatedTiers(List<Account> accounts) {
         for (Account acc : accounts) {
             try {
                 RI_CustomerTierCalculator.TierCriteria criteria = buildCriteriaFromAccount(acc);
                 String newTier = RI_CustomerTierCalculator.calculateTier(criteria);
 
                 if (acc.get(TIER_FIELD) != newTier) {
-                    accountsToUpdate.add(new Account(Id = acc.Id, Customer_Tier__c = newTier));
+                    acc.Customer_Tier__c = newTier;
                 }
             } catch (Exception e) {
                 // Skip this account if there's an error in processing
                 continue;
             }
         }
-        return accountsToUpdate;
     }
 
     /**
