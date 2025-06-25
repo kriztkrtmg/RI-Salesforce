@@ -6,7 +6,7 @@
 public class RI_ServiceRequestHandlerFactory {
     
     /**
-     * Returns an instance of RI_ServiceRequestHandler based on the serviceType and serviceSubType.
+     * @description Returns an instance of RI_ServiceRequestHandler based on the serviceType and serviceSubType.
      *
      * @param serviceType The main category of the service request (e.g., 'Cancellation', 'Add / Remove Vehicles').
      * @param serviceSubType The specific type of request within the serviceType (e.g., 'Add Driver').
@@ -55,6 +55,10 @@ public class RI_ServiceRequestHandlerFactory {
                         return new RI_DefaultServiceRequestHandler();
                     }
                 }
+            }
+
+            when 'Scheduled a Call' {
+                return new RI_ScheduledCallRequestHandler();
             }
 
             // Fallback for default service types
