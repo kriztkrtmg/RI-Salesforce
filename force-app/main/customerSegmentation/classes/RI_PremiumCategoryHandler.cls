@@ -63,7 +63,7 @@ public with sharing class RI_PremiumCategoryHandler {
                 AND Active_Policy__c = TRUE
                 AND VRNA__Initial_Premium_Amount__c != NULL
                 AND VRNA__Initial_Premium_Amount__c > 0
-            WITH USER_MODE
+            WITH SECURITY_ENFORCED
         ];
     }
 

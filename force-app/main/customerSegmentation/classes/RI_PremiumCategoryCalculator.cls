@@ -49,7 +49,7 @@ public with sharing class RI_PremiumCategoryCalculator {
         // General Liability (Commercial Policies)
         'General Liability' => new PremiumThresholds(4000, 1000),
         // Worker's Compensation (Commercial Policies)
-        'Worker\'s Compensation' => new PremiumThresholds(5000, 2000),
+        'Worker\'s Compensation' => new PremiumThresholds(5000, 2200),
         // All others (Commercial & Trucking)
         'Accountants Professional' => new PremiumThresholds(8000, 2000),
         'Agricultural Output Program' => new PremiumThresholds(8000, 2000),

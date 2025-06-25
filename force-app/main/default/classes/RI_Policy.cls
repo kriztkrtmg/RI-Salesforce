@@ -123,7 +123,7 @@ public with sharing class RI_Policy {
             RI_PolicyActiveFlaggingHelper.evaluateAndUpdateActiveFlag(null, current);
 
             // Update customer segmentation premium category for affected accounts
-            updateCustomerSegmentationPremiumCategory(current);
+            updateCustomerSegmentationPremiumCategory(current, null);
 
             /* Commented out for now as this is not required for now.
 			if (!RI_Policy.bypassOfferingCreationTrigger) {
@@ -250,14 +250,6 @@ public with sharing class RI_Policy {
         if (!accountIdsToUpdate.isEmpty()) {
             RI_PremiumCategoryHandler.updatePremiumCategory(accountIdsToUpdate);
         }
-    }
-
-    /**
-     * @description Updates customer segmentation premium category for accounts based on policy changes (insert scenario)
-     * @param current List of current policy records
-     */
-    private static void updateCustomerSegmentationPremiumCategory(VRNA__Policy__c[] current) {
-        updateCustomerSegmentationPremiumCategory(current, null);
     }
 
     /**
