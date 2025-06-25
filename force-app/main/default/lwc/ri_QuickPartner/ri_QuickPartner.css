@@ -1,0 +1,27 @@
+.spinner-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(255, 255, 255, 0.8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    min-height: 400px;
+}
+
+.custom-layout-item {
+    padding-bottom: 0.10rem;
+    padding-top: 0.10rem;
+}
+
+.save-btn-wide {
+    min-width: 200px;
+    width: 280px;
+    height: 48px;
+    font-size: 1.1rem;
+    padding: 12px 24px;
+    border-color: #232A40;
+}
