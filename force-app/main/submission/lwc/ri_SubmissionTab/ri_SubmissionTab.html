@@ -1,0 +1,41 @@
+<!--
+  @description       : 
+  @author            : Sankalpa KC
+  @group             : 
+  @last modified on  : 06-25-2025
+  @last modified by  : Sankalpa KC
+-->
+<template>
+    <div class="submission-details-container">
+        <h1 class="submission-details-heading">Add Submission Details</h1>
+        <div class="submission-card">
+            <div class="submission-header">
+                <div class="submission-title">21st Century Insurance</div>
+                <div class="submission-meta">
+                    Effective date: 04/03/2025 | Estimated premium: <span class="submission-premium">$450</span>
+                </div>
+            </div>
+            <div class="submission-body">
+                <div class="submission-steps-title">
+                    Just 3 easy steps to submit your policy!
+                </div>
+                <div class="steps-list">
+                    <template for:each={processedSteps} for:item="step">
+                        <div class="step-row" key={step.label}>
+                            <div class="step-indicator">
+                                <span class={step.iconClass}>{step.icon}</span>
+                                <div class={step.connectorClass}></div>
+                            </div>
+                            <div class="step-content">
+                                <span>{step.label}</span>
+                                
+                                <span class={step.badgeClass}>{step.badgeLabel}</span>
+                                <button class="edit-btn" title="Edit">&#9998;</button>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>

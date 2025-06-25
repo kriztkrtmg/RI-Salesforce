@@ -79,6 +79,7 @@ export default class Ri_Quote extends LightningElement {
 
     @track fileAccept = '.pdf,.doc,.docx';
     @track proposalStatusOptions = [];
+    
     @track coverageDetail = [];
     @track coverageOptions = [];
     @track coverageTypeOptions = [];
@@ -419,6 +420,16 @@ export default class Ri_Quote extends LightningElement {
         } finally {
             this.isLoading = false;
         }
+    }
+
+    resetFormFields() {
+        this.formData = {
+            selectedCarrierAccountId: '',
+            quotePremiumAmount: '',
+            policyTerm: '',
+            proposalStatus: '',
+            comments: ''
+        };
     }
 
     /**

@@ -1,0 +1,135 @@
+.submission-details-container {
+  max-width: 800px;
+  margin: 2rem auto;
+  font-family: 'Inter', Arial, sans-serif;
+}
+.submission-details-heading {
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+}
+.submission-card {
+  border-radius: 16px;
+  box-shadow: 0 2px 12px rgba(16,42,67,0.06);
+  background: #fff;
+  overflow: hidden;
+}
+.submission-header {
+  padding: 1.5rem 2rem 1rem 2rem;
+  border-bottom: 1px solid #eee;
+}
+.submission-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+.submission-meta {
+  color: #555;
+  font-size: 1rem;
+  margin-top: 0.2rem;
+}
+.submission-premium {
+  color: #228B22;
+  font-weight: 600;
+}
+.submission-body {
+  padding: 2rem;
+}
+.submission-steps-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+}
+.steps-list {
+  display: flex;
+  flex-direction: column;
+}
+.step-row {
+  display: flex;
+  align-items: center;
+  position: relative;
+  min-height: 48px;
+}
+.step-indicator {
+  width: 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 1;
+  height: 100%;
+}
+.step-checkmark {
+  position:absolute;
+
+  border-radius: 50%;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  font-weight: bold;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+}
+.step-complete {
+  background: #4caf50;
+  color: #fff;
+}
+.step-incomplete {
+  background: #ffd700;
+  color: #fff;
+}
+.step-connector {
+  width: 2px;
+  background: #e0e0e0;
+  flex: 1 1 auto;
+  min-height: 70px;
+  margin: 0 auto;
+}
+.last-connector {
+  min-height: 40px;
+  margin-top: -30px;
+}
+.step-content {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #f8fafc;
+  border-radius: 16px;
+  padding: 1.2rem 1.5rem;
+  margin-left: 0.5rem;
+  margin-bottom: 2px;
+  font-size: 1.1rem;
+}
+.all-set-badge {
+  background: #c6f6d5;
+  color: #228B22;
+  font-weight: 600;
+  border-radius: 16px;
+  padding: 0.3rem 1.2rem;
+  font-size: 1rem;
+}
+.incomplete-badge {
+  background: #fffbe6;
+  color: #bfa100;
+  font-weight: 600;
+  border-radius: 16px;
+  padding: 0.3rem 1.2rem;
+  font-size: 1rem;
+  border: 1px solid #ffe066;
+}
+.edit-btn {
+  background: none;
+  border: none;
+  color: #222;
+  font-size: 1.1rem;
+  cursor: pointer;
+  padding: 0.2rem 0.5rem;
+  border-radius: 6px;
+  transition: background 0.2s;
+}
+.edit-btn:hover {
+  background: #e0e0e0;
+}

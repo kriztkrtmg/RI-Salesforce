@@ -2,7 +2,7 @@
   @description       : 
   @author            : Sankalpa KC
   @group             : 
-  @last modified on  : 06-24-2025
+  @last modified on  : 06-25-2025
   @last modified by  : Sankalpa KC
 -->
 <template>
@@ -27,134 +27,10 @@
             <c-ri-_-quote-tab record-id={recordId} action-row={actionRow}></c-ri-_-quote-tab>
         </template>
         <template if:true={isSubmission}>
-            <p>Submission Content</p>
+            <c-ri-_-submission-tab>
+              
+            </c-ri-_-submission-tab>
         </template>
     </div>
 </template>
 
-<c-popup-modal is-open={isManualAddModalOpen} onclosemodal={handleCloseManualAddModal} size="medium">
-  <div class="slds-p-around_medium">
-    <h1 class="slds-text-heading_medium">Verify your quote information</h1>
-    <div class="slds-grid slds-gutters">
-      <div class="slds-col slds-size_1-of-2">
-        <lightning-record-picker
-          label="Issuing Carrier"
-          placeholder="Search Carrier Account..."
-          object-api-name="Account"
-          value={selectedCarrierAccountId}
-          onchange={handleCarrierSelectChange}
-          required
-          data-id="carrierPicker"
-        ></lightning-record-picker>
-      </div>
-      <div class="slds-col slds-size_1-of-2">
-        <lightning-input
-          type="currency"
-          name="quotePremiumAmount"
-          label="Premium (in $)"
-          value={quotePremiumAmount}
-          onchange={handleFieldChange}
-          required
-          data-id="quotePremiumAmount"
-        ></lightning-input>
-      </div>
-    </div>
-    <div class="slds-grid slds-gutters slds-m-top_small">
-      <div class="slds-col slds-size_1-of-2">
-        <lightning-input
-          type="text"
-          name="policyTerm"
-          label="Term (in months)"
-          value={policyTerm}
-          onchange={handleFieldChange}
-          required
-          data-id="policyTerm"
-        ></lightning-input>
-      </div>
-      <div class="slds-col slds-size_1-of-2">
-        <lightning-combobox
-          name="proposalStatus"
-          label="Status"
-          value={proposalStatus}
-          options={proposalStatusOptions}
-          onchange={handleFieldChange}
-          required
-          data-id="proposalStatus"
-        ></lightning-combobox>
-      </div>
-    </div>
-    <div class="slds-m-top_small">
-      <lightning-textarea
-        name="comments"
-        label="Additional Notes"
-        placeholder="Type any additional notes here..."
-        value={comments}
-        onchange={handleFieldChange}
-        required
-        data-id="comments"
-      ></lightning-textarea>
-    </div>
-    <div class="slds-m-top_medium">
-      <h2 class="slds-text-title_bold">Add Coverages/Deductibles/Optionals/Exclusions</h2>
-      <div class="slds-grid slds-gutters slds-m-bottom_x-small">
-        <div class="slds-col slds-size_1-of-3">
-          <lightning-combobox
-            name="selectedCoverageOption"
-            label="Option"
-            value={selectedCoverageOption}
-            options={coverageOptions}
-            onchange={handleFieldChange}
-            required
-          ></lightning-combobox>
-        </div>
-        <div class="slds-col slds-size_1-of-3">
-          <lightning-combobox
-            name="coverageType"
-            label="Type"
-            value={coverageType}
-            options={coverageTypeOptions}
-            onchange={handleFieldChange}
-            required
-          ></lightning-combobox>
-        </div>
-        <div class="slds-col slds-size_1-of-3">
-          <lightning-input
-            name="coverageValue"
-            label="Value"
-            value={coverageValue}
-            onchange={handleFieldChange}
-            required
-          ></lightning-input>
-        </div>
-        <div class="slds-col slds-size_1-of-12 slds-align-bottom">
-          <lightning-button-icon icon-name="utility:delete" alternative-text="Remove" title="Remove" class="slds-m-left_x-small"></lightning-button-icon>
-        </div>
-      </div>
-      <div class="slds-m-bottom_small">
-        <a href="javascript:void(0);" class="slds-text-link" onclick={handleCoverageAddMore}>+ Add another item</a>
-      </div>
-    </div>
-    <div class="slds-m-top_medium">
-      <label class="slds-form-element__label">Upload Quote Document</label>
-      <div class="slds-box slds-box_xx-small slds-theme_default slds-dashed-border">
-        <lightning-input
-          type="file"
-          accept={fileAccept}
-          onchange={handleFileChange}
-          class="slds-p_small"
-        ></lightning-input>
-        <template if:true={fileName}>
-          <div class="slds-m-top_x-small slds-text-color_success">
-            <lightning-icon icon-name="utility:success" size="x-small" class="slds-m-right_x-small"></lightning-icon>
-            {fileName}
-            <lightning-button label="Replace Document" variant="neutral" class="slds-m-left_small" onclick={handleFileChange}></lightning-button>
-          </div>
-        </template>
-      </div>
-    </div>
-    <div class="slds-m-top_large slds-text-align_right">
-      <lightning-button label="Cancel" onclick={handleCloseManualAddModal} class="slds-m-right_small"></lightning-button>
-      <lightning-button variant="brand" label="Verify and Save" onclick={handleVerifyAndSave}></lightning-button>
-    </div>
-  </div>
-</c-popup-modal>
