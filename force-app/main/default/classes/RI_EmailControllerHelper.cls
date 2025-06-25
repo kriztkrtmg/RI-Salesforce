@@ -58,7 +58,9 @@ public with sharing class RI_EmailControllerHelper {
      * @description Sets the org-wide email address on the email message.
      * @param mail The email message.
      * @param emailAddress The org-wide email address.
+     * Suppresses PMD.ApexCRUDViolation rule as OrgWideEmailAddress doesn't come under Object settings.
      */
+    @SuppressWarnings('PMD.ApexCRUDViolation')
     private static void setOrgWideEmailAddress(Messaging.SingleEmailMessage mail, String emailAddress) {
         List<OrgWideEmailAddress> orgWideEmails = [
             SELECT Id
