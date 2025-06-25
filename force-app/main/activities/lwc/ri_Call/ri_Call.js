@@ -320,6 +320,8 @@ export default class RiCall extends LightningElement {
 		} finally {
 			this.isLoading = false;
 			this.showDetails = false;
+			// Fire event to close parent modal always
+			this.dispatchEvent(new CustomEvent('closeparentmodal', { bubbles: true, composed: true }));
 		}
 	}
 

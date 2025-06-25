@@ -1,0 +1,46 @@
+.quick-action-cell {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    gap: 0.5rem;
+    background: #f8f9fa;
+    border: 1.5px solid #e0e3e9;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(80, 80, 120, 0.06);
+    padding: 0.2rem 0.75rem;
+    transition: box-shadow 0.2s, border-color 0.2s;
+}
+
+.quick-action-cell .quick-action-button:not(:last-child) {
+    border-right: 1.5px solid #e0e3e9;
+    padding-right: 0.5rem;
+    margin-right: 0.25rem;
+}
+
+.quick-action-cell:hover, .quick-action-cell:focus-within {
+    border-color: #6c8cff;
+    box-shadow: 0 4px 16px rgba(80, 120, 200, 0.13);
+    background: #f4f8ff;
+}
+
+.quick-action-button {
+    --sds-c-button-color-background: transparent;
+    --sds-c-button-color-border: transparent;
+    --sds-c-button-text-color: #4a4a68;
+    --sds-c-button-color-background-hover: #eaf1ff;
+    --sds-c-button-color-border-hover: #b3c6ff;
+    --sds-c-button-text-color-hover: #2a3a6a;
+    margin: 0 0.15rem;
+    transition: background 0.18s, box-shadow 0.18s, color 0.18s, transform 0.18s;
+    box-shadow: 0 1px 3px rgba(80, 80, 120, 0.04);
+}
+
+.quick-action-button:hover, .quick-action-button:focus {
+    background: #eaf1ff;
+    color: #2a3a6a;
+    box-shadow: 0 4px 16px rgba(80, 120, 200, 0.13);
+    outline: none;
+    transform: scale(1.13);
+    z-index: 1;
+} 

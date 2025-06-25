@@ -55,14 +55,13 @@ const COLUMNS = [
     },
     { label: 'Risk Category', fieldName: 'riskCategory', type: 'text', initialWidth: 110 },
     {
-        label: 'Communication',
-        fieldName: 'communication',
-        type: 'communicationCell',
-        wrapText: true,
-        initialWidth: 180,
+        label: 'Quick Action',
+        fieldName: 'quickAction',
+        type: 'quickActionCell',
+        initialWidth: 160,
+        hideDefaultActions: true,
         typeAttributes: {
-            email: { fieldName: 'email' },
-            phone: { fieldName: 'phone' }
+            rowId: { fieldName: 'Id' }
         }
     }
 ];
