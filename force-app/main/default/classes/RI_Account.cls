@@ -68,6 +68,8 @@ public with sharing class RI_Account {
                 accountIds.add(account.Id);
             }
             RI_EmployeeAccountNIPRSync.syncNIPR(accountIds);
+
+            RI_AccountCustomerTierHandler.processRecords(current);
         }
     }
 
@@ -121,6 +123,8 @@ public with sharing class RI_Account {
                     RI_PolicyRiskFlagging.evaluateAndFlagEngagementRelatedRisk(policies);
                 }
             }
+
+            RI_AccountCustomerTierHandler.processRecords(current);
         }
     }
 
