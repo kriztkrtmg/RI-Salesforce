@@ -56,7 +56,9 @@ public class RI_RenewalPipelineConstants {
         'VRNA__Prior_Expired_Policy__r.Payment_Related_Risk__c, VRNA__Prior_Expired_Policy__r.People_Related_Risk__c, ' +
         'VRNA__Account__c, VRNA__Account__r.Name, VRNA__Account__r.VRNA__Email__c, VRNA__Account__r.Phone, ' +
         'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c, VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c, Renewal_Stage__c, ' +
-        'VRNA__House__c, VRNA__Prior_Expired_Policy__r.VRNA__Primary_Producer__r.Name';
+        'VRNA__House__c, VRNA__Prior_Expired_Policy__r.VRNA__Primary_Producer__r.Name, ' +
+        'VRNA__Prior_Expired_Policy__r.VRNA__Primary_Producer__c, VRNA__Primary_Producer__r.Name, ' +
+        'VRNA__Prior_Expired_Policy__r.VRNA__Account_Manager__c';
 
     /**
      * @description Mapping from UI Stage to actual Status value(s) for SOQL

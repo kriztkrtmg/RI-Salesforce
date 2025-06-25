@@ -223,7 +223,7 @@
                                                     <td align="left" style="font-size:0px;padding:10px 25px;padding-top:16px;word-break:break-word;">
                                                         <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
                                                             We’d love to reconnect and ensure you’re getting the right coverage while taking advantage of all eligible discounts. As an independent agency with access to over 100 carriers, we’re also here to help you switch to a different policy if it’s in your best interest.
-                                                            <apex:outputPanel rendered="{!NOT(ISBLANK(relatedTo.Outreach_URL__c))}">
+                                                            <apex:outputPanel rendered="{!NOT(ISBLANK(relatedTo.VRNA__Superseded_By__r.Outreach_URL__c))}">
                                                                 <div align="center" style="margin-top: 20px;">
                                                                     <a href="{!relatedTo.Outreach_URL__c}" target="_blank"
                                                                        style="display: inline-block;

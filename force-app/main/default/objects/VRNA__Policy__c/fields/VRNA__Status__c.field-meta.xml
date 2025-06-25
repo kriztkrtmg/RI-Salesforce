@@ -121,6 +121,11 @@
                 <default>false</default>
                 <label>Information Gathering</label>
             </value>
+            <value>
+                <fullName>Submission to Underwriters</fullName>
+                <default>false</default>
+                <label>Submission to Underwriters</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>

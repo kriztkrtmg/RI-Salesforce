@@ -63,7 +63,11 @@ const COLUMNS = [
     },
     {
         label: 'Promotions',
-        fieldName: 'promotions',
+        fieldName: 'promotionContent',
+        type: 'promotionInfoType',
+        typeAttributes: {
+            promotionContent: { fieldName: 'promotions' },
+        },
         cellAttributes: {
             style: 'background-color: #FFFFFF',
         },
@@ -141,7 +145,6 @@ export default class QuotingCarrierSelectionController extends LightningElement 
             carrierAccountIds: this.providerData.map(
                 (provider) => provider.carrierAccountId
             ),
-            policyType: this.policyType,
             quotingState: this.quotingState,
         })
             .then((result) => {

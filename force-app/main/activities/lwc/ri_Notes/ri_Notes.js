@@ -29,6 +29,7 @@ export default class RI_Notes extends LightningElement {
     @track contentError = '';
     @track priorityError = '';
     @track isUploadRequired = false;
+    @track isHighlightChecked = false;
     columns = [
         {
             label: 'Title',
@@ -153,6 +154,10 @@ export default class RI_Notes extends LightningElement {
         this.priorityError = '';
     }
 
+    handleHighlightToggle(event) {
+        this.isHighlightChecked = event.target.checked;
+    }
+
     handleKeyPress(event) {
         if (event.key === 'Enter' && event.ctrlKey) {
             this.saveNote();
@@ -196,6 +201,7 @@ export default class RI_Notes extends LightningElement {
                 title: this.newNoteTitle,
                 content: this.newNoteContent,
                 priority: this.newNotePriority,
+                isHighlight: this.isHighlightChecked
             };
             // Save the note record
             const result = await saveNoteRecord({ params: noteData });
@@ -222,6 +228,8 @@ export default class RI_Notes extends LightningElement {
         } finally {
             this.loading = false;
             this.loadingMessage = '';
+            // Fire event to close parent modal always
+            this.dispatchEvent(new CustomEvent('closeparentmodal', { bubbles: true, composed: true }));
         }
     }
 

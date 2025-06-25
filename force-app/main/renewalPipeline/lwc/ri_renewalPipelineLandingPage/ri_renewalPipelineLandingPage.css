@@ -2,11 +2,14 @@
     width: 100%;
     display: flex;
     flex-direction: column;
+    background: #fff;
+    padding: 4px;
+
 }
 
 .quick-filters-container {
     display: flex;
-    width: 60%;
+    width: 100%;
     justify-content: space-between;
     align-items: center;
 }
