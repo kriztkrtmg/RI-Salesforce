@@ -9,70 +9,73 @@ public with sharing class RI_QuoteRushProposedCarrier {
         .getRecordTypeId();
 
     /**
-     * @description Maps homeowners (HO) property quotes from Quote Rush to Proposed Carrier records.
-     * This method processes property quotes, filters valid ones, retrieves carrier account mappings,
+     * @description Maps home and auto quotes from Quote Rush to Proposed Carrier records.
+     * This method processes quotes, filters valid ones, retrieves carrier account mappings,
      * and builds the corresponding Proposed Carrier DTOs.
      *
      * @param container The data container that will hold the proposed carriers
-     * @param leadInfo The lead information containing property quotes from Quote Rush
+     * @param leadInfo The lead information containing quotes from Quote Rush
      * @param params Additional parameters including policy ID for mapping
      */
-    public static void mapHOToProposedCarriers(
+    public static void mapToProposedCarriers(
         RI_SFObjectDTO.DataContainer container,
         RI_QuoteRushDTO.LeadInfoDTO leadInfo,
         RI_QuoteRushDTO.LeadInfoWrapper params
     ) {
-        if (leadInfo.PropertyQuotes != null) {
-            List<RI_QuoteRushDTO.PropertyQuoteDTO> filteredPropertyQuotes = filterPropertyQuotesHO(
-                leadInfo.PropertyQuotes
-            );
-
-            if (filteredPropertyQuotes.size() == 0) {
+        List<RI_QuoteRushDTO.QuoteDTO> quotesToProcess = RI_QuoteRushHelper.getQuotesToProcess(
+            leadInfo,
+            params.policyType
+        );
+        if (quotesToProcess != null) {
+            List<RI_QuoteRushDTO.QuoteDTO> filteredQuotes = filterQuotes(quotesToProcess);
+            if (filteredQuotes.size() == 0) {
                 return;
             }
-
-            Set<String> carrierNames = getCarrierNamesHO(filteredPropertyQuotes);
+            Set<String> carrierNames = getCarrierNames(filteredQuotes);
             Map<String, String> carrierAccounts = getCarrierAccounts(carrierNames, params.state);
             if (carrierAccounts.isEmpty()) {
                 return;
             }
-
-            container.proposedCarriers = buildProposedCarriersHO(filteredPropertyQuotes, carrierAccounts, params);
+            String policyTerm = getPolicyTerm(leadInfo, params.policyType);
+            List<RI_SFObjectDTO.ProposedCarrierDTO> proposedCarriers = buildProposedCarriers(
+                filteredQuotes,
+                carrierAccounts,
+                params
+            );
+            container.proposedCarriers = populatePolicyTerm(proposedCarriers, policyTerm);
         }
     }
 
     /**
-     * @description Filters property quotes to include only valid quotes with premiums greater than zero.
+     * @description Filters quotes to include only valid quotes with premiums greater than zero.
      * Invalid quotes (null or zero premium) are excluded from further processing.
      *
-     * @param propertyQuotes List of property quotes to filter
-     * @return List<RI_QuoteRushDTO.PropertyQuoteDTO> Filtered list containing only valid property quotes
+     * @param quotes List of property quotes to filter
+     * @return List<RI_QuoteRushDTO.QuoteDTO> Filtered list containing only valid quotes
      */
-    private static List<RI_QuoteRushDTO.PropertyQuoteDTO> filterPropertyQuotesHO(
-        List<RI_QuoteRushDTO.PropertyQuoteDTO> propertyQuotes
-    ) {
-        List<RI_QuoteRushDTO.PropertyQuoteDTO> filteredPropertyQuotes = new List<RI_QuoteRushDTO.PropertyQuoteDTO>();
-        for (RI_QuoteRushDTO.PropertyQuoteDTO propertyQuote : propertyQuotes) {
-            if (propertyQuote.Premium == null || propertyQuote.Premium == 0) {
+    private static List<RI_QuoteRushDTO.QuoteDTO> filterQuotes(List<RI_QuoteRushDTO.QuoteDTO> quotes) {
+        List<RI_QuoteRushDTO.QuoteDTO> filteredQuotes = new List<RI_QuoteRushDTO.QuoteDTO>();
+        for (RI_QuoteRushDTO.QuoteDTO quote : quotes) {
+            if (quote.Premium == null || quote.Premium == 0) {
                 continue;
             }
-            filteredPropertyQuotes.add(propertyQuote);
+            filteredQuotes.add(quote);
         }
-        return filteredPropertyQuotes;
+        return filteredQuotes;
     }
 
     /**
-     * @description Extracts unique carrier names from the property quotes.
-     * Carrier names are retrieved from the SiteName field of each property quote.
+     * @description Extracts unique carrier names from the quotes.
+     * Carrier names are retrieved from the SiteName field of each quote.
      *
-     * @param propertyQuotes List of property quotes to extract carrier names from
-     * @return Set<String> Set of unique carrier names found in the property quotes
+     * @param quotes List of policy quotes to extract carrier names from
+     * @return Set<String> Set of unique carrier names found in the policy quotes
      */
-    private static Set<String> getCarrierNamesHO(List<RI_QuoteRushDTO.PropertyQuoteDTO> propertyQuotes) {
+    private static Set<String> getCarrierNames(List<RI_QuoteRushDTO.QuoteDTO> quotes) {
         Set<String> carrierNames = new Set<String>();
-        for (RI_QuoteRushDTO.PropertyQuoteDTO propertyQuote : propertyQuotes) {
-            if (propertyQuote.SiteName != null) {
-                carrierNames.add(propertyQuote.SiteName);
+        for (RI_QuoteRushDTO.QuoteDTO quote : quotes) {
+            if (quote.SiteName != null) {
+                carrierNames.add(quote.SiteName);
             }
         }
         return carrierNames;
@@ -89,7 +92,7 @@ public with sharing class RI_QuoteRushProposedCarrier {
      */
     private static Map<String, String> getCarrierAccounts(Set<String> carrierNames, String state) {
         Map<String, String> carrierAccounts = new Map<String, String>();
-        Map<String, String> quoteRushToNaic = getQuoteRushCarrierMappers(carrierNames, state);
+        Map<String, String> quoteRushToNaic = RI_QuoteRushHelper.getQuoteRushCarrierMappers(carrierNames, state);
         if (quoteRushToNaic.isEmpty()) {
             return carrierAccounts;
         }
@@ -101,33 +104,6 @@ public with sharing class RI_QuoteRushProposedCarrier {
             carrierAccounts.put(carrierName, naicToAccountMap.get(quoteRushToNaic.get(carrierName)));
         }
         return carrierAccounts;
-    }
-
-    /**
-     * @description Retrieves a map of Quote Rush carrier names to NAIC codes.
-     * This method queries the QuoteRush_Carrier_Mapper__mdt custom metadata type
-     * to get the NAIC codes for the provided carrier names and state.
-     *
-     * @param carrierNames Set of carrier names to lookup
-     * @param state State code to filter carrier mappings
-     * @return Map<String, String> Map of carrier names to their corresponding NAIC codes
-     */
-    private static Map<String, String> getQuoteRushCarrierMappers(Set<String> carrierNames, String state) {
-        if (Test.isRunningTest()) {
-            return getMockQuoteRushCarrierMappers(carrierNames);
-        }
-        Map<String, String> quoteRushToNaic = new Map<String, String>();
-        if (!Schema.sObjectType.QuoteRush_Carrier_Mapper__mdt.isAccessible()) {
-            throw new SecurityException('Insufficient permissions to access QuoteRush Carrier Mapper records');
-        }
-        for (QuoteRush_Carrier_Mapper__mdt quoteRushCarrierMapper : [
-            SELECT QuoteRush_Carrier_Name__c, NAIC__c, StateCode__c
-            FROM QuoteRush_Carrier_Mapper__mdt
-            WHERE QuoteRush_Carrier_Name__c IN :carrierNames AND StateCode__c = :state
-        ]) {
-            quoteRushToNaic.put(quoteRushCarrierMapper.QuoteRush_Carrier_Name__c, quoteRushCarrierMapper.NAIC__c);
-        }
-        return quoteRushToNaic;
     }
 
     /**
@@ -155,53 +131,65 @@ public with sharing class RI_QuoteRushProposedCarrier {
     }
 
     /**
-     * @description Provides mock carrier account mappings for testing.
-     * This method returns predefined mappings when running in test context.
-     *
-     * @param carrierNames Set of carrier names to lookup
-     * @return Map<String, String> Mock map of carrier names to NAIC codes
-     */
-    private static Map<String, String> getMockQuoteRushCarrierMappers(Set<String> carrierNames) {
-        Map<String, String> mockQuoteRushCarrierMappers = new Map<String, String>();
-        if (!Schema.sObjectType.Account.isAccessible()) {
-            throw new SecurityException('Insufficient permissions to access Account records');
-        }
-        List<Account> testAccounts = [SELECT Id, Name, VRNA__NAIC__c FROM Account WHERE Name IN :carrierNames];
-        for (Account account : testAccounts) {
-            mockQuoteRushCarrierMappers.put(account.Name, account.VRNA__NAIC__c);
-        }
-        return mockQuoteRushCarrierMappers;
-    }
-
-    /**
      * @description Builds Proposed Carrier DTOs from filtered property quotes and carrier account mappings.
      * Creates a DTO for each property quote that has a corresponding carrier account mapping,
      * setting appropriate fields like premium, policy term, source, and status.
      *
-     * @param propertyQuotes List of filtered property quotes
+     * @param quotes List of filtered property quotes
      * @param carrierAccounts Map of carrier names to Account IDs
      * @param params Parameters containing policy ID and other metadata
      * @return List<RI_SFObjectDTO.ProposedCarrierDTO> List of proposed carrier DTOs ready for processing
      */
-    private static List<RI_SFObjectDTO.ProposedCarrierDTO> buildProposedCarriersHO(
-        List<RI_QuoteRushDTO.PropertyQuoteDTO> propertyQuotes,
+    private static List<RI_SFObjectDTO.ProposedCarrierDTO> buildProposedCarriers(
+        List<RI_QuoteRushDTO.QuoteDTO> quotes,
         Map<String, String> carrierAccounts,
         RI_QuoteRushDTO.LeadInfoWrapper params
     ) {
         List<RI_SFObjectDTO.ProposedCarrierDTO> proposedCarriers = new List<RI_SFObjectDTO.ProposedCarrierDTO>();
-        for (RI_QuoteRushDTO.PropertyQuoteDTO propertyQuote : propertyQuotes) {
-            if (carrierAccounts.containsKey(propertyQuote.SiteName)) {
+        for (RI_QuoteRushDTO.QuoteDTO quote : quotes) {
+            if (carrierAccounts.containsKey(quote.SiteName)) {
                 RI_SFObjectDTO.ProposedCarrierDTO proposedCarrier = new RI_SFObjectDTO.ProposedCarrierDTO();
-                proposedCarrier.carrierAccountId = carrierAccounts.get(propertyQuote.SiteName);
+                proposedCarrier.carrierAccountId = carrierAccounts.get(quote.SiteName);
                 proposedCarrier.policyId = params.policyId;
-                proposedCarrier.policyTerm = '12 months';
-                proposedCarrier.premium = propertyQuote.Premium.setScale(2, RoundingMode.HALF_UP);
+                proposedCarrier.premium = quote.Premium.setScale(2, RoundingMode.HALF_UP);
                 proposedCarrier.source = 'QuoteRush';
                 proposedCarrier.status = 'Received from Carrier';
                 proposedCarriers.add(proposedCarrier);
             }
         }
         return proposedCarriers;
+    }
+
+    /**
+     * @description Populates the policy term for the proposed carriers
+     * @param proposedCarriers The list of proposed carriers to populate
+     * @param policyTerm The policy term to populate
+     * @return List<RI_SFObjectDTO.ProposedCarrierDTO> The list of proposed carriers with the policy term populated
+     */
+    private static List<RI_SFObjectDTO.ProposedCarrierDTO> populatePolicyTerm(
+        List<RI_SFObjectDTO.ProposedCarrierDTO> proposedCarriers,
+        String policyTerm
+    ) {
+        if (proposedCarriers != null) {
+            for (RI_SFObjectDTO.ProposedCarrierDTO proposedCarrier : proposedCarriers) {
+                proposedCarrier.policyTerm = policyTerm;
+            }
+            return proposedCarriers;
+        }
+        return null;
+    }
+
+    /**
+     * @description Retrieves the policy term based on the policy type
+     * @param leadInfo The lead information containing quotes from Quote Rush
+     * @param policyType The policy type to process
+     * @return String The policy term
+     */
+    private static String getPolicyTerm(RI_QuoteRushDTO.LeadInfoDTO leadInfo, String policyType) {
+        if (policyType == 'Personal Auto') {
+            return leadInfo.AutoPolicy.CurrentPolicyTerm;
+        }
+        return '12 Month';
     }
 
     /**
@@ -225,7 +213,11 @@ public with sharing class RI_QuoteRushProposedCarrier {
             ) {
                 throw new SecurityException('Insufficient permissions to access Proposed Carrier records');
             }
-            delete [SELECT Id FROM Proposed_Carrier__c WHERE Policy__c = :params.policyId AND Source__c = 'QuoteRush'];
+            delete [
+                SELECT Id
+                FROM Proposed_Carrier__c
+                WHERE Policy__c = :params.policyId AND Source__c = 'QuoteRush' AND Status__c != 'Won'
+            ];
             if (
                 !Schema.sObjectType.Proposed_Carrier__c.isAccessible() &&
                 !Schema.sObjectType.Proposed_Carrier__c.isCreateable()
