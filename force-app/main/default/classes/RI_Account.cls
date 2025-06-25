@@ -69,7 +69,7 @@ public with sharing class RI_Account {
             }
             RI_EmployeeAccountNIPRSync.syncNIPR(accountIds);
 
-            RI_AccountCustomerTierHandler.processRecords(current);
+            RI_AccountCustomerTierHandler.processRecords(current, null);
         }
     }
 
@@ -124,7 +124,7 @@ public with sharing class RI_Account {
                 }
             }
 
-            RI_AccountCustomerTierHandler.processRecords(current);
+            RI_AccountCustomerTierHandler.processRecords(current, history);
         }
     }
 
