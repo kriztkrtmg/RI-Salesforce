@@ -1,7 +1,7 @@
 /**
  * @description       : Handler to accept the webhook calls from docusel
  * @author            : Arijeet
- * @last modified on  : 06-21-2025
+ * @last modified on  : 06-26-2025
 **/
 @SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
 @RestResource(urlMapping='/api/webhooks/docuseal')
@@ -427,10 +427,8 @@ global without sharing class RI_DocusealWebhookHandler {
             if (!Schema.sObjectType.Account.isAccessible()
                 || !Schema.sObjectType.VRNA__Policy__c.isAccessible()
                 || !Schema.sObjectType.CustomNotificationType.isAccessible()) {
-                Logger.error('Insufficient permissions to access Account, Policy or CustomNotificationType records');
+                Logger.debug('Insufficient permissions to access Account, Policy or CustomNotificationType records');
                 Logger.saveLog();
-                throw new RI_DocuSealService.RI_DocuSealException(
-                    'Insufficient permissions to access Account, Policy or CustomNotificationType records');
             }
 
             // Find the parent record based on external ID
