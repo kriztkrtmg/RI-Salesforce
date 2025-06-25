@@ -128,7 +128,6 @@ export default class Ri_QuickPartner extends LightningElement {
                 this.resetForm();
             })
             .catch(error => {
-                let errorMessage = 'An error occurred while creating the partner record. Please try again.';
                 // Extract a more meaningful error message to display
                 if (error && error.body) {
                     // 1. Check for fieldErrors (validation errors on fields)
@@ -157,23 +156,16 @@ export default class Ri_QuickPartner extends LightningElement {
                                 }
                             });
                         });
-                        return; // Don't show toast if we're showing field-level errors
-                    }
-                    // 2. Check for general message
-                    else if (typeof error.body.message === 'string') {
-                        errorMessage = error.body.message;
-                    }
-                    // 3. Check for output.errors (other errors)
-                    else if (
-                        error.body.output &&
-                        error.body.output.errors &&
-                        error.body.output.errors.length > 0
-                    ) {
-                        errorMessage = error.body.output.errors.map(e => e.message).join('\n ');
+                        return;
                     }
                 }
-
-                this.showToastMessage('Error Creating Partner', errorMessage, 'error');
+                
+                // Show generic error for all other cases (flow errors, system errors, etc.)
+                this.showToastMessage(
+                    'Error Creating Partner', 
+                    'An error occurred while creating the partner record. Please try again.',
+                    'error'
+                );
             })
             .finally(() => {
                 this.isLoading = false;
