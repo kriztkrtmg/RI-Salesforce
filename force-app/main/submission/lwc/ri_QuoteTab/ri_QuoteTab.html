@@ -2,7 +2,7 @@
   @description       : 
   @author            : Sankalpa KC
   @group             : 
-  @last modified on  : 06-24-2025
+  @last modified on  : 06-25-2025
   @last modified by  : Sankalpa KC
 -->
 <template>
@@ -19,7 +19,7 @@
       </div>
     </template>
   </div>
-  <!-- Manual Add Modal -->
+  <!-- Manual Quote Addition Modal -->
   <c-popup-modal is-open={isManualAddModalOpen} onclosemodal={handleCloseManualAddModal} size="medium">
     <div class="modal-form">
       <h1 class="modal-title">Verify your quote information</h1>
@@ -29,7 +29,7 @@
             label="Issuing Carrier"
             placeholder="Search Carrier Account..."
             object-api-name="Account"
-            value={selectedCarrierAccountId}
+            value={formData.selectedCarrierAccountId}
             onchange={handleCarrierSelectChange}
             required
             data-id="carrierPicker"
@@ -40,7 +40,7 @@
             type="currency"
             name="quotePremiumAmount"
             label="Premium (in $)"
-            value={quotePremiumAmount}
+            value={formData.quotePremiumAmount}
             onchange={handleFieldChange}
             required
             data-id="quotePremiumAmount"
@@ -53,7 +53,7 @@
             type="text"
             name="policyTerm"
             label="Term (in months)"
-            value={policyTerm}
+            value={formData.policyTerm}
             onchange={handleFieldChange}
             required
             data-id="policyTerm"
@@ -63,7 +63,7 @@
           <lightning-combobox
             name="proposalStatus"
             label="Status"
-            value={proposalStatus}
+            value={formData.proposalStatus}
             options={proposalStatusOptions}
             onchange={handleFieldChange}
             required
@@ -76,7 +76,7 @@
           name="comments"
           label="Additional Notes"
           placeholder="Type any additional notes here..."
-          value={comments}
+          value={formData.comments}
           onchange={handleFieldChange}
           required
           data-id="comments"
@@ -91,10 +91,10 @@
             onuploadfinished={handleFileUploadFinished}
             class="upload-input"
           ></lightning-file-upload>
-          <template if:true={fileName}>
+          <template if:true={formData.fileName}>
             <div class="upload-success">
               <lightning-icon icon-name="utility:success" size="x-small" class="upload-success-icon"></lightning-icon>
-              {fileName}
+              {formData.fileName}
             </div>
           </template>
       </div>
@@ -105,7 +105,7 @@
             <lightning-combobox
               name="selectedCoverageOption"
               label="Option"
-              value={selectedCoverageOption}
+              value={formData.selectedCoverageOption}
               options={coverageOptions}
               onchange={handleFieldChange}
               required
@@ -115,7 +115,7 @@
             <lightning-combobox
               name="coverageType"
               label="Type"
-              value={coverageType}
+              value={formData.coverageType}
               options={coverageTypeOptions}
               onchange={handleFieldChange}
               required
@@ -125,7 +125,7 @@
             <lightning-input
               name="coverageValue"
               label="Value"
-              value={coverageValue}
+              value={formData.coverageValue}
               onchange={handleFieldChange}
               required
             ></lightning-input>
