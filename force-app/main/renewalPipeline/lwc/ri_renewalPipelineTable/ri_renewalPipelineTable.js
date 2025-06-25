@@ -183,9 +183,10 @@ export default class RenewalPipelineTable extends LightningElement {
     }
 
     handlePolicyRenewed(event) {
+        const message = event.detail?.message || 'Policy renewed successfully';
         this.showToast(
             'Success',
-            'Policy renewed successfully',
+            message,
             'success'
         );
         this.handleCloseRenewModal();
