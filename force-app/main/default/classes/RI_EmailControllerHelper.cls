@@ -3,7 +3,7 @@
  *                      address handling, attachments, and template merging.
  * @author            : Arijeet
  * @group             : Email Management
- * @last modified on  : 06-19-2025
+ * @last modified on  : 06-25-2025
  * @last modified by  : Arijeet
 **/
 @SuppressWarnings('PMD.CognitiveComplexity')
@@ -32,10 +32,6 @@ public with sharing class RI_EmailControllerHelper {
         if (String.isBlank(fromAddress)) {
             return;
         }
-        if (!Schema.sObjectType.OrgWideEmailAddress.isAccessible()) {
-            throw new AuraHandledException('You do not have access to OrgWideEmailAddress records');
-        }
-
         // Check if the address is an org-wide email
         if (isOrgWideEmailAddress(fromAddress)) {
             setOrgWideEmailAddress(mail, fromAddress);
@@ -64,16 +60,13 @@ public with sharing class RI_EmailControllerHelper {
      * @param emailAddress The org-wide email address.
      */
     private static void setOrgWideEmailAddress(Messaging.SingleEmailMessage mail, String emailAddress) {
-        if (!Schema.sObjectType.OrgWideEmailAddress.isAccessible()) {
-            throw new AuraHandledException('You do not have access to OrgWideEmailAddress records');
-        }
         List<OrgWideEmailAddress> orgWideEmails = [
             SELECT Id
             FROM OrgWideEmailAddress
             WHERE Address = :emailAddress
             LIMIT 1
         ];
-        
+
         if (!orgWideEmails.isEmpty()) {
             mail.setOrgWideEmailAddressId(orgWideEmails[0].Id);
         }
