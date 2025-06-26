@@ -1,10 +1,10 @@
 /**
  * @description       : Service class for policy pipeline query operations
  * @author            : Sankalpa KC
- * @group             : 
+ * @group             :
  * @last modified on  : 06-05-2025
  * @last modified by  : Sankalpa KC
-**/
+ **/
 @SuppressWarnings('PMD.ApexSOQLInjection, PMD.ApexCRUDViolation')
 public with sharing class RI_PolicyPipelineQueryService {
     private static final Id USER_ID = UserInfo.getUserId();
@@ -28,8 +28,10 @@ public with sharing class RI_PolicyPipelineQueryService {
         Integer limitSize = params.limitSize;
         Integer offsetSize = params.offsetSize;
 
-        String queryStr = 
-            'SELECT ' + RI_PolicyPipelineConstants.POLICY_QUERY_FIELDS + ' ' +
+        String queryStr =
+            'SELECT ' +
+            RI_PolicyPipelineConstants.POLICY_QUERY_FIELDS +
+            ' ' +
             'FROM VRNA__Policy__c ' +
             'WHERE RecordType.DeveloperName IN :RECORD_TYPES ' +
             'AND VRNA__Status__c IN :filteredStatuses ' +
@@ -37,7 +39,7 @@ public with sharing class RI_PolicyPipelineQueryService {
             'AND Tag__c IN :filteredTags ' +
             'AND VRNA__Department__c IN :filteredLobs ';
 
-        if(USER_PROFILE_NAME != 'System Administrator'){
+        if (USER_PROFILE_NAME != 'System Administrator') {
             queryStr += 'AND (OwnerId = :USER_ID OR VRNA__Account_Manager__c = :USER_ID OR Customer_Service_Representative__c = :USER_ID OR VRNA__Primary_Producer__c = :USER_ID) ';
         }
         queryStr += RI_PolicyPipelineUtils.buildDateFilterConditions(params);
@@ -48,14 +50,14 @@ public with sharing class RI_PolicyPipelineQueryService {
         queryStr += RI_PolicyPipelineUtils.buildSearchConditions(params.searchTerm);
         queryStr += ' ORDER BY Tag_Priority__c ASC, CreatedDate DESC';
         queryStr += ' LIMIT :limitSize OFFSET :offsetSize';
-        
+
         // Execute the query
         List<VRNA__Policy__c> rawPolicies = Database.query(queryStr);
-        
+
         // Return filtered or ordered policies -- If filter is applied, return filtered policies, else filtering is not needed
         return RI_PolicyPipelineUtils.orderPoliciesByTag(rawPolicies);
     }
-    
+
     /**
      * @description Counts policies matching filter criteria
      * @param params RI_PolicyPipelineCountDto Parameters for filtering
@@ -67,8 +69,8 @@ public with sharing class RI_PolicyPipelineQueryService {
         Set<String> filteredTags = RI_PolicyPipelineUtils.getFilteredValues(params.tagFilter, VALID_TAG_TYPES);
         Set<String> filteredLobs = RI_PolicyPipelineUtils.getFilteredValues(params.lobFilter, VALID_LOBS);
         Set<String> filteredStatuses = RI_PolicyPipelineUtils.getFilteredValues(params.statusFilter, VALID_STATUSES);
-       
-        String queryStr = 
+
+        String queryStr =
             'SELECT COUNT() ' +
             'FROM VRNA__Policy__c ' +
             'WHERE RecordType.DeveloperName IN :RECORD_TYPES ' +
@@ -77,7 +79,7 @@ public with sharing class RI_PolicyPipelineQueryService {
             'AND Tag__c IN :filteredTags ' +
             'AND VRNA__Department__c IN :filteredLobs ';
 
-        if(USER_PROFILE_NAME != 'System Administrator'){
+        if (USER_PROFILE_NAME != 'System Administrator') {
             queryStr += 'AND (OwnerId = :USER_ID OR VRNA__Account_Manager__c = :USER_ID OR Customer_Service_Representative__c = :USER_ID OR VRNA__Primary_Producer__c = :USER_ID) ';
         }
 
@@ -87,7 +89,7 @@ public with sharing class RI_PolicyPipelineQueryService {
             params.initialPremiumMaximumFilter
         );
         queryStr += RI_PolicyPipelineUtils.buildSearchConditions(params.searchTerm);
-        
+
         // Execute the query
         return Database.countQuery(queryStr);
     }
@@ -96,24 +98,26 @@ public with sharing class RI_PolicyPipelineQueryService {
      * @description Retrieves total opportunity data including initial premium sum, count, and tag distribution
      * @return Map<String, Object> Contains totalPremium, totalOpportunities, and tagCounts
      */
-     public static Map<String, Object> getTotalOpportunityData() {
+    public static Map<String, Object> getTotalOpportunityData() {
         // Set up the parameters
-        String whereClause = 
+        String whereClause =
             'RecordType.DeveloperName IN :RECORD_TYPES ' +
             'AND VRNA__Status__c IN :VALID_STATUSES ' +
             'AND VRNA__Department__c IN :VALID_LOBS ' +
             'AND Tag__c IN :VALID_TAG_TYPES ' +
             'AND CCV_Policy__c = false ';
 
-        if(USER_PROFILE_NAME != 'System Administrator'){
+        if (USER_PROFILE_NAME != 'System Administrator') {
             whereClause += 'AND (OwnerId = :USER_ID OR VRNA__Account_Manager__c = :USER_ID OR Customer_Service_Representative__c = :USER_ID OR VRNA__Primary_Producer__c = :USER_ID) ';
         }
 
         // Query for total premium
-        String totalPremiumQuery = 'SELECT SUM(VRNA__Initial_Premium_Amount__c) totalPremium, Count(Id) totalOpportunities FROM VRNA__Policy__c WHERE ' + whereClause;
+        String totalPremiumQuery =
+            'SELECT SUM(VRNA__Initial_Premium_Amount__c) totalPremium, Count(Id) totalOpportunities FROM VRNA__Policy__c WHERE ' +
+            whereClause;
         AggregateResult totalPremium = Database.query(totalPremiumQuery);
-        Decimal totalPremiumAmount = (Decimal)totalPremium.get('totalPremium') ?? 0;
-        Integer totalOpportunities = (Integer)totalPremium.get('totalOpportunities') ?? 0;
+        Decimal totalPremiumAmount = (Decimal) totalPremium.get('totalPremium') ?? 0;
+        Integer totalOpportunities = (Integer) totalPremium.get('totalOpportunities') ?? 0;
         // Query for tag counts
         String tagCountsQuery = 'SELECT Tag__c FROM VRNA__Policy__c WHERE ' + whereClause;
         List<VRNA__Policy__c> tagResults = Database.query(tagCountsQuery);
@@ -125,4 +129,4 @@ public with sharing class RI_PolicyPipelineQueryService {
             'tagCounts' => tagCounts
         };
     }
-} 
+}
