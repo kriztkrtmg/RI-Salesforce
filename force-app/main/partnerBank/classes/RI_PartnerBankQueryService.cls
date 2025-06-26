@@ -145,4 +145,144 @@ public with sharing class RI_PartnerBankQueryService {
 
         return query;
     }
+
+    /**
+     * @description Create a new partner record
+     * @param partnerData Map containing partner field values
+     * @return String Partner Id if successful, error message if failed
+     */
+    @AuraEnabled
+    public static String createPartner(Map<String, Object> partnerData) {
+        try {
+            if (!Schema.sObjectType.Partner__c.isCreateable()) {
+                throw new AuraHandledException('You do not have permission to create Partner records');
+            }
+
+            Partner__c newPartner = new Partner__c();
+
+            // Set required and common fields
+            if (partnerData.containsKey('Name') && partnerData.get('Name') != null) {
+                newPartner.Name = (String) partnerData.get('Name');
+            }
+
+            if (partnerData.containsKey('Email__c') && partnerData.get('Email__c') != null) {
+                newPartner.Email__c = (String) partnerData.get('Email__c');
+            }
+
+            if (partnerData.containsKey('Phone__c') && partnerData.get('Phone__c') != null) {
+                newPartner.Phone__c = (String) partnerData.get('Phone__c');
+            }
+
+            if (partnerData.containsKey('Partner_Type__c') && partnerData.get('Partner_Type__c') != null) {
+                newPartner.Partner_Type__c = (String) partnerData.get('Partner_Type__c');
+            }
+
+            if (partnerData.containsKey('Company__c') && partnerData.get('Company__c') != null) {
+                newPartner.Company__c = (String) partnerData.get('Company__c');
+            }
+
+            if (partnerData.containsKey('Job_Title__c') && partnerData.get('Job_Title__c') != null) {
+                newPartner.Job_Title__c = (String) partnerData.get('Job_Title__c');
+            }
+
+            if (partnerData.containsKey('Stage__c') && partnerData.get('Stage__c') != null) {
+                newPartner.Stage__c = (String) partnerData.get('Stage__c');
+            }
+
+            if (partnerData.containsKey('Partner_Notes__c') && partnerData.get('Partner_Notes__c') != null) {
+                newPartner.Partner_Notes__c = (String) partnerData.get('Partner_Notes__c');
+            }
+
+            if (partnerData.containsKey('Partner_Source__c') && partnerData.get('Partner_Source__c') != null) {
+                newPartner.Partner_Source__c = (String) partnerData.get('Partner_Source__c');
+            }
+
+            if (
+                partnerData.containsKey('Partner_Profile_Link__c') && partnerData.get('Partner_Profile_Link__c') != null
+            ) {
+                newPartner.Partner_Profile_Link__c = (String) partnerData.get('Partner_Profile_Link__c');
+            }
+
+            if (partnerData.containsKey('Next_Followup_Date__c') && partnerData.get('Next_Followup_Date__c') != null) {
+                String dateString = (String) partnerData.get('Next_Followup_Date__c');
+                if (String.isNotBlank(dateString)) {
+                    newPartner.Next_Followup_Date__c = Date.valueOf(dateString);
+                }
+            }
+
+            // Handle address fields
+            if (partnerData.containsKey('street') && partnerData.get('street') != null) {
+                newPartner.Partner_Full_Address__Street__s = (String) partnerData.get('street');
+            }
+
+            if (partnerData.containsKey('city') && partnerData.get('city') != null) {
+                newPartner.Partner_Full_Address__City__s = (String) partnerData.get('city');
+            }
+
+            if (partnerData.containsKey('state') && partnerData.get('state') != null) {
+                newPartner.Partner_Full_Address__StateCode__s = (String) partnerData.get('state');
+            }
+
+            if (partnerData.containsKey('postalCode') && partnerData.get('postalCode') != null) {
+                newPartner.Partner_Full_Address__PostalCode__s = (String) partnerData.get('postalCode');
+            }
+
+            if (partnerData.containsKey('country') && partnerData.get('country') != null) {
+                newPartner.Partner_Full_Address__CountryCode__s = (String) partnerData.get('country');
+            }
+
+            insert newPartner;
+            return newPartner.Id;
+        } catch (Exception e) {
+            throw new AuraHandledException('Error creating partner: ' + e.getMessage());
+        }
+    }
+
+    /**
+     * @description Get picklist values for Partner Type field
+     * @return List<Map<String, String>> List of picklist options
+     */
+    @AuraEnabled(cacheable=true)
+    public static List<Map<String, String>> getPartnerTypePicklistValues() {
+        try {
+            List<Map<String, String>> options = new List<Map<String, String>>();
+
+            Schema.DescribeFieldResult fieldResult = Partner__c.Partner_Type__c.getDescribe();
+            List<Schema.PicklistEntry> picklistValues = fieldResult.getPicklistValues();
+
+            for (Schema.PicklistEntry entry : picklistValues) {
+                if (entry.isActive()) {
+                    options.add(new Map<String, String>{ 'label' => entry.getLabel(), 'value' => entry.getValue() });
+                }
+            }
+
+            return options;
+        } catch (Exception e) {
+            throw new AuraHandledException('Error fetching partner type picklist values: ' + e.getMessage());
+        }
+    }
+
+    /**
+     * @description Get picklist values for Stage field
+     * @return List<Map<String, String>> List of picklist options
+     */
+    @AuraEnabled(cacheable=true)
+    public static List<Map<String, String>> getStagePicklistValues() {
+        try {
+            List<Map<String, String>> options = new List<Map<String, String>>();
+
+            Schema.DescribeFieldResult fieldResult = Partner__c.Stage__c.getDescribe();
+            List<Schema.PicklistEntry> picklistValues = fieldResult.getPicklistValues();
+
+            for (Schema.PicklistEntry entry : picklistValues) {
+                if (entry.isActive()) {
+                    options.add(new Map<String, String>{ 'label' => entry.getLabel(), 'value' => entry.getValue() });
+                }
+            }
+
+            return options;
+        } catch (Exception e) {
+            throw new AuraHandledException('Error fetching stage picklist values: ' + e.getMessage());
+        }
+    }
 }

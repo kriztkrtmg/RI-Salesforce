@@ -22,6 +22,39 @@
                 </div>
             </div>
         </div>
+        
+        <!-- Action Bar Section -->
+        <div class="action-bar-container">
+            <div class="action-buttons-left">
+                <lightning-button 
+                    label="Add New" 
+                    icon-name="utility:add" 
+                    onclick={handleAddNew}
+                    variant="brand"
+                    class="action-button">
+                </lightning-button>
+                <lightning-button 
+                    label="Import" 
+                    icon-name="utility:upload" 
+                    onclick={handleImport}
+                    variant="brand-outline"
+                    class="action-button">
+                </lightning-button>
+            </div>
+            <div class="action-buttons-right">
+                <template if:true={selectedRowsCount}>
+                    <span class="selected-count">{selectedRowsCount} selected</span>
+                    <lightning-button 
+                        label="Claim" 
+                        icon-name="utility:check" 
+                        onclick={handleClaim}
+                        variant="success"
+                        class="claim-button">
+                    </lightning-button>
+                </template>
+            </div>
+        </div>
+        
         <template if:true={partners}>
             <c-ri-_-partner-bank-table 
                 partners={partners} 
@@ -43,11 +76,19 @@
                Error loading partners: {error.body.message}
             </div>
          </template>
-        <c-sliding-modal is-open={modals.filter} onclosemodal={handleCloseFilterModal}>
+        <c-sliding-modal is-open={modals.filter} onclosemodal={handleCloseFilterModal} size="medium">
             <c-ri-_-partner-bank-filters filters={filters} active-filter-sections={activeFilterSections}
                 onfilterchange={handleFilterChange} onclosemodal={handleCloseFilterModal}
                 onactivesectionschange={handleActiveSectionsChange}>
             </c-ri-_-partner-bank-filters>
+        </c-sliding-modal>
+        
+        <!-- Add New Partner Modal -->
+        <c-sliding-modal is-open={modals.addNew} onclosemodal={handleCloseAddNewModal} size="medium" position="center">
+            <c-ri-_-partner-bank-create-form 
+                oncancel={handleCloseAddNewModal}
+                onsuccess={handlePartnerCreated}>
+            </c-ri-_-partner-bank-create-form>
         </c-sliding-modal>
     </div>
 </template>

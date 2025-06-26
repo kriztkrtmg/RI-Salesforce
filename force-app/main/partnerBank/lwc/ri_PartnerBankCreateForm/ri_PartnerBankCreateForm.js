@@ -1,0 +1,238 @@
+/**
+ * @description       : Component for creating new Partner records
+ * @author            : Sushant Babu Luitel
+ * @group             : Partner Bank
+ * @last modified on  : 01-07-2025
+ * @last modified by  : Sushant Babu Luitel
+ */
+import { LightningElement, track, api } from 'lwc';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import createPartner from '@salesforce/apex/RI_PartnerBankQueryService.createPartner';
+import getPartnerTypePicklistValues from '@salesforce/apex/RI_PartnerBankQueryService.getPartnerTypePicklistValues';
+import getStagePicklistValues from '@salesforce/apex/RI_PartnerBankQueryService.getStagePicklistValues';
+
+export default class Ri_PartnerBankCreateForm extends LightningElement {
+    @track formData = {
+        Name: '',
+        Email__c: '',
+        Phone__c: '',
+        Partner_Type__c: '',
+        Stage__c: 'Nurturing',
+        Partner_Source__c: '',
+        companyName: '',
+        Partner_Profile_Link__c: '',
+        leadPotential: 'Unknown',
+        Partner_Notes__c: '',
+        Next_Followup_Date__c: '',
+        street: '',
+        city: '',
+        state: '',
+        country: '',
+        postalCode: ''
+    };
+
+    @track partnerTypeOptions = [];
+    @track stageOptions = [];
+    @track leadPotentialOptions = [];
+
+    @track isLoading = false;
+    @track error = null;
+
+    get isSaveDisabled() {
+        return this.isLoading;
+    }
+
+    async connectedCallback() {
+        await this.loadPicklistValues();
+        this.loadStaticOptions();
+    }
+
+    /**
+     * @description Load picklist values for dropdowns
+     */
+    async loadPicklistValues() {
+        try {
+            const [partnerTypes, stages] = await Promise.all([
+                getPartnerTypePicklistValues(),
+                getStagePicklistValues()
+            ]);
+
+            this.partnerTypeOptions = partnerTypes.map(option => ({
+                label: option.label,
+                value: option.value
+            }));
+
+            this.stageOptions = stages.map(option => ({
+                label: option.label,
+                value: option.value
+            }));
+
+        } catch (error) {
+            this.showToast('Error', 'Failed to load form data: ' + error.body.message, 'error');
+        }
+    }
+
+    /**
+     * @description Load static options for dropdowns
+     */
+    loadStaticOptions() {
+        // Lead Potential options
+        this.leadPotentialOptions = [
+            { label: '--None--', value: '' },
+            { label: 'Unknown', value: 'Unknown' },
+            { label: 'High', value: 'High' },
+            { label: 'Medium', value: 'Medium' },
+            { label: 'Low', value: 'Low' }
+        ];
+    }
+
+    /**
+     * @description Handle input field changes
+     */
+    handleInputChange(event) {
+        const fieldName = event.target.dataset.field;
+        const value = event.target.value;
+        
+        this.formData = {
+            ...this.formData,
+            [fieldName]: value
+        };
+    }
+
+    /**
+     * @description Handle address field changes
+     */
+    handleAddressChange(event) {
+        const address = event.target;
+        this.formData = {
+            ...this.formData,
+            street: address.street || '',
+            city: address.city || '',
+            state: address.province || '',
+            country: 'US',
+            postalCode: address.postalCode || ''
+        };
+    }
+
+    /**
+     * @description Handle cancel button click
+     */
+    handleCancel() {
+        this.dispatchEvent(new CustomEvent('cancel'));
+    }
+
+    /**
+     * @description Handle save button click
+     */
+    async handleSave() {
+        console.log("form data value  ", this.formData)
+
+        // Check form validity using Lightning component validation
+        const isFormValid = this.checkFormValidity();
+        if (!isFormValid) {
+            return;
+        }
+
+        this.isLoading = true;
+        this.error = null;
+
+        try {
+            const partnerId = await createPartner({ partnerData: this.formData });
+            
+            this.showToast('Success', 'Partner created successfully!', 'success');
+            
+            // Dispatch success event with the new partner ID
+            this.dispatchEvent(new CustomEvent('success', {
+                detail: { partnerId: partnerId }
+            }));
+
+        } catch (error) {
+            this.error = error.body?.message || error.message;
+            this.showToast('Error', 'Failed to create partner: ' + (error.body?.message || error.message), 'error');
+        } finally {
+            this.isLoading = false;
+        }
+    }
+
+    /**
+     * @description Check form validity using Lightning component validation
+     */
+    checkFormValidity() {
+        // Get all form inputs that have validation
+        const inputs = [
+            ...this.template.querySelectorAll('lightning-input'),
+            ...this.template.querySelectorAll('lightning-combobox'),
+            ...this.template.querySelectorAll('lightning-textarea'),
+            ...this.template.querySelectorAll('lightning-input-address')
+        ];
+
+        let isValid = true;
+
+        // Check validity of each input and show validation messages
+        inputs.forEach(input => {
+            if (!input.checkValidity()) {
+                input.reportValidity();
+                isValid = false;
+            }
+        });
+
+        return isValid;
+    }
+
+    /**
+     * @description Validate email format
+     */
+    isValidEmail(email) {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        return emailRegex.test(email);
+    }
+
+    /**
+     * @description Show toast message
+     */
+    showToast(title, message, variant) {
+        const event = new ShowToastEvent({
+            title: title,
+            message: message,
+            variant: variant
+        });
+        this.dispatchEvent(event);
+    }
+
+    /**
+     * @description Reset form to initial state
+     */
+    @api
+    resetForm() {
+        this.formData = {
+            Name: '',
+            Email__c: '',
+            Phone__c: '',
+            Partner_Type__c: '',
+            Stage__c: 'Nurturing',
+            Partner_Source__c: '',
+            companyName: '',
+            Partner_Profile_Link__c: '',
+            leadPotential: 'Unknown',
+            Partner_Notes__c: '',
+            Next_Followup_Date__c: '',
+            street: '',
+            city: '',
+            state: '',
+            country: '',
+            postalCode: ''
+        };
+        this.error = null;
+    }
+
+    addressInputChange(event) {
+		this.formData = {
+            ...this.formData,
+            street: event.target.street || '',
+            city: event.target.city || '',
+            state: event.target.province || '',
+            country: 'US',
+            postalCode: event.target.postalCode || ''
+        };
+	}
+} 

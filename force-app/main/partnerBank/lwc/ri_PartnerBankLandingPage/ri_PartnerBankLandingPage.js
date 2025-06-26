@@ -31,11 +31,17 @@ export default class Ri_PartnerBankLandingPage extends LightningElement {
     };
     @track modals = {
         filter: false,
+        addNew: false,
     };
     @track activeFilterSections = [];
+    @track selectedRows = [];
 
     get totalPartners() {
         return this.partners.length;
+    }
+
+    get selectedRowsCount() {
+        return this.selectedRows.length;
     }
     get loadMoreLabel() {
         return this.isAppending ? 'Loading...' : 'Load More';
@@ -167,6 +173,66 @@ export default class Ri_PartnerBankLandingPage extends LightningElement {
 
     handleActiveSectionsChange(event) {
         this.activeFilterSections = event.detail.activeSections;
+    }
+
+    /**
+     * @description Handle row selection from the table
+     */
+    handleRowSelection(event) {
+        this.selectedRows = event.detail.selectedRows || [];
+    }
+
+    /**
+     * @description Handle Add New button click
+     */
+    handleAddNew() {
+        this.modals.addNew = true;
+    }
+
+    /**
+     * @description Handle close Add New modal
+     */
+    handleCloseAddNewModal() {
+        this.modals.addNew = false;
+    }
+
+    /**
+     * @description Handle successful partner creation
+     */
+    async handlePartnerCreated(event) {
+        const partnerId = event.detail.partnerId;
+        console.log('New partner created with ID:', partnerId);
+        
+        // Close the modal
+        this.modals.addNew = false;
+        
+        // Refresh the partner list to include the new partner
+        this.pageNumber = 1;
+        await this.init();
+    }
+
+    /**
+     * @description Handle Import button click
+     */
+    handleImport() {
+        // TODO: Implement import functionality
+        console.log('Import button clicked');
+        // You can add file upload or import modal functionality here
+    }
+
+    /**
+     * @description Handle Claim button click
+     */
+    handleClaim() {
+        if (this.selectedRows.length === 0) {
+            // Show toast message or error
+            console.log('No rows selected for claiming');
+            return;
+        }
+        // TODO: Implement claim functionality for selected partners
+        console.log('Claim button clicked for', this.selectedRows.length, 'partners');
+        console.log('Selected partners:', this.selectedRows);
+        // You can add the claim logic here
     }
 
 }

@@ -2,6 +2,6 @@
 <LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>56.0</apiVersion>
     <isExposed>false</isExposed>
-    <masterLabel>Policy Pipeline Filters</masterLabel>
-    <description>Filters for policy pipeline, including status, added date, and LOB</description>
+    <masterLabel>Partner Bank Filters</masterLabel>
+    <description>Filters for partner bank, including partner type, lead potential, state, city, and zip code</description>
 </LightningComponentBundle>
