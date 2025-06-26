@@ -15,8 +15,8 @@ const COLUMNS = [
         fieldName: 'policyLink',
         type: 'url',
         wrapText: true,
-        typeAttributes: { 
-            label: { fieldName: 'Name' }, 
+        typeAttributes: {
+            label: { fieldName: 'Name' },
             target: '_self',
         }
     },
@@ -29,16 +29,24 @@ const COLUMNS = [
         initialWidth: 75,
         cellAttributes:{
                 alignment:'left'
-            } 
+            }
     },
-    { label: 'Email', fieldName: 'email', type:'email', initialWidth: 90 },
-    { label: 'Phone', fieldName: 'phone', type:'phone', initialWidth: 90 },
-    { label: 'Renewal Shell', 
-        fieldName: 'Superseded_By_Deep_Link__c', 
-        type: 'url', 
+    { label: 'Renewal Shell',
+        fieldName: 'Superseded_By_Deep_Link__c',
+        type: 'url',
         initialWidth: 70,
         typeAttributes: { label: 'View', target: '_blank' } },
-    { label: 'Renewal Shell Status', fieldName: 'supersededByStatus' }
+    { label: 'Renewal Shell Status', fieldName: 'supersededByStatus' },
+    {
+        label: 'Quick Action',
+        fieldName: 'quickAction',
+        type: 'quickActionCell',
+        initialWidth: 160,
+        hideDefaultActions: true,
+        typeAttributes: {
+            rowId: { fieldName: 'Id' }
+        }
+    }
 ];
 
 export default class PolicyPipelineTable extends LightningElement {
@@ -49,9 +57,9 @@ export default class PolicyPipelineTable extends LightningElement {
     //This is for bulk actions
     handleRowAction(event) {
 		//To be implemented
-        
+
     }
-  
+
 }
 
 
