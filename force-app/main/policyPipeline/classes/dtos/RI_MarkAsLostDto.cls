@@ -1,10 +1,10 @@
 /**
  * @description       : Mark as lost DTO
  * @author            : Sankalpa KC
- * @group             : 
+ * @group             :
  * @last modified on  : 06-03-2025
  * @last modified by  : Sankalpa KC
-**/
+ **/
 @SuppressWarnings('PMD.ExcessivePublicCount')
 public class RI_MarkAsLostDto {
     /**
