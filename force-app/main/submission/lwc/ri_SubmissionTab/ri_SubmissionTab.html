@@ -50,10 +50,25 @@
       ></c-ri-_-policy-information>
     </c-popup-modal>
     <c-popup-modal is-open={modals.billingInformation} onclosemodal={handleCloseBillingInformation}>
-      billing information
+      <c-ri-_-billing-information
+        record-id={recordId}
+        won-quote={firstWonQuote}
+        policy-data={policyData}
+        form-data={formData.billingInformation}
+        policy-type={policyType}
+        department={department}
+        risk-state={riskState}
+        issuing-carrier-name={issuingCarrierName}
+        onformupdate={handleFormUpdate}
+      ></c-ri-_-billing-information>
     </c-popup-modal>
     <c-popup-modal is-open={modals.complianceInformation} onclosemodal={handleCloseComplianceInformation}>
-      compliance information
+      <c-ri-_-complaince-information
+        record-id={recordId}
+        questions={formData.complianceInformation.questions}
+        question-answers={formData.complianceInformation.questionAnswers}
+        onformupdate={handleFormUpdate}
+      ></c-ri-_-complaince-information>
     </c-popup-modal>
   </div>
 </template>

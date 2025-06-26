@@ -1,8 +1,108 @@
-import { LightningElement, track, api } from 'lwc';
+import { LightningElement, track, api, wire } from 'lwc';
+import { getRecord } from 'lightning/uiRecordApi';
+import POLICY_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c';
+import DEPARTMENT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Department__c';
+import POLICY_ISSUING_STATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Issuing_State_picklist__c';
+import ISSUING_CARRIER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Issuing_Carrier__c';
+import BILLING_COMPANY_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Billing_Company__c';
+import SUB_PRODUCER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Sub_Producer__c';
+import INITIAL_PREMIUM_AMOUNT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Initial_Premium_Amount__c';
+import AGENCY_CODE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Agency_Code__c';
+import BILLING_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Billing_Type__c';
+import BILLING_FREQUENCY_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Billing_Frequency__c';
+import PAYMENT_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.Payment_Type__c';
+import PAY_MODE_FIELD from '@salesforce/schema/VRNA__Policy__c.Pay_Mode__c';
+import POLICY_TERM_FIELD from '@salesforce/schema/VRNA__Policy__c.Policy_Term__c';
+import POST_BIND_INSPECTION_REQUIRED_FIELD from '@salesforce/schema/VRNA__Policy__c.Post_Bind_Inspection_Required__c';
+import OFFERED_300K_PERSONAL_LIABILITY_LIMIT_FIELD from '@salesforce/schema/VRNA__Policy__c.Offered_300K_Personal_Liability_Limit__c';
+import INSURED_PREFER_100K_OR_CARRIER_LIMIT_FIELD from '@salesforce/schema/VRNA__Policy__c.Insured_Prefer_100K_or_Carrier_Limit__c';
+import OFFERED_AUTO_PAY_DECLINED_BY_INSURED_FIELD from '@salesforce/schema/VRNA__Policy__c.Offered_Auto_Pay_Declined_by_Insured__c';
+import DETAILED_OPERATIONS_DESCRIPTION_FIELD from '@salesforce/schema/VRNA__Policy__c.Detailed_Operation_Descriptions__c';
+import MORE_DETAIL_FIELD from '@salesforce/schema/VRNA__Policy__c.Please_provide_more_detail__c';
+import BILLED_VIA_BROKER_FIELD from '@salesforce/schema/VRNA__Policy__c.Billed_Via_Broker__c';
+import AGENT_FEE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Custom_Fee_2__c';
+import INITIAL_AMOUNT_COLLECTED_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Initial_Agency_Commission__c';
+
+// Question sets for different policy types and departments
+const QUESTION_SETS = {
+    'Personal Auto Insurance': [
+      { question: 'Signed Application provided?', field: 'signedApplication', documentType: 'SIGNAPP' },
+      { question: 'Proof of Prior?', field: 'proofOfPrior', documentType: 'AUTOPOP' },
+      { question: 'Any excluded drivers?', field: 'excludedDrivers', documentType: 'AUTODREXL' },
+      { question: 'UM limits less than Bodily Injury or UM/UIM is rejected?', field: 'umUimRejection', documentType: 'AUTOUMUIM' },
+      { question: 'Defensive Driving Discount applied?', field: 'defensiveDriving', documentType: 'AUTODEFDRV' },
+      { question: 'Good Student Discount applied?', field: 'goodStudent', documentType: 'AUTOGOODS' },
+      { question: 'Proof of Homeownership Discount applied?', field: 'homeownershipProof', documentType: 'PLAUTOPOH' },
+      { question: 'PIP rejected?', field: 'pipRejection', documentType: 'AUTOPIPREJ' },
+      { question: 'Address discrepancies?', field: 'addressDiscrepancy', documentType: 'OTH' },
+    ],
+    'Homeowners/Dwelling Fire/Condominium Insurance': [
+      { question: 'Signed Application provided?', field: 'signedApplication', documentType: 'SIGNAPP' },
+      { question: 'Central Alarm discount applied?', field: 'centralAlarm', documentType: 'HOMECCENTAL' },
+      { question: 'Wind Mitigation discount applied?', field: 'windMitigation', documentType: 'HOMEWM' },
+      { question: 'Have 4-point inspections done?', field: 'fourPointInspection', documentType: 'HOME4POINT' },
+      { question: 'Waiver Form Submitted? Flood policy rejection/acceptance form.', field: 'floodWaiverForm', documentType: 'WAIVER' },
+      { question: 'Proof of Prior/New Purchase provided?', field: 'proofOfPriorOrPurchase', documentType: 'HOMEPONP' },
+    ],
+    'Flood Insurance': [
+      { question: 'Signed Application provided?', field: 'signedApplication', documentType: 'APP' },
+      { question: 'NFIP policy submitted?', field: 'nfipPolicy', documentType: 'Policy Document' },
+      { question: 'Carrier requested photos?', field: 'carrierPhotos', documentType: 'PHOTO' },
+    ],
+    'Personal Umbrella Insurance': [
+      { question: 'Signed Application provided?', field: 'signedApplication', documentType: 'SIGNAPP' },
+      { question: 'Different carriers for underlying policies?', field: 'differentCarriers', documentType: 'UNDPOLICY' },
+    ],
+    'Term Life Insurance': [
+      { question: 'Signed Application provided?', field: 'signedApplication', documentType: 'SIGNAPP' },
+      { question: 'Beneficiary forms submitted?', field: 'beneficiaryForms', documentType: 'LIFEBENAPP' },
+    ],
+    'Whole/Universal Life Insurance': [
+      { question: 'Signed Application provided?', field: 'signedApplication', documentType: 'SIGNAPP' },
+      { question: 'Beneficiary and tax forms submitted?', field: 'beneficiaryAndTaxForms', documentType: 'LIFEBENAPP' },
+    ],
+    'All Commercial Line (CL) Policies': [
+      { question: 'Loss Runs provided with the quote?', field: 'lossRuns', documentType: 'LOSSRUN' },
+      { question: 'Terrorism Form signed if rejected?', field: 'terrorismForm', documentType: 'SIGNTRIA' },
+      { question: 'Quote Proposal signed?', field: 'quoteProposal', documentType: 'CLQPROP' },
+      { question: 'Supplemental Applications submitted?', field: 'supplementalApplications', documentType: 'CLSIGNSAPP' },
+      { question: 'Diligent effort forms submitted?', field: 'diligentEffortForms', documentType: 'SIGNSLDD' },
+    ],
+    'Trucking Insurance': [
+      { question: 'Quote Proposal submitted?', field: 'quoteProposal', documentType: 'TRUCKQPROP' },
+      { question: 'Policy Binder submitted?', field: 'policyBinder', documentType: 'BIND' },
+      { question: 'MVRs provided with Quote if applicable?', field: 'mvrs', documentType: 'MVR' },
+      { question: 'UM/UIM is rejected?', field: 'umUimRejection', documentType: 'TRUCKUMUIM' },
+      { question: 'Terrorism Form submitted?', field: 'terrorismForm', documentType: 'SIGNTRIA' },
+      { question: 'Loss Runs provided with the quote?', field: 'lossRuns', documentType: 'LOSSRUN' },
+      { question: 'IFTA reports provided with the quote?', field: 'iftaReports', documentType: 'TRUCKIFTA' },
+      { question: 'FEIN/MC/DOT numbers provided?', field: 'identificationNumbers', documentType: 'TRUCKMCDOT' },
+      { question: 'Diligent effort forms submitted?', field: 'diligentEffortForms', documentType: 'SIGNSLDD' },
+    ],
+};
+
+// Mapping from policyType to the appropriate question set key
+const POLICY_TYPE_TO_QUESTION_SET = {
+    'Personal Auto': 'Personal Auto Insurance',
+    'Homeowners': 'Homeowners/Dwelling Fire/Condominium Insurance',
+    'Dwelling Fire': 'Homeowners/Dwelling Fire/Condominium Insurance',
+    'Condominium': 'Homeowners/Dwelling Fire/Condominium Insurance',
+    'Flood': 'Flood Insurance',
+    'Personal Umbrella': 'Personal Umbrella Insurance',
+    'Term Life': 'Term Life Insurance',
+    'Whole Life': 'Whole/Universal Life Insurance',
+    'Universal Life': 'Whole/Universal Life Insurance',
+};
+
+const DEPARTMENT_TO_QUESTION_SET = {
+    'Commercial': 'All Commercial Line (CL) Policies',
+    'Trucking': 'Trucking Insurance',
+};
 
 export default class Ri_SubmissionTab extends LightningElement {
     @api wonQuotes = [];
     @api recordId;
+    @track comments= '';
     
     @track modals = {
         policyInformation: false,
@@ -21,8 +121,31 @@ export default class Ri_SubmissionTab extends LightningElement {
             premium: '',
             address: ''
         },
-        billingInformation: {},
-        complianceInformation: {}
+        billingInformation: {
+            billingType: '',
+            initialPremiumAmount: '',
+            billingFrequency: '',
+            billedViaBroker: false,
+            billingCompanyId: '',
+            agentFee: '',
+            issuingCarrierId: '',
+            agencyCode: '',
+            subProducerId: '',
+            postBindInspectionRequired: '',
+            paymentMethod: '',
+            payMode: '',
+            policyTerm: '',
+            initialAmountCollected: '',
+            offered300KPersonalLiabilityLimit: '',
+            insuredPrefer100KOrCarrierLimit: '',
+            moreDetail: '',
+            detailedOperationsDescription: '',
+            offeredAutoPayDeclinedByInsured: ''
+        },
+        complianceInformation: {
+            questions: [],
+            questionAnswers: {},
+        }
     };
     
     @track steps = [
@@ -43,6 +166,8 @@ export default class Ri_SubmissionTab extends LightningElement {
         }
     ];
 
+    @track policyData = null;
+
     get firstWonQuote() {
         return this.wonQuotes && this.wonQuotes.length > 0 ? this.wonQuotes[0] : null;
     }
@@ -54,7 +179,42 @@ export default class Ri_SubmissionTab extends LightningElement {
     get premium() {
         return this.firstWonQuote ? this.firstWonQuote.Premium__c : 'N/A';
     }
-    
+
+    get policyType() {
+        return this.policyData?.fields?.VRNA__Policy_Type__c?.value || this.firstWonQuote?.PolicyType || '';
+    }
+
+    get department() {
+        return this.policyData?.fields?.VRNA__Department__c?.value || this.firstWonQuote?.Department || '';
+    }
+
+    get riskState() {
+        return this.policyData?.fields?.VRNA__Policy_Issuing_State_picklist__c?.value || this.firstWonQuote?.RiskState || '';
+    }
+
+    get issuingCarrierName() {
+        return this.carrierName;
+    }
+
+    get complianceQuestions() {
+        return this.formData.complianceInformation.questions;
+    }
+
+    get complianceQuestionAnswers() {
+        return this.formData.complianceInformation.questionAnswers;
+    }
+
+    get yesNoOptions() {
+        return [
+            { label: '--None--', value: '' },
+            { label: 'Yes', value: 'Yes' },
+            { label: 'No', value: 'No' },
+            { label: 'Upload Later', value: 'Upload Later' },
+            { label: 'Need to Send for eSign', value: 'Need to Send for eSign' },
+            { label: 'Not Applicable', value: 'Not Applicable' }
+        ];
+    }
+
     get processedSteps() {
         return this.steps.map((step, i) => {
             let icon = '';
@@ -103,8 +263,8 @@ export default class Ri_SubmissionTab extends LightningElement {
     }
 
     connectedCallback() {
-        console.log('Won Quotes', JSON.stringify(this.wonQuotes));
         this.initializePolicyInformationData();
+        this.initializeComplianceQuestions();
         this.updateStepStates();
     }
 
@@ -120,6 +280,57 @@ export default class Ri_SubmissionTab extends LightningElement {
                 premium: this.firstWonQuote.Premium__c || '',
                 address: ''
             };
+        }
+    }
+
+    initializeComplianceQuestions() {
+        if (this.policyType) {
+            const setPolicyTypeKey = POLICY_TYPE_TO_QUESTION_SET[this.policyType];
+            const setDepartmentKey = DEPARTMENT_TO_QUESTION_SET[this.department];
+
+            let questions = [];
+            if (setPolicyTypeKey && QUESTION_SETS[setPolicyTypeKey]) {
+                questions = QUESTION_SETS[setPolicyTypeKey].map(item => item.question);
+            } else if (setDepartmentKey && QUESTION_SETS[setDepartmentKey]) {
+                questions = QUESTION_SETS[setDepartmentKey].map(item => item.question);
+            }
+
+            // Initialize question answers with empty values
+            const questionAnswers = {};
+            questions.forEach((question) => {
+                questionAnswers[question] = '';
+            });
+
+            this.formData.complianceInformation = {
+                questions: questions,
+                questionAnswers: questionAnswers
+            };
+        }
+    }
+
+    handleComplianceAnswerChange(event) {
+        const { name, value } = event.target;
+        this.formData.complianceInformation.questionAnswers[name] = value;
+        this.updateStepStates();
+    }
+
+    handleComplianceUploadSuccess(event) {
+        const { documentType, fileName } = event.detail;
+        
+        // Find the question that matches this document type
+        const setPolicyTypeKey = POLICY_TYPE_TO_QUESTION_SET[this.policyType];
+        const setDepartmentKey = DEPARTMENT_TO_QUESTION_SET[this.department];
+        
+        const policySet = QUESTION_SETS[setPolicyTypeKey] || [];
+        const departmentSet = QUESTION_SETS[setDepartmentKey] || [];
+
+        const question = policySet.find(item => item.documentType === documentType)?.question
+            || departmentSet.find(item => item.documentType === documentType)?.question;
+            
+        if (question) {
+            // Update the answer to Yes
+            this.formData.complianceInformation.questionAnswers[question] = 'Yes';
+            this.updateStepStates();
         }
     }
 
@@ -167,7 +378,13 @@ export default class Ri_SubmissionTab extends LightningElement {
 
     // Method to update form data from child components
     updateFormData(modalKey, data) {
-        this.formData[modalKey] = { ...data };
+        if (modalKey === 'complianceInformation') {
+            // For compliance, update the questionAnswers within the existing structure
+            this.formData.complianceInformation.questionAnswers = { ...data };
+        } else {
+            // For other modals, replace the entire form data
+            this.formData[modalKey] = { ...data };
+        }
         this.updateStepStates();
     }
 
@@ -214,11 +431,27 @@ export default class Ri_SubmissionTab extends LightningElement {
                     formData[field] && formData[field].toString().trim() !== ''
                 );
             case 'billingInformation':
-                // Add validation logic for billing information
-                return formData.billingAddress && formData.paymentMethod && formData.billingFrequency;
+                // Check required billing fields
+                const requiredBillingFields = [
+                    'billingType',
+                    'initialPremiumAmount',
+                    'billingFrequency',
+                    'billingCompanyId',
+                    'issuingCarrierId',
+                    'agencyCode',
+                    'paymentMethod',
+                    'payMode'
+                ];
+                return requiredBillingFields.every(field => 
+                    formData[field] && formData[field].toString().trim() !== ''
+                );
             case 'complianceInformation':
-                // Add validation logic for compliance information
-                return formData.documents && formData.complianceCheck && formData.certifications;
+                // Check if compliance questions are answered
+                const hasQuestions = this.formData.complianceInformation.questions.length > 0;
+                const hasAnswers = Object.values(this.formData.complianceInformation.questionAnswers).some(answer => 
+                    answer && answer.toString().trim() !== ''
+                );
+                return hasQuestions && hasAnswers;
             default:
                 return false;
         }
@@ -232,10 +465,92 @@ export default class Ri_SubmissionTab extends LightningElement {
 
     // Handle form updates from child components
     handleFormUpdate(event) {
-        const { modalKey, formData } = event.detail;
-        this.updateFormData(modalKey, formData);
+        try {
+            const { modalKey, formData } = event.detail;
+            this.updateFormData(modalKey, formData);
+            
+            // Close the modal after form update
+            this.modals[modalKey] = false;
+        } catch (error) {
+            console.error('Error in handleFormUpdate:', error);
+        }
+    }
+
+    // Handle toast events from child components
+    handleShowToast(event) {
+        const { title, message, variant } = event.detail;
+        // Dispatch toast event to parent component
+        this.dispatchEvent(new CustomEvent('showtoast', {
+            detail: { title, message, variant }
+        }));
+    }
+
+    // Wire service to fetch policy data
+    @wire(getRecord, { 
+        recordId: '$recordId', 
+        fields: [
+            POLICY_TYPE_FIELD,
+            DEPARTMENT_FIELD,
+            POLICY_ISSUING_STATE_FIELD,
+            ISSUING_CARRIER_FIELD,
+            BILLING_COMPANY_FIELD,
+            SUB_PRODUCER_FIELD,
+            INITIAL_PREMIUM_AMOUNT_FIELD,
+            AGENCY_CODE_FIELD,
+            BILLING_TYPE_FIELD,
+            BILLING_FREQUENCY_FIELD,
+            PAYMENT_TYPE_FIELD,
+            PAY_MODE_FIELD,
+            POLICY_TERM_FIELD,
+            POST_BIND_INSPECTION_REQUIRED_FIELD,
+            OFFERED_300K_PERSONAL_LIABILITY_LIMIT_FIELD,
+            INSURED_PREFER_100K_OR_CARRIER_LIMIT_FIELD,
+            OFFERED_AUTO_PAY_DECLINED_BY_INSURED_FIELD,
+            DETAILED_OPERATIONS_DESCRIPTION_FIELD,
+            MORE_DETAIL_FIELD,
+            BILLED_VIA_BROKER_FIELD,
+            AGENT_FEE_FIELD,
+            INITIAL_AMOUNT_COLLECTED_FIELD
+        ] 
+    })
+    wiredPolicyRecord({ error, data }) {
+        if (data) {
+            this.policyData = data;
+            this.initializeFormDataFromPolicy(data);
+            this.initializeComplianceQuestions();
+        } else if (error) {
+            console.error('Error fetching policy data:', error);
+        }
+    }
+
+    // Initialize form data from policy record
+    initializeFormDataFromPolicy(policyData) {
+        const fields = policyData.fields;
         
-        // Close the modal after form update
-        this.modals[modalKey] = false;
+        // Initialize billing information from policy data
+        this.formData.billingInformation = {
+            billingType: fields.VRNA__Billing_Type__c?.value || '',
+            initialPremiumAmount: fields.VRNA__Initial_Premium_Amount__c?.value || '',
+            billingFrequency: fields.VRNA__Billing_Frequency__c?.value || '',
+            billedViaBroker: fields.Billed_Via_Broker__c?.value || false,
+            billingCompanyId: fields.VRNA__Billing_Company__c?.value || '',
+            agentFee: fields.VRNA__Custom_Fee_2__c?.value || '',
+            issuingCarrierId: fields.VRNA__Issuing_Carrier__c?.value || '',
+            agencyCode: fields.VRNA__Agency_Code__c?.value || '',
+            subProducerId: fields.VRNA__Sub_Producer__c?.value || '',
+            postBindInspectionRequired: fields.Post_Bind_Inspection_Required__c?.value || '',
+            paymentMethod: fields.Payment_Type__c?.value || '',
+            payMode: fields.Pay_Mode__c?.value || '',
+            policyTerm: fields.Policy_Term__c?.value || '',
+            initialAmountCollected: fields.VRNA__Initial_Agency_Commission__c?.value || '',
+            offered300KPersonalLiabilityLimit: fields.Offered_300K_Personal_Liability_Limit__c?.value || '',
+            insuredPrefer100KOrCarrierLimit: fields.Insured_Prefer_100K_or_Carrier_Limit__c?.value || '',
+            moreDetail: fields.Please_provide_more_detail__c?.value || '',
+            detailedOperationsDescription: fields.Detailed_Operation_Descriptions__c?.value || '',
+            offeredAutoPayDeclinedByInsured: fields.Offered_Auto_Pay_Declined_by_Insured__c?.value || ''
+        };
+
+        // Update step states after initializing data
+        this.updateStepStates();
     }
 }
