@@ -1,0 +1,53 @@
+<!--
+   @description       : Landing page for partner bank
+   @author            : Sushant Babu Luitel
+   -->
+<template>
+    <div class="partner-bank-container">
+        <div>
+            <!-- Header Section Container - Groups heading-->
+            <div class="heading-container">
+                <div class="partner-bank-heading">
+                    <h1 class="heading-title">{heading}:</h1>
+                    <p class="heading-description">All partners you can work with!</p>
+                </div>
+                <!-- Search Bar, Filter Button -->
+                <div class="search-filter-container">
+                    <c-ri-_-partner-bank-search-bar search-term={filters.searchTerm} onsearch={handleSearch}
+                        class="search-bar"></c-ri-_-partner-bank-search-bar>
+                    <lightning-button label="Filter" icon-name="utility:filterList" onclick={handleOpenFilterModal}
+                        isopen={modals.filter} class="filter-button" variant="Brand Outline"></lightning-button>
+                    <lightning-button label="Reset Filters" onclick={handleResetFilters} variant="destructive-text"
+                        class="filter-button"></lightning-button>
+                </div>
+            </div>
+        </div>
+        <template if:true={partners}>
+            <c-ri-_-partner-bank-table 
+                partners={partners} 
+                loading={loading}
+                onrowselected={handleRowSelection}
+                class="table"
+                ></c-ri-_-partner-bank-table>
+            <lightning-button
+                  label={loadMoreLabel}
+                  onclick={handleLoadMore}
+                  disabled={isLoadMoreDisabled}
+                  variant="brand-outline"
+                  class="load-more-button"
+                  >
+                  </lightning-button>
+        </template>
+        <template if:true={error}>
+            <div class="slds-text-color_error slds-p-around_medium">
+               Error loading partners: {error.body.message}
+            </div>
+         </template>
+        <c-sliding-modal is-open={modals.filter} onclosemodal={handleCloseFilterModal}>
+            <c-ri-_-partner-bank-filters filters={filters} active-filter-sections={activeFilterSections}
+                onfilterchange={handleFilterChange} onclosemodal={handleCloseFilterModal}
+                onactivesectionschange={handleActiveSectionsChange}>
+            </c-ri-_-partner-bank-filters>
+        </c-sliding-modal>
+    </div>
+</template>

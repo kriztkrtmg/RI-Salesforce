@@ -1,0 +1,12 @@
+.scrollable-table {
+    height: 400px; /* Or whatever height fits your use case */
+    overflow-y: auto;
+}
+
+/* Sticky header style */
+.scrollable-table lightning-datatable table thead {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background-color: white;
+}
