@@ -29,6 +29,13 @@
             </template>
 
             <div class="slds-grid slds-wrap">
+                <!-- Saving Overlay -->
+                <template if:true={isSaving}>
+                    <div class="slds-p-around_medium">
+                        <lightning-spinner size="medium" alternative-text="Saving policy..."></lightning-spinner>
+                    </div>
+                </template>
+
                 <!-- Policy Information Section -->
                 <div class="slds-col slds-size_1-of-1 slds-m-bottom_medium">
                     <div class="slds-card">

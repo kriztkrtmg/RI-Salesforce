@@ -213,6 +213,8 @@ export default class RiRenewPolicy extends LightningElement {
             console.error('Error in loadPolicyDetails:', error);
             console.error('Error details:', error.body?.message || error.message);
             this.submitError = 'Failed to load policy details: ' + (error.body?.message || error.message || 'Unknown error');
+            // Scroll to the error element
+            this.scrollToSubmitError();
         } finally {
             this.isLoading = false;
         }
@@ -222,11 +224,15 @@ export default class RiRenewPolicy extends LightningElement {
     handleObjectInfoError(error) {
         console.error('Error getting object info:', error);
         this.submitError = 'Failed to load object information';
+        // Scroll to the error element
+        this.scrollToSubmitError();
     }
 
     handlePicklistError(error) {
         console.error('Error getting picklist values:', error);
         this.submitError = 'Failed to load picklist options';
+        // Scroll to the error element
+        this.scrollToSubmitError();
     }
 
     // Watchers for picklist values
@@ -565,11 +571,14 @@ export default class RiRenewPolicy extends LightningElement {
                         requiresBilling: this.showAgencyBillingWarning
                     }
                 }));
+                // this.refreshTable();
 
                 // Let parent component handle closing the modal and showing toast
             } else {
                 this.submitError = 'Failed to update policy. Please try again.';
                 console.error('Save failed: No result returned');
+                // Scroll to the error element
+                this.scrollToSubmitError();
             }
         } catch (error) {
             console.error('Error in handleSave:', error);
@@ -584,6 +593,8 @@ export default class RiRenewPolicy extends LightningElement {
             }
 
             this.submitError = errorMessage;
+            // Scroll to the error element
+            this.scrollToSubmitError();
         } finally {
             this.isSaving = false;
         }
@@ -632,5 +643,28 @@ export default class RiRenewPolicy extends LightningElement {
             String(date.getMonth() + 1).padStart(2, '0'),
             String(date.getDate()).padStart(2, '0')
         ].join('-');
+    }
+
+    scrollToSubmitError() {
+        // Wait for the next tick to ensure errors are rendered
+        setTimeout(() => {
+            const errorElement = this.template.querySelector('.submission-error');
+            if (errorElement) {
+                errorElement.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'center'
+                });
+                errorElement.focus();
+            }
+        }, 100);
+    }
+
+    refreshTable() {
+        // Dispatch a custom event to notify parent component to refresh data
+        this.dispatchEvent(new CustomEvent('refreshdata', {
+            detail: {
+                message: 'Table data refresh requested'
+            }
+        }));
     }
 }
