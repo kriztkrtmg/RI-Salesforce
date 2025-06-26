@@ -9,13 +9,15 @@
     <div class="top-section">
         <template if:true={isActionRowAvailable}>
         <div>
-            <h1 class="slds-text-heading_large">{getAccountName}</h1>
-            <p class="slds-text-body_large margin-top-x-small padding-x">{getLineOfBusiness}</p>
+            <h1 class="title">{getAccountName}</h1>
+            <p class="subtitle">{getLineOfBusiness}</p>
         </div>
         </template>
         <div>
-            <button class="slds-button slds-button_neutral">Save and Exit</button>
-            <button class="slds-button slds-button_neutral">Submit</button>
+            <button class="custom-btn secondary-btn">Save and Exit</button>
+            <template if:true={isSubmission}>
+                <button class="custom-btn primary-btn" disabled={isSubmitDisabled}>Submit Policies</button>
+            </template>
         </div>
     </div>
     <div class="custom-tabs">
@@ -24,12 +26,21 @@
     </div>
     <div class="tab-content">
         <template if:true={isQuotes}>
-            <c-ri-_-quote-tab record-id={recordId} action-row={actionRow}></c-ri-_-quote-tab>
+            <c-ri-_-quote-tab record-id={recordId} action-row={actionRow} onproposalsloaded={handleProposalsLoaded}></c-ri-_-quote-tab>
         </template>
         <template if:true={isSubmission}>
-            <c-ri-_-submission-tab>
-              
-            </c-ri-_-submission-tab>
+            <template if:true={isPolicyWon}>
+                <c-ri-_-submission-tab won-quotes={wonQuotes}>
+                </c-ri-_-submission-tab>
+            </template>
+            <template if:false={isPolicyWon}>
+                <div class="no-quotes-card">
+                    <div class="no-quotes-content">
+                        <h2>No Won Quotes Available</h2>
+                        <p>You need at least one quote with "Won" status to submit!</p>
+                    </div>
+                </div>
+            </template>
         </template>
     </div>
 </template>

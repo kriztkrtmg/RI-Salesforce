@@ -4,6 +4,16 @@
     align-items: center;
     margin-bottom: 1.5rem;
 }
+.title {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+}
+.subtitle {
+    font-size: 1.2rem;
+    font-weight: 400;
+    margin-bottom: 1.5rem;
+}
 
 .custom-tabs {
     display: flex;
@@ -40,4 +50,71 @@
 }
 .tab-content {
     margin-top: 1.5rem;
+}
+
+.no-quotes-card {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 300px;
+    padding: 2rem;
+}
+
+.no-quotes-content {
+    text-align: center;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    padding: 3rem;
+    max-width: 500px;
+}
+
+.no-quotes-content h2 {
+    font-size: 1.8rem;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 1rem;
+}
+
+.no-quotes-content p {
+    font-size: 1.2rem;
+    color: #666;
+    margin: 0;
+}
+
+.custom-btn {
+    font-size: 1.1rem;
+    font-weight: 400;
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-right: 2rem;
+    border: 1px solid #d1d5db;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, border 0.2s;
+    outline: none;
+}
+
+.primary-btn {
+    background: #232a3d;
+    color: #fff;
+    border: none;
+    margin-right: 0;
+}
+
+.primary-btn:disabled {
+    background: #a0aec0;
+    color: #fff;
+    cursor: not-allowed;
+}
+
+.secondary-btn {
+    background: #f7f9fc;
+    color: #232a3d;
+    border: 1px solid #d1d5db;
+}
+
+.secondary-btn:hover,
+.secondary-btn:focus {
+    background: #e9ecf3;
+    color: #232a3d;
 }

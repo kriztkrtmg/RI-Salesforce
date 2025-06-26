@@ -692,6 +692,13 @@ export default class Ri_Quote extends LightningElement {
 			}
 		} finally {
 			this.isLoading = false;
+			// Dispatch event to parent with proposals data
+			this.dispatchEvent(new CustomEvent('proposalsloaded', {
+				detail: {
+					proposals: this.proposals,
+                    hasWonStatus: this.isProposalWon
+				}
+			}));
 		}
 	}
 }

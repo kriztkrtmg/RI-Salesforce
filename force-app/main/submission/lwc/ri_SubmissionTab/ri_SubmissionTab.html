@@ -10,9 +10,9 @@
         <h1 class="submission-details-heading">Add Submission Details</h1>
         <div class="submission-card">
             <div class="submission-header">
-                <div class="submission-title">21st Century Insurance</div>
+                <div class="submission-title">{carrierName}</div>
                 <div class="submission-meta">
-                    Effective date: 04/03/2025 | Estimated premium: <span class="submission-premium">$450</span>
+                    Effective date: {effectiveDate} | Estimated premium: <span class="submission-premium">{premium}</span>
                 </div>
             </div>
             <div class="submission-body">
@@ -27,10 +27,16 @@
                                 <div class={step.connectorClass}></div>
                             </div>
                             <div class="step-content">
+                              <div class="step-content-left">
                                 <span>{step.label}</span>
-                                
                                 <span class={step.badgeClass}>{step.badgeLabel}</span>
+                              </div>
+                              <template if:true={step.showAdd}>
+                                <button class="add-btn" title="Add Details">Add Details</button>
+                              </template>
+                              <template if:true={step.showEdit}>
                                 <button class="edit-btn" title="Edit">&#9998;</button>
+                              </template>
                             </div>
                         </div>
                     </template>
