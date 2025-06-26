@@ -436,11 +436,8 @@ global without sharing class RI_DocusealWebhookHandler {
                 !Schema.sObjectType.VRNA__Policy__c.isAccessible() ||
                 !Schema.sObjectType.CustomNotificationType.isAccessible()
             ) {
-                Logger.error('Insufficient permissions to access Account, Policy or CustomNotificationType records');
+                Logger.debug('Insufficient permissions to access Account, Policy or CustomNotificationType records');
                 Logger.saveLog();
-                throw new RI_DocuSealService.RI_DocuSealException(
-                    'Insufficient permissions to access Account, Policy or CustomNotificationType records'
-                );
             }
 
             // Find the parent record based on external ID
