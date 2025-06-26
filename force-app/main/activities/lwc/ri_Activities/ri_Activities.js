@@ -19,7 +19,16 @@ export default class RiActivities extends LightningElement {
         return this.isAccount || this.isTask;
     }
 
-    get showSMS() {
+    get showSMSTab() {
         return !this.isTask;
+    }
+
+    get showDocumentTab() {
+        return !this.isTask;
+    }
+
+    get showCallTab() {
+        // TODO: if call needs to be hidden based on User Permission, then add the logic here
+        return true;
     }
 }
