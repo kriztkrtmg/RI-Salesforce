@@ -11,15 +11,15 @@ public with sharing class RI_PipelineLoggingService {
      * @param loggerDto The DTO containing the log details
      */
     public static void addLog(RI_PipelineLoggerDto loggerDto) {
-            RI_Log__c logEntry = buildLog(loggerDto);
-            if (!Schema.sObjectType.RI_Log__c.isAccessible() && !Schema.sObjectType.RI_Log__c.isCreateable()) {
-                throw new AuraHandledException('Insufficient permissions to create log');
-            }
-            try {
-                insert logEntry;
-            } catch (Exception e) {
-                throw new AuraHandledException('Error creating log: ' + e.getMessage());
-            }
+        RI_Log__c logEntry = buildLog(loggerDto);
+        if (!Schema.sObjectType.RI_Log__c.isAccessible() && !Schema.sObjectType.RI_Log__c.isCreateable()) {
+            throw new AuraHandledException('Insufficient permissions to create log');
+        }
+        try {
+            insert logEntry;
+        } catch (Exception e) {
+            throw new AuraHandledException('Error creating log: ' + e.getMessage());
+        }
     }
 
     /**
