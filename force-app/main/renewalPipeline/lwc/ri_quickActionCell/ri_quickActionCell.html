@@ -1,3 +1,10 @@
+<!--
+  @description       : Quick Action Cell to show call, email, note and document actions
+  @author            : Kishan Ghimire
+  @group             : Communication
+  @last modified on  : 06-26-2025
+  @last modified by  : Arijeet
+-->
 <template>
     <div class="quick-action-cell">
         <lightning-button-icon
@@ -8,7 +15,7 @@
             onclick={handleCallClick}
             class="quick-action-button">
         </lightning-button-icon>
-        
+
         <lightning-button-icon
             icon-name="utility:email"
             variant="bare"
@@ -17,7 +24,7 @@
             onclick={handleEmailClick}
             class="quick-action-button">
         </lightning-button-icon>
-        
+
         <lightning-button-icon
             icon-name="utility:note"
             variant="bare"
@@ -26,7 +33,7 @@
             onclick={handleNoteClick}
             class="quick-action-button">
         </lightning-button-icon>
-        
+
         <lightning-button-icon
             icon-name="utility:file"
             variant="bare"
@@ -79,17 +86,23 @@
                         oncloseparentmodal={closeDocumentModal}>
                     </c-ri_document-uploader>
                 </lightning-accordion-section>
-                
+
                 <lightning-accordion-section name="sendDocumentRequest" label="Send Document Request" >
                     <c-ri-_document-request-page record-id={typeAttributes.rowId} oncloseparentmodal={closeDocumentModal}>
                     </c-ri-_document-request-page>
                 </lightning-accordion-section>
-                
+
                 <lightning-accordion-section name="sendESignRequest" label="Send eSign Request">
                     <c-ri-_-docu-seal-template-builder record-id={typeAttributes.rowId} folder-name="OneTime">
                     </c-ri-_-docu-seal-template-builder>
                 </lightning-accordion-section>
+
+                <lightning-accordion-section name="waiver" label="Waiver Requests">
+                    <c-ri-_-docu-seal-submission-handler record-id={recordId} object-api-name="VRNA__Policy__c"
+                    folder-name="Waivers" widget-title="" widget-icon="">
+                    </c-ri-_-docu-seal-submission-handler>
+                </lightning-accordion-section>
             </lightning-accordion>
         </div>
     </c-popup-modal>
-</template> 
+</template>
