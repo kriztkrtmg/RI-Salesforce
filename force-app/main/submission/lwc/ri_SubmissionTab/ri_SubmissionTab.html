@@ -2,46 +2,58 @@
   @description       : 
   @author            : Sankalpa KC
   @group             : 
-  @last modified on  : 06-25-2025
+  @last modified on  : 06-26-2025
   @last modified by  : Sankalpa KC
 -->
 <template>
-    <div class="submission-details-container">
-        <h1 class="submission-details-heading">Add Submission Details</h1>
-        <div class="submission-card">
-            <div class="submission-header">
-                <div class="submission-title">{carrierName}</div>
-                <div class="submission-meta">
-                    Effective date: {effectiveDate} | Estimated premium: <span class="submission-premium">{premium}</span>
-                </div>
-            </div>
-            <div class="submission-body">
-                <div class="submission-steps-title">
-                    Just 3 easy steps to submit your policy!
-                </div>
-                <div class="steps-list">
-                    <template for:each={processedSteps} for:item="step">
-                        <div class="step-row" key={step.label}>
-                            <div class="step-indicator">
-                                <span class={step.iconClass}>{step.icon}</span>
-                                <div class={step.connectorClass}></div>
-                            </div>
-                            <div class="step-content">
-                              <div class="step-content-left">
-                                <span>{step.label}</span>
-                                <span class={step.badgeClass}>{step.badgeLabel}</span>
-                              </div>
-                              <template if:true={step.showAdd}>
-                                <button class="add-btn" title="Add Details">Add Details</button>
-                              </template>
-                              <template if:true={step.showEdit}>
-                                <button class="edit-btn" title="Edit">&#9998;</button>
-                              </template>
-                            </div>
-                        </div>
-                    </template>
-                </div>
-            </div>
+  <div class="submission-details-container">
+    <h1 class="submission-details-heading">Add Submission Details</h1>
+    <div class="submission-card">
+      <div class="submission-header">
+        <div class="submission-title">{carrierName}</div>
+        <div class="submission-meta">
+          Estimated premium: <span class="submission-premium">{premium}</span>
         </div>
+      </div>
+      <div class="submission-body">
+        <div class="submission-steps-title">
+          Just 3 easy steps to submit your policy!
+        </div>
+        <div class="steps-list">
+          <template for:each={processedSteps} for:item="step">
+            <div class="step-row" key={step.label}>
+              <div class="step-indicator">
+                <span class={step.iconClass}>{step.icon}</span>
+                <div class={step.connectorClass}></div>
+              </div>
+              <div class="step-content">
+                <div class="step-content-left">
+                  <span>{step.label}</span>
+                  <span class={step.badgeClass}>{step.badgeLabel}</span>
+                </div>
+                <template if:true={step.showAdd}>
+                  <button class="add-btn" title="Add Details" data-step-index={step.stepIndex} onclick={handleAddDetails}>Add Details</button>
+                </template>
+                <template if:true={step.showEdit}>
+                  <button class="edit-btn" title="Edit" data-step-index={step.stepIndex} onclick={handleEditDetails}>&#9998;</button>
+                </template>
+              </div>
+            </div>
+          </template>
+        </div>
+      </div>
     </div>
+    <c-popup-modal is-open={modals.policyInformation} onclosemodal={handleClosePolicyInformation}>
+      <c-ri-_-policy-information
+        form-data={formData.policyInformation}
+        onformupdate={handleFormUpdate}
+      ></c-ri-_-policy-information>
+    </c-popup-modal>
+    <c-popup-modal is-open={modals.billingInformation} onclosemodal={handleCloseBillingInformation}>
+      billing information
+    </c-popup-modal>
+    <c-popup-modal is-open={modals.complianceInformation} onclosemodal={handleCloseComplianceInformation}>
+      compliance information
+    </c-popup-modal>
+  </div>
 </template>
