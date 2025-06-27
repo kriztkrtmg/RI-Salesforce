@@ -1,9 +1,11 @@
 import { LightningElement, api, track } from 'lwc';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 
 export default class Ri_ComplainceInformation extends LightningElement {
     @api recordId;
-    _questions = [];
+    @api questions = [];
     @api questionAnswers = {};
+    @api questionSets = [];
     
     @track showUploadSection = {};
     @track fileName = {};
@@ -14,15 +16,7 @@ export default class Ri_ComplainceInformation extends LightningElement {
     @track isMultiple = false;
     @track comments = '';
     @track documentType = '';
-
-    @api
-    set questions(value) {
-        this._questions = value;
-        this.showComplianceQuestions = value && value.length > 0;
-    }
-    get questions() {
-        return this._questions || [];
-    }
+    @track hasUploadedDocuments = {};
 
     get yesNoOptions() {
         return [
@@ -41,56 +35,17 @@ export default class Ri_ComplainceInformation extends LightningElement {
             value: this.questionAnswers[q] || '',
             showUpload: this.showUploadSection[q] || false,
             fileName: this.fileName[q] || '',
-            documentType: this.getDocumentTypeForQuestion(q)
         }));
     }
 
-    getDocumentTypeForQuestion(question) {
-        // Map questions to document types - this should match the original mapping
-        const questionToDocumentType = {
-            'Signed Application provided?': 'SIGNAPP',
-            'Proof of Prior?': 'AUTOPOP',
-            'Any excluded drivers?': 'AUTODREXL',
-            'UM limits less than Bodily Injury or UM/UIM is rejected?': 'AUTOUMUIM',
-            'Defensive Driving Discount applied?': 'AUTODEFDRV',
-            'Good Student Discount applied?': 'AUTOGOODS',
-            'Proof of Homeownership Discount applied?': 'PLAUTOPOH',
-            'PIP rejected?': 'AUTOPIPREJ',
-            'Address discrepancies?': 'OTH',
-            'Central Alarm discount applied?': 'HOMECCENTAL',
-            'Wind Mitigation discount applied?': 'HOMEWM',
-            'Have 4-point inspections done?': 'HOME4POINT',
-            'Waiver Form Submitted? Flood policy rejection/acceptance form.': 'WAIVER',
-            'Proof of Prior/New Purchase provided?': 'HOMEPONP',
-            'NFIP policy submitted?': 'Policy Document',
-            'Carrier requested photos?': 'PHOTO',
-            'Different carriers for underlying policies?': 'UNDPOLICY',
-            'Beneficiary forms submitted?': 'LIFEBENAPP',
-            'Beneficiary and tax forms submitted?': 'LIFEBENAPP',
-            'Loss Runs provided with the quote?': 'LOSSRUN',
-            'Terrorism Form signed if rejected?': 'SIGNTRIA',
-            'Quote Proposal signed?': 'CLQPROP',
-            'Supplemental Applications submitted?': 'CLSIGNSAPP',
-            'Diligent effort forms submitted?': 'SIGNSLDD',
-            'Policy Binder submitted?': 'BIND',
-            'MVRs provided with Quote if applicable?': 'MVR',
-            'IFTA reports provided with the quote?': 'TRUCKIFTA',
-            'FEIN/MC/DOT numbers provided?': 'TRUCKMCDOT'
-        };
-        
-        return questionToDocumentType[question] || 'OTH';
-    }
-
     connectedCallback() {
-        this.showComplianceQuestions = this.questions.length > 0;
+        this.showComplianceQuestions = this.questions && this.questions.length > 0;
     }
 
     handleAnswerChange(event) {
         try {
             const { name, value } = event.target;
-            
-            // Update local state first
-            const updatedAnswers = { ...this.questionAnswers, [name]: value };
+            this.questionAnswers = { ...this.questionAnswers, [name]: value };
             
             // Show upload section if answer is "No"
             if (value === 'No') {
@@ -99,6 +54,9 @@ export default class Ri_ComplainceInformation extends LightningElement {
                     [name]: true,
                 };
                 this.isUploadRequired = true;
+                // Set document type from questionSets
+                const questionSet = this.questionSets.find(qs => qs.question === name);
+                this.documentType = questionSet ? questionSet.documentType : 'OTH';
             } else {
                 this.showUploadSection = {
                     ...this.showUploadSection,
@@ -106,14 +64,6 @@ export default class Ri_ComplainceInformation extends LightningElement {
                 };
                 this.isUploadRequired = false;
             }
-            
-            // Dispatch event to parent with updated answers
-            this.dispatchEvent(new CustomEvent('formupdate', {
-                detail: {
-                    modalKey: 'complianceInformation',
-                    formData: updatedAnswers
-                }
-            }));
         } catch (error) {
             console.error('Error in handleAnswerChange:', error);
         }
@@ -122,8 +72,9 @@ export default class Ri_ComplainceInformation extends LightningElement {
     handleUploadSuccess(event) {
         const { documentType, fileName } = event.detail;
         
-        // Find the question that matches this document type
-        const question = this.questions.find(q => this.getDocumentTypeForQuestion(q) === documentType);
+        // Find the question that matches this document type from questionSets
+        const questionSet = this.questionSets.find(qs => qs.documentType === documentType);
+        const question = questionSet ? questionSet.question : null;
         
         if (question) {
             // Update the answer to Yes
@@ -143,27 +94,60 @@ export default class Ri_ComplainceInformation extends LightningElement {
                 ...this.fileName,
                 [question]: fileName
             };
+
+            // Mark as uploaded
+            this.hasUploadedDocuments = {
+                ...this.hasUploadedDocuments,
+                [question]: true
+            };
             
-            // Dispatch event to parent with updated answers
-            this.dispatchEvent(new CustomEvent('formupdate', {
-                detail: {
-                    modalKey: 'complianceInformation',
-                    formData: this.questionAnswers
-                }
-            }));
+            this.showToast('Success', `${fileName} uploaded successfully`, 'success');
         }
+    }
+
+    validateCompliance() {
+        // Validate that all questions are answered
+        const unansweredQuestions = this.questions.filter(q => !this.questionAnswers[q]);
+        
+        if (unansweredQuestions.length > 0) {
+            this.showToast('Error', 'Please answer all compliance questions', 'error');
+            return false;
+        }
+
+        // Validate that documents are uploaded for "No" answers
+        const noAnswers = Object.entries(this.questionAnswers).filter(([question, answer]) => answer === 'No');
+        const missingDocuments = noAnswers.filter(([question]) => !this.hasUploadedDocuments[question]);
+        
+        if (missingDocuments.length > 0) {
+            this.showToast('Error', 'Please upload required documents for questions answered with "No"', 'error');
+            return false;
+        }
+
+        return true;
     }
 
     handleSaveAndContinue() {
         try {
-            this.dispatchEvent(new CustomEvent('formupdate', { 
-                detail: {
-                    modalKey: 'complianceInformation',
-                    formData: this.questionAnswers
-                }
+            if (!this.validateCompliance()) {
+                return;
+            }
+
+            // Dispatch success event with complete flag
+            this.dispatchEvent(new CustomEvent('compliancecomplete', { 
+                detail: { complete: true }
             }));
         } catch (error) {
             console.error('Error in handleSaveAndContinue:', error);
+            this.showToast('Error', 'An error occurred while saving', 'error');
         }
+    }
+
+    showToast(title, message, variant) {
+        const evt = new ShowToastEvent({
+            title: title,
+            message: message,
+            variant: variant
+        });
+        this.dispatchEvent(evt);
     }
 } 

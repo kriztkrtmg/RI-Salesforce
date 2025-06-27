@@ -1,12 +1,21 @@
 import { LightningElement, api, track } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 
+
+/**
+ * @description This component is used to handle the submission of a policy. This is the main entry point for the submission process.
+ * @author Sankalpa
+ * @date 2025-06-27
+ * @param {string} recordId - The ID of the policy to submit.
+ * @param {object} actionRow - The action row of the policy to submit (optional).
+ */
 export default class Ri_SubmissionHandler extends LightningElement {
     @api recordId = null;
     @api actionRow = null;
+
     @track activeTab = 'quotes';
     @track isPolicyWon = false;
-    @track wonQuotes = [];
+    @track wonQuotes = []; // The quotes that are won. Maybe multiple, but we will only use the first one for now.
     @track allProposals = [];
     
     get isActionRowAvailable() {
@@ -64,11 +73,6 @@ export default class Ri_SubmissionHandler extends LightningElement {
         if (hasWonStatus) {
             this.wonQuotes = this.allProposals.filter((q) => q.Status__c === 'Won');
         }
-        
-        console.log('Proposals loaded:', this.allProposals);
-        console.log('Has won status:', this.isPolicyWon);
-        console.log('Won quotes:', this.wonQuotes);
-        
         // If we're currently on the submission tab, update the state immediately
         if (this.isSubmission) {
             this.updateSubmissionTabState();

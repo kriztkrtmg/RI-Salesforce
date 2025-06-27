@@ -2,7 +2,7 @@
   @description       : Compliance Information Form
   @author            : Sankalpa KC
   @group             : 
-  @last modified on  : 06-26-2025
+  @last modified on  : 06-27-2025
   @last modified by  : Sankalpa KC
 -->
 <template>
@@ -31,17 +31,17 @@
               <template if:true={item.showUpload}>
                 <div class="upload-section">
                   <c-ri_document-uploader
-                  record-id={policyId}
-                  document-type={documentType}
-                  comments={comments}
-                  custom-document-type-name=""
-                  show-upload-button={showUploadButton}
-                  show-document-type={showDocumentType}
-                  is-multiple={isMultiple}
-                  is-upload-required={isUploadRequired}
-                  onuploadsuccess={handleUploadSuccess}
-                  ref="documentUploader">
-              </c-ri_document-uploader>
+                    record-id={recordId}
+                    document-type={documentType}
+                    comments={comments}
+                    custom-document-type-name=""
+                    show-upload-button={showUploadButton}
+                    show-document-type={showDocumentType}
+                    is-multiple={isMultiple}
+                    is-upload-required={isUploadRequired}
+                    onuploadsuccess={handleUploadSuccess}
+                    ref="documentUploader">
+                  </c-ri_document-uploader>
                   <template if:true={item.fileName}>
                     <div class="file-success">
                       <span class="success-text">

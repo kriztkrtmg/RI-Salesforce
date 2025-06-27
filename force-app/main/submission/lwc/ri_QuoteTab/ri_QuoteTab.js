@@ -24,6 +24,7 @@ export default class Ri_Quote extends LightningElement {
     @track proposalExists = false;
     @track error;
     @track wiredProposal;
+
     @track proposalColumns = [
 		{
 			label: "Issuing Carrier",
@@ -80,9 +81,10 @@ export default class Ri_Quote extends LightningElement {
     @track fileAccept = '.pdf,.doc,.docx';
     @track proposalStatusOptions = [];
     
-    @track coverageDetail = [];
-    @track coverageOptions = [];
-    @track coverageTypeOptions = [];
+
+    @track coverageType = [];
+    @track coverageValue = [];
+    @track selectedCoverageOption = [];
 
     @track proposalRecordTypeId;
     @track proposedCoverageRecordTypeId;
@@ -497,30 +499,39 @@ export default class Ri_Quote extends LightningElement {
 
     handleCoverageAddMore() {
         if (this.validateCoverage()) {
-            const coverageDetail = {
-                Coverage_Type__c: this.formData.coverageType,
-                Coverage_Value__c: this.formData.coverageValue,
-                Option__c: this.formData.selectedCoverageOption,
-                id: this.coverageDetail.length + 1
-            };
-            this.coverageDetail = [...this.coverageDetail, coverageDetail];
-            this.resetCoverageDetail();
+            this.addCoverageDetail();
         }
     }
 
     handleSaveCoverage() {
         if (this.formData.coverageType && this.formData.coverageValue) {
-            const coverageDetail = {
-                Coverage_Type__c: this.formData.coverageType,
-                Coverage_Value__c: this.formData.coverageValue,
-                Option__c: this.formData.selectedCoverageOption,
-                id: this.coverageDetail.length + 1
-            };
-            this.coverageDetail = [...this.coverageDetail, coverageDetail];
+            this.addCoverageDetail();
         }
         this.resetCoverageDetail();
         this.handleCloseModal();
         this.showToast("Success", "Coverages saved successfully", "success");
+    }
+
+    addCoverageDetail() {
+        const newCoverage = {
+            Coverage_Type__c: this.formData.coverageType,
+            Coverage_Value__c: this.formData.coverageValue,
+            Option__c: this.formData.selectedCoverageOption,
+            id: this.coverageDetail.length + 1
+        };
+
+        // Check for duplicates
+        const isDuplicate = this.coverageDetail.some(coverage => 
+            coverage.Coverage_Type__c === newCoverage.Coverage_Type__c && 
+            coverage.Coverage_Value__c === newCoverage.Coverage_Value__c
+        );
+
+        if (isDuplicate) {
+            this.showToast("Error", "This coverage already exists", "error");
+            return;
+        }
+
+        this.coverageDetail = [...this.coverageDetail, newCoverage];
     }
 
     resetCoverageDetail() {
@@ -592,9 +603,6 @@ export default class Ri_Quote extends LightningElement {
                 Coverage_Value__c: this.formData.coverageValue
             }
         ];
-
-        console.log("coverageList:", JSON.stringify(coverageList));
-
         createOrUpdateCoverages({
             coverages: coverageList,
             quoteId: this.currentProposalId,

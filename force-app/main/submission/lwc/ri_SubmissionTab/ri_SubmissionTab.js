@@ -103,6 +103,10 @@ export default class Ri_SubmissionTab extends LightningElement {
     @api wonQuotes = [];
     @api recordId;
     @track comments= '';
+
+    get questionSets() {
+        return QUESTION_SETS;
+    }
     
     @track modals = {
         policyInformation: false,
@@ -141,10 +145,6 @@ export default class Ri_SubmissionTab extends LightningElement {
             moreDetail: '',
             detailedOperationsDescription: '',
             offeredAutoPayDeclinedByInsured: ''
-        },
-        complianceInformation: {
-            questions: [],
-            questionAnswers: {},
         }
     };
     
@@ -167,6 +167,8 @@ export default class Ri_SubmissionTab extends LightningElement {
     ];
 
     @track policyData = null;
+    @track complianceQuestions = [];
+    @track complianceQuestionAnswers = {};
 
     get firstWonQuote() {
         return this.wonQuotes && this.wonQuotes.length > 0 ? this.wonQuotes[0] : null;
@@ -197,11 +199,19 @@ export default class Ri_SubmissionTab extends LightningElement {
     }
 
     get complianceQuestions() {
-        return this.formData.complianceInformation.questions;
-    }
+        if (this.policyType) {
+            const setPolicyTypeKey = POLICY_TYPE_TO_QUESTION_SET[this.policyType];
+            const setDepartmentKey = DEPARTMENT_TO_QUESTION_SET[this.department];
 
-    get complianceQuestionAnswers() {
-        return this.formData.complianceInformation.questionAnswers;
+            let questions = [];
+            if (setPolicyTypeKey && QUESTION_SETS[setPolicyTypeKey]) {
+                questions = QUESTION_SETS[setPolicyTypeKey].map(item => item.question);
+            } else if (setDepartmentKey && QUESTION_SETS[setDepartmentKey]) {
+                questions = QUESTION_SETS[setDepartmentKey].map(item => item.question);
+            }
+            return questions;
+        }
+        return [];
     }
 
     get yesNoOptions() {
@@ -216,7 +226,7 @@ export default class Ri_SubmissionTab extends LightningElement {
     }
 
     get processedSteps() {
-        return this.steps.map((step, i) => {
+        return this.steps.map((step, i) => { 
             let icon = '';
             let iconClass = 'step-checkmark';
             let badgeLabel = '';
@@ -295,42 +305,14 @@ export default class Ri_SubmissionTab extends LightningElement {
                 questions = QUESTION_SETS[setDepartmentKey].map(item => item.question);
             }
 
+            this.complianceQuestions = questions;
+
             // Initialize question answers with empty values
             const questionAnswers = {};
             questions.forEach((question) => {
                 questionAnswers[question] = '';
             });
-
-            this.formData.complianceInformation = {
-                questions: questions,
-                questionAnswers: questionAnswers
-            };
-        }
-    }
-
-    handleComplianceAnswerChange(event) {
-        const { name, value } = event.target;
-        this.formData.complianceInformation.questionAnswers[name] = value;
-        this.updateStepStates();
-    }
-
-    handleComplianceUploadSuccess(event) {
-        const { documentType, fileName } = event.detail;
-        
-        // Find the question that matches this document type
-        const setPolicyTypeKey = POLICY_TYPE_TO_QUESTION_SET[this.policyType];
-        const setDepartmentKey = DEPARTMENT_TO_QUESTION_SET[this.department];
-        
-        const policySet = QUESTION_SETS[setPolicyTypeKey] || [];
-        const departmentSet = QUESTION_SETS[setDepartmentKey] || [];
-
-        const question = policySet.find(item => item.documentType === documentType)?.question
-            || departmentSet.find(item => item.documentType === documentType)?.question;
-            
-        if (question) {
-            // Update the answer to Yes
-            this.formData.complianceInformation.questionAnswers[question] = 'Yes';
-            this.updateStepStates();
+            this.complianceQuestionAnswers = questionAnswers;
         }
     }
 
@@ -378,13 +360,8 @@ export default class Ri_SubmissionTab extends LightningElement {
 
     // Method to update form data from child components
     updateFormData(modalKey, data) {
-        if (modalKey === 'complianceInformation') {
-            // For compliance, update the questionAnswers within the existing structure
-            this.formData.complianceInformation.questionAnswers = { ...data };
-        } else {
-            // For other modals, replace the entire form data
-            this.formData[modalKey] = { ...data };
-        }
+        // For all modals, replace the entire form data
+        this.formData[modalKey] = { ...data };
         this.updateStepStates();
     }
 
@@ -446,12 +423,10 @@ export default class Ri_SubmissionTab extends LightningElement {
                     formData[field] && formData[field].toString().trim() !== ''
                 );
             case 'complianceInformation':
-                // Check if compliance questions are answered
-                const hasQuestions = this.formData.complianceInformation.questions.length > 0;
-                const hasAnswers = Object.values(this.formData.complianceInformation.questionAnswers).some(answer => 
-                    answer && answer.toString().trim() !== ''
-                );
-                return hasQuestions && hasAnswers;
+                // For compliance, check if the step state is complete
+                // This is now managed by the handleComplianceComplete method
+                const complianceStep = this.steps.find(step => step.modalKey === 'complianceInformation');
+                return complianceStep ? complianceStep.state === 'complete' : false;
             default:
                 return false;
         }
@@ -476,13 +451,34 @@ export default class Ri_SubmissionTab extends LightningElement {
         }
     }
 
-    // Handle toast events from child components
-    handleShowToast(event) {
-        const { title, message, variant } = event.detail;
-        // Dispatch toast event to parent component
-        this.dispatchEvent(new CustomEvent('showtoast', {
-            detail: { title, message, variant }
-        }));
+    // Handle compliance completion from compliance information component
+    handleComplianceComplete(event) {
+        try {
+            const { complete } = event.detail;
+            if (complete) {
+                // Mark compliance step as complete
+                this.steps = this.steps.map(step => {
+                    if (step.modalKey === 'complianceInformation') {
+                        step.state = 'complete';
+                    }
+                    return step;
+                });
+                
+                // Close the compliance modal
+                this.modals.complianceInformation = false;
+                
+                // Show success message
+                this.dispatchEvent(new CustomEvent('showtoast', {
+                    detail: { 
+                        title: 'Success', 
+                        message: 'Compliance information completed successfully', 
+                        variant: 'success' 
+                    }
+                }));
+            }
+        } catch (error) {
+            console.error('Error in handleComplianceComplete:', error);
+        }
     }
 
     // Wire service to fetch policy data

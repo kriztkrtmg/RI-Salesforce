@@ -14,14 +14,7 @@ export default class Ri_PolicyInformation extends LightningElement {
     };
 
     connectedCallback() {
-        // Initialize with existing form data if available
-        if (this.formData && Object.keys(this.formData).length > 0) {
-            this.localFormData = { ...this.formData };
-        } else {
-            // Initialize with won quote data
-            this.localFormData.issuingCarrier = this.wonQuote?.CarrierName || '';
-            this.localFormData.premium = this.wonQuote?.Premium__c || '';
-        }
+        this.localFormData = { ...this.formData };
     }
 
     handleFieldChange(event) {

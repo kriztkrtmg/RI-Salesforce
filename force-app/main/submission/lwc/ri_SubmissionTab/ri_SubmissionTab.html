@@ -2,7 +2,7 @@
   @description       : 
   @author            : Sankalpa KC
   @group             : 
-  @last modified on  : 06-26-2025
+  @last modified on  : 06-27-2025
   @last modified by  : Sankalpa KC
 -->
 <template>
@@ -49,7 +49,7 @@
         onformupdate={handleFormUpdate}
       ></c-ri-_-policy-information>
     </c-popup-modal>
-    <c-popup-modal is-open={modals.billingInformation} onclosemodal={handleCloseBillingInformation}>
+    <c-popup-modal is-open={modals.billingInformation} onclosemodal={handleCloseBillingInformation} size="medium">
       <c-ri-_-billing-information
         record-id={recordId}
         won-quote={firstWonQuote}
@@ -62,12 +62,13 @@
         onformupdate={handleFormUpdate}
       ></c-ri-_-billing-information>
     </c-popup-modal>
-    <c-popup-modal is-open={modals.complianceInformation} onclosemodal={handleCloseComplianceInformation}>
+    <c-popup-modal is-open={modals.complianceInformation} onclosemodal={handleCloseComplianceInformation} size="medium">
       <c-ri-_-complaince-information
         record-id={recordId}
-        questions={formData.complianceInformation.questions}
-        question-answers={formData.complianceInformation.questionAnswers}
-        onformupdate={handleFormUpdate}
+        question-sets={questionSets}
+        questions={complianceQuestions}
+        question-answers={complianceQuestionAnswers}
+        oncompliancecomplete={handleComplianceComplete}
       ></c-ri-_-complaince-information>
     </c-popup-modal>
   </div>
