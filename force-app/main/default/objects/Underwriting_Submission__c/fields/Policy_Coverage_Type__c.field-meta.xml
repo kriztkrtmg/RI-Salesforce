@@ -1,0 +1,742 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Policy_Coverage_Type__c</fullName>
+    <description>Picklist values similar to policy coverage type.</description>
+    <externalId>false</externalId>
+    <label>Policy Coverage Type</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Accident</fullName>
+                <default>false</default>
+                <label>Accident</label>
+            </value>
+            <value>
+                <fullName>Accidental Death &amp; Dismemberment</fullName>
+                <default>false</default>
+                <label>Accidental Death &amp; Dismemberment</label>
+            </value>
+            <value>
+                <fullName>Accountants Professional</fullName>
+                <default>false</default>
+                <label>Accountants Professional</label>
+            </value>
+            <value>
+                <fullName>Agricultural Output Program</fullName>
+                <default>false</default>
+                <label>Agricultural Output Program</label>
+            </value>
+            <value>
+                <fullName>Agriculture Liability</fullName>
+                <default>false</default>
+                <label>Agriculture Liability</label>
+            </value>
+            <value>
+                <fullName>Agriculture Package</fullName>
+                <default>false</default>
+                <label>Agriculture Package</label>
+            </value>
+            <value>
+                <fullName>Agriculture Property</fullName>
+                <default>false</default>
+                <label>Agriculture Property</label>
+            </value>
+            <value>
+                <fullName>Agriculture Scheduled &amp; Unscheduled Personal Property</fullName>
+                <default>false</default>
+                <label>Agriculture Scheduled &amp; Unscheduled Personal Property</label>
+            </value>
+            <value>
+                <fullName>Animal Liability</fullName>
+                <default>false</default>
+                <label>Animal Liability</label>
+            </value>
+            <value>
+                <fullName>Annuity</fullName>
+                <default>false</default>
+                <label>Annuity</label>
+            </value>
+            <value>
+                <fullName>Architects Professional</fullName>
+                <default>false</default>
+                <label>Architects Professional</label>
+            </value>
+            <value>
+                <fullName>Artisans</fullName>
+                <default>false</default>
+                <label>Artisans</label>
+            </value>
+            <value>
+                <fullName>Aviation</fullName>
+                <default>false</default>
+                <label>Aviation</label>
+            </value>
+            <value>
+                <fullName>Boiler And Machinery</fullName>
+                <default>false</default>
+                <label>Boiler And Machinery</label>
+            </value>
+            <value>
+                <fullName>BOP Liability</fullName>
+                <default>false</default>
+                <label>BOP Liability</label>
+            </value>
+            <value>
+                <fullName>BOP Property</fullName>
+                <default>false</default>
+                <label>BOP Property</label>
+            </value>
+            <value>
+                <fullName>Business Automobile</fullName>
+                <default>false</default>
+                <label>Business Automobile</label>
+            </value>
+            <value>
+                <fullName>Business Owners</fullName>
+                <default>false</default>
+                <label>Business Owners</label>
+            </value>
+            <value>
+                <fullName>Cancer Policy</fullName>
+                <default>false</default>
+                <label>Cancer Policy</label>
+            </value>
+            <value>
+                <fullName>COBRA</fullName>
+                <default>false</default>
+                <label>COBRA</label>
+            </value>
+            <value>
+                <fullName>Commercial Articles</fullName>
+                <default>false</default>
+                <label>Commercial Articles</label>
+            </value>
+            <value>
+                <fullName>Commercial Cyber And Privacy Liability</fullName>
+                <default>false</default>
+                <label>Commercial Cyber And Privacy Liability</label>
+            </value>
+            <value>
+                <fullName>Commercial Fire</fullName>
+                <default>false</default>
+                <label>Commercial Fire</label>
+            </value>
+            <value>
+                <fullName>Commercial Inland Marine</fullName>
+                <default>false</default>
+                <label>Commercial Inland Marine</label>
+            </value>
+            <value>
+                <fullName>Commercial Output Program</fullName>
+                <default>false</default>
+                <label>Commercial Output Program</label>
+            </value>
+            <value>
+                <fullName>Commercial Package</fullName>
+                <default>false</default>
+                <label>Commercial Package</label>
+            </value>
+            <value>
+                <fullName>Commercial Property</fullName>
+                <default>false</default>
+                <label>Commercial Property</label>
+            </value>
+            <value>
+                <fullName>Commercial Umbrella</fullName>
+                <default>false</default>
+                <label>Commercial Umbrella</label>
+            </value>
+            <value>
+                <fullName>Computers</fullName>
+                <default>false</default>
+                <label>Computers</label>
+            </value>
+            <value>
+                <fullName>Condominium</fullName>
+                <default>false</default>
+                <label>Condominium</label>
+            </value>
+            <value>
+                <fullName>Consulting Agreement</fullName>
+                <default>false</default>
+                <label>Consulting Agreement</label>
+            </value>
+            <value>
+                <fullName>Contractor&apos;s Equipment Floater</fullName>
+                <default>false</default>
+                <label>Contractor&apos;s Equipment Floater</label>
+            </value>
+            <value>
+                <fullName>Contractors Special Liability</fullName>
+                <default>false</default>
+                <label>Contractors Special Liability</label>
+            </value>
+            <value>
+                <fullName>Crime</fullName>
+                <default>false</default>
+                <label>Crime</label>
+            </value>
+            <value>
+                <fullName>Critical Illness</fullName>
+                <default>false</default>
+                <label>Critical Illness</label>
+            </value>
+            <value>
+                <fullName>Crop</fullName>
+                <default>false</default>
+                <label>Crop</label>
+            </value>
+            <value>
+                <fullName>Dental (for use with accounting download only - Std. 703)</fullName>
+                <default>false</default>
+                <label>Dental (for use with accounting download only - Std. 703)</label>
+            </value>
+            <value>
+                <fullName>Directors And Officers</fullName>
+                <default>false</default>
+                <label>Directors And Officers</label>
+            </value>
+            <value>
+                <fullName>Dwelling Fire</fullName>
+                <default>false</default>
+                <label>Dwelling Fire</label>
+            </value>
+            <value>
+                <fullName>Earthquake</fullName>
+                <default>false</default>
+                <label>Earthquake</label>
+            </value>
+            <value>
+                <fullName>Electronic Data Processing</fullName>
+                <default>false</default>
+                <label>Electronic Data Processing</label>
+            </value>
+            <value>
+                <fullName>Employers Liability</fullName>
+                <default>false</default>
+                <label>Employers Liability</label>
+            </value>
+            <value>
+                <fullName>Employment Practices Liability</fullName>
+                <default>false</default>
+                <label>Employment Practices Liability</label>
+            </value>
+            <value>
+                <fullName>Equine Liability</fullName>
+                <default>false</default>
+                <label>Equine Liability</label>
+            </value>
+            <value>
+                <fullName>Errors And Omissions</fullName>
+                <default>false</default>
+                <label>Errors And Omissions</label>
+            </value>
+            <value>
+                <fullName>Excess Flood</fullName>
+                <default>false</default>
+                <label>Excess Flood</label>
+            </value>
+            <value>
+                <fullName>Excess Liability</fullName>
+                <default>false</default>
+                <label>Excess Liability</label>
+            </value>
+            <value>
+                <fullName>Fiduciary</fullName>
+                <default>false</default>
+                <label>Fiduciary</label>
+            </value>
+            <value>
+                <fullName>Fine Arts</fullName>
+                <default>false</default>
+                <label>Fine Arts</label>
+            </value>
+            <value>
+                <fullName>Flood</fullName>
+                <default>false</default>
+                <label>Flood</label>
+            </value>
+            <value>
+                <fullName>FSA</fullName>
+                <default>false</default>
+                <label>FSA</label>
+            </value>
+            <value>
+                <fullName>Garage And Dealers</fullName>
+                <default>false</default>
+                <label>Garage And Dealers</label>
+            </value>
+            <value>
+                <fullName>Garage Keepers Legal Liability</fullName>
+                <default>false</default>
+                <label>Garage Keepers Legal Liability</label>
+            </value>
+            <value>
+                <fullName>General Liability</fullName>
+                <default>false</default>
+                <label>General Liability</label>
+            </value>
+            <value>
+                <fullName>Glass</fullName>
+                <default>false</default>
+                <label>Glass</label>
+            </value>
+            <value>
+                <fullName>Golf Cart</fullName>
+                <default>false</default>
+                <label>Golf Cart</label>
+            </value>
+            <value>
+                <fullName>Group Dental</fullName>
+                <default>false</default>
+                <label>Group Dental</label>
+            </value>
+            <value>
+                <fullName>Group Life</fullName>
+                <default>false</default>
+                <label>Group Life</label>
+            </value>
+            <value>
+                <fullName>Group Medical</fullName>
+                <default>false</default>
+                <label>Group Medical</label>
+            </value>
+            <value>
+                <fullName>Group Vision</fullName>
+                <default>false</default>
+                <label>Group Vision</label>
+            </value>
+            <value>
+                <fullName>Health</fullName>
+                <default>false</default>
+                <label>Health</label>
+            </value>
+            <value>
+                <fullName>Homeowners</fullName>
+                <default>false</default>
+                <label>Homeowners</label>
+            </value>
+            <value>
+                <fullName>Hospital Indemnity</fullName>
+                <default>false</default>
+                <label>Hospital Indemnity</label>
+            </value>
+            <value>
+                <fullName>HRA</fullName>
+                <default>false</default>
+                <label>HRA</label>
+            </value>
+            <value>
+                <fullName>HR Consulting</fullName>
+                <default>false</default>
+                <label>HR Consulting</label>
+            </value>
+            <value>
+                <fullName>HSA</fullName>
+                <default>false</default>
+                <label>HSA</label>
+            </value>
+            <value>
+                <fullName>Identity Theft</fullName>
+                <default>false</default>
+                <label>Identity Theft</label>
+            </value>
+            <value>
+                <fullName>Individual Dental</fullName>
+                <default>false</default>
+                <label>Individual Dental</label>
+            </value>
+            <value>
+                <fullName>Individual Life</fullName>
+                <default>false</default>
+                <label>Individual Life</label>
+            </value>
+            <value>
+                <fullName>Individual Medical</fullName>
+                <default>false</default>
+                <label>Individual Medical</label>
+            </value>
+            <value>
+                <fullName>Individual Retirement Account</fullName>
+                <default>false</default>
+                <label>Individual Retirement Account</label>
+            </value>
+            <value>
+                <fullName>Individual Short-Term Medical</fullName>
+                <default>false</default>
+                <label>Individual Short-Term Medical</label>
+            </value>
+            <value>
+                <fullName>Individual Vision</fullName>
+                <default>false</default>
+                <label>Individual Vision</label>
+            </value>
+            <value>
+                <fullName>Inland Marine</fullName>
+                <default>false</default>
+                <label>Inland Marine</label>
+            </value>
+            <value>
+                <fullName>Installation / Builders Risk</fullName>
+                <default>false</default>
+                <label>Installation / Builders Risk</label>
+            </value>
+            <value>
+                <fullName>Insurance Agents</fullName>
+                <default>false</default>
+                <label>Insurance Agents</label>
+            </value>
+            <value>
+                <fullName>Internet Liability</fullName>
+                <default>false</default>
+                <label>Internet Liability</label>
+            </value>
+            <value>
+                <fullName>Joint Apprentice Training Committee</fullName>
+                <default>false</default>
+                <label>Joint Apprentice Training Committee</label>
+            </value>
+            <value>
+                <fullName>Kidnap &amp; Ransom</fullName>
+                <default>false</default>
+                <label>Kidnap &amp; Ransom</label>
+            </value>
+            <value>
+                <fullName>Lawyers Professional</fullName>
+                <default>false</default>
+                <label>Lawyers Professional</label>
+            </value>
+            <value>
+                <fullName>Life</fullName>
+                <default>false</default>
+                <label>Life</label>
+            </value>
+            <value>
+                <fullName>Life &amp; AD&amp;D</fullName>
+                <default>false</default>
+                <label>Life &amp; AD&amp;D</label>
+            </value>
+            <value>
+                <fullName>Life Dependent</fullName>
+                <default>false</default>
+                <label>Life Dependent</label>
+            </value>
+            <value>
+                <fullName>Liquor Liability</fullName>
+                <default>false</default>
+                <label>Liquor Liability</label>
+            </value>
+            <value>
+                <fullName>Livestock Mortality</fullName>
+                <default>false</default>
+                <label>Livestock Mortality</label>
+            </value>
+            <value>
+                <fullName>Long-Term Care</fullName>
+                <default>false</default>
+                <label>Long-Term Care</label>
+            </value>
+            <value>
+                <fullName>Long-Term Disability</fullName>
+                <default>false</default>
+                <label>Long-Term Disability</label>
+            </value>
+            <value>
+                <fullName>Media Professional</fullName>
+                <default>false</default>
+                <label>Media Professional</label>
+            </value>
+            <value>
+                <fullName>Medical Professional Liability</fullName>
+                <default>false</default>
+                <label>Medical Professional Liability</label>
+            </value>
+            <value>
+                <fullName>Medicare Advantage</fullName>
+                <default>false</default>
+                <label>Medicare Advantage</label>
+            </value>
+            <value>
+                <fullName>Medicare Part D</fullName>
+                <default>false</default>
+                <label>Medicare Part D</label>
+            </value>
+            <value>
+                <fullName>Medicare Supplement</fullName>
+                <default>false</default>
+                <label>Medicare Supplement</label>
+            </value>
+            <value>
+                <fullName>Medigap</fullName>
+                <default>false</default>
+                <label>Medigap</label>
+            </value>
+            <value>
+                <fullName>Miscellaneous Professional Liability</fullName>
+                <default>false</default>
+                <label>Miscellaneous Professional Liability</label>
+            </value>
+            <value>
+                <fullName>Mobile Homeowners</fullName>
+                <default>false</default>
+                <label>Mobile Homeowners</label>
+            </value>
+            <value>
+                <fullName>Motor Carrier</fullName>
+                <default>false</default>
+                <label>Motor Carrier</label>
+            </value>
+            <value>
+                <fullName>Motorcycle</fullName>
+                <default>false</default>
+                <label>Motorcycle</label>
+            </value>
+            <value>
+                <fullName>Motor Truck Cargo</fullName>
+                <default>false</default>
+                <label>Motor Truck Cargo</label>
+            </value>
+            <value>
+                <fullName>Municipal Fiduciary Liability</fullName>
+                <default>false</default>
+                <label>Municipal Fiduciary Liability</label>
+            </value>
+            <value>
+                <fullName>Mutual Fund</fullName>
+                <default>false</default>
+                <label>Mutual Fund</label>
+            </value>
+            <value>
+                <fullName>Non Profit Directors &amp; Officers</fullName>
+                <default>false</default>
+                <label>Non Profit Directors &amp; Officers</label>
+            </value>
+            <value>
+                <fullName>Non-Trucking Liability</fullName>
+                <default>false</default>
+                <label>Non-Trucking Liability</label>
+            </value>
+            <value>
+                <fullName>Occupational Accident</fullName>
+                <default>false</default>
+                <label>Occupational Accident</label>
+            </value>
+            <value>
+                <fullName>Ocean Marine</fullName>
+                <default>false</default>
+                <label>Ocean Marine</label>
+            </value>
+            <value>
+                <fullName>Open Cargo</fullName>
+                <default>false</default>
+                <label>Open Cargo</label>
+            </value>
+            <value>
+                <fullName>Organ Transplant</fullName>
+                <default>false</default>
+                <label>Organ Transplant</label>
+            </value>
+            <value>
+                <fullName>Owners &amp; Contractors</fullName>
+                <default>false</default>
+                <label>Owners &amp; Contractors</label>
+            </value>
+            <value>
+                <fullName>Personal &amp; Premises Liability</fullName>
+                <default>false</default>
+                <label>Personal &amp; Premises Liability</label>
+            </value>
+            <value>
+                <fullName>Personal Auto</fullName>
+                <default>false</default>
+                <label>Personal Auto</label>
+            </value>
+            <value>
+                <fullName>Personal Inland Marine</fullName>
+                <default>false</default>
+                <label>Personal Inland Marine</label>
+            </value>
+            <value>
+                <fullName>Personal Liability</fullName>
+                <default>false</default>
+                <label>Personal Liability</label>
+            </value>
+            <value>
+                <fullName>Personal Package</fullName>
+                <default>false</default>
+                <label>Personal Package</label>
+            </value>
+            <value>
+                <fullName>Personal Umbrella</fullName>
+                <default>false</default>
+                <label>Personal Umbrella</label>
+            </value>
+            <value>
+                <fullName>Pet Insurance</fullName>
+                <default>false</default>
+                <label>Pet Insurance</label>
+            </value>
+            <value>
+                <fullName>Physical Damage</fullName>
+                <default>false</default>
+                <label>Physical Damage</label>
+            </value>
+            <value>
+                <fullName>Physicians And Surgeons</fullName>
+                <default>false</default>
+                <label>Physicians And Surgeons</label>
+            </value>
+            <value>
+                <fullName>Pollution Liability</fullName>
+                <default>false</default>
+                <label>Pollution Liability</label>
+            </value>
+            <value>
+                <fullName>Railroad Protective Liability</fullName>
+                <default>false</default>
+                <label>Railroad Protective Liability</label>
+            </value>
+            <value>
+                <fullName>Recreational Vehicles</fullName>
+                <default>false</default>
+                <label>Recreational Vehicles</label>
+            </value>
+            <value>
+                <fullName>Renters</fullName>
+                <default>false</default>
+                <label>Renters</label>
+            </value>
+            <value>
+                <fullName>Retirement Plan</fullName>
+                <default>false</default>
+                <label>Retirement Plan</label>
+            </value>
+            <value>
+                <fullName>Scheduled Property</fullName>
+                <default>false</default>
+                <label>Scheduled Property</label>
+            </value>
+            <value>
+                <fullName>Self-Funded RX</fullName>
+                <default>false</default>
+                <label>Self-Funded RX</label>
+            </value>
+            <value>
+                <fullName>Short-Term Disability</fullName>
+                <default>false</default>
+                <label>Short-Term Disability</label>
+            </value>
+            <value>
+                <fullName>Signs</fullName>
+                <default>false</default>
+                <label>Signs</label>
+            </value>
+            <value>
+                <fullName>Small Farm/Ranch</fullName>
+                <default>false</default>
+                <label>Small Farm/Ranch</label>
+            </value>
+            <value>
+                <fullName>Social Media</fullName>
+                <default>false</default>
+                <label>Social Media</label>
+            </value>
+            <value>
+                <fullName>Special Event</fullName>
+                <default>false</default>
+                <label>Special Event</label>
+            </value>
+            <value>
+                <fullName>Special Multi-Peril</fullName>
+                <default>false</default>
+                <label>Special Multi-Peril</label>
+            </value>
+            <value>
+                <fullName>Stop-Loss</fullName>
+                <default>false</default>
+                <label>Stop-Loss</label>
+            </value>
+            <value>
+                <fullName>Surety</fullName>
+                <default>false</default>
+                <label>Surety</label>
+            </value>
+            <value>
+                <fullName>Tail Coverage</fullName>
+                <default>false</default>
+                <label>Tail Coverage</label>
+            </value>
+            <value>
+                <fullName>Term Life</fullName>
+                <default>false</default>
+                <label>Term Life</label>
+            </value>
+            <value>
+                <fullName>Transportation</fullName>
+                <default>false</default>
+                <label>Transportation</label>
+            </value>
+            <value>
+                <fullName>Travel</fullName>
+                <default>false</default>
+                <label>Travel</label>
+            </value>
+            <value>
+                <fullName>Truckers</fullName>
+                <default>false</default>
+                <label>Truckers</label>
+            </value>
+            <value>
+                <fullName>Trustee Fiduciary Liability</fullName>
+                <default>false</default>
+                <label>Trustee Fiduciary Liability</label>
+            </value>
+            <value>
+                <fullName>Union Liability</fullName>
+                <default>false</default>
+                <label>Union Liability</label>
+            </value>
+            <value>
+                <fullName>Valuable Papers</fullName>
+                <default>false</default>
+                <label>Valuable Papers</label>
+            </value>
+            <value>
+                <fullName>Watercraft</fullName>
+                <default>false</default>
+                <label>Watercraft</label>
+            </value>
+            <value>
+                <fullName>Whole Life</fullName>
+                <default>false</default>
+                <label>Whole Life</label>
+            </value>
+            <value>
+                <fullName>Wind Policies</fullName>
+                <default>false</default>
+                <label>Wind Policies</label>
+            </value>
+            <value>
+                <fullName>Worker&apos;s Compensation</fullName>
+                <default>false</default>
+                <label>Worker&apos;s Compensation</label>
+            </value>
+            <value>
+                <fullName>Workplace Violence</fullName>
+                <default>false</default>
+                <label>Workplace Violence</label>
+            </value>
+            <value>
+                <fullName>Yacht</fullName>
+                <default>false</default>
+                <label>Yacht</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
