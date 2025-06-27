@@ -4,10 +4,10 @@
  *              or fallback to the CSR queue based on user availability and assignment rules.
  */
 public without sharing class RI_PolicyOwnerResolver {
-    
     /** @description Static reference to the CSR Queue ID, initialized once */
-    public static Id csrQueueId = [SELECT Id FROM Group WHERE DeveloperName = 'CSR_Queue' AND Type = 'Queue' LIMIT 1].Id;
-    
+    public static Id csrQueueId = [SELECT Id FROM Group WHERE DeveloperName = 'CSR_Queue' AND Type = 'Queue' LIMIT 1]
+    .Id;
+
     /**
      * @description Determines the appropriate owner for a policy-based service request.
      *
@@ -19,7 +19,7 @@ public without sharing class RI_PolicyOwnerResolver {
         PolicyUserAvailability availability = getPolicyUserAvailability(policy);
         return getOwnerBasedOnAssignment(assignmentInfo, availability, policy);
     }
-    
+
     /**
      * @description Gets the availability status of users associated with a policy.
      *
@@ -33,20 +33,24 @@ public without sharing class RI_PolicyOwnerResolver {
             policy.VRNA__Primary_Producer__c != null && policy.VRNA__Primary_Producer__r.IsActive
         );
     }
-    
+
     /**
      * @description Determines the owner based on assignment type and user availability.
      *
      * @param assignmentInfo The assignment information.
      * @param availability The availability status of users.
      * @param policy The policy record.
-     * 
+     *
      * @return Assigned owner ID.
      */
-    private static Id getOwnerBasedOnAssignment(RI_ServiceRequestAssignmentHelper assignmentInfo, PolicyUserAvailability availability, VRNA__Policy__c policy) {
+    private static Id getOwnerBasedOnAssignment(
+        RI_ServiceRequestAssignmentHelper assignmentInfo,
+        PolicyUserAvailability availability,
+        VRNA__Policy__c policy
+    ) {
         switch on assignmentInfo.assignment {
             when 'CSR' {
-                return availability.isCsrAvailable 
+                return availability.isCsrAvailable
                     ? policy.Customer_Service_Representative__c
                     : availability.isAmAvailable ? policy.VRNA__Account_Manager__c : csrQueueId;
             }
@@ -63,7 +67,7 @@ public without sharing class RI_PolicyOwnerResolver {
             }
         }
     }
-    
+
     /**
      * @description Inner class to encapsulate policy user availability information.
      */
@@ -88,4 +92,4 @@ public without sharing class RI_PolicyOwnerResolver {
             this.isProducerAvailable = isProducerAvailable;
         }
     }
-} 
+}

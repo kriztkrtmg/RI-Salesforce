@@ -16,10 +16,7 @@ public class RI_QuoteSubmissionPayloadGenerator {
         'addVehicle' => 'vehicles',
         'addAccidentViolation' => 'accidentViolations'
     };
-    final static List<String> NODE_NAMES_FOR_IDS = new List<String>{
-        'vehicles',
-        'drivers'
-    };
+    final static List<String> NODE_NAMES_FOR_IDS = new List<String>{ 'vehicles', 'drivers' };
 
     List<RI_QuestionWrapper> questions;
     Quote_Request__c quoteRequest;
@@ -30,7 +27,7 @@ public class RI_QuoteSubmissionPayloadGenerator {
      * @param questionData A list of RI_QuestionWrapper objects.
      * @return The instance of the payload generator for chaining.
      */
-    public RI_QuoteSubmissionPayloadGenerator setQuestions(List<RI_QuestionWrapper> questionData){
+    public RI_QuoteSubmissionPayloadGenerator setQuestions(List<RI_QuestionWrapper> questionData) {
         if (questionData != null) {
             this.questions = questionData;
         } else {
@@ -44,7 +41,7 @@ public class RI_QuoteSubmissionPayloadGenerator {
      * @param request The Quote_Request__c record.
      * @return The instance of the payload generator for chaining.
      */
-    public RI_QuoteSubmissionPayloadGenerator setQuoteRequest(Quote_Request__c request){
+    public RI_QuoteSubmissionPayloadGenerator setQuoteRequest(Quote_Request__c request) {
         this.quoteRequest = request;
         return this;
     }
@@ -54,7 +51,7 @@ public class RI_QuoteSubmissionPayloadGenerator {
      * @param value Boolean flag.
      * @return The instance of the payload generator for chaining.
      */
-    public RI_QuoteSubmissionPayloadGenerator setUseExistingPolicyData(Boolean value){
+    public RI_QuoteSubmissionPayloadGenerator setUseExistingPolicyData(Boolean value) {
         this.useExistingPolicyData = value;
         return this;
     }
@@ -64,7 +61,7 @@ public class RI_QuoteSubmissionPayloadGenerator {
      * @param value Boolean flag.
      * @return The instance of the payload generator for chaining.
      */
-    public RI_QuoteSubmissionPayloadGenerator setBuildForQuoteSubmission(Boolean value){
+    public RI_QuoteSubmissionPayloadGenerator setBuildForQuoteSubmission(Boolean value) {
         this.finalBuildForQuoteSubmission = value;
         return this;
     }
@@ -74,18 +71,21 @@ public class RI_QuoteSubmissionPayloadGenerator {
      *              processes questions to update the policy data, and adds carrier and address information.
      * @return A JSON-serialized string representing the final payload.
      */
-    public String build(){
+    public String build() {
         Map<String, Object> objectPayload = new Map<String, Object>();
         Boolean buildDefaultPayload = true;
         //Policy Data
-        if(String.isNotBlank(this.quoteRequest.JSON_Payload__c)){
+        if (String.isNotBlank(this.quoteRequest.JSON_Payload__c)) {
             //If we have an existing payload add on to it.
-            objectPayload = (Map<String, Object>)JSON.deserializeUntyped(this.quoteRequest.JSON_Payload__c);
-            if(objectPayload.containsKey(POLICY_DATA_KEY)){
-                Map<String, Object> policyData = (Map<String, Object>)objectPayload.get(POLICY_DATA_KEY);
+            objectPayload = (Map<String, Object>) JSON.deserializeUntyped(this.quoteRequest.JSON_Payload__c);
+            if (objectPayload.containsKey(POLICY_DATA_KEY)) {
+                Map<String, Object> policyData = (Map<String, Object>) objectPayload.get(POLICY_DATA_KEY);
                 if (!this.useExistingPolicyData) {
                     //Currently only for follow ups
-                    Map<String, Object> quoteSubmissionData = RI_PayloadBuilderHelper.buildQuoteSubmissionFromQuestions(this.questions, null);
+                    Map<String, Object> quoteSubmissionData = RI_PayloadBuilderHelper.buildQuoteSubmissionFromQuestions(
+                        this.questions,
+                        null
+                    );
                     Map<String, Object> mergedData = RI_PayloadBuilderHelper.deepMerge(policyData, quoteSubmissionData);
                     policyData.clear();
                     /**
@@ -98,23 +98,31 @@ public class RI_QuoteSubmissionPayloadGenerator {
                      */
                     policyData.putAll(mergedData);
                 } else {
-                    policyData.putAll(RI_PayloadBuilderHelper.buildQuoteSubmissionFromQuestions(this.questions, policyData));
+                    policyData.putAll(
+                        RI_PayloadBuilderHelper.buildQuoteSubmissionFromQuestions(this.questions, policyData)
+                    );
                 }
                 // This is building the final note when the quote is being submitted.
                 if (this.finalBuildForQuoteSubmission) {
-                    policyData.put(STATUS_TRANSACTION_KEY, RI_CalloutServicesUtil.buildStatusTransactionNode(quoteRequest));
+                    policyData.put(
+                        STATUS_TRANSACTION_KEY,
+                        RI_CalloutServicesUtil.buildStatusTransactionNode(quoteRequest)
+                    );
                 }
                 buildDefaultPayload = false;
             }
         }
-        //Build default Policy Data 
-        if(buildDefaultPayload){
-            objectPayload.put(POLICY_DATA_KEY, RI_PayloadBuilderHelper.buildQuoteSubmissionFromQuestions(this.questions, null));
+        //Build default Policy Data
+        if (buildDefaultPayload) {
+            objectPayload.put(
+                POLICY_DATA_KEY,
+                RI_PayloadBuilderHelper.buildQuoteSubmissionFromQuestions(this.questions, null)
+            );
         }
         //Carrier Data
         objectPayload.put(CARRIER_KEY, RI_CalloutServicesUtil.buildCarrierNode(quoteRequest));
         //Address Data
-        if(!objectPayload.containsKey(ADDRESS_KEY)){
+        if (!objectPayload.containsKey(ADDRESS_KEY)) {
             objectPayload.put(ADDRESS_KEY, RI_CalloutServicesUtil.buildAddressNode(quoteRequest));
         }
         return JSON.serialize(objectPayload);

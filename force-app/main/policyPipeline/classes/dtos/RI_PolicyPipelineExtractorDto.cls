@@ -1,93 +1,107 @@
 /**
  * @description       : Data Transfer Object for Policy Pipeline Extractor parameters
  * @author            : Sankalpa KC
- * @group             : 
+ * @group             :
  * @last modified on  : 06-03-2025
  * @last modified by  : Sankalpa KC
-**/
+ **/
 @SuppressWarnings('PMD.ExcessivePublicCount')
- public class RI_PolicyPipelineExtractorDto  {
+public class RI_PolicyPipelineExtractorDto {
     /**
      * @description The number of policies to return
      * @type Integer
      */
-    @AuraEnabled  public Integer limitSize { get; set; }
+    @AuraEnabled
+    public Integer limitSize { get; set; }
 
     /**
      * @description The offset to use for pagination
      * @type Integer
      */
-    @AuraEnabled  public Integer offsetSize { get; set; }
+    @AuraEnabled
+    public Integer offsetSize { get; set; }
 
     /**
      * @description The search term to filter policies
      * @type String
      */
-    @AuraEnabled  public String searchTerm { get; set; }
+    @AuraEnabled
+    public String searchTerm { get; set; }
 
     /**
      * @description The tags to filter policies
      * @type String[]
      */
-    @AuraEnabled  public String[] tagFilter { get; set; }
+    @AuraEnabled
+    public String[] tagFilter { get; set; }
 
     /**
      * @description The LOBs to filter policies
      * @type String[]
      */
-    @AuraEnabled  public String[] lobFilter { get; set; }
-    
+    @AuraEnabled
+    public String[] lobFilter { get; set; }
+
     /**
      * @description The statuses to filter policies
      * @type String[]
      */
-    @AuraEnabled  public String[] statusFilter { get; set; }
+    @AuraEnabled
+    public String[] statusFilter { get; set; }
 
     /**
      * @description The added date from to filter policies
      * @type String
      */
-    @AuraEnabled  public String addedDateFromFilter { get; set; }
+    @AuraEnabled
+    public String addedDateFromFilter { get; set; }
 
     /**
      * @description The added date to to filter policies
      * @type String
      */
-    @AuraEnabled  public String addedDateToFilter { get; set; }
+    @AuraEnabled
+    public String addedDateToFilter { get; set; }
 
     /**
      * @description The expiration date from to filter policies
      * @type String
      */
-    @AuraEnabled  public String expirationDateFromFilter { get; set; }
+    @AuraEnabled
+    public String expirationDateFromFilter { get; set; }
 
     /**
      * @description The expiration date to to filter policies
      * @type String
      */
-    @AuraEnabled  public String expirationDateToFilter { get; set; }
+    @AuraEnabled
+    public String expirationDateToFilter { get; set; }
 
     /**
      * @description The effective date from to filter policies
      * @type String
      */
-    @AuraEnabled  public String effectiveDateFromFilter { get; set; }
+    @AuraEnabled
+    public String effectiveDateFromFilter { get; set; }
 
     /**
      * @description The effective date to to filter policies
      * @type String
      */
-    @AuraEnabled  public String effectiveDateToFilter { get; set; }
+    @AuraEnabled
+    public String effectiveDateToFilter { get; set; }
 
     /**
      * @description The initial premium minimum to filter policies
      * @type String
      */
-    @AuraEnabled  public String initialPremiumMinimumFilter { get; set; }
+    @AuraEnabled
+    public String initialPremiumMinimumFilter { get; set; }
 
     /**
      * @description The initial premium maximum to filter policies
      * @type String
      */
-    @AuraEnabled  public String initialPremiumMaximumFilter { get; set; }
+    @AuraEnabled
+    public String initialPremiumMaximumFilter { get; set; }
 }
