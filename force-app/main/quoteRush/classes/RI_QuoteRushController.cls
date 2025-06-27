@@ -98,7 +98,7 @@ public with sharing class RI_QuoteRushController {
      * @param policyRecord policy record to update
      */
     private static void updatePolicyRecord(VRNA__Policy__c policyRecord) {
-        Set<String> validStatuses = new Set<String>{ 'Pre-Qualification', 'Pre-Renewal', 'Risk-Review' };
+        Set<String> validStatuses = new Set<String>{ 'Pre-Qualification', 'Renewal Prep', 'Policy Review' };
         if (policyRecord != null) {
             if (
                 !Schema.sObjectType.VRNA__Policy__c.isAccessible() && !Schema.sObjectType.VRNA__Policy__c.isUpdateable()
