@@ -2,7 +2,7 @@
  * @description       : Controller for Renew Policy Modal Component
  * @author            : Assistant
  * @group             : Renewal Pipeline
- * @last modified on  : 06-25-2025
+ * @last modified on  : 06-27-2025
  * @last modified by  : Ranjan Koirala
  **/
 public with sharing class RI_RenewPolicyController {
@@ -49,14 +49,13 @@ public with sharing class RI_RenewPolicyController {
      */
     @AuraEnabled(cacheable=true)
     public static VRNA__Policy__c getPolicyDetails(Id policyId) {
-        try {
-            VRNA__Policy__c policy = queryPolicyById(policyId);
-            return policy;
-        } catch (AuraHandledException e) {
-            throw e;
-        } catch (Exception e) {
-            throw new AuraHandledException('Error retrieving policy details: ' + e.getMessage());
+        VRNA__Policy__c policy = queryPolicyById(policyId);
+
+        if (policy == null) {
+            throwException('Error retrieving policy details.');
         }
+
+        return policy;
     }
 
     /**
@@ -67,15 +66,16 @@ public with sharing class RI_RenewPolicyController {
      */
     @AuraEnabled
     public static String updatePolicyToWrittenSold(Id policyId, Map<String, Object> policyData) {
+        VRNA__Policy__c updatedPolicy = buildUpdatedPolicy(policyId, policyData);
         try {
-            VRNA__Policy__c updatedPolicy = buildUpdatedPolicy(policyId, policyData);
             if (Schema.sObjectType.VRNA__Policy__c.isUpdateable()) {
                 update updatedPolicy;
             }
-            return 'Policy successfully renewed to Written (Sold)';
         } catch (Exception e) {
-            throw new AuraHandledException('Error updating policy: ' + e.getMessage());
+            throwException('Error updating policy: ' + e.getMessage());
         }
+
+        return 'Policy successfully renewed to Written (Sold)';
     }
 
     // Query Methods
@@ -84,34 +84,31 @@ public with sharing class RI_RenewPolicyController {
      * @param policyId The policy ID
      * @return VRNA__Policy__c The policy record
      */
+    @TestVisible
     private static VRNA__Policy__c queryPolicyById(Id policyId) {
-        try {
-            List<VRNA__Policy__c> policies = [
-                SELECT
-                    Id,
-                    VRNA__Status__c,
-                    VRNA__Effective_Date__c,
-                    VRNA__Expiration_Date__c,
-                    VRNA__Policy_Number__c,
-                    VRNA__Billing_Type__c,
-                    VRNA__Initial_Premium_Amount__c,
-                    Initial_Amount_Collected__c,
-                    Payment_Type__c,
-                    Pay_Mode__c,
-                    VRNA__Issuing_Carrier__c,
-                    VRNA__Billing_Company__c,
-                    Policy_Term__c,
-                    VRNA__Billing_Frequency__c,
-                    Offered_Auto_Pay_Declined_by_insured__c
-                FROM VRNA__Policy__c
-                WHERE Id = :policyId
-                LIMIT 1
-            ];
+        List<VRNA__Policy__c> policies = [
+            SELECT
+                Id,
+                VRNA__Status__c,
+                VRNA__Effective_Date__c,
+                VRNA__Expiration_Date__c,
+                VRNA__Policy_Number__c,
+                VRNA__Billing_Type__c,
+                VRNA__Initial_Premium_Amount__c,
+                Initial_Amount_Collected__c,
+                Payment_Type__c,
+                Pay_Mode__c,
+                VRNA__Issuing_Carrier__c,
+                VRNA__Billing_Company__c,
+                Policy_Term__c,
+                VRNA__Billing_Frequency__c,
+                Offered_Auto_Pay_Declined_by_insured__c
+            FROM VRNA__Policy__c
+            WHERE Id = :policyId
+            LIMIT 1
+        ];
 
-            return policies.isEmpty() ? null : policies[0];
-        } catch (Exception e) {
-            throw new AuraHandledException('Error querying policy: ' + e.getMessage());
-        }
+        return policies.isEmpty() ? null : policies[0];
     }
 
     // Policy Building Methods
@@ -122,6 +119,7 @@ public with sharing class RI_RenewPolicyController {
      * @param policyData The data to update
      * @return VRNA__Policy__c The updated policy record
      */
+    @TestVisible
     private static VRNA__Policy__c buildUpdatedPolicy(Id policyId, Map<String, Object> policyData) {
         VRNA__Policy__c updatedPolicy = new VRNA__Policy__c(Id = policyId);
         mapFields(updatedPolicy, policyData);
@@ -134,6 +132,7 @@ public with sharing class RI_RenewPolicyController {
      * @param policy The policy record to update
      * @param policyData The data to update
      */
+    @TestVisible
     private static void mapFields(VRNA__Policy__c policy, Map<String, Object> policyData) {
         for (String key : FIELD_MAPPINGS.keySet()) {
             mapFieldIfPresent(policy, policyData, key);
@@ -146,6 +145,7 @@ public with sharing class RI_RenewPolicyController {
      * @param policyData The data to update
      * @param key The key of the field to map
      */
+    @TestVisible
     private static void mapFieldIfPresent(VRNA__Policy__c policy, Map<String, Object> policyData, String key) {
         if (!policyData.containsKey(key) || policyData.get(key) == null) {
             return;
@@ -170,6 +170,7 @@ public with sharing class RI_RenewPolicyController {
      * @param fieldApi The field API name
      * @param value The value to map
      */
+    @TestVisible
     private static void mapStringField(SObject sObj, String fieldApi, Object value) {
         sObj.put(fieldApi, String.valueOf(value));
     }
@@ -180,13 +181,12 @@ public with sharing class RI_RenewPolicyController {
      * @param fieldApi The field API name
      * @param value The value to map
      */
+    @TestVisible
     private static void mapDecimalField(SObject sObj, String fieldApi, Object value) {
         Decimal decimalValue;
 
-        if (value instanceof Decimal) {
+        if (value instanceof Decimal || value instanceof Integer) {
             decimalValue = (Decimal) value;
-        } else if (value instanceof Integer) {
-            decimalValue = Decimal.valueOf((Integer) value);
         } else {
             decimalValue = Decimal.valueOf(String.valueOf(value));
         }
@@ -200,6 +200,7 @@ public with sharing class RI_RenewPolicyController {
      * @param fieldApi The field API name
      * @param value The value to map
      */
+    @TestVisible
     private static void mapDateField(SObject sObj, String fieldApi, Object value) {
         if (value instanceof Date) {
             sObj.put(fieldApi, (Date) value);
@@ -208,5 +209,18 @@ public with sharing class RI_RenewPolicyController {
             Date parsedDate = Date.valueOf(String.valueOf(value));
             sObj.put(fieldApi, parsedDate);
         }
+    }
+
+    /**
+     * @description
+     * Helper method to throw consistent exceptions
+     *
+     * @param message - The error message
+     * @throws AuraHandledException - with the provided message
+     */
+    private static void throwException(String message) {
+        AuraHandledException e = new AuraHandledException(message);
+        e.setMessage(message);
+        throw e;
     }
 }
