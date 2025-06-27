@@ -201,7 +201,7 @@
             <field>VRNA__Status__c</field>
             <operator>EqualTo</operator>
             <value>
-                <stringValue>Pre-Renewal</stringValue>
+                <stringValue>Renewal Prep</stringValue>
             </value>
         </filters>
         <object>VRNA__Policy__c</object>
