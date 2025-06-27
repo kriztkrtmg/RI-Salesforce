@@ -9,12 +9,9 @@ public class RI_PayloadBuilderHelper {
         'addVehicle' => 'vehicles',
         'addAccidentViolation' => 'accidentViolations'
     };
-    final static List<String> NODE_NAMES_FOR_IDS = new List<String>{
-        'vehicles',
-        'drivers'
-    };
+    final static List<String> NODE_NAMES_FOR_IDS = new List<String>{ 'vehicles', 'drivers' };
     final static String MAILING_ADDRESS_TYPE_CODE = 'MAILING_ADDRESS';
-    
+
     /**
      * @description Orchestrates the construction of the final payload map from a list of questions.
      *              It initializes the payload, processes simple and form-based questions, and returns the result.
@@ -22,7 +19,10 @@ public class RI_PayloadBuilderHelper {
      * @param existingData An optional map of existing data to build upon.
      * @return A map representing the complete quote submission payload derived from the questions.
      */
-    public static Map<String, Object> buildQuoteSubmissionFromQuestions(List<RI_QuestionWrapper> questions, Map<String, Object> existingData) {
+    public static Map<String, Object> buildQuoteSubmissionFromQuestions(
+        List<RI_QuestionWrapper> questions,
+        Map<String, Object> existingData
+    ) {
         Map<String, Object> finalPayload = new Map<String, Object>();
         if (existingData != null && !existingData.isEmpty()) {
             finalPayload = existingData;
@@ -67,7 +67,11 @@ public class RI_PayloadBuilderHelper {
      * @param payload The main payload map to update.
      * @param dwellingLimit The dwelling limit for percentage-based calculations.
      */
-    private static void processSimpleQuestion(RI_QuestionWrapper question, Map<String, Object> payload, Double dwellingLimit) {
+    private static void processSimpleQuestion(
+        RI_QuestionWrapper question,
+        Map<String, Object> payload,
+        Double dwellingLimit
+    ) {
         Object questionAnswer = getQuestionAnswer(question, dwellingLimit);
         String[] pathParts = question.acordPath.split('\\.');
         payload.putAll(RI_NodeTraversalHelper.traverseNodePath(new List<String>(pathParts), questionAnswer, payload));
@@ -98,10 +102,10 @@ public class RI_PayloadBuilderHelper {
      * @param question The RI_QuestionWrapper to check.
      * @return True if the question has a path, an answer, and is not a form question; false otherwise.
      */
-    static Boolean canProcessQuestion(RI_QuestionWrapper question){
-        return String.isNotBlank(question.acordPath) //need a path to write the data to
-                && question.answer != null //need an answer for the question
-                && !question.hasFormQuestions; // Special handling for the form questions as they can have multiple entries
+    static Boolean canProcessQuestion(RI_QuestionWrapper question) {
+        return String.isNotBlank(question.acordPath) && //need a path to write the data to
+            question.answer != null && //need an answer for the question
+            !question.hasFormQuestions; // Special handling for the form questions as they can have multiple entries
     }
 
     /**
@@ -110,14 +114,14 @@ public class RI_PayloadBuilderHelper {
      * @param questionType The input type of the question (e.g., 'date', 'address', 'year').
      * @return The converted answer object, or the original object if no specific conversion is needed.
      */
-    public static Object convertAnswerForType(Object answer, String questionType){
+    public static Object convertAnswerForType(Object answer, String questionType) {
         if (questionType.equalsIgnorecase('date') && (answer instanceof String)) {
-            return RI_Utils.convertDateStringToEpochLong(( String ) answer);
+            return RI_Utils.convertDateStringToEpochLong((String) answer);
         } else if (questionType.equalsIgnorecase('address')) {
-            if (answer instanceof Map<Object, Object>){
-                Map<Object, Object> answerConverted = ( Map<Object, Object> )answer;
+            if (answer instanceof Map<Object, Object>) {
+                Map<Object, Object> answerConverted = (Map<Object, Object>) answer;
                 // Taking out 'County' so that EZLynx does not reject the county entered for rating.
-                String county = (String)answerConverted.get('county');
+                String county = (String) answerConverted.get('county');
                 String cleanedCounty = county?.replace('County', '').trim();
                 return new Map<String, Object>{
                     'line1' => answerConverted.get('street'),
@@ -128,17 +132,17 @@ public class RI_PayloadBuilderHelper {
                     'typeCode' => MAILING_ADDRESS_TYPE_CODE
                 };
             }
-        } else if (questionType.equalsIgnorecase('year') && (answer instanceof String)){
-            return Integer.valueOf(( String ) answer);
-        }else if(questionType.equalsIgnorecase('phone')){
-            return RI_PhoneUtility.stripFormatting(( String ) answer);
+        } else if (questionType.equalsIgnorecase('year') && (answer instanceof String)) {
+            return Integer.valueOf((String) answer);
+        } else if (questionType.equalsIgnorecase('phone')) {
+            return RI_PhoneUtility.stripFormatting((String) answer);
         }
         return answer;
     }
-    
+
     /**
-     * @description Recursively merges two maps. If a key exists in both maps and its value is a map, 
-     * it merges the nested maps. Otherwise, it overwrites the value in the original map 
+     * @description Recursively merges two maps. If a key exists in both maps and its value is a map,
+     * it merges the nested maps. Otherwise, it overwrites the value in the original map
      * with the value from the new map.
      * @param original The base map to merge into.
      * @param newMap The map with new data to merge from.
@@ -163,4 +167,4 @@ public class RI_PayloadBuilderHelper {
         }
         return mergedMap;
     }
-} 
+}
