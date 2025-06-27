@@ -1,13 +1,13 @@
 @isTest
 public class RI_QuoteSubmissionPayloadGenerator_TEST {
     static final String STREET_ADDRESS = '123 Sample Street';
-    
+
     @isTest
-    static void testDateConversionQuestion(){
+    static void testDateConversionQuestion() {
         Object dateString = '2022-01-01';
         String questionType = 'DATE';
         Test.startTest();
-            Object finalDate = RI_PayloadBuilderHelper.convertAnswerForType(dateString, questionType);
+        Object finalDate = RI_PayloadBuilderHelper.convertAnswerForType(dateString, questionType);
         Test.stopTest();
         //We have to test this way and not for a specific value, since we use Time.Now in the conversion
         //Depending on how long the test takes to run the seconds could be off throwing an incorrect failure.
@@ -15,7 +15,7 @@ public class RI_QuoteSubmissionPayloadGenerator_TEST {
     }
 
     @isTest
-    static void addressCreationTest(){
+    static void addressCreationTest() {
         Object addressData = new Map<Object, Object>{
             'city' => 'New york',
             'state' => 'ny',
@@ -24,11 +24,15 @@ public class RI_QuoteSubmissionPayloadGenerator_TEST {
             'county' => 'New York County'
         };
         Test.startTest();
-            Object answer = RI_PayloadBuilderHelper.convertAnswerForType(addressData, 'address');
+        Object answer = RI_PayloadBuilderHelper.convertAnswerForType(addressData, 'address');
         Test.stopTest();
         System.assert(answer instanceof Map<String, Object>, 'The answer should be a map.');
-        Map<String, Object> convertedAnswer = ( Map<String, Object> ) answer;
-        System.assertEquals(STREET_ADDRESS, convertedAnswer.get('line1'), 'The answer should have been built with the correct street name');
+        Map<String, Object> convertedAnswer = (Map<String, Object>) answer;
+        System.assertEquals(
+            STREET_ADDRESS,
+            convertedAnswer.get('line1'),
+            'The answer should have been built with the correct street name'
+        );
     }
 
     @IsTest
@@ -61,7 +65,7 @@ public class RI_QuoteSubmissionPayloadGenerator_TEST {
 
         Map<String, Object> quoteSubmissions = new Map<String, Object>();
         Test.startTest();
-        quoteSubmissions = RI_PayloadBuilderHelper.buildQuoteSubmissionFromQuestions(questions,null);
+        quoteSubmissions = RI_PayloadBuilderHelper.buildQuoteSubmissionFromQuestions(questions, null);
         Test.stopTest();
 
         System.assertNotEquals(0, quoteSubmissions.size(), 'Map is empty.');
