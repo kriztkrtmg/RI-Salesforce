@@ -113,6 +113,13 @@ public with sharing class RI_Policy {
                 RI_PolicyRiskFlagging.evaluateAndFlagCarrierRelatedRisk(current);
                 RI_PolicyRiskFlagging.evaluateAndFlagPeopleRelatedRisk(current);
                 RI_PolicyRiskFlagging.evaluateAndFlagEngagementRelatedRisk(current);
+
+                Set<Id> policyIds = new Set<Id>();
+                for (VRNA__Policy__c policy : current) {
+                    policyIds.add(policy.VRNA__Prior_Expired_Policy__c);
+                }
+                RI_PolicySummaryScheduler batch = new RI_PolicySummaryScheduler(policyIds);
+                Database.executeBatch(batch, 1);
             }
 
             if (!Test.isRunningTest()) {
