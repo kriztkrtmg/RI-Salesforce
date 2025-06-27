@@ -1,10 +1,10 @@
 /**
- * @description       : 
+ * @description       :
  * @author            : Sankalpa KC
- * @group             : 
- * @last modified on  : 06-18-2025
- * @last modified by  : Sankalpa KC
-**/
+ * @group             :
+ * @last modified on  : 06-19-2025
+ * @last modified by  : Arijeet
+ **/
 @isTest
 private class RI_CallLog_TEST {
     @TestSetup

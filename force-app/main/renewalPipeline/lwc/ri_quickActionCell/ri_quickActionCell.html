@@ -1,40 +1,24 @@
+<!--
+  @description       : Quick Action Cell to show call, email, note and document actions
+  @author            : Kishan Ghimire
+  @group             : Communication
+  @last modified on  : 06-26-2025
+  @last modified by  : Arijeet
+-->
 <template>
     <div class="quick-action-cell">
-        <lightning-button-icon
-            icon-name="utility:call"
-            variant="bare"
-            size="small"
-            title="Call"
-            onclick={handleCallClick}
-            class="quick-action-button">
-        </lightning-button-icon>
-        
-        <lightning-button-icon
-            icon-name="utility:email"
-            variant="bare"
-            size="small"
-            title="Email"
-            onclick={handleEmailClick}
-            class="quick-action-button">
-        </lightning-button-icon>
-        
-        <lightning-button-icon
-            icon-name="utility:note"
-            variant="bare"
-            size="small"
-            title="Note"
-            onclick={handleNoteClick}
-            class="quick-action-button">
-        </lightning-button-icon>
-        
-        <lightning-button-icon
-            icon-name="utility:file"
-            variant="bare"
-            size="small"
-            title="Document"
-            onclick={handleDocumentClick}
-            class="quick-action-button">
-        </lightning-button-icon>
+        <button class="quick-action-button" title="Call" onclick={handleCallClick}>
+            <lightning-icon icon-name="standard:voice_call" size="x-small" alternative-text="Call"></lightning-icon>
+        </button>
+        <button class="quick-action-button" title="Email" onclick={handleEmailClick}>
+            <lightning-icon icon-name="standard:email_chatter" size="x-small" alternative-text="Email"></lightning-icon>
+        </button>
+        <button class="quick-action-button" title="Note" onclick={handleNoteClick}>
+            <lightning-icon icon-name="standard:note" size="x-small" alternative-text="Note"></lightning-icon>
+        </button>
+        <button class="quick-action-button" title="Document" onclick={handleDocumentClick}>
+            <lightning-icon icon-name="doctype:gdoc" size="x-small" alternative-text="Document"></lightning-icon>
+        </button>
     </div>
 
     <!-- Call Popup Modal -->
@@ -79,17 +63,23 @@
                         oncloseparentmodal={closeDocumentModal}>
                     </c-ri_document-uploader>
                 </lightning-accordion-section>
-                
+
                 <lightning-accordion-section name="sendDocumentRequest" label="Send Document Request" >
                     <c-ri-_document-request-page record-id={typeAttributes.rowId} oncloseparentmodal={closeDocumentModal}>
                     </c-ri-_document-request-page>
                 </lightning-accordion-section>
-                
+
                 <lightning-accordion-section name="sendESignRequest" label="Send eSign Request">
                     <c-ri-_-docu-seal-template-builder record-id={typeAttributes.rowId} folder-name="OneTime">
                     </c-ri-_-docu-seal-template-builder>
                 </lightning-accordion-section>
+
+                <lightning-accordion-section name="waiver" label="Waiver Requests">
+                    <c-ri-_-docu-seal-submission-handler record-id={recordId} object-api-name="VRNA__Policy__c"
+                    folder-name="Waivers" widget-title="" widget-icon="">
+                    </c-ri-_-docu-seal-submission-handler>
+                </lightning-accordion-section>
             </lightning-accordion>
         </div>
     </c-popup-modal>
-</template> 
+</template>

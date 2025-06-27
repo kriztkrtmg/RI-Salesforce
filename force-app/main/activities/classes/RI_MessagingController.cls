@@ -4,7 +4,7 @@
  * @group             : Messaging
  * @last modified on  : 06-21-2025
  * @last modified by  : Arijeet
-**/
+ **/
 public with sharing class RI_MessagingController {
     /**
      * @description : Fetches recent SMS messages for a given record (Policy or Account).
@@ -18,11 +18,13 @@ public with sharing class RI_MessagingController {
             throw new AuraHandledException('You do not have access to Event records');
         }
         return [
-            SELECT Id, Subject, Description, Policy__c, Policy__r.VRNA__Account__c,
-                   AccountId, CreatedDate, Type
+            SELECT Id, Subject, Description, Policy__c, Policy__r.VRNA__Account__c, AccountId, CreatedDate, Type
             FROM Event
-            WHERE Type = 'SMS'
-            AND (Policy__c = :recordId OR AccountId = :recordId OR Policy__r.VRNA__Account__c = :recordId)
+            WHERE
+                Type = 'SMS'
+                AND (Policy__c = :recordId
+                OR AccountId = :recordId
+                OR Policy__r.VRNA__Account__c = :recordId)
             ORDER BY CreatedDate DESC
             LIMIT 5
         ];

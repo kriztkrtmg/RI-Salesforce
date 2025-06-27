@@ -4,10 +4,9 @@
  * @group             : Call Management
  * @last modified on  : 06-20-2025
  * @last modified by  : Arijeet
-**/
+ **/
 @isTest
 public class RI_CallLogController_TEST {
-
     /**
      * @description Test data setup method
      */
