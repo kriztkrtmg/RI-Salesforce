@@ -6671,7 +6671,7 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>label</name>
-                    <value>Renewal &amp; Remarket Checklist - Pre Renewal</value>
+                    <value>Renewal &amp; Remarket Checklist - Renewal Prep</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:fieldSection</componentName>
                 <identifier>flexipage_fieldSection8</identifier>
@@ -6696,7 +6696,7 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>label</name>
-                    <value>Renewal &amp; Remarket Checklist - Risk Review</value>
+                    <value>Renewal &amp; Remarket Checklist - Policy Review</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:fieldSection</componentName>
                 <identifier>flexipage_fieldSection9</identifier>
