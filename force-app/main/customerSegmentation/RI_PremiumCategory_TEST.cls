@@ -220,6 +220,30 @@ private class RI_PremiumCategory_TEST {
         Account carrierAccount = RI_TestUtility.createCarrierAccount('Test Carrier');
         insert carrierAccount;
 
+        // Query for the account manager user
+        List<User> accountManagerUsers = [
+            SELECT Id, VRNA__Account_Manager__c, Username
+            FROM User
+            WHERE Username = 'accountManagerUser@renegadeinsurance.com' AND VRNA__Account_Manager__c = TRUE
+            LIMIT 1
+        ];
+
+        if (accountManagerUsers.isEmpty()) {
+            // Fallback: try to find any user with Account Manager checkbox checked
+            accountManagerUsers = [
+                SELECT Id, VRNA__Account_Manager__c, Username
+                FROM User
+                WHERE VRNA__Account_Manager__c = TRUE
+                LIMIT 1
+            ];
+        }
+
+        if (accountManagerUsers.isEmpty()) {
+            System.assert(false, 'No account manager user found with VRNA__Account_Manager__c = true');
+        }
+
+        User accountManagerUser = accountManagerUsers[0];
+
         // Create a second policy with high premium
         VRNA__Policy__c policy2 = RI_TestUtility.createPolicy(testAccount.Id, 'New', false);
         policy2.RecordTypeId = RI_TestUtility.POLICY_PERSONAL_WRITTEN_ID; // Use Written_PL record type
@@ -233,7 +257,7 @@ private class RI_PremiumCategory_TEST {
         policy2.VRNA__Agency__c = 'Renegade Insurance LLC';
         policy2.VRNA__Department__c = 'Personal';
         policy2.VRNA__Branch__c = 'Main';
-        policy2.VRNA__Account_Manager__c = UserInfo.getUserId();
+        policy2.VRNA__Account_Manager__c = accountManagerUser.Id;
         policy2.Approval_Status__c = 'Approved';
         policy2.VRNA__Policy_Issuing_State_picklist__c = 'GA';
         policy2.VRNA__Agency_Code__c = 'TEST001';
@@ -386,6 +410,30 @@ private class RI_PremiumCategory_TEST {
         Account carrierAccount = RI_TestUtility.createCarrierAccount('Test Carrier 2');
         insert carrierAccount;
 
+        // Query for the account manager user
+        List<User> accountManagerUsers = [
+            SELECT Id, VRNA__Account_Manager__c, Username
+            FROM User
+            WHERE Username = 'accountManagerUser@renegadeinsurance.com' AND VRNA__Account_Manager__c = TRUE
+            LIMIT 1
+        ];
+
+        if (accountManagerUsers.isEmpty()) {
+            // Fallback: try to find any user with Account Manager checkbox checked
+            accountManagerUsers = [
+                SELECT Id, VRNA__Account_Manager__c, Username
+                FROM User
+                WHERE VRNA__Account_Manager__c = TRUE
+                LIMIT 1
+            ];
+        }
+
+        if (accountManagerUsers.isEmpty()) {
+            System.assert(false, 'No account manager user found with VRNA__Account_Manager__c = true');
+        }
+
+        User accountManagerUser = accountManagerUsers[0];
+
         // Create a second policy with high premium
         VRNA__Policy__c policy2 = RI_TestUtility.createPolicy(testAccount.Id, 'New', false);
         policy2.RecordTypeId = RI_TestUtility.POLICY_PERSONAL_WRITTEN_ID;
@@ -399,7 +447,7 @@ private class RI_PremiumCategory_TEST {
         policy2.VRNA__Agency__c = 'Renegade Insurance LLC';
         policy2.VRNA__Department__c = 'Personal';
         policy2.VRNA__Branch__c = 'Main';
-        policy2.VRNA__Account_Manager__c = UserInfo.getUserId();
+        policy2.VRNA__Account_Manager__c = accountManagerUser.Id;
         policy2.Approval_Status__c = 'Approved';
         policy2.VRNA__Policy_Issuing_State_picklist__c = 'GA';
         policy2.VRNA__Agency_Code__c = 'TEST002';
