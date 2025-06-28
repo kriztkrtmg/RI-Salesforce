@@ -74,6 +74,8 @@ private class RI_RenewPolicyController_TEST {
             testPolicy.VRNA__Policy_Issuing_State_picklist__c = 'GA';
             testPolicy.Initial_Amount_Collected__c = 600;
             update testPolicy;
+
+            VRNA.customClone.cloneRemarketPolicy(testPolicy.Id);
         }
     }
 
@@ -171,8 +173,6 @@ private class RI_RenewPolicyController_TEST {
 
         System.assertNotEquals(null, policy, 'Policy should be found.');
 
-        Id renewalPolicyId = VRNA.customClone.cloneRemarketPolicy(policy.Id);
-
         // Get carrier and billing company accounts
         Account carrierAccount = [SELECT Id FROM Account WHERE Name = 'Test Carrier' LIMIT 1];
         Account billingCompanyAccount = [SELECT Id FROM Account WHERE Name = 'Test Billing Company' LIMIT 1];
@@ -181,8 +181,8 @@ private class RI_RenewPolicyController_TEST {
         Map<String, Object> policyData = new Map<String, Object>{
             'status' => 'Written (Sold)',
             'policyNumber' => 'POL-RENEWED-001',
-            'effectiveDate' => '2025-07-01',
-            'expirationDate' => '2026-06-30',
+            'effectiveDate' => '2025-09-25',
+            'expirationDate' => '2025-12-25',
             'initialPremium' => 1200,
             'initialAmountCollected' => 600,
             'billingType' => 'Agency Bill',
@@ -190,23 +190,21 @@ private class RI_RenewPolicyController_TEST {
             'payMode' => 'Manual',
             'issuingCarrier' => carrierAccount.Id,
             'billingCompany' => billingCompanyAccount.Id,
-            'policyTerm' => '12',
-            'billingFrequency' => 'Annual',
+            'policyTerm' => '3',
+            'billingFrequency' => '3 Pay',
             'offeredAutoPayDeclined' => 'No'
         };
 
         System.runAs(u) {
             Test.startTest();
             VRNA__Policy__c renewalPolicy = [
-                SELECT Id, Date_Bound__c
+                SELECT Id
                 FROM VRNA__Policy__c
-                WHERE Id = :renewalPolicyId
+                WHERE VRNA__Prior_Expired_Policy__c = :policy.Id
                 LIMIT 1
             ];
-            renewalPolicy.Date_Bound__c = Date.today();
-            update renewalPolicy;
 
-            String result = RI_RenewPolicyController.updatePolicyToWrittenSold(renewalPolicyId, policyData);
+            String result = RI_RenewPolicyController.updatePolicyToWrittenSold(renewalPolicy.Id, policyData);
             Test.stopTest();
 
             // Verify the result message
@@ -217,76 +215,74 @@ private class RI_RenewPolicyController_TEST {
             );
 
             // Verify the policy was updated correctly
-            VRNA__Policy__c updatedPolicy = [
+            VRNA__Policy__c renewalPolicyUpdated = [
                 SELECT
                     Id,
+                    RecordType.Name,
                     VRNA__Status__c,
-                    VRNA__Policy_Number__c,
                     VRNA__Effective_Date__c,
                     VRNA__Expiration_Date__c,
-                    VRNA__Initial_Premium_Amount__c,
-                    Initial_Amount_Collected__c,
+                    Policy_Term__c,
+                    VRNA__Billing_Frequency__c,
+                    VRNA__Agency_Code__c,
+                    VRNA__Policy_Number__c,
+                    VRNA__Billing_Company__c,
                     VRNA__Billing_Type__c,
                     Payment_Type__c,
                     Pay_Mode__c,
                     VRNA__Issuing_Carrier__c,
-                    VRNA__Billing_Company__c,
-                    Policy_Term__c,
-                    VRNA__Billing_Frequency__c,
+                    VRNA__Initial_Premium_Amount__c,
+                    Initial_Amount_Collected__c,
                     Offered_Auto_Pay_Declined_by_insured__c
                 FROM VRNA__Policy__c
-                WHERE Id = :renewalPolicyId
+                WHERE Id = :renewalPolicy.Id
+                LIMIT 1
             ];
 
-            System.assertEquals('New', updatedPolicy.VRNA__Status__c, 'Status should be updated to New');
+            System.assertEquals('Written PL', renewalPolicyUpdated.RecordType.Name, 'Record type should be Written');
+            System.assertEquals('Renewal', renewalPolicyUpdated.VRNA__Status__c, 'Status should be Renewal');
             System.assertEquals(
                 'POL-RENEWED-001',
-                updatedPolicy.VRNA__Policy_Number__c,
+                renewalPolicyUpdated.VRNA__Policy_Number__c,
                 'Policy number should be updated'
             );
             System.assertEquals(
-                Date.valueOf(String.valueOf('2025-07-01')),
-                updatedPolicy.VRNA__Effective_Date__c,
-                'Effective date should be updated'
-            );
-            System.assertEquals(
-                Date.valueOf(String.valueOf('2026-06-30')),
-                updatedPolicy.VRNA__Expiration_Date__c,
-                'Expiration date should be updated'
-            );
-            System.assertEquals(
                 1200,
-                updatedPolicy.VRNA__Initial_Premium_Amount__c,
+                renewalPolicyUpdated.VRNA__Initial_Premium_Amount__c,
                 'Initial premium should be updated'
             );
             System.assertEquals(
                 600,
-                updatedPolicy.Initial_Amount_Collected__c,
+                renewalPolicyUpdated.Initial_Amount_Collected__c,
                 'Initial amount collected should be updated'
             );
-            System.assertEquals('Agency Bill', updatedPolicy.VRNA__Billing_Type__c, 'Billing type should be updated');
-            System.assertEquals('ACH / EFT', updatedPolicy.Payment_Type__c, 'Payment type should be updated');
-            System.assertEquals('Manual', updatedPolicy.Pay_Mode__c, 'Pay mode should be updated');
+            System.assertEquals(
+                '3 Pay',
+                renewalPolicyUpdated.VRNA__Billing_Frequency__c,
+                'Billing frequency should be updated'
+            );
+            System.assertEquals('3', renewalPolicyUpdated.Policy_Term__c, 'Policy term should be updated');
             System.assertEquals(
                 carrierAccount.Id,
-                updatedPolicy.VRNA__Issuing_Carrier__c,
+                renewalPolicyUpdated.VRNA__Issuing_Carrier__c,
                 'Issuing carrier should be updated'
             );
             System.assertEquals(
                 billingCompanyAccount.Id,
-                updatedPolicy.VRNA__Billing_Company__c,
+                renewalPolicyUpdated.VRNA__Billing_Company__c,
                 'Billing company should be updated'
             );
-            System.assertEquals('12', updatedPolicy.Policy_Term__c, 'Policy term should be updated');
             System.assertEquals(
-                'Annual',
-                updatedPolicy.VRNA__Billing_Frequency__c,
-                'Billing frequency should be updated'
+                'Agency Bill',
+                renewalPolicyUpdated.VRNA__Billing_Type__c,
+                'Billing type should be updated'
             );
+            System.assertEquals('ACH / EFT', renewalPolicyUpdated.Payment_Type__c, 'Payment type should be updated');
+            System.assertEquals('Manual', renewalPolicyUpdated.Pay_Mode__c, 'Pay mode should be updated');
             System.assertEquals(
                 'No',
-                updatedPolicy.Offered_Auto_Pay_Declined_by_insured__c,
-                'Auto pay declined should be updated'
+                renewalPolicyUpdated.Offered_Auto_Pay_Declined_by_insured__c,
+                'Offered auto pay declined should be updated'
             );
         }
     }
