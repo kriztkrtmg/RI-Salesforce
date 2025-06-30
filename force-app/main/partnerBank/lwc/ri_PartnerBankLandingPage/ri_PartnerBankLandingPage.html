@@ -22,73 +22,154 @@
                 </div>
             </div>
         </div>
-        
+
         <!-- Action Bar Section -->
         <div class="action-bar-container">
             <div class="action-buttons-left">
-                <lightning-button 
-                    label="Add New" 
-                    icon-name="utility:add" 
-                    onclick={handleAddNew}
-                    variant="brand"
-                    class="action-button">
-                </lightning-button>
-                <lightning-button 
-                    label="Import" 
-                    icon-name="utility:upload" 
-                    onclick={handleImport}
-                    variant="brand-outline"
-                    class="action-button">
-                </lightning-button>
-            </div>
-            <div class="action-buttons-right">
-                <template if:true={selectedRowsCount}>
-                    <span class="selected-count">{selectedRowsCount} selected</span>
-                    <lightning-button 
-                        label="Claim" 
-                        icon-name="utility:check" 
-                        onclick={handleClaim}
-                        variant="success"
+                <template if:true={partners}>
+                    <span class="selected-count">{selectedRowsCount}/{partnerClaimableLimit}</span>
+                    <lightning-button label="Claim" icon-name="utility:check" onclick={handleClaim} variant="success"
                         class="claim-button">
                     </lightning-button>
                 </template>
             </div>
+            <div class="action-buttons-center">
+                <span class="selected-count">Claimable Limit: {partnerClaimableLimit}</span>
+                <span class="selected-count">Partner Claimed: {partnerClaimed}</span>
+            </div>
+            <div class="action-buttons-right">
+                <lightning-button label="Add New" icon-name="utility:add" onclick={handleAddNew} variant="brand"
+                    class="action-button">
+                </lightning-button>
+                <c-file-import-utils title="Import Data" description="Select a CSV file to import data"
+                    accepted-formats=".csv" max-file-size="5000000" max-files="1" allow-multiple="false"
+                    auto-upload="false" custom-upload-handler="true" show-action-buttons="true"
+                    upload-button-label="Import Data" enable-csv-preview="true"
+                    onfilesselected={handleCsvSelected}
+                    onfileevent_error={handleFileEventError}
+                    onuploadrequested={handleCsvUpload}>
+                </c-file-import-utils>
+            </div>
         </div>
-        
+
         <template if:true={partners}>
-            <c-ri-_-partner-bank-table 
-                partners={partners} 
-                loading={loading}
-                onrowselected={handleRowSelection}
-                class="table"
-                ></c-ri-_-partner-bank-table>
-            <lightning-button
-                  label={loadMoreLabel}
-                  onclick={handleLoadMore}
-                  disabled={isLoadMoreDisabled}
-                  variant="brand-outline"
-                  class="load-more-button"
-                  >
-                  </lightning-button>
+            <c-ri-_-partner-bank-table partners={partners} loading={loading} onrowselected={handleRowSelection}
+                class="table"></c-ri-_-partner-bank-table>
+            <lightning-button label={loadMoreLabel} onclick={handleLoadMore} disabled={isLoadMoreDisabled}
+                variant="brand-outline" class="load-more-button">
+            </lightning-button>
         </template>
         <template if:true={error}>
             <div class="slds-text-color_error slds-p-around_medium">
-               Error loading partners: {error.body.message}
+                Error loading partners: {error.body.message}
             </div>
-         </template>
+        </template>
         <c-sliding-modal is-open={modals.filter} onclosemodal={handleCloseFilterModal} size="medium">
             <c-ri-_-partner-bank-filters filters={filters} active-filter-sections={activeFilterSections}
                 onfilterchange={handleFilterChange} onclosemodal={handleCloseFilterModal}
                 onactivesectionschange={handleActiveSectionsChange}>
             </c-ri-_-partner-bank-filters>
         </c-sliding-modal>
-        
+
         <!-- Add New Partner Modal -->
         <c-sliding-modal is-open={modals.addNew} onclosemodal={handleCloseAddNewModal} size="medium" position="center">
-            <c-ri-_-partner-bank-create-form 
-                oncancel={handleCloseAddNewModal}
-                onsuccess={handlePartnerCreated}>
+            <c-ri-_-partner-bank-create-form oncancel={handleCloseAddNewModal} onsuccess={handlePartnerCreated}>
             </c-ri-_-partner-bank-create-form>
+        </c-sliding-modal>
+
+        <!-- Claim Confirmation Modal -->
+        <c-sliding-modal is-open={modals.claimConfirmation} onclosemodal={handleCancelClaim} size="medium" position="center">
+            <div class="claim-confirmation-modal">
+                <div class="slds-modal__header">
+                    <h2 class="slds-text-heading_medium slds-hyphenate">Confirm Partner Claim</h2>
+                </div>
+                
+                <div class="slds-modal__content slds-p-around_medium">
+                    <div class="slds-text-align_center slds-m-bottom_medium">
+                        <lightning-icon icon-name="utility:warning" alternative-text="Warning" 
+                                      size="large" variant="warning"></lightning-icon>
+                    </div>
+                    
+                    <div class="slds-text-align_center slds-m-bottom_large">
+                        <p class="slds-text-heading_small slds-m-bottom_small">{claimConfirmationMessage}</p>
+                        <p class="slds-text-body_regular">Once claimed they will appear in My Partner section and this action cannot be undone.</p>
+                    </div>
+
+                    <!-- Partner Selection Summary -->
+                    <div class="slds-box slds-theme_shade slds-m-bottom_medium">
+                        <h3 class="slds-text-heading_small slds-m-bottom_small">Selected Partners:</h3>
+                        <ul class="slds-list_dotted">
+                            <template for:each={selectedPartnerNames} for:item="partnerName">
+                                <li key={partnerName} class="slds-item">{partnerName}</li>
+                            </template>
+                            <template if:true={hasMoreSelectedPartners}>
+                                <li class="slds-item slds-text-color_weak">
+                                    ...and {additionalPartnersCount} more partners
+                                </li>
+                            </template>
+                        </ul>
+                    </div>
+
+                    <!-- Limit Information -->
+                    <div class="slds-box slds-theme_info slds-m-bottom_medium">
+                        <div class="slds-grid slds-gutters">
+                            <div class="slds-col slds-size_1-of-2">
+                                <p class="slds-text-body_small">
+                                    <strong>Your Claim Limit:</strong> {partnerClaimableLimit}
+                                </p>
+                            </div>
+                            <div class="slds-col slds-size_1-of-2">
+                                <p class="slds-text-body_small">
+                                    <strong>Already Claimed:</strong> {partnerClaimed}
+                                </p>
+                            </div>
+                        </div>
+                        <div class="slds-grid slds-gutters slds-m-top_x-small">
+                            <div class="slds-col slds-size_1-of-2">
+                                <p class="slds-text-body_small">
+                                    <strong>Remaining Limit:</strong> {remainingClaimableLimit}
+                                </p>
+                            </div>
+                            <div class="slds-col slds-size_1-of-2">
+                                <p class="slds-text-body_small">
+                                    <strong>Claiming Now:</strong> {selectedRowsCount}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Warning Message if applicable -->
+                    <template if:false={canClaimSelected}>
+                        <div class="slds-scoped-notification slds-media slds-media_center slds-theme_error slds-m-bottom_medium">
+                            <div class="slds-media__figure">
+                                <lightning-icon icon-name="utility:error" alternative-text="Error" size="small" variant="inverse"></lightning-icon>
+                            </div>
+                            <div class="slds-media__body">
+                                <h2 class="slds-text-heading_small">
+                                    Claim Limit Exceeded
+                                </h2>
+                                <p>You cannot claim {selectedRowsCount} partners as it exceeds your remaining limit of {remainingClaimableLimit}.</p>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+
+                <div class="slds-modal__footer">
+                    <div class="slds-grid slds-grid_align-center">
+                        <lightning-button label="Cancel" 
+                                        onclick={handleCancelClaim} 
+                                        variant="neutral" 
+                                        class="slds-m-right_small">
+                        </lightning-button>
+                        <lightning-button label="Confirm Claim" 
+                                        onclick={handleConfirmClaim} 
+                                        variant="brand" 
+                                        disabled={loading}
+                                        class="slds-m-left_small">
+                        </lightning-button>
+                    </div>
+                </div>
+            </div>
         </c-sliding-modal>
     </div>
 </template>

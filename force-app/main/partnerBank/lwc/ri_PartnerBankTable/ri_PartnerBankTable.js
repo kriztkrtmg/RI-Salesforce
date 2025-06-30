@@ -18,8 +18,8 @@ const COLUMNS = [
     },
     {
         label: 'Address',
-        fieldName: 'Partner_Full_Address__c',
-        type: 'address',
+        fieldName: 'formattedAddress',
+        type: 'text',
     },
     {
         label: 'Added Date',

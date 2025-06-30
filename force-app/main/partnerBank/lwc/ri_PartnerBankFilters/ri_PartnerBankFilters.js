@@ -1,30 +1,65 @@
-import { LightningElement, api, track } from 'lwc';
+import { LightningElement, api, track, wire } from 'lwc';
+import { getObjectInfo, getPicklistValues } from 'lightning/uiObjectInfoApi';
+import PARTNER_OBJECT from '@salesforce/schema/Partner__c';
+import PARTNER_TYPE_FIELD from '@salesforce/schema/Partner__c.Partner_Type__c';
+import PARTNER_SOURCE_FIELD from '@salesforce/schema/Partner__c.Source__c';
+import LEAD_POTENTIAL_FIELD from '@salesforce/schema/Partner__c.Lead_Potential__c';
+
 export default class Ri_PartnerBankFilters extends LightningElement {
     @api filters;
     @api activeFilterSections = []; // Controlled by parent component
     @track localFilters = {};
+    @track partnerTypeOptions = [];
+    @track leadPotentialOptions = [];
+
+    buildFieldsObject() {
+        const fields = {};
+        fields[PARTNER_TYPE_FIELD.fieldApiName] = this.partnerType;
+        fields[LEAD_POTENTIAL_FIELD.fieldApiName] = this.leadPotential;
+    }
+
+    @wire(getObjectInfo, { objectApiName: PARTNER_OBJECT })
+    partnerObjectInfo;
+
+    @wire(getPicklistValues, { recordTypeId: '$partnerObjectInfo.data.defaultRecordTypeId', fieldApiName: PARTNER_TYPE_FIELD })
+    wiredPartnerTypePicklistValues({ error, data }) {
+        if (data) {
+            this.partnerTypeOptions = data.values;
+        } else if (error) {
+            console.error('Error fetching partner type picklist values', error);
+        }
+    }
+
+    @wire(getPicklistValues, { recordTypeId: '$partnerObjectInfo.data.defaultRecordTypeId', fieldApiName: LEAD_POTENTIAL_FIELD })
+    wiredLeadPotentialPicklistValues({ error, data }) {
+        if (data) {
+            this.leadPotentialOptions = data.values;
+        } else if (error) {
+            console.error('Error fetching lead potential picklist values', error);
+        }
+    }
 
     // Define options directly in the component
-    partnerTypeOptions = [
-        { label: 'Real Estate Agent', value: 'Real Estate Agent' },
-        { label: 'Mortgage Broker', value: 'Mortgage Broker' },
-        { label: 'Financial Advisor', value: 'Financial Advisor' },
-        { label: 'Accountants', value: 'Accountants' },
-        { label: 'Auto Dealer', value: 'Auto Dealer' },
-        { label: 'Contractor', value: 'Contractor' },
-        { label: 'Captive Agent', value: 'Captive Agent' },
-        { label: 'Local Business Owner', value: 'Local Business Owner' },
-        { label: 'Non-Profit Organization', value: 'Non-Profit Organization' },
-        { label: 'Other', value: 'Other' }
-    ];
+    // partnerTypeOptions = [
+    //     { label: 'Real Estate Agent', value: 'Real Estate Agent' },
+    //     { label: 'Mortgage Broker', value: 'Mortgage Broker' },
+    //     { label: 'Financial Advisor', value: 'Financial Advisor' },
+    //     { label: 'Accountants', value: 'Accountants' },
+    //     { label: 'Auto Dealer', value: 'Auto Dealer' },
+    //     { label: 'Contractor', value: 'Contractor' },
+    //     { label: 'Captive Agent', value: 'Captive Agent' },
+    //     { label: 'Local Business Owner', value: 'Local Business Owner' },
+    //     { label: 'Non-Profit Organization', value: 'Non-Profit Organization' },
+    //     { label: 'Other', value: 'Other' }
+    // ];
 
-    leadPotentialOptions = [
-        { label: 'Platinum', value: 'Platinum' },
-        { label: 'Gold', value: 'Gold' },
-        { label: 'Silver', value: 'Silver' },
-        { label: 'Bronze', value: 'Bronze' },
-        { label: 'Unknown', value: 'Unknown' }
-    ];
+    // leadPotentialOptions = [
+    //     { label: 'Platinum', value: 'Platinum' },
+    //     { label: 'Gold', value: 'Gold' },
+    //     { label: 'Silver', value: 'Silver' },
+    //     { label: 'Bronze', value: 'Bronze' },
+    //     { label: 'Unknown', value: 'Unknown' }
+    // ];
 
     connectedCallback() {
         // Initialize localFilters with current filter values
@@ -71,8 +106,6 @@ export default class Ri_PartnerBankFilters extends LightningElement {
     }
 
     handleApplyFilters() {
-        console.log('we are at handleApplyFilters');
-        console.log('the local filters are', this.localFilters);
         // Dispatch a single event with all filter changes
         const filterChangeEvent = new CustomEvent('filterchange', {
             detail: this.localFilters

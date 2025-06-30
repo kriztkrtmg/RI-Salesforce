@@ -63,13 +63,16 @@
                     
                     <!-- Right Column -->
                     <div class="right-column">
-                        <lightning-input 
+                        <lightning-combobox 
                             label="Partner Source" 
                             value={formData.Partner_Source__c}
+                            options={partnerSourceOptions}
                             onchange={handleInputChange}
                             data-field="Partner_Source__c"
+                            required
+                            message-when-value-missing="Partner Source is required"
                             class="form-field">
-                        </lightning-input>
+                        </lightning-combobox>
                         
                         <lightning-combobox 
                             label="Partner Type" 
@@ -123,7 +126,6 @@
 										postal-code-label="Zip/Postal Code"
 										onchange={addressInputChange}
 										show-address-lookup
-										required
 									></lightning-input-address>
                 </div>
             </div>

@@ -38,7 +38,7 @@ public with sharing class RI_PartnerBankQueryService {
         // Start building the query
         String query =
             'SELECT Id, Name, Lead_Potential__c, Partner_Type__c, Partner_Full_Address__StateCode__s, ' +
-            'Partner_Full_Address__City__s, Partner_Full_Address__PostalCode__s, CreatedDate ' +
+            'Partner_Full_Address__City__s, Partner_Full_Address__PostalCode__s,Partner_Full_Address__CountryCode__s, Partner_Full_Address__Street__s, CreatedDate ' +
             'FROM Partner__c';
 
         // List to accumulate WHERE conditions
@@ -62,8 +62,18 @@ public with sharing class RI_PartnerBankQueryService {
             conditions.add('Partner_Full_Address__PostalCode__s LIKE \'' + escapeSingleQuotes(zipFilter) + '\'');
         }
         if (String.isNotBlank(searchTerm)) {
-            conditions.add('Name LIKE \'' + escapeSingleQuotes(searchTerm) + '\'');
+            conditions.add(
+                'Partner_Full_Address__City__s LIKE \'' +
+                    escapeSingleQuotes(searchTerm) +
+                    '\'' +
+                    ' OR Partner_Full_Address__StateCode__s LIKE \'' +
+                    escapeSingleQuotes(searchTerm) +
+                    '\''
+            );
         }
+
+        conditions.add('Partner_Bank__c = true');
+        conditions.add('Claim_Status__c = \'Unclaimed\'');
 
         // Add WHERE clause if there are any conditions
         if (!conditions.isEmpty()) {
@@ -137,6 +147,9 @@ public with sharing class RI_PartnerBankQueryService {
         if (String.isNotBlank(searchTerm)) {
             conditions.add('Name LIKE \'' + escapeSingleQuotes(searchTerm) + '\'');
         }
+
+        conditions.add('Partner_Bank__c = true');
+        conditions.add('Claim_Status__c = \'Unclaimed\'');
 
         // Add WHERE clause if there are any conditions
         if (!conditions.isEmpty()) {
@@ -231,6 +244,9 @@ public with sharing class RI_PartnerBankQueryService {
                 newPartner.Partner_Full_Address__CountryCode__s = (String) partnerData.get('country');
             }
 
+            newPartner.Partner_Bank__c = true;
+            newPartner.Claim_Status__c = 'Unclaimed';
+            newPartner.Creation_Source__c = 'Partner Bank';
             insert newPartner;
             return newPartner.Id;
         } catch (Exception e) {
@@ -238,51 +254,65 @@ public with sharing class RI_PartnerBankQueryService {
         }
     }
 
-    /**
-     * @description Get picklist values for Partner Type field
-     * @return List<Map<String, String>> List of picklist options
-     */
-    @AuraEnabled(cacheable=true)
-    public static List<Map<String, String>> getPartnerTypePicklistValues() {
+    @AuraEnabled
+    public static Integer getClaimedPartnersCount(String userId) {
+        if (!Schema.sObjectType.Partner__c.isAccessible()) {
+            return 0;
+        }
         try {
-            List<Map<String, String>> options = new List<Map<String, String>>();
-
-            Schema.DescribeFieldResult fieldResult = Partner__c.Partner_Type__c.getDescribe();
-            List<Schema.PicklistEntry> picklistValues = fieldResult.getPicklistValues();
-
-            for (Schema.PicklistEntry entry : picklistValues) {
-                if (entry.isActive()) {
-                    options.add(new Map<String, String>{ 'label' => entry.getLabel(), 'value' => entry.getValue() });
-                }
-            }
-
-            return options;
+            return [
+                SELECT COUNT()
+                FROM Partner__c
+                WHERE OwnerId = :userId AND Claim_Status__c = 'Claimed' AND Partner_Bank__c = TRUE
+            ];
         } catch (Exception e) {
-            throw new AuraHandledException('Error fetching partner type picklist values: ' + e.getMessage());
+            throw new AuraHandledException('Error fetching claimed partners count: ' + e.getMessage());
         }
     }
 
-    /**
-     * @description Get picklist values for Stage field
-     * @return List<Map<String, String>> List of picklist options
-     */
-    @AuraEnabled(cacheable=true)
-    public static List<Map<String, String>> getStagePicklistValues() {
+    @AuraEnabled
+    public static void claimPartners(List<String> partnerIds, String userId) {
+        if (!Schema.sObjectType.Partner__c.isUpdateable()) {
+            return;
+        }
+
         try {
-            List<Map<String, String>> options = new List<Map<String, String>>();
-
-            Schema.DescribeFieldResult fieldResult = Partner__c.Stage__c.getDescribe();
-            List<Schema.PicklistEntry> picklistValues = fieldResult.getPicklistValues();
-
-            for (Schema.PicklistEntry entry : picklistValues) {
-                if (entry.isActive()) {
-                    options.add(new Map<String, String>{ 'label' => entry.getLabel(), 'value' => entry.getValue() });
-                }
+            List<Partner__c> partnersToUpdate = [
+                SELECT Id, Claim_Status__c, OwnerId, Last_Claimed_Date__c
+                FROM Partner__c
+                WHERE Id IN :partnerIds
+            ];
+            for (Partner__c partner : partnersToUpdate) {
+                partner.Claim_Status__c = 'Claimed';
+                partner.OwnerId = userId;
+                partner.Last_Claimed_Date__c = System.today();
             }
-
-            return options;
+            update partnersToUpdate;
         } catch (Exception e) {
-            throw new AuraHandledException('Error fetching stage picklist values: ' + e.getMessage());
+            throw new AuraHandledException('Error claiming partners: ' + e.getMessage());
+        }
+    }
+
+    @AuraEnabled
+    public static void unClaimPartners(List<String> partnerIds) {
+        if (!Schema.sObjectType.Partner__c.isUpdateable()) {
+            return;
+        }
+
+        try {
+            List<Partner__c> partnersToUpdate = [
+                SELECT Id, Claim_Status__c, OwnerId, Stage__c
+                FROM Partner__c
+                WHERE Id IN :partnerIds
+            ];
+            for (Partner__c partner : partnersToUpdate) {
+                partner.Claim_Status__c = 'Unclaimed';
+                partner.OwnerId = null;
+                partner.Stage__c = 'Nurturing';
+            }
+            update partnersToUpdate;
+        } catch (Exception e) {
+            throw new AuraHandledException('Error claiming partners: ' + e.getMessage());
         }
     }
 }

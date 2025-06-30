@@ -5,11 +5,14 @@
  * @last modified on  : 01-07-2025
  * @last modified by  : Sushant Babu Luitel
  */
-import { LightningElement, track, api } from 'lwc';
+import { LightningElement, track, api, wire } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import createPartner from '@salesforce/apex/RI_PartnerBankQueryService.createPartner';
-import getPartnerTypePicklistValues from '@salesforce/apex/RI_PartnerBankQueryService.getPartnerTypePicklistValues';
-import getStagePicklistValues from '@salesforce/apex/RI_PartnerBankQueryService.getStagePicklistValues';
+import { getObjectInfo, getPicklistValues } from 'lightning/uiObjectInfoApi';
+import PARTNER_OBJECT from '@salesforce/schema/Partner__c';
+import PARTNER_TYPE_FIELD from '@salesforce/schema/Partner__c.Partner_Type__c';
+import PARTNER_SOURCE_FIELD from '@salesforce/schema/Partner__c.Source__c';
+import LEAD_POTENTIAL_FIELD from '@salesforce/schema/Partner__c.Lead_Potential__c';
 
 export default class Ri_PartnerBankCreateForm extends LightningElement {
     @track formData = {
@@ -34,6 +37,7 @@ export default class Ri_PartnerBankCreateForm extends LightningElement {
     @track partnerTypeOptions = [];
     @track stageOptions = [];
     @track leadPotentialOptions = [];
+    @track partnerSourceOptions = [];
 
     @track isLoading = false;
     @track error = null;
@@ -45,45 +49,6 @@ export default class Ri_PartnerBankCreateForm extends LightningElement {
     async connectedCallback() {
         await this.loadPicklistValues();
         this.loadStaticOptions();
-    }
-
-    /**
-     * @description Load picklist values for dropdowns
-     */
-    async loadPicklistValues() {
-        try {
-            const [partnerTypes, stages] = await Promise.all([
-                getPartnerTypePicklistValues(),
-                getStagePicklistValues()
-            ]);
-
-            this.partnerTypeOptions = partnerTypes.map(option => ({
-                label: option.label,
-                value: option.value
-            }));
-
-            this.stageOptions = stages.map(option => ({
-                label: option.label,
-                value: option.value
-            }));
-
-        } catch (error) {
-            this.showToast('Error', 'Failed to load form data: ' + error.body.message, 'error');
-        }
-    }
-
-    /**
-     * @description Load static options for dropdowns
-     */
-    loadStaticOptions() {
-        // Lead Potential options
-        this.leadPotentialOptions = [
-            { label: '--None--', value: '' },
-            { label: 'Unknown', value: 'Unknown' },
-            { label: 'High', value: 'High' },
-            { label: 'Medium', value: 'Medium' },
-            { label: 'Low', value: 'Low' }
-        ];
     }
 
     /**
@@ -125,7 +90,6 @@ export default class Ri_PartnerBankCreateForm extends LightningElement {
      * @description Handle save button click
      */
     async handleSave() {
-        console.log("form data value  ", this.formData)
 
         // Check form validity using Lightning component validation
         const isFormValid = this.checkFormValidity();
@@ -235,4 +199,41 @@ export default class Ri_PartnerBankCreateForm extends LightningElement {
             postalCode: event.target.postalCode || ''
         };
 	}
+
+    buildFieldsObject() {
+        const fields = {};
+        fields[PARTNER_SOURCE_FIELD.fieldApiName] = this.partnerSource;
+        fields[PARTNER_TYPE_FIELD.fieldApiName] = this.partnerType;
+        fields[LEAD_POTENTIAL_FIELD.fieldApiName] = this.leadPotential;
+    }
+
+    @wire(getObjectInfo, { objectApiName: PARTNER_OBJECT })
+    partnerObjectInfo;
+
+    @wire(getPicklistValues, { recordTypeId: '$partnerObjectInfo.data.defaultRecordTypeId', fieldApiName: PARTNER_SOURCE_FIELD })
+    wiredPartnerSourcePicklistValues({ error, data }) {
+        if (data) {
+            this.partnerSourceOptions = data.values;
+        } else if (error) {
+            console.error('Error fetching partner source picklist values', error);
+        }
+    }
+
+    @wire(getPicklistValues, { recordTypeId: '$partnerObjectInfo.data.defaultRecordTypeId', fieldApiName: PARTNER_TYPE_FIELD })
+    wiredPartnerTypePicklistValues({ error, data }) {
+        if (data) {
+            this.partnerTypeOptions = data.values;
+        } else if (error) {
+            console.error('Error fetching partner type picklist values', error);
+        }
+    }
+
+    @wire(getPicklistValues, { recordTypeId: '$partnerObjectInfo.data.defaultRecordTypeId', fieldApiName: LEAD_POTENTIAL_FIELD })
+    wiredLeadPotentialPicklistValues({ error, data }) {
+        if (data) {
+            this.leadPotentialOptions = data.values;
+        } else if (error) {
+            console.error('Error fetching lead potential picklist values', error);
+        }
+    }
 } 
