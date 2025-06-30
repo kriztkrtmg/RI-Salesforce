@@ -70,9 +70,9 @@ public with sharing class RI_MessagingController {
         if (!smsMessagesToSend.isEmpty()) {
             try {
                 TwilioSF.TwilioSendSMS.sendSMSToNumber(smsMessagesToSend);
-                createTwilioEvent(recordId, messageBody, 'SMS Sent to Phone:' + toNumber);
+                createTwilioEvent(recordId, messageBody, 'SMS Sent to Phone: ' + toNumber);
             } catch (Exception e) {
-                createTwilioEvent(recordId, messageBody, 'SMS Failed to send to Phone:' + toNumber);
+                createTwilioEvent(recordId, messageBody, 'SMS Failed to send to Phone: ' + toNumber);
                 throw new AuraHandledException('Failed to send SMS: ' + e.getMessage());
             }
         }
@@ -84,8 +84,8 @@ public with sharing class RI_MessagingController {
      * The event is linked to the policy record
      * @param whatId - The ID of the policy record
      * @param messageBody - The content of the SMS message
+     * @param subject - The subject of the SMS message
      * @return Event - The created Event record
-     * @param toNumber - The recipient's phone number
      */
     @AuraEnabled
     public static Event createTwilioEvent(Id whatId, String messageBody, String subject) {
@@ -164,7 +164,7 @@ public with sharing class RI_MessagingController {
             throw new AuraHandledException('You do not have access to SMS Template records');
         }
         return [
-            SELECT Id, Name, Body__c, Category__c, Version__c
+            SELECT Id, Name, Body__c, Category__c, Version__c, IsActive__c
             FROM SMS_Template__c
             WHERE IsActive__c = TRUE
             ORDER BY Name ASC
