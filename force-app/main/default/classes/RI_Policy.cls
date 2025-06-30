@@ -119,7 +119,7 @@ public with sharing class RI_Policy {
                     policyIds.add(policy.VRNA__Prior_Expired_Policy__c);
                 }
                 RI_PolicySummaryScheduler batch = new RI_PolicySummaryScheduler(policyIds);
-                Database.executeBatch(batch, 1);
+                Database.executeBatch(batch, 5);
             }
 
             if (!Test.isRunningTest()) {
