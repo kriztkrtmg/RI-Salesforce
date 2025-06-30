@@ -1,0 +1,59 @@
+<!--
+  @description       : Consolidated Policy Pipeline
+  @author            : Arijeet
+  @group             : Policy Pipeline
+  @last modified on  : 06-30-2025
+  @last modified by  : Arijeet
+-->
+<template>
+    <lightning-card hide-header="true">
+        <div class="slds-p-around_xxx-small">
+            <!-- Loading spinner -->
+            <template if:true={isLoading}>
+                <div class="slds-is-relative slds-p-around_medium">
+                    <lightning-spinner alternative-text="Loading user information..." size="medium"></lightning-spinner>
+                </div>
+            </template>
+
+            <!-- Error message -->
+            <template if:true={error}>
+                <div class="slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_error" role="alert">
+                    <span class="slds-assistive-text">error</span>
+                    <h2>Error loading user information. Please refresh the page.</h2>
+                </div>
+            </template>
+
+            <!-- Main content -->
+            <template if:false={isLoading}>
+                <lightning-tabset onselect={handleTabSelect} selected-tab-id={selectedTabId}>
+                    <!-- New Business Tab - Hidden for Renegade Admin -->
+                    <template if:true={showNewBusinessTab}>
+                        <lightning-tab label="New Business" value="new-business" id="new-business" icon-name="utility:new">
+                            <div class="slds-p-around_medium">
+                                <c-ri-_-policy-pipeline-landing-page></c-ri-_-policy-pipeline-landing-page>
+                            </div>
+                        </lightning-tab>
+                    </template>
+
+                    <!-- Renewals Tab - Hidden for Renegade Admin -->
+                    <template if:true={showRenewalsTab}>
+                        <lightning-tab label="Renewals" value="renewals" id="renewals" icon-name="utility:refresh">
+                            <div class="slds-p-around_medium">
+                                <c-ri-_renewal-pipeline-landing-page></c-ri-_renewal-pipeline-landing-page>
+                            </div>
+                        </lightning-tab>
+                    </template>
+
+                    <!-- Cancellations Tab - Always visible -->
+                    <template if:true={showCancellationsTab}>
+                        <lightning-tab label="Cancellations" value="cancellations" id="cancellations" icon-name="utility:warning">
+                            <div class="slds-p-around_medium">
+                                <c-cancellation-pipeline-landing-page></c-cancellation-pipeline-landing-page>
+                            </div>
+                        </lightning-tab>
+                    </template>
+                </lightning-tabset>
+            </template>
+        </div>
+    </lightning-card>
+</template>
