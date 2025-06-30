@@ -126,6 +126,11 @@
                 <default>false</default>
                 <label>Submission to Underwriters</label>
             </value>
+            <value>
+                <fullName>AOR Prospect</fullName>
+                <default>false</default>
+                <label>AOR Prospect</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>

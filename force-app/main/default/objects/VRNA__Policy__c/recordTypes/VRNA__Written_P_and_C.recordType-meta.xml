@@ -2850,6 +2850,10 @@
     <picklistValues>
         <picklist>VRNA__Status__c</picklist>
         <values>
+            <fullName>AOR Prospect</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Cancelled</fullName>
             <default>false</default>
         </values>
