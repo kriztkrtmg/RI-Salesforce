@@ -93,6 +93,7 @@ public with sharing class RI_Policy {
      * - (Optionally) creates offerings based on policy type
      * - Active policy flagging (ensures final state after all automations)
      * - Updates customer segmentation premium category
+     * - Updates customer segmentation policy density and cross-sell potential when policy is written sold
      */
     public with sharing class AfterInsert implements HandleTrigger {
         /**
@@ -131,6 +132,9 @@ public with sharing class RI_Policy {
 
             // Update customer segmentation premium category for affected accounts
             updateCustomerSegmentationPremiumCategory(current, null);
+
+            // Update customer segmentation policy density and cross-sell potential when policy is written sold
+            RI_AccountMetricsHandler.updateCustomerSegmentationOnWrittenSold(current, null);
 
             /* Commented out for now as this is not required for now.
 			if (!RI_Policy.bypassOfferingCreationTrigger) {
@@ -176,6 +180,7 @@ public with sharing class RI_Policy {
      * - Evaluates updated risk categories
      * - Active policy flagging (ensures final state after all automations)
      * - Updates customer segmentation premium category
+     * - Updates customer segmentation policy density and cross-sell potential when policy is written sold
      */
     public with sharing class AfterUpdate implements HandleTrigger {
         /**
@@ -224,6 +229,9 @@ public with sharing class RI_Policy {
 
             // Update customer segmentation premium category for affected accounts
             updateCustomerSegmentationPremiumCategory(current, historyMap);
+
+            // Update customer segmentation policy density and cross-sell potential when policy is written sold
+            RI_AccountMetricsHandler.updateCustomerSegmentationOnWrittenSold(current, historyMap);
         }
     }
 
@@ -389,6 +397,7 @@ public with sharing class RI_Policy {
      * @description AFTER DELETE handler for VRNA__Policy__c.
      * Performs:
      * - Updates premium category for affected accounts
+     * - Updates customer segmentation policy density and cross-sell potential for affected accounts
      */
     public with sharing class AfterDelete implements HandleTrigger {
         /**
@@ -400,6 +409,9 @@ public with sharing class RI_Policy {
         public void handle(VRNA__Policy__c[] history, VRNA__Policy__c[] current) {
             // Update customer segmentation premium category for affected accounts
             updatePremiumCategoryAfterDelete(history);
+
+            // Update customer segmentation policy density and cross-sell potential for affected accounts
+            RI_AccountMetricsHandler.updateCustomerSegmentationAfterDelete(history);
         }
     }
 
