@@ -101,10 +101,6 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>RI_CallService</apexClass>
-        <enabled>true</enabled>
-    </classAccesses>
-    <classAccesses>
         <apexClass>RI_CallServiceHelper</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -2204,6 +2200,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.Underwriting__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.VIP_Account__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
