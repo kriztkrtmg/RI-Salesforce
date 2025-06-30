@@ -30,7 +30,9 @@ public with sharing class RI_Account {
      */
     static Map<String, Type> handlerMap = new Map<String, Type>{
         'AFTER_INSERT' => AfterInsert.class,
-        'AFTER_UPDATE' => AfterUpdate.class
+        'AFTER_UPDATE' => AfterUpdate.class,
+        'BEFORE_INSERT' => BeforeInsert.class,
+        'BEFORE_UPDATE' => BeforeUpdate.class
     };
 
     /**
@@ -68,6 +70,34 @@ public with sharing class RI_Account {
                 accountIds.add(account.Id);
             }
             RI_EmployeeAccountNIPRSync.syncNIPR(accountIds);
+        }
+    }
+
+    /**
+     * @description Handler class for before insert trigger events
+     */
+    public with sharing class BeforeInsert implements HandleTrigger {
+        /**
+         * @description Handles the before insert trigger event
+         * @param history List of old Account records (empty for insert)
+         * @param current List of new Account records to be inserted
+         */
+        public void handle(Account[] history, Account[] current) {
+            RI_AccountCustomerTierHandler.processRecords(current, null);
+        }
+    }
+
+    /**
+     * @description Handler class for before insert trigger events
+     */
+    public with sharing class BeforeUpdate implements HandleTrigger {
+        /**
+         * @description Handles the before insert trigger event
+         * @param history List of old Account records (empty for insert)
+         * @param current List of new Account records to be inserted
+         */
+        public void handle(Account[] history, Account[] current) {
+            RI_AccountCustomerTierHandler.processRecords(current, history);
         }
     }
 

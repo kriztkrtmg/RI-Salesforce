@@ -350,6 +350,7 @@ export default class RiEmail extends LightningElement {
             this.showToast('Success', 'Email sent successfully!', 'success');
             this.clearForm();
             getRecordNotifyChange([{ recordId: this.recordId }]);
+            this.dispatchEvent(new CustomEvent('closeparentmodal', { bubbles: true, composed: true }));
         })
         .catch(error => {
             console.error('Error sending email:', error);

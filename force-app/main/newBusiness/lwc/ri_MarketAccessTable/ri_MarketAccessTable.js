@@ -34,14 +34,7 @@ const COLUMNS = [
 		hideDefaultActions: true
 	},
 	{
-		label: "NB Appetite",
-		fieldName: "newBusiness",
-		cellAttributes: {
-			style: "background-color: #FFFFFF"
-		}
-	},
-	{
-		label: "Carrier Link",
+		label: "Portal",
 		fieldName: "carrierPortalUrl",
 		type: "carrierPortalUrlType",
 		typeAttributes: {
@@ -66,11 +59,29 @@ const COLUMNS = [
 		hideDefaultActions: true
 	},
 	{
-        label: 'Policy Share %',
+        label: 'Policy Share',
         fieldName: 'marketShareName',
         cellAttributes: {
             style: "background-color: #FFFFFF",
         }
+    },
+	{
+		label: "NB Appetite",
+		fieldName: "newBusiness",
+		cellAttributes: {
+			style: "background-color: #FFFFFF"
+		}
+	},
+	{
+        label: 'Promotions',
+        fieldName: 'promotionContent',
+        type: 'promotionInfoType',
+        typeAttributes: {
+            promotionContent: { fieldName: 'promotions' },
+        },
+        cellAttributes: {
+            style: 'background-color: #FFFFFF',
+        },
     }
 ];
 
@@ -178,7 +189,6 @@ export default class Ri_MarketAccessTable extends LightningElement {
         this.isLoading = true;
         getCarrierAppointmentRequests({
             carrierAccountIds: this.carrierData.map(carrier => carrier.carrierId),
-            policyType: this.policyType,
             quotingState: this.riskState
         })
         .then(result => {

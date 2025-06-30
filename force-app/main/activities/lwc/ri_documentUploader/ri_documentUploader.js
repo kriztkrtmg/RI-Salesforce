@@ -79,6 +79,8 @@ export default class RiDocumentUploader extends LightningElement {
             return Promise.reject(error);
         } finally {
             this.isUploading = false;
+            // Fire event to close parent modal always
+            this.dispatchEvent(new CustomEvent('closeparentmodal', { bubbles: true, composed: true }));
         }
     }
 

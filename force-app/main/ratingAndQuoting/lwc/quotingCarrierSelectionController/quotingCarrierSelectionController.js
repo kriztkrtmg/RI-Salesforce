@@ -33,14 +33,6 @@ const COLUMNS = [
         hideDefaultActions: true,
     },
     {
-        label: 'Accepting NB?',
-        fieldName: 'newBusiness',
-        cellAttributes: {
-            style: 'background-color: #FFFFFF',
-        },
-        hideDefaultActions: true,
-    },
-    {
         label: 'Commission',
         fieldName: 'commissionInfo',
         type: 'commissionInfoType',
@@ -54,13 +46,32 @@ const COLUMNS = [
         hideDefaultActions: true,
     },
     {
-        label: 'Policy Share %',
+        label: 'Policy Share',
         fieldName: 'marketShareName',
         cellAttributes: {
             style: 'background-color: #FFFFFF',
         },
         hideDefaultActions: true,
     },
+    {
+        label: 'NB Appetite',
+        fieldName: 'newBusiness',
+        cellAttributes: {
+            style: 'background-color: #FFFFFF',
+        },
+        hideDefaultActions: true,
+    },
+    {
+        label: 'Promotions',
+        fieldName: 'promotionContent',
+        type: 'promotionInfoType',
+        typeAttributes: {
+            promotionContent: { fieldName: 'promotions' },
+        },
+        cellAttributes: {
+            style: 'background-color: #FFFFFF',
+        },
+    }
 ];
 
 const APPOINTMENT_COLUMN = {
@@ -134,7 +145,6 @@ export default class QuotingCarrierSelectionController extends LightningElement 
             carrierAccountIds: this.providerData.map(
                 (provider) => provider.carrierAccountId
             ),
-            policyType: this.policyType,
             quotingState: this.quotingState,
         })
             .then((result) => {

@@ -1,10 +1,10 @@
 /**
  * @description       : Logger DTO
  * @author            : Sankalpa KC
- * @group             : 
+ * @group             :
  * @last modified on  : 06-18-2025
  * @last modified by  : Sankalpa KC
-**/
+ **/
 
 public class RI_PipelineLoggerDto {
     /**

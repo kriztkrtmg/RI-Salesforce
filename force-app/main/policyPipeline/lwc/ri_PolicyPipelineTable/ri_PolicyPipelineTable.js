@@ -31,8 +31,16 @@ const COLUMNS = [
     { label: 'Premium', fieldName: 'VRNA__Initial_Premium_Amount__c', type: 'currency', cellAttributes:{
         alignment:'left'
     } },
-    { label: 'Email', fieldName: 'email', type:'email'  },
-    { label: 'Phone', fieldName: 'phone', type:'phone' },
+    {
+        label: 'Quick Action',
+        fieldName: 'quickAction',
+        type: 'quickActionCell',
+        initialWidth: 160,
+        hideDefaultActions: true,
+        typeAttributes: {
+            rowId: { fieldName: 'Id' }
+        }
+    },
     {
         label: "Next Actions",
         type: "customAction",
@@ -41,9 +49,7 @@ const COLUMNS = [
         hideDefaultActions: true,
         typeAttributes: {
             rowId: { fieldName: 'Id' },
-            actionButtons: [{ label: 'Request Document', eventName: 'documentrequest' }, 
-                {label:'Explore Markets', eventName: 'exploremarkets'},
-                {label:'Send E-Sign Request', eventName: 'esign'},
+            actionButtons: [{label:'Explore Markets', eventName: 'exploremarkets'},
                 {label:'Submit Policy', eventName: 'submitpolicy'}
             ]
         }
@@ -63,7 +69,7 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
     };
     @track actionRow;
 
-    @api isAppending; 
+    @api isAppending;
 
     /**
      * @description Resets all selected rows in the data table
@@ -74,7 +80,7 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
         // Get a reference to the datatable
         const datatable = this.template.querySelector('c-ri-_-policy-pipeline-datatable');
 
-          // Reset the datatable's selectedRows 
+          // Reset the datatable's selectedRows
           if (datatable && typeof datatable.selectedRows !== 'undefined') {
             try {
                 datatable.selectedRows = [];
@@ -82,15 +88,15 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
                 console.error('Error resetting datatable selection:', error);
             }
         }
-        
+
         this.dispatchEvent(new CustomEvent('rowselected', {
             detail: {
                 selectedRows: []
             }
         }));
     }
-    
-    handleRowSelection(event) {  
+
+    handleRowSelection(event) {
         this._selectedRows = event.detail.selectedRows.map(row => ({
             Id: row.Id,
             Name: row.Name,
@@ -154,7 +160,7 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
         this.rowId = event.detail.rowId;
         this.actionRow = this.policies.find(policy => policy.Id === event.detail.rowId);
 
-        switch (event.detail.eventName) 
+        switch (event.detail.eventName)
         {
             case 'documentrequest':
                 this.handleOpenDocumentRequestModal();
