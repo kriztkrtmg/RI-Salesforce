@@ -1,0 +1,336 @@
+<template>
+    <!-- Loading State -->
+    <template if:true={isLoading}>
+        <div class="loading-container">
+            <lightning-spinner size="large" alternative-text="Loading policy details..."></lightning-spinner>
+            <div class="loading-text">Preparing your renewal form...</div>
+        </div>
+    </template>
+
+    <!-- Form Content -->
+    <template if:false={isLoading}>
+        <div class="form-container">
+            <!-- Form Status - Top -->
+            <div class="form-status-top">
+                <div class="status-indicator">
+                    <lightning-icon icon-name="utility:info" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                    <span>All required fields must be completed to proceed</span>
+                </div>
+            </div>
+
+            <!-- Submission Error Display -->
+            <template if:true={submitError}>
+                <div class="submission-error">
+                    <div class="error-container">
+                        <lightning-icon icon-name="utility:error" size="x-small" class="slds-m-right_x-small error-icon"></lightning-icon>
+                        <span class="error-message">{submitError}</span>
+                    </div>
+                </div>
+            </template>
+
+            <div class="slds-grid slds-wrap">
+                <!-- Saving Overlay -->
+                <template if:true={isSaving}>
+                    <div class="slds-p-around_medium">
+                        <lightning-spinner size="medium" alternative-text="Saving policy..."></lightning-spinner>
+                    </div>
+                </template>
+
+                <!-- Policy Information Section -->
+                <div class="slds-col slds-size_1-of-1 slds-m-bottom_medium">
+                    <div class="slds-card">
+                        <div class="slds-card__header">
+                            <h3 class="slds-card__header-title">
+                                <lightning-icon icon-name="standard:policy" size="small" class="slds-m-right_x-small"></lightning-icon>
+                                <span class="slds-text-heading_small">Policy Information</span>
+                            </h3>
+                        </div>
+                        <div class="slds-card__body">
+                            <div class="slds-grid slds-wrap two-column-grid">
+                                <!-- Policy Number Field -->
+                                <div class="slds-col slds-size_1-of-2 slds-p-horizontal_small field-column">
+                                    <div class="field-container">
+                                        <lightning-input 
+                                            name="policyNumber" 
+                                            label="Policy Number" 
+                                            value={formData.policyNumber} 
+                                            onchange={handleInputChange}
+                                            required>
+                                        </lightning-input>
+                                        <template if:true={errors.policyNumber}>
+                                            <div class="slds-text-color_error slds-text-body_small">{errors.policyNumber}</div>
+                                        </template>
+                                    </div>
+                                </div>
+                                
+                                <!-- Policy Term Field -->
+                                <div class="slds-col slds-size_1-of-2 slds-p-horizontal_small field-column">
+                                    <div class="field-container">
+                                        <lightning-combobox 
+                                            name="policyTerm" 
+                                            label="Policy Term" 
+                                            value={formData.policyTerm} 
+                                            options={policyTermOptions} 
+                                            onchange={handleInputChange}
+                                            placeholder="Select Policy Term"
+                                            required>
+                                        </lightning-combobox>
+                                        <template if:true={errors.policyTerm}>
+                                            <div class="slds-text-color_error slds-text-body_small">{errors.policyTerm}</div>
+                                        </template>
+                                    </div>
+                                </div>
+                                
+                                <!-- Effective Date Field -->
+                                <div class="slds-col slds-size_1-of-2 slds-p-horizontal_small field-column">
+                                    <div class="field-container">
+                                        <lightning-input 
+                                            name="effectiveDate" 
+                                            label="Effective Date" 
+                                            type="date" 
+                                            value={formData.effectiveDate} 
+                                            onchange={handleInputChange}
+                                            required>
+                                        </lightning-input>
+                                        <template if:true={errors.effectiveDate}>
+                                            <div class="slds-text-color_error slds-text-body_small">{errors.effectiveDate}</div>
+                                        </template>
+                                    </div>
+                                </div>
+                                
+                                <!-- Expiration Date Field -->
+                                <div class="slds-col slds-size_1-of-2 slds-p-horizontal_small field-column">
+                                    <div class="field-container">
+                                        <lightning-input 
+                                            name="expirationDate" 
+                                            label="Expiration Date" 
+                                            type="date" 
+                                            value={formData.expirationDate} 
+                                            onchange={handleInputChange}
+                                            required>
+                                        </lightning-input>
+                                        <template if:true={errors.expirationDate}>
+                                            <div class="slds-text-color_error slds-text-body_small">{errors.expirationDate}</div>
+                                        </template>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Billing & Payment Section -->
+                <div class="slds-col slds-size_1-of-1 slds-m-bottom_medium">
+                    <div class="slds-card">
+                        <div class="slds-card__header">
+                            <h3 class="slds-card__header-title">
+                                <lightning-icon icon-name="standard:billing" size="small" class="slds-m-right_x-small"></lightning-icon>
+                                <span class="slds-text-heading_small">Billing & Payment Information</span>
+                            </h3>
+                        </div>
+
+                        <!-- Agency Billing Warning Display -->
+                        <template if:true={showAgencyBillingWarning}>
+                            <div class="agency-billing-warning">
+                                <div class="warning-container">
+                                    <lightning-icon icon-name="utility:warning" size="x-small" class="slds-m-right_x-small warning-icon"></lightning-icon>
+                                    <span class="warning-message">{agencyBillingWarningMessage}</span>
+                                </div>
+                            </div>
+                        </template>
+                        
+                        <div class="slds-card__body">
+                            <div class="slds-grid slds-wrap two-column-grid">
+                                <!-- Initial Premium Amount Field -->
+                                <div class="slds-col slds-size_1-of-2 slds-p-horizontal_small field-column">
+                                    <div class="field-container">
+                                        <lightning-input 
+                                            name="initialPremium" 
+                                            label="Initial Premium Amount" 
+                                            type="number" 
+                                            step="0.01" 
+                                            value={formData.initialPremium} 
+                                            onchange={handleInputChange}
+                                            required>
+                                        </lightning-input>
+                                        <template if:true={errors.initialPremium}>
+                                            <div class="slds-text-color_error slds-text-body_small">{errors.initialPremium}</div>
+                                        </template>
+                                    </div>
+                                </div>
+                                
+                                <!-- Initial Amount Collected Field -->
+                                <div class="slds-col slds-size_1-of-2 slds-p-horizontal_small field-column">
+                                    <div class="field-container">
+                                        <lightning-input 
+                                            name="initialAmountCollected" 
+                                            label="Initial Amount Collected" 
+                                            type="number" 
+                                            step="0.01" 
+                                            value={formData.initialAmountCollected} 
+                                            onchange={handleInputChange}
+                                            required>
+                                        </lightning-input>
+                                        <template if:true={errors.initialAmountCollected}>
+                                            <div class="slds-text-color_error slds-text-body_small">{errors.initialAmountCollected}</div>
+                                        </template>
+                                    </div>
+                                </div>
+                                
+                                <!-- Issuing Carrier Field -->
+                                <div class="slds-col slds-size_1-of-2 slds-p-horizontal_small field-column">
+                                    <div class="field-container">
+                                        <lightning-record-picker
+                                            label="Issuing Carrier"
+                                            placeholder="Search Issuing Carrier"
+                                            object-api-name="Account"
+                                            name="issuingCarrier"
+                                            onchange={handleIssuingCarrierChange}
+                                            required
+                                            value={formData.issuingCarrier}
+                                            data-id="issuingCarrier">
+                                        </lightning-record-picker>
+                                        <template if:true={errors.issuingCarrier}>
+                                            <div class="slds-text-color_error slds-text-body_small">{errors.issuingCarrier}</div>
+                                        </template>
+                                    </div>
+                                </div>
+
+                                <!-- Billing Company Field -->
+                                <div class="slds-col slds-size_1-of-2 slds-p-horizontal_small field-column">
+                                    <div class="field-container">
+                                        <lightning-record-picker
+                                            label="Billing Company"
+                                            placeholder="Search Billing Company"
+                                            object-api-name="Account"
+                                            name="billingCompany"
+                                            onchange={handleBillingCompanyChange}
+                                            required
+                                            value={formData.billingCompany}
+                                            data-id="billingCompany">
+                                        </lightning-record-picker>
+                                        <template if:true={errors.billingCompany}>
+                                            <div class="slds-text-color_error slds-text-body_small">{errors.billingCompany}</div>
+                                        </template>
+                                    </div>
+                                </div>
+
+                                <!-- Billing Type Field -->
+                                <div class="slds-col slds-size_1-of-2 slds-p-horizontal_small field-column">
+                                    <div class="field-container">
+                                        <lightning-combobox 
+                                            name="billingType" 
+                                            label="Billing Type" 
+                                            value={formData.billingType} 
+                                            options={billingTypeOptions} 
+                                            onchange={handleInputChange}
+                                            required
+                                            placeholder="Select Billing Type">
+                                        </lightning-combobox>
+                                        <template if:true={errors.billingType}>
+                                            <div class="slds-text-color_error slds-text-body_small">{errors.billingType}</div>
+                                        </template>
+                                    </div>
+                                </div>
+                                
+                                <!-- Billing Frequency Field -->
+                                <div class="slds-col slds-size_1-of-2 slds-p-horizontal_small field-column">
+                                    <div class="field-container">
+                                        <lightning-combobox 
+                                            name="billingFrequency" 
+                                            label="Billing Frequency" 
+                                            value={formData.billingFrequency} 
+                                            options={billingFrequencyOptions} 
+                                            onchange={handleInputChange}
+                                            required
+                                            placeholder="Select Billing Frequency">
+                                        </lightning-combobox>
+                                        <template if:true={errors.billingFrequency}>
+                                            <div class="slds-text-color_error slds-text-body_small">{errors.billingFrequency}</div>
+                                        </template>
+                                    </div>
+                                </div>
+                                
+                                <!-- Payment Method Field -->
+                                <div class="slds-col slds-size_1-of-2 slds-p-horizontal_small field-column">
+                                    <div class="field-container">
+                                        <lightning-combobox 
+                                            name="paymentType" 
+                                            label="Payment Method" 
+                                            value={formData.paymentType} 
+                                            options={paymentTypeOptions} 
+                                            onchange={handleInputChange}
+                                            required
+                                            placeholder="Select Payment Method">
+                                        </lightning-combobox>
+                                        <template if:true={errors.paymentType}>
+                                            <div class="slds-text-color_error slds-text-body_small">{errors.paymentType}</div>
+                                        </template>
+                                    </div>
+                                </div>
+                                
+                                <!-- Pay Mode Field -->
+                                <div class="slds-col slds-size_1-of-2 slds-p-horizontal_small field-column">
+                                    <div class="field-container">
+                                        <lightning-combobox 
+                                            name="payMode" 
+                                            label="Pay Mode" 
+                                            value={formData.payMode} 
+                                            options={payModeOptions} 
+                                            onchange={handleInputChange}
+                                            placeholder="Select Pay Mode"
+                                            required>
+                                        </lightning-combobox>
+                                        <template if:true={errors.payMode}>
+                                            <div class="slds-text-color_error slds-text-body_small">{errors.payMode}</div>
+                                        </template>
+                                    </div>
+                                </div>
+                                
+                                <!-- Offered Auto-Pay Declined Field - Only show when Pay Mode is Manual -->
+                                <template if:true={showAutoPayDeclinedField}>
+                                    <div class="slds-col slds-size_1-of-2 slds-p-horizontal_small field-column">
+                                        <div class="field-container">
+                                            <lightning-combobox 
+                                                name="offeredAutoPayDeclined" 
+                                                label="Offered Auto-Pay? Declined by insured?" 
+                                                value={formData.offeredAutoPayDeclined} 
+                                                options={autoPayDeclinedOptions} 
+                                                onchange={handleInputChange}
+                                                placeholder="Select option"
+                                                required>
+                                            </lightning-combobox>
+                                            <template if:true={errors.offeredAutoPayDeclined}>
+                                                <div class="slds-text-color_error slds-text-body_small">{errors.offeredAutoPayDeclined}</div>
+                                            </template>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="footer-section">
+                <div class="footer-buttons">
+                    <lightning-button 
+                        variant="neutral" 
+                        label="Cancel" 
+                        onclick={handleCancel}
+                        disabled={isSaving}
+                        class="cancel-button">
+                    </lightning-button>
+                    <lightning-button 
+                        variant="brand" 
+                        label={submitButtonLabel}
+                        onclick={handleSave}
+                        disabled={isSaving}
+                        class="save-button">
+                    </lightning-button>
+                </div>
+            </div>
+        </div>
+    </template>
+</template>
