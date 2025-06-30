@@ -2,7 +2,7 @@
  * @description       : Controller for Renew Policy Modal Component
  * @author            : Assistant
  * @group             : Renewal Pipeline
- * @last modified on  : 06-27-2025
+ * @last modified on  : 06-30-2025
  * @last modified by  : Ranjan Koirala
  **/
 public with sharing class RI_RenewPolicyController {
@@ -89,6 +89,7 @@ public with sharing class RI_RenewPolicyController {
         List<VRNA__Policy__c> policies = [
             SELECT
                 Id,
+                RecordTypeId,
                 VRNA__Status__c,
                 VRNA__Effective_Date__c,
                 VRNA__Expiration_Date__c,

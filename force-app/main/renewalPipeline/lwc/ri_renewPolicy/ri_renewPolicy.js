@@ -34,6 +34,7 @@ export default class RiRenewPolicy extends LightningElement {
     @track hasLoaded = false;
     @track submitError = ''; // For showing submission errors within modal
     @track agencyBillingWarning = ''; // For showing agency billing warning
+    @track policyRecordTypeId; // Add this property to store the policy's record type ID
 
     // Filter criteria for record pickers - removed for flexibility
     // Users can search and select any account they need
@@ -42,28 +43,28 @@ export default class RiRenewPolicy extends LightningElement {
     @wire(getObjectInfo, { objectApiName: POLICY_OBJECT })
     objectInfo;
 
-    // Wire to get picklist values for billing type
-    @wire(getPicklistValues, { recordTypeId: '$objectInfo.data.defaultRecordTypeId', fieldApiName: POLICY_BILLING_TYPE_FIELD })
+    // Wire to get picklist values for billing type - use policy's record type if available, otherwise default
+    @wire(getPicklistValues, { recordTypeId: '$policyRecordTypeId', fieldApiName: POLICY_BILLING_TYPE_FIELD })
     billingTypePicklistValues;
 
-    // Wire to get picklist values for billing frequency
-    @wire(getPicklistValues, { recordTypeId: '$objectInfo.data.defaultRecordTypeId', fieldApiName: POLICY_BILLING_FREQUENCY_FIELD })
+    // Wire to get picklist values for billing frequency - use policy's record type if available, otherwise default
+    @wire(getPicklistValues, { recordTypeId: '$policyRecordTypeId', fieldApiName: POLICY_BILLING_FREQUENCY_FIELD })
     billingFrequencyPicklistValues;
 
-    // Wire to get picklist values for payment type
-    @wire(getPicklistValues, { recordTypeId: '$objectInfo.data.defaultRecordTypeId', fieldApiName: POLICY_PAYMENT_TYPE_FIELD })
+    // Wire to get picklist values for payment type - use policy's record type if available, otherwise default
+    @wire(getPicklistValues, { recordTypeId: '$policyRecordTypeId', fieldApiName: POLICY_PAYMENT_TYPE_FIELD })
     paymentTypePicklistValues;
 
-    // Wire to get picklist values for pay mode
-    @wire(getPicklistValues, { recordTypeId: '$objectInfo.data.defaultRecordTypeId', fieldApiName: POLICY_PAY_MODE_FIELD })
+    // Wire to get picklist values for pay mode - use policy's record type if available, otherwise default
+    @wire(getPicklistValues, { recordTypeId: '$policyRecordTypeId', fieldApiName: POLICY_PAY_MODE_FIELD })
     payModePicklistValues;
 
-    // Wire to get picklist values for policy term
-    @wire(getPicklistValues, { recordTypeId: '$objectInfo.data.defaultRecordTypeId', fieldApiName: POLICY_POLICY_TERM_FIELD })
+    // Wire to get picklist values for policy term - use policy's record type if available, otherwise default
+    @wire(getPicklistValues, { recordTypeId: '$policyRecordTypeId', fieldApiName: POLICY_POLICY_TERM_FIELD })
     policyTermPicklistValues;
 
-    // Wire to get picklist values for auto-pay declined
-    @wire(getPicklistValues, { recordTypeId: '$objectInfo.data.defaultRecordTypeId', fieldApiName: POLICY_AUTO_PAY_DECLINED_FIELD })
+    // Wire to get picklist values for auto-pay declined - use policy's record type if available, otherwise default
+    @wire(getPicklistValues, { recordTypeId: '$policyRecordTypeId', fieldApiName: POLICY_AUTO_PAY_DECLINED_FIELD })
     autoPayDeclinedPicklistValues;
 
     // Computed property for submit button label
@@ -175,6 +176,12 @@ export default class RiRenewPolicy extends LightningElement {
         return [];
     }
 
+    // Computed property to get the record type ID for picklist values
+    get policyRecordTypeId() {
+        // If we have the policy's record type ID, use it; otherwise fall back to default
+        return this.policyRecordTypeId || (this.objectInfo.data ? this.objectInfo.data.defaultRecordTypeId : null);
+    }
+
     connectedCallback() {
         if (this.rowId) {
             this.loadPolicyDetails();
@@ -189,6 +196,9 @@ export default class RiRenewPolicy extends LightningElement {
             this.hasLoaded = false;
             const policy = await getPolicyDetails({ policyId: this.rowId });
             if (policy) {
+                // Store the policy's record type ID
+                this.policyRecordTypeId = policy.RecordTypeId;
+                
                 this.formData = {
                     status: 'Written (Sold)',
                     policyNumber: policy.VRNA__Policy_Number__c || '',

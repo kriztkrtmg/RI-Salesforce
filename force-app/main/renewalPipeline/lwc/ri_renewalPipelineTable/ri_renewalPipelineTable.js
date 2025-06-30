@@ -16,12 +16,12 @@ export default class RenewalPipelineTable extends LightningElement {
     @track selectedPolicies = [];
     get actionMap() {
         return {
-            'Pre-Renewal': [
+            'Renewal Prep': [
                 { label: 'Add Quote', eventName: 'addquote' },
                 { label: 'Renew', eventName: 'renew' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
-            'Risk Review': [
+            'Policy Review': [
                 { label: 'Add Quote', eventName: 'addquote' },
                 { label: 'Renew', eventName: 'renew' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
