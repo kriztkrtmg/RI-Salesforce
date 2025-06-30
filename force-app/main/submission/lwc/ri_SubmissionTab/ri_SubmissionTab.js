@@ -1,6 +1,5 @@
 import { LightningElement, track, api, wire } from 'lwc';
 import { getRecord } from 'lightning/uiRecordApi';
-import { refreshApex } from '@salesforce/apex';
 import POLICY_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c';
 import DEPARTMENT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Department__c';
 import POLICY_ISSUING_STATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Issuing_State_picklist__c';
@@ -27,6 +26,105 @@ import VRNA__EFFECTIVE_DATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA_
 import VRNA__EXPIRATION_DATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Expiration_Date__c';
 import DATE_BOUND_FIELD from '@salesforce/schema/VRNA__Policy__c.Date_Bound__c';
 import VRNA__POLICY_NUMBER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Number__c';
+
+import SIGNED_APPLICATION_PROVIDED_FIELD from '@salesforce/schema/VRNA__Policy__c.Signed_Application_provided__c';
+import PROOF_OF_PRIOR_FIELD from '@salesforce/schema/VRNA__Policy__c.Proof_of_Prior__c';
+import ANY_EXCLUDED_DRIVERS_FIELD from '@salesforce/schema/VRNA__Policy__c.Any_excluded_drivers__c';
+import UM_LIMITS_LESS_THAN_BI_FIELD from '@salesforce/schema/VRNA__Policy__c.UM_UIM_is_rejected_lower_limit_than_BI__c';
+import PIP_REJECTED_FIELD from '@salesforce/schema/VRNA__Policy__c.PIP_Rejected__c';
+import DEFENSIVE_DRIVING_DISCOUNT_APPLIED_FIELD from '@salesforce/schema/VRNA__Policy__c.Defensive_Driving_Discount_Applied__c';
+import GOOD_STUDENT_DISCOUNT_APPLIED_FIELD from '@salesforce/schema/VRNA__Policy__c.Good_Student_Discount_Applied__c';
+import PROOF_OF_HOMEOWNERSHIP_DISCOUNT_APPLIED_FIELD from '@salesforce/schema/VRNA__Policy__c.Proof_of_Homeownership_Discount_Applied__c';
+import ADDRESS_DISCREPANCIES_FIELD from '@salesforce/schema/VRNA__Policy__c.Address_Discrepancies__c';
+import CENTRAL_ALARM_DISCOUNT_APPLIED_FIELD from '@salesforce/schema/VRNA__Policy__c.Central_Alarm_Discount_Applied__c';
+import WIND_MITIGATION_DISCOUNT_APPLIED_FIELD from '@salesforce/schema/VRNA__Policy__c.Wind_Mitigation_discount__c';
+import FOUR_POINT_INSPECTION_FIELD from '@salesforce/schema/VRNA__Policy__c.Have_4_point_inspections_done__c';
+import FLOOD_POLICY_REJECTION_ACCEPTANCE_FORM_FIELD from '@salesforce/schema/VRNA__Policy__c.Flood_Policy_Rejection_Acceptance_Form__c';
+import PROOF_OF_PRIOR_OR_NEW_PURCHASE_FIELD from '@salesforce/schema/VRNA__Policy__c.Proof_of_Prior_New_Purchase_Provided__c';
+import NFIP_POLICY_SUBMITTED_FIELD from '@salesforce/schema/VRNA__Policy__c.NFIP_Policy_Submitted__c';
+import CARRIER_REQUESTED_PHOTOS_FIELD from '@salesforce/schema/VRNA__Policy__c.Carrier_Requested_Photos__c';
+import DIFFERENT_CARRIERS_FOR_UNDERLYING_POLICIES_FIELD from '@salesforce/schema/VRNA__Policy__c.Different_carriers_for_base_policies__c';
+import BENEFICIARY_FORMS_SUBMITTED_FIELD from '@salesforce/schema/VRNA__Policy__c.Beneficiary_Forms_Submitted__c';
+import BENEFICIARY_AND_TAX_FORMS_SUBMITTED_FIELD from '@salesforce/schema/VRNA__Policy__c.Beneficiary_and_Tax_Forms_Submitted__c';
+import LOSS_RUNS_PROVIDED_WITH_THE_QUOTE_FIELD from '@salesforce/schema/VRNA__Policy__c.Loss_Runs_Provided_with_the_Quote__c';
+import TERRORISM_FORM_SIGNED_IF_REJECTED_FIELD from '@salesforce/schema/VRNA__Policy__c.Terrorism_Form_Signed_if_Rejected__c';
+import QUOTE_PROPOSAL_SIGNED_FIELD from '@salesforce/schema/VRNA__Policy__c.Quote_Proposal_Signed__c';
+import SUPPLEMENTAL_APPLICATIONS_SUBMITTED_FIELD from '@salesforce/schema/VRNA__Policy__c.Supplemental_Applications_Submitted__c';
+import DILIGENT_EFFORT_FORMS_SUBMITTED_FIELD from '@salesforce/schema/VRNA__Policy__c.Diligent_Effort_Forms_Submitted__c';
+import UM_UIM_IS_REJECTED_FIELD from '@salesforce/schema/VRNA__Policy__c.UM_UIM_is_Rejected__c';
+import TERRORISM_FORM_SUBMITTED_FIELD from '@salesforce/schema/VRNA__Policy__c.Terrorism_Form_Submitted__c';
+import POLICY_BINDER_SUBMITTED_FIELD from '@salesforce/schema/VRNA__Policy__c.Policy_Binder_Submitted__c';
+import MVR_PROVIDED_WITH_QUOTE_FIELD from '@salesforce/schema/VRNA__Policy__c.MVRs_Provided_with_Quote_if_Applicable__c';
+import IFTA_REPORTS_PROVIDED_WITH_QUOTE_FIELD from '@salesforce/schema/VRNA__Policy__c.IFTA_reports_provided_with_the_quote__c';
+import FEIN_MC_DOT_NUMBERS_PROVIDED_FIELD from '@salesforce/schema/VRNA__Policy__c.FEIN_MC_DOT_numbers_provided__c';
+import QUOTE_PROPOSAL_SUBMITTED_FIELD from '@salesforce/schema/VRNA__Policy__c.Quote_Proposal_Submitted__c';
+
+// Field arrays organized by category for better readability
+const BILLING_FIELDS = [
+    POLICY_TYPE_FIELD,
+    DEPARTMENT_FIELD,
+    POLICY_ISSUING_STATE_FIELD,
+    ISSUING_CARRIER_FIELD,
+    BILLING_COMPANY_FIELD,
+    SUB_PRODUCER_FIELD,
+    INITIAL_PREMIUM_AMOUNT_FIELD,
+    AGENCY_CODE_FIELD,
+    BILLING_TYPE_FIELD,
+    BILLING_FREQUENCY_FIELD,
+    PAYMENT_TYPE_FIELD,
+    PAY_MODE_FIELD,
+    POLICY_TERM_FIELD,
+    POST_BIND_INSPECTION_REQUIRED_FIELD,
+    OFFERED_300K_PERSONAL_LIABILITY_LIMIT_FIELD,
+    INSURED_PREFER_100K_OR_CARRIER_LIMIT_FIELD,
+    OFFERED_AUTO_PAY_DECLINED_BY_INSURED_FIELD,
+    DETAILED_OPERATIONS_DESCRIPTION_FIELD,
+    MORE_DETAIL_FIELD,
+    BILLED_VIA_BROKER_FIELD,
+    AGENT_FEE_FIELD,
+    INITIAL_AMOUNT_COLLECTED_FIELD
+];
+
+const POLICY_FIELDS = [
+    VRNA__EFFECTIVE_DATE_FIELD,
+    VRNA__EXPIRATION_DATE_FIELD,
+    DATE_BOUND_FIELD,
+    VRNA__POLICY_NUMBER_FIELD
+];
+
+const COMPLIANCE_FIELDS = [
+    SIGNED_APPLICATION_PROVIDED_FIELD,
+    PROOF_OF_PRIOR_FIELD,
+    ANY_EXCLUDED_DRIVERS_FIELD,
+    UM_LIMITS_LESS_THAN_BI_FIELD,
+    PIP_REJECTED_FIELD,
+    DEFENSIVE_DRIVING_DISCOUNT_APPLIED_FIELD,
+    GOOD_STUDENT_DISCOUNT_APPLIED_FIELD,
+    PROOF_OF_HOMEOWNERSHIP_DISCOUNT_APPLIED_FIELD,
+    ADDRESS_DISCREPANCIES_FIELD,
+    CENTRAL_ALARM_DISCOUNT_APPLIED_FIELD,
+    WIND_MITIGATION_DISCOUNT_APPLIED_FIELD,
+    FOUR_POINT_INSPECTION_FIELD,
+    FLOOD_POLICY_REJECTION_ACCEPTANCE_FORM_FIELD,
+    PROOF_OF_PRIOR_OR_NEW_PURCHASE_FIELD,
+    NFIP_POLICY_SUBMITTED_FIELD,
+    CARRIER_REQUESTED_PHOTOS_FIELD,
+    DIFFERENT_CARRIERS_FOR_UNDERLYING_POLICIES_FIELD,
+    BENEFICIARY_FORMS_SUBMITTED_FIELD,
+    BENEFICIARY_AND_TAX_FORMS_SUBMITTED_FIELD,
+    LOSS_RUNS_PROVIDED_WITH_THE_QUOTE_FIELD,
+    TERRORISM_FORM_SIGNED_IF_REJECTED_FIELD,
+    QUOTE_PROPOSAL_SIGNED_FIELD,
+    SUPPLEMENTAL_APPLICATIONS_SUBMITTED_FIELD,
+    DILIGENT_EFFORT_FORMS_SUBMITTED_FIELD,
+    UM_UIM_IS_REJECTED_FIELD,
+    TERRORISM_FORM_SUBMITTED_FIELD,
+    POLICY_BINDER_SUBMITTED_FIELD,
+    MVR_PROVIDED_WITH_QUOTE_FIELD,
+    IFTA_REPORTS_PROVIDED_WITH_QUOTE_FIELD,
+    FEIN_MC_DOT_NUMBERS_PROVIDED_FIELD,
+    QUOTE_PROPOSAL_SUBMITTED_FIELD
+];
 
 // Question sets for different policy types and departments
 const QUESTION_SETS = {
@@ -106,7 +204,7 @@ const DEPARTMENT_TO_QUESTION_SET = {
 
 const YES_NO_OPTIONS = [
     { label: '--None--', value: '' },
-    { label: 'Yes', value: 'Yes' },
+    { label: 'Uploaded', value: 'Yes' },
     { label: 'No', value: 'No' },
     { label: 'Upload Later', value: 'Upload Later' },
     { label: 'Need to Send for eSign', value: 'Need to Send for eSign' },
@@ -117,21 +215,7 @@ export default class Ri_SubmissionTab extends LightningElement {
     @api wonQuotes = [];
     @api recordId;
 
-
-    get questionSets() {
-        if (this.policyType) {
-            const setPolicyTypeKey = POLICY_TYPE_TO_QUESTION_SET[this.policyType];
-            const setDepartmentKey = DEPARTMENT_TO_QUESTION_SET[this.department];
-
-            if (setPolicyTypeKey && QUESTION_SETS[setPolicyTypeKey]) {
-                return QUESTION_SETS[setPolicyTypeKey];
-            } else if (setDepartmentKey && QUESTION_SETS[setDepartmentKey]) {
-                return QUESTION_SETS[setDepartmentKey];
-            }
-        }
-        return [];
-    }
-    
+    // Form data for all modals, this is for the state management for new, incomplete, and complete
     @track formData = {
         policyInformation: {
             issuingCarrier: {
@@ -166,11 +250,11 @@ export default class Ri_SubmissionTab extends LightningElement {
             moreDetail: '',
             detailedOperationsDescription: '',
             offeredAutoPayDeclinedByInsured: ''
-        }
+        },
+        complianceInformation: {}
     };
     
     @track complianceQuestions = [];
-    @track complianceQuestionAnswers = {};
     
     // Policy data fetched from the policy record
     @track policyData = null;
@@ -200,6 +284,19 @@ export default class Ri_SubmissionTab extends LightningElement {
         complianceInformation: false
     };
 
+    get questionSets() {
+        if (this.policyType) {
+            const setPolicyTypeKey = POLICY_TYPE_TO_QUESTION_SET[this.policyType];
+            const setDepartmentKey = DEPARTMENT_TO_QUESTION_SET[this.department];
+
+            if (setPolicyTypeKey && QUESTION_SETS[setPolicyTypeKey]) {
+                return QUESTION_SETS[setPolicyTypeKey];
+            } else if (setDepartmentKey && QUESTION_SETS[setDepartmentKey]) {
+                return QUESTION_SETS[setDepartmentKey];
+            }
+        }
+        return [];
+    }
 
     //The won quote
     get firstWonQuote() {
@@ -255,11 +352,22 @@ export default class Ri_SubmissionTab extends LightningElement {
         return this.steps.map((step, index) => {
             const formData = this.formData[step.modalKey];
             const isFormEmpty = !formData || Object.keys(formData).length === 0;
-            const isFormComplete = this.isFormComplete(formData, step.modalKey);
+            let isFormComplete = false;
+
+            if (step.modalKey === 'complianceInformation') {
+                // Use the new compliance state logic
+                const complianceState = this.getComplianceState();
+                isFormComplete = complianceState === 'complete';
+            } else {
+                isFormComplete = this.isFormComplete(formData, step.modalKey);
+            }
 
             let state = 'new';
             if (isFormComplete) {
                 state = 'complete';
+            } else if (step.modalKey === 'complianceInformation') {
+                // For compliance, use the specific state
+                state = this.getComplianceState();
             } else if (isFormEmpty) {
                 state = 'new';
             } else {
@@ -289,7 +397,8 @@ export default class Ri_SubmissionTab extends LightningElement {
                 badgeLabel: state === 'complete' ? 'Complete' : 
                            state === 'incomplete' ? 'Incomplete' : 'New',
                 showAdd: state === 'new',
-                showEdit: state === 'incomplete' || state === 'complete'
+                showEdit: state === 'incomplete' || state === 'complete',
+                showBadge: state !== 'new' // Hide badge when state is 'new'
             };
         });
     }
@@ -313,13 +422,6 @@ export default class Ri_SubmissionTab extends LightningElement {
             }
 
             this.complianceQuestions = questions;
-
-            // Initialize question answers with empty values
-            const questionAnswers = {};
-            questions.forEach((question) => {
-                questionAnswers[question] = '';
-            });
-            this.complianceQuestionAnswers = questionAnswers;
         }
     }
 
@@ -352,6 +454,17 @@ export default class Ri_SubmissionTab extends LightningElement {
         this.openModal(stepIndex);
     }
 
+    handleClosePolicyInformation() {
+        this.modals.policyInformation = false;
+    }
+
+    handleCloseBillingInformation() {
+        this.modals.billingInformation = false;
+    }
+
+    handleCloseComplianceInformation() {
+        this.modals.complianceInformation = false;
+    }
 
     //Modal Open and close handlers after save
     openModal(stepIndex) {
@@ -443,37 +556,66 @@ export default class Ri_SubmissionTab extends LightningElement {
                     formData[field] && formData[field].toString().trim() !== ''
                 );
             case 'complianceInformation':
-                // For compliance, check if the step state is complete
-                // This is now managed by the handleComplianceComplete method
-                const complianceStep = this.steps.find(step => step.modalKey === 'complianceInformation');
-                return complianceStep ? complianceStep.state === 'complete' : false;
+                // Check compliance completion based on question sets
+                return this.getComplianceState() === 'complete';
             default:
                 return false;
+        }
+    }
+
+    // Method to get compliance state
+    getComplianceState() {
+        const questionSet = this.questionSets;
+        if (!questionSet || questionSet.length === 0) {
+            return 'complete'; // No compliance questions required = complete
+        }
+
+        const validValues = ['Yes', 'Upload Later', 'Need to Send for eSign', 'Not Applicable'];
+        const complianceData = this.formData.complianceInformation;
+        
+        // Count valid and invalid answers
+        let validCount = 0;
+        let invalidCount = 0;
+        
+        questionSet.forEach(questionItem => {
+            const fieldName = questionItem.field;
+            const fieldValue = complianceData[fieldName];
+            
+            if (fieldValue && validValues.includes(fieldValue)) {
+                validCount++;
+            } else {
+                invalidCount++;
+            }
+        });
+        
+        // Determine state based on counts
+        if (validCount === questionSet.length) {
+            return 'complete'; // All questions have valid answers
+        } else if (validCount > 0 && invalidCount > 0) {
+            return 'incomplete'; // Some valid, some invalid
+        } else {
+            return 'new'; // All invalid or no answers
         }
     }
 
     // Handle compliance completion from compliance information component
     handleComplianceComplete(event) {
         try {
-            const { complete, questionAnswers, success } = event.detail;
+            const { complete, questionAnswers, success, refreshData } = event.detail;
             
             if (success && complete) {
-                // Store compliance answers
-                this.complianceQuestionAnswers = questionAnswers || {};
+                // Update compliance data in formData
+                if (questionAnswers) {
+                    this.formData.complianceInformation = { ...questionAnswers };
+                }
                 
-                // Mark compliance step as complete
-                this.steps = this.steps.map(step => {
-                    if (step.modalKey === 'complianceInformation') {
-                        step.state = 'complete';
-                    }
-                    return step;
-                });
+                // Refresh policy data if requested
+                if (refreshData) {
+                    this.refreshPolicyData();
+                }
                 
                 // Close the compliance modal
                 this.modals.complianceInformation = false;
-                
-                // Refresh policy data
-                this.refreshPolicyData();
                 
                 // Show success message
                 this.dispatchEvent(new CustomEvent('showtoast', {
@@ -500,32 +642,9 @@ export default class Ri_SubmissionTab extends LightningElement {
     @wire(getRecord, { 
         recordId: '$recordId', 
         fields: [
-            POLICY_TYPE_FIELD,
-            DEPARTMENT_FIELD,
-            POLICY_ISSUING_STATE_FIELD,
-            ISSUING_CARRIER_FIELD,
-            BILLING_COMPANY_FIELD,
-            SUB_PRODUCER_FIELD,
-            INITIAL_PREMIUM_AMOUNT_FIELD,
-            AGENCY_CODE_FIELD,
-            BILLING_TYPE_FIELD,
-            BILLING_FREQUENCY_FIELD,
-            PAYMENT_TYPE_FIELD,
-            PAY_MODE_FIELD,
-            POLICY_TERM_FIELD,
-            POST_BIND_INSPECTION_REQUIRED_FIELD,
-            OFFERED_300K_PERSONAL_LIABILITY_LIMIT_FIELD,
-            INSURED_PREFER_100K_OR_CARRIER_LIMIT_FIELD,
-            OFFERED_AUTO_PAY_DECLINED_BY_INSURED_FIELD,
-            DETAILED_OPERATIONS_DESCRIPTION_FIELD,
-            MORE_DETAIL_FIELD,
-            BILLED_VIA_BROKER_FIELD,
-            AGENT_FEE_FIELD,
-            INITIAL_AMOUNT_COLLECTED_FIELD,
-            VRNA__EFFECTIVE_DATE_FIELD,
-            VRNA__EXPIRATION_DATE_FIELD,
-            DATE_BOUND_FIELD,
-            VRNA__POLICY_NUMBER_FIELD
+            ...BILLING_FIELDS,
+            ...POLICY_FIELDS,
+            ...COMPLIANCE_FIELDS
         ]
     })
     wiredPolicyRecord(result) {
@@ -585,5 +704,56 @@ export default class Ri_SubmissionTab extends LightningElement {
             detailedOperationsDescription: this.policyData.Detailed_Operation_Descriptions__c?.value || '',
             offeredAutoPayDeclinedByInsured: this.policyData.Offered_Auto_Pay_Declined_by_Insured__c?.value || ''
         };
+
+        // Initialize compliance data from policy data
+        this.initializeComplianceDataFromPolicy();
+        
+        // Update step states
+        this.updateStepStates();
+    }
+
+    // Method to initialize compliance data from policy data
+    initializeComplianceDataFromPolicy() {
+        if (!this.policyData) return;
+
+        const fieldMapping = {
+            'signedApplication': this.policyData.Signed_Application_provided__c?.value,
+            'proofOfPrior': this.policyData.Proof_of_Prior__c?.value,
+            'excludedDrivers': this.policyData.Any_excluded_drivers__c?.value,
+            'umUimRejection': this.policyData.UM_UIM_is_rejected_lower_limit_than_BI__c?.value,
+            'defensiveDriving': this.policyData.Defensive_Driving_Discount_Applied__c?.value,
+            'goodStudent': this.policyData.Good_Student_Discount_Applied__c?.value,
+            'homeownershipProof': this.policyData.Proof_of_Homeownership_Discount_Applied__c?.value,
+            'pipRejection': this.policyData.PIP_Rejected__c?.value,
+            'addressDiscrepancy': this.policyData.Address_Discrepancies__c?.value,
+            'centralAlarm': this.policyData.Central_Alarm_Discount_Applied__c?.value,
+            'windMitigation': this.policyData.Wind_Mitigation_discount__c?.value,
+            'fourPointInspection': this.policyData.Have_4_point_inspections_done__c?.value,
+            'floodWaiverForm': this.policyData.Flood_Policy_Rejection_Acceptance_Form__c?.value,
+            'proofOfPriorOrPurchase': this.policyData.Proof_of_Prior_New_Purchase_Provided__c?.value,
+            'nfipPolicy': this.policyData.NFIP_Policy_Submitted__c?.value,
+            'carrierPhotos': this.policyData.Carrier_Requested_Photos__c?.value,
+            'differentCarriers': this.policyData.Different_carriers_for_base_policies__c?.value,
+            'beneficiaryForms': this.policyData.Beneficiary_Forms_Submitted__c?.value,
+            'beneficiaryAndTaxForms': this.policyData.Beneficiary_and_Tax_Forms_Submitted__c?.value,
+            'lossRuns': this.policyData.Loss_Runs_Provided_with_the_Quote__c?.value,
+            'terrorismForm': this.policyData.Terrorism_Form_Signed_if_Rejected__c?.value,
+            'quoteProposal': this.policyData.Quote_Proposal_Signed__c?.value,
+            'supplementalApplications': this.policyData.Supplemental_Applications_Submitted__c?.value,
+            'diligentEffortForms': this.policyData.Diligent_Effort_Forms_Submitted__c?.value,
+            'umUimRejected': this.policyData.UM_UIM_is_Rejected__c?.value,
+            'terrorismFormSubmitted': this.policyData.Terrorism_Form_Submitted__c?.value,
+            'policyBinder': this.policyData.Policy_Binder_Submitted__c?.value,
+            'mvrs': this.policyData.MVRs_Provided_with_Quote_if_Applicable__c?.value,
+            'iftaReports': this.policyData.IFTA_reports_provided_with_the_quote__c?.value,
+            'identificationNumbers': this.policyData.FEIN_MC_DOT_numbers_provided__c?.value,
+            'quoteProposalSubmitted': this.policyData.Quote_Proposal_Submitted__c?.value
+        };
+
+        // Initialize all compliance fields with values from policy data or null
+        this.formData.complianceInformation = {};
+        Object.keys(fieldMapping).forEach(fieldName => {
+            this.formData.complianceInformation[fieldName] = fieldMapping[fieldName] || null;
+        });
     }
 }

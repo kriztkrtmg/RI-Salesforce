@@ -6,6 +6,7 @@ export default class Ri_ComplainceInformation extends LightningElement {
     @api questions = [];
     @api questionAnswers = {};
     @api questionSets = [];
+    @api yesNoOptions;
     
     @track showUploadSection = {};
     @track fileName = {};
@@ -20,24 +21,19 @@ export default class Ri_ComplainceInformation extends LightningElement {
     @track localQuestionAnswers = {};
     @track isLoading = false;
 
-    get yesNoOptions() {
-        return [
-            { label: '--None--', value: '' },
-            { label: 'Yes', value: 'Yes' },
-            { label: 'No', value: 'No' },
-            { label: 'Upload Later', value: 'Upload Later' },
-            { label: 'Need to Send for eSign', value: 'Need to Send for eSign' },
-            { label: 'Not Applicable', value: 'Not Applicable' }
-        ];
-    }
 
     get questionAnswersList() {
-        return this.questions.map((q) => ({
-            question: q,
-            value: this.localQuestionAnswers[q] || '',
-            showUpload: this.showUploadSection[q] || false,
-            fileName: this.fileName[q] || '',
-        }));
+        return this.questions.map((q) => {
+            // Find the corresponding field name from questionSets
+            const questionSet = this.questionSets.find(qs => qs.question === q);
+            const fieldName = questionSet ? questionSet.field : q;
+            return {
+                question: q,
+                value: this.localQuestionAnswers[fieldName] || '',
+                showUpload: this.showUploadSection[q] || false,
+                fileName: this.fileName[q] || '',
+            };
+        });
     }
 
     connectedCallback() {

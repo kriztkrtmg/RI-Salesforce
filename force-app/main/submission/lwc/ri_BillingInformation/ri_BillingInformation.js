@@ -267,7 +267,6 @@ export default class Ri_BillingInformation extends LightningElement {
             initialPremiumAmount: 'Initial Premium Amount',
             billingFrequency: 'Billing Frequency',
             billingCompanyId: 'Billing Company',
-            issuingCarrierId: 'Issuing Carrier',
             agencyCode: 'Agency Code',
             paymentMethod: 'Payment Method',
             payMode: 'Pay Mode',
@@ -360,9 +359,9 @@ export default class Ri_BillingInformation extends LightningElement {
             // Prepare fields for update
             const fields = {
                 Id: this.recordId,
-                [VRNA__BILLING_TYPE_FIELD.fieldApiName]: this.localFormData.billingType,
+                [BILLING_TYPE_FIELD.fieldApiName]: this.localFormData.billingType,
                 [VRNA__INITIAL_PREMIUM_AMOUNT_FIELD.fieldApiName]: this.localFormData.initialPremiumAmount,
-                [VRNA__BILLING_FREQUENCY_FIELD.fieldApiName]: this.localFormData.billingFrequency,
+                [BILLING_FREQUENCY_FIELD.fieldApiName]: this.localFormData.billingFrequency,
                 [BILLED_VIA_BROKER_FIELD.fieldApiName]: this.localFormData.billedViaBroker,
                 [VRNA__BILLING_COMPANY_FIELD.fieldApiName]: this.localFormData.billingCompanyId,
                 [VRNA__CUSTOM_FEE_2_FIELD.fieldApiName]: this.localFormData.agentFee,
@@ -418,6 +417,14 @@ export default class Ri_BillingInformation extends LightningElement {
             this.showToast('Error', 'Failed to update billing information: ' + error.body?.message || error.message, 'error');
         } finally {
             this.isLoading = false;
+            this.dispatchEvent(new CustomEvent('formupdate', { 
+                detail: {
+                    modalKey: 'billingInformation',
+                    formData: this.localFormData,
+                    success: false,
+                    refreshData: false
+                }
+            }));
         }
     }
 
