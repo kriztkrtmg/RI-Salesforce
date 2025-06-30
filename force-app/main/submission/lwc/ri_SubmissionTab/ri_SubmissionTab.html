@@ -2,7 +2,7 @@
   @description       : 
   @author            : Sankalpa KC
   @group             : 
-  @last modified on  : 06-27-2025
+  @last modified on  : 06-30-2025
   @last modified by  : Sankalpa KC
 -->
 <template>
@@ -28,7 +28,7 @@
               </div>
               <div class="step-content">
                 <div class="step-content-left">
-                  <span>{step.label}</span>
+                  <span class="step-label">{step.label}</span>
                   <span class={step.badgeClass}>{step.badgeLabel}</span>
                 </div>
                 <template if:true={step.showAdd}>

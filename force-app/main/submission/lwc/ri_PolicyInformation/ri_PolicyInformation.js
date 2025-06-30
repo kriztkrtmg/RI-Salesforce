@@ -60,6 +60,7 @@ export default class Ri_PolicyInformation extends LightningElement {
             
             // Validate required fields
             if (!this.validateFields()) {
+                this.isLoading = false;
                 return;
             }
             console.log('field validation success');
@@ -97,6 +98,7 @@ export default class Ri_PolicyInformation extends LightningElement {
             console.log('form update event dispatched');
         } catch (error) {
             console.error('Error updating policy information:', error);
+            // Show error message to user
         } finally {
             this.isLoading = false;
         }

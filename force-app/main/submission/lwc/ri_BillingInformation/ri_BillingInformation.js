@@ -353,6 +353,7 @@ export default class Ri_BillingInformation extends LightningElement {
             // Validate required fields
             if (!this.validateFields()) {
                 this.showToast('Error', 'Please fill in all required fields', 'error');
+                this.isLoading = false;
                 return;
             }
 

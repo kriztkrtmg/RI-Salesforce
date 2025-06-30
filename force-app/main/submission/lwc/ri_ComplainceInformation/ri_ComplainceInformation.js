@@ -173,6 +173,7 @@ export default class Ri_ComplainceInformation extends LightningElement {
             this.isLoading = true;
             
             if (!this.validateCompliance()) {
+                this.isLoading = false;
                 return;
             }
 

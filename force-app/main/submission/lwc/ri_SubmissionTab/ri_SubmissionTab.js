@@ -273,8 +273,8 @@ export default class Ri_SubmissionTab extends LightningElement {
                 ...step,
                 stepIndex: index,
                 state: state,
-                icon: this.getStepIcon({ complete: state === 'complete' }),
-                iconClass: this.getStepClass({ complete: state === 'complete' }),
+                icon: this.getStepIcon({ complete: state === 'complete', state: state }),
+                iconClass: this.getStepClass({ complete: state === 'complete', state: state }),
                 connectorClass: connectorClass,
                 badgeClass: badgeClass,
                 badgeLabel: state === 'complete' ? 'Complete' : 
@@ -338,11 +338,23 @@ export default class Ri_SubmissionTab extends LightningElement {
     }
 
     getStepIcon(step) {
-        return step.complete ? '✓' : '!';
+        if (step.complete) {
+            return '✓';
+        } else if (step.state === 'new') {
+            return '+';
+        } else {
+            return '!';
+        }
     }
 
     getStepClass(step) {
-        return step.complete ? 'step-checkmark step-complete' : 'step-checkmark step-incomplete';
+        if (step.complete) {
+            return 'step-checkmark step-complete';
+        } else if (step.state === 'new') {
+            return 'step-checkmark step-new';
+        } else {
+            return 'step-checkmark step-incomplete';
+        }
     }
 
     handleAddDetails(event) {
