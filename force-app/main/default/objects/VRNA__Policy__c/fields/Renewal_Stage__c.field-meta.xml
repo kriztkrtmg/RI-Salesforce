@@ -22,11 +22,11 @@
       VRNA__Effective_Date__c - TODAY() &gt; 120, 
       &quot;&quot;,
       CASE(TEXT(VRNA__Status__c),
-        &quot;Pre-Renewal&quot;,
+        &quot;Renewal Prep&quot;,
           IF(VRNA__Effective_Date__c - TODAY() &gt;= 45, &quot;On Track&quot;,
             IF(VRNA__Effective_Date__c - TODAY() &gt;= 8, &quot;Needs Attention&quot;, &quot;Late&quot;)
           ),
-        &quot;Risk Review&quot;,
+        &quot;Policy Review&quot;,
           IF(VRNA__Effective_Date__c - TODAY() &gt;= 16, &quot;On Track&quot;,
             IF(VRNA__Effective_Date__c - TODAY() &gt;= 8, &quot;Needs Attention&quot;, &quot;Late&quot;)
           ),
@@ -55,11 +55,11 @@
         VRNA__Effective_Date__c - TODAY() &gt; 120,
         &quot;&quot;,
         CASE(TEXT(VRNA__Status__c),
-          &quot;Pre-Renewal&quot;,
+          &quot;Renewal Prep&quot;,
             IF(VRNA__Effective_Date__c - TODAY() &gt;= 91, &quot;On Track&quot;,
               IF(VRNA__Effective_Date__c - TODAY() &gt;= 31, &quot;Needs Attention&quot;, &quot;Late&quot;)
             ),
-          &quot;Risk Review&quot;,
+          &quot;Policy Review&quot;,
             IF(VRNA__Effective_Date__c - TODAY() &gt;= 31, &quot;On Track&quot;,
               IF(VRNA__Effective_Date__c - TODAY() &gt;= 8, &quot;Needs Attention&quot;, &quot;Late&quot;)
             ),
@@ -91,11 +91,11 @@
           VRNA__Effective_Date__c - TODAY() &gt; 120,
           &quot;&quot;,
           CASE(TEXT(VRNA__Status__c),
-            &quot;Pre-Renewal&quot;,
+            &quot;Renewal Prep&quot;,
               IF(VRNA__Effective_Date__c - TODAY() &gt;= 61, &quot;On Track&quot;,
                 IF(VRNA__Effective_Date__c - TODAY() &gt;= 8, &quot;Needs Attention&quot;, &quot;Late&quot;)
               ),
-            &quot;Risk Review&quot;,
+            &quot;Policy Review&quot;,
               IF(VRNA__Effective_Date__c - TODAY() &gt;= 31, &quot;On Track&quot;,
                 IF(VRNA__Effective_Date__c - TODAY() &gt;= 8, &quot;Needs Attention&quot;, &quot;Late&quot;)
               ),

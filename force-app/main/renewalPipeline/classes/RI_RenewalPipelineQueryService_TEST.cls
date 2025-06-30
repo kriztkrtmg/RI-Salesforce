@@ -173,7 +173,7 @@ private class RI_RenewalPipelineQueryService_TEST {
 
         insert policy;
 
-        VRNA__Policy__c renewalPolicy = RI_TestUtility.createPolicy(acct.Id, 'Pre-Renewal', false);
+        VRNA__Policy__c renewalPolicy = RI_TestUtility.createPolicy(acct.Id, 'Renewal Prep', false);
         renewalPolicy.VRNA__Prior_Expired_Policy__c = policy.Id;
         renewalPolicy.VRNA__Expiration_Date__c = System.today().addDays(10);
         renewalPolicy.RecordTypeId = POLICY_REMARKET_ID;
@@ -202,7 +202,7 @@ private class RI_RenewalPipelineQueryService_TEST {
     static void testQueryRenewalsWithStageFilter() {
         // Setup
         RI_RenewalPipelineExtractorDto params = new ParamsBuilder()
-            .withQuickFilter('Stage', new List<String>{ 'Pre-Renewal' })
+            .withQuickFilter('Stage', new List<String>{ 'Renewal Prep' })
             .build();
 
         // Execute
@@ -211,8 +211,8 @@ private class RI_RenewalPipelineQueryService_TEST {
         Test.stopTest();
 
         // Verify
-        System.assertEquals(1, policies.size(), 'Should return only Pre-Renewal policy');
-        System.assertEquals('Pre-Renewal', policies[0].VRNA__Status__c, 'Policy should have Pre-Renewal status');
+        System.assertEquals(1, policies.size(), 'Should return only Renewal Prep policy');
+        System.assertEquals('Renewal Prep', policies[0].VRNA__Status__c, 'Policy should have Renewal Prep status');
     }
 
     @isTest
@@ -376,7 +376,7 @@ private class RI_RenewalPipelineQueryService_TEST {
     static void testCountRenewalsWithFilters() {
         // Setup
         RI_RenewalPipelineExtractorDto params = new ParamsBuilder()
-            .withQuickFilter('Stage', new List<String>{ 'Pre-Renewal' })
+            .withQuickFilter('Stage', new List<String>{ 'Renewal Prep' })
             .withQuickFilter('Tag', new List<String>{ 'Late' })
             .build();
 

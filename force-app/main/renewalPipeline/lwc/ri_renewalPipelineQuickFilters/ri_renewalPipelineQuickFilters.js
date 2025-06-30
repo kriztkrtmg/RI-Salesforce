@@ -21,14 +21,14 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
     filters = [
         // Stage Filters
         {
-            label: 'Pre-Renewal',
-            value: 'Pre-Renewal',
+            label: 'Renewal Prep',
+            value: 'Renewal Prep',
             category: 'Stage',
             color: '#4CAF50'
         },
         {
-            label: 'Risk Review',
-            value: 'Risk Review',
+            label: 'Policy Review',
+            value: 'Policy Review',
             category: 'Stage',
             color: '#2196F3'
         },
