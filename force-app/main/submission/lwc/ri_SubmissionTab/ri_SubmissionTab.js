@@ -1,5 +1,6 @@
 import { LightningElement, track, api, wire } from 'lwc';
 import { getRecord } from 'lightning/uiRecordApi';
+import { refreshApex } from '@salesforce/apex';
 import POLICY_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c';
 import DEPARTMENT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Department__c';
 import POLICY_ISSUING_STATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Issuing_State_picklist__c';
@@ -105,7 +106,17 @@ export default class Ri_SubmissionTab extends LightningElement {
     @track comments= '';
 
     get questionSets() {
-        return QUESTION_SETS;
+        if (this.policyType) {
+            const setPolicyTypeKey = POLICY_TYPE_TO_QUESTION_SET[this.policyType];
+            const setDepartmentKey = DEPARTMENT_TO_QUESTION_SET[this.department];
+
+            if (setPolicyTypeKey && QUESTION_SETS[setPolicyTypeKey]) {
+                return QUESTION_SETS[setPolicyTypeKey];
+            } else if (setDepartmentKey && QUESTION_SETS[setDepartmentKey]) {
+                return QUESTION_SETS[setDepartmentKey];
+            }
+        }
+        return [];
     }
     
     @track modals = {
@@ -116,7 +127,10 @@ export default class Ri_SubmissionTab extends LightningElement {
     
     @track formData = {
         policyInformation: {
-            issuingCarrier: '',
+            issuingCarrier: {
+                id: '',
+                name: ''
+            },
             billingCompany: '',
             policyEffectiveDate: '',
             policyExpirationDate: '',
@@ -169,6 +183,7 @@ export default class Ri_SubmissionTab extends LightningElement {
     @track policyData = null;
     @track complianceQuestions = [];
     @track complianceQuestionAnswers = {};
+    @track wiredPolicyResult;
 
     get firstWonQuote() {
         return this.wonQuotes && this.wonQuotes.length > 0 ? this.wonQuotes[0] : null;
@@ -226,53 +241,52 @@ export default class Ri_SubmissionTab extends LightningElement {
     }
 
     get processedSteps() {
-        return this.steps.map((step, i) => { 
-            let icon = '';
-            let iconClass = 'step-checkmark';
-            let badgeLabel = '';
-            let badgeClass = '';
-            let showBadge = false;
-            let showEdit = false;
-            let showAdd = false;
+        return this.steps.map((step, index) => {
+            const formData = this.formData[step.modalKey];
+            const isFormEmpty = !formData || Object.keys(formData).length === 0;
+            const isFormComplete = this.isFormComplete(formData, step.modalKey);
 
-            if (step.state === 'complete') {
-                icon = '✓';
-                iconClass += ' step-complete';
-                badgeLabel = 'All Set';
-                badgeClass = 'all-set-badge';
-                showBadge = true;
-                showEdit = true;
-            } else if (step.state === 'incomplete') {
-                icon = '!';
-                iconClass += ' step-incomplete';
-                badgeLabel = 'Incomplete';
-                badgeClass = 'incomplete-badge';
-                showBadge = true;
-                showEdit = true;
-            } else if (step.state === 'new') {
-                icon = '✓';
-                iconClass += ' step-new';
-                showAdd = true;
+            let state = 'new';
+            if (isFormComplete) {
+                state = 'complete';
+            } else if (isFormEmpty) {
+                state = 'new';
+            } else {
+                state = 'incomplete';
             }
 
-            let connectorClass = i === this.steps.length - 1 ? 'step-connector last-connector' : 'step-connector';
+            const badgeClass = state === 'complete' ? 'step-badge step-badge-complete' : 
+                             state === 'incomplete' ? 'step-badge step-badge-incomplete' : 'step-badge step-badge-new';
+            
+            console.log(`Step ${index}: state=${state}, badgeClass=${badgeClass}`);
+
+            // Determine connector class - last step gets last-connector, others get step-connector
+            let connectorClass = '';
+            if (this.hasConnector(index)) {
+                connectorClass = 'step-connector';
+            } else if (index === this.steps.length - 1) {
+                // Last step gets a shorter connector
+                connectorClass = 'step-connector last-connector';
+            }
 
             return {
                 ...step,
-                icon,
-                iconClass,
-                badgeLabel,
-                badgeClass,
-                showBadge,
-                showEdit,
-                showAdd,
-                connectorClass,
-                stepIndex: i
+                stepIndex: index,
+                state: state,
+                icon: this.getStepIcon({ complete: state === 'complete' }),
+                iconClass: this.getStepClass({ complete: state === 'complete' }),
+                connectorClass: connectorClass,
+                badgeClass: badgeClass,
+                badgeLabel: state === 'complete' ? 'Complete' : 
+                           state === 'incomplete' ? 'Incomplete' : 'New',
+                showAdd: state === 'new',
+                showEdit: state === 'incomplete' || state === 'complete'
             };
         });
     }
 
     connectedCallback() {
+        console.log('1 won quote', JSON.stringify(this.firstWonQuote));
         this.initializePolicyInformationData();
         this.initializeComplianceQuestions();
         this.updateStepStates();
@@ -281,14 +295,17 @@ export default class Ri_SubmissionTab extends LightningElement {
     initializePolicyInformationData() {
         if (this.firstWonQuote) {
             this.formData.policyInformation = {
-                issuingCarrier: this.firstWonQuote.CarrierName || '',
-                billingCompany: '',
-                policyEffectiveDate: '',
-                policyExpirationDate: '',
-                policyBoundDate: '',
-                policyNumber: '',
+                issuingCarrier: {
+                    id: this.firstWonQuote.Carrier_Name__c || '',
+                    name: this.firstWonQuote.CarrierName || ''
+                },
+                billingCompany: this.firstWonQuote.CarrierName || '',
+                policyEffectiveDate: this.firstWonQuote.EffectiveDate || '',
+                policyExpirationDate: this.firstWonQuote.ExpirationDate || '',
+                policyBoundDate: this.firstWonQuote.BoundDate || '',
+                policyNumber: this.firstWonQuote.PolicyNumber || '',
                 premium: this.firstWonQuote.Premium__c || '',
-                address: ''
+                address: this.firstWonQuote.Address || ''
             };
         }
     }
@@ -371,14 +388,13 @@ export default class Ri_SubmissionTab extends LightningElement {
             const formData = this.formData[step.modalKey];
             const isFormEmpty = !formData || Object.keys(formData).length === 0;
             const isFormComplete = this.isFormComplete(formData, step.modalKey);
-            const isFormPartiallyFilled = !isFormEmpty && !isFormComplete;
 
             if (isFormEmpty) {
                 step.state = 'new';
-            } else if (isFormPartiallyFilled) {
-                step.state = 'incomplete';
             } else if (isFormComplete) {
                 step.state = 'complete';
+            } else {
+                step.state = 'incomplete';
             }
 
             return step;
@@ -396,13 +412,11 @@ export default class Ri_SubmissionTab extends LightningElement {
                 // Check all required fields for policy information
                 const requiredPolicyFields = [
                     'issuingCarrier', 
-                    'billingCompany', 
                     'policyEffectiveDate', 
                     'policyExpirationDate', 
                     'policyBoundDate',
                     'policyNumber', 
-                    'premium',
-                    'address'
+                    'premium'
                 ];
                 return requiredPolicyFields.every(field => 
                     formData[field] && formData[field].toString().trim() !== ''
@@ -441,11 +455,20 @@ export default class Ri_SubmissionTab extends LightningElement {
     // Handle form updates from child components
     handleFormUpdate(event) {
         try {
-            const { modalKey, formData } = event.detail;
-            this.updateFormData(modalKey, formData);
+            const { modalKey, formData, success, refreshData } = event.detail;
             
-            // Close the modal after form update
-            this.modals[modalKey] = false;
+            if (success) {
+                // Update form data
+                this.updateFormData(modalKey, formData);
+                
+                // Close the modal after successful form update
+                this.modals[modalKey] = false;
+                
+                // Refresh policy data if requested
+                if (refreshData) {
+                    this.refreshPolicyData();
+                }
+            }
         } catch (error) {
             console.error('Error in handleFormUpdate:', error);
         }
@@ -454,8 +477,12 @@ export default class Ri_SubmissionTab extends LightningElement {
     // Handle compliance completion from compliance information component
     handleComplianceComplete(event) {
         try {
-            const { complete } = event.detail;
-            if (complete) {
+            const { complete, questionAnswers, success } = event.detail;
+            
+            if (success && complete) {
+                // Store compliance answers
+                this.complianceQuestionAnswers = questionAnswers || {};
+                
                 // Mark compliance step as complete
                 this.steps = this.steps.map(step => {
                     if (step.modalKey === 'complianceInformation') {
@@ -466,6 +493,9 @@ export default class Ri_SubmissionTab extends LightningElement {
                 
                 // Close the compliance modal
                 this.modals.complianceInformation = false;
+                
+                // Refresh policy data
+                this.refreshPolicyData();
                 
                 // Show success message
                 this.dispatchEvent(new CustomEvent('showtoast', {
@@ -478,6 +508,14 @@ export default class Ri_SubmissionTab extends LightningElement {
             }
         } catch (error) {
             console.error('Error in handleComplianceComplete:', error);
+        }
+    }
+
+    // Method to refresh policy data after updates
+    refreshPolicyData() {
+        // Use refreshApex to refresh the wired policy record
+        if (this.wiredPolicyResult) {
+            refreshApex(this.wiredPolicyResult);
         }
     }
 
@@ -509,44 +547,45 @@ export default class Ri_SubmissionTab extends LightningElement {
             INITIAL_AMOUNT_COLLECTED_FIELD
         ] 
     })
-    wiredPolicyRecord({ error, data }) {
+    wiredPolicyRecord(result) {
+        this.wiredPolicyResult = result;
+        const { data, error } = result;
+        
         if (data) {
             this.policyData = data;
             this.initializeFormDataFromPolicy(data);
             this.initializeComplianceQuestions();
         } else if (error) {
-            console.error('Error fetching policy data:', error);
+            console.error('Error loading policy data:', error);
         }
     }
 
-    // Initialize form data from policy record
     initializeFormDataFromPolicy(policyData) {
-        const fields = policyData.fields;
-        
-        // Initialize billing information from policy data
-        this.formData.billingInformation = {
-            billingType: fields.VRNA__Billing_Type__c?.value || '',
-            initialPremiumAmount: fields.VRNA__Initial_Premium_Amount__c?.value || '',
-            billingFrequency: fields.VRNA__Billing_Frequency__c?.value || '',
-            billedViaBroker: fields.Billed_Via_Broker__c?.value || false,
-            billingCompanyId: fields.VRNA__Billing_Company__c?.value || '',
-            agentFee: fields.VRNA__Custom_Fee_2__c?.value || '',
-            issuingCarrierId: fields.VRNA__Issuing_Carrier__c?.value || '',
-            agencyCode: fields.VRNA__Agency_Code__c?.value || '',
-            subProducerId: fields.VRNA__Sub_Producer__c?.value || '',
-            postBindInspectionRequired: fields.Post_Bind_Inspection_Required__c?.value || '',
-            paymentMethod: fields.Payment_Type__c?.value || '',
-            payMode: fields.Pay_Mode__c?.value || '',
-            policyTerm: fields.Policy_Term__c?.value || '',
-            initialAmountCollected: fields.VRNA__Initial_Agency_Commission__c?.value || '',
-            offered300KPersonalLiabilityLimit: fields.Offered_300K_Personal_Liability_Limit__c?.value || '',
-            insuredPrefer100KOrCarrierLimit: fields.Insured_Prefer_100K_or_Carrier_Limit__c?.value || '',
-            moreDetail: fields.Please_provide_more_detail__c?.value || '',
-            detailedOperationsDescription: fields.Detailed_Operation_Descriptions__c?.value || '',
-            offeredAutoPayDeclinedByInsured: fields.Offered_Auto_Pay_Declined_by_Insured__c?.value || ''
-        };
-
-        // Update step states after initializing data
-        this.updateStepStates();
+        if (policyData && policyData.fields) {
+            const fields = policyData.fields;
+            
+            // Update billing information form data
+            this.formData.billingInformation = {
+                billingType: fields.VRNA__Billing_Type__c?.value || '',
+                initialPremiumAmount: fields.VRNA__Initial_Premium_Amount__c?.value || '',
+                billingFrequency: fields.VRNA__Billing_Frequency__c?.value || '',
+                billedViaBroker: fields.Billed_Via_Broker__c?.value || false,
+                billingCompanyId: fields.VRNA__Billing_Company__c?.value || '',
+                agentFee: fields.VRNA__Custom_Fee_2__c?.value || '',
+                issuingCarrierId: fields.VRNA__Issuing_Carrier__c?.value || '',
+                agencyCode: fields.VRNA__Agency_Code__c?.value || '',
+                subProducerId: fields.VRNA__Sub_Producer__c?.value || '',
+                postBindInspectionRequired: fields.Post_Bind_Inspection_Required__c?.value || '',
+                paymentMethod: fields.Payment_Type__c?.value || '',
+                payMode: fields.Pay_Mode__c?.value || '',
+                policyTerm: fields.Policy_Term__c?.value || '',
+                initialAmountCollected: fields.VRNA__Initial_Agency_Commission__c?.value || '',
+                offered300KPersonalLiabilityLimit: fields.Offered_300K_Personal_Liability_Limit__c?.value || '',
+                insuredPrefer100KOrCarrierLimit: fields.Insured_Prefer_100K_or_Carrier_Limit__c?.value || '',
+                moreDetail: fields.Please_provide_more_detail__c?.value || '',
+                detailedOperationsDescription: fields.Detailed_Operation_Descriptions__c?.value || '',
+                offeredAutoPayDeclinedByInsured: fields.Offered_Auto_Pay_Declined_by_Insured__c?.value || ''
+            };
+        }
     }
 }

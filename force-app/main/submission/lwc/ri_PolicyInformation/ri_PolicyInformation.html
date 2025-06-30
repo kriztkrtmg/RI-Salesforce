@@ -2,7 +2,7 @@
   @description       : 
   @author            : Sankalpa KC
   @group             : 
-  @last modified on  : 06-26-2025
+  @last modified on  : 06-27-2025
   @last modified by  : Sankalpa KC
 -->
 <template>
@@ -16,19 +16,9 @@
         <lightning-input
           label="Issuing Carrier"
           name="issuingCarrier"
-          value={localFormData.issuingCarrier}
+          value={localFormData.issuingCarrier.name}
           onchange={handleFieldChange}
-          required
-        ></lightning-input>
-      </div>
-      <div class="form-col">
-        <lightning-input
-          type="text"
-          label="Billing Company"
-          name="billingCompany"
-          value={localFormData.billingCompany}
-          onchange={handleFieldChange}
-          required
+          disabled
         ></lightning-input>
       </div>
     </div>
@@ -98,27 +88,6 @@
         ></lightning-input>
       </div>
     </div>
-    <!-- <div class="form-row">
-      <div class="form-col">
-        <lightning-combobox
-          label="Primary Producer"
-          name="primaryProducer"
-          value={formData.primaryProducer}
-          options={producerOptions}
-          onchange={handleFieldChange}
-          required
-        ></lightning-combobox>
-      </div>
-      <div class="form-col">
-        <lightning-combobox
-          label="Sub-Producer (if any)"
-          name="subProducer"
-          value={formData.subProducer}
-          options={subProducerOptions}
-          onchange={handleFieldChange}
-        ></lightning-combobox>
-      </div>
-    </div> -->
     <div class="action-buttons">
       <lightning-button label="Save and Continue" variant="brand" onclick={handleSaveAndContinue} class="save-btn"></lightning-button>
     </div>

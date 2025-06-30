@@ -45,6 +45,7 @@
     </div>
     <c-popup-modal is-open={modals.policyInformation} onclosemodal={handleClosePolicyInformation}>
       <c-ri-_-policy-information
+        record-id={recordId}
         form-data={formData.policyInformation}
         onformupdate={handleFormUpdate}
       ></c-ri-_-policy-information>

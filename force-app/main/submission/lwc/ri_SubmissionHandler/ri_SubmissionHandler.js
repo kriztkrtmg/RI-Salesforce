@@ -79,6 +79,23 @@ export default class Ri_SubmissionHandler extends LightningElement {
         }
     }
 
+    updateSubmissionTabState() {
+        if (!this.allProposals || this.allProposals.length === 0) {
+            this.isPolicyWon = false;
+            this.wonQuotes = [];
+            return;
+        }
+
+        const hasWonStatus = this.allProposals.some((q) => q.Status__c === 'Won');
+        this.isPolicyWon = hasWonStatus;
+        
+        if (hasWonStatus) {
+            this.wonQuotes = this.allProposals.filter((q) => q.Status__c === 'Won');
+        } else {
+            this.wonQuotes = [];
+        }
+    }
+
     showToast(title, message, variant) {
         const evt = new ShowToastEvent({
             title: title,

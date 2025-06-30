@@ -1,3 +1,4 @@
+/* CSS Refresh - Badge styles for submission tab */
 .submission-details-container {
   margin: 2rem;
   display: flex;
@@ -86,7 +87,7 @@
   width: 2px;
   background: #e0e0e0;
   flex: 1 1 auto;
-  min-height: 75px;
+  min-height: 90px;
   margin: 0 auto;
 }
 .last-connector {
@@ -108,6 +109,30 @@
 .step-content-left {
   display: flex;
   gap: 1rem;
+}
+.step-content-left .step-badge {
+  font-weight: 600;
+  border-radius: 16px;
+  padding: 0.33rem 1rem;
+  font-size: 1rem;
+}
+.step-badge {
+  box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+}
+.step-content-left .step-badge-complete {
+  background: #c6f6d5 ;
+  color: #228B22 ;
+  border: 1px solid #c6f6d5 ;
+}
+.step-content-left .step-badge-incomplete {
+  background: #fffbe6 ;
+  color: #bfa100 ;
+  border: 1px solid #ffe066 ;
+}
+.step-content-left .step-badge-new {
+  background: #f0f0f0 ;
+  color: #666 ;
+  border: 1px solid #f0f0f0 ;
 }
 .all-set-badge {
   background: #c6f6d5;

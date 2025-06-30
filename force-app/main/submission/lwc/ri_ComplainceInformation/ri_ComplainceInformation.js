@@ -17,6 +17,8 @@ export default class Ri_ComplainceInformation extends LightningElement {
     @track comments = '';
     @track documentType = '';
     @track hasUploadedDocuments = {};
+    @track localQuestionAnswers = {};
+    @track isLoading = false;
 
     get yesNoOptions() {
         return [
@@ -32,7 +34,7 @@ export default class Ri_ComplainceInformation extends LightningElement {
     get questionAnswersList() {
         return this.questions.map((q) => ({
             question: q,
-            value: this.questionAnswers[q] || '',
+            value: this.localQuestionAnswers[q] || '',
             showUpload: this.showUploadSection[q] || false,
             fileName: this.fileName[q] || '',
         }));
@@ -40,12 +42,17 @@ export default class Ri_ComplainceInformation extends LightningElement {
 
     connectedCallback() {
         this.showComplianceQuestions = this.questions && this.questions.length > 0;
+        // Initialize local question answers from the api property
+        this.localQuestionAnswers = { ...this.questionAnswers };
     }
 
     handleAnswerChange(event) {
         try {
             const { name, value } = event.target;
-            this.questionAnswers = { ...this.questionAnswers, [name]: value };
+            this.localQuestionAnswers = { ...this.localQuestionAnswers, [name]: value };
+            
+            // Clear validation error when user selects an answer
+            this.clearFieldError(name);
             
             // Show upload section if answer is "No"
             if (value === 'No') {
@@ -69,6 +76,14 @@ export default class Ri_ComplainceInformation extends LightningElement {
         }
     }
 
+    clearFieldError(fieldName) {
+        const field = this.template.querySelector(`[data-id="${fieldName}"]`);
+        if (field) {
+            field.setCustomValidity('');
+            field.reportValidity();
+        }
+    }
+
     handleUploadSuccess(event) {
         const { documentType, fileName } = event.detail;
         
@@ -78,8 +93,8 @@ export default class Ri_ComplainceInformation extends LightningElement {
         
         if (question) {
             // Update the answer to Yes
-            this.questionAnswers = {
-                ...this.questionAnswers,
+            this.localQuestionAnswers = {
+                ...this.localQuestionAnswers,
                 [question]: 'Yes'
             };
             
@@ -106,19 +121,30 @@ export default class Ri_ComplainceInformation extends LightningElement {
     }
 
     validateCompliance() {
-        // Validate that all questions are answered
-        const unansweredQuestions = this.questions.filter(q => !this.questionAnswers[q]);
+        let isValid = true;
+        this.resetFieldErrors();
         
-        if (unansweredQuestions.length > 0) {
+        // Validate that all questions are answered
+        this.questions.forEach(question => {
+            if (!this.localQuestionAnswers[question]) {
+                this.showFieldError(question, 'Please answer this question');
+                isValid = false;
+            }
+        });
+
+        if (!isValid) {
             this.showToast('Error', 'Please answer all compliance questions', 'error');
             return false;
         }
 
         // Validate that documents are uploaded for "No" answers
-        const noAnswers = Object.entries(this.questionAnswers).filter(([question, answer]) => answer === 'No');
+        const noAnswers = Object.entries(this.localQuestionAnswers).filter(([question, answer]) => answer === 'No');
         const missingDocuments = noAnswers.filter(([question]) => !this.hasUploadedDocuments[question]);
         
         if (missingDocuments.length > 0) {
+            missingDocuments.forEach(([question]) => {
+                this.showFieldError(question, 'Please upload the required document for this question');
+            });
             this.showToast('Error', 'Please upload required documents for questions answered with "No"', 'error');
             return false;
         }
@@ -126,19 +152,53 @@ export default class Ri_ComplainceInformation extends LightningElement {
         return true;
     }
 
-    handleSaveAndContinue() {
+    showFieldError(fieldName, message) {
+        const field = this.template.querySelector(`[data-id="${fieldName}"]`);
+        if (field) {
+            field.setCustomValidity(message);
+            field.reportValidity();
+        }
+    }
+
+    resetFieldErrors() {
+        const fields = this.template.querySelectorAll('lightning-combobox');
+        fields.forEach(field => {
+            field.setCustomValidity('');
+            field.reportValidity();
+        });
+    }
+
+    async handleSaveAndContinue() {
         try {
+            this.isLoading = true;
+            
             if (!this.validateCompliance()) {
                 return;
             }
 
+            // TODO: Here you would typically save the compliance data to the database
+            // For now, we'll just dispatch the success event
+            // In the future, you might want to:
+            // 1. Create a custom object to store compliance answers
+            // 2. Update the policy record with compliance status
+            // 3. Create records for uploaded documents
+            
+            // Show success message
+            this.showToast('Success', 'Compliance information completed successfully', 'success');
+            
             // Dispatch success event with complete flag
             this.dispatchEvent(new CustomEvent('compliancecomplete', { 
-                detail: { complete: true }
+                detail: { 
+                    complete: true,
+                    questionAnswers: this.localQuestionAnswers,
+                    success: true
+                }
             }));
         } catch (error) {
             console.error('Error in handleSaveAndContinue:', error);
             this.showToast('Error', 'An error occurred while saving', 'error');
+        } finally {
+            this.isLoading = false;
         }
     }
 
