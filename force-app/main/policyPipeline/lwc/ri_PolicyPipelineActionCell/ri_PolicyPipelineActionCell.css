@@ -9,4 +9,8 @@
     padding: 0.5rem;
     border-radius: 0.25rem;
     cursor: pointer;
+    width: 150px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
