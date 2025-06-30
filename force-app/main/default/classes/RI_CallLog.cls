@@ -90,7 +90,7 @@ public with sharing class RI_CallLog {
                     callLog.Email_Body__c != null &&
                     callLog.SMS_Body__c != null &&
                     callLog.Customer_Number__c != null &&
-                    roundedHourDifference <= 3
+                    roundedHourDifference <= 4
                 ) {
                     callLogsToProcess.add(callLog);
                 }
