@@ -24,9 +24,37 @@ export default class Ri_PolicyInformation extends LightningElement {
         address: '',
     };
     @track isLoading = false;
+    @track _formDataVersion = 0; // Track when formData changes
 
     connectedCallback() {
-        this.localFormData = { ...this.formData };
+        this.initializeFormData();
+    }
+
+    // Setter to detect when formData changes
+    set formData(value) {
+        this._formData = value;
+        this._formDataVersion++;
+        this.initializeFormData();
+    }
+
+    get formData() {
+        return this._formData || {};
+    }
+
+    initializeFormData() {
+        // Initialize with form data from parent, but also set defaults for missing fields
+        this.localFormData = {
+            issuingCarrier: {
+                id: this.formData?.issuingCarrier?.id || '',
+                name: this.formData?.issuingCarrier?.name || ''
+            },
+            policyEffectiveDate: this.formData?.policyEffectiveDate || '',
+            policyExpirationDate: this.formData?.policyExpirationDate || '',
+            policyBoundDate: this.formData?.policyBoundDate || '',
+            policyNumber: this.formData?.policyNumber || '',
+            premium: this.formData?.premium || '',
+            address: this.formData?.address || ''
+        };
     }
 
     handleFieldChange(event) {
@@ -55,15 +83,12 @@ export default class Ri_PolicyInformation extends LightningElement {
 
     async handleSaveAndContinue() {
         try {
-            console.log('handleSaveAndContinue', JSON.stringify(this.localFormData));
             this.isLoading = true;
             
             // Validate required fields
             if (!this.validateFields()) {
-                this.isLoading = false;
                 return;
             }
-            console.log('field validation success');
             
             // Clean the premium value to remove any currency symbols
             const cleanPremium = this.localFormData.premium ? 
@@ -79,13 +104,8 @@ export default class Ri_PolicyInformation extends LightningElement {
                 [VRNA__POLICY_NUMBER_FIELD.fieldApiName]: this.localFormData.policyNumber,
                 [VRNA__INITIAL_PREMIUM_AMOUNT_FIELD.fieldApiName]: cleanPremium
             };
-
-            console.log('fields to update:', JSON.stringify(fields));
-
             // Update the record
             await updateRecord({ fields });
-            console.log('record update success');
-            
             // Dispatch event to parent to refresh state and close modal
             this.dispatchEvent(new CustomEvent('formupdate', { 
                 detail: {
@@ -95,10 +115,16 @@ export default class Ri_PolicyInformation extends LightningElement {
                     refreshData: true
                 }
             }));
-            console.log('form update event dispatched');
         } catch (error) {
             console.error('Error updating policy information:', error);
-            // Show error message to user
+            this.dispatchEvent(new CustomEvent('formupdate', { 
+                detail: {
+                    modalKey: 'policyInformation',
+                    formData: this.localFormData,
+                    success: false,
+                    refreshData: false
+                }
+            }));
         } finally {
             this.isLoading = false;
         }

@@ -16,6 +16,7 @@
         <lightning-input
           label="Issuing Carrier"
           name="issuingCarrier"
+          data-id="issuingCarrier"
           value={localFormData.issuingCarrier.name}
           onchange={handleFieldChange}
           disabled
@@ -28,6 +29,7 @@
           type="date"
           label="Policy Effective Date"
           name="policyEffectiveDate"
+          data-id="policyEffectiveDate"
           value={localFormData.policyEffectiveDate}
           onchange={handleFieldChange}
           required
@@ -38,6 +40,7 @@
           type="date"
           label="Policy Expiration Date"
           name="policyExpirationDate"
+          data-id="policyExpirationDate"
           value={localFormData.policyExpirationDate}
           onchange={handleFieldChange}
           required
@@ -50,6 +53,7 @@
           type="date"
           label="Policy Bound Date"
           name="policyBoundDate"
+          data-id="policyBoundDate"
           value={localFormData.policyBoundDate}
           onchange={handleFieldChange}
           required
@@ -60,6 +64,7 @@
           type="text"
           label="Policy Number"
           name="policyNumber"
+          data-id="policyNumber"
           value={localFormData.policyNumber}
           onchange={handleFieldChange}
           required
@@ -72,8 +77,10 @@
           type="currency"
           label="Premium Amount (in $)"
           name="premium"
+          data-id="premium"
           value={localFormData.premium}
           onchange={handleFieldChange}
+          disabled
           required
         ></lightning-input>
       </div>
@@ -82,14 +89,29 @@
           type="text"
           label="Address"
           name="address"
+          data-id="address"
           value={localFormData.address}
           onchange={handleFieldChange}
-          required
         ></lightning-input>
       </div>
     </div>
     <div class="action-buttons">
-      <lightning-button label="Save and Continue" variant="brand" onclick={handleSaveAndContinue} class="save-btn" loading={isLoading}></lightning-button>
+      <template if:false={isLoading}>
+        <lightning-button 
+          label="Save and Continue" 
+          variant="brand" 
+          onclick={handleSaveAndContinue} 
+          class="save-btn">
+        </lightning-button>
+      </template>
+      <template if:true={isLoading}>
+        <div class="slds-align_absolute-center">
+          <lightning-spinner 
+            alternative-text="Saving..." 
+            size="small">
+          </lightning-spinner>
+        </div>
+      </template>
     </div>
   </div>
 </template>

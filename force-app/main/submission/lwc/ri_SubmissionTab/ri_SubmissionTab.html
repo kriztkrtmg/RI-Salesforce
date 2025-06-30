@@ -35,7 +35,7 @@
                   <button class="add-btn" title="Add Details" data-step-index={step.stepIndex} onclick={handleAddDetails}>Add Details</button>
                 </template>
                 <template if:true={step.showEdit}>
-                  <button class="edit-btn" title="Edit" data-step-index={step.stepIndex} onclick={handleEditDetails}>&#9998;</button>
+                  <button class="edit-btn" title="Edit" data-step-index={step.stepIndex} onclick={handleAddDetails}>&#9998;</button>
                 </template>
               </div>
             </div>
@@ -43,6 +43,7 @@
         </div>
       </div>
     </div>
+    
     <c-popup-modal is-open={modals.policyInformation} onclosemodal={handleClosePolicyInformation}>
       <c-ri-_-policy-information
         record-id={recordId}
@@ -50,6 +51,7 @@
         onformupdate={handleFormUpdate}
       ></c-ri-_-policy-information>
     </c-popup-modal>
+
     <c-popup-modal is-open={modals.billingInformation} onclosemodal={handleCloseBillingInformation} size="medium">
       <c-ri-_-billing-information
         record-id={recordId}
@@ -63,6 +65,7 @@
         onformupdate={handleFormUpdate}
       ></c-ri-_-billing-information>
     </c-popup-modal>
+
     <c-popup-modal is-open={modals.complianceInformation} onclosemodal={handleCloseComplianceInformation} size="medium">
       <c-ri-_-complaince-information
         record-id={recordId}
