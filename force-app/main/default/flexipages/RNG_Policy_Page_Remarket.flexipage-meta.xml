@@ -790,7 +790,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Pre-Renewal</rightValue>
+                        <rightValue>Renewal Prep</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
@@ -835,7 +835,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Pre-Renewal</rightValue>
+                        <rightValue>Renewal Prep</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -882,7 +882,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Pre-Renewal</rightValue>
+                        <rightValue>Renewal Prep</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -1083,7 +1083,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Pre-Renewal</rightValue>
+                        <rightValue>Renewal Prep</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -2084,7 +2084,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Pre-Renewal</rightValue>
+                        <rightValue>Renewal Prep</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
@@ -2142,7 +2142,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Pre-Renewal</rightValue>
+                        <rightValue>Renewal Prep</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
@@ -2180,7 +2180,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Pre-Renewal</rightValue>
+                        <rightValue>Renewal Prep</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
@@ -2217,7 +2217,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Risk Review</rightValue>
+                        <rightValue>Policy Review</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -3897,7 +3897,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Pre-Renewal</rightValue>
+                        <rightValue>Renewal Prep</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
@@ -3919,7 +3919,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Pre-Renewal</rightValue>
+                        <rightValue>Renewal Prep</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -3966,7 +3966,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Pre-Renewal</rightValue>
+                        <rightValue>Renewal Prep</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -4167,7 +4167,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Pre-Renewal</rightValue>
+                        <rightValue>Renewal Prep</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -5010,7 +5010,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Pre-Renewal</rightValue>
+                        <rightValue>Renewal Prep</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
@@ -5058,7 +5058,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Pre-Renewal</rightValue>
+                        <rightValue>Renewal Prep</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
@@ -5095,7 +5095,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Risk Review</rightValue>
+                        <rightValue>Policy Review</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -6720,7 +6720,7 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>label</name>
-                    <value>Renewal &amp; Remarket Checklist - Pre Renewal</value>
+                    <value>Renewal &amp; Remarket Checklist - Renewal Prep</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:fieldSection</componentName>
                 <identifier>flexipage_fieldSection8</identifier>
@@ -6728,7 +6728,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Pre-Renewal</rightValue>
+                        <rightValue>Renewal Prep</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>
@@ -6745,7 +6745,7 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>label</name>
-                    <value>Renewal &amp; Remarket Checklist - Risk Review</value>
+                    <value>Renewal &amp; Remarket Checklist - Policy Review</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:fieldSection</componentName>
                 <identifier>flexipage_fieldSection9</identifier>
@@ -6753,7 +6753,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Risk Review</rightValue>
+                        <rightValue>Policy Review</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>
@@ -6910,12 +6910,12 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Pre-Renewal</rightValue>
+                        <rightValue>Renewal Prep</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Risk Review</rightValue>
+                        <rightValue>Policy Review</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
@@ -7303,7 +7303,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>NE</operator>
-                        <rightValue>Risk Review</rightValue>
+                        <rightValue>Policy Review</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>
@@ -7316,7 +7316,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Risk Review</rightValue>
+                        <rightValue>Policy Review</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>

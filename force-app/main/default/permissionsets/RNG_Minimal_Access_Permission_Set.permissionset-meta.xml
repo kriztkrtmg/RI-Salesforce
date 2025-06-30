@@ -101,10 +101,6 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>RI_CallService</apexClass>
-        <enabled>true</enabled>
-    </classAccesses>
-    <classAccesses>
         <apexClass>RI_CallServiceHelper</apexClass>
         <enabled>true</enabled>
     </classAccesses>
