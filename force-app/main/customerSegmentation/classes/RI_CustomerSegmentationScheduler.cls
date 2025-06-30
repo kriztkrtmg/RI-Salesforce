@@ -9,12 +9,29 @@ public class RI_CustomerSegmentationScheduler implements Database.Batchable<SObj
     Integer totalAccounts = 0;
     private static final Decimal AGENCY_COMMISSION = 0.1064;
     Set<Id> accountIds = new Set<Id>();
+    Boolean isTrigger = false;
+    List<Id> accountIdsToCalculate = new List<Id>();
+
+    public RI_CustomerSegmentationScheduler(Boolean isTrigger, List<Id> accountIdsToCalculate) {
+        this.isTrigger = isTrigger;
+        this.accountIdsToCalculate = accountIdsToCalculate;
+    }
 
     /**
      * Prepares the query to fetch Accounts with active policies.
      */
     public Database.QueryLocator start(Database.BatchableContext batchableContext) {
         Logger.info('Batch Start - Preparing query to retrieve Account records');
+
+        if (isTrigger) {
+            return Database.getQueryLocator(
+                [
+                    SELECT Id, Customer_Segmentation_Cross_Sell_Count__c
+                    FROM Account
+                    WHERE Id IN :accountIdsToCalculate
+                ]
+            );
+        }
 
         // Query Accounts with either CL (Commercial Lines) or PL (Personal Lines) policies in force
         return Database.getQueryLocator(
@@ -243,6 +260,10 @@ public class RI_CustomerSegmentationScheduler implements Database.Batchable<SObj
     public void finish(Database.BatchableContext batchableContext) {
         Logger.info('Batch Finish - Total Accounts Processed: ' + totalAccounts);
         Logger.saveLog();
+        if (isTrigger) {
+            return;
+        }
+
         RI_CustomerSegmentationLTVScheduler batch = new RI_CustomerSegmentationLTVScheduler(
             totalAccounts,
             totalRetentionYears
@@ -273,10 +294,10 @@ public class RI_CustomerSegmentationScheduler implements Database.Batchable<SObj
         return 'Low';
     }
 
-    // Schedulable methodgetCategorygetCategory
+    // Schedulable method
     public void execute(SchedulableContext sc) {
         try {
-            RI_CustomerSegmentationScheduler batch = new RI_CustomerSegmentationScheduler();
+            RI_CustomerSegmentationScheduler batch = new RI_CustomerSegmentationScheduler(false, new List<Id>());
             Database.executeBatch(batch, 200);
         } catch (Exception e) {
             Logger.error(e.getMessage());
