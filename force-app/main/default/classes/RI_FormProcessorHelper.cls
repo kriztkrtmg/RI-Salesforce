@@ -9,10 +9,7 @@ public class RI_FormProcessorHelper {
         'addVehicle' => 'vehicles',
         'addAccidentViolation' => 'accidentViolations'
     };
-    final static List<String> NODE_NAMES_FOR_IDS = new List<String>{
-        'vehicles',
-        'drivers'
-    };
+    final static List<String> NODE_NAMES_FOR_IDS = new List<String>{ 'vehicles', 'drivers' };
 
     /**
      * @description Processes a question that contains a form with multiple entries.
@@ -20,7 +17,11 @@ public class RI_FormProcessorHelper {
      * @param payload The main payload map to update.
      * @param existingData The existing data map to reference.
      */
-    public static void processFormQuestion(RI_QuestionWrapper question, Map<String, Object> payload, Map<String, Object> existingData) {
+    public static void processFormQuestion(
+        RI_QuestionWrapper question,
+        Map<String, Object> payload,
+        Map<String, Object> existingData
+    ) {
         String currentNodeName = QUESTION_PATH_TO_NODE_NAME.get(question.acordPath);
         Map<String, Object> currentQuestionMap = new Map<String, Object>();
 
@@ -91,7 +92,10 @@ public class RI_FormProcessorHelper {
      * @param currentQuestionMap A map of the current question's existing data.
      * @return A list of maps, where each map is a single form entry.
      */
-    private static List<Map<String, Object>> buildFormEntries(RI_QuestionWrapper question, Map<String, Object> currentQuestionMap) {
+    private static List<Map<String, Object>> buildFormEntries(
+        RI_QuestionWrapper question,
+        Map<String, Object> currentQuestionMap
+    ) {
         List<Map<String, Object>> allEntries = new List<Map<String, Object>>();
         Integer formEntryCounter = 1;
         String currentNodeName = QUESTION_PATH_TO_NODE_NAME.get(question.acordPath);
@@ -120,7 +124,7 @@ public class RI_FormProcessorHelper {
         if (NODE_NAMES_FOR_IDS.contains(state.currentNodeName)) {
             temp.put('id', String.valueOf(state.entryIndex));
         }
-        
+
         mergeWithExistingData(temp, state.currentQuestionMap);
 
         return temp;
@@ -155,7 +159,7 @@ public class RI_FormProcessorHelper {
         }
         return temp;
     }
-    
+
     /**
      * @description Processes a simple (non-form) sub-question within a form entry.
      * @param subQuestion The question wrapper to process.
@@ -186,14 +190,17 @@ public class RI_FormProcessorHelper {
         }
         temp.put(subQuestionNodeName, allSubFormEntries);
     }
-    
+
     /**
      * @description Builds the payload for a single entry of a nested sub-form.
      * @param subFormEntryQuestions The list of question wrappers for the single nested entry.
      * @param subQuestionNodeName The ACORD node name for the parent sub-question.
      * @return A map representing the processed nested form entry.
      */
-    private static Map<String, Object> buildSingleSubFormEntry(List<RI_QuestionWrapper> subFormEntryQuestions, String subQuestionNodeName) {
+    private static Map<String, Object> buildSingleSubFormEntry(
+        List<RI_QuestionWrapper> subFormEntryQuestions,
+        String subQuestionNodeName
+    ) {
         Map<String, Object> tempSubform = new Map<String, Object>();
         for (RI_QuestionWrapper subFormEntry : subFormEntryQuestions) {
             if (subFormEntry.acordPath.contains(subQuestionNodeName)) {
@@ -213,4 +220,4 @@ public class RI_FormProcessorHelper {
         }
         return tempSubform;
     }
-} 
+}

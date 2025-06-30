@@ -4,23 +4,20 @@
  * @group             : Email Management
  * @last modified on  : 06-16-2025
  * @last modified by  : Arijeet
-**/
+ **/
 @IsTest
 public class RI_EmailController_TEST {
-
     /**
      * @description Sets up test data required for all test methods in this class.
      */
     @TestSetup
     public static void setupTestData() {
-        
         // Create EmailTemplate
         EmailTemplate template = [SELECT Id FROM EmailTemplate LIMIT 1];
 
         // Create Test Account
         Account acc = RI_TestUtility.createAccount('Test Account');
         insert acc;
-
     }
 
     /**
@@ -32,7 +29,7 @@ public class RI_EmailController_TEST {
         Test.startTest();
         List<RI_EmailFolderDto> folders = RI_EmailController.getEmailFolders();
         Test.stopTest();
-        
+
         System.assertNotEquals(0, folders.size(), 'At least one folder should be returned');
     }
 
@@ -59,7 +56,12 @@ public class RI_EmailController_TEST {
     @IsTest
     public static void testGetEmailTemplateAlert() {
         Account acc = [SELECT Id FROM Account WHERE Name = 'Test Account' LIMIT 1];
-        EmailTemplate template = [SELECT Id FROM EmailTemplate WHERE DeveloperName = 'Agent_Notification_on_Incomplete_IBLF' LIMIT 1];
+        EmailTemplate template = [
+            SELECT Id
+            FROM EmailTemplate
+            WHERE DeveloperName = 'Agent_Notification_on_Incomplete_IBLF'
+            LIMIT 1
+        ];
 
         Test.startTest();
         String alert = RI_EmailController.getEmailTemplateAlert(acc.Id, template.Id);
@@ -132,7 +134,12 @@ public class RI_EmailController_TEST {
     public static void testGetEmailTemplateContent() {
         Account acc = [SELECT Id FROM Account WHERE Name = 'Test Account' LIMIT 1];
         Contact contact = [SELECT Id FROM Contact WHERE AccountId = :acc.Id LIMIT 1];
-        EmailTemplate template = [SELECT Id FROM EmailTemplate WHERE DeveloperName = 'Agent_Notification_on_Incomplete_IBLF' LIMIT 1];
+        EmailTemplate template = [
+            SELECT Id
+            FROM EmailTemplate
+            WHERE DeveloperName = 'Agent_Notification_on_Incomplete_IBLF'
+            LIMIT 1
+        ];
 
         Test.startTest();
         String content = RI_EmailController.getEmailTemplateContent(template.Id, acc.Id, contact.Id);
@@ -155,10 +162,14 @@ public class RI_EmailController_TEST {
         insert contentVersion;
 
         Test.startTest();
-        RI_EmailController.removeFile(new List<String>{contentVersion.Id});
+        RI_EmailController.removeFile(new List<String>{ contentVersion.Id });
         Test.stopTest();
 
-        List<ContentDocument> docs = [SELECT Id FROM ContentDocument WHERE Id IN (SELECT ContentDocumentId FROM ContentVersion WHERE Id = :contentVersion.Id)];
+        List<ContentDocument> docs = [
+            SELECT Id
+            FROM ContentDocument
+            WHERE Id IN (SELECT ContentDocumentId FROM ContentVersion WHERE Id = :contentVersion.Id)
+        ];
         System.assertEquals(0, docs.size(), 'The content document should be deleted');
     }
 
@@ -171,17 +182,19 @@ public class RI_EmailController_TEST {
         Account acc = [SELECT Id FROM Account WHERE Name = 'Test Account' LIMIT 1];
 
         List<EmailMessage> emails = new List<EmailMessage>();
-        for(Integer i = 0; i < 10; i++) {
-            emails.add(new EmailMessage(
-                Subject = 'Test Email ' + i,
-                FromAddress = 'from@example.com',
-                ToAddress = 'to@example.com',
-                CcAddress = 'cc@example.com',
-                BccAddress = 'bcc@example.com',
-                HtmlBody = '<p>Test body</p>',
-                Status = '3',
-                RelatedToId = acc.Id
-            ));
+        for (Integer i = 0; i < 10; i++) {
+            emails.add(
+                new EmailMessage(
+                    Subject = 'Test Email ' + i,
+                    FromAddress = 'from@example.com',
+                    ToAddress = 'to@example.com',
+                    CcAddress = 'cc@example.com',
+                    BccAddress = 'bcc@example.com',
+                    HtmlBody = '<p>Test body</p>',
+                    Status = '3',
+                    RelatedToId = acc.Id
+                )
+            );
         }
         insert emails;
 
@@ -190,12 +203,11 @@ public class RI_EmailController_TEST {
         Test.stopTest();
 
         System.assertEquals(5, recentEmails.size(), 'Only the recent 5 emails should be returned');
-        System.assertEquals(emails[0].FromAddress, recentEmails[0].FromAddress, 'From addresses should match');    
+        System.assertEquals(emails[0].FromAddress, recentEmails[0].FromAddress, 'From addresses should match');
         System.assertEquals(emails[0].ToAddress, recentEmails[0].ToAddress, 'To addresses should match');
         System.assertEquals(emails[0].HtmlBody, recentEmails[0].HtmlBody, 'Html bodies should match');
         System.assertEquals(emails[0].Status, recentEmails[0].Status, 'Statuses should match');
         System.assertEquals(emails[0].CcAddress, recentEmails[0].CcAddress, 'Cc addresses should match');
-        System.assertEquals(emails[0].BccAddress, recentEmails[0].BccAddress, 'Bcc addresses should match');        
+        System.assertEquals(emails[0].BccAddress, recentEmails[0].BccAddress, 'Bcc addresses should match');
     }
-
 }

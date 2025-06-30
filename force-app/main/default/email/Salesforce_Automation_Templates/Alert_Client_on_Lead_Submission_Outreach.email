@@ -169,8 +169,16 @@
                     </tr>
                     <tr>
                       <td align="left" style="font-size:0px;padding:10px 25px;padding-top:26px;word-break:break-word;">
-                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">Thank you for submitting the
-                          <b>{!relatedTo.Product_Type__c}</b> quote request.</div>
+                        <apex:outputPanel>
+                          <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
+                            Thank you for submitting the
+                            <b>
+                              <apex:outputText rendered="{!relatedTo.Product_Type__c == 'RENEWAL_PREPARATION'}" value="Renewal Preparation" />
+                              <apex:outputText rendered="{!relatedTo.Product_Type__c == 'AGENT_ACQUISITION_FORM'}" value="Agent Acquisition" />
+                              <apex:outputText rendered="{!AND(relatedTo.Product_Type__c != 'RENEWAL_PREPARATION', relatedTo.Product_Type__c != 'AGENT_ACQUISITION_FORM')}" value="{!relatedTo.Product_Type__c}" />
+                              </b> request.
+                          </div>
+                        </apex:outputPanel>
                       </td>
                     </tr>
                     <tr>

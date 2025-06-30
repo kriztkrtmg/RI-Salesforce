@@ -4,7 +4,6 @@
  *              vehicle updates, and driver updates.
  */
 public class RI_ServiceRequestHandlerFactory {
-    
     /**
      * @description Returns an instance of RI_ServiceRequestHandler based on the serviceType and serviceSubType.
      *
@@ -14,7 +13,6 @@ public class RI_ServiceRequestHandlerFactory {
      */
     public static RI_ServiceRequestHandler createHandler(String serviceType, String serviceSubType) {
         switch on serviceType {
-            
             // Handle cancellation-related requests
             when 'Cancellation' {
                 switch on serviceSubType {
@@ -26,7 +24,6 @@ public class RI_ServiceRequestHandlerFactory {
                     }
                 }
             }
-            
             // Handle vehicle add/remove requests
             when 'Add / Remove Vehicles' {
                 switch on serviceSubType {
@@ -41,7 +38,6 @@ public class RI_ServiceRequestHandlerFactory {
                     }
                 }
             }
-            
             // Handle driver add/remove requests
             when 'Add / Remove Drivers' {
                 switch on serviceSubType {
@@ -56,11 +52,9 @@ public class RI_ServiceRequestHandlerFactory {
                     }
                 }
             }
-
             when 'Scheduled a Call' {
                 return new RI_ScheduledCallRequestHandler();
             }
-
             // Fallback for default service types
             when else {
                 return new RI_DefaultServiceRequestHandler();
