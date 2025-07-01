@@ -18,10 +18,11 @@
         </div>
         </template>
         <div class="button-container">
-            <button class="custom-btn secondary-btn">Save and Exit</button>
+            <!-- Removed Save and Exit button becasue no functionality than closing the modal for now. -->
+            <!-- <button class="custom-btn secondary-btn">Save and Exit</button> -->
             <template if:true={isSubmission}>
                 <template if:false={isLoading}>
-                    <button class="custom-btn primary-btn" disabled={isSubmitDisabled} onclick={handleSubmitPolicies}>Submit Policies</button>
+                    <button class="custom-btn primary-btn" disabled={isSubmitDisabled} onclick={handleSubmitPolicies}>Submit Policy</button>
                       </template>
                       <template if:true={isLoading}>
                         <div class="slds-align_absolute-center">
