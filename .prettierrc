@@ -46,7 +46,7 @@
         {
             "files": "*.html",
             "options": {
-                "parser": "html",
+                "parser": "lwc",
                 "printWidth": 100
             }
         },
