@@ -2,7 +2,7 @@
   @description       : 
   @author            : Kishan
   @group             : 
-  @last modified on  : 06-27-2025
+  @last modified on  : 06-30-2025
   @last modified by  : Ranjan Koirala
 -->
 <template>
@@ -92,6 +92,37 @@
                     selected-policies={selectedPolicies}
                     onmarkaslost={handleMarkAsLost}
                 ></c-ri-_-policy-pipeline-mark-as-lost>
+            </c-popup-modal>
+
+            <!-- Renewal Prep Modal -->
+            <c-popup-modal
+                is-open={modals.renewalPrep}
+                onclosemodal={handleCloseRenewalPrepModal}
+                size="medium"
+            >
+                <div
+                    class="slds-modal__content slds-p-around_large"
+                    style="padding: 25px; max-height: 80vh; overflow-y: auto"
+                >
+                    <!-- Header Section -->
+                    <div class="slds-text-align_center slds-m-bottom_medium">
+                        <h2 class="slds-text-heading_large slds-text-color_default">
+                            Renewal Preparation
+                        </h2>
+                        <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">
+                            Complete the renewal preparation form to gather policy information and risk assessment
+                        </p>
+                    </div>
+
+                    <!-- Card Wrapper for Inner Component -->
+                    <div class="slds-card slds-p-around_large slds-m-top_medium">
+                        <c-ri-_renewal-preparation-form
+                            row-id={rowId}
+                            onclose={handleCloseRenewalPrepModal}
+                            onrenewalprepcompleted={handleRenewalPrepCompleted}
+                        ></c-ri-_renewal-preparation-form>
+                    </div>
+                </div>
             </c-popup-modal>
         </div>
     </div>

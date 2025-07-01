@@ -10,38 +10,46 @@ export default class RenewalPipelineTable extends LightningElement {
     @track modals = {
         addQuote: false,
         renew: false,
-        markAsLost: false
+        markAsLost: false,
+        renewalPrep: false
     };
     @track actionRow;
     @track selectedPolicies = [];
     get actionMap() {
         return {
             'Renewal Prep': [
+                { label: 'Renewal Prep', eventName: 'renewalpreparation' },
                 { label: 'Add Quote', eventName: 'addquote' },
                 { label: 'Renew', eventName: 'renew' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Policy Review': [
+                { label: 'Renewal Prep', eventName: 'renewalpreparation' },
                 { label: 'Add Quote', eventName: 'addquote' },
                 { label: 'Renew', eventName: 'renew' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Quoting': [
+                { label: 'Add Quote', eventName: 'addquote' },
                 { label: 'Renew', eventName: 'renew' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Proposal': [
+                { label: 'Add Quote', eventName: 'addquote' },
                 { label: 'Renew', eventName: 'renew' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Pending': [
-                { label: 'Renew', eventName: 'renew' }
+                { label: 'Renew', eventName: 'renew' },
+                { label: 'Mark as Lost', eventName: 'markaslost' }
             ]
         };
     }
 
     get defaultActions() {
         return [
+            { label: 'Renewal Prep', eventName: 'renewalpreparation' },
+            { label: 'Add Quote', eventName: 'addquote' },
             { label: 'Renew', eventName: 'renew' },
             { label: 'Mark as Lost', eventName: 'markaslost' }
         ];
@@ -152,6 +160,9 @@ export default class RenewalPipelineTable extends LightningElement {
         this.selectedPolicies = [this.policies.find(policy => policy.Id === event.detail.rowId)];
 
         switch (event.detail.eventName) {
+            case 'renewalpreparation':
+                this.handleOpenRenewalPrepModal();
+                break;
             case 'addquote':
                 this.handleOpenAddQuoteModal();
                 break;
@@ -200,6 +211,26 @@ export default class RenewalPipelineTable extends LightningElement {
 
     handleCloseMarkAsLostModal() {
         this.modals.markAsLost = false;
+    }
+
+    handleOpenRenewalPrepModal() {
+        this.modals.renewalPrep = true;
+        logInteraction({ actionName: 'Renewal Prep Button', description: 'Renewal Prep button clicked on the renewal pipeline table.', policyId: this.rowId });
+    }
+
+    handleCloseRenewalPrepModal() {
+        this.modals.renewalPrep = false;
+    }
+
+    handleRenewalPrepCompleted(event) {
+        const message = event.detail?.message || 'Renewal preparation completed successfully';
+        this.showToast(
+            'Success',
+            message,
+            'success'
+        );
+        this.handleCloseRenewalPrepModal();
+        this.refreshTable();
     }
 
     async handleMarkAsLost(event) {

@@ -109,6 +109,9 @@ public with sharing class RI_RiskProfileMapper {
         if (prep.recentClaim != null) {
             riskProfile.Any_recent_claims_in_the_last_year__c = prep.recentClaim;
         }
+        if (prep.policyReEvaluationRequested != null) {
+            riskProfile.Policy_re_evaluation_requested__c = prep.policyReEvaluationRequested;
+        }
         if (prep.recentTrafficViolation != null) {
             riskProfile.Recent_traffic_violations__c = prep.recentTrafficViolation;
         }
