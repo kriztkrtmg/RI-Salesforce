@@ -2,7 +2,6 @@
     padding: 2rem;
     display: flex;
     flex-direction: column;
-    gap: 1rem;
 }
 .form-container {
     width: 100%;
@@ -12,7 +11,10 @@
 .modal-title {
     font-size: 1.5rem;
     font-weight: 700;
-    margin-bottom: 1.5rem;
+}
+.form-section-title {
+    font-size: 1rem;
+    font-weight: 500;
 }
 
 .form-row {

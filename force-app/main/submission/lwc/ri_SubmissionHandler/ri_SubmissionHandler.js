@@ -11,6 +11,9 @@ import { NavigationMixin } from 'lightning/navigation';
  * @param {string} recordId - The ID of the policy to submit.
  * @param {object} actionRow - The action row of the policy to submit (optional).
  */
+
+const WRITTEN_SOLD = 'Written (Sold)';
+const PENDING = 'Pending';
 export default class Ri_SubmissionHandler extends NavigationMixin(LightningElement) {
     @api recordId = null;
     @api actionRow = null;
@@ -22,6 +25,7 @@ export default class Ri_SubmissionHandler extends NavigationMixin(LightningEleme
     @track allFormsCompleted = false;
     @track policyState = null;
     @track isSubmitted = false;
+    @track isLoading = false;
     
     get isActionRowAvailable() {
         return !!this.actionRow;
@@ -124,15 +128,16 @@ export default class Ri_SubmissionHandler extends NavigationMixin(LightningEleme
         if (billingInformation) {
             const { billingType, billingFrequency } = billingInformation;
             if (billingType === 'Agency' && billingFrequency === 'Annual') {
-                this.policyState = 'Pending';
+                    this.policyState = PENDING;
             } else {
-                this.policyState = 'Written(Sold)';
+                this.policyState = WRITTEN_SOLD;
             }
         }
     }
 
     async handleSubmitPolicies() {
             try {
+                this.isLoading = true;
                 console.log('Updating policy status to:', this.policyState);
                 console.log('Policy ID:', this.recordId);
                 await updateRecord({
@@ -154,6 +159,8 @@ export default class Ri_SubmissionHandler extends NavigationMixin(LightningEleme
                     error.body?.message || 'Failed to update policy status',
                     'error'
                 );
+            } finally {
+                this.isLoading = false;
             }
     }
 
@@ -204,5 +211,12 @@ export default class Ri_SubmissionHandler extends NavigationMixin(LightningEleme
             // { label: 'Most issues arise in this period—be proactive.' },
             // { label: 'Early engagement increases customer satisfaction.' }
         ];
+    }
+
+    get accountInitials() {
+        if (!this.actionRow || !this.actionRow.VRNA__Account__r || !this.actionRow.VRNA__Account__r.Name) return '';
+        const names = this.actionRow.VRNA__Account__r.Name.trim().split(' ');
+        if (names.length === 1) return names[0].toUpperCase();
+        return (names[0][0] + names[names.length - 1][0]).toUpperCase();
     }
 }

@@ -9,15 +9,28 @@
     <template if:false={isSubmitted}>
     <div class="top-section">
         <template if:true={isActionRowAvailable}>
-        <div>
-            <h1 class="title">{getAccountName}</h1>
-            <p class="subtitle">{getLineOfBusiness}</p>
+        <div class="account-header">
+            <div class="account-avatar">{accountInitials}</div>
+            <div>
+                <h1 class="title">{getAccountName}</h1>
+                <p class="subtitle">{getLineOfBusiness}</p>
+            </div>
         </div>
         </template>
         <div class="button-container">
             <button class="custom-btn secondary-btn">Save and Exit</button>
             <template if:true={isSubmission}>
-                <button class="custom-btn primary-btn" disabled={isSubmitDisabled} onclick={handleSubmitPolicies}>Submit Policies</button>
+                <template if:false={isLoading}>
+                    <button class="custom-btn primary-btn" disabled={isSubmitDisabled} onclick={handleSubmitPolicies}>Submit Policies</button>
+                      </template>
+                      <template if:true={isLoading}>
+                        <div class="slds-align_absolute-center">
+                          <lightning-spinner 
+                            alternative-text="Saving..." 
+                            size="small">
+                          </lightning-spinner>
+                        </div>
+                      </template>
             </template>
         </div>
     </div>
