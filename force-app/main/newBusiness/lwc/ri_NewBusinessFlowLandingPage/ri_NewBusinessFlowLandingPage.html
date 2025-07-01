@@ -2,8 +2,8 @@
   @description       : html file for the new business flow landing page
   @author            : Sumee
   @group             : 
-  @last modified on  : 06-13-2025
-  @last modified by  : Arijeet
+  @last modified on  : 07-01-2025
+  @last modified by  : Sumee
 -->
 <template>
 	<div class="container-box">
@@ -241,6 +241,7 @@
 
         <!-- Modal for Quote Won -->
         <template if:true={isWonModal}>
+        <template if:true={isWonModal}>
             <section
                 role="dialog"
                 tabindex="-1"
@@ -265,6 +266,8 @@
                                     required
                                     value={effectiveDate}
                                     onchange={handleEffectiveDateChange}
+                                    value={effectiveDate}
+                                    onchange={handleEffectiveDateChange}
                                     data-id="effectiveDate"
                                 ></lightning-input>
                             </div>
@@ -273,6 +276,8 @@
                                     type="date"
                                     label="Expiration Date:"
                                     required
+                                    value={expirationDate}
+                                    onchange={handleExpirationDateChange}
                                     value={expirationDate}
                                     onchange={handleExpirationDateChange}
                                     data-id="expirationDate"
@@ -287,6 +292,8 @@
                                     required
                                     value={dateBound}
                                     onchange={handleDateBoundChange}
+                                    value={dateBound}
+                                    onchange={handleDateBoundChange}
                                     data-id="dateBound"
                                 ></lightning-input>
                             </div>
@@ -295,6 +302,8 @@
                                     type="text"
                                     label="Policy Number:"
                                     required
+                                    value={policyNumber}
+                                    onchange={handlePolicyNumberChange}
                                     value={policyNumber}
                                     onchange={handlePolicyNumberChange}
                                     data-id="policyNumber"
@@ -317,9 +326,13 @@
                                     label="Upload Files"
                                     value={fileName}
                                     accept={fileAccept}
+                                    value={fileName}
+                                    accept={fileAccept}
                                     multiple
                                     onchange={handleFileChange}
+                                    onchange={handleFileChange}
                                 ></lightning-input>
+                                <template if:true={fileName}>
                                 <template if:true={fileName}>
                                     <p
                                         class="slds-m-left_small slds-align-middle slds-m-top_medium"
@@ -336,6 +349,8 @@
                                     label="Proposed Date"
                                     value={proposedDate}
                                     onchange={handleProposedDateChange}
+                                    value={proposedDate}
+                                    onchange={handleProposedDateChange}
                                     class="slds-m-top_small"
                                     data-id="proposedDate"
                                 ></lightning-input>
@@ -343,6 +358,8 @@
                             <div class="slds-col slds-size_1-of-2">
                                 <lightning-textarea
                                     label="Comments"
+                                    value={proposalComments}
+                                    onchange={handleProposalCommentsChange}
                                     value={proposalComments}
                                     onchange={handleProposalCommentsChange}
                                     placeholder="Add any comments here..."
@@ -375,12 +392,14 @@
                             type="button"
                             class="slds-button slds-button_neutral"
                             onclick={closeWonModal}
+                            onclick={closeWonModal}
                         >
                             Cancel
                         </button>
                         <button
                             type="button"
                             class="slds-button slds-button_brand"
+                            onclick={handleWonModalSave}
                             onclick={handleWonModalSave}
                         >
                             Next
@@ -392,6 +411,7 @@
         </template>
 
         <!-- Compliance Checklist Modal -->
+        <template if:true={showComplianceModal}>
         <template if:true={showComplianceModal}>
             <section
                 role="dialog"
