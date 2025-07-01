@@ -2,7 +2,7 @@
   @description       : 
   @author            : Sankalpa KC
   @group             : 
-  @last modified on  : 06-30-2025
+  @last modified on  : 07-01-2025
   @last modified by  : Sankalpa KC
 -->
 <template>
@@ -70,6 +70,7 @@
 
     <c-popup-modal is-open={modals.complianceInformation} onclosemodal={handleCloseComplianceInformation} size="medium">
       <c-ri-_-complaince-information
+        complaince-fields={complainceFields}
         yes-no-options={yesNoOptions}
         record-id={recordId}
         question-sets={questionSets}

@@ -1,5 +1,6 @@
 import { LightningElement, track, api, wire } from 'lwc';
 import { getRecord } from 'lightning/uiRecordApi';
+import { refreshApex } from '@salesforce/apex';
 import POLICY_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c';
 import DEPARTMENT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Department__c';
 import POLICY_ISSUING_STATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Issuing_State_picklist__c';
@@ -297,6 +298,9 @@ export default class Ri_SubmissionTab extends LightningElement {
         }
         return [];
     }
+    get complainceFields() {
+        return COMPLIANCE_FIELDS;
+    }
 
     //The won quote
     get firstWonQuote() {
@@ -470,6 +474,13 @@ export default class Ri_SubmissionTab extends LightningElement {
     openModal(stepIndex) {
         const step = this.steps[stepIndex];
         this.modals[step.modalKey] = true;
+        
+        // If opening compliance modal, ensure questionAnswers is updated
+        if (step.modalKey === 'complianceInformation') {
+            // Force a reactive update by creating a new object reference
+            this.questionAnswers = { ...this.formData.complianceInformation };
+        }
+        
         console.log('1 modal open', JSON.stringify(this.modals));
     }
 
@@ -721,33 +732,33 @@ export default class Ri_SubmissionTab extends LightningElement {
             'proofOfPrior': this.policyData.Proof_of_Prior__c?.value,
             'excludedDrivers': this.policyData.Any_excluded_drivers__c?.value,
             'umUimRejection': this.policyData.UM_UIM_is_rejected_lower_limit_than_BI__c?.value,
-            'defensiveDriving': this.policyData.Defensive_Driving_Discount_Applied__c?.value,
-            'goodStudent': this.policyData.Good_Student_Discount_Applied__c?.value,
-            'homeownershipProof': this.policyData.Proof_of_Homeownership_Discount_Applied__c?.value,
-            'pipRejection': this.policyData.PIP_Rejected__c?.value,
-            'addressDiscrepancy': this.policyData.Address_Discrepancies__c?.value,
-            'centralAlarm': this.policyData.Central_Alarm_Discount_Applied__c?.value,
+            'defensiveDriving': this.policyData.Defensive_Driving_Discount_applied__c?.value,
+            'goodStudent': this.policyData.Good_Student_Discount_applied__c?.value,
+            'homeownershipProof': this.policyData.Proof_of_Homeownership_Discount_applied__c?.value,
+            'pipRejection': this.policyData.PIP_rejected__c?.value,
+            'addressDiscrepancy': this.policyData.Address_discrepancies__c?.value,
+            'centralAlarm': this.policyData.Central_Alarm_discount_applied__c?.value,
             'windMitigation': this.policyData.Wind_Mitigation_discount__c?.value,
             'fourPointInspection': this.policyData.Have_4_point_inspections_done__c?.value,
-            'floodWaiverForm': this.policyData.Flood_Policy_Rejection_Acceptance_Form__c?.value,
-            'proofOfPriorOrPurchase': this.policyData.Proof_of_Prior_New_Purchase_Provided__c?.value,
-            'nfipPolicy': this.policyData.NFIP_Policy_Submitted__c?.value,
-            'carrierPhotos': this.policyData.Carrier_Requested_Photos__c?.value,
+            'floodWaiverForm': this.policyData.Flood_policy_rejection_acceptance_form__c?.value,
+            'proofOfPriorOrPurchase': this.policyData.Proof_of_Prior_New_Purchase_provided__c?.value,
+            'nfipPolicy': this.policyData.NFIP_policy_submitted__c?.value,
+            'carrierPhotos': this.policyData.Carrier_requested_photos__c?.value,
             'differentCarriers': this.policyData.Different_carriers_for_base_policies__c?.value,
-            'beneficiaryForms': this.policyData.Beneficiary_Forms_Submitted__c?.value,
-            'beneficiaryAndTaxForms': this.policyData.Beneficiary_and_Tax_Forms_Submitted__c?.value,
-            'lossRuns': this.policyData.Loss_Runs_Provided_with_the_Quote__c?.value,
-            'terrorismForm': this.policyData.Terrorism_Form_Signed_if_Rejected__c?.value,
-            'quoteProposal': this.policyData.Quote_Proposal_Signed__c?.value,
-            'supplementalApplications': this.policyData.Supplemental_Applications_Submitted__c?.value,
-            'diligentEffortForms': this.policyData.Diligent_Effort_Forms_Submitted__c?.value,
-            'umUimRejected': this.policyData.UM_UIM_is_Rejected__c?.value,
-            'terrorismFormSubmitted': this.policyData.Terrorism_Form_Submitted__c?.value,
-            'policyBinder': this.policyData.Policy_Binder_Submitted__c?.value,
-            'mvrs': this.policyData.MVRs_Provided_with_Quote_if_Applicable__c?.value,
+            'beneficiaryForms': this.policyData.Beneficiary_forms_submitted__c?.value,
+            'beneficiaryAndTaxForms': this.policyData.Beneficiary_and_tax_forms_submitted__c?.value,
+            'lossRuns': this.policyData.Loss_Runs_provided_with_the_quote__c?.value,
+            'terrorismForm': this.policyData.Terrorism_Form_signed_if_rejected__c?.value,
+            'quoteProposal': this.policyData.Quote_Proposal_signed__c?.value,
+            'supplementalApplications': this.policyData.Supplemental_Applications_submitted__c?.value,
+            'diligentEffortForms': this.policyData.Diligent_effort_forms_submitted__c?.value,
+            'umUimRejected': this.policyData.UM_UIM_is_rejected__c?.value,
+            'terrorismFormSubmitted': this.policyData.Terrorism_Form_submitted__c?.value,
+            'policyBinder': this.policyData.Policy_Binder_submitted__c?.value,
+            'mvrs': this.policyData.MVRs_provided_with_Quote_if_applicable__c?.value,
             'iftaReports': this.policyData.IFTA_reports_provided_with_the_quote__c?.value,
             'identificationNumbers': this.policyData.FEIN_MC_DOT_numbers_provided__c?.value,
-            'quoteProposalSubmitted': this.policyData.Quote_Proposal_Submitted__c?.value
+            'quoteProposalSubmitted': this.policyData.Quote_Proposal_submitted__c?.value
         };
 
         // Initialize all compliance fields with values from policy data or null
@@ -755,5 +766,14 @@ export default class Ri_SubmissionTab extends LightningElement {
         Object.keys(fieldMapping).forEach(fieldName => {
             this.formData.complianceInformation[fieldName] = fieldMapping[fieldName] || null;
         });
+    }
+    
+    @api
+    set questionAnswers(val) {
+        this._questionAnswers = val;
+        this.localQuestionAnswers = { ...val };
+    }
+    get questionAnswers() {
+        return this._questionAnswers;
     }
 }
