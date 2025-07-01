@@ -122,5 +122,6 @@ public with sharing class RI_OpportunityDetail {
         public Boolean rentedProperty;
         public Boolean smartHomeDevices;
         public Boolean interestedInFloodEarthquakeServiceLine;
+        public Boolean isAgentSubmitted;
     }
 }
