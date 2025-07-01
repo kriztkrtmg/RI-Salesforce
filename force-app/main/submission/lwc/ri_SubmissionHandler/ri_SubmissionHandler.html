@@ -6,6 +6,7 @@
   @last modified by  : Sankalpa KC
 -->
 <template>
+    <template if:false={isSubmitted}>
     <div class="top-section">
         <template if:true={isActionRowAvailable}>
         <div>
@@ -16,7 +17,7 @@
         <div class="button-container">
             <button class="custom-btn secondary-btn">Save and Exit</button>
             <template if:true={isSubmission}>
-                <button class="custom-btn primary-btn" disabled={isSubmitDisabled}>Submit Policies</button>
+                <button class="custom-btn primary-btn" disabled={isSubmitDisabled} onclick={handleSubmitPolicies}>Submit Policies</button>
             </template>
         </div>
     </div>
@@ -46,5 +47,43 @@
             </template>
         </template>
     </div>
+    </template>
+    <template if:true={isSubmitted}>
+        <div class="submission-success">
+            <h1 class="success-header">
+                Congratulations, {getLineOfBusiness} policy has been submitted!
+            </h1>
+            <div class="success-checklist-section">
+            <lightning-accordion allow-multiple-sections-open class="custom-accordion" active-section-name="service">
+                <lightning-accordion-section name="service" label="What service handles (after day 90)?">
+                    <ul class="checklist-list">
+                        <template for:each={mainChecklist} for:item="item">
+                            <li key={item.label}><span class="checkmark">&#10003;</span> {item.label}</li>
+                        </template>
+                    </ul>
+                </lightning-accordion-section>
+
+                <lightning-accordion-section name="service" label="What service handles (after day 90)?">
+                    <ul class="checklist-list">
+                        <template for:each={serviceChecklist} for:item="item">
+                            <li key={item.label}><span class="checkmark">&#10003;</span> {item.label}</li>
+                        </template>
+                    </ul>
+                </lightning-accordion-section>
+                <lightning-accordion-section name="why90" label="Why the first 90 days matter?">
+                    <ul class="checklist-list">
+                        <template for:each={why90Checklist} for:item="item">
+                            <li key={item.label}><span class="checkmark">&#10003;</span> {item.label}</li>
+                        </template>
+                    </ul>
+                </lightning-accordion-section>
+            </lightning-accordion>
+        </div>
+            <div class="success-actions">
+                <button class="success-btn secondary" onclick={handleGoToPipeline}>Go to pipeline</button>
+                <button class="success-btn primary" onclick={handleGoToPolicy}>Go to policy</button>
+            </div>
+        </div>
+    </template>
 </template>
 

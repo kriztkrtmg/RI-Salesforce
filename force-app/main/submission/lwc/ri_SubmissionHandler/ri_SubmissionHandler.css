@@ -123,3 +123,125 @@
     background: #e9ecf3;
     color: #232a3d;
 }
+
+
+.submission-success {
+    background: #fff;
+    border-radius: 16px;
+    padding: 2.5rem 2rem 2rem 2rem;
+    margin: 3rem auto 2rem auto;
+    text-align: center;
+}
+
+
+
+.success-header {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 2rem;
+    color: #1d2939;
+    letter-spacing: -1px;
+}
+
+.success-checklist-section {
+    background: #f8fafc;
+    border-radius: 10px;
+    padding: 1.5rem 1.5rem 1rem 1.5rem;
+    height: 700px;
+    overflow-y: auto;
+    margin-bottom: 2rem;
+    text-align: left;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+}
+
+.checklist-title {
+    font-size: 1.1rem;
+    margin-bottom: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.checklist-list {
+    list-style: none;
+    padding: 0;
+}
+
+.checklist-list li {
+    margin-bottom: 0.7rem;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    line-height: 1.5;
+    font-weight: 500;
+    color: #23293b;
+}
+
+.checkmark {
+    background: #22c55e;
+    color: #fff;
+    border-radius: 50%;
+    padding: 0.15rem 0.3rem;
+    font-size: 0.6rem;
+    margin-right: 0.5rem;
+    margin-top: 0.1em;
+    flex-shrink: 0;
+}
+
+.custom-accordion lightning-accordion-section {
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    font-weight: 500;
+    font-size: 1.5rem;
+}
+
+/* Make the lightning-accordion-section label bold */
+.custom-accordion .slds-accordion__summary {
+    font-weight: 700; /* bold */
+    font-size: 1.5rem;
+    color: #23293b;
+    padding: 0.7rem 1rem;
+    border-radius: 8px;
+}
+
+.success-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1.5rem;
+    margin-top: 2.5rem;
+}
+
+.success-btn {
+    padding: 0.85rem 2.5rem;
+    border-radius: 999px; /* pill shape */
+    font-size: 1.1rem;
+    font-weight: 600;
+    border: 2px solid #23293b;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, border 0.2s;
+    outline: none;
+    box-shadow: none;
+}
+
+.success-btn.secondary {
+    background: #fff;
+    color: #23293b;
+    border: 2px solid #23293b;
+}
+
+.success-btn.secondary:hover {
+    background: #f3f4f6;
+    color: #23293b;
+}
+
+.success-btn.primary {
+    background: #23293b;
+    color: #fff;
+    border: 2px solid #23293b;
+}
+
+.success-btn.primary:hover {
+    background: #1a1f2b;
+    color: #fff;
+}

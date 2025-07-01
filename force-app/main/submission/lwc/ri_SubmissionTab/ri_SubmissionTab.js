@@ -860,7 +860,6 @@ export default class Ri_SubmissionTab extends LightningElement {
         if (!this.policyData) {
             return;
         }
-        console.log('policyData', JSON.stringify(this.policyData));
 
         // Initialize policy information form data
         this.initializePolicyInformationFromPolicy();

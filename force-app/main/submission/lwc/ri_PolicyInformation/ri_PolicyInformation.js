@@ -103,7 +103,6 @@ export default class Ri_PolicyInformation extends LightningElement {
     }
 
     handleNaicsError(event) {
-        console.log('handleNaicsError');
         this.naicsCode = '';
         this.isNaicsValid = false;
     }
@@ -137,7 +136,6 @@ export default class Ri_PolicyInformation extends LightningElement {
             if (this.isCommercial && this.naicsCode) {
                 fields['VRNA__NAICS_Code__c'] = this.naicsCode;
             }
-            console.log('fields', JSON.stringify(fields));
             // Update the record
             await updateRecord({ fields });
             // Dispatch event to parent to refresh state and close modal

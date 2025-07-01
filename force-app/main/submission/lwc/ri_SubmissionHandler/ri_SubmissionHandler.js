@@ -1,6 +1,8 @@
 import { LightningElement, api, track } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
-
+import STATUS_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Status__c';
+import { updateRecord } from 'lightning/uiRecordApi';
+import { NavigationMixin } from 'lightning/navigation';
 
 /**
  * @description This component is used to handle the submission of a policy. This is the main entry point for the submission process.
@@ -9,7 +11,7 @@ import { ShowToastEvent } from 'lightning/platformShowToastEvent';
  * @param {string} recordId - The ID of the policy to submit.
  * @param {object} actionRow - The action row of the policy to submit (optional).
  */
-export default class Ri_SubmissionHandler extends LightningElement {
+export default class Ri_SubmissionHandler extends NavigationMixin(LightningElement) {
     @api recordId = null;
     @api actionRow = null;
 
@@ -18,6 +20,8 @@ export default class Ri_SubmissionHandler extends LightningElement {
     @track wonQuotes = []; // The quotes that are won. Maybe multiple, but we will only use the first one for now.
     @track allProposals = [];
     @track allFormsCompleted = false;
+    @track policyState = null;
+    @track isSubmitted = false;
     
     get isActionRowAvailable() {
         return !!this.actionRow;
@@ -107,9 +111,50 @@ export default class Ri_SubmissionHandler extends LightningElement {
         console.log('complianceInformation', JSON.stringify(complianceInformation));
         if (complete) {
             this.allFormsCompleted = true;
+
+            this.setPolicyState(billingInformation);
         } else {
             this.allFormsCompleted = false;
         }
+    }
+
+    // Method to set policy state based on billing information
+    // If billing type is Agency and billing frequency is Annual, set state to Pending - Insert Billing Condition
+    setPolicyState(billingInformation) {
+        if (billingInformation) {
+            const { billingType, billingFrequency } = billingInformation;
+            if (billingType === 'Agency' && billingFrequency === 'Annual') {
+                this.policyState = 'Pending';
+            } else {
+                this.policyState = 'Written(Sold)';
+            }
+        }
+    }
+
+    async handleSubmitPolicies() {
+            try {
+                console.log('Updating policy status to:', this.policyState);
+                console.log('Policy ID:', this.recordId);
+                await updateRecord({
+                    fields: {
+                        [STATUS_FIELD.fieldApiName]: this.policyState,
+                        Id: this.recordId,
+                    },
+                });
+                this.isSubmitted = true;
+                this.showToast(
+                    'Success',
+                    `Policy status updated to ${this.policyState}`,
+                    'success'
+                );
+            } catch (error) {
+                console.error('Error updating policy status:', JSON.stringify(error));
+                this.showToast(
+                    'Error',
+                    error.body?.message || 'Failed to update policy status',
+                    'error'
+                );
+            }
     }
 
     showToast(title, message, variant) {
@@ -119,5 +164,45 @@ export default class Ri_SubmissionHandler extends LightningElement {
             variant: variant
         });
         this.dispatchEvent(evt);
+    }
+
+    handleGoToPipeline() {
+        window.location.assign(
+            'https://renegadeinsurancellc--orion.sandbox.lightning.force.com/lightning/n/Policy_Pipeline'
+        );
+    }
+
+    handleGoToPolicy() {
+        const url = `https://renegadeinsurancellc--orion.sandbox.lightning.force.com/lightning/r/VRNA__Policy__c/${this.recordId}/view`;
+        window.location.assign(url);
+    }
+
+    get mainChecklist() {
+        return [
+            { label: 'Pre-Underwrite & Inspect: Gather all docs. Check for red flags—trees too close, broken windows, hazards.' },
+            { label: 'Keep Salesforce Clean: Log every new lead to stay on top of your pipeline.' },
+            { label: 'Quote & Upload: Run quotes, attach supporting docs, and organize it all in Salesforce.' },
+            { label: 'Get Signatures Fast: Collect applications, waivers, and underwriting docs right after binding.' },
+            { label: 'Prep Your Clients: Let them know to expect inspections from the carrier.' },
+            { label: 'Educate on Support: Walk them through Renegade\'s service model and how the portal works.' },
+            { label: 'Upload Immediately: Don\'t delay—get docs into the system and to the carrier on the spot.' },
+            { label: 'Ensure Payment: If the policy isn\'t paid, it isn\'t active. It\'s on you to track that.' },
+        ];
+    }
+
+    get serviceChecklist() {
+        return [
+            // { label: 'Policy review and renewal reminders.' },
+            // { label: 'Ongoing support: Claims, endorsements, and questions.' },
+            // { label: 'Proactive outreach for customer satisfaction.' }
+        ];
+    }
+
+    get why90Checklist() {
+        return [
+            // { label: 'First 90 days set the tone for retention.' },
+            // { label: 'Most issues arise in this period—be proactive.' },
+            // { label: 'Early engagement increases customer satisfaction.' }
+        ];
     }
 }

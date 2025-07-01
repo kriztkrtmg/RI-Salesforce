@@ -113,7 +113,6 @@ export default class Ri_ComplainceInformation extends LightningElement {
         this.showComplianceQuestions = this.questions && this.questions.length > 0;
         // Initialize local question answers from the api property
         this.localQuestionAnswers = { ...this.questionAnswers };
-        console.log('localQuestionAnswers', JSON.stringify(this.localQuestionAnswers));
     }
 
     handleAnswerChange(event) {
@@ -208,7 +207,6 @@ export default class Ri_ComplainceInformation extends LightningElement {
                 }
             }
             if (!!Object.keys(fields).length) { // more than just Id
-                console.log('fields', JSON.stringify(fields));
                 await updateRecord({ fields });
             }
 
