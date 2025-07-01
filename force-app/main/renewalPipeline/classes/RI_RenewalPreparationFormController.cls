@@ -189,55 +189,86 @@ public with sharing class RI_RenewalPreparationFormController {
      * @param policyId The ID of the policy
      * @return String The success message
      */
-    // @AuraEnabled
-    // public static String createRenewalPrepOutreachAndSendEmail(Id policyId) {
-    //     String customerEmail = getEmailFromContact(policyId);
-    //     if (customerEmail == null) {
-    //         throwException('Customer email not found');
-    //     }
+    @AuraEnabled
+    public static String createRenewalPrepOutreachAndSendEmail(Id policyId) {
+        VRNA__Policy__c policy = getPolicyDetails(policyId);
+        Id accountId = policy.VRNA__Account__c;
+        String insuranceType = policy.VRNA__Department__c;
 
-    //     if (Schema.sObjectType.Opportunity.isCreateable()) {
-    //         try {
-    //             Opportunity opportunity = new Opportunity(
-    //                 Name = 'Renewal Preparation',
-    //                 AccountId = policy.VRNA__Account__c,
-    //                 CloseDate = Date.today().addDays(30),
-    //                 StageName = 'Renewal Preparation',
-    //                 OwnerId = policy.VRNA__Account__r.OwnerId
-    //             );
+        Map<Id, Id> accountContactMap = getAccountContactMap(accountId);
+        if (accountContactMap == null) {
+            throwException('No Contact found for the Account');
+        }
 
-    //             insert opportunity;
-    //             return 'Renewal preparation opportunity created successfully';
-    //         } catch (Exception e) {
-    //             throwException('Error creating renewal preparation opportunity: ' + e.getMessage());
-    //         }
-    //     }
-    //     return null;
-    // }
+        if (Schema.sObjectType.Outreach__c.isCreateable()) {
+            try {
+                Outreach__c outreach = new Outreach__c();
+                outreach.Account__c = accountId;
+                outreach.Policy__c = policyId;
+                outreach.Contact__c = accountContactMap.get(accountId);
+                outreach.Product_Type__c = 'RENEWAL_PREPARATION';
+                outreach.Insurance_Type__c = insuranceType;
+                outreach.FlowType__c = 'RENEWAL_PREPARATION';
+
+                insert outreach;
+                return 'Renewal preparation outreach created successfully';
+            } catch (Exception e) {
+                throwException('Error creating renewal preparation opportunity: ' + e.getMessage());
+            }
+        }
+        return null;
+    }
+
+    /**
+     * @description Gets the account ID from the policy
+     * @param policyId The ID of the policy
+     * @return Id The account ID
+     */
+    private static Id getAccountId(Id policyId) {
+        if (Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
+            try {
+                VRNA__Policy__c policy = [
+                    SELECT Id, VRNA__Account__c
+                    FROM VRNA__Policy__c
+                    WHERE Id = :policyId
+                    LIMIT 1
+                ];
+                return policy.VRNA__Account__c;
+            } catch (Exception e) {
+                throwException('Error retrieving policy: ' + e.getMessage());
+            }
+        }
+        return null;
+    }
 
     /**
      * @description Gets the email from the contact
-     * @param policyId The ID of the policy
-     * @return String The email address
+     * @param accountId The ID of the account
+     * @return Map<Id, Id> The map of account ID to contact ID
      */
-    // @AuraEnabled(cacheable=true)
-    // public static String getEmailFromContact(Id policyId) {
-    //     if (Schema.sObjectType.Contact.isAccessible()) {
-    //         try {
-    //             Contact contact = [
-    //                 SELECT Id, Email
-    //                 FROM Contact
-    //                 WHERE AccountId = :policy.VRNA__Account__c AND Email = :policy.VRNA__Account__r.VRNA__Email__c
-    //                 LIMIT 1
-    //             ];
-    //             return contact.Email;
-    //         } catch (Exception e) {
-    //             throwException('Error retrieving email from contact: ' + e.getMessage());
-    //             return null;
-    //         }
-    //     }
-    //     return null;
-    // }
+    private static Map<Id, Id> getAccountContactMap(Id accountId) {
+        Map<Id, Id> accountContactMap = new Map<Id, Id>();
+
+        if (Schema.sObjectType.Contact.isAccessible()) {
+            try {
+                for (Contact contact : [
+                    SELECT Id, AccountId, Email, Account.VRNA__Email__c
+                    FROM Contact
+                    WHERE AccountId = :accountId AND Email != NULL
+                ]) {
+                    if (
+                        !accountContactMap.containsKey(contact.AccountId) &&
+                        contact.Account.VRNA__Email__c == contact.Email
+                    ) {
+                        accountContactMap.put(contact.AccountId, contact.Id);
+                    }
+                }
+            } catch (Exception e) {
+                throwException('Error retrieving contacts: ' + e.getMessage());
+            }
+        }
+        return accountContactMap;
+    }
 
     /**
      * @description
