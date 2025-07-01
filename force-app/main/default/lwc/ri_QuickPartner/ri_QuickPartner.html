@@ -5,7 +5,7 @@
                 <lightning-spinner alternative-text="Loading..." size="medium"></lightning-spinner>
             </div>
         </template>
-        <div class="slds-p-around_xx-small">
+        <div class="slds-p-medium">
             <!-- Information Header -->
             <div class="slds-text-heading_small slds-m-bottom_small slds-text-heading">
                 <strong>Quickly add your partner details below to get started.</strong>
@@ -24,24 +24,6 @@
                     </lightning-combobox>
                     <lightning-input label="Partner Notes" data-id="partnerNotes" value={partnerNotes} onchange={handleChange}></lightning-input>
                     <lightning-input label="Next Followup Date" type="date" data-id="nextFollowupDate" value={nextFollowupDate} min={minFollowupDate} onchange={handleChange}></lightning-input>
-                    <template if:false={addressComponentResetFlag}>
-                        <lightning-input-address
-                            data-id="partnerAddress"
-                            address-label="Partner Address:"
-                            street-label="Street"
-                            city-label="City"
-                            country-label="Country"
-                            province-label="State/Province"
-                            postal-code-label="Zip/Postal Code"
-                            street={street}
-                            city={city}
-                            province={province}
-                            postal-code={postalCode}
-                            country={country}
-                            onchange={addressInputChange}
-                            show-address-lookup>
-                        </lightning-input-address>
-                    </template>
                 </lightning-layout-item>
                 <lightning-layout-item size="6" class="custom-layout-item" padding="around-medium">
                     <lightning-input label="Owner" value={currentUserName} disabled></lightning-input>
@@ -73,6 +55,27 @@
                         options={leadPotentialOptions}
                         onchange={handleChange}>
                     </lightning-combobox>
+                </lightning-layout-item>
+                <!-- Address component in its own row to span full width -->
+                <lightning-layout-item size="12" class="custom-layout-item" padding="around-medium">
+                    <template if:false={addressComponentResetFlag}>
+                        <lightning-input-address
+                            data-id="partnerAddress"
+                            address-label="Partner Address:"
+                            street-label="Street"
+                            city-label="City"
+                            country-label="Country"
+                            province-label="State/Province"
+                            postal-code-label="Zip/Postal Code"
+                            street={street}
+                            city={city}
+                            province={province}
+                            postal-code={postalCode}
+                            country={country}
+                            onchange={addressInputChange}
+                            show-address-lookup>
+                        </lightning-input-address>
+                    </template>
                 </lightning-layout-item>
             </lightning-layout>
         </div>
