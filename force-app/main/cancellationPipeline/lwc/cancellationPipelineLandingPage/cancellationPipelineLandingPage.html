@@ -2,85 +2,86 @@
    @description       : Landing page for cancellation pipeline with quick filters and data table
    @author            : Sankalpa KC
    @group             : Cancellation Pipeline
-   @last modified on  : 05-06-2025
-   @last modified by  : Sankalpa KC
+   @last modified on  : 07-01-2025
+   @last modified by  : Arijeet
    -->
    <template>
     <template if:true={hasBetaPermission}>
-
-          <div class="pipeline-container">
-                <div class="opportunities-heading">
+      <div class="pipeline-container">
+         <!-- Header Section Container - Groups heading, quick filters, and bulk actions -->
+         <div>
+            <div class="heading-container">
+               <div class="opportunities-heading">
                   <h1 class="heading-title">Cancellation Pipeline:</h1>
                   <p class="heading-description">All cancellation policies you're working on!</p>
-                </div>
-                <!--  Search Bar, Filter Button, Quick Filters, -->
-          <div class="search-filter-container">
-             <c-cancellation-pipeline-search-bar
-                search-term={filters.searchTerm}
-                onsearch={handleSearch}
-                class="search-bar"
-                ></c-cancellation-pipeline-search-bar>
-             <lightning-button
-                label="Filter"
-                icon-name="utility:filterList"
-                onclick={handleOpenModal}
-                isopen={isModalOpen}
-                class="filter-button"
-                variant="Brand Outline"
-                ></lightning-button>
-             <lightning-button
-                label="Reset Filters"
-                onclick={handleResetFilters}
-                isopen=""
-                variant="destructive-text"
-                class="filter-button"
-                ></lightning-button>
-          </div>
-          <div class="quick-filters-container">
-             <c-cancellation-pipeline-quick-filters 
-                selected-quick-filter={filters.tagFilter}
-                onquickfilterchange={handleQuickFilterChange}
-                ></c-cancellation-pipeline-quick-filters>
-          </div>
-          <!-- Content -->
-          <template if:true={policies}>
-             <c-cancellation-pipeline-table policies={policies} loading={loading}></c-cancellation-pipeline-table>
-             <div class="slds-p-around_medium slds-align_absolute-center">
-                <lightning-button
-                   label="Previous"
-                   onclick={handlePreviousPage}
-                   disabled={isPreviousPageDisabled}
-                   class="slds-m-right_small"
-                   ></lightning-button>
-                <span>Page {pageNumber} of {totalPages}</span>
-                <lightning-button
-                   label="Next"
-                   onclick={handleNextPage}
-                   disabled={isNextPageDisabled}
-                   class="slds-m-left_small"
-                   ></lightning-button>
-             </div>
-          </template>
-          <!-- Error -->
-          <template if:true={error}>
-             <div class="slds-text-color_error slds-p-around_medium">
-                Error loading policies: {error.body.message}
-             </div>
-          </template>
-          <!-- Filter Modal-->
-          <c-sliding-modal is-open={isModalOpen} onclosemodal={handleCloseModal}>
-             <c-cancellation-pipeline-filters 
-                filters={filters} 
-                active-filter-sections={activeFilterSections}
-                onfilterchange={handleFilterChange}
-                onclosemodal={handleCloseModal}
-                onactivesectionschange={handleActiveSectionsChange}>
-             </c-cancellation-pipeline-filters>
-             </c-sliding-modal>
-       </div>
-
-
-
+               </div>
+               <!--  Search Bar, Filter Button, Quick Filters, -->
+               <div class="search-filter-container">
+                  <c-cancellation-pipeline-search-bar
+                     search-term={filters.searchTerm}
+                     onsearch={handleSearch}
+                     class="search-bar"
+                     ></c-cancellation-pipeline-search-bar>
+                  <lightning-button
+                     label="Filter"
+                     icon-name="utility:filterList"
+                     onclick={handleOpenModal}
+                     isopen={isModalOpen}
+                     class="filter-button"
+                     variant="Brand Outline"
+                     ></lightning-button>
+                  <lightning-button
+                     label="Reset Filters"
+                     onclick={handleResetFilters}
+                     isopen=""
+                     variant="destructive-text"
+                     class="filter-button"
+                     ></lightning-button>
+               </div>
+            </div>
+            <div class="quick-filters-container">
+               <c-cancellation-pipeline-quick-filters
+                  selected-quick-filter={filters.tagFilter}
+                  onquickfilterchange={handleQuickFilterChange}
+                  ></c-cancellation-pipeline-quick-filters>
+            </div>
+         </div>
+         <!-- Content -->
+         <template if:true={policies}>
+            <c-cancellation-pipeline-table policies={policies} loading={loading}></c-cancellation-pipeline-table>
+            <div class="slds-p-around_medium slds-align_absolute-center">
+               <lightning-button
+                  label="Previous"
+                  onclick={handlePreviousPage}
+                  disabled={isPreviousPageDisabled}
+                  class="slds-m-right_small"
+                  ></lightning-button>
+               <span>Page {pageNumber} of {totalPages}</span>
+               <lightning-button
+                  label="Next"
+                  onclick={handleNextPage}
+                  disabled={isNextPageDisabled}
+                  class="slds-m-left_small"
+                  ></lightning-button>
+            </div>
+         </template>
+         <!-- Error -->
+         <template if:true={error}>
+            <div class="slds-text-color_error slds-p-around_medium">
+               Error loading policies: {error.body.message}
+            </div>
+         </template>
+         <!-- Filter Modal-->
+         <c-sliding-modal is-open={isModalOpen} onclosemodal={handleCloseModal}>
+            <c-cancellation-pipeline-filters
+               filters={filters}
+               active-filter-sections={activeFilterSections}
+               onfilterchange={handleFilterChange}
+               onclosemodal={handleCloseModal}
+               onactivesectionschange={handleActiveSectionsChange}>
+            </c-cancellation-pipeline-filters>
+            </c-sliding-modal>
+      </div>
     </template>
     <template if:false={hasBetaPermission}>
        <div class="image-container">
@@ -88,7 +89,7 @@
              src={stayTunedImageUrl}
              alt="Stay Tuned!"
              class="image-style"
-             />    
+             />
        </div>
     </template>
  </template>
