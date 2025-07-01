@@ -375,7 +375,7 @@ private class RI_MessagingController_TEST {
 
         System.runAs(testUser) {
             Test.startTest();
-            Event createdEvent = RI_MessagingController.createTwilioEvent(
+            Event createdEvent = RI_TwilioService.createTwilioEvent(
                 testPolicy.Id,
                 'Test SMS message',
                 'SMS Sent to Phone: 555-123-4567'
@@ -506,7 +506,7 @@ private class RI_MessagingController_TEST {
 
         System.runAs(testUser) {
             Test.startTest();
-            Event createdEvent = RI_MessagingController.createTwilioEvent(testPolicy.Id, null, null);
+            Event createdEvent = RI_TwilioService.createTwilioEvent(testPolicy.Id, null, null);
             Test.stopTest();
 
             System.assertNotEquals(null, createdEvent.Id, 'Event should be created with an Id.');
