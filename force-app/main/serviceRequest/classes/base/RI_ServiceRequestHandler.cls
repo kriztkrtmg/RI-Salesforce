@@ -100,6 +100,8 @@ public without sharing abstract class RI_ServiceRequestHandler {
 			newTask.Sub_Type__c = requestDto.serviceSubType;
 		}
 
+		quoteAcceptedAssignment(requestDto, newTask);
+
 		if (requestDto.serviceType == 'Beat the Premium' && requestDto.preferredContactDate != null) {
 			newTask.ActivityDate = requestDto.preferredContactDate.addDays(-45);
 		} else  if ( assignmentInfo.slaHours != null){
@@ -115,6 +117,28 @@ public without sharing abstract class RI_ServiceRequestHandler {
 
 	protected virtual void validateRequest(RI_ServiceRequestDto requestDto) {
 		RI_ServiceRequestValidation.validateRequest(requestDto);
+	}
+
+	private void quoteAcceptedAssignment(RI_ServiceRequestDto requestDto, Task newTask){
+		if (requestDto.serviceType == 'Quote Accepted' && requestDto.secondaryAssociatedId != null){
+			newTask.Proposed_Carrier__c = requestDto.secondaryAssociatedId;
+
+			Proposed_Carrier__c proposedCarrier = [
+            SELECT Id, Carrier_Name__r.Name, Comments__c 
+            FROM Proposed_Carrier__c 
+            WHERE Id = :requestDto.secondaryAssociatedId
+            LIMIT 1
+        ];
+			// Set additional details with carrier name and comments
+        	String additionalDetails = 'Quote Accepted - ' + proposedCarrier.Carrier_Name__r.Name;
+			if (proposedCarrier.Comments__c != null) {
+            additionalDetails += '\n\nAdditional comments: ' + proposedCarrier.Comments__c;
+        }
+			// Set additional details with carrier name
+			newTask.Additional_Details__c = additionalDetails;
+
+	}
+		
 	}
 
 	protected String getTaskName(RI_ServiceRequestDto requestDto, RI_ServiceRequestEntityManager.SFEntityRecord entityRecord) {

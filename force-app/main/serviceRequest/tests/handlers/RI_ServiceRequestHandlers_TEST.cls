@@ -237,4 +237,50 @@ private class RI_ServiceRequestHandlers_TEST {
         System.assertEquals(policy.Id, createdTask.Policy__c, 'Policy Mismatch');
         System.assertNotEquals(null, createdTask.OwnerId, 'Owner Id cannot be null');
     }
+
+    @isTest
+    static void testQuoteAcceptedHandler() {
+        // Use @testSetup data
+        VRNA__Policy__c policy = [SELECT Id, Name FROM VRNA__Policy__c LIMIT 1];
+        
+        // Create carrier account using utility method
+        Account carrierAccount = RI_TestUtility.createCarrierAccount('Safeco Ins Co Of Illinois');
+        insert carrierAccount;
+        
+        // Create proposed carrier with 'Won' status
+        Proposed_Carrier__c proposedCarrier = RI_TestUtility.createProposedCarrier(carrierAccount.Id, policy.Id);
+        proposedCarrier.Status__c = 'Won';
+        proposedCarrier.Comments__c = 'it is recommended to the insured';
+        proposedCarrier.Policy_Term__c = '2';
+        proposedCarrier.Premium__c = 2000;
+        insert proposedCarrier;
+        
+        // Create service request DTO
+        RI_ServiceRequestDto dto = new RI_ServiceRequestDto();
+        dto.associatedId = policy.Id;
+        dto.serviceType = 'Quote Accepted';
+        dto.serviceSubType = 'N/A';
+        dto.secondaryAssociatedId = proposedCarrier.Id;
+        
+        // Create handler using factory
+        RI_ServiceRequestHandler handler = RI_ServiceRequestHandlerFactory.createHandler(dto.serviceType, dto.serviceSubType);
+        
+        Test.startTest();
+        String taskId = handler.processRequest(dto);
+        Test.stopTest();
+        
+        // Verify results
+        Task createdTask = [SELECT Id, Subject, Type, Service_Request_Type__c, Proposed_Carrier__c, Additional_Details__c, WhatId, Policy__c 
+                           FROM Task WHERE Id = :taskId];
+        
+        System.assertEquals('SR - Quote Accepted : ' + policy.Name, createdTask.Subject, 'Subject Mismatch');
+        System.assertEquals('Service Request - Quote Accepted', createdTask.Type, 'Type Mismatch');
+        System.assertEquals('Quote Accepted', createdTask.Service_Request_Type__c, 'Service Request Type Mismatch');
+        System.assertEquals(proposedCarrier.Id, createdTask.Proposed_Carrier__c, 'Proposed Carrier Mismatch');
+        System.assertEquals(policy.Id, createdTask.WhatId, 'Policy Mismatch');
+        System.assertEquals(policy.Id, createdTask.Policy__c, 'Policy Field Mismatch');
+        System.assertEquals('Quote Accepted - Safeco Ins Co Of Illinois\n\nAdditional comments: it is recommended to the insured', 
+                           createdTask.Additional_Details__c, 'Additional Details Mismatch');
+    }
+
 }
