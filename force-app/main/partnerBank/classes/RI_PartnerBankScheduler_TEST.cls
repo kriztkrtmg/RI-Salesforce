@@ -14,12 +14,12 @@ public class RI_PartnerBankScheduler_TEST {
     static void setupTestData() {
         // Create test partners
         List<Partner__c> testPartners = new List<Partner__c>();
+        List<Partner__c> partnersToUpdate = new List<Partner__c>();
 
         // Partner in Nurturing stage with no recent activity (should be returned to Bank)
         Partner__c partner1 = RI_TestUtility.createPartner();
         partner1.Name = 'Test Partner Nurturing';
         partner1.Stage__c = 'Nurturing';
-        partner1.Claim_Status__c = 'Claimed';
         partner1.Partner_Bank__c = true;
         testPartners.add(partner1);
 
@@ -27,7 +27,6 @@ public class RI_PartnerBankScheduler_TEST {
         Partner__c partner2 = RI_TestUtility.createPartner();
         partner2.Name = 'Test Partner Inactive';
         partner2.Stage__c = 'Inactive';
-        partner2.Claim_Status__c = 'Claimed';
         partner2.Partner_Bank__c = true;
         testPartners.add(partner2);
 
@@ -35,7 +34,6 @@ public class RI_PartnerBankScheduler_TEST {
         Partner__c partner3 = RI_TestUtility.createPartner();
         partner3.Name = 'Test Partner Nurturing Active';
         partner3.Stage__c = 'Nurturing';
-        partner3.Claim_Status__c = 'Claimed';
         partner3.Partner_Bank__c = true;
         testPartners.add(partner3);
 
@@ -43,7 +41,6 @@ public class RI_PartnerBankScheduler_TEST {
         Partner__c partner4 = RI_TestUtility.createPartner();
         partner4.Name = 'Test Partner Active';
         partner4.Stage__c = 'Active';
-        partner4.Claim_Status__c = 'Claimed';
         partner4.Partner_Bank__c = true;
         testPartners.add(partner4);
 
@@ -56,6 +53,17 @@ public class RI_PartnerBankScheduler_TEST {
         testPartners.add(partner5);
 
         insert testPartners;
+
+        partner1.Claim_Status__c = 'Claimed';
+        partnersToUpdate.add(partner1);
+        partner2.Claim_Status__c = 'Claimed';
+        partnersToUpdate.add(partner2);
+        partner3.Claim_Status__c = 'Claimed';
+        partnersToUpdate.add(partner3);
+        partner4.Claim_Status__c = 'Claimed';
+        partnersToUpdate.add(partner4);
+
+        update partnersToUpdate;
 
         // add a recent lead for one partner to simulate activity
         Partner__c partnerWithActivity = [

@@ -49,11 +49,13 @@ private class RI_PartnerBankQueryService_TEST {
         partner4.Name = 'Test Partner D';
         partner4.OwnerId = UserInfo.getUserId();
         partner4.Stage__c = 'Nurturing';
-        partner4.Claim_Status__c = 'Claimed';
         partner4.Partner_Bank__c = true;
         testPartners.add(partner4);
 
         insert testPartners;
+
+        partner4.Claim_Status__c = 'Claimed';
+        update partner4;
     }
 
     /**

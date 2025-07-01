@@ -17,6 +17,7 @@ import claimPartners from '@salesforce/apex/RI_PartnerBankQueryService.claimPart
 export default class Ri_PartnerBankLandingPage extends LightningElement {
     @track heading = 'Partner Bank';
     @track partners = [];
+    @track isAdmin = false;
     error;
     loading = true;
     pageSize = 25;
@@ -40,7 +41,7 @@ export default class Ri_PartnerBankLandingPage extends LightningElement {
     };
     @track activeFilterSections = [];
     @track selectedRows = [];
-    @track partnerClaimableLimit = 10;
+    @track partnerClaimableLimit = 0;
     @track partnerClaimed = 0;
 
     get totalPartners() {
@@ -52,7 +53,8 @@ export default class Ri_PartnerBankLandingPage extends LightningElement {
     }
 
     get remainingClaimableLimit() {
-        return this.partnerClaimableLimit - this.partnerClaimed;
+        const remainingLimit = this.partnerClaimableLimit;
+        return remainingLimit >= 0 ? remainingLimit : 0;
     }
 
     get canClaimSelected() {
@@ -166,6 +168,11 @@ export default class Ri_PartnerBankLandingPage extends LightningElement {
             console.error('Error fetching total count:', error);
             throw error;
         }
+    }
+
+    async checkIsAdmin() {
+        const user = await getUser({ userId: USER_ID });
+        this.isAdmin = user.Profile.Name === 'System Administrator';
     }
 
     async handleSearch(event) {
@@ -419,13 +426,13 @@ export default class Ri_PartnerBankLandingPage extends LightningElement {
             if (totalLimit !== null && totalLimit !== undefined) {
                 this.partnerClaimableLimit = totalLimit;
             } else {
-                this.partnerClaimableLimit = 10;
-                console.warn('No partner claimable limit found in user account. Using default limit of 10.');
+                this.partnerClaimableLimit = 0;
+                console.warn('No partner claimable limit found in user account.');
             }
             
         } catch (error) {
             console.error('Error calculating partner claimable limit:', error);
-            this.partnerClaimableLimit = 10;
+            this.partnerClaimableLimit = 0;
             this.partnerClaimed = 0;
             throw error;
         }

@@ -53,6 +53,11 @@ public class RI_PartnerBankScheduler implements Database.Batchable<sObject>, Sch
         }
     }
 
+    /**
+     * @description Gets the partners to return to bank
+     * @param partners List of partners to process and potentially return to Bank
+     * @return List<Partner__c> List of partners to return to bank
+     */
     private List<Partner__c> getPartnersToReturnToBank(List<Partner__c> partners) {
         Date thirtyDaysAgo = Date.today().addDays(-30);
         Set<Id> partnerIds = new Map<Id, Partner__c>(partners).keySet();
@@ -79,7 +84,8 @@ public class RI_PartnerBankScheduler implements Database.Batchable<sObject>, Sch
             if (
                 !partnersWithRecentActivity.contains(partner.Id) &&
                 (partner.Stage__c == 'Nurturing' ||
-                partner.Stage__c == 'Inactive') &&
+                partner.Stage__c == 'Inactive' ||
+                partner.Stage__c == 'Active') &&
                 partner.Partner_Bank__c == true &&
                 partner.Claim_Status__c == 'Claimed'
             ) {
