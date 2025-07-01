@@ -14,6 +14,7 @@ import PARTNER_PROFILE_LINK_FIELD from '@salesforce/schema/Partner__c.Partner_Pr
 import PARTNER_SOURCE_FIELD from '@salesforce/schema/Partner__c.Source__c';
 import PARTNER_TYPE_FIELD from '@salesforce/schema/Partner__c.Partner_Type__c';
 import LEAD_POTENTIAL_FIELD from '@salesforce/schema/Partner__c.Lead_Potential__c';
+import CREATION_SOURCE_FIELD from '@salesforce/schema/Partner__c.Creation_Source__c';
 import OWNER_FIELD from '@salesforce/schema/Partner__c.OwnerId';
 import USER_ID from '@salesforce/user/Id';
 import USER_NAME_FIELD from '@salesforce/schema/User.Name';
@@ -187,6 +188,7 @@ export default class Ri_QuickPartner extends LightningElement {
         fields[PARTNER_COMPANY_FIELD.fieldApiName] = this.partnerCompany;
         fields[PARTNER_PROFILE_LINK_FIELD.fieldApiName] = this.partnerProfileLink;
         fields[LEAD_POTENTIAL_FIELD.fieldApiName] = this.leadPotential;
+        fields[CREATION_SOURCE_FIELD.fieldApiName] = 'Quick Partner';
         fields[OWNER_FIELD.fieldApiName] = this.currentUserId;
         // Handle address fields
         if (this.street) fields['Partner_Full_Address__Street__s'] = this.street;
