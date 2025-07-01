@@ -11,10 +11,6 @@ public with sharing class RI_AccountHelper {
      */
     @AuraEnabled(cacheable=true)
     public static Account getAccountByInboundLeadFormId(Id inboundLeadFormId) {
-        /**
-         * @description
-         * Get the account by the inbound lead form id
-         */
         List<Account> accounts = RI_AccountSelector.getAccountsByInboundLeadFormIds(new List<Id>{ inboundLeadFormId });
         if (accounts.size() == 0) {
             throw new AccountHelperException('No Accounts Found');
@@ -29,10 +25,6 @@ public with sharing class RI_AccountHelper {
      * @return Account - The account
      */
     public static Account getAccountByAccountId(Id accountId) {
-        /**
-         * @description
-         * Get the account by the account id
-         */
         List<Account> accounts = RI_AccountSelector.getAccountsByAccountIds(new List<Id>{ accountId });
         if (accounts.size() == 0) {
             throw new AccountHelperException('No Accounts Found');
