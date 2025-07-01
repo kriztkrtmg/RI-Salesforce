@@ -18,7 +18,7 @@
 }
 .submission-header {
   padding: 1.5rem 2rem 1rem 2rem;
-  border-bottom: 1px solid #eee;
+  border-bottom: 2px solid #e0e0e0;
 }
 .submission-title {
   font-size: 1.3rem;
@@ -34,12 +34,14 @@
   font-weight: 600;
 }
 .submission-body {
-  padding: 2rem;
+  padding: 0 2rem 1rem;
 }
 .submission-steps-title {
   font-size: 1.25rem;
   font-weight: 600;
-  margin-bottom: 1.5rem;
+  padding: 2rem;
+  margin: 0 0 0 0.95rem;
+  border-left: 2px solid #e0e0e0;
 }
 .steps-list {
   display: flex;
