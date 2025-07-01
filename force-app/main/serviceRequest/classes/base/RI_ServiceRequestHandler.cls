@@ -148,13 +148,10 @@ public without sharing abstract class RI_ServiceRequestHandler {
             if (proposedCarrier == null) {
                 return;
             }
-            // Set additional details with carrier name and comments
-            String additionalDetails = 'Quote Accepted - ' + proposedCarrier.Carrier_Name__r.Name;
-            if (proposedCarrier.Comments__c != null) {
-                additionalDetails += '\n\nAdditional comments: ' + proposedCarrier.Comments__c;
-            }
-            // Set additional details with carrier name
-            newTask.Additional_Details__c = additionalDetails;
+            // Set subject with carrier name and comments
+            String subject = 'SR - Quote Accepted - ' + proposedCarrier.Carrier_Name__r.Name;
+            newTask.Subject = subject;
+           
         }
     }
 
