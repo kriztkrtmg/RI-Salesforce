@@ -2,7 +2,6 @@ import { LightningElement, api, track, wire } from 'lwc';
 import { getObjectInfo, getPicklistValues } from 'lightning/uiObjectInfoApi';
 import PARTNER_OBJECT from '@salesforce/schema/Partner__c';
 import PARTNER_TYPE_FIELD from '@salesforce/schema/Partner__c.Partner_Type__c';
-import PARTNER_SOURCE_FIELD from '@salesforce/schema/Partner__c.Source__c';
 import LEAD_POTENTIAL_FIELD from '@salesforce/schema/Partner__c.Lead_Potential__c';
 
 export default class Ri_PartnerBankFilters extends LightningElement {

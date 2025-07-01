@@ -1,4 +1,16 @@
+/**
+ * @description       : Service class for user account query operations
+ * @author            : Sushant Babu Luitel
+ * @group             :
+ * @last modified on  : 06-30-2025
+ * @last modified by  : Sushant Babu Luitel
+ **/
 public with sharing class RI_UserAccountQuery {
+    /**
+     * @description Get partner claimable limit for a user
+     * @param userId User ID
+     * @return Integer Partner claimable limit
+     */
     @AuraEnabled
     public static Integer getPartnerClaimableLimit(String userId) {
         if (!Schema.sObjectType.Account.isAccessible()) {

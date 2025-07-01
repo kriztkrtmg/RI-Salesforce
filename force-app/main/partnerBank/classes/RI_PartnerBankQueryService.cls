@@ -22,6 +22,11 @@ public with sharing class RI_PartnerBankQueryService {
         }
     }
 
+    /**
+     * @description Get LIKE filter for a string
+     * @param filterValue String to filter
+     * @return String LIKE filter
+     */
     private static String getLikeFilter(String filterValue) {
         if (String.isBlank(filterValue)) {
             return '';
@@ -29,6 +34,11 @@ public with sharing class RI_PartnerBankQueryService {
         return '%' + filterValue + '%';
     }
 
+    /**
+     * @description Build the query for partner bank data
+     * @param params Filter parameters
+     * @return String Query string
+     */
     private static String buildQuery(RI_PartnerBankFilterDTO params) {
         String searchTerm = getLikeFilter(params.searchTerm);
         String stateFilter = getLikeFilter(params.stateFilter);
@@ -63,12 +73,12 @@ public with sharing class RI_PartnerBankQueryService {
         }
         if (String.isNotBlank(searchTerm)) {
             conditions.add(
-                'Partner_Full_Address__City__s LIKE \'' +
+                '(Partner_Full_Address__City__s LIKE \'' +
                     escapeSingleQuotes(searchTerm) +
                     '\'' +
                     ' OR Partner_Full_Address__StateCode__s LIKE \'' +
                     escapeSingleQuotes(searchTerm) +
-                    '\''
+                    '\')'
             );
         }
 
@@ -88,6 +98,11 @@ public with sharing class RI_PartnerBankQueryService {
         return query;
     }
 
+    /**
+     * @description Escape single quotes in a string
+     * @param input String to escape
+     * @return String Escaped string
+     */
     private static String escapeSingleQuotes(String input) {
         return String.isBlank(input) ? '' : input.replaceAll('\'', '\\\'');
     }
@@ -103,6 +118,11 @@ public with sharing class RI_PartnerBankQueryService {
         return String.join(escaped, ',');
     }
 
+    /**
+     * @description Get the count of partner bank records
+     * @param params Filter parameters
+     * @return Integer Count of partner bank records
+     */
     @AuraEnabled
     public static Integer getPartnerBankCount(RI_PartnerBankFilterDTO params) {
         try {
@@ -115,6 +135,11 @@ public with sharing class RI_PartnerBankQueryService {
         }
     }
 
+    /**
+     * @description Build the query for partner bank count
+     * @param params Filter parameters
+     * @return String Query string
+     */
     private static String buildCountQuery(RI_PartnerBankFilterDTO params) {
         String searchTerm = getLikeFilter(params.searchTerm);
         String stateFilter = getLikeFilter(params.stateFilter);
@@ -145,7 +170,14 @@ public with sharing class RI_PartnerBankQueryService {
             conditions.add('Partner_Full_Address__PostalCode__s LIKE \'' + escapeSingleQuotes(zipFilter) + '\'');
         }
         if (String.isNotBlank(searchTerm)) {
-            conditions.add('Name LIKE \'' + escapeSingleQuotes(searchTerm) + '\'');
+            conditions.add(
+                '(Partner_Full_Address__City__s LIKE \'' +
+                    escapeSingleQuotes(searchTerm) +
+                    '\'' +
+                    ' OR Partner_Full_Address__StateCode__s LIKE \'' +
+                    escapeSingleQuotes(searchTerm) +
+                    '\')'
+            );
         }
 
         conditions.add('Partner_Bank__c = true');
@@ -173,80 +205,15 @@ public with sharing class RI_PartnerBankQueryService {
 
             Partner__c newPartner = new Partner__c();
 
-            // Set required and common fields
-            if (partnerData.containsKey('Name') && partnerData.get('Name') != null) {
-                newPartner.Name = (String) partnerData.get('Name');
-            }
+            // Set fields from partnerData map
+            setBasicFields(newPartner, partnerData);
+            setAddressFields(newPartner, partnerData);
 
-            if (partnerData.containsKey('Email__c') && partnerData.get('Email__c') != null) {
-                newPartner.Email__c = (String) partnerData.get('Email__c');
-            }
-
-            if (partnerData.containsKey('Phone__c') && partnerData.get('Phone__c') != null) {
-                newPartner.Phone__c = (String) partnerData.get('Phone__c');
-            }
-
-            if (partnerData.containsKey('Partner_Type__c') && partnerData.get('Partner_Type__c') != null) {
-                newPartner.Partner_Type__c = (String) partnerData.get('Partner_Type__c');
-            }
-
-            if (partnerData.containsKey('Company__c') && partnerData.get('Company__c') != null) {
-                newPartner.Company__c = (String) partnerData.get('Company__c');
-            }
-
-            if (partnerData.containsKey('Job_Title__c') && partnerData.get('Job_Title__c') != null) {
-                newPartner.Job_Title__c = (String) partnerData.get('Job_Title__c');
-            }
-
-            if (partnerData.containsKey('Stage__c') && partnerData.get('Stage__c') != null) {
-                newPartner.Stage__c = (String) partnerData.get('Stage__c');
-            }
-
-            if (partnerData.containsKey('Partner_Notes__c') && partnerData.get('Partner_Notes__c') != null) {
-                newPartner.Partner_Notes__c = (String) partnerData.get('Partner_Notes__c');
-            }
-
-            if (partnerData.containsKey('Partner_Source__c') && partnerData.get('Partner_Source__c') != null) {
-                newPartner.Partner_Source__c = (String) partnerData.get('Partner_Source__c');
-            }
-
-            if (
-                partnerData.containsKey('Partner_Profile_Link__c') && partnerData.get('Partner_Profile_Link__c') != null
-            ) {
-                newPartner.Partner_Profile_Link__c = (String) partnerData.get('Partner_Profile_Link__c');
-            }
-
-            if (partnerData.containsKey('Next_Followup_Date__c') && partnerData.get('Next_Followup_Date__c') != null) {
-                String dateString = (String) partnerData.get('Next_Followup_Date__c');
-                if (String.isNotBlank(dateString)) {
-                    newPartner.Next_Followup_Date__c = Date.valueOf(dateString);
-                }
-            }
-
-            // Handle address fields
-            if (partnerData.containsKey('street') && partnerData.get('street') != null) {
-                newPartner.Partner_Full_Address__Street__s = (String) partnerData.get('street');
-            }
-
-            if (partnerData.containsKey('city') && partnerData.get('city') != null) {
-                newPartner.Partner_Full_Address__City__s = (String) partnerData.get('city');
-            }
-
-            if (partnerData.containsKey('state') && partnerData.get('state') != null) {
-                newPartner.Partner_Full_Address__StateCode__s = (String) partnerData.get('state');
-            }
-
-            if (partnerData.containsKey('postalCode') && partnerData.get('postalCode') != null) {
-                newPartner.Partner_Full_Address__PostalCode__s = (String) partnerData.get('postalCode');
-            }
-
-            if (partnerData.containsKey('country') && partnerData.get('country') != null) {
-                newPartner.Partner_Full_Address__CountryCode__s = (String) partnerData.get('country');
-            }
-
+            // Set default fields
             newPartner.Partner_Bank__c = true;
             newPartner.Claim_Status__c = 'Unclaimed';
             newPartner.Creation_Source__c = 'Partner Bank';
+
             insert newPartner;
             return newPartner.Id;
         } catch (Exception e) {
@@ -254,6 +221,55 @@ public with sharing class RI_PartnerBankQueryService {
         }
     }
 
+    private static void setBasicFields(Partner__c partner, Map<String, Object> data) {
+        Map<String, String> stringFields = new Map<String, String>{
+            'Name' => 'Name',
+            'Email__c' => 'Email__c',
+            'Phone__c' => 'Phone__c',
+            'Partner_Type__c' => 'Partner_Type__c',
+            'Job_Title__c' => 'Job_Title__c',
+            'Stage__c' => 'Stage__c',
+            'Partner_Notes__c' => 'Partner_Notes__c',
+            'Partner_Source__c' => 'Partner_Source__c',
+            'Partner_Profile_Link__c' => 'Partner_Profile_Link__c'
+        };
+
+        for (String key : stringFields.keySet()) {
+            if (data.containsKey(key) && data.get(key) != null) {
+                partner.put(stringFields.get(key), (String) data.get(key));
+            }
+        }
+
+        // Handle date field separately
+        if (data.containsKey('Next_Followup_Date__c') && data.get('Next_Followup_Date__c') != null) {
+            String dateString = (String) data.get('Next_Followup_Date__c');
+            if (String.isNotBlank(dateString)) {
+                partner.Next_Followup_Date__c = Date.valueOf(dateString);
+            }
+        }
+    }
+
+    private static void setAddressFields(Partner__c partner, Map<String, Object> data) {
+        Map<String, String> addressFields = new Map<String, String>{
+            'street' => 'Partner_Full_Address__Street__s',
+            'city' => 'Partner_Full_Address__City__s',
+            'state' => 'Partner_Full_Address__StateCode__s',
+            'postalCode' => 'Partner_Full_Address__PostalCode__s',
+            'country' => 'Partner_Full_Address__CountryCode__s'
+        };
+
+        for (String key : addressFields.keySet()) {
+            if (data.containsKey(key) && data.get(key) != null) {
+                partner.put(addressFields.get(key), (String) data.get(key));
+            }
+        }
+    }
+
+    /**
+     * @description Get the count of claimed partners
+     * @param userId User ID
+     * @return Integer Count of claimed partners
+     */
     @AuraEnabled
     public static Integer getClaimedPartnersCount(String userId) {
         if (!Schema.sObjectType.Partner__c.isAccessible()) {
@@ -263,13 +279,22 @@ public with sharing class RI_PartnerBankQueryService {
             return [
                 SELECT COUNT()
                 FROM Partner__c
-                WHERE OwnerId = :userId AND Claim_Status__c = 'Claimed' AND Partner_Bank__c = TRUE
+                WHERE
+                    OwnerId = :userId
+                    AND Claim_Status__c = 'Claimed'
+                    AND Partner_Bank__c = TRUE
+                    AND Stage__c != 'Dropped'
             ];
         } catch (Exception e) {
             throw new AuraHandledException('Error fetching claimed partners count: ' + e.getMessage());
         }
     }
 
+    /**
+     * @description Claim partners
+     * @param partnerIds List of partner IDs
+     * @param userId User ID
+     */
     @AuraEnabled
     public static void claimPartners(List<String> partnerIds, String userId) {
         if (!Schema.sObjectType.Partner__c.isUpdateable()) {
@@ -286,29 +311,6 @@ public with sharing class RI_PartnerBankQueryService {
                 partner.Claim_Status__c = 'Claimed';
                 partner.OwnerId = userId;
                 partner.Last_Claimed_Date__c = System.today();
-            }
-            update partnersToUpdate;
-        } catch (Exception e) {
-            throw new AuraHandledException('Error claiming partners: ' + e.getMessage());
-        }
-    }
-
-    @AuraEnabled
-    public static void unClaimPartners(List<String> partnerIds) {
-        if (!Schema.sObjectType.Partner__c.isUpdateable()) {
-            return;
-        }
-
-        try {
-            List<Partner__c> partnersToUpdate = [
-                SELECT Id, Claim_Status__c, OwnerId, Stage__c
-                FROM Partner__c
-                WHERE Id IN :partnerIds
-            ];
-            for (Partner__c partner : partnersToUpdate) {
-                partner.Claim_Status__c = 'Unclaimed';
-                partner.OwnerId = null;
-                partner.Stage__c = 'Nurturing';
             }
             update partnersToUpdate;
         } catch (Exception e) {
