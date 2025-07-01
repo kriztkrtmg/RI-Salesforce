@@ -2,8 +2,8 @@
   @description       : Compliance Checklist Modal
   @author            : Sumee
   @group             : 
-  @last modified on  : 07-01-2025
-  @last modified by  : Sumee
+  @last modified on  : 06-13-2025
+  @last modified by  : Arijeet
 -->
 <template>
     <section
@@ -42,9 +42,6 @@
                             value={billingType}
                             options={billingTypeOptions}
                             onchange={handleBillingFieldChange}
-                            value={billingType}
-                            options={billingTypeOptions}
-                            onchange={handleBillingFieldChange}
                             required
                             class="full-width"
                             data-id="billingType"
@@ -54,8 +51,6 @@
                         <lightning-input
                             label="Initial Premium Amount:"
                             name="initialPremiumAmount"
-                            value={initialPremiumAmount}
-                            onchange={handleBillingFieldChange}
                             value={initialPremiumAmount}
                             onchange={handleBillingFieldChange}
                             required
@@ -71,9 +66,6 @@
                         <lightning-combobox
                             label="Billing Frequency:"
                             name="billingFrequency"
-                            value={billingFrequency}
-                            options={billingFrequencyOptions}
-                            onchange={handleBillingFieldChange}
                             value={billingFrequency}
                             options={billingFrequencyOptions}
                             onchange={handleBillingFieldChange}
@@ -198,7 +190,6 @@
                             value={payMode}
                             options={filteredPayModeOptions}
                             required
-                            onchange={handlePayModeChange}
                             onchange={handlePayModeChange}
                             class="full-width"
                             data-id="payMode"
