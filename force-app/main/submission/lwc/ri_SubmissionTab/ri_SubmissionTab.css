@@ -100,10 +100,9 @@
   background: #4caf50;
   color: #fff;
   z-index: 10;
-  margin-bottom: 2px;
 }
 .step-incomplete {
-  background: #ffd700;
+  background: #EB9B37;
   color: #fff;
   z-index: 10;
 }
@@ -121,7 +120,7 @@
 }
 .last-connector {
   position: absolute;
-  top: -40px;
+  top: -39px;
 }
 .step-content {
   flex: 1;
@@ -153,18 +152,15 @@
 .step-content-left .step-badge-complete {
   background: #c6f6d5 ;
   color: #228B22 ;
-  border: 1px solid #c6f6d5 ;
 }
 .step-content-left .step-badge-incomplete {
-  background: #fffbe6 ;
-  color: #bfa100 ;
-  border: 1px solid #ffe066 ;
+  background: #FCF2CF ;
+  color: #914123 ;
 }
-.step-content-left .step-badge-new {
+/* .step-content-left .step-badge-new {
   background: #f0f0f0 ;
   color: #666 ;
-  border: 1px solid #f0f0f0 ;
-}
+} */
 .all-set-badge {
   background: #c6f6d5;
   color: #228B22;
