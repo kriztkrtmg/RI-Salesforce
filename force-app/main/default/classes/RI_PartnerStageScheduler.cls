@@ -23,7 +23,7 @@ public class RI_PartnerStageScheduler implements Database.Batchable<sObject>, Sc
     public Database.QueryLocator start(Database.BatchableContext batchableContext) {
         // Explicitly exclude Dropped partners from processing
         return Database.getQueryLocator(
-            'SELECT Id, Name, CreatedDate, Stage__c FROM Partner__c WHERE Stage__c != \'Dropped\''
+            'SELECT Id, Name, CreatedDate, Stage__c FROM Partner__c WHERE Stage__c != \'Dropped\' AND (Partner_Bank__c = false OR (Partner_Bank__c = true AND Claim_Status__c = \'Claimed\'))'
         );
     }
 

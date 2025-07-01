@@ -261,12 +261,12 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 			{
 				fieldPath: "VRNA__Status__c",
 				operator: "eq",
-				value: "Pre-Renewal"
+				value: "Renewal Prep"
 			},
 			{
 				fieldPath: "VRNA__Status__c",
 				operator: "eq",
-				value: "Risk Review"
+				value: "Policy Review"
 			},
 			{
 				fieldPath: "VRNA__Status__c",
@@ -291,12 +291,12 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 			{
 				fieldPath: "VRNA__Status__c",
 				operator: "eq",
-				value: "Pre-Renewal"
+				value: "Renewal Prep"
 			},
 			{
 				fieldPath: "VRNA__Status__c",
 				operator: "eq",
-				value: "Risk Review"
+				value: "Policy Review"
 			},
 			{
 				fieldPath: "VRNA__Status__c",

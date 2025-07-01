@@ -147,7 +147,7 @@ export default class RiLinkedPoliciesSummary extends LightningElement {
     }
     getStatusPillClass(status) {
         // Group statuses by color/category
-        const prospectingStatuses = ['Pre-Qualification', 'Pre-Renewal'];
+        const prospectingStatuses = ['Pre-Qualification', 'Renewal Prep'];
         const quotingStatuses = ['Quoting'];
         const proposalStatuses = ['Proposal'];
         const pendingStatuses = ['Pending'];
@@ -155,7 +155,7 @@ export default class RiLinkedPoliciesSummary extends LightningElement {
         const cancelledStatuses = ['Cancelled', 'Not Written (Not Sold)', 'Flat Cancelled'];
         const pendingCancellationStatuses = ['Pending Cancellation','Non-Renewed'];
         const newStatuses = ['New'];
-        const riskReviewStatuses = ['Risk Review'];
+        const riskReviewStatuses = ['Policy Review'];
         // All others are considered "in-effect" (active)
 
         if (prospectingStatuses.includes(status)) {

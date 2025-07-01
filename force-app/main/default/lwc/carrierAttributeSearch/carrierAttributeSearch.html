@@ -43,15 +43,16 @@
                   </template>
                   <template if:false={isLoading}>
                     <div style="height: 600px;"> 
-                        <lightning-datatable 
-                            data={data} 
-                            columns={columns} 
-                            key-field="id" 
-                            onsort={handleSort} 
+                        <c-quoting-carrier-selection-table
+                            data={data}
+                            columns={columns}
+                            key-field="id"
+                            onsort={handleSort}
                             sorted-by={sortBy}
-                            sorted-direction={sortDirection}  
+                            sorted-direction={sortDirection}
+                            selected-rows={selectedProviders}
                             hide-checkbox-column="true">
-                        </lightning-datatable>
+                        </c-quoting-carrier-selection-table>
                     </div>
                   </template>
             </div>
