@@ -206,7 +206,7 @@ export default class Ri_ComplainceInformation extends LightningElement {
                     }
                 }
             }
-            if (!!Object.keys(fields).length) { // more than just Id
+            if (Object.keys(fields).length > 1) { // more than just Id
                 await updateRecord({ fields });
             }
 

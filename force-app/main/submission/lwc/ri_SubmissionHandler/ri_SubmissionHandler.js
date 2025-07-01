@@ -107,11 +107,10 @@ export default class Ri_SubmissionHandler extends NavigationMixin(LightningEleme
 
     // Handle all forms complete event from submission tab
     handleAllFormsComplete(event) {
-        const { complete, policyInformation, billingInformation, complianceInformation } = event.detail;
+        const { complete, billingInformation } = event.detail;
 
         if (complete) {
             this.allFormsCompleted = true;
-
             this.setPolicyState(billingInformation);
         } else {
             this.allFormsCompleted = false;

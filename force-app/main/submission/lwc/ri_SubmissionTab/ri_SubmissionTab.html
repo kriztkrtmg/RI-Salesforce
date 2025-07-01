@@ -10,9 +10,17 @@
     <h1 class="submission-details-heading">Add Submission Details</h1>
     <div class="submission-card">
       <div class="submission-header">
-        <div class="submission-title">{carrierName}</div>
-        <div class="submission-meta">
-          Estimated premium: <span class="submission-premium">{premium}</span>
+        <div class="submission-header-icon">
+          <lightning-icon icon-name="standard:account" size="large"></lightning-icon>
+        </div>
+        <div class="submission-header-content">
+          <div class="submission-title">{carrierName}</div>
+          <div class="submission-meta">
+            <template if:true={effectiveDate}>
+              <span class="submission-date">Effective date: {effectiveDate}</span>
+            </template>
+            Estimated premium: <span class="submission-premium">{premium}</span>
+          </div>
         </div>
       </div>
       <div class="submission-body">

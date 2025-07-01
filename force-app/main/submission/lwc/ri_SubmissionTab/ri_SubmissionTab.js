@@ -370,7 +370,6 @@ export default class Ri_SubmissionTab extends LightningElement {
         complianceInformation: {},
     };
 
-    @track complianceQuestions = [];
     @track allFormsCompletedDispatched = false;
 
     // Policy data fetched from the policy record
@@ -400,6 +399,12 @@ export default class Ri_SubmissionTab extends LightningElement {
         billingInformation: false,
         complianceInformation: false,
     };
+
+    @track _complianceQuestions = [];
+
+    set complianceQuestions(value) {
+        this._complianceQuestions = value;
+    }
 
     get questionSets() {
         if (this.policyType) {
@@ -446,7 +451,10 @@ export default class Ri_SubmissionTab extends LightningElement {
     get department() {
         return this.policyData?.VRNA__Department__c?.value || '';
     }
-
+    get effectiveDate() {
+        return this.policyData?.VRNA__Effective_Date__c?.value || '';
+    }
+ 
     get riskState() {
         return this.policyData?.VRNA__Policy_Issuing_State_picklist__c?.value || '';
     }
@@ -659,38 +667,36 @@ export default class Ri_SubmissionTab extends LightningElement {
         if (!formData || Object.keys(formData).length === 0) {
             return false;
         }
+        const requiredPolicyFields = [
+            'issuingCarrier',
+            'policyEffectiveDate',
+            'policyExpirationDate',
+            'policyBoundDate',
+            'policyNumber',
+            'premium'
+        ];
+        let allPolicyFieldsPresent = requiredPolicyFields.every(
+            (field) => formData[field] && formData[field].toString().trim() !== ''
+        );
+        const requiredBillingFields = [
+            'billingType',
+            'initialPremiumAmount',
+            'billingFrequency',
+            'billingCompanyId',
+            'issuingCarrierId',
+            'agencyCode',
+            'paymentMethod',
+            'payMode'
+        ];
 
         switch (modalKey) {
             case 'policyInformation':
-                // Check all required fields for policy information
-                const requiredPolicyFields = [
-                    'issuingCarrier',
-                    'policyEffectiveDate',
-                    'policyExpirationDate',
-                    'policyBoundDate',
-                    'policyNumber',
-                    'premium'
-                ];
-                let allFieldsPresent = requiredPolicyFields.every(
-                    (field) => formData[field] && formData[field].toString().trim() !== ''
-                );
                 // If department is Commercial, require naicsCode
                 if (this.department === 'Commercial') {
-                    allFieldsPresent = allFieldsPresent && formData.naicsCode && formData.naicsCode.toString().trim() !== '';
+                    allPolicyFieldsPresent = allPolicyFieldsPresent && formData.naicsCode && formData.naicsCode.toString().trim() !== '';
                 }
-                return allFieldsPresent;
+                return allPolicyFieldsPresent;
             case 'billingInformation':
-                // Check required billing fields
-                const requiredBillingFields = [
-                    'billingType',
-                    'initialPremiumAmount',
-                    'billingFrequency',
-                    'billingCompanyId',
-                    'issuingCarrierId',
-                    'agencyCode',
-                    'paymentMethod',
-                    'payMode'
-                ];
                 return requiredBillingFields.every(
                     (field) => formData[field] && formData[field].toString().trim() !== ''
                 );

@@ -5,11 +5,9 @@ import VRNA__EFFECTIVE_DATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA_
 import VRNA__EXPIRATION_DATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Expiration_Date__c';
 import DATE_BOUND_FIELD from '@salesforce/schema/VRNA__Policy__c.Date_Bound__c';
 import VRNA__POLICY_NUMBER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Number__c';
-import VRNA__INITIAL_PREMIUM_AMOUNT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Initial_Premium_Amount__c';
 
 export default class Ri_PolicyInformation extends LightningElement {
     @api recordId;
-    @api formData = {};
     @api department;
     
     @track localFormData = {
@@ -34,6 +32,7 @@ export default class Ri_PolicyInformation extends LightningElement {
     }
 
     // Setter to detect when formData changes
+    @api
     set formData(value) {
         this._formData = value;
         this._formDataVersion++;
@@ -102,7 +101,7 @@ export default class Ri_PolicyInformation extends LightningElement {
         this.isNaicsValid = true;
     }
 
-    handleNaicsError(event) {
+    handleNaicsError() {
         this.naicsCode = '';
         this.isNaicsValid = false;
     }
@@ -115,10 +114,6 @@ export default class Ri_PolicyInformation extends LightningElement {
             if (!this.validateFields()) {
                 return;
             }
-            
-            // Clean the premium value to remove any currency symbols
-            const cleanPremium = this.localFormData.premium ? 
-                this.localFormData.premium.toString().replace(/[$,]/g, '') : '';
             
             // Prepare fields for update
             const fields = {

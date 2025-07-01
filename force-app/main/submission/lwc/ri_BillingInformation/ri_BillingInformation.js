@@ -439,7 +439,7 @@ export default class Ri_BillingInformation extends LightningElement {
 
     // Wire methods for picklist values
     @wire(getObjectInfo, { objectApiName: POLICY_OBJECT })
-    wiredObjectInfo({ data, error }) {
+    wiredObjectInfo({ data }) {
         if (data) {
             this.recordTypeId = data.defaultRecordTypeId;
         }
@@ -449,7 +449,7 @@ export default class Ri_BillingInformation extends LightningElement {
         recordTypeId: '$recordTypeId',
         fieldApiName: BILLING_TYPE_FIELD,
     })
-    wiredBillingTypePicklistValues({ data, error }) {
+    wiredBillingTypePicklistValues({ data }) {
         if (data) {
             this.billingTypeOptions = data.values.map((item) => ({
                 label: item.label,
@@ -462,7 +462,7 @@ export default class Ri_BillingInformation extends LightningElement {
         recordTypeId: '$recordTypeId',
         fieldApiName: BILLING_FREQUENCY_FIELD,
     })
-    wiredBillingFrequencyPicklistValues({ data, error }) {
+    wiredBillingFrequencyPicklistValues({ data }) {
         if (data) {
             this.billingFrequencyOptions = data.values.map((item) => ({
                 label: item.label,
@@ -475,7 +475,7 @@ export default class Ri_BillingInformation extends LightningElement {
         recordTypeId: '$recordTypeId',
         fieldApiName: POST_BIND_INSPECTION_REQUIRED_FIELD,
     })
-    wiredPostBindInspectionRequiredPicklistValues({ data, error }) {
+    wiredPostBindInspectionRequiredPicklistValues({ data }) {
         if (data) {
             this.postBindInspectionRequiredOptions = data.values.map(
                 (item) => ({
@@ -490,7 +490,7 @@ export default class Ri_BillingInformation extends LightningElement {
         recordTypeId: '$recordTypeId',
         fieldApiName: PAYMENT_METHOD_FIELD,
     })
-    wiredPaymentMethodPicklistValues({ data, error }) {
+    wiredPaymentMethodPicklistValues({ data }) {
         if (data) {
             this.paymentMethodOptions = data.values.map((item) => ({
                 label: item.label,
@@ -503,7 +503,7 @@ export default class Ri_BillingInformation extends LightningElement {
         recordTypeId: '$recordTypeId',
         fieldApiName: PAY_MODE_FIELD,
     })
-    wiredPayModePicklistValues({ data, error }) {
+    wiredPayModePicklistValues({ data }) {
         if (data) {
             this.payModeOptions = data.values.map((item) => ({
                 label: item.label,
@@ -516,7 +516,7 @@ export default class Ri_BillingInformation extends LightningElement {
         recordTypeId: '$recordTypeId',
         fieldApiName: POLICY_TERM_FIELD,
     })
-    wiredPolicyTermPicklistValues({ data, error }) {
+    wiredPolicyTermPicklistValues({ data }) {
         if (data) {
             this.policyTermOptions = data.values.map((item) => ({
                 label: item.label,
@@ -529,7 +529,7 @@ export default class Ri_BillingInformation extends LightningElement {
         recordTypeId: '$recordTypeId',
         fieldApiName: OFFERED_300K_PERSONAL_LIABILITY_LIMIT_FIELD,
     })
-    wiredOffered300KPersonalLiabilityLimitPicklistValues({ data, error }) {
+    wiredOffered300KPersonalLiabilityLimitPicklistValues({ data }) {
         if (data) {
             this.offered300KPersonalLiabilityLimitOptions = data.values.map(
                 (item) => ({
@@ -544,7 +544,7 @@ export default class Ri_BillingInformation extends LightningElement {
         recordTypeId: '$recordTypeId',
         fieldApiName: INSURED_PREFER_100K_OR_CARRIER_LIMIT_FIELD,
     })
-    wiredInsuredPrefer100KOrCarrierLimitPicklistValues({ data, error }) {
+    wiredInsuredPrefer100KOrCarrierLimitPicklistValues({ data }) {
         if (data) {
             this.insuredPrefer100KOrCarrierLimitOptions = data.values.map(
                 (item) => ({
@@ -559,7 +559,7 @@ export default class Ri_BillingInformation extends LightningElement {
         recordTypeId: '$recordTypeId',
         fieldApiName: OFFERED_AUTO_PAY_DECLINED_BY_INSURED_FIELD,
     })
-    wiredOfferedAutoPayDeclinedByInsuredPicklistValues({ data, error }) {
+    wiredOfferedAutoPayDeclinedByInsuredPicklistValues({ data }) {
         if (data) {
             this.offeredAutoPayDeclinedByInsuredOptions = data.values.map(
                 (item) => ({
