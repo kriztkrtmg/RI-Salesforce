@@ -238,9 +238,16 @@ public class RI_PartnerBankScheduler_TEST {
 
         // Partner should be returned to Bank since lead is older than 30 days
         Partner__c updatedPartner = [
-            SELECT Id, Claim_Status__c, OwnerId
+            SELECT Id, Claim_Status__c, OwnerId, Last_Claimed_Date__c
             FROM Partner__c
             WHERE Id = :testPartner.Id
+            LIMIT 1
+        ];
+
+        User systemUser = [
+            SELECT Id, ProfileId, Profile.Name, Name
+            FROM User
+            WHERE Profile.Name = 'System Administrator' AND Name = 'Renegade System'
             LIMIT 1
         ];
 
@@ -249,7 +256,7 @@ public class RI_PartnerBankScheduler_TEST {
             updatedPartner.Claim_Status__c,
             'Partner with old activity should be returned to Bank'
         );
-        // System.assertEquals(null, updatedPartner.OwnerId,
-        //     'Partner owner should be cleared');
+        System.assertEquals(systemUser.Id, updatedPartner.OwnerId, 'Partner owner should be set to Renegade System');
+        System.assertEquals(null, updatedPartner.Last_Claimed_Date__c, 'Last claimed date should be cleared');
     }
 }

@@ -321,6 +321,21 @@ private class RI_PartnerBankQueryService_TEST {
     }
 
     /**
+     * @description Test the getPartnerClaimableLimit method
+     */
+    @IsTest
+    static void testGetPartnerClaimableLimit() {
+        Account account = RI_TestUtility.createEmployeeAccount('Test Employee Account', UserInfo.getUserId());
+        account.Partner_Claimable_Limit__c = 10;
+        insert account;
+
+        Test.startTest();
+        Integer partnerClaimableLimit = RI_PartnerBankQueryService.getPartnerClaimableLimit(UserInfo.getUserId());
+        Test.stopTest();
+        System.assertEquals(10, partnerClaimableLimit, 'Expected 10 partner claimable limit');
+    }
+
+    /**
      * @description Creates a new FilterDTO with default values
      * @return RI_PartnerBankFilterDTO FilterDTO with default values
      */

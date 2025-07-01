@@ -10,9 +10,10 @@ import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getPartnerBank from '@salesforce/apex/RI_PartnerBankQueryService.getPartnerBank';
 import getPartnerBankCount from '@salesforce/apex/RI_PartnerBankQueryService.getPartnerBankCount';
 import USER_ID from '@salesforce/user/Id';
-import getPartnerClaimableLimit from '@salesforce/apex/RI_UserAccountQuery.getPartnerClaimableLimit';
+import getPartnerClaimableLimit from '@salesforce/apex/RI_PartnerBankQueryService.getPartnerClaimableLimit';
 import getClaimedPartnersCount from '@salesforce/apex/RI_PartnerBankQueryService.getClaimedPartnersCount';
 import claimPartners from '@salesforce/apex/RI_PartnerBankQueryService.claimPartners';
+import getUserProfileName from '@salesforce/apex/RI_PartnerBankQueryService.getUserProfileName';
 
 export default class Ri_PartnerBankLandingPage extends LightningElement {
     @track heading = 'Partner Bank';
@@ -98,7 +99,7 @@ export default class Ri_PartnerBankLandingPage extends LightningElement {
         this.loading = true;
         this.error = null;
         try {
-            await Promise.all([this.loadData(),  this.calculatePartnerClaimableLimit()]);
+            await Promise.all([this.loadData(),  this.calculatePartnerClaimableLimit(), this.checkIsAdmin()]);
         
         } catch (err) {
             this.error = err;
@@ -171,8 +172,8 @@ export default class Ri_PartnerBankLandingPage extends LightningElement {
     }
 
     async checkIsAdmin() {
-        const user = await getUser({ userId: USER_ID });
-        this.isAdmin = user.Profile.Name === 'System Administrator';
+        const userProfileName = await getUserProfileName();
+        this.isAdmin = userProfileName == 'System Administrator';
     }
 
     async handleSearch(event) {
@@ -242,7 +243,7 @@ export default class Ri_PartnerBankLandingPage extends LightningElement {
         // Show warning if selection exceeds remaining claimable limit
         if (this.selectedRows.length > this.remainingClaimableLimit) {
             this.showToast('Selection Warning', 
-                `You have selected ${this.selectedRows.length} partners, but you can only claim ${this.remainingClaimableLimit} more partners. Please reduce your selection.`, 
+                `Partner claim limit exceeded.`, 
                 'warning');
         }
     }
@@ -283,7 +284,7 @@ export default class Ri_PartnerBankLandingPage extends LightningElement {
         // Check if selection exceeds remaining claimable limit
         if (this.selectedRows.length > this.remainingClaimableLimit) {
             this.showToast('Limit Exceeded', 
-                `You can only claim ${this.remainingClaimableLimit} more partners (${this.partnerClaimed} already claimed out of ${this.partnerClaimableLimit} total limit). You have selected ${this.selectedRows.length} partners.`, 
+                `Claim limit exceeded.`, 
                 'error');
             return;
         }

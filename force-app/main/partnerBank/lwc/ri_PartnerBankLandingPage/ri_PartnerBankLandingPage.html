@@ -38,7 +38,7 @@
                 <span class="selected-count">Partner Claimed: {partnerClaimed}</span>
             </div>
             <div class="action-buttons-right">
-                <lightning-button label="Add New" icon-name="utility:add" onclick={handleAddNew} variant="brand"
+                <lightning-button if:true={isAdmin} label="Add New" icon-name="utility:add" onclick={handleAddNew} variant="brand"
                     class="action-button">
                 </lightning-button>
             </div>

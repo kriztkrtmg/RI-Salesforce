@@ -90,6 +90,9 @@ public class RI_PartnerBankScheduler implements Database.Batchable<sObject>, Sch
                 partner.Claim_Status__c == 'Claimed'
             ) {
                 partner.Claim_Status__c = 'Unclaimed';
+                partner.OwnerId = systemUser.Id;
+                partner.Stage__c = 'Nurturing';
+                partner.Last_Claimed_Date__c = null;
                 partnersToReturnToBank.add(partner);
             }
         }
