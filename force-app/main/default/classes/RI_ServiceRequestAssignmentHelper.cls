@@ -104,5 +104,6 @@ public class RI_ServiceRequestAssignmentHelper {
         addRule('Add / Remove Drivers', 'Remove Driver', 'High', 'CSR', 24);
         addRule('Beat the Premium', null, 'High', 'AM', 24);
         addRule('Scheduled a Call', null, 'High', null, null);
+        addRule('Quote Accepted', null, 'High', 'Producer', 72);
     }
 }
