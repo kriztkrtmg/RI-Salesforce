@@ -4,6 +4,7 @@
     <description>Has the welcome call been made to the insured? ticket VRNA-475</description>
     <externalId>false</externalId>
     <label>Called Insured</label>
+    <required>false</required>
     <type>Picklist</type>
     <valueSet>
         <restricted>true</restricted>

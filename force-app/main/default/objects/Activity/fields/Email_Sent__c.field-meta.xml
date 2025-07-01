@@ -4,6 +4,7 @@
     <description>Has the email been sent to the insured? This field ensures the welcome email is sent to the insured. ticket VRNA-475</description>
     <externalId>false</externalId>
     <label>Email Sent</label>
+    <required>false</required>
     <type>Picklist</type>
     <valueSet>
         <restricted>true</restricted>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>VRNA__Goal_Activity__c</fullName>
+    <deprecated>false</deprecated>
+    <externalId>false</externalId>
+    <label>Goal Activity</label>
+    <required>false</required>
+    <type>Picklist</type>
+    <valueSet>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Pre-Qualification</fullName>
+                <default>false</default>
+                <label>Pre-Qualification</label>
+            </value>
+            <value>
+                <fullName>Initial Meeting</fullName>
+                <default>false</default>
+                <label>Initial Meeting</label>
+            </value>
+            <value>
+                <fullName>Proposal</fullName>
+                <default>false</default>
+                <label>Proposal</label>
+            </value>
+            <value>
+                <fullName>Written (Sold)</fullName>
+                <default>false</default>
+                <label>Written (Sold)</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

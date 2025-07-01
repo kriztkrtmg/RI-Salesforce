@@ -104,10 +104,10 @@
         </valueSetDefinition>
         <valueSettings>
             <controllingFieldValue>Policy Payment Inquiry</controllingFieldValue>
-            <controllingFieldValue>New Policy Inquiry</controllingFieldValue>
-            <controllingFieldValue>Inspection Related</controllingFieldValue>
-            <controllingFieldValue>General Inquiry</controllingFieldValue>
             <controllingFieldValue>ID Cards / Proof of Insurance</controllingFieldValue>
+            <controllingFieldValue>New Policy Inquiry</controllingFieldValue>
+            <controllingFieldValue>General Inquiry</controllingFieldValue>
+            <controllingFieldValue>Inspection Related</controllingFieldValue>
             <controllingFieldValue>Mortgagee Change</controllingFieldValue>
             <controllingFieldValue>Billing Inquiry</controllingFieldValue>
             <controllingFieldValue>Carrier Underwriting Memos</controllingFieldValue>
