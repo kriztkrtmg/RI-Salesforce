@@ -108,11 +108,7 @@ export default class Ri_SubmissionHandler extends NavigationMixin(LightningEleme
     // Handle all forms complete event from submission tab
     handleAllFormsComplete(event) {
         const { complete, policyInformation, billingInformation, complianceInformation } = event.detail;
-        
-        console.log('handleAllFormsComplete called', complete);
-        console.log('policyInformation', JSON.stringify(policyInformation));
-        console.log('billingInformation', JSON.stringify(billingInformation));
-        console.log('complianceInformation', JSON.stringify(complianceInformation));
+
         if (complete) {
             this.allFormsCompleted = true;
 
@@ -138,8 +134,6 @@ export default class Ri_SubmissionHandler extends NavigationMixin(LightningEleme
     async handleSubmitPolicies() {
             try {
                 this.isLoading = true;
-                console.log('Updating policy status to:', this.policyState);
-                console.log('Policy ID:', this.recordId);
                 await updateRecord({
                     fields: {
                         [STATUS_FIELD.fieldApiName]: this.policyState,
