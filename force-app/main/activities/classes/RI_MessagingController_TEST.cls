@@ -528,7 +528,7 @@ private class RI_MessagingController_TEST {
         System.runAs(testUser) {
             Test.startTest();
             try {
-                List<Contact> contacts = RI_MessagingController.getContacts(null);
+                RI_MessagingController.getContacts(null);
                 System.assert(false, 'Should have thrown an exception for null recordId.');
             } catch (Exception e) {
                 // Should throw a null pointer exception or similar
