@@ -151,11 +151,11 @@
                         onchange={handleMessageChange}
                         placeholder="Type your message here..."
                         rows="4"
-                        maxlength="1600"
+                        maxlength="160"
                         message-when-value-missing={messageError}>
                     </lightning-textarea>
                     <div class="slds-text-body_small slds-text-color_weak slds-m-top_xx-small">
-                        Character count: {messageLength}/1600
+                        Character count: {messageLength}/160
                     </div>
                     <div class="slds-form-element__help slds-text-color_error" if:true={messageError}>
                         {messageError}
