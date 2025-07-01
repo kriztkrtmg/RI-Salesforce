@@ -151,7 +151,7 @@ public without sharing abstract class RI_ServiceRequestHandler {
             // Set additional details with carrier name and comments
             String additionalDetails = 'Quote Accepted - ' + proposedCarrier.Carrier_Name__r.Name;
             if (proposedCarrier.Comments__c != null) {
-                additionalDetails += 'Additional comments: ' + proposedCarrier.Comments__c;
+                additionalDetails += '\n\nAdditional comments: ' + proposedCarrier.Comments__c;
             }
             // Set additional details with carrier name
             newTask.Additional_Details__c = additionalDetails;
