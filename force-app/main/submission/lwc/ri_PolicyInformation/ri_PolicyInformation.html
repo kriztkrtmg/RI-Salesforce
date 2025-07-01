@@ -2,7 +2,7 @@
   @description       : 
   @author            : Sankalpa KC
   @group             : 
-  @last modified on  : 06-30-2025
+  @last modified on  : 07-01-2025
   @last modified by  : Sankalpa KC
 -->
 <template>
@@ -95,6 +95,36 @@
         ></lightning-input>
       </div>
     </div>
+    
+    <template if:true={isCommercial}>
+      <div class="form-row">
+        <div class="form-col">
+          <template if:true={hasExistingNaicsCode}>
+            <lightning-input
+              type="text"
+              label="NAICS Code"
+              name="naicsCode"
+              data-id="naicsCode"
+              value={naicsCode}
+              disabled
+            ></lightning-input>
+          </template>
+          <template if:false={hasExistingNaicsCode}>
+            <c-ri_-n-a-i-c-s-lookup-handler
+              record-id={recordId}
+              onsuccess={handleNaicsSuccess}
+              onerror={handleNaicsError}
+            ></c-ri_-n-a-i-c-s-lookup-handler>
+            <template if:false={isNaicsValid}>
+              <div class="slds-text-color_error slds-m-top_x-small">
+                NAICS code is required for Commercial policies.
+              </div>
+            </template>
+          </template>
+        </div>
+      </div>
+    </template>
+    
     <div class="action-buttons">
       <template if:false={isLoading}>
         <lightning-button 

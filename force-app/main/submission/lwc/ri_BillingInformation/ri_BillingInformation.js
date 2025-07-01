@@ -269,7 +269,7 @@ export default class Ri_BillingInformation extends LightningElement {
             billingCompanyId: 'Billing Company',
             agencyCode: 'Agency Code',
             paymentMethod: 'Payment Method',
-            payMode: 'Pay Mode',
+            payMode: 'Pay Mode'
         };
 
         // Add Policy Term and Detailed Operations Description to required fields for Commercial/Trucking

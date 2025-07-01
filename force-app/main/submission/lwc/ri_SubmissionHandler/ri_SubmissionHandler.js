@@ -17,6 +17,7 @@ export default class Ri_SubmissionHandler extends LightningElement {
     @track isPolicyWon = false;
     @track wonQuotes = []; // The quotes that are won. Maybe multiple, but we will only use the first one for now.
     @track allProposals = [];
+    @track allFormsCompleted = false;
     
     get isActionRowAvailable() {
         return !!this.actionRow;
@@ -40,7 +41,7 @@ export default class Ri_SubmissionHandler extends LightningElement {
         return `tab-btn${this.isSubmission ? ' active' : ''}`;
     }
     get isSubmitDisabled() {
-        return !this.isPolicyWon;
+        return !this.isPolicyWon || !this.allFormsCompleted;
     }
     selectQuotes() {
         this.activeTab = 'quotes';
@@ -93,6 +94,21 @@ export default class Ri_SubmissionHandler extends LightningElement {
             this.wonQuotes = this.allProposals.filter((q) => q.Status__c === 'Won');
         } else {
             this.wonQuotes = [];
+        }
+    }
+
+    // Handle all forms complete event from submission tab
+    handleAllFormsComplete(event) {
+        const { complete, policyInformation, billingInformation, complianceInformation } = event.detail;
+        
+        console.log('handleAllFormsComplete called', complete);
+        console.log('policyInformation', JSON.stringify(policyInformation));
+        console.log('billingInformation', JSON.stringify(billingInformation));
+        console.log('complianceInformation', JSON.stringify(complianceInformation));
+        if (complete) {
+            this.allFormsCompleted = true;
+        } else {
+            this.allFormsCompleted = false;
         }
     }
 

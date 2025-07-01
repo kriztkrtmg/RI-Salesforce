@@ -2,7 +2,7 @@
   @description       : 
   @author            : Sankalpa KC
   @group             : 
-  @last modified on  : 06-26-2025
+  @last modified on  : 07-01-2025
   @last modified by  : Sankalpa KC
 -->
 <template>
@@ -13,7 +13,7 @@
             <p class="subtitle">{getLineOfBusiness}</p>
         </div>
         </template>
-        <div>
+        <div class="button-container">
             <button class="custom-btn secondary-btn">Save and Exit</button>
             <template if:true={isSubmission}>
                 <button class="custom-btn primary-btn" disabled={isSubmitDisabled}>Submit Policies</button>
@@ -30,7 +30,10 @@
         </template>
         <template if:true={isSubmission}>
             <template if:true={isPolicyWon}>
-                <c-ri-_-submission-tab won-quotes={wonQuotes} record-id={recordId}>
+                <c-ri-_-submission-tab 
+                    won-quotes={wonQuotes} 
+                    record-id={recordId}
+                    onallformscomplete={handleAllFormsComplete}>
                 </c-ri-_-submission-tab>
             </template>
             <template if:false={isPolicyWon}>

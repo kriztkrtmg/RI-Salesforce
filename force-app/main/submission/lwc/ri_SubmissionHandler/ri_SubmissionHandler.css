@@ -82,12 +82,17 @@
     margin: 0;
 }
 
+.button-container {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
 .custom-btn {
     font-size: 1.1rem;
     font-weight: 400;
-    border-radius: 12px;
-    padding: 10px 12px;
-    margin-right: 2rem;
+    border-radius: 4px;
+    padding: 10px 24px;
     border: 1px solid #d1d5db;
     cursor: pointer;
     transition: background 0.2s, color 0.2s, border 0.2s;

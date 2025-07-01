@@ -10,6 +10,7 @@ import VRNA__INITIAL_PREMIUM_AMOUNT_FIELD from '@salesforce/schema/VRNA__Policy_
 export default class Ri_PolicyInformation extends LightningElement {
     @api recordId;
     @api formData = {};
+    @api department;
     
     @track localFormData = {
         issuingCarrier: {
@@ -25,6 +26,8 @@ export default class Ri_PolicyInformation extends LightningElement {
     };
     @track isLoading = false;
     @track _formDataVersion = 0; // Track when formData changes
+    @track naicsCode = '';
+    @track isNaicsValid = false;
 
     connectedCallback() {
         this.initializeFormData();
@@ -41,6 +44,14 @@ export default class Ri_PolicyInformation extends LightningElement {
         return this._formData || {};
     }
 
+    get isCommercial() {
+        return this.department === 'Commercial';
+    }
+
+    get hasExistingNaicsCode() {
+        return !!this.naicsCode && this.naicsCode.trim() !== '';
+    }
+
     initializeFormData() {
         // Initialize with form data from parent, but also set defaults for missing fields
         this.localFormData = {
@@ -55,6 +66,10 @@ export default class Ri_PolicyInformation extends LightningElement {
             premium: this.formData?.premium || '',
             address: this.formData?.address || ''
         };
+        
+        // Initialize NAICS code from form data
+        this.naicsCode = this.formData?.naicsCode || '';
+        this.isNaicsValid = !!this.naicsCode;
     }
 
     handleFieldChange(event) {
@@ -81,6 +96,18 @@ export default class Ri_PolicyInformation extends LightningElement {
         }
     }
 
+    handleNaicsSuccess(event) {
+        const { code } = event.detail;
+        this.naicsCode = code;
+        this.isNaicsValid = true;
+    }
+
+    handleNaicsError(event) {
+        console.log('handleNaicsError');
+        this.naicsCode = '';
+        this.isNaicsValid = false;
+    }
+
     async handleSaveAndContinue() {
         try {
             this.isLoading = true;
@@ -102,8 +129,15 @@ export default class Ri_PolicyInformation extends LightningElement {
                 [VRNA__EXPIRATION_DATE_FIELD.fieldApiName]: this.localFormData.policyExpirationDate,
                 [DATE_BOUND_FIELD.fieldApiName]: this.localFormData.policyBoundDate,
                 [VRNA__POLICY_NUMBER_FIELD.fieldApiName]: this.localFormData.policyNumber,
-                [VRNA__INITIAL_PREMIUM_AMOUNT_FIELD.fieldApiName]: cleanPremium
+                //not needed as won quote has this field
+                // [VRNA__INITIAL_PREMIUM_AMOUNT_FIELD.fieldApiName]: cleanPremium
             };
+
+            // Add NAICS code for commercial policies
+            if (this.isCommercial && this.naicsCode) {
+                fields['VRNA__NAICS_Code__c'] = this.naicsCode;
+            }
+            console.log('fields', JSON.stringify(fields));
             // Update the record
             await updateRecord({ fields });
             // Dispatch event to parent to refresh state and close modal
@@ -146,7 +180,7 @@ export default class Ri_PolicyInformation extends LightningElement {
             'policyExpirationDate',
             'policyBoundDate',
             'policyNumber',
-            'premium'
+            // 'premium'
         ];
 
         requiredFields.forEach(fieldName => {
@@ -155,6 +189,11 @@ export default class Ri_PolicyInformation extends LightningElement {
                 isValid = false;
             }
         });
+
+        // Validate NAICS code for commercial policies
+        if (this.isCommercial && !this.isNaicsValid) {
+            isValid = false;
+        }
 
         return isValid;
     }

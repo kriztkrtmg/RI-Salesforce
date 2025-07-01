@@ -48,6 +48,7 @@
     
     <c-popup-modal is-open={modals.policyInformation} onclosemodal={handleClosePolicyInformation}>
       <c-ri-_-policy-information
+        department={department}
         record-id={recordId}
         form-data={formData.policyInformation}
         onformupdate={handleFormUpdate}
