@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Expiring_Premium_Amount__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>Prior Policy Issuing Carrier Name</description>
+    <externalId>false</externalId>
+    <label>Expiring Premium Amount</label>
+    <referenceTo>VRNA__Policy__c</referenceTo>
+    <relationshipLabel>Underwriting Submissions (Expiring Premium Amount)</relationshipLabel>
+    <relationshipName>Underwriting_Submissions2</relationshipName>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>
