@@ -41,6 +41,9 @@ public class RI_ServiceRequestDto {
     /** @description User ID to whom the service request should be assigned */
     public String assignedTo { get; set; }
 
+    /** @description The ID of the associated quote record for the service request */
+    public String secondaryAssociatedId { get; set; }
+
     /**
      * @description Wrapper class for driver information in service requests.
      *              Contains all necessary fields for adding or updating driver records.

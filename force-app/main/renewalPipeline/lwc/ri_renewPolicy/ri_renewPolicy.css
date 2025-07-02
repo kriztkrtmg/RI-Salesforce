@@ -1,0 +1,368 @@
+/* ===== FORM CONTAINER ===== */
+.form-container {
+    max-height: 70vh;
+    overflow-y: auto;
+    padding: 1rem;
+    background: #f8f9fa;
+    border-radius: 6px;
+}
+
+/* ===== LOADING STATE ===== */
+.loading-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 150px;
+    padding: 1rem;
+}
+
+.loading-text {
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+    color: #6b7280;
+}
+
+/* ===== FORM STATUS ===== */
+.form-status-top {
+    margin-bottom: 1rem;
+    padding: 0.75rem;
+    background: white;
+    border-radius: 4px;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.status-indicator {
+    display: flex;
+    align-items: center;
+    color: #6b7280;
+    font-size: 0.85rem;
+}
+
+/* ===== SUBMISSION ERROR ===== */
+.submission-error {
+    margin-bottom: 1rem;
+    padding: 0.75rem;
+    background: #fef2f2;
+    border-radius: 4px;
+    border: 1px solid #fecaca;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.error-container {
+    display: flex;
+    align-items: center;
+    color: #dc2626;
+    font-size: 0.875rem;
+}
+
+.error-icon {
+    --slds-c-icon-color-foreground: #dc2626;
+    flex-shrink: 0;
+}
+
+.error-message {
+    font-weight: 500;
+}
+
+/* ===== AGENCY BILLING WARNING ===== */
+.agency-billing-warning {
+    margin-bottom: 1rem;
+    padding: 0.75rem;
+    background: #fffbeb;
+    border-radius: 4px;
+    border: 1px solid #fed7aa;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.warning-container {
+    display: flex;
+    align-items: center;
+    color: #d97706;
+    font-size: 0.875rem;
+}
+
+.warning-icon {
+    --slds-c-icon-color-foreground: #d97706;
+    flex-shrink: 0;
+}
+
+.warning-message {
+    font-weight: 500;
+}
+
+/* ===== CARD STYLING ===== */
+.slds-card {
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    margin-bottom: 1rem;
+    background: white;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.slds-card__header {
+    background: #f3f4f6;
+    border-bottom: 1px solid #e5e7eb;
+    border-radius: 6px 6px 0 0;
+    padding: 0.75rem 1rem;
+}
+
+.slds-card__header-title {
+    display: flex;
+    align-items: center;
+}
+
+.slds-card__header-title h3 {
+    color: #374151;
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin: 0;
+}
+
+.section-description {
+    color: #6b7280;
+    font-size: 0.75rem;
+    margin-top: 0.25rem;
+}
+
+.slds-card__body {
+    padding: 1rem;
+}
+
+/* ===== GRID LAYOUT ===== */
+.slds-grid {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 0.75rem;
+    margin: 0 !important;
+    width: 100% !important;
+}
+
+.slds-col {
+    padding: 0 !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+}
+
+.slds-p-horizontal_small {
+    padding-left: 0.25rem !important;
+    padding-right: 0.25rem !important;
+}
+
+.slds-size_1-of-2 {
+    width: 50% !important;
+    flex: 0 0 50% !important;
+    max-width: 50% !important;
+    box-sizing: border-box !important;
+}
+
+.slds-size_1-of-1 {
+    width: 100% !important;
+    flex: 0 0 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+/* ===== CUSTOM TWO-COLUMN GRID ===== */
+.two-column-grid {
+    gap: 0.5rem !important;
+}
+
+.field-column {
+    width: calc(50% - 0.25rem) !important;
+    flex: 0 0 calc(50% - 0.25rem) !important;
+    max-width: calc(50% - 0.25rem) !important;
+}
+
+/* ===== FIELD STYLING ===== */
+.field-container {
+    position: relative;
+    width: 100% !important;
+    display: block !important;
+}
+
+.field-container lightning-input,
+.field-container lightning-combobox,
+.field-container lightning-record-picker {
+    width: 100% !important;
+    display: block !important;
+}
+
+lightning-input, 
+lightning-combobox, 
+lightning-record-picker {
+    --slds-c-input-color-border: #d1d5db;
+    --slds-c-input-color-border-focus: #3b82f6;
+    --slds-c-input-radius-border: 4px;
+    --slds-c-input-spacing-horizontal: 0.5rem;
+    --slds-c-input-spacing-vertical: 0.5rem;
+}
+
+/* ===== ERROR STYLING ===== */
+.slds-text-color_error {
+    font-size: 0.75rem;
+    margin-top: 0.25rem;
+    padding: 0.25rem 0.5rem;
+    background-color: #fef2f2;
+    border-left: 3px solid #ef4444;
+    border-radius: 3px;
+    color: #dc2626;
+}
+
+/* ===== FOOTER SECTION ===== */
+.footer-section {
+    margin-top: 1rem;
+    border-top: 1px solid #e5e7eb;
+    background: #f9fafb;
+    border-radius: 0 0 6px 6px;
+    padding: 1rem;
+}
+
+.footer-buttons {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+/* ===== BUTTON STYLING ===== */
+.cancel-button,
+.save-button {
+    min-width: 100px;
+    height: 36px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    border-radius: 4px;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid transparent;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cancel-button {
+    --slds-c-button-text-color: #374151;
+    --slds-c-button-color-background: #ffffff;
+    --slds-c-button-color-border: #d1d5db;
+    --slds-c-button-color-background-hover: #f9fafb;
+    --slds-c-button-color-border-hover: #9ca3af;
+    --slds-c-button-text-color-hover: #374151;
+    --slds-c-button-color-background-active: #f3f4f6;
+    --slds-c-button-color-border-active: #6b7280;
+    --slds-c-button-text-color-active: #374151;
+    --slds-c-button-color-background-focus: #ffffff;
+    --slds-c-button-color-border-focus: #3b82f6;
+    --slds-c-button-text-color-focus: #374151;
+    --slds-c-button-shadow-focus: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    --slds-c-button-color-background-disabled: #f9fafb;
+    --slds-c-button-color-border-disabled: #e5e7eb;
+    --slds-c-button-text-color-disabled: #9ca3af;
+}
+
+.save-button {
+    --slds-c-button-text-color: #ffffff;
+    --slds-c-button-color-background: #3b82f6;
+    --slds-c-button-color-border: #3b82f6;
+    --slds-c-button-color-background-hover: #2563eb;
+    --slds-c-button-color-border-hover: #2563eb;
+    --slds-c-button-text-color-hover: #ffffff;
+    --slds-c-button-color-background-active: #1d4ed8;
+    --slds-c-button-color-border-active: #1d4ed8;
+    --slds-c-button-text-color-active: #ffffff;
+    --slds-c-button-color-background-focus: #3b82f6;
+    --slds-c-button-color-border-focus: #3b82f6;
+    --slds-c-button-text-color-focus: #ffffff;
+    --slds-c-button-shadow-focus: 0 0 0 3px rgba(59, 130, 246, 0.3);
+    --slds-c-button-color-background-disabled: #9ca3af;
+    --slds-c-button-color-border-disabled: #9ca3af;
+    --slds-c-button-text-color-disabled: #ffffff;
+}
+
+/* ===== LIGHTNING COMPONENTS ===== */
+lightning-button {
+    --slds-c-button-spacing-horizontal: 1rem;
+    --slds-c-button-spacing-vertical: 0.5rem;
+    --slds-c-button-radius-border: 4px;
+    min-width: 100px;
+    height: 36px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+lightning-spinner {
+    --slds-c-spinner-color-foreground: #3b82f6;
+    --slds-c-spinner-color-foreground-default: #3b82f6;
+}
+
+/* ===== SCROLLBAR STYLING ===== */
+.form-container::-webkit-scrollbar {
+    width: 6px;
+}
+
+.form-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 3px;
+}
+
+.form-container::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 3px;
+}
+
+.form-container::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}
+
+/* ===== RESPONSIVE DESIGN ===== */
+@media (max-width: 768px) {
+    .form-container {
+        padding: 0.5rem;
+        max-height: 80vh;
+    }
+
+    .form-status-top {
+        padding: 0.5rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .slds-card__body {
+        padding: 0.75rem;
+    }
+
+    .slds-card__header {
+        padding: 0.5rem 0.75rem;
+    }
+
+    .slds-size_1-of-2 {
+        width: 100% !important;
+        flex: 0 0 100% !important;
+        max-width: 100% !important;
+    }
+
+    .field-column {
+        width: 100% !important;
+        flex: 0 0 100% !important;
+        max-width: 100% !important;
+    }
+
+    .footer-buttons {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    lightning-button {
+        width: 100%;
+        min-width: auto;
+    }
+
+    .slds-grid {
+        gap: 0.5rem;
+    }
+}

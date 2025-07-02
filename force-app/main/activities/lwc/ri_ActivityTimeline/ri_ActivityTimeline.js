@@ -108,6 +108,8 @@ export default class ActivityTimeline extends LightningElement {
                             return activity.activityType === 'Email';
                         case 'Notes':
                             return activity.type === 'E&O Notes' || activity.activityType === 'Note';
+                        case 'SMS':
+                            return activity.type === 'SMS';
                         default:
                             return false;
                     }
