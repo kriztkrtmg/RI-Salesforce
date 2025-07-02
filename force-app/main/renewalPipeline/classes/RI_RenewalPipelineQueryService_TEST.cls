@@ -388,4 +388,290 @@ private class RI_RenewalPipelineQueryService_TEST {
         // Verify
         System.assertEquals(1, count, 'Should count only matching policies');
     }
+
+    @isTest
+    static void testGetRenewalPipelineCounterDataWithNoFilters() {
+        // Setup
+        RI_RenewalPipelineExtractorDto params = new ParamsBuilder().build();
+
+        // Execute
+        Test.startTest();
+        Map<String, Object> counterData = RI_RenewalPipelineQueryService.getRenewalPipelineCounterData(params);
+        Test.stopTest();
+
+        // Verify
+        System.assertNotEquals(null, counterData, 'Counter data should not be null');
+        System.assertEquals(1, counterData.get('totalPolicies'), 'Should count total policies correctly');
+        System.assertEquals(0, counterData.get('renewedPolicies'), 'Should count renewed policies correctly');
+        System.assertEquals(
+            1,
+            counterData.get('expiringLobs'),
+            'Should count expiring LOBs correctly (same as total policies)'
+        );
+        System.assertEquals(
+            1000.0,
+            counterData.get('expiringPremium'),
+            'Should calculate expiring premium correctly (sum of total policies)'
+        );
+        System.assertEquals(0, counterData.get('needsAttention'), 'Should count needs attention correctly');
+        System.assertEquals(1, counterData.get('late'), 'Should count late correctly');
+        System.assertEquals(0, counterData.get('renewed'), 'Should count renewed correctly');
+        System.assertEquals(0, counterData.get('lost'), 'Should count lost correctly');
+        System.assertEquals(0.0, counterData.get('savedPercentage'), 'Should calculate saved percentage correctly');
+    }
+
+    @isTest
+    static void testGetRenewalPipelineCounterDataWithQuickFilters() {
+        // Setup
+        RI_RenewalPipelineExtractorDto params = new ParamsBuilder()
+            .withQuickFilter('Stage', new List<String>{ 'Renewal Prep' })
+            .build();
+
+        // Execute
+        Test.startTest();
+        Map<String, Object> counterData = RI_RenewalPipelineQueryService.getRenewalPipelineCounterData(params);
+        Test.stopTest();
+
+        // Verify
+        System.assertNotEquals(null, counterData, 'Counter data should not be null');
+        System.assertEquals(1, counterData.get('totalPolicies'), 'Should count total policies with quick filters');
+        System.assertEquals(0, counterData.get('renewedPolicies'), 'Should count renewed policies with quick filters');
+    }
+
+    @isTest
+    static void testGetRenewalPipelineCounterDataWithSearchTerm() {
+        // Setup
+        RI_RenewalPipelineExtractorDto params = new ParamsBuilder().withSearchTerm('Test').build();
+
+        // Execute
+        Test.startTest();
+        Map<String, Object> counterData = RI_RenewalPipelineQueryService.getRenewalPipelineCounterData(params);
+        Test.stopTest();
+
+        // Verify
+        System.assertNotEquals(null, counterData, 'Counter data should not be null');
+        System.assertEquals(1, counterData.get('totalPolicies'), 'Should count total policies with search term');
+    }
+
+    @isTest
+    static void testGetRenewalPipelineCounterDataWithExpirationDateFilter() {
+        // Setup
+        Date fromDate = Date.today().addDays(5);
+        Date toDate = Date.today().addDays(15);
+        RI_RenewalPipelineExtractorDto params = new ParamsBuilder().withExpirationDateFilter(fromDate, toDate).build();
+
+        // Execute
+        Test.startTest();
+        Map<String, Object> counterData = RI_RenewalPipelineQueryService.getRenewalPipelineCounterData(params);
+        Test.stopTest();
+
+        // Verify
+        System.assertNotEquals(null, counterData, 'Counter data should not be null');
+        System.assertEquals(
+            1,
+            counterData.get('totalPolicies'),
+            'Should count total policies with expiration date filter'
+        );
+    }
+
+    @isTest
+    static void testGetRenewalPipelineCounterDataWithBillingCompanyFilter() {
+        // Setup
+        Account carrierAcct = [SELECT Id, Name FROM Account WHERE Name = 'Carrier Account' LIMIT 1];
+        RI_RenewalPipelineExtractorDto.BillingCompanyFilter companyFilter = new RI_RenewalPipelineExtractorDto.BillingCompanyFilter();
+        companyFilter.id = carrierAcct.Id;
+        companyFilter.name = carrierAcct.Name;
+
+        RI_RenewalPipelineExtractorDto params = new ParamsBuilder()
+            .withBillingCompanyFilter(new List<RI_RenewalPipelineExtractorDto.BillingCompanyFilter>{ companyFilter })
+            .build();
+
+        // Execute
+        Test.startTest();
+        Map<String, Object> counterData = RI_RenewalPipelineQueryService.getRenewalPipelineCounterData(params);
+        Test.stopTest();
+
+        // Verify
+        System.assertNotEquals(null, counterData, 'Counter data should not be null');
+        System.assertEquals(
+            1,
+            counterData.get('totalPolicies'),
+            'Should count total policies with billing company filter'
+        );
+    }
+
+    @isTest
+    static void testGetRenewalPipelineCounterDataWithHouseFilter() {
+        // Setup
+        RI_RenewalPipelineExtractorDto params = new ParamsBuilder().withHouseFilter(true).build();
+
+        // Execute
+        Test.startTest();
+        Map<String, Object> counterData = RI_RenewalPipelineQueryService.getRenewalPipelineCounterData(params);
+        Test.stopTest();
+
+        // Verify
+        System.assertNotEquals(null, counterData, 'Counter data should not be null');
+        System.assertEquals(1, counterData.get('totalPolicies'), 'Should count total policies with house filter');
+    }
+
+    @isTest
+    static void testGetRenewalPipelineCounterDataWithLobFilter() {
+        // Setup
+        RI_RenewalPipelineExtractorDto params = new ParamsBuilder()
+            .withLobFilter(new List<String>{ 'Homeowners' })
+            .build();
+
+        // Execute
+        Test.startTest();
+        Map<String, Object> counterData = RI_RenewalPipelineQueryService.getRenewalPipelineCounterData(params);
+        Test.stopTest();
+
+        // Verify
+        System.assertNotEquals(null, counterData, 'Counter data should not be null');
+        System.assertEquals(1, counterData.get('totalPolicies'), 'Should count total policies with LOB filter');
+    }
+
+    @isTest
+    static void testGetRenewalPipelineCounterDataWithPremiumRangeFilter() {
+        // Setup
+        RI_RenewalPipelineExtractorDto params = new ParamsBuilder().withPremiumRangeFilter('500', '1500').build();
+
+        // Execute
+        Test.startTest();
+        Map<String, Object> counterData = RI_RenewalPipelineQueryService.getRenewalPipelineCounterData(params);
+        Test.stopTest();
+
+        // Verify
+        System.assertNotEquals(null, counterData, 'Counter data should not be null');
+        System.assertEquals(
+            1,
+            counterData.get('totalPolicies'),
+            'Should count total policies with premium range filter'
+        );
+    }
+
+    @isTest
+    static void testGetRenewalPipelineCounterDataWithMultipleFilters() {
+        // Setup
+        Account carrierAcct = [SELECT Id, Name FROM Account WHERE Name = 'Carrier Account' LIMIT 1];
+        RI_RenewalPipelineExtractorDto.BillingCompanyFilter companyFilter = new RI_RenewalPipelineExtractorDto.BillingCompanyFilter();
+        companyFilter.id = carrierAcct.Id;
+        companyFilter.name = carrierAcct.Name;
+
+        Date fromDate = Date.today().addDays(5);
+        Date toDate = Date.today().addDays(15);
+
+        RI_RenewalPipelineExtractorDto params = new ParamsBuilder()
+            .withBillingCompanyFilter(new List<RI_RenewalPipelineExtractorDto.BillingCompanyFilter>{ companyFilter })
+            .withHouseFilter(true)
+            .withExpirationDateFilter(fromDate, toDate)
+            .withLobFilter(new List<String>{ 'Homeowners' })
+            .withPremiumRangeFilter('500', '1500')
+            .withQuickFilter('Stage', new List<String>{ 'Renewal Prep' })
+            .build();
+
+        // Execute
+        Test.startTest();
+        Map<String, Object> counterData = RI_RenewalPipelineQueryService.getRenewalPipelineCounterData(params);
+        Test.stopTest();
+
+        // Verify
+        System.assertNotEquals(null, counterData, 'Counter data should not be null');
+        System.assertEquals(1, counterData.get('totalPolicies'), 'Should count total policies with multiple filters');
+    }
+
+    @isTest
+    static void testGetRenewalPipelineCounterDataWithRenewedPolicy() {
+        // Setup - Create a renewed policy
+        Account acct = [SELECT Id FROM Account WHERE Name = 'Test Account1' LIMIT 1];
+        Account carrierAcct = [SELECT Id FROM Account WHERE Name = 'Carrier Account' LIMIT 1];
+
+        VRNA__Policy__c renewedPolicy = RI_TestUtility.createPolicy(acct.Id, 'Renewal', false);
+        renewedPolicy.VRNA__Prior_Expired_Policy__c = [
+            SELECT Id
+            FROM VRNA__Policy__c
+            WHERE VRNA__Status__c = 'New'
+            LIMIT 1
+        ]
+        .Id;
+        renewedPolicy.VRNA__Expiration_Date__c = System.today().addDays(10);
+        renewedPolicy.RecordTypeId = POLICY_REMARKET_ID;
+        renewedPolicy.VRNA__Initial_Premium_Amount__c = 1000;
+        renewedPolicy.VRNA__House__c = true;
+        renewedPolicy.VRNA__Department__c = 'Personal';
+        renewedPolicy.VRNA__Billing_Company__c = carrierAcct.Id;
+        insert renewedPolicy;
+
+        RI_RenewalPipelineExtractorDto params = new ParamsBuilder().build();
+
+        // Execute
+        Test.startTest();
+        Map<String, Object> counterData = RI_RenewalPipelineQueryService.getRenewalPipelineCounterData(params);
+        Test.stopTest();
+
+        // Verify
+        System.assertNotEquals(null, counterData, 'Counter data should not be null');
+        System.assertEquals(2, counterData.get('totalPolicies'), 'Should count total policies including renewed');
+        System.assertEquals(1, counterData.get('renewedPolicies'), 'Should count renewed policies correctly');
+        System.assertEquals(
+            2,
+            counterData.get('expiringLobs'),
+            'Should count expiring LOBs correctly (same as total policies)'
+        );
+        System.assertEquals(
+            2000.0,
+            counterData.get('expiringPremium'),
+            'Should calculate expiring premium correctly (sum of total policies)'
+        );
+        System.assertEquals(1, counterData.get('renewed'), 'Should count static renewed correctly');
+    }
+
+    @isTest
+    static void testGetRenewalPipelineCounterDataWithStageCounts() {
+        // Setup - Create policies with different stages
+        Account acct = [SELECT Id FROM Account WHERE Name = 'Test Account1' LIMIT 1];
+        Account carrierAcct = [SELECT Id FROM Account WHERE Name = 'Carrier Account' LIMIT 1];
+
+        // Create a policy that would have 'Needs Attention' stage
+        VRNA__Policy__c needsAttentionPolicy = RI_TestUtility.createPolicy(acct.Id, 'Pre-Renewal', false);
+        needsAttentionPolicy.VRNA__Prior_Expired_Policy__c = [
+            SELECT Id
+            FROM VRNA__Policy__c
+            WHERE VRNA__Status__c = 'New'
+            LIMIT 1
+        ]
+        .Id;
+        needsAttentionPolicy.VRNA__Expiration_Date__c = System.today().addDays(5);
+        needsAttentionPolicy.RecordTypeId = POLICY_REMARKET_ID;
+        needsAttentionPolicy.VRNA__Initial_Premium_Amount__c = 1000;
+        needsAttentionPolicy.VRNA__House__c = true;
+        needsAttentionPolicy.VRNA__Department__c = 'Personal';
+        needsAttentionPolicy.VRNA__Billing_Company__c = carrierAcct.Id;
+        insert needsAttentionPolicy;
+
+        RI_RenewalPipelineExtractorDto params = new ParamsBuilder().build();
+
+        // Execute
+        Test.startTest();
+        Map<String, Object> counterData = RI_RenewalPipelineQueryService.getRenewalPipelineCounterData(params);
+        Test.stopTest();
+
+        // Verify
+        System.assertNotEquals(null, counterData, 'Counter data should not be null');
+        System.assertEquals(2, counterData.get('totalPolicies'), 'Should count total policies including stage-based');
+        System.assertEquals(
+            2,
+            counterData.get('expiringLobs'),
+            'Should count expiring LOBs correctly (same as total policies)'
+        );
+        System.assertEquals(
+            2000.0,
+            counterData.get('expiringPremium'),
+            'Should calculate expiring premium correctly (sum of total policies)'
+        );
+        // Note: Stage counts depend on Renewal_Stage__c formula field, so we test the structure
+        System.assertNotEquals(null, counterData.get('needsAttention'), 'Should have needs attention count');
+        System.assertNotEquals(null, counterData.get('late'), 'Should have late count');
+    }
 }
