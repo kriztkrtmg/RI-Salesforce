@@ -7319,6 +7319,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Task.Proposed_Carrier__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Task.RI_Task_Code__c</field>
         <readable>true</readable>
     </fieldPermissions>

@@ -104,7 +104,10 @@ public without sharing abstract class RI_ServiceRequestHandler {
         if (requestDto.serviceSubType != null && requestDto.serviceSubType != 'N/A') {
             newTask.Sub_Type__c = requestDto.serviceSubType;
         }
+        // Handle Quote Accepted assignment
+        quoteAcceptedAssignment(requestDto, newTask);
 
+        // Handle Beat the Premium assignment
         if (requestDto.serviceType == 'Beat the Premium' && requestDto.preferredContactDate != null) {
             newTask.ActivityDate = requestDto.preferredContactDate.addDays(-45);
         } else if (assignmentInfo.slaHours != null) {
@@ -118,10 +121,47 @@ public without sharing abstract class RI_ServiceRequestHandler {
         return newTask;
     }
 
+    /**
+     * @description Validates the request DTO.
+     *
+     * @param requestDto The service request DTO.
+     */
     protected virtual void validateRequest(RI_ServiceRequestDto requestDto) {
         RI_ServiceRequestValidation.validateRequest(requestDto);
     }
 
+    /**
+     * @description Assigns the proposed carrier and additional details to the task when the service type is Quote Accepted.
+     *
+     * @param requestDto The service request DTO.
+     * @param newTask The task being created.
+     */
+    private void quoteAcceptedAssignment(RI_ServiceRequestDto requestDto, Task newTask) {
+        if (requestDto.serviceType == 'Quote Accepted' && requestDto.secondaryAssociatedId != null) {
+            newTask.Proposed_Carrier__c = requestDto.secondaryAssociatedId;
+            Proposed_Carrier__c proposedCarrier = [
+                SELECT Id, Carrier_Name__r.Name, Comments__c
+                FROM Proposed_Carrier__c
+                WHERE Id = :requestDto.secondaryAssociatedId
+                LIMIT 1
+            ];
+            if (proposedCarrier == null) {
+                return;
+            }
+            // Set subject with carrier name and comments
+            String subject = 'SR - Quote Accepted - ' + proposedCarrier.Carrier_Name__r.Name;
+            newTask.Subject = subject;
+           
+        }
+    }
+
+    /**
+     * @description Returns the task name.
+     *
+     * @param requestDto The service request DTO.
+     * @param entityRecord The associated entity record with object type and name information
+     * @return The task name.
+     */
     protected String getTaskName(
         RI_ServiceRequestDto requestDto,
         RI_ServiceRequestEntityManager.SFEntityRecord entityRecord
