@@ -27,6 +27,8 @@ public with sharing class RI_RenewalPreparationFormController {
                         VRNA__Account__r.VRNA__Email__c,
                         VRNA__Account__r.Name,
                         Renewal_Preparation_Status__c,
+                        Comparison_Summary__c,
+                        Policy_Summary__c,
                         Risk_Profile__c
                     FROM VRNA__Policy__c
                     WHERE Id = :policyId

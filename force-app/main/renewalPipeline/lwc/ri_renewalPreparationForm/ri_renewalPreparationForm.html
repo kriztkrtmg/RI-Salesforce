@@ -9,241 +9,317 @@
 
     <!-- Form Content -->
     <template if:false={state.isLoading}>
-        <div class="form-container">
-            <!-- Policy Information Header -->
-            <template if:true={policyInfo}>
-                <div class="policy-info-header">
-                    <div class="policy-details">
-                        <h2 class="policy-title">Policy Information</h2>
-                        <div class="summary-row-card">
-                            <div class="info-item">
-                                <span class="label">Account:</span>
-                                <span class="value">{policyInfo.accountName}</span>
-                            </div>
-                            <div class="info-item">
-                                <span class="label">Policy:</span>
-                                <span class="value">{policyInfo.policyName}</span>
-                            </div>
-                            <div class="info-item">
-                                <span class="label">Policy Number:</span>
-                                <span class="value">{policyInfo.policyNumber}</span>
-                            </div>
-                            <div class="info-item">
-                                <span class="label">Coverage Type:</span>
-                                <span class="value">{policyInfo.policyType}</span>
-                            </div>
-                            <div class="info-item">
-                                <span class="label">Effective Date:</span>
-                                <span class="value">{policyInfo.effectiveDate}</span>
-                            </div>
-                        </div>
+        <!-- Policy Information Header - Always visible -->
+        <template if:true={policyInfo}>
+            <div class="summary-row-card">
+                <div class="policy-title-container">
+                    <h2 class="policy-title">Policy Information</h2>
+                </div>
+                <div class="info-item">
+                    <span class="label">Account:</span>
+                    <span class="value">{policyInfo.accountName}</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Policy:</span>
+                    <span class="value">{policyInfo.policyName}</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Policy Number:</span>
+                    <span class="value">{policyInfo.policyNumber}</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Coverage Type:</span>
+                    <span class="value">{policyInfo.policyType}</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Effective Date:</span>
+                    <span class="value">{policyInfo.effectiveDate}</span>
+                </div>
+            </div>
+        </template>
+
+        <!-- Main Content Section -->
+        <div class="main-content-section">
+            <!-- Success Message Display -->
+            <template if:true={successMessage}>
+                <div class="success-message">
+                    <div class="success-container">
+                        <lightning-icon icon-name="utility:success" size="x-small" class="slds-m-right_x-small success-icon"></lightning-icon>
+                        <span class="success-text">{successMessage}</span>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Submission Error Display -->
+            <template if:true={submitError}>
+                <div class="submission-error">
+                    <div class="error-container">
+                        <lightning-icon icon-name="utility:error" size="x-small" class="slds-m-right_x-small error-icon"></lightning-icon>
+                        <span class="error-message">{submitError}</span>
                     </div>
                 </div>
             </template>
 
             <!-- Renewal Preparation Form -->
-            <div class="form-section">
-                <h3 class="section-title">Renewal Preparation Questions</h3>
-                
-                <!-- Common Questions -->
-                <div class="question-group">
-                    <h4 class="group-title">Common Questions</h4>
+            <template if:true={showFormSection}>
+                <div class="form-section">
+                    <!-- Saving Overlay -->
+                    <template if:true={isSubmitting}>
+                        <div class="saving-overlay">
+                            <div class="saving-content">
+                                <lightning-spinner size="medium" alternative-text="Saving renewal preparation..."></lightning-spinner>
+                                <div class="saving-text">Saving your renewal preparation...</div>
+                            </div>
+                        </div>
+                    </template>
+
+                    <h3 class="section-title">Renewal Preparation Form</h3>
                     
-                    <div class="question-item">
-                        <lightning-input 
-                            type="checkbox" 
-                            label="Any recent claims in the last year?"
-                            name="recentClaim"
-                            checked={formData.recentClaim}
-                            onchange={handleFormChange}
-                        ></lightning-input>
+                    <!-- Common Questions -->
+                    <div class="question-group">
+                        <div class="question-item">
+                            <lightning-input 
+                                type="checkbox" 
+                                label="Any recent claims in the last year?"
+                                name="recentClaim"
+                                checked={formData.recentClaim}
+                                onchange={handleFormChange}
+                            ></lightning-input>
+                        </div>
+                        
+                        <div class="question-item">
+                            <lightning-input 
+                                type="checkbox" 
+                                label="Any changes in contact information?"
+                                name="changeInContact"
+                                checked={formData.changeInContact}
+                                onchange={handleFormChange}
+                            ></lightning-input>
+                        </div>
+                        
+                        <div class="question-item">
+                            <lightning-input 
+                                type="checkbox" 
+                                label="Policy re-evaluation requested?"
+                                name="policyReEvaluationRequested"
+                                checked={formData.policyReEvaluationRequested}
+                                onchange={handleFormChange}
+                            ></lightning-input>
+                        </div>
                     </div>
-                    
-                    <div class="question-item">
-                        <lightning-input 
-                            type="checkbox" 
-                            label="Any changes in contact information?"
-                            name="changeInContact"
-                            checked={formData.changeInContact}
-                            onchange={handleFormChange}
-                        ></lightning-input>
-                    </div>
-                    
-                    <div class="question-item">
-                        <lightning-input 
-                            type="checkbox" 
-                            label="Policy re-evaluation requested?"
-                            name="policyReEvaluationRequested"
-                            checked={formData.policyReEvaluationRequested}
-                            onchange={handleFormChange}
-                        ></lightning-input>
+
+                    <!-- Personal Auto Questions -->
+                    <template if:true={isPersonalAuto}>
+                        <div class="question-group">
+                            <div class="question-item">
+                                <lightning-input 
+                                    type="checkbox" 
+                                    label="Any new drivers or operators?"
+                                    name="changeInUser"
+                                    checked={formData.changeInUser}
+                                    onchange={handleFormChange}
+                                ></lightning-input>
+                            </div>
+                            
+                            <div class="question-item">
+                                <lightning-input 
+                                    type="checkbox" 
+                                    label="Any changes to vehicle?"
+                                    name="changeInVehicle"
+                                    checked={formData.changeInVehicle}
+                                    onchange={handleFormChange}
+                                ></lightning-input>
+                            </div>
+                            
+                            <div class="question-item">
+                                <lightning-combobox
+                                    label="Driving frequency change?"
+                                    name="driveMoreOrLess"
+                                    value={formData.driveMoreOrLess}
+                                    options={drivingFrequencyOptions}
+                                    onchange={handleFormChange}
+                                    placeholder="Select driving frequency change"
+                                ></lightning-combobox>
+                            </div>
+                            
+                            <div class="question-item">
+                                <lightning-input 
+                                    type="checkbox" 
+                                    label="Vehicle used for delivery?"
+                                    name="vehicleForDelivery"
+                                    checked={formData.vehicleForDelivery}
+                                    onchange={handleFormChange}
+                                ></lightning-input>
+                            </div>
+                            
+                            <div class="question-item">
+                                <lightning-input 
+                                    type="checkbox" 
+                                    label="Interested in usage-based insurance?"
+                                    name="usageBasedInsurance"
+                                    checked={formData.usageBasedInsurance}
+                                    onchange={handleFormChange}
+                                ></lightning-input>
+                            </div>
+                            
+                            <div class="question-item">
+                                <lightning-input 
+                                    type="checkbox" 
+                                    label="Recent traffic violations?"
+                                    name="recentTrafficViolation"
+                                    checked={formData.recentTrafficViolation}
+                                    onchange={handleFormChange}
+                                ></lightning-input>
+                            </div>
+                            
+                            <div class="question-item">
+                                <lightning-input 
+                                    type="checkbox" 
+                                    label="Quote for roadside or rental reimbursement?"
+                                    name="roadsideRentalReimbursement"
+                                    checked={formData.roadsideRentalReimbursement}
+                                    onchange={handleFormChange}
+                                ></lightning-input>
+                            </div>
+                            
+                            <div class="question-item">
+                                <lightning-input 
+                                    type="checkbox" 
+                                    label="Youthful driver in household?"
+                                    name="youthfulDriver"
+                                    checked={formData.youthfulDriver}
+                                    onchange={handleFormChange}
+                                ></lightning-input>
+                            </div>
+                        </div>
+                    </template>
+
+                    <!-- Property Questions (Homeowners, Condominium, Dwelling Fire) -->
+                    <template if:true={isPropertyPolicy}>
+                        <div class="question-group">
+                            <div class="question-item">
+                                <lightning-input 
+                                    type="checkbox" 
+                                    label="Recent home renovations in the last 12 months?"
+                                    name="renovationsInLast12Months"
+                                    checked={formData.renovationsInLast12Months}
+                                    onchange={handleFormChange}
+                                ></lightning-input>
+                            </div>
+                            
+                            <div class="question-item">
+                                <lightning-input 
+                                    type="checkbox" 
+                                    label="New valuables added?"
+                                    name="newValuablesAdded"
+                                    checked={formData.newValuablesAdded}
+                                    onchange={handleFormChange}
+                                ></lightning-input>
+                            </div>
+                            
+                            <div class="question-item">
+                                <lightning-input 
+                                    type="checkbox" 
+                                    label="Updated safety features?"
+                                    name="updatedSafetyFeatures"
+                                    checked={formData.updatedSafetyFeatures}
+                                    onchange={handleFormChange}
+                                ></lightning-input>
+                            </div>
+                            
+                            <div class="question-item">
+                                <lightning-input 
+                                    type="checkbox" 
+                                    label="Rent out property or investments?"
+                                    name="rentedProperty"
+                                    checked={formData.rentedProperty}
+                                    onchange={handleFormChange}
+                                ></lightning-input>
+                            </div>
+                            
+                            <div class="question-item">
+                                <lightning-input 
+                                    type="checkbox" 
+                                    label="Installed smart home devices?"
+                                    name="smartHomeDevices"
+                                    checked={formData.smartHomeDevices}
+                                    onchange={handleFormChange}
+                                ></lightning-input>
+                            </div>
+                            
+                            <div class="question-item">
+                                <lightning-input 
+                                    type="checkbox" 
+                                    label="Interested in flood/earthquake coverage?"
+                                    name="interestedInFloodEarthquakeServiceLine"
+                                    checked={formData.interestedInFloodEarthquakeServiceLine}
+                                    onchange={handleFormChange}
+                                ></lightning-input>
+                            </div>
+                        </div>
+                    </template>
+
+                    <!-- Form Action Buttons -->
+                    <div class="form-actions">
+                        <div class="action-buttons">
+                            <lightning-button 
+                                variant="brand" 
+                                label="Save"
+                                onclick={handleSave}
+                                disabled={isSubmitting}>
+                            </lightning-button>
+                            <lightning-button 
+                                variant="brand" 
+                                label="Send Email"
+                                onclick={handleSaveAndSendEmail}
+                                disabled={isSubmitting}>
+                            </lightning-button>
+                        </div>
                     </div>
                 </div>
+            </template>
 
-                <!-- Personal Auto Questions -->
-                <template if:true={isPersonalAuto}>
-                    <div class="question-group">
-                        <h4 class="group-title">Personal Auto Questions</h4>
-                        
-                        <div class="question-item">
-                            <lightning-input 
-                                type="checkbox" 
-                                label="Any new drivers or operators?"
-                                name="changeInUser"
-                                checked={formData.changeInUser}
-                                onchange={handleFormChange}
-                            ></lightning-input>
-                        </div>
-                        
-                        <div class="question-item">
-                            <lightning-input 
-                                type="checkbox" 
-                                label="Any changes to vehicle?"
-                                name="changeInVehicle"
-                                checked={formData.changeInVehicle}
-                                onchange={handleFormChange}
-                            ></lightning-input>
-                        </div>
-                        
-                        <div class="question-item">
-                            <lightning-combobox
-                                label="Driving frequency change?"
-                                name="driveMoreOrLess"
-                                value={formData.driveMoreOrLess}
-                                options={drivingFrequencyOptions}
-                                onchange={handleFormChange}
-                                placeholder="Select driving frequency change"
-                            ></lightning-combobox>
-                        </div>
-                        
-                        <div class="question-item">
-                            <lightning-input 
-                                type="checkbox" 
-                                label="Vehicle used for delivery?"
-                                name="vehicleForDelivery"
-                                checked={formData.vehicleForDelivery}
-                                onchange={handleFormChange}
-                            ></lightning-input>
-                        </div>
-                        
-                        <div class="question-item">
-                            <lightning-input 
-                                type="checkbox" 
-                                label="Interested in usage-based insurance?"
-                                name="usageBasedInsurance"
-                                checked={formData.usageBasedInsurance}
-                                onchange={handleFormChange}
-                            ></lightning-input>
-                        </div>
-                        
-                        <div class="question-item">
-                            <lightning-input 
-                                type="checkbox" 
-                                label="Recent traffic violations?"
-                                name="recentTrafficViolation"
-                                checked={formData.recentTrafficViolation}
-                                onchange={handleFormChange}
-                            ></lightning-input>
-                        </div>
-                        
-                        <div class="question-item">
-                            <lightning-input 
-                                type="checkbox" 
-                                label="Quote for roadside or rental reimbursement?"
-                                name="roadsideRentalReimbursement"
-                                checked={formData.roadsideRentalReimbursement}
-                                onchange={handleFormChange}
-                            ></lightning-input>
-                        </div>
-                        
-                        <div class="question-item">
-                            <lightning-input 
-                                type="checkbox" 
-                                label="Youthful driver in household?"
-                                name="youthfulDriver"
-                                checked={formData.youthfulDriver}
-                                onchange={handleFormChange}
-                            ></lightning-input>
-                        </div>
+            <!-- Expand Form Button (when form is collapsed) -->
+            <template if:false={showFormSection}>
+                <div class="expand-form-section">
+                    <div class="expand-content">
+                        <lightning-icon icon-name="utility:down" size="small" class="expand-icon"></lightning-icon>
+                        <span class="expand-text">The Renewal Preparation Form is Collapsed - Expand to Continue</span>
+                        <lightning-button 
+                            variant="neutral" 
+                            label="Expand" 
+                            onclick={handleExpandForm}
+                            class="expand-button">
+                        </lightning-button>
                     </div>
-                </template>
-
-                <!-- Property Questions (Homeowners, Condominium, Dwelling Fire) -->
-                <template if:true={isPropertyPolicy}>
-                    <div class="question-group">
-                        <h4 class="group-title">Property Questions</h4>
-                        
-                        <div class="question-item">
-                            <lightning-input 
-                                type="checkbox" 
-                                label="Recent home renovations in the last 12 months?"
-                                name="renovationsInLast12Months"
-                                checked={formData.renovationsInLast12Months}
-                                onchange={handleFormChange}
-                            ></lightning-input>
-                        </div>
-                        
-                        <div class="question-item">
-                            <lightning-input 
-                                type="checkbox" 
-                                label="New valuables added?"
-                                name="newValuablesAdded"
-                                checked={formData.newValuablesAdded}
-                                onchange={handleFormChange}
-                            ></lightning-input>
-                        </div>
-                        
-                        <div class="question-item">
-                            <lightning-input 
-                                type="checkbox" 
-                                label="Updated safety features?"
-                                name="updatedSafetyFeatures"
-                                checked={formData.updatedSafetyFeatures}
-                                onchange={handleFormChange}
-                            ></lightning-input>
-                        </div>
-                        
-                        <div class="question-item">
-                            <lightning-input 
-                                type="checkbox" 
-                                label="Rent out property or investments?"
-                                name="rentedProperty"
-                                checked={formData.rentedProperty}
-                                onchange={handleFormChange}
-                            ></lightning-input>
-                        </div>
-                        
-                        <div class="question-item">
-                            <lightning-input 
-                                type="checkbox" 
-                                label="Installed smart home devices?"
-                                name="smartHomeDevices"
-                                checked={formData.smartHomeDevices}
-                                onchange={handleFormChange}
-                            ></lightning-input>
-                        </div>
-                        
-                        <div class="question-item">
-                            <lightning-input 
-                                type="checkbox" 
-                                label="Interested in flood/earthquake coverage?"
-                                name="interestedInFloodEarthquakeServiceLine"
-                                checked={formData.interestedInFloodEarthquakeServiceLine}
-                                onchange={handleFormChange}
-                            ></lightning-input>
-                        </div>
-                    </div>
-                </template>
-
-                <!-- Submit Button -->
-                <div class="form-actions">
-                    <lightning-button 
-                        label="Submit Renewal Preparation" 
-                        variant="brand" 
-                        onclick={handleSubmit}
-                        disabled={isSubmitting}
-                    ></lightning-button>
                 </div>
+            </template>
+
+            <!-- Policy Review Section -->
+            <div class="policy-review-section">
+                <h3 class="section-title">Renewal Review</h3>
+                <div class="review-content">
+                    <h4 class="review-title">{policyReviewTitle}</h4>
+                    <lightning-formatted-rich-text value={policyReviewContent}></lightning-formatted-rich-text>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer Section -->
+        <div class="footer-section">
+            <div class="action-buttons">
+                <lightning-button 
+                    variant="neutral" 
+                    label="Cancel" 
+                    onclick={handleCancel}
+                    disabled={isSubmitting}>
+                </lightning-button>
+                <lightning-button 
+                    variant="brand" 
+                    label="Renew Policy"
+                    onclick={handleRenewPolicy}
+                    disabled={isSubmitting}>
+                </lightning-button>
             </div>
         </div>
     </template>
