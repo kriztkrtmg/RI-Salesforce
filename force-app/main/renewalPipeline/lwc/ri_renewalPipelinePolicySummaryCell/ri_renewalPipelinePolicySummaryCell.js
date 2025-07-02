@@ -15,7 +15,9 @@ export default class RenewalPipelinePolicySummaryCell extends LightningElement {
     }
 
     get hasSummary() {
-        return this.typeAttributes.policySummary || this.typeAttributes.renewalSummary;
+        return this.typeAttributes.renewalSummaryReceived 
+            ? this.typeAttributes.renewalSummary 
+            : this.typeAttributes.policySummary;
     }
 
     handleViewClick() {

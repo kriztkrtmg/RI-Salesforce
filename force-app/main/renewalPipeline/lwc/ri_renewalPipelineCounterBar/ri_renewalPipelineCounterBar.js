@@ -39,11 +39,9 @@ export default class Ri_RenewalPipelineCounterBar extends LightningElement {
                 value: this.formatPercentage(this.counterData.savedPercentage || 0) 
             },
             { 
-                label: 'Total Expiring Policies', 
-                value: this.getTotalExpiringPolicies(
-                    this.counterData.expiringLobs || 0, 
-                    this.counterData.expiringPremium || 0
-                ) 
+                label: 'Total Expiring Policies',
+                value: this.counterData.expiringLobs || 0,
+                value2: this.currencyFormat(Number(this.counterData.expiringPremium))
             },
             { 
                 label: 'Needs Attention', 
@@ -62,10 +60,6 @@ export default class Ri_RenewalPipelineCounterBar extends LightningElement {
                 value: this.counterData.lost || 0 
             },
         ];
-    }
-
-    getTotalExpiringPolicies(totalPolicies, totalAmount) {
-        return `${totalPolicies}\u00A0\u00A0\u00A0\u00A0\u00A0${this.currencyFormat(Number(totalAmount))}`;
     }
 
     currencyFormat(value) {

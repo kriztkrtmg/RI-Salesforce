@@ -30,3 +30,18 @@
     font-weight: 700;
     color: #222;
 }
+
+.counter-bar-item-value-container {
+    font-size: 18px;
+    font-weight: 700;
+    color: #222;
+    display: flex;
+    flex-direction: row;
+}
+
+.counter-bar-item-value2 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #222;
+    margin-left: 1rem;
+}
