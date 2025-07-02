@@ -116,7 +116,7 @@ export default class RiEmail extends LightningElement {
             <div style="text-align: left; margin: 20px;"></div>
             <br><br><br>
             <img src="${Renegade_Email_Template_Footer}" alt="Footer" style="width: 100%; max-width: 600px;"/>
-        </div>`; 
+        </div>`;
     }
 
     fetchEmailFolders() {
@@ -143,11 +143,11 @@ export default class RiEmail extends LightningElement {
         this.selectedFolderId = event.detail.value;
         const RENEWALS_EMAIL = 'renewals@renegadeinsurance.com';
         const selectedFolderLabel = this.folderOptions.find(opt => opt.value === this.selectedFolderId);
-     
+
         if (selectedFolderLabel && selectedFolderLabel.label === 'Mortgage Email Template') {
             this.isMortgageContactVisible = true;
             this.fetchMortgageContacts();
-    
+
             // Add the renewals email to the FROM options
             if (!this.fromOptions.some(option => option.value === RENEWALS_EMAIL)) {
                 this.fromOptions = [
@@ -159,7 +159,7 @@ export default class RiEmail extends LightningElement {
         } else {
              this.isMortgageContactVisible = false;
              this.fetchContacts();
-     
+
              // Optionally remove renewals email if not Mortgage folder
             const wasRenewalsSelected = this.fromAddress === RENEWALS_EMAIL;
              this.fromOptions = this.fromOptions.filter(option => option.value !== RENEWALS_EMAIL);
@@ -167,7 +167,7 @@ export default class RiEmail extends LightningElement {
                 this.fromAddress = this.fromOptions[0].value;
             }
          }
-    
+
         this.fetchTemplates();
         this.emailTemplateAlert = '';
     }
@@ -197,10 +197,10 @@ export default class RiEmail extends LightningElement {
         getContactsForRecord({ recordId: this.recordId })
             .then(contacts => {
                 this.contacts = contacts.map(contact => ({
-                    label: `${contact.Name} - ${contact.Email}`, 
+                    label: `${contact.Name} - ${contact.Email}`,
                     value: contact.Id
                 }));
-                
+
                 if (this.contacts.length === 1) {
                     this.selectedContactId = this.contacts[0].value;
                 }
@@ -214,7 +214,7 @@ export default class RiEmail extends LightningElement {
         getMortgageContacts()
             .then(contacts => {
                 this.contacts = contacts.map(contact => ({
-                    label: `${contact.Name} - ${contact.Email}`, 
+                    label: `${contact.Name} - ${contact.Email}`,
                     value: contact.Id
                 }));
                 if (this.contacts.length === 1) {
@@ -233,7 +233,7 @@ export default class RiEmail extends LightningElement {
 
     handleTemplateChange(event) {
         this.selectedTemplateId = event.target.value;
-    
+
         if (this.selectedTemplateId === '') {
             this.isTemplateNone = true;
             this.subject = '';
@@ -283,7 +283,7 @@ export default class RiEmail extends LightningElement {
                 });
         }
     }
-    
+
 
     handleFromChange(event) {
         this.fromAddress = event.target.value;
@@ -305,9 +305,9 @@ export default class RiEmail extends LightningElement {
 
     handleRemoveFile(event) {
         const fileIdToRemove = event.target.dataset.id;
-    
+
         this.uploadedFileNames = this.uploadedFileNames.filter(file => file.id !== fileIdToRemove);
-    
+
         removeFile({ fileIds: [fileIdToRemove] })
         .then(() => {
             this.showToast('Success', 'File removed successfully.', 'success');
@@ -332,7 +332,7 @@ export default class RiEmail extends LightningElement {
             this.showToast('Error', 'Sender is required.', 'error');
             return;
         }
-    
+
         this.isLoading = true;
         sendEmail({
                 toAddress: this.toAddress,
@@ -350,6 +350,7 @@ export default class RiEmail extends LightningElement {
             this.showToast('Success', 'Email sent successfully!', 'success');
             this.clearForm();
             getRecordNotifyChange([{ recordId: this.recordId }]);
+            this.dispatchEvent(new CustomEvent('closeparentmodal', { bubbles: true, composed: true }));
         })
         .catch(error => {
             console.error('Error sending email:', error);
@@ -360,7 +361,7 @@ export default class RiEmail extends LightningElement {
             this.closeModal();
         });
     }
-    
+
     clearForm() {
         this.toAddress = '';
         this.bccAddress = '';
@@ -403,5 +404,9 @@ export default class RiEmail extends LightningElement {
         if (div) {
             div.innerHTML = this.emailBodyHtml;
         }
+    }
+
+    get hasRecentEmails() {
+        return this.isEmailLoaded && this.recentEmails.length > 0;
     }
 }

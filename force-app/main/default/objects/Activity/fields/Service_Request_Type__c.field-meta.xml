@@ -105,6 +105,17 @@
                 <default>false</default>
                 <label>Add / Remove Drivers</label>
             </value>
+            <value>
+                <fullName>Scheduled a call</fullName>
+                <default>false</default>
+                <label>Scheduled a call</label>
+            </value>
+            <value>
+                <fullName>Quote Accepted</fullName>
+                <default>false</default>
+                <isActive>true</isActive>
+                <label>Quote Accepted</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>

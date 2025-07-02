@@ -1,7 +1,7 @@
 /**
  * @description       : Controller class for handling document upload operations in Salesforce
  * @author            : Binod
- * @last modified on  : 02-05-2025
+ * @last modified on  : 06-26-2025
  **/
 public without sharing class RI_DocumentUploadController {
     /**
@@ -213,6 +213,7 @@ public without sharing class RI_DocumentUploadController {
             request.fileType = fileType;
             request.fileUrl = fileUrl;
             request.externalId = externalId;
+            request.recordId = externalId;
 
             String uploadRequest = prepareUploadRequest(request);
 

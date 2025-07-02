@@ -11,7 +11,7 @@ const DEFAULT_FILTERS = {
 	offsetSize: null,
 	searchTerm: "",
 	quickFilters: {
-		Stage: ["Pre-Renewal", "Risk Review", "Quoting", "Proposal", "Pending"]
+		Stage: ["Renewal Prep", "Policy Review", "Quoting", "Proposal", "Pending"]
 	}
 };
 
@@ -123,6 +123,13 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	 */
 	handleCloseModal() {
 		this.isModalOpen = false;
+	}
+
+	/**
+	 * @description Handles refresh data event from the table component
+	 */
+	async handleRefreshData() {
+		await this.resetToFirstPageAndRefresh();
 	}
 
 	/**
@@ -283,8 +290,6 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			day: '2-digit'
 		});
 	}
-
-
 
 	/**
 	 * @description Updates filters with new values

@@ -77,7 +77,17 @@ export default class RiPolicyStatusBanner extends LightningElement {
             Number(this.daysUntilExpired) <= 30 &&
             (this.status === 'New' || this.status === 'Renewal')
         ) {
-            expiryText = 'Expiring in ' + this.daysUntilExpired + ' days';
+            if (this.daysUntilExpired > 1) {
+                expiryText = 'Expiring in ' + this.daysUntilExpired + ' days';
+            } else if (this.daysUntilExpired === 1) {
+                expiryText = 'Expiring Tomorrow';
+            } else if (this.daysUntilExpired === 0) {
+                expiryText = 'Expiring Today';
+            } else if (this.daysUntilExpired === -1) {
+                expiryText = 'Expired Yesterday';
+            } else {
+                expiryText = 'Expired ' + Math.abs(this.daysUntilExpired) + ' days ago';
+            }
             expiryIcon = 'utility:event';
             expiryColor = 'slds-text-color_error';
         }
@@ -117,4 +127,4 @@ export default class RiPolicyStatusBanner extends LightningElement {
     get computedTextClasses() {
         return `slds-text-heading_small slds-truncate ${this.textColorClass || ''}`;
     }
-} 
+}

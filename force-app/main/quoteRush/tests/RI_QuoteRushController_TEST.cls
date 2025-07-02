@@ -146,7 +146,7 @@ public class RI_QuoteRushController_TEST {
         ];
         Account carrierAcct = [SELECT Id FROM Account WHERE Name = 'Travelers' LIMIT 1];
         System.assertEquals(1, proposedCarriers.size(), 'Exactly one Proposed Carrier record should be found');
-        System.assertEquals('12 months', proposedCarriers[0].Policy_Term__c, 'Policy Term should be 12 months');
+        System.assertEquals('12 Month', proposedCarriers[0].Policy_Term__c, 'Policy Term should be 12 Month');
         System.assertEquals(
             carrierAcct.Id,
             proposedCarriers[0].Carrier_Name__c,

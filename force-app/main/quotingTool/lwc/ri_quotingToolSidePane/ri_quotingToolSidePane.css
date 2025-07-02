@@ -34,3 +34,10 @@
 .small-container {
     max-height: 200px;
 }
+
+.custom-modal-footer {
+    height: 58px;
+    min-height: 58px;
+    background: #fff; 
+    border-top: 1px solid #ecebea;
+}

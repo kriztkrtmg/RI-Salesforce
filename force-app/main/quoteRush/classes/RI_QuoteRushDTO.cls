@@ -38,7 +38,9 @@ public class RI_QuoteRushDTO {
         public AutoPolicyDTO AutoPolicy;
         public HomeownersDTO HO;
         public ClientDTO Client;
-        public List<PropertyQuoteDTO> PropertyQuotes;
+        public List<QuoteDTO> PropertyQuotes;
+        public List<QuoteDTO> AutoQuotes;
+        public List<QuoteDTO> FloodQuotes;
     }
 
     /**
@@ -384,10 +386,9 @@ public class RI_QuoteRushDTO {
     }
 
     /**
-     * @description Data Transfer Object for property quote information.
-     * Contains quote details for a specific property.
+     * @description Data Transfer Object for home/auto/flood quote information.
      */
-    public class PropertyQuoteDTO {
+    public class QuoteDTO {
         public Decimal Premium;
         public String SiteName;
     }

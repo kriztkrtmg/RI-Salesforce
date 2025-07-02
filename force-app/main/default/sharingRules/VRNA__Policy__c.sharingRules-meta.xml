@@ -16,6 +16,21 @@
         <includeRecordsOwnedByAll>true</includeRecordsOwnedByAll>
     </sharingCriteriaRules>
     <sharingCriteriaRules>
+        <fullName>Policy_UW_Sharing</fullName>
+        <accessLevel>Edit</accessLevel>
+        <description>sharing rule to share policy records with status submitted to underwriter with the underwriter group.</description>
+        <label>Policy UW Sharing</label>
+        <sharedTo>
+            <group>RNG_Underwriters_Group</group>
+        </sharedTo>
+        <criteriaItems>
+            <field>VRNA__Status__c</field>
+            <operation>equals</operation>
+            <value>Submission to Underwriters</value>
+        </criteriaItems>
+        <includeRecordsOwnedByAll>true</includeRecordsOwnedByAll>
+    </sharingCriteriaRules>
+    <sharingCriteriaRules>
         <fullName>Share_Ren_Admin</fullName>
         <accessLevel>Edit</accessLevel>
         <description>Share Renegade Admin Policies</description>

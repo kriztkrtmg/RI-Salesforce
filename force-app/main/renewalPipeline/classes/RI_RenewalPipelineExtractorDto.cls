@@ -38,6 +38,18 @@ public class RI_RenewalPipelineExtractorDto {
     public List<BillingCompanyFilter> billingCompanyFilter { get; set; }
 
     /**
+     * @description Selected primary producer ID for filtering
+     */
+    @AuraEnabled
+    public String primaryProducerFilter { get; set; }
+
+    /**
+     * @description Selected account manager ID for filtering
+     */
+    @AuraEnabled
+    public String accountManagerFilter { get; set; }
+
+    /**
      * @description House filter flag
      */
     @AuraEnabled

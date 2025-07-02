@@ -2,13 +2,13 @@
   @description       : Displays a button to compose an email. Opens a modal for email composition.
   @author            : Arijeet
   @group             : Email Management
-  @last modified on  : 06-18-2025
+  @last modified on  : 06-23-2025
   @last modified by  : Arijeet
 -->
 <template>
 
     <div class="slds-box slds-m-around_xxx-small">
-        <template if:true={isEmailLoaded}>
+        <template if:true={hasRecentEmails}>
             <div class="timeline-container slds-p-around_small">
                 <div class="slds-text-heading_x-small slds-p-bottom_x-small slds-border_bottom">Recent Emails</div>
                 <template for:each={recentEmails} for:item="email">
@@ -16,10 +16,10 @@
                         <!-- Left timeline line + icon -->
                         <div class="slds-col slds-size_1-of-12 slds-text-align_center">
                             <div class="timeline-line"></div>
-                            <lightning-icon 
-                                icon-name="standard:email_chatter" 
-                                alternative-text="Email" 
-                                title="Email" 
+                            <lightning-icon
+                                icon-name="standard:email_chatter"
+                                alternative-text="Email"
+                                title="Email"
                                 size="small"
                                 class="slds-m-top_xxx-small slds-m-right_x-small">
                             </lightning-icon>
@@ -150,8 +150,8 @@
 
                     <lightning-card title="Formatted Email Body">
                         <div class="email-body-preview" lwc:dom="manual"></div>
-                    </lightning-card>  
-                    
+                    </lightning-card>
+
                     <template if:true={isTemplateNone}>
                         <lightning-input
                             label="Subject:"
@@ -169,7 +169,7 @@
                                 disabled-categories="INSERT_CONTENT">
                             </lightning-input-rich-text>
                         </lightning-layout-item>
-                        
+
                     </template>
 
                     <br>
@@ -215,7 +215,7 @@
                     <lightning-button label="Clear" onclick={clearForm} style="margin-right: 10px;"></lightning-button>
                     <lightning-button label="Send" icon-name="utility:send" variant="brand" onclick={_sendEmail}></lightning-button>
                 </footer>
-                
+
             </div>
         </section>
         <div class="slds-backdrop slds-backdrop_open"></div>

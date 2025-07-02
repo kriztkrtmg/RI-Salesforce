@@ -41,7 +41,7 @@ const CALL_PURPOSES = {
 	POLICY: [
 		{ label: "Quoting", value: "Quoting Call" },
 		{ label: "Proposal", value: "Proposal Call" },
-		{ label: "Risk Review", value: "Risk Review Call" },
+		{ label: "Policy Review", value: "Risk Review Call" },
 		{ label: "Renewal Review", value: "Renewal Review Call" },
 		{ label: "Cancellation", value: "Cancellation Call" },
 		{ label: "Follow-up", value: "Follow-up Call" },
@@ -320,6 +320,8 @@ export default class RiCall extends LightningElement {
 		} finally {
 			this.isLoading = false;
 			this.showDetails = false;
+			// Fire event to close parent modal always
+			this.dispatchEvent(new CustomEvent('closeparentmodal', { bubbles: true, composed: true }));
 		}
 	}
 

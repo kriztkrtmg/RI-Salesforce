@@ -35,6 +35,36 @@
             </template>
         </lightning-accordion-section>
 
+        <!-- Primary Producer Filter -->
+        <lightning-accordion-section name="primaryProducer" label="Primary Producer">
+            <div class="slds-form-element">
+                <lightning-record-picker
+                    name="primaryProducerFilter"
+                    label="Select Primary Producer"
+                    placeholder="Search Primary Producer..."
+                    object-api-name="User"
+                    onchange={handlePrimaryProducerChange}
+                    filter={primaryProducerFilter}
+                    >
+                </lightning-record-picker>
+            </div>
+        </lightning-accordion-section>
+
+        <!-- Account Manager Filter -->
+        <lightning-accordion-section name="accountManager" label="Account Manager">
+            <div class="slds-form-element">
+                <lightning-record-picker
+                    name="accountManagerFilter"
+                    label="Select Account Manager"
+                    placeholder="Search Account Manager..."
+                    object-api-name="User"
+                    onchange={handleAccountManagerChange}
+                    filter={accountManagerFilter}
+                    >
+                </lightning-record-picker>
+            </div>
+        </lightning-accordion-section>
+
         <!-- House Filter -->
         <lightning-accordion-section name="house" label="House">
             <div class="slds-form-element">
@@ -72,10 +102,19 @@
         </lightning-accordion-section>
 
         <!-- Line of Business Filter -->
-        <lightning-accordion-section name="lob" label="Line of Business">
+        <lightning-accordion-section name="lob" label="Coverage Type">
+            <lightning-input
+                name="lobSearch"
+                label="Search Coverages"
+                variant="label-hidden"
+                placeholder="Search Coverages..."
+                type="search"
+                onkeyup={handleLobSearch}
+                class="slds-m-bottom_x-small">
+            </lightning-input>
             <lightning-dual-listbox
                 name="lobFilter"
-                label="Select Line of Business"
+                label="Select Coverage Type"
                 source-label="Available"
                 selected-label="Selected"
                 options={lobOptions}

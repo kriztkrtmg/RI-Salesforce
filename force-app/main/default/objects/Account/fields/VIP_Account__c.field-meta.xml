@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>VIP_Account__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Identifies high-value or strategically important clients for prioritized service, enhanced reporting, and special workflow handling.</description>
+    <externalId>false</externalId>
+    <label>VIP Account</label>
+    <trackHistory>false</trackHistory>
+    <type>Checkbox</type>
+</CustomField>

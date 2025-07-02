@@ -2,7 +2,7 @@
   @description       : Notes component for the RI_Notes object
   @author            : Binod Mishra
   @group             : Communication
-  @last modified on  : 06-05-2025
+  @last modified on  : 06-26-2025
   @last modified by  : Arijeet
 -->
 <template>
@@ -27,7 +27,7 @@
                                 alternative-text="Note"
                                 title="Note"
                                 size="small"
-                                class="timeline-icon slds-m-top_xxx-small slds-m-right_x-small"
+                                class="slds-m-top_xxx-small slds-m-right_x-small"
                             ></lightning-icon>
                         </div>
 
@@ -50,7 +50,7 @@
                                 <span>{note.displayText}</span>
                                 <br />
                                 <span>
-                                    {note.priority} • {note.createdDateFormatted} • 
+                                    {note.priority} • {note.createdDateFormatted} •
                                     <i> {note.CreatedByName}</i>
                                 </span>
                             </div>
@@ -129,6 +129,30 @@
                 <div class="slds-form-element__help slds-text-color_error" if:true={contentError}>
                     {contentError}
                 </div>
+                <br/>
+                <label class="slds-checkbox_toggle slds-grid">
+                    <span
+                        class="slds-form-element__label slds-m-bottom_none slds-m-right_small"
+                    >
+                        Show this note in Highlight Panel?
+                    </span>
+                    <input
+                        type="checkbox"
+                        name="checkbox-toggle-15"
+                        value="checkbox-toggle-15"
+                        aria-describedby="checkbox-toggle-15"
+                        data-id="highlightToggle"
+                        onchange={handleHighlightToggle}
+                        checked={isHighlightChecked}
+                    />
+                    <span
+                        id="checkbox-toggle-15"
+                        class="slds-checkbox_faux_container"
+                        aria-live="assertive"
+                    >
+                        <span class="slds-checkbox_faux"></span>
+                    </span>
+                </label>
 
                 <c-ri_document-uploader
                     record-id={noteId}
