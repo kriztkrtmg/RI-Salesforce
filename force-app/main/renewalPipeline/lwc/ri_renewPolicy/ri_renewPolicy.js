@@ -183,55 +183,6 @@ export default class RiRenewPolicy extends LightningElement {
         return [];
     }
 
-    // Computed property to get the record type ID for picklist values
-    get policyRecordTypeId() {
-        // If we have the policy's record type ID, use it; otherwise fall back to default
-        return this.policyRecordTypeId || (this.objectInfo.data ? this.objectInfo.data.defaultRecordTypeId : null);
-    }
-
-    // Filter for billing company record picker
-    get billingCompanyFilter() {
-        return {
-            criteria: [
-                {
-                    fieldPath: "RecordType.DeveloperName",
-                    operator: "eq",
-                    value: "Carrier_Broker_Billing_Company"
-                },
-                {
-                    fieldPath: "VRNA__Billing_Company__c",
-                    operator: "eq",
-                    value: true
-                },
-                {
-                    fieldPath: "VRNA__MGA_Broker_Checkbox__c",
-                    operator: "eq",
-                    value: true
-                }
-            ],
-            filterLogic: "1 AND (2 OR 3)"
-        };
-    }
-
-    // Filter for issuing carrier record picker
-    get issuingCarrierFilter() {
-        return {
-            criteria: [
-                {
-                    fieldPath: "RecordType.DeveloperName",
-                    operator: "eq",
-                    value: "Carrier_Broker_Billing_Company"
-                },
-                {
-                    fieldPath: "VRNA__Issuing_Carrier__c",
-                    operator: "eq",
-                    value: true
-                }
-            ],
-            filterLogic: "1 AND 2"
-        };
-    }
-
     connectedCallback() {
         if (this.rowId) {
             this.loadPolicyDetails();
@@ -247,7 +198,7 @@ export default class RiRenewPolicy extends LightningElement {
             const policy = await getPolicyDetails({ policyId: this.rowId });
             if (policy) {
                 // Store the policy's record type ID
-                this.policyRecordTypeId = policy.RecordTypeId;
+                this.policyRecordTypeId = policy.RecordTypeId || (this.objectInfo.data ? this.objectInfo.data.defaultRecordTypeId : null);
                 
                 this.formData = {
                     status: 'Written (Sold)',

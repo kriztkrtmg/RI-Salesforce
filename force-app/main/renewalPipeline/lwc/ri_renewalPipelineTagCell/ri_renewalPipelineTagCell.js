@@ -9,7 +9,7 @@ export default class RI_RenewalPipelineTagCell extends LightningElement {
         if (!this.tagValue) {
             return '';
         }
-        const color = tagColors?.[this.tagValue] || '#FFFFFF';
-        return `min-width:100px; background-color: ${color}; color: white; padding: 4px 12px; border-radius: 6px; font-weight: bold; text-align: center; display: inline-block; cursor: pointer;`;
+        const colorConfig = tagColors?.[this.tagValue] || { bg: '#FFFFFF', text: '#333' };
+        return `min-width:100px; background-color: ${colorConfig.bg}; color: ${colorConfig.text}; padding: 4px 12px; border-radius: 6px; font-weight: bold; text-align: center; display: inline-block; cursor: pointer;`;
     }
 }

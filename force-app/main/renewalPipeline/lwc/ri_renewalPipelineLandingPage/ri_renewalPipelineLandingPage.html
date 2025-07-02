@@ -7,42 +7,45 @@
 -->
 <template>
     <div class="pipeline-container">
-
-        <!-- Search Bar & Buttons -->
-        <div class="top-bar-container">
-            <div class="search-filter-container">
-                <c-ri-_renewal-pipeline-search-bar
-                    search-term={filters.searchTerm}
-                    onsearch={handleSearch}
-                    class="search-bar">
-                </c-ri-_renewal-pipeline-search-bar>
-
-            <lightning-button
-                label="Filter"
-                icon-name="utility:filterList"
-                onclick={handleOpenModal}
-                class="filter-button"
-                variant="brand-outline">
-            </lightning-button>
-
-            <lightning-button
-                label="Reset Filters"
-                onclick={handleResetFilters}
-                variant="destructive-text"
-                class="filter-button">
-            </lightning-button>
+        <!-- Header Section Container - Groups heading, quick filters, and bulk actions -->
+        <div>
+            <div class="heading-container">
+                <div class="opportunities-heading">
+                    <h1 class="heading-title">Renewal Pipeline:</h1>
+                    <p class="heading-description">All Renewal Policies that require your attention!</p>
+                </div>
+                <!-- Search Bar, Filter Button -->
+                <div class="search-filter-container">
+                    <c-ri-_renewal-pipeline-search-bar
+                        search-term={filters.searchTerm}
+                        onsearch={handleSearch}
+                        class="search-bar">
+                    </c-ri-_renewal-pipeline-search-bar>
+                    <lightning-button
+                        label="Filter"
+                        icon-name="utility:filterList"
+                        onclick={handleOpenModal}
+                        class="filter-button"
+                        variant="brand-outline">
+                    </lightning-button>
+                    <lightning-button
+                        label="Reset Filters"
+                        onclick={handleResetFilters}
+                        variant="destructive-text"
+                        class="filter-button">
+                    </lightning-button>
+                </div>
+            </div>
+            <div class="quick-filters-container">
+                <c-ri-_renewal-pipeline-quick-filters
+                    selected-quick-filter={filters.quickFilters}
+                    onquickfilterchange={handleQuickFilterChange}>
+                </c-ri-_renewal-pipeline-quick-filters>
+                <c-ri-_renewal-pipeline-counter-bar filters={filters}></c-ri-_renewal-pipeline-counter-bar>
             </div>
         </div>
 
-        <!-- Tag Filters -->
-        <div class="quick-filters-container">
-            <c-ri-_renewal-pipeline-quick-filters
-                selected-quick-filter={filters.quickFilters}
-                onquickfilterchange={handleQuickFilterChange}>
-            </c-ri-_renewal-pipeline-quick-filters>
-        </div>
-
-        <!-- Table -->
+        <!-- Content -->
         <template if:true={policies}>
             <c-ri-_renewal-pipeline-table
                 policies={policies}
