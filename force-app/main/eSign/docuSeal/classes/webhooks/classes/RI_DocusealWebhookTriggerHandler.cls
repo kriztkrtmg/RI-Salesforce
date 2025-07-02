@@ -2,17 +2,15 @@
  * @description       : Trigger handler for Webhook Events to create/update submissions
  * @author            : Arijeet
  * @last modified on  : 06-26-2025
-**/
+ **/
 public without sharing class RI_DocusealWebhookTriggerHandler {
-
     /**
      * @description Handles webhook events after insert.
      * @param newEntries List of new Docuseal Webhook Entries.
      */
     public static void handleAfterInsert(List<Docuseal_Webhook_Entry__c> newEntries) {
         Map<String, String> submissionRecipientMap = extractSubmissionAndRecipientIds(newEntries);
-        if (submissionRecipientMap.isEmpty() && !(Trigger.isAfter && Trigger.isInsert))
-        {
+        if (submissionRecipientMap.isEmpty() && !(Trigger.isAfter && Trigger.isInsert)) {
             return;
         }
 
@@ -61,8 +59,15 @@ public without sharing class RI_DocusealWebhookTriggerHandler {
 
         Map<String, ESign_Submission__c> submissionMap = new Map<String, ESign_Submission__c>();
         for (ESign_Submission__c submission : [
-            SELECT Id, Status__c, Opened_At__c, Completed_At__c, Declined_At__c,
-            Submission_ID__c, Completed_Form_URL__c, Recipient_Email__c
+            SELECT
+                Id,
+                Status__c,
+                Opened_At__c,
+                Completed_At__c,
+                Declined_At__c,
+                Submission_ID__c,
+                Completed_Form_URL__c,
+                Recipient_Email__c
             FROM ESign_Submission__c
             WHERE Submission_ID__c IN :submissionIds
         ]) {
@@ -88,7 +93,9 @@ public without sharing class RI_DocusealWebhookTriggerHandler {
         List<ESign_Submission__c> submissionsToUpdate = new List<ESign_Submission__c>();
 
         for (Docuseal_Webhook_Entry__c entry : entries) {
-            String compositeKey = entry.Submission_ID__c + '_' +
+            String compositeKey =
+                entry.Submission_ID__c +
+                '_' +
                 (String.isNotBlank(entry.Recipient_Email__c) ? entry.Recipient_Email__c.toLowerCase() : '');
 
             if (isValidEntry(entry, submissionMap, compositeKey)) {
@@ -115,8 +122,8 @@ public without sharing class RI_DocusealWebhookTriggerHandler {
         String compositeKey
     ) {
         return String.isNotBlank(entry.Submission_ID__c) &&
-               String.isNotBlank(entry.Recipient_Email__c) &&
-               submissionMap.containsKey(compositeKey);
+            String.isNotBlank(entry.Recipient_Email__c) &&
+            submissionMap.containsKey(compositeKey);
     }
 
     /**

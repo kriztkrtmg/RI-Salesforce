@@ -8,11 +8,9 @@ private class RI_PayloadBuilderHelper_TEST {
             'intKey' => 1,
             'nestedMap' => new Map<String, Object>{
                 'nestedString' => 'originalNested',
-                'deeplyNestedMap' => new Map<String, Object>{
-                    'deepKey' => 'deepValue'
-                }
+                'deeplyNestedMap' => new Map<String, Object>{ 'deepKey' => 'deepValue' }
             },
-            'listKey' => new List<Object>{'a', 'b'}
+            'listKey' => new List<Object>{ 'a', 'b' }
         };
 
         // 2. Setup new map to merge
@@ -26,7 +24,7 @@ private class RI_PayloadBuilderHelper_TEST {
                     'anotherDeepKey' => 'anotherDeepValue' // Add to deeply nested
                 }
             },
-            'listKey' => new List<Object>{'c'} // Overwrite list
+            'listKey' => new List<Object>{ 'c' } // Overwrite list
         };
 
         // 3. Perform deep merge
@@ -38,17 +36,17 @@ private class RI_PayloadBuilderHelper_TEST {
         System.assertEquals('newValue', result.get('stringKey'), 'Should overwrite existing value');
         System.assertEquals(1, result.get('intKey'), 'Should keep original value');
         System.assertEquals('aNewValue', result.get('newKey'), 'Should add new value');
-        
-        Map<String, Object> nestedResult = (Map<String, Object>)result.get('nestedMap');
+
+        Map<String, Object> nestedResult = (Map<String, Object>) result.get('nestedMap');
         System.assertEquals('newNested', nestedResult.get('nestedString'), 'Should overwrite nested value');
         System.assertEquals('aNewNestedValue', nestedResult.get('newNestedKey'), 'Should add new nested value');
 
-        Map<String, Object> deeplyNestedResult = (Map<String, Object>)nestedResult.get('deeplyNestedMap');
+        Map<String, Object> deeplyNestedResult = (Map<String, Object>) nestedResult.get('deeplyNestedMap');
         System.assertEquals('deepValue', deeplyNestedResult.get('deepKey'), 'Should keep original deep value');
         System.assertEquals('anotherDeepValue', deeplyNestedResult.get('anotherDeepKey'), 'Should add new deep value');
-        
-        List<Object> listResult = (List<Object>)result.get('listKey');
+
+        List<Object> listResult = (List<Object>) result.get('listKey');
         System.assertEquals(1, listResult.size(), 'List should be overwritten');
         System.assertEquals('c', listResult[0], 'List item should be overwritten');
     }
-} 
+}

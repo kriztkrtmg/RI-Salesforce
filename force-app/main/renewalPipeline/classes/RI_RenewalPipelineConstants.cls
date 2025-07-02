@@ -10,8 +10,8 @@ public class RI_RenewalPipelineConstants {
      * @description List of valid policy statuses for renewal pipeline
      */
     public static final List<String> VALID_STATUSES = new List<String>{
-        'Pre-Renewal',
-        'Risk Review',
+        'Renewal Prep',
+        'Policy Review',
         'Quoting',
         'Proposal',
         'Pending'
@@ -64,8 +64,8 @@ public class RI_RenewalPipelineConstants {
      * @description Mapping from UI Stage to actual Status value(s) for SOQL
      */
     public static final Map<String, List<String>> STAGE_TO_STATUS_MAP = new Map<String, List<String>>{
-        'Pre-Renewal' => new List<String>{ 'Pre-Renewal' },
-        'Risk Review' => new List<String>{ 'Risk Review' },
+        'Renewal Prep' => new List<String>{ 'Renewal Prep' },
+        'Policy Review' => new List<String>{ 'Policy Review' },
         'Quoting' => new List<String>{ 'Quoting' },
         'Proposal' => new List<String>{ 'Proposal' },
         'Pending' => new List<String>{ 'Pending' },
@@ -77,8 +77,8 @@ public class RI_RenewalPipelineConstants {
      * @description Mapping from UI Stage to record types for SOQL
      */
     public static final Map<String, List<String>> STAGE_TO_RECORDTYPES_MAP = new Map<String, List<String>>{
-        'Pre-Renewal' => VALID_RECORD_TYPES,
-        'Risk Review' => VALID_RECORD_TYPES,
+        'Renewal Prep' => VALID_RECORD_TYPES,
+        'Policy Review' => VALID_RECORD_TYPES,
         'Quoting' => VALID_RECORD_TYPES,
         'Proposal' => VALID_RECORD_TYPES,
         'Pending' => VALID_RECORD_TYPES,

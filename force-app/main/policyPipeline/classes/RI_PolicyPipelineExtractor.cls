@@ -81,7 +81,7 @@ public without sharing class RI_PolicyPipelineExtractor {
      */
     @AuraEnabled
     public static void createLog(RI_PipelineLoggerDto loggerDto) {
-            RI_PipelineLoggingService.addLog(loggerDto);
+        RI_PipelineLoggingService.addLog(loggerDto);
     }
 
     /**

@@ -194,6 +194,16 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
+                <fieldItem>Record.VIP_Account__c</fieldItem>
+                <identifier>RecordVIP_Account_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
                 <fieldItem>Record.Eligible_Winback_Customer__c</fieldItem>
                 <identifier>RecordEligible_Winback_Customer_cField</identifier>
                 <visibilityRule>
@@ -2382,6 +2392,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Automated_Insured_Communication__c</fieldItem>
                 <identifier>RecordAutomated_Insured_Communication_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.VIP_Account__c</fieldItem>
+                <identifier>RecordVIP_Account_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-2142467e-0d05-429c-a782-674974999826</name>

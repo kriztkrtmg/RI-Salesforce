@@ -7,9 +7,8 @@
  * @group             : Policy Management
  * @last modified on  : 06-21-2025
  * @last modified by  : Arijeet
-**/
+ **/
 public with sharing class RI_LinkedPolicySummaryController {
-
     /**
      * @description : Retrieves all policies for the given account, ordered by
      *                Policy / Coverage Type and expiration date (descending).
@@ -27,9 +26,17 @@ public with sharing class RI_LinkedPolicySummaryController {
         }
         try {
             List<VRNA__Policy__c> policies = [
-                SELECT Id, Name, VRNA__Policy_Type__c, VRNA__Package_Type__c,
-                       VRNA__Status__c, VRNA__Effective_Date__c, VRNA__Expiration_Date__c,
-                       VRNA__Target_Premium__c, VRNA__Initial_Premium_Amount__c, VRNA__Current_Annual_Premium__c
+                SELECT
+                    Id,
+                    Name,
+                    VRNA__Policy_Type__c,
+                    VRNA__Package_Type__c,
+                    VRNA__Status__c,
+                    VRNA__Effective_Date__c,
+                    VRNA__Expiration_Date__c,
+                    VRNA__Target_Premium__c,
+                    VRNA__Initial_Premium_Amount__c,
+                    VRNA__Current_Annual_Premium__c
                 FROM VRNA__Policy__c
                 WHERE VRNA__Account__c = :accountId
                 ORDER BY VRNA__Policy_Type__c, VRNA__Expiration_Date__c DESC
@@ -48,14 +55,9 @@ public with sharing class RI_LinkedPolicySummaryController {
 
             List<PolicyDisplay> result = new List<PolicyDisplay>();
             for (VRNA__Policy__c policy : policies) {
-                result.add(new PolicyDisplay(
-                    policy,
-                    quoteCounts,
-                    docReqCounts,
-                    claimCounts,
-                    changeReqCounts,
-                    openTasksCounts
-                ));
+                result.add(
+                    new PolicyDisplay(policy, quoteCounts, docReqCounts, claimCounts, changeReqCounts, openTasksCounts)
+                );
             }
             return result;
         } catch (Exception e) {
@@ -67,21 +69,36 @@ public with sharing class RI_LinkedPolicySummaryController {
      * @description : Wrapper class for policy display data returned to the LWC.
      */
     public class PolicyDisplay {
-        @AuraEnabled public Id id;
-        @AuraEnabled public String name;
-        @AuraEnabled public String policyType;
-        @AuraEnabled public String status;
-        @AuraEnabled public Date effectiveDate;
-        @AuraEnabled public Date expirationDate;
-        @AuraEnabled public Decimal targetPremium;
-        @AuraEnabled public Decimal initialPremium;
-        @AuraEnabled public Decimal currentAnnualPremium;
-        @AuraEnabled public String link;
-        @AuraEnabled public Integer quoteCount;
-        @AuraEnabled public Integer documentRequestCount;
-        @AuraEnabled public Integer claimCount;
-        @AuraEnabled public Integer changeRequestCount;
-        @AuraEnabled public Integer openTasksCount;
+        @AuraEnabled
+        public Id id;
+        @AuraEnabled
+        public String name;
+        @AuraEnabled
+        public String policyType;
+        @AuraEnabled
+        public String status;
+        @AuraEnabled
+        public Date effectiveDate;
+        @AuraEnabled
+        public Date expirationDate;
+        @AuraEnabled
+        public Decimal targetPremium;
+        @AuraEnabled
+        public Decimal initialPremium;
+        @AuraEnabled
+        public Decimal currentAnnualPremium;
+        @AuraEnabled
+        public String link;
+        @AuraEnabled
+        public Integer quoteCount;
+        @AuraEnabled
+        public Integer documentRequestCount;
+        @AuraEnabled
+        public Integer claimCount;
+        @AuraEnabled
+        public Integer changeRequestCount;
+        @AuraEnabled
+        public Integer openTasksCount;
 
         /**
          * @description : Constructor for the PolicyDisplay class.
@@ -131,12 +148,12 @@ public with sharing class RI_LinkedPolicySummaryController {
             return result;
         }
         for (AggregateResult ar : [
-            SELECT Policy__c , COUNT(Id) cnt
+            SELECT Policy__c, COUNT(Id) cnt
             FROM Quote__c
             WHERE Policy__c IN :policyIds
             GROUP BY Policy__c
         ]) {
-            result.put((Id)ar.get('Policy__c'), (Integer)ar.get('cnt'));
+            result.put((Id) ar.get('Policy__c'), (Integer) ar.get('cnt'));
         }
         return result;
     }
@@ -152,7 +169,7 @@ public with sharing class RI_LinkedPolicySummaryController {
             WHERE Policy__c IN :policyIds
             GROUP BY Policy__c
         ]) {
-            result.put((Id)ar.get('Policy__c'), (Integer)ar.get('cnt'));
+            result.put((Id) ar.get('Policy__c'), (Integer) ar.get('cnt'));
         }
         return result;
     }
@@ -168,7 +185,7 @@ public with sharing class RI_LinkedPolicySummaryController {
             WHERE VRNA__Policy__c IN :policyIds
             GROUP BY VRNA__Policy__c
         ]) {
-            result.put((Id)ar.get('VRNA__Policy__c'), (Integer)ar.get('cnt'));
+            result.put((Id) ar.get('VRNA__Policy__c'), (Integer) ar.get('cnt'));
         }
         return result;
     }
@@ -179,12 +196,12 @@ public with sharing class RI_LinkedPolicySummaryController {
             return result;
         }
         for (AggregateResult ar : [
-            SELECT VRNA__Policy__c , COUNT(Id) cnt
+            SELECT VRNA__Policy__c, COUNT(Id) cnt
             FROM VRNA__Change_Request_Endorsement__c
             WHERE VRNA__Policy__c IN :policyIds
             GROUP BY VRNA__Policy__c
         ]) {
-            result.put((Id)ar.get('VRNA__Policy__c'), (Integer)ar.get('cnt'));
+            result.put((Id) ar.get('VRNA__Policy__c'), (Integer) ar.get('cnt'));
         }
         return result;
     }
@@ -200,7 +217,7 @@ public with sharing class RI_LinkedPolicySummaryController {
             WHERE WhatId IN :policyIds AND Status != 'Completed'
             GROUP BY WhatId
         ]) {
-            result.put((Id)ar.get('WhatId'), (Integer)ar.get('cnt'));
+            result.put((Id) ar.get('WhatId'), (Integer) ar.get('cnt'));
         }
         return result;
     }

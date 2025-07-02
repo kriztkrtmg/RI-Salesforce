@@ -38,4 +38,4 @@ export default class QuickActionCell extends LightningElement {
     closeDocumentModal() {
         this.showDocumentModal = false;
     }
-} 
+}
