@@ -2,8 +2,18 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Primary_Producer__c</fullName>
     <deleteConstraint>SetNull</deleteConstraint>
+    <description>Primary producer of the policy submitted to underwriters for review.</description>
     <externalId>false</externalId>
     <label>Primary Producer</label>
+    <lookupFilter>
+        <active>true</active>
+        <filterItems>
+            <field>User.VRNA__Producer__c</field>
+            <operation>equals</operation>
+            <value>True</value>
+        </filterItems>
+        <isOptional>true</isOptional>
+    </lookupFilter>
     <referenceTo>User</referenceTo>
     <relationshipName>Underwriting_Submissions</relationshipName>
     <required>false</required>

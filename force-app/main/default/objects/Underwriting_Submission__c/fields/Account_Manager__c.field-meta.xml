@@ -5,6 +5,16 @@
     <description>Account manager of the policy submitted to underwriters for review.</description>
     <externalId>false</externalId>
     <label>Account Manager</label>
+    <lookupFilter>
+        <active>true</active>
+        <errorMessage>Value does not exist or does not match filter criteria. The Account Manager checkbox must be applied on the User record.</errorMessage>
+        <filterItems>
+            <field>User.VRNA__Account_Manager__c</field>
+            <operation>equals</operation>
+            <value>True</value>
+        </filterItems>
+        <isOptional>false</isOptional>
+    </lookupFilter>
     <referenceTo>User</referenceTo>
     <relationshipName>Underwriting_Submissions1</relationshipName>
     <required>false</required>
