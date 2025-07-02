@@ -26,20 +26,18 @@ export default class RenewalPipelineTable extends LightningElement {
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Policy Review': [
-                { label: 'Prepare for Renewal', eventName: 'renewalpreparation' },
                 { label: 'Add a Quote', eventName: 'addquote' },
                 { label: 'Renew the Policy', eventName: 'renew' },
                 { label: 'Log a Cross-Sell', eventName: 'productofferings' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Quoting': [
-                { label: 'Add a Quote', eventName: 'addquote' },
+                { label: 'Add a Proposal', eventName: 'addquote' },
                 { label: 'Renew the Policy', eventName: 'renew' },
                 { label: 'Log a Cross-Sell', eventName: 'productofferings' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Proposal': [
-                { label: 'Add a Quote', eventName: 'addquote' },
                 { label: 'Renew the Policy', eventName: 'renew' },
                 { label: 'Log a Cross-Sell', eventName: 'productofferings' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
@@ -54,16 +52,6 @@ export default class RenewalPipelineTable extends LightningElement {
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ]
         };
-    }
-
-    get defaultActions() {
-        return [
-            { label: 'Prepare for Renewal', eventName: 'renewalpreparation' },
-            { label: 'Add a Quote', eventName: 'addquote' },
-            { label: 'Renew the Policy', eventName: 'renew' },
-            { label: 'Log a Cross-Sell', eventName: 'productofferings' },
-            { label: 'Mark as Lost', eventName: 'markaslost' }
-        ];
     }
 
     get columns() {
@@ -162,7 +150,7 @@ export default class RenewalPipelineTable extends LightningElement {
     }
 
     getNextBestActions(stage) {
-        return this.actionMap[stage] || this.defaultActions;
+        return this.actionMap[stage];
     }
 
     handleActionEvent(event) {
