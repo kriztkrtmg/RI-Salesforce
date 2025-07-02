@@ -6,7 +6,7 @@
 public with sharing class RI_Outreach_EmailLinkToClient {
     private static final String EMAIL_TEMPLATE_NAME_OUTREACH = 'Outreach_Link_to_Client';
     private static final String EMAIL_TEMPLATE_NAME_AGENT_ONBOARDING = 'Agent_Onboarding_Form';
-    private static final String EMAIL_TEMPLATE_NAME_RENEWAL_PREPARATION = 'Renewal_Preparation_Form';
+    private static final String EMAIL_TEMPLATE_NAME_RENEWAL_PREPARATION = 'Upcoming_PL_Renewal_Reminder_Template';
 
     private static Map<String, EmailTemplate> emailTemplatesMap = getEmailTemplatesMap();
     private static OrgWideEmailAddress owea = getOwea();
@@ -111,9 +111,11 @@ public with sharing class RI_Outreach_EmailLinkToClient {
             return false;
         }
 
-        // Special case for RENEWAL_PREPARATION
         if (outreach.FlowType__c == 'RENEWAL_PREPARATION') {
-            return getRenewalPreparationStatus(outreach.Policy__c) == 'AGENT_SUBMITTED';
+            if (outreach.Outreach_URL__c != oldOutreach.Outreach_URL__c) {
+                return getRenewalPreparationStatus(outreach.Policy__c) == 'AGENT_SUBMITTED';
+            }
+            return false;
         }
 
         return !String.isBlank(outreach.Outreach_URL__c);
