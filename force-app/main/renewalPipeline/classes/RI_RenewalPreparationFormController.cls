@@ -19,6 +19,7 @@ public with sharing class RI_RenewalPreparationFormController {
                     SELECT
                         Id,
                         Name,
+                        VRNA__Status__c,
                         VRNA__Policy_Number__c,
                         VRNA__Effective_Date__c,
                         VRNA__Department__c,
@@ -219,6 +220,22 @@ public with sharing class RI_RenewalPreparationFormController {
             }
         }
         return null;
+    }
+
+    /**
+     * @description Updates the policy status to Policy Review
+     * @param policyId The ID of the policy
+     */
+    @AuraEnabled
+    public static void updateStatusToPolicyReview(Id policyId) {
+        if (Schema.sObjectType.VRNA__Policy__c.isUpdateable()) {
+            try {
+                VRNA__Policy__c policy = new VRNA__Policy__c(Id = policyId, VRNA__Status__c = 'Policy Review');
+                update policy;
+            } catch (Exception e) {
+                throwException('Error updating policy status: ' + e.getMessage());
+            }
+        }
     }
 
     /**

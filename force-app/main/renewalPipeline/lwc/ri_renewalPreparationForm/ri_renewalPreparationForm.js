@@ -3,6 +3,7 @@ import getPolicyDetails from '@salesforce/apex/RI_RenewalPreparationFormControll
 import getExistingRiskProfile from '@salesforce/apex/RI_RenewalPreparationFormController.getExistingRiskProfile';
 import submitRenewalPreparation from '@salesforce/apex/RI_RenewalPreparationFormController.submitRenewalPreparation';
 import createRenewalPrepOutreachAndSendEmail from '@salesforce/apex/RI_RenewalPreparationFormController.createRenewalPrepOutreachAndSendEmail';
+import updateStatusToPolicyReview from '@salesforce/apex/RI_RenewalPreparationFormController.updateStatusToPolicyReview';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 
 export default class RiRenewalPreparationForm extends LightningElement {
@@ -86,6 +87,7 @@ export default class RiRenewalPreparationForm extends LightningElement {
                 this.policyInfo = {
                     accountName: policy.VRNA__Account__r?.Name || 'N/A',
                     policyName: policy.Name || 'N/A',
+                    status: policy.VRNA__Status__c || 'N/A',
                     policyNumber: policy.VRNA__Policy_Number__c || 'N/A',
                     policyType: policy.VRNA__Policy_Type__c || 'N/A',
                     department: policy.VRNA__Department__c || 'N/A',
@@ -133,10 +135,16 @@ export default class RiRenewalPreparationForm extends LightningElement {
         this.isSubmitting = true;
 
         try {
+            // First save the renewal preparation
             const result = await submitRenewalPreparation({
                 policyId: this.rowId,
                 renewalData: this.formData
             });
+
+            // Update the policy status to Policy Review
+            if (this.policyInfo.status === 'Renewal Prep') {
+                await updateStatusToPolicyReview(this.rowId);
+            }
 
             this.isFormSaved = true;
             this.successMessage = 'Renewal preparation saved successfully.';
@@ -177,6 +185,11 @@ export default class RiRenewalPreparationForm extends LightningElement {
                 policyId: this.rowId,
                 renewalData: this.formData
             });
+
+            // Update the policy status to Policy Review
+            if (this.policyInfo.status === 'Renewal Prep') {
+                await updateStatusToPolicyReview(this.rowId);
+            }
 
             // Then send the email
             const emailResult = await createRenewalPrepOutreachAndSendEmail({ policyId: this.rowId });
