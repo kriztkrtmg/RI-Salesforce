@@ -19,37 +19,37 @@ export default class RenewalPipelineTable extends LightningElement {
     get actionMap() {
         return {
             'Renewal Prep': [
-                { label: 'Prepare for Renewal', eventName: 'renewalpreparation' },
+                { label: 'Review Renewal', eventName: 'renewalpreparation' },
                 { label: 'Add a Quote', eventName: 'addquote' },
-                { label: 'Renew the Policy', eventName: 'renew' },
-                { label: 'Log a Cross-Sell', eventName: 'productofferings' },
-                { label: 'Mark as Lost', eventName: 'markaslost' }
+                { label: 'Mark as Renewed', eventName: 'renew' },
+                { label: 'Mark as Lost', eventName: 'markaslost' },
+                { label: 'Log a Cross-Sell', eventName: 'productofferings' }
             ],
             'Policy Review': [
                 { label: 'Add a Quote', eventName: 'addquote' },
-                { label: 'Renew the Policy', eventName: 'renew' },
-                { label: 'Log a Cross-Sell', eventName: 'productofferings' },
-                { label: 'Mark as Lost', eventName: 'markaslost' }
+                { label: 'Mark as Renewed', eventName: 'renew' },
+                { label: 'Mark as Lost', eventName: 'markaslost' },
+                { label: 'Log a Cross-Sell', eventName: 'productofferings' }
             ],
             'Quoting': [
                 { label: 'Add a Proposal', eventName: 'addquote' },
-                { label: 'Renew the Policy', eventName: 'renew' },
-                { label: 'Log a Cross-Sell', eventName: 'productofferings' },
-                { label: 'Mark as Lost', eventName: 'markaslost' }
+                { label: 'Mark as Renewed', eventName: 'renew' },
+                { label: 'Mark as Lost', eventName: 'markaslost' },
+                { label: 'Log a Cross-Sell', eventName: 'productofferings' }
             ],
             'Proposal': [
-                { label: 'Renew the Policy', eventName: 'renew' },
-                { label: 'Log a Cross-Sell', eventName: 'productofferings' },
-                { label: 'Mark as Lost', eventName: 'markaslost' }
+                { label: 'Mark as Renewed', eventName: 'renew' },
+                { label: 'Mark as Lost', eventName: 'markaslost' },
+                { label: 'Log a Cross-Sell', eventName: 'productofferings' }
             ],
             'Pending': [
-                { label: 'Renew the Policy', eventName: 'renew' },
-                { label: 'Log a Cross-Sell', eventName: 'productofferings' },
-                { label: 'Mark as Lost', eventName: 'markaslost' }
+                { label: 'Mark as Renewed', eventName: 'renew' },
+                { label: 'Mark as Lost', eventName: 'markaslost' },
+                { label: 'Log a Cross-Sell', eventName: 'productofferings' }
             ],
             'Renewal': [
-                { label: 'Log a Cross-Sell', eventName: 'productofferings' },
-                { label: 'Mark as Lost', eventName: 'markaslost' }
+                { label: 'Mark as Lost', eventName: 'markaslost' },
+                { label: 'Log a Cross-Sell', eventName: 'productofferings' }
             ]
         };
     }
