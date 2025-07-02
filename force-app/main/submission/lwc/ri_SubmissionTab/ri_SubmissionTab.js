@@ -682,16 +682,7 @@ export default class Ri_SubmissionTab extends LightningElement {
         let allPolicyFieldsPresent = requiredPolicyFields.every(
             (field) => formData[field] && formData[field].toString().trim() !== ''
         );
-        const requiredBillingFields = [
-            'billingType',
-            'initialPremiumAmount',
-            'billingFrequency',
-            'billingCompanyId',
-            'issuingCarrierId',
-            'agencyCode',
-            'paymentMethod',
-            'payMode'
-        ];
+        const requiredBillingFields = this.getRequiredBillingFields(formData);
 
         switch (modalKey) {
             case 'policyInformation':
@@ -701,9 +692,19 @@ export default class Ri_SubmissionTab extends LightningElement {
                 }
                 return allPolicyFieldsPresent;
             case 'billingInformation':
-                return requiredBillingFields.every(
+                const basicValidation = requiredBillingFields.every(
                     (field) => formData[field] && formData[field].toString().trim() !== ''
                 );
+                
+                // Additional validation for Detailed Operations Description length for Commercial/Trucking
+                if ((this.department === 'Commercial' || this.department === 'Trucking') && 
+                    formData.detailedOperationsDescription) {
+                    if (formData.detailedOperationsDescription.length < 30) {
+                        return false;
+                    }
+                }
+                
+                return basicValidation;
             case 'complianceInformation':
                 // Check compliance completion based on question sets
                 return this.getComplianceState() === 'complete';
@@ -870,7 +871,6 @@ export default class Ri_SubmissionTab extends LightningElement {
         if (!this.policyData) {
             return;
         }
-
         // Initialize policy information form data
         this.initializePolicyInformationFromPolicy();
 
@@ -923,14 +923,14 @@ export default class Ri_SubmissionTab extends LightningElement {
             policyTerm: this.policyData.Policy_Term__c?.value || '',
             initialAmountCollected: this.policyData.VRNA__Initial_Agency_Commission__c?.value || '',
             offered300KPersonalLiabilityLimit:
-                this.policyData.Offered_300K_Personal_Liability_Limit__c?.value || '',
+                this.policyData.Offered_300K_Personal_Liability_limit__c?.value || '',
             insuredPrefer100KOrCarrierLimit:
-                this.policyData.Insured_Prefer_100K_or_Carrier_Limit__c?.value || '',
+                this.policyData.Insured_prefer_100K_or_carrier_limit__c?.value || '',
             moreDetail: this.policyData.Please_provide_more_detail__c?.value || '',
             detailedOperationsDescription:
                 this.policyData.Detailed_Operation_Descriptions__c?.value || '',
             offeredAutoPayDeclinedByInsured:
-                this.policyData.Offered_Auto_Pay_Declined_by_Insured__c?.value || '',
+                this.policyData.Offered_Auto_Pay_Declined_by_insured__c?.value || '',
         };
     }
 
@@ -975,5 +975,61 @@ export default class Ri_SubmissionTab extends LightningElement {
         Object.keys(fieldMapping).forEach((fieldName) => {
             this.formData.complianceInformation[fieldName] = fieldMapping[fieldName] || null;
         });
+    }
+
+    // Method to get required billing fields based on conditional logic
+    getRequiredBillingFields(formData) {
+        const requiredBillingFields = [
+            'billingType',
+            'initialPremiumAmount',
+            'billingFrequency',
+            'billingCompanyId',
+            'issuingCarrierId',
+            'agencyCode',
+            'paymentMethod',
+            'payMode'
+        ];
+
+        // Add conditional required fields based on department and policy type
+        if (this.department === 'Commercial' || this.department === 'Trucking') {
+            requiredBillingFields.push('policyTerm', 'detailedOperationsDescription');
+        }
+
+        // Add Post-Bind Inspection Required for certain carriers
+        const excludedCarriers = ['Orion180 Insurance Co', 'Orion180 Select Ins Co'];
+        if (!excludedCarriers.includes(this.issuingCarrierName)) {
+            requiredBillingFields.push('postBindInspectionRequired');
+        }
+
+        // Add conditional fields for Personal policies
+        const eligiblePolicyTypes = [
+            'Condominium',
+            'Dwelling Fire',
+            'Homeowners',
+            'Mobile Homeowners',
+            'Personal Liability',
+            'Renters',
+        ];
+        if (eligiblePolicyTypes.includes(this.policyType)) {
+            requiredBillingFields.push('offered300KPersonalLiabilityLimit');
+        }
+
+        // Add conditional fields based on other field values
+        if (formData.offered300KPersonalLiabilityLimit === 'No') {
+            requiredBillingFields.push('insuredPrefer100KOrCarrierLimit');
+        }
+
+        if (formData.insuredPrefer100KOrCarrierLimit === 'Insured Request') {
+            requiredBillingFields.push('moreDetail');
+        }
+
+        // Add conditional field for Personal department with specific payment conditions
+        if (this.department === 'Personal' && 
+            formData.payMode === 'Manual' && 
+            formData.billingType === 'Direct') {
+            requiredBillingFields.push('offeredAutoPayDeclinedByInsured');
+        }
+
+        return requiredBillingFields;
     }
 }

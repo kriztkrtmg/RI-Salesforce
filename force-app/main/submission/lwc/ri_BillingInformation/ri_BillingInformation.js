@@ -173,11 +173,11 @@ export default class Ri_BillingInformation extends LightningElement {
                 payMode: fields.Pay_Mode__c?.value || '',
                 policyTerm: fields.Policy_Term__c?.value || '',
                 initialAmountCollected: fields.VRNA__Initial_Agency_Commission__c?.value || '',
-                offered300KPersonalLiabilityLimit: fields.Offered_300K_Personal_Liability_Limit__c?.value || '',
-                insuredPrefer100KOrCarrierLimit: fields.Insured_Prefer_100K_or_Carrier_Limit__c?.value || '',
+                offered300KPersonalLiabilityLimit: fields.Offered_300K_Personal_Liability_limit__c?.value || '',
+                insuredPrefer100KOrCarrierLimit: fields.Insured_prefer_100K_or_carrier_limit__c?.value || '',
                 moreDetail: fields.Please_provide_more_detail__c?.value || '',
                 detailedOperationsDescription: fields.Detailed_Operation_Descriptions__c?.value || '',
-                offeredAutoPayDeclinedByInsured: fields.Offered_Auto_Pay_Declined_by_Insured__c?.value || ''
+                offeredAutoPayDeclinedByInsured: fields.Offered_Auto_Pay_Declined_by_insured__c?.value || ''
             };
         } else {
             // Initialize with won quote data as fallback
@@ -388,7 +388,7 @@ export default class Ri_BillingInformation extends LightningElement {
                 fields[OFFERED_AUTO_PAY_DECLINED_BY_INSURED_FIELD.fieldApiName] = this.localFormData.offeredAutoPayDeclinedByInsured;
             }
 
-            // Update the record
+            //Update the record
             await updateRecord({ fields });
             
             // Show success message

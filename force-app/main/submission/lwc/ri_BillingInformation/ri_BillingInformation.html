@@ -115,7 +115,7 @@
           <div class="form-col">
             <lightning-combobox label="Offered $300K Personal Liability limit?" name="offered300KPersonalLiabilityLimit"
               value={localFormData.offered300KPersonalLiabilityLimit} options={offered300KPersonalLiabilityLimitOptions}
-              onchange={handleFieldChange} data-id="offered300KPersonalLiabilityLimit"></lightning-combobox>
+              onchange={handleFieldChange} required data-id="offered300KPersonalLiabilityLimit"></lightning-combobox>
           </div>
           <div class="form-col">
             <!-- Empty column for layout -->
@@ -170,7 +170,7 @@
           <div class="form-col">
             <lightning-combobox label="Offered Auto-Pay? Declined by Insured?" name="offeredAutoPayDeclinedByInsured"
               value={localFormData.offeredAutoPayDeclinedByInsured} options={offeredAutoPayDeclinedByInsuredOptions}
-              onchange={handleFieldChange} data-id="offeredAutoPayDeclinedByInsured"></lightning-combobox>
+              onchange={handleFieldChange} data-id="offeredAutoPayDeclinedByInsured" required></lightning-combobox>
           </div>
           <div class="form-col">
             <!-- Empty column for layout -->

@@ -21,7 +21,7 @@
     padding: 8px 12px;
     width: 100%;
     margin-bottom: 1.5rem;
-    box-shadow: 0 2px 8px 0 rgba(0,0,0,0.02);
+    box-shadow: 0 2px 8px 0 rgb  a(0,0,0,0.02);
     gap: 10px;
 }
 .tab-btn {
