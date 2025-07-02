@@ -8,7 +8,6 @@ import VRNA__POLICY_NUMBER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__
 import VRNA__SUB_PRODUCER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Sub_Producer__c';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 
-
 export default class Ri_PolicyInformation extends LightningElement {
     @api recordId;
     @api department;
@@ -140,11 +139,7 @@ export default class Ri_PolicyInformation extends LightningElement {
         try {
             this.isLoading = true;
             
-            // Validate required fields
-            if (!this.validateFields()) {
-                return;
-            }
-            
+
             // Prepare fields for update
             const fields = {
                 Id: this.recordId,
@@ -189,57 +184,6 @@ export default class Ri_PolicyInformation extends LightningElement {
             this.isLoading = false;
         }
     }
-
-    validateFields() {
-        let isValid = true;
-        this.resetFieldErrors();
-        
-        // Validate issuing carrier
-        if (!this.localFormData.issuingCarrier.id || this.localFormData.issuingCarrier.id.toString().trim() === '') {
-            this.showFieldError('issuingCarrier', 'Issuing Carrier is required');
-            isValid = false;
-        }
-
-        // Validate other required fields
-        const requiredFields = [
-            'policyEffectiveDate',
-            'policyExpirationDate',
-            'policyBoundDate',
-            'policyNumber',
-            // 'premium'
-        ];
-
-        requiredFields.forEach(fieldName => {
-            if (!this.localFormData[fieldName] || this.localFormData[fieldName].toString().trim() === '') {
-                this.showFieldError(fieldName, `${this.getFieldLabel(fieldName)} is required`);
-                isValid = false;
-            }
-        });
-
-        // Validate NAICS code for commercial policies
-        if (this.isCommercial && !this.isNaicsValid) {
-            isValid = false;
-        }
-
-        return isValid;
-    }
-
-    showFieldError(fieldName, message) {
-        const field = this.template.querySelector(`[data-id="${fieldName}"]`);
-        if (field) {
-            field.setCustomValidity(message);
-            field.reportValidity();
-        }
-    }
-
-    resetFieldErrors() {
-        const fields = this.template.querySelectorAll('lightning-input, lightning-combobox, lightning-record-picker');
-        fields.forEach(field => {
-            field.setCustomValidity('');
-            field.reportValidity();
-        });
-    }
-
     showToast(title, message, variant) {
         this.dispatchEvent(new ShowToastEvent({
             title: title,

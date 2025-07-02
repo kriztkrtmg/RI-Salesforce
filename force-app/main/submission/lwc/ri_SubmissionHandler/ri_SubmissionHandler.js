@@ -14,6 +14,7 @@ import { NavigationMixin } from 'lightning/navigation';
 
 const WRITTEN_SOLD = 'Written (Sold)';
 const PENDING = 'Pending';
+const BASE_URL = window.location.origin;
 export default class Ri_SubmissionHandler extends NavigationMixin(LightningElement) {
     @api recordId = null;
     @api actionRow = null;
@@ -161,15 +162,12 @@ export default class Ri_SubmissionHandler extends NavigationMixin(LightningEleme
         this.dispatchEvent(evt);
     }
 
-    handleGoToPipeline() {
-        window.location.assign(
-            'https://renegadeinsurancellc--orion.sandbox.lightning.force.com/lightning/n/Policy_Pipeline'
-        );
+    get pipelineUrl() {
+        return `${BASE_URL}/lightning/n/Policy_Pipeline`;
     }
 
-    handleGoToPolicy() {
-        const url = `https://renegadeinsurancellc--orion.sandbox.lightning.force.com/lightning/r/VRNA__Policy__c/${this.recordId}/view`;
-        window.location.assign(url);
+    get policyUrl() {
+        return `${BASE_URL}/lightning/r/VRNA__Policy__c/${this.recordId}/view`;
     }
 
     get mainChecklist() {
@@ -181,7 +179,7 @@ export default class Ri_SubmissionHandler extends NavigationMixin(LightningEleme
             { label: 'Prep Your Clients: Let them know to expect inspections from the carrier.' },
             { label: 'Educate on Support: Walk them through Renegade\'s service model and how the portal works.' },
             { label: 'Upload Immediately: Don\'t delay—get docs into the system and to the carrier on the spot.' },
-            { label: 'Ensure Payment: If the policy isn\'t paid, it isn\'t active. It\'s on you to track that.' },
+            { label: 'Ensure Payment: If the policy isn\'t paid, it isn\'t active. It\'s on you to track that.' }
         ];
     }
 
