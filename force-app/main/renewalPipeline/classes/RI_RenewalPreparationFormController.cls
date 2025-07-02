@@ -79,6 +79,7 @@ public with sharing class RI_RenewalPreparationFormController {
      */
     @AuraEnabled(cacheable=true)
     public static Map<String, Object> getExistingRiskProfile(Id policyId) {
+        Map<String, Object> riskProfileMap = new Map<String, Object>();
         if (Schema.sObjectType.Risk_Profile__c.isAccessible()) {
             try {
                 List<Risk_Profile__c> riskProfiles = [
@@ -107,11 +108,11 @@ public with sharing class RI_RenewalPreparationFormController {
                 ];
 
                 if (riskProfiles.isEmpty()) {
-                    return null;
+                    return riskProfileMap;
                 }
 
                 Risk_Profile__c profile = riskProfiles[0];
-                return new Map<String, Object>{
+                riskProfileMap = new Map<String, Object>{
                     'recentClaim' => profile.Any_recent_claims_in_the_last_year__c,
                     'changeInContact' => profile.Any_changes_in_contact_info__c,
                     'changeInUser' => profile.Any_new_drivers_or_operators__c,
@@ -134,7 +135,7 @@ public with sharing class RI_RenewalPreparationFormController {
                 throwException('Error retrieving risk profile: ' + e.getMessage());
             }
         }
-        return null;
+        return riskProfileMap;
     }
 
     /**
@@ -142,6 +143,7 @@ public with sharing class RI_RenewalPreparationFormController {
      * @param renewalData Map containing the renewal preparation form data
      * @return RI_IncomingInboundLeadRequest The structured lead request
      */
+    @TestVisible
     private static RI_IncomingInboundLeadRequest buildLeadRequest(Map<String, Object> renewalData) {
         if (renewalData == null || renewalData.isEmpty()) {
             throwException('Renewal preparation data is required');
@@ -199,7 +201,7 @@ public with sharing class RI_RenewalPreparationFormController {
         String insuranceType = policy.VRNA__Department__c;
 
         Map<Id, Id> accountContactMap = getAccountContactMap(accountId);
-        if (accountContactMap == null) {
+        if (accountContactMap.isEmpty()) {
             throwException('No Contact found for the Account');
         }
 
@@ -239,28 +241,6 @@ public with sharing class RI_RenewalPreparationFormController {
     }
 
     /**
-     * @description Gets the account ID from the policy
-     * @param policyId The ID of the policy
-     * @return Id The account ID
-     */
-    private static Id getAccountId(Id policyId) {
-        if (Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
-            try {
-                VRNA__Policy__c policy = [
-                    SELECT Id, VRNA__Account__c
-                    FROM VRNA__Policy__c
-                    WHERE Id = :policyId
-                    LIMIT 1
-                ];
-                return policy.VRNA__Account__c;
-            } catch (Exception e) {
-                throwException('Error retrieving policy: ' + e.getMessage());
-            }
-        }
-        return null;
-    }
-
-    /**
      * @description Gets the email from the contact
      * @param accountId The ID of the account
      * @return Map<Id, Id> The map of account ID to contact ID
@@ -269,21 +249,16 @@ public with sharing class RI_RenewalPreparationFormController {
         Map<Id, Id> accountContactMap = new Map<Id, Id>();
 
         if (Schema.sObjectType.Contact.isAccessible()) {
-            try {
-                for (Contact contact : [
-                    SELECT Id, AccountId, Email, Account.VRNA__Email__c
-                    FROM Contact
-                    WHERE AccountId = :accountId AND Email != NULL
-                ]) {
-                    if (
-                        !accountContactMap.containsKey(contact.AccountId) &&
-                        contact.Account.VRNA__Email__c == contact.Email
-                    ) {
-                        accountContactMap.put(contact.AccountId, contact.Id);
-                    }
+            for (Contact contact : [
+                SELECT Id, AccountId, Email, Account.VRNA__Email__c
+                FROM Contact
+                WHERE AccountId = :accountId AND Email != NULL
+            ]) {
+                if (
+                    !accountContactMap.containsKey(contact.AccountId) && contact.Account.VRNA__Email__c == contact.Email
+                ) {
+                    accountContactMap.put(contact.AccountId, contact.Id);
                 }
-            } catch (Exception e) {
-                throwException('Error retrieving contacts: ' + e.getMessage());
             }
         }
         return accountContactMap;
@@ -307,6 +282,7 @@ public with sharing class RI_RenewalPreparationFormController {
      * @param value The object value to convert
      * @return Boolean The converted boolean value or false if null
      */
+    @TestVisible
     private static Boolean getBooleanValue(Object value) {
         if (value == null) {
             return false;
@@ -325,6 +301,7 @@ public with sharing class RI_RenewalPreparationFormController {
      * @param value The object value to convert
      * @return String The converted string value or empty string if null
      */
+    @TestVisible
     private static String getStringValue(Object value) {
         if (value == null) {
             return '';

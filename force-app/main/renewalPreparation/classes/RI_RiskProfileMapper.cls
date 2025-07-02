@@ -50,11 +50,11 @@ public with sharing class RI_RiskProfileMapper {
             if (leadRequest.contact != null) {
                 riskProfile.Any_changes_in_contact_info__c = leadRequest.contact.changeInContact;
             }
-            populateRiskProfile(
-                riskProfile,
-                policyId,
-                leadRequest.opportunities[0].renewalPreparation.isAgentSubmitted
-            );
+
+            Boolean isAgentSubmitted = leadRequest.opportunities[0].renewalPreparation.isAgentSubmitted != null
+                ? leadRequest.opportunities[0].renewalPreparation.isAgentSubmitted
+                : false;
+            populateRiskProfile(riskProfile, policyId, isAgentSubmitted);
         }
 
         return riskProfile;
