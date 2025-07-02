@@ -691,7 +691,7 @@ export default class Ri_SubmissionTab extends LightningElement {
                     allPolicyFieldsPresent = allPolicyFieldsPresent && formData.naicsCode && formData.naicsCode.toString().trim() !== '';
                 }
                 return allPolicyFieldsPresent;
-            case 'billingInformation':
+            case 'billingInformation': {
                 const basicValidation = requiredBillingFields.every(
                     (field) => formData[field] && formData[field].toString().trim() !== ''
                 );
@@ -705,6 +705,7 @@ export default class Ri_SubmissionTab extends LightningElement {
                 }
                 
                 return basicValidation;
+            }
             case 'complianceInformation':
                 // Check compliance completion based on question sets
                 return this.getComplianceState() === 'complete';

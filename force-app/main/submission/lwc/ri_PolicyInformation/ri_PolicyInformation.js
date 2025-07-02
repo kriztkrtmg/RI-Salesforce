@@ -103,7 +103,7 @@ export default class Ri_PolicyInformation extends LightningElement {
     handleIssuingCarrierChange(event) {
         const { recordId, record } = event.detail;
         this.localFormData.issuingCarrier.id = recordId;
-        this.localFormData.issuingCarrier.name = record ? record.Name : '';
+        this.localFormData.issuingCarrier.name = record?.Name || '';
         this.clearFieldError('issuingCarrier');
     }
 
@@ -114,7 +114,7 @@ export default class Ri_PolicyInformation extends LightningElement {
     }
 
     handlePrimaryProducerChange(event) {
-        const { recordId, record } = event.detail;
+        const { recordId } = event.detail;
         this.localFormData.primaryProducerId = recordId;
         this.clearFieldError('primaryProducerId');
     }
