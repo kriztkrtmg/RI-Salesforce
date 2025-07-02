@@ -125,6 +125,36 @@
                     </div>
                 </div>
             </c-popup-modal>
+
+            <!-- Product Offerings Modal -->
+            <c-popup-modal
+                is-open={modals.productOfferings}
+                onclosemodal={handleCloseProductOfferingsModal}
+                size="xlarge"
+            >
+                <div
+                    class="slds-modal__content slds-p-around_large"
+                    style="padding: 25px; max-height: 80vh; overflow-y: auto"
+                >
+                    <!-- Header Section -->
+                    <div class="slds-text-align_center slds-m-bottom_medium">
+                        <h2 class="slds-text-heading_large slds-text-color_default">
+                            Cross-Sell Opportunities
+                        </h2>
+                        <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">
+                            Manage cross-sell opportunities for this policy
+                        </p>
+                    </div>
+
+                    <!-- Card Wrapper for Inner Component -->
+                    <div class="slds-card slds-p-around_large slds-m-top_medium">
+                        <c-ri-_-show-product-offerings
+                            record-id={rowId}
+                            onclose={handleCloseProductOfferingsModal}
+                        ></c-ri-_-show-product-offerings>
+                    </div>
+                </div>
+            </c-popup-modal>
         </div>
     </div>
 </template>
