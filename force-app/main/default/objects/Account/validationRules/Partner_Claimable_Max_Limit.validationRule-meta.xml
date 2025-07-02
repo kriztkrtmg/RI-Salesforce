@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Partner_Claimable_Max_Limit</fullName>
+    <active>true</active>
+    <description>It is the maximum limit for Partner Claimable Limit</description>
+    <errorConditionFormula>Partner_Claimable_Limit__c &gt; 30</errorConditionFormula>
+    <errorDisplayField>Partner_Claimable_Limit__c</errorDisplayField>
+    <errorMessage>Partner Claimable Limit cannot exceed 30</errorMessage>
+</ValidationRule>
