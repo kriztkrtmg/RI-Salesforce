@@ -58,7 +58,8 @@ public class RI_RenewalPipelineConstants {
         'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c, VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c, Renewal_Stage__c, ' +
         'VRNA__House__c, VRNA__Prior_Expired_Policy__r.VRNA__Primary_Producer__r.Name, ' +
         'VRNA__Prior_Expired_Policy__r.VRNA__Primary_Producer__c, VRNA__Primary_Producer__r.Name, ' +
-        'VRNA__Prior_Expired_Policy__r.VRNA__Account_Manager__c';
+        'VRNA__Prior_Expired_Policy__r.VRNA__Account_Manager__c, ' +
+        'VRNA__Prior_Expired_Policy__r.Policy_Summary__c, Comparison_Summary__c, Renewal_Summary_Received__c';
 
     /**
      * @description Mapping from UI Stage to actual Status value(s) for SOQL
@@ -83,6 +84,13 @@ public class RI_RenewalPipelineConstants {
         'Proposal' => VALID_RECORD_TYPES,
         'Pending' => VALID_RECORD_TYPES,
         'Renewed' => new List<String>{ 'Written_PL', 'Written_P_and_C', 'Written_Basic_Benefits' },
-        'Lost' => new List<String>{ 'Written_PL', 'Written_P_and_C', 'Written_Basic_Benefits' }
+        'Lost' => new List<String>{
+            'Written_PL',
+            'Written_P_and_C',
+            'Written_Basic_Benefits',
+            'Remarket_PL',
+            'Remarket_P_C',
+            'Remarket_Basic_Benefits'
+        }
     };
 }

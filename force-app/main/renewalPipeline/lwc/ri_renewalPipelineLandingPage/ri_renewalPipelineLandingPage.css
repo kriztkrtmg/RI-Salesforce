@@ -2,19 +2,12 @@
     width: 100%;
     display: flex;
     flex-direction: column;
-    background: #fff;
-    padding: 4px;
-
 }
 
-.quick-filters-container {
+.heading-container{
     display: flex;
-    width: 100%;
     justify-content: space-between;
     align-items: center;
-}
-
-.opportunities-heading {
     padding: 1rem;
     margin-bottom: 0.5rem;
     width: 100%;
@@ -27,17 +20,24 @@
     box-sizing: border-box;
 }
 
+.opportunities-heading {
+   display: flex;
+   align-items: center;
+   gap: 0.5rem;
+   flex-wrap: nowrap;
+}
+
 .heading-title {
-    font-size: 1rem;
-    font-weight: 700;
+    font-size: 2rem;
+    font-weight: 500;
     color: #131313;
-    margin-right: 0.5rem;
 }
 
 .heading-description {
-    font-size: 0.9rem;
+    padding-top: 0.3rem;
+    font-size: 1.2rem;
     color: #505050;
-    font-weight: normal;
+    font-weight: 200;
 } 
 
 .image-container{
@@ -49,8 +49,7 @@
     width: 800px; 
     height: auto; 
 }
-.search-filter-container {
-    width: 100%;
+.search-filter-container{
     display: flex;
     justify-content: flex-end;
     align-items: center;
@@ -62,10 +61,10 @@
     height: 32px;
 }
 
-.top-bar-container {
+.quick-filters-container {
     display: flex;
-    flex-direction: row;
-    align-items: flex-start;
-    gap: 0.5rem;
+    width: 100%;
+    justify-content: space-between;
+    align-items: center;
     margin-bottom: 1rem;
 }

@@ -33,4 +33,18 @@ public without sharing class RI_RenewalPipelineExtractor {
             throw new AuraHandledException('Error counting renewal policies: ' + e.getMessage());
         }
     }
+
+    /**
+     * @description Gets renewal pipeline counter data for the counter bar
+     * @param params RI_RenewalPipelineExtractorDto DTO containing filtering parameters (optional)
+     * @return Map<String, Object> Counter data including saved percentage, expiring data, and stage counts
+     */
+    @AuraEnabled
+    public static Map<String, Object> getRenewalPipelineCounterData(RI_RenewalPipelineExtractorDto params) {
+        try {
+            return RI_RenewalPipelineQueryService.getRenewalPipelineCounterData(params);
+        } catch (Exception e) {
+            throw new AuraHandledException('Error loading renewal pipeline counter data: ' + e.getMessage());
+        }
+    }
 }
