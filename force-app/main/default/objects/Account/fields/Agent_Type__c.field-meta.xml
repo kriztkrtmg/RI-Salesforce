@@ -61,6 +61,16 @@
                 <default>false</default>
                 <label>Less than 1 year in insurance (GREEN)</label>
             </value>
+            <value>
+                <fullName>Independent Sub Agent</fullName>
+                <default>false</default>
+                <label>Independent Sub Agent</label>
+            </value>
+            <value>
+                <fullName>Franchise Agent</fullName>
+                <default>false</default>
+                <label>Franchise Agent</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>
