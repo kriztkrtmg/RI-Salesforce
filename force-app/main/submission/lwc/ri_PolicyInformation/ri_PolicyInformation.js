@@ -23,7 +23,6 @@ export default class Ri_PolicyInformation extends LightningElement {
         policyBoundDate: '',
         policyNumber: '',
         premium: '',
-        address: '',
         primaryProducerId: '',
         subProducerId: '',
     };
@@ -81,7 +80,6 @@ export default class Ri_PolicyInformation extends LightningElement {
             policyBoundDate: this.formData?.policyBoundDate || '',
             policyNumber: this.formData?.policyNumber || '',
             premium: this.formData?.premium || '',
-            address: this.formData?.address || '',
             primaryProducerId: this.formData?.primaryProducerId || '',
             subProducerId: this.formData?.subProducerId || ''
         };

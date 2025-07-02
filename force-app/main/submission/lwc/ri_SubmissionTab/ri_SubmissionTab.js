@@ -94,7 +94,7 @@ const POLICY_FIELDS = [
     VRNA__POLICY_NUMBER_FIELD,
     VRNA__NAICS_Code__c,
     PRIMARY_PRODUCER_FIELD,
-    SUB_PRODUCER_FIELD
+    SUB_PRODUCER_FIELD,
 ];
 
 const COMPLIANCE_FIELDS = [
@@ -345,7 +345,6 @@ export default class Ri_SubmissionTab extends LightningElement {
             policyBoundDate: '',
             policyNumber: '',
             premium: '',
-            address: '',
             naicsCode: '',
             primaryProducerId: '',
             subProducerId: '',
@@ -898,7 +897,6 @@ export default class Ri_SubmissionTab extends LightningElement {
             policyBoundDate: this.policyData.Date_Bound__c?.value,
             policyNumber: this.policyData.VRNA__Policy_Number__c?.value,
             premium: this.policyData.VRNA__Initial_Premium_Amount__c?.value,
-            address: this.firstWonQuote?.Address,
             naicsCode: this.policyData.VRNA__NAICS_Code__c?.value || '',    
             primaryProducerId: this.policyData.VRNA__Primary_Producer__c?.value || '',
             subProducerId: this.policyData.VRNA__Sub_Producer__c?.value || '',
