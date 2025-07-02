@@ -304,10 +304,10 @@ const QUESTION_SETS = {
 // Mapping from policyType to the appropriate question set key
 const POLICY_TYPE_TO_QUESTION_SET = {
     'Personal Auto': 'Personal Auto Insurance',
-    Homeowners: 'Homeowners/Dwelling Fire/Condominium Insurance',
+    'Homeowners': 'Homeowners/Dwelling Fire/Condominium Insurance',
     'Dwelling Fire': 'Homeowners/Dwelling Fire/Condominium Insurance',
-    Condominium: 'Homeowners/Dwelling Fire/Condominium Insurance',
-    Flood: 'Flood Insurance',
+    'Condominium': 'Homeowners/Dwelling Fire/Condominium Insurance',
+    'Flood': 'Flood Insurance',
     'Personal Umbrella': 'Personal Umbrella Insurance',
     'Term Life': 'Term Life Insurance',
     'Whole Life': 'Whole/Universal Life Insurance',
