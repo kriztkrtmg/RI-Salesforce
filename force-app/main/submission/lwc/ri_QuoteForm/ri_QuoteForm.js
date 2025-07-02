@@ -28,9 +28,6 @@ export default class Ri_QuoteForm extends LightningElement {
         policyTerm: '',
         proposalStatus: '',
         comments: '',
-        fileName: '',
-        fileData: null,
-        fileExtension: '',
     };
 
     @track coverageFormData = {
@@ -89,6 +86,14 @@ export default class Ri_QuoteForm extends LightningElement {
         } else {
             return 'Verify your quote information';
         }
+    }
+
+    get showDocumentType() {
+        return false;
+    }
+
+    get uploadMultipleFiles() {
+        return false;
     }
 
     // Get Proposal Record Type Id
@@ -176,13 +181,8 @@ export default class Ri_QuoteForm extends LightningElement {
         }
     }
 
-    handleFileChange(event) {
-        const file = event.target.files[0];
-        if (file) {
-            this.fileName = file.name;
-            this.fileData = file;
-            this.fileExtension = file.name.split(".").pop();
-        }
+    handleDocumentUploadSuccess() {
+        this.showToast("Success", "Quote document uploaded successfully", "success");
     }
 
     validateManualQuote() {
@@ -240,6 +240,13 @@ export default class Ri_QuoteForm extends LightningElement {
                 const result = await createRecord({ apiName: PROPOSAL_OBJECT.objectApiName, fields: quoteData });
                 quoteId = result.id;
             }
+
+            // // Upload documents if any are selected
+            // const documentUploader = this.template.querySelector('c-ri_document-uploader');
+            // if (documentUploader) {
+            //     documentUploader.recordId = quoteId;
+            //     await documentUploader.uploadAllFiles();
+            // }
 
             if (this.coverages && this.coverages.length > 0) {
                 const coveragesToInsert = this.coverages.filter(coverage => !coverage.Id).map(coverage => ({
