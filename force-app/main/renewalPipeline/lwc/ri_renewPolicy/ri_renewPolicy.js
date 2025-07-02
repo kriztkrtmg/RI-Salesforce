@@ -176,12 +176,6 @@ export default class RiRenewPolicy extends LightningElement {
         return [];
     }
 
-    // Computed property to get the record type ID for picklist values
-    get policyRecordTypeId() {
-        // If we have the policy's record type ID, use it; otherwise fall back to default
-        return this.policyRecordTypeId || (this.objectInfo.data ? this.objectInfo.data.defaultRecordTypeId : null);
-    }
-
     connectedCallback() {
         if (this.rowId) {
             this.loadPolicyDetails();
@@ -197,7 +191,7 @@ export default class RiRenewPolicy extends LightningElement {
             const policy = await getPolicyDetails({ policyId: this.rowId });
             if (policy) {
                 // Store the policy's record type ID
-                this.policyRecordTypeId = policy.RecordTypeId;
+                this.policyRecordTypeId = policy.RecordTypeId || (this.objectInfo.data ? this.objectInfo.data.defaultRecordTypeId : null);
                 
                 this.formData = {
                     status: 'Written (Sold)',
