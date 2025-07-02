@@ -17,7 +17,7 @@ public with sharing class RI_Outreach_EmailLinkToClient {
      */
     public static void sendOutreach(List<Outreach__c> newOutreaches, List<Outreach__c> oldOutreaches) {
         Map<Id, Outreach__c> oldOutreachMap = new Map<Id, Outreach__c>(oldOutreaches);
-        Map<Id, String> contactMap = getContactMap(newOutreaches);
+        Map<Id, Contact> contactMap = getContactMap(newOutreaches);
 
         List<Messaging.SingleEmailMessage> emailsToSend = new List<Messaging.SingleEmailMessage>();
         emailsToSend = getEmailsToSend(newOutreaches, oldOutreachMap, contactMap);
@@ -53,9 +53,9 @@ public with sharing class RI_Outreach_EmailLinkToClient {
         return null;
     }
 
-    private static Map<Id, String> getContactMap(List<Outreach__c> newOutreaches) {
+    private static Map<Id, Contact> getContactMap(List<Outreach__c> newOutreaches) {
         Set<Id> contactIds = new Set<Id>();
-        Map<Id, String> contactMap = new Map<Id, String>();
+        Map<Id, Contact> contactMap = new Map<Id, Contact>();
 
         for (Outreach__c outreach : newOutreaches) {
             contactIds.add(outreach.Contact__c);
@@ -86,8 +86,8 @@ public with sharing class RI_Outreach_EmailLinkToClient {
 
             Messaging.SingleEmailMessage email = createEmail(emailTemplate, outreach);
 
-            if (owea != null && !owea.isEmpty()) {
-                email.setOrgWideEmailAddressId(owea[0].Id);
+            if (owea != null) {
+                email.setOrgWideEmailAddressId(owea.Id);
             }
 
             Contact contact = contactMap.get(outreach.Contact__c);
