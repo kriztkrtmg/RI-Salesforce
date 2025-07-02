@@ -233,6 +233,14 @@ export default class RenewalPipelineTable extends LightningElement {
         this.refreshTable();
     }
 
+    handleOpenRenewModalFromPrep(event) {
+        // Close the renewal prep modal and open the renew modal
+        this.handleCloseRenewalPrepModal();
+        this.rowId = event.detail.policyId;
+        this.handleOpenRenewModal();
+        logInteraction({ actionName: 'Renew Button from Prep', description: 'Renew button clicked from renewal preparation form.', policyId: this.rowId });
+    }
+
     async handleMarkAsLost(event) {
         this.loading = true;
         const policies = event.detail.lostPoliciesData;

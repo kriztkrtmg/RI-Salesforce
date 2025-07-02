@@ -209,10 +209,10 @@ export default class RiRenewalPreparationForm extends LightningElement {
     }
 
     handleRenewPolicy() {
-        // Dispatch event to parent component to handle policy renewal
-        this.dispatchEvent(new CustomEvent('renew', {
+        // Close the current modal and open the renew modal in parent
+        this.dispatchEvent(new CustomEvent('openrenewmodal', {
             detail: {
-                policyId: this.rowId,
+                policyId: this.rowId
             }
         }));
     }
