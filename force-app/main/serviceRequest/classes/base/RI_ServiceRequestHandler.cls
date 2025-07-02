@@ -151,7 +151,6 @@ public without sharing abstract class RI_ServiceRequestHandler {
             // Set subject with carrier name and comments
             String subject = 'SR - Quote Accepted - ' + proposedCarrier.Carrier_Name__r.Name;
             newTask.Subject = subject;
-           
         }
     }
 
