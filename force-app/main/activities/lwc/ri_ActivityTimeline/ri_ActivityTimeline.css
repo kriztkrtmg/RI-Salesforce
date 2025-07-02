@@ -169,3 +169,8 @@
     background-color: #f8bbd0;
     color: #880e4f;
 }
+
+.sms-tag.selected {
+    background-color: #f0baba;
+    color: #571118;
+}
