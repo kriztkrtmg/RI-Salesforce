@@ -16,13 +16,13 @@
 
 .quote-manual-add {
     width: 100%;
-    min-height: 80px;
+    min-height: 64px;
     display: flex;
     align-items: center;
     justify-content: center;
     border: 2px dashed #cfd8dc;
     border-radius: 16px;
-    font-size: 2rem;
+    font-size: 1.2rem;
     font-weight: 600;
     color: #111;
     background: #fff;
