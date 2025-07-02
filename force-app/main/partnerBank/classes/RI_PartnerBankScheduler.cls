@@ -28,7 +28,7 @@ public class RI_PartnerBankScheduler implements Database.Batchable<sObject>, Sch
                 'FROM Partner__c ' +
                 'WHERE Claim_Status__c = \'Claimed\' ' +
                 'AND Partner_Bank__c = true ' +
-                'AND (Stage__c = \'Nurturing\' OR Stage__c = \'Inactive\')'
+                'AND (Stage__c = \'Nurturing\' OR Stage__c = \'Inactive\' OR Stage__c = \'Active\')'
         );
     }
 
