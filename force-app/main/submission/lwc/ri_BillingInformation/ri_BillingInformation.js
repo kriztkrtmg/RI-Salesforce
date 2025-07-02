@@ -16,7 +16,6 @@ import VRNA__INITIAL_PREMIUM_AMOUNT_FIELD from '@salesforce/schema/VRNA__Policy_
 import VRNA__BILLING_COMPANY_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Billing_Company__c';
 import VRNA__ISSUING_CARRIER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Issuing_Carrier__c';
 import VRNA__AGENCY_CODE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Agency_Code__c';
-import VRNA__SUB_PRODUCER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Sub_Producer__c';
 import VRNA__INITIAL_AGENCY_COMMISSION_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Initial_Agency_Commission__c';
 import VRNA__CUSTOM_FEE_2_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Custom_Fee_2__c';
 import BILLED_VIA_BROKER_FIELD from '@salesforce/schema/VRNA__Policy__c.Billed_Via_Broker__c';
@@ -42,7 +41,6 @@ export default class Ri_BillingInformation extends LightningElement {
         agentFee: '',
         issuingCarrierId: '',
         agencyCode: '',
-        subProducerId: '',
         postBindInspectionRequired: '',
         paymentMethod: '',
         payMode: '',
@@ -170,7 +168,6 @@ export default class Ri_BillingInformation extends LightningElement {
                 agentFee: fields.VRNA__Custom_Fee_2__c?.value || '',
                 issuingCarrierId: fields.VRNA__Issuing_Carrier__c?.value || '',
                 agencyCode: fields.VRNA__Agency_Code__c?.value || '',
-                subProducerId: fields.VRNA__Sub_Producer__c?.value || '',
                 postBindInspectionRequired: fields.Post_Bind_Inspection_Required__c?.value || '',
                 paymentMethod: fields.Payment_Type__c?.value || '',
                 payMode: fields.Pay_Mode__c?.value || '',
@@ -227,10 +224,6 @@ export default class Ri_BillingInformation extends LightningElement {
     handleIssuingCarrierChange(event) {
         this.localFormData.issuingCarrierId = event.detail.recordId;
         this.clearFieldError('issuingCarrierId');
-    }
-
-    handleSubProducerChange(event) {
-        this.localFormData.subProducerId = event.detail.recordId;
     }
 
     validatePremiumAmounts() {
@@ -367,7 +360,6 @@ export default class Ri_BillingInformation extends LightningElement {
                 [VRNA__CUSTOM_FEE_2_FIELD.fieldApiName]: this.localFormData.agentFee,
                 [VRNA__ISSUING_CARRIER_FIELD.fieldApiName]: this.localFormData.issuingCarrierId,
                 [VRNA__AGENCY_CODE_FIELD.fieldApiName]: this.localFormData.agencyCode,
-                [VRNA__SUB_PRODUCER_FIELD.fieldApiName]: this.localFormData.subProducerId,
                 [VRNA__INITIAL_AGENCY_COMMISSION_FIELD.fieldApiName]: this.localFormData.initialAmountCollected,
                 [PAYMENT_METHOD_FIELD.fieldApiName]: this.localFormData.paymentMethod,
                 [PAY_MODE_FIELD.fieldApiName]: this.localFormData.payMode,

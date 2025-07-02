@@ -2,7 +2,7 @@
   @description       : Billing Information Form
   @author            : Sankalpa KC
   @group             : 
-  @last modified on  : 07-01-2025
+  @last modified on  : 07-02-2025
   @last modified by  : Sankalpa KC
 -->
 <template>
@@ -61,9 +61,9 @@
             value={localFormData.billingCompanyId} data-id="billingCompanyId"></lightning-record-picker>
         </div>
         <div class="form-col">
-          <lightning-record-picker label="Sub-Producer" placeholder="Select Sub-Producer" object-api-name="Account"
-            name="subProducerId" onchange={handleSubProducerChange} value={localFormData.subProducerId}
-            data-id="subProducerId"></lightning-record-picker>
+          <lightning-combobox label="Policy Term" name="policyTerm" value={localFormData.policyTerm}
+            options={policyTermOptions} onchange={handleFieldChange} data-id="policyTerm"
+            required={isCommercialOrTrucking}></lightning-combobox>
         </div>
       </div>
 
@@ -81,18 +81,6 @@
         </div>
       </div>
 
-      <!-- Row 6 -->
-      <div class="form-row">
-
-        <div class="form-col">
-          <lightning-combobox label="Policy Term" name="policyTerm" value={localFormData.policyTerm}
-            options={policyTermOptions} onchange={handleFieldChange} data-id="policyTerm"
-            required={isCommercialOrTrucking}></lightning-combobox>
-        </div>
-        <div class="form-col">
-
-        </div>
-      </div>
 
       <!-- Row 7 - Conditional Texas Agent Fee -->
       <template if:true={isTexasRiskState}>

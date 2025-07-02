@@ -140,11 +140,6 @@ export default class Ri_SubmissionHandler extends NavigationMixin(LightningEleme
                     },
                 });
                 this.isSubmitted = true;
-                this.showToast(
-                    'Success',
-                    `Policy status updated to ${this.policyState}`,
-                    'success'
-                );
             } catch (error) {
                 console.error('Error updating policy status:', JSON.stringify(error));
                 this.showToast(

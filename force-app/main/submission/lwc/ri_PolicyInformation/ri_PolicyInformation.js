@@ -5,6 +5,9 @@ import VRNA__EFFECTIVE_DATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA_
 import VRNA__EXPIRATION_DATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Expiration_Date__c';
 import DATE_BOUND_FIELD from '@salesforce/schema/VRNA__Policy__c.Date_Bound__c';
 import VRNA__POLICY_NUMBER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Number__c';
+import VRNA__SUB_PRODUCER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Sub_Producer__c';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+
 
 export default class Ri_PolicyInformation extends LightningElement {
     @api recordId;
@@ -21,11 +24,26 @@ export default class Ri_PolicyInformation extends LightningElement {
         policyNumber: '',
         premium: '',
         address: '',
+        primaryProducerId: '',
+        subProducerId: '',
     };
     @track isLoading = false;
     @track _formDataVersion = 0; // Track when formData changes
     @track naicsCode = '';
     @track isNaicsValid = false;
+
+        get subProducerFilters() {
+        return {
+            criteria: [
+                {
+                    fieldPath: 'VRNA__Vendor_Type__c',
+                    operator: 'eq',
+                    value: 'Sub-Producer'
+                }
+            ],
+            filterLogic: "1"
+        };
+    }
 
     connectedCallback() {
         this.initializeFormData();
@@ -63,7 +81,9 @@ export default class Ri_PolicyInformation extends LightningElement {
             policyBoundDate: this.formData?.policyBoundDate || '',
             policyNumber: this.formData?.policyNumber || '',
             premium: this.formData?.premium || '',
-            address: this.formData?.address || ''
+            address: this.formData?.address || '',
+            primaryProducerId: this.formData?.primaryProducerId || '',
+            subProducerId: this.formData?.subProducerId || ''
         };
         
         // Initialize NAICS code from form data
@@ -85,6 +105,18 @@ export default class Ri_PolicyInformation extends LightningElement {
         this.localFormData.issuingCarrier.id = recordId;
         this.localFormData.issuingCarrier.name = record ? record.Name : '';
         this.clearFieldError('issuingCarrier');
+    }
+
+    handleSubProducerChange(event) {
+        const { recordId } = event.detail;
+        this.localFormData.subProducerId = recordId;
+        this.clearFieldError('subProducerId');
+    }
+
+    handlePrimaryProducerChange(event) {
+        const { recordId, record } = event.detail;
+        this.localFormData.primaryProducerId = recordId;
+        this.clearFieldError('primaryProducerId');
     }
 
     clearFieldError(fieldName) {
@@ -123,6 +155,7 @@ export default class Ri_PolicyInformation extends LightningElement {
                 [VRNA__EXPIRATION_DATE_FIELD.fieldApiName]: this.localFormData.policyExpirationDate,
                 [DATE_BOUND_FIELD.fieldApiName]: this.localFormData.policyBoundDate,
                 [VRNA__POLICY_NUMBER_FIELD.fieldApiName]: this.localFormData.policyNumber,
+                [VRNA__SUB_PRODUCER_FIELD.fieldApiName]: this.localFormData.subProducerId,
                 //not needed as won quote has this field
                 // [VRNA__INITIAL_PREMIUM_AMOUNT_FIELD.fieldApiName]: cleanPremium
             };
@@ -133,6 +166,7 @@ export default class Ri_PolicyInformation extends LightningElement {
             }
             // Update the record
             await updateRecord({ fields });
+            this.showToast('Success', 'Policy information updated successfully', 'success');
             // Dispatch event to parent to refresh state and close modal
             this.dispatchEvent(new CustomEvent('formupdate', { 
                 detail: {
@@ -143,7 +177,8 @@ export default class Ri_PolicyInformation extends LightningElement {
                 }
             }));
         } catch (error) {
-            console.error('Error updating policy information:', error);
+            console.error('Error updating policy information:', JSON.stringify(error));
+            this.showToast('Error', 'Failed to update policy information', 'error');
             this.dispatchEvent(new CustomEvent('formupdate', { 
                 detail: {
                     modalKey: 'policyInformation',
@@ -205,6 +240,14 @@ export default class Ri_PolicyInformation extends LightningElement {
             field.setCustomValidity('');
             field.reportValidity();
         });
+    }
+
+    showToast(title, message, variant) {
+        this.dispatchEvent(new ShowToastEvent({
+            title: title,
+            message: message,
+            variant: variant
+        }));
     }
 
     getFieldLabel(fieldName) {

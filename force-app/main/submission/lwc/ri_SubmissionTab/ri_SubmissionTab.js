@@ -9,6 +9,7 @@ import BILLING_COMPANY_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Bill
 import SUB_PRODUCER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Sub_Producer__c';
 import INITIAL_PREMIUM_AMOUNT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Initial_Premium_Amount__c';
 import VRNA__NAICS_Code__c from '@salesforce/schema/VRNA__Policy__c.VRNA__NAICS_Code__c';
+import PRIMARY_PRODUCER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Primary_Producer__c';
 
 import AGENCY_CODE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Agency_Code__c';
 import BILLING_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Billing_Type__c';
@@ -68,7 +69,6 @@ const BILLING_FIELDS = [
     POLICY_ISSUING_STATE_FIELD,
     ISSUING_CARRIER_FIELD,
     BILLING_COMPANY_FIELD,
-    SUB_PRODUCER_FIELD,
     INITIAL_PREMIUM_AMOUNT_FIELD,
     AGENCY_CODE_FIELD,
     BILLING_TYPE_FIELD,
@@ -84,7 +84,7 @@ const BILLING_FIELDS = [
     MORE_DETAIL_FIELD,
     BILLED_VIA_BROKER_FIELD,
     AGENT_FEE_FIELD,
-    INITIAL_AMOUNT_COLLECTED_FIELD,
+    INITIAL_AMOUNT_COLLECTED_FIELD
 ];
 
 const POLICY_FIELDS = [
@@ -93,6 +93,8 @@ const POLICY_FIELDS = [
     DATE_BOUND_FIELD,
     VRNA__POLICY_NUMBER_FIELD,
     VRNA__NAICS_Code__c,
+    PRIMARY_PRODUCER_FIELD,
+    SUB_PRODUCER_FIELD
 ];
 
 const COMPLIANCE_FIELDS = [
@@ -126,7 +128,7 @@ const COMPLIANCE_FIELDS = [
     MVR_PROVIDED_WITH_QUOTE_FIELD,
     IFTA_REPORTS_PROVIDED_WITH_QUOTE_FIELD,
     FEIN_MC_DOT_NUMBERS_PROVIDED_FIELD,
-    QUOTE_PROPOSAL_SUBMITTED_FIELD,
+    QUOTE_PROPOSAL_SUBMITTED_FIELD
 ];
 
 // Question sets for different policy types and departments
@@ -345,6 +347,8 @@ export default class Ri_SubmissionTab extends LightningElement {
             premium: '',
             address: '',
             naicsCode: '',
+            primaryProducerId: '',
+            subProducerId: '',
         },
         billingInformation: {
             billingType: '',
@@ -355,7 +359,6 @@ export default class Ri_SubmissionTab extends LightningElement {
             agentFee: '',
             issuingCarrierId: '',
             agencyCode: '',
-            subProducerId: '',
             postBindInspectionRequired: '',
             paymentMethod: '',
             payMode: '',
@@ -533,7 +536,7 @@ export default class Ri_SubmissionTab extends LightningElement {
                 badgeClass: badgeClass,
                 badgeLabel:
                     state === 'complete'
-                        ? 'Complete'
+                        ? 'All Set'
                         : state === 'incomplete'
                           ? 'Incomplete'
                           : 'New',
@@ -673,7 +676,8 @@ export default class Ri_SubmissionTab extends LightningElement {
             'policyExpirationDate',
             'policyBoundDate',
             'policyNumber',
-            'premium'
+            'premium',
+            'primaryProducerId',
         ];
         let allPolicyFieldsPresent = requiredPolicyFields.every(
             (field) => formData[field] && formData[field].toString().trim() !== ''
@@ -895,8 +899,11 @@ export default class Ri_SubmissionTab extends LightningElement {
             premium: this.policyData.VRNA__Initial_Premium_Amount__c?.value,
             address: this.firstWonQuote?.Address,
             naicsCode: this.policyData.VRNA__NAICS_Code__c?.value || '',    
+            primaryProducerId: this.policyData.VRNA__Primary_Producer__c?.value || '',
+            subProducerId: this.policyData.VRNA__Sub_Producer__c?.value || '',
         };
     }
+
 
     // Method to initialize billing information from policy data
     initializeBillingInformationFromPolicy() {
@@ -909,7 +916,6 @@ export default class Ri_SubmissionTab extends LightningElement {
             agentFee: this.policyData.VRNA__Custom_Fee_2__c?.value || '',
             issuingCarrierId: this.policyData.VRNA__Issuing_Carrier__c?.value || '',
             agencyCode: this.policyData.VRNA__Agency_Code__c?.value || '',
-            subProducerId: this.policyData.VRNA__Sub_Producer__c?.value || '',
             postBindInspectionRequired:
                 this.policyData.Post_Bind_Inspection_Required__c?.value || '',
             paymentMethod: this.policyData.Payment_Type__c?.value || '',

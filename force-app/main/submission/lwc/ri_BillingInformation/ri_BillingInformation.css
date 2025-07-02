@@ -32,11 +32,10 @@
 }
 
 .action-buttons {
-    margin-top: 0.5rem;
-    display: flex;
-    justify-content: flex-end;
-    gap: 1rem;
-}
+    position: absolute;
+    bottom: 2rem;
+    right: 2rem;
+ }
 .cancel-btn {
     background: #f5f7fa;
     color: #222;

@@ -2,7 +2,7 @@
   @description       : 
   @author            : Sankalpa KC
   @group             : 
-  @last modified on  : 07-01-2025
+  @last modified on  : 07-02-2025
   @last modified by  : Sankalpa KC
 -->
 <template>
@@ -23,6 +23,18 @@
         ></lightning-input>
       </div>
     </div>
+    <div class="form-row">
+        <div class="form-col">
+          <lightning-record-picker label="Primary Producer" placeholder="Select Primary Producer" object-api-name="User"
+            name="primaryProducerId" onchange={handlePrimaryProducerChange} value={localFormData.primaryProducerId} disabled
+            data-id="primaryProducerId"></lightning-record-picker>
+        </div>
+        <div class="form-col">
+          <lightning-record-picker label="Sub-Producer (If any)" placeholder="Select Sub-Producer" object-api-name="Account" 
+            name="subProducerId" onchange={handleSubProducerChange} value={localFormData.subProducerId}
+            data-id="subProducerId" filters={subProducerFilters}></lightning-record-picker>
+        </div>
+      </div>
     <div class="form-row">
       <div class="form-col">
         <lightning-input
@@ -95,6 +107,7 @@
         ></lightning-input>
       </div>
     </div>
+    
     
     <template if:true={isCommercial}>
       <div class="form-row">
