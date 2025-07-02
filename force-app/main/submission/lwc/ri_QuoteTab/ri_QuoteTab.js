@@ -61,6 +61,10 @@ export default class Ri_Quote extends LightningElement {
         refreshApex(this.wiredProposal);
     }
 
+    get isAddProposalButtonDisabled() {
+        return this.isProposalWon;
+    }
+
     /**
      * Handles row actions (edit/delete) in the proposals datatable
      * @param {Event} event - The row action event

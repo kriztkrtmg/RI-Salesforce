@@ -249,106 +249,11 @@ export default class Ri_BillingInformation extends LightningElement {
             }
         }
     }
-
-    validateFields() {
-        let isValid = true;
-        this.resetFieldErrors();
-        
-        // Validate required billing fields
-        const requiredFields = {
-            billingType: 'Billing Type',
-            initialPremiumAmount: 'Initial Premium Amount',
-            billingFrequency: 'Billing Frequency',
-            billingCompanyId: 'Billing Company',
-            agencyCode: 'Agency Code',
-            paymentMethod: 'Payment Method',
-            payMode: 'Pay Mode'
-        };
-
-        // Add Policy Term and Detailed Operations Description to required fields for Commercial/Trucking
-        if (this.isCommercialOrTrucking) {
-            requiredFields.policyTerm = 'Policy Term';
-            requiredFields.detailedOperationsDescription = 'Detailed Operations Description';
-        }
-
-        // Add Post-Bind Inspection Required to required fields only if it should be shown
-        if (this.showPostBindInspectionRequired) {
-            requiredFields.postBindInspectionRequired = 'Post Bind Inspection Required';
-        }
-
-        // Validate each required field
-        Object.entries(requiredFields).forEach(([fieldName, label]) => {
-            if (!this.localFormData[fieldName]) {
-                this.showFieldError(fieldName, `${label} is required`);
-                isValid = false;
-            }
-        });
-
-        // Additional validation for Detailed Operations Description length
-        if (this.isCommercialOrTrucking) {
-            const inputField = this.template.querySelector('[data-id="detailedOperationsDescription"]');
-            if (!this.localFormData.detailedOperationsDescription || this.localFormData.detailedOperationsDescription.length < 30) {
-                if (inputField) {
-                    inputField.setCustomValidity('Description of Operations is required and must be more than 30 characters for Commercial or Trucking Written policies.');
-                    inputField.reportValidity();
-                }
-                isValid = false;
-            }
-        }
-
-        // Validate conditional fields
-        if (this.show300KPersonalLiability && !this.localFormData.offered300KPersonalLiabilityLimit) {
-            this.showFieldError('offered300KPersonalLiabilityLimit', 'Offered $300K Personal Liability limit is required');
-            isValid = false;
-        }
-
-        if (this.showInsuredPrefer100K && !this.localFormData.insuredPrefer100KOrCarrierLimit) {
-            this.showFieldError('insuredPrefer100KOrCarrierLimit', 'Insured prefer $100K or carrier limit is required');
-            isValid = false;
-        }
-
-        if (this.showMoreDetail && !this.localFormData.moreDetail) {
-            this.showFieldError('moreDetail', 'Please provide more detail is required');
-            isValid = false;
-        }
-
-        if (this.showOfferedAutoPay && !this.localFormData.offeredAutoPayDeclinedByInsured) {
-            this.showFieldError('offeredAutoPayDeclinedByInsured', 'Offered Auto-Pay? Declined by Insured? is required');
-            isValid = false;
-        }
-
-        return isValid;
-    }
-
-    showFieldError(fieldName, message) {
-        const inputField = this.template.querySelector(`[data-id="${fieldName}"]`);
-        if (inputField) {
-            inputField.setCustomValidity(message);
-            inputField.reportValidity();
-        } else {
-            this.showToast('Error', message, 'error');
-        }
-    }
-
-    resetFieldErrors() {
-        const fields = this.template.querySelectorAll('lightning-input, lightning-combobox, lightning-record-picker, lightning-textarea');
-        fields.forEach((field) => {
-            field.setCustomValidity('');
-            field.reportValidity();
-        });
-    }
-
+   
     async handleSaveAndContinue() {
         try {
             this.isLoading = true;
             
-            // Validate required fields
-            if (!this.validateFields()) {
-                this.showToast('Error', 'Please fill in all required fields', 'error');
-                this.isLoading = false;
-                return;
-            }
-
             // Prepare fields for update
             const fields = {
                 Id: this.recordId,
