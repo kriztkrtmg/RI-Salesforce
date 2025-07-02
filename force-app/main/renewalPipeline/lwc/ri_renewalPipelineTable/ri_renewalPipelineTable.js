@@ -19,33 +19,33 @@ export default class RenewalPipelineTable extends LightningElement {
     get actionMap() {
         return {
             'Renewal Prep': [
-                { label: 'Initiate Policy Review', eventName: 'renewalpreparation' },
-                { label: 'Add Quote', eventName: 'addquote' },
-                { label: 'Renew', eventName: 'renew' },
+                { label: 'Prepare for Renewal', eventName: 'renewalpreparation' },
+                { label: 'Add a Quote', eventName: 'addquote' },
+                { label: 'Renew the Policy', eventName: 'renew' },
                 { label: 'Log a Cross-Sell', eventName: 'productofferings' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Policy Review': [
-                { label: 'Initiate Policy Review', eventName: 'renewalpreparation' },
-                { label: 'Add Quote', eventName: 'addquote' },
-                { label: 'Renew', eventName: 'renew' },
+                { label: 'Prepare for Renewal', eventName: 'renewalpreparation' },
+                { label: 'Add a Quote', eventName: 'addquote' },
+                { label: 'Renew the Policy', eventName: 'renew' },
                 { label: 'Log a Cross-Sell', eventName: 'productofferings' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Quoting': [
-                { label: 'Add Quote', eventName: 'addquote' },
-                { label: 'Renew', eventName: 'renew' },
+                { label: 'Add a Quote', eventName: 'addquote' },
+                { label: 'Renew the Policy', eventName: 'renew' },
                 { label: 'Log a Cross-Sell', eventName: 'productofferings' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Proposal': [
-                { label: 'Add Quote', eventName: 'addquote' },
-                { label: 'Renew', eventName: 'renew' },
+                { label: 'Add a Quote', eventName: 'addquote' },
+                { label: 'Renew the Policy', eventName: 'renew' },
                 { label: 'Log a Cross-Sell', eventName: 'productofferings' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Pending': [
-                { label: 'Renew', eventName: 'renew' },
+                { label: 'Renew the Policy', eventName: 'renew' },
                 { label: 'Log a Cross-Sell', eventName: 'productofferings' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
@@ -58,9 +58,9 @@ export default class RenewalPipelineTable extends LightningElement {
 
     get defaultActions() {
         return [
-            { label: 'Initiate Policy Review', eventName: 'renewalpreparation' },
-            { label: 'Add Quote', eventName: 'addquote' },
-            { label: 'Renew', eventName: 'renew' },
+            { label: 'Prepare for Renewal', eventName: 'renewalpreparation' },
+            { label: 'Add a Quote', eventName: 'addquote' },
+            { label: 'Renew the Policy', eventName: 'renew' },
             { label: 'Log a Cross-Sell', eventName: 'productofferings' },
             { label: 'Mark as Lost', eventName: 'markaslost' }
         ];
