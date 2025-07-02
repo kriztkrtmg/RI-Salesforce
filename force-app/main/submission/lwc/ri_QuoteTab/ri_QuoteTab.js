@@ -70,11 +70,12 @@ export default class Ri_Quote extends LightningElement {
         const row = event.detail.row;
 
         switch (actionName) {
-            case 'edit':
+            case 'edit': {
                 this.editProposalObj = this.proposals.find(proposal => proposal.Id === row.Id);
                 this.handleManualAdd();
                 break;
-            case 'delete':
+            }
+            case 'delete': {
                 const result = await LightningConfirm.open({
                     message: "Do you want to delete this quote?",
                     variant: "header",
@@ -93,6 +94,7 @@ export default class Ri_Quote extends LightningElement {
                         this.showToast("Error", "Error deleting quote: " + error.body.message, "error");
                     });
                 break;
+            }
             default:
                 break;
         }
