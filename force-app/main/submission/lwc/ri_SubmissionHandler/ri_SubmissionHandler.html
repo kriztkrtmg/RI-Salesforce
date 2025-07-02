@@ -63,36 +63,61 @@
     </div>
     </template>
     <template if:true={isSubmitted}>
+        <h1 class="success-header">
+            Your Homeowners Policy Is Live – Let's Keep It on Track
+        </h1>
         <div class="submission-success">
-            <h1 class="success-header">
-                Congratulations, {getLineOfBusiness} policy has been submitted!
-            </h1>
-            <div class="success-checklist-section">
-            <lightning-accordion allow-multiple-sections-open class="custom-accordion" active-section-name="service">
-                <lightning-accordion-section name="service" label="What service handles (after day 90)?">
+            <div class="checklist-cards">
+                <div class="checklist-card">
+                    <div class="checklist-card-header">
+                        <lightning-icon icon-name="utility:list" size="medium"></lightning-icon>
+                        <div>
+                            <div class="checklist-card-title">What you should handle next!<br/>(0-90 days)</div>
+                        </div>
+                    </div>
                     <ul class="checklist-list">
                         <template for:each={mainChecklist} for:item="item">
-                            <li key={item.label}><span class="checkmark">&#10003;</span> {item.label}</li>
+                            <li key={item.label}>
+                                <span class="checkmark">&#10003;</span>
+                                <span class="checklist-desc"><strong>{item.label}</strong> {item.desc}</span>
+                            </li>
                         </template>
                     </ul>
-                </lightning-accordion-section>
-
-                <lightning-accordion-section name="service" label="What service handles (after day 90)?">
+                </div>
+                <div class="checklist-card">
+                    <div class="checklist-card-header">
+                        <lightning-icon icon-name="utility:listen" size="medium"></lightning-icon>
+                        <div>
+                            <div class="checklist-card-title">Service Team Assist<br/>(0-90 Days)</div>
+                        </div>
+                    </div>
                     <ul class="checklist-list">
                         <template for:each={serviceChecklist} for:item="item">
-                            <li key={item.label}><span class="checkmark">&#10003;</span> {item.label}</li>
+                            <li key={item.label}>
+                                <span class="checkmark">&#10003;</span>
+                                <span class="checklist-desc"><strong>{item.label}</strong> {item.desc}</span>
+                            </li>
                         </template>
                     </ul>
-                </lightning-accordion-section>
-                <lightning-accordion-section name="why90" label="Why the first 90 days matter?">
-                    <ul class="checklist-list">
-                        <template for:each={why90Checklist} for:item="item">
-                            <li key={item.label}><span class="checkmark">&#10003;</span> {item.label}</li>
-                        </template>
-                    </ul>
-                </lightning-accordion-section>
-            </lightning-accordion>
-        </div>
+                </div>
+            </div>
+            <div class="why-90-section">
+                <div class="why-90-header">
+                    <lightning-icon icon-name="utility:light_bulb" size="small"></lightning-icon>
+                    <span>Why Producer handles 0-90 Days?</span>
+                </div>
+                <div class="why-90-cards">
+                    <template for:each={why90Checklist} for:item="item">
+                        <div class="why-90-card" key={item.label}>
+                            <div class="why-90-card-content">
+                                <lightning-icon icon-name={item.icon} size="small"></lightning-icon>
+                                <div class="why-90-title">{item.label}</div>
+                                <div class="why-90-desc">{item.desc}</div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
             <div class="success-actions">
                 <a href={pipelineUrl} class="success-btn secondary">Go to pipeline</a>
                 <a href={policyUrl} class="success-btn primary">Go to policy</a>

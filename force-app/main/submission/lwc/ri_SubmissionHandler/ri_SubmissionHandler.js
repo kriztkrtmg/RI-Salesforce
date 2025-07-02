@@ -172,30 +172,33 @@ export default class Ri_SubmissionHandler extends NavigationMixin(LightningEleme
 
     get mainChecklist() {
         return [
-            { label: 'Pre-Underwrite & Inspect: Gather all docs. Check for red flags—trees too close, broken windows, hazards.' },
-            { label: 'Keep Salesforce Clean: Log every new lead to stay on top of your pipeline.' },
-            { label: 'Quote & Upload: Run quotes, attach supporting docs, and organize it all in Salesforce.' },
-            { label: 'Get Signatures Fast: Collect applications, waivers, and underwriting docs right after binding.' },
-            { label: 'Prep Your Clients: Let them know to expect inspections from the carrier.' },
-            { label: 'Educate on Support: Walk them through Renegade\'s service model and how the portal works.' },
-            { label: 'Upload Immediately: Don\'t delay—get docs into the system and to the carrier on the spot.' },
-            { label: 'Ensure Payment: If the policy isn\'t paid, it isn\'t active. It\'s on you to track that.' }
+            { label: 'Pre-Underwrite & Inspect', desc: 'Get all docs. Spot red flags early - like trees too close or broken windows.' },
+            { label: 'Keep Salesforce Clean', desc: 'Every lead. Logged. No exceptions.' },
+            { label: 'Quote & Upload', desc: 'Run quotes. Attach docs. Stay organized.' },
+            { label: 'Get Signatures Fast', desc: 'No waiting - get apps and waivers signed right after binding.' },
+            { label: 'Prep Your Clients', desc: 'Tell them what\'s coming - carrier inspections and next steps.' },
+            { label: 'Educate on Support', desc: 'Show them how the portal works. Set the tone for service.' },
+            { label: 'Upload Immediately', desc: 'No delays. Get docs into the system and to the carrier.' },
+            { label: 'Ensure Payment', desc: 'No pay = No policy. You\'re responsible for tracking it.' }
         ];
     }
 
     get serviceChecklist() {
         return [
-            // { label: 'Policy review and renewal reminders.' },
-            // { label: 'Ongoing support: Claims, endorsements, and questions.' },
-            // { label: 'Proactive outreach for customer satisfaction.' }
+            { label: 'Stay Proactive', desc: 'Keep fixing issues before they become problems.' },
+            { label: 'Collect Signatures on Time', desc: 'Stay on schedule to keep the policy active.' },
+            { label: 'Keep Clients in the Loop', desc: 'Let them know about inspections and renewals.' },
+            { label: 'Send Docs Fast', desc: 'No lag. Upload and send without delay.' },
+            { label: 'Set Expectations', desc: 'Clients should never wonder what\'s next.' },
+            { label: 'Keep Salesforce Tight', desc: 'Update and track consistently.' }
         ];
-    }
+    }   
 
     get why90Checklist() {
         return [
-            // { label: 'First 90 days set the tone for retention.' },
-            // { label: 'Most issues arise in this period—be proactive.' },
-            // { label: 'Early engagement increases customer satisfaction.' }
+            { label: 'Speed Builds Trust', desc: 'Clients stick around when you act fast.', icon: 'utility:quick_text' },
+            { label: 'Clear Communication Lowers Stress', desc: 'Set expectations. Avoid surprises.', icon: 'utility:call' },
+            { label: 'Start Strong = Retain Longer', desc: 'Nail this phase and you win long-term.', icon: 'utility:moneybag' }
         ];
     }
 
