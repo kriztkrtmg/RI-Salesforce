@@ -33,14 +33,6 @@ export default class Ri_CoverageForm extends LightningElement {
         }
     }
 
-    get getFormTitle() {
-        if(this.editCoverage) {
-            return 'Edit Coverage';
-        } else {
-            return 'Coverages / Deductibles / Optionals / Exclusions';
-        }
-    }
-
     // Get Proposed Coverage Record Type Id
     @wire(getObjectInfo, { objectApiName: PROPOSED_COVERAGE_OBJECT })
     proposalCoverageResults({ error, data }) {
@@ -103,6 +95,10 @@ export default class Ri_CoverageForm extends LightningElement {
         
         // If no option selected or no picklist data, return empty array
         return [];
+    }
+
+    get isFormDisabled() {
+        return !this.formData.coverageType || !this.formData.coverageValue || !this.formData.selectedCoverageOption;
     }
 
     // Wire method to fetch coverages when proposalId changes
@@ -188,10 +184,6 @@ export default class Ri_CoverageForm extends LightningElement {
         }));
     }
 
-    handleCancel() {
-        this.dispatchEvent(new CustomEvent('cancel'));
-    }
-
     handleSaveCoverage() {
         if (!this.validateCoverage()) {
             return;
@@ -207,6 +199,9 @@ export default class Ri_CoverageForm extends LightningElement {
                 coverage: coverageFormData
             }
         }));
+        
+        // Reset form after saving
+        this.resetCoverageDetail();
     }
 
 }
