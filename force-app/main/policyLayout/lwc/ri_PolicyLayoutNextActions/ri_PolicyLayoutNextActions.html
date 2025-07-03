@@ -97,4 +97,37 @@
             </div>
         </div>
     </c-popup-modal>
+
+    <!-- Explore Markets Modal -->
+    <c-popup-modal is-open={modals.exploreMarkets} onclosemodal={handleCloseExploreMarketsModal} size="xlarge">
+        <div class="slds-modal__content slds-p-around_large" style="padding: 25px; max-height: 80vh; overflow-y: auto">
+            <div class="slds-text-align_center slds-m-bottom_medium">
+                <h2 class="slds-text-heading_large slds-text-color_default">Explore Markets</h2>
+                <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">Explore Carrier options that may write this policy</p>
+            </div>
+            <div class="slds-card slds-p-around_large slds-m-top_medium">
+                <c-ri-_-market-access-table
+                    record-id={recordId}
+                    rater-available="true"
+                    onclose={handleCloseExploreMarketsModal}
+                ></c-ri-_-market-access-table>
+            </div>
+        </div>
+    </c-popup-modal>
+
+    <!-- Submit Policy Modal -->
+    <c-popup-modal is-open={modals.submitPolicy} onclosemodal={handleCloseSubmitPolicyModal} size="xlarge">
+        <div class="slds-modal__content slds-p-around_large" style="padding: 25px; max-height: 80vh; overflow-y: auto">
+            <div class="slds-text-align_center slds-m-bottom_medium">
+                <h2 class="slds-text-heading_large slds-text-color_default">Submit Policy</h2>
+                <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">Submit the policy for approval</p>
+            </div>
+            <div class="slds-card slds-p-around_large slds-m-top_medium">
+                <c-ri-_-submission-handler
+                    record-id={recordId}
+                    onclose={handleCloseSubmitPolicyModal}
+                ></c-ri-_-submission-handler>
+            </div>
+        </div>
+    </c-popup-modal>
 </template>

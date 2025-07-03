@@ -29,6 +29,13 @@ export default class RiPolicyLayoutNextActions extends LightningElement {
     get actions() {
         // Map statuses to actions (labels and event names)
         const actionMap = {
+            'Pre-Qualification': [
+                { label: 'Explore Markets', eventName: 'exploremarkets' },
+                { label: 'Submit Policy', eventName: 'submitpolicy' },
+                { label: 'Add a Proposal', eventName: 'addquote' },
+                { label: 'Mark as Lost', eventName: 'markaslost' },
+                { label: 'Log a Cross-Sell', eventName: 'productofferings' }
+            ],
             'Renewal Prep': [
                 { label: 'Review Renewal', eventName: 'renewalpreparation' },
                 { label: 'Add a Quote', eventName: 'addquote' },
@@ -61,6 +68,9 @@ export default class RiPolicyLayoutNextActions extends LightningElement {
             'Renewal': [
                 { label: 'Mark as Lost', eventName: 'markaslost' },
                 { label: 'Log a Cross-Sell', eventName: 'productofferings' }
+            ],
+            'Not Written (Not Sold)': [
+                { label: 'Log a Cross-Sell', eventName: 'productofferings' }
             ]
         };
         return actionMap[this.status] || [];
@@ -84,6 +94,12 @@ export default class RiPolicyLayoutNextActions extends LightningElement {
             case 'productofferings':
                 this.modals.productOfferings = true;
                 break;
+            case 'exploremarkets':
+                this.modals.exploreMarkets = true;
+                break;
+            case 'submitpolicy':
+                this.modals.submitPolicy = true;
+                break;
         }
     }
 
@@ -102,12 +118,23 @@ export default class RiPolicyLayoutNextActions extends LightningElement {
     handleCloseProductOfferingsModal() {
         this.modals.productOfferings = false;
     }
-
     handlePolicyRenewed() {
         this.handleCloseRenewModal();
     }
     handleRenewalPrepCompleted() {
         this.handleCloseRenewalPrepModal();
+    }
+    handleExploreMarkets() {
+        this.modals.exploreMarkets = false;
+    }
+    handleCloseExploreMarketsModal() {
+        this.modals.exploreMarkets = false;
+    }
+    handleSubmitPolicy() {
+        this.modals.submitPolicy = false;
+    }
+    handleCloseSubmitPolicyModal() {
+        this.modals.submitPolicy = false;
     }
 
     get selectedPolicies() {
