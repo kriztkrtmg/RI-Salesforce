@@ -167,6 +167,6 @@ public class RI_PolicyActiveFlagScheduler implements Database.Batchable<sObject>
      * @param schedulableContext The schedulable context provided by the platform
      */
     public void execute(SchedulableContext schedulableContext) {
-        Database.executeBatch(this);
+        Database.executeBatch(this, 50);
     }
 }
