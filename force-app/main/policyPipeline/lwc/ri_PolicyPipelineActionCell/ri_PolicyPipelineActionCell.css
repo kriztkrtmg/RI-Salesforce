@@ -1,16 +1,24 @@
+/* Container for action buttons */
 .action-container {
     display: flex;
     gap: 0.5rem;
+    align-items: center;
 }
+
+/* Main action button styling */
 .action-btn {
-    background-color: #232A40;
-    color: #fff;
+    background-color: #a1d2fa;
+    color: #000000;
     border: none;
-    padding: 0.5rem;
-    border-radius: 0.25rem;
+    padding: 0.5rem 1rem;
+    border-radius: 1.25rem;
     cursor: pointer;
-    width: 150px;
+    width: 157px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }

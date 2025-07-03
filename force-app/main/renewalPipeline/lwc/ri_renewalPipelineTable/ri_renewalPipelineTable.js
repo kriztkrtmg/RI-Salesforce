@@ -10,41 +10,48 @@ export default class RenewalPipelineTable extends LightningElement {
     @track modals = {
         addQuote: false,
         renew: false,
-        markAsLost: false
+        markAsLost: false,
+        renewalPrep: false,
+        productOfferings: false
     };
     @track actionRow;
     @track selectedPolicies = [];
     get actionMap() {
         return {
             'Renewal Prep': [
-                { label: 'Add Quote', eventName: 'addquote' },
-                { label: 'Renew', eventName: 'renew' },
-                { label: 'Mark as Lost', eventName: 'markaslost' }
+                { label: 'Review Renewal', eventName: 'renewalpreparation' },
+                { label: 'Add a Quote', eventName: 'addquote' },
+                { label: 'Mark as Renewed', eventName: 'renew' },
+                { label: 'Mark as Lost', eventName: 'markaslost' },
+                { label: 'Log a Cross-Sell', eventName: 'productofferings' }
             ],
             'Policy Review': [
-                { label: 'Add Quote', eventName: 'addquote' },
-                { label: 'Renew', eventName: 'renew' },
-                { label: 'Mark as Lost', eventName: 'markaslost' }
+                { label: 'Add a Quote', eventName: 'addquote' },
+                { label: 'Mark as Renewed', eventName: 'renew' },
+                { label: 'Mark as Lost', eventName: 'markaslost' },
+                { label: 'Log a Cross-Sell', eventName: 'productofferings' }
             ],
             'Quoting': [
-                { label: 'Renew', eventName: 'renew' },
-                { label: 'Mark as Lost', eventName: 'markaslost' }
+                { label: 'Add a Proposal', eventName: 'addquote' },
+                { label: 'Mark as Renewed', eventName: 'renew' },
+                { label: 'Mark as Lost', eventName: 'markaslost' },
+                { label: 'Log a Cross-Sell', eventName: 'productofferings' }
             ],
             'Proposal': [
-                { label: 'Renew', eventName: 'renew' },
-                { label: 'Mark as Lost', eventName: 'markaslost' }
+                { label: 'Mark as Renewed', eventName: 'renew' },
+                { label: 'Mark as Lost', eventName: 'markaslost' },
+                { label: 'Log a Cross-Sell', eventName: 'productofferings' }
             ],
             'Pending': [
-                { label: 'Renew', eventName: 'renew' }
+                { label: 'Mark as Renewed', eventName: 'renew' },
+                { label: 'Mark as Lost', eventName: 'markaslost' },
+                { label: 'Log a Cross-Sell', eventName: 'productofferings' }
+            ],
+            'Renewal': [
+                { label: 'Mark as Lost', eventName: 'markaslost' },
+                { label: 'Log a Cross-Sell', eventName: 'productofferings' }
             ]
         };
-    }
-
-    get defaultActions() {
-        return [
-            { label: 'Renew', eventName: 'renew' },
-            { label: 'Mark as Lost', eventName: 'markaslost' }
-        ];
     }
 
     get columns() {
@@ -78,7 +85,7 @@ export default class RenewalPipelineTable extends LightningElement {
                 typeAttributes: { label: { fieldName: 'name' }, target: '_self' }
             },
             { label: 'Producer', fieldName: 'primaryProducer', type: 'text' },
-            { label: 'Expiry Date', fieldName: 'priorExpiredPolicyExpirationDate', type: 'text'},
+            { label: 'Expiry Date', fieldName: 'priorExpiredPolicyExpirationDate', type: 'text' },
             {
                 label: 'Expiring Premium', fieldName: 'priorExpiredPolicyPremium', type: 'currency', cellAttributes: {
                     alignment: 'left'
@@ -156,7 +163,7 @@ export default class RenewalPipelineTable extends LightningElement {
     }
 
     getNextBestActions(stage) {
-        return this.actionMap[stage] || this.defaultActions;
+        return this.actionMap[stage];
     }
 
     handleActionEvent(event) {
@@ -165,11 +172,17 @@ export default class RenewalPipelineTable extends LightningElement {
         this.selectedPolicies = [this.policies.find(policy => policy.Id === event.detail.rowId)];
 
         switch (event.detail.eventName) {
+            case 'renewalpreparation':
+                this.handleOpenRenewalPrepModal();
+                break;
             case 'addquote':
                 this.handleOpenAddQuoteModal();
                 break;
             case 'renew':
                 this.handleOpenRenewModal();
+                break;
+            case 'productofferings':
+                this.handleOpenProductOfferingsModal();
                 break;
             case 'markaslost':
                 this.handleOpenMarkAsLostModal();
@@ -179,7 +192,7 @@ export default class RenewalPipelineTable extends LightningElement {
 
     handleOpenAddQuoteModal() {
         this.modals.addQuote = true;
-        logInteraction({ actionName: 'Add Quote Button', description: 'Add Quote button clicked on the renewal pipeline table.', policyId: this.rowId });
+        logInteraction({ actionName: 'Add Quote Button', apiPath: 'Renewal_Pipeline', description: 'Add Quote button clicked on the renewal pipeline table.', policyId: this.rowId });
     }
 
     handleCloseAddQuoteModal() {
@@ -188,7 +201,7 @@ export default class RenewalPipelineTable extends LightningElement {
 
     handleOpenRenewModal() {
         this.modals.renew = true;
-        logInteraction({ actionName: 'Renew Button', description: 'Renew button clicked on the renewal pipeline table.', policyId: this.rowId });
+        logInteraction({ actionName: 'Renew Button', apiPath: 'Renewal_Pipeline', description: 'Renew button clicked on the renewal pipeline table.', policyId: this.rowId });
     }
 
     handleCloseRenewModal() {
@@ -208,11 +221,48 @@ export default class RenewalPipelineTable extends LightningElement {
 
     handleOpenMarkAsLostModal() {
         this.modals.markAsLost = true;
-        logInteraction({ actionName: 'Mark as Lost Button', description: 'Mark as Lost button clicked on the renewal pipeline table.', policyId: this.rowId });
+        logInteraction({ actionName: 'Mark as Lost Button', apiPath: 'Renewal_Pipeline', description: 'Mark as Lost button clicked on the renewal pipeline table.', policyId: this.rowId });
     }
 
     handleCloseMarkAsLostModal() {
         this.modals.markAsLost = false;
+    }
+
+    handleOpenProductOfferingsModal() {
+        this.modals.productOfferings = true;
+        logInteraction({ actionName: 'Cross-Sell Opportunities Button', apiPath: 'Renewal_Pipeline', description: 'Cross-Sell Opportunities button clicked on the renewal pipeline table.', policyId: this.rowId });
+    }
+
+    handleCloseProductOfferingsModal() {
+        this.modals.productOfferings = false;
+    }
+
+    handleOpenRenewalPrepModal() {
+        this.modals.renewalPrep = true;
+        logInteraction({ actionName: 'Renewal Prep Button', apiPath: 'Renewal_Pipeline', description: 'Renewal Prep button clicked on the renewal pipeline table.', policyId: this.rowId });
+    }
+
+    handleCloseRenewalPrepModal() {
+        this.modals.renewalPrep = false;
+    }
+
+    handleRenewalPrepCompleted(event) {
+        const message = event.detail?.message || 'Renewal preparation completed successfully';
+        this.showToast(
+            'Success',
+            message,
+            'success'
+        );
+        this.handleCloseRenewalPrepModal();
+        this.refreshTable();
+    }
+
+    handleOpenRenewModalFromPrep(event) {
+        // Close the renewal prep modal and open the renew modal
+        this.handleCloseRenewalPrepModal();
+        this.rowId = event.detail.policyId;
+        this.handleOpenRenewModal();
+        logInteraction({ actionName: 'Renew Button from Prep', apiPath: 'Renewal_Pipeline', description: 'Renew button clicked from renewal preparation form.', policyId: this.rowId });
     }
 
     async handleMarkAsLost(event) {
@@ -234,7 +284,7 @@ export default class RenewalPipelineTable extends LightningElement {
             this.showToast(
                 'Error',
                 'Error marking policy as lost: ' +
-                    (error?.message || error?.body?.message || 'unknown error'),
+                (error?.message || error?.body?.message || 'unknown error'),
                 'error'
             );
         } finally {
