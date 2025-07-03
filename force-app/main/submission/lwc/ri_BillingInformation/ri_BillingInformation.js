@@ -206,6 +206,11 @@ export default class Ri_BillingInformation extends LightningElement {
         if (['initialPremiumAmount', 'initialAmountCollected', 'billingFrequency'].includes(name)) {
             this.validatePremiumAmounts();
         }
+
+        // Validate detailed operations description when it changes (only if field is rendered)
+        if (name === 'detailedOperationsDescription' && this.isCommercialOrTrucking) {
+            this.validateDetailedOperationsDescription();
+        }
     }
 
     clearFieldError(fieldName) {
@@ -248,6 +253,28 @@ export default class Ri_BillingInformation extends LightningElement {
                 collectedField.reportValidity();
             }
         }
+    }
+
+    validateDetailedOperationsDescription() {
+        // Only validate if the field is rendered (Commercial or Trucking department)
+        if (!this.isCommercialOrTrucking) {
+            return true;
+        }
+
+        const detailedOpsField = this.template.querySelector('[data-id="detailedOperationsDescription"]');
+        if (detailedOpsField) {
+            const value = this.localFormData.detailedOperationsDescription || '';
+            if (value.length > 0 && value.length < 30) {
+                detailedOpsField.setCustomValidity('Description of Operations is required and must be more than 30 characters for Commercial or Trucking Written policies.');
+                detailedOpsField.reportValidity();
+                return false;
+            } else {
+                detailedOpsField.setCustomValidity('');
+                detailedOpsField.reportValidity();
+                return true;
+            }
+        }
+        return true;
     }
    
     async handleSaveAndContinue() {
