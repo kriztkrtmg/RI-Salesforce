@@ -80,12 +80,6 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
                 category: 'Status',
                 color: statusColors['Pending'],
             },
-            {
-                label: 'Not Written (Not Sold)',
-                value: 'Not Written (Not Sold)',
-                category: 'Status',
-                color: statusColors['Not Written (Not Sold)'],
-            }
         ];
     }
 
