@@ -95,6 +95,11 @@
                 <label>Increased Risk Exposure</label>
             </value>
             <value>
+                <fullName>Insured Passed Away</fullName>
+                <default>false</default>
+                <label>Insured Passed Away</label>
+            </value>
+            <value>
                 <fullName>Misrating</fullName>
                 <default>false</default>
                 <label>Misrating</label>
@@ -103,6 +108,11 @@
                 <fullName>Modifications Not Disclosed</fullName>
                 <default>false</default>
                 <label>Modifications Not Disclosed</label>
+            </value>
+            <value>
+                <fullName>Moved out of Country/State</fullName>
+                <default>false</default>
+                <label>Moved out of Country/State</label>
             </value>
             <value>
                 <fullName>No Insurable Interest</fullName>
