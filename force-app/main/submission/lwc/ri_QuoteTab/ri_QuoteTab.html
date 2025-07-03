@@ -1,0 +1,35 @@
+<!--
+  @description       : 
+  @author            : Sankalpa KC
+  @group             : 
+  @last modified on  : 07-02-2025
+  @last modified by  : Sankalpa KC
+-->
+<template>
+  <div class="quote-tab-container">
+    <h1 class="title">Upload Quote for {getLineOfBusiness}</h1>
+    <template if:true={isLoading}>
+      <c-loading-status is-loading={isLoading}></c-loading-status>
+    </template>
+      <lightning-datatable
+        key-field="id"
+        data={proposals}
+        columns={proposalColumns}
+        hide-checkbox-column="true"
+        is-loading={isLoading}
+        onrowaction={handleProposalRowAction}
+      ></lightning-datatable>
+      <button class="quote-manual-add" onclick={handleManualAdd} disabled={isAddProposalButtonDisabled}>
+        Click to add Quote Information Manually
+      </button>
+  </div>
+
+  <c-popup-modal is-open={isManualAddModalOpen} onclosemodal={handleCloseManualAddModal} size="medium">
+    <c-ri-_-quote-form
+      record-id={recordId}
+      edit-proposal={editProposalObj}
+      action-row={actionRow}
+      onquoteadded={handleQuoteAdded}
+    ></c-ri-_-quote-form>
+  </c-popup-modal>
+</template>
