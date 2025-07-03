@@ -140,7 +140,13 @@ export default class Ri_SubmissionHandler extends NavigationMixin(LightningEleme
                         Id: this.recordId,
                     },
                 });
-                this.isSubmitted = true;
+                if (this.actionRow.VRNA__Branch__c === 'Platform') {
+                    this.dispatchEvent(new CustomEvent('submissioncompleted'));
+                    return;
+                } else {
+                    // Show the thank you page
+                    this.isSubmitted = true;
+                }
             } catch (error) {
                 console.error('Error updating policy status:', JSON.stringify(error));
                 this.showToast(
