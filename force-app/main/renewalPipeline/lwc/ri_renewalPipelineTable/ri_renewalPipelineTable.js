@@ -54,6 +54,12 @@ export default class RenewalPipelineTable extends LightningElement {
         };
     }
 
+    get defaultActions() {
+        return [
+            { label: 'Log a Cross-Sell', eventName: 'productofferings' }
+        ];
+    }
+
     get columns() {
         return [
             {
@@ -67,7 +73,7 @@ export default class RenewalPipelineTable extends LightningElement {
                 hideDefaultActions: true
             },
             {
-                label: 'Stage',
+                label: 'Status',
                 fieldName: 'VRNA__Status__c',
                 type: 'customStage',
                 initialWidth: 160,
@@ -116,6 +122,18 @@ export default class RenewalPipelineTable extends LightningElement {
                 initialWidth: 250
             },
             {
+                label: 'Summary',
+                fieldName: 'policySummary',
+                type: 'policySummaryCell',
+                hideDefaultActions: true,
+                wrapText: true,
+                typeAttributes: {
+                    policySummary: { fieldName: 'policySummary' },
+                    renewalSummary: { fieldName: 'comparisonSummary' },
+                    renewalSummaryReceived: { fieldName: 'renewalSummaryReceived' }
+                }
+            },
+            {
                 label: 'Quick Action',
                 fieldName: 'quickAction',
                 type: 'quickActionCell',
@@ -130,22 +148,11 @@ export default class RenewalPipelineTable extends LightningElement {
                 fieldName: "nextBestActions",
                 type: "nextActionCell",
                 wrapText: true,
-                initialWidth: 160,
+                initialWidth: 200,
                 hideDefaultActions: true,
                 typeAttributes: {
                     rowId: { fieldName: 'Id' },
                     actionButtons: { fieldName: 'nextBestActions' }
-                }
-            },
-            {
-                label: 'Summary',
-                fieldName: 'policySummary',
-                type: 'policySummaryCell',
-                hideDefaultActions: true,
-                typeAttributes: {
-                    policySummary: { fieldName: 'policySummary' },
-                    renewalSummary: { fieldName: 'comparisonSummary' },
-                    renewalSummaryReceived: { fieldName: 'renewalSummaryReceived' }
                 }
             }
         ];
@@ -163,7 +170,7 @@ export default class RenewalPipelineTable extends LightningElement {
     }
 
     getNextBestActions(stage) {
-        return this.actionMap[stage];
+        return this.actionMap[stage] || this.defaultActions;
     }
 
     handleActionEvent(event) {
