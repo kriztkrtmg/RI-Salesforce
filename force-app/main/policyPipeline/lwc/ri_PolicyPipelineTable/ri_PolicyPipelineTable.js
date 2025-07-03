@@ -11,7 +11,15 @@ const COLUMNS = [
             tagValue: { fieldName: 'tag' }
         }
     },
-    { label: 'Status', fieldName: 'VRNA__Status__c' },
+    {
+        label: 'Status',
+        fieldName: 'VRNA__Status__c',
+        type: 'customStatus',
+        initialWidth: 200,
+        typeAttributes: {
+            statusValue: { fieldName: 'VRNA__Status__c' }
+        }
+    },
     {
         label: 'Account',
         fieldName: 'accountLink',
@@ -137,14 +145,6 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
 
     handleCloseEsignModal() {
         this.modals.esign = false;
-    }
-
-    handleOpenExploreMarketsModal() {
-        this.modals.exploreMarkets = true;
-    }
-
-    handleCloseExploreMarketsModal() {
-        this.modals.exploreMarkets = false;
     }
 
     handleOpenSubmitPolicyModal() {
