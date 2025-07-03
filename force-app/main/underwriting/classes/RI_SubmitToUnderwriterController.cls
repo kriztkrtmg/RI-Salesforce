@@ -3,7 +3,7 @@
  * Provides methods to fetch all necessary Policy and related Account data,
  * and to persist the underwriter’s inputs back to the Policy record.
  */
-public with sharing class SubmitToUnderwriterController {
+public with sharing class RI_SubmitToUnderwriterController {
     /**
      * Retrieves a single Policy record along with selected parent Account fields.
      * Enforces CRUD/FLS by checking object- and field-level read access,
