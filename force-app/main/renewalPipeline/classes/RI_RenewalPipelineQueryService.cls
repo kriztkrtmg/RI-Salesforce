@@ -422,6 +422,7 @@ public with sharing class RI_RenewalPipelineQueryService {
             }
             RI_RenewalPipelineQueryFilters.addStageFilters(quickFilters.get('Stage'), conditions);
             RI_RenewalPipelineQueryFilters.addTagFilters(quickFilters.get('Tag'), conditions);
+            RI_RenewalPipelineQueryFilters.addTierFilters(quickFilters.get('Tier'), conditions);
             RI_RenewalPipelineQueryFilters.addRiskFlagFilters(quickFilters.get('Risk Flag'), conditions);
             RI_RenewalPipelineQueryFilters.addRiskCategoryFilters(quickFilters.get('Risk Category'), conditions);
             return this;

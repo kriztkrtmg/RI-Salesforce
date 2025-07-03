@@ -9,15 +9,13 @@
     <div class="policy-summary-cell">
         <template if:true={hasSummary}>
             <div class="slds-grid slds-grid_vertical-align-center">
-                <span class="slds-m-right_x-small">{displayText}</span>
-                <lightning-button-icon
-                    icon-name="utility:preview"
-                    variant="bare"
-                    size="small"
-                    title="View Summary"
+                <lightning-button
+                    label="View"
+                    variant="base"
+                    class="slds-text-link"
                     onclick={handleViewClick}
-                    class="view-icon">
-                </lightning-button-icon>
+                    title="View Summary">
+                </lightning-button>
             </div>
         </template>
     </div>
@@ -25,7 +23,7 @@
     <!-- Summary Modal -->
     <c-popup-modal is-open={showSummaryModal} onclosemodal={closeSummaryModal} size="large">
         <div class="slds-p-around_medium">
-            <h2 class="slds-text-heading_medium slds-m-bottom_medium">{modalTitle}</h2>
+            <h1 class="slds-text-heading_large slds-m-bottom_medium">{modalTitle}</h1>
             <div class="summary-content">
                 <lightning-formatted-rich-text value={summaryContent}></lightning-formatted-rich-text>
             </div>
