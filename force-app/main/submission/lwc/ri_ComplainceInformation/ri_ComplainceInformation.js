@@ -34,8 +34,6 @@ import IFTA_REPORTS_PROVIDED_WITH_QUOTE_FIELD from '@salesforce/schema/VRNA__Pol
 import FEIN_MC_DOT_NUMBERS_PROVIDED_FIELD from '@salesforce/schema/VRNA__Policy__c.FEIN_MC_DOT_numbers_provided__c';
 import QUOTE_PROPOSAL_SUBMITTED_FIELD from '@salesforce/schema/VRNA__Policy__c.Quote_Proposal_Submitted__c';
 
-
-
 const COMPLIANCE_FIELD_MAP = {
     'signedApplication': SIGNED_APPLICATION_PROVIDED_FIELD.fieldApiName,
     'proofOfPrior': PROOF_OF_PRIOR_FIELD.fieldApiName,
@@ -77,7 +75,7 @@ export default class Ri_ComplainceInformation extends LightningElement {
     
     @track showUploadSection = {};
     @track fileName = {};
-    @track showComplianceQuestions = false;
+    // @track showComplianceQuestions = false;
     @track showUploadButton = true;
     @track showDocumentType = false;
     @track isMultiple = false;
@@ -87,41 +85,56 @@ export default class Ri_ComplainceInformation extends LightningElement {
     @track localQuestionAnswers = {};
     @track isLoading = false;
 
+    //This is to prevent the parent from resetting the questionAnswers property when file upload is successful
+    @track _isInitialized = false;
+
     @api
     set questionAnswers(val) {
         this._questionAnswers = val;
-        this.localQuestionAnswers = { ...val };
+        
+        // Only initialize once, never reset
+        if (!this._isInitialized) {
+            this.localQuestionAnswers = { ...val };
+            this._isInitialized = true;
+        } 
     }
     get questionAnswers() {
         return this._questionAnswers;
     }
-    get questionAnswersList() {
+    get questionAnswersList() {        
         return this.questions.map((q) => {
             // Find the corresponding field name from questionSets
             const questionSet = this.questionSets.find(qs => qs.question === q);
             const fieldName = questionSet ? questionSet.field : q;
-            return {
+            
+            const result = {
                 question: q,
                 value: this.localQuestionAnswers[fieldName] || '',
                 showUpload: this.showUploadSection[q] || false,
                 fileName: this.fileName[q] || ''
             };
+            
+            return result;
         });
     }
 
-    connectedCallback() {
-        this.showComplianceQuestions = this.questions && this.questions.length > 0;
-        // Initialize local question answers from the api property
-        this.localQuestionAnswers = { ...this.questionAnswers };
+    get showComplianceQuestions() {
+        return this.questions && this.questions.length > 0;
     }
 
     handleAnswerChange(event) {
         try {
             const { name, value } = event.target;
+            
             const questionSet = this.questionSets.find(qs => qs.question === name);
             const fieldName = questionSet ? questionSet.field : name;
-            this.localQuestionAnswers = { ...this.localQuestionAnswers, [fieldName]: value };
             
+            // Create a new object to ensure reactivity
+            const updatedAnswers = { ...this.localQuestionAnswers };
+            updatedAnswers[fieldName] = value;
+            this.localQuestionAnswers = updatedAnswers;
+            
+
             // Show upload section if answer is "No"
             if (value === 'No') {
                 this.showUploadSection = {
@@ -142,26 +155,22 @@ export default class Ri_ComplainceInformation extends LightningElement {
         }
     }
 
-    clearFieldError(fieldName) {
-        const field = this.template.querySelector(`[data-id="${fieldName}"]`);
-        if (field) {
-            field.setCustomValidity('');
-            field.reportValidity();
-        }
-    }
 
     async handleUploadSuccess(event) {
         const { documentType, fileName } = event.detail;
+        
         // Find the question that matches this document type from questionSets
         const questionSet = this.questionSets.find(qs => qs.documentType === documentType);
         const question = questionSet ? questionSet.question : null;
         const fieldName = questionSet ? questionSet.field : null;
+        
+        
         if (question && fieldName) {
-            // Update the answer to Yes
-            this.localQuestionAnswers = {
-                ...this.localQuestionAnswers,
-                [fieldName]: 'Yes'
-            };
+            // Create a new object to ensure reactivity
+            const updatedAnswers = { ...this.localQuestionAnswers };
+            updatedAnswers[fieldName] = 'Yes';
+            this.localQuestionAnswers = updatedAnswers;
+            
             // Hide the upload section
             this.showUploadSection = {
                 ...this.showUploadSection,
@@ -184,7 +193,6 @@ export default class Ri_ComplainceInformation extends LightningElement {
                 fields[salesforceField] = 'Yes';
                 try {
                     await updateRecord({ fields });
-                    this.showToast('Success', `${fileName} uploaded and answer updated`, 'success');
                 } catch (error) {
                     this.showToast('Error', 'Failed to update record: ' + (error.body?.message || error.message), 'error');
                 }
@@ -206,7 +214,7 @@ export default class Ri_ComplainceInformation extends LightningElement {
                     }
                 }
             }
-            if (Object.keys(fields).length > 1) { // more than just Id
+            if (Object.keys(fields).length > 1) {
                 await updateRecord({ fields });
             }
 
@@ -223,7 +231,6 @@ export default class Ri_ComplainceInformation extends LightningElement {
                 }
             }));
         } catch (error) {
-            console.error('Error in handleSaveAndContinue:', error);
             this.showToast('Error', 'An error occurred while saving: ' + (error.body?.message || error.message), 'error');
         } finally {
             this.isLoading = false;
@@ -238,4 +245,6 @@ export default class Ri_ComplainceInformation extends LightningElement {
         });
         this.dispatchEvent(evt);
     }
+
+
 } 

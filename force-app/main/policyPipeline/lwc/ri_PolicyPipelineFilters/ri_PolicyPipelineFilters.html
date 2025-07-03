@@ -2,7 +2,7 @@
   @description       : Filter component for policy pipeline
   @author            : Sankalpa KC
   @group             : 
-  @last modified on  : 05-05-2025
+  @last modified on  : 07-03-2025
   @last modified by  : Sankalpa KC
 -->
 <template>
@@ -96,18 +96,6 @@
       </div>
     </lightning-accordion-section>
 
-    <!-- Status Filter -->
-    <lightning-accordion-section name="status" label="Status">
-      <lightning-dual-listbox
-        name="statusFilter"
-        label="Select Policy Status"
-        source-label="Available"
-        selected-label="Selected"
-        options={statusOptions}
-        value={localFilters.statusFilter}
-        onchange={handleFilterChange}>
-      </lightning-dual-listbox>
-    </lightning-accordion-section>
 
     <!-- Premium Range Filter -->
     <lightning-accordion-section name="premium" label="Premium">

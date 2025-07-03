@@ -442,8 +442,8 @@ export default class Ri_SubmissionTab extends LightningElement {
     }
 
     //Premium from the won quote
-    get premium() {
-        return this.firstWonQuote.Premium__c;
+    get premiumAmount() {
+        return '$' + `${this.firstWonQuote?.Premium__c ? this.firstWonQuote.Premium__c.toLocaleString('en-US') : 0}`;
     }
 
     get policyType() {
