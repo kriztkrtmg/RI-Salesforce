@@ -55,8 +55,10 @@
                             label="Next Followup Date" 
                             type="date"
                             value={formData.Next_Followup_Date__c}
+                            min={minFollowupDate}
                             onchange={handleInputChange}
                             data-field="Next_Followup_Date__c"
+                            message-when-range-underflow="Please select today or a future date"
                             class="form-field">
                         </lightning-input>
                     </div>
@@ -65,10 +67,10 @@
                     <div class="right-column">
                         <lightning-combobox 
                             label="Partner Source" 
-                            value={formData.Partner_Source__c}
+                            value={formData.Source__c}
                             options={partnerSourceOptions}
                             onchange={handleInputChange}
-                            data-field="Partner_Source__c"
+                            data-field="Source__c"
                             required
                             message-when-value-missing="Partner Source is required"
                             class="form-field">

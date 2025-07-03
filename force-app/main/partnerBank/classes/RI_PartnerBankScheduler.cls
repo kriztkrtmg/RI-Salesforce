@@ -93,6 +93,7 @@ public class RI_PartnerBankScheduler implements Database.Batchable<sObject>, Sch
                 partner.OwnerId = systemUser.Id;
                 partner.Stage__c = 'Nurturing';
                 partner.Last_Claimed_Date__c = null;
+                partner.Reason__c = null;
                 partnersToReturnToBank.add(partner);
             }
         }
