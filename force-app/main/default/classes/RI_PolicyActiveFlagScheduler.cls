@@ -72,7 +72,14 @@ public class RI_PolicyActiveFlagScheduler implements Database.Batchable<sObject>
             for (VRNA__Policy__c policy : policies) {
                 processPolicy(policy, today);
             }
-            Database.update(policies, false);
+            Database.SaveResult[] results = Database.update(policies, false);
+            for (Integer i = 0; i < results.size(); i++) {
+                if (!results[i].isSuccess()) {
+                    Logger.error(
+                        'Failed to update policy: ' + policies[i].Id + ' - ' + results[i].getErrors()[0].getMessage()
+                    );
+                }
+            }
         }
     }
 
@@ -85,8 +92,10 @@ public class RI_PolicyActiveFlagScheduler implements Database.Batchable<sObject>
     private void processPolicy(VRNA__Policy__c policy, Date today) {
         if (shouldDeactivatePolicy(policy, today)) {
             policy.Active_Policy__c = false;
+            Logger.info('Deactivating policy: ' + policy.Id);
         } else if (shouldActivatePolicy(policy, today)) {
             policy.Active_Policy__c = true;
+            Logger.info('Activating policy: ' + policy.Id);
         }
     }
 
@@ -148,6 +157,7 @@ public class RI_PolicyActiveFlagScheduler implements Database.Batchable<sObject>
     public void finish(Database.BatchableContext batchableContext) {
         // Log batch completion for monitoring
         Logger.info('RI_PolicyActiveFlagScheduler batch completed successfully', batchableContext?.getJobId());
+        Logger.saveLog();
     }
 
     /**
