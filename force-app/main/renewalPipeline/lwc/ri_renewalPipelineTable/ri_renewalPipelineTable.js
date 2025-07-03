@@ -204,6 +204,7 @@ export default class RenewalPipelineTable extends LightningElement {
 
     handleCloseAddQuoteModal() {
         this.modals.addQuote = false;
+        this.refreshTable();
     }
 
     handleOpenRenewModal() {
@@ -213,6 +214,7 @@ export default class RenewalPipelineTable extends LightningElement {
 
     handleCloseRenewModal() {
         this.modals.renew = false;
+        this.refreshTable();
     }
 
     handlePolicyRenewed(event) {
@@ -223,7 +225,6 @@ export default class RenewalPipelineTable extends LightningElement {
             'success'
         );
         this.handleCloseRenewModal();
-        this.refreshTable();
     }
 
     handleOpenMarkAsLostModal() {
@@ -233,6 +234,7 @@ export default class RenewalPipelineTable extends LightningElement {
 
     handleCloseMarkAsLostModal() {
         this.modals.markAsLost = false;
+        this.refreshTable();
     }
 
     handleOpenProductOfferingsModal() {
@@ -242,6 +244,7 @@ export default class RenewalPipelineTable extends LightningElement {
 
     handleCloseProductOfferingsModal() {
         this.modals.productOfferings = false;
+        this.refreshTable();
     }
 
     handleOpenRenewalPrepModal() {
@@ -251,6 +254,7 @@ export default class RenewalPipelineTable extends LightningElement {
 
     handleCloseRenewalPrepModal() {
         this.modals.renewalPrep = false;
+        this.refreshTable();
     }
 
     handleRenewalPrepCompleted(event) {
@@ -261,7 +265,6 @@ export default class RenewalPipelineTable extends LightningElement {
             'success'
         );
         this.handleCloseRenewalPrepModal();
-        this.refreshTable();
     }
 
     handleOpenRenewModalFromPrep(event) {
