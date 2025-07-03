@@ -38,12 +38,13 @@ public with sharing class RI_CustomerSegmentationHelper {
                 VRNA__Policy_Number__c,
                 RecordType.Name,
                 VRNA__Status__c,
-                Policy_Term__c
+                Policy_Term__c,
+                Active_Policy__c
             FROM VRNA__Policy__c
             WHERE
                 VRNA__Account__c IN :accountIds
                 AND RecordType.Name LIKE '%Written%'
-                AND VRNA__Status__c IN ('New', 'Renewal', 'Expired', 'Pending Cancellation')
+                AND Active_Policy__c = TRUE
                 AND VRNA__Effective_Date__c != NULL
                 AND VRNA__Expiration_Date__c != NULL
                 AND VRNA__Date_First_Written__c != NULL
@@ -74,9 +75,10 @@ public with sharing class RI_CustomerSegmentationHelper {
                 VRNA__Date_First_Written__c,
                 VRNA__Policy_Number__c,
                 RecordType.Name,
-                VRNA__Status__c
+                VRNA__Status__c,
+                Active_Policy__c
             FROM VRNA__Policy__c
-            WHERE VRNA__Account__c IN :accountIds AND Cross_Sell__c = TRUE
+            WHERE VRNA__Account__c IN :accountIds AND Cross_Sell__c = TRUE AND Active_Policy__c = TRUE
         ];
 
         // Group cross-sell policies by account

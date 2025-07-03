@@ -133,8 +133,11 @@ public with sharing class RI_Policy {
             // Update customer segmentation premium category for affected accounts
             updateCustomerSegmentationPremiumCategory(current, null);
 
-            // Update customer segmentation policy density and cross-sell potential when policy is written sold
-            RI_AccountMetricsHandler.updateCustomerSegmentationOnWrittenSold(current, null);
+            // Update customer segmentation policy density and cross-sell potential when policy active status changes
+            RI_AccountMetricsHandler.updateCustomerSegmentationOnActiveStatusChange(current, null);
+
+            // Update customer segmentation when CCV status changes
+            RI_AccountMetricsHandler.updateCustomerSegmentationOnCCVChange(current, null);
 
             /* Commented out for now as this is not required for now.
 			if (!RI_Policy.bypassOfferingCreationTrigger) {
@@ -230,8 +233,11 @@ public with sharing class RI_Policy {
             // Update customer segmentation premium category for affected accounts
             updateCustomerSegmentationPremiumCategory(current, historyMap);
 
-            // Update customer segmentation policy density and cross-sell potential when policy is written sold
-            RI_AccountMetricsHandler.updateCustomerSegmentationOnWrittenSold(current, historyMap);
+            // Update customer segmentation policy density and cross-sell potential when policy active status changes
+            RI_AccountMetricsHandler.updateCustomerSegmentationOnActiveStatusChange(current, historyMap);
+
+            // Update customer segmentation when CCV status changes
+            RI_AccountMetricsHandler.updateCustomerSegmentationOnCCVChange(current, historyMap);
         }
     }
 
@@ -296,7 +302,8 @@ public with sharing class RI_Policy {
     private static Boolean hasRelevantFieldChanged(VRNA__Policy__c newPolicy, VRNA__Policy__c oldPolicy) {
         return newPolicy.VRNA__Initial_Premium_Amount__c != oldPolicy.VRNA__Initial_Premium_Amount__c ||
             newPolicy.VRNA__Account__c != oldPolicy.VRNA__Account__c ||
-            newPolicy.Active_Policy__c != oldPolicy.Active_Policy__c;
+            newPolicy.Active_Policy__c != oldPolicy.Active_Policy__c ||
+            newPolicy.CCV_Policy__c != oldPolicy.CCV_Policy__c;
     }
 
     /**
