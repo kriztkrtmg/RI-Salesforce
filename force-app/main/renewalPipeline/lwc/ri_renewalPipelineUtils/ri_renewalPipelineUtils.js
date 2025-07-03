@@ -17,7 +17,7 @@ export const stageColors = {
 	'Pending Cancellation': { bg: '#ffe0ec', text: '#b71c5a' },
 	'Non-Renewed': { bg: '#ffe0ec', text: '#b71c5a' },
 	'New': { bg: '#d0f5e8', text: '#218c5a' },
-	'Risk Review': { bg: '#a1d2fa', text: '#0056b3' },
+	'Policy Review': { bg: '#a1d2fa', text: '#0056b3' },
 	'Renewed': { bg: '#98d0dc', text: '#423838' },
 	'Lost': { bg: '#f8bbd0', text: '#b71c5a' }
 };
@@ -34,4 +34,11 @@ export const riskCategoryColors = {
 	'High': { bg: '#ffe0b2', text: '#b26a00' },
 	'Moderate': { bg: '#bbdefb', text: '#1565c0' },
 	'Low': { bg: '#d0f5e8', text: '#218c5a' }
+};
+
+export const tierColors = {
+	'Diamond': { bg: '#00bcd4', text: '#fff' },
+	'Platinum': { bg: '#b0bec5', text: '#263238' },
+	'Gold': { bg: '#ffd600', text: '#795548' },
+	'Silver': { bg: '#eceff1', text: '#263238' }
 };

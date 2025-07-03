@@ -1,5 +1,5 @@
 import { LightningElement, api, track } from 'lwc';
-import { stageColors, tagColors, riskFlagColors, riskCategoryColors } from 'c/ri_renewalPipelineUtils';
+import { stageColors, tagColors, riskFlagColors, riskCategoryColors, tierColors } from 'c/ri_renewalPipelineUtils';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 
 export default class RI_RenewalPipelineQuickFilters extends LightningElement {
@@ -33,8 +33,8 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
             label: 'Policy Review',
             value: 'Policy Review',
             category: 'Stage',
-            color: '#a1d2fa',
-            textColor: '#0056b3'
+            color: stageColors['Policy Review'].bg,
+            textColor: stageColors['Policy Review'].text
         },
         {
             label: 'Quoting',
@@ -150,6 +150,35 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
             category: 'Risk Category',
             color: riskCategoryColors['Low'].bg,
             textColor: riskCategoryColors['Low'].text
+        },
+        // Tier Filters
+        {
+            label: 'Diamond',
+            value: 'Diamond',
+            category: 'Tier',
+            color: tierColors['Diamond'].bg,
+            textColor: tierColors['Diamond'].text
+        },
+        {
+            label: 'Platinum',
+            value: 'Platinum',
+            category: 'Tier',
+            color: tierColors['Platinum'].bg,
+            textColor: tierColors['Platinum'].text
+        },
+        {
+            label: 'Gold',
+            value: 'Gold',
+            category: 'Tier',
+            color: tierColors['Gold'].bg,
+            textColor: tierColors['Gold'].text
+        },
+        {
+            label: 'Silver',
+            value: 'Silver',
+            category: 'Tier',
+            color: tierColors['Silver'].bg,
+            textColor: tierColors['Silver'].text
         }
     ];
 
