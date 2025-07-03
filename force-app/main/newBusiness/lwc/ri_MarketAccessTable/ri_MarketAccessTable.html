@@ -1,9 +1,9 @@
 <!--
-  @description       : 
+  @description       : Market Access Table to show carriers available to write the business
   @author            : Sumee
-  @group             : 
-  @last modified on  : 05-07-2025
-  @last modified by  : Sumee
+  @group             : Carrier Management
+  @last modified on  : 07-02-2025
+  @last modified by  : Arijeet
 -->
 <template>
 	<template if:true={isLoading}>
@@ -26,6 +26,11 @@
 				</lightning-button-icon>
 			</div>
 		</div>
+	</template>
+    <template if:false={showHeaderInfo}>
+        <div class="carrier-available-info">
+            <p>No carriers available to write this business</p>
+        </div>
 	</template>
 
 	<!-- Table is conditionally shown -->

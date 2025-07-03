@@ -2,34 +2,61 @@
   @description       : Policy Status Banner
   @author            : Arijeet
   @group             : Policy Management
-  @last modified on  : 06-21-2025
+  @last modified on  : 07-02-2025
   @last modified by  : Arijeet
 -->
 <template>
-    <div class="slds-grid slds-grid_align-spread slds-p-around_medium slds-box slds-theme_default">
-        <div class="slds-align_absolute-center">
-            <lightning-icon
-                icon-name={iconName}
-                variant={iconVariant}
-                alternative-text={iconAssistiveText}
-                size="small"
-                class="slds-m-right_small">
-            </lightning-icon>
+    <div class="slds-box slds-theme_default policy-banner-vertical">
+        <div class="banner-center-cell">
+            <template if:true={iconName}>
+                <lightning-icon
+                    icon-name={iconName}
+                    variant={iconVariant}
+                    alternative-text={iconAssistiveText}
+                    size="small"
+                    class="slds-m-right_small">
+                </lightning-icon>
+            </template>
             <span class={computedTextClasses}>{prefixText} {statusText}</span>
+        </div>
+        <div class="banner-pills-cell">
+            <template if:true={hasPills}>
+                <div>
+                    <template if:true={hasRenewalStageTag}>
+                        <span class={renewalStageTagClass}>
+                            <span class="slds-pill__label">{renewalStageTag}</span>
+                        </span>
+                    </template>
+                    <template if:true={riskFlagPillsWithClass}>
+                        <template for:each={riskFlagPillsWithClass} for:item="flagObj">
+                            <span key={flagObj.label} class={flagObj.cssClass}>
+                                <span class="slds-pill__label">{flagObj.label}</span>
+                            </span>
+                        </template>
+                    </template>
+                </div>
+            </template>
         </div>
     </div>
     <template if:true={accountStickyNote}>
-        <div class="slds-p-left_medium slds-p-top_x-small slds-text-body_regular slds-theme_alert-texture slds-theme_info slds-text-align_left">
-            <div class="slds-p-around_x-small slds-text-body_regular">
+        <ul class="slds-p-left_medium slds-p-top_xx-small slds-list_dotted">
+            <li>
                 <lightning-formatted-rich-text value={accountStickyNote}></lightning-formatted-rich-text>
-            </div>
-        </div>
+            </li>
+        </ul>
     </template>
-    <template if:true={policyStickyNote}>
-        <div class="slds-p-left_medium slds-p-top_x-small slds-text-body_regular slds-theme_alert-texture slds-theme_info slds-text-align_left">
-            <div class="slds-p-around_x-small slds-text-body_regular">
-                <lightning-formatted-rich-text value={policyStickyNote}></lightning-formatted-rich-text>
-            </div>
+    <template if:true={hasHighlightedNotes}>
+        <ul class="slds-p-left_medium slds-p-top_xx-small slds-list_dotted">
+            <template for:each={highlightedNotes} for:item="note">
+                <li key={note.Id}>
+                    <lightning-formatted-rich-text value={note.Content__c}></lightning-formatted-rich-text>
+                </li>
+            </template>
+        </ul>
+    </template>
+    <template if:true={showNoNotesMessage}>
+        <div class="slds-p-left_medium slds-p-top_x-small slds-text-color_weak">
+            No highlighted notes.
         </div>
     </template>
 </template>

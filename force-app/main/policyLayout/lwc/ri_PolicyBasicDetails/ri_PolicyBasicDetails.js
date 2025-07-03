@@ -18,6 +18,11 @@ import PRIOR_POLICY_NUMBER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__
 import SUPERSEDED_POLICY_NUMBER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Superseded_By__c';
 import PRIOR_POLICY_NAME_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Prior_Expired_Policy__r.Name';
 import SUPERSEDED_POLICY_NAME_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Superseded_By__r.Name';
+import ADDRESS_1_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Address_1__c';
+import ADDRESS_2_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Address_2__c';
+import CITY_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__City__c';
+import STATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__State_txt__c';
+import ZIP_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Postal_Code__c';
 
 export default class RiPolicyBasicDetails extends LightningElement {
     @api recordId;
@@ -39,6 +44,11 @@ export default class RiPolicyBasicDetails extends LightningElement {
     priorPolicyName;
     supersededPolicyId;
     supersededPolicyName;
+    address1;
+    address2;
+    city;
+    state;
+    zip;
 
     @wire(getRecord, { recordId: '$recordId', fields: [
         NAME_FIELD,
@@ -57,7 +67,12 @@ export default class RiPolicyBasicDetails extends LightningElement {
         PRIOR_POLICY_NUMBER_FIELD,
         PRIOR_POLICY_NAME_FIELD,
         SUPERSEDED_POLICY_NUMBER_FIELD,
-        SUPERSEDED_POLICY_NAME_FIELD
+        SUPERSEDED_POLICY_NAME_FIELD,
+        ADDRESS_1_FIELD,
+        ADDRESS_2_FIELD,
+        CITY_FIELD,
+        STATE_FIELD,
+        ZIP_FIELD
     ] })
     wiredPolicy({ error, data }) {
         if (data) {
@@ -78,6 +93,11 @@ export default class RiPolicyBasicDetails extends LightningElement {
             this.priorPolicyName = getFieldValue(data, PRIOR_POLICY_NAME_FIELD);
             this.supersededPolicyId = getFieldValue(data, SUPERSEDED_POLICY_NUMBER_FIELD);
             this.supersededPolicyName = getFieldValue(data, SUPERSEDED_POLICY_NAME_FIELD);
+            this.address1 = getFieldValue(data, ADDRESS_1_FIELD);
+            this.address2 = getFieldValue(data, ADDRESS_2_FIELD);
+            this.city = getFieldValue(data, CITY_FIELD);
+            this.state = getFieldValue(data, STATE_FIELD);
+            this.zip = getFieldValue(data, ZIP_FIELD);
         } else if (error) {
             this.name = 'Error';
             this.recordType = '';
@@ -96,6 +116,11 @@ export default class RiPolicyBasicDetails extends LightningElement {
             this.priorPolicyName = '';
             this.supersededPolicyId = '';
             this.supersededPolicyName = '';
+            this.address1 = '';
+            this.address2 = '';
+            this.city = '';
+            this.state = '';
+            this.zip = '';
         }
     }
 

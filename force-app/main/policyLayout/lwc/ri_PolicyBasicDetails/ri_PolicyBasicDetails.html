@@ -2,7 +2,7 @@
   @description       : Policy Basic Details
   @author            : Arijeet
   @group             : Policy Management
-  @last modified on  : 06-18-2025
+  @last modified on  : 07-02-2025
   @last modified by  : Arijeet
 -->
 <template>
@@ -27,16 +27,14 @@
                 <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{csr}</div>
                 <div class="slds-text-title slds-m-bottom_xx-small">Department - Branch</div>
                 <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{department} - {branch}</div>
-                <div class="slds-text-title slds-m-bottom_xx-small">Risk State</div>
-                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{riskState}</div>
             </div>
             <div class="slds-col slds-size_1-of-2">
                 <div class="slds-text-title slds-m-bottom_xx-small">Current Premium</div>
                 <div class="slds-text-title slds-m-bottom_x-small">
-                    <lightning-formatted-number 
-                        value={currentAnnualPremium} 
-                        format-style="currency" 
-                        currency-code="USD" 
+                    <lightning-formatted-number
+                        value={currentAnnualPremium}
+                        format-style="currency"
+                        currency-code="USD"
                         class="slds-text-heading_small slds-text-title_bold">
                     </lightning-formatted-number>
                 </div>
@@ -71,6 +69,18 @@
                         &mdash;
                     </template>
                 </div>
+            </div>
+        </div>
+        <hr class="slds-m-vertical_x-small">
+        <div class="slds-grid slds-wrap">
+            <div class="slds-col slds-size_1-of-2">
+                <div class="slds-text-title slds-m-bottom_xx-small">Address</div>
+                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{address1} {address2}</div>
+                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{city} {state} {zip}</div>
+            </div>
+            <div class="slds-col slds-size_1-of-2">
+                <div class="slds-text-title slds-m-bottom_xx-small">Risk State</div>
+                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{riskState}</div>
             </div>
         </div>
     </div>
