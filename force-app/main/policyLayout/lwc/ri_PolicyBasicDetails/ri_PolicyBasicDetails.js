@@ -9,6 +9,7 @@ import EXPIRY_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Expiration_Da
 import RISK_CATEGORY_FIELD from '@salesforce/schema/VRNA__Policy__c.Risk_Category__c';
 import ACCOUNT_MANAGER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Account_Manager__r.Name';
 import PRIMARY_PRODUCER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Primary_Producer__r.Name';
+import OLD_PRODUCER_FIELD from '@salesforce/schema/VRNA__Policy__c.Old_Producer__c';
 import CSR_FIELD from '@salesforce/schema/VRNA__Policy__c.Customer_Service_Representative__r.Name';
 import BRANCH_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Branch__c';
 import DEPARTMENT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Department__c';
@@ -18,6 +19,11 @@ import PRIOR_POLICY_NUMBER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__
 import SUPERSEDED_POLICY_NUMBER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Superseded_By__c';
 import PRIOR_POLICY_NAME_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Prior_Expired_Policy__r.Name';
 import SUPERSEDED_POLICY_NAME_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Superseded_By__r.Name';
+import ADDRESS_1_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Address_1__c';
+import ADDRESS_2_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Address_2__c';
+import CITY_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__City__c';
+import STATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__State_txt__c';
+import ZIP_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Postal_Code__c';
 
 export default class RiPolicyBasicDetails extends LightningElement {
     @api recordId;
@@ -33,12 +39,18 @@ export default class RiPolicyBasicDetails extends LightningElement {
     branch;
     department;
     primaryProducer;
+    oldProducer;
     policyNumber;
     riskState;
     priorPolicyId;
     priorPolicyName;
     supersededPolicyId;
     supersededPolicyName;
+    address1;
+    address2;
+    city;
+    state;
+    zip;
 
     @wire(getRecord, { recordId: '$recordId', fields: [
         NAME_FIELD,
@@ -49,6 +61,7 @@ export default class RiPolicyBasicDetails extends LightningElement {
         RISK_CATEGORY_FIELD,
         ACCOUNT_MANAGER_FIELD,
         PRIMARY_PRODUCER_FIELD,
+        OLD_PRODUCER_FIELD,
         CSR_FIELD,
         BRANCH_FIELD,
         DEPARTMENT_FIELD,
@@ -57,7 +70,12 @@ export default class RiPolicyBasicDetails extends LightningElement {
         PRIOR_POLICY_NUMBER_FIELD,
         PRIOR_POLICY_NAME_FIELD,
         SUPERSEDED_POLICY_NUMBER_FIELD,
-        SUPERSEDED_POLICY_NAME_FIELD
+        SUPERSEDED_POLICY_NAME_FIELD,
+        ADDRESS_1_FIELD,
+        ADDRESS_2_FIELD,
+        CITY_FIELD,
+        STATE_FIELD,
+        ZIP_FIELD
     ] })
     wiredPolicy({ error, data }) {
         if (data) {
@@ -69,6 +87,7 @@ export default class RiPolicyBasicDetails extends LightningElement {
             this.riskCategory = getFieldValue(data, RISK_CATEGORY_FIELD);
             this.accountManager = getFieldValue(data, ACCOUNT_MANAGER_FIELD);
             this.primaryProducer = getFieldValue(data, PRIMARY_PRODUCER_FIELD);
+            this.oldProducer = getFieldValue(data, OLD_PRODUCER_FIELD);
             this.csr = getFieldValue(data, CSR_FIELD);
             this.branch = getFieldValue(data, BRANCH_FIELD);
             this.department = getFieldValue(data, DEPARTMENT_FIELD);
@@ -78,6 +97,11 @@ export default class RiPolicyBasicDetails extends LightningElement {
             this.priorPolicyName = getFieldValue(data, PRIOR_POLICY_NAME_FIELD);
             this.supersededPolicyId = getFieldValue(data, SUPERSEDED_POLICY_NUMBER_FIELD);
             this.supersededPolicyName = getFieldValue(data, SUPERSEDED_POLICY_NAME_FIELD);
+            this.address1 = getFieldValue(data, ADDRESS_1_FIELD);
+            this.address2 = getFieldValue(data, ADDRESS_2_FIELD);
+            this.city = getFieldValue(data, CITY_FIELD);
+            this.state = getFieldValue(data, STATE_FIELD);
+            this.zip = getFieldValue(data, ZIP_FIELD);
         } else if (error) {
             this.name = 'Error';
             this.recordType = '';
@@ -96,6 +120,11 @@ export default class RiPolicyBasicDetails extends LightningElement {
             this.priorPolicyName = '';
             this.supersededPolicyId = '';
             this.supersededPolicyName = '';
+            this.address1 = '';
+            this.address2 = '';
+            this.city = '';
+            this.state = '';
+            this.zip = '';
         }
     }
 
@@ -104,5 +133,8 @@ export default class RiPolicyBasicDetails extends LightningElement {
     }
     get supersededPolicyUrl() {
         return this.supersededPolicyId ? `/lightning/r/VRNA__Policy__c/${this.supersededPolicyId}/view` : null;
+    }
+    get showOldProducer(){
+        return this.recordType.includes('Renewal') && this.oldProducer !== null && this.oldProducer !== '';
     }
 }

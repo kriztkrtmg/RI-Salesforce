@@ -164,17 +164,33 @@ private class RI_PolicyDensityCrossSellTrigger_TEST {
 
         System.runAs(adminUser) {
             VRNA__Policy__c policy = [
-                SELECT Id, VRNA__Account__c, VRNA__Status__c
+                SELECT Id, VRNA__Account__c, VRNA__Status__c, Active_Policy__c
                 FROM VRNA__Policy__c
                 WHERE VRNA__Policy_Number__c = 'POL-001'
                 LIMIT 1
             ];
 
+            // Store old active status
+            Boolean oldActiveStatus = policy.Active_Policy__c;
+
             Test.startTest();
 
-            // Update policy status to Written (Sold)
-            policy.VRNA__Status__c = 'Written (Sold)';
+            // Update policy active status (this would typically be done by the Active_Policy__c flagging helper)
+            policy.Active_Policy__c = !oldActiveStatus;
             update policy;
+
+            // Test with history map
+            Map<Id, VRNA__Policy__c> historyMap = new Map<Id, VRNA__Policy__c>();
+            VRNA__Policy__c oldPolicy = policy.clone(true, true, true, true);
+            oldPolicy.Active_Policy__c = oldActiveStatus;
+            historyMap.put(policy.Id, oldPolicy);
+
+            List<VRNA__Policy__c> policies = [
+                SELECT Id, VRNA__Account__c, VRNA__Status__c, Active_Policy__c
+                FROM VRNA__Policy__c
+                WHERE Id = :policy.Id
+            ];
+            RI_AccountMetricsHandler.updateCustomerSegmentationOnActiveStatusChange(policies, historyMap);
 
             Test.stopTest();
 
@@ -192,12 +208,7 @@ private class RI_PolicyDensityCrossSellTrigger_TEST {
             System.assertNotEquals(
                 null,
                 updatedAccount.Customer_Segmentation_Policy_Density__c,
-                'Policy density should be calculated after status update'
-            );
-            System.assertNotEquals(
-                null,
-                updatedAccount.Customer_Segmentation_Cross_Sell_Count__c,
-                'Cross-sell count should be calculated after status update'
+                'Policy density should be calculated with history map'
             );
         }
     }
@@ -407,13 +418,13 @@ private class RI_PolicyDensityCrossSellTrigger_TEST {
 
             Test.startTest();
 
-            // Test updateCustomerSegmentationOnWrittenSold method
+            // Test updateCustomerSegmentationOnActiveStatusChange method
             List<VRNA__Policy__c> policies = [
-                SELECT Id, VRNA__Account__c, VRNA__Status__c
+                SELECT Id, VRNA__Account__c, VRNA__Status__c, Active_Policy__c
                 FROM VRNA__Policy__c
                 WHERE Id = :newPolicy.Id
             ];
-            RI_AccountMetricsHandler.updateCustomerSegmentationOnWrittenSold(policies, null);
+            RI_AccountMetricsHandler.updateCustomerSegmentationOnActiveStatusChange(policies, null);
 
             Test.stopTest();
 
@@ -446,33 +457,33 @@ private class RI_PolicyDensityCrossSellTrigger_TEST {
 
         System.runAs(adminUser) {
             VRNA__Policy__c policy = [
-                SELECT Id, VRNA__Account__c, VRNA__Status__c
+                SELECT Id, VRNA__Account__c, VRNA__Status__c, Active_Policy__c
                 FROM VRNA__Policy__c
                 WHERE VRNA__Policy_Number__c = 'POL-001'
                 LIMIT 1
             ];
 
-            // Store old status
-            String oldStatus = policy.VRNA__Status__c;
+            // Store old active status
+            Boolean oldActiveStatus = policy.Active_Policy__c;
 
             Test.startTest();
 
-            // Update policy status
-            policy.VRNA__Status__c = 'Written (Sold)';
+            // Update policy active status (this would typically be done by the Active_Policy__c flagging helper)
+            policy.Active_Policy__c = !oldActiveStatus;
             update policy;
 
             // Test with history map
             Map<Id, VRNA__Policy__c> historyMap = new Map<Id, VRNA__Policy__c>();
             VRNA__Policy__c oldPolicy = policy.clone(true, true, true, true);
-            oldPolicy.VRNA__Status__c = oldStatus;
+            oldPolicy.Active_Policy__c = oldActiveStatus;
             historyMap.put(policy.Id, oldPolicy);
 
             List<VRNA__Policy__c> policies = [
-                SELECT Id, VRNA__Account__c, VRNA__Status__c
+                SELECT Id, VRNA__Account__c, VRNA__Status__c, Active_Policy__c
                 FROM VRNA__Policy__c
                 WHERE Id = :policy.Id
             ];
-            RI_AccountMetricsHandler.updateCustomerSegmentationOnWrittenSold(policies, historyMap);
+            RI_AccountMetricsHandler.updateCustomerSegmentationOnActiveStatusChange(policies, historyMap);
 
             Test.stopTest();
 
@@ -547,6 +558,7 @@ private class RI_PolicyDensityCrossSellTrigger_TEST {
             policy.VRNA__Effective_Date__c = Date.today();
             policy.VRNA__Expiration_Date__c = Date.today().addYears(1);
             policy.VRNA__Policy_Number__c = 'POL-NULL-001';
+            policy.Active_Policy__c = true; // Set active flag for testing
             policy.RecordTypeId = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName()
                 .get('Written_PL')
                 .getRecordTypeId();
@@ -555,7 +567,7 @@ private class RI_PolicyDensityCrossSellTrigger_TEST {
 
             // This should not throw an exception
             List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>{ policy };
-            RI_AccountMetricsHandler.updateCustomerSegmentationOnWrittenSold(policies, null);
+            RI_AccountMetricsHandler.updateCustomerSegmentationOnActiveStatusChange(policies, null);
 
             Test.stopTest();
 
@@ -651,6 +663,101 @@ private class RI_PolicyDensityCrossSellTrigger_TEST {
                 null,
                 updatedAccount.Customer_Segmentation_Crosssell_Category__c,
                 'Cross-sell category should be set'
+            );
+        }
+    }
+
+    /**
+     * @description Test CCV status change triggers segmentation update
+     */
+    @IsTest
+    static void testCCVStatusChange() {
+        User adminUser = [SELECT Id FROM User WHERE Email LIKE '%admin%' LIMIT 1];
+
+        System.runAs(adminUser) {
+            VRNA__Policy__c policy = [
+                SELECT Id, VRNA__Account__c, VRNA__Status__c, Active_Policy__c, CCV_Policy__c
+                FROM VRNA__Policy__c
+                WHERE VRNA__Policy_Number__c = 'POL-001'
+                LIMIT 1
+            ];
+
+            // Store initial values
+            Boolean initialActiveStatus = policy.Active_Policy__c;
+            Boolean initialCCVStatus = policy.CCV_Policy__c;
+
+            Test.startTest();
+
+            // Update policy to CCV = true (should make it inactive)
+            policy.CCV_Policy__c = true;
+            update policy;
+
+            Test.stopTest();
+
+            // Verify that the account's segmentation was updated
+            Account updatedAccount = [
+                SELECT
+                    Customer_Segmentation_Policy_Density__c,
+                    Customer_Segmentation_Cross_Sell_Count__c,
+                    Customer_Segmentation_PolicyDensity_Cate__c,
+                    Customer_Segmentation_Crosssell_Category__c
+                FROM Account
+                WHERE Id = :policy.VRNA__Account__c
+            ];
+
+            // The counts should be zero or reduced since the policy is now CCV
+            System.assertEquals(
+                0,
+                updatedAccount.Customer_Segmentation_Policy_Density__c,
+                'Policy density should be zero when policy becomes CCV'
+            );
+            System.assertEquals(
+                0,
+                updatedAccount.Customer_Segmentation_Cross_Sell_Count__c,
+                'Cross-sell count should be zero when policy becomes CCV'
+            );
+        }
+    }
+
+    /**
+     * @description Test CCV status change back to false
+     */
+    @IsTest
+    static void testCCVStatusChangeBackToFalse() {
+        User adminUser = [SELECT Id FROM User WHERE Email LIKE '%admin%' LIMIT 1];
+
+        System.runAs(adminUser) {
+            VRNA__Policy__c policy = [
+                SELECT Id, VRNA__Account__c, VRNA__Status__c, Active_Policy__c, CCV_Policy__c
+                FROM VRNA__Policy__c
+                WHERE VRNA__Policy_Number__c = 'POL-001'
+                LIMIT 1
+            ];
+
+            Test.startTest();
+
+            // First set CCV to true
+            policy.CCV_Policy__c = true;
+            update policy;
+
+            // Then set CCV back to false
+            policy.CCV_Policy__c = false;
+            update policy;
+
+            Test.stopTest();
+
+            // Verify that the account's segmentation was updated
+            Account updatedAccount = [
+                SELECT Customer_Segmentation_Policy_Density__c, Customer_Segmentation_Cross_Sell_Count__c
+                FROM Account
+                WHERE Id = :policy.VRNA__Account__c
+            ];
+
+            // The counts should be restored since the policy is no longer CCV
+            System.assertNotEquals(
+                null,
+                updatedAccount.Customer_Segmentation_Policy_Density__c,
+                'Policy density should be restored when CCV is set back to false'
             );
         }
     }

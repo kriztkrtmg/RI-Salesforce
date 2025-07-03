@@ -210,7 +210,7 @@ export default class Ri_MarketAccessTable extends LightningElement {
                 }
                 return carrier;
             });
-            this.showHeaderInfo = this.carrierData.length > 0;
+            this.showHeaderInfo = this.carrierData && this.carrierData.length > 0;
 			if (this.showHeaderInfo) {
 				this.showCarriers = this.showTableByDefault;
 			}
@@ -236,7 +236,7 @@ export default class Ri_MarketAccessTable extends LightningElement {
                 marketShareData.forEach(shareData => {
                     marketShareMap.set(shareData.Account__c, shareData.Market_Share__c);
                 });
-                
+
                 // Update carrierData with market share information only if found in marketShareData
                 this.carrierData = this.carrierData.map(carrier => {
                     // Only update the marketShare if it exists in marketShareMap
@@ -304,7 +304,7 @@ export default class Ri_MarketAccessTable extends LightningElement {
 	get toggleIconClass() {
 		return this.showCarriers ? "utility:up" : "utility:down";
 	}
-	
+
 	showToast(title, message, variant){
         this.dispatchEvent(new ShowToastEvent({
             title: title,
@@ -312,4 +312,8 @@ export default class Ri_MarketAccessTable extends LightningElement {
             variant: variant
         }));
     }
+
+	get showCarrierNotAvailableMessage() {
+		return this.carrierData.length === 0;
+	}
 }
