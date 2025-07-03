@@ -1,4 +1,5 @@
 import { LightningElement, api, track } from 'lwc';
+import { stageColors, tagColors, riskFlagColors, riskCategoryColors } from 'c/ri_renewalPipelineUtils';
 
 export default class RI_RenewalPipelineQuickFilters extends LightningElement {
     @api 
@@ -21,115 +22,133 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
     filters = [
         // Stage Filters
         {
-            label: 'Pre-Renewal',
-            value: 'Pre-Renewal',
+            label: 'Renewal Prep',
+            value: 'Renewal Prep',
             category: 'Stage',
-            color: '#4CAF50'
+            color: stageColors['Renewal Prep'].bg,
+            textColor: stageColors['Renewal Prep'].text
         },
         {
-            label: 'Risk Review',
-            value: 'Risk Review',
+            label: 'Policy Review',
+            value: 'Policy Review',
             category: 'Stage',
-            color: '#2196F3'
+            color: '#a1d2fa',
+            textColor: '#0056b3'
         },
         {
             label: 'Quoting',
             value: 'Quoting',
             category: 'Stage',
-            color: '#FF9800'
+            color: stageColors['Quoting'].bg,
+            textColor: stageColors['Quoting'].text
         },
         {
             label: 'Proposal',
             value: 'Proposal',
             category: 'Stage',
-            color: '#9C27B0'
+            color: stageColors['Proposal'].bg,
+            textColor: stageColors['Proposal'].text
         },
         {
             label: 'Pending',
             value: 'Pending',
             category: 'Stage',
-            color: '#607D8B'
+            color: stageColors['Pending'].bg,
+            textColor: stageColors['Pending'].text
         },
         {
             label: 'Renewed',
             value: 'Renewed',
             category: 'Stage',
-            color: '#4CAF50'
+            color: stageColors['Renewed'].bg,
+            textColor: stageColors['Renewed'].text
         },
         {
             label: 'Lost',
             value: 'Lost',
             category: 'Stage',
-            color: '#F44336'
+            color: stageColors['Lost'].bg,
+            textColor: stageColors['Lost'].text
         },
         // Tag Filters
         {
             label: 'On Track',
             value: 'On Track',
             category: 'Tag',
-            color: '#4CAF50'
+            color: tagColors['On Track'].bg,
+            textColor: tagColors['On Track'].text
         },
         {
             label: 'Needs Attention',
             value: 'Needs Attention',
             category: 'Tag',
-            color: '#FF9800'
+            color: tagColors['Needs Attention'].bg,
+            textColor: tagColors['Needs Attention'].text
         },
         {
             label: 'Late',
             value: 'Late',
             category: 'Tag',
-            color: '#F44336'
+            color: tagColors['Late'].bg,
+            textColor: tagColors['Late'].text
         },
         // Risk Flag Filters
         {
             label: 'Carrier Non Renewal',
             value: 'Carrier Non Renewal',
             category: 'Risk Flag',
-            color: '#F44336'
+            color: riskFlagColors['Carrier Non Renewal'].bg,
+            textColor: riskFlagColors['Carrier Non Renewal'].text
         },
         {
             label: 'Multiple Claims',
             value: 'Multiple Claims',
             category: 'Risk Flag',
-            color: '#FF9800'
+            color: riskFlagColors['Multiple Claims'].bg,
+            textColor: riskFlagColors['Multiple Claims'].text
         },
         {
             label: 'Price Increase',
             value: 'Price Increase',
             category: 'Risk Flag',
-            color: '#FF9800'
+            color: riskFlagColors['Price Increase'].bg,
+            textColor: riskFlagColors['Price Increase'].text
         },
         {
             label: 'High Premium Value',
             value: 'High Premium Value',
             category: 'Risk Flag',
-            color: '#2196F3'
+            color: riskFlagColors['High Premium Value'].bg,
+            textColor: riskFlagColors['High Premium Value'].text
         },
         // Risk Category Filters
         {
             label: 'Critical',
             value: 'Critical',
             category: 'Risk Category',
-            color: '#F44336'
+            color: riskCategoryColors['Critical'].bg,
+            textColor: riskCategoryColors['Critical'].text
         },
         {
             label: 'High',
             value: 'High',
             category: 'Risk Category',
-            color: '#FF9800'
+            color: riskCategoryColors['High'].bg,
+            textColor: riskCategoryColors['High'].text
         },
         {
             label: 'Moderate',
             value: 'Moderate',
             category: 'Risk Category',
-            color: '#2196F3'
+            color: riskCategoryColors['Moderate'].bg,
+            textColor: riskCategoryColors['Moderate'].text
         },
         {
             label: 'Low',
             value: 'Low',
             category: 'Risk Category',
-            color: '#4CAF50'
+            color: riskCategoryColors['Low'].bg,
+            textColor: riskCategoryColors['Low'].text
         }
     ];
 
@@ -142,7 +161,7 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
             groups[filter.category].push({
                 ...filter,
                 style: this._selectedFilters.includes(filter.value) 
-                    ? `background-color: ${filter.color}; color: white;` 
+                    ? `background-color: ${filter.color}; color: ${filter.textColor || 'white'};` 
                     : ''
             });
         });

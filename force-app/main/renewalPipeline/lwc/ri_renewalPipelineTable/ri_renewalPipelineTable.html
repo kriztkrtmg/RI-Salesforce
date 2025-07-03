@@ -2,25 +2,159 @@
   @description       : 
   @author            : Kishan
   @group             : 
-  @last modified on  : 06-10-2025
-  @last modified by  : Kishan
+  @last modified on  : 07-02-2025
+  @last modified by  : Ranjan Koirala
 -->
 <template>
     <div class="slds-is-relative">
         <template if:true={loading}>
             <div class="slds-spinner_container">
-                <lightning-spinner alternative-text="Loading Table" size="small"></lightning-spinner>
+                <lightning-spinner
+                    alternative-text="Loading Table"
+                    size="small"
+                ></lightning-spinner>
             </div>
         </template>
 
-        <c-ri-_renewal-pipeline-datatable
-            key-field="Id"
-            data={policies}
-            columns={columns}
-            show-row-number-column
-            onrowaction={handleRowAction}
-            class="slds-p-around_medium"
-            hide-checkbox-column="true"
-        ></c-ri-_renewal-pipeline-datatable>
+        <div style="height: calc(100vh - 550px)">
+            <c-ri-_renewal-pipeline-datatable
+                key-field="Id"
+                data={processedPolicies}
+                columns={columns}
+                show-row-number-column
+                onrowaction={handleRowAction}
+                onactionevent={handleActionEvent}
+                class="slds-p-around_medium"
+                hide-checkbox-column="true"
+            ></c-ri-_renewal-pipeline-datatable>
+
+            <!-- Renew Modal -->
+            <c-popup-modal is-open={modals.renew} onclosemodal={handleCloseRenewModal} size="large">
+                <div
+                    class="slds-modal__content slds-p-around_large"
+                    style="padding: 25px; max-height: 80vh; overflow-y: auto"
+                >
+                    <!-- Header Section -->
+                    <div class="slds-text-align_center slds-m-bottom_medium">
+                        <h2 class="slds-text-heading_large slds-text-color_default">
+                            Policy Renewal
+                        </h2>
+                        <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">
+                            Complete the policy details to renew to Written (Sold) status
+                        </p>
+                    </div>
+
+                    <!-- Card Wrapper for Inner Component -->
+                    <div class="slds-card slds-p-around_large slds-m-top_medium">
+                        <c-ri-_renew-policy
+                            row-id={rowId}
+                            onclose={handleCloseRenewModal}
+                            onpolicyrenewed={handlePolicyRenewed}
+                        ></c-ri-_renew-policy>
+                    </div>
+                </div>
+            </c-popup-modal>
+
+            <!-- Add Quote Modal -->
+            <c-popup-modal
+                is-open={modals.addQuote}
+                onclosemodal={handleCloseAddQuoteModal}
+                size="xlarge"
+            >
+                <div class="slds-modal__content slds-p-around_large" style="padding: 25px">
+                    <!-- Header Section -->
+                    <div class="slds-text-align_center slds-m-bottom_medium">
+                        <h2 class="slds-text-heading_large slds-text-color_default">
+                            Add New Quotes
+                        </h2>
+                        <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">
+                            Fill in the details below to quickly add quotes for the renewal policy.
+                        </p>
+                    </div>
+
+                    <!-- Card Wrapper for Inner Component -->
+                    <div class="slds-card slds-p-around_large slds-m-top_medium">
+                        <c-ri-_quick-proposal
+                            record-id={rowId}
+                            is-new-business-flow="true"
+                        ></c-ri-_quick-proposal>
+                    </div>
+                </div>
+            </c-popup-modal>
+
+            <!-- Mark as Lost Modal -->
+            <c-popup-modal
+                is-open={modals.markAsLost}
+                onclosemodal={handleCloseMarkAsLostModal}
+                size="large"
+            >
+                <c-ri-_-policy-pipeline-mark-as-lost
+                    selected-policies={selectedPolicies}
+                    onmarkaslost={handleMarkAsLost}
+                ></c-ri-_-policy-pipeline-mark-as-lost>
+            </c-popup-modal>
+
+            <!-- Renewal Prep Modal -->
+            <c-popup-modal
+                is-open={modals.renewalPrep}
+                onclosemodal={handleCloseRenewalPrepModal}
+                size="medium"
+            >
+                <div
+                    class="slds-modal__content slds-p-around_large"
+                    style="padding: 25px; max-height: 80vh; overflow-y: auto"
+                >
+                    <!-- Header Section -->
+                    <div class="slds-text-align_center slds-m-bottom_medium">
+                        <h2 class="slds-text-heading_large slds-text-color_default">
+                            Renewal Preparation
+                        </h2>
+                        <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">
+                            Complete the renewal preparation form to gather policy information and risk assessment
+                        </p>
+                    </div>
+
+                    <!-- Card Wrapper for Inner Component -->
+                    <div class="slds-card slds-p-around_large slds-m-top_medium">
+                        <c-ri-_renewal-preparation-form
+                            row-id={rowId}
+                            onclose={handleCloseRenewalPrepModal}
+                            onrenewalprepcompleted={handleRenewalPrepCompleted}
+                            onopenrenewmodal={handleOpenRenewModalFromPrep}
+                        ></c-ri-_renewal-preparation-form>
+                    </div>
+                </div>
+            </c-popup-modal>
+
+            <!-- Product Offerings Modal -->
+            <c-popup-modal
+                is-open={modals.productOfferings}
+                onclosemodal={handleCloseProductOfferingsModal}
+                size="xlarge"
+            >
+                <div
+                    class="slds-modal__content slds-p-around_large"
+                    style="padding: 25px; max-height: 80vh; overflow-y: auto"
+                >
+                    <!-- Header Section -->
+                    <div class="slds-text-align_center slds-m-bottom_medium">
+                        <h2 class="slds-text-heading_large slds-text-color_default">
+                            Cross-Sell Opportunities
+                        </h2>
+                        <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">
+                            Manage cross-sell opportunities for this policy
+                        </p>
+                    </div>
+
+                    <!-- Card Wrapper for Inner Component -->
+                    <div class="slds-card slds-p-around_large slds-m-top_medium">
+                        <c-ri-_-show-product-offerings
+                            record-id={rowId}
+                            onclose={handleCloseProductOfferingsModal}
+                        ></c-ri-_-show-product-offerings>
+                    </div>
+                </div>
+            </c-popup-modal>
+        </div>
     </div>
 </template>

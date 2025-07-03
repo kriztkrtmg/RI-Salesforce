@@ -34,11 +34,7 @@ public with sharing class RI_RenewalPipelineQueryService {
         }
 
         // Add new filters
-        queryBuilder.addBillingCompanyFilter(params.billingCompanyFilter)
-            .addHouseFilter(params.houseFilter)
-            .addExpirationDateFilter(params.expirationDateFromFilter, params.expirationDateToFilter)
-            .addLobFilter(params.lobFilter)
-            .addPremiumRangeFilter(params.initialPremiumMinimumFilter, params.initialPremiumMaximumFilter);
+        queryBuilder.addAllFilters(params);
 
         queryBuilder.addUserAccessFilter()
             .addOrderBy('VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c ASC')
@@ -74,16 +70,276 @@ public with sharing class RI_RenewalPipelineQueryService {
         }
 
         // Add new filters
-        queryBuilder.addBillingCompanyFilter(params.billingCompanyFilter)
-            .addHouseFilter(params.houseFilter)
-            .addExpirationDateFilter(params.expirationDateFromFilter, params.expirationDateToFilter)
-            .addLobFilter(params.lobFilter)
-            .addPremiumRangeFilter(params.initialPremiumMinimumFilter, params.initialPremiumMaximumFilter);
+        queryBuilder.addAllFilters(params);
 
         queryBuilder.addUserAccessFilter();
 
         String query = queryBuilder.build();
         return Database.countQuery(query);
+    }
+
+    /**
+     * @description Retrieves renewal pipeline counter data including saved percentage, expiring data, and stage counts
+     * @param params RI_RenewalPipelineExtractorDto Parameters for filtering (optional)
+     * @return Map<String, Object> Contains counter data for the renewal pipeline
+     */
+    public static Map<String, Object> getRenewalPipelineCounterData(RI_RenewalPipelineExtractorDto params) {
+        Map<String, Object> counterData = new Map<String, Object>();
+
+        try {
+            // Determine if user has selected custom expiration date filters
+            Boolean hasCustomExpirationDateFilter =
+                String.isNotBlank(params?.expirationDateFromFilter) ||
+                String.isNotBlank(params?.expirationDateToFilter);
+
+            // Get basic counts
+            Integer totalPolicies = getTotalPoliciesCount(params, hasCustomExpirationDateFilter);
+            Integer renewedPolicies = getRenewedPoliciesCount(params, hasCustomExpirationDateFilter);
+
+            // Calculate saved percentage
+            Decimal savedPercentage = totalPolicies > 0 ? (renewedPolicies * 100.0 / totalPolicies).setScale(1) : 0;
+
+            // Get expiring data
+            Map<String, Object> expiringData = getExpiringData(params, hasCustomExpirationDateFilter);
+
+            // Get stage-based counts
+            Map<String, Integer> stageCounts = getStageCounts(params, hasCustomExpirationDateFilter);
+
+            // Get static counts (not affected by quick filters)
+            Map<String, Integer> staticCounts = getStaticCounts(params, hasCustomExpirationDateFilter);
+
+            // Build final counter data
+            counterData.put('savedPercentage', savedPercentage);
+            counterData.put('totalPolicies', totalPolicies);
+            counterData.put('renewedPolicies', renewedPolicies);
+            counterData.put('expiringLobs', expiringData.get('expiringLobs'));
+            counterData.put('expiringPremium', expiringData.get('expiringPremium'));
+            counterData.put('needsAttention', stageCounts.get('needsAttention'));
+            counterData.put('late', stageCounts.get('late'));
+            counterData.put('renewed', staticCounts.get('renewed'));
+            counterData.put('lost', staticCounts.get('lost'));
+        } catch (Exception e) {
+            // Return default values on error
+            counterData = getDefaultCounterData();
+        }
+
+        return counterData;
+    }
+
+    /**
+     * @description Gets total policies count
+     * @param params RI_RenewalPipelineExtractorDto Parameters for filtering
+     * @param hasCustomExpirationDateFilter Boolean Whether custom expiration date filters are applied
+     * @return Integer Total policies count
+     */
+    private static Integer getTotalPoliciesCount(
+        RI_RenewalPipelineExtractorDto params,
+        Boolean hasCustomExpirationDateFilter
+    ) {
+        // Ensure quickFilters is initialized
+        if (params.quickFilters == null) {
+            params.quickFilters = new Map<String, List<String>>();
+        }
+
+        QueryBuilder totalQueryBuilder = new QueryBuilder();
+        totalQueryBuilder.selectCount().fromObject('VRNA__Policy__c').addBaseConditions(!hasCustomExpirationDateFilter);
+
+        // Add quick filters if present
+        if (params.quickFilters != null && !params.quickFilters.isEmpty()) {
+            totalQueryBuilder.addQuickFilters(params.quickFilters);
+        }
+
+        if (params != null) {
+            totalQueryBuilder.addAllFilters(params);
+        }
+
+        totalQueryBuilder.addUserAccessFilter();
+        String totalQuery = totalQueryBuilder.build();
+        return Database.countQuery(totalQuery);
+    }
+
+    /**
+     * @description Gets renewed policies count
+     * @param params RI_RenewalPipelineExtractorDto Parameters for filtering
+     * @param hasCustomExpirationDateFilter Boolean Whether custom expiration date filters are applied
+     * @return Integer Renewed policies count
+     */
+    private static Integer getRenewedPoliciesCount(
+        RI_RenewalPipelineExtractorDto params,
+        Boolean hasCustomExpirationDateFilter
+    ) {
+        QueryBuilder renewedQueryBuilder = new QueryBuilder();
+        renewedQueryBuilder.selectCount()
+            .fromObject('VRNA__Policy__c')
+            .addBaseConditions(!hasCustomExpirationDateFilter);
+
+        if (params != null) {
+            renewedQueryBuilder.addAllFilters(params);
+        }
+
+        renewedQueryBuilder.addUserAccessFilter();
+        renewedQueryBuilder.addCustomCondition('VRNA__Status__c = \'Renewal\'');
+        String renewedQuery = renewedQueryBuilder.build();
+        return Database.countQuery(renewedQuery);
+    }
+
+    /**
+     * @description Gets expiring data (LOBs and premium)
+     * @param params RI_RenewalPipelineExtractorDto Parameters for filtering
+     * @param hasCustomExpirationDateFilter Boolean Whether custom expiration date filters are applied
+     * @return Map<String, Object> Expiring data
+     */
+    private static Map<String, Object> getExpiringData(
+        RI_RenewalPipelineExtractorDto params,
+        Boolean hasCustomExpirationDateFilter
+    ) {
+        Map<String, Object> expiringData = new Map<String, Object>();
+
+        // Get expiring LOBs count - same as total policies count
+        Integer expiringLobs = getTotalPoliciesCount(params, hasCustomExpirationDateFilter);
+
+        // Get expiring premium - sum of premium from total policies
+        QueryBuilder expiringPremiumQueryBuilder = new QueryBuilder();
+        expiringPremiumQueryBuilder.selectFields(
+                'SUM(VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c) totalPremium'
+            )
+            .fromObject('VRNA__Policy__c')
+            .addBaseConditions(!hasCustomExpirationDateFilter);
+
+        if (params?.quickFilters != null && !params.quickFilters.isEmpty()) {
+            expiringPremiumQueryBuilder.addQuickFilters(params.quickFilters);
+        }
+
+        if (params != null) {
+            expiringPremiumQueryBuilder.addAllFilters(params);
+        }
+
+        expiringPremiumQueryBuilder.addUserAccessFilter();
+        String expiringPremiumQuery = expiringPremiumQueryBuilder.build();
+        AggregateResult premiumResult = Database.query(expiringPremiumQuery);
+        Decimal expiringPremium = (Decimal) premiumResult.get('totalPremium') ?? 0;
+
+        expiringData.put('expiringLobs', expiringLobs);
+        expiringData.put('expiringPremium', expiringPremium.setScale(2));
+
+        return expiringData;
+    }
+
+    /**
+     * @description Gets stage-based counts (Needs Attention, Late)
+     * @param params RI_RenewalPipelineExtractorDto Parameters for filtering
+     * @param hasCustomExpirationDateFilter Boolean Whether custom expiration date filters are applied
+     * @return Map<String, Integer> Stage counts
+     */
+    private static Map<String, Integer> getStageCounts(
+        RI_RenewalPipelineExtractorDto params,
+        Boolean hasCustomExpirationDateFilter
+    ) {
+        Map<String, Integer> stageCounts = new Map<String, Integer>();
+
+        QueryBuilder stageQueryBuilder = new QueryBuilder();
+        stageQueryBuilder.selectFields('Id, Renewal_Stage__c, VRNA__Status__c')
+            .fromObject('VRNA__Policy__c')
+            .addBaseConditions(!hasCustomExpirationDateFilter);
+
+        if (params?.quickFilters != null && !params.quickFilters.isEmpty()) {
+            stageQueryBuilder.addQuickFilters(params.quickFilters);
+        }
+
+        if (params != null) {
+            stageQueryBuilder.addAllFilters(params);
+        }
+
+        stageQueryBuilder.addUserAccessFilter();
+        String stageQuery = stageQueryBuilder.build();
+        List<VRNA__Policy__c> policies = Database.query(stageQuery);
+
+        // Count by Renewal_Stage__c
+        Integer needsAttention = 0;
+        Integer late = 0;
+
+        for (VRNA__Policy__c policy : policies) {
+            String stage = policy.Renewal_Stage__c;
+
+            if (stage == 'Needs Attention') {
+                needsAttention++;
+            } else if (stage == 'Late') {
+                late++;
+            }
+        }
+
+        stageCounts.put('needsAttention', needsAttention);
+        stageCounts.put('late', late);
+
+        return stageCounts;
+    }
+
+    /**
+     * @description Gets static counts (Renewed, Lost) - not affected by quick filters
+     * @param params RI_RenewalPipelineExtractorDto Parameters for filtering
+     * @param hasCustomExpirationDateFilter Boolean Whether custom expiration date filters are applied
+     * @return Map<String, Integer> Static counts
+     */
+    private static Map<String, Integer> getStaticCounts(
+        RI_RenewalPipelineExtractorDto params,
+        Boolean hasCustomExpirationDateFilter
+    ) {
+        Map<String, Integer> staticCounts = new Map<String, Integer>();
+
+        // Get static Renewed count
+        QueryBuilder staticRenewedQueryBuilder = new QueryBuilder();
+        staticRenewedQueryBuilder.selectCount()
+            .fromObject('VRNA__Policy__c')
+            .addBaseConditions(!hasCustomExpirationDateFilter);
+
+        if (params != null) {
+            staticRenewedQueryBuilder.addAllFilters(params);
+        }
+
+        staticRenewedQueryBuilder.addUserAccessFilter();
+        staticRenewedQueryBuilder.addCustomCondition('VRNA__Status__c = \'Renewal\'');
+        String staticRenewedQuery = staticRenewedQueryBuilder.build();
+        Integer staticRenewed = Database.countQuery(staticRenewedQuery);
+
+        // Get static Lost count
+        QueryBuilder staticLostQueryBuilder = new QueryBuilder();
+        staticLostQueryBuilder.selectCount()
+            .fromObject('VRNA__Policy__c')
+            .addBaseConditions(!hasCustomExpirationDateFilter);
+
+        if (params != null) {
+            staticLostQueryBuilder.addAllFilters(params);
+        }
+
+        staticLostQueryBuilder.addUserAccessFilter();
+        staticLostQueryBuilder.addCustomCondition(
+            '(VRNA__Status__c = \'Not Written (Not Sold)\' OR VRNA__Status__c = \'Flat Cancelled\')'
+        );
+        String staticLostQuery = staticLostQueryBuilder.build();
+        Integer staticLost = Database.countQuery(staticLostQuery);
+
+        staticCounts.put('renewed', staticRenewed);
+        staticCounts.put('lost', staticLost);
+
+        return staticCounts;
+    }
+
+    /**
+     * @description Returns default counter data when errors occur
+     * @return Map<String, Object> Default counter data
+     */
+    private static Map<String, Object> getDefaultCounterData() {
+        Map<String, Object> counterData = new Map<String, Object>();
+        counterData.put('savedPercentage', 0);
+        counterData.put('totalPolicies', 0);
+        counterData.put('renewedPolicies', 0);
+        counterData.put('expiringLobs', 0);
+        counterData.put('expiringPremium', 0);
+        counterData.put('needsAttention', 0);
+        counterData.put('late', 0);
+        counterData.put('renewed', 0);
+        counterData.put('lost', 0);
+        return counterData;
     }
 
     /**
@@ -149,80 +405,13 @@ public with sharing class RI_RenewalPipelineQueryService {
         }
 
         /**
-         * @description Adds billing company filter conditions to the SOQL query
-         * @param billingCompanies List of selected billing companies
+         * @description Adds all filter conditions to the SOQL query
+         * @param params RI_RenewalPipelineExtractorDto Parameters containing all filter values
          * @return QueryBuilder for chaining
          */
-        public QueryBuilder addBillingCompanyFilter(
-            List<RI_RenewalPipelineExtractorDto.BillingCompanyFilter> billingCompanies
-        ) {
-            if (billingCompanies != null && !billingCompanies.isEmpty()) {
-                List<String> companyIds = new List<String>();
-                for (RI_RenewalPipelineExtractorDto.BillingCompanyFilter company : billingCompanies) {
-                    companyIds.add('\'' + company.id + '\'');
-                }
-                conditions.add('VRNA__Billing_Company__c IN (' + String.join(companyIds, ',') + ')');
-            }
-            return this;
-        }
-
-        /**
-         * @description Adds house filter condition to the SOQL query
-         * @param isHouse Boolean indicating if house filter is active
-         * @return QueryBuilder for chaining
-         */
-        public QueryBuilder addHouseFilter(Boolean isHouse) {
-            if (isHouse != null && isHouse) {
-                conditions.add('VRNA__House__c = true');
-            }
-            return this;
-        }
-
-        /**
-         * @description Adds expiration date range filter conditions to the SOQL query
-         * @param fromDate Start date in YYYY-MM-DD format
-         * @param toDate End date in YYYY-MM-DD format
-         * @return QueryBuilder for chaining
-         */
-        public QueryBuilder addExpirationDateFilter(String fromDate, String toDate) {
-            if (String.isNotBlank(fromDate)) {
-                conditions.add('VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c >= ' + fromDate);
-            }
-            if (String.isNotBlank(toDate)) {
-                conditions.add('VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c <= ' + toDate);
-            }
-            return this;
-        }
-
-        /**
-         * @description Adds line of business filter conditions to the SOQL query
-         * @param lobs List of selected lines of business
-         * @return QueryBuilder for chaining
-         */
-        public QueryBuilder addLobFilter(List<String> lobs) {
-            if (lobs != null && !lobs.isEmpty()) {
-                List<String> quotedLobs = new List<String>();
-                for (String lob : lobs) {
-                    quotedLobs.add('\'' + lob + '\'');
-                }
-                conditions.add('VRNA__Policy_Type__c IN (' + String.join(quotedLobs, ',') + ')');
-            }
-            return this;
-        }
-
-        /**
-         * @description Adds premium range filter conditions to the SOQL query
-         * @param minPremium Minimum premium value
-         * @param maxPremium Maximum premium value
-         * @return QueryBuilder for chaining
-         */
-        public QueryBuilder addPremiumRangeFilter(String minPremium, String maxPremium) {
-            if (String.isNotBlank(minPremium)) {
-                conditions.add('VRNA__Initial_Premium_Amount__c >= ' + minPremium);
-            }
-            if (String.isNotBlank(maxPremium)) {
-                conditions.add('VRNA__Initial_Premium_Amount__c <= ' + maxPremium);
-            }
+        public QueryBuilder addAllFilters(RI_RenewalPipelineExtractorDto params) {
+            List<String> filterConditions = RI_RenewalPipelineFilterBuilder.buildFilterConditions(params);
+            conditions.addAll(filterConditions);
             return this;
         }
 
@@ -295,6 +484,16 @@ public with sharing class RI_RenewalPipelineQueryService {
         public QueryBuilder addPagination(Integer limitSize, Integer offsetSize) {
             this.limitSize = limitSize;
             this.offsetSize = offsetSize;
+            return this;
+        }
+
+        /**
+         * @description Adds custom condition to the SOQL query
+         * @param condition The custom condition to add
+         * @return QueryBuilder for chaining
+         */
+        public QueryBuilder addCustomCondition(String condition) {
+            conditions.add(condition);
             return this;
         }
 

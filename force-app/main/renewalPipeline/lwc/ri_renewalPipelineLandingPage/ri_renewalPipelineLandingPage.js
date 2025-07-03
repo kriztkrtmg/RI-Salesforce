@@ -11,7 +11,7 @@ const DEFAULT_FILTERS = {
 	offsetSize: null,
 	searchTerm: "",
 	quickFilters: {
-		Stage: ["Pre-Renewal", "Risk Review", "Quoting", "Proposal", "Pending"]
+		Stage: ["Renewal Prep", "Policy Review", "Quoting", "Proposal", "Pending"]
 	}
 };
 
@@ -71,14 +71,18 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	 */
 	async handleQuickFilterChange(event) {
 		console.log("handleQuickFilterChange filters:", event.detail.filters);
-		this.filters.quickFilters = event.detail.filters || {};
+		
+		// Create a completely new filters object to trigger reactivity
+		this.filters = {
+			...this.filters,
+			quickFilters: { ...event.detail.filters } // Create a new object reference
+		};
 		
 		const quickFiltersComponent = this.template.querySelector('c-ri-_renewal-pipeline-quick-filters');
 		if (quickFiltersComponent) {
 			quickFiltersComponent.selectedQuickFilter = this.filters.quickFilters;
 		}
 		
-		console.log("handleQuickFilterChange filters:", this.filters.quickFilters);
 		this.pageNumber = 1;
 		await this.init();
 	}
@@ -89,7 +93,12 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	 */
 	async handleFilterChange(event) {
 		const filterChanges = event.detail;
-		this.updateFilters(filterChanges);
+		
+		// Create a new filters object to trigger reactivity
+		this.filters = {
+			...this.filters,
+			...filterChanges
+		};
 		await this.resetToFirstPageAndRefresh();
 	}
 
@@ -126,6 +135,13 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	}
 
 	/**
+	 * @description Handles refresh data event from the table component
+	 */
+	async handleRefreshData() {
+		await this.resetToFirstPageAndRefresh();
+	}
+
+	/**
 	 * @description Navigates to the previous page
 	 */
 	async handlePreviousPage() {
@@ -158,7 +174,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	 */
 	async fetchTotalCount() {
 		try {
-			const countParams = { ...this.filters };
+			const countParams = this.buildApexParams(this.filters);
 			const count = await getRenewalPipelineCount({ params: countParams });
 			this.totalRecords = count;
 			this.totalPages = Math.ceil(count / this.pageSize);
@@ -170,12 +186,36 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	}
 
 	/**
+	 * @description Constructs properly formatted parameters for Apex calls
+	 * @param {Object} filters - The filters object
+	 * @param {Object} additionalParams - Additional parameters to include
+	 * @returns {Object} Properly formatted parameters object
+	 */
+	buildApexParams(filters = {}, additionalParams = {}) {
+		return {
+			limitSize: filters?.limitSize || null,
+			offsetSize: filters?.offsetSize || null,
+			searchTerm: filters?.searchTerm || '',
+			quickFilters: filters?.quickFilters || {},
+			billingCompanyFilter: filters?.billingCompanyFilter || [],
+			primaryProducerFilter: filters?.primaryProducerFilter || '',
+			accountManagerFilter: filters?.accountManagerFilter || '',
+			houseFilter: filters?.houseFilter || false,
+			expirationDateFromFilter: filters?.expirationDateFromFilter || '',
+			expirationDateToFilter: filters?.expirationDateToFilter || '',
+			lobFilter: filters?.lobFilter || [],
+			initialPremiumMinimumFilter: filters?.initialPremiumMinimumFilter || '',
+			initialPremiumMaximumFilter: filters?.initialPremiumMaximumFilter || '',
+			...additionalParams
+		};
+	}
+
+	/**
 	 * @description Loads the policy data with current filters and pagination
 	 */
 	async loadData() {
 		try {
 			const params = this.buildQueryParams();
-			console.log('Sending params to Apex:', JSON.stringify(params));
 			const data = await getRenewalPipelineData({ params });
 			this.policies = this.transformPolicyData(data);
 		} catch (err) {
@@ -195,7 +235,6 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			limitSize: this.pageSize,
 			offsetSize: offset
 		};
-		console.log('Built query params:', JSON.stringify(params));
 		return params;
 	}
 
@@ -264,7 +303,10 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 				priorRiskFlags,
 				riskCategory: policy?.VRNA__Prior_Expired_Policy__r?.Risk_Category__c || "",
 				tagValue,
-				primaryProducer: policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Primary_Producer__r?.Name || ""
+				primaryProducer: policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Primary_Producer__r?.Name || "",
+				priorPolicySummary: policy?.VRNA__Prior_Expired_Policy__r?.Policy_Summary__c || "",
+				comparisonSummary: policy?.Comparison_Summary__c || "",
+				renewalSummaryReceived: policy?.Renewal_Summary_Received__c || false
 			};
 		});
 	}
@@ -281,18 +323,6 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			year: 'numeric',
 			month: 'short',
 			day: '2-digit'
-		});
-	}
-
-
-
-	/**
-	 * @description Updates filters with new values
-	 * @param {Object} filterChanges - Object containing filter changes
-	 */
-	updateFilters(filterChanges) {
-		Object.keys(filterChanges).forEach(key => {
-			this.filters[key] = filterChanges[key];
 		});
 	}
 

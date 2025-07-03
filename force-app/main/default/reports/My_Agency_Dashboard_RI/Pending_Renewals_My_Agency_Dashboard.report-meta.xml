@@ -70,10 +70,10 @@
                 <sourceValue>Cancelled</sourceValue>
             </sourceValues>
             <sourceValues>
-                <sourceValue>Pre-Renewal</sourceValue>
+                <sourceValue>Renewal Prep</sourceValue>
             </sourceValues>
             <sourceValues>
-                <sourceValue>Risk Review</sourceValue>
+                <sourceValue>Policy Review</sourceValue>
             </sourceValues>
             <sourceValues>
                 <sourceValue>Quoting</sourceValue>
@@ -186,7 +186,7 @@
             <isUnlocked>false</isUnlocked>
             <operator>equals</operator>
             <value
-			>,Information Gathering,New,Non-Renewed,Pending,Pre-Qualification,Pre-Renewal,Pre-Renewal Meeting,Proposal,Quoting,Remarket Needed,Remarketing,Renewal,Renewal Quote,Risk Review,Submission to Carrier(s)</value>
+			>,Information Gathering,New,Non-Renewed,Pending,Pre-Qualification,Renewal Prep,Pre-Renewal Meeting,Proposal,Quoting,Remarket Needed,Remarketing,Renewal,Renewal Quote,Policy Review,Submission to Carrier(s)</value>
         </criteriaItems>
         <criteriaItems>
             <column>VRNA__Policy__c.CCV_Policy__c</column>
