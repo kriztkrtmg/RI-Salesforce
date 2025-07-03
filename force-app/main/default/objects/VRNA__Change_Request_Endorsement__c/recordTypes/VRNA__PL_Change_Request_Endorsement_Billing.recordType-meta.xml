@@ -91,6 +91,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Moved out of Country%2FState</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>No Insurable Interest</fullName>
             <default>false</default>
         </values>
