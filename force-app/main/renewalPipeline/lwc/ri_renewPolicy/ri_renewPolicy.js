@@ -82,12 +82,19 @@ export default class RiRenewPolicy extends LightningElement {
 
     // Computed property to check if form is complete
     get isFormComplete() {
+        // Create a dynamic list of required fields based on current form state
+        const dynamicRequiredFields = [
+            'policyNumber', 'effectiveDate', 'expirationDate', 'policyTerm',
+            'billingType', 'billingFrequency', 'paymentType', 'payMode',
+            'initialPremium', 'initialAmountCollected', 'billingCompany', 'issuingCarrier'
+        ];
+        
         // Add auto-pay declined field if pay mode is manual
         if (this.showAutoPayDeclinedField) {
-            this.requiredFields.push('offeredAutoPayDeclined');
+            dynamicRequiredFields.push('offeredAutoPayDeclined');
         }
 
-        return this.requiredFields.every(field =>
+        return dynamicRequiredFields.every(field =>
             this.formData[field] && this.formData[field].toString().trim() !== ''
         );
     }
@@ -345,7 +352,9 @@ export default class RiRenewPolicy extends LightningElement {
     }
 
     handleBillingCompanyChange(event) {
-        this.formData.billingCompany = event.detail.value;
+        // For lightning-record-picker, event.detail.recordId contains the selected record ID
+        this.formData.billingCompany = event.detail.recordId;
+        
         if (this.errors.billingCompany) {
             delete this.errors.billingCompany;
         }
@@ -356,7 +365,9 @@ export default class RiRenewPolicy extends LightningElement {
     }
 
     handleIssuingCarrierChange(event) {
-        this.formData.issuingCarrier = event.detail.value;
+        // For lightning-record-picker, event.detail.recordId contains the selected record ID
+        this.formData.issuingCarrier = event.detail.recordId;
+        
         if (this.errors.issuingCarrier) {
             delete this.errors.issuingCarrier;
         }
@@ -462,7 +473,7 @@ export default class RiRenewPolicy extends LightningElement {
             isValid = false;
         }
 
-        if (!this.formData.billingCompany) {
+        if (!this.formData.billingCompany || this.formData.billingCompany.toString().trim() === '') {
             this.errors.billingCompany = 'Billing Company is required';
             if (!firstErrorField) {
                 firstErrorField = 'billingCompany';
@@ -470,7 +481,7 @@ export default class RiRenewPolicy extends LightningElement {
             isValid = false;
         }
 
-        if (!this.formData.issuingCarrier) {
+        if (!this.formData.issuingCarrier || this.formData.issuingCarrier.toString().trim() === '') {
             this.errors.issuingCarrier = 'Issuing Carrier is required';
             if (!firstErrorField) {
                 firstErrorField = 'issuingCarrier';
