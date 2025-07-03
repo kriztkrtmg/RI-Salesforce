@@ -33,16 +33,6 @@
                 <label>Divorced</label>
             </value>
             <value>
-                <fullName>Insured Passed Away</fullName>
-                <default>false</default>
-                <label>Insured Passed Away</label>
-            </value>
-            <value>
-                <fullName>Moved out of Country/State</fullName>
-                <default>false</default>
-                <label>Moved out of Country/State</label>
-            </value>
-            <value>
                 <fullName>No Longer Required - FEMA Review</fullName>
                 <default>false</default>
                 <label>No Longer Required - FEMA Review</label>
@@ -246,6 +236,11 @@
                 <fullName>Underwriting Reasons</fullName>
                 <default>false</default>
                 <label>Underwriting Reasons</label>
+            </value>
+            <value>
+                <fullName>Moved out of Country/State</fullName>
+                <default>false</default>
+                <label>Moved out of Country/State</label>
             </value>
             <value>
                 <fullName>AOR/BOR</fullName>
