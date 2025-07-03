@@ -18,9 +18,7 @@ export default class Ri_QuoteForm extends LightningElement {
     @track isSubmitting = false;
     @track isFetchingCoverages = false;
     @track error;
-    @track editCoverageObj = null;
-    @track isCoverageModalOpen = false;
-    @track selectedCoverageRowId = null;
+
     @track currentProposalId = null;
     @track formData = {
         selectedCarrierAccountId: null,
@@ -30,41 +28,35 @@ export default class Ri_QuoteForm extends LightningElement {
         comments: '',
     };
 
-    @track coverageFormData = {
-        coverageType: '',
-        coverageValue: '',
-        selectedCoverageOption: 'Coverage' 
-    }
     @track recommendedQuote = false;
 
     @track fileAccept = '.pdf,.doc,.docx';
     @track proposalStatusOptions = [];
     @track coverages = [];
+    @track additionalCoverages = [];
+    @track uploadedFiles = [];
     @track proposalRecordTypeId;
     @track proposedCoverageRecordTypeId;
     @track wiredCoverage;
-
     @track carrierFilter = {
         criteria: [
         {
             fieldPath: 'RecordType.DeveloperName',
             operator: 'eq',
             value: 'Carrier_Broker_Billing_Company'
+        },
+        {
+            fieldPath: 'VRNA__Issuing_Carrier__c',
+            operator: 'eq',
+            value: true
         }
     ]};
 
-    // Coverage columns for datatable
-    @track coverageColumns = [
-        { label: "Coverage Type", fieldName: "Coverage_Type__c" },
-        { label: "Coverage Value", fieldName: "Coverage_Value__c", type: "currency",  cellAttributes: { alignment: 'left' }},
-        {
-            label: "Action",
-            type: "action",
-            typeAttributes: {
-                rowActions: [{ label: "Remove", iconName: "utility:delete", name: "remove" }]
-            }
-        }
-    ];
+    
+
+    get allCoverages() {
+        return [...this.coverages, ...this.additionalCoverages];
+    }
 
     connectedCallback() {
         if(this.editProposal) {
@@ -84,7 +76,7 @@ export default class Ri_QuoteForm extends LightningElement {
         if(this.editProposal) {
             return 'Edit Quote';
         } else {
-            return 'Verify your quote information';
+            return 'Add Quote';
         }
     }
 
@@ -181,41 +173,71 @@ export default class Ri_QuoteForm extends LightningElement {
         }
     }
 
-    handleDocumentUploadSuccess() {
-        this.showToast("Success", "Quote document uploaded successfully", "success");
+    handleDocumentUploadSuccess(event) {
+        const { fileName } = event.detail;
+        const isDuplicate = this.uploadedFiles.some(file => file.fileName === fileName);
+        
+        if (isDuplicate) {
+            return;
+        }
+        
+        const uploadedFile = {
+            fileName: fileName,
+            _tempId: crypto.randomUUID()
+        };
+        
+        this.uploadedFiles = [...this.uploadedFiles, uploadedFile];
     }
 
-    validateManualQuote() {
-        return this.formData.selectedCarrierAccountId && 
-            this.formData.quotePremiumAmount && 
-            this.formData.policyTerm && 
-            this.formData.proposalStatus;
+    handleSaveCoverage(event) {
+        const coverageData = event.detail.coverage;
+        
+        const newCoverage = {
+            Coverage_Type__c: coverageData.coverageType,
+            Coverage_Value__c: coverageData.coverageValue,
+            Option__c: coverageData.selectedCoverageOption,
+            _tempId: crypto.randomUUID()
+        };
+
+        // Check for duplicates across both arrays
+        const isDuplicate = this.allCoverages.some(coverage => 
+            coverage.Coverage_Type__c === newCoverage.Coverage_Type__c && 
+            coverage.Coverage_Value__c === newCoverage.Coverage_Value__c
+        );
+
+        if (isDuplicate) {
+            this.showToast("Error", "This coverage already exists", "error");
+            return;
+        }
+
+        this.additionalCoverages = [...this.additionalCoverages, newCoverage];
     }
 
     get isCoveragesEmpty() {
-        return !this.isFetchingCoverages && this.coverages.length === 0;
-    }
-
-    // Computed property to check if Add Coverages button should be enabled
-    get isAddCoveragesEnabled() {
-        return this.formData.selectedCarrierAccountId && 
-               this.formData.quotePremiumAmount && 
-               this.formData.policyTerm && 
-               this.formData.proposalStatus;
-    }
-
-    // Computed property to check if Add Coverages button should be disabled
-    get isAddCoveragesDisabled() {
-        return !this.isAddCoveragesEnabled;
+        return !this.isFetchingCoverages && this.allCoverages.length === 0;
     }
 
     async handleVerifyAndSave() {
-        if (!this.validateManualQuote()) {
-            this.dispatchEvent(new ShowToastEvent({
-                title: 'Error',
-                message: 'Please fill all required fields correctly.',
-                variant: 'error'
-            }));
+        // Trigger native validation on all form elements
+        const formElements = this.template.querySelectorAll('lightning-input, lightning-combobox, lightning-textarea, lightning-record-picker');
+        let isValid = true;
+        let invalidElement = null;
+        
+        formElements.forEach(element => {
+            if (element.reportValidity) {
+                const elementValid = element.reportValidity();
+                if (!elementValid && !invalidElement) {
+                    invalidElement = element;
+                }
+                isValid = false;
+            }
+        });
+        
+        if (!isValid) {
+            // Scroll to the first invalid element
+            if (invalidElement) {
+                this.scrollToElement(invalidElement);
+            }
             return;
         }
 
@@ -241,15 +263,9 @@ export default class Ri_QuoteForm extends LightningElement {
                 quoteId = result.id;
             }
 
-            // // Upload documents if any are selected
-            // const documentUploader = this.template.querySelector('c-ri_document-uploader');
-            // if (documentUploader) {
-            //     documentUploader.recordId = quoteId;
-            //     await documentUploader.uploadAllFiles();
-            // }
-
-            if (this.coverages && this.coverages.length > 0) {
-                const coveragesToInsert = this.coverages.filter(coverage => !coverage.Id).map(coverage => ({
+            // Handle additional coverages (manually added)
+            if (this.additionalCoverages && this.additionalCoverages.length > 0) {
+                const coveragesToInsert = this.additionalCoverages.map(coverage => ({
                     Coverage_Type__c: coverage.Coverage_Type__c,
                     Coverage_Value__c: coverage.Coverage_Value__c,
                     Option__c: coverage.Option__c
@@ -261,9 +277,11 @@ export default class Ri_QuoteForm extends LightningElement {
                 });
             }
 
+
+            
             this.dispatchEvent(new ShowToastEvent({
                 title: 'Success',
-                message: 'Quote created successfully.',
+                message: 'Quote saved successfully.',
                 variant: 'success'
             }));
             this.dispatchEvent(new CustomEvent('quoteadded', {
@@ -283,69 +301,6 @@ export default class Ri_QuoteForm extends LightningElement {
         }
     }
 
-    // Coverage Modal Methods
-    handleCoverageAdd() {
-        this.isCoverageModalOpen = true;
-    }
-
-    handleCloseModal() {
-        this.isCoverageModalOpen = false;
-    }
-
-    handleCoverageRowAction(event) {
-        const actionName = event.detail.action.name;
-        const row = event.detail.row;
-
-        if (actionName === "remove") {
-            this.selectedCoverageRowId = row._tempId;
-            this.handleDeleteCoverage();
-        }
-    }
-
-    handleSaveCoverage(event) {
-        this.addCoverageDetail(event.detail.coverage);
-        this.handleCloseModal();
-    }
-
-    addCoverageDetail(coverage) {
-        const newCoverage = {
-            Coverage_Type__c: coverage.coverageType,
-            Coverage_Value__c: coverage.coverageValue,
-            Option__c: coverage.selectedCoverageOption,
-            _tempId: crypto.randomUUID()
-        };
-
-        // Check for duplicates
-        const isDuplicate = this.coverages.some(coverage => 
-            coverage.Coverage_Type__c === newCoverage.Coverage_Type__c && 
-            coverage.Coverage_Value__c === newCoverage.Coverage_Value__c
-        );
-
-        if (isDuplicate) {
-            this.showToast("Error", "This coverage already exists", "error");
-            return;
-        }
-
-        this.coverages = [...this.coverages, newCoverage];
-    }
-
-    validateCoverage() {
-        let isValid = true;
-        let missingFields = [];
-        if (!this.formData.coverageType) {
-            isValid = false;
-            missingFields.push("Coverage Type");
-        }
-        if (!this.formData.coverageValue) {
-            isValid = false;
-            missingFields.push("Coverage Value");
-        }
-        if (!isValid) {
-            this.showToast("Error", `Please fill in the following fields: ${missingFields.join(", ")}`, "error");
-        }
-        return isValid;
-    }
-
     showToast(title, message, variant) {
         this.dispatchEvent(new ShowToastEvent({
             title: title,
@@ -360,7 +315,20 @@ export default class Ri_QuoteForm extends LightningElement {
         this.dispatchEvent(new CustomEvent('cancel'));
     }
 
-    async handleDeleteCoverage() {
+    scrollToElement(element) {
+        // Use setTimeout to ensure the validation messages are rendered first
+        setTimeout(() => {
+            element.scrollIntoView({
+                behavior: 'smooth',
+                block: 'center',
+                inline: 'nearest'
+            });
+        }, 100);
+    }
+
+    async handleDeleteCoverage(event) {
+        const coverageId = event.currentTarget.dataset.id;
+        
         const result = await LightningConfirm.open({
             message: "Do you want to delete this coverage?",
             variant: "header",
@@ -371,26 +339,31 @@ export default class Ri_QuoteForm extends LightningElement {
             return;
         }
 
-        const coverageToDelete = this.coverages.find(
-            (coverage) => coverage._tempId === this.selectedCoverageRowId
+        // Find coverage from allCoverages
+        const coverageToDelete = this.allCoverages.find(
+            (coverage) => coverage._tempId === coverageId
         );
 
-        if(coverageToDelete.Id) {
-            await deleteCoverage({ coverageId: coverageToDelete.Id })
-                .then(() => {
-                    this.coverages = this.coverages.filter(
-                        (coverage) => coverage.Id !== coverageToDelete.Id
-                    );
-                    this.showToast("Success", "Coverage deleted successfully", "success");
-                })
-                .catch((error) => {
-                    console.error("Error during deleting coverage:", error);
-                    this.showToast("Error", "Error deleting coverage: " + error.body.message, "error");
-                });
-        } 
-        this.coverages = this.coverages.filter(
-            (coverage) => coverage._tempId !== this.selectedCoverageRowId
-        );
-        
+        if (!coverageToDelete) {
+            return;
+        }
+
+        if (coverageToDelete.Id) {
+            try {
+                await deleteCoverage({ coverageId: coverageToDelete.Id });
+                this.coverages = this.coverages.filter(
+                    (coverage) => coverage.Id !== coverageToDelete.Id
+                );
+                this.showToast("Success", "Coverage deleted successfully", "success");
+            } catch (error) {
+                console.error("Error during deleting coverage:", error);
+                this.showToast("Error", "Error deleting coverage: " + error.body.message, "error");
+            }
+        } else {
+            this.additionalCoverages = this.additionalCoverages.filter(
+                (coverage) => coverage._tempId !== coverageId
+            );
+        }
+        refreshApex(this.wiredCoverage);
     }
 }

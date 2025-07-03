@@ -141,8 +141,8 @@
       <template if:true={showMoreDetail}>
         <div class="form-row">
           <div class="form-col">
-            <lightning-input label="Please provide more detail" name="moreDetail" value={localFormData.moreDetail}
-              onchange={handleFieldChange} required data-id="moreDetail"></lightning-input>
+            <lightning-textarea label="Please provide more detail" name="moreDetail" value={localFormData.moreDetail}
+              onchange={handleFieldChange} required data-id="moreDetail"></lightning-textarea>
           </div>
           <div class="form-col">
             <!-- Empty column for layout -->
