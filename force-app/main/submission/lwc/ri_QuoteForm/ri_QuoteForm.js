@@ -221,8 +221,9 @@ export default class Ri_QuoteForm extends LightningElement {
         this.additionalCoverages = [...this.additionalCoverages, newCoverage];
     }
 
-    get isCoveragesEmpty() {
-        return !this.isFetchingCoverages && this.allCoverages.length === 0;
+    get containsCoverages() {
+        console.log('allCoverages', this.allCoverages);
+        return this.allCoverages.length > 0;
     }
 
     async handleVerifyAndSave() {
@@ -236,8 +237,8 @@ export default class Ri_QuoteForm extends LightningElement {
                 const elementValid = element.reportValidity();
                 if (!elementValid && !invalidElement) {
                     invalidElement = element;
+                    isValid = false;
                 }
-                isValid = false;
             }
         });
         
