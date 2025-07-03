@@ -304,7 +304,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 				riskCategory: policy?.VRNA__Prior_Expired_Policy__r?.Risk_Category__c || "",
 				tagValue,
 				primaryProducer: policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Primary_Producer__r?.Name || "",
-				priorPolicySummary: policy?.VRNA__Prior_Expired_Policy__r?.Policy_Summary__c || "",
+				policySummary: policy?.VRNA__Prior_Expired_Policy__r?.Policy_Summary__c || "",
 				comparisonSummary: policy?.Comparison_Summary__c || "",
 				renewalSummaryReceived: policy?.Renewal_Summary_Received__c || false
 			};

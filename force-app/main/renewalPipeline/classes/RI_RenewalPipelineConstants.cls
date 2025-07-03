@@ -14,7 +14,9 @@ public class RI_RenewalPipelineConstants {
         'Policy Review',
         'Quoting',
         'Proposal',
-        'Pending'
+        'Pending',
+        'Renewed',
+        'Lost'
     };
 
     /**
