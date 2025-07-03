@@ -188,7 +188,8 @@
                                             onchange={handleIssuingCarrierChange}
                                             required
                                             value={formData.issuingCarrier}
-                                            data-id="issuingCarrier">
+                                            data-id="issuingCarrier"
+                                            filter={issuingCarrierFilter}>
                                         </lightning-record-picker>
                                         <template if:true={errors.issuingCarrier}>
                                             <div class="slds-text-color_error slds-text-body_small">{errors.issuingCarrier}</div>
@@ -207,7 +208,8 @@
                                             onchange={handleBillingCompanyChange}
                                             required
                                             value={formData.billingCompany}
-                                            data-id="billingCompany">
+                                            data-id="billingCompany"
+                                            filter={billingCompanyFilter}>
                                         </lightning-record-picker>
                                         <template if:true={errors.billingCompany}>
                                             <div class="slds-text-color_error slds-text-body_small">{errors.billingCompany}</div>
