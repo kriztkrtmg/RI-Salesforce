@@ -6,14 +6,6 @@ export default class RenewalPipelinePolicySummaryCell extends LightningElement {
     summaryContent = '';
     modalTitle = '';
 
-    get displayText() {
-        if (this.typeAttributes.renewalSummaryReceived) {
-            return 'Renewal Summary';
-        } else {
-            return 'Policy Summary';
-        }
-    }
-
     get hasSummary() {
         return this.typeAttributes.renewalSummaryReceived 
             ? this.typeAttributes.renewalSummary 

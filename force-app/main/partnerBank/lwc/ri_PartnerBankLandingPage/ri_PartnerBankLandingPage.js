@@ -132,7 +132,6 @@ export default class Ri_PartnerBankLandingPage extends LightningElement {
                     getPartnerBank({ params: params }),
                     this.fetchTotalCount()
                 ]);
-                console.log('totalCount', totalCount);
                 
                 // Format addresses for each partner
                 this.partners = data.map(partner => ({

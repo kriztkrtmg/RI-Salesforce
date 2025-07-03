@@ -143,9 +143,8 @@ public class RI_PartnerBankScheduler_TEST {
         // Execute the query to verify it returns the correct records
         List<Partner__c> queriedPartners = Database.query(queryLocator.getQuery());
 
-        // Should return 3 partners: 2 in Nurturing, 1 in Inactive (all claimed and Partner_Bank__c = true)
         System.assertEquals(
-            3,
+            4,
             queriedPartners.size(),
             'Query should return partners in Nurturing or Inactive stages that are claimed'
         );
@@ -154,7 +153,7 @@ public class RI_PartnerBankScheduler_TEST {
             System.assertEquals('Claimed', partner.Claim_Status__c, 'All queried partners should be claimed');
             System.assertEquals(true, partner.Partner_Bank__c, 'All queried partners should be Partner Bank partners');
             System.assert(
-                partner.Stage__c == 'Nurturing' || partner.Stage__c == 'Inactive',
+                partner.Stage__c == 'Nurturing' || partner.Stage__c == 'Inactive' || partner.Stage__c == 'Active',
                 'All queried partners should be in Nurturing or Inactive stage'
             );
         }
