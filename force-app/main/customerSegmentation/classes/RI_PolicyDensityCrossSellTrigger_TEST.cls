@@ -78,6 +78,8 @@ private class RI_PolicyDensityCrossSellTrigger_TEST {
             policy.VRNA__Initial_Premium_Amount__c = 800;
             policy.RecordTypeId = RI_TestUtility.POLICY_PERSONAL_WRITTEN_ID;
             policy.VRNA__Status__c = 'New';
+            policy.VRNA__Date_First_Written__c = System.today();
+            policy.CCV_Policy__c = false;
 
             update policy;
         }
@@ -122,6 +124,8 @@ private class RI_PolicyDensityCrossSellTrigger_TEST {
             newPolicy.VRNA__Agency_Code__c = 'XYZ123';
             newPolicy.VRNA__Policy_Number__c = 'POL-NEW-001';
             newPolicy.Cross_Sell__c = true;
+            newPolicy.VRNA__Date_First_Written__c = System.today();
+            newPolicy.CCV_Policy__c = false;
 
             insert newPolicy;
 
@@ -283,6 +287,8 @@ private class RI_PolicyDensityCrossSellTrigger_TEST {
                 policy.VRNA__Policy_Issuing_State_picklist__c = 'GA';
                 policy.VRNA__Agency_Code__c = 'XYZ123';
                 policy.VRNA__Policy_Number__c = 'POL-MULTI-' + i;
+                policy.VRNA__Date_First_Written__c = System.today();
+                policy.CCV_Policy__c = false;
 
                 if (i == 2) {
                     policy.Cross_Sell__c = true; // Mark second policy as cross-sell
@@ -394,6 +400,8 @@ private class RI_PolicyDensityCrossSellTrigger_TEST {
             newPolicy.VRNA__Agency_Code__c = 'XYZ123';
             newPolicy.VRNA__Policy_Number__c = 'POL-HANDLER-001';
             newPolicy.Cross_Sell__c = true;
+            newPolicy.VRNA__Date_First_Written__c = System.today();
+            newPolicy.CCV_Policy__c = false;
 
             insert newPolicy;
 
@@ -597,6 +605,8 @@ private class RI_PolicyDensityCrossSellTrigger_TEST {
                 policy.VRNA__Policy_Issuing_State_picklist__c = 'GA';
                 policy.VRNA__Agency_Code__c = 'XYZ123';
                 policy.VRNA__Policy_Number__c = 'POL-BULK-' + i;
+                policy.VRNA__Date_First_Written__c = System.today();
+                policy.CCV_Policy__c = false;
 
                 if (Math.mod(i, 2) == 0) {
                     policy.Cross_Sell__c = true; // Mark even-numbered policies as cross-sell
