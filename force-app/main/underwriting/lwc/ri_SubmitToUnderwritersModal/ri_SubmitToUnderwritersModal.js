@@ -1,6 +1,6 @@
 import { LightningElement, api, track, wire } from 'lwc';
 import getPolicyData       from '@salesforce/apex/RI_SubmitToUnderwriterController.getPolicyData';
-//import saveUnderwriterInfo from '@salesforce/apex/SubmitToUnderwriterController.saveUnderwriterInfo';
+import saveUnderwriterInfo from '@salesforce/apex/SubmitToUnderwriterController.saveUnderwriterInfo';
 import { ShowToastEvent }  from 'lightning/platformShowToastEvent';
 import { CurrentPageReference }      from 'lightning/navigation';
 
@@ -89,22 +89,22 @@ export default class SubmitToUnderwriterModal extends LightningElement {
     }
   }
 
-//   submitForm() {
-//     saveUnderwriterInfo({
-//       policyId         : this.computedRecordId,
-//       submissionReason : this.submissionReason,
-//       coverageLimits   : this.coverageLimits,
-//       targetPremium    : parseFloat(this.targetPremium)
-//     })
-//       .then(() => {
-//         this.showToast('Success', 'Underwriter info saved', 'success');
-//         this.closeModal();
-//       })
-//       .catch(err => {
-//         this.error = err;
-//         this.showToast('Error saving', err.body?.message ?? err.message, 'error');
-//       });
-//   }
+  submitForm() {
+    saveUnderwriterInfo({
+      policyId         : this.computedRecordId,
+      submissionReason : this.submissionReason,
+      coverageLimits   : this.coverageLimits,
+      targetPremium    : parseFloat(this.targetPremium)
+    })
+      .then(() => {
+        this.showToast('Success', 'Underwriter info saved', 'success');
+        this.closeModal();
+      })
+      .catch(err => {
+        this.error = err;
+        this.showToast('Error saving', err.body?.message ?? err.message, 'error');
+      });
+  }
 
   showToast(title, message, variant) {
     this.dispatchEvent(new ShowToastEvent({ title, message, variant }));
