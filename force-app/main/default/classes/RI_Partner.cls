@@ -130,6 +130,7 @@ public with sharing class RI_Partner {
                 partner.Claim_Status__c = 'Unclaimed';
                 partner.OwnerId = systemUser.Id;
                 partner.Last_Claimed_Date__c = null;
+                partner.Reason__c = null;
             }
         }
     }

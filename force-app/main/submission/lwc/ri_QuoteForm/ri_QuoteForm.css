@@ -93,38 +93,6 @@
     cursor: pointer;
     transition: color 0.2s;
 }
-.add-link:hover {
-    color: #1a3e8a;
-    text-decoration: underline;
-}
-
-/* Upload Area */
-.upload-area {
-    margin: 0.5rem 0;
-}
-.upload-label {
-    font-weight: 600;
-    margin-bottom: 0.25rem;
-    display: block;
-}
-
-.upload-input {
-    margin-bottom: 0;
-    margin-top: -1rem;
-}
-.upload-success {
-    display: flex;
-    align-items: center;
-    font-size: 1rem;
-    color: #2e7d32;
-    gap: 0.5rem;
-}
-.upload-success-icon {  
-    margin-right: 0.5rem;
-}
-.replace-btn {
-    margin-left: 1rem;
-}
 
 /* Action Buttons */
 .action-buttons {
@@ -171,4 +139,155 @@ lightning-datatable {
 /* Remove default button icon margin */
 lightning-button-icon {
     margin-top: 0.5rem;
+}
+
+/* Coverage Section Styles */
+.existing-coverages {
+    margin-bottom:1rem;
+}
+
+.coverage-row {
+    margin-bottom: 1rem;
+    padding: 1rem;
+    border: 1px solid #dbe3ea;
+    border-radius: 8px;
+    background: #fafbfc;
+}
+
+.existing-coverage {
+    background: #f8f9fa;
+}
+
+.new-coverage-form {
+    padding: 1rem;
+    border: 2px dashed #cfd8dc;
+    border-radius: 8px;
+    background: #fff;
+    margin-bottom: 1rem;
+}
+
+.subsection-title {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+.delete-coverage-btn {
+    color: #e74c3c;
+}
+
+/* Coverage Table Styles */
+.coverage-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.coverage-header {
+    text-align: left;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #514f4d;
+    text-transform: uppercase;
+    letter-spacing: 0.025rem;
+    padding: 0.5rem 0;
+    border: none;
+}
+
+.coverage-header-action {
+    width: 50px;
+    text-align: center;
+}
+
+.coverage-row {
+    border: none;
+}
+
+.coverage-cell {
+    padding: 0.75rem 0;
+    font-size: 0.875rem;
+    color: #080707;
+    font-weight: 400;
+    line-height: 1.25;
+    border: none;
+    vertical-align: middle;
+}
+
+.coverage-cell-action {
+    padding: 0.75rem 0;
+    text-align: center;
+    border: none;
+    vertical-align: top;
+}
+
+.separator-row {
+    border: none;
+}
+
+.coverage-separator {
+    border: none;
+    height: 1px;
+    background-color: #dbe3ea;
+    margin: 0;
+}
+
+.add-coverage-btn {
+    margin-top: 1.5rem;
+}
+
+/* Inline Coverage Form Styles */
+.inline-coverage-form {
+    margin-top: 1rem;
+}
+
+.inline-coverage-form .coverage-form {
+    padding: 0;
+}
+
+.inline-coverage-form .form-section {
+    margin: 0;
+}
+
+/* Uploaded Files Styles */
+.uploaded-files-section {
+    margin-top: 1rem;
+    padding: 1rem;
+    border: 1px solid #dbe3ea;
+    border-radius: 8px;
+    background: #f8f9fa;
+}
+
+.uploaded-files-list {
+    margin-top: 0.5rem;
+}
+
+.uploaded-file-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem;
+    margin-bottom: 0.25rem;
+    background: #fff;
+    border-radius: 4px;
+    border: 1px solid #e5e5e5;
+}
+
+.file-info {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.file-icon {
+    color: #706e6b;
+}
+
+.file-name {
+    font-weight: 500;
+    color: #080707;
+}
+
+.file-status {
+    font-size: 0.75rem;
+    color: #706e6b;
+    font-style: italic;
 }

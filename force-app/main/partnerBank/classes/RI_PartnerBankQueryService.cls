@@ -230,7 +230,7 @@ public with sharing class RI_PartnerBankQueryService {
             'Job_Title__c' => 'Job_Title__c',
             'Stage__c' => 'Stage__c',
             'Partner_Notes__c' => 'Partner_Notes__c',
-            'Partner_Source__c' => 'Partner_Source__c',
+            'Source__c' => 'Source__c',
             'Partner_Profile_Link__c' => 'Partner_Profile_Link__c'
         };
 
@@ -297,24 +297,45 @@ public with sharing class RI_PartnerBankQueryService {
      */
     @AuraEnabled
     public static void claimPartners(List<String> partnerIds, String userId) {
-        if (!Schema.sObjectType.Partner__c.isUpdateable()) {
-            return;
-        }
+        // Create instance of elevated privilege helper to run as admin
+        PartnerClaimHelper helper = new PartnerClaimHelper();
+        helper.claimPartnersAsAdmin(partnerIds, userId);
+    }
 
-        try {
-            List<Partner__c> partnersToUpdate = [
-                SELECT Id, Claim_Status__c, OwnerId, Last_Claimed_Date__c
-                FROM Partner__c
-                WHERE Id IN :partnerIds
-            ];
-            for (Partner__c partner : partnersToUpdate) {
-                partner.Claim_Status__c = 'Claimed';
-                partner.OwnerId = userId;
-                partner.Last_Claimed_Date__c = System.today();
+    /**
+     * @description Inner class to handle operations that require elevated privileges
+     * This class runs without sharing to bypass user's sharing rules and permissions
+     */
+    public without sharing class PartnerClaimHelper {
+        /**
+         * @description Claim partners with System Administrator privileges
+         * @param partnerIds List of partner IDs
+         * @param userId Actual user ID (not admin) to assign as owner
+         */
+        public void claimPartnersAsAdmin(List<String> partnerIds, String userId) {
+            if (!Schema.sObjectType.Partner__c.isUpdateable()) {
+                return;
             }
-            update partnersToUpdate;
-        } catch (Exception e) {
-            throw new AuraHandledException('Error claiming partners: ' + e.getMessage());
+
+            try {
+                // This query runs with elevated privileges, bypassing sharing rules
+                List<Partner__c> partnersToUpdate = [
+                    SELECT Id, Claim_Status__c, OwnerId, Last_Claimed_Date__c
+                    FROM Partner__c
+                    WHERE Id IN :partnerIds
+                ];
+
+                for (Partner__c partner : partnersToUpdate) {
+                    partner.Claim_Status__c = 'Claimed';
+                    partner.OwnerId = userId; // Use actual user ID, not admin ID
+                    partner.Last_Claimed_Date__c = System.today();
+                }
+
+                // This update runs with elevated privileges
+                update partnersToUpdate;
+            } catch (Exception e) {
+                throw new AuraHandledException('Error claiming partners: ' + e.getMessage());
+            }
         }
     }
 
