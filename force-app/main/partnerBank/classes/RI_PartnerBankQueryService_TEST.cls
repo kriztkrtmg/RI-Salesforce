@@ -80,6 +80,7 @@ private class RI_PartnerBankQueryService_TEST {
     static void testGetPartnerBankWithPartnerTypeFilter() {
         RI_PartnerBankFilterDTO filterDTO = getDefaultFilterDTO();
         filterDTO.partnerTypeFilter = new List<String>{ 'Contractor' };
+        filterDTO.leadPotentialFilter = new List<String>{ 'Gold' };
 
         Test.startTest();
         List<Partner__c> partners = RI_PartnerBankQueryService.getPartnerBank(filterDTO);
@@ -263,7 +264,7 @@ private class RI_PartnerBankQueryService_TEST {
             'Job_Title__c' => 'Manager',
             'Stage__c' => 'Nurturing',
             'Partner_Notes__c' => 'Test notes',
-            'Partner_Source__c' => 'Social Media',
+            'Source__c' => 'Social Media',
             'Partner_Profile_Link__c' => 'http://test.com'
         };
 
@@ -286,7 +287,7 @@ private class RI_PartnerBankQueryService_TEST {
                 Job_Title__c,
                 Stage__c,
                 Partner_Notes__c,
-                Partner_Source__c,
+                Source__c,
                 Partner_Profile_Link__c,
                 Partner_Bank__c,
                 Claim_Status__c,
@@ -312,12 +313,28 @@ private class RI_PartnerBankQueryService_TEST {
      * @description Test the getPartnerBankCount method
      */
     @IsTest
-    static void testGetPartnerBankCount() {
+    static void testGetPartnerBankCountWithDefaultFilter() {
         RI_PartnerBankFilterDTO filterDTO = getDefaultFilterDTO();
         Test.startTest();
         Integer partnerBankCount = RI_PartnerBankQueryService.getPartnerBankCount(filterDTO);
         Test.stopTest();
         System.assertEquals(3, partnerBankCount, 'Expected 3 partner banks');
+    }
+
+    /**
+     * @description Test the getPartnerBankCount method
+     */
+    @IsTest
+    static void testGetPartnerBankCount() {
+        RI_PartnerBankFilterDTO filterDTO = getDefaultFilterDTO();
+        filterDTO.partnerTypeFilter = new List<String>{ 'Auto Dealer' };
+        filterDTO.leadPotentialFilter = new List<String>{ 'Gold' };
+        filterDTO.cityFilter = 'Austin';
+        filterDTO.stateFilter = 'TX';
+        Test.startTest();
+        Integer partnerBankCount = RI_PartnerBankQueryService.getPartnerBankCount(filterDTO);
+        Test.stopTest();
+        System.assertEquals(1, partnerBankCount, 'Expected 1 partner banks');
     }
 
     /**

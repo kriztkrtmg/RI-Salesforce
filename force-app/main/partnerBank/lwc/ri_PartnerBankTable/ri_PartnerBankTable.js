@@ -33,11 +33,6 @@ export default class Ri_PartnerBankTable extends LightningElement {
     @api loading;
     columns = COLUMNS;
     _selectedRows = [];
-    @track modals = {
-        documentRequest: false,
-        exploreMarkets: false,
-        esign: false
-    };
     @track actionRow;
     
     @api
@@ -46,7 +41,7 @@ export default class Ri_PartnerBankTable extends LightningElement {
         const datatable = this.template.querySelector('c-ri-_-partner-bank-datatable');
 
           // Reset the datatable's selectedRows 
-          if (datatable && typeof datatable.selectedRows !== 'undefined') {
+        if (datatable && typeof datatable.selectedRows !== 'undefined') {
             try {
                 datatable.selectedRows = [];
             } catch (error) {

@@ -21,7 +21,7 @@ export default class Ri_PartnerBankCreateForm extends LightningElement {
         Phone__c: '',
         Partner_Type__c: '',
         Stage__c: 'Nurturing',
-        Partner_Source__c: '',
+        Source__c: '',
         companyName: '',
         Partner_Profile_Link__c: '',
         leadPotential: 'Unknown',
@@ -42,6 +42,13 @@ export default class Ri_PartnerBankCreateForm extends LightningElement {
     @track isLoading = false;
     @track error = null;
 
+    /**
+     * @description Get today's date in YYYY-MM-DD format for minimum date restriction
+     */
+    get minFollowupDate() {
+        return new Date().toISOString().split('T')[0];
+    }
+
     get isSaveDisabled() {
         return this.isLoading;
     }
@@ -57,6 +64,23 @@ export default class Ri_PartnerBankCreateForm extends LightningElement {
     handleInputChange(event) {
         const fieldName = event.target.dataset.field;
         const value = event.target.value;
+        
+        // Validate Next Followup Date to ensure it's not in the past
+        if (fieldName === 'Next_Followup_Date__c' && value) {
+            const selectedDate = new Date(value);
+            const today = new Date();
+            today.setHours(0, 0, 0, 0); // Reset time to start of day for comparison
+            
+            if (selectedDate < today) {
+                // Show error and reset the field
+                event.target.setCustomValidity('Next Followup Date cannot be in the past. Please select today or a future date.');
+                event.target.reportValidity();
+                return; // Don't update formData with invalid date
+            } else {
+                // Clear any previous custom validity
+                event.target.setCustomValidity('');
+            }
+        }
         
         this.formData = {
             ...this.formData,
@@ -174,7 +198,7 @@ export default class Ri_PartnerBankCreateForm extends LightningElement {
             Phone__c: '',
             Partner_Type__c: '',
             Stage__c: 'Nurturing',
-            Partner_Source__c: '',
+            Source__c: '',
             companyName: '',
             Partner_Profile_Link__c: '',
             leadPotential: 'Unknown',

@@ -73,6 +73,10 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         return this.isAppending ? 'Loading...' : 'Load More';
     }
 
+    get selectedQuickFilters() {
+        return [...(this.filters.tagFilter || []), ...(this.filters.statusFilter || [])];
+    }
+
     /**
      * @description Handles active sections change event from filter component
      * @param {CustomEvent} event - Event with active sections detail
@@ -214,8 +218,9 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
     }
 
     async handleQuickFilterChange(event) {
-        // Update the tagFilter with the array of filters from the quick filter component
-        this.filters.tagFilter = event.detail.filter || [];
+        // Update both tagFilter and statusFilter from the quick filter component
+        this.filters.tagFilter = event.detail.tagFilter || [];
+        this.filters.statusFilter = event.detail.statusFilter || [];
         this.pageNumber = 1; // Reset to first page when filter changes
         await this.init(); // Reload data with new filter
     }
