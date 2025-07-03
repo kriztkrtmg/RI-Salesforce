@@ -67,7 +67,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Insured passed away</fullName>
+            <fullName>Insured Passed Away</fullName>
             <default>false</default>
         </values>
         <values>
@@ -88,6 +88,10 @@
         </values>
         <values>
             <fullName>Mortgage Paid Off</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Moved out of Country%2FState</fullName>
             <default>false</default>
         </values>
         <values>
@@ -214,6 +218,10 @@
         </values>
         <values>
             <fullName>Insured%27s Request</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Moved out of Country%2FState</fullName>
             <default>false</default>
         </values>
         <values>

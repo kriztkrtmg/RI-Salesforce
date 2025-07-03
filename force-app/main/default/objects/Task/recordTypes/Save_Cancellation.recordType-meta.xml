@@ -84,7 +84,10 @@
             <fullName>Increased Risk Exposure</fullName>
             <default>false</default>
         </values>
-
+        <values>
+            <fullName>Insured Passed Away</fullName>
+            <default>false</default>
+        </values>
         <values>
             <fullName>Agents Licensing Issue</fullName>
             <default>false</default>
@@ -95,6 +98,10 @@
         </values>
         <values>
             <fullName>Modifications Not Disclosed</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Moved out of Country/State</fullName>
             <default>false</default>
         </values>
         <values>

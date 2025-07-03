@@ -142,10 +142,10 @@
                 <label>Improper UW</label>
             </value>
             <value>
-                <fullName>Insured passed away</fullName>
+                <fullName>Insured Passed Away</fullName>
                 <default>false</default>
                 <isActive>false</isActive>
-                <label>Insured passed away</label>
+                <label>Insured Passed Away</label>
             </value>
             <value>
                 <fullName>Loss Runs not provided</fullName>
@@ -170,6 +170,12 @@
                 <default>false</default>
                 <isActive>false</isActive>
                 <label>Mortgage Paid Off</label>
+            </value>
+            <value>
+                <fullName>Moved out of Country/State</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Moved out of Country/State</label>
             </value>
             <value>
                 <fullName>No Insurable Interest</fullName>
