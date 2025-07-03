@@ -48,7 +48,6 @@ export default class RenewalPipelineTable extends LightningElement {
                 { label: 'Log a Cross-Sell', eventName: 'productofferings' }
             ],
             'Renewal': [
-                { label: 'Mark as Lost', eventName: 'markaslost' },
                 { label: 'Log a Cross-Sell', eventName: 'productofferings' }
             ]
         };
@@ -316,8 +315,11 @@ export default class RenewalPipelineTable extends LightningElement {
         // Dispatch a custom event to notify parent component to refresh data
         this.dispatchEvent(new CustomEvent('refreshdata', {
             detail: {
-                message: 'Table data refresh requested'
-            }
+                message: 'Table data refresh requested',
+                timestamp: new Date().toISOString()
+            },
+            bubbles: true,
+            composed: true
         }));
     }
 }
