@@ -2,7 +2,7 @@
   @description       : Policy Status Banner
   @author            : Arijeet
   @group             : Policy Management
-  @last modified on  : 07-02-2025
+  @last modified on  : 07-03-2025
   @last modified by  : Arijeet
 -->
 <template>
@@ -55,8 +55,9 @@
         </ul>
     </template>
     <template if:true={showNoNotesMessage}>
-        <div class="slds-p-left_medium slds-p-top_x-small slds-text-color_weak">
-            No highlighted notes.
+        <div class="slds-text-color_weak slds-box slds-p-around_x-small slds-m-top_small slds-box_x-small">
+            <lightning-icon icon-name="utility:info" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+            <span>Add highlighted notes to show here.</span>
         </div>
     </template>
 </template>
