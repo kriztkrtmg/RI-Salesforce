@@ -1,5 +1,5 @@
 import { LightningElement, api, track, wire } from 'lwc';
-import getPolicyData       from '@salesforce/apex/SubmitToUnderwriterController.getPolicyData';
+import getPolicyData       from '@salesforce/apex/RI_SubmitToUnderwriterController.getPolicyData';
 //import saveUnderwriterInfo from '@salesforce/apex/SubmitToUnderwriterController.saveUnderwriterInfo';
 import { ShowToastEvent }  from 'lightning/platformShowToastEvent';
 import { CurrentPageReference }      from 'lightning/navigation';
