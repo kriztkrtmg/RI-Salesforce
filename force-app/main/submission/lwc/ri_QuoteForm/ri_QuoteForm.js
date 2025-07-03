@@ -76,6 +76,14 @@ export default class Ri_QuoteForm extends LightningElement {
         if(this.editProposal) {
             return 'Edit Quote';
         } else {
+            return 'Add a Quote';
+        }
+    }
+
+    get getSubmitButtonText() {
+        if(this.editProposal) {
+            return 'Update Quote';
+        } else {
             return 'Add Quote';
         }
     }
