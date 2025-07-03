@@ -1,9 +1,9 @@
 /**
  * @description Test class for RI_RenewalPreparationFormController
- * @author Assistant
+ * @author Ranjan Koirala
  * @group Renewal Preparation
- * @last modified on 2025-01-27
- * @last modified by Assistant
+ * @last modified on 2025-07-02
+ * @last modified by Ranjan Koirala
  **/
 @IsTest
 private class RI_RenewalPreparationFormController_TEST {

@@ -85,7 +85,7 @@ export default class RenewalPipelineTable extends LightningElement {
                 typeAttributes: { label: { fieldName: 'name' }, target: '_self' }
             },
             { label: 'Producer', fieldName: 'primaryProducer', type: 'text' },
-            { label: 'Expiry Date', fieldName: 'priorExpiredPolicyExpirationDate', type: 'text'},
+            { label: 'Expiry Date', fieldName: 'priorExpiredPolicyExpirationDate', type: 'text' },
             {
                 label: 'Expiring Premium', fieldName: 'priorExpiredPolicyPremium', type: 'currency', cellAttributes: {
                     alignment: 'left'
@@ -192,7 +192,7 @@ export default class RenewalPipelineTable extends LightningElement {
 
     handleOpenAddQuoteModal() {
         this.modals.addQuote = true;
-        logInteraction({ actionName: 'Add Quote Button', description: 'Add Quote button clicked on the renewal pipeline table.', policyId: this.rowId });
+        logInteraction({ actionName: 'Add Quote Button', apiPath: 'Renewal_Pipeline', description: 'Add Quote button clicked on the renewal pipeline table.', policyId: this.rowId });
     }
 
     handleCloseAddQuoteModal() {
@@ -201,7 +201,7 @@ export default class RenewalPipelineTable extends LightningElement {
 
     handleOpenRenewModal() {
         this.modals.renew = true;
-        logInteraction({ actionName: 'Renew Button', description: 'Renew button clicked on the renewal pipeline table.', policyId: this.rowId });
+        logInteraction({ actionName: 'Renew Button', apiPath: 'Renewal_Pipeline', description: 'Renew button clicked on the renewal pipeline table.', policyId: this.rowId });
     }
 
     handleCloseRenewModal() {
@@ -221,7 +221,7 @@ export default class RenewalPipelineTable extends LightningElement {
 
     handleOpenMarkAsLostModal() {
         this.modals.markAsLost = true;
-        logInteraction({ actionName: 'Mark as Lost Button', description: 'Mark as Lost button clicked on the renewal pipeline table.', policyId: this.rowId });
+        logInteraction({ actionName: 'Mark as Lost Button', apiPath: 'Renewal_Pipeline', description: 'Mark as Lost button clicked on the renewal pipeline table.', policyId: this.rowId });
     }
 
     handleCloseMarkAsLostModal() {
@@ -230,7 +230,7 @@ export default class RenewalPipelineTable extends LightningElement {
 
     handleOpenProductOfferingsModal() {
         this.modals.productOfferings = true;
-        logInteraction({ actionName: 'Cross-Sell Opportunities Button', description: 'Cross-Sell Opportunities button clicked on the renewal pipeline table.', policyId: this.rowId });
+        logInteraction({ actionName: 'Cross-Sell Opportunities Button', apiPath: 'Renewal_Pipeline', description: 'Cross-Sell Opportunities button clicked on the renewal pipeline table.', policyId: this.rowId });
     }
 
     handleCloseProductOfferingsModal() {
@@ -239,7 +239,7 @@ export default class RenewalPipelineTable extends LightningElement {
 
     handleOpenRenewalPrepModal() {
         this.modals.renewalPrep = true;
-        logInteraction({ actionName: 'Renewal Prep Button', description: 'Renewal Prep button clicked on the renewal pipeline table.', policyId: this.rowId });
+        logInteraction({ actionName: 'Renewal Prep Button', apiPath: 'Renewal_Pipeline', description: 'Renewal Prep button clicked on the renewal pipeline table.', policyId: this.rowId });
     }
 
     handleCloseRenewalPrepModal() {
@@ -262,7 +262,7 @@ export default class RenewalPipelineTable extends LightningElement {
         this.handleCloseRenewalPrepModal();
         this.rowId = event.detail.policyId;
         this.handleOpenRenewModal();
-        logInteraction({ actionName: 'Renew Button from Prep', description: 'Renew button clicked from renewal preparation form.', policyId: this.rowId });
+        logInteraction({ actionName: 'Renew Button from Prep', apiPath: 'Renewal_Pipeline', description: 'Renew button clicked from renewal preparation form.', policyId: this.rowId });
     }
 
     async handleMarkAsLost(event) {
@@ -284,7 +284,7 @@ export default class RenewalPipelineTable extends LightningElement {
             this.showToast(
                 'Error',
                 'Error marking policy as lost: ' +
-                    (error?.message || error?.body?.message || 'unknown error'),
+                (error?.message || error?.body?.message || 'unknown error'),
                 'error'
             );
         } finally {
