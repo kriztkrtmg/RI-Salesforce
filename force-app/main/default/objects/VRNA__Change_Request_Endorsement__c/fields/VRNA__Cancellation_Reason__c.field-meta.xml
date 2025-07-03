@@ -142,10 +142,10 @@
                 <label>Improper UW</label>
             </value>
             <value>
-                <fullName>Insured Passed Away</fullName>
+                <fullName>Insured passed away</fullName>
                 <default>false</default>
                 <isActive>false</isActive>
-                <label>Insured Passed Away</label>
+                <label>Insured passed away</label>
             </value>
             <value>
                 <fullName>Loss Runs not provided</fullName>
