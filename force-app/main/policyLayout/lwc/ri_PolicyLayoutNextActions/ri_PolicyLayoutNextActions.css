@@ -1,0 +1,11 @@
+.button-group-spread {
+    display: flex;
+    justify-content: center; /* or space-evenly for full width */
+    align-items: center;
+    gap: 1rem; /* space between buttons */
+}
+.rounded-button > button {
+    border-radius: 999px !important;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+}

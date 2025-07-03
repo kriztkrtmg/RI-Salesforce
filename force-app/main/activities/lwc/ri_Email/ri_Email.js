@@ -13,6 +13,7 @@ import Renegade_Email_Template_Footer from "@salesforce/resourceUrl/Renegade_Ema
 import Renegade_Email_Template_Header from "@salesforce/resourceUrl/Renegade_Email_Template_Header"; // Static resource
 import getRecentEmailsForRecord from '@salesforce/apex/RI_EmailController.getRecentEmailsForRecord';
 import { getRecordNotifyChange } from 'lightning/uiRecordApi';
+import { refreshApex } from '@salesforce/apex';
 
 
 export default class RiEmail extends LightningElement {
@@ -42,8 +43,13 @@ export default class RiEmail extends LightningElement {
     @track recentEmails = [];
     @track isEmailLoaded = false;
 
+    // Wire adaptor results for refreshing
+    _wiredRecentEmails;
+
     @wire(getRecentEmailsForRecord, { recordId: '$recordId' })
-    wiredRecentEmails({ error, data }) {
+    wiredRecentEmails(result) {
+        this._wiredRecentEmails = result;
+        const { error, data } = result;
         const statusMap = {
             0: 'New',
             1: 'Read',
@@ -351,6 +357,9 @@ export default class RiEmail extends LightningElement {
             this.clearForm();
             getRecordNotifyChange([{ recordId: this.recordId }]);
             this.dispatchEvent(new CustomEvent('closeparentmodal', { bubbles: true, composed: true }));
+        })
+        .then(() => {
+            refreshApex(this._wiredRecentEmails);
         })
         .catch(error => {
             console.error('Error sending email:', error);
