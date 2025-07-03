@@ -231,7 +231,7 @@ private class RI_PartnerBankQueryService_TEST {
     static void testGetClaimedPartnersCount() {
         String userId = UserInfo.getUserId();
         Test.startTest();
-        Integer claimedPartnersCount = RI_PartnerBankQueryService.getClaimedPartnersCount(userId);
+        Integer claimedPartnersCount = RI_PartnerBankQueryServiceHelper.getClaimedPartnersCount(userId);
         Test.stopTest();
         System.assertEquals(1, claimedPartnersCount, 'Expected 1 claimed partner');
     }
@@ -269,7 +269,7 @@ private class RI_PartnerBankQueryService_TEST {
         };
 
         Test.startTest();
-        String partnerId = RI_PartnerBankQueryService.createPartner(partnerData);
+        String partnerId = RI_PartnerBankCreatorService.createPartner(partnerData);
         Test.stopTest();
 
         System.assertNotEquals(null, partnerId, 'Partner ID should not be null');
@@ -347,7 +347,7 @@ private class RI_PartnerBankQueryService_TEST {
         insert account;
 
         Test.startTest();
-        Integer partnerClaimableLimit = RI_PartnerBankQueryService.getPartnerClaimableLimit(UserInfo.getUserId());
+        Integer partnerClaimableLimit = RI_PartnerBankQueryServiceHelper.getPartnerClaimableLimit(UserInfo.getUserId());
         Test.stopTest();
         System.assertEquals(10, partnerClaimableLimit, 'Expected 10 partner claimable limit');
     }
