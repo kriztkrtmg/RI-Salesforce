@@ -60,11 +60,9 @@ lightning-textarea {
     --slds-c-input-color-border-focus: #a3b8cc;
     --slds-c-input-spacing-block-start: 0.5rem;
     --slds-c-input-spacing-block-end: 0.5rem;
-    font-size: 1.1rem;
 }
 lightning-textarea textarea {
     min-height: 80px;
-    font-size: 1.1rem;
     border-radius: 8px;
     border: 1.5px solid #dbe3ea;
     background: #fafbfc;
