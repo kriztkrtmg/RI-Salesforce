@@ -114,18 +114,29 @@ public class RI_CustomerSegmentationScheduler implements Database.Batchable<SObj
     ) {
         List<Account> finalAccountsToUpdate = new List<Account>();
 
-        for (Id accountId : groupedPolicies.keySet()) {
-            List<VRNA__Policy__c> policyGroups = groupedPolicies.get(accountId);
+        // Process all accounts in the accountMap, not just those with active policies
+        for (Id accountId : accountMap.keySet()) {
+            Account acc = accountMap.get(accountId);
+            Logger.info('Processing account id: ' + acc.Id);
+
+            // Get policies for this account (empty list if no active policies)
+            List<VRNA__Policy__c> policyGroups = groupedPolicies.containsKey(accountId)
+                ? groupedPolicies.get(accountId)
+                : new List<VRNA__Policy__c>();
+
+            // Calculate metrics (will be zero if no active policies)
             RI_CustomerSegmentationHelper.PolicyMetrics metrics = RI_CustomerSegmentationHelper.calculatePolicyMetrics(
                 policyGroups
             );
 
-            totalRetentionYears += metrics.retentionYears;
-            totalPremiums += metrics.totalPremium;
-            totalAccounts++;
+            // Only add to totals if there are active policies
+            if (!policyGroups.isEmpty()) {
+                totalRetentionYears += metrics.retentionYears;
+                totalPremiums += metrics.totalPremium;
+                totalAccounts++;
+            }
 
-            Account acc = accountMap.get(accountId);
-            Logger.info('account id: ' + acc.Id);
+            // Update account fields
             acc.Customer_Segmentation_Annual_Premium__c = metrics.totalPremium.setScale(2);
             Logger.info('account annual premium: ' + acc.Customer_Segmentation_Annual_Premium__c);
             acc.Customer_Segmentation_Policy_Density__c = metrics.policyCount;
