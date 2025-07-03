@@ -11,6 +11,7 @@ const COLUMNS = [
             tagValue: { fieldName: 'tag' }
         }
     },
+    { label: 'Status', fieldName: 'VRNA__Status__c' },
     {
         label: 'Account',
         fieldName: 'accountLink',
@@ -26,7 +27,6 @@ const COLUMNS = [
         typeAttributes: { label: { fieldName: 'Name' }, target: '_self' }
     },
     { label: 'Added Date', fieldName: 'CreatedDate', type: 'date' },
-    { label: 'Status', fieldName: 'VRNA__Status__c' },
     { label: 'Effective Date', fieldName: 'VRNA__Effective_Date__c', type: 'text' },
     { label: 'Premium', fieldName: 'VRNA__Initial_Premium_Amount__c', type: 'currency', cellAttributes:{
         alignment:'left'
