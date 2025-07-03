@@ -105,7 +105,8 @@ public class RI_PartnerBankScheduler implements Database.Batchable<sObject>, Sch
         try {
             update partnersToReturnToBank;
         } catch (Exception e) {
-            System.debug('Error updating partners: ' + e.getMessage());
+            Logger.error('Error updating partners: ' + e.getMessage());
+            Logger.saveLog();
         }
     }
 
@@ -114,6 +115,7 @@ public class RI_PartnerBankScheduler implements Database.Batchable<sObject>, Sch
      * @param bc The BatchableContext for the batch job
      */
     public void finish(Database.BatchableContext bc) {
-        System.debug('RI_PartnerBankScheduler batch job completed');
+        Logger.info('RI_PartnerBankScheduler batch job completed');
+        Logger.saveLog();
     }
 }
