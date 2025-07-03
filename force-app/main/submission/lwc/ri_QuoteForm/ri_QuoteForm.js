@@ -236,8 +236,8 @@ export default class Ri_QuoteForm extends LightningElement {
                 const elementValid = element.reportValidity();
                 if (!elementValid && !invalidElement) {
                     invalidElement = element;
+                    isValid = false;
                 }
-                isValid = false;
             }
         });
         
