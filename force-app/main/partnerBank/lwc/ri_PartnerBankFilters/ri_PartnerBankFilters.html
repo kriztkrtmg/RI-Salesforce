@@ -1,0 +1,55 @@
+<!--
+  @description       : Filter component for partner bank
+  @author            : Sushant Babu Luitel
+  @group             : 
+  @last modified on  : 06-25-2025
+  @last modified by  : Sushant Babu Luitel
+-->
+<template>
+  <h2 class="slds-text-heading_medium slds-m-bottom_medium"><strong>Apply Filters:</strong></h2>
+
+  <lightning-accordion allow-multiple-sections-open onsectiontoggle={handleSectionToggle}
+    active-section-name={activeFilterSections}>
+    <!-- Partner Type Filter -->
+    <lightning-accordion-section name="partnerType" label="Partner Type">
+      <lightning-dual-listbox name="partnerTypeFilter" label="Select Partner Type" source-label="Available"
+        selected-label="Selected" options={partnerTypeOptions} value={localFilters.partnerTypeFilter}
+        onchange={handleFilterChange}>
+      </lightning-dual-listbox>
+    </lightning-accordion-section>
+
+    <!-- Lead Potential Filter -->
+    <lightning-accordion-section name="leadPotential" label="Lead Potential">
+      <lightning-dual-listbox name="leadPotentialFilter" label="Select Lead Potential" source-label="Available"
+        selected-label="Selected" options={leadPotentialOptions} value={localFilters.leadPotentialFilter}
+        onchange={handleFilterChange}>
+      </lightning-dual-listbox>
+    </lightning-accordion-section>
+
+    <!-- State Filter -->
+    <lightning-accordion-section name="state" label="State">
+      <lightning-input type="string" name="stateFilter" label="Enter StateCode (eg. MA, TX) to filter " value={localFilters.stateFilter}
+        onchange={handleFilterChange}>
+      </lightning-input>
+    </lightning-accordion-section>
+    <!-- City Filter -->
+    <lightning-accordion-section name="city" label="City">
+      <lightning-input type="string" name="cityFilter" label="Enter City to filter " value={localFilters.cityFilter}
+        onchange={handleFilterChange}>
+      </lightning-input>
+    </lightning-accordion-section>
+    <!-- Zip Code Filter -->
+    <lightning-accordion-section name="zipCode" label="Zip Code">
+      <lightning-input type="string" name="zipCodeFilter" label="Enter Zip Code to filter " value={localFilters.zipCodeFilter}
+        onchange={handleFilterChange}>
+      </lightning-input>
+    </lightning-accordion-section>
+  </lightning-accordion>
+  <!-- Filter Action Buttons -->
+  <div class="filter-button-container slds-m-top_medium">
+    <lightning-button variant="neutral" label="Reset Filters" title="Reset Filters" onclick={handleResetFilters}>
+    </lightning-button>
+    <lightning-button variant="success" label="Update" title="Update Filters" onclick={handleApplyFilters}>
+    </lightning-button>
+  </div>
+</template>

@@ -1,0 +1,45 @@
+<template>
+  <div class="modal-form">
+    <h1 class="modal-title">{getFormTitle}</h1>
+    <div class="form-section">
+      <lightning-combobox
+        label="Option:"
+        name="selectedCoverageOption"
+        value={formData.selectedCoverageOption}
+        options={coverageRecordTypeOptions}
+        onchange={handleCoverageFieldChange}
+        required
+      ></lightning-combobox>
+      <lightning-combobox
+        label="Coverage Type:"
+        name="coverageType"
+        value={formData.coverageType}
+        options={coverageTypeOptions}
+        onchange={handleCoverageFieldChange}
+        required
+      ></lightning-combobox>
+      <lightning-input
+        type="number"
+        formatter="currency"
+        step="0.01"
+        name="coverageValue"
+        label="Coverage Value:"
+        value={formData.coverageValue}
+        onchange={handleCoverageFieldChange}
+        required
+      ></lightning-input>
+    </div>
+    <div class="action-buttons">
+      <lightning-button
+        variant="neutral"
+        label="Cancel"
+        onclick={handleCancel}
+      ></lightning-button>
+      <lightning-button
+        variant="brand"
+        label="Save"
+        onclick={handleSaveCoverage}
+      ></lightning-button>
+    </div>
+  </div>
+</template>
