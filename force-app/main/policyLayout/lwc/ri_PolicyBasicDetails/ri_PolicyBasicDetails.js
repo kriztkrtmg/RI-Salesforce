@@ -135,6 +135,9 @@ export default class RiPolicyBasicDetails extends LightningElement {
         return this.supersededPolicyId ? `/lightning/r/VRNA__Policy__c/${this.supersededPolicyId}/view` : null;
     }
     get showOldProducer(){
-        return this.recordType.includes('Renewal') && this.oldProducer !== null && this.oldProducer !== '';
+        return this.recordType
+            && this.recordType.startsWith('Renewal')
+            && this.oldProducer !== null
+            && this.oldProducer !== '';
     }
 }

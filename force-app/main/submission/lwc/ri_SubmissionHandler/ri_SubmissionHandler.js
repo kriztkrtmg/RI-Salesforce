@@ -140,7 +140,13 @@ export default class Ri_SubmissionHandler extends NavigationMixin(LightningEleme
                         Id: this.recordId,
                     },
                 });
-                this.isSubmitted = true;
+                if (this.actionRow.VRNA__Branch__c === 'Platform') {
+                    this.dispatchEvent(new CustomEvent('submissioncompleted'));
+                    return;
+                } else {
+                    // Show the thank you page
+                    this.isSubmitted = true;
+                }
             } catch (error) {
                 console.error('Error updating policy status:', JSON.stringify(error));
                 this.showToast(
@@ -172,33 +178,30 @@ export default class Ri_SubmissionHandler extends NavigationMixin(LightningEleme
 
     get mainChecklist() {
         return [
-            { label: 'Pre-Underwrite & Inspect', desc: 'Get all docs. Spot red flags early - like trees too close or broken windows.' },
-            { label: 'Keep Salesforce Clean', desc: 'Every lead. Logged. No exceptions.' },
-            { label: 'Quote & Upload', desc: 'Run quotes. Attach docs. Stay organized.' },
-            { label: 'Get Signatures Fast', desc: 'No waiting - get apps and waivers signed right after binding.' },
-            { label: 'Prep Your Clients', desc: 'Tell them what\'s coming - carrier inspections and next steps.' },
-            { label: 'Educate on Support', desc: 'Show them how the portal works. Set the tone for service.' },
-            { label: 'Upload Immediately', desc: 'No delays. Get docs into the system and to the carrier.' },
-            { label: 'Ensure Payment', desc: 'No pay = No policy. You\'re responsible for tracking it.' }
+            { label: 'Trailing Documents', desc: 'Upload any missing documents post-binding — including discount documents — to the carrier portal or Salesforce.' },
+            { label: 'Underwriting Memos', desc: 'Review and respond to carrier memos related to documents and violations.' },
+            { label: 'Inspections', desc: 'Handle inspection issues, reinstatements, and communication with carriers/clients.' },
+            { label: '0–90 Day Cancellations', desc: 'Investigate early-term cancellations, often tied to high-risk policies like dealer-driven auto.' }
         ];
     }
 
     get serviceChecklist() {
         return [
-            { label: 'Stay Proactive', desc: 'Keep fixing issues before they become problems.' },
-            { label: 'Collect Signatures on Time', desc: 'Stay on schedule to keep the policy active.' },
-            { label: 'Keep Clients in the Loop', desc: 'Let them know about inspections and renewals.' },
-            { label: 'Send Docs Fast', desc: 'No lag. Upload and send without delay.' },
-            { label: 'Set Expectations', desc: 'Clients should never wonder what\'s next.' },
-            { label: 'Keep Salesforce Tight', desc: 'Update and track consistently.' }
+            {label: 'Coverage Review', desc: 'Licensed reps assist your clients with coverage questions'},
+            {label: 'Market Access', desc: 'Help you access new markets, especially for Commercial Lines'},
+            {label: 'LOB Q&A', desc: 'Support with quoting and understanding other lines of business'},
+            {label: 'Claims Intake', desc: 'We guide your clients through coverage checks and the claims process'},
+            {label: 'Cross-Sell', desc: 'Our team helps cross-sell your book – driving more revenue'},
+            {label: 'Policy Servicing', desc: 'Endorsements – add/remove coverage, update details'},
+            {label: 'Mortgagee Clause', desc: 'Updates via call/fax/email; we support coordination'}
         ];
     }   
 
     get why90Checklist() {
         return [
-            { label: 'Speed Builds Trust', desc: 'Clients stick around when you act fast.', icon: 'utility:quick_text' },
-            { label: 'Clear Communication Lowers Stress', desc: 'Set expectations. Avoid surprises.', icon: 'utility:call' },
-            { label: 'Start Strong = Retain Longer', desc: 'Nail this phase and you win long-term.', icon: 'utility:moneybag' }
+            {label: 'Speed Builds Trust', desc: 'Clients stick around when you act fast.'},
+            {label: 'Clear Communication Lowers Stress', desc: 'Set expectations. Avoid surprises.'},
+            {label: 'Start Strong = Retain Longer', desc: 'Nail this phase and you win long-term.'}
         ];
     }
 
