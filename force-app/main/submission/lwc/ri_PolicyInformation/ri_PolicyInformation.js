@@ -95,6 +95,11 @@ export default class Ri_PolicyInformation extends LightningElement {
         
         // Clear validation error when user starts typing
         this.clearFieldError(fieldName);
+
+        // Validate dates when relevant fields change
+        if (['policyEffectiveDate', 'policyExpirationDate'].includes(fieldName)) {
+            this.validateDates();
+        }
     }
 
     handleIssuingCarrierChange(event) {
@@ -124,6 +129,38 @@ export default class Ri_PolicyInformation extends LightningElement {
         }
     }
 
+    validateDates() {
+        const effectiveDate = this.localFormData.policyEffectiveDate;
+        const expirationDate = this.localFormData.policyExpirationDate;
+
+        // Reset any existing errors
+        const effectiveField = this.template.querySelector('[data-id="policyEffectiveDate"]');
+        const expirationField = this.template.querySelector('[data-id="policyExpirationDate"]');
+        
+        if (effectiveField) effectiveField.setCustomValidity('');
+        if (expirationField) expirationField.setCustomValidity('');
+
+        // Only validate if both dates are provided
+        if (effectiveDate && expirationDate) {
+            const effective = new Date(effectiveDate);
+            const expiration = new Date(expirationDate);
+
+            if (expiration <= effective) {
+                const errorMessage = 'Expiration Date must be after Effective Date.';
+                if (expirationField) {
+                    expirationField.setCustomValidity(errorMessage);
+                    expirationField.reportValidity();
+                }
+                return false;
+            }
+        }
+
+        // Report validity to clear any previous errors
+        if (effectiveField) effectiveField.reportValidity();
+        if (expirationField) expirationField.reportValidity();
+        return true;
+    }
+
     handleNaicsSuccess(event) {
         const { code } = event.detail;
         this.naicsCode = code;
@@ -138,6 +175,11 @@ export default class Ri_PolicyInformation extends LightningElement {
     async handleSaveAndContinue() {
         try {
             this.isLoading = true;
+            
+            // Validate dates before saving
+            if (!this.validateDates()) {
+                throw new Error('Expiration Date cannot be before Effective Date.');
+            }
             
 
             // Prepare fields for update
@@ -171,7 +213,7 @@ export default class Ri_PolicyInformation extends LightningElement {
             }));
         } catch (error) {
             console.error('Error updating policy information:', JSON.stringify(error));
-            this.showToast('Error', 'Failed to update policy information', 'error');
+            this.showToast('Error', 'Failed to update policy information: ' + (error.body?.message || error.message), 'error');
             this.dispatchEvent(new CustomEvent('formupdate', { 
                 detail: {
                     modalKey: 'policyInformation',
