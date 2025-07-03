@@ -136,18 +136,13 @@ public with sharing class RI_RenewalPipelineQueryService {
         RI_RenewalPipelineExtractorDto params,
         Boolean hasCustomExpirationDateFilter
     ) {
-        // Ensure quickFilters is initialized
-        if (params.quickFilters == null) {
-            params.quickFilters = new Map<String, List<String>>();
-        }
-
         QueryBuilder totalQueryBuilder = new QueryBuilder();
         totalQueryBuilder.selectCount().fromObject('VRNA__Policy__c').addBaseConditions(!hasCustomExpirationDateFilter);
 
-        // Add quick filters if present
-        if (params.quickFilters != null && !params.quickFilters.isEmpty()) {
-            totalQueryBuilder.addQuickFilters(params.quickFilters);
-        }
+        // Add stage filter using constants for record type calculations
+        Map<String, List<String>> hardcodedQuickFilters = new Map<String, List<String>>();
+        hardcodedQuickFilters.put('Stage', RI_RenewalPipelineConstants.VALID_STATUSES);
+        totalQueryBuilder.addQuickFilters(hardcodedQuickFilters);
 
         if (params != null) {
             totalQueryBuilder.addAllFilters(params);
@@ -206,9 +201,10 @@ public with sharing class RI_RenewalPipelineQueryService {
             .fromObject('VRNA__Policy__c')
             .addBaseConditions(!hasCustomExpirationDateFilter);
 
-        if (params?.quickFilters != null && !params.quickFilters.isEmpty()) {
-            expiringPremiumQueryBuilder.addQuickFilters(params.quickFilters);
-        }
+        // Add stage filter using constants for record type calculations
+        Map<String, List<String>> hardcodedQuickFilters = new Map<String, List<String>>();
+        hardcodedQuickFilters.put('Stage', RI_RenewalPipelineConstants.VALID_STATUSES);
+        expiringPremiumQueryBuilder.addQuickFilters(hardcodedQuickFilters);
 
         if (params != null) {
             expiringPremiumQueryBuilder.addAllFilters(params);

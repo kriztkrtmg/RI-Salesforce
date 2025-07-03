@@ -1,12 +1,18 @@
 import { LightningElement, api, wire } from 'lwc';
 import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
+import getHighlightedNotes from '@salesforce/apex/RI_NotesController.getHighlightedNotes';
 
 // Import fields (replace with actual API names)
 import RISK_CATEGORY_FIELD from '@salesforce/schema/VRNA__Policy__c.Risk_Category__c';
 import DAYS_UNTIL_EXPIRED_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Days_Until_Expired__c';
 import STATUS_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Status__c';
 import STICKY_NOTES_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Account__r.Sticky_Notes__c';
-
+import RENEWAL_STAGE_TAG_FIELD from '@salesforce/schema/VRNA__Policy__c.Renewal_Stage__c';
+import PRIOR_RISK_CATEGORY_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Prior_Expired_Policy__r.Risk_Category__c';
+import PRIOR_CARRIER_RISK_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Prior_Expired_Policy__r.Carrier_Related_Risk__c';
+import PRIOR_CLAIMS_RISK_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Prior_Expired_Policy__r.Claims_Related_Risk__c';
+import PRIOR_RISK_PROFILE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Prior_Expired_Policy__r.Risk_Profile_Related_Risk__c';
+import PRIOR_PAYMENT_RISK_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Prior_Expired_Policy__r.Payment_Related_Risk__c';
 export default class RiPolicyStatusBanner extends LightningElement {
     @api recordId;
 
@@ -14,7 +20,8 @@ export default class RiPolicyStatusBanner extends LightningElement {
     daysUntilExpired;
     status;
     accountStickyNote;
-    policyStickyNote;
+    highlightedNotes = [];
+    highlightedNotesError;
 
     prefixText = '';
     statusText = '';
@@ -22,15 +29,36 @@ export default class RiPolicyStatusBanner extends LightningElement {
     iconVariant = '';
     iconAssistiveText = '';
     textColorClass = '';
+    renewalStageTag;
+    priorRiskCategory;
+    priorCarrierRisk;
+    priorClaimsRisk;
+    priorRiskProfile;
+    priorPaymentRisk;
 
-    @wire(getRecord, { recordId: '$recordId', fields: [RISK_CATEGORY_FIELD, DAYS_UNTIL_EXPIRED_FIELD, STATUS_FIELD, STICKY_NOTES_FIELD] })
+    @wire(getRecord, { recordId: '$recordId', fields: [
+        RISK_CATEGORY_FIELD,
+        DAYS_UNTIL_EXPIRED_FIELD,
+        STATUS_FIELD,
+        STICKY_NOTES_FIELD,
+        RENEWAL_STAGE_TAG_FIELD,
+        PRIOR_RISK_CATEGORY_FIELD,
+        PRIOR_CARRIER_RISK_FIELD,
+        PRIOR_CLAIMS_RISK_FIELD,
+        PRIOR_RISK_PROFILE_FIELD,
+        PRIOR_PAYMENT_RISK_FIELD] })
     wiredPolicy({ error, data }) {
         if (data) {
             this.riskCategory = getFieldValue(data, RISK_CATEGORY_FIELD);
             this.daysUntilExpired = getFieldValue(data, DAYS_UNTIL_EXPIRED_FIELD);
             this.status = getFieldValue(data, STATUS_FIELD);
             this.accountStickyNote = getFieldValue(data, STICKY_NOTES_FIELD);
-            this.policyStickyNote = undefined; // TODO: Add policy sticky note
+            this.renewalStageTag = getFieldValue(data, RENEWAL_STAGE_TAG_FIELD);
+            this.priorRiskCategory = getFieldValue(data, PRIOR_RISK_CATEGORY_FIELD);
+            this.priorCarrierRisk = getFieldValue(data, PRIOR_CARRIER_RISK_FIELD);
+            this.priorClaimsRisk = getFieldValue(data, PRIOR_CLAIMS_RISK_FIELD);
+            this.priorRiskProfile = getFieldValue(data, PRIOR_RISK_PROFILE_FIELD);
+            this.priorPaymentRisk = getFieldValue(data, PRIOR_PAYMENT_RISK_FIELD);
             this.setSummary();
         } else if (error) {
             this.prefixText = '';
@@ -40,7 +68,23 @@ export default class RiPolicyStatusBanner extends LightningElement {
             this.iconAssistiveText = 'Error';
             this.textColorClass = 'slds-text-color_error';
             this.accountStickyNote = undefined;
-            this.policyStickyNote = undefined;
+            this.renewalStageTag = undefined;
+            this.priorRiskCategory = undefined;
+            this.priorCarrierRisk = undefined;
+            this.priorClaimsRisk = undefined;
+            this.priorRiskProfile = undefined;
+            this.priorPaymentRisk = undefined;
+        }
+    }
+
+    @wire(getHighlightedNotes, { recordId: '$recordId' })
+    wiredHighlightedNotes({ error, data }) {
+        if (data) {
+            this.highlightedNotes = data;
+            this.highlightedNotesError = undefined;
+        } else if (error) {
+            this.highlightedNotes = [];
+            this.highlightedNotesError = error;
         }
     }
 
@@ -126,5 +170,82 @@ export default class RiPolicyStatusBanner extends LightningElement {
 
     get computedTextClasses() {
         return `slds-text-heading_small slds-truncate ${this.textColorClass || ''}`;
+    }
+
+    get hasHighlightedNotes() {
+        return this.highlightedNotes && this.highlightedNotes.length > 0;
+    }
+
+    get showNoNotesMessage() {
+        return (!this.hasHighlightedNotes
+                || this.highlightedNotes.length === 0 )
+                && !this.accountStickyNote;
+    }
+
+    get hasRenewalStageTag() {
+        // Only show if renewalStage has a value
+        return this.renewalStageTag != undefined
+                    && this.renewalStageTag != ''
+                    && this.renewalStageTag != null ? true : false;
+    }
+
+    get riskFlagPills() {
+        // Helper to split and filter non-empty values
+        const splitFlags = val => (val ? val.split(';').map(v => v.trim()).filter(Boolean) : []);
+        return [
+            ...splitFlags(this.priorCarrierRisk),
+            ...splitFlags(this.priorClaimsRisk),
+            ...splitFlags(this.priorRiskProfile),
+            ...splitFlags(this.priorPaymentRisk)
+        ];
+    }
+
+    get hasPills() {
+        return this.hasRenewalStageTag || this.riskFlagPills.length > 0;
+    }
+
+    get renewalStageTagClass() {
+        if (!this.renewalStageTag) return 'pill-base';
+        switch ((this.renewalStageTag || '').toLowerCase()) {
+            case 'on track':
+                return 'pill-base on-track-tag';
+            case 'needs attention':
+                return 'pill-base needs-attention-tag';
+            case 'late':
+                return 'pill-base late-tag';
+            default:
+                return 'pill-base default-tag';
+        }
+    }
+
+    get riskFlagPillsWithClass() {
+        // Helper to split and filter non-empty values
+        const splitFlags = val => (val ? val.split(';').map(v => v.trim()).filter(Boolean) : []);
+        const allFlags = [
+            ...splitFlags(this.priorCarrierRisk),
+            ...splitFlags(this.priorClaimsRisk),
+            ...splitFlags(this.priorRiskProfile)
+        ];
+        // Mapping for known risk flag values
+        const flagMap = {
+            'CARRIER_NON_RENEWAL': { label: 'Carrier is Non-Renewing', cssClass: 'pill-base carrier-now-renewal-tag' },
+            'MULTIPLE_CLAIMS': { label: 'Has Multiple Claims', cssClass: 'pill-base multiple-claims-tag' },
+            'HIGH_PREMIUM_VALUE': { label: 'High Premium Value', cssClass: 'pill-base high-premium-value-tag' },
+        };
+        // Price Increase logic for priorPaymentRisk
+        const priceIncreaseValues = [
+            'PREMIUM_INCREASE_0_TO_14',
+            'PREMIUM_INCREASE_15_TO_24',
+            'PREMIUM_INCREASE_GREATER_THAN_25',
+            'PREMIUM_INCREASE_WITHOUT_ENDORSEMENT'
+        ];
+        const priorPaymentRiskFlags = splitFlags(this.priorPaymentRisk).map(f => f.toUpperCase());
+        let pills = allFlags
+            .map(flag => (flagMap[(flag || '').toUpperCase()] ? flagMap[(flag || '').toUpperCase()] : null))
+            .filter(Boolean);
+        if (priorPaymentRiskFlags.some(f => priceIncreaseValues.includes(f))) {
+            pills.push({ label: 'Increased Premium Value', cssClass: 'pill-base price-increase-tag' });
+        }
+        return pills;
     }
 }

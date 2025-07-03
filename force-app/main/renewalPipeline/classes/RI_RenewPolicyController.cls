@@ -1,8 +1,8 @@
 /**
  * @description       : Controller for Renew Policy Modal Component
- * @author            : Assistant
+ * @author            : Ranjan Koirala
  * @group             : Renewal Pipeline
- * @last modified on  : 06-30-2025
+ * @last modified on  : 07-02-2025
  * @last modified by  : Ranjan Koirala
  **/
 public with sharing class RI_RenewPolicyController {
