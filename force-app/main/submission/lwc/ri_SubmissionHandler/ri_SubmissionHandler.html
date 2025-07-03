@@ -64,7 +64,7 @@
     </template>
     <template if:true={isSubmitted}>
         <h1 class="success-header">
-            Your Homeowners Policy Is Live – Let's Keep It on Track
+            Your {getLineOfBusiness} Policy Is Live – Let's Keep It on Track
         </h1>
         <div class="submission-success">
             <div class="checklist-cards">
@@ -72,7 +72,7 @@
                     <div class="checklist-card-header">
                         <lightning-icon icon-name="utility:list" size="medium"></lightning-icon>
                         <div>
-                            <div class="checklist-card-title">What you should handle next!<br/>(0-90 days)</div>
+                            <div class="checklist-card-title">Producer Responsibility<br/>(0-90 days)</div>
                         </div>
                     </div>
                     <ul class="checklist-list">
@@ -119,8 +119,8 @@
                 </div>
             </div>
             <div class="success-actions">
-                <a href={pipelineUrl} class="success-btn secondary">Go to pipeline</a>
-                <a href={policyUrl} class="success-btn primary">Go to policy</a>
+                <a href={policyUrl} class="success-btn secondary">Go to policy</a>
+                <a href={pipelineUrl} class="success-btn primary">Go to pipeline</a>
             </div>
         </div>
     </template>

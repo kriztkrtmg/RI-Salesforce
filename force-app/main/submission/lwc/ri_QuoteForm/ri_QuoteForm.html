@@ -101,6 +101,7 @@
     </div>
     <div class="form-section">
       <h3 class="subsection-title">Coverages/Deductibles/Optionals/Exclusions</h3>
+      <template if:true={containsCoverages}>
         <div class="existing-coverages">
           <table class="coverage-table">
             <thead>
@@ -141,10 +142,8 @@
               </template>
             </tbody>
           </table>
-          <template if:true={isCoveragesEmpty}>
-            <p class="slds-align_absolute-center">No Coverages Added</p>
-          </template>    
         </div>
+      </template>
 
       <!-- New Coverage Form -->
       <div class="new-coverage-form">
@@ -165,7 +164,7 @@
       ></lightning-button>
       <lightning-button
         variant="brand"
-        label="Save"
+        label={getSubmitButtonText}
         onclick={handleVerifyAndSave}
         disabled={isSubmitting}
         class="save-btn"

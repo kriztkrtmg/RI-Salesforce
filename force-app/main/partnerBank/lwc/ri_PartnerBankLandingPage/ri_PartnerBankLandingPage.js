@@ -10,10 +10,10 @@ import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getPartnerBank from '@salesforce/apex/RI_PartnerBankQueryService.getPartnerBank';
 import getPartnerBankCount from '@salesforce/apex/RI_PartnerBankQueryService.getPartnerBankCount';
 import USER_ID from '@salesforce/user/Id';
-import getPartnerClaimableLimit from '@salesforce/apex/RI_PartnerBankQueryService.getPartnerClaimableLimit';
-import getClaimedPartnersCount from '@salesforce/apex/RI_PartnerBankQueryService.getClaimedPartnersCount';
+import getPartnerClaimableLimit from '@salesforce/apex/RI_PartnerBankQueryServiceHelper.getPartnerClaimableLimit';
+import getClaimedPartnersCount from '@salesforce/apex/RI_PartnerBankQueryServiceHelper.getClaimedPartnersCount';
 import claimPartners from '@salesforce/apex/RI_PartnerBankQueryService.claimPartners';
-import getUserProfileName from '@salesforce/apex/RI_PartnerBankQueryService.getUserProfileName';
+import getUserProfileName from '@salesforce/apex/RI_PartnerBankQueryServiceHelper.getUserProfileName';
 
 export default class Ri_PartnerBankLandingPage extends LightningElement {
     @track heading = 'Partner Bank';
@@ -128,7 +128,7 @@ export default class Ri_PartnerBankLandingPage extends LightningElement {
             
             // Load data and total count in parallel for first page
             if (this.pageNumber === 1) {
-                const [data, totalCount] = await Promise.all([
+                const [data] = await Promise.all([
                     getPartnerBank({ params: params }),
                     this.fetchTotalCount()
                 ]);

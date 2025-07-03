@@ -7,7 +7,7 @@
  */
 import { LightningElement, track, api, wire } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
-import createPartner from '@salesforce/apex/RI_PartnerBankQueryService.createPartner';
+import createPartner from '@salesforce/apex/RI_PartnerBankCreatorService.createPartner';
 import { getObjectInfo, getPicklistValues } from 'lightning/uiObjectInfoApi';
 import PARTNER_OBJECT from '@salesforce/schema/Partner__c';
 import PARTNER_TYPE_FIELD from '@salesforce/schema/Partner__c.Partner_Type__c';

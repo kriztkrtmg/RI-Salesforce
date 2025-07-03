@@ -192,6 +192,7 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
                         : '',
                     VRNA__Policy_Type__c: policy?.VRNA__Policy_Type__c || '',
                     VRNA__Department__c: policy?.VRNA__Department__c || '',
+                    VRNA__Branch__c: policy?.VRNA__Branch__c || '',
                 };
             });
 
