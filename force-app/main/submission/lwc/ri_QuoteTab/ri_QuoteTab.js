@@ -65,6 +65,10 @@ export default class Ri_Quote extends LightningElement {
         return this.isProposalWon;
     }
 
+    get quoteButtonLabel() {
+        return this.isProposalWon ?  "You've marked a quote as 'Won'. Change its status to add more, or proceed with submission.":"Add Quote Information Manually";
+    }
+
     /**
      * Handles row actions (edit/delete) in the proposals datatable
      * @param {Event} event - The row action event
