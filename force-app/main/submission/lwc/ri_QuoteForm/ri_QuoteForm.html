@@ -42,37 +42,61 @@
       </c-ri_document-uploader>
     </div>
     <div class="form-section">
-      <lightning-button label="Add Coverages / Deductibles / Optionals / Exclusions" onclick={handleCoverageAdd}
-        variant="brand" type="button" class="slds-p-vertical_large slds-button_stretch" disabled={isAddCoveragesDisabled}></lightning-button>
-    
-        <div class="form-section">
-          <lightning-datatable
-            hide-checkbox-column="true"
-            key-field="_tempId"
-            data={coverages}
-            columns={coverageColumns}
-            onrowaction={handleCoverageRowAction}
-            is-loading={isFetchingCoverages}
-          ></lightning-datatable>
+      <h3 class="section-title">Coverages/Deductibles/Optionals/Exclusions</h3>
+        <div class="existing-coverages">
+          <table class="coverage-table">
+            <thead>
+              <tr>
+                <th class="coverage-header">Option</th>
+                <th class="coverage-header">Type</th>
+                <th class="coverage-header">Value</th>
+                <th class="coverage-header-action"></th>
+              </tr>
+            </thead>
+            <tbody>
+              <template for:each={allCoverages} for:item="coverage">
+                <tr class="coverage-row" key={coverage._tempId}>
+                  <td class="coverage-cell">{coverage.Option__c}</td>
+                  <td class="coverage-cell">{coverage.Coverage_Type__c}</td>
+                  <td class="coverage-cell">
+                    <lightning-formatted-number
+                      value={coverage.Coverage_Value__c}
+                      format-style="currency"
+                      currency-code="USD"
+                    ></lightning-formatted-number>
+                  </td>
+                  <td class="coverage-cell-action">
+                    <lightning-button-icon
+                      icon-name="utility:delete"
+                      alternative-text="Delete"
+                      title="Delete Coverage"
+                      onclick={handleDeleteCoverage}
+                      data-id={coverage._tempId}
+                      class="delete-coverage-btn">
+                    </lightning-button-icon>
+                  </td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
           <template if:true={isCoveragesEmpty}>
-            <p class="slds-align_absolute-center slds-var-p-around_medium">No Coverages Added</p>
-          </template>
+            <p class="slds-align_absolute-center">No Coverages Added</p>
+          </template>    
+        </div>
+
+      <!-- New Coverage Form -->
+      <div class="new-coverage-form">
+        <c-ri-_-coverage-form 
+          onsave={handleSaveCoverage} 
+          class="inline-coverage-form">
+        </c-ri-_-coverage-form>
       </div>
-      </div>
+
+    </div>
     <div class="action-buttons">
-      <lightning-button label="Cancel" onclick={handleCloseManualAddModal} class="cancel-btn"></lightning-button>
-      <lightning-button variant="brand" label="Verify and Save" onclick={handleVerifyAndSave}
+      <lightning-button label="Cancel" onclick={handleCloseManualAddModal} class="cancel-btn" disabled={isSubmitting}></lightning-button>
+      <lightning-button variant="brand" label="Save" onclick={handleVerifyAndSave} disabled={isSubmitting}
         class="save-btn"></lightning-button>
     </div>
-    <template if:true={isSubmitting}>
-      <div class="slds-spinner_container">
-          <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
-      </div>
-  </template>
   </div>
-
-  <!-- Coverage Modal -->
-  <c-popup-modal is-open={isCoverageModalOpen} onclosemodal={handleCloseModal} size="small">
-    <c-ri-_-coverage-form edit-coverage={editCoverageObj} onsave={handleSaveCoverage} oncancel={handleCloseModal}></c-ri-_-coverage-form>
-  </c-popup-modal>
 </template>

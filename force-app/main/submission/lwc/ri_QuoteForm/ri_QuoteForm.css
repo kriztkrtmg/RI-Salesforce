@@ -172,3 +172,110 @@ lightning-datatable {
 lightning-button-icon {
     margin-top: 0.5rem;
 }
+
+/* Coverage Section Styles */
+.existing-coverages {
+    margin-bottom: 1.5rem;
+}
+
+.coverage-row {
+    margin-bottom: 1rem;
+    padding: 1rem;
+    border: 1px solid #dbe3ea;
+    border-radius: 8px;
+    background: #fafbfc;
+}
+
+.existing-coverage {
+    background: #f8f9fa;
+}
+
+.new-coverage-form {
+    padding: 1rem;
+    border: 2px dashed #cfd8dc;
+    border-radius: 8px;
+    background: #fff;
+    margin-bottom: 1rem;
+}
+
+.subsection-title {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    color: #2d5be3;
+}
+
+.delete-coverage-btn {
+    color: #e74c3c;
+}
+
+/* Coverage Table Styles */
+.coverage-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.coverage-header {
+    text-align: left;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #514f4d;
+    text-transform: uppercase;
+    letter-spacing: 0.025rem;
+    padding: 0.5rem 0;
+    border: none;
+}
+
+.coverage-header-action {
+    width: 50px;
+    text-align: center;
+}
+
+.coverage-row {
+    border: none;
+}
+
+.coverage-cell {
+    padding: 0.75rem 0;
+    font-size: 0.875rem;
+    color: #080707;
+    font-weight: 400;
+    line-height: 1.25;
+    border: none;
+    vertical-align: middle;
+}
+
+.coverage-cell-action {
+    padding: 0.75rem 0;
+    text-align: center;
+    border: none;
+    vertical-align: top;
+}
+
+.separator-row {
+    border: none;
+}
+
+.coverage-separator {
+    border: none;
+    height: 1px;
+    background-color: #dbe3ea;
+    margin: 0;
+}
+
+.add-coverage-btn {
+    margin-top: 1.5rem;
+}
+
+/* Inline Coverage Form Styles */
+.inline-coverage-form {
+    margin-top: 1rem;
+}
+
+.inline-coverage-form .coverage-form {
+    padding: 0;
+}
+
+.inline-coverage-form .form-section {
+    margin: 0;
+}
