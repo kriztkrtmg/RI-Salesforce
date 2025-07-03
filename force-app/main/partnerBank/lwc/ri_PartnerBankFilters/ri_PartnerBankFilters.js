@@ -38,28 +38,6 @@ export default class Ri_PartnerBankFilters extends LightningElement {
         }
     }
 
-    // Define options directly in the component
-    // partnerTypeOptions = [
-    //     { label: 'Real Estate Agent', value: 'Real Estate Agent' },
-    //     { label: 'Mortgage Broker', value: 'Mortgage Broker' },
-    //     { label: 'Financial Advisor', value: 'Financial Advisor' },
-    //     { label: 'Accountants', value: 'Accountants' },
-    //     { label: 'Auto Dealer', value: 'Auto Dealer' },
-    //     { label: 'Contractor', value: 'Contractor' },
-    //     { label: 'Captive Agent', value: 'Captive Agent' },
-    //     { label: 'Local Business Owner', value: 'Local Business Owner' },
-    //     { label: 'Non-Profit Organization', value: 'Non-Profit Organization' },
-    //     { label: 'Other', value: 'Other' }
-    // ];
-
-    // leadPotentialOptions = [
-    //     { label: 'Platinum', value: 'Platinum' },
-    //     { label: 'Gold', value: 'Gold' },
-    //     { label: 'Silver', value: 'Silver' },
-    //     { label: 'Bronze', value: 'Bronze' },
-    //     { label: 'Unknown', value: 'Unknown' }
-    // ];
-
     connectedCallback() {
         // Initialize localFilters with current filter values
         this.resetLocalFilters();
