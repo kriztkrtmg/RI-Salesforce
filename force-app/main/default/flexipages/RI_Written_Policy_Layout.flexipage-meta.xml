@@ -343,6 +343,16 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
+                <fieldItem>Record.VRNA__Sub_Producer__c</fieldItem>
+                <identifier>RecordVRNA_Sub_Producer_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Sub_Producer_2__c</fieldItem>
                 <identifier>RecordVRNA_Sub_Producer_2_cField</identifier>
             </fieldInstance>
@@ -3272,6 +3282,12 @@
             <componentInstance>
                 <componentName>ri_PolicyStatusBanner</componentName>
                 <identifier>c_ri_PolicyStatusBanner</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>ri_PolicyLayoutNextActions</componentName>
+                <identifier>c_ri_PolicyLayoutNextActions</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>

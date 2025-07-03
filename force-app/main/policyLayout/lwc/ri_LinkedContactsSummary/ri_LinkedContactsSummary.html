@@ -2,7 +2,7 @@
   @description       : Displays all contacts linked to the same account as the current policy.
   @author            : Arijeet
   @group             : Contact Management
-  @last modified on  : 07-02-2025
+  @last modified on  : 07-03-2025
   @last modified by  : Arijeet
 -->
 <template>
@@ -18,6 +18,15 @@
                     </h2>
                 </div>
             </div>
+            <div class="slds-no-flex slds-m-left_auto">
+                <lightning-button-icon
+                    icon-name="utility:add"
+                    alternative-text="New Contact"
+                    title="New Contact"
+                    onclick={handleNewContactClick}
+                    variant="border-filled"
+                ></lightning-button-icon>
+            </div>
         </header>
         <div class="slds-card__body slds-p-bottom_xx-small slds-card__body_inner">
             <template if:true={contactsWithLinks}>
@@ -25,10 +34,23 @@
                     <template for:each={contactsWithLinks} for:item="contact">
                         <div key={contact.Id} class="slds-box slds-m-around_xx-small slds-grid slds-grid_align-spread">
                             <div>
-                                <div class="slds-text-title_bold">{contact.Name}</div>
-                                <div>Email: <a href={contact.emailHref}>{contact.Email}</a></div>
+                                <lightning-formatted-url
+                                    value={contact.contactUrl}
+                                    label={contact.Name}
+                                    target="_blank"
+                                    class="slds-text-title_bold">
+                                </lightning-formatted-url>
+                                <template if:true={contact.Email}>
+                                    <div>Email: <a href={contact.emailHref}>{contact.Email}</a></div>
+                                </template>
                                 <template if:true={contact.Phone}>
                                     <div>Phone: <a href={contact.phoneHref}>{contact.Phone}</a></div>
+                                </template>
+                                <template if:true={contact.Birthdate}>
+                                    <div>Birthdate: {contact.Birthdate}</div>
+                                </template>
+                                <template if:true={contact.VRNA__Primary_Role__c}>
+                                    <div>Primary Role: {contact.VRNA__Primary_Role__c}</div>
                                 </template>
                             </div>
                             <div>
@@ -46,30 +68,35 @@
             </template>
         </div>
         <template if:true={showEditModal}>
-            <section role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="modal-heading-01" class="slds-modal slds-fade-in-open">
+            <section class="slds-modal slds-fade-in-open" role="dialog">
                 <div class="slds-modal__container">
                     <header class="slds-modal__header">
-                        <h2 id="modal-heading-01" class="slds-modal__title slds-hyphenate">Edit Contact</h2>
+                        <h2 class="slds-modal__title">
+                            {contactModalLabel}
+                        </h2>
                     </header>
                     <div class="slds-modal__content slds-p-around_medium">
-                        <lightning-record-edit-form object-api-name="Contact" record-id={editContactId} onsuccess={handleEditSuccess} oncancel={handleCancelEdit}>
-                            <lightning-messages></lightning-messages>
-                            <lightning-input-field field-name="Name"></lightning-input-field>
+                        <lightning-record-edit-form
+                            object-api-name="Contact"
+                            record-id={editContactId}
+                            onsuccess={handleEditSuccess}
+                            oncancel={handleCloseModal}
+                        >
+                            <!-- Prefill AccountId only if creating -->
+                            <template if:false={editContactId}>
+                                <lightning-input-field field-name="AccountId" value={accountId}></lightning-input-field>
+                            </template>
+                            <lightning-input-field field-name="Salutation"></lightning-input-field>
+                            <lightning-input-field field-name="FirstName"></lightning-input-field>
+                            <lightning-input-field field-name="LastName"></lightning-input-field>
                             <lightning-input-field field-name="Email"></lightning-input-field>
                             <lightning-input-field field-name="Phone"></lightning-input-field>
-                            <lightning-modal-footer>
-                                <lightning-button
-                                    variant="neutral"
-                                    label="Cancel"
-                                    onclick={handleCancelEdit}
-                                ></lightning-button>
-                                <lightning-button
-                                    class="slds-m-left_x-small"
-                                    variant="brand"
-                                    label="Save"
-                                    type="submit"
-                                ></lightning-button>
-                            </lightning-modal-footer>
+                            <lightning-input-field field-name="Birthdate"></lightning-input-field>
+                            <lightning-input-field field-name="VRNA__Primary_Role__c"></lightning-input-field>
+                            <div class="slds-modal__footer">
+                                <lightning-button variant="neutral" label="Cancel" onclick={handleCloseModal}></lightning-button>
+                                <lightning-button class="slds-m-left_x-small" variant="brand" type="submit" label="Save"></lightning-button>
+                            </div>
                         </lightning-record-edit-form>
                     </div>
                 </div>

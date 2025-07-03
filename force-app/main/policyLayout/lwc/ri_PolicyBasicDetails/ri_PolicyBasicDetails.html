@@ -2,7 +2,7 @@
   @description       : Policy Basic Details
   @author            : Arijeet
   @group             : Policy Management
-  @last modified on  : 07-02-2025
+  @last modified on  : 07-03-2025
   @last modified by  : Arijeet
 -->
 <template>
@@ -27,6 +27,10 @@
                 <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{csr}</div>
                 <div class="slds-text-title slds-m-bottom_xx-small">Department - Branch</div>
                 <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{department} - {branch}</div>
+                <template if:true={showOldProducer}>
+                    <div class="slds-text-title slds-m-bottom_xx-small">Old Producer</div>
+                    <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{oldProducer}</div>
+                </template>
             </div>
             <div class="slds-col slds-size_1-of-2">
                 <div class="slds-text-title slds-m-bottom_xx-small">Current Premium</div>

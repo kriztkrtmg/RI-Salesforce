@@ -9,6 +9,7 @@ import EXPIRY_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Expiration_Da
 import RISK_CATEGORY_FIELD from '@salesforce/schema/VRNA__Policy__c.Risk_Category__c';
 import ACCOUNT_MANAGER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Account_Manager__r.Name';
 import PRIMARY_PRODUCER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Primary_Producer__r.Name';
+import OLD_PRODUCER_FIELD from '@salesforce/schema/VRNA__Policy__c.Old_Producer__c';
 import CSR_FIELD from '@salesforce/schema/VRNA__Policy__c.Customer_Service_Representative__r.Name';
 import BRANCH_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Branch__c';
 import DEPARTMENT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Department__c';
@@ -38,6 +39,7 @@ export default class RiPolicyBasicDetails extends LightningElement {
     branch;
     department;
     primaryProducer;
+    oldProducer;
     policyNumber;
     riskState;
     priorPolicyId;
@@ -59,6 +61,7 @@ export default class RiPolicyBasicDetails extends LightningElement {
         RISK_CATEGORY_FIELD,
         ACCOUNT_MANAGER_FIELD,
         PRIMARY_PRODUCER_FIELD,
+        OLD_PRODUCER_FIELD,
         CSR_FIELD,
         BRANCH_FIELD,
         DEPARTMENT_FIELD,
@@ -84,6 +87,7 @@ export default class RiPolicyBasicDetails extends LightningElement {
             this.riskCategory = getFieldValue(data, RISK_CATEGORY_FIELD);
             this.accountManager = getFieldValue(data, ACCOUNT_MANAGER_FIELD);
             this.primaryProducer = getFieldValue(data, PRIMARY_PRODUCER_FIELD);
+            this.oldProducer = getFieldValue(data, OLD_PRODUCER_FIELD);
             this.csr = getFieldValue(data, CSR_FIELD);
             this.branch = getFieldValue(data, BRANCH_FIELD);
             this.department = getFieldValue(data, DEPARTMENT_FIELD);
@@ -129,5 +133,8 @@ export default class RiPolicyBasicDetails extends LightningElement {
     }
     get supersededPolicyUrl() {
         return this.supersededPolicyId ? `/lightning/r/VRNA__Policy__c/${this.supersededPolicyId}/view` : null;
+    }
+    get showOldProducer(){
+        return this.recordType.includes('Renewal') && this.oldProducer !== null && this.oldProducer !== '';
     }
 }

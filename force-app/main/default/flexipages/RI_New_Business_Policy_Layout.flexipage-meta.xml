@@ -608,23 +608,6 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>readonly</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Old_Producer__c</fieldItem>
-                <identifier>RecordOld_Producer_cField3</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.RecordTypeDeveloperName__c}</leftValue>
-                        <operator>CONTAINS</operator>
-                        <rightValue>Remarket</rightValue>
-                    </criteria>
-                </visibilityRule>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Commission_Status__c</fieldItem>
@@ -3539,9 +3522,6 @@
                             </visibilityRule>
                         </valueListItems>
                         <valueListItems>
-                            <value>VRNA__Policy__c.Send_Document_Request</value>
-                        </valueListItems>
-                        <valueListItems>
                             <value>CustomButton.VRNA__Policy__c.VRNA__ACORD_Application1</value>
                         </valueListItems>
                         <valueListItems>
@@ -3549,9 +3529,6 @@
                         </valueListItems>
                         <valueListItems>
                             <value>VRNA__Policy__c.VRNA__Log_an_Activity</value>
-                        </valueListItems>
-                        <valueListItems>
-                            <value>FeedItem.ContentNote</value>
                         </valueListItems>
                         <valueListItems>
                             <value>Global.VRNA__NewTask</value>
@@ -3654,6 +3631,12 @@
             <componentInstance>
                 <componentName>ri_PolicyStatusBanner</componentName>
                 <identifier>c_ri_PolicyStatusBanner</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>ri_PolicyLayoutNextActions</componentName>
+                <identifier>c_ri_PolicyLayoutNextActions</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>

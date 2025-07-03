@@ -3,7 +3,6 @@ import { getRecord } from 'lightning/uiRecordApi';
 import { refreshApex } from "@salesforce/apex";
 import getContactsOnAccount from '@salesforce/apex/RI_LinkedContactsController.getContactsOnAccount';
 import ACCOUNT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Account__c';
-// TODO: import updateContact from Apex (to be implemented)
 
 export default class Ri_LinkedContactsSummary extends LightningElement {
     @api recordId; // Policy Id
@@ -40,7 +39,8 @@ export default class Ri_LinkedContactsSummary extends LightningElement {
         return (this.contacts || []).map(contact => ({
             ...contact,
             emailHref: contact.Email ? `mailto:${contact.Email}` : '',
-            phoneHref: contact.Phone ? `tel:${contact.Phone}` : ''
+            phoneHref: contact.Phone ? `tel:${contact.Phone}` : '',
+            contactUrl: `/lightning/r/Contact/${contact.Id}/view`
         }));
     }
 
@@ -54,7 +54,7 @@ export default class Ri_LinkedContactsSummary extends LightningElement {
         this.showEditModal = true;
     }
 
-    handleCancelEdit() {
+    handleCloseModal() {
         this.showEditModal = false;
         this.editContactId = undefined;
     }
@@ -63,5 +63,14 @@ export default class Ri_LinkedContactsSummary extends LightningElement {
         this.showEditModal = false;
         this.editContactId = undefined;
         refreshApex(this.wiredContactsResult);
+    }
+
+    handleNewContactClick() {
+        this.editContactId = null;
+        this.showEditModal = true;
+    }
+
+    get contactModalLabel() {
+        return this.editContactId ? 'Edit Contact' : 'New Contact';
     }
 }

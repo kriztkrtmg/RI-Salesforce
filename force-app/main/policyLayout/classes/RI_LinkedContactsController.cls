@@ -2,7 +2,7 @@
  * @description       : Controller for RI_LinkedContactsSummary component
  * @author            : Arijeet
  * @group             : Contact Management
- * @last modified on  : 07-02-2025
+ * @last modified on  : 07-03-2025
  * @last modified by  : Arijeet
 **/
 public with sharing class RI_LinkedContactsController {
@@ -21,10 +21,11 @@ public with sharing class RI_LinkedContactsController {
             throw new AuraHandledException('Insufficient permissions to access Account or Contact records.');
         }
         return [
-            SELECT Name, Email, Phone, Account.Id, Birthdate, VRNA__Primary_Role__c, MailingAddress
+            SELECT Name, Email, Phone, Account.Id, Birthdate, VRNA__Primary_Role__c,
+                   MailingAddress, LastModifiedDate
             FROM Contact
             WHERE AccountId = :accountId
-            ORDER BY Name
+            ORDER BY Name, LastModifiedDate DESC
         ];
     }
 }
