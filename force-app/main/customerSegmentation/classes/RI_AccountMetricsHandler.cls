@@ -6,8 +6,8 @@
  * @last modified by  : Sumee
  **/
 public with sharing class RI_AccountMetricsHandler {
-    // Constants for policy statuses
-    private static final Set<String> WRITTEN_SOLD_STATUSES = new Set<String>{ 'New', 'Renewal', 'Written (Sold)' };
+    // Updated to use Active_Policy__c flag instead of status-based filtering
+    // The Active_Policy__c flag is managed by RI_PolicyActiveFlaggingHelper class
 
     /**
      * @description Updates customer segmentation policy density and cross-sell potential when a policy is deleted.
@@ -19,11 +19,11 @@ public with sharing class RI_AccountMetricsHandler {
     }
 
     /**
-     * @description Updates customer segmentation policy density and cross-sell potential when policy is written sold
+     * @description Updates customer segmentation policy density and cross-sell potential when policy active status changes
      * @param current List of current policy records
      * @param historyMap Map of old policy records (optional, for update scenarios)
      */
-    public static void updateCustomerSegmentationOnWrittenSold(
+    public static void updateCustomerSegmentationOnActiveStatusChange(
         List<VRNA__Policy__c> current,
         Map<Id, VRNA__Policy__c> historyMap
     ) {
@@ -39,12 +39,32 @@ public with sharing class RI_AccountMetricsHandler {
     }
 
     /**
-     * @description Helper method to check if a policy is in written sold status
-     * @param policy The policy record
-     * @return True if the policy is written sold
+     * @description Updates customer segmentation when CCV status changes
+     * @param current List of current policy records
+     * @param historyMap Map of old policy records (optional, for update scenarios)
      */
-    private static Boolean isWrittenSoldPolicy(VRNA__Policy__c policy) {
-        return WRITTEN_SOLD_STATUSES.contains(policy.VRNA__Status__c);
+    public static void updateCustomerSegmentationOnCCVChange(
+        List<VRNA__Policy__c> current,
+        Map<Id, VRNA__Policy__c> historyMap
+    ) {
+        Set<Id> accountIdsToUpdate = new Set<Id>();
+
+        for (VRNA__Policy__c policy : current) {
+            if (shouldUpdateAccountForCCVChange(policy, historyMap)) {
+                accountIdsToUpdate.add(policy.VRNA__Account__c);
+            }
+        }
+
+        executeCustomerSegmentationBatch(accountIdsToUpdate);
+    }
+
+    /**
+     * @description Helper method to check if a policy is active
+     * @param policy The policy record
+     * @return True if the policy is active
+     */
+    private static Boolean isActivePolicy(VRNA__Policy__c policy) {
+        return policy.Active_Policy__c == true;
     }
 
     /**
@@ -65,7 +85,7 @@ public with sharing class RI_AccountMetricsHandler {
     }
 
     /**
-     * @description Determines if an account should be updated based on policy changes
+     * @description Determines if an account should be updated based on policy active status changes
      * @param policy Current policy record
      * @param historyMap Map of old policy records
      * @return True if account should be updated
@@ -77,16 +97,46 @@ public with sharing class RI_AccountMetricsHandler {
 
         // For new records (no history)
         if (historyMap == null) {
-            return isWrittenSoldPolicy(policy);
+            return isActivePolicy(policy);
         }
 
         // For updated records
         VRNA__Policy__c oldPolicy = historyMap.get(policy.Id);
         if (oldPolicy == null) {
-            return isWrittenSoldPolicy(policy);
+            return isActivePolicy(policy);
         }
 
-        return !isWrittenSoldPolicy(oldPolicy) && isWrittenSoldPolicy(policy);
+        // Update if the active status changed (both becoming active and becoming inactive)
+        return oldPolicy.Active_Policy__c != policy.Active_Policy__c;
+    }
+
+    /**
+     * @description Determines if an account should be updated based on CCV status changes
+     * @param policy Current policy record
+     * @param historyMap Map of old policy records
+     * @return True if account should be updated
+     */
+    private static Boolean shouldUpdateAccountForCCVChange(
+        VRNA__Policy__c policy,
+        Map<Id, VRNA__Policy__c> historyMap
+    ) {
+        if (policy.VRNA__Account__c == null) {
+            return false;
+        }
+
+        // For new records (no history)
+        if (historyMap == null) {
+            return policy.CCV_Policy__c == true;
+        }
+
+        // For updated records
+        VRNA__Policy__c oldPolicy = historyMap.get(policy.Id);
+        if (oldPolicy == null) {
+            return policy.CCV_Policy__c == true;
+        }
+
+        // Update if the CCV status changed
+        return oldPolicy.CCV_Policy__c != policy.CCV_Policy__c;
     }
 
     /**

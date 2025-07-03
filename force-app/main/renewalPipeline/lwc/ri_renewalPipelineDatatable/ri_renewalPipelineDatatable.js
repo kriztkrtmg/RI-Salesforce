@@ -27,7 +27,7 @@ export default class RI_RenewalPipelineDatatable extends LightningDatatable {
                 standardCellLayout: true,
                 typeAttributes: [
                     'policySummary',
-                    'comparisonSummary',
+                    'renewalSummary',
                     'renewalSummaryReceived'
                 ]
             },

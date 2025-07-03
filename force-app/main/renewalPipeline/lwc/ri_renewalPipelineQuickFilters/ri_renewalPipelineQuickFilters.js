@@ -1,5 +1,6 @@
 import { LightningElement, api, track } from 'lwc';
 import { stageColors, tagColors, riskFlagColors, riskCategoryColors } from 'c/ri_renewalPipelineUtils';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 
 export default class RI_RenewalPipelineQuickFilters extends LightningElement {
     @api 
@@ -181,6 +182,25 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
         let newFilters = [...this._selectedFilters];
 
         if (newFilters.includes(selectedValue)) {
+            // Check if this is a stage filter and if deselecting would leave no stage filters
+            const clickedFilter = this.filters.find(filter => filter.value === selectedValue);
+            if (clickedFilter && clickedFilter.category === 'Stage') {
+                const currentStageFilters = newFilters.filter(filter => 
+                    this.filters.find(f => f.value === filter && f.category === 'Stage')
+                );
+                
+                // If this is the last stage filter, prevent deselection
+                if (currentStageFilters.length <= 1) {
+                    // Show error message to user
+                    const toastEvent = new ShowToastEvent({
+                        title: 'Cannot Deselect',
+                        message: 'At least one stage filter must remain selected.',
+                        variant: 'warning'
+                    });
+                    this.dispatchEvent(toastEvent);
+                    return; // Don't allow deselecting the last stage filter
+                }
+            }
             newFilters = newFilters.filter(filter => filter !== selectedValue);
         } else {
             newFilters.push(selectedValue);
