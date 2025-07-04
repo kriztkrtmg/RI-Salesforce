@@ -44,7 +44,7 @@ export default class Ri_Quote extends LightningElement {
     @track isManualAddModalOpen = false;
 
     get getLineOfBusiness() {
-        return this.actionRow?.VRNA__Policy_Type__c || '';
+        return this.actionRow?.VRNA__Policy_Type__c? `for ${this.actionRow.VRNA__Policy_Type__c}`: '';
     }
 
     handleManualAdd() {

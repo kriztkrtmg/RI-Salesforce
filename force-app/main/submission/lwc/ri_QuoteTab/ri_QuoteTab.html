@@ -1,13 +1,13 @@
 <!--
-  @description       : 
+  @description       : Quote Tab for Policy
   @author            : Sankalpa KC
-  @group             : 
-  @last modified on  : 07-03-2025
-  @last modified by  : Sankalpa KC
+  @group             : Quote Management
+  @last modified on  : 07-04-2025
+  @last modified by  : Arijeet
 -->
 <template>
   <div class="quote-tab-container">
-    <h1 class="title">Upload Quote for {getLineOfBusiness}</h1>
+    <h1 class="title">Upload Quote {getLineOfBusiness}</h1>
     <template if:true={isLoading}>
       <c-loading-status is-loading={isLoading}></c-loading-status>
     </template>

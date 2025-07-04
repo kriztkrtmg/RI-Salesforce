@@ -31,9 +31,9 @@
 
     <!-- Explore Markets Modal -->
     <c-popup-modal is-open={modals.exploreMarkets} onclosemodal={handleCloseExploreMarketsModal} size="xlarge">
-        <div class="slds-modal__content slds-p-around_large" style="padding: 15px; max-height: 100vh; overflow-y: auto">
+        <div class="slds-modal__content slds-p-top_large slds-p-horizontal_large slds-p-bottom_small" style="overflow-y: auto">
             <div class="slds-text-align_center slds-m-bottom_medium">
-                <h2 class="slds-text-heading_large slds-text-color_default">Start Quoting</h2>
+                <h2 class="slds-text-heading_large slds-text-color_default">Explore Carrier Options</h2>
                 <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">Explore Carrier options below that may write this policy</p>
             </div>
             <template if:true={isRiskStateAvailable}>
@@ -70,9 +70,9 @@
 
     <!-- Add Quote/Proposal Modal -->
     <c-popup-modal is-open={modals.addQuote} onclosemodal={handleCloseAddQuoteModal} size="xlarge">
-        <div class="slds-modal__content slds-p-around_large" style="padding: 25px">
+        <div class="slds-modal__content slds-p-around_large">
             <div class="slds-text-align_center slds-m-bottom_medium">
-                <h2 class="slds-text-heading_large slds-text-color_default">Add New Quotes</h2>
+                <h2 class="slds-text-heading_large slds-text-color_default">Add and Manage Quotes</h2>
                 <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">Fill in the details below to quickly add quotes for the renewal policy.</p>
             </div>
             <div class="slds-card slds-p-around_large slds-m-top_medium">
@@ -86,9 +86,9 @@
 
     <!-- Submit Policy Modal -->
     <c-popup-modal is-open={modals.submitPolicy} onclosemodal={handleCloseSubmitPolicyModal} size="xlarge">
-        <div class="slds-modal__content slds-p-around_large" style="padding: 25px; max-height: 80vh; overflow-y: auto">
+        <div class="slds-modal__content slds-p-top_large slds-p-horizontal_large slds-p-bottom_small" style="overflow-y: auto">
             <div class="slds-text-align_center slds-m-bottom_medium">
-                <h2 class="slds-text-heading_large slds-text-color_default">Submit Policy</h2>
+                <h2 class="slds-text-heading_large slds-text-color_default">Policy Submission</h2>
                 <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">Submit the policy for approval</p>
             </div>
             <div class="slds-card slds-p-around_large slds-m-top_medium">
@@ -102,7 +102,7 @@
 
     <!-- Renew Modal -->
     <c-popup-modal is-open={modals.renew} onclosemodal={handleCloseRenewModal} size="large">
-        <div class="slds-modal__content slds-p-around_large" style="padding: 25px; max-height: 80vh; overflow-y: auto">
+        <div class="slds-modal__content slds-p-top_large slds-p-horizontal_large slds-p-bottom_small" style="overflow-y: auto">
             <div class="slds-text-align_center slds-m-bottom_medium">
                 <h2 class="slds-text-heading_large slds-text-color_default">Policy Renewal</h2>
                 <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">Complete the policy details to renew to Written (Sold) status</p>
@@ -119,7 +119,7 @@
 
     <!-- Renewal Prep Modal -->
     <c-popup-modal is-open={modals.renewalPrep} onclosemodal={handleCloseRenewalPrepModal} size="medium">
-        <div class="slds-modal__content slds-p-around_large" style="padding: 25px; max-height: 80vh; overflow-y: auto">
+        <div class="slds-modal__content slds-p-top_large slds-p-horizontal_large slds-p-bottom_small" style="overflow-y: auto">
             <div class="slds-text-align_center slds-m-bottom_medium">
                 <h2 class="slds-text-heading_large slds-text-color_default">Renewal Preparation</h2>
                 <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">Complete the renewal preparation form to gather policy information and risk assessment</p>
