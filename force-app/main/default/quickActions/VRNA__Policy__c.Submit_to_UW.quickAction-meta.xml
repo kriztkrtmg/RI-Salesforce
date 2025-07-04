@@ -3,7 +3,7 @@
     <actionSubtype>ScreenAction</actionSubtype>
     <description>test button to fix modal</description>
     <label>Submit to UW</label>
-    <lightningWebComponent>submitToUnderwritersModal</lightningWebComponent>
+    <lightningWebComponent>ri_SubmitToUnderwritersModal</lightningWebComponent>
     <optionsCreateFeedItem>false</optionsCreateFeedItem>
     <type>LightningWebComponent</type>
 </QuickAction>

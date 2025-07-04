@@ -1,17 +1,15 @@
 /**
- * Controller for the “Submit To Underwriter” modal.
+ * @description Controller for the “Submit To Underwriter” modal.
  * Provides methods to fetch all necessary Policy and related Account data,
  * and to persist the underwriter’s inputs back to the Policy record.
  */
+@SuppressWarnings('PMD.ExcessiveParameterList')
 public with sharing class RI_SubmitToUnderwriterController {
     /**
-     * Retrieves a single Policy record along with selected parent Account fields.
-     * Enforces CRUD/FLS by checking object- and field-level read access,
-     * then stripping any inaccessible fields.
-     *
+     * @description Retrieves a single Policy record along with selected parent Account fields.
      * @param policyId  the Id of the VRNA__Policy__c record to retrieve
      * @return the Policy record (with nested Account data) or null if not found
-     * @throws AuraHandledException if policyId is null or user lacks read access
+     * @throws AuraHandledException if policyId is null or user lacks read access to Policy
      */
     @AuraEnabled(cacheable=true)
     public static VRNA__Policy__c getPolicyData(Id policyId) {
@@ -28,19 +26,17 @@ public with sharing class RI_SubmitToUnderwriterController {
             SELECT
                 Id,
                 VRNA__First_Named_Insured__c,
-                VRNA__Coverage_Type__c,
-                VRNA__Prior_Agency_Carrier__c,
+                VRNA__Policy_Type__c,
                 VRNA__Initial_Premium_Amount__c,
-                Underwriter_Submission_Reason__c,
-                Coverage_and_Limits__c,
+                VRNA__Issuing_Carrier__r.Name,
                 VRNA__Target_Premium__c,
                 /* custom Account lookup */
                 VRNA__Account__r.VRNA__D_B_A__c,
                 VRNA__Account__r.VRNA__Federal_TaxID__c,
                 VRNA__Account__r.VRNA__Date_Business_Started__c,
-                VRNA__Account__r.VRNA__NAICS_Code__c,
-                VRNA__Account__r.VRNA__NAICS_Code_Description__c,
-                VRNA__Account__r.Industry,
+                VRNA__Account__r.Business_NAICS_Code__r.NAICS_Code__c,
+                VRNA__Account__r.Business_NAICS_Code__r.NAICS_Description__c,
+                VRNA__Account__r.Business_NAICS_Code__r.Industry_Title__c,
                 VRNA__Account__r.VRNA__NumberofLocations__c,
                 VRNA__Account__r.NumberOfEmployees,
                 VRNA__Account__r.AnnualRevenue,
@@ -62,58 +58,81 @@ public with sharing class RI_SubmitToUnderwriterController {
     }
 
     /**
-     * Persists only the underwriter’s inputs back to the Policy record.
-     * Enforces CRUD/FLS by checking object- and field-level update access,
-     * then stripping any inaccessible fields.
-     *
+     * @description Persists only the underwriter’s inputs back to the Policy record.
      * @param policyId          the Id of the VRNA__Policy__c to update
      * @param submissionReason  the reason provided by the underwriter
      * @param coverageLimits    the coverage and limits requested
      * @param targetPremium     the target premium value
-     * @throws AuraHandledException if policyId is null or user lacks update access
+     * @throws AuraHandledException if policyId is null or user lacks update access to Policy
      */
     @AuraEnabled
     public static void saveUnderwriterInfo(
-        Id      policyId,
-        String  submissionReason,
-        String  coverageLimits,
+        Id policyId,
+        String submissionReason,
+        String coverageLimits,
         Decimal targetPremium
     ) {
-        try{
-        if (policyId == null) {
-            throw new AuraHandledException('Policy Id must be provided');
-        }
-        // object & field-level update checks
-        if (!Schema.sObjectType.VRNA__Policy__c.isUpdateable()
-            || !Schema.sObjectType.VRNA__Policy__c.fields.VRNA__Target_Premium__c.isUpdateable()
-            || !Schema.sObjectType.Underwriter_Submission__c.isCreateable()) {
-            throw new AuraHandledException('Insufficient access to update Policy');
-        }
+        try {
+            // object & field-level update checks
+            if (
+                policyId == null ||
+                !Schema.sObjectType.VRNA__Policy__c.isUpdateable() ||
+                !Schema.sObjectType.Underwriting_Submission__c.isCreateable() ||
+                !Schema.sObjectType.Underwriting_Submission__c.isAccessible() ||
+                !Schema.sObjectType.User.isAccessible()
+            ) {
+                throw new AuraHandledException('Insufficient access to update Policy');
+            }
 
-        VRNA__Policy__c policy = [SELECT Id, VRNA__Target_Premium__c, VRNA__Account__c, VRNA__Status__c FROM VRNA__Policy__c WHERE Id = :policyId];
-        if(policy.VRNA__Status__c != 'Submission to Underwriters'){
+            VRNA__Policy__c policy = [
+                SELECT Id, VRNA__Target_Premium__c, VRNA__Account__c, VRNA__Status__c
+                FROM VRNA__Policy__c
+                WHERE Id = :policyId
+            ];
+            createUnderwritingSubmission(policy, submissionReason, coverageLimits, targetPremium);
+        } catch (Exception e) {
+            throw new AuraHandledException(e.getMessage());
+        }
+    }
+
+    /**
+     * @description Creates a new Underwriting_Submission__c record.
+     * @param policy          the Policy record to update
+     * @param submissionReason  the reason provided by the underwriter
+     * @param coverageLimits    the coverage and limits requested
+     * @param targetPremium     the target premium value
+     */
+    public static void createUnderwritingSubmission(
+        VRNA__Policy__c policy,
+        String submissionReason,
+        String coverageLimits,
+        Decimal targetPremium
+    ) {
+        if (
+            policy.VRNA__Status__c != 'Submission to Underwriters' &&
+            Schema.sObjectType.VRNA__Policy__c.fields.VRNA__Target_Premium__c.isUpdateable() &&
+            Schema.sObjectType.VRNA__Policy__c.fields.VRNA__Status__c.isUpdateable() &&
+            Schema.sObjectType.Underwriting_Submission__c.isCreateable()
+        ) {
             policy.VRNA__Target_Premium__c = targetPremium;
             policy.VRNA__Status__c = 'Submission to Underwriters';
             update policy;
 
-        User user = [SELECT Id, Name, Email, Phone FROM User WHERE Id = :UserInfo.getUserId()];
-       
-        // Create a new Underwriter_Submission__c record
-        Underwriter_Submission__c underwriterSubmission = new Underwriter_Submission__c(
-            Policy__c = policyId,
-            Reason_For_Submitting_to_Underwriter__c = submissionReason,
-            Coverage_and_Limits__c = coverageLimits,
-            Account__c = policy.VRNA__Account__c,
-            Status__c = 'Submitted',
-            Submission_Date__c = System.today(),
-            Submitted_By__c = user.Id,
-            Email__c = user.Email,
-            Phone__c = user.Phone,
-        );
-        insert underwriterSubmission;
-        }
-        } catch (Exception e) {
-            throw new AuraHandledException(e.getMessage());
+            User user = [SELECT Id, Name, Email, Phone FROM User WHERE Id = :UserInfo.getUserId()];
+
+            // Create a new Underwriting_Submission__c record
+            Underwriting_Submission__c underwriterSubmission = new Underwriting_Submission__c(
+                Policy__c = policy.Id,
+                Reason_For_Submitting_to_Underwriter__c = submissionReason,
+                Coverage_and_Limits_Details__c = coverageLimits,
+                Account__c = policy.VRNA__Account__c,
+                Status__c = 'Submitted',
+                Submitted_Date__c = System.today(),
+                Submitted_By__c = user.Id,
+                Email__c = user.Email,
+                Phone__c = user.Phone
+            );
+            insert underwriterSubmission;
         }
     }
 }
