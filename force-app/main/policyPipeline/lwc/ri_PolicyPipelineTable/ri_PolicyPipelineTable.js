@@ -15,7 +15,7 @@ const COLUMNS = [
         label: 'Status',
         fieldName: 'VRNA__Status__c',
         type: 'customStatus',
-        initialWidth: 200,
+        initialWidth: 170,
         typeAttributes: {
             statusValue: { fieldName: 'VRNA__Status__c' }
         }
@@ -30,7 +30,7 @@ const COLUMNS = [
         label: 'Policy Name',
         fieldName: 'policyLink',
         type: 'url',
-        initialWidth: 400,
+        initialWidth: 320,
         wrapText: true,
         typeAttributes: { label: { fieldName: 'Name' }, target: '_self' }
     },
@@ -67,6 +67,7 @@ const COLUMNS = [
 export default class Ri_PolicyPipelineTable extends LightningElement {
     @api policies;
     @api loading;
+    @api isQuickFiltersCollapsed;
     columns = COLUMNS;
     _selectedRows = [];
     @track modals = {
@@ -79,6 +80,10 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
 
     @api isAppending;
 
+    get tableHeightStyle() {
+        return `height: ${this.isQuickFiltersCollapsed ? 'calc(100vh - 320px)' : 'calc(100vh - 420px)'}; position: relative;`;
+    }
+      
     /**
      * @description Resets all selected rows in the data table
      * @api

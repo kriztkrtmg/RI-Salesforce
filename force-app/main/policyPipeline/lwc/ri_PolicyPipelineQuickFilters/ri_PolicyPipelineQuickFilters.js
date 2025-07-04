@@ -37,6 +37,11 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
             chipStyle: `background-color: ${filter.color.bg}; color: ${filter.color.text};`
         }));
     }
+
+    get formattedTotalPremium() {
+        const premium = this.totalOpportunities?.totalPremium || 0;
+        return premium.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+    }
     
     get filters() {
         const tagCounts = this.totalOpportunities?.tagCounts || {};
@@ -174,9 +179,5 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
         this.dispatchEvent(quickFilterEvent);
     }
 
-    get formattedTotalPremium() {
-        const premium = this.totalOpportunities?.totalPremium || 0;
-        // Format as currency, e.g., $1,234.56
-        return premium.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
-    }
+
 }
