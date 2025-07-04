@@ -60,6 +60,11 @@
                 <label>Could Not Afford (Going Without Insurance)</label>
             </value>
             <value>
+                <fullName>Defensive Driving Course Done</fullName>
+                <default>false</default>
+                <label>Defensive Driving Course Done</label>
+            </value>
+            <value>
                 <fullName>Duplicate NFIP Policies</fullName>
                 <default>false</default>
                 <label>Duplicate NFIP Policies</label>
@@ -83,6 +88,11 @@
                 <fullName>High-Risk Location</fullName>
                 <default>false</default>
                 <label>High-Risk Location</label>
+            </value>
+            <value>
+                <fullName>Home Sale Cancelled</fullName>
+                <default>false</default>
+                <label>Home Sale Cancelled</label>
             </value>
             <value>
                 <fullName>Incomplete Application</fullName>
@@ -130,6 +140,11 @@
                 <label>Non-Renewal Due to Risk Profile Changes</label>
             </value>
             <value>
+                <fullName>Payment Completed</fullName>
+                <default>false</default>
+                <label>Payment Completed</label>
+            </value>
+            <value>
                 <fullName>Photo Proofs Not Provided</fullName>
                 <default>false</default>
                 <label>Photo Proofs Not Provided</label>
@@ -148,6 +163,11 @@
                 <fullName>Policy Rewritten</fullName>
                 <default>false</default>
                 <label>Policy Rewritten</label>
+            </value>
+            <value>
+                <fullName>Policy Rewritten To Other Carrier</fullName>
+                <default>false</default>
+                <label>Policy Rewritten To Other Carrier</label>
             </value>
             <value>
                 <fullName>Previous Claims History Not Disclosed</fullName>
