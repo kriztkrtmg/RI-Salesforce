@@ -246,5 +246,15 @@ export default class Ri_ComplainceInformation extends LightningElement {
         this.dispatchEvent(evt);
     }
 
+    get isAnyUploadPending() {
+        // Find any question where answer is 'No' and file is not uploaded
+        return this.questions.some(q => {
+            const questionSet = this.questionSets.find(qs => qs.question === q);
+            const fieldName = questionSet ? questionSet.field : q;
+            const answer = this.localQuestionAnswers[fieldName];
+            const needsUpload = answer === 'No' && !this.hasUploadedDocuments[q];
+            return needsUpload;
+        });
+    }
 
 } 
