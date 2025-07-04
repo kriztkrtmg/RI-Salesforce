@@ -2,7 +2,7 @@
    @description       : Landing page for policy pipeline with quick filters and data table
    @author            : Sankalpa KC
    @group             : Policy Pipeline
-   @last modified on  : 07-03-2025
+   @last modified on  : 07-04-2025
    @last modified by  : Sankalpa KC
    -->
 <template>
@@ -10,9 +10,16 @@
       <div class="pipeline-container">
          <!-- Header Section Container - Groups heading, quick filters, and bulk actions -->
          <div>
-            <div class="heading-container">
-               <!--  Search Bar, Filter Button, Quick Filters, -->
-               <div class="search-filter-container">
+            <!--  Search Bar, Filter Button, Quick Filters, -->
+            <div class="search-filter-container">
+               <div class="search-filter-left-container">
+                  <button class="quick-filters-toggle" onclick={handleToggleQuickFilters}>
+                     <span class="toggle-label">{quickFiltersToggleLabel}</span>
+                     <lightning-icon icon-name={getQuickFiltersIconName} size="x-small"
+                        class="toggle-icon"></lightning-icon>
+                  </button>
+               </div>
+               <div class="search-filter-right-container">
                   <c-ri-_-policy-pipeline-search-bar search-term={filters.searchTerm} onsearch={handleSearch}
                      class="search-bar"></c-ri-_-policy-pipeline-search-bar>
                   <lightning-button label="Filter" icon-name="utility:filterList" onclick={handleOpenFilterModal}
@@ -20,25 +27,29 @@
                   <lightning-button label="Reset Filters" onclick={handleResetFilters} variant="destructive-text"
                      class="filter-button"></lightning-button>
                </div>
-            </div>
-            <div class="quick-filters-container">
-               <div class="quick-filters-left-container">
 
+            </div>
+            <div class="quick-filters-container" style={quickFiltersContainerStyle}>
+               <div class="quick-filters-left-container" style={quickFiltersStyle}>
                   <c-ri-_-policy-pipeline-quick-filters selected-quick-filter={selectedQuickFilters}
-                     onquickfilterchange={handleQuickFilterChange}>
+                     onquickfilterchange={handleQuickFilterChange} total-opportunities={totalOpportunities}
+                     is-collapsed={isQuickFiltersCollapsed}>
                   </c-ri-_-policy-pipeline-quick-filters>
                   <template if:true={policies}>
                      <div class="bulk-action-container">
                         <div class="bulk-action-info">
-                           Selected: <strong>{selectedPoliciesLength}/{totalPolicies}</strong>
+                           Selected Rows: <strong>{selectedPoliciesLength}/{totalPolicies}</strong>
                         </div>
                         <lightning-button label="Actions" disabled={isActionButtonDisabled}
                            onclick={handleOpenBulkActionModal} variant="brand-outline"></lightning-button>
                      </div>
                   </template>
                </div>
-               <c-ri-_-policy-pipeline-counter-bar
-                  total-opportunities={totalOpportunities}></c-ri-_-policy-pipeline-counter-bar>
+               <template if:false={isQuickFiltersCollapsed}>
+                  <c-ri-_-policy-pipeline-counter-bar
+                     total-opportunities={totalOpportunities}></c-ri-_-policy-pipeline-counter-bar>
+               </template>
+
             </div>
 
          </div>
@@ -46,7 +57,8 @@
          <template if:true={policies}>
             <c-ri-_-policy-pipeline-table policies={policies} loading={loading} onrowselected={handleRowSelection}
                onsavedocumentrequest={handleDocumentRequest} onloadmore={handleLoadMore} class="table"
-               is-appending={isAppending}></c-ri-_-policy-pipeline-table>
+               is-appending={isAppending}
+               is-quick-filters-collapsed={isQuickFiltersCollapsed}></c-ri-_-policy-pipeline-table>
          </template>
          <!-- Error -->
          <template if:true={error}>
