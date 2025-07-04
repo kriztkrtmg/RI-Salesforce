@@ -2,11 +2,17 @@
   @description       : Next Actions for Policy
   @author            : Arijeet
   @group             : Policy Management
-  @last modified on  : 07-03-2025
+  @last modified on  : 07-04-2025
   @last modified by  : Arijeet
 -->
 <template>
     <div>
+        <div class="button-group-header">
+            <lightning-helptext
+                content="Highlighted action buttons are the recommended next steps for this policy’s lifecycle."
+                class="next-actions-tooltip"
+            ></lightning-helptext>
+        </div>
         <template if:true={actions.length}>
             <div class="button-group-spread" role="group">
                 <template for:each={actions} for:item="action">

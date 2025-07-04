@@ -3726,12 +3726,6 @@
         </itemInstances>
         <itemInstances>
             <componentInstance>
-                <componentName>ri_PolicyLayoutNextActions</componentName>
-                <identifier>c_ri_PolicyLayoutNextActions</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
                 <componentInstanceProperties>
                     <name>tabs</name>
                     <value>Facet-6359b23c-a5fb-45bf-a164-0bf40dabb97b</value>
