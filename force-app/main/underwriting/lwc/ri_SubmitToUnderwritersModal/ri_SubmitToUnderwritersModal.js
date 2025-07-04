@@ -1,10 +1,10 @@
 import { LightningElement, api, track, wire } from 'lwc';
 import getPolicyData       from '@salesforce/apex/RI_SubmitToUnderwriterController.getPolicyData';
-import saveUnderwriterInfo from '@salesforce/apex/SubmitToUnderwriterController.saveUnderwriterInfo';
+import saveUnderwriterInfo from '@salesforce/apex/RI_SubmitToUnderwriterController.saveUnderwriterInfo';
 import { ShowToastEvent }  from 'lightning/platformShowToastEvent';
 import { CurrentPageReference }      from 'lightning/navigation';
 
-export default class SubmitToUnderwriterModal extends LightningElement {
+export default class RI_SubmitToUnderwritersModal extends LightningElement {
   @api recordId;
   @track policy;
   @track error;
@@ -29,43 +29,17 @@ export default class SubmitToUnderwriterModal extends LightningElement {
   }
 
   connectedCallback() {
-    console.log('🐞 @api recordId:', this.recordId);
-    console.log('🐞 pageRef.state:', JSON.stringify(this.pageRef?.state));
-    console.log('🐞 computedRecordId:', this.computedRecordId);
-    // now use computedRecordId everywhere instead of this.recordId
-    this.loadPolicy(this.computedRecordId);
+   this.loadPolicy(this.computedRecordId);
   }
 
   loadPolicy(pid) {
     if (!pid) {
-        console.error('No Policy Id to load!');
         return;
     }
     getPolicyData({ policyId: pid })
       .then(data => {
         this.policy = data;
-
-        // Log raw policy object
-        
-        console.log('👍 Policy data retrieved from server:', JSON.parse(JSON.stringify(data)));
-
-        // Log each field via direct access
-        console.log('First Named Insured:', data.VRNA__First_Named_Insured__c);
-        console.log('DBA:', data.VRNA__Account__r?.VRNA__D_B_A__c);
-        console.log('Coverage Type:', data.VRNA__Coverage_Type__c);
-        console.log('Federal Tax ID:', data.VRNA__Account__r?.VRNA__Federal_TaxID__c);
-        console.log('Date Business Started:', data.VRNA__Account__r?.VRNA__Date_Business_Started__c);
-        console.log('NAICS Code:', data.VRNA__Account__r?.VRNA__NAICS_Code__c);
-        console.log('NAICS Description:', data.VRNA__Account__r?.VRNA__NAICS_Code_Description__c);
-        console.log('Industry:', data.VRNA__Account__r?.Industry);
-        console.log('Number of Locations:', data.VRNA__Account__r?.VRNA__NumberofLocations__c);
-        console.log('Number of Employees:', data.VRNA__Account__r?.NumberOfEmployees);
-        console.log('Annual Revenue:', data.VRNA__Account__r?.AnnualRevenue);
-        console.log('Estimated Payroll:', data.VRNA__Account__r?.VRNA__Estimated_Payroll__c);
-        console.log('Billing Address:', this.billingAddress);
-        console.log('Shipping Address:', this.shippingAddress);
-        console.log('Prior Agency/Carrier:', data.VRNA__Prior_Agency_Carrier__c);
-        console.log('Expiring Premium:', data.VRNA__Initial_Premium_Amount__c);
+        this.targetPremium = data.VRNA__Target_Premium__c;
 
       })
       .catch(err => {
@@ -97,7 +71,7 @@ export default class SubmitToUnderwriterModal extends LightningElement {
       targetPremium    : parseFloat(this.targetPremium)
     })
       .then(() => {
-        this.showToast('Success', 'Underwriter info saved', 'success');
+        this.showToast('Success', 'Underwriting info saved', 'success');
         this.closeModal();
       })
       .catch(err => {
@@ -110,7 +84,6 @@ export default class SubmitToUnderwriterModal extends LightningElement {
     this.dispatchEvent(new ShowToastEvent({ title, message, variant }));
   }
 
-  // getters for read-only values
   get firstNamedInsured() {
     return this.policy?.VRNA__First_Named_Insured__c ?? '';
   }
@@ -118,7 +91,7 @@ export default class SubmitToUnderwriterModal extends LightningElement {
     return this.policy?.VRNA__Account__r?.VRNA__D_B_A__c ?? '';
   }
   get coverageType() {
-    return this.policy?.VRNA__Coverage_Type__c ?? '';
+    return this.policy?.VRNA__Policy_Type__c ?? '';
   }
   get federalTaxID() {
     return this.policy?.VRNA__Account__r?.VRNA__Federal_TaxID__c ?? '';
@@ -127,13 +100,13 @@ export default class SubmitToUnderwriterModal extends LightningElement {
     return this.policy?.VRNA__Account__r?.VRNA__Date_Business_Started__c ?? '';
   }
   get naicsCode() {
-    return this.policy?.VRNA__Account__r?.VRNA__NAICS_Code__c ?? '';
+    return this.policy?.VRNA__Account__r?.Business_NAICS_Code__r?.NAICS_Code__c ?? '';
   }
   get naicsDescription() {
-    return this.policy?.VRNA__Account__r?.VRNA__NAICS_Code_Description__c ?? '';
+    return this.policy?.VRNA__Account__r?.Business_NAICS_Code__r?.NAICS_Description__c ?? '';
   }
   get industry() {
-    return this.policy?.VRNA__Account__r?.Industry ?? '';
+    return this.policy?.VRNA__Account__r?.Business_NAICS_Code__r?.Industry_Title__c ?? '';
   }
   get numberOfLocations() {
     return this.policy?.VRNA__Account__r?.VRNA__NumberofLocations__c ?? '';
@@ -160,7 +133,7 @@ export default class SubmitToUnderwriterModal extends LightningElement {
       : '';
   }
   get priorAgencyCarrier() {
-    return this.policy?.VRNA__Prior_Agency_Carrier__c ?? '';
+    return this.policy?.VRNA__Issuing_Carrier__r?.Name ?? '';
   }
   get expiringPremium() {
     return this.policy?.VRNA__Initial_Premium_Amount__c ?? '';
