@@ -48,7 +48,6 @@ export default class RenewalPipelineTable extends LightningElement {
                 { label: 'Log a Cross-Sell', eventName: 'productofferings' }
             ],
             'Renewal': [
-                { label: 'Mark as Lost', eventName: 'markaslost' },
                 { label: 'Log a Cross-Sell', eventName: 'productofferings' }
             ]
         };
@@ -204,6 +203,7 @@ export default class RenewalPipelineTable extends LightningElement {
 
     handleCloseAddQuoteModal() {
         this.modals.addQuote = false;
+        this.refreshTable();
     }
 
     handleOpenRenewModal() {
@@ -213,6 +213,7 @@ export default class RenewalPipelineTable extends LightningElement {
 
     handleCloseRenewModal() {
         this.modals.renew = false;
+        this.refreshTable();
     }
 
     handlePolicyRenewed(event) {
@@ -223,7 +224,6 @@ export default class RenewalPipelineTable extends LightningElement {
             'success'
         );
         this.handleCloseRenewModal();
-        this.refreshTable();
     }
 
     handleOpenMarkAsLostModal() {
@@ -233,6 +233,7 @@ export default class RenewalPipelineTable extends LightningElement {
 
     handleCloseMarkAsLostModal() {
         this.modals.markAsLost = false;
+        this.refreshTable();
     }
 
     handleOpenProductOfferingsModal() {
@@ -242,6 +243,7 @@ export default class RenewalPipelineTable extends LightningElement {
 
     handleCloseProductOfferingsModal() {
         this.modals.productOfferings = false;
+        this.refreshTable();
     }
 
     handleOpenRenewalPrepModal() {
@@ -251,6 +253,7 @@ export default class RenewalPipelineTable extends LightningElement {
 
     handleCloseRenewalPrepModal() {
         this.modals.renewalPrep = false;
+        this.refreshTable();
     }
 
     handleRenewalPrepCompleted(event) {
@@ -261,7 +264,6 @@ export default class RenewalPipelineTable extends LightningElement {
             'success'
         );
         this.handleCloseRenewalPrepModal();
-        this.refreshTable();
     }
 
     handleOpenRenewModalFromPrep(event) {
@@ -313,8 +315,11 @@ export default class RenewalPipelineTable extends LightningElement {
         // Dispatch a custom event to notify parent component to refresh data
         this.dispatchEvent(new CustomEvent('refreshdata', {
             detail: {
-                message: 'Table data refresh requested'
-            }
+                message: 'Table data refresh requested',
+                timestamp: new Date().toISOString()
+            },
+            bubbles: true,
+            composed: true
         }));
     }
 }

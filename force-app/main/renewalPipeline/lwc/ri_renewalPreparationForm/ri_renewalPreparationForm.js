@@ -143,7 +143,7 @@ export default class RiRenewalPreparationForm extends LightningElement {
 
             // Update the policy status to Policy Review
             if (this.policyInfo.status === 'Renewal Prep') {
-                await updateStatusToPolicyReview(this.rowId);
+                await updateStatusToPolicyReview({ policyId: this.rowId });
             }
 
             this.isFormSaved = true;
@@ -188,7 +188,7 @@ export default class RiRenewalPreparationForm extends LightningElement {
 
             // Update the policy status to Policy Review
             if (this.policyInfo.status === 'Renewal Prep') {
-                await updateStatusToPolicyReview(this.rowId);
+                await updateStatusToPolicyReview({ policyId: this.rowId });
             }
 
             // Then send the email
