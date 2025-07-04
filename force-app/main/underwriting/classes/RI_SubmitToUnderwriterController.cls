@@ -112,13 +112,22 @@ public with sharing class RI_SubmitToUnderwriterController {
             policy.VRNA__Status__c != 'Submission to Underwriters' &&
             Schema.sObjectType.VRNA__Policy__c.fields.VRNA__Target_Premium__c.isUpdateable() &&
             Schema.sObjectType.VRNA__Policy__c.fields.VRNA__Status__c.isUpdateable() &&
-            Schema.sObjectType.Underwriting_Submission__c.isCreateable()
+            Schema.sObjectType.Underwriting_Submission__c.isCreateable() &&
+            Schema.sObjectType.Group.isAccessible()
         ) {
             policy.VRNA__Target_Premium__c = targetPremium;
             policy.VRNA__Status__c = 'Submission to Underwriters';
             update policy;
 
             User user = [SELECT Id, Name, Email, Phone FROM User WHERE Id = :UserInfo.getUserId()];
+
+            ID queueId = [
+                SELECT Id
+                FROM Group
+                WHERE DeveloperName = 'RNG_Underwriters_Queue' AND Type = 'Queue'
+                LIMIT 1
+            ]
+            .Id;
 
             // Create a new Underwriting_Submission__c record
             Underwriting_Submission__c underwriterSubmission = new Underwriting_Submission__c(
@@ -130,9 +139,12 @@ public with sharing class RI_SubmitToUnderwriterController {
                 Submitted_Date__c = System.today(),
                 Submitted_By__c = user.Id,
                 Email__c = user.Email,
-                Phone__c = user.Phone
+                Phone__c = user.Phone,
+                OwnerId = queueId
             );
             insert underwriterSubmission;
+        } else {
+            throw new AuraHandledException('Insufficient access to create Underwriting Submission');
         }
     }
 }

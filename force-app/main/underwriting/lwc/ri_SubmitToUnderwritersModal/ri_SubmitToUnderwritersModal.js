@@ -3,12 +3,19 @@ import getPolicyData       from '@salesforce/apex/RI_SubmitToUnderwriterControll
 import saveUnderwriterInfo from '@salesforce/apex/RI_SubmitToUnderwriterController.saveUnderwriterInfo';
 import { ShowToastEvent }  from 'lightning/platformShowToastEvent';
 import { CurrentPageReference }      from 'lightning/navigation';
+import { CloseActionScreenEvent } from 'lightning/actions';
 
 export default class RI_SubmitToUnderwritersModal extends LightningElement {
   @api recordId;
   @track policy;
   @track error;
-  
+  @track errors = [];
+  @track fieldErrors = {
+    submissionReason: '',
+    coverageLimits: '',
+    targetPremium: ''
+  };
+  isLoading = false;
 
   @track isModalOpen = true;
   activeSections = ['business','address','priorCarrier','additional'];
@@ -36,34 +43,43 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
     if (!pid) {
         return;
     }
+    this.isLoading = true;
     getPolicyData({ policyId: pid })
       .then(data => {
         this.policy = data;
         this.targetPremium = data.VRNA__Target_Premium__c;
-
       })
       .catch(err => {
         this.error = err;
         this.showToast('Error loading policy', err.body?.message ?? err.message, 'error');
+      }).finally(() => {
+        this.isLoading = false;
       });
   }
 
   closeModal() {
-    this.isModalOpen = false;
+    this.dispatchEvent(new CloseActionScreenEvent());
   }
 
   handleFieldChange(event) {
     const { name, value } = event.target;
     if (name === 'submissionReason') {
       this.submissionReason = value;
+      this.fieldErrors.submissionReason = '';
     } else if (name === 'coverageLimits') {
       this.coverageLimits = value;
+      this.fieldErrors.coverageLimits = '';
     } else if (name === 'targetPremium') {
       this.targetPremium = value;
+      this.fieldErrors.targetPremium = '';
     }
   }
 
   submitForm() {
+    if (!this.validateForm()) {
+      return;
+    }
+    this.isLoading = true;
     saveUnderwriterInfo({
       policyId         : this.computedRecordId,
       submissionReason : this.submissionReason,
@@ -71,13 +87,49 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
       targetPremium    : parseFloat(this.targetPremium)
     })
       .then(() => {
-        this.showToast('Success', 'Underwriting info saved', 'success');
+        this.showToast('Success', 'Underwriting info submitted', 'success');
         this.closeModal();
       })
       .catch(err => {
         this.error = err;
-        this.showToast('Error saving', err.body?.message ?? err.message, 'error');
+        console.error('Save error:', err);
+        const errorMessage = err.body?.message || err.message || err.body?.detail || 'Unknown error occurred';
+        this.showToast('Error saving', errorMessage, 'error');
+      }).finally(() => {
+        this.isLoading = false;
       });
+  }
+
+  validateForm() {
+    this.errors = [];
+    this.fieldErrors = {
+      submissionReason: '',
+      coverageLimits: '',
+      targetPremium: ''
+    };
+    
+    let hasErrors = false;
+    
+    if (!this.submissionReason) {
+      this.fieldErrors.submissionReason = 'Submission Reason is required';
+      this.errors.push('Submission Reason is required');
+      hasErrors = true;
+    }
+    if (!this.coverageLimits) {
+      this.fieldErrors.coverageLimits = 'Coverage Limits is required';
+      this.errors.push('Coverage Limits is required');
+      hasErrors = true;
+    }
+    if (!this.targetPremium) {
+      this.fieldErrors.targetPremium = 'Target Premium is required';
+      this.errors.push('Target Premium is required');
+      hasErrors = true;
+    }
+    
+    if (hasErrors) {
+      return false;
+    }
+    return true;
   }
 
   showToast(title, message, variant) {
@@ -137,5 +189,27 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
   }
   get expiringPremium() {
     return this.policy?.VRNA__Initial_Premium_Amount__c ?? '';
+  }
+  
+  // Field error getters
+  get submissionReasonError() {
+    return this.fieldErrors.submissionReason;
+  }
+  get coverageLimitsError() {
+    return this.fieldErrors.coverageLimits;
+  }
+  get targetPremiumError() {
+    return this.fieldErrors.targetPremium;
+  }
+  
+  // Field error state getters
+  get submissionReasonHasError() {
+    return !!this.fieldErrors.submissionReason;
+  }
+  get coverageLimitsHasError() {
+    return !!this.fieldErrors.coverageLimits;
+  }
+  get targetPremiumHasError() {
+    return !!this.fieldErrors.targetPremium;
   }
 }
