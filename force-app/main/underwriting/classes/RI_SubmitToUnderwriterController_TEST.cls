@@ -1,0 +1,313 @@
+/**
+ * @description Test class for RI_SubmitToUnderwriterController
+ * @author Binod Mishra
+ * @group Underwriting
+ * @last modified on 2025-01-27
+ */
+@IsTest
+@SuppressWarnings('PMD.AvoidHardcodingId')
+private class RI_SubmitToUnderwriterController_TEST {
+    private static User testUser;
+    private static Account testAccount;
+    private static VRNA__Policy__c testPolicy;
+    private static Account carrierAccount;
+
+    /**
+     * @description Setup test data for all tests
+     */
+    @TestSetup
+    static void setupTestData() {
+        // Create admin user
+        testUser = RI_TestUtility.createAdminUser();
+        testUser.VRNA__Account_Manager__c = true;
+        testUser.VRNA__Producer__c = true;
+        update testUser;
+
+        System.runAs(testUser) {
+            // Create carrier account
+            carrierAccount = RI_TestUtility.createCarrierAccount('Test Carrier');
+            insert carrierAccount;
+
+            // Create test account with business started date
+            testAccount = RI_TestUtility.createAccount('Test Business Account');
+            testAccount.Agency__c = 'Renegade Insurance LLC';
+            testAccount.Branch__c = 'Platform';
+            testAccount.VRNA__Date_Business_Started__c = Date.today().addYears(-5); // 5 years ago
+            testAccount.VRNA__D_B_A__c = 'Test DBA';
+            testAccount.VRNA__Federal_TaxID__c = '12-3456789';
+            testAccount.VRNA__NumberofLocations__c = 2;
+            testAccount.NumberOfEmployees = 25;
+            testAccount.AnnualRevenue = 1000000;
+            testAccount.VRNA__Estimated_Payroll__c = 500000;
+            insert testAccount;
+
+            // Create test policy
+            testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Pre-Qualification', false);
+            testPolicy.VRNA__First_Named_Insured__c = 'Test Business Account';
+            testPolicy.VRNA__Policy_Type__c = 'Accident';
+            testPolicy.VRNA__Initial_Premium_Amount__c = 5000;
+            testPolicy.VRNA__Target_Premium__c = 4500;
+            testPolicy.VRNA__Issuing_Carrier__c = carrierAccount.Id;
+            testPolicy.VRNA__Effective_Date__c = Date.today();
+            testPolicy.VRNA__Expiration_Date__c = Date.today().addYears(1);
+            testPolicy.OwnerId = testUser.Id;
+            insert testPolicy;
+        }
+    }
+
+    /**
+     * @description Test successful retrieval of policy data
+     */
+    @IsTest
+    static void testGetPolicyDataSuccess() {
+        // Given
+        VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+
+        // When
+        Test.startTest();
+        VRNA__Policy__c result = RI_SubmitToUnderwriterController.getPolicyData(policy.Id);
+        Test.stopTest();
+
+        // Then
+        System.assertNotEquals(null, result, 'Policy data should be retrieved');
+        System.assertEquals(
+            'Test Business Account',
+            result.VRNA__First_Named_Insured__c,
+            'First named insured should match'
+        );
+        System.assertEquals('Test DBA', result.VRNA__Account__r.VRNA__D_B_A__c, 'DBA should match');
+        System.assertEquals('Accident', result.VRNA__Policy_Type__c, 'Policy type should match');
+        System.assertEquals(
+            '12-3456789',
+            result.VRNA__Account__r.VRNA__Federal_TaxID__c,
+            'Federal Tax ID should match'
+        );
+        System.assertNotEquals(
+            null,
+            result.VRNA__Account__r.VRNA__Date_Business_Started__c,
+            'Business started date should not be null'
+        );
+        System.assertEquals(2, result.VRNA__Account__r.VRNA__NumberofLocations__c, 'Number of locations should match');
+        System.assertEquals(25, result.VRNA__Account__r.NumberOfEmployees, 'Number of employees should match');
+        System.assertEquals(1000000, result.VRNA__Account__r.AnnualRevenue, 'Annual revenue should match');
+        System.assertEquals(
+            500000,
+            result.VRNA__Account__r.VRNA__Estimated_Payroll__c,
+            'Estimated payroll should match'
+        );
+        System.assertEquals('Test Carrier', result.VRNA__Issuing_Carrier__r.Name, 'Issuing carrier should match');
+        System.assertEquals(5000, result.VRNA__Initial_Premium_Amount__c, 'Initial premium should match');
+        System.assertEquals(4500, result.VRNA__Target_Premium__c, 'Target premium should match');
+    }
+
+    /**
+     * @description Test getPolicyData with null policy ID
+     */
+    @IsTest
+    static void testGetPolicyDataNullPolicyId() {
+        // When & Then
+        Test.startTest();
+        try {
+            RI_SubmitToUnderwriterController.getPolicyData(null);
+            System.assert(false, 'Should have thrown an exception');
+        } catch (AuraHandledException e) {
+            System.assert(
+                e.getMessage().contains('Policy Id must be provided') ||
+                e.getMessage().contains('Script-thrown exception'),
+                'Error message should contain expected text'
+            );
+        }
+        Test.stopTest();
+    }
+
+    /**
+     * @description Test getPolicyData with invalid policy ID
+     */
+    @IsTest
+    static void testGetPolicyDataInvalidPolicyId() {
+        // Given
+        Id invalidId = 'a0A000000000000';
+
+        // When
+        Test.startTest();
+        VRNA__Policy__c result = RI_SubmitToUnderwriterController.getPolicyData(invalidId);
+        Test.stopTest();
+
+        // Then
+        System.assertEquals(null, result, 'Should return null for invalid policy ID');
+    }
+
+    /**
+     * @description Test successful save of underwriting info
+     */
+    @IsTest
+    static void testSaveUnderwriterInfoSuccess() {
+        // Given
+        VRNA__Policy__c policy = [SELECT Id, VRNA__Account__c, OwnerId FROM VRNA__Policy__c LIMIT 1];
+        String submissionReason = 'Complex risk requiring underwriter review';
+        String coverageLimits = 'General Liability: $1M per occurrence, $2M aggregate';
+        Decimal targetPremium = 4800.00;
+
+        // When
+        Test.startTest();
+        RI_SubmitToUnderwriterController.saveUnderwriterInfo(
+            policy.Id,
+            submissionReason,
+            coverageLimits,
+            targetPremium
+        );
+        Test.stopTest();
+
+        // Then
+        // Verify policy was updated
+        VRNA__Policy__c updatedPolicy = [
+            SELECT Id, VRNA__Target_Premium__c, VRNA__Status__c
+            FROM VRNA__Policy__c
+            WHERE Id = :policy.Id
+        ];
+        System.assertEquals(4800.00, updatedPolicy.VRNA__Target_Premium__c, 'Target premium should be updated');
+        System.assertEquals('Submission to Underwriters', updatedPolicy.VRNA__Status__c, 'Status should be updated');
+
+        // Verify underwriting submission was created
+        List<Underwriting_Submission__c> submissions = [
+            SELECT
+                Id,
+                Policy__c,
+                Reason_for_Submitting_to_Underwriter__c,
+                Coverage_and_Limits_Details__c,
+                Account__c,
+                Status__c,
+                Submitted_Date__c,
+                Submitted_By__c,
+                Email__c,
+                Phone__c,
+                OwnerId
+            FROM Underwriting_Submission__c
+            WHERE Policy__c = :policy.Id
+        ];
+        System.assertEquals(1, submissions.size(), 'One underwriting submission should be created');
+
+        Underwriting_Submission__c submission = submissions[0];
+        System.assertEquals(policy.Id, submission.Policy__c, 'Policy should match');
+        System.assertEquals(
+            submissionReason,
+            submission.Reason_for_Submitting_to_Underwriter__c,
+            'Submission reason should match'
+        );
+        System.assertEquals(coverageLimits, submission.Coverage_and_Limits_Details__c, 'Coverage limits should match');
+        System.assertEquals(policy.VRNA__Account__c, submission.Account__c, 'Account should match');
+        System.assertEquals('Submitted', submission.Status__c, 'Status should be Submitted');
+        System.assertEquals(Date.today(), submission.Submitted_Date__c, 'Submitted date should be today');
+    }
+
+    /**
+     * @description Test saveUnderwriterInfo with null policy ID
+     */
+    @IsTest
+    static void testSaveUnderwriterInfoNullPolicyId() {
+        // When & Then
+        Test.startTest();
+        try {
+            RI_SubmitToUnderwriterController.saveUnderwriterInfo(null, 'Reason', 'Limits', 1000.00);
+            System.assert(false, 'Should have thrown an exception');
+        } catch (AuraHandledException e) {
+            System.assert(
+                e.getMessage().contains('Insufficient access') || e.getMessage().contains('Script-thrown exception'),
+                'Error message should contain expected text'
+            );
+        }
+        Test.stopTest();
+    }
+
+    /**
+     * @description Test saveUnderwriterInfo with policy already in submission status
+     */
+    @IsTest
+    static void testSaveUnderwriterInfoPolicyAlreadySubmitted() {
+        // Given
+        VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+        policy.VRNA__Status__c = 'Submission to Underwriters';
+        update policy;
+
+        // When
+        Test.startTest();
+        try {
+            RI_SubmitToUnderwriterController.saveUnderwriterInfo(policy.Id, 'Reason', 'Limits', 1000.00);
+            System.assert(false, 'Should have thrown an exception');
+        } catch (AuraHandledException e) {
+            System.assert(
+                e.getMessage().contains('Insufficient access') || e.getMessage().contains('Script-thrown exception'),
+                'Error message should contain expected text'
+            );
+        }
+        Test.stopTest();
+    }
+
+    /**
+     * @description Test saveUnderwriterInfo with invalid policy ID
+     */
+    @IsTest
+    static void testSaveUnderwriterInfoInvalidPolicyId() {
+        // Given
+        Id invalidId = 'a0A000000000000';
+
+        // When & Then
+        Test.startTest();
+        try {
+            RI_SubmitToUnderwriterController.saveUnderwriterInfo(invalidId, 'Reason', 'Limits', 1000.00);
+            System.assert(false, 'Should have thrown an exception');
+        } catch (AuraHandledException e) {
+            System.assert(
+                e.getMessage().contains('List has no rows') || e.getMessage().contains('Script-thrown exception'),
+                'Should throw appropriate error'
+            );
+        }
+        Test.stopTest();
+    }
+
+    /**
+     * @description Test saveUnderwriterInfo with empty required fields
+     */
+    @IsTest
+    static void testSaveUnderwriterInfoEmptyFields() {
+        // Given
+        VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+
+        // When
+        Test.startTest();
+        RI_SubmitToUnderwriterController.saveUnderwriterInfo(policy.Id, '', '', 0);
+        Test.stopTest();
+
+        // Then
+        // Should still create the submission with empty values
+        List<Underwriting_Submission__c> submissions = [
+            SELECT Id
+            FROM Underwriting_Submission__c
+            WHERE Policy__c = :policy.Id
+        ];
+        System.assertEquals(1, submissions.size(), 'Underwriting submission should be created even with empty fields');
+    }
+
+    /**
+     * @description Test years of experience calculation
+     */
+    @IsTest
+    static void testYearsOfExperienceCalculationSuccess() {
+        // Given
+        VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+
+        // When
+        Test.startTest();
+        VRNA__Policy__c result = RI_SubmitToUnderwriterController.getPolicyData(policy.Id);
+        Test.stopTest();
+
+        // Then
+        Date businessStarted = result.VRNA__Account__r.VRNA__Date_Business_Started__c;
+        System.assertNotEquals(null, businessStarted, 'Business started date should not be null');
+        System.assert(businessStarted < Date.today(), 'Business should have started in the past');
+        System.assert(
+            businessStarted.year() <= Date.today().year() - 4,
+            'Business should have started at least 4 years ago'
+        );
+    }
+}
