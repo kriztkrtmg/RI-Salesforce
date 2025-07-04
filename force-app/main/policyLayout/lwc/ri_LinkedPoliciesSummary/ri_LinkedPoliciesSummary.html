@@ -4,7 +4,7 @@
                        Useful for quickly viewing related policies on the policy record page.
   @author            : Arijeet
   @group             : Policy Management
-  @last modified on  : 07-02-2025
+  @last modified on  : 07-04-2025
   @last modified by  : Arijeet
 -->
 <template>
@@ -35,7 +35,6 @@
                                                     <lightning-formatted-url
                                                         value={policy.link}
                                                         label={policy.name}
-                                                        target="_blank"
                                                         class="policy-title slds-text-title_bold">
                                                     </lightning-formatted-url>
                                                     <lightning-button-icon
@@ -164,5 +163,18 @@
             </div>
         </div>
         <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
+
+    <!-- Modal for Adding New Business -->
+    <template if:true={isAddPolicyModalOpen}>
+        <div class="slds-modal slds-fade-in-open slds-modal_medium">
+            <div class="slds-modal__container">
+                <c-ri-_-new-business-flow
+                    onclose={handleAddPolicyModalClose}
+                    selected-account-id={accountId}
+                    onpolicyadded={handlePolicyAdded}
+                ></c-ri-_-new-business-flow>
+            </div>
+        </div>
     </template>
 </template>
