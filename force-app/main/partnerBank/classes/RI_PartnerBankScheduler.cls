@@ -24,7 +24,7 @@ public class RI_PartnerBankScheduler implements Database.Batchable<sObject>, Sch
             return Database.getQueryLocator('SELECT Id FROM Partner__c WHERE Id = null');
         }
         return Database.getQueryLocator(
-            'SELECT Id, Name, Stage__c, Claim_Status__c, Partner_Bank__c, OwnerId, LastModifiedDate ' +
+            'SELECT Id, Name, Stage__c, Claim_Status__c, Partner_Bank__c, OwnerId, LastModifiedDate, Last_Claimed_Date__c ' +
                 'FROM Partner__c ' +
                 'WHERE Claim_Status__c = \'Claimed\' ' +
                 'AND Partner_Bank__c = true ' +
@@ -62,6 +62,28 @@ public class RI_PartnerBankScheduler implements Database.Batchable<sObject>, Sch
         Date thirtyDaysAgo = Date.today().addDays(-30);
         Set<Id> partnerIds = new Map<Id, Partner__c>(partners).keySet();
 
+        Set<Id> partnersWithRecentActivity = getPartnersWithRecentActivity(thirtyDaysAgo, partnerIds);
+        User systemUser = getSystemUser();
+
+        List<Partner__c> partnersToReturnToBank = new List<Partner__c>();
+
+        for (Partner__c partner : partners) {
+            if (shouldReturnPartnerToBank(partner, partnersWithRecentActivity, thirtyDaysAgo)) {
+                preparePartnerForBank(partner, systemUser);
+                partnersToReturnToBank.add(partner);
+            }
+        }
+
+        return partnersToReturnToBank;
+    }
+
+    /**
+     * @description Gets partners with recent activity
+     * @param thirtyDaysAgo Date threshold for recent activity
+     * @param partnerIds Set of partner IDs to check
+     * @return Set<Id> Set of partner IDs with recent activity
+     */
+    private Set<Id> getPartnersWithRecentActivity(Date thirtyDaysAgo, Set<Id> partnerIds) {
         Set<Id> partnersWithRecentActivity = new Set<Id>();
         for (Account lead : [
             SELECT Id, Partner__c, CreatedDate
@@ -70,36 +92,61 @@ public class RI_PartnerBankScheduler implements Database.Batchable<sObject>, Sch
         ]) {
             partnersWithRecentActivity.add(lead.Partner__c);
         }
+        return partnersWithRecentActivity;
+    }
 
-        User systemUser = [
+    /**
+     * @description Gets the system user
+     * @return User System administrator user
+     */
+    private User getSystemUser() {
+        return [
             SELECT Id, ProfileId, Profile.Name, Name
             FROM User
             WHERE Profile.Name = 'System Administrator' AND Name = 'Renegade System'
             LIMIT 1
         ];
+    }
 
-        List<Partner__c> partnersToReturnToBank = new List<Partner__c>();
+    /**
+     * @description Determines if a partner should be returned to bank
+     * @param partner The partner to evaluate
+     * @param partnersWithRecentActivity Set of partner IDs with recent activity
+     * @param thirtyDaysAgo Date threshold for evaluation
+     * @return Boolean true if partner should be returned to bank
+     */
+    private Boolean shouldReturnPartnerToBank(
+        Partner__c partner,
+        Set<Id> partnersWithRecentActivity,
+        Date thirtyDaysAgo
+    ) {
+        return !partnersWithRecentActivity.contains(partner.Id) &&
+            isValidStageForReturn(partner.Stage__c) &&
+            partner.Partner_Bank__c == true &&
+            partner.Claim_Status__c == 'Claimed' &&
+            partner.Last_Claimed_Date__c <= thirtyDaysAgo;
+    }
 
-        for (Partner__c partner : partners) {
-            if (
-                !partnersWithRecentActivity.contains(partner.Id) &&
-                (partner.Stage__c == 'Nurturing' ||
-                partner.Stage__c == 'Inactive' ||
-                partner.Stage__c == 'Active') &&
-                partner.Partner_Bank__c == true &&
-                partner.Claim_Status__c == 'Claimed' &&
-                partner.Last_Claimed_Date__c >= thirtyDaysAgo
-            ) {
-                partner.Claim_Status__c = 'Unclaimed';
-                partner.OwnerId = systemUser.Id;
-                partner.Stage__c = 'Nurturing';
-                partner.Last_Claimed_Date__c = null;
-                partner.Reason__c = null;
-                partnersToReturnToBank.add(partner);
-            }
-        }
+    /**
+     * @description Checks if the partner stage is valid for returning to bank
+     * @param stage The partner stage to check
+     * @return Boolean true if stage is valid for return
+     */
+    private Boolean isValidStageForReturn(String stage) {
+        return stage == 'Nurturing' || stage == 'Inactive' || stage == 'Active';
+    }
 
-        return partnersToReturnToBank;
+    /**
+     * @description Prepares partner for return to bank by setting appropriate field values
+     * @param partner The partner to prepare
+     * @param systemUser The system user to assign as owner
+     */
+    private void preparePartnerForBank(Partner__c partner, User systemUser) {
+        partner.Claim_Status__c = 'Unclaimed';
+        partner.OwnerId = systemUser.Id;
+        partner.Stage__c = 'Nurturing';
+        partner.Last_Claimed_Date__c = null;
+        partner.Reason__c = null;
     }
 
     private void updatePartnersToBank(List<Partner__c> partnersToReturnToBank) {

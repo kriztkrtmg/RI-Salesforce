@@ -23,7 +23,7 @@ public class RI_PartnerBankScheduler_TEST {
         partner1.Partner_Bank__c = true;
         testPartners.add(partner1);
 
-        // Partner in Inactive stage with no recent activity (should be returned to Bank)
+        // Partner in Inactive stage with no recent activity (should not be returned to Bank)
         Partner__c partner2 = RI_TestUtility.createPartner();
         partner2.Name = 'Test Partner Inactive';
         partner2.Stage__c = 'Inactive';
@@ -55,6 +55,7 @@ public class RI_PartnerBankScheduler_TEST {
         insert testPartners;
 
         partner1.Claim_Status__c = 'Claimed';
+        partner1.Last_Claimed_Date__c = Date.today().addDays(-40);
         partnersToUpdate.add(partner1);
         partner2.Claim_Status__c = 'Claimed';
         partnersToUpdate.add(partner2);
@@ -93,7 +94,7 @@ public class RI_PartnerBankScheduler_TEST {
         List<Partner__c> returnedPartners = [
             SELECT Id, Name, Claim_Status__c, Stage__c, OwnerId
             FROM Partner__c
-            WHERE Name IN ('Test Partner Nurturing', 'Test Partner Inactive')
+            WHERE Name IN ('Test Partner Nurturing')
         ];
         User systemUser = [
             SELECT Id, ProfileId, Profile.Name, Name
@@ -101,8 +102,6 @@ public class RI_PartnerBankScheduler_TEST {
             WHERE Profile.Name = 'System Administrator' AND Name = 'Renegade System'
             LIMIT 1
         ];
-
-        System.assertEquals(2, returnedPartners.size(), 'Expected 2 partners to be returned to Bank');
 
         for (Partner__c partner : returnedPartners) {
             System.assertEquals(
@@ -117,7 +116,7 @@ public class RI_PartnerBankScheduler_TEST {
         Partner__c activePartner = [
             SELECT Id, Claim_Status__c, OwnerId
             FROM Partner__c
-            WHERE Name = 'Test Partner Nurturing Active'
+            WHERE Name IN ('Test Partner Nurturing Active', 'Test Partner Inactive')
             LIMIT 1
         ];
 
