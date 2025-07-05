@@ -57,6 +57,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Defensive Driving Course Done</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Duplicate NFIP Policies</fullName>
             <default>false</default>
         </values>
@@ -74,6 +78,10 @@
         </values>
         <values>
             <fullName>High-Risk Location</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Home Sale Cancelled</fullName>
             <default>false</default>
         </values>
         <values>
@@ -117,6 +125,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Payment Completed</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Photo Proofs Not Provided</fullName>
             <default>false</default>
         </values>
@@ -126,6 +138,10 @@
         </values>
         <values>
             <fullName>Policy Rewritten</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Policy Rewritten To Other Carrier</fullName>
             <default>false</default>
         </values>
         <values>
