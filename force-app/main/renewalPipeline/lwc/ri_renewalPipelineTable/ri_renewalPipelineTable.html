@@ -2,7 +2,7 @@
   @description       : 
   @author            : Kishan
   @group             : 
-  @last modified on  : 07-02-2025
+  @last modified on  : 07-05-2025
   @last modified by  : Ranjan Koirala
 -->
 <template>
@@ -16,7 +16,7 @@
             </div>
         </template>
 
-        <div style={tableHeightStyle} class="datatable-wrapper">
+        <div style="height: calc(100vh - 550px)">
             <c-ri-_renewal-pipeline-datatable
                 key-field="Id"
                 data={processedPolicies}
@@ -29,7 +29,7 @@
             ></c-ri-_renewal-pipeline-datatable>
 
             <!-- Renew Modal -->
-            <c-popup-modal is-open={modals.renew} onclosemodal={handleCloseRenewModal} size="large">
+            <c-sliding-modal is-open={modals.renew} onclosemodal={handleCloseRenewModal} size="large">
                 <div
                     class="slds-modal__content slds-p-around_large"
                     style="padding: 25px; max-height: 80vh; overflow-y: auto"
@@ -53,10 +53,10 @@
                         ></c-ri-_renew-policy>
                     </div>
                 </div>
-            </c-popup-modal>
+            </c-sliding-modal>
 
             <!-- Add Quote Modal -->
-            <c-popup-modal
+            <c-sliding-modal
                 is-open={modals.addQuote}
                 onclosemodal={handleCloseAddQuoteModal}
                 size="xlarge"
@@ -80,25 +80,26 @@
                         ></c-ri-_quick-proposal>
                     </div>
                 </div>
-            </c-popup-modal>
+            </c-sliding-modal>
 
             <!-- Mark as Lost Modal -->
-            <c-popup-modal
+            <c-sliding-modal
                 is-open={modals.markAsLost}
                 onclosemodal={handleCloseMarkAsLostModal}
                 size="large"
             >
                 <c-ri-_-policy-pipeline-mark-as-lost
                     selected-policies={selectedPolicies}
+                    is-loading={loading}
                     onmarkaslost={handleMarkAsLost}
                 ></c-ri-_-policy-pipeline-mark-as-lost>
-            </c-popup-modal>
+            </c-sliding-modal>
 
             <!-- Renewal Prep Modal -->
-            <c-popup-modal
+            <c-sliding-modal
                 is-open={modals.renewalPrep}
                 onclosemodal={handleCloseRenewalPrepModal}
-                size="medium"
+                size="large"
             >
                 <div
                     class="slds-modal__content slds-p-around_large"
@@ -124,10 +125,10 @@
                         ></c-ri-_renewal-preparation-form>
                     </div>
                 </div>
-            </c-popup-modal>
+            </c-sliding-modal>
 
             <!-- Product Offerings Modal -->
-            <c-popup-modal
+            <c-sliding-modal
                 is-open={modals.productOfferings}
                 onclosemodal={handleCloseProductOfferingsModal}
                 size="xlarge"
@@ -154,7 +155,7 @@
                         ></c-ri-_-show-product-offerings>
                     </div>
                 </div>
-            </c-popup-modal>
+            </c-sliding-modal>
         </div>
     </div>
 </template>

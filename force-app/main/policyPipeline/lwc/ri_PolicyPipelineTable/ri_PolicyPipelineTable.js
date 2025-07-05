@@ -1,4 +1,5 @@
 import { LightningElement, api, track } from 'lwc';
+import { ShowToastEvent } from "lightning/platformShowToastEvent";
 import { logInteraction } from 'c/ri_PolicyPipelineUtils';
 import markAsLost from '@salesforce/apex/RI_PolicyPipelineExtractor.markAsLost';
 
@@ -314,6 +315,10 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
                 variant
             })
         );
+    }
+
+    refreshTable() {
+        this.dispatchEvent(new CustomEvent('refresh', { bubbles: true, composed: true }));
     }
 
     handleLoadMore() {

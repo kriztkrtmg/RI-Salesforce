@@ -15,7 +15,7 @@
         <!-- The calculated height is subtracted with the total height of viewport - the height of the header (LWC and salesforce header) -->
         <!-- This is to ensure that the table header is always visible when the table is scrolled -->
         <div style={tableHeightStyle} class="datatable-wrapper">
-            <c-ri-_-policy-pipeline-datatable key-field="Id" data={policies} columns={columns} show-row-number-column
+            <c-ri-_-policy-pipeline-datatable key-field="Id" data={processedPolicies} columns={columns} show-row-number-column
                 enable-infinite-loading onloadmore={handleLoadMore} onrowselection={handleRowSelection}
                 onactionevent={handleActionEvent}></c-ri-_-policy-pipeline-datatable>
 
@@ -42,10 +42,10 @@
         </c-sliding-modal>
 
         <!-- Explore Esign Modal -->
-        <c-popup-modal is-open={modals.esign} onclosemodal={handleCloseEsignModal} size="medium">
+        <c-sliding-modal is-open={modals.esign} onclosemodal={handleCloseEsignModal} size="medium">
             <c-ri-_-policy-pipeline-esign record-id={rowId}>
             </c-ri-_-policy-pipeline-esign>
-        </c-popup-modal>
+        </c-sliding-modal>
 
         <!-- Submit Policy Modal -->
         <c-sliding-modal is-open={modals.submitPolicy} onclosemodal={handleCloseSubmitPolicyModal} size="xlarge">
@@ -57,7 +57,7 @@
         </c-sliding-modal>
 
         <!-- Add Quote Modal -->
-        <c-popup-modal is-open={modals.addQuote} onclosemodal={handleCloseAddQuoteModal} size="xlarge">
+        <c-sliding-modal is-open={modals.addQuote} onclosemodal={handleCloseAddQuoteModal} size="xlarge">
             <div class="slds-modal__content slds-p-around_large" style="padding: 25px">
                 <!-- Header Section -->
                 <div class="slds-text-align_center slds-m-bottom_medium">
@@ -74,16 +74,19 @@
                     <c-ri-_quick-proposal record-id={rowId} is-new-business-flow="true"></c-ri-_quick-proposal>
                 </div>
             </div>
-        </c-popup-modal>
+        </c-sliding-modal>
 
         <!-- Mark as Lost Modal -->
-        <c-popup-modal is-open={modals.markAsLost} onclosemodal={handleCloseMarkAsLostModal} size="large">
-            <c-ri-_-policy-pipeline-mark-as-lost selected-policies={selectedPolicies}
-                onmarkaslost={handleMarkAsLost}></c-ri-_-policy-pipeline-mark-as-lost>
-        </c-popup-modal>
+        <c-sliding-modal is-open={modals.markAsLost} onclosemodal={handleCloseMarkAsLostModal} size="large">
+            <c-ri-_-policy-pipeline-mark-as-lost 
+                selected-policies={selectedPolicies}
+                is-loading={loading}
+                onmarkaslost={handleMarkAsLost}>
+            </c-ri-_-policy-pipeline-mark-as-lost>
+        </c-sliding-modal>
 
         <!-- Product Offerings Modal -->
-        <c-popup-modal is-open={modals.productOfferings} onclosemodal={handleCloseProductOfferingsModal} size="xlarge">
+        <c-sliding-modal is-open={modals.productOfferings} onclosemodal={handleCloseProductOfferingsModal} size="xlarge">
             <div class="slds-modal__content slds-p-around_large"
                 style="padding: 25px; max-height: 80vh; overflow-y: auto">
                 <!-- Header Section -->
@@ -102,6 +105,6 @@
                         onclose={handleCloseProductOfferingsModal}></c-ri-_-show-product-offerings>
                 </div>
             </div>
-        </c-popup-modal>
+        </c-sliding-modal>
     </div>
 </template>

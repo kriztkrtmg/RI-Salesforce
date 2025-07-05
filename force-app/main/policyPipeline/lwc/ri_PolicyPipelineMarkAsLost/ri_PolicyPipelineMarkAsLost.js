@@ -6,6 +6,7 @@ import { logInteraction } from 'c/ri_PolicyPipelineUtils';
 export default class Ri_PolicyPipelineMarkAsLost extends LightningElement {
     followUpIcon = followUpIconResource;
     @api selectedPolicies = [];
+    @api isLoading = false;
     @track policiesData = [];
     lostReasonOptions = [];
 
@@ -141,7 +142,8 @@ export default class Ri_PolicyPipelineMarkAsLost extends LightningElement {
         return (
             isRequiredFieldsEmpty ||
             this.isNextXDateOrExpirationDateEmpty ||
-            hasInvalidNextXDate
+            hasInvalidNextXDate ||
+            this.isLoading
         );
     }
 }
