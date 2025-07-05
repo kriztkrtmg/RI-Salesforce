@@ -2,18 +2,24 @@
   @description       : Next Actions for Policy
   @author            : Arijeet
   @group             : Policy Management
-  @last modified on  : 07-03-2025
+  @last modified on  : 07-04-2025
   @last modified by  : Arijeet
 -->
 <template>
     <div>
+        <div class="button-group-header">
+            <lightning-helptext
+                content="Highlighted action buttons are the recommended next steps for this policy’s lifecycle."
+                class="next-actions-tooltip"
+            ></lightning-helptext>
+        </div>
         <template if:true={actions.length}>
             <div class="button-group-spread" role="group">
                 <template for:each={actions} for:item="action">
                     <lightning-button
                         key={action.eventName}
                         class="rounded-button"
-                        variant="brand"
+                        variant={action.variant}
                         label={action.label}
                         data-event-name={action.eventName}
                         onclick={handleActionClick}
@@ -23,9 +29,80 @@
         </template>
     </div>
 
+    <!-- Explore Markets Modal -->
+    <c-popup-modal is-open={modals.exploreMarkets} onclosemodal={handleCloseExploreMarketsModal} size="xlarge">
+        <div class="slds-modal__content slds-p-top_large slds-p-horizontal_large slds-p-bottom_small" style="overflow-y: auto">
+            <div class="slds-text-align_center slds-m-bottom_medium">
+                <h2 class="slds-text-heading_large slds-text-color_default">Explore Carrier Options</h2>
+                <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">Explore Carrier options below that may write this policy</p>
+            </div>
+            <template if:true={isRiskStateAvailable}>
+                <div class="slds-grid slds-grid_align-end">
+                  <template if:true={isQuoteOnSalesforceAvailable}>
+                    <lightning-button label="Quote on Salesforce" variant="brand"
+                      onclick={handleQuoteOnSalesforce}></lightning-button>
+                  </template>
+
+                  <template if:true={isQuoteViaQuoteRushAvailable}>
+                    <lightning-button label="Quote via QuoteRush" variant="brand"
+                      onclick={handleQuoteViaQuoteRush}></lightning-button>
+                  </template>
+                </div>
+            </template>
+            <div class="slds-card slds-p-around_large slds-m-top_medium">
+                <c-ri-_-market-access-table
+                    record-id={recordId}
+                    rater-available="true"
+                    show-table-by-default="true"
+                    onclose={handleCloseExploreMarketsModal}
+                ></c-ri-_-market-access-table>
+            </div>
+            <c-ri_quoting-tool-side-pane record-id={recordId} hide-get-quote-banner="true"></c-ri_quoting-tool-side-pane>
+            <c-create-quote-rush-lead record-id={recordId}></c-create-quote-rush-lead>
+            <template if:false={isRiskStateAvailable}>
+                <div class="warning-text">
+                  <p>The Risk State is missing from this policy, so we're unable to show available carriers. <br/>
+                    Please update the Risk State on the policy to explore carrier options, quoting access, and commissions.</p>
+                </div>
+              </template>
+        </div>
+    </c-popup-modal>
+
+    <!-- Add Quote/Proposal Modal -->
+    <c-popup-modal is-open={modals.addQuote} onclosemodal={handleCloseAddQuoteModal} size="xlarge">
+        <div class="slds-modal__content slds-p-around_large">
+            <div class="slds-text-align_center slds-m-bottom_medium">
+                <h2 class="slds-text-heading_large slds-text-color_default">Add and Manage Quotes</h2>
+                <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">Fill in the details below to quickly add quotes for the renewal policy.</p>
+            </div>
+            <div class="slds-card slds-p-around_large slds-m-top_medium">
+                <c-ri-_quick-proposal
+                    record-id={recordId}
+                    is-new-business-flow="true"
+                ></c-ri-_quick-proposal>
+            </div>
+        </div>
+    </c-popup-modal>
+
+    <!-- Submit Policy Modal -->
+    <c-popup-modal is-open={modals.submitPolicy} onclosemodal={handleCloseSubmitPolicyModal} size="xlarge">
+        <div class="slds-modal__content slds-p-top_large slds-p-horizontal_large slds-p-bottom_small" style="overflow-y: auto">
+            <div class="slds-text-align_center slds-m-bottom_medium">
+                <h2 class="slds-text-heading_large slds-text-color_default">Policy Submission</h2>
+                <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">Submit the policy for approval</p>
+            </div>
+            <div class="slds-card slds-p-around_large slds-m-top_medium">
+                <c-ri-_-submission-handler
+                    record-id={recordId}
+                    onclose={handleCloseSubmitPolicyModal}
+                ></c-ri-_-submission-handler>
+            </div>
+        </div>
+    </c-popup-modal>
+
     <!-- Renew Modal -->
     <c-popup-modal is-open={modals.renew} onclosemodal={handleCloseRenewModal} size="large">
-        <div class="slds-modal__content slds-p-around_large" style="padding: 25px; max-height: 80vh; overflow-y: auto">
+        <div class="slds-modal__content slds-p-top_large slds-p-horizontal_large slds-p-bottom_small" style="overflow-y: auto">
             <div class="slds-text-align_center slds-m-bottom_medium">
                 <h2 class="slds-text-heading_large slds-text-color_default">Policy Renewal</h2>
                 <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">Complete the policy details to renew to Written (Sold) status</p>
@@ -40,33 +117,9 @@
         </div>
     </c-popup-modal>
 
-    <!-- Add Quote Modal -->
-    <c-popup-modal is-open={modals.addQuote} onclosemodal={handleCloseAddQuoteModal} size="xlarge">
-        <div class="slds-modal__content slds-p-around_large" style="padding: 25px">
-            <div class="slds-text-align_center slds-m-bottom_medium">
-                <h2 class="slds-text-heading_large slds-text-color_default">Add New Quotes</h2>
-                <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">Fill in the details below to quickly add quotes for the renewal policy.</p>
-            </div>
-            <div class="slds-card slds-p-around_large slds-m-top_medium">
-                <c-ri-_quick-proposal
-                    record-id={recordId}
-                    is-new-business-flow="true"
-                ></c-ri-_quick-proposal>
-            </div>
-        </div>
-    </c-popup-modal>
-
-    <!-- Mark as Lost Modal -->
-    <c-popup-modal is-open={modals.markAsLost} onclosemodal={handleCloseMarkAsLostModal} size="large">
-        <c-ri-_-policy-pipeline-mark-as-lost
-            selected-policies={selectedPolicies}
-            onmarkaslost={handleCloseMarkAsLostModal}
-        ></c-ri-_-policy-pipeline-mark-as-lost>
-    </c-popup-modal>
-
     <!-- Renewal Prep Modal -->
     <c-popup-modal is-open={modals.renewalPrep} onclosemodal={handleCloseRenewalPrepModal} size="medium">
-        <div class="slds-modal__content slds-p-around_large" style="padding: 25px; max-height: 80vh; overflow-y: auto">
+        <div class="slds-modal__content slds-p-top_large slds-p-horizontal_large slds-p-bottom_small" style="overflow-y: auto">
             <div class="slds-text-align_center slds-m-bottom_medium">
                 <h2 class="slds-text-heading_large slds-text-color_default">Renewal Preparation</h2>
                 <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">Complete the renewal preparation form to gather policy information and risk assessment</p>
@@ -82,52 +135,11 @@
         </div>
     </c-popup-modal>
 
-    <!-- Product Offerings Modal -->
-    <c-popup-modal is-open={modals.productOfferings} onclosemodal={handleCloseProductOfferingsModal} size="xlarge">
-        <div class="slds-modal__content slds-p-around_large" style="padding: 25px; max-height: 80vh; overflow-y: auto">
-            <div class="slds-text-align_center slds-m-bottom_medium">
-                <h2 class="slds-text-heading_large slds-text-color_default">Cross-Sell Opportunities</h2>
-                <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">Manage cross-sell opportunities for this policy</p>
-            </div>
-            <div class="slds-card slds-p-around_large slds-m-top_medium">
-                <c-ri-_-show-product-offerings
-                    record-id={recordId}
-                    onclose={handleCloseProductOfferingsModal}
-                ></c-ri-_-show-product-offerings>
-            </div>
-        </div>
-    </c-popup-modal>
-
-    <!-- Explore Markets Modal -->
-    <c-popup-modal is-open={modals.exploreMarkets} onclosemodal={handleCloseExploreMarketsModal} size="xlarge">
-        <div class="slds-modal__content slds-p-around_large" style="padding: 25px; max-height: 80vh; overflow-y: auto">
-            <div class="slds-text-align_center slds-m-bottom_medium">
-                <h2 class="slds-text-heading_large slds-text-color_default">Explore Markets</h2>
-                <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">Explore Carrier options that may write this policy</p>
-            </div>
-            <div class="slds-card slds-p-around_large slds-m-top_medium">
-                <c-ri-_-market-access-table
-                    record-id={recordId}
-                    rater-available="true"
-                    onclose={handleCloseExploreMarketsModal}
-                ></c-ri-_-market-access-table>
-            </div>
-        </div>
-    </c-popup-modal>
-
-    <!-- Submit Policy Modal -->
-    <c-popup-modal is-open={modals.submitPolicy} onclosemodal={handleCloseSubmitPolicyModal} size="xlarge">
-        <div class="slds-modal__content slds-p-around_large" style="padding: 25px; max-height: 80vh; overflow-y: auto">
-            <div class="slds-text-align_center slds-m-bottom_medium">
-                <h2 class="slds-text-heading_large slds-text-color_default">Submit Policy</h2>
-                <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">Submit the policy for approval</p>
-            </div>
-            <div class="slds-card slds-p-around_large slds-m-top_medium">
-                <c-ri-_-submission-handler
-                    record-id={recordId}
-                    onclose={handleCloseSubmitPolicyModal}
-                ></c-ri-_-submission-handler>
-            </div>
-        </div>
+    <!-- Mark as Lost Modal -->
+    <c-popup-modal is-open={modals.markAsLost} onclosemodal={handleCloseMarkAsLostModal} size="large">
+        <c-ri-_-policy-pipeline-mark-as-lost
+            selected-policies={selectedPolicies}
+            onmarkaslost={handleCloseMarkAsLostModal}
+        ></c-ri-_-policy-pipeline-mark-as-lost>
     </c-popup-modal>
 </template>

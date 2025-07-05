@@ -2,7 +2,7 @@
   @description       : Displays all contacts linked to the same account as the current policy.
   @author            : Arijeet
   @group             : Contact Management
-  @last modified on  : 07-03-2025
+  @last modified on  : 07-04-2025
   @last modified by  : Arijeet
 -->
 <template>
@@ -37,7 +37,6 @@
                                 <lightning-formatted-url
                                     value={contact.contactUrl}
                                     label={contact.Name}
-                                    target="_blank"
                                     class="slds-text-title_bold">
                                 </lightning-formatted-url>
                                 <template if:true={contact.Email}>
@@ -84,7 +83,8 @@
                         >
                             <!-- Prefill AccountId only if creating -->
                             <template if:false={editContactId}>
-                                <lightning-input-field field-name="AccountId" value={accountId}></lightning-input-field>
+                                <lightning-input-field field-name="RecordTypeId" value={contactRecordTypeId} disabled></lightning-input-field>
+                                <lightning-input-field field-name="AccountId" value={accountId} disabled></lightning-input-field>
                             </template>
                             <lightning-input-field field-name="Salutation"></lightning-input-field>
                             <lightning-input-field field-name="FirstName"></lightning-input-field>

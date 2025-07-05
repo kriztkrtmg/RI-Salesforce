@@ -1,11 +1,29 @@
 .button-group-spread {
     display: flex;
-    justify-content: center; /* or space-evenly for full width */
+    flex-wrap: wrap;
+    justify-content: center;
     align-items: center;
-    gap: 1rem; /* space between buttons */
+    gap: 0.5rem; /* Optional: consistent spacing between buttons */
+    margin-top: 1rem; /* Optional: space from pills/banner */
 }
 .rounded-button > button {
     border-radius: 999px !important;
-    padding-left: 1.5rem;
-    padding-right: 1.5rem;
+    padding-left: 1rem;
+    padding-right: 1rem;
+}
+
+.button-group-header {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    width: 100%;
+    margin-bottom: 0;      /* Remove extra space below */
+    padding: 0;            /* Remove any padding */
+    min-height: 0;         /* Prevent extra height */
+    line-height: 1;        /* Tighten vertical alignment */
+}
+
+.next-actions-tooltip {
+    font-size: 0.875rem;
+    line-height: 1;
 }

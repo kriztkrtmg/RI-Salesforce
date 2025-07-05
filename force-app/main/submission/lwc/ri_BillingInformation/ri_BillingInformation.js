@@ -206,6 +206,11 @@ export default class Ri_BillingInformation extends LightningElement {
         if (['initialPremiumAmount', 'initialAmountCollected', 'billingFrequency'].includes(name)) {
             this.validatePremiumAmounts();
         }
+
+        // Validate detailed operations description when it changes (only if field is rendered)
+        if (name === 'detailedOperationsDescription' && this.isCommercialOrTrucking) {
+            this.validateDetailedOperationsDescription();
+        }
     }
 
     clearFieldError(fieldName) {
@@ -249,11 +254,38 @@ export default class Ri_BillingInformation extends LightningElement {
             }
         }
     }
+
+    validateDetailedOperationsDescription() {
+        // Only validate if the field is rendered (Commercial or Trucking department)
+        if (!this.isCommercialOrTrucking) {
+            return true;
+        }
+
+        const detailedOpsField = this.template.querySelector('[data-id="detailedOperationsDescription"]');
+        if (detailedOpsField) {
+            const value = this.localFormData.detailedOperationsDescription || '';
+            if (value.length > 0 && value.length < 30) {
+                detailedOpsField.setCustomValidity('Description of Operations is required and must be more than 30 characters for Commercial or Trucking Written policies.');
+                detailedOpsField.reportValidity();
+                return false;
+            } else {
+                detailedOpsField.setCustomValidity('');
+                detailedOpsField.reportValidity();
+                return true;
+            }
+        }
+        return true;
+    }
    
     async handleSaveAndContinue() {
         try {
             this.isLoading = true;
-            
+
+            // Validate detailed operations description before saving
+            if (!this.validateDetailedOperationsDescription()) {
+                throw new Error('Description of Operations is required and must be more than 30 characters for Commercial or Trucking Written policies.');
+            }
+
             // Prepare fields for update
             const fields = {
                 Id: this.recordId,
@@ -311,9 +343,7 @@ export default class Ri_BillingInformation extends LightningElement {
             
         } catch (error) {
             console.error('Error updating billing information:', error);
-            this.showToast('Error', 'Failed to update billing information: ' + error.body?.message || error.message, 'error');
-        } finally {
-            this.isLoading = false;
+            this.showToast('Error', 'Failed to update billing information: ' + (error.body?.message || error.message), 'error');
             this.dispatchEvent(new CustomEvent('formupdate', { 
                 detail: {
                     modalKey: 'billingInformation',
@@ -322,6 +352,9 @@ export default class Ri_BillingInformation extends LightningElement {
                     refreshData: false
                 }
             }));
+        } finally {
+            this.isLoading = false;
+           
         }
     }
 

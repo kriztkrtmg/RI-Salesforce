@@ -2,7 +2,7 @@
   @description       : 
   @author            : Sankalpa KC
   @group             : 
-  @last modified on  : 06-24-2025
+  @last modified on  : 07-04-2025
   @last modified by  : Sankalpa KC
 -->
 <template>
@@ -14,7 +14,7 @@
         </template>
         <!-- The calculated height is subtracted with the total height of viewport - the height of the header (LWC and salesforce header) -->
         <!-- This is to ensure that the table header is always visible when the table is scrolled -->
-        <div style="height: calc(100vh - 420px); position: relative;">
+        <div style={tableHeightStyle} class="datatable-wrapper">
             <c-ri-_-policy-pipeline-datatable key-field="Id" data={policies} columns={columns} show-row-number-column
                 enable-infinite-loading onloadmore={handleLoadMore} onrowselection={handleRowSelection}
                 onactionevent={handleActionEvent}></c-ri-_-policy-pipeline-datatable>

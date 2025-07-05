@@ -1,79 +1,76 @@
 import { LightningElement, api, wire, track } from 'lwc';
 import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
 
+import quoteRushVisibility from "@salesforce/customPermission/RNG_Quoterush_Visibility";
 import STATUS_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Status__c';
+import RISK_STATE_FIELD from '@salesforce/schema/VRNA__Policy__c.Policy_Risk_State__c';
+import DEPARTMENT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Department__c';
+import { logInteraction } from 'c/ri_PolicyPipelineUtils';
 
-const FIELDS = [STATUS_FIELD];
+const FIELDS = [STATUS_FIELD, RISK_STATE_FIELD, DEPARTMENT_FIELD];
 
 export default class RiPolicyLayoutNextActions extends LightningElement {
     @api recordId;
     status;
+    riskState;
+    department;
 
     @track modals = {
         renewalPrep: false,
         addQuote: false,
         renew: false,
         markAsLost: false,
-        productOfferings: false
+        exploreMarkets: false,
+        submitPolicy: false
     };
 
     @wire(getRecord, { recordId: '$recordId', fields: FIELDS })
     wiredPolicy({ error, data }) {
         if (data) {
             this.status = getFieldValue(data, STATUS_FIELD);
+            this.riskState = getFieldValue(data, RISK_STATE_FIELD);
+            this.department = getFieldValue(data, DEPARTMENT_FIELD);
         } else if (error) {
             this.status = undefined;
+            this.riskState = undefined;
+            this.department = undefined;
         }
     }
 
     get actions() {
-        // Map statuses to actions (labels and event names)
-        const actionMap = {
-            'Pre-Qualification': [
-                { label: 'Explore Markets', eventName: 'exploremarkets' },
-                { label: 'Submit Policy', eventName: 'submitpolicy' },
-                { label: 'Add a Proposal', eventName: 'addquote' },
-                { label: 'Mark as Lost', eventName: 'markaslost' },
-                { label: 'Log a Cross-Sell', eventName: 'productofferings' }
-            ],
-            'Renewal Prep': [
-                { label: 'Review Renewal', eventName: 'renewalpreparation' },
-                { label: 'Add a Quote', eventName: 'addquote' },
-                { label: 'Mark as Renewed', eventName: 'renew' },
-                { label: 'Mark as Lost', eventName: 'markaslost' },
-                { label: 'Log a Cross-Sell', eventName: 'productofferings' }
-            ],
-            'Policy Review': [
-                { label: 'Add a Quote', eventName: 'addquote' },
-                { label: 'Mark as Renewed', eventName: 'renew' },
-                { label: 'Mark as Lost', eventName: 'markaslost' },
-                { label: 'Log a Cross-Sell', eventName: 'productofferings' }
-            ],
-            'Quoting': [
-                { label: 'Add a Proposal', eventName: 'addquote' },
-                { label: 'Mark as Renewed', eventName: 'renew' },
-                { label: 'Mark as Lost', eventName: 'markaslost' },
-                { label: 'Log a Cross-Sell', eventName: 'productofferings' }
-            ],
-            'Proposal': [
-                { label: 'Mark as Renewed', eventName: 'renew' },
-                { label: 'Mark as Lost', eventName: 'markaslost' },
-                { label: 'Log a Cross-Sell', eventName: 'productofferings' }
-            ],
-            'Pending': [
-                { label: 'Mark as Renewed', eventName: 'renew' },
-                { label: 'Mark as Lost', eventName: 'markaslost' },
-                { label: 'Log a Cross-Sell', eventName: 'productofferings' }
-            ],
-            'Renewal': [
-                { label: 'Mark as Lost', eventName: 'markaslost' },
-                { label: 'Log a Cross-Sell', eventName: 'productofferings' }
-            ],
-            'Not Written (Not Sold)': [
-                { label: 'Log a Cross-Sell', eventName: 'productofferings' }
-            ]
+        // All possible actions
+        const allActions = [
+            { label: 'Start Quoting', eventName: 'exploremarkets' },
+            { label: 'Submit Policy', eventName: 'submitpolicy' },
+            { label: 'Add a Proposal', eventName: 'addquote' },
+            { label: 'Review Renewal', eventName: 'renewalpreparation' },
+            { label: 'Add a Quote', eventName: 'addquote' },
+            { label: 'Mark as Renewed', eventName: 'renew' },
+            { label: 'Mark as Lost', eventName: 'markaslost' }
+        ];
+
+        // Map statuses to allowed actions
+        const allowedActionsByStatus = {
+            'Pre-Qualification': ['exploremarkets', 'submitpolicy', 'addquote', 'markaslost'],
+            'Renewal Prep': ['renewalpreparation', 'addquote', 'renew', 'markaslost'],
+            'Policy Review': ['addquote', 'renew', 'markaslost'],
+            'Quoting': ['addquote', 'renew', 'markaslost'],
+            'Proposal': ['renew', 'markaslost'],
+            'Pending': ['renew', 'markaslost'],
+            'Renewal': ['markaslost'],
+            'Not Written (Not Sold)': ['exploremarkets']
         };
-        return actionMap[this.status] || [];
+
+        const allowed = allowedActionsByStatus[this.status] || [];
+
+        // Set variant for each action, but do NOT set disabled
+        return allActions.map(action => {
+            const isActive = allowed.includes(action.eventName);
+            return {
+                ...action,
+                variant: isActive ? 'brand' : 'brand-outline' // or 'neutral'
+            };
+        });
     }
 
     handleActionClick(event) {
@@ -90,9 +87,6 @@ export default class RiPolicyLayoutNextActions extends LightningElement {
                 break;
             case 'markaslost':
                 this.modals.markAsLost = true;
-                break;
-            case 'productofferings':
-                this.modals.productOfferings = true;
                 break;
             case 'exploremarkets':
                 this.modals.exploreMarkets = true;
@@ -115,9 +109,6 @@ export default class RiPolicyLayoutNextActions extends LightningElement {
     handleCloseMarkAsLostModal() {
         this.modals.markAsLost = false;
     }
-    handleCloseProductOfferingsModal() {
-        this.modals.productOfferings = false;
-    }
     handlePolicyRenewed() {
         this.handleCloseRenewModal();
     }
@@ -137,7 +128,35 @@ export default class RiPolicyLayoutNextActions extends LightningElement {
         this.modals.submitPolicy = false;
     }
 
+    handleQuoteOnSalesforce() {
+        const quotingTool = this.template.querySelector('c-ri_quoting-tool-side-pane');
+        if (quotingTool) {
+            quotingTool.launchQuotingTool();
+        }
+        logInteraction({ actionName: 'Quote On Salesforce', description: 'Quote On Salesforce button clicked.', policyId: this.recordId });
+    }
+
+    handleQuoteViaQuoteRush() {
+        const createQuoteRushLead = this.template.querySelector('c-create-quote-rush-lead');
+        if (createQuoteRushLead) {
+            createQuoteRushLead.invoke();
+        }
+        logInteraction({ actionName: 'Quote Via Quote Rush', description: 'Quote Via Quote Rush button clicked.', policyId: this.recordId });
+    }
+
     get selectedPolicies() {
         return [this.recordId];
+    }
+
+    get isRiskStateAvailable() {
+        return !!this.riskState;
+    }
+
+    get isQuoteViaQuoteRushAvailable() {
+        return this.riskState === 'FL' && this.department === 'Personal' && quoteRushVisibility;
+    }
+
+    get isQuoteOnSalesforceAvailable() {
+        return true;
     }
 }

@@ -13,6 +13,7 @@ export default class RiLinkedPoliciesSummary extends LightningElement {
     @track groupedPolicies = [];
     @track selectedPolicyId;
     @track isModalOpen = false;
+    @track isAddPolicyModalOpen = false;
 
     @wire(getRecord, { recordId: '$recordId', fields: [ACCOUNT_FIELD] })
     wiredPolicy({ error, data }) {
@@ -106,6 +107,10 @@ export default class RiLinkedPoliciesSummary extends LightningElement {
         this.selectedPolicyId = null;
     }
 
+    handleAddPolicyModalClose() {
+        this.isAddPolicyModalOpen = false;
+    }
+
     formatShortDate(dateString) {
         if (!dateString) return '';
         const date = new Date(dateString);
@@ -191,5 +196,9 @@ export default class RiLinkedPoliciesSummary extends LightningElement {
 
     get policiesCount() {
         return this.policies && this.policies.length > 0? `- (${this.policies.length})` : '';
+    }
+
+    handleAddPolicyClick() {
+        this.isAddPolicyModalOpen = true;
     }
 }

@@ -7,6 +7,7 @@ import ACCOUNT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Account__c';
 export default class Ri_LinkedContactsSummary extends LightningElement {
     @api recordId; // Policy Id
     accountId;
+    contactRecordTypeId;
     contacts = [];
     error;
     showEditModal = false;
@@ -29,9 +30,16 @@ export default class Ri_LinkedContactsSummary extends LightningElement {
         if (data) {
             this.contacts = data;
             this.error = undefined;
+            // Set contactRecordTypeId from the first contact (if any)
+            if (data.length > 0 && data[0].RecordTypeId) {
+                this.contactRecordTypeId = data[0].RecordTypeId;
+            } else {
+                this.contactRecordTypeId = undefined;
+            }
         } else if (error) {
             this.contacts = [];
             this.error = error;
+            this.contactRecordTypeId = undefined;
         }
     }
 
