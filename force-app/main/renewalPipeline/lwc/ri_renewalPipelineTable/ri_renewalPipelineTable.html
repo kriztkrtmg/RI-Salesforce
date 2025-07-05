@@ -29,7 +29,11 @@
             ></c-ri-_renewal-pipeline-datatable>
 
             <!-- Renew Modal -->
-            <c-sliding-modal is-open={modals.renew} onclosemodal={handleCloseRenewModal} size="large">
+            <c-sliding-modal
+                is-open={modals.renew}
+                onclosemodal={handleCloseRenewModal}
+                size="large"
+            >
                 <div
                     class="slds-modal__content slds-p-around_large"
                     style="padding: 25px; max-height: 80vh; overflow-y: auto"
@@ -86,13 +90,15 @@
             <c-sliding-modal
                 is-open={modals.markAsLost}
                 onclosemodal={handleCloseMarkAsLostModal}
-                size="large"
+                size="xlarge"
             >
-                <c-ri-_-policy-pipeline-mark-as-lost
-                    selected-policies={selectedPolicies}
-                    is-loading={loading}
-                    onmarkaslost={handleMarkAsLost}
-                ></c-ri-_-policy-pipeline-mark-as-lost>
+                <div class="slds-p-around_medium">
+                    <c-ri-_-policy-pipeline-mark-as-lost
+                        selected-policies={selectedPolicies}
+                        is-loading={loading}
+                        onmarkaslost={handleMarkAsLost}
+                    ></c-ri-_-policy-pipeline-mark-as-lost>
+                </div>
             </c-sliding-modal>
 
             <!-- Renewal Prep Modal -->
@@ -111,7 +117,8 @@
                             Renewal Preparation
                         </h2>
                         <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">
-                            Complete the renewal preparation form to gather policy information and risk assessment
+                            Complete the renewal preparation form to gather policy information and
+                            risk assessment
                         </p>
                     </div>
 

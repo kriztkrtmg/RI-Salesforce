@@ -77,12 +77,14 @@
         </c-sliding-modal>
 
         <!-- Mark as Lost Modal -->
-        <c-sliding-modal is-open={modals.markAsLost} onclosemodal={handleCloseMarkAsLostModal} size="large">
-            <c-ri-_-policy-pipeline-mark-as-lost 
-                selected-policies={selectedPolicies}
-                is-loading={loading}
-                onmarkaslost={handleMarkAsLost}>
-            </c-ri-_-policy-pipeline-mark-as-lost>
+        <c-sliding-modal is-open={modals.markAsLost} onclosemodal={handleCloseMarkAsLostModal} size="xlarge">
+            <div class="slds-p-around_medium">
+                <c-ri-_-policy-pipeline-mark-as-lost 
+                    selected-policies={selectedPolicies}
+                    is-loading={loading}
+                    onmarkaslost={handleMarkAsLost}>
+                </c-ri-_-policy-pipeline-mark-as-lost>
+            </div>
         </c-sliding-modal>
 
         <!-- Product Offerings Modal -->

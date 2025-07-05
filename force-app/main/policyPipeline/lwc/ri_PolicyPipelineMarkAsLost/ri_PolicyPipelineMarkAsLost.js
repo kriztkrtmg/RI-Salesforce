@@ -115,13 +115,8 @@ export default class Ri_PolicyPipelineMarkAsLost extends LightningElement {
         const day = String(today.getDate()).padStart(2, '0');
         return `${year}-${month}-${day}`;
     }
-    get isNextXDateOrExpirationDateEmpty() {
-        return this.policiesData.some(
-            (policy) => !policy.expirationDate && !policy.nextXDate
-        );
-    }
-
     get isButtonDisabled() {
+        // Check if any policy has empty required fields
         const isRequiredFieldsEmpty = this.policiesData.some(
             (policy) =>
                 !policy.lostReason ||
@@ -130,6 +125,13 @@ export default class Ri_PolicyPipelineMarkAsLost extends LightningElement {
                 policy.detailedLostReason.trim() === ''
         );
 
+        // Check if any policy needs X-date but doesn't have it
+        // If expiration date is empty, then next X-date is required
+        const isXDateRequiredButMissing = this.policiesData.some(
+            (policy) => !policy.expirationDate && !policy.nextXDate
+        );
+
+        // Check if any policy has invalid next X-date (before today)
         const hasInvalidNextXDate = this.policiesData.some((policy) => {
             if (policy.nextXDate) {
                 const nextXDate = new Date(policy.nextXDate);
@@ -141,7 +143,7 @@ export default class Ri_PolicyPipelineMarkAsLost extends LightningElement {
 
         return (
             isRequiredFieldsEmpty ||
-            this.isNextXDateOrExpirationDateEmpty ||
+            isXDateRequiredButMissing ||
             hasInvalidNextXDate ||
             this.isLoading
         );
