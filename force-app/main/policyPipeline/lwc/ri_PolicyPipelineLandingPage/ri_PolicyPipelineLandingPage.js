@@ -46,10 +46,40 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
         initialPremiumMinimumFilter: '',
         initialPremiumMaximumFilter: '',
     };
+    @track isQuickFiltersCollapsed = false;
+    
+      
     @track totalOpportunities = {};
     connectedCallback() {
         this.init();
+        this.addScrollListener();
     }
+
+    disconnectedCallback() {
+        this.removeScrollListener();
+    }
+
+    addScrollListener() {
+        window.addEventListener('scroll', this.handleScroll.bind(this));
+    }
+
+    removeScrollListener() {
+        window.removeEventListener('scroll', this.handleScroll.bind(this));
+    }
+
+    handleScroll() {
+        const scrollTop = document.documentElement.scrollTop;
+        const windowHeight = window.innerHeight;
+        const documentHeight = document.documentElement.scrollHeight;
+        
+        //Check if scrolled to bottom
+        if (scrollTop + windowHeight >= documentHeight) {
+            if (!this.isQuickFiltersCollapsed) {
+                this.isQuickFiltersCollapsed = true;
+            }
+        }
+    }
+
     // Component visible to only Beta Users
     // Commented to make it visible to all users
     get hasBetaPermission() {
@@ -76,7 +106,24 @@ export default class Ri_PolicyPipelineLandingPage extends LightningElement {
     get selectedQuickFilters() {
         return [...(this.filters.tagFilter || []), ...(this.filters.statusFilter || [])];
     }
+    get getQuickFiltersIconName() {
+        return this.isQuickFiltersCollapsed ? 'utility:chevronright' : 'utility:chevrondown';
+    }
+    get quickFiltersToggleLabel() {
+        return this.isQuickFiltersCollapsed ? 'Show Filters' : 'Hide Filters';
+    }
+    
+    get quickFiltersStyle() {
+        return this.isQuickFiltersCollapsed ? 'flex-direction: row; width: 100%; gap: 1rem; margin-top: -2rem;' : 'flex-direction: column;';
+    }
+    get quickFiltersContainerStyle() {
+        return `justify-content: ${this.isQuickFiltersCollapsed ? 'flex-start' : 'space-between'};`;
+      }
+      
 
+    handleToggleQuickFilters() {
+        this.isQuickFiltersCollapsed = !this.isQuickFiltersCollapsed;
+    }
     /**
      * @description Handles active sections change event from filter component
      * @param {CustomEvent} event - Event with active sections detail

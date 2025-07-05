@@ -15,8 +15,37 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
     toolTip = toolTip;
     @track _selectedFilters = [];
     @api totalOpportunities;
+    @api isCollapsed;
+
+    connectedCallback() {
+        console.log('totalOpportunities', JSON.stringify(this.totalOpportunities));
+        console.table('totalOpportunities', this.totalOpportunities);
+    }
+
+    get selectedFiltersDetails() {
+        return this.filters.filter(f => this._selectedFilters.includes(f.value));
+    }
+      
+    get hasNoSelectedFilters() {
+        return this._selectedFilters.length === 0;
+    }
+
+    get selectedFiltersWithStyles() {
+        return this.selectedFiltersDetails.map(filter => ({
+            ...filter,
+            label: filter.count > 0 ? `${filter.label} | ${filter.count}` : filter.label,
+            chipStyle: `background-color: ${filter.color.bg}; color: ${filter.color.text};`
+        }));
+    }
+
+    get formattedTotalPremium() {
+        const premium = this.totalOpportunities?.totalPremium || 0;
+        return premium.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+    }
     
     get filters() {
+        const tagCounts = this.totalOpportunities?.tagCounts || {};
+        
         return [
             // Tag Filters
             {
@@ -24,30 +53,35 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
                 value: 'Fresh',
                 category: 'Tag',
                 color: tagColors['Fresh'],
+                count: tagCounts['Fresh'] || 0
             },
             {
                 label: 'Cross-sell',
                 value: 'Cross-sell',
                 category: 'Tag',
-                color: tagColors['Cross-sell'], 
+                color: tagColors['Cross-sell'],
+                count: tagCounts['Cross-sell'] || 0
             },
             {
                 label: 'Follow-up',
                 value: 'Follow-up',
                 category: 'Tag',
                 color: tagColors['Follow-up'],
+                count: tagCounts['Follow-up'] || 0
             },
             {
                 label: 'Win-back',
                 value: 'Win-back',
                 category: 'Tag',
                 color: tagColors['Win-back'],
+                count: tagCounts['Win-back'] || 0
             },
             {
                 label: 'Late',
                 value: 'Late',
                 category: 'Tag',
                 color: tagColors['Late'],
+                count: tagCounts['Late'] || 0
             },
             // Status Filters
             {
@@ -55,30 +89,35 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
                 value: 'Pre-Qualification',
                 category: 'Status',
                 color: statusColors['Pre-Qualification'],
+                count: 0 // Status counts would need to be added to the Apex method
             },
             {
                 label: 'Quoting',
                 value: 'Quoting',
                 category: 'Status',
                 color: statusColors['Quoting'],
+                count: 0
             },
             {
                 label: 'Submission to Carrier(s)',
                 value: 'Submission to Carrier(s)',
                 category: 'Status',
                 color: statusColors['Submission to Carrier(s)'],
+                count: 0
             },
             {
                 label: 'Proposal',
                 value: 'Proposal',
                 category: 'Status',
                 color: statusColors['Proposal'],
+                count: 0
             },
             {
                 label: 'Pending',
                 value: 'Pending',
                 category: 'Status',
                 color: statusColors['Pending'],
+                count: 0
             },
         ];
     }
@@ -91,6 +130,7 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
             }
             groups[filter.category].push({
                 ...filter,
+                displayLabel: filter.count > 0 ? `${filter.label} (${filter.count})` : filter.label,
                 style: this._selectedFilters.includes(filter.value) 
                     ? `background-color: ${filter.color.bg}; color: ${filter.color.text};` 
                     : ''
@@ -138,4 +178,6 @@ export default class Ri_PolicyPipelineQuickFilters extends LightningElement {
         });
         this.dispatchEvent(quickFilterEvent);
     }
+
+
 }
