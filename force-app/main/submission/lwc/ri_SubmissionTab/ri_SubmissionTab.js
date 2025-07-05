@@ -321,7 +321,7 @@ const DEPARTMENT_TO_QUESTION_SET = {
 
 const YES_NO_OPTIONS = [
     { label: '--None--', value: '' },
-    { label: 'Uploaded', value: 'Yes' },
+    { label: 'Yes', value: 'Yes' },
     { label: 'No', value: 'No' },
     { label: 'Upload Later', value: 'Upload Later' },
     { label: 'Need to Send for eSign', value: 'Need to Send for eSign' },
