@@ -232,7 +232,11 @@ public with sharing class RI_RenewalPreparationFormController {
     public static void updateStatusToPolicyReview(Id policyId) {
         if (Schema.sObjectType.VRNA__Policy__c.isUpdateable()) {
             try {
-                VRNA__Policy__c policy = new VRNA__Policy__c(Id = policyId, VRNA__Status__c = 'Policy Review');
+                VRNA__Policy__c policy = new VRNA__Policy__c(
+                    Id = policyId,
+                    VRNA__Status__c = 'Policy Review',
+                    Rate_Increase_Reason__c = 'Not Applicable'
+                );
                 update policy;
             } catch (Exception e) {
                 throwException('Error updating policy status: ' + e.getMessage());

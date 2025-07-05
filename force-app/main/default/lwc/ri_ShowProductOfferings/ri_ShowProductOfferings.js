@@ -1,5 +1,4 @@
 import { LightningElement, api, track, wire } from 'lwc';
-import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { getPicklistValues, getObjectInfo} from 'lightning/uiObjectInfoApi';
 import { refreshApex } from '@salesforce/apex';
 import getAccountOfferings from '@salesforce/apex/RI_ProductOfferingsController.getProductOfferings';
@@ -31,6 +30,8 @@ export default class Ri_ShowProductOfferings extends LightningElement {
     @track selectedCarrierAccountId = ''
     @track sourceType = '';
     @track isLoading = false;
+    @track modalError = ''; // For showing modal errors
+    @track modalSuccess = ''; // For showing modal success messages
     housePolicy = false;
     activeAMPolicy = false;
     activeProducerAccount = false;
@@ -145,7 +146,18 @@ export default class Ri_ShowProductOfferings extends LightningElement {
     }
 
     get modalTitle() {
-        return this.currentOpportunity.Id ? 'Edit Cross-Sell Opportunity' : 'New Cross-Sell Opportunity';
+        if (this.modalSuccess && this.modalSuccess.includes('deleted')) {
+            return 'Delete Confirmation';
+        } else if (this.modalError && this.modalError.includes('deleting')) {
+            return 'Delete Error';
+        } else {
+            return this.currentOpportunity.Id ? 'Edit Cross-Sell Opportunity' : 'New Cross-Sell Opportunity';
+        }
+    }
+
+    get isDeleteMessage() {
+        return (this.modalSuccess && this.modalSuccess.includes('deleted')) || 
+               (this.modalError && this.modalError.includes('deleting'));
     }
 
     get interestLevelOptions() {
@@ -209,6 +221,8 @@ export default class Ri_ShowProductOfferings extends LightningElement {
     }
 
     handleNew() {
+        this.modalError = ''; // Clear any previous error messages
+        this.modalSuccess = ''; // Clear any previous success messages
         this.sourceType = this.recordId.startsWith('001') ? 'Account' : 'Policy';       
         this.currentOpportunity = { 
             Master_Account__c: this.recordId.startsWith('001')?   this.recordId : this.masterAccount,
@@ -222,6 +236,8 @@ export default class Ri_ShowProductOfferings extends LightningElement {
     }
 
     handleEdit(event) {
+        this.modalError = ''; // Clear any previous error messages
+        this.modalSuccess = ''; // Clear any previous success messages
         const opportunityId = event.target.dataset.id;
         this.currentOpportunity = { ...this.opportunities.find(opp => opp.Id === opportunityId) };
         this.currentPolicyId = this.currentOpportunity.Master_Policy__c;
@@ -255,11 +271,26 @@ export default class Ri_ShowProductOfferings extends LightningElement {
         if (result) {
             deleteAccountOfferings({ offeringId: opportunityId })
                 .then(() => {
-                    this.showToast('Success', 'Cross-Sell Opportunity deleted', 'success');
+                    this.modalSuccess = 'Cross-Sell Opportunity deleted successfully.';
+                    this.isModalOpen = true;
                     this.handleRefresh();
+                    // Clear success message after 3 seconds and close modal
+                    setTimeout(() => {
+                        this.modalSuccess = '';
+                        this.isModalOpen = false;
+                    }, 2000);
                 })
                 .catch(error => {
-                    this.showToast('Error', 'Error deleting Cross-Sell Opportunity', 'error');
+                    let errorMessage = 'Error deleting Cross-Sell Opportunity: ';
+                    if (error.body && error.body.message) {
+                        errorMessage += error.body.message;
+                    } else if (error.message) {
+                        errorMessage += error.message;
+                    } else {
+                        errorMessage += 'Unknown error occurred.';
+                    }
+                    this.modalError = errorMessage;
+                    this.isModalOpen = true;
                     console.error('Error deleting opportunity:', error);
                 });
         }
@@ -268,6 +299,8 @@ export default class Ri_ShowProductOfferings extends LightningElement {
         this.isCurrentlyInsured = false;
         this.showFollowUpDate = false;
         this.infoValue = false;
+        this.modalError = ''; // Clear any error messages
+        this.modalSuccess = ''; // Clear any success messages
         this.isModalOpen = false;
     }
 
@@ -279,50 +312,63 @@ export default class Ri_ShowProductOfferings extends LightningElement {
     }
 
     handleSave() {
+        // Clear any previous messages
+        this.modalError = '';
+        this.modalSuccess = '';
+        
         if (!this.currentOpportunity.Policy_Type__c) {
-            this.showToast('Error', 'Policy Type is required.', 'error');
+            this.modalError = 'Policy Type is required.';
+            this.scrollToError();
             return; 
         }
         if (!this.currentOpportunity.Is_it_currently_Insured__c) {
-            this.showToast('Error', 'Is it currently Insured? is required.', 'error');
+            this.modalError = 'Is it currently Insured? is required.';
+            this.scrollToError();
             return; 
         }
        // Check if the recordId is from an Account or Policy
         if (this.recordId.startsWith('001')) {
 
             if (!this.activeAMAccount || !this.activeProducerAccount) {
-                this.showToast('Error', 'Both the Producer and Account Manager for this customer are inactive. Please contact your supervisor!', 'error');
+                this.modalError = 'Both the Producer and Account Manager for this customer are inactive. Please contact your supervisor!';
+                this.scrollToError();
                 return;
             }
         } else {
 
             if (this.housePolicy && !this.activeAMPolicy) {
-                this.showToast('Error', 'Cannot create offering: Account Manager is missing or inactive. Please contact your supervisor!', 'error');
+                this.modalError = 'Cannot create offering: Account Manager is missing or inactive. Please contact your supervisor!';
+                this.scrollToError();
                 return;
             }
             if (!this.housePolicy && (!this.activeAMPolicy || !this.activeProducerPolicy)) {
-                this.showToast('Error', 'Cannot create offering: Account Manager or Producer is missing or inactive. Please contact your supervisor!', 'error');
+                this.modalError = 'Cannot create offering: Account Manager or Producer is missing or inactive. Please contact your supervisor!';
+                this.scrollToError();
                 return;
             }
         }
         if (this.currentOpportunity.Is_it_currently_Insured__c === 'Yes' && !this.currentOpportunity.Info_unavailable_needs_instant_quote__c) {
             if (!this.currentOpportunity.Current_Expiration__c || this.currentOpportunity.Current_Expiration__c === '') {
-                this.showToast('Error', 'Current Expiration is required when the policy is currently insured.', 'error');
+                this.modalError = 'Current Expiration is required when the policy is currently insured.';
+                this.scrollToError();
                 return;
             }
             if (this.checkIfDateInThePast(this.currentOpportunity.Current_Expiration__c)) {
-                this.showToast('Error', 'Current Expiration date cannot be in the past.', 'error');
+                this.modalError = 'Current Expiration date cannot be in the past.';
+                this.scrollToError();
                 return;
             }
         }
 
         if (this.currentOpportunity.Is_it_currently_Insured__c !== 'Yes' && !this.currentOpportunity.Info_unavailable_needs_instant_quote__c) {
             if (!this.currentOpportunity.Follow_Up_Date__c) {
-                this.showToast('Error', 'Follow Up date is required when the policy is not currently insured.', 'error');
+                this.modalError = 'Follow Up date is required when the policy is not currently insured.';
+                this.scrollToError();
                 return;
             }
             if (this.checkIfDateInThePast(this.currentOpportunity.Follow_Up_Date__c)) {
-                this.showToast('Error', 'Follow Up date cannot be in the past.', 'error');
+                this.modalError = 'Follow Up date cannot be in the past.';
+                this.scrollToError();
                 return;
                 }
         }
@@ -331,14 +377,28 @@ export default class Ri_ShowProductOfferings extends LightningElement {
 
         upsertAccountOfferings({ offering: this.currentOpportunity })
             .then(() => {
-                this.showToast('Success', 'Cross-Sell Opportunity saved', 'success');
+                this.modalSuccess = 'Cross-Sell Opportunity saved successfully.';
+                this.scrollToSuccess();
                 this.handleRefresh();
+                // Clear success message after 3 seconds and close modal
+                setTimeout(() => {
+                    this.modalSuccess = '';
+                    this.isModalOpen = false;
+                }, 2000);
             })
             .catch(error => {
-                this.showToast('Error', 'Error saving Cross-Sell Opportunity', 'error');
+                let errorMessage = 'Error saving Cross-Sell Opportunity: ';
+                if (error.body && error.body.message) {
+                    errorMessage += error.body.message;
+                } else if (error.message) {
+                    errorMessage += error.message;
+                } else {
+                    errorMessage += 'Unknown error occurred.';
+                }
+                this.modalError = errorMessage;
+                this.scrollToError();
                 console.error('Error saving opportunity:', error);
             }).finally(() => {
-                this.isModalOpen = false;
                 this.isLoading = false;
             });
     }
@@ -377,13 +437,27 @@ export default class Ri_ShowProductOfferings extends LightningElement {
 		],
 		filterLogic: "1 AND 2"
 	}; 
-    showToast(title, message, variant) {
-        this.dispatchEvent(
-            new ShowToastEvent({
-                title: title,
-                message: message,
-                variant: variant,
-            }),
-        );
+    // Method to scroll to error message when it appears
+    scrollToError() {
+        if (this.modalError) {
+            setTimeout(() => {
+                const errorElement = this.template.querySelector('.submission-error');
+                if (errorElement) {
+                    errorElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }, 100);
+        }
+    }
+
+    // Method to scroll to success message when it appears
+    scrollToSuccess() {
+        if (this.modalSuccess) {
+            setTimeout(() => {
+                const successElement = this.template.querySelector('.success-message');
+                if (successElement) {
+                    successElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }, 100);
+        }
     }
 }

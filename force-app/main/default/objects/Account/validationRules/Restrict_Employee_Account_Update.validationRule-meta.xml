@@ -4,11 +4,12 @@
     <active>true</active>
     <description>Prevents updates to Employee Account records unless the user has the required permission sets. Even the record owner cannot edit without appropriate access</description>
     <errorConditionFormula>AND(
-    NOT(ISNEW()), 
+    NOT(ISNEW()),
     RecordType.DeveloperName = &quot;Employee&quot;,
     NOT(
         OR(
-            $Permission.Bypass_Object_Validation_Rules
+            $Permission.Bypass_Object_Validation_Rules,
+            $Permission.RNG_Employee_Edit_Access 
         )
     )
 )</errorConditionFormula>

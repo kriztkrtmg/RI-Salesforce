@@ -71,18 +71,18 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	 */
 	async handleQuickFilterChange(event) {
 		console.log("handleQuickFilterChange filters:", event.detail.filters);
-		
+
 		// Create a completely new filters object to trigger reactivity
 		this.filters = {
 			...this.filters,
 			quickFilters: { ...event.detail.filters } // Create a new object reference
 		};
-		
+
 		const quickFiltersComponent = this.template.querySelector('c-ri-_renewal-pipeline-quick-filters');
 		if (quickFiltersComponent) {
 			quickFiltersComponent.selectedQuickFilter = this.filters.quickFilters;
 		}
-		
+
 		this.pageNumber = 1;
 		await this.init();
 	}
@@ -93,7 +93,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	 */
 	async handleFilterChange(event) {
 		const filterChanges = event.detail;
-		
+
 		// Create a new filters object to trigger reactivity
 		this.filters = {
 			...this.filters,
@@ -137,8 +137,10 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	/**
 	 * @description Handles refresh data event from the table component
 	 */
-	async handleRefreshData() {
-		await this.resetToFirstPageAndRefresh();
+	async handleRefreshData(event) {
+		await this.executeWithLoading(async () => {
+			await this.resetToFirstPageAndRefresh();
+		});
 	}
 
 	/**
@@ -146,7 +148,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	 */
 	async handlePreviousPage() {
 		if (this.isPreviousPageDisabled) return;
-		
+
 		await this.navigateToPage(this.pageNumber - 1);
 	}
 
@@ -155,7 +157,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	 */
 	async handleNextPage() {
 		if (this.isNextPageDisabled) return;
-		
+
 		await this.navigateToPage(this.pageNumber + 1);
 	}
 
@@ -261,7 +263,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 		return data.map(policy => {
 			const expiringPremium = policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Initial_Premium_Amount__c || 0;
 			const renewalPremium = policy?.VRNA__Initial_Premium_Amount__c || 0;
-			
+
 			// Calculate percentage increase using formula: (RP-EP)/EP * 100
 			let premiumIncrease = 0;
 			if (expiringPremium > 0) {
@@ -318,7 +320,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	 */
 	formatDate(dateString) {
 		if (!dateString) return "";
-		
+
 		return new Date(dateString + 'T00:00:00').toLocaleDateString('en-US', {
 			year: 'numeric',
 			month: 'short',
@@ -352,7 +354,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	async executeWithLoading(asyncFunction) {
 		this.loading = true;
 		this.error = null;
-		
+
 		try {
 			await asyncFunction();
 		} catch (err) {
@@ -369,8 +371,8 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	 * @returns {string} The extracted error message
 	 */
 	extractErrorMessage(err) {
-		return (err && err.body && err.body.message) || 
-			   (err && err.message) || 
-			   "An error occurred while loading data";
+		return (err && err.body && err.body.message) ||
+			(err && err.message) ||
+			"An error occurred while loading data";
 	}
 }
