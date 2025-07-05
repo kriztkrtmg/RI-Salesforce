@@ -439,6 +439,7 @@ public class RI_TestUtility {
         acc.Creation_Source__c = 'Manual';
         acc.VRNA__Issuing_Carrier__c = true;
         acc.VRNA__Billing_Company__c = true;
+        acc.Agent_Visibility__c = true;
         return acc;
     }
 
