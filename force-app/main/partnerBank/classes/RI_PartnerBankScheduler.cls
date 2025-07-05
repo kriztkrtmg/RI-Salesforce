@@ -87,7 +87,8 @@ public class RI_PartnerBankScheduler implements Database.Batchable<sObject>, Sch
                 partner.Stage__c == 'Inactive' ||
                 partner.Stage__c == 'Active') &&
                 partner.Partner_Bank__c == true &&
-                partner.Claim_Status__c == 'Claimed'
+                partner.Claim_Status__c == 'Claimed' &&
+                partner.Last_Claimed_Date__c >= thirtyDaysAgo
             ) {
                 partner.Claim_Status__c = 'Unclaimed';
                 partner.OwnerId = systemUser.Id;
