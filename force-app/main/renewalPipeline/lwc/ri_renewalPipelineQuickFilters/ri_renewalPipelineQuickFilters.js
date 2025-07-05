@@ -19,6 +19,8 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
 
     @track _selectedFilters = [];
     _initialized = false;
+    @api isCollapsed;
+    @api counterData;
 
     filters = [
         // Stage Filters
@@ -199,6 +201,29 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
             key,
             value
         }));
+    }
+
+    get hasSelectedFilters() {
+        return this._selectedFilters.length > 0;
+    }
+
+    get selectedFiltersWithStyles() {
+        return this.filters
+            .filter(filter => this._selectedFilters.includes(filter.value))
+            .map(filter => ({
+                ...filter,
+                label: filter.label,
+                chipStyle: `background-color: ${filter.color}; color: ${filter.textColor || 'white'};`
+            }));
+    }
+
+    get formattedTotalPremium() {
+        const premium = this.counterData?.expiringPremium || 0;
+        return premium.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+    }
+
+    get totalExpiringPolicies() {
+        return this.counterData?.expiringLobs || 0;
     }
 
     updateFilterStyles() {

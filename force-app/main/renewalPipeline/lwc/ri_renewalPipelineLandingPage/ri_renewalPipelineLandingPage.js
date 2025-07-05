@@ -1,6 +1,7 @@
 import { LightningElement, track } from "lwc";
 import getRenewalPipelineData from "@salesforce/apex/RI_RenewalPipelineExtractor.getRenewalPipelineData";
 import getRenewalPipelineCount from "@salesforce/apex/RI_RenewalPipelineExtractor.getRenewalPipelineCount";
+import getRenewalPipelineCounterData from '@salesforce/apex/RI_RenewalPipelineExtractor.getRenewalPipelineCounterData';
 import imageUrl from "@salesforce/resourceUrl/RI_Stay_Tuned";
 import getPicklistLabels from '@salesforce/apex/RI_Utils.getPicklistLabels';
 
@@ -40,12 +41,55 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 
 	@track activeFilterSections = [];
 	@track filters = { ...DEFAULT_FILTERS };
+	@track isQuickFiltersCollapsed = false;
+	@track counterData = {};
 
 	// Lifecycle methods
 	connectedCallback() {
 		this.fetchPicklistLabels().then(() => {
 			this.init();
 		});
+		// Add scroll event listener for auto-collapse
+		window.addEventListener('scroll', this.handleScroll.bind(this));
+	}
+
+	disconnectedCallback() {
+		// Clean up scroll event listener
+		window.removeEventListener('scroll', this.handleScroll.bind(this));
+	}
+
+	handleScroll() {
+		const scrollTop = document.documentElement.scrollTop;
+		const windowHeight = window.innerHeight;
+		const documentHeight = document.documentElement.scrollHeight;
+		
+		// Check if scrolled to bottom
+		if (scrollTop + windowHeight >= documentHeight) {
+			if (!this.isQuickFiltersCollapsed) {
+				this.isQuickFiltersCollapsed = true;
+			}
+		}
+	}
+
+	// Collapsible quick filters getters and methods
+	get getQuickFiltersIconName() {
+		return this.isQuickFiltersCollapsed ? 'utility:chevronright' : 'utility:chevrondown';
+	}
+
+	get quickFiltersToggleLabel() {
+		return this.isQuickFiltersCollapsed ? 'Show Filters' : 'Hide Filters';
+	}
+
+	get quickFiltersStyle() {
+		return this.isQuickFiltersCollapsed ? 'flex-direction: row; width: 100%; gap: 1rem; margin-top: -1rem;' : 'flex-direction: column;';
+	}
+
+	get quickFiltersContainerStyle() {
+		return `justify-content: ${this.isQuickFiltersCollapsed ? 'flex-start' : 'space-between'};`;
+	}
+
+	handleToggleQuickFilters() {
+		this.isQuickFiltersCollapsed = !this.isQuickFiltersCollapsed;
 	}
 
 	get isPreviousPageDisabled() {
@@ -167,7 +211,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	 */
 	async init() {
 		await this.executeWithLoading(async () => {
-			await Promise.all([this.fetchTotalCount(), this.loadData()]);
+			await Promise.all([this.fetchTotalCount(), this.loadData(), this.loadCounterData()]);
 		});
 	}
 
@@ -224,6 +268,32 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			console.error("Error loading data:", err);
 			throw err;
 		}
+	}
+
+	/**
+	 * @description Loads the counter data for quick filters summary
+	 */
+	async loadCounterData() {
+		try {
+			const params = this.buildApexParams(this.filters);
+			const data = await getRenewalPipelineCounterData({ params });
+			this.counterData = data;
+		} catch (err) {
+			console.error("Error loading counter data:", err);
+			this.counterData = this.getDefaultCounterData();
+		}
+	}
+
+	getDefaultCounterData() {
+		return {
+			savedPercentage: 0,
+			expiringLobs: 0,
+			expiringPremium: 0,
+			needsAttention: 0,
+			late: 0,
+			renewed: 0,
+			lost: 0
+		};
 	}
 
 	/**

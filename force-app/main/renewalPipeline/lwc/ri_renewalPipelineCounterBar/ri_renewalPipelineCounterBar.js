@@ -1,36 +1,7 @@
 import { LightningElement, api } from 'lwc';
-import getRenewalPipelineCounterData from '@salesforce/apex/RI_RenewalPipelineExtractor.getRenewalPipelineCounterData';
 
 export default class Ri_RenewalPipelineCounterBar extends LightningElement {
-    _filters;
-    counterData = {};
-    loading = true;
-    error;
-
-    @api
-    get filters() {
-        return this._filters;
-    }
-    set filters(value) {
-        this._filters = value;
-        if (value) {
-            this.loadCounterData();
-        }
-    }
-
-    async loadCounterData() {
-        this.loading = true;
-        try {
-            const data = await getRenewalPipelineCounterData({ params: this._filters });
-            this.counterData = data;
-            this.error = null;
-        } catch (error) {
-            this.error = error;
-            this.counterData = this.getDefaultCounterData();
-        } finally {
-            this.loading = false;
-        }
-    }
+    @api counterData = {};
 
     get counterBarItems() {
         return [
@@ -68,23 +39,5 @@ export default class Ri_RenewalPipelineCounterBar extends LightningElement {
 
     formatPercentage(value) {
         return `${value}%`;
-    }
-
-    getDefaultCounterData() {
-        return {
-            savedPercentage: 0,
-            expiringLobs: 0,
-            expiringPremium: 0,
-            needsAttention: 0,
-            late: 0,
-            renewed: 0,
-            lost: 0
-        };
-    }
-
-    connectedCallback() {
-        if (this._filters) {
-            this.loadCounterData();
-        }
     }
 }
