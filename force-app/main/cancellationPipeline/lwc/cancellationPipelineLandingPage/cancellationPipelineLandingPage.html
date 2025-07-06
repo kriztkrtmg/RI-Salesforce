@@ -6,7 +6,6 @@
    @last modified by  : Arijeet
    -->
    <template>
-    <template if:true={hasBetaPermission}>
       <div class="pipeline-container">
          <!-- Header Section Container - Groups heading, quick filters, and bulk actions -->
          <div>
@@ -82,14 +81,4 @@
             </c-cancellation-pipeline-filters>
             </c-sliding-modal>
       </div>
-    </template>
-    <template if:false={hasBetaPermission}>
-       <div class="image-container">
-          <img
-             src={stayTunedImageUrl}
-             alt="Stay Tuned!"
-             class="image-style"
-             />
-       </div>
-    </template>
  </template>
