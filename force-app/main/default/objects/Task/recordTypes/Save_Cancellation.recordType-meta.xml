@@ -57,6 +57,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Defensive Driving Course Done</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Duplicate NFIP Policies</fullName>
             <default>false</default>
         </values>
@@ -77,6 +81,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Home Sale Cancelled</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Incomplete Application</fullName>
             <default>false</default>
         </values>
@@ -84,7 +92,10 @@
             <fullName>Increased Risk Exposure</fullName>
             <default>false</default>
         </values>
-
+        <values>
+            <fullName>Insured Passed Away</fullName>
+            <default>false</default>
+        </values>
         <values>
             <fullName>Agents Licensing Issue</fullName>
             <default>false</default>
@@ -95,6 +106,10 @@
         </values>
         <values>
             <fullName>Modifications Not Disclosed</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Moved out of Country%2FState</fullName>
             <default>false</default>
         </values>
         <values>
@@ -110,6 +125,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Payment Completed</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Photo Proofs Not Provided</fullName>
             <default>false</default>
         </values>
@@ -119,6 +138,10 @@
         </values>
         <values>
             <fullName>Policy Rewritten</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Policy Rewritten To Other Carrier</fullName>
             <default>false</default>
         </values>
         <values>

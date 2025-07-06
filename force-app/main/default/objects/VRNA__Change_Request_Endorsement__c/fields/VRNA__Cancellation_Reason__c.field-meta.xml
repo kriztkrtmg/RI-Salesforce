@@ -172,6 +172,12 @@
                 <label>Mortgage Paid Off</label>
             </value>
             <value>
+                <fullName>Moved out of Country/State</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Moved out of Country/State</label>
+            </value>
+            <value>
                 <fullName>No Insurable Interest</fullName>
                 <default>false</default>
                 <isActive>false</isActive>

@@ -18,7 +18,7 @@ public class RI_NodeTraversalHelper {
             this.parent = parent;
             this.nodePath = nodePath;
             this.nodeValue = nodeValue;
-            
+
             String currentNodeName = nodePath[0];
             this.currentNodeKey = currentNodeName.substringBefore('[');
             this.isArrayElement = currentNodeName.contains('[');
@@ -45,13 +45,13 @@ public class RI_NodeTraversalHelper {
         }
 
         TraversalState state = new TraversalState(parent, nodePath, nodeValue);
-        
+
         if (state.nodePath.size() > 1) {
             handleRecursiveStep(state);
         } else {
             setFinalNodeValue(state);
         }
-        
+
         return state.parent;
     }
 
@@ -61,13 +61,15 @@ public class RI_NodeTraversalHelper {
      * @param state The current state of the traversal.
      */
     private static void handleRecursiveStep(TraversalState state) {
-        Object nextNodeObject = state.parent.containsKey(state.currentNodeKey) ? state.parent.get(state.currentNodeKey) : new Map<String, Object>();
-        
+        Object nextNodeObject = state.parent.containsKey(state.currentNodeKey)
+            ? state.parent.get(state.currentNodeKey)
+            : new Map<String, Object>();
+
         List<String> nextNodePath = new List<String>(state.nodePath);
         nextNodePath.remove(0);
-        
+
         Map<String, Object> resultingNode = traverseNodePath(nextNodePath, state.nodeValue, nextNodeObject);
-        
+
         if (!resultingNode.isEmpty()) {
             updateParentNode(state, resultingNode);
         }
@@ -92,8 +94,12 @@ public class RI_NodeTraversalHelper {
      */
     private static void setFinalNodeValue(TraversalState state) {
         if (state.isArrayElement) {
-            if (state.parent.containsKey(state.currentNodeKey) && state.parent.get(state.currentNodeKey) instanceof List<Object> && state.currentNodeKey != 'addresses') {
-                ((List<Object>)state.parent.get(state.currentNodeKey)).add(state.nodeValue);
+            if (
+                state.parent.containsKey(state.currentNodeKey) &&
+                state.parent.get(state.currentNodeKey) instanceof List<Object> &&
+                state.currentNodeKey != 'addresses'
+            ) {
+                ((List<Object>) state.parent.get(state.currentNodeKey)).add(state.nodeValue);
             } else {
                 state.parent.put(state.currentNodeKey, new List<Object>{ state.nodeValue });
             }
@@ -101,4 +107,4 @@ public class RI_NodeTraversalHelper {
             state.parent.put(state.currentNodeKey, state.nodeValue);
         }
     }
-} 
+}

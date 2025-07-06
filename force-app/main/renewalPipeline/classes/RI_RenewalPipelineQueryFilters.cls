@@ -137,6 +137,19 @@ public class RI_RenewalPipelineQueryFilters {
     }
 
     /**
+     * @description Adds tier filter conditions to the SOQL query conditions list
+     * @param tierFilters List of selected tier filter values
+     * @param conditions List of SOQL conditions to append to
+     */
+    public static void addTierFilters(List<String> tierFilters, List<String> conditions) {
+        if (isEmpty(tierFilters)) {
+            return;
+        }
+
+        addConditionIfNotEmpty(conditions, 'VRNA__Account__r.Customer_Tier__c', tierFilters);
+    }
+
+    /**
      * @description Helper method to check if a list is null or empty
      * @param values List to check
      * @return Boolean true if list is null or empty

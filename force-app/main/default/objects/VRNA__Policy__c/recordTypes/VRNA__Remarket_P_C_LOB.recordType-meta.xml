@@ -641,11 +641,19 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Insured Passed Away</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Misrating</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Modifications Not Disclosed</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Moved out of Country%2FState</fullName>
             <default>false</default>
         </values>
         <values>
@@ -2842,7 +2850,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Pre-Renewal</fullName>
+            <fullName>Renewal Prep</fullName>
             <default>false</default>
         </values>
         <values>
@@ -2850,7 +2858,7 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Risk Review</fullName>
+            <fullName>Policy Review</fullName>
             <default>false</default>
         </values>
         <values>

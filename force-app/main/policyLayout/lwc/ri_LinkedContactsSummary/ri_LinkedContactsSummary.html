@@ -1,0 +1,107 @@
+<!--
+  @description       : Displays all contacts linked to the same account as the current policy.
+  @author            : Arijeet
+  @group             : Contact Management
+  @last modified on  : 07-04-2025
+  @last modified by  : Arijeet
+-->
+<template>
+    <div class="slds-card">
+        <header class="slds-card__header slds-grid slds-m-left_x-small slds-m-right_x-small slds-m-top_small">
+            <div class="slds-media slds-media_center slds-has-flexi-truncate">
+                <div class="slds-media__figure">
+                    <lightning-icon icon-name="standard:contact" size="small"></lightning-icon>
+                </div>
+                <div class="slds-media__body">
+                    <h2 class="slds-card__header-title">
+                        <span>Contacts on Account {contactsCount}</span>
+                    </h2>
+                </div>
+            </div>
+            <div class="slds-no-flex slds-m-left_auto">
+                <lightning-button-icon
+                    icon-name="utility:add"
+                    alternative-text="New Contact"
+                    title="New Contact"
+                    onclick={handleNewContactClick}
+                    variant="border-filled"
+                ></lightning-button-icon>
+            </div>
+        </header>
+        <div class="slds-card__body slds-p-bottom_xx-small slds-card__body_inner">
+            <template if:true={contactsWithLinks}>
+                <template if:true={contactsWithLinks.length}>
+                    <template for:each={contactsWithLinks} for:item="contact">
+                        <div key={contact.Id} class="slds-box slds-m-around_xx-small slds-grid slds-grid_align-spread">
+                            <div>
+                                <lightning-formatted-url
+                                    value={contact.contactUrl}
+                                    label={contact.Name}
+                                    class="slds-text-title_bold">
+                                </lightning-formatted-url>
+                                <template if:true={contact.Email}>
+                                    <div>Email: <a href={contact.emailHref}>{contact.Email}</a></div>
+                                </template>
+                                <template if:true={contact.Phone}>
+                                    <div>Phone: <a href={contact.phoneHref}>{contact.Phone}</a></div>
+                                </template>
+                                <template if:true={contact.Birthdate}>
+                                    <div>Birthdate: {contact.Birthdate}</div>
+                                </template>
+                                <template if:true={contact.VRNA__Primary_Role__c}>
+                                    <div>Primary Role: {contact.VRNA__Primary_Role__c}</div>
+                                </template>
+                            </div>
+                            <div>
+                                <lightning-button-icon icon-name="utility:edit" variant="bare" alternative-text="Edit" title="Edit Contact" onclick={handleEditContact} data-contact-id={contact.Id}></lightning-button-icon>
+                            </div>
+                        </div>
+                    </template>
+                </template>
+                <template if:false={contactsWithLinks.length}>
+                    <div class="slds-text-color_weak">No contacts found for this account.</div>
+                </template>
+            </template>
+            <template if:true={error}>
+                <div class="slds-text-color_error">{error}</div>
+            </template>
+        </div>
+        <template if:true={showEditModal}>
+            <section class="slds-modal slds-fade-in-open" role="dialog">
+                <div class="slds-modal__container">
+                    <header class="slds-modal__header">
+                        <h2 class="slds-modal__title">
+                            {contactModalLabel}
+                        </h2>
+                    </header>
+                    <div class="slds-modal__content slds-p-around_medium">
+                        <lightning-record-edit-form
+                            object-api-name="Contact"
+                            record-id={editContactId}
+                            onsuccess={handleEditSuccess}
+                            oncancel={handleCloseModal}
+                        >
+                            <!-- Prefill AccountId only if creating -->
+                            <template if:false={editContactId}>
+                                <lightning-input-field field-name="RecordTypeId" value={contactRecordTypeId} disabled></lightning-input-field>
+                                <lightning-input-field field-name="AccountId" value={accountId} disabled></lightning-input-field>
+                            </template>
+                            <lightning-input-field field-name="Salutation"></lightning-input-field>
+                            <lightning-input-field field-name="FirstName"></lightning-input-field>
+                            <lightning-input-field field-name="LastName"></lightning-input-field>
+                            <lightning-input-field field-name="Email"></lightning-input-field>
+                            <lightning-input-field field-name="Phone"></lightning-input-field>
+                            <lightning-input-field field-name="Birthdate"></lightning-input-field>
+                            <lightning-input-field field-name="VRNA__Primary_Role__c"></lightning-input-field>
+                            <div class="slds-modal__footer">
+                                <lightning-button variant="neutral" label="Cancel" onclick={handleCloseModal}></lightning-button>
+                                <lightning-button class="slds-m-left_x-small" variant="brand" type="submit" label="Save"></lightning-button>
+                            </div>
+                        </lightning-record-edit-form>
+                    </div>
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open"></div>
+        </template>
+    </div>
+</template>

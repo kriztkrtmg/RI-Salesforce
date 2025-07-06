@@ -40,7 +40,7 @@ const CALL_PURPOSES = {
 	POLICY: [
 		{ label: "Quoting", value: "Quoting Call" },
 		{ label: "Proposal", value: "Proposal Call" },
-		{ label: "Risk Review", value: "Risk Review Call" },
+		{ label: "Policy Review", value: "Risk Review Call" },
 		{ label: "Cancellation", value: "Cancellation Call" },
 		{ label: "Others", value: "Others" }
 	],

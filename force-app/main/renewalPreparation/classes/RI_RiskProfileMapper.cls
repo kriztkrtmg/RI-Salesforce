@@ -50,7 +50,11 @@ public with sharing class RI_RiskProfileMapper {
             if (leadRequest.contact != null) {
                 riskProfile.Any_changes_in_contact_info__c = leadRequest.contact.changeInContact;
             }
-            populateRiskProfile(riskProfile, policyId);
+
+            Boolean isAgentSubmitted = leadRequest.opportunities[0].renewalPreparation.isAgentSubmitted != null
+                ? leadRequest.opportunities[0].renewalPreparation.isAgentSubmitted
+                : false;
+            populateRiskProfile(riskProfile, policyId, isAgentSubmitted);
         }
 
         return riskProfile;
@@ -60,8 +64,9 @@ public with sharing class RI_RiskProfileMapper {
      * @description Populates the risk profile from the renewal preparation data.
      * @param riskProfile The Risk_Profile__c record to populate.
      * @param policyId The ID of the associated policy to find or associate the Risk Profile with.
+     * @param isAgentSubmitted Whether the renewal preparation was submitted by an agent.
      */
-    private static void populateRiskProfile(Risk_Profile__c riskProfile, Id policyId) {
+    private static void populateRiskProfile(Risk_Profile__c riskProfile, Id policyId, Boolean isAgentSubmitted) {
         // Check for object-level read access
         if (
             Schema.sObjectType.Risk_Profile__c.isAccessible() &&
@@ -69,23 +74,25 @@ public with sharing class RI_RiskProfileMapper {
             Schema.sObjectType.Risk_Profile__c.isCreateable() &&
             Schema.sObjectType.VRNA__Policy__c.isUpdateable()
         ) {
+            VRNA__Policy__c policy = new VRNA__Policy__c(Id = policyId);
+
             // Query existing Risk Profile for the policy
-            List<Risk_Profile__c> existingRiskProfile = [
+            List<Risk_Profile__c> existingRiskProfiles = [
                 SELECT Id
                 FROM Risk_Profile__c
                 WHERE Policy__c = :policyId
+                LIMIT 1
             ];
 
-            if (existingRiskProfile != null && !existingRiskProfile.isEmpty()) {
-                riskProfile.Id = existingRiskProfile[0].Id; // Reuse existing record
+            if (existingRiskProfiles != null && !existingRiskProfiles.isEmpty()) {
+                riskProfile.Id = existingRiskProfiles[0].Id; // Reuse existing record
                 update riskProfile;
             } else {
                 insert riskProfile;
-                VRNA__Policy__c policy = new VRNA__Policy__c(Id = policyId);
                 policy.Risk_Profile__c = riskProfile.Id;
-                policy.Renewal_Preparation_Status__c = 'SUBMITTED';
-                update policy;
             }
+            policy.Renewal_Preparation_Status__c = isAgentSubmitted ? 'AGENT_SUBMITTED' : 'SUBMITTED';
+            update policy;
         } else {
             throw new AuraHandledException('You do not have permission to read Risk Profile records.');
         }
@@ -108,6 +115,9 @@ public with sharing class RI_RiskProfileMapper {
         }
         if (prep.recentClaim != null) {
             riskProfile.Any_recent_claims_in_the_last_year__c = prep.recentClaim;
+        }
+        if (prep.policyReEvaluationRequested != null) {
+            riskProfile.Policy_re_evaluation_requested__c = prep.policyReEvaluationRequested;
         }
         if (prep.recentTrafficViolation != null) {
             riskProfile.Recent_traffic_violations__c = prep.recentTrafficViolation;
