@@ -1,0 +1,42 @@
+<template>
+    <lightning-card>
+        <div class="slds-p-around_medium">
+            <template if:true={loading}>
+                <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+            </template>
+
+            <template if:true={account}>
+                <div class="slds-grid slds-wrap">
+                    <div class="slds-size_1-of-2">
+                        <template for:each={leftFields} for:item="field">
+                            <div key={field.label} class="info-row">
+                                <span class="label">{field.label}</span>
+                                <span class="value">{field.value}</span>
+                                <hr />
+                            </div>
+                        </template>
+                        <div class="info-row">
+                            <span class="label">Account</span>
+                            <span class="value"><a href={accountLink}>{account.name}</a></span>
+                            <hr />
+                        </div>
+                    </div>
+                    <div class="slds-size_1-of-2">
+                        <template for:each={rightFields} for:item="field">
+                            <div key={field.label} class="info-row">
+                                <span class="label">{field.label}</span>
+                                <span class="value">{field.value}</span>
+                                <hr />
+                            </div>
+                        </template>
+                        <div class="info-row">
+                            <span class="label">Policy</span>
+                            <span class="value"><a href={policyLink}>{policy.name}</a></span>
+                            <hr />
+                        </div>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </lightning-card>
+</template>
