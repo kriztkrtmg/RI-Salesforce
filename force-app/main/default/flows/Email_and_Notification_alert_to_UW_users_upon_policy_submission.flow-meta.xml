@@ -35,14 +35,14 @@
         <inputParameters>
             <name>targetId</name>
             <value>
-                <elementReference>Get_UW_Submission</elementReference>
+                <elementReference>$Record.Id</elementReference>
             </value>
         </inputParameters>
         <nameSegment>customNotificationAction</nameSegment>
     </actionCalls>
     <actionCalls>
-        <name>Send_email_to_underwriter_team_on_policy_submission</name>
-        <label>Send email to underwriter team on policy submission</label>
+        <name>Send_email_to_underwriter_team</name>
+        <label>Send email to underwriter team</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
         <actionName>emailSimple</actionName>
@@ -70,12 +70,6 @@
             </value>
         </inputParameters>
         <inputParameters>
-            <name>useEmailTemplate</name>
-            <value>
-                <stringValue>True</stringValue>
-            </value>
-        </inputParameters>
-        <inputParameters>
             <name>emailTemplateId</name>
             <value>
                 <elementReference>Get_underwriter_email_template_ID.Id</elementReference>
@@ -87,25 +81,12 @@
                 <elementReference>Get_Users.Id</elementReference>
             </value>
         </inputParameters>
+        <inputParameters>
+            <name>logEmailOnSend</name>
+        </inputParameters>
         <nameSegment>emailSimple</nameSegment>
     </actionCalls>
     <apiVersion>64.0</apiVersion>
-    <assignments>
-        <name>Assign_notification_recipient_Ids</name>
-        <label>Assign notification recipient Ids</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <assignmentItems>
-            <assignToReference>Get_Users.Id</assignToReference>
-            <operator>Add</operator>
-            <value>
-                <elementReference>Get_Users.Id</elementReference>
-            </value>
-        </assignmentItems>
-        <connector>
-            <targetReference>Send_custom_notification_to_UW</targetReference>
-        </connector>
-    </assignments>
     <assignments>
         <name>Assign_UW_User_Id</name>
         <label>Assign UW User Id</label>
@@ -119,7 +100,7 @@
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>Get_Users</targetReference>
+            <targetReference>Loop_Group_Members</targetReference>
         </connector>
     </assignments>
     <assignments>
@@ -139,47 +120,57 @@
         </connector>
     </assignments>
     <decisions>
-        <name>if_group_members_found</name>
-        <label>if group members found?</label>
+        <name>Did_we_find_org_wide_and_email_template</name>
+        <label>Did we find org wide and email template?</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
-        <defaultConnectorLabel>if group members not found</defaultConnectorLabel>
+        <defaultConnector>
+            <targetReference>Get_custom_notification</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
-            <name>group_member_found</name>
+            <name>Yes_we_found_org_wide_and_email_template</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>get_Group_Members</leftValueReference>
+                <leftValueReference>Get_org_wide_email_address</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_underwriter_email_template_ID</leftValueReference>
                 <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>loop_Group_Members</targetReference>
+                <targetReference>Send_email_to_underwriter_team</targetReference>
             </connector>
-            <label>group member found</label>
+            <label>Yes</label>
         </rules>
     </decisions>
     <decisions>
-        <name>if_queue_found</name>
-        <label>if queue found?</label>
+        <name>Group_members_found</name>
+        <label>Group members found?</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
-        <defaultConnectorLabel>queue not found</defaultConnectorLabel>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
-            <name>queue_found</name>
+            <name>yes_group_member_found</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>get_UW_Queue</leftValueReference>
+                <leftValueReference>Get_Group_Members</leftValueReference>
                 <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>get_Group_Members</targetReference>
+                <targetReference>Loop_Group_Members</targetReference>
             </connector>
-            <label>queue found</label>
+            <label>Yes</label>
         </rules>
     </decisions>
     <decisions>
@@ -207,19 +198,70 @@
             <label>Email exists</label>
         </rules>
     </decisions>
+    <decisions>
+        <name>Queue_found</name>
+        <label>Queue found?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>No queue not found</defaultConnectorLabel>
+        <rules>
+            <name>Yes_queue_found</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_UW_Queue</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Group_Members</targetReference>
+            </connector>
+            <label>Yes queue found</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>UW_users_and_notification_exists</name>
+        <label>UW users and notification exists?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes_UW_users_exists</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>UWUserIds</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_custom_notification</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Send_custom_notification_to_UW</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
     <description>This flow is created to send custom notification and email alert to the UW team upon policy submission and UW record creation</description>
     <environments>Default</environments>
     <interviewLabel>Email and Notification alert to UW users upon policy submission {!$Flow.CurrentDateTime}</interviewLabel>
-    <label>Email and Notification alert to UW users upon policy submission</label>
+    <label>Underwriting Submission - Email and Notification alert to UW users upon policy submission</label>
     <loops>
-        <name>loop_Group_Members</name>
-        <label>loop Group Members</label>
+        <name>Loop_Group_Members</name>
+        <label>Loop Group Members</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
-        <collectionReference>get_Group_Members</collectionReference>
+        <collectionReference>Get_Group_Members</collectionReference>
         <iterationOrder>Asc</iterationOrder>
         <nextValueConnector>
-            <targetReference>Assign_UW_Users_Email</targetReference>
+            <targetReference>Get_Users</targetReference>
         </nextValueConnector>
         <noMoreValuesConnector>
             <targetReference>If_UW</targetReference>
@@ -251,7 +293,7 @@
         <locationY>0</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Assign_notification_recipient_Ids</targetReference>
+            <targetReference>UW_users_and_notification_exists</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -266,20 +308,20 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
-        <name>get_Group_Members</name>
-        <label>get Group Members</label>
+        <name>Get_Group_Members</name>
+        <label>Get Group Members</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>if_group_members_found</targetReference>
+            <targetReference>Group_members_found</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
             <field>GroupId</field>
             <operator>EqualTo</operator>
             <value>
-                <elementReference>get_UW_Queue.Id</elementReference>
+                <elementReference>Get_UW_Queue.Id</elementReference>
             </value>
         </filters>
         <getFirstRecordOnly>false</getFirstRecordOnly>
@@ -314,14 +356,14 @@
         <locationY>0</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Send_email_to_underwriter_team_on_policy_submission</targetReference>
+            <targetReference>Did_we_find_org_wide_and_email_template</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
             <field>DeveloperName</field>
             <operator>EqualTo</operator>
             <value>
-                <stringValue>Underwriter_Email_template</stringValue>
+                <stringValue>Notify_Underwriter_Email_Template</stringValue>
             </value>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
@@ -335,14 +377,14 @@
         <locationY>0</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>loop_Group_Members</targetReference>
+            <targetReference>Assign_UW_Users_Email</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
             <field>Id</field>
             <operator>EqualTo</operator>
             <value>
-                <elementReference>loop_Group_Members.UserOrGroupId</elementReference>
+                <elementReference>Loop_Group_Members.UserOrGroupId</elementReference>
             </value>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
@@ -352,13 +394,13 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
-        <name>get_UW_Queue</name>
-        <label>get UW Queue</label>
+        <name>Get_UW_Queue</name>
+        <label>Get UW Queue</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>if_queue_found</targetReference>
+            <targetReference>Queue_found</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -379,53 +421,19 @@
         <object>Group</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
-    <recordLookups>
-        <description>Get record element for underwriting submission object to fetch trhe record which is created upon submission of policy to the underwriter team.</description>
-        <name>Get_UW_Submission</name>
-        <label>Get UW Submission</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>get_UW_Queue</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>Policy__c</field>
-            <operator>EqualTo</operator>
-            <value>
-                <elementReference>$Record.Id</elementReference>
-            </value>
-        </filters>
-        <object>Underwriting_Submission__c</object>
-        <outputReference>UWSubmission</outputReference>
-        <queriedFields>Id</queriedFields>
-        <sortField>CreatedDate</sortField>
-        <sortOrder>Desc</sortOrder>
-    </recordLookups>
     <start>
         <locationX>0</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Get_UW_Submission</targetReference>
+            <targetReference>Get_UW_Queue</targetReference>
         </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>VRNA__Status__c</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Submission to Underwriters</stringValue>
-            </value>
-        </filters>
-        <filters>
-            <field>VRNA__Status__c</field>
-            <operator>IsChanged</operator>
-            <value>
-                <booleanValue>true</booleanValue>
-            </value>
-        </filters>
-        <object>VRNA__Policy__c</object>
-        <recordTriggerType>Update</recordTriggerType>
+        <filterFormula>AND(
+  TEXT({!$Record.Status__c}) = &apos;Submitted&apos;,
+  NOT(ISBLANK({!$Record.Policy__c})),
+  TEXT({!$Record.Policy__r.VRNA__Status__c}) = &apos;Submission to Underwriters&apos;
+)</filterFormula>
+        <object>Underwriting_Submission__c</object>
+        <recordTriggerType>Create</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>
     </start>
     <status>Active</status>
