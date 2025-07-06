@@ -297,7 +297,7 @@
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
-            <field>CustomNotifTypeName</field>
+            <field>DeveloperName</field>
             <operator>EqualTo</operator>
             <value>
                 <stringValue>Policy_UW_Submission_Alert</stringValue>
