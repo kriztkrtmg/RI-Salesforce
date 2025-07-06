@@ -42,9 +42,8 @@ export default class RiRenewalPreparationForm extends LightningElement {
     @track policySummary = null;
 
     drivingFrequencyOptions = [
-        { label: 'Drive More', value: 'Drive More' },
-        { label: 'Drive Less', value: 'Drive Less' },
-        { label: 'No Change', value: 'No Change' }
+        { label: 'Drive More', value: 'More' },
+        { label: 'Drive Less', value: 'Less' }
     ];
 
     // Computed property for policy review content

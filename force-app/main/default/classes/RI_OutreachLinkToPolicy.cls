@@ -47,7 +47,6 @@ public with sharing class RI_OutreachLinkToPolicy {
                 // Only update if URL has actually changed
                 if (newUrl != null && policy.Outreach_URL__c != newUrl) {
                     policy.Outreach_URL__c = newUrl;
-                    policy.Renewal_Preparation_Status__c = 'SENT';
                     policiesToUpdate.add(policy);
                 }
             }
@@ -101,5 +100,33 @@ public with sharing class RI_OutreachLinkToPolicy {
         }
 
         return policyIds;
+    }
+
+    /**
+     * @description Updates the Renewal_Preparation_Status__c field on Policy records when Outreach records are modified.
+     * @param newOutreaches The list of new Outreach__c records.
+     */
+    public static void updatePolicyWithRenewalPreparationStatus(List<Outreach__c> newOutreaches) {
+        List<VRNA__Policy__c> policiesToUpdate = getPoliciesToUpdate(newOutreaches);
+        if (Schema.sObjectType.VRNA__Policy__c.isUpdateable() && !policiesToUpdate.isEmpty()) {
+            update policiesToUpdate;
+        }
+    }
+
+    /**
+     * @description Gets the policies to update
+     * @param newOutreaches The list of new outreach records
+     * @return The list of policies to update
+     */
+    private static List<VRNA__Policy__c> getPoliciesToUpdate(List<Outreach__c> newOutreaches) {
+        List<VRNA__Policy__c> policiesToUpdate = new List<VRNA__Policy__c>();
+        for (Outreach__c outreach : newOutreaches) {
+            if (outreach.FlowType__c == 'RENEWAL_PREPARATION') {
+                policiesToUpdate.add(
+                    new VRNA__Policy__c(Id = outreach.Policy__c, Renewal_Preparation_Status__c = 'SENT')
+                );
+            }
+        }
+        return policiesToUpdate;
     }
 }
