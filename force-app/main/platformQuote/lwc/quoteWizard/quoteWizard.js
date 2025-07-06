@@ -572,6 +572,7 @@ export default class QuoteWizard extends LightningElement {
     }
 
     _submitQuote(answeredQuestions){
+        // here we are submitting the quote to the backend when you send also send the account Id while you do so.
         const payload = { quoteRequestId:this._quoteRequestId, questions:answeredQuestions };
         submitQuote(payload)
             .then(() => {
