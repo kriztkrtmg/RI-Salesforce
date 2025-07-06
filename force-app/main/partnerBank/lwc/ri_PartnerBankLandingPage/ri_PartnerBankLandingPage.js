@@ -54,7 +54,7 @@ export default class Ri_PartnerBankLandingPage extends LightningElement {
     }
 
     get remainingClaimableLimit() {
-        const remainingLimit = this.partnerClaimableLimit;
+        const remainingLimit = this.partnerClaimableLimit - this.partnerClaimed;
         return remainingLimit >= 0 ? remainingLimit : 0;
     }
 

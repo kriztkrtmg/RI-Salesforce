@@ -2,11 +2,21 @@
    @description       : Mark as lost component for policy pipeline
    @author            : Sankalpa KC
    @group             : Policy Pipeline
-   @last modified on  : 06-04-2025
-   @last modified by  : Sankalpa KC
+   @last modified on  : 07-05-2025
+   @last modified by  : Ranjan Koirala
    -->
 <template>
     <div class="follow-up-container">
+        <!-- Loading Overlay -->
+        <template if:true={isLoading}>
+            <div class="loading-overlay">
+                <c-loading-status
+                    is-loading={isLoading}
+                    message="Hold on we are saving your details"
+                ></c-loading-status>
+            </div>
+        </template>
+        
         <!-- Header with icon -->
         <div class="follow-up-header">
             <div class="header-content">
@@ -66,7 +76,7 @@
                         <textarea
                             name="detailedLostReason"
                             data-policy-id={policyData.policyId}
-                            onchange={handleDetailedReasonChange}
+                            oninput={handleDetailedReasonChange}
                             class="detailed-lost-reason-textarea"
                             rows="3"
                         >{policyData.detailedLostReason}</textarea
@@ -81,6 +91,7 @@
                     variant="brand"
                     onclick={handleMarkAsLost}
                     disabled={isButtonDisabled}
+                    loading={isLoading}
                 ></lightning-button>
             </div>
         </div>

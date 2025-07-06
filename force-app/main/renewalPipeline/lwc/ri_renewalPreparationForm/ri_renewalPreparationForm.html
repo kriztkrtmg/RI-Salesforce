@@ -96,6 +96,16 @@
                                 onchange={handleFormChange}
                             ></lightning-input>
                         </div>
+
+                        <div class="question-item">
+                            <lightning-input 
+                                type="checkbox" 
+                                label="Any new drivers or operators?"
+                                name="changeInUser"
+                                checked={formData.changeInUser}
+                                onchange={handleFormChange}
+                            ></lightning-input>
+                        </div>
                         
                         <div class="question-item">
                             <lightning-input 
@@ -111,16 +121,6 @@
                     <!-- Personal Auto Questions -->
                     <template if:true={isPersonalAuto}>
                         <div class="question-group">
-                            <div class="question-item">
-                                <lightning-input 
-                                    type="checkbox" 
-                                    label="Any new drivers or operators?"
-                                    name="changeInUser"
-                                    checked={formData.changeInUser}
-                                    onchange={handleFormChange}
-                                ></lightning-input>
-                            </div>
-                            
                             <div class="question-item">
                                 <lightning-input 
                                     type="checkbox" 
