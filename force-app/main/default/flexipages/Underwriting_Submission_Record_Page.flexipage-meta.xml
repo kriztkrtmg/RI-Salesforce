@@ -170,6 +170,16 @@
                 <identifier>RecordRejected_Missing_Information_At_cField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.OwnerId</fieldItem>
+                <identifier>RecordOwnerIdField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-07fdb150-32e5-4662-84bb-89d445259f4a</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -195,58 +205,6 @@
             </componentInstance>
         </itemInstances>
         <name>Facet-b5aad01e-85d0-420b-9d62-8fd5fd572934</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Account__c</fieldItem>
-                <identifier>RecordAccount_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <name>Facet-8ac4c70a-9559-4e30-8030-9fdc96bdd1c6</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Policy__c</fieldItem>
-                <identifier>RecordPolicy_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <name>Facet-61df86f4-9146-4690-a782-33dd9cd11369</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>body</name>
-                    <value>Facet-8ac4c70a-9559-4e30-8030-9fdc96bdd1c6</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:column</componentName>
-                <identifier>flexipage_column3</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>body</name>
-                    <value>Facet-61df86f4-9146-4690-a782-33dd9cd11369</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:column</componentName>
-                <identifier>flexipage_column4</identifier>
-            </componentInstance>
-        </itemInstances>
-        <name>Facet-a24c91fc-5e62-456b-9f5a-64495f332f1f</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -323,82 +281,30 @@
     </flexiPageRegions>
     <flexiPageRegions>
         <itemInstances>
-            <fieldInstance>
-                <fieldItem>Record.Policy__r.VRNA__First_Named_Insured__c</fieldItem>
-                <identifier>RecordPolicy_rVRNA_First_Named_Insured_cField</identifier>
-            </fieldInstance>
+            <componentInstance>
+                <componentName>ri_BusinessInfo</componentName>
+                <identifier>c_ri_BusinessInfo</identifier>
+            </componentInstance>
         </itemInstances>
         <itemInstances>
-            <fieldInstance>
-                <fieldItem>Record.Policy__r.VRNA__Policy_Type__c</fieldItem>
-                <identifier>RecordPolicy_rVRNA_Policy_Type_cField</identifier>
-            </fieldInstance>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>columns</name>
+                    <value>Facet-uwstweq2q0h</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>horizontalAlignment</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>label</name>
+                    <value>Submitter Information</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:fieldSection</componentName>
+                <identifier>flexipage_fieldSection4</identifier>
+            </componentInstance>
         </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldItem>Record.Account__r.VRNA__Date_Business_Started__c</fieldItem>
-                <identifier>RecordAccount_rVRNA_Date_Business_Started_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldItem>Record.Account__r.Business_NAICS_Code__r.NAICS_Description__c</fieldItem>
-                <identifier>RecordAccount_rBusiness_NAICS_Code_rNAICS_Description_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldItem>Record.Account__r.VRNA__NumberofLocations__c</fieldItem>
-                <identifier>RecordAccount_rVRNA_NumberofLocations_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldItem>Record.Account__r.AnnualRevenue</fieldItem>
-                <identifier>RecordAccount_rAnnualRevenueField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <name>Facet-0psu1xye1y1i</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <fieldInstance>
-                <fieldItem>Record.Account__r.VRNA__D_B_A__c</fieldItem>
-                <identifier>RecordAccount_rVRNA_D_B_A_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldItem>Record.Account__r.VRNA__Federal_TaxID__c</fieldItem>
-                <identifier>RecordAccount_rVRNA_Federal_TaxID_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldItem>Record.Account__r.Business_NAICS_Code__r.NAICS_Code__c</fieldItem>
-                <identifier>RecordAccount_rBusiness_NAICS_Code_rNAICS_Code_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldItem>Record.Account__r.Business_NAICS_Code__r.Industry_Title__c</fieldItem>
-                <identifier>RecordAccount_rBusiness_NAICS_Code_rIndustry_Title_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldItem>Record.Account__r.VRNA__Number_of_Employees__c</fieldItem>
-                <identifier>RecordAccount_rVRNA_Number_of_Employees_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldItem>Record.Account__r.VRNA__Estimated_Payroll__c</fieldItem>
-                <identifier>RecordAccount_rVRNA_Estimated_Payroll_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <name>Facet-fssdd5sgm7g</name>
+        <name>Facet-41af9074-b3d9-4dcc-8831-a6433d0c639b</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -406,67 +312,21 @@
             <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
-                    <value>Facet-0psu1xye1y1i</value>
+                    <value>Facet-41af9074-b3d9-4dcc-8831-a6433d0c639b</value>
                 </componentInstanceProperties>
-                <componentName>flexipage:column</componentName>
-                <identifier>flexipage_column9</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
                 <componentInstanceProperties>
-                    <name>body</name>
-                    <value>Facet-fssdd5sgm7g</value>
+                    <name>label</name>
+                    <value>Business Information</value>
                 </componentInstanceProperties>
-                <componentName>flexipage:column</componentName>
-                <identifier>flexipage_column10</identifier>
-            </componentInstance>
-        </itemInstances>
-        <name>Facet-80pmxh1xrxd</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <fieldInstance>
-                <fieldItem>Record.Account__r.BillingAddress</fieldItem>
-                <identifier>RecordAccount_rBillingAddressField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <name>Facet-r0099hu6mw</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <fieldInstance>
-                <fieldItem>Record.Account__r.ShippingAddress</fieldItem>
-                <identifier>RecordAccount_rShippingAddressField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <name>Facet-ewtij29cag7</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <componentInstance>
                 <componentInstanceProperties>
-                    <name>body</name>
-                    <value>Facet-r0099hu6mw</value>
+                    <name>name</name>
+                    <value>accordionSection1</value>
                 </componentInstanceProperties>
-                <componentName>flexipage:column</componentName>
-                <identifier>flexipage_column11</identifier>
+                <componentName>flexipage:accordionSection</componentName>
+                <identifier>flexipage_accordionSection</identifier>
             </componentInstance>
         </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>body</name>
-                    <value>Facet-ewtij29cag7</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:column</componentName>
-                <identifier>flexipage_column12</identifier>
-            </componentInstance>
-        </itemInstances>
-        <name>Facet-bvj8lu4x73</name>
+        <name>Facet-d98d3e01-7e29-493c-863a-f99cd300410b</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -593,73 +453,11 @@
         <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
-                    <name>columns</name>
-                    <value>Facet-a24c91fc-5e62-456b-9f5a-64495f332f1f</value>
+                    <name>accordionSections</name>
+                    <value>Facet-d98d3e01-7e29-493c-863a-f99cd300410b</value>
                 </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>horizontalAlignment</name>
-                    <value>false</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>label</name>
-                    <value>Related Records</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:fieldSection</componentName>
-                <identifier>flexipage_fieldSection2</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>columns</name>
-                    <value>Facet-uwstweq2q0h</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>horizontalAlignment</name>
-                    <value>false</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>label</name>
-                    <value>Submitter Information</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:fieldSection</componentName>
-                <identifier>flexipage_fieldSection4</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>columns</name>
-                    <value>Facet-80pmxh1xrxd</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>horizontalAlignment</name>
-                    <value>false</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>label</name>
-                    <value>Business Information</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:fieldSection</componentName>
-                <identifier>flexipage_fieldSection5</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>columns</name>
-                    <value>Facet-bvj8lu4x73</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>horizontalAlignment</name>
-                    <value>false</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>label</name>
-                    <value>Address Information</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:fieldSection</componentName>
-                <identifier>flexipage_fieldSection6</identifier>
+                <componentName>flexipage:accordion</componentName>
+                <identifier>flexipage_accordion</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
