@@ -109,7 +109,7 @@ public with sharing class RI_OpportunityDetail {
         public Boolean changeInUser;
         public Boolean changeInContact;
         public Boolean changeInVehicle;
-        public Boolean policyReEvaluationRequested;
+        public Boolean changeInPrice;
         public String driveMoreOrLess;
         public Boolean recentTrafficViolation;
         public Boolean roadsideRentalReimbursement;
