@@ -25,7 +25,7 @@ import DETAILED_OPERATIONS_DESCRIPTION_FIELD from '@salesforce/schema/VRNA__Poli
 import MORE_DETAIL_FIELD from '@salesforce/schema/VRNA__Policy__c.Please_provide_more_detail__c';
 import BILLED_VIA_BROKER_FIELD from '@salesforce/schema/VRNA__Policy__c.Billed_Via_Broker__c';
 import AGENT_FEE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Custom_Fee_2__c';
-import INITIAL_AMOUNT_COLLECTED_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Initial_Agency_Commission__c';
+import INITIAL_AMOUNT_COLLECTED_FIELD from '@salesforce/schema/VRNA__Policy__c.Initial_Amount_Collected__c';
 import VRNA__EFFECTIVE_DATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Effective_Date__c';
 import VRNA__EXPIRATION_DATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Expiration_Date__c';
 import DATE_BOUND_FIELD from '@salesforce/schema/VRNA__Policy__c.Date_Bound__c';
@@ -920,7 +920,7 @@ export default class Ri_SubmissionTab extends LightningElement {
             paymentMethod: this.policyData.Payment_Type__c?.value || '',
             payMode: this.policyData.Pay_Mode__c?.value || '',
             policyTerm: this.policyData.Policy_Term__c?.value || '',
-            initialAmountCollected: this.policyData.VRNA__Initial_Agency_Commission__c?.value || '',
+            initialAmountCollected: this.policyData.Initial_Amount_Collected__c?.value || '',
             offered300KPersonalLiabilityLimit:
                 this.policyData.Offered_300K_Personal_Liability_limit__c?.value || '',
             insuredPrefer100KOrCarrierLimit:

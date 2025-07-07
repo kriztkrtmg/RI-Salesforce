@@ -16,7 +16,7 @@ import VRNA__INITIAL_PREMIUM_AMOUNT_FIELD from '@salesforce/schema/VRNA__Policy_
 import VRNA__BILLING_COMPANY_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Billing_Company__c';
 import VRNA__ISSUING_CARRIER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Issuing_Carrier__c';
 import VRNA__AGENCY_CODE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Agency_Code__c';
-import VRNA__INITIAL_AGENCY_COMMISSION_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Initial_Agency_Commission__c';
+import INITIAL_AMOUNT_COLLECTED_FIELD from '@salesforce/schema/VRNA__Policy__c.Initial_Amount_Collected__c';
 import VRNA__CUSTOM_FEE_2_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Custom_Fee_2__c';
 import BILLED_VIA_BROKER_FIELD from '@salesforce/schema/VRNA__Policy__c.Billed_Via_Broker__c';
 import DETAILED_OPERATION_DESCRIPTIONS_FIELD from '@salesforce/schema/VRNA__Policy__c.Detailed_Operation_Descriptions__c';
@@ -297,7 +297,7 @@ export default class Ri_BillingInformation extends LightningElement {
                 [VRNA__CUSTOM_FEE_2_FIELD.fieldApiName]: this.localFormData.agentFee,
                 [VRNA__ISSUING_CARRIER_FIELD.fieldApiName]: this.localFormData.issuingCarrierId,
                 [VRNA__AGENCY_CODE_FIELD.fieldApiName]: this.localFormData.agencyCode,
-                [VRNA__INITIAL_AGENCY_COMMISSION_FIELD.fieldApiName]: this.localFormData.initialAmountCollected,
+                [INITIAL_AMOUNT_COLLECTED_FIELD.fieldApiName]: this.localFormData.initialAmountCollected,
                 [PAYMENT_METHOD_FIELD.fieldApiName]: this.localFormData.paymentMethod,
                 [PAY_MODE_FIELD.fieldApiName]: this.localFormData.payMode,
                 [DETAILED_OPERATION_DESCRIPTIONS_FIELD.fieldApiName]: this.localFormData.detailedOperationsDescription,
