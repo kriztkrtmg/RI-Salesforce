@@ -10,6 +10,7 @@ import SUB_PRODUCER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Sub_Pro
 import INITIAL_PREMIUM_AMOUNT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Initial_Premium_Amount__c';
 import VRNA__NAICS_Code__c from '@salesforce/schema/VRNA__Policy__c.VRNA__NAICS_Code__c';
 import PRIMARY_PRODUCER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Primary_Producer__c';
+import VRNA__HOUSE__c from '@salesforce/schema/VRNA__Policy__c.VRNA__House__c';
 
 import AGENCY_CODE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Agency_Code__c';
 import BILLING_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Billing_Type__c';
@@ -84,7 +85,8 @@ const BILLING_FIELDS = [
     MORE_DETAIL_FIELD,
     BILLED_VIA_BROKER_FIELD,
     AGENT_FEE_FIELD,
-    INITIAL_AMOUNT_COLLECTED_FIELD
+    INITIAL_AMOUNT_COLLECTED_FIELD,
+    VRNA__HOUSE__c
 ];
 
 const POLICY_FIELDS = [
@@ -348,6 +350,7 @@ export default class Ri_SubmissionTab extends LightningElement {
             naicsCode: '',
             primaryProducerId: '',
             subProducerId: '',
+            house: false,
         },
         billingInformation: {
             billingType: '',
@@ -676,11 +679,16 @@ export default class Ri_SubmissionTab extends LightningElement {
             'policyBoundDate',
             'policyNumber',
             'premium',
-            'primaryProducerId',
         ];
         let allPolicyFieldsPresent = requiredPolicyFields.every(
             (field) => formData[field] && formData[field].toString().trim() !== ''
         );
+        
+        // Check that either primaryProducerId OR house is present
+        const hasPrimaryProducer = formData.primaryProducerId && formData.primaryProducerId.toString().trim() !== '';
+        const hasHouse = formData.house === true; // house is a boolean field
+        // Either primary producer OR house must be present
+        const hasProducerOrHouse = hasPrimaryProducer || hasHouse;
         const requiredBillingFields = this.getRequiredBillingFields(formData);
 
         switch (modalKey) {
@@ -689,7 +697,8 @@ export default class Ri_SubmissionTab extends LightningElement {
                 if (this.department === 'Commercial') {
                     allPolicyFieldsPresent = allPolicyFieldsPresent && formData.naicsCode && formData.naicsCode.toString().trim() !== '';
                 }
-                return allPolicyFieldsPresent;
+                // Require either primaryProducerId OR house to be present
+                return allPolicyFieldsPresent && hasProducerOrHouse;
             case 'billingInformation': {
                 const basicValidation = requiredBillingFields.every(
                     (field) => formData[field] && formData[field].toString().trim() !== ''
@@ -900,6 +909,7 @@ export default class Ri_SubmissionTab extends LightningElement {
             naicsCode: this.policyData.VRNA__NAICS_Code__c?.value || '',    
             primaryProducerId: this.policyData.VRNA__Primary_Producer__c?.value || '',
             subProducerId: this.policyData.VRNA__Sub_Producer__c?.value || '',
+            house: this.policyData.VRNA__House__c?.value || false,
         };
     }
 
