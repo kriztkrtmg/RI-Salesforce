@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <QuickAction xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionSubtype>ScreenAction</actionSubtype>
-    <description>test button to fix modal</description>
-    <label>Submit to UW</label>
+    <description>Submit to Underwriters</description>
+    <label>Submission to Underwriters</label>
     <lightningWebComponent>ri_SubmitToUnderwritersModal</lightningWebComponent>
     <optionsCreateFeedItem>false</optionsCreateFeedItem>
     <type>LightningWebComponent</type>
