@@ -89,6 +89,7 @@ private class RI_PartnerStageScheduler_TEST {
         Partner__c droppedPartner = RI_TestUtility.createPartner();
         droppedPartner.Name = 'Dropped Partner';
         droppedPartner.Stage__c = 'Dropped';
+        droppedPartner.Reason__c = 'Consistently Low-Quality Referrals';
         droppedPartner.CreatedDate = Date.today().addDays(-61);
         droppedPartner.Claim_Status__c = 'Claimed';
         insert droppedPartner;

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Reason_is_Required</fullName>
+    <active>true</active>
+    <description>Reason is required when stage is dropped</description>
+    <errorConditionFormula>AND(
+    ISPICKVAL(Stage__c, &quot;Dropped&quot;),
+    ISPICKVAL(Reason__c, &quot;&quot;)
+)</errorConditionFormula>
+    <errorDisplayField>Reason__c</errorDisplayField>
+    <errorMessage>Reason is Required when stage is Dropped.</errorMessage>
+</ValidationRule>

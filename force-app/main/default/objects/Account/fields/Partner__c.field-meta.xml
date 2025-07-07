@@ -5,6 +5,15 @@
     <description>A referral partner, in a business context, is an individual or organization that refers potential customers or clients to another business in exchange for compensation or some form of reward.</description>
     <externalId>false</externalId>
     <label>Partner</label>
+    <lookupFilter>
+        <active>true</active>
+        <filterItems>
+            <field>Partner__c.Claim_Status__c</field>
+            <operation>equals</operation>
+            <value>Claimed</value>
+        </filterItems>
+        <isOptional>false</isOptional>
+    </lookupFilter>
     <referenceTo>Partner__c</referenceTo>
     <relationshipLabel>Accounts</relationshipLabel>
     <relationshipName>Accounts</relationshipName>
