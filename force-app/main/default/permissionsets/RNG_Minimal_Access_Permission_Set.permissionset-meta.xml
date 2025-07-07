@@ -1468,6 +1468,10 @@
         <enabled>true</enabled>
         <name>RNG_Insert_Billing_Permission</name>
     </customPermissions>
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>RNG_Producer_Permission</name>
+    </customPermissions>
     <customSettingAccesses>
         <enabled>true</enabled>
         <name>RI_AskKodiak_Creds__c</name>

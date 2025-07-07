@@ -11,5 +11,10 @@
     <columns>Lead_Potential__c</columns>
     <columns>Source__c</columns>
     <filterScope>Everything</filterScope>
+    <filters>
+        <field>Claim_Status__c</field>
+        <operation>equals</operation>
+        <value>Claimed</value>
+    </filters>
     <label>All</label>
 </ListView>
