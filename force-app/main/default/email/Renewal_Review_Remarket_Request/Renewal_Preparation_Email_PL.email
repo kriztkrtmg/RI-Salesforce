@@ -125,7 +125,7 @@
                         <tr>
                             <td class="email-content" align="left">
                                 <p class="email-text" style="text-align: center;">
-                                    <a href="{!$Label.Insured_App_Base_URL}login?redirect_url=/app/renewal-preparation/{!relatedTo.Id}" target="_blank" 
+                                    <a href="{!$Label.Insured_App_Base_URL}login?redirect_url=/app/renewal-preparation/{!relatedTo.VRNA__Prior_Expired_Policy__c}" target="_blank" 
                                         class="email-button"
                                         style="color: white; background-color: #2b6cb0; text-decoration: none; font-weight: bold;">
                                         Policy Review Form
