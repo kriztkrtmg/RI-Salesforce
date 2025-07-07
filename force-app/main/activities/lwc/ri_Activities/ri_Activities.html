@@ -3,7 +3,7 @@
                        including Notes, Emails, Calls, Docs, Document tabs.
   @author            : Binod Mishra
   @group             : Activities Management
-  @last modified on  : 06-27-2025
+  @last modified on  : 07-07-2025
   @last modified by  : Arijeet
 -->
 <template>
@@ -64,6 +64,11 @@
                 </lightning-tab>
             </template>
             <!-- Add more tabs here as needed -->
+            <template if:true={showTaskTab}>
+                <lightning-tab icon-name="standard:task">
+                    <c-ri-_-task record-id={recordId} object-api-name={objectApiName}></c-ri-_-task>
+                </lightning-tab>
+            </template>
         </lightning-tabset>
     </div>
 </template>
