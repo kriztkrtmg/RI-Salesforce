@@ -79,7 +79,7 @@ export default class RiRenewalPipelineFilters extends LightningElement {
         return {
             criteria: [
                 {
-                    fieldPath: 'VRNA__Primary_Producer__c',
+                    fieldPath: 'VRNA__Producer__c',
                     operator: 'eq',
                     value: true
                 }
