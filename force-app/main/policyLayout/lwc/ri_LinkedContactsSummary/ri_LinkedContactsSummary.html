@@ -2,7 +2,7 @@
   @description       : Displays all contacts linked to the same account as the current policy.
   @author            : Arijeet
   @group             : Contact Management
-  @last modified on  : 07-04-2025
+  @last modified on  : 07-07-2025
   @last modified by  : Arijeet
 -->
 <template>
@@ -14,7 +14,7 @@
                 </div>
                 <div class="slds-media__body">
                     <h2 class="slds-card__header-title">
-                        <span>Contacts on Account {contactsCount}</span>
+                        <span>Linked Contacts {contactsCount}</span>
                     </h2>
                 </div>
             </div>
@@ -63,7 +63,7 @@
                 </template>
             </template>
             <template if:true={error}>
-                <div class="slds-text-color_error">{error}</div>
+                <div class="slds-text-color_error">Contacts not found for this Policy's Account.</div>
             </template>
         </div>
         <template if:true={showEditModal}>
