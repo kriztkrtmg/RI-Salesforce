@@ -42,6 +42,12 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
                 { label: 'Mark as Lost', eventName: 'markaslost' },
                 { label: 'Log a Cross-Sell', eventName: 'productofferings' }
             ],
+            'Submission to Carrier(s)': [
+                { label: 'Add a Proposal', eventName: 'addquote' },
+                { label: 'Submit Policy', eventName: 'submitpolicy' },
+                { label: 'Mark as Lost', eventName: 'markaslost' },
+                { label: 'Log a Cross-Sell', eventName: 'productofferings' }
+            ],
             'Proposal': [
                 { label: 'Submit Policy', eventName: 'submitpolicy' },
                 { label: 'Mark as Lost', eventName: 'markaslost' },

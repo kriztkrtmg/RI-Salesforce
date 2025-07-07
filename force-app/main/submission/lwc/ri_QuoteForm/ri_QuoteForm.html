@@ -124,13 +124,7 @@
                 <tr class="coverage-row" key={coverage._tempId}>
                   <td class="coverage-cell">{coverage.Option__c}</td>
                   <td class="coverage-cell">{coverage.Coverage_Type__c}</td>
-                  <td class="coverage-cell">
-                    <lightning-formatted-number
-                      value={coverage.Coverage_Value__c}
-                      format-style="currency"
-                      currency-code="USD"
-                    ></lightning-formatted-number>
-                  </td>
+                  <td class="coverage-cell">{coverage.Coverage_Value__c}</td>
                   <td class="coverage-cell-action">
                     <lightning-button-icon
                       type="button"

@@ -665,6 +665,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_Outreach_EmailLinkToClient</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_OutreachLinkToPolicy</apexClass>
         <enabled>true</enabled>
     </classAccesses>
