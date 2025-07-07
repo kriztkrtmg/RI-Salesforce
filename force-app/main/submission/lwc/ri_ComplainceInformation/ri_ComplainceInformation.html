@@ -2,7 +2,7 @@
   @description       : Compliance Information Form
   @author            : Sankalpa KC
   @group             : 
-  @last modified on  : 07-04-2025
+  @last modified on  : 07-07-2025
   @last modified by  : Sankalpa KC
 -->
 <template>
@@ -18,7 +18,7 @@
           <div key={item.question} class="question-row">
             <div class="question-content">
               <lightning-combobox name={item.question} label={item.question} value={item.value} options={yesNoOptions}
-                onchange={handleAnswerChange} disabled={isAnyUploadPending} required class="question-combobox"></lightning-combobox>
+                onchange={handleAnswerChange} disabled={item.disabled} required class="question-combobox"></lightning-combobox>
 
               <!-- File Upload Section -->
               <template if:true={item.showUpload}>
