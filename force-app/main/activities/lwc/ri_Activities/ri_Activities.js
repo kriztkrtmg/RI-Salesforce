@@ -31,4 +31,8 @@ export default class RiActivities extends LightningElement {
         // TODO: if call needs to be hidden based on User Permission, then add the logic here
         return true;
     }
+
+    get showTaskTab() {
+        return !this.isTask;
+    }
 }

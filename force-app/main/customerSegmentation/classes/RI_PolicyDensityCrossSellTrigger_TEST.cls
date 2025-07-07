@@ -41,6 +41,7 @@ private class RI_PolicyDensityCrossSellTrigger_TEST {
             policy.VRNA__Account_Manager__c = adminUser.Id;
             policy.VRNA__Expiration_Date__c = System.today().addDays(60);
             policy.VRNA__Agency__c = 'Renegade Insurance LLC';
+            policy.VRNA__House__c = true;
             policy.VRNA__Branch__c = 'Platform';
 
             insert policy;
@@ -65,6 +66,7 @@ private class RI_PolicyDensityCrossSellTrigger_TEST {
             policy.Approval_Status__c = 'Approved';
             policy.VRNA__Expiration_Date__c = System.today().addDays(60);
             policy.VRNA__Account_Manager__c = adminUser.Id;
+            policy.VRNA__House__c = true;
             policy.VRNA__Policy_Issuing_State_picklist__c = 'GA';
             policy.VRNA__Agency_Code__c = 'XYZ123';
             policy.VRNA__Policy_Number__c = 'POL-001';
@@ -110,6 +112,7 @@ private class RI_PolicyDensityCrossSellTrigger_TEST {
             newPolicy.Payment_Type__c = 'ACH / EFT';
             newPolicy.VRNA__Address_1__c = '123 Main St';
             newPolicy.VRNA__City__c = 'Atlanta';
+            newPolicy.VRNA__House__c = true;
             newPolicy.VRNA__Postal_Code__c = '30301';
             newPolicy.VRNA__State_txt__c = 'GA';
             newPolicy.VRNA__Initial_Premium_Amount__c = 1500;
@@ -300,7 +303,7 @@ private class RI_PolicyDensityCrossSellTrigger_TEST {
                 policy.VRNA__Policy_Number__c = 'POL-MULTI-' + i;
                 policy.VRNA__Date_First_Written__c = System.today();
                 policy.CCV_Policy__c = false;
-
+                policy.VRNA__House__c = true;
                 if (i == 2) {
                     policy.Cross_Sell__c = true; // Mark second policy as cross-sell
                 }
@@ -413,7 +416,7 @@ private class RI_PolicyDensityCrossSellTrigger_TEST {
             newPolicy.Cross_Sell__c = true;
             newPolicy.VRNA__Date_First_Written__c = System.today();
             newPolicy.CCV_Policy__c = false;
-
+            newPolicy.VRNA__House__c = true;
             insert newPolicy;
 
             Test.startTest();
@@ -554,6 +557,7 @@ private class RI_PolicyDensityCrossSellTrigger_TEST {
             // Create a policy with null account (should not cause errors)
             VRNA__Policy__c policy = RI_TestUtility.createPolicy(null, 'Written (Sold)', false);
             policy.VRNA__Policy_Type__c = 'Homeowners';
+            policy.VRNA__House__c = true;
             policy.VRNA__Initial_Premium_Amount__c = 1000;
             policy.VRNA__Effective_Date__c = Date.today();
             policy.VRNA__Expiration_Date__c = Date.today().addYears(1);
@@ -619,7 +623,7 @@ private class RI_PolicyDensityCrossSellTrigger_TEST {
                 policy.VRNA__Policy_Number__c = 'POL-BULK-' + i;
                 policy.VRNA__Date_First_Written__c = System.today();
                 policy.CCV_Policy__c = false;
-
+                policy.VRNA__House__c = true;
                 if (Math.mod(i, 2) == 0) {
                     policy.Cross_Sell__c = true; // Mark even-numbered policies as cross-sell
                 }

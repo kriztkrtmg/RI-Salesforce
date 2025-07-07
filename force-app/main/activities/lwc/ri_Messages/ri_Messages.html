@@ -1,15 +1,15 @@
 <!--
-  @description       : Displays recent messages sent out for a record.
+  @description       : Displays recent messages sent out for a record and allows users to send a new message.
   @author            : Arijeet
-  @group             : Messaging
-  @last modified on  : 06-18-2025
+  @group             : Communication Center
+  @last modified on  : 07-07-2025
   @last modified by  : Arijeet
 -->
 <template>
     <div class="slds-box slds-m-around_xxx-small">
         <c-loading-status is-loading={isLoading} message="Hold on..."></c-loading-status>
         <template if:true={messages}>
-            <div class="timeline-container slds-p-around_small">                
+            <div class="timeline-container slds-p-around_small">
                 <template if:true={isMessagesLoaded}>
                     <div class="slds-text-heading_x-small slds-p-bottom_x-small slds-border_bottom">
                         Recent Messages
@@ -51,7 +51,7 @@
                                             </template>
                                         </template>
                                     </span>
-                                    <br/>                                
+                                    <br/>
                                     <span><i>{msg.phoneNumber}</i> • {msg.createdDateFormatted}</span>
                                 </div>
                             </div>
@@ -183,4 +183,4 @@
     <template if:true={error}>
         <div class="slds-text-color_error">{error}</div>
     </template>
-</template> 
+</template>

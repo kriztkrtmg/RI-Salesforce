@@ -71,6 +71,6 @@ export default class RiConsolidatedPolicyPipeline extends LightningElement {
     }
 
     get showCancellationsTab() {
-        return this.userRoleInfo?.isRenegadeAdmin;
+        return true;
     }
 }

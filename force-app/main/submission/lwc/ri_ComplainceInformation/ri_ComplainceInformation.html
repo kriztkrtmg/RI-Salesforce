@@ -2,14 +2,16 @@
   @description       : Compliance Information Form
   @author            : Sankalpa KC
   @group             : 
-  @last modified on  : 07-04-2025
+  @last modified on  : 07-07-2025
   @last modified by  : Sankalpa KC
 -->
 <template>
   <div class="modal-form">
     <h1 class="modal-title">Compliance Information</h1>
     <div class="form-section">
-      <p class="compliance-questions-title">Please answer the following compliance questions</p>
+      <template if:true={showComplianceQuestions}>
+        <p class="compliance-questions-title">Please answer the following compliance questions</p>
+      </template>
     </div>
 
     <template if:true={showComplianceQuestions}>
@@ -18,7 +20,7 @@
           <div key={item.question} class="question-row">
             <div class="question-content">
               <lightning-combobox name={item.question} label={item.question} value={item.value} options={yesNoOptions}
-                onchange={handleAnswerChange} disabled={isAnyUploadPending} required class="question-combobox"></lightning-combobox>
+                onchange={handleAnswerChange} disabled={item.disabled} required class="question-combobox"></lightning-combobox>
 
               <!-- File Upload Section -->
               <template if:true={item.showUpload}>
@@ -50,6 +52,7 @@
       </div>
     </template>
 
+    <template if:true={showComplianceQuestions}>
     <div class="action-buttons">
       <template if:false={isLoading}>
         <lightning-button label="Save and Continue" variant="brand" onclick={handleSaveAndContinue} class="save-btn">
@@ -62,5 +65,6 @@
         </div>
       </template>
     </div>
+    </template>
   </div>
 </template>

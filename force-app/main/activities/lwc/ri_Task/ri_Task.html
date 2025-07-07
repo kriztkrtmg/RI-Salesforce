@@ -1,0 +1,89 @@
+<!--
+  @description       : Displays recent tasks for a record and allows users to add a new task.
+  @author            : Arijeet
+  @group             : Communication Center
+  @last modified on  : 07-07-2025
+  @last modified by  : Arijeet
+-->
+<template>
+    <div class="slds-box slds-m-around_xxx-small">
+        <c-loading-status is-loading={isLoading} message="Loading tasks..."></c-loading-status>
+        <template if:true={tasks}>
+            <div class="timeline-container slds-p-around_small">
+                <template if:true={isTasksLoaded}>
+                    <div class="slds-text-heading_x-small slds-p-bottom_x-small slds-border_bottom">
+                        Recent Tasks
+                    </div>
+                    <template for:each={tasks} for:item="task">
+                        <div key={task.Id} class="slds-grid slds-wrap slds-m-vertical_small timeline-item">
+                            <!-- Left timeline line + icon -->
+                            <div class="slds-col slds-size_1-of-12 slds-text-align_center">
+                                <div class="timeline-line"></div>
+                                <lightning-icon
+                                    icon-name="standard:task"
+                                    alternative-text="Task"
+                                    title="Task"
+                                    size="small"
+                                    class="slds-m-top_xxx-small slds-m-right_x-small">
+                                </lightning-icon>
+                            </div>
+                            <!-- Right content -->
+                            <div class="slds-col slds-size_11-of-12">
+                                <h5 class="slds-text-heading_small slds-m-bottom_xxx-small slds-m-left_x-small">
+                                    <a
+                                        href={task.linkName}
+                                        target="_blank"
+                                        class="slds-text-link_small"
+                                    >
+                                        {task.formattedSubject}
+                                    </a>
+                                </h5>
+                                <div class="slds-text-color_weak slds-text-body_small slds-m-left_x-small">
+                                    <span>
+                                        <template if:true={task.expanded}>
+                                            {task.Description}
+                                            <a href="javascript:void(0);" data-id={task.Id} onclick={handleToggleExpand}> Show less</a>
+                                        </template>
+                                        <template if:false={task.expanded}>
+                                            {task.truncatedDescription}
+                                            <template if:true={task.isTruncated}>
+                                                <a href="javascript:void(0);" data-id={task.Id} onclick={handleToggleExpand}> Show more</a>
+                                            </template>
+                                        </template>
+                                    </span>
+                                    <br/>
+                                    <span>
+                                        {task.status} • {task.priority} • {task.lastModifiedDateFormatted} • <i>{task.ownerName}</i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                </template>
+            </div>
+        </template>
+        <template if:false={isTasksLoaded}>
+            <div>No recent tasks found.</div>
+        </template>
+        <div class="slds-grid slds-grid_align-spread">
+            <template if:true={hasMoreTasks}>
+                <lightning-button
+                    label="View All"
+                    onclick={handleViewAll}
+                    variant="neutral"
+                    class="slds-m-right_x-small">
+                </lightning-button>
+            </template>
+            <lightning-button
+                label="Add Task"
+                icon-name="utility:add"
+                onclick={handleAddTask}
+                variant="brand">
+            </lightning-button>
+        </div>
+    </div>
+
+    <template if:true={error}>
+        <div class="slds-text-color_error">Error loading tasks</div>
+    </template>
+</template>

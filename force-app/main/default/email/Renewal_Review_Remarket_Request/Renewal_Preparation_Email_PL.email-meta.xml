@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>58.0</apiVersion>
+    <available>true</available>
+    <description>Renewal Preparation Email for Personal Lines</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>Renewal Preparation Email PL</name>
+    <style>none</style>
+    <subject>Let's Review Your Insurance Coverage. We can save you money!</subject>
+    <type>visualforce</type>
+    <uiType>Aloha</uiType>
+</EmailTemplate>

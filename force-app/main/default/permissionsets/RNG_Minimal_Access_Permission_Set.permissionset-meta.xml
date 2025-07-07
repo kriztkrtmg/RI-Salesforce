@@ -665,6 +665,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>RI_Outreach_EmailLinkToClient</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RI_OutreachLinkToPolicy</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -1467,6 +1471,10 @@
     <customPermissions>
         <enabled>true</enabled>
         <name>RNG_Insert_Billing_Permission</name>
+    </customPermissions>
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>RNG_Producer_Permission</name>
     </customPermissions>
     <customSettingAccesses>
         <enabled>true</enabled>

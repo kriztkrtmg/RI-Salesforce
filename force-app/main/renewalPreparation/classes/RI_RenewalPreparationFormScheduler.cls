@@ -141,6 +141,7 @@ public with sharing class RI_RenewalPreparationFormScheduler implements Database
             outreach.Product_Type__c = 'RENEWAL_PREPARATION';
             outreach.Insurance_Type__c = policy.VRNA__Department__c;
             outreach.FlowType__c = 'RENEWAL_PREPARATION';
+            outreach.Status__c = 'SENT';
 
             outreachList.add(outreach);
         }
