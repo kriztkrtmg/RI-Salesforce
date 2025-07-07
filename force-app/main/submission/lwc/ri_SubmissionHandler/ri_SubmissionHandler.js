@@ -208,7 +208,7 @@ export default class Ri_SubmissionHandler extends NavigationMixin(LightningEleme
     get accountInitials() {
         if (!this.actionRow || !this.actionRow.VRNA__Account__r || !this.actionRow.VRNA__Account__r.Name) return '';
         const names = this.actionRow.VRNA__Account__r.Name.trim().split(' ');
-        if (names.length === 1) return names[0].toUpperCase();
+        if (names.length === 1) return names[0][0].toUpperCase();
         return (names[0][0] + names[names.length - 1][0]).toUpperCase();
     }
 }

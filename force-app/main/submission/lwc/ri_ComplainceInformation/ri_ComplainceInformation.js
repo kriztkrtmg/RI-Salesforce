@@ -102,16 +102,33 @@ export default class Ri_ComplainceInformation extends LightningElement {
         return this._questionAnswers;
     }
     get questionAnswersList() {        
+        // Check if any question has "No" selected and needs upload
+        const hasAnyUploadPending = this.questions.some(q => {
+            const questionSet = this.questionSets.find(qs => qs.question === q);
+            const fieldName = questionSet ? questionSet.field : q;
+            const answer = this.localQuestionAnswers[fieldName];
+            return answer === 'No' && !this.hasUploadedDocuments[q];
+        });
+
         return this.questions.map((q) => {
             // Find the corresponding field name from questionSets
             const questionSet = this.questionSets.find(qs => qs.question === q);
             const fieldName = questionSet ? questionSet.field : q;
             
+            const answer = this.localQuestionAnswers[fieldName];
+            const needsUpload = answer === 'No' && !this.hasUploadedDocuments[q];
+            
+            // Disable this question if:
+            // 1. There's any upload pending AND
+            // 2. This specific question is NOT the one that needs upload
+            const disabled = hasAnyUploadPending && !needsUpload;
+            
             const result = {
                 question: q,
                 value: this.localQuestionAnswers[fieldName] || '',
                 showUpload: this.showUploadSection[q] || false,
-                fileName: this.fileName[q] || ''
+                fileName: this.fileName[q] || '',
+                disabled: disabled
             };
             
             return result;
@@ -246,15 +263,6 @@ export default class Ri_ComplainceInformation extends LightningElement {
         this.dispatchEvent(evt);
     }
 
-    get isAnyUploadPending() {
-        // Find any question where answer is 'No' and file is not uploaded
-        return this.questions.some(q => {
-            const questionSet = this.questionSets.find(qs => qs.question === q);
-            const fieldName = questionSet ? questionSet.field : q;
-            const answer = this.localQuestionAnswers[fieldName];
-            const needsUpload = answer === 'No' && !this.hasUploadedDocuments[q];
-            return needsUpload;
-        });
-    }
+
 
 } 

@@ -57,7 +57,7 @@ export default class Ri_Quote extends LightningElement {
     }
 
     handleQuoteAdded() {
-        this.isManualAddModalOpen = false;
+        this.handleCloseManualAddModal();
         refreshApex(this.wiredProposal);
     }
 
