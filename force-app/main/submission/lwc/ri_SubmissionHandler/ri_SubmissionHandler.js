@@ -1,8 +1,11 @@
-import { LightningElement, api, track } from 'lwc';
+import { LightningElement, api, track, wire } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import STATUS_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Status__c';
-import { updateRecord } from 'lightning/uiRecordApi';
+import { updateRecord, getRecord } from 'lightning/uiRecordApi';
 import { NavigationMixin } from 'lightning/navigation';
+
+import ACCOUNT_NAME_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Account__r.Name';
+import POLICY_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c';
 
 /**
  * @description This component is used to handle the submission of a policy. This is the main entry point for the submission process.
@@ -17,7 +20,14 @@ const PENDING = 'Pending';
 const BASE_URL = window.location.origin;
 export default class Ri_SubmissionHandler extends NavigationMixin(LightningElement) {
     @api recordId = null;
-    @api actionRow = null;
+    @api parentActionRow = null;
+    
+    connectedCallback() {
+        // Initialize actionRow from the API parameter if provided
+        if (this.parentActionRow) {
+            this.actionRow = this.parentActionRow;
+        }
+    }
 
     @track activeTab = 'quotes';
     @track isPolicyWon = false;
@@ -27,15 +37,20 @@ export default class Ri_SubmissionHandler extends NavigationMixin(LightningEleme
     @track policyState = null;
     @track isSubmitted = false;
     @track isLoading = false;
+    @track actionRow = null;
+    @track isDataLoading = false;
     
     get isActionRowAvailable() {
         return !!this.actionRow;
     }
+    
     get getAccountName() {
-        return this.actionRow.VRNA__Account__r.Name;
+        const accountName = this.actionRow?.VRNA__Account__r?.Name;
+        return accountName ? String(accountName) : '';
     }
+    
     get getLineOfBusiness() {
-        return this.actionRow.VRNA__Policy_Type__c || '';
+        return this.actionRow?.VRNA__Policy_Type__c || '';
     }
     get isQuotes() {
         return this.activeTab === 'quotes';
@@ -51,6 +66,10 @@ export default class Ri_SubmissionHandler extends NavigationMixin(LightningEleme
     }
     get isSubmitDisabled() {
         return !this.isPolicyWon || !this.allFormsCompleted;
+    }
+    
+    get shouldShowDataLoader() {
+        return this.isDataLoading && !this.isActionRowAvailable;
     }
     selectQuotes() {
         this.activeTab = 'quotes';
@@ -206,9 +225,35 @@ export default class Ri_SubmissionHandler extends NavigationMixin(LightningEleme
     }
 
     get accountInitials() {
-        if (!this.actionRow || !this.actionRow.VRNA__Account__r || !this.actionRow.VRNA__Account__r.Name) return '';
-        const names = this.actionRow.VRNA__Account__r.Name.trim().split(' ');
+        const accountName = this.getAccountName;
+        if (!accountName || typeof accountName !== 'string') return '';
+        const trimmedName = accountName.trim();
+        if (!trimmedName) return '';
+        const names = trimmedName.split(' ');
         if (names.length === 1) return names[0][0].toUpperCase();
         return (names[0][0] + names[names.length - 1][0]).toUpperCase();
+    }
+
+    // Wire service to fetch policy data when actionRow is not available
+    @wire(getRecord, {
+        recordId: '$recordId',
+        fields: [ACCOUNT_NAME_FIELD, POLICY_TYPE_FIELD]
+    })
+    wiredPolicyRecord(result) {
+        const { data, error, loading } = result;
+        // Set loading state when wire is executing
+        this.isDataLoading = loading;
+        
+        if (data && !this.isActionRowAvailable) {
+            // Map the fetched data to actionRow format for child components
+            this.actionRow = {
+                VRNA__Account__r: {
+                    Name: data.fields.VRNA__Account__r?.value?.fields?.Name?.value || data.fields.VRNA__Account__r?.displayValue
+                },
+                VRNA__Policy_Type__c: data.fields.VRNA__Policy_Type__c?.value || data.fields.VRNA__Policy_Type__c?.displayValue
+            };
+        } else if (error) {
+            console.error('Error loading policy data:', error);
+        }
     }
 }
