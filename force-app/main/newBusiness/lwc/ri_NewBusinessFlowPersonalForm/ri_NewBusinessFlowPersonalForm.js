@@ -75,7 +75,7 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
 	partnerFilterCriteria = {
 		criteria: [
 			{
-				field: "Partner__c.Claim_Status__c",
+				fieldPath: "Claim_Status__c",
 				operator: "eq",
 				value: "Claimed"
 			}

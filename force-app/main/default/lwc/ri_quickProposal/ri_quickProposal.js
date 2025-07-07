@@ -873,7 +873,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	partnerFilterCriteria = {
 		criteria: [
 			{
-				field: "Claim_Status__c",
+				fieldPath: "Claim_Status__c",
 				operator: "eq",
 				value: "Claimed"
 			}
