@@ -523,8 +523,9 @@
 											object-api-name="Partner__c"
 											onchange={handlePartnerSelectChange}
 											value={selectedPartnerId}
+											filter={partnerFilterCriteria}
 											required
-										></lightning-record-picker>
+											></lightning-record-picker>
 									</template>
 									<template if:true={isSelectedCustomer}>
 										<lightning-record-picker

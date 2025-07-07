@@ -871,6 +871,18 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	handlePartnerSelectChange(event) {
 		this.selectedPartnerId = event.detail.recordId;
 	}
+	
+	partnerFilterCriteria = {
+		criteria: [
+			{
+				field: "Claim_Status__c",
+				operator: "eq",
+				value: "Claimed"
+			}
+		],
+		filterLogic: "1"
+	};
+
 
 	handleCustomerSelectChange(event) {
 		this.selectedCustomerId = event.detail.recordId;

@@ -72,6 +72,17 @@ export default class Ri_NewBusinessFlow_Personal_Form extends LightningElement {
 		filterLogic: "1 OR 2"
 	};
 
+	partnerFilterCriteria = {
+		criteria: [
+			{
+				field: "Partner__c.Claim_Status__c",
+				operator: "eq",
+				value: "Claimed"
+			}
+		],
+		filterLogic: "1"
+	};
+
 	@wire(getPolicyRecordTypeId, { lob: "Personal", selectedAccountId: null })
 	wiredPolicyRecordTypeId(wireResult) {
 		const { data, error } = wireResult;

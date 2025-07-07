@@ -36,8 +36,47 @@ export default class RiRenewPolicy extends LightningElement {
     @track agencyBillingWarning = ''; // For showing agency billing warning
     @track policyRecordTypeId; // Add this property to store the policy's record type ID
 
-    // Filter criteria for record pickers - removed for flexibility
-    // Users can search and select any account they need
+    // Filter criteria for record pickers
+    get billingCompanyFilter() {
+        return {
+            criteria: [
+                {
+                    fieldPath: 'RecordType.DeveloperName',
+                    operator: 'eq',
+                    value: 'Carrier_Broker_Billing_Company'
+                },
+                {
+                    fieldPath: 'VRNA__Billing_Company__c',
+                    operator: 'eq',
+                    value: true
+                },
+                {
+                    fieldPath: 'VRNA__MGA_Broker_Checkbox__c',
+                    operator: 'eq',
+                    value: true
+                }
+            ],
+            filterLogic: '1 AND (2 OR 3)'
+        };
+    }
+
+    get issuingCarrierFilter() {
+        return {
+            criteria: [
+                {
+                    fieldPath: 'RecordType.DeveloperName',
+                    operator: 'eq',
+                    value: 'Carrier_Broker_Billing_Company'
+                },
+                {
+                    fieldPath: 'VRNA__Issuing_Carrier__c',
+                    operator: 'eq',
+                    value: true
+                }
+            ],
+            filterLogic: '1 AND 2'
+        };
+    }
 
     // Wire to get object info for picklist values
     @wire(getObjectInfo, { objectApiName: POLICY_OBJECT })
