@@ -300,6 +300,7 @@ export default class Ri_BillingInformation extends LightningElement {
                 [INITIAL_AMOUNT_COLLECTED_FIELD.fieldApiName]: this.localFormData.initialAmountCollected,
                 [PAYMENT_METHOD_FIELD.fieldApiName]: this.localFormData.paymentMethod,
                 [PAY_MODE_FIELD.fieldApiName]: this.localFormData.payMode,
+                [POLICY_TERM_FIELD.fieldApiName]: this.localFormData.policyTerm,
                 [DETAILED_OPERATION_DESCRIPTIONS_FIELD.fieldApiName]: this.localFormData.detailedOperationsDescription,
                 [PLEASE_PROVIDE_MORE_DETAIL_FIELD.fieldApiName]: this.localFormData.moreDetail
             };
@@ -307,10 +308,6 @@ export default class Ri_BillingInformation extends LightningElement {
             // Add conditional fields
             if (this.showPostBindInspectionRequired) {
                 fields[POST_BIND_INSPECTION_REQUIRED_FIELD.fieldApiName] = this.localFormData.postBindInspectionRequired;
-            }
-
-            if (this.isCommercialOrTrucking) {
-                fields[POLICY_TERM_FIELD.fieldApiName] = this.localFormData.policyTerm;
             }
 
             if (this.show300KPersonalLiability) {
