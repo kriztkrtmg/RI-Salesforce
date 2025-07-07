@@ -7,13 +7,12 @@
     <label>Partner</label>
     <lookupFilter>
         <active>true</active>
-        <booleanFilter>1</booleanFilter>
         <filterItems>
             <field>Partner__c.Claim_Status__c</field>
             <operation>equals</operation>
             <value>Claimed</value>
         </filterItems>
-        <isOptional>true</isOptional>
+        <isOptional>false</isOptional>
     </lookupFilter>
     <referenceTo>Partner__c</referenceTo>
     <relationshipLabel>Accounts</relationshipLabel>
