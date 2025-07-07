@@ -6,10 +6,12 @@
 public with sharing class RI_Outreach_EmailLinkToClient {
     private static final String EMAIL_TEMPLATE_NAME_OUTREACH = 'Outreach_Link_to_Client';
     private static final String EMAIL_TEMPLATE_NAME_AGENT_ONBOARDING = 'Agent_Onboarding_Form';
-    private static final String EMAIL_TEMPLATE_NAME_RENEWAL_PREPARATION = 'Upcoming_PL_Renewal_Reminder_Template';
+    private static final String EMAIL_TEMPLATE_NAME_RENEWAL_PREPARATION_PL = 'Renewal_Preparation_Email_PL';
+    private static final String EMAIL_TEMPLATE_NAME_RENEWAL_PREPARATION_CL = 'Renewal_Preparation_Email_CL';
 
     private static Map<String, EmailTemplate> emailTemplatesMap = getEmailTemplatesMap();
     private static OrgWideEmailAddress owea = getOwea();
+
     /**
      * @description Sends the outreach emails
      * @param newOutreaches The list of new outreach records
@@ -24,6 +26,8 @@ public with sharing class RI_Outreach_EmailLinkToClient {
         if (!emailsToSend.isEmpty()) {
             sendEmails(emailsToSend);
         }
+
+        RI_OutreachLinkToPolicy.updatePolicyWithRenewalPreparationStatus(newOutreaches);
     }
 
     private static Map<String, EmailTemplate> getEmailTemplatesMap() {
@@ -36,7 +40,8 @@ public with sharing class RI_Outreach_EmailLinkToClient {
                     DeveloperName IN (
                         :EMAIL_TEMPLATE_NAME_OUTREACH,
                         :EMAIL_TEMPLATE_NAME_AGENT_ONBOARDING,
-                        :EMAIL_TEMPLATE_NAME_RENEWAL_PREPARATION
+                        :EMAIL_TEMPLATE_NAME_RENEWAL_PREPARATION_PL,
+                        :EMAIL_TEMPLATE_NAME_RENEWAL_PREPARATION_CL
                     )
             ]) {
                 emailTemplateMap.put(emailTemplate.DeveloperName, emailTemplate);
@@ -121,14 +126,19 @@ public with sharing class RI_Outreach_EmailLinkToClient {
         return !String.isBlank(outreach.Outreach_URL__c);
     }
 
-    private static EmailTemplate resolveEmailTemplate(Outreach__c outreach) {
-        if (outreach.FlowType__c == 'RENEWAL_PREPARATION') {
-            return emailTemplatesMap.get(EMAIL_TEMPLATE_NAME_RENEWAL_PREPARATION);
-        } else if (outreach.FlowType__c == 'AGENT_ACQUISITION') {
-            return emailTemplatesMap.get(EMAIL_TEMPLATE_NAME_AGENT_ONBOARDING);
-        } else {
-            return emailTemplatesMap.get(EMAIL_TEMPLATE_NAME_OUTREACH);
+    private static EmailTemplate resolveEmailTemplate(Outreach__c newOutreach) {
+        if (newOutreach.FlowType__c == 'RENEWAL_PREPARATION') {
+            String templateName = (newOutreach.Insurance_Type__c == 'Personal')
+                ? EMAIL_TEMPLATE_NAME_RENEWAL_PREPARATION_PL
+                : EMAIL_TEMPLATE_NAME_RENEWAL_PREPARATION_CL;
+            return emailTemplatesMap.get(templateName);
         }
+
+        return emailTemplatesMap.get(
+            newOutreach.FlowType__c == 'AGENT_ACQUISITION'
+                ? EMAIL_TEMPLATE_NAME_AGENT_ONBOARDING
+                : EMAIL_TEMPLATE_NAME_OUTREACH
+        );
     }
 
     /**
@@ -157,14 +167,11 @@ public with sharing class RI_Outreach_EmailLinkToClient {
      */
     private static Messaging.SingleEmailMessage createEmail(EmailTemplate emailTemplate, Outreach__c outreach) {
         Messaging.SingleEmailMessage email = new Messaging.SingleEmailMessage();
-        // Select the appropriate email template based on the condition
         email.setTemplateId(emailTemplate.Id);
-
-        // Set email properties
-        email.setSaveAsActivity(false);
+        email.setSaveAsActivity(true);
         email.setUseSignature(false);
         email.setTargetObjectId(outreach.Contact__c);
-        email.setWhatId(outreach.Id);
+        email.setWhatId(outreach.Policy__c != null ? outreach.Policy__c : outreach.Id);
         return email;
     }
 

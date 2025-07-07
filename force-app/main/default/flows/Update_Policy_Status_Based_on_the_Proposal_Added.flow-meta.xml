@@ -86,7 +86,7 @@
         <label>Update Policy&apos;s Status to Proposal</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
-        <filterLogic>1 AND (2 OR 3 OR 4) AND 5 AND 6 AND 7</filterLogic>
+        <filterLogic>1 AND (2 OR 3 OR 4 OR 5 OR 6) AND 7 AND 8</filterLogic>
         <filters>
             <field>Id</field>
             <operator>EqualTo</operator>
@@ -112,14 +112,21 @@
             <field>VRNA__Status__c</field>
             <operator>EqualTo</operator>
             <value>
+                <stringValue>Pre-Qualification</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__Status__c</field>
+            <operator>EqualTo</operator>
+            <value>
                 <stringValue>Quoting</stringValue>
             </value>
         </filters>
         <filters>
-            <field>VRNA__Record_Type_Code__c</field>
+            <field>VRNA__Status__c</field>
             <operator>EqualTo</operator>
             <value>
-                <stringValue>R</stringValue>
+                <stringValue>Submission to Carrier(s)</stringValue>
             </value>
         </filters>
         <filters>
@@ -149,7 +156,7 @@
         <label>Update Policy&apos;s Status to Quoting</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
-        <filterLogic>1 AND (2 OR 3) AND 4</filterLogic>
+        <filterLogic>1 AND (2 OR 3 OR 4)</filterLogic>
         <filters>
             <field>Id</field>
             <operator>EqualTo</operator>
@@ -172,10 +179,10 @@
             </value>
         </filters>
         <filters>
-            <field>VRNA__Record_Type_Code__c</field>
+            <field>VRNA__Status__c</field>
             <operator>EqualTo</operator>
             <value>
-                <stringValue>R</stringValue>
+                <stringValue>Pre-Qualification</stringValue>
             </value>
         </filters>
         <inputAssignments>

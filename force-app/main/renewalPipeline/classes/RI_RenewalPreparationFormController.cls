@@ -116,7 +116,7 @@ public with sharing class RI_RenewalPreparationFormController {
                     'recentClaim' => profile.Any_recent_claims_in_the_last_year__c,
                     'changeInContact' => profile.Any_changes_in_contact_info__c,
                     'changeInUser' => profile.Any_new_drivers_or_operators__c,
-                    'policyReEvaluationRequested' => profile.Policy_re_evaluation_requested__c,
+                    'changeInPrice' => profile.Policy_re_evaluation_requested__c,
                     'changeInVehicle' => profile.Any_changes_to_vehicle__c,
                     'driveMoreOrLess' => profile.Driving_frequency_change__c,
                     'vehicleForDelivery' => profile.Vehicle_used_for_delivery__c,
@@ -156,7 +156,7 @@ public with sharing class RI_RenewalPreparationFormController {
         renewalPrep.recentClaim = getBooleanValue(renewalData.get('recentClaim'));
         renewalPrep.changeInContact = getBooleanValue(renewalData.get('changeInContact'));
         renewalPrep.changeInUser = getBooleanValue(renewalData.get('changeInUser'));
-        renewalPrep.policyReEvaluationRequested = getBooleanValue(renewalData.get('policyReEvaluationRequested'));
+        renewalPrep.changeInPrice = getBooleanValue(renewalData.get('changeInPrice'));
         renewalPrep.changeInVehicle = getBooleanValue(renewalData.get('changeInVehicle'));
         renewalPrep.driveMoreOrLess = getStringValue(renewalData.get('driveMoreOrLess'));
         renewalPrep.vehicleForDelivery = getBooleanValue(renewalData.get('vehicleForDelivery'));
