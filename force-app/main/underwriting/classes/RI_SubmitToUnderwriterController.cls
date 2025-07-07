@@ -109,18 +109,17 @@ public with sharing class RI_SubmitToUnderwriterController {
         String coverageLimits,
         Decimal targetPremium
     ) {
+        if (policy.VRNA__Status__c == 'Submission to Underwriters') {
+            throw new AuraHandledException('Policy is already submitted to underwriters');
+        }
+
         if (
-            policy.VRNA__Status__c != 'Submission to Underwriters' &&
             Schema.sObjectType.VRNA__Policy__c.fields.VRNA__Target_Premium__c.isUpdateable() &&
             Schema.sObjectType.VRNA__Policy__c.fields.VRNA__Status__c.isUpdateable() &&
             Schema.sObjectType.Underwriting_Submission__c.isCreateable() &&
             Schema.sObjectType.Group.isAccessible()
         ) {
-            policy.VRNA__Target_Premium__c = targetPremium;
-            policy.VRNA__Status__c = 'Submission to Underwriters';
-            update policy;
-
-            User user = [SELECT Id, Name, Email, Phone FROM User WHERE Id = :UserInfo.getUserId()];
+            User user = [SELECT Id, Name, Email, Phone FROM User WHERE Id = :UserInfo.getUserId() LIMIT 1];
 
             ID queueId = [
                 SELECT Id
@@ -144,6 +143,10 @@ public with sharing class RI_SubmitToUnderwriterController {
                 OwnerId = queueId
             );
             insert underwriterSubmission;
+
+            policy.VRNA__Target_Premium__c = targetPremium;
+            policy.VRNA__Status__c = 'Submission to Underwriters';
+            update policy;
         } else {
             throw new AuraHandledException('Insufficient access to create Underwriting Submission');
         }
