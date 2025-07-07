@@ -2,7 +2,7 @@
   @description       : Next Actions for Policy
   @author            : Arijeet
   @group             : Policy Management
-  @last modified on  : 07-04-2025
+  @last modified on  : 07-07-2025
   @last modified by  : Arijeet
 -->
 <template>
@@ -45,6 +45,7 @@
 
                   <template if:true={isQuoteViaQuoteRushAvailable}>
                     <lightning-button label="Quote via QuoteRush" variant="brand"
+                      class="slds-m-left_small"
                       onclick={handleQuoteViaQuoteRush}></lightning-button>
                   </template>
                 </div>
