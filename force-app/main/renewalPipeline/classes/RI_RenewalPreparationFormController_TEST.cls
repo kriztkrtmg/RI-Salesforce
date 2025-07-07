@@ -179,7 +179,7 @@ private class RI_RenewalPreparationFormController_TEST {
             'recentClaim' => true,
             'changeInContact' => false,
             'changeInUser' => true,
-            'policyReEvaluationRequested' => false,
+            'changeInPrice' => false,
             'changeInVehicle' => true,
             'driveMoreOrLess' => 'More',
             'vehicleForDelivery' => false,

@@ -17,7 +17,7 @@ export default class RiRenewalPreparationForm extends LightningElement {
         recentClaim: false,
         changeInContact: false,
         changeInUser: false,
-        policyReEvaluationRequested: false,
+        changeInPrice: false,
         changeInVehicle: false,
         driveMoreOrLess: '',
         vehicleForDelivery: false,
@@ -42,6 +42,7 @@ export default class RiRenewalPreparationForm extends LightningElement {
     @track policySummary = null;
 
     drivingFrequencyOptions = [
+        { label: 'No Change', value: null },
         { label: 'Drive More', value: 'More' },
         { label: 'Drive Less', value: 'Less' }
     ];
@@ -268,7 +269,7 @@ export default class RiRenewalPreparationForm extends LightningElement {
             recentClaim: false,
             changeInContact: false,
             changeInUser: false,
-            policyReEvaluationRequested: false,
+            changeInPrice: false,
             changeInVehicle: false,
             driveMoreOrLess: '',
             vehicleForDelivery: false,
@@ -333,7 +334,7 @@ export default class RiRenewalPreparationForm extends LightningElement {
             recentClaim: false,
             changeInContact: false,
             changeInUser: false,
-            policyReEvaluationRequested: false,
+            changeInPrice: false,
             changeInVehicle: false,
             driveMoreOrLess: '',
             vehicleForDelivery: false,
