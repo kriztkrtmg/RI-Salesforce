@@ -35,16 +35,6 @@
                 <identifier>RecordPhone_cField</identifier>
             </fieldInstance>
         </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>readonly</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Submitted_Date__c</fieldItem>
-                <identifier>RecordSubmitted_Date_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
         <name>Facet-ofm4frn3j8a</name>
         <type>Facet</type>
     </flexiPageRegions>
