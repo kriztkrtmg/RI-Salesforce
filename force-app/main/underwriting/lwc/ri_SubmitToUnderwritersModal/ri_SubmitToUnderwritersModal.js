@@ -190,6 +190,9 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
   get expiringPremium() {
     return this.policy?.VRNA__Initial_Premium_Amount__c ?? '';
   }
+  get yearsOfExperience() {
+    return this.policy?.VRNA__Account__r?.Years_of_Experience__c ?? '';
+  }
   
   // Field error getters
   get submissionReasonError() {
@@ -211,25 +214,6 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
   }
   get targetPremiumHasError() {
     return !!this.fieldErrors.targetPremium;
-  }
-  get yearsOfExperience() {
-    const businessStartedDate = this.policy?.VRNA__Account__r?.VRNA__Date_Business_Started__c;
-    if (!businessStartedDate) {
-      return '';
-    }
-    
-    const startDate = new Date(businessStartedDate);
-    const currentDate = new Date();
-    const yearsDiff = currentDate.getFullYear() - startDate.getFullYear();
-    const monthDiff = currentDate.getMonth() - startDate.getMonth();
-    
-    // Adjust for months
-    let years = yearsDiff;
-    if (monthDiff < 0 || (monthDiff === 0 && currentDate.getDate() < startDate.getDate())) {
-      years--;
-    }
-    
-    return years >= 0 ? years.toString() : '0';
   }
 
   refreshPolicyDetail() {

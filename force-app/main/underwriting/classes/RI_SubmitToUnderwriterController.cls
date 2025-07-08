@@ -42,6 +42,7 @@ public with sharing class RI_SubmitToUnderwriterController {
                 VRNA__Account__r.NumberOfEmployees,
                 VRNA__Account__r.AnnualRevenue,
                 VRNA__Account__r.VRNA__Estimated_Payroll__c,
+                VRNA__Account__r.Years_of_Experience__c,
                 /* compound addresses */
                 VRNA__Account__r.BillingAddress,
                 VRNA__Account__r.ShippingAddress

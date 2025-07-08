@@ -71,7 +71,8 @@ export default class BusinessInfo extends LightningElement {
             numberOfLocations: acct.VRNA__NumberofLocations__c,
             numberOfEmployees: acct.NumberOfEmployees,
             annualRevenue: acct.AnnualRevenue,
-            estimatedPayroll: acct.VRNA__Estimated_Payroll__c
+            estimatedPayroll: acct.VRNA__Estimated_Payroll__c,
+            yearsOfExperience: acct.Years_of_Experience__c
         };
         this.policy = {
             policyCoverageType: policy.VRNA__Policy_Type__c,
@@ -109,7 +110,7 @@ export default class BusinessInfo extends LightningElement {
             { label: 'NAICS Description', value: this.account?.naicsDescription },
             { label: 'Number of Locations', value: this.account?.numberOfLocations },
             { label: 'Annual Revenue', value: this.account?.annualRevenue },
-            { label: 'Years of Experience', value: this.yearsOfExperience },
+            { label: 'Years of Experience', value: this.account?.yearsOfExperience },
             { label: 'Billing Address', value: this.billingAddress },
         ];
     }
@@ -126,23 +127,4 @@ export default class BusinessInfo extends LightningElement {
         ];
     }
 
-    get yearsOfExperience() {
-        const businessStartedDate = this.account?.dateBusinessStarted;
-        if (!businessStartedDate) {
-          return '';
-        }
-        
-        const startDate = new Date(businessStartedDate);
-        const currentDate = new Date();
-        const yearsDiff = currentDate.getFullYear() - startDate.getFullYear();
-        const monthDiff = currentDate.getMonth() - startDate.getMonth();
-        
-        // Adjust for months
-        let years = yearsDiff;
-        if (monthDiff < 0 || (monthDiff === 0 && currentDate.getDate() < startDate.getDate())) {
-          years--;
-        }
-        
-        return years >= 0 ? years.toString() : '0';
-      }
 }
