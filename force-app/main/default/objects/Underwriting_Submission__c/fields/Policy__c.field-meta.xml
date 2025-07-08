@@ -9,7 +9,7 @@
     <relationshipLabel>Underwriting Submissions</relationshipLabel>
     <relationshipName>Underwriting_Submissions_Policy</relationshipName>
     <required>false</required>
-    <trackHistory>false</trackHistory>
+    <trackHistory>true</trackHistory>
     <trackTrending>false</trackTrending>
     <type>Lookup</type>
     <unique>false</unique>
