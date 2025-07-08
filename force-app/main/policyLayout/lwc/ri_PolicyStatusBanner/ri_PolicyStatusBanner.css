@@ -1,0 +1,74 @@
+.on-track-tag {
+    background-color: #c8e6c9;
+    color: #388e3c;
+}
+
+.needs-attention-tag {
+    background-color: #ffe0b2;
+    color: #f57c00;
+}
+
+.late-tag {
+    background-color: #ffcdd2;
+    color: #c62828;
+}
+
+.carrier-now-renewal-tag {
+    background-color: #f8bbd0;
+    color: #ad1457;
+    border: 1px dashed #ad1457;
+}
+
+.multiple-claims-tag {
+    background-color: #dcedc8;
+    color: #558b2f;
+}
+
+.price-increase-tag {
+    background-color: #f5d062;
+    color: #000000;
+    font-size: 0.75rem;
+    font-weight: 400;
+}
+
+.high-premium-value-tag {
+    background-color: #b3e5fc;
+    color: #0277bd;
+}
+
+.pill-base {
+    display: inline-block;
+    padding: 0.4rem 0.9rem;
+    border-radius: 1rem;
+    font-size: 0.6rem;
+    font-weight: 600;
+    margin-right: 0.5rem;
+    text-transform: uppercase;
+    user-select: none;
+}
+
+.default-tag {
+    background-color: #bbdefb;
+    color: #1976d2;
+}
+
+.policy-banner-vertical {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    min-height: 64px;
+}
+
+.banner-center-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.5rem;
+}
+
+.banner-pills-cell {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+}

@@ -1,6 +1,7 @@
 import { LightningElement, track } from "lwc";
 import getRenewalPipelineData from "@salesforce/apex/RI_RenewalPipelineExtractor.getRenewalPipelineData";
 import getRenewalPipelineCount from "@salesforce/apex/RI_RenewalPipelineExtractor.getRenewalPipelineCount";
+import getRenewalPipelineCounterData from '@salesforce/apex/RI_RenewalPipelineExtractor.getRenewalPipelineCounterData';
 import imageUrl from "@salesforce/resourceUrl/RI_Stay_Tuned";
 import getPicklistLabels from '@salesforce/apex/RI_Utils.getPicklistLabels';
 
@@ -11,7 +12,7 @@ const DEFAULT_FILTERS = {
 	offsetSize: null,
 	searchTerm: "",
 	quickFilters: {
-		Stage: ["Pre-Renewal", "Risk Review", "Quoting", "Proposal", "Pending"]
+		Stage: ["Renewal Prep", "Policy Review", "Quoting", "Proposal", "Pending"]
 	}
 };
 
@@ -40,12 +41,55 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 
 	@track activeFilterSections = [];
 	@track filters = { ...DEFAULT_FILTERS };
+	@track isQuickFiltersCollapsed = false;
+	@track counterData = {};
 
 	// Lifecycle methods
 	connectedCallback() {
 		this.fetchPicklistLabels().then(() => {
 			this.init();
 		});
+		// Add scroll event listener for auto-collapse
+		window.addEventListener('scroll', this.handleScroll.bind(this));
+	}
+
+	disconnectedCallback() {
+		// Clean up scroll event listener
+		window.removeEventListener('scroll', this.handleScroll.bind(this));
+	}
+
+	handleScroll() {
+		const scrollTop = document.documentElement.scrollTop;
+		const windowHeight = window.innerHeight;
+		const documentHeight = document.documentElement.scrollHeight;
+		
+		// Check if scrolled to bottom
+		if (scrollTop + windowHeight >= documentHeight) {
+			if (!this.isQuickFiltersCollapsed) {
+				this.isQuickFiltersCollapsed = true;
+			}
+		}
+	}
+
+	// Collapsible quick filters getters and methods
+	get getQuickFiltersIconName() {
+		return this.isQuickFiltersCollapsed ? 'utility:chevronright' : 'utility:chevrondown';
+	}
+
+	get quickFiltersToggleLabel() {
+		return this.isQuickFiltersCollapsed ? 'Show Filters' : 'Hide Filters';
+	}
+
+	get quickFiltersStyle() {
+		return this.isQuickFiltersCollapsed ? 'flex-direction: row; width: 100%; gap: 1rem; margin-top: -1rem;' : 'flex-direction: column;';
+	}
+
+	get quickFiltersContainerStyle() {
+		return `justify-content: ${this.isQuickFiltersCollapsed ? 'flex-start' : 'space-between'};`;
+	}
+
+	handleToggleQuickFilters() {
+		this.isQuickFiltersCollapsed = !this.isQuickFiltersCollapsed;
 	}
 
 	get isPreviousPageDisabled() {
@@ -71,14 +115,18 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	 */
 	async handleQuickFilterChange(event) {
 		console.log("handleQuickFilterChange filters:", event.detail.filters);
-		this.filters.quickFilters = event.detail.filters || {};
-		
+
+		// Create a completely new filters object to trigger reactivity
+		this.filters = {
+			...this.filters,
+			quickFilters: { ...event.detail.filters } // Create a new object reference
+		};
+
 		const quickFiltersComponent = this.template.querySelector('c-ri-_renewal-pipeline-quick-filters');
 		if (quickFiltersComponent) {
 			quickFiltersComponent.selectedQuickFilter = this.filters.quickFilters;
 		}
-		
-		console.log("handleQuickFilterChange filters:", this.filters.quickFilters);
+
 		this.pageNumber = 1;
 		await this.init();
 	}
@@ -89,7 +137,12 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	 */
 	async handleFilterChange(event) {
 		const filterChanges = event.detail;
-		this.updateFilters(filterChanges);
+
+		// Create a new filters object to trigger reactivity
+		this.filters = {
+			...this.filters,
+			...filterChanges
+		};
 		await this.resetToFirstPageAndRefresh();
 	}
 
@@ -126,11 +179,20 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	}
 
 	/**
+	 * @description Handles refresh data event from the table component
+	 */
+	async handleRefreshData(event) {
+		await this.executeWithLoading(async () => {
+			await this.resetToFirstPageAndRefresh();
+		});
+	}
+
+	/**
 	 * @description Navigates to the previous page
 	 */
 	async handlePreviousPage() {
 		if (this.isPreviousPageDisabled) return;
-		
+
 		await this.navigateToPage(this.pageNumber - 1);
 	}
 
@@ -139,7 +201,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	 */
 	async handleNextPage() {
 		if (this.isNextPageDisabled) return;
-		
+
 		await this.navigateToPage(this.pageNumber + 1);
 	}
 
@@ -149,7 +211,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	 */
 	async init() {
 		await this.executeWithLoading(async () => {
-			await Promise.all([this.fetchTotalCount(), this.loadData()]);
+			await Promise.all([this.fetchTotalCount(), this.loadData(), this.loadCounterData()]);
 		});
 	}
 
@@ -158,7 +220,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	 */
 	async fetchTotalCount() {
 		try {
-			const countParams = { ...this.filters };
+			const countParams = this.buildApexParams(this.filters);
 			const count = await getRenewalPipelineCount({ params: countParams });
 			this.totalRecords = count;
 			this.totalPages = Math.ceil(count / this.pageSize);
@@ -170,18 +232,68 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	}
 
 	/**
+	 * @description Constructs properly formatted parameters for Apex calls
+	 * @param {Object} filters - The filters object
+	 * @param {Object} additionalParams - Additional parameters to include
+	 * @returns {Object} Properly formatted parameters object
+	 */
+	buildApexParams(filters = {}, additionalParams = {}) {
+		return {
+			limitSize: filters?.limitSize || null,
+			offsetSize: filters?.offsetSize || null,
+			searchTerm: filters?.searchTerm || '',
+			quickFilters: filters?.quickFilters || {},
+			billingCompanyFilter: filters?.billingCompanyFilter || [],
+			primaryProducerFilter: filters?.primaryProducerFilter || '',
+			accountManagerFilter: filters?.accountManagerFilter || '',
+			houseFilter: filters?.houseFilter || false,
+			expirationDateFromFilter: filters?.expirationDateFromFilter || '',
+			expirationDateToFilter: filters?.expirationDateToFilter || '',
+			lobFilter: filters?.lobFilter || [],
+			initialPremiumMinimumFilter: filters?.initialPremiumMinimumFilter || '',
+			initialPremiumMaximumFilter: filters?.initialPremiumMaximumFilter || '',
+			...additionalParams
+		};
+	}
+
+	/**
 	 * @description Loads the policy data with current filters and pagination
 	 */
 	async loadData() {
 		try {
 			const params = this.buildQueryParams();
-			console.log('Sending params to Apex:', JSON.stringify(params));
 			const data = await getRenewalPipelineData({ params });
 			this.policies = this.transformPolicyData(data);
 		} catch (err) {
 			console.error("Error loading data:", err);
 			throw err;
 		}
+	}
+
+	/**
+	 * @description Loads the counter data for quick filters summary
+	 */
+	async loadCounterData() {
+		try {
+			const params = this.buildApexParams(this.filters);
+			const data = await getRenewalPipelineCounterData({ params });
+			this.counterData = data;
+		} catch (err) {
+			console.error("Error loading counter data:", err);
+			this.counterData = this.getDefaultCounterData();
+		}
+	}
+
+	getDefaultCounterData() {
+		return {
+			savedPercentage: 0,
+			expiringLobs: 0,
+			expiringPremium: 0,
+			needsAttention: 0,
+			late: 0,
+			renewed: 0,
+			lost: 0
+		};
 	}
 
 	/**
@@ -195,7 +307,6 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			limitSize: this.pageSize,
 			offsetSize: offset
 		};
-		console.log('Built query params:', JSON.stringify(params));
 		return params;
 	}
 
@@ -222,7 +333,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 		return data.map(policy => {
 			const expiringPremium = policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Initial_Premium_Amount__c || 0;
 			const renewalPremium = policy?.VRNA__Initial_Premium_Amount__c || 0;
-			
+
 			// Calculate percentage increase using formula: (RP-EP)/EP * 100
 			let premiumIncrease = 0;
 			if (expiringPremium > 0) {
@@ -264,7 +375,10 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 				priorRiskFlags,
 				riskCategory: policy?.VRNA__Prior_Expired_Policy__r?.Risk_Category__c || "",
 				tagValue,
-				primaryProducer: policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Primary_Producer__r?.Name || ""
+				primaryProducer: policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Primary_Producer__r?.Name || "",
+				policySummary: policy?.VRNA__Prior_Expired_Policy__r?.Policy_Summary__c || "",
+				comparisonSummary: policy?.Comparison_Summary__c || "",
+				renewalSummaryReceived: policy?.Renewal_Summary_Received__c || false
 			};
 		});
 	}
@@ -276,23 +390,11 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	 */
 	formatDate(dateString) {
 		if (!dateString) return "";
-		
+
 		return new Date(dateString + 'T00:00:00').toLocaleDateString('en-US', {
 			year: 'numeric',
 			month: 'short',
 			day: '2-digit'
-		});
-	}
-
-
-
-	/**
-	 * @description Updates filters with new values
-	 * @param {Object} filterChanges - Object containing filter changes
-	 */
-	updateFilters(filterChanges) {
-		Object.keys(filterChanges).forEach(key => {
-			this.filters[key] = filterChanges[key];
 		});
 	}
 
@@ -322,7 +424,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	async executeWithLoading(asyncFunction) {
 		this.loading = true;
 		this.error = null;
-		
+
 		try {
 			await asyncFunction();
 		} catch (err) {
@@ -339,8 +441,8 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	 * @returns {string} The extracted error message
 	 */
 	extractErrorMessage(err) {
-		return (err && err.body && err.body.message) || 
-			   (err && err.message) || 
-			   "An error occurred while loading data";
+		return (err && err.body && err.body.message) ||
+			(err && err.message) ||
+			"An error occurred while loading data";
 	}
 }

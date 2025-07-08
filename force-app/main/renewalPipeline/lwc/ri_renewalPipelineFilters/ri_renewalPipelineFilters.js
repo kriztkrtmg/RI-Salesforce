@@ -1,6 +1,8 @@
 import { LightningElement, api, track, wire } from 'lwc';
 import { getRecord } from 'lightning/uiRecordApi';
 import NAME_FIELD from '@salesforce/schema/Account.Name';
+import { getPicklistValues } from 'lightning/uiObjectInfoApi';
+import POLICY_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c';
 
 export default class RiRenewalPipelineFilters extends LightningElement {
     @api filters;
@@ -8,7 +10,21 @@ export default class RiRenewalPipelineFilters extends LightningElement {
     @track localFilters = {};
     @track selectedBillingCompanies = [];
     @track pendingRecordId = null;
+    @track lobOptions = [];
+    allLobOptions = [];
 
+    static MASTER_RECORD_TYPE_ID = '012000000000000AAA';
+
+    @wire(getPicklistValues, { recordTypeId: RiRenewalPipelineFilters.MASTER_RECORD_TYPE_ID, fieldApiName: POLICY_TYPE_FIELD })
+    wiredPicklistValues({ error, data }) {
+        if (data) {
+            this.allLobOptions = this.lobOptions = data.values
+                .map(({ label, value }) => ({ label, value }))
+                .sort((a, b) => a.label.localeCompare(b.label));
+        } else if (error) {
+            console.error('Error getting picklist values for VRNA__Policy_Type__c:', error);
+        }
+    }
 
     // Filter for billing companies
     get billingCompanyFilter() {
@@ -29,12 +45,6 @@ export default class RiRenewalPipelineFilters extends LightningElement {
     }
 
     // Options for dual listboxes
-    lobOptions = [
-        { label: 'Personal', value: 'Personal' },
-        { label: 'Commercial', value: 'Commercial' },
-        { label: 'Trucking', value: 'Trucking' },
-        { label: 'Benefits', value: 'Benefits' }
-    ];
 
 
     @wire(getRecord, { recordId: '$pendingRecordId', fields: [NAME_FIELD] })
@@ -65,6 +75,31 @@ export default class RiRenewalPipelineFilters extends LightningElement {
         }
     }
 
+    get primaryProducerFilter() {
+        return {
+            criteria: [
+                {
+                    fieldPath: 'VRNA__Producer__c',
+                    operator: 'eq',
+                    value: true
+                }
+            ]
+        };
+    }
+
+    get accountManagerFilter() {
+    
+        return {
+            criteria: [
+                {
+                    fieldPath: 'VRNA__Account_Manager__c',
+                    operator: 'eq',
+                    value: true
+                }
+            ]
+        };
+    }
+
     connectedCallback() {
         this.resetLocalFilters();
     }
@@ -87,7 +122,8 @@ export default class RiRenewalPipelineFilters extends LightningElement {
                 lobFilter: [...(this.filters.lobFilter || [])],
                 initialPremiumMinimumFilter: this.filters.initialPremiumMinimumFilter || '',
                 initialPremiumMaximumFilter: this.filters.initialPremiumMaximumFilter || '',
-                acceptanceCriteriaFilter: [...(this.filters.acceptanceCriteriaFilter || [])]
+                primaryProducerFilter: this.filters.primaryProducerFilter || '',
+                accountManagerFilter: this.filters.accountManagerFilter || '',
             };
             // Initialize selected billing companies if they exist
             if (this.filters.billingCompanyFilter) {
@@ -189,10 +225,31 @@ export default class RiRenewalPipelineFilters extends LightningElement {
             lobFilter: [],
             initialPremiumMinimumFilter: '',
             initialPremiumMaximumFilter: '',
-            acceptanceCriteriaFilter: []
+            primaryProducerFilter: '',
+            accountManagerFilter: '',
         };
         this.selectedBillingCompanies = [];
 
         this.handleApplyFilters();
+    }
+
+    handleLobSearch(event) {
+        const searchTerm = (event.target.value || '').toLowerCase();
+        const selectedValues = new Set(this.localFilters.lobFilter || []);
+
+        this.lobOptions = this.allLobOptions.filter(option => 
+            option.label.toLowerCase().includes(searchTerm) || selectedValues.has(option.value)
+        );
+    }
+
+    handlePrimaryProducerChange(event) {
+        // event.detail.recordId is the selected User's Id
+        this.localFilters.primaryProducerFilter = event.detail.recordId || '';
+        console.log('primaryProducerFilter', this.localFilters.primaryProducerFilter);
+    }
+
+    handleAccountManagerChange(event) {
+        this.localFilters.accountManagerFilter = event.detail.recordId || '';
+        console.log('accountManagerFilter', this.localFilters.accountManagerFilter);
     }
 } 

@@ -6,19 +6,23 @@ private class RI_PartnerStageScheduler_TEST {
         Partner__c partner1 = RI_TestUtility.createPartner();
         partner1.Name = 'Partner 1';
         partner1.CreatedDate = Date.today().addDays(-61);
+        partner1.Claim_Status__c = 'Claimed';
 
         Partner__c partner2 = RI_TestUtility.createPartner();
         partner2.Name = 'Partner 2';
         partner2.CreatedDate = Date.today().addDays(-61);
+        partner2.Claim_Status__c = 'Claimed';
 
         Partner__c partner3 = RI_TestUtility.createPartner();
         partner3.Name = 'Partner 3';
         partner3.CreatedDate = Date.today().addDays(-30);
         partner3.Stage__c = 'Nurturing'; // Set initial stage to Nurturing
+        partner3.Claim_Status__c = 'Claimed';
 
         Partner__c partner4 = RI_TestUtility.createPartner();
         partner4.Name = 'Partner 4';
         partner4.CreatedDate = Date.today().addDays(-61);
+        partner4.Claim_Status__c = 'Claimed';
 
         insert new List<Partner__c>{ partner1, partner2, partner3, partner4 };
 
@@ -85,7 +89,9 @@ private class RI_PartnerStageScheduler_TEST {
         Partner__c droppedPartner = RI_TestUtility.createPartner();
         droppedPartner.Name = 'Dropped Partner';
         droppedPartner.Stage__c = 'Dropped';
+        droppedPartner.Reason__c = 'Consistently Low-Quality Referrals';
         droppedPartner.CreatedDate = Date.today().addDays(-61);
+        droppedPartner.Claim_Status__c = 'Claimed';
         insert droppedPartner;
 
         // Create an account for the dropped partner

@@ -31,18 +31,21 @@ public with sharing class RI_QuotingCredsHelper {
      * @param existingCarrierCodes Set of carrier codes that already have credentials
      * @return List of CarrierCredentialsWrapper objects
      */
-    public static List<RI_QuotingCredsController.CarrierCredentialsWrapper> createCarrierWrappers(List<RI_LOBCarrier> availableCarriers, Set<String> existingCarrierCodes) {
+    public static List<RI_QuotingCredsController.CarrierCredentialsWrapper> createCarrierWrappers(
+        List<RI_LOBCarrier> availableCarriers,
+        Set<String> existingCarrierCodes
+    ) {
         List<RI_QuotingCredsController.CarrierCredentialsWrapper> carriersWrapper = new List<RI_QuotingCredsController.CarrierCredentialsWrapper>();
         Map<String, Carrier_Credential_Management__mdt> carrierCredMetadata = Carrier_Credential_Management__mdt.getAll();
-        
-        for(RI_LOBCarrier lobCarrier : availableCarriers) {
+
+        for (RI_LOBCarrier lobCarrier : availableCarriers) {
             RI_QuotingCredsController.CarrierCredentialsWrapper wrapper = new RI_QuotingCredsController.CarrierCredentialsWrapper();
             wrapper.id = lobCarrier.carrierCode;
             wrapper.imageurl = lobCarrier.carrierLogo;
             wrapper.carriername = lobCarrier.carrierName;
             wrapper.carriercode = lobCarrier.carrierCode;
             wrapper.setlogin = existingCarrierCodes.contains(lobCarrier.carrierCode) ? false : true;
-            if(carrierCredMetadata != null && carrierCredMetadata.containsKey(lobCarrier.carrierCode)) {
+            if (carrierCredMetadata != null && carrierCredMetadata.containsKey(lobCarrier.carrierCode)) {
                 wrapper.subCodeLabel = 'Enter ' + carrierCredMetadata.get(lobCarrier.carrierCode).SubCode_Label__c;
             }
             carriersWrapper.add(wrapper);
@@ -56,13 +59,18 @@ public with sharing class RI_QuotingCredsHelper {
      * @param carrierCode The carrier code (providerId).
      * @return List of QuotingCredential objects for the user and carrier.
      */
-    public static List<RI_QuotingCredsResponse.QuotingCredential> getAllQuotingCredBasedOnUserIdAndCarrierCode(String userId, String carrierCode) {
-        RI_QuotingCredsResponse allCredentialsForTheUser = RI_QuotingCredsService.getAllQuotingCredForUserGETCall(userId);
-        
+    public static List<RI_QuotingCredsResponse.QuotingCredential> getAllQuotingCredBasedOnUserIdAndCarrierCode(
+        String userId,
+        String carrierCode
+    ) {
+        RI_QuotingCredsResponse allCredentialsForTheUser = RI_QuotingCredsService.getAllQuotingCredForUserGETCall(
+            userId
+        );
+
         List<RI_QuotingCredsResponse.QuotingCredential> filteredQuotingCredentialsBasedOnCarrierCode = new List<RI_QuotingCredsResponse.QuotingCredential>();
         //Filtering based on the providerId which is the carrierCode
-        for(RI_QuotingCredsResponse.QuotingCredential qCred: allCredentialsForTheUser.quotingCredentials){
-            if(qCred.carrierCode == carrierCode){
+        for (RI_QuotingCredsResponse.QuotingCredential qCred : allCredentialsForTheUser.quotingCredentials) {
+            if (qCred.carrierCode == carrierCode) {
                 filteredQuotingCredentialsBasedOnCarrierCode.add(qCred);
             }
         }
@@ -75,18 +83,25 @@ public with sharing class RI_QuotingCredsHelper {
      * @param lobCode The line of business code (e.g., 'HOME', 'AUTO').
      * @return Set of carrier codes (String) for which credentials exist for the user.
      */
-    public static Set<String> getUserCredentialedCarrierCodesByLob(List<RI_LOBCarrier> availableCarriers, String lobCode) {
+    public static Set<String> getUserCredentialedCarrierCodesByLob(
+        List<RI_LOBCarrier> availableCarriers,
+        String lobCode
+    ) {
         String userId = UserInfo.getUserId();
         List<String> carrierCodes = new List<String>();
         for (RI_LOBCarrier lobCarrier : availableCarriers) {
-            carrierCodes.add(lobCarrier.carrierCode);                
+            carrierCodes.add(lobCarrier.carrierCode);
         }
         String carrierCodesString = String.join(carrierCodes, ',');
-        
-        RI_QuotingCredsResponse userCredentials = RI_QuotingCredsService.makeGetSpecificCredsGETCall(userId, carrierCodesString, lobCode);   
+
+        RI_QuotingCredsResponse userCredentials = RI_QuotingCredsService.makeGetSpecificCredsGETCall(
+            userId,
+            carrierCodesString,
+            lobCode
+        );
         Set<String> userCredentialedCarrierCodes = new Set<String>();
         if (userCredentials != null && userCredentials.quotingCredentials != null) {
-            for(RI_QuotingCredsResponse.QuotingCredential creds : userCredentials.quotingCredentials){
+            for (RI_QuotingCredsResponse.QuotingCredential creds : userCredentials.quotingCredentials) {
                 userCredentialedCarrierCodes.add(creds.carrierCode);
             }
         }

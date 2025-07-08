@@ -64,6 +64,31 @@ public with sharing class RI_NotesController {
     }
 
     /**
+     * @description Get the highlighted notes related to a record
+     * @param recordId The Id of the parent record
+     * @return List of RI_Notes__c records
+     */
+    @AuraEnabled(cacheable=true)
+    public static List<RI_Notes__c> getHighlightedNotes(Id recordId) {
+        if (!Schema.sObjectType.RI_Notes__c.isAccessible()) {
+            return new List<RI_Notes__c>();
+        }
+        return [
+            SELECT Id, Name, CreatedDate, CreatedBy.Name, Content__c, Priority__c
+            FROM RI_Notes__c
+            WHERE
+                Show_In_Highlight__c = TRUE
+                AND (Account__c = :recordId
+                OR Policy__c = :recordId
+                OR Contact__c = :recordId
+                OR Product_Offering__c = :recordId
+                OR Proposed_Carrier__c = :recordId
+                OR Task__c = :recordId)
+            ORDER BY CreatedDate DESC
+        ];
+    }
+
+    /**
      * @description Save a new note record and return the recent notes
      * @param params Map with keys: parentId (Id), title (String), content (String), priority (String)
      * @return List of recent RI_Notes__c records after insert
@@ -78,12 +103,13 @@ public with sharing class RI_NotesController {
         String title = (String) params.get('title');
         String content = (String) params.get('content');
         String priority = params.containsKey('priority') ? (String) params.get('priority') : null;
+        Boolean isHighlight = params.containsKey('isHighlight') ? (Boolean) params.get('isHighlight') : false;
 
         RI_Notes__c note = new RI_Notes__c();
         note.Name = title;
         note.Content__c = content;
         note.Priority__c = priority;
-
+        note.Show_In_Highlight__c = isHighlight;
         validateNoteData(note, parentId);
 
         return note;

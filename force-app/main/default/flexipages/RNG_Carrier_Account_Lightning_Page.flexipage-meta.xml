@@ -666,6 +666,16 @@
                 </visibilityRule>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Agent_Visibility__c</fieldItem>
+                <identifier>RecordAgent_Visibility__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-eb2302c8-cb69-4437-abea-55d0ef041c5f</name>
         <type>Facet</type>
     </flexiPageRegions>

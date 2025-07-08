@@ -6,27 +6,54 @@
   @last modified by  : Kishan
 -->
 <template>
-    <div class="filters-wrapper">
-        <div class="filter-label">Quick Filters:</div>
-        <div class="filters-container">
-            <template for:each={groupedFilters} for:item="category">
-                <div key={category.key} class="filter-category">
-                    <div class="category-label">{category.key}</div>
-                    <div class="category-filters">
-                        <template for:each={category.value} for:item="filter">
-                            <button 
-                                key={filter.value}
-                                class="filter-button" 
-                                data-value={filter.value}
-                                onclick={handleFilterClick}
-                                style={filter.style}
-                            >
-                                {filter.label}
-                            </button>
-                        </template>
+    <!-- Expanded state -->
+    <template if:false={isCollapsed}>
+        <div class="filters-wrapper">
+            <div class="filter-label">Quick Filters:</div>
+            <div class="filters-container">
+                <template for:each={groupedFilters} for:item="category">
+                    <div key={category.key} class="filter-category">
+                        <div class="category-label">{category.key}</div>
+                        <div class="category-filters">
+                            <template for:each={category.value} for:item="filter">
+                                <button 
+                                    key={filter.value}
+                                    class="filter-button" 
+                                    data-value={filter.value}
+                                    onclick={handleFilterClick}
+                                    style={filter.style}
+                                >
+                                    {filter.label}
+                                </button>
+                            </template>
+                        </div>
                     </div>
-                </div>
-            </template>
+                </template>
+            </div>
         </div>
-    </div>
+    </template>
+    
+    <!-- Collapsed state -->
+    <template if:true={isCollapsed}>
+        <div class="collapsed-filters-wrapper">
+            <div class="collapsed-filters-container">
+                <template if:true={hasSelectedFilters}>
+                    <div class="filter-label-collapsed">Selected Filters:</div>
+                    <template for:each={selectedFiltersWithStyles} for:item="filter">
+                        <div key={filter.value} class="selected-filter-chip" style={filter.chipStyle}>
+                            {filter.label}
+                        </div>
+                    </template>
+                </template>
+                <template if:false={hasSelectedFilters}>
+                    <div style="margin-left: -1.5rem;"></div>
+                </template>
+                <!-- Always show the summary -->
+                <div class="selected-filters-summary">
+                    <span class="filter-label-collapsed">Total Expiring Policies: </span><strong>{totalExpiringPolicies}</strong> 
+                    <span class="filter-label-collapsed">  |  Total Premium: </span><strong>{formattedTotalPremium}</strong>
+                </div>
+            </div>
+        </div>
+    </template>
 </template>

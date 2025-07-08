@@ -3,6 +3,8 @@
  * @author      Binod Mishra
  * @date        2025-06-03
  * @group       Notes
+ * @last modified on  : 07-01-2025
+ * @last modified by  : Arijeet
  */
 @isTest
 private class RI_NotesController_TEST {
@@ -12,7 +14,7 @@ private class RI_NotesController_TEST {
     @testSetup
     static void setup() {
         // Create test Account
-        Account acc = RI_TestUtility.createAccount('Test Account');
+        Account acc = RI_TestUtility.createAccount('Test Account for Notes');
         insert acc;
 
         // Create test Contact
@@ -99,6 +101,59 @@ private class RI_NotesController_TEST {
         Account acc = [SELECT Id FROM Account LIMIT 1];
         List<RI_Notes__c> notes = RI_NotesController.getRecentNotes(acc.Id);
         System.assert(notes.size() > 0, 'Should return recent notes for Account');
+    }
+
+    /**
+     * @description Test getHighlightedNotes method
+     */
+    @isTest
+    static void testGetHighlightedNotes() {
+        User testAdminUser = RI_TestUtility.createAdminUser();
+        System.runAs(testAdminUser) {
+            // Use an existing Account from setup
+            Account acc = [SELECT Id FROM Account WHERE Name = 'Test Account for Notes' LIMIT 1];
+            VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c WHERE VRNA__Account__c = :acc.Id LIMIT 1];
+
+            List<RI_Notes__c> notes = new List<RI_Notes__c>();
+            // Create a highlighted note on Account
+            RI_Notes__c highlightedAccountNote = new RI_Notes__c(
+                Name = 'Highlighted Note on Account',
+                Account__c = acc.Id,
+                Content__c = 'This is a highlighted Account note',
+                Priority__c = 'High',
+                Show_In_Highlight__c = true
+            );
+            notes.add(highlightedAccountNote);
+
+            // Create a highlighted note on Policy
+            RI_Notes__c highlightedPolicyNote = new RI_Notes__c(
+                Name = 'Highlighted Note on Policy',
+                Policy__c = policy.Id,
+                Content__c = 'This is a highlighted Policy note',
+                Priority__c = 'High',
+                Show_In_Highlight__c = true
+            );
+            notes.add(highlightedPolicyNote);
+
+            // Also create a non-highlighted note for control
+            RI_Notes__c normalNote = new RI_Notes__c(
+                Name = 'Normal Note',
+                Account__c = acc.Id,
+                Content__c = 'This is a normal Account note',
+                Priority__c = 'Low',
+                Show_In_Highlight__c = false
+            );
+            notes.add(normalNote);
+            insert notes;
+
+            Test.startTest();
+            List<RI_Notes__c> highlightedAccountNotes = RI_NotesController.getHighlightedNotes(acc.Id);
+            List<RI_Notes__c> highlightedPolicyNotes = RI_NotesController.getHighlightedNotes(policy.Id);
+            Test.stopTest();
+
+            System.assertEquals(1, highlightedAccountNotes.size(), 'Should return 1 highlighted Account note');
+            System.assertEquals(1, highlightedPolicyNotes.size(), 'Should return 1 highlighted Policy note');
+        }
     }
 
     /**

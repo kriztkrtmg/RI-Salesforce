@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Carrier_Name__c</fullName>
     <deleteConstraint>SetNull</deleteConstraint>
@@ -6,7 +6,7 @@
     <label>Carrier Name</label>
     <lookupFilter>
         <active>true</active>
-        <booleanFilter>1 AND (2 OR 3)</booleanFilter>
+        <booleanFilter>1 AND ((2 OR 3) AND 4)</booleanFilter>
         <errorMessage>Provided Carrier is not a valid Billing Company or a MGA/Broker Company.</errorMessage>
         <filterItems>
             <field>Account.VRNA__Record_Type_Name__c</field>
@@ -20,6 +20,11 @@
         </filterItems>
         <filterItems>
             <field>Account.VRNA__MGA_Broker_Checkbox__c</field>
+            <operation>equals</operation>
+            <value>True</value>
+        </filterItems>
+        <filterItems>
+            <field>Account.Agent_Visibility__c</field>
             <operation>equals</operation>
             <value>True</value>
         </filterItems>

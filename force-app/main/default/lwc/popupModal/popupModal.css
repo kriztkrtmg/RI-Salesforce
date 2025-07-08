@@ -56,6 +56,14 @@
     transform: translate(-50%, -50%) scale(0.8); /* initial scale for animation */
 }
 
+.modal-container.xlarge .modal-content {
+    width: calc(100vw - 2rem);
+    max-width: 1600px;
+    height: 90vh;
+    min-height: 70vh;
+    max-height: calc(100vh - 1rem);
+}
+
 .modal-container.open {
     display: block;
     opacity: 1;
@@ -113,6 +121,7 @@
     background: white;
     border-radius: 8px;
     min-height: 60vh;
+    max-height: 80vh;
     overflow-y: auto;
     position: relative;
     padding: 1.5rem;

@@ -1,11 +1,74 @@
+<!--
+  @description       : Displays activities related to the record,
+                       including Notes, Emails, Calls, Docs, Document tabs.
+  @author            : Binod Mishra
+  @group             : Activities Management
+  @last modified on  : 07-07-2025
+  @last modified by  : Arijeet
+-->
 <template>
     <div class="slds-box slds-theme_default">
 
         <lightning-tabset>
-            <lightning-tab label="Notes" icon-name="utility:note">
+            <lightning-tab icon-name="standard:note">
                 <c-ri-_-notes record-id={recordId}></c-ri-_-notes>
             </lightning-tab>
+            <lightning-tab icon-name="standard:email_chatter">
+                <c-ri-_-email record-id={recordId}></c-ri-_-email>
+            </lightning-tab>
+            <template if:true={showCallTab}>
+                <lightning-tab  icon-name="standard:voice_call">
+                    <c-ri-_-call record-id={recordId} object-api-name={objectApiName}></c-ri-_-call>
+                </lightning-tab>
+            </template>
+            <template if:true={showDocumentTab}>
+                <lightning-tab icon-name="standard:document_preview">
+                    <div class="slds-box slds-p-around_xx-small">
+                    <lightning-accordion allow-multiple-sections-open
+                                        active-section-name={activeDocumentSections}>
+                        <lightning-accordion-section name="uploadDocuments" label="Upload Documents">
+                            <c-ri_document-uploader
+                                record-id={recordId}
+                                comments="Add new Comments"
+                                show-upload-button="true"
+                                show-document-type="true"
+                                is-multiple="false"
+                                is-upload-required="false"
+                                show-error-and-omission-toggle="true"
+                                ref="documentUploader"
+                            ></c-ri_document-uploader>
+                        </lightning-accordion-section>
+                        <template if:false={hideDocumentSections}>
+                            <lightning-accordion-section name="sendDocumentRequest" label="Send Document Request">
+                                <c-ri-_document-request-page record-id={recordId}>
+                                </c-ri-_document-request-page>
+                            </lightning-accordion-section>
+                            <lightning-accordion-section name="sendESignRequest" label="Send eSign Request">
+                                <c-ri-_-docu-seal-template-builder record-id={recordId} folder-name="OneTime">
+                                </c-ri-_-docu-seal-template-builder>
+                            </lightning-accordion-section>
+                            <lightning-accordion-section name="waiver" label="Waiver Requests">
+                                <c-ri-_-docu-seal-submission-handler record-id={recordId} object-api-name="VRNA__Policy__c"
+                                folder-name="Waivers" widget-title="" widget-icon="">
+                                </c-ri-_-docu-seal-submission-handler>
+                            </lightning-accordion-section>
+                        </template>
+                        <!-- Add more accordion sections here as needed -->
+                    </lightning-accordion>
+                    </div>
+                </lightning-tab>
+            </template>
+            <template if:true={showSMSTab}>
+                <lightning-tab icon-name="standard:sms">
+                    <c-ri-_-messages record-id={recordId} object-api-name={objectApiName}></c-ri-_-messages>
+                </lightning-tab>
+            </template>
             <!-- Add more tabs here as needed -->
+            <template if:true={showTaskTab}>
+                <lightning-tab icon-name="standard:task">
+                    <c-ri-_-task record-id={recordId} object-api-name={objectApiName}></c-ri-_-task>
+                </lightning-tab>
+            </template>
         </lightning-tabset>
     </div>
-</template> 
+</template>

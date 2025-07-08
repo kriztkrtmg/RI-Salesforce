@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Lost_Reason__c</fullName>
-    <description
-    >Lost Reason field should be visible in policy detail page below the Status field only if Status is Not Written (Not Sold)</description>
+    <description>Lost Reason field should be visible in policy detail page below the Status field only if Status is Not Written (Not Sold)</description>
     <externalId>false</externalId>
     <label>Lost Reason</label>
     <required>false</required>
@@ -98,6 +97,11 @@
                 <label>Increased Risk Exposure</label>
             </value>
             <value>
+                <fullName>Insured Passed Away</fullName>
+                <default>false</default>
+                <label>Insured Passed Away</label>
+            </value>
+            <value>
                 <fullName>Misrating</fullName>
                 <default>false</default>
                 <label>Misrating</label>
@@ -106,6 +110,11 @@
                 <fullName>Modifications Not Disclosed</fullName>
                 <default>false</default>
                 <label>Modifications Not Disclosed</label>
+            </value>
+            <value>
+                <fullName>Moved out of Country/State</fullName>
+                <default>false</default>
+                <label>Moved out of Country/State</label>
             </value>
             <value>
                 <fullName>No Insurable Interest</fullName>

@@ -1,6 +1,5 @@
 @isTest
 private class RI_ServiceRequestHandlers_TEST {
-
     private static Id profileId = [SELECT Id FROM Profile WHERE Name = 'RNG Producer' LIMIT 1].Id;
 
     @testSetup
@@ -15,24 +14,24 @@ private class RI_ServiceRequestHandlers_TEST {
         producer.Email = 'producer@example.com';
         producer.Id = null;
         insert producer;
-        
+
         User am = RI_TestUtility.createUser('AM', 'User', profileId);
         am.VRNA__Account_Manager__c = true;
         am.Phone = '9864589081';
         am.Email = 'am@example.com';
         am.Id = null;
         insert am;
-        
+
         User csr = RI_TestUtility.createUser('CSR', 'User', profileId);
         csr.CSR__c = true;
         csr.Phone = '6544569807';
         csr.Email = 'csr@example.com';
         csr.Id = null;
         insert csr;
-        
+
         Account accountCustomer = RI_TestUtility.createAccount('Customer Account');
         insert accountCustomer;
-        
+
         // Create Policy
         VRNA__Policy__c policy = RI_TestUtility.createPolicy(accountCustomer.Id, null, false);
         policy.VRNA__Primary_Producer__c = producer.Id;
@@ -53,14 +52,21 @@ private class RI_ServiceRequestHandlers_TEST {
         dto.cancellationDate = Date.newInstance(2025, 4, 25);
         dto.cancellationReason = 'Unhappy';
 
-        RI_ServiceRequestHandler handler = RI_ServiceRequestHandlerFactory.createHandler(dto.serviceType, dto.serviceSubType);
+        RI_ServiceRequestHandler handler = RI_ServiceRequestHandlerFactory.createHandler(
+            dto.serviceType,
+            dto.serviceSubType
+        );
 
         Test.startTest();
         String taskId = handler.processRequest(dto);
         Test.stopTest();
 
         Task createdTask = [SELECT Id, Subject, Type, OwnerId, Policy__c FROM Task WHERE Id = :taskId];
-        System.assertEquals('SR - Cancellation/Insured Request : ' + policy.Name, createdTask.Subject, 'Subject Mismatch');
+        System.assertEquals(
+            'SR - Cancellation/Insured Request : ' + policy.Name,
+            createdTask.Subject,
+            'Subject Mismatch'
+        );
         System.assertEquals('Service Request - Cancellation', createdTask.Type, 'Type Mismatch');
         System.assertEquals(policy.Id, createdTask.Policy__c, 'Policy Mismatch');
         System.assertNotEquals(null, createdTask.OwnerId, 'Owner Id cannot be null');
@@ -76,7 +82,10 @@ private class RI_ServiceRequestHandlers_TEST {
         dto.serviceSubType = 'N/A';
         dto.additionalDetails = 'Need some help understanding the policy';
 
-        RI_ServiceRequestHandler handler = RI_ServiceRequestHandlerFactory.createHandler(dto.serviceType, dto.serviceSubType);
+        RI_ServiceRequestHandler handler = RI_ServiceRequestHandlerFactory.createHandler(
+            dto.serviceType,
+            dto.serviceSubType
+        );
 
         Test.startTest();
         String taskId = handler.processRequest(dto);
@@ -99,7 +108,10 @@ private class RI_ServiceRequestHandlers_TEST {
         dto.additionalDetails = 'Please remove the following driver';
         dto.driverIdsToRemove = new List<String>{ 'DRV123', 'DRV456' };
 
-        RI_ServiceRequestHandler handler = RI_ServiceRequestHandlerFactory.createHandler(dto.serviceType, dto.serviceSubType);
+        RI_ServiceRequestHandler handler = RI_ServiceRequestHandlerFactory.createHandler(
+            dto.serviceType,
+            dto.serviceSubType
+        );
 
         Test.startTest();
         String taskId = handler.processRequest(dto);
@@ -120,7 +132,10 @@ private class RI_ServiceRequestHandlers_TEST {
         dto.additionalDetails = 'Please remove the following vehicle(s)';
         dto.vehicleIdsToRemove = new List<String>{ 'VEH001', 'VEH002' };
 
-        RI_ServiceRequestHandler handler = RI_ServiceRequestHandlerFactory.createHandler(dto.serviceType, dto.serviceSubType);
+        RI_ServiceRequestHandler handler = RI_ServiceRequestHandlerFactory.createHandler(
+            dto.serviceType,
+            dto.serviceSubType
+        );
 
         Test.startTest();
         String taskId = handler.processRequest(dto);
@@ -147,21 +162,35 @@ private class RI_ServiceRequestHandlers_TEST {
         driver.licenceNumber = 'X1234567';
         driver.licencedDate = Date.newInstance(2010, 5, 15);
 
-        dto.drivers = new List<RI_ServiceRequestDto.DriverWrapper> { driver };
+        dto.drivers = new List<RI_ServiceRequestDto.DriverWrapper>{ driver };
 
-        RI_ServiceRequestHandler handler = RI_ServiceRequestHandlerFactory.createHandler(dto.serviceType, dto.serviceSubType);
+        RI_ServiceRequestHandler handler = RI_ServiceRequestHandlerFactory.createHandler(
+            dto.serviceType,
+            dto.serviceSubType
+        );
 
         Test.startTest();
         String taskId = handler.processRequest(dto);
         Test.stopTest();
 
         Task createdTask = [SELECT Id, Subject, Type, WhatId FROM Task WHERE Id = :taskId];
-        System.assertEquals('Service Request - Add / Remove Drivers', createdTask.Type, 'Task type should be "Service Request - Add / Remove Drivers"');
+        System.assertEquals(
+            'Service Request - Add / Remove Drivers',
+            createdTask.Type,
+            'Task type should be "Service Request - Add / Remove Drivers"'
+        );
         System.assertEquals(policy.Id, createdTask.WhatId, 'Task should be linked to the correct policy');
 
         List<SR_Driver__c> drivers = [
-            SELECT Id, First_Name__c, Last_Name__c, Date_of_Birth__c, License_Number__c, Licensed_Date__c, Related_Task__c 
-            FROM SR_Driver__c 
+            SELECT
+                Id,
+                First_Name__c,
+                Last_Name__c,
+                Date_of_Birth__c,
+                License_Number__c,
+                Licensed_Date__c,
+                Related_Task__c
+            FROM SR_Driver__c
             WHERE Related_Task__c = :taskId
         ];
 
@@ -170,7 +199,11 @@ private class RI_ServiceRequestHandlers_TEST {
         System.assertEquals('Doe', drivers[0].Last_Name__c, 'Driver last name should be Doe');
         System.assertEquals(Date.newInstance(1990, 5, 15), drivers[0].Date_of_Birth__c, 'Driver DOB should match');
         System.assertEquals('X1234567', drivers[0].License_Number__c, 'Driver license number should match');
-        System.assertEquals(Date.newInstance(2010, 5, 15), drivers[0].Licensed_Date__c, 'Driver licensed date should match');
+        System.assertEquals(
+            Date.newInstance(2010, 5, 15),
+            drivers[0].Licensed_Date__c,
+            'Driver licensed date should match'
+        );
     }
 
     @isTest
@@ -189,21 +222,28 @@ private class RI_ServiceRequestHandlers_TEST {
         vehicle.make = 'Toyota';
         vehicle.model = 'Camry';
 
-        dto.vehicles = new List<RI_ServiceRequestDto.VehicleWrapper> { vehicle };
+        dto.vehicles = new List<RI_ServiceRequestDto.VehicleWrapper>{ vehicle };
 
-        RI_ServiceRequestHandler handler = RI_ServiceRequestHandlerFactory.createHandler(dto.serviceType, dto.serviceSubType);
+        RI_ServiceRequestHandler handler = RI_ServiceRequestHandlerFactory.createHandler(
+            dto.serviceType,
+            dto.serviceSubType
+        );
 
         Test.startTest();
         String taskId = handler.processRequest(dto);
         Test.stopTest();
 
         Task createdTask = [SELECT Id, Subject, Type, WhatId FROM Task WHERE Id = :taskId];
-        System.assertEquals('Service Request - Add / Remove Vehicles', createdTask.Type, 'Task type should be "Service Request - Add / Remove Vehicles"');
+        System.assertEquals(
+            'Service Request - Add / Remove Vehicles',
+            createdTask.Type,
+            'Task type should be "Service Request - Add / Remove Vehicles"'
+        );
         System.assertEquals(policy.Id, createdTask.WhatId, 'Task should be linked to the correct policy');
 
         List<SR_Vehicle__c> vehicles = [
-            SELECT Id, VIN__c, Year__c, Make__c, Model__c, Related_Task__c 
-            FROM SR_Vehicle__c 
+            SELECT Id, VIN__c, Year__c, Make__c, Model__c, Related_Task__c
+            FROM SR_Vehicle__c
             WHERE Related_Task__c = :taskId
         ];
 
@@ -225,16 +265,72 @@ private class RI_ServiceRequestHandlers_TEST {
         dto.additionalDetails = 'Please proceed for the reviewing my Policy Renewal';
         dto.preferredContactDate = Date.newInstance(2025, 5, 15);
 
-        RI_ServiceRequestHandler handler = RI_ServiceRequestHandlerFactory.createHandler(dto.serviceType, dto.serviceSubType);
+        RI_ServiceRequestHandler handler = RI_ServiceRequestHandlerFactory.createHandler(
+            dto.serviceType,
+            dto.serviceSubType
+        );
 
         Test.startTest();
         String taskId = handler.processRequest(dto);
         Test.stopTest();
 
         Task createdTask = [SELECT Id, Subject, Type, OwnerId, Policy__c FROM Task WHERE Id = :taskId];
-        System.assertEquals('SR - Renewals Related/Renewal Review : ' + policy.Name, createdTask.Subject, 'Subject Mismatch');
+        System.assertEquals(
+            'SR - Renewals Related/Renewal Review : ' + policy.Name,
+            createdTask.Subject,
+            'Subject Mismatch'
+        );
         System.assertEquals('Service Request - Renewals Related', createdTask.Type, 'Type Mismatch');
         System.assertEquals(policy.Id, createdTask.Policy__c, 'Policy Mismatch');
         System.assertNotEquals(null, createdTask.OwnerId, 'Owner Id cannot be null');
+    }
+
+    @isTest
+    static void testQuoteAcceptedHandler() {
+        // Use @testSetup data
+        VRNA__Policy__c policy = [SELECT Id, Name FROM VRNA__Policy__c LIMIT 1];
+
+        // Create carrier account using utility method
+        Account carrierAccount = RI_TestUtility.createCarrierAccount('Safeco Ins Co Of Illinois');
+        insert carrierAccount;
+
+        // Create proposed carrier with 'Won' status
+        Proposed_Carrier__c proposedCarrier = RI_TestUtility.createProposedCarrier(carrierAccount.Id, policy.Id);
+        proposedCarrier.Status__c = 'Won';
+        proposedCarrier.Comments__c = 'it is recommended to the insured';
+        proposedCarrier.Policy_Term__c = '2';
+        proposedCarrier.Premium__c = 2000;
+        insert proposedCarrier;
+
+        // Create service request DTO
+        RI_ServiceRequestDto dto = new RI_ServiceRequestDto();
+        dto.associatedId = policy.Id;
+        dto.serviceType = 'Quote Accepted';
+        dto.serviceSubType = 'N/A';
+        dto.secondaryAssociatedId = proposedCarrier.Id;
+
+        // Create handler using factory
+        RI_ServiceRequestHandler handler = RI_ServiceRequestHandlerFactory.createHandler(
+            dto.serviceType,
+            dto.serviceSubType
+        );
+
+        Test.startTest();
+        String taskId = handler.processRequest(dto);
+        Test.stopTest();
+
+        // Verify results
+        Task createdTask = [
+            SELECT Id, Subject, Type, Service_Request_Type__c, Proposed_Carrier__c, WhatId, Policy__c
+            FROM Task
+            WHERE Id = :taskId
+        ];
+
+        System.assertEquals('SR - Quote Accepted - ' + carrierAccount.Name, createdTask.Subject, 'Subject Mismatch');
+        System.assertEquals('Service Request - Quote Accepted', createdTask.Type, 'Type Mismatch');
+        System.assertEquals('Quote Accepted', createdTask.Service_Request_Type__c, 'Service Request Type Mismatch');
+        System.assertEquals(proposedCarrier.Id, createdTask.Proposed_Carrier__c, 'Proposed Carrier Mismatch');
+        System.assertEquals(policy.Id, createdTask.WhatId, 'Policy Mismatch');
+        System.assertEquals(policy.Id, createdTask.Policy__c, 'Policy Field Mismatch');
     }
 }

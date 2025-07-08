@@ -4,9 +4,14 @@
     <active>true</active>
     <description>Prevents producers from manually changing the Stage to anything other than Dropped.</description>
     <errorConditionFormula>AND(
-    $Profile.Name = &quot;RNG Producer&quot;,
-    ISCHANGED(Stage__c),
-    NOT(ISPICKVAL(Stage__c, &quot;Dropped&quot;))
+  $Profile.Name = &quot;RNG Producer&quot;,
+  ISCHANGED(Stage__c),
+  NOT(
+    OR(
+      ISPICKVAL(Stage__c, &quot;Dropped&quot;),
+      ISPICKVAL(Stage__c, &quot;Nurturing&quot;)
+    )
+  )
 )</errorConditionFormula>
     <errorMessage>You are only allowed to select the Dropped option. Please contact the admin for further assistance</errorMessage>
 </ValidationRule>

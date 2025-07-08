@@ -1,9 +1,9 @@
 <!--
-  @description       : 
+  @description       :
   @author            : Sankalpa KC
-  @group             : 
-  @last modified on  : 06-18-2025
-  @last modified by  : Sankalpa KC
+  @group             :
+  @last modified on  : 07-03-2025
+  @last modified by  : Arijeet
 -->
 <template>
   <div class="market-access-container">
@@ -33,18 +33,10 @@
           <lightning-spinner alternative-text="Loading..." size="medium"></lightning-spinner>
         </div>
       </template>
-      
+
       <c-ri-_-market-access-table record-id={recordId} rater-available={isRaterAvailable}
         onratercountfound={handleRaterCountFound} show-table-by-default={showTableByDefault}>
       </c-ri-_-market-access-table>
-
-      <template if:true={showNoCarriersMessage}>
-        <template if:false={isLoading}>
-          <div class="warning-text">
-            <p>No Market Access available for this state and LOB right now. <br/> We're working on expanding access!</p>
-          </div>
-        </template>
-      </template>
     </div>
 
     <c-ri_quoting-tool-side-pane record-id={recordId} hide-get-quote-banner={hideGetQuoteBanner}></c-ri_quoting-tool-side-pane>

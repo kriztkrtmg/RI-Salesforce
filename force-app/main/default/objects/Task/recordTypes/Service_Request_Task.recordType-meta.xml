@@ -301,6 +301,14 @@
             <fullName>Renewals Related</fullName>
             <default>false</default>
         </values>
+        <values>
+            <fullName>Scheduled a call</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Quote Accepted</fullName>
+            <default>false</default>
+        </values>
     </picklistValues>
     <picklistValues>
         <picklist>Status</picklist>
