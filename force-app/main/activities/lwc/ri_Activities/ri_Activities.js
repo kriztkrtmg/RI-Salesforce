@@ -12,6 +12,14 @@ export default class RiActivities extends LightningElement {
         return this.objectApiName === 'Task' || this.objectApiName === 'Event';
     }
 
+    get isUnderwritingSubmission() {
+        return this.objectApiName === 'Underwriting_Submission__c';
+    }
+
+    get isPolicy() {
+        return this.objectApiName === 'VRNA__Policy__c';
+    }
+
     get activeDocumentSections() {
         return this.isAccount || this.isTask ? ['uploadDocuments'] : [];
     }
@@ -20,19 +28,26 @@ export default class RiActivities extends LightningElement {
     }
 
     get showSMSTab() {
-        return !this.isTask;
+        return !this.isTask && !this.isUnderwritingSubmission;
     }
 
     get showDocumentTab() {
-        return !this.isTask;
+        return !this.isTask && !this.isUnderwritingSubmission;
     }
 
     get showCallTab() {
-        // TODO: if call needs to be hidden based on User Permission, then add the logic here
-        return true;
+        return !this.isUnderwritingSubmission;
     }
 
     get showTaskTab() {
-        return !this.isTask;
+        return !this.isTask && !this.isUnderwritingSubmission;
+    }
+
+    get showEmailTab() {
+        return !this.isUnderwritingSubmission;
+    }
+
+    get showNotesTab() {
+        return true;
     }
 }
