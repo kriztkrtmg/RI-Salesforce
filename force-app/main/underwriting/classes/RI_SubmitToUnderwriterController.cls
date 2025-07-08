@@ -8,16 +8,16 @@ public with sharing class RI_SubmitToUnderwriterController {
      * @description Retrieves a single Policy record along with selected parent Account fields.
      * @param policyId  the Id of the VRNA__Policy__c record to retrieve
      * @return the Policy record (with nested Account data) or null if not found
-     * @throws AuraHandledException if policyId is null or user lacks read access to Policy
+     * @throws RI_SubmitToUnderwriterException if policyId is null or user lacks read access to Policy
      */
     @AuraEnabled(cacheable=true)
     public static VRNA__Policy__c getPolicyData(Id policyId) {
         if (policyId == null) {
-            throw new AuraHandledException('Policy Id must be provided');
+            throw new RI_SubmitToUnderwriterException('Policy Id must be provided');
         }
         // object-level read check
         if (!Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
-            throw new AuraHandledException('Insufficient access to Policy');
+            throw new RI_SubmitToUnderwriterException('Insufficient access to Policy');
         }
 
         // fetch policy + related account via custom lookup VRNA__Account__r
@@ -65,14 +65,14 @@ public with sharing class RI_SubmitToUnderwriterController {
     /**
      * @description Persists only the underwriter’s inputs back to the Policy record.
      * @param data              the data to persist
-     * @throws AuraHandledException if policyId is null or user lacks update access to Policy
+     * @throws RI_SubmitToUnderwriterException if policyId is null or user lacks update access to Policy
      */
     @AuraEnabled
     public static void saveUnderwriterInfo(Map<String, Object> data) {
         try {
             // object & field-level update checks
             if (data == null || data.get('policyId') == null || !Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
-                throw new AuraHandledException('Insufficient access to update Policy');
+                throw new RI_SubmitToUnderwriterException('Insufficient access to update Policy');
             }
 
             Id policyId = (Id) data.get('policyId');
@@ -81,9 +81,12 @@ public with sharing class RI_SubmitToUnderwriterController {
                 FROM VRNA__Policy__c
                 WHERE Id = :policyId
             ];
+            if (policy.VRNA__Status__c == 'Submission to Underwriters') {
+                throw new RI_SubmitToUnderwriterException('Policy is already submitted to underwriters');
+            }
             createUnderwritingSubmission(policy, data);
         } catch (Exception e) {
-            throw new AuraHandledException(e.getMessage());
+            throw new RI_SubmitToUnderwriterException(e.getMessage());
         }
     }
 
@@ -97,47 +100,47 @@ public with sharing class RI_SubmitToUnderwriterController {
         String coverageLimits = (String) data.get('coverageLimits');
         Decimal targetPremium = (Decimal) data.get('targetPremium');
 
-        if (policy.VRNA__Status__c == 'Submission to Underwriters') {
-            throw new AuraHandledException('Policy is already submitted to underwriters');
-        }
-
         if (
             Schema.sObjectType.Underwriting_Submission__c.isCreateable() &&
             Schema.sObjectType.Group.isAccessible() &&
             Schema.sObjectType.Account.isUpdateable() &&
-            Schema.sObjectType.User.isAccessible()
+            Schema.sObjectType.User.isAccessible() &&
+            Schema.sObjectType.VRNA__Policy__c.isUpdateable()
         ) {
-            User user = [SELECT Id, Name, Email, Phone FROM User WHERE Id = :UserInfo.getUserId() LIMIT 1];
+            try {
+                User user = [SELECT Id, Name, Email, Phone FROM User WHERE Id = :UserInfo.getUserId() LIMIT 1];
 
-            ID queueId = [
-                SELECT Id
-                FROM Group
-                WHERE DeveloperName = 'RNG_Underwriters_Queue' AND Type = 'Queue'
-                LIMIT 1
-            ]
-            .Id;
+                ID queueId = [
+                    SELECT Id
+                    FROM Group
+                    WHERE DeveloperName = 'RNG_Underwriters_Queue' AND Type = 'Queue'
+                    LIMIT 1
+                ]
+                .Id;
+                updateAccount(data, policy.VRNA__Account__c);
 
-            // Create a new Underwriting_Submission__c record
-            Underwriting_Submission__c underwriterSubmission = new Underwriting_Submission__c(
-                Policy__c = policy.Id,
-                Reason_For_Submitting_to_Underwriter__c = submissionReason,
-                Coverage_and_Limits_Details__c = coverageLimits,
-                Account__c = policy.VRNA__Account__c,
-                Status__c = 'Submitted',
-                Submitted_Date__c = System.today(),
-                Submitted_By__c = user.Id,
-                Email__c = user.Email,
-                Phone__c = user.Phone,
-                OwnerId = queueId
-            );
-            insert underwriterSubmission;
-            updateAccount(data, policy.VRNA__Account__c);
-
-            policy.VRNA__Target_Premium__c = targetPremium;
-            policy.VRNA__Status__c = 'Submission to Underwriters';
-            update policy;
+                policy.VRNA__Target_Premium__c = targetPremium;
+                policy.VRNA__Status__c = 'Submission to Underwriters';
+                update policy;
+                // Create a new Underwriting_Submission__c record
+                Underwriting_Submission__c underwriterSubmission = new Underwriting_Submission__c(
+                    Policy__c = policy.Id,
+                    Reason_For_Submitting_to_Underwriter__c = submissionReason,
+                    Coverage_and_Limits_Details__c = coverageLimits,
+                    Account__c = policy.VRNA__Account__c,
+                    Status__c = 'Submitted',
+                    Submitted_Date__c = System.today(),
+                    Submitted_By__c = user.Id,
+                    Email__c = user.Email,
+                    Phone__c = user.Phone,
+                    OwnerId = queueId
+                );
+                insert underwriterSubmission;
+            } catch (Exception e) {
+                throw new RI_SubmitToUnderwriterException(e.getMessage());
+            }
         } else {
-            throw new AuraHandledException('Insufficient access to create Underwriting Submission');
+            throw new RI_SubmitToUnderwriterException('Insufficient access to create Underwriting Submission');
         }
     }
 
@@ -156,20 +159,30 @@ public with sharing class RI_SubmitToUnderwriterController {
         String federalTaxID = (String) data.get('federalTaxID');
 
         if (Schema.sObjectType.Account.isUpdateable()) {
-            Account account = new Account(
-                Id = accountId,
-                NumberOfEmployees = numberOfEmployees == null ? null : numberOfEmployees.intValue(),
-                AnnualRevenue = annualRevenue,
-                VRNA__Estimated_Payroll__c = estimatedPayroll,
-                Experience__c = yearsOfExperience,
-                VRNA__D_B_A__c = dba,
-                VRNA__Federal_TaxID__c = federalTaxID,
-                VRNA__NumberofLocations__c = numberOfLocations == null ? null : numberOfLocations.intValue()
-            );
+            try {
+                Account account = new Account(
+                    Id = accountId,
+                    NumberOfEmployees = numberOfEmployees == null ? null : numberOfEmployees.intValue(),
+                    AnnualRevenue = annualRevenue,
+                    VRNA__Estimated_Payroll__c = estimatedPayroll,
+                    Experience__c = yearsOfExperience,
+                    VRNA__D_B_A__c = dba,
+                    VRNA__Federal_TaxID__c = federalTaxID,
+                    VRNA__NumberofLocations__c = numberOfLocations == null ? null : numberOfLocations.intValue()
+                );
 
-            update account;
+                update account;
+            } catch (Exception e) {
+                throw new RI_SubmitToUnderwriterException(e.getMessage());
+            }
         } else {
-            throw new AuraHandledException('Insufficient access to update Account');
+            throw new RI_SubmitToUnderwriterException('Insufficient access to update Account');
         }
+    }
+
+    /**
+     * @description Exception class for Submit to Underwriter
+     */
+    public class RI_SubmitToUnderwriterException extends Exception {
     }
 }

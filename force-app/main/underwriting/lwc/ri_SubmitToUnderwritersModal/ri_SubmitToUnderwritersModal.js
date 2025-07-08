@@ -158,8 +158,7 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
       })
       .catch(err => {
         this.error = err;
-        console.error('Save error:', err);
-        this.showToast('Error saving', "Policy is already submitted to underwriters", 'error');
+        this.showToast('Error saving', err.body?.message ?? err.message, 'error');
       }).finally(() => {
         this.isLoading = false;
       });
