@@ -12726,10 +12726,6 @@
         <visibility>Visible</visibility>
     </tabSettings>
     <tabSettings>
-        <tab>Renewal_Pipeline</tab>
-        <visibility>Visible</visibility>
-    </tabSettings>
-    <tabSettings>
         <tab>Consolidated_Policy_Pipeline</tab>
         <visibility>Visible</visibility>
     </tabSettings>

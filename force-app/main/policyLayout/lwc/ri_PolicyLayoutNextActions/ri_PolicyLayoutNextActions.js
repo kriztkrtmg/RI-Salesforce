@@ -42,9 +42,8 @@ export default class RiPolicyLayoutNextActions extends LightningElement {
         const allActions = [
             { label: 'Start Quoting', eventName: 'exploremarkets' },
             { label: 'Submit Policy', eventName: 'submitpolicy' },
-            { label: 'Add a Proposal', eventName: 'addquote' },
             { label: 'Review Renewal', eventName: 'renewalpreparation' },
-            { label: 'Add a Quote', eventName: 'addquote' },
+            { label: 'Add a Quote / Proposal', eventName: 'addquote' },
             { label: 'Mark as Renewed', eventName: 'renew' },
             { label: 'Mark as Lost', eventName: 'markaslost' }
         ];
