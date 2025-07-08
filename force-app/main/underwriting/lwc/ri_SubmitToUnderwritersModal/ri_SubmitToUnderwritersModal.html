@@ -105,6 +105,13 @@
                             message-when-value-missing={numberOfLocationsError}
                             variant={numberOfLocationsHasError}
                         ></lightning-input>
+                        <template if:true={numberOfLocationsHasError}>
+                            <div
+                                class="slds-text-color_error slds-text-body_small slds-m-top_xx-small"
+                            >
+                                {numberOfLocationsError}
+                            </div>
+                        </template>
                     </div>
                     <div class="slds-col slds-size_1-of-2">
                         <lightning-input
