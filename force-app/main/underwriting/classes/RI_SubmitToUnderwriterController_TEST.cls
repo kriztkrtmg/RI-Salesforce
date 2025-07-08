@@ -110,7 +110,7 @@ private class RI_SubmitToUnderwriterController_TEST {
         try {
             RI_SubmitToUnderwriterController.getPolicyData(null);
             System.assert(false, 'Should have thrown an exception');
-        } catch (AuraHandledException e) {
+        } catch (RI_SubmitToUnderwriterController.RI_SubmitToUnderwriterException e) {
             System.assert(
                 e.getMessage().contains('Policy Id must be provided') ||
                 e.getMessage().contains('Script-thrown exception'),
@@ -221,9 +221,10 @@ private class RI_SubmitToUnderwriterController_TEST {
             data.put('targetPremium', 0);
             RI_SubmitToUnderwriterController.saveUnderwriterInfo(data);
             System.assert(false, 'Should have thrown an exception');
-        } catch (AuraHandledException e) {
-            System.assert(
-                e.getMessage().contains('Insufficient access') || e.getMessage().contains('Script-thrown exception'),
+        } catch (RI_SubmitToUnderwriterController.RI_SubmitToUnderwriterException e) {
+            System.assertEquals(
+                'Insufficient access to update Policy',
+                e.getMessage(),
                 'Error message should contain expected text'
             );
         }
@@ -251,9 +252,10 @@ private class RI_SubmitToUnderwriterController_TEST {
         try {
             RI_SubmitToUnderwriterController.saveUnderwriterInfo(data);
             System.assert(false, 'Should have thrown an exception');
-        } catch (AuraHandledException e) {
-            System.assert(
-                e.getMessage().contains('Insufficient access') || e.getMessage().contains('Script-thrown exception'),
+        } catch (RI_SubmitToUnderwriterController.RI_SubmitToUnderwriterException e) {
+            System.assertEquals(
+                'Policy is already submitted to underwriters',
+                e.getMessage(),
                 'Error message should contain expected text'
             );
         }
@@ -278,10 +280,11 @@ private class RI_SubmitToUnderwriterController_TEST {
         try {
             RI_SubmitToUnderwriterController.saveUnderwriterInfo(data);
             System.assert(false, 'Should have thrown an exception');
-        } catch (AuraHandledException e) {
-            System.assert(
-                e.getMessage().contains('List has no rows') || e.getMessage().contains('Script-thrown exception'),
-                'Should throw appropriate error'
+        } catch (RI_SubmitToUnderwriterController.RI_SubmitToUnderwriterException e) {
+            System.assertEquals(
+                'List has no rows for assignment to SObject',
+                e.getMessage(),
+                'Error message should contain expected text'
             );
         }
         Test.stopTest();
