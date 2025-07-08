@@ -2,7 +2,7 @@
   @description       : Displays recent tasks for a record and allows users to add a new task.
   @author            : Arijeet
   @group             : Communication Center
-  @last modified on  : 07-07-2025
+  @last modified on  : 07-08-2025
   @last modified by  : Arijeet
 -->
 <template>
@@ -62,9 +62,6 @@
                 </template>
             </div>
         </template>
-        <template if:false={isTasksLoaded}>
-            <div>No recent tasks found.</div>
-        </template>
         <div class="slds-grid slds-grid_align-spread">
             <template if:true={hasMoreTasks}>
                 <lightning-button
@@ -82,8 +79,4 @@
             </lightning-button>
         </div>
     </div>
-
-    <template if:true={error}>
-        <div class="slds-text-color_error">Error loading tasks</div>
-    </template>
 </template>
