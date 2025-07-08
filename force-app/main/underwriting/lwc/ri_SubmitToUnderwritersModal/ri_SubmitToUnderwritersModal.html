@@ -24,33 +24,16 @@
                         ></lightning-input>
                     </div>
                     <div class="slds-col slds-size_1-of-2">
-                        <lightning-input label="DBA" value={dba} disabled></lightning-input>
+                        <lightning-input
+                            label="NAICS Code"
+                            value={naicsCode}
+                            disabled
+                        ></lightning-input>
                     </div>
                     <div class="slds-col slds-size_1-of-2">
                         <lightning-input
                             label="Coverage Type"
                             value={coverageType}
-                            disabled
-                        ></lightning-input>
-                    </div>
-                    <div class="slds-col slds-size_1-of-2">
-                        <lightning-input
-                            label="Federal Tax ID"
-                            value={federalTaxID}
-                            disabled
-                        ></lightning-input>
-                    </div>
-                    <div class="slds-col slds-size_1-of-2">
-                        <lightning-input
-                            label="Date Business Started"
-                            value={dateBusinessStarted}
-                            disabled
-                        ></lightning-input>
-                    </div>
-                    <div class="slds-col slds-size_1-of-2">
-                        <lightning-input
-                            label="NAICS Code"
-                            value={naicsCode}
                             disabled
                         ></lightning-input>
                     </div>
@@ -70,38 +53,134 @@
                     </div>
                     <div class="slds-col slds-size_1-of-2">
                         <lightning-input
+                            label="Date Business Started"
+                            value={dateBusinessStarted}
+                            disabled
+                        ></lightning-input>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-input
+                            label="DBA"
+                            value={dba}
+                            name="dba"
+                            onchange={handleFieldChange}
+                            required
+                            message-when-value-missing={dbaError}
+                            variant={dbaHasError}
+                        ></lightning-input>
+                        <template if:true={dbaHasError}>
+                            <div
+                                class="slds-text-color_error slds-text-body_small slds-m-top_xx-small"
+                            >
+                                {dbaError}
+                            </div>
+                        </template>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-input
+                            label="Federal Tax ID"
+                            value={federalTaxID}
+                            name="federalTaxID"
+                            onchange={handleFieldChange}
+                            required
+                            message-when-value-missing={federalTaxIDError}
+                            variant={federalTaxIDHasError}
+                        ></lightning-input>
+                        <template if:true={federalTaxIDHasError}>
+                            <div
+                                class="slds-text-color_error slds-text-body_small slds-m-top_xx-small"
+                            >
+                                {federalTaxIDError}
+                            </div>
+                        </template>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-input
+                            type="number"
                             label="Number of Locations"
                             value={numberOfLocations}
-                            disabled
+                            name="numberOfLocations"
+                            onchange={handleFieldChange}
+                            required
+                            message-when-value-missing={numberOfLocationsError}
+                            variant={numberOfLocationsHasError}
                         ></lightning-input>
                     </div>
                     <div class="slds-col slds-size_1-of-2">
                         <lightning-input
+                            type="number"
                             label="Number of Employees"
                             value={numberOfEmployees}
-                            disabled
+                            name="numberOfEmployees"
+                            onchange={handleFieldChange}
+                            required
+                            message-when-value-missing={numberOfEmployeesError}
+                            variant={numberOfEmployeesHasError}
                         ></lightning-input>
+                        <template if:true={yearsOfExperienceHasError}>
+                            <div
+                                class="slds-text-color_error slds-text-body_small slds-m-top_xx-small"
+                            >
+                                {yearsOfExperienceError}
+                            </div>
+                        </template>
                     </div>
                     <div class="slds-col slds-size_1-of-2">
                         <lightning-input
+                            type="currency"
                             label="Annual Revenue"
                             value={annualRevenue}
-                            disabled
+                            name="annualRevenue"
+                            onchange={handleFieldChange}
+                            required
+                            message-when-value-missing={annualRevenueError}
+                            variant={annualRevenueHasError}
                         ></lightning-input>
+                        <template if:true={annualRevenueHasError}>
+                            <div
+                                class="slds-text-color_error slds-text-body_small slds-m-top_xx-small"
+                            >
+                                {annualRevenueError}
+                            </div>
+                        </template>
                     </div>
                     <div class="slds-col slds-size_1-of-2">
                         <lightning-input
+                            type="currency"
                             label="Estimated Payroll"
                             value={estimatedPayroll}
-                            disabled
+                            name="estimatedPayroll"
+                            onchange={handleFieldChange}
+                            required
+                            message-when-value-missing={estimatedPayrollError}
+                            variant={estimatedPayrollHasError}
                         ></lightning-input>
+                        <template if:true={estimatedPayrollHasError}>
+                            <div
+                                class="slds-text-color_error slds-text-body_small slds-m-top_xx-small"
+                            >
+                                {estimatedPayrollError}
+                            </div>
+                        </template>
                     </div>
                     <div class="slds-col slds-size_1-of-2">
-                        <lightning-input
+                        <lightning-combobox
                             label="Years of Experience"
+                            options={yearsOfExperienceOptions}
                             value={yearsOfExperience}
-                            disabled
-                        ></lightning-input>
+                            name="yearsOfExperience"
+                            onchange={handleFieldChange}
+                            required
+                            message-when-value-missing={yearsOfExperienceError}
+                            variant={yearsOfExperienceHasError}
+                        ></lightning-combobox>
+                        <template if:true={yearsOfExperienceHasError}>
+                            <div
+                                class="slds-text-color_error slds-text-body_small slds-m-top_xx-small"
+                            >
+                                {yearsOfExperienceError}
+                            </div>
+                        </template>
                     </div>
                 </div>
             </lightning-accordion-section>

@@ -3,7 +3,6 @@
  * Provides methods to fetch all necessary Policy and related Account data,
  * and to persist the underwriter’s inputs back to the Policy record.
  */
-@SuppressWarnings('PMD.ExcessiveParameterList')
 public with sharing class RI_SubmitToUnderwriterController {
     /**
      * @description Retrieves a single Policy record along with selected parent Account fields.
@@ -42,7 +41,11 @@ public with sharing class RI_SubmitToUnderwriterController {
                 VRNA__Account__r.NumberOfEmployees,
                 VRNA__Account__r.AnnualRevenue,
                 VRNA__Account__r.VRNA__Estimated_Payroll__c,
-                VRNA__Account__r.Years_of_Experience__c,
+                VRNA__Account__r.Experience__c,
+                VRNA__Prior_Expired_Policy__c,
+                VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c,
+                VRNA__Prior_Expired_Policy__r.VRNA__Issuing_Carrier__c,
+                VRNA__Prior_Expired_Policy__r.VRNA__Issuing_Carrier__r.Name,
                 /* compound addresses */
                 VRNA__Account__r.BillingAddress,
                 VRNA__Account__r.ShippingAddress
@@ -61,37 +64,24 @@ public with sharing class RI_SubmitToUnderwriterController {
 
     /**
      * @description Persists only the underwriter’s inputs back to the Policy record.
-     * @param policyId          the Id of the VRNA__Policy__c to update
-     * @param submissionReason  the reason provided by the underwriter
-     * @param coverageLimits    the coverage and limits requested
-     * @param targetPremium     the target premium value
+     * @param data              the data to persist
      * @throws AuraHandledException if policyId is null or user lacks update access to Policy
      */
     @AuraEnabled
-    public static void saveUnderwriterInfo(
-        Id policyId,
-        String submissionReason,
-        String coverageLimits,
-        Decimal targetPremium
-    ) {
+    public static void saveUnderwriterInfo(Map<String, Object> data) {
         try {
             // object & field-level update checks
-            if (
-                policyId == null ||
-                !Schema.sObjectType.VRNA__Policy__c.isUpdateable() ||
-                !Schema.sObjectType.Underwriting_Submission__c.isCreateable() ||
-                !Schema.sObjectType.Underwriting_Submission__c.isAccessible() ||
-                !Schema.sObjectType.User.isAccessible()
-            ) {
+            if (data == null || data.get('policyId') == null || !Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
                 throw new AuraHandledException('Insufficient access to update Policy');
             }
 
+            Id policyId = (Id) data.get('policyId');
             VRNA__Policy__c policy = [
                 SELECT Id, VRNA__Target_Premium__c, VRNA__Account__c, VRNA__Status__c, OwnerId
                 FROM VRNA__Policy__c
                 WHERE Id = :policyId
             ];
-            createUnderwritingSubmission(policy, submissionReason, coverageLimits, targetPremium);
+            createUnderwritingSubmission(policy, data);
         } catch (Exception e) {
             throw new AuraHandledException(e.getMessage());
         }
@@ -100,25 +90,22 @@ public with sharing class RI_SubmitToUnderwriterController {
     /**
      * @description Creates a new Underwriting_Submission__c record.
      * @param policy          the Policy record to update
-     * @param submissionReason  the reason provided by the underwriter
-     * @param coverageLimits    the coverage and limits requested
-     * @param targetPremium     the target premium value
+     * @param data              the data to persist
      */
-    public static void createUnderwritingSubmission(
-        VRNA__Policy__c policy,
-        String submissionReason,
-        String coverageLimits,
-        Decimal targetPremium
-    ) {
+    public static void createUnderwritingSubmission(VRNA__Policy__c policy, Map<String, Object> data) {
+        String submissionReason = (String) data.get('submissionReason');
+        String coverageLimits = (String) data.get('coverageLimits');
+        Decimal targetPremium = (Decimal) data.get('targetPremium');
+
         if (policy.VRNA__Status__c == 'Submission to Underwriters') {
             throw new AuraHandledException('Policy is already submitted to underwriters');
         }
 
         if (
-            Schema.sObjectType.VRNA__Policy__c.fields.VRNA__Target_Premium__c.isUpdateable() &&
-            Schema.sObjectType.VRNA__Policy__c.fields.VRNA__Status__c.isUpdateable() &&
             Schema.sObjectType.Underwriting_Submission__c.isCreateable() &&
-            Schema.sObjectType.Group.isAccessible()
+            Schema.sObjectType.Group.isAccessible() &&
+            Schema.sObjectType.Account.isUpdateable() &&
+            Schema.sObjectType.User.isAccessible()
         ) {
             User user = [SELECT Id, Name, Email, Phone FROM User WHERE Id = :UserInfo.getUserId() LIMIT 1];
 
@@ -144,12 +131,45 @@ public with sharing class RI_SubmitToUnderwriterController {
                 OwnerId = queueId
             );
             insert underwriterSubmission;
+            updateAccount(data, policy.VRNA__Account__c);
 
             policy.VRNA__Target_Premium__c = targetPremium;
             policy.VRNA__Status__c = 'Submission to Underwriters';
             update policy;
         } else {
             throw new AuraHandledException('Insufficient access to create Underwriting Submission');
+        }
+    }
+
+    /**
+     * @description Updates the Account record with the underwriter’s inputs.
+     * @param data              the data to persist
+     * @param accountId         the Id of the Account record to update
+     */
+    public static void updateAccount(Map<String, Object> data, Id accountId) {
+        Decimal numberOfEmployees = (Decimal) data.get('numberOfEmployees');
+        Decimal annualRevenue = (Decimal) data.get('annualRevenue');
+        Decimal estimatedPayroll = (Decimal) data.get('estimatedPayroll');
+        String yearsOfExperience = (String) data.get('yearsOfExperience');
+        Decimal numberOfLocations = (Decimal) data.get('numberOfLocations');
+        String dba = (String) data.get('dba');
+        String federalTaxID = (String) data.get('federalTaxID');
+
+        if (Schema.sObjectType.Account.isUpdateable()) {
+            Account account = new Account(
+                Id = accountId,
+                NumberOfEmployees = numberOfEmployees == null ? null : numberOfEmployees.intValue(),
+                AnnualRevenue = annualRevenue,
+                VRNA__Estimated_Payroll__c = estimatedPayroll,
+                Experience__c = yearsOfExperience,
+                VRNA__D_B_A__c = dba,
+                VRNA__Federal_TaxID__c = federalTaxID,
+                VRNA__NumberofLocations__c = numberOfLocations == null ? null : numberOfLocations.intValue()
+            );
+
+            update account;
+        } else {
+            throw new AuraHandledException('Insufficient access to update Account');
         }
     }
 }

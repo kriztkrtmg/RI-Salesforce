@@ -150,12 +150,19 @@ private class RI_SubmitToUnderwriterController_TEST {
 
         // When
         Test.startTest();
-        RI_SubmitToUnderwriterController.saveUnderwriterInfo(
-            policy.Id,
-            submissionReason,
-            coverageLimits,
-            targetPremium
-        );
+        Map<String, Object> data = new Map<String, Object>();
+        data.put('policyId', policy.Id);
+        data.put('submissionReason', submissionReason);
+        data.put('coverageLimits', coverageLimits);
+        data.put('targetPremium', targetPremium);
+        data.put('numberOfEmployees', 10);
+        data.put('annualRevenue', 1000000);
+        data.put('estimatedPayroll', 500000);
+        data.put('yearsOfExperience', '10+');
+        data.put('numberOfLocations', 2);
+        data.put('dba', 'Test DBA');
+        data.put('federalTaxID', '12-3456789');
+        RI_SubmitToUnderwriterController.saveUnderwriterInfo(data);
         Test.stopTest();
 
         // Then
@@ -208,7 +215,12 @@ private class RI_SubmitToUnderwriterController_TEST {
         // When & Then
         Test.startTest();
         try {
-            RI_SubmitToUnderwriterController.saveUnderwriterInfo(null, 'Reason', 'Limits', 1000.00);
+            Map<String, Object> data = new Map<String, Object>();
+            data.put('policyId', null);
+            data.put('submissionReason', '');
+            data.put('coverageLimits', '');
+            data.put('targetPremium', 0);
+            RI_SubmitToUnderwriterController.saveUnderwriterInfo(data);
             System.assert(false, 'Should have thrown an exception');
         } catch (AuraHandledException e) {
             System.assert(
@@ -229,10 +241,16 @@ private class RI_SubmitToUnderwriterController_TEST {
         policy.VRNA__Status__c = 'Submission to Underwriters';
         update policy;
 
+        Map<String, Object> data = new Map<String, Object>();
+        data.put('policyId', policy.Id);
+        data.put('submissionReason', 'Reason');
+        data.put('coverageLimits', 'Limits');
+        data.put('targetPremium', 1000.00);
+
         // When
         Test.startTest();
         try {
-            RI_SubmitToUnderwriterController.saveUnderwriterInfo(policy.Id, 'Reason', 'Limits', 1000.00);
+            RI_SubmitToUnderwriterController.saveUnderwriterInfo(data);
             System.assert(false, 'Should have thrown an exception');
         } catch (AuraHandledException e) {
             System.assert(
@@ -250,11 +268,16 @@ private class RI_SubmitToUnderwriterController_TEST {
     static void testSaveUnderwriterInfoInvalidPolicyId() {
         // Given
         Id invalidId = 'a0A000000000000';
+        Map<String, Object> data = new Map<String, Object>();
+        data.put('policyId', invalidId);
+        data.put('submissionReason', '');
+        data.put('coverageLimits', '');
+        data.put('targetPremium', 0);
 
         // When & Then
         Test.startTest();
         try {
-            RI_SubmitToUnderwriterController.saveUnderwriterInfo(invalidId, 'Reason', 'Limits', 1000.00);
+            RI_SubmitToUnderwriterController.saveUnderwriterInfo(data);
             System.assert(false, 'Should have thrown an exception');
         } catch (AuraHandledException e) {
             System.assert(
@@ -272,10 +295,15 @@ private class RI_SubmitToUnderwriterController_TEST {
     static void testSaveUnderwriterInfoEmptyFields() {
         // Given
         VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+        Map<String, Object> data = new Map<String, Object>();
+        data.put('policyId', policy.Id);
+        data.put('submissionReason', '');
+        data.put('coverageLimits', '');
+        data.put('targetPremium', 0);
 
         // When
         Test.startTest();
-        RI_SubmitToUnderwriterController.saveUnderwriterInfo(policy.Id, '', '', 0);
+        RI_SubmitToUnderwriterController.saveUnderwriterInfo(data);
         Test.stopTest();
 
         // Then

@@ -72,7 +72,7 @@ export default class BusinessInfo extends LightningElement {
             numberOfEmployees: acct.NumberOfEmployees,
             annualRevenue: acct.AnnualRevenue,
             estimatedPayroll: acct.VRNA__Estimated_Payroll__c,
-            yearsOfExperience: acct.Years_of_Experience__c
+            yearsOfExperience: acct.Experience__c
         };
         this.policy = {
             policyCoverageType: policy.VRNA__Policy_Type__c,
