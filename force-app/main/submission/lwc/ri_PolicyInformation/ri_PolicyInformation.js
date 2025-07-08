@@ -61,8 +61,8 @@ export default class Ri_PolicyInformation extends LightningElement {
         return this._formData || {};
     }
 
-    get isCommercial() {
-        return this.department === 'Commercial';
+    get isCommercialOrTrucking() {
+        return this.department === 'Commercial' || this.department === 'Trucking';
     }
 
     get hasPrimaryProducer() {
@@ -220,7 +220,7 @@ export default class Ri_PolicyInformation extends LightningElement {
             };
 
             // Add NAICS code for commercial policies
-            if (this.isCommercial && this.naicsCode) {
+            if (this.isCommercialOrTrucking) {
                 fields['VRNA__NAICS_Code__c'] = this.naicsCode;
             }
             // Update the record
