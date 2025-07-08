@@ -184,7 +184,7 @@ private class RI_SubmitToUnderwriterController_TEST {
                 Coverage_and_Limits_Details__c,
                 Account__c,
                 Status__c,
-                Submitted_Date__c,
+                CreatedDate,
                 Submitted_By__c,
                 Email__c,
                 Phone__c,
@@ -204,7 +204,7 @@ private class RI_SubmitToUnderwriterController_TEST {
         System.assertEquals(coverageLimits, submission.Coverage_and_Limits_Details__c, 'Coverage limits should match');
         System.assertEquals(policy.VRNA__Account__c, submission.Account__c, 'Account should match');
         System.assertEquals('Submitted', submission.Status__c, 'Status should be Submitted');
-        System.assertEquals(Date.today(), submission.Submitted_Date__c, 'Submitted date should be today');
+        System.assertEquals(Date.today(), submission.CreatedDate, 'Submitted date should be today');
     }
 
     /**
