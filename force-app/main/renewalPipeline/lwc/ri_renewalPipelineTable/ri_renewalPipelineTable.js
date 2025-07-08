@@ -6,6 +6,7 @@ import { logInteraction } from 'c/ri_PolicyPipelineUtils';
 export default class RenewalPipelineTable extends LightningElement {
     @api policies
     @api loading
+    @api isQuickFiltersCollapsed
 
     @track modals = {
         addQuote: false,
@@ -16,6 +17,11 @@ export default class RenewalPipelineTable extends LightningElement {
     };
     @track actionRow;
     @track selectedPolicies = [];
+    
+    get tableHeightStyle() {
+        return `height: ${this.isQuickFiltersCollapsed ? 'calc(100vh - 320px)' : 'calc(100vh - 550px)'}; position: relative;`;
+    }
+    
     get actionMap() {
         return {
             'Renewal Prep': [

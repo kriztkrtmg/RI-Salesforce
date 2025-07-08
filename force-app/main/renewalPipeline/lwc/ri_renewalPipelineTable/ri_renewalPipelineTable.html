@@ -2,7 +2,7 @@
   @description       : 
   @author            : Kishan
   @group             : 
-  @last modified on  : 07-02-2025
+  @last modified on  : 07-07-2025
   @last modified by  : Ranjan Koirala
 -->
 <template>
@@ -16,7 +16,7 @@
             </div>
         </template>
 
-        <div style="height: calc(100vh - 550px)">
+        <div style={tableHeightStyle} class="datatable-wrapper">
             <c-ri-_renewal-pipeline-datatable
                 key-field="Id"
                 data={processedPolicies}
@@ -29,7 +29,11 @@
             ></c-ri-_renewal-pipeline-datatable>
 
             <!-- Renew Modal -->
-            <c-popup-modal is-open={modals.renew} onclosemodal={handleCloseRenewModal} size="large">
+            <c-sliding-modal
+                is-open={modals.renew}
+                onclosemodal={handleCloseRenewModal}
+                size="large"
+            >
                 <div
                     class="slds-modal__content slds-p-around_large"
                     style="padding: 25px; max-height: 80vh; overflow-y: auto"
@@ -53,10 +57,10 @@
                         ></c-ri-_renew-policy>
                     </div>
                 </div>
-            </c-popup-modal>
+            </c-sliding-modal>
 
             <!-- Add Quote Modal -->
-            <c-popup-modal
+            <c-sliding-modal
                 is-open={modals.addQuote}
                 onclosemodal={handleCloseAddQuoteModal}
                 size="xlarge"
@@ -80,54 +84,61 @@
                         ></c-ri-_quick-proposal>
                     </div>
                 </div>
-            </c-popup-modal>
+            </c-sliding-modal>
 
             <!-- Mark as Lost Modal -->
-            <c-popup-modal
+            <c-sliding-modal
                 is-open={modals.markAsLost}
                 onclosemodal={handleCloseMarkAsLostModal}
-                size="large"
+                size="xlarge"
             >
-                <c-ri-_-policy-pipeline-mark-as-lost
-                    selected-policies={selectedPolicies}
-                    onmarkaslost={handleMarkAsLost}
-                ></c-ri-_-policy-pipeline-mark-as-lost>
-            </c-popup-modal>
+                <div class="slds-p-around_medium">
+                    <c-ri-_-policy-pipeline-mark-as-lost
+                        selected-policies={selectedPolicies}
+                        is-loading={loading}
+                        onmarkaslost={handleMarkAsLost}
+                    ></c-ri-_-policy-pipeline-mark-as-lost>
+                </div>
+            </c-sliding-modal>
 
             <!-- Renewal Prep Modal -->
-            <c-popup-modal
+            <c-sliding-modal
                 is-open={modals.renewalPrep}
                 onclosemodal={handleCloseRenewalPrepModal}
-                size="medium"
+                size="large"
             >
                 <div
-                    class="slds-modal__content slds-p-around_large"
-                    style="padding: 25px; max-height: 80vh; overflow-y: auto"
+                    class="slds-modal__content"
+                    style="padding: 0; max-height: 80vh; display: flex; flex-direction: column"
                 >
-                    <!-- Header Section -->
-                    <div class="slds-text-align_center slds-m-bottom_medium">
+                    <!-- Fixed Header Section -->
+                    <div class="slds-text-align_center slds-p-around_large" style="flex-shrink: 0; border-bottom: 1px solid #dddbda;">
                         <h2 class="slds-text-heading_large slds-text-color_default">
                             Renewal Preparation
                         </h2>
                         <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">
-                            Complete the renewal preparation form to gather policy information and risk assessment
+                            Complete the renewal preparation form to gather policy information and
+                            risk assessment
                         </p>
                     </div>
 
-                    <!-- Card Wrapper for Inner Component -->
-                    <div class="slds-card slds-p-around_large slds-m-top_medium">
-                        <c-ri-_renewal-preparation-form
-                            row-id={rowId}
-                            onclose={handleCloseRenewalPrepModal}
-                            onrenewalprepcompleted={handleRenewalPrepCompleted}
-                            onopenrenewmodal={handleOpenRenewModalFromPrep}
-                        ></c-ri-_renewal-preparation-form>
+                    <!-- Scrollable Content Area -->
+                    <div style="flex: 1; overflow-y: auto; padding: 25px;">
+                        <!-- Card Wrapper for Inner Component -->
+                        <div class="slds-card slds-p-around_large">
+                            <c-ri-_renewal-preparation-form
+                                row-id={rowId}
+                                onclose={handleCloseRenewalPrepModal}
+                                onrenewalprepcompleted={handleRenewalPrepCompleted}
+                                onopenrenewmodal={handleOpenRenewModalFromPrep}
+                            ></c-ri-_renewal-preparation-form>
+                        </div>
                     </div>
                 </div>
-            </c-popup-modal>
+            </c-sliding-modal>
 
             <!-- Product Offerings Modal -->
-            <c-popup-modal
+            <c-sliding-modal
                 is-open={modals.productOfferings}
                 onclosemodal={handleCloseProductOfferingsModal}
                 size="xlarge"
@@ -154,7 +165,7 @@
                         ></c-ri-_-show-product-offerings>
                     </div>
                 </div>
-            </c-popup-modal>
+            </c-sliding-modal>
         </div>
     </div>
 </template>

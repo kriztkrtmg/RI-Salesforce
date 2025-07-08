@@ -160,6 +160,8 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	wiredCoverage;
 	wiredDocumentsResult;
 	@api isNewBusinessFlow = false;
+	@track successMessage;
+	@track errorMessage;
 
 	/*get hasPermission() {
 		return true;
@@ -869,6 +871,18 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	handlePartnerSelectChange(event) {
 		this.selectedPartnerId = event.detail.recordId;
 	}
+	
+	partnerFilterCriteria = {
+		criteria: [
+			{
+				fieldPath: "Claim_Status__c",
+				operator: "eq",
+				value: "Claimed"
+			}
+		],
+		filterLogic: "1"
+	};
+
 
 	handleCustomerSelectChange(event) {
 		this.selectedCustomerId = event.detail.recordId;
@@ -2101,12 +2115,24 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	}
 
 	showToast(title, message, variant) {
-		const event = new ShowToastEvent({
-			title: title,
-			message: message,
-			variant: variant
-		});
-		this.dispatchEvent(event);
+		// If in new business flow, set internal messages instead of toast
+		if (this.isNewBusinessFlow) {
+			if (variant === 'success') {
+				this.successMessage = message;
+				this.errorMessage = null;
+			} else if (variant === 'error') {
+				this.errorMessage = message;
+				this.successMessage = null;
+			}
+		} else {
+			// Use toast for other contexts
+			const event = new ShowToastEvent({
+				title: title,
+				message: message,
+				variant: variant
+			});
+			this.dispatchEvent(event);
+		}
 	}
 
 	renderEmailBodyPreview() {
@@ -2272,5 +2298,10 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	@api
 	getAllQuotes() { // this is used to get all the quotes for the new business flow landing page
 		return this.proposals;
+	}
+
+	clearMessages() {
+		this.successMessage = null;
+		this.errorMessage = null;
 	}
 }

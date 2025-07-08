@@ -297,6 +297,7 @@ public class RI_TestUtility {
         Account carrierAccount = createAccount('Carrier 123');
         carrierAccount.RecordTypeId = CARRIER_ACCOUNT;
         carrierAccount.VRNA__Billing_Company__c = true;
+        carrierAccount.Agent_Visibility__c = true;
         insert carrierAccount;
 
         Agency__c agency = createAgency('Test Agency');
@@ -438,6 +439,7 @@ public class RI_TestUtility {
         acc.Creation_Source__c = 'Manual';
         acc.VRNA__Issuing_Carrier__c = true;
         acc.VRNA__Billing_Company__c = true;
+        acc.Agent_Visibility__c = true;
         return acc;
     }
 

@@ -1,7 +1,7 @@
 <!--
   @description       : HTML for the quick proposal component
   @author            : Binod
-  @last modified on  : 06-10-2025
+  @last modified on  : 07-06-2025
 -->
 <template>
 	<div>
@@ -26,6 +26,28 @@
 				</template>
 				</template>
 				<div class="slds-m-around_medium">
+					<!-- Success Message Display for New Business Flow -->
+					<template if:true={isNewBusinessFlow}>
+						<template if:true={successMessage}>
+							<div class="success-message">
+								<div class="success-container">
+									<lightning-icon icon-name="utility:success" size="x-small" class="slds-m-right_x-small success-icon"></lightning-icon>
+									<span class="success-text">{successMessage}</span>
+								</div>
+							</div>
+						</template>
+						
+						<!-- Error Message Display for New Business Flow -->
+						<template if:true={errorMessage}>
+							<div class="submission-error">
+								<div class="error-container">
+									<lightning-icon icon-name="utility:error" size="x-small" class="slds-m-right_x-small error-icon"></lightning-icon>
+									<span class="error-message">{errorMessage}</span>
+								</div>
+							</div>
+						</template>
+					</template>
+
 					<template if:false={isOpenedInRecord}>
 						<template if:false={isSelectedAccount}>
 							<template if:false={selectedLOB}>
@@ -501,8 +523,9 @@
 											object-api-name="Partner__c"
 											onchange={handlePartnerSelectChange}
 											value={selectedPartnerId}
+											filter={partnerFilterCriteria}
 											required
-										></lightning-record-picker>
+											></lightning-record-picker>
 									</template>
 									<template if:true={isSelectedCustomer}>
 										<lightning-record-picker

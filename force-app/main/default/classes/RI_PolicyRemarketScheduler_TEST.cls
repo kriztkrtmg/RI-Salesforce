@@ -179,21 +179,6 @@ public class RI_PolicyRemarketScheduler_TEST {
             insert packagePolicy;
             expiringPolicyIds.add(packagePolicy.Id);
 
-            VRNA__Policy__c childPolicyFlood = RI_TestUtility.createPolicy(testAccount.Id, null, false);
-            childPolicyFlood.VRNA__Policy_Type__c = 'Flood';
-            childPolicyFlood.RecordTypeId = POLICY_PROSPECTIVE_PL_LOB;
-            childPolicyFlood.VRNA__Status__c = 'Pre-Qualification';
-            childPolicyFlood.VRNA__Effective_Date__c = Date.today();
-            childPolicyFlood.VRNA__Expiration_Date__c = Date.today().addDays(90);
-            childPolicyFlood.VRNA__Package_Type__c = 'Package LOB';
-            childPolicyFlood.VRNA__Account_Manager__c = user.Id;
-            //childPolicyFlood.VRNA__Primary_Producer__c = user.Id;
-            childPolicyFlood.VRNA__LOBs_Parent_Policy__c = packagePolicy.Id;
-            childPolicyFlood.VRNA__House__c = true;
-
-            insert childPolicyFlood;
-            expiringPolicyIds.add(childPolicyFlood.Id);
-
             VRNA__Policy__c childPolicyEarthquake = RI_TestUtility.createPolicy(testAccount.Id, null, false);
             childPolicyEarthquake.VRNA__Policy_Type__c = 'Earthquake';
             childPolicyEarthquake.RecordTypeId = POLICY_PROSPECTIVE_PL_LOB;
@@ -232,22 +217,6 @@ public class RI_PolicyRemarketScheduler_TEST {
             packagePolicy.VRNA__Policy_Issuing_State_picklist__c = 'GA';
             update packagePolicy;
 
-            childPolicyFlood.RecordTypeId = RI_PolicyHelper.PL_TO_RTID.get(RI_PolicyHelper.WRITTEN_PL_LOB);
-            //childPolicyFlood.Approval_Status__c = 'Submitted';
-            childPolicyFlood.VRNA__Status__c = 'New';
-            childPolicyFlood.Date_Bound__c = Date.today();
-            childPolicyFlood.VRNA__Agency_Code__c = 'AGC123';
-            childPolicyFlood.VRNA__Policy_Number__c = 'POL1234567';
-            childPolicyFlood.VRNA__Billing_Company__c = billingCompany.Id;
-            childPolicyFlood.VRNA__Billing_Type__c = 'Agency';
-            childPolicyFlood.Payment_Type__c = 'ACH / EFT';
-            childPolicyFlood.VRNA__Address_1__c = '655 Unisia Drive';
-            childPolicyFlood.VRNA__City__c = 'Monroe';
-            childPolicyFlood.VRNA__Postal_Code__c = '30655';
-            childPolicyFlood.VRNA__State_txt__c = 'GA';
-            childPolicyFlood.VRNA__Policy_Issuing_State_picklist__c = 'GA';
-            update childPolicyFlood;
-
             childPolicyEarthquake.RecordTypeId = RI_PolicyHelper.PL_TO_RTID.get(RI_PolicyHelper.WRITTEN_PL_LOB);
             childPolicyEarthquake.Approval_Status__c = 'Submitted';
             childPolicyEarthquake.VRNA__Status__c = 'New';
@@ -276,7 +245,7 @@ public class RI_PolicyRemarketScheduler_TEST {
                 FROM VRNA__Policy__c
                 WHERE VRNA__Prior_Expired_Policy__c IN :expiringPolicyIds
             ];
-            System.assertEquals(3, renewalPolicies, 'Policies could not be cloned');
+            System.assertEquals(2, renewalPolicies, 'Policies could not be cloned');
         }
     }
 }

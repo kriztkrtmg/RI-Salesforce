@@ -1,4 +1,5 @@
 @isTest
+@SuppressWarnings('PMD.NcssMethodCount')
 public class RI_CustomerSegmentationScheduler_TEST {
     static User producerUser;
     static User accountManagerUser;
@@ -128,7 +129,7 @@ public class RI_CustomerSegmentationScheduler_TEST {
             policy.VRNA__Department__c = 'Personal';
             policy.VRNA__Agency__c = 'Renegade Insurance LLC';
             policy.VRNA__Branch__c = 'Platform';
-            policy.VRNA__House__c = false;
+            policy.VRNA__House__c = true;
             policy.Approval_Status__c = 'Submitted';
             policy.VRNA__Policy_Issuing_State_picklist__c = 'GA';
             policy.VRNA__Agency_Code__c = 'test';
@@ -201,7 +202,7 @@ public class RI_CustomerSegmentationScheduler_TEST {
         policy.VRNA__Department__c = 'Personal';
         policy.VRNA__Agency__c = 'Renegade Insurance LLC';
         policy.VRNA__Branch__c = 'Platform';
-        policy.VRNA__House__c = false;
+        policy.VRNA__House__c = true;
         policy.Approval_Status__c = 'Submitted';
         policy.VRNA__Policy_Issuing_State_picklist__c = 'GA';
         policy.VRNA__Agency_Code__c = 'test';

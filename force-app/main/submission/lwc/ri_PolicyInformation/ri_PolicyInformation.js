@@ -6,6 +6,7 @@ import VRNA__EXPIRATION_DATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA
 import DATE_BOUND_FIELD from '@salesforce/schema/VRNA__Policy__c.Date_Bound__c';
 import VRNA__POLICY_NUMBER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Number__c';
 import VRNA__SUB_PRODUCER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Sub_Producer__c';
+import VRNA__HOUSE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__House__c';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 
 export default class Ri_PolicyInformation extends LightningElement {
@@ -24,6 +25,7 @@ export default class Ri_PolicyInformation extends LightningElement {
         premium: '',
         primaryProducerId: '',
         subProducerId: '',
+        house: false,
     };
     @track isLoading = false;
     @track _formDataVersion = 0; // Track when formData changes
@@ -59,8 +61,26 @@ export default class Ri_PolicyInformation extends LightningElement {
         return this._formData || {};
     }
 
-    get isCommercial() {
-        return this.department === 'Commercial';
+    get isCommercialOrTrucking() {
+        return this.department === 'Commercial' || this.department === 'Trucking';
+    }
+
+    get hasPrimaryProducer() {
+        return !!this.localFormData.primaryProducerId && this.localFormData.primaryProducerId.toString().trim() !== '';
+    }
+
+    get hasHouse() {
+        return this.localFormData.house === true;
+    }
+
+    get shouldShowHouse() {
+        // Show house field only if there's no primary producer
+        return !this.hasPrimaryProducer;
+    }
+
+    get shouldShowPrimaryProducer() {
+        // Show primary producer field only if there's no house
+        return !this.hasHouse;
     }
 
     get hasExistingNaicsCode() {
@@ -80,7 +100,8 @@ export default class Ri_PolicyInformation extends LightningElement {
             policyNumber: this.formData?.policyNumber || '',
             premium: this.formData?.premium || '',
             primaryProducerId: this.formData?.primaryProducerId || '',
-            subProducerId: this.formData?.subProducerId || ''
+            subProducerId: this.formData?.subProducerId || '',
+            house: this.formData?.house || false,
         };
         
         // Initialize NAICS code from form data
@@ -95,6 +116,8 @@ export default class Ri_PolicyInformation extends LightningElement {
         
         // Clear validation error when user starts typing
         this.clearFieldError(fieldName);
+
+
 
         // Validate dates when relevant fields change
         if (['policyEffectiveDate', 'policyExpirationDate'].includes(fieldName)) {
@@ -191,12 +214,13 @@ export default class Ri_PolicyInformation extends LightningElement {
                 [DATE_BOUND_FIELD.fieldApiName]: this.localFormData.policyBoundDate,
                 [VRNA__POLICY_NUMBER_FIELD.fieldApiName]: this.localFormData.policyNumber,
                 [VRNA__SUB_PRODUCER_FIELD.fieldApiName]: this.localFormData.subProducerId,
+                [VRNA__HOUSE_FIELD.fieldApiName]: this.localFormData.house,
                 //not needed as won quote has this field
                 // [VRNA__INITIAL_PREMIUM_AMOUNT_FIELD.fieldApiName]: cleanPremium
             };
 
             // Add NAICS code for commercial policies
-            if (this.isCommercial && this.naicsCode) {
+            if (this.isCommercialOrTrucking) {
                 fields['VRNA__NAICS_Code__c'] = this.naicsCode;
             }
             // Update the record

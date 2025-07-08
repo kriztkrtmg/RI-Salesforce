@@ -96,13 +96,23 @@
                                 onchange={handleFormChange}
                             ></lightning-input>
                         </div>
+
+                        <div class="question-item">
+                            <lightning-input 
+                                type="checkbox" 
+                                label="Any new drivers or operators?"
+                                name="changeInUser"
+                                checked={formData.changeInUser}
+                                onchange={handleFormChange}
+                            ></lightning-input>
+                        </div>
                         
                         <div class="question-item">
                             <lightning-input 
                                 type="checkbox" 
                                 label="Policy re-evaluation requested?"
-                                name="policyReEvaluationRequested"
-                                checked={formData.policyReEvaluationRequested}
+                                name="changeInPrice"
+                                checked={formData.changeInPrice}
                                 onchange={handleFormChange}
                             ></lightning-input>
                         </div>
@@ -111,16 +121,6 @@
                     <!-- Personal Auto Questions -->
                     <template if:true={isPersonalAuto}>
                         <div class="question-group">
-                            <div class="question-item">
-                                <lightning-input 
-                                    type="checkbox" 
-                                    label="Any new drivers or operators?"
-                                    name="changeInUser"
-                                    checked={formData.changeInUser}
-                                    onchange={handleFormChange}
-                                ></lightning-input>
-                            </div>
-                            
                             <div class="question-item">
                                 <lightning-input 
                                     type="checkbox" 
@@ -283,11 +283,11 @@
             <template if:false={showFormSection}>
                 <div class="expand-form-section">
                     <div class="expand-content">
-                        <lightning-icon icon-name="utility:down" size="small" class="expand-icon"></lightning-icon>
                         <span class="expand-text">The Renewal Preparation Form is Collapsed - Expand to Continue</span>
                         <lightning-button 
                             variant="neutral" 
-                            label="Expand" 
+                            label="Expand"
+                            icon-name="utility:down"
                             onclick={handleExpandForm}
                             class="expand-button">
                         </lightning-button>

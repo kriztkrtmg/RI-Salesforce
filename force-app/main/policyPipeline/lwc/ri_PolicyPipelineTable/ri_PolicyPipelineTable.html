@@ -2,7 +2,7 @@
   @description       : 
   @author            : Sankalpa KC
   @group             : 
-  @last modified on  : 07-04-2025
+  @last modified on  : 07-07-2025
   @last modified by  : Sankalpa KC
 -->
 <template>
@@ -15,7 +15,7 @@
         <!-- The calculated height is subtracted with the total height of viewport - the height of the header (LWC and salesforce header) -->
         <!-- This is to ensure that the table header is always visible when the table is scrolled -->
         <div style={tableHeightStyle} class="datatable-wrapper">
-            <c-ri-_-policy-pipeline-datatable key-field="Id" data={policies} columns={columns} show-row-number-column
+            <c-ri-_-policy-pipeline-datatable key-field="Id" data={processedPolicies} columns={columns} show-row-number-column
                 enable-infinite-loading onloadmore={handleLoadMore} onrowselection={handleRowSelection}
                 onactionevent={handleActionEvent}></c-ri-_-policy-pipeline-datatable>
 
@@ -42,20 +42,70 @@
         </c-sliding-modal>
 
         <!-- Explore Esign Modal -->
-        <c-popup-modal is-open={modals.esign} onclosemodal={handleCloseEsignModal} size="medium">
+        <c-sliding-modal is-open={modals.esign} onclosemodal={handleCloseEsignModal} size="medium">
             <c-ri-_-policy-pipeline-esign record-id={rowId}>
             </c-ri-_-policy-pipeline-esign>
-        </c-popup-modal>
+        </c-sliding-modal>
 
         <!-- Submit Policy Modal -->
         <c-sliding-modal is-open={modals.submitPolicy} onclosemodal={handleCloseSubmitPolicyModal} size="xlarge">
             <div class="slds-p-around_medium slds-p-x_large">
-                <c-ri-_-submission-handler
-                    record-id={rowId}
-                    action-row={actionRow}
-                    onsubmissioncompleted={handleCloseSubmitPolicyModal}
-                >
+                <c-ri-_-submission-handler record-id={rowId} parent-action-row={actionRow}
+                    onsubmissioncompleted={handleCloseSubmitPolicyModal}>
                 </c-ri-_-submission-handler>
+            </div>
+        </c-sliding-modal>
+
+        <!-- Add Quote Modal -->
+        <c-sliding-modal is-open={modals.addQuote} onclosemodal={handleCloseAddQuoteModal} size="xlarge">
+            <div class="slds-modal__content slds-p-around_large" style="padding: 25px">
+                <!-- Header Section -->
+                <div class="slds-text-align_center slds-m-bottom_medium">
+                    <h2 class="slds-text-heading_large slds-text-color_default">
+                        Add New Quotes
+                    </h2>
+                    <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">
+                        Fill in the details below to quickly add quotes for the policy.
+                    </p>
+                </div>
+
+                <!-- Card Wrapper for Inner Component -->
+                <div class="slds-card slds-p-around_large slds-m-top_medium">
+                    <c-ri-_quick-proposal record-id={rowId} is-new-business-flow="true"></c-ri-_quick-proposal>
+                </div>
+            </div>
+        </c-sliding-modal>
+
+        <!-- Mark as Lost Modal -->
+        <c-sliding-modal is-open={modals.markAsLost} onclosemodal={handleCloseMarkAsLostModal} size="xlarge">
+            <div class="slds-p-around_medium">
+                <c-ri-_-policy-pipeline-mark-as-lost 
+                    selected-policies={selectedPolicies}
+                    is-loading={loading}
+                    onmarkaslost={handleMarkAsLost}>
+                </c-ri-_-policy-pipeline-mark-as-lost>
+            </div>
+        </c-sliding-modal>
+
+        <!-- Product Offerings Modal -->
+        <c-sliding-modal is-open={modals.productOfferings} onclosemodal={handleCloseProductOfferingsModal} size="xlarge">
+            <div class="slds-modal__content slds-p-around_large"
+                style="padding: 25px; max-height: 80vh; overflow-y: auto">
+                <!-- Header Section -->
+                <div class="slds-text-align_center slds-m-bottom_medium">
+                    <h2 class="slds-text-heading_large slds-text-color_default">
+                        Cross-Sell Opportunities
+                    </h2>
+                    <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">
+                        Manage cross-sell opportunities for this policy
+                    </p>
+                </div>
+
+                <!-- Card Wrapper for Inner Component -->
+                <div class="slds-card slds-p-around_large slds-m-top_medium">
+                    <c-ri-_-show-product-offerings record-id={rowId}
+                        onclose={handleCloseProductOfferingsModal}></c-ri-_-show-product-offerings>
+                </div>
             </div>
         </c-sliding-modal>
     </div>

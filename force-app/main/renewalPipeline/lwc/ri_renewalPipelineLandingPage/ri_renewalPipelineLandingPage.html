@@ -12,32 +12,46 @@
             <div class="heading-container">
                 <!-- Search Bar, Filter Button - Top Right -->
                 <div class="search-filter-container">
-                    <c-ri-_renewal-pipeline-search-bar
-                        search-term={filters.searchTerm}
-                        onsearch={handleSearch}
-                        class="search-bar">
-                    </c-ri-_renewal-pipeline-search-bar>
-                    <lightning-button
-                        label="Filter"
-                        icon-name="utility:filterList"
-                        onclick={handleOpenModal}
-                        class="filter-button"
-                        variant="brand-outline">
-                    </lightning-button>
-                    <lightning-button
-                        label="Reset Filters"
-                        onclick={handleResetFilters}
-                        variant="destructive-text"
-                        class="filter-button">
-                    </lightning-button>
+                    <div class="search-filter-left-container">
+                        <button class="quick-filters-toggle" onclick={handleToggleQuickFilters}>
+                            <span class="toggle-label">{quickFiltersToggleLabel}</span>
+                            <lightning-icon icon-name={getQuickFiltersIconName} size="x-small" class="toggle-icon"></lightning-icon>
+                        </button>
+                    </div>
+                    <div class="search-filter-right-container">
+                        <c-ri-_renewal-pipeline-search-bar
+                            search-term={filters.searchTerm}
+                            onsearch={handleSearch}
+                            class="search-bar">
+                        </c-ri-_renewal-pipeline-search-bar>
+                        <lightning-button
+                            label="Filter"
+                            icon-name="utility:filterList"
+                            onclick={handleOpenModal}
+                            class="filter-button"
+                            variant="brand-outline">
+                        </lightning-button>
+                        <lightning-button
+                            label="Reset Filters"
+                            onclick={handleResetFilters}
+                            variant="destructive-text"
+                            class="filter-button">
+                        </lightning-button>
+                    </div>
                 </div>
             </div>
-            <div class="quick-filters-container">
-                <c-ri-_renewal-pipeline-quick-filters
-                    selected-quick-filter={filters.quickFilters}
-                    onquickfilterchange={handleQuickFilterChange}>
-                </c-ri-_renewal-pipeline-quick-filters>
-                <c-ri-_renewal-pipeline-counter-bar filters={filters}></c-ri-_renewal-pipeline-counter-bar>
+            <div class="quick-filters-container" style={quickFiltersContainerStyle}>
+                <div class="quick-filters-left-container" style={quickFiltersStyle}>
+                    <c-ri-_renewal-pipeline-quick-filters
+                        selected-quick-filter={filters.quickFilters}
+                        onquickfilterchange={handleQuickFilterChange}
+                        is-collapsed={isQuickFiltersCollapsed}
+                        counter-data={counterData}>
+                    </c-ri-_renewal-pipeline-quick-filters>
+                </div>
+                <template if:false={isQuickFiltersCollapsed}>
+                    <c-ri-_renewal-pipeline-counter-bar counter-data={counterData}></c-ri-_renewal-pipeline-counter-bar>
+                </template>
             </div>
         </div>
 
@@ -46,7 +60,8 @@
             <c-ri-_renewal-pipeline-table
                 policies={policies}
                 loading={loading}
-                onrefreshdata={handleRefreshData}>
+                onrefreshdata={handleRefreshData}
+                is-quick-filters-collapsed={isQuickFiltersCollapsed}>
             </c-ri-_renewal-pipeline-table>
 
             <div class="slds-p-around_medium slds-align_absolute-center">
