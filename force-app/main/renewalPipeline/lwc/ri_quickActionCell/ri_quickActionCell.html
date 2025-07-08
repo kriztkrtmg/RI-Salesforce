@@ -1,0 +1,85 @@
+<!--
+  @description       : Quick Action Cell to show call, email, note and document actions
+  @author            : Kishan Ghimire
+  @group             : Communication
+  @last modified on  : 06-26-2025
+  @last modified by  : Arijeet
+-->
+<template>
+    <div class="quick-action-cell">
+        <button class="quick-action-button" title="Call" onclick={handleCallClick}>
+            <lightning-icon icon-name="standard:voice_call" size="x-small" alternative-text="Call"></lightning-icon>
+        </button>
+        <button class="quick-action-button" title="Email" onclick={handleEmailClick}>
+            <lightning-icon icon-name="standard:email_chatter" size="x-small" alternative-text="Email"></lightning-icon>
+        </button>
+        <button class="quick-action-button" title="Note" onclick={handleNoteClick}>
+            <lightning-icon icon-name="standard:note" size="x-small" alternative-text="Note"></lightning-icon>
+        </button>
+        <button class="quick-action-button" title="Document" onclick={handleDocumentClick}>
+            <lightning-icon icon-name="doctype:gdoc" size="x-small" alternative-text="Document"></lightning-icon>
+        </button>
+    </div>
+
+    <!-- Call Popup Modal -->
+    <c-popup-modal is-open={showCallModal} onclosemodal={closeCallModal} size="medium">
+        <div class="slds-p-around_medium">
+            <h2 class="slds-text-heading_medium slds-m-bottom_medium">Call</h2>
+            <c-ri-_-call record-id={typeAttributes.rowId} object-api-name="VRNA__Policy__c" oncloseparentmodal={closeCallModal}></c-ri-_-call>
+        </div>
+    </c-popup-modal>
+
+    <!-- Email Popup Modal -->
+    <c-popup-modal is-open={showEmailModal} onclosemodal={closeEmailModal} size="xlarge">
+        <div class="slds-p-around_medium">
+            <h2 class="slds-text-heading_medium slds-m-bottom_medium">Email</h2>
+            <c-ri-_-email record-id={typeAttributes.rowId} oncloseparentmodal={closeEmailModal}></c-ri-_-email>
+        </div>
+    </c-popup-modal>
+
+    <!-- Notes Popup Modal -->
+    <c-popup-modal is-open={showNotesModal} onclosemodal={closeNotesModal} size="large">
+        <div class="slds-p-around_medium">
+            <h2 class="slds-text-heading_medium slds-m-bottom_medium">Notes</h2>
+            <c-ri-_-notes record-id={typeAttributes.rowId} oncloseparentmodal={closeNotesModal}></c-ri-_-notes>
+        </div>
+    </c-popup-modal>
+
+    <!-- Document Popup Modal -->
+    <c-popup-modal is-open={showDocumentModal} onclosemodal={closeDocumentModal} size="large">
+        <div class="slds-p-around_medium">
+            <h2 class="slds-text-heading_medium slds-m-bottom_medium">Document Actions</h2>
+            <lightning-accordion>
+                <lightning-accordion-section name="uploadDocuments" label="Upload Documents">
+                    <c-ri_document-uploader
+                        record-id={typeAttributes.rowId}
+                        comments="Add new Comments"
+                        show-upload-button="true"
+                        show-document-type="true"
+                        is-multiple="false"
+                        is-upload-required="false"
+                        show-error-and-omission-toggle="true"
+                        ref="documentUploader"
+                        oncloseparentmodal={closeDocumentModal}>
+                    </c-ri_document-uploader>
+                </lightning-accordion-section>
+
+                <lightning-accordion-section name="sendDocumentRequest" label="Send Document Request" >
+                    <c-ri-_document-request-page record-id={typeAttributes.rowId} oncloseparentmodal={closeDocumentModal}>
+                    </c-ri-_document-request-page>
+                </lightning-accordion-section>
+
+                <lightning-accordion-section name="sendESignRequest" label="Send eSign Request">
+                    <c-ri-_-docu-seal-template-builder record-id={typeAttributes.rowId} folder-name="OneTime">
+                    </c-ri-_-docu-seal-template-builder>
+                </lightning-accordion-section>
+
+                <lightning-accordion-section name="waiver" label="Waiver Requests">
+                    <c-ri-_-docu-seal-submission-handler record-id={recordId} object-api-name="VRNA__Policy__c"
+                    folder-name="Waivers" widget-title="" widget-icon="">
+                    </c-ri-_-docu-seal-submission-handler>
+                </lightning-accordion-section>
+            </lightning-accordion>
+        </div>
+    </c-popup-modal>
+</template>

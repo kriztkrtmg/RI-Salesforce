@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <FlexiPage xmlns="http://soap.sforce.com/2006/04/metadata">
     <flexiPageRegions>
         <itemInstances>
@@ -74,8 +74,7 @@
                                     <operator>EQUAL</operator>
                                 </criteria>
                                 <criteria>
-                                    <leftValue
-									>{!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}</leftValue>
+                                    <leftValue>{!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>true</rightValue>
                                 </criteria>
@@ -120,8 +119,7 @@
                                     <operator>NE</operator>
                                 </criteria>
                                 <criteria>
-                                    <leftValue
-									>{!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}</leftValue>
+                                    <leftValue>{!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>true</rightValue>
                                 </criteria>
@@ -220,8 +218,7 @@
                                     <rightValue>LOB</rightValue>
                                 </criteria>
                                 <criteria>
-                                    <leftValue
-									>{!$Permission.CustomPermission.RNG_Submit_This_Policy_Button_Visibility}</leftValue>
+                                    <leftValue>{!$Permission.CustomPermission.RNG_Submit_This_Policy_Button_Visibility}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>true</rightValue>
                                 </criteria>
@@ -263,8 +260,7 @@
                             <value>VRNA__Policy__c.Lock_Unlock_This_Policy</value>
                             <visibilityRule>
                                 <criteria>
-                                    <leftValue
-									>{!$Permission.CustomPermission.RNG_Service_User_Permission_Set}</leftValue>
+                                    <leftValue>{!$Permission.CustomPermission.RNG_Service_User_Permission_Set}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>true</rightValue>
                                 </criteria>
@@ -275,14 +271,12 @@
                             <visibilityRule>
                                 <booleanFilter>1 OR 2</booleanFilter>
                                 <criteria>
-                                    <leftValue
-									>{!$Permission.CustomPermission.RNG_Edit_Compliance_Task_Permission_Set}</leftValue>
+                                    <leftValue>{!$Permission.CustomPermission.RNG_Edit_Compliance_Task_Permission_Set}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>true</rightValue>
                                 </criteria>
                                 <criteria>
-                                    <leftValue
-									>{!$Permission.CustomPermission.Bypass_Object_Validation_Rules}</leftValue>
+                                    <leftValue>{!$Permission.CustomPermission.Bypass_Object_Validation_Rules}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>true</rightValue>
                                 </criteria>
@@ -1047,6 +1041,16 @@
                 <identifier>RecordDetailed_Operation_Descriptions__cField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Business_NAICS__c</fieldItem>
+                <identifier>RecordBusiness_NAICS__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-f63891c6-bdfc-4ed8-84b0-7b982d12dc18</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -1177,8 +1181,7 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>richTextValue</name>
-                    <value
-					>&lt;p class=&quot;ql-indent-1&quot;&gt;&lt;em style=&quot;color: rgb(35, 42, 64); font-size: 16px;&quot;&gt;Please reach out to the product team to have this enabled for you. &lt;/em&gt;&lt;/p&gt;</value>
+                    <value>&lt;p class=&quot;ql-indent-1&quot;&gt;&lt;em style=&quot;color: rgb(35, 42, 64); font-size: 16px;&quot;&gt;Please reach out to the product team to have this enabled for you. &lt;/em&gt;&lt;/p&gt;</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:richText</componentName>
                 <identifier>flexipage_richText6</identifier>
@@ -1913,11 +1916,11 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
-                <componentName>quoteToolWrapper</componentName>
-                <identifier>c_quoteToolWrapper</identifier>
+                <componentName>ri_RenewalComparisonSummary</componentName>
+                <identifier>c_ri_RenewalComparisonSummary</identifier>
             </componentInstance>
         </itemInstances>
-        <name>Facet-fd0a1aef-b593-4d0f-b0cc-8b6d2c132aa8</name>
+        <name>Facet-81b809e6-1ed1-4618-baf8-fb5cf2c745e3</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -2096,14 +2099,14 @@
             <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
-                    <value>Facet-fd0a1aef-b593-4d0f-b0cc-8b6d2c132aa8</value>
+                    <value>Facet-81b809e6-1ed1-4618-baf8-fb5cf2c745e3</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>title</name>
-                    <value>Quoting Tool</value>
+                    <value>Renewal Information</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:tab</componentName>
-                <identifier>flexipage_tab3</identifier>
+                <identifier>flexipage_tab16</identifier>
             </componentInstance>
         </itemInstances>
         <name>facet-1f3b4c40-2ebc-49fc-91d9-4fad96aba251</name>
@@ -2219,16 +2222,6 @@
             </componentInstance>
         </itemInstances>
         <name>Facet-6b5e6de4-597a-4931-88f9-958fbf61d026</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <componentInstance>
-                <componentName>quoteToolWrapper</componentName>
-                <identifier>c_quoteToolWrapper3</identifier>
-            </componentInstance>
-        </itemInstances>
-        <name>Facet-cea2f566-55a6-43f0-b861-6df4f32265b1</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -2416,20 +2409,6 @@
             <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
-                    <value>Facet-cea2f566-55a6-43f0-b861-6df4f32265b1</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>title</name>
-                    <value>Quoting Tool</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:tab</componentName>
-                <identifier>flexipage_tab2</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>body</name>
                     <value>Facet-671f9e80-d496-4534-975d-3ad72b5ee463</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
@@ -2451,16 +2430,6 @@
             </componentInstance>
         </itemInstances>
         <name>Facet-8ed18810-5b9a-4326-a7a3-505a2ae9d310</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <componentInstance>
-                <componentName>quoteToolWrapper</componentName>
-                <identifier>c_quoteToolWrapper4</identifier>
-            </componentInstance>
-        </itemInstances>
-        <name>Facet-e3a47eb4-9743-4be8-96c2-0cb12337a43a</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -2719,20 +2688,6 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:tab</componentName>
                 <identifier>detailTab4</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>body</name>
-                    <value>Facet-e3a47eb4-9743-4be8-96c2-0cb12337a43a</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>title</name>
-                    <value>Quoting Tool</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:tab</componentName>
-                <identifier>flexipage_tab4</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
@@ -3189,8 +3144,7 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>richTextValue</name>
-                    <value
-					>&lt;p&gt;&lt;strong style=&quot;font-family: sans-serif; font-size: 14px; color: rgb(255, 0, 0);&quot;&gt;﻿Policy is at Critical Risk!&amp;nbsp;&lt;/strong&gt;&lt;/p&gt;</value>
+                    <value>&lt;p&gt;&lt;strong style=&quot;font-family: sans-serif; font-size: 14px; color: rgb(255, 0, 0);&quot;&gt;﻿Policy is at Critical Risk!&amp;nbsp;&lt;/strong&gt;&lt;/p&gt;</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:richText</componentName>
                 <identifier>flexipage_richText2</identifier>
@@ -3222,8 +3176,7 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>richTextValue</name>
-                    <value
-					>&lt;p&gt;&lt;strong style=&quot;color: rgb(236, 149, 15); font-size: 14px; font-family: sans-serif;&quot;&gt;﻿Policy is at High Risk!&lt;/strong&gt;&lt;strong style=&quot;color: rgb(254, 154, 18); font-size: 14px; font-family: sans-serif;&quot;&gt;&lt;span class=&quot;ql-cursor&quot;&gt;﻿&lt;/span&gt;&lt;/strong&gt;&lt;/p&gt;</value>
+                    <value>&lt;p&gt;&lt;strong style=&quot;color: rgb(236, 149, 15); font-size: 14px; font-family: sans-serif;&quot;&gt;﻿Policy is at High Risk!&lt;/strong&gt;&lt;strong style=&quot;color: rgb(254, 154, 18); font-size: 14px; font-family: sans-serif;&quot;&gt;&lt;span class=&quot;ql-cursor&quot;&gt;﻿&lt;/span&gt;&lt;/strong&gt;&lt;/p&gt;</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:richText</componentName>
                 <identifier>flexipage_richText3</identifier>
@@ -3255,8 +3208,7 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>richTextValue</name>
-                    <value
-					>&lt;p&gt;&lt;strong style=&quot;font-family: sans-serif; font-size: 14px; color: rgb(208, 191, 0);&quot;&gt;﻿Policy is at Medium Risk! &lt;/strong&gt;&lt;/p&gt;</value>
+                    <value>&lt;p&gt;&lt;strong style=&quot;font-family: sans-serif; font-size: 14px; color: rgb(208, 191, 0);&quot;&gt;﻿Policy is at Medium Risk! &lt;/strong&gt;&lt;/p&gt;</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:richText</componentName>
                 <identifier>flexipage_richText4</identifier>
@@ -3288,8 +3240,7 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>richTextValue</name>
-                    <value
-					>&lt;p&gt;&lt;strong style=&quot;font-family: sans-serif; font-size: 14px; color: rgb(50, 157, 76);&quot;&gt;﻿Policy is at Low Risk! &lt;/strong&gt;&lt;/p&gt;</value>
+                    <value>&lt;p&gt;&lt;strong style=&quot;font-family: sans-serif; font-size: 14px; color: rgb(50, 157, 76);&quot;&gt;﻿Policy is at Low Risk! &lt;/strong&gt;&lt;/p&gt;</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:richText</componentName>
                 <identifier>flexipage_richText5</identifier>
@@ -3311,6 +3262,18 @@
                         <rightValue>Remarket</rightValue>
                     </criteria>
                 </visibilityRule>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>ri_Activities</componentName>
+                <identifier>c_ri_Activities</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>ri_quotingToolSidePane</componentName>
+                <identifier>ri_quotingToolSidePane</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
@@ -3344,6 +3307,25 @@
         </itemInstances>
         <itemInstances>
             <componentInstance>
+                <componentName>ri_SendEmail</componentName>
+                <identifier>c_ri_SendEmail</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>ri_NAICSLookupHandler</componentName>
+                <identifier>c_ri_NAICSLookupHandler</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.RecordType.Name}</leftValue>
+                        <operator>CONTAINS</operator>
+                        <rightValue>CL</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
                 <componentName>VRNA:AddNameInsureds</componentName>
                 <identifier>AddNameInsureds</identifier>
                 <visibilityRule>
@@ -3369,12 +3351,6 @@
                         <rightValue>Remarket</rightValue>
                     </criteria>
                 </visibilityRule>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentName>ri_SendEmail</componentName>
-                <identifier>c_ri_SendEmail</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>

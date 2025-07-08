@@ -1,0 +1,41 @@
+<template>
+    <template if:true={bufferLoading}>
+        <lightning-spinner alternative-text="Loading..." size="large"></lightning-spinner>
+    </template>
+    <div class="slds-align_absolute-center slds-size_large">
+        
+    <lightning-layout multiple-rows="true">
+
+        <lightning-layout-item size="12">
+            <lightning-input
+                data-id="dateInput"
+                min={todaysDate}
+                type="date"
+                label="Effective Date"
+                value={effectiveDate}
+                required="true"
+                onchange={handleDateChange}>
+            </lightning-input>
+            <div class="slds-page-header slds-m-top_small slds-m-bottom_medium">
+                {lobWarning}
+            </div>
+
+            <c-quote-address-confirmation
+                policy-id={recordId}
+                lob-type={lineOfBusiness}
+                quote-request-id={quoteRequestId}
+                onconfirmaddressevent={handleConfirmAddressEvent}
+                oninvalidaddressevent={handleInvalidAddressEvent}>
+            </c-quote-address-confirmation>
+
+            <lightning-button
+                class="slds-float_right slds-p-top_medium"
+                variant="brand"
+                label="Confirm"
+                disabled={confirmButtonDisabled}
+                onclick={handleConfirm}>
+            </lightning-button>
+        </lightning-layout-item>
+    </lightning-layout>
+    </div>
+</template> 

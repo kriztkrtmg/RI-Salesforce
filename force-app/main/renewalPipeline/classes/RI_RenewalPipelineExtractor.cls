@@ -1,10 +1,10 @@
 /**
- * @description       : Main entry point for Renewal Pipeline data extraction 
+ * @description       : Main entry point for Renewal Pipeline data extraction
  * @author            : Sumee
- * @group             : 
+ * @group             :
  * @last modified on  : 05-06-2025
  * @last modified by  : Sumee
-**/
+ **/
 public without sharing class RI_RenewalPipelineExtractor {
     /**
      * @description Retrieves paginated renewal pipeline data with optional renewal tag filtering and search functionality
@@ -19,7 +19,7 @@ public without sharing class RI_RenewalPipelineExtractor {
             throw new AuraHandledException('Error loading renewal policies: ' + e.getMessage());
         }
     }
-    
+
     /**
      * @description Gets total count of renewal policies matching filter criteria
      * @param params RI_RenewalPipelineExtractorDto DTO containing all filtering parameters
@@ -31,6 +31,20 @@ public without sharing class RI_RenewalPipelineExtractor {
             return RI_RenewalPipelineQueryService.countRenewals(params);
         } catch (Exception e) {
             throw new AuraHandledException('Error counting renewal policies: ' + e.getMessage());
+        }
+    }
+
+    /**
+     * @description Gets renewal pipeline counter data for the counter bar
+     * @param params RI_RenewalPipelineExtractorDto DTO containing filtering parameters (optional)
+     * @return Map<String, Object> Counter data including saved percentage, expiring data, and stage counts
+     */
+    @AuraEnabled
+    public static Map<String, Object> getRenewalPipelineCounterData(RI_RenewalPipelineExtractorDto params) {
+        try {
+            return RI_RenewalPipelineQueryService.getRenewalPipelineCounterData(params);
+        } catch (Exception e) {
+            throw new AuraHandledException('Error loading renewal pipeline counter data: ' + e.getMessage());
         }
     }
 }

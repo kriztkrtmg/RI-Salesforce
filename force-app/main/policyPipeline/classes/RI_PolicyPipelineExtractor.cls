@@ -1,10 +1,10 @@
 /**
- * @description       : Main entry point for Policy Pipeline data extraction 
+ * @description       : Main entry point for Policy Pipeline data extraction
  * @author            : Sankalpa KC
- * @group             : 
- * @last modified on  : 05-05-2025
+ * @group             :
+ * @last modified on  : 06-18-2025
  * @last modified by  : Sankalpa KC
-**/
+ **/
 public without sharing class RI_PolicyPipelineExtractor {
     /**
      * @description Retrieves paginated policy pipeline data with optional tag filtering and search functionality
@@ -19,7 +19,7 @@ public without sharing class RI_PolicyPipelineExtractor {
             throw new AuraHandledException('Error loading policies: ' + e.getMessage());
         }
     }
-    
+
     /**
      * @description Gets total count of policies matching filter criteria
      * @param params RI_PolicyPipelineCountDto DTO containing all filtering parameters
@@ -28,10 +28,84 @@ public without sharing class RI_PolicyPipelineExtractor {
     @AuraEnabled
     public static Integer getPolicyPipelineCount(RI_PolicyPipelineExtractorDto params) {
         // Count policies using service
-        try{
+        try {
             return RI_PolicyPipelineQueryService.countPolicies(params);
-        }catch(Exception e){
+        } catch (Exception e) {
             throw new AuraHandledException('Error counting policies: ' + e.getMessage());
+        }
+    }
+
+    /**
+     * @description Creates follow up tasks for the given policies
+     * @param requestDto RI_FollowUpTaskDto DTO containing all follow up task details
+     */
+    @AuraEnabled
+    public static void createFollowUp(RI_FollowUpTaskDto requestDto) {
+        try {
+            validateFollowUpRequest(requestDto);
+            RI_PolicyPipelineBulkActionService.createFollowUpTasks(requestDto);
+        } catch (Exception e) {
+            throw new AuraHandledException('Error creating follow up: ' + e.getMessage());
+        }
+    }
+
+    /**
+     * @description Marks policies as lost
+     * @param requestDto RI_MarkAsLostDto DTO containing all mark as lost details
+     */
+    @AuraEnabled
+    public static void markAsLost(List<RI_MarkAsLostDto> requestDto) {
+        try {
+            RI_PolicyPipelineBulkActionService.markAsLost(requestDto);
+        } catch (Exception e) {
+            throw new AuraHandledException('Error marking policies as lost: ' + e.getMessage());
+        }
+    }
+
+    /**
+     * @description Retrieves total opportunity data including counts and premium values
+     * @return Map<String, Object> Map containing total opportunity statistics
+     */
+    @AuraEnabled
+    public static Map<String, Object> getTotalOpportunityData() {
+        try {
+            return RI_PolicyPipelineQueryService.getTotalOpportunityData();
+        } catch (Exception e) {
+            throw new AuraHandledException('Error getting total opportunity data: ' + e.getMessage());
+        }
+    }
+
+    /**
+     * @description Creates a log for the interaction
+     * @param loggerDto The DTO containing the log details
+     */
+    @AuraEnabled
+    public static void createLog(RI_PipelineLoggerDto loggerDto) {
+        RI_PipelineLoggingService.addLog(loggerDto);
+    }
+
+    /**
+     * @description Validates the follow-up task request DTO
+     * @param requestDto The DTO containing follow-up task details
+     * @throws HandledException if validation fails
+     */
+    private static void validateFollowUpRequest(RI_FollowUpTaskDto requestDto) {
+        Map<String, Object> validations = new Map<String, Object>{
+            'Subject' => requestDto.subject,
+            'Follow up date' => requestDto.followUpDate,
+            'Priority' => requestDto.priority
+        };
+
+        // Validate required string fields
+        for (String field : validations.keySet()) {
+            if (String.isBlank((String) validations.get(field))) {
+                throw new HandledException(field + ' is required');
+            }
+        }
+
+        // Validate policy IDs
+        if (requestDto.policyIds == null || requestDto.policyIds.isEmpty()) {
+            throw new HandledException('At least one policy is required');
         }
     }
 }

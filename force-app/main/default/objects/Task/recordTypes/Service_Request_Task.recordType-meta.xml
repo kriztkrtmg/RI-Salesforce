@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Service_Request_Task</fullName>
     <active>true</active>
@@ -278,6 +278,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Beat the Premium</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Policy Payment Inquiry</fullName>
             <default>false</default>
         </values>
@@ -295,6 +299,14 @@
         </values>
         <values>
             <fullName>Renewals Related</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Scheduled a call</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Quote Accepted</fullName>
             <default>false</default>
         </values>
     </picklistValues>

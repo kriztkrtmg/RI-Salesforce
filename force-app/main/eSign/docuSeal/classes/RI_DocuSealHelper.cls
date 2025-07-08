@@ -1,8 +1,10 @@
 /**
- * @description:        Centralized configuration and metadata management for DocuSeal integration
- * @author:             Arijeet
- * @last modified:      11-28-2024
- */
+ * @description       : Centralized configuration and metadata management for DocuSeal integration
+ * @author            : Arijeet
+ * @group             : eSign
+ * @last modified on  : 06-19-2025
+ * @last modified by  : Arijeet
+ **/
 public with sharing class RI_DocuSealHelper {
     // Endpoint Constants
     public static final String SUBMISSIONS_ENDPOINT = '/submissions';
@@ -12,11 +14,12 @@ public with sharing class RI_DocuSealHelper {
     public static final String DOCUSEAL_BASE_URL = 'https://api.docuseal.co';
     public static final String DEFAULT_FOLDER = 'Renegade';
     public static final String TEMPLATE_NAME_DELIMITER = '~';
-    
+
     /**
-    * Retrieves the API key securely using Named Credential
-    * @return API Key
-    */
+     * @description Retrieves the API key securely using Named Credential
+     * @return API Key
+     * @throws AuraHandledException if user doesn't have access to the DocuSeal credentials object
+     */
     public static String getApiKey() {
         if (!Schema.sObjectType.RI_DocuSeal_Creds__c.isAccessible()) {
             throw new AuraHandledException('Insufficient access to DocuSeal credentials');
@@ -30,9 +33,10 @@ public with sharing class RI_DocuSealHelper {
     }
 
     /**
-    * Retrieves the API key securely using Named Credential
-    * @return API Key
-    */
+     * @description Retrieves the API key securely using Named Credential
+     * @return API Key
+     * @throws AuraHandledException if user doesn't have access to the DocuSeal credentials object
+     */
     public static String getWebhookKey() {
         if (!Schema.sObjectType.RI_DocuSeal_Creds__c.isAccessible()) {
             throw new AuraHandledException('Insufficient access to DocuSeal credentials');
@@ -46,9 +50,10 @@ public with sharing class RI_DocuSealHelper {
     }
 
     /**
-    * Retrieves the Admin Email securely using Named Credential
-    * @return Admin Email
-    */
+     * @description Retrieves the Admin Email securely using Named Credential
+     * @return Admin Email
+     * @throws AuraHandledException if user doesn't have access to the DocuSeal credentials object
+     */
     public static String getAdminEmail() {
         if (!Schema.sObjectType.RI_DocuSeal_Creds__c.isAccessible()) {
             throw new AuraHandledException('Insufficient access to DocuSeal credentials');
@@ -72,10 +77,9 @@ public with sharing class RI_DocuSealHelper {
             throw new AuraHandledException('Insufficient access to Docuseal template field mappings');
         }
         List<RI_Docuseal_Template_Field_Map__c> fieldMappings = [
-            SELECT Template_Field__c, SF_Field_Name__c , Is_Update_Field__c, Is_Insert_Field__c
-            FROM RI_Docuseal_Template_Field_Map__c 
-            WHERE SF_Object_Name__c = :objectApiName 
-            AND Is_Active__c = true
+            SELECT Template_Field__c, SF_Field_Name__c, Is_Update_Field__c, Is_Insert_Field__c
+            FROM RI_Docuseal_Template_Field_Map__c
+            WHERE SF_Object_Name__c = :objectApiName AND Is_Active__c = TRUE
         ];
 
         if (fieldMappings != null && !fieldMappings.isEmpty()) {
@@ -86,11 +90,11 @@ public with sharing class RI_DocuSealHelper {
     }
 
     /**
-    * Prepares standard HTTP request for DocuSeal API
-    * @param endpoint The specific endpoint to call
-    * @param method HTTP method
-    * @return Prepared HttpRequest
-    */
+     * @description Prepares standard HTTP request for DocuSeal API
+     * @param endpoint The specific endpoint to call
+     * @param method HTTP method
+     * @return Prepared HttpRequest
+     */
     public static HttpRequest prepareApiRequest(String endpoint, String method) {
         HttpRequest req = new HttpRequest();
         req.setEndpoint(DOCUSEAL_BASE_URL + endpoint);
@@ -102,17 +106,17 @@ public with sharing class RI_DocuSealHelper {
         return req;
     }
 
-
     /**
-    * Executes an HTTP request to DocuSeal API
-    * @param req Prepared HttpRequest
-    * @return API response
-    */
+     * @description Executes an HTTP request to DocuSeal API
+     * @param req Prepared HttpRequest
+     * @return API response
+     * @throws AuraHandledException if API request fails
+     */
     public static String executeApiRequest(HttpRequest req) {
         try {
             Http http = new Http();
             HttpResponse response = http.send(req);
-            
+
             if (response.getStatusCode() >= 200 && response.getStatusCode() < 300) {
                 return response.getBody();
             } else {
@@ -126,33 +130,31 @@ public with sharing class RI_DocuSealHelper {
     }
 
     /**
-     * Generates a JWT token using HMAC-SHA256.
+     * @description Generates a JWT token using HMAC-SHA256.
+     * @param payload The payload to be encoded
+     * @return String JWT token
+     * @throws AuraHandledException if JWT generation fails
      */
     public static String generateJWT(Map<String, String> payload) {
         try {
-            Map<String, String> header = new Map<String, String>{
-                'alg' => 'HS256',
-                'typ' => 'JWT'
-            };
+            Map<String, String> header = new Map<String, String>{ 'alg' => 'HS256', 'typ' => 'JWT' };
 
             // Adding the default admin email to the payload
             payload.put('user_email', getAdminEmail());
-    
+
             String encodedHeader = base64URLEncode(Blob.valueOf(JSON.serialize(header)));
             String encodedPayload = base64URLEncode(Blob.valueOf(JSON.serialize(payload)));
-            
+
             String signatureInput = encodedHeader + '.' + encodedPayload;
-            Blob signature = Crypto.generateMac('HMACSHA256', Blob.valueOf(signatureInput), 
-                                              Blob.valueOf(getApiKey()));
-            
+            Blob signature = Crypto.generateMac('HMACSHA256', Blob.valueOf(signatureInput), Blob.valueOf(getApiKey()));
+
             String encodedSignature = base64URLEncode(signature);
             return encodedHeader + '.' + encodedPayload + '.' + encodedSignature;
-    
         } catch (Exception e) {
             throw new AuraHandledException('JWT Error: ' + e.getMessage());
         }
     }
-    
+
     /**
      * @description Encodes a Blob to Base64URL format (URL-safe Base64)
      * @param input The Blob to be encoded
@@ -160,8 +162,6 @@ public with sharing class RI_DocuSealHelper {
      */
     private static String base64URLEncode(Blob input) {
         String encoded = EncodingUtil.base64Encode(input);
-        return encoded.replace('+', '-')
-                     .replace('/', '_')
-                     .replaceAll('=+$', '');
+        return encoded.replace('+', '-').replace('/', '_').replaceAll('=+$', '');
     }
 }

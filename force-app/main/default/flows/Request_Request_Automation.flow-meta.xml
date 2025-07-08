@@ -1,10 +1,53 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <name>New_Carrier_Request_Email</name>
+        <label>New Carrier Request Email</label>
+        <locationX>2162</locationX>
+        <locationY>3395</locationY>
+        <actionName>emailSimple</actionName>
+        <actionType>emailSimple</actionType>
+        <connector>
+            <targetReference>Request_Closed</targetReference>
+        </connector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>emailAddressesArray</name>
+            <value>
+                <elementReference>queueMemberEmails</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailSubject</name>
+            <value>
+                <elementReference>newRequestSubject</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailBody</name>
+            <value>
+                <elementReference>New_Carrier_Request_Email_body</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>sendRichBody</name>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>useLineBreaks</name>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </inputParameters>
+        <nameSegment>emailSimple</nameSegment>
+    </actionCalls>
     <actionCalls>
         <name>Send_AS_Queue_Email</name>
         <label>Send AS Queue Email</label>
-        <locationX>1898</locationX>
-        <locationY>3203</locationY>
+        <locationX>2426</locationX>
+        <locationY>3395</locationY>
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
         <connector>
@@ -46,8 +89,8 @@
     <actionCalls>
         <name>Send_Carrier_Appointment_Request_Email</name>
         <label>Send Carrier Appointment Request Email</label>
-        <locationX>1634</locationX>
-        <locationY>3203</locationY>
+        <locationX>1898</locationX>
+        <locationY>3395</locationY>
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
         <connector>
@@ -89,8 +132,8 @@
     <actionCalls>
         <name>Send_Commission_Request_email</name>
         <label>Send Commission Request email</label>
-        <locationX>1370</locationX>
-        <locationY>3203</locationY>
+        <locationX>1634</locationX>
+        <locationY>3395</locationY>
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
         <connector>
@@ -134,7 +177,7 @@
         <name>Assign_Agent_Sucess_Queue</name>
         <label>Assign Agent Sucess Queue</label>
         <locationX>842</locationX>
-        <locationY>3095</locationY>
+        <locationY>3395</locationY>
         <assignmentItems>
             <assignToReference>RequestQueue</assignToReference>
             <operator>Assign</operator>
@@ -151,7 +194,7 @@
         <name>Assign_Carrier_Operation_Queue</name>
         <label>Assign Carrier Operation Queue</label>
         <locationX>578</locationX>
-        <locationY>3095</locationY>
+        <locationY>3395</locationY>
         <assignmentItems>
             <assignToReference>RequestQueue</assignToReference>
             <operator>Assign</operator>
@@ -166,8 +209,8 @@
     <assignments>
         <name>Assign_residentState</name>
         <label>Assign residentState</label>
-        <locationX>600</locationX>
-        <locationY>1163</locationY>
+        <locationX>864</locationX>
+        <locationY>1355</locationY>
         <assignmentItems>
             <assignToReference>residentState</assignToReference>
             <operator>Assign</operator>
@@ -182,8 +225,8 @@
     <assignments>
         <name>Assign_residentState_V2</name>
         <label>Assign residentState</label>
-        <locationX>1128</locationX>
-        <locationY>1055</locationY>
+        <locationX>1392</locationX>
+        <locationY>1247</locationY>
         <assignmentItems>
             <assignToReference>residentState</assignToReference>
             <operator>Assign</operator>
@@ -198,8 +241,8 @@
     <assignments>
         <name>Clear_Resident_State</name>
         <label>Clear Resident State</label>
-        <locationX>864</locationX>
-        <locationY>1163</locationY>
+        <locationX>1128</locationX>
+        <locationY>1355</locationY>
         <assignmentItems>
             <assignToReference>$Record.Resident_State__c</assignToReference>
             <operator>Assign</operator>
@@ -212,8 +255,8 @@
     <assignments>
         <name>Clear_Resident_State_V2</name>
         <label>Clear Resident State</label>
-        <locationX>1392</locationX>
-        <locationY>1055</locationY>
+        <locationX>1656</locationX>
+        <locationY>1247</locationY>
         <assignmentItems>
             <assignToReference>$Record.Resident_State__c</assignToReference>
             <operator>Assign</operator>
@@ -226,8 +269,8 @@
     <assignments>
         <name>Get_Related_Employee_Record_Queried</name>
         <label>Get Related Employee Record Queried</label>
-        <locationX>732</locationX>
-        <locationY>947</locationY>
+        <locationX>996</locationX>
+        <locationY>1139</locationY>
         <assignmentItems>
             <assignToReference>isEmployeeRecordFetched</assignToReference>
             <operator>Assign</operator>
@@ -242,8 +285,8 @@
     <assignments>
         <name>Set_Agent_and_Resident_State</name>
         <label>Set Agent and Resident State</label>
-        <locationX>600</locationX>
-        <locationY>1271</locationY>
+        <locationX>864</locationX>
+        <locationY>1463</locationY>
         <assignmentItems>
             <assignToReference>$Record.Agent__c</assignToReference>
             <operator>Assign</operator>
@@ -265,8 +308,8 @@
     <assignments>
         <name>Set_Corresponding_Resident_State_of_Selected_Agent</name>
         <label>Set Corresponding Resident State of Selected Agent</label>
-        <locationX>1128</locationX>
-        <locationY>1163</locationY>
+        <locationX>1392</locationX>
+        <locationY>1355</locationY>
         <assignmentItems>
             <assignToReference>$Record.Resident_State__c</assignToReference>
             <operator>Assign</operator>
@@ -283,8 +326,8 @@
         <description>Sets the Employee on the Request record as part of the same update.</description>
         <name>Set_Employee_on_Request_Record</name>
         <label>Set Employee on Request Record</label>
-        <locationX>886</locationX>
-        <locationY>1979</locationY>
+        <locationX>710</locationX>
+        <locationY>2171</locationY>
         <assignmentItems>
             <assignToReference>$Record.Employee_Record__c</assignToReference>
             <operator>Assign</operator>
@@ -300,8 +343,8 @@
         <description>Sets the Employee on the Request record as part of the same update.</description>
         <name>Set_Employee_on_Request_Record_V2</name>
         <label>Set Employee on Request Record</label>
-        <locationX>1326</locationX>
-        <locationY>2087</locationY>
+        <locationX>1150</locationX>
+        <locationY>2279</locationY>
         <assignmentItems>
             <assignToReference>$Record.Employee_Record__c</assignToReference>
             <operator>Assign</operator>
@@ -317,8 +360,8 @@
         <description>This will set initial Request values depending on what we need to add</description>
         <name>Set_Initial_Request_Values</name>
         <label>Set Initial Request Values</label>
-        <locationX>1062</locationX>
-        <locationY>431</locationY>
+        <locationX>1128</locationX>
+        <locationY>539</locationY>
         <assignmentItems>
             <assignToReference>$Record.Subject__c</assignToReference>
             <operator>Assign</operator>
@@ -344,12 +387,43 @@
             <targetReference>Update_Initial_Request_Details</targetReference>
         </connector>
     </assignments>
+    <assignments>
+        <description>This will set initial Request values depending on what we need to add</description>
+        <name>Set_Initial_Values</name>
+        <label>Set Initial Values</label>
+        <locationX>1392</locationX>
+        <locationY>539</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.Subject__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>{!$Record.Request_Type__c} by {!$Record.Owner:User.FirstName}</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.Status__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Submitted</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.Requestor__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$User.X18_Digit_ID__c</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Update_Initial_Request_Details</targetReference>
+        </connector>
+    </assignments>
     <decisions>
         <description>We want to see who we should assign this request to.</description>
         <name>Assignment_Check</name>
         <label>Assignment Check</label>
-        <locationX>1194</locationX>
-        <locationY>2555</locationY>
+        <locationX>1458</locationX>
+        <locationY>2747</locationY>
         <defaultConnector>
             <targetReference>Request_Closed</targetReference>
         </defaultConnector>
@@ -444,34 +518,62 @@
     </decisions>
     <decisions>
         <name>Check_Agents_Agency</name>
-        <label>Check Agent&apos;s Agency</label>
+        <label>Check Agents Agency</label>
         <locationX>710</locationX>
-        <locationY>2879</locationY>
+        <locationY>3179</locationY>
         <defaultConnector>
             <targetReference>Get_Agent_Success_Queue</targetReference>
         </defaultConnector>
-        <defaultConnectorLabel>Other</defaultConnectorLabel>
+        <defaultConnectorLabel>Agent Success Queue</defaultConnectorLabel>
         <rules>
-            <name>Renegade_Insurance</name>
-            <conditionLogic>and</conditionLogic>
+            <name>Carrier_Operation_Queue</name>
+            <conditionLogic>NOT((1 OR 2) AND 3 AND NOT(4 OR 5))</conditionLogic>
             <conditions>
-                <leftValueReference>$Record.Agent__r.Agency__c</leftValueReference>
+                <leftValueReference>Get_Agent_User_Record.VRNA__Agency__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
-                    <stringValue>Renegade Insurance</stringValue>
+                    <stringValue>Renegade Insurance LLC</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Agent_User_Record.VRNA__Agency__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Renegade Insurance Franchising LLC</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Agent_User_Record.VRNA__Producer__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Agent_User_Record.VRNA__Account_Manager__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Agent_User_Record.CSR__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
                 </rightValue>
             </conditions>
             <connector>
                 <targetReference>Get_Carrier_Operation_Queue</targetReference>
             </connector>
-            <label>Renegade Insurance (Platform)</label>
+            <label>Carrier Operation Queue</label>
         </rules>
     </decisions>
     <decisions>
         <name>Check_status</name>
         <label>Check status</label>
-        <locationX>908</locationX>
-        <locationY>2771</locationY>
+        <locationX>1040</locationX>
+        <locationY>2963</locationY>
         <defaultConnector>
             <isGoTo>true</isGoTo>
             <targetReference>Get_Agent_Success_Queue</targetReference>
@@ -488,17 +590,33 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Check_Agents_Agency</targetReference>
+                <targetReference>Get_Agent_User_Record</targetReference>
             </connector>
             <label>Carrier Appointment</label>
+        </rules>
+        <rules>
+            <name>New_Carrier_Request</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Request_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>New Carrier Request</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <isGoTo>true</isGoTo>
+                <targetReference>Get_Carrier_Operation_Queue</targetReference>
+            </connector>
+            <label>New Carrier Request</label>
         </rules>
     </decisions>
     <decisions>
         <description>Check to see if we found any emails with the subflow before we try and send an email.</description>
         <name>Did_We_Find_Queue_Emails</name>
         <label>Did We Find Queue Emails?</label>
-        <locationX>1898</locationX>
-        <locationY>2987</locationY>
+        <locationX>2360</locationX>
+        <locationY>3179</locationY>
         <defaultConnector>
             <targetReference>Request_Closed</targetReference>
         </defaultConnector>
@@ -522,8 +640,8 @@
     <decisions>
         <name>Do_we_need_to_Populate_the_Employee_Record</name>
         <label>Do we need to Populate the Employee Record?</label>
-        <locationX>1194</locationX>
-        <locationY>1655</locationY>
+        <locationX>1458</locationX>
+        <locationY>1847</locationY>
         <defaultConnector>
             <targetReference>Assignment_Check</targetReference>
         </defaultConnector>
@@ -539,7 +657,6 @@
                 </rightValue>
             </conditions>
             <connector>
-                <isGoTo>true</isGoTo>
                 <targetReference>Is_Get_Related_Employee_Record_Queried</targetReference>
             </connector>
             <label>Employee Record NULL</label>
@@ -562,6 +679,7 @@
                 </rightValue>
             </conditions>
             <connector>
+                <isGoTo>true</isGoTo>
                 <targetReference>Is_Get_Related_Employee_Record_Queried</targetReference>
             </connector>
             <label>Requestor Changed</label>
@@ -571,8 +689,8 @@
         <description>Pre-filling Agent with corresponding Resident State.</description>
         <name>Do_we_need_to_process_Agent_and_Resident_State</name>
         <label>Do we need to process Agent and Resident State?</label>
-        <locationX>1194</locationX>
-        <locationY>731</locationY>
+        <locationX>1458</locationX>
+        <locationY>923</locationY>
         <defaultConnector>
             <targetReference>Do_we_need_to_Populate_the_Employee_Record</targetReference>
         </defaultConnector>
@@ -653,8 +771,8 @@
     <decisions>
         <name>Is_Get_Related_Employee_Record_Queried</name>
         <label>Is Get Related Employee Record Queried?</label>
-        <locationX>1238</locationX>
-        <locationY>1763</locationY>
+        <locationX>1062</locationX>
+        <locationY>1955</locationY>
         <defaultConnector>
             <targetReference>Get_Related_Employee_Record_V2</targetReference>
         </defaultConnector>
@@ -678,8 +796,8 @@
     <decisions>
         <name>Is_Request_Type_Commissions</name>
         <label>Is Request Type Commissions?</label>
-        <locationX>611</locationX>
-        <locationY>2663</locationY>
+        <locationX>677</locationX>
+        <locationY>2855</locationY>
         <defaultConnector>
             <targetReference>Check_status</targetReference>
         </defaultConnector>
@@ -701,12 +819,11 @@
         </rules>
     </decisions>
     <decisions>
-        <description
-		>This will check if we already found a related Employee Record so that we can associate it on the Request.</description>
+        <description>This will check if we already found a related Employee Record so that we can associate it on the Request.</description>
         <name>Related_Employee_Record_Already_Found</name>
         <label>Related Employee Record Already Found?</label>
-        <locationX>1018</locationX>
-        <locationY>1871</locationY>
+        <locationX>842</locationX>
+        <locationY>2063</locationY>
         <defaultConnector>
             <targetReference>Update_Related_Request</targetReference>
         </defaultConnector>
@@ -728,12 +845,11 @@
         </rules>
     </decisions>
     <decisions>
-        <description
-		>This will check if we found a related Employee Record so that we can associate it on the Request.</description>
+        <description>This will check if we found a related Employee Record so that we can associate it on the Request.</description>
         <name>Related_Employee_Record_Found</name>
         <label>Related Employee Record Found?</label>
-        <locationX>732</locationX>
-        <locationY>1055</locationY>
+        <locationX>996</locationX>
+        <locationY>1247</locationY>
         <defaultConnector>
             <targetReference>Clear_Resident_State</targetReference>
         </defaultConnector>
@@ -755,12 +871,11 @@
         </rules>
     </decisions>
     <decisions>
-        <description
-		>This will check if we found a related Employee Record so that we can associate it on the Request.</description>
+        <description>This will check if we found a related Employee Record so that we can associate it on the Request.</description>
         <name>Related_Employee_Record_Found_V2</name>
         <label>Related Employee Record Found?</label>
-        <locationX>1458</locationX>
-        <locationY>1979</locationY>
+        <locationX>1282</locationX>
+        <locationY>2171</locationY>
         <defaultConnector>
             <targetReference>Update_Related_Request</targetReference>
         </defaultConnector>
@@ -785,8 +900,8 @@
         <description>This is used to see if the Request was just closed.</description>
         <name>Request_Closed</name>
         <label>Request Closed?</label>
-        <locationX>1194</locationX>
-        <locationY>3821</locationY>
+        <locationX>1458</locationX>
+        <locationY>4121</locationY>
         <defaultConnectorLabel>No Action</defaultConnectorLabel>
         <rules>
             <name>Closing_Request</name>
@@ -814,8 +929,8 @@
     <decisions>
         <name>Selected_Employee_Record_Found</name>
         <label>Selected Employee Record Found?</label>
-        <locationX>1260</locationX>
-        <locationY>947</locationY>
+        <locationX>1524</locationX>
+        <locationY>1139</locationY>
         <defaultConnector>
             <targetReference>Clear_Resident_State_V2</targetReference>
         </defaultConnector>
@@ -837,10 +952,35 @@
         </rules>
     </decisions>
     <decisions>
+        <name>Set_Request_Subject</name>
+        <label>Set Request Subject</label>
+        <locationX>1260</locationX>
+        <locationY>431</locationY>
+        <defaultConnector>
+            <targetReference>Set_Initial_Values</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Other Request</defaultConnectorLabel>
+        <rules>
+            <name>Carrier_Appointment_Request</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Request_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Carrier Appointment</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Set_Initial_Request_Values</targetReference>
+            </connector>
+            <label>Carrier Appointment Request</label>
+        </rules>
+    </decisions>
+    <decisions>
         <description>Checks to see what type of operation we need to perform</description>
         <name>Type_of_Operation</name>
         <label>Type of Operation</label>
-        <locationX>1194</locationX>
+        <locationX>1458</locationX>
         <locationY>323</locationY>
         <defaultConnector>
             <targetReference>Do_we_need_to_process_Agent_and_Resident_State</targetReference>
@@ -857,7 +997,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Set_Initial_Request_Values</targetReference>
+                <targetReference>Set_Request_Subject</targetReference>
             </connector>
             <label>CREATE</label>
         </rules>
@@ -865,8 +1005,8 @@
     <decisions>
         <name>Which_Request_Type_is_selected</name>
         <label>Which Request Type is selected?</label>
-        <locationX>1634</locationX>
-        <locationY>3095</locationY>
+        <locationX>2030</locationX>
+        <locationY>3287</locationY>
         <defaultConnector>
             <targetReference>Send_AS_Queue_Email</targetReference>
         </defaultConnector>
@@ -901,15 +1041,28 @@
             </connector>
             <label>Carrier Appointment</label>
         </rules>
+        <rules>
+            <name>New_Carrier_Requests</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Request_Type__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>New Carrier Request</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>New_Carrier_Request_Email</targetReference>
+            </connector>
+            <label>New Carrier Requests</label>
+        </rules>
     </decisions>
-    <description
-	>This flow is used to perform general automation as part of the Request object, like assignments and status updates.</description>
+    <description>This flow is used to perform general automation as part of the Request object, like assignments and status updates.</description>
     <environments>Default</environments>
     <formulas>
         <name>detailLink</name>
         <dataType>String</dataType>
-        <expression
-		>LEFT({!$Api.Enterprise_Server_URL_510}, FIND( &apos;/services&apos;, {!$Api.Enterprise_Server_URL_510})) &amp; {!$Record.Id}</expression>
+        <expression>LEFT({!$Api.Enterprise_Server_URL_510}, FIND( &apos;/services&apos;, {!$Api.Enterprise_Server_URL_510})) &amp; {!$Record.Id}</expression>
     </formulas>
     <formulas>
         <name>DueDateCalc</name>
@@ -1008,8 +1161,8 @@
     <recordLookups>
         <name>Get_Account_Manager_Queue</name>
         <label>Get Account Manager Queue</label>
-        <locationX>1898</locationX>
-        <locationY>2663</locationY>
+        <locationX>2360</locationX>
+        <locationY>2855</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Update_Account_Manager_Assignment</targetReference>
@@ -1039,7 +1192,7 @@
         <name>Get_Agent_Success_Queue</name>
         <label>Get Agent Success Queue</label>
         <locationX>842</locationX>
-        <locationY>2987</locationY>
+        <locationY>3287</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Assign_Agent_Sucess_Queue</targetReference>
@@ -1066,10 +1219,31 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
+        <name>Get_Agent_User_Record</name>
+        <label>Get Agent User Record</label>
+        <locationX>710</locationX>
+        <locationY>3071</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Check_Agents_Agency</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Agent__r.VRNA__Producers_User_Record__c</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>User</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
         <name>Get_Carrier_Operation_Queue</name>
         <label>Get Carrier Operation Queue</label>
         <locationX>578</locationX>
-        <locationY>2987</locationY>
+        <locationY>3287</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Assign_Carrier_Operation_Queue</targetReference>
@@ -1099,7 +1273,7 @@
         <name>Get_Commissions_Request_Queue</name>
         <label>Get Commissions Request Queue</label>
         <locationX>314</locationX>
-        <locationY>2771</locationY>
+        <locationY>2963</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Update_Commissions_Queue_Assignment</targetReference>
@@ -1127,7 +1301,7 @@
         <name>Get_Product_Queue</name>
         <label>Get Product Queue</label>
         <locationX>50</locationX>
-        <locationY>2663</locationY>
+        <locationY>2855</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Update_Product_Assignment</targetReference>
@@ -1156,8 +1330,8 @@
     <recordLookups>
         <name>Get_Related_Employee_Record</name>
         <label>Get Related Employee Record</label>
-        <locationX>732</locationX>
-        <locationY>839</locationY>
+        <locationX>996</locationX>
+        <locationY>1031</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Get_Related_Employee_Record_Queried</targetReference>
@@ -1178,8 +1352,8 @@
         <description>We want to see if there is a related employee record so that we can set it.</description>
         <name>Get_Related_Employee_Record_V2</name>
         <label>Get Related Employee Record</label>
-        <locationX>1458</locationX>
-        <locationY>1871</locationY>
+        <locationX>1282</locationX>
+        <locationY>2063</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Related_Employee_Record_Found_V2</targetReference>
@@ -1199,8 +1373,8 @@
     <recordLookups>
         <name>Get_Selected_Employee_Record</name>
         <label>Get Selected Employee Record</label>
-        <locationX>1260</locationX>
-        <locationY>839</locationY>
+        <locationX>1524</locationX>
+        <locationY>1031</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Selected_Employee_Record_Found</targetReference>
@@ -1220,8 +1394,8 @@
     <recordUpdates>
         <name>Update_Account_Manager_Assignment</name>
         <label>Update Account Manager Assignment</label>
-        <locationX>1898</locationX>
-        <locationY>2771</locationY>
+        <locationX>2360</locationX>
+        <locationY>2963</locationY>
         <connector>
             <targetReference>Gather_Account_Manager_Emails</targetReference>
         </connector>
@@ -1243,7 +1417,7 @@
         <name>Update_Agent_Success_Assignment</name>
         <label>Update Agent Success Assignment</label>
         <locationX>578</locationX>
-        <locationY>3203</locationY>
+        <locationY>3503</locationY>
         <connector>
             <targetReference>Gather_Agent_Success_Queue_Members</targetReference>
         </connector>
@@ -1265,7 +1439,7 @@
         <name>Update_Commissions_Queue_Assignment</name>
         <label>Update Commissions Queue Assignment</label>
         <locationX>314</locationX>
-        <locationY>2879</locationY>
+        <locationY>3071</locationY>
         <connector>
             <targetReference>Gather_Commissions_Request_Queue_Members</targetReference>
         </connector>
@@ -1287,8 +1461,8 @@
         <description>Updates the Request when we are trying to close it.</description>
         <name>Update_for_Closing_Request</name>
         <label>Update for Closing Request</label>
-        <locationX>1062</locationX>
-        <locationY>3929</locationY>
+        <locationX>1326</locationX>
+        <locationY>4229</locationY>
         <inputAssignments>
             <field>Date_Time_Closed__c</field>
             <value>
@@ -1307,8 +1481,8 @@
         <description>This will update the intial details for the request.</description>
         <name>Update_Initial_Request_Details</name>
         <label>Update Initial Request Details</label>
-        <locationX>1062</locationX>
-        <locationY>539</locationY>
+        <locationX>1260</locationX>
+        <locationY>731</locationY>
         <connector>
             <targetReference>Do_we_need_to_process_Agent_and_Resident_State</targetReference>
         </connector>
@@ -1318,7 +1492,7 @@
         <name>Update_Product_Assignment</name>
         <label>Update Product Assignment</label>
         <locationX>50</locationX>
-        <locationY>2771</locationY>
+        <locationY>2963</locationY>
         <connector>
             <targetReference>Gather_Product_Queue_Members</targetReference>
         </connector>
@@ -1337,12 +1511,11 @@
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <recordUpdates>
-        <description
-		>We will want to make an update to the related Request once we&apos;ve made our assignments.</description>
+        <description>We will want to make an update to the related Request once we&apos;ve made our assignments.</description>
         <name>Update_Related_Request</name>
         <label>Update Related Request</label>
-        <locationX>1238</locationX>
-        <locationY>2363</locationY>
+        <locationX>1062</locationX>
+        <locationY>2555</locationY>
         <connector>
             <targetReference>Assignment_Check</targetReference>
         </connector>
@@ -1351,15 +1524,15 @@
     <recordUpdates>
         <name>Update_Related_Request_Agent</name>
         <label>Update Related Request</label>
-        <locationX>600</locationX>
-        <locationY>1379</locationY>
+        <locationX>864</locationX>
+        <locationY>1571</locationY>
         <connector>
             <targetReference>Do_we_need_to_Populate_the_Employee_Record</targetReference>
         </connector>
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
-        <locationX>1068</locationX>
+        <locationX>1332</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Type_of_Operation</targetReference>
@@ -1373,8 +1546,8 @@
         <description>Get emails of the Account Manager Queue</description>
         <name>Gather_Account_Manager_Emails</name>
         <label>Gather Account Manager Emails</label>
-        <locationX>1898</locationX>
-        <locationY>2879</locationY>
+        <locationX>2360</locationX>
+        <locationY>3071</locationY>
         <connector>
             <targetReference>Did_We_Find_Queue_Emails</targetReference>
         </connector>
@@ -1395,7 +1568,7 @@
         <name>Gather_Agent_Success_Queue_Members</name>
         <label>Gather Agent Success Queue Members</label>
         <locationX>578</locationX>
-        <locationY>3311</locationY>
+        <locationY>3611</locationY>
         <connector>
             <isGoTo>true</isGoTo>
             <targetReference>Did_We_Find_Queue_Emails</targetReference>
@@ -1417,7 +1590,7 @@
         <name>Gather_Commissions_Request_Queue_Members</name>
         <label>Gather Commissions Request Queue Members</label>
         <locationX>314</locationX>
-        <locationY>2987</locationY>
+        <locationY>3179</locationY>
         <connector>
             <isGoTo>true</isGoTo>
             <targetReference>Did_We_Find_Queue_Emails</targetReference>
@@ -1438,7 +1611,7 @@
         <name>Gather_Product_Queue_Members</name>
         <label>Gather Product Queue Members</label>
         <locationX>50</locationX>
-        <locationY>2879</locationY>
+        <locationY>3071</locationY>
         <connector>
             <isGoTo>true</isGoTo>
             <targetReference>Did_We_Find_Queue_Emails</targetReference>
@@ -1458,14 +1631,17 @@
     <textTemplates>
         <name>Carrier_Appointment_Email_Body</name>
         <isViewedAsPlainText>false</isViewedAsPlainText>
-        <text
-		>&lt;p&gt;Hello,&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;A new Request has been created and assigned to your Queue. Here are the details:&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;strong style=&quot;color: var(--tw-prose-bold);&quot;&gt;Request Details&lt;/strong&gt;&lt;span style=&quot;color: var(--tw-prose-bold);&quot;&gt;:&lt;/span&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Request Number&lt;/strong&gt;: {!$Record.Name}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Subject&lt;/strong&gt;: {!$Record.Subject__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Priority&lt;/strong&gt;: {!$Record.Priority__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Requestor&lt;/strong&gt;: {!$Record.Requestor__r.FirstName} {!$Record.Requestor__r.LastName}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Status&lt;/strong&gt;: {!$Record.Status__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Request Subtype&lt;/strong&gt;: {!$Record.Request_Subtype__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Target LOB&lt;/strong&gt;: {!$Record.Target_LOB__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Carrier Requested&lt;/strong&gt;: {!$Record.Carrier_Name__r.Name}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Reason for Carrier&lt;/strong&gt;: {!$Record.Why_do_you_need_this_carrier__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Type of target client&lt;/strong&gt;: {!$Record.Type_of_target_client__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;State applied for&lt;/strong&gt;: &lt;span style=&quot;background-color: rgb(255, 255, 255); color: rgb(68, 68, 68);&quot;&gt;{!$Record.State_Applied_For__c}&lt;/span&gt;&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Targeted area in the state&lt;/strong&gt;: {!$Record.Targeting_any_specific_area__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Assigned Agent&lt;/strong&gt;: {!$Record.Agent__r.Name}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Code&lt;/strong&gt;: {!$Record.Carrier_Code__r.Name}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Code Type&lt;/strong&gt;: {!$Record.Carrier_Code_Type__c}&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;You can access the Request &lt;a href=&quot;{!detailLink}&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;here&lt;/a&gt;. Please review the ticket details and respond promptly to the Request.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Thank You,&lt;/p&gt;&lt;p&gt;Renegade Admin&lt;/p&gt;</text>
+        <text>&lt;p&gt;Hello,&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;A new Request has been created and assigned to your Queue. Here are the details:&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;strong style=&quot;color: var(--tw-prose-bold);&quot;&gt;Request Details&lt;/strong&gt;&lt;span style=&quot;color: var(--tw-prose-bold);&quot;&gt;:&lt;/span&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Request Number&lt;/strong&gt;: {!$Record.Name}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Subject&lt;/strong&gt;: {!$Record.Subject__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Priority&lt;/strong&gt;: {!$Record.Priority__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Requestor&lt;/strong&gt;: {!$Record.Requestor__r.FirstName} {!$Record.Requestor__r.LastName}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Status&lt;/strong&gt;: {!$Record.Status__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Request Subtype&lt;/strong&gt;: {!$Record.Request_Subtype__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Target LOB&lt;/strong&gt;: {!$Record.Target_LOB__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Carrier Requested&lt;/strong&gt;: {!$Record.Carrier_Name__r.Name}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Reason for Carrier&lt;/strong&gt;: {!$Record.Why_do_you_need_this_carrier__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Type of Target Client&lt;/strong&gt;: {!$Record.Type_of_target_client__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;State Applied for&lt;/strong&gt;: &lt;span style=&quot;color: rgb(68, 68, 68); background-color: rgb(255, 255, 255);&quot;&gt;{!$Record.State_Applied_For__c}&lt;/span&gt;&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Targeted Area in the State&lt;/strong&gt;: {!$Record.Targeting_any_specific_area__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Expected Policies Bound Per Month: &lt;/strong&gt;{!$Record.Expected_Policies_Bound_per_Month__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Assigned Agent&lt;/strong&gt;: {!$Record.Agent__r.Name}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Code&lt;/strong&gt;: {!$Record.Carrier_Code__r.Name}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Code Type&lt;/strong&gt;: {!$Record.Carrier_Code_Type__c}&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;You can access the Request &lt;a href=&quot;{!detailLink}&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;here&lt;/a&gt;. Please review the ticket details and respond promptly to the Request.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Thank You,&lt;/p&gt;&lt;p&gt;Renegade Admin&lt;/p&gt;</text>
     </textTemplates>
     <textTemplates>
         <name>Commission_Request_Email_Body</name>
         <isViewedAsPlainText>false</isViewedAsPlainText>
-        <text
-		>&lt;p&gt;Hello,&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;A new Request has been created and assigned to your Queue. Here are the details:&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;strong style=&quot;color: var(--tw-prose-bold);&quot;&gt;Request Details&lt;/strong&gt;:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Request Number&lt;/strong&gt;: {!$Record.Name}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Priority&lt;/strong&gt;: {!$Record.Priority__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Subject&lt;/strong&gt;: {!$Record.Subject__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Requestor&lt;/strong&gt;: {!$Record.Requestor__r.FirstName} {!$Record.Requestor__r.LastName}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Status&lt;/strong&gt;: {!$Record.Status__c}&lt;/li&gt;&lt;li&gt;&lt;strong style=&quot;color: rgb(68, 68, 68); background-color: rgb(255, 255, 255);&quot;&gt;Areas&lt;/strong&gt;: {!$Record.Areas__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;More Detail&lt;/strong&gt;: {!$Record.Add_more_detail__c}&lt;/li&gt;&lt;li&gt;&lt;strong style=&quot;color: rgb(68, 68, 68); background-color: rgb(255, 255, 255);&quot;&gt;Insured Name&lt;/strong&gt;: {!$Record.Insured_Name__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Carrier Name&lt;/strong&gt;: &lt;span style=&quot;background-color: rgb(255, 255, 255); color: rgb(68, 68, 68);&quot;&gt;{!$Record.Carrier_Name__r.Name}&lt;/span&gt;&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Policy Number&lt;/strong&gt;: {!$Record.Policy_Number__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Effective Date&lt;/strong&gt;: {!$Record.Effective_Date__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Request Details&lt;/strong&gt;: {!$Record.Request_Details__c}&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;You can access the Request &lt;a href=&quot;{!detailLink}&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;here&lt;/a&gt;. Please review &lt;span style=&quot;background-color: var(--slds-g-color-neutral-base-100, var(--lwc-colorBackgroundInput,rgb(255, 255, 255))); color: var(--slds-g-color-neutral-base-30, var(--lwc-colorTextWeak,rgb(68, 68, 68))); font-size: var(--lwc-fontSize3,0.8125rem); font-family: var(--lwc-fontFamily,-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, Roboto, Helvetica, Arial, sans-serif, &apos;Apple Color Emoji&apos;, &apos;Segoe UI Emoji&apos;, &apos;Segoe UI Symbol&apos;);&quot;&gt;the ticket details and respond promptly to the Request.&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Thank You,&lt;/p&gt;&lt;p&gt;Salesforce Automation&lt;/p&gt;</text>
+        <text>&lt;p&gt;Hello,&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;A new Request has been created and assigned to your Queue. Here are the details:&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;strong style=&quot;color: var(--tw-prose-bold);&quot;&gt;Request Details&lt;/strong&gt;:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Request Number&lt;/strong&gt;: {!$Record.Name}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Priority&lt;/strong&gt;: {!$Record.Priority__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Subject&lt;/strong&gt;: {!$Record.Subject__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Requestor&lt;/strong&gt;: {!$Record.Requestor__r.FirstName} {!$Record.Requestor__r.LastName}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Status&lt;/strong&gt;: {!$Record.Status__c}&lt;/li&gt;&lt;li&gt;&lt;strong style=&quot;color: rgb(68, 68, 68); background-color: rgb(255, 255, 255);&quot;&gt;Areas&lt;/strong&gt;: {!$Record.Areas__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;More Detail&lt;/strong&gt;: {!$Record.Add_more_detail__c}&lt;/li&gt;&lt;li&gt;&lt;strong style=&quot;color: rgb(68, 68, 68); background-color: rgb(255, 255, 255);&quot;&gt;Insured Name&lt;/strong&gt;: {!$Record.Insured_Name__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Carrier Name&lt;/strong&gt;: &lt;span style=&quot;background-color: rgb(255, 255, 255); color: rgb(68, 68, 68);&quot;&gt;{!$Record.Carrier_Name__r.Name}&lt;/span&gt;&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Policy Number&lt;/strong&gt;: {!$Record.Policy_Number__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Effective Date&lt;/strong&gt;: {!$Record.Effective_Date__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Request Details&lt;/strong&gt;: {!$Record.Request_Details__c}&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;You can access the Request &lt;a href=&quot;{!detailLink}&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;here&lt;/a&gt;. Please review &lt;span style=&quot;background-color: var(--slds-g-color-neutral-base-100, var(--lwc-colorBackgroundInput,rgb(255, 255, 255))); color: var(--slds-g-color-neutral-base-30, var(--lwc-colorTextWeak,rgb(68, 68, 68))); font-size: var(--lwc-fontSize3,0.8125rem); font-family: var(--lwc-fontFamily,-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, Roboto, Helvetica, Arial, sans-serif, &apos;Apple Color Emoji&apos;, &apos;Segoe UI Emoji&apos;, &apos;Segoe UI Symbol&apos;);&quot;&gt;the ticket details and respond promptly to the Request.&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Thank You,&lt;/p&gt;&lt;p&gt;Salesforce Automation&lt;/p&gt;</text>
+    </textTemplates>
+    <textTemplates>
+        <name>New_Carrier_Request_Email_body</name>
+        <isViewedAsPlainText>false</isViewedAsPlainText>
+        <text>&lt;p&gt;Hello,&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;A new Request has been created and assigned to your Queue. Here are the details:&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Request Details&lt;/strong&gt;:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Request Number&lt;/strong&gt;: {!$Record.Name}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Subject&lt;/strong&gt;: {!$Record.Subject__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Requestor&lt;/strong&gt;: {!$Record.Requestor__r.FirstName} {!$Record.Requestor__r.LastName}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Status&lt;/strong&gt;: {!$Record.Status__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Requested Carrier name&lt;/strong&gt;: {!$Record.Requested_Carrier_Name__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Carrier Website Links&lt;/strong&gt;:&lt;strong&gt; &lt;/strong&gt;&lt;span style=&quot;color: rgb(68, 68, 68); background-color: rgb(255, 255, 255);&quot;&gt;{!$Record.Carrier_Website_Link__c}&lt;/span&gt;&lt;/li&gt;&lt;li&gt;&lt;strong style=&quot;color: rgb(24, 24, 24); background-color: rgb(255, 255, 255);&quot;&gt;Appoints Independent Agencies?&lt;/strong&gt;: &lt;span style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;{!$Record.Appoint_Independent_Agencies__c}&lt;/span&gt;&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Target LOB&lt;/strong&gt;: {!$Record.Target_LOB__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;State applied for&lt;/strong&gt;: &lt;span style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;{!$Record.State_Applied_For__c}&lt;/span&gt;&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Reason for Carrier&lt;/strong&gt;: {!$Record.Why_do_you_need_this_carrier__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Estimated Monthly Premium Volume($)&lt;/strong&gt;: {!$Record.Estimated_Monthly_Premium_Volume__c}&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;You can access the Request &lt;a href=&quot;{!detailLink}&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;here&lt;/a&gt;. Please review the ticket details and respond promptly to the Request.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Thank You,&lt;/p&gt;&lt;p&gt;Renegade Admin&lt;/p&gt;</text>
     </textTemplates>
     <textTemplates>
         <name>newRequestSubject</name>
@@ -1475,8 +1651,7 @@
     <textTemplates>
         <name>Other_Request_Email_Body</name>
         <isViewedAsPlainText>false</isViewedAsPlainText>
-        <text
-		>&lt;p&gt;Hello,&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;A new Request has been created and assigned to your Queue. Here are the details:&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;strong style=&quot;color: var(--tw-prose-bold);&quot;&gt;Request Details&lt;/strong&gt;&lt;span style=&quot;color: var(--tw-prose-bold);&quot;&gt;:&lt;/span&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Request Number&lt;/strong&gt;: {!$Record.Name}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Subject&lt;/strong&gt;: {!$Record.Subject__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Priority&lt;/strong&gt;: {!$Record.Priority__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Requestor&lt;/strong&gt;: {!$Record.Requestor__r.FirstName} {!$Record.Requestor__r.LastName}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Status&lt;/strong&gt;: {!$Record.Status__c}&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;You can access the Request &lt;a href=&quot;{!detailLink}&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;here&lt;/a&gt;. Please review the ticket details and respond promptly to the Request.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Thank You,&lt;/p&gt;&lt;p&gt;Salesforce Automation&lt;/p&gt;</text>
+        <text>&lt;p&gt;Hello,&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;A new Request has been created and assigned to your Queue. Here are the details:&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;strong style=&quot;color: var(--tw-prose-bold);&quot;&gt;Request Details&lt;/strong&gt;&lt;span style=&quot;color: var(--tw-prose-bold);&quot;&gt;:&lt;/span&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;strong&gt;Request Number&lt;/strong&gt;: {!$Record.Name}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Subject&lt;/strong&gt;: {!$Record.Subject__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Priority&lt;/strong&gt;: {!$Record.Priority__c}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Requestor&lt;/strong&gt;: {!$Record.Requestor__r.FirstName} {!$Record.Requestor__r.LastName}&lt;/li&gt;&lt;li&gt;&lt;strong&gt;Status&lt;/strong&gt;: {!$Record.Status__c}&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;You can access the Request &lt;a href=&quot;{!detailLink}&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;here&lt;/a&gt;. Please review the ticket details and respond promptly to the Request.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;Thank You,&lt;/p&gt;&lt;p&gt;Salesforce Automation&lt;/p&gt;</text>
     </textTemplates>
     <variables>
         <name>isEmployeeRecordFetched</name>

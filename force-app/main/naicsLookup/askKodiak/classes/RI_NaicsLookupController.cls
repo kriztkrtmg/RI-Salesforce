@@ -2,49 +2,64 @@
  * @description       : Controller for handling NAICS code lookup and update for Account records.
  *                      Ensures CRUD permissions before performing SOQL/DML operations.
  * @author            : Arijeet
- * @last modified on  : 05-14-2025
+ * @last modified on  : 05-30-2025
  */
 public with sharing class RI_NaicsLookupController {
     /**
-     * Updates the NAICS code lookup field on an Account.
-     * @param accountId         The Id of the Account to update
-     * @param naicsCode         The NAICS code (Name field on VRNA__SIC_NAICS_Code__c)
+     * @description
+     * Wrapper class for NAICS update request parameters.
+     * Contains the Account Id and NAICS code details needed for updating the Account.
+     */
+    public class NaicsUpdateRequest {
+        /**
+         * @description The Id of the Account or Policy record
+         */
+        @AuraEnabled public Id recordId {get; set;}
+        /**
+         * @description The NAICS code to assign
+         */
+        @AuraEnabled public String naicsCode {get; set;}
+        /**
+         * @description The description of the NAICS code
+         */
+        @AuraEnabled public String naicsDescription {get; set;}
+        /**
+         * @description The SIC code associated with the NAICS code
+         */
+        @AuraEnabled public String sicCode {get; set;}
+
+        /**
+         * @description The national industry title associated with the NAICS code
+         */
+        @AuraEnabled public String nationalIndustryTitle {get; set;}
+    }
+
+    /**
+     * @description Updates the NAICS code lookup field on an Account.
+     * @param request The wrapper containing NAICS update parameters
      * @throws AuraHandledException if the running user lacks access or code is not found
      */
     @AuraEnabled
-    public static void updateAccountNaics(Id accountId, String naicsCode) {
+    public static void updateAccountNaics(NaicsUpdateRequest request) {
         try {
-            // Check CRUD permissions
-            if (!Schema.sObjectType.Account.isAccessible() || !Schema.sObjectType.Account.isUpdateable()) {
-                throw new AuraHandledException('Insufficient access to Account object.');
+            if(request == null || request.recordId == null || String.isBlank(request.naicsCode)) {
+                throw new AuraHandledException('Missing required NAICS update parameters');
             }
-            if (!Schema.sObjectType.VRNA__SIC_NAICS_Code__c.isAccessible()) {
-                throw new AuraHandledException('Insufficient access to NAICS Code Lookup object.');
-            }
-            // Find the NAICS code record
-            List<VRNA__SIC_NAICS_Code__c> codeRecs = [SELECT Id FROM VRNA__SIC_NAICS_Code__c WHERE Name = :naicsCode LIMIT 1];
-            if (codeRecs.isEmpty()) {
-                throw new AuraHandledException('NAICS code not available in Salesforce: ' + naicsCode);
-            }
-
-            List<Account> accounts = [SELECT Id, VRNA__NAICS_Code__c FROM Account WHERE Id = :accountId LIMIT 1];
-            if (accounts.isEmpty()) {
-                throw new AuraHandledException('Account not found');
-            }
-            Account acc = accounts[0];
-            acc.VRNA__NAICS_Code__c = codeRecs[0].Id;
-            update acc;
-        } catch (AuraHandledException ex) {
-            Logger.debug('Error in updateAccountNaics: for accountId: ' 
-                + accountId + ' and naicsCode: ' + naicsCode + ' ' + ex.getMessage());
-            throw ex;
-        } finally {
+            RI_NaicsLookupHelper.validatePermissions();
+            Id accountId = RI_NaicsLookupHelper.getAccountIdFromRecord(request.recordId);
+            Account acc = RI_NaicsLookupHelper.getAccount(accountId);
+            Business_NAICS_Code__c naicsCode = RI_NaicsLookupHelper.getOrCreateNaicsCode(request);
+            RI_NaicsLookupHelper.updateAccountWithNaics(acc, naicsCode.Id, request);
+        } catch (Exception ex) {
+            Logger.error('Unexpected error in updateAccountNaics', ex);
+            throw new AuraHandledException('Unexpected error while updating NAICS');
+         } finally {
             Logger.saveLog();
         }
     }
 
     /**
-     * Retrieves AskKodiak API credentials from the custom setting.
+     * @description Retrieves AskKodiak API credentials from the custom setting.
      * @return Map<String, String> with keys 'apiKey' and 'apiSecret'.
      * @throws AuraHandledException if user lacks access or keys are missing.
      */
@@ -54,18 +69,23 @@ public with sharing class RI_NaicsLookupController {
             if (!Schema.sObjectType.RI_AskKodiak_Creds__c.isAccessible()) {
                 throw new AuraHandledException('Insufficient access to AskKodiak credentials');
             }
-            RI_AskKodiak_Creds__c creds = [SELECT API_Key__c, API_Secret__c FROM RI_AskKodiak_Creds__c LIMIT 1];
-            if (creds != null && String.isNotBlank(creds.API_Key__c) && String.isNotBlank(creds.API_Secret__c)) {
-                Map<String, String> result = new Map<String, String>();
-                result.put('apiKey', creds.API_Key__c);
-                result.put('apiSecret', creds.API_Secret__c);
-                return result;
-            } else {
+
+            RI_AskKodiak_Creds__c creds = [SELECT API_Key__c, API_Secret__c 
+                                          FROM RI_AskKodiak_Creds__c 
+                                          WITH SECURITY_ENFORCED 
+                                          LIMIT 1];
+
+            if (String.isBlank(creds.API_Key__c) || String.isBlank(creds.API_Secret__c)) {
                 throw new AuraHandledException('AskKodiak API Key/Secret not found in Custom Setting');
             }
-        } catch (AuraHandledException ex) {
+
+            return new Map<String, String>{
+                'apiKey' => creds.API_Key__c,
+                'apiSecret' => creds.API_Secret__c
+            };
+        } catch (Exception ex) {
             Logger.debug('Error in getAskKodiakCreds: ' + ex.getMessage());
-            throw ex;
+            throw new AuraHandledException(ex.getMessage());
         } finally {
             Logger.saveLog();
         }

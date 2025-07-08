@@ -7,6 +7,68 @@
                     <name>actionNames</name>
                     <valueList>
                         <valueListItems>
+                            <value>VRNA__Policy__c.Quote_via_QuoteRush</value>
+                            <visibilityRule>
+                                <booleanFilter>1 AND 2 AND 3</booleanFilter>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Policy_Issuing_State_picklist__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>FL</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Department__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Personal</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!$Permission.CustomPermission.RNG_Quoterush_Visibility}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>true</rightValue>
+                                </criteria>
+                            </visibilityRule>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>VRNA__Policy__c.Sync_with_QuoteRush</value>
+                            <visibilityRule>
+                                <booleanFilter>1 AND 2 AND 3 AND (4 OR 5 OR 6 OR 7)</booleanFilter>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Department__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Personal</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Policy_Issuing_State_picklist__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>FL</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!$Permission.CustomPermission.RNG_Quoterush_Visibility}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>true</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Homeowners</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Renters</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Dwelling Fire</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Condominium</rightValue>
+                                </criteria>
+                            </visibilityRule>
+                        </valueListItems>
+                        <valueListItems>
                             <value>ChangeRecordType</value>
                             <visibilityRule>
                                 <criteria>
@@ -54,7 +116,7 @@
                                 </criteria>
                                 <criteria>
                                     <leftValue
-									>{!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}</leftValue>
+                                    >{!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>true</rightValue>
                                 </criteria>
@@ -100,7 +162,7 @@
                                 </criteria>
                                 <criteria>
                                     <leftValue
-									>{!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}</leftValue>
+                                    >{!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>true</rightValue>
                                 </criteria>
@@ -728,7 +790,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Pre-Renewal</rightValue>
+                        <rightValue>Renewal Prep</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
@@ -773,7 +835,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Pre-Renewal</rightValue>
+                        <rightValue>Renewal Prep</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -820,7 +882,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Pre-Renewal</rightValue>
+                        <rightValue>Renewal Prep</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -1021,7 +1083,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Pre-Renewal</rightValue>
+                        <rightValue>Renewal Prep</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -1567,6 +1629,117 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.How_could_this_policy_have_been_saved__c</fieldItem>
+                <identifier>RecordHow_could_this_policy_have_been_saved_cField3</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 AND (2 OR 3 OR 4 OR 5 OR 6 OR 7 OR 8)</booleanFilter>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Not Written (Not Sold)</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Agent Not Providing Docs</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Duplicate NFIP Policies</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Failed Inspection</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Misrating</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Modifications Not Disclosed</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>No Insurable Interest</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Photo Proofs Not Provided</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.How_could_this_policy_have_been_saved__c</fieldItem>
+                <identifier>RecordHow_could_this_policy_have_been_saved_cField4</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 AND (2 OR 3 OR 4 OR 5 OR 6 OR 7 OR 8 OR 9)</booleanFilter>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Not Written (Not Sold)</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Policy Rewritten</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Previous Claims History Not Disclosed</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Price</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Proof of Garaging Address</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Unhappy with Agent</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Unhappy with Carrier</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Unhappy with Renegade/Service</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Voidance Due to Credit Card Error</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Detailed_Lost_Reason__c</fieldItem>
@@ -1637,7 +1810,7 @@
                 <fieldItem>Record.VRNA__Next_X_Date__c</fieldItem>
                 <identifier>RecordVRNA_Next_X_Date_cField1</identifier>
                 <visibilityRule>
-                    <booleanFilter>(1 OR 2) AND (3 OR 4 OR 5 OR 6 OR 7 OR 8)</booleanFilter>
+                    <booleanFilter>(1 OR 2) AND (3 OR 4 OR 5 OR 6 OR 7)</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -1647,11 +1820,6 @@
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Flat Cancelled</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Misrating</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.Lost_Reason__c}</leftValue>
@@ -1690,7 +1858,7 @@
                 <fieldItem>Record.VRNA__Next_X_Date__c</fieldItem>
                 <identifier>RecordVRNA_Next_X_Date_cField2</identifier>
                 <visibilityRule>
-                    <booleanFilter>(1 OR 2) AND (3 OR 4 OR 5 OR 6 OR 7)</booleanFilter>
+                    <booleanFilter>(1 OR 2) AND (3 OR 4 OR 5 OR 6)</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -1721,11 +1889,6 @@
                         <operator>EQUAL</operator>
                         <rightValue>Cancellation on Behalf of Carrier/Lost Appointment</rightValue>
                     </criteria>
-                    <criteria>
-                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Misrating</rightValue>
-                    </criteria>
                 </visibilityRule>
             </fieldInstance>
         </itemInstances>
@@ -1738,7 +1901,7 @@
                 <fieldItem>Record.VRNA__Next_X_Date__c</fieldItem>
                 <identifier>RecordVRNA_Next_X_Date_cField3</identifier>
                 <visibilityRule>
-                    <booleanFilter>(1 OR 2) AND (3 OR 4 OR 5 OR 6 OR 7)</booleanFilter>
+                    <booleanFilter>(1 OR 2) AND (3 OR 4 OR 5 OR 6 OR 7 OR 8)</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -1773,6 +1936,11 @@
                         <leftValue>{!Record.Lost_Reason__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Unhappy with Agent</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Divorced</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -1916,7 +2084,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Pre-Renewal</rightValue>
+                        <rightValue>Renewal Prep</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
@@ -1974,7 +2142,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Pre-Renewal</rightValue>
+                        <rightValue>Renewal Prep</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
@@ -2012,7 +2180,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Pre-Renewal</rightValue>
+                        <rightValue>Renewal Prep</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
@@ -2049,7 +2217,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Risk Review</rightValue>
+                        <rightValue>Policy Review</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -3020,7 +3188,7 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>label</name>
-                    <value>Address</value>
+                    <value>Risk Address</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:fieldSection</componentName>
                 <identifier>flexipage_fieldSection3</identifier>
@@ -3458,16 +3626,6 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
-                <componentName>quoteToolWrapper</componentName>
-                <identifier>c_quoteToolWrapper3</identifier>
-            </componentInstance>
-        </itemInstances>
-        <name>Facet-cea2f566-55a6-43f0-b861-6df4f32265b1</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <componentInstance>
                 <componentInstanceProperties>
                     <name>parentFieldApiName</name>
                     <value>VRNA__Policy__c.Id</value>
@@ -3588,6 +3746,16 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
+                <componentName>ri_RenewalComparisonSummary</componentName>
+                <identifier>c_ri_RenewalComparisonSummary</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-06d1ca67-96ba-438b-8321-fec37e07bf54</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
                     <value>Facet-297f3641-722c-451e-8434-f360c7e39b39</value>
@@ -3674,20 +3842,6 @@
             <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
-                    <value>Facet-cea2f566-55a6-43f0-b861-6df4f32265b1</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>title</name>
-                    <value>Quoting Tool</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:tab</componentName>
-                <identifier>flexipage_tab2</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>body</name>
                     <value>Facet-671f9e80-d496-4534-975d-3ad72b5ee463</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
@@ -3712,6 +3866,20 @@
                 <identifier>flexipage_tab14</identifier>
             </componentInstance>
         </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-06d1ca67-96ba-438b-8321-fec37e07bf54</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>title</name>
+                    <value>Renewal Information</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:tab</componentName>
+                <identifier>flexipage_tab2</identifier>
+            </componentInstance>
+        </itemInstances>
         <name>Facet-6359b23c-a5fb-45bf-a164-0bf40dabb97b</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -3729,7 +3897,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Pre-Renewal</rightValue>
+                        <rightValue>Renewal Prep</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
@@ -3751,7 +3919,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Pre-Renewal</rightValue>
+                        <rightValue>Renewal Prep</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -3798,7 +3966,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Pre-Renewal</rightValue>
+                        <rightValue>Renewal Prep</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -3999,7 +4167,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Pre-Renewal</rightValue>
+                        <rightValue>Renewal Prep</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -4360,7 +4528,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__NAICS_Code__c</fieldItem>
                 <identifier>RecordVRNA_NAICS_Code_cField</identifier>
@@ -4429,6 +4597,117 @@
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Not Written (Not Sold)</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.How_could_this_policy_have_been_saved__c</fieldItem>
+                <identifier>RecordHow_could_this_policy_have_been_saved_cField</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 AND (2 OR 3 OR 4 OR 5 OR 6 OR 7 OR 8)</booleanFilter>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Not Written (Not Sold)</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Agent Not Providing Docs</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Duplicate NFIP Policies</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Failed Inspection</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Misrating</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Modifications Not Disclosed</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>No Insurable Interest</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Photo Proofs Not Provided</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.How_could_this_policy_have_been_saved__c</fieldItem>
+                <identifier>RecordHow_could_this_policy_have_been_saved_cField2</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 AND (2 OR 3 OR 4 OR 5 OR 6 OR 7 OR 8 OR 9)</booleanFilter>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Not Written (Not Sold)</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Policy Rewritten</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Previous Claims History Not Disclosed</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Price</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Proof of Garaging Address</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Unhappy with Agent</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Unhappy with Carrier</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Unhappy with Renegade/Service</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Voidance Due to Credit Card Error</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -4507,7 +4786,7 @@
                 <fieldItem>Record.VRNA__Next_X_Date__c</fieldItem>
                 <identifier>RecordVRNA_Next_X_Date_cField6</identifier>
                 <visibilityRule>
-                    <booleanFilter>(1 OR 2) AND (3 OR 4 OR 5 OR 6 OR 7 OR 8)</booleanFilter>
+                    <booleanFilter>(1 OR 2) AND (3 OR 4 OR 5 OR 6 OR 7)</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -4517,11 +4796,6 @@
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Flat Cancelled</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Misrating</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.Lost_Reason__c}</leftValue>
@@ -4560,7 +4834,7 @@
                 <fieldItem>Record.VRNA__Next_X_Date__c</fieldItem>
                 <identifier>RecordVRNA_Next_X_Date_cField7</identifier>
                 <visibilityRule>
-                    <booleanFilter>(1 OR 2) AND (3 OR 4 OR 5 OR 6 OR 7)</booleanFilter>
+                    <booleanFilter>(1 OR 2) AND (3 OR 4 OR 5 OR 6)</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -4591,11 +4865,6 @@
                         <operator>EQUAL</operator>
                         <rightValue>Cancellation on Behalf of Carrier/Lost Appointment</rightValue>
                     </criteria>
-                    <criteria>
-                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Misrating</rightValue>
-                    </criteria>
                 </visibilityRule>
             </fieldInstance>
         </itemInstances>
@@ -4608,7 +4877,7 @@
                 <fieldItem>Record.VRNA__Next_X_Date__c</fieldItem>
                 <identifier>RecordVRNA_Next_X_Date_cField</identifier>
                 <visibilityRule>
-                    <booleanFilter>(1 OR 2) AND (3 OR 4 OR 5 OR 6 OR 7 )</booleanFilter>
+                    <booleanFilter>(1 OR 2) AND (3 OR 4 OR 5 OR 6 OR 7 OR 8)</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -4643,6 +4912,11 @@
                         <leftValue>{!Record.Lost_Reason__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Unhappy with Agent</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Lost_Reason__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Divorced</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -4736,7 +5010,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Pre-Renewal</rightValue>
+                        <rightValue>Renewal Prep</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
@@ -4784,7 +5058,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Pre-Renewal</rightValue>
+                        <rightValue>Renewal Prep</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
@@ -4821,7 +5095,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Risk Review</rightValue>
+                        <rightValue>Policy Review</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -5932,6 +6206,55 @@
                 <identifier>flexipage_fieldSection7</identifier>
             </componentInstance>
         </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>actionNames</name>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>maxRecordsToDisplay</name>
+                    <value>1</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>parentFieldApiName</name>
+                    <value>VRNA__Policy__c.Id</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>relatedListApiName</name>
+                    <value>Risk_Profiles__r</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>relatedListDisplayType</name>
+                    <value>CARD</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>relatedListFieldAliases</name>
+                    <valueList>
+                        <valueListItems>
+                            <value>NAME</value>
+                        </valueListItems>
+                    </valueList>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>relatedListLabel</name>
+                    <value>Renewal Preparation</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>showActionBar</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>sortFieldAlias</name>
+                    <value>__DEFAULT__</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>sortFieldOrder</name>
+                    <value>Default</value>
+                </componentInstanceProperties>
+                <componentName>lst:dynamicRelatedList</componentName>
+                <identifier>lst_dynamicRelatedList5</identifier>
+            </componentInstance>
+        </itemInstances>
         <name>Facet-o3dtp8eazec</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -5976,16 +6299,6 @@
             </componentInstance>
         </itemInstances>
         <name>Facet-tuf2dryn8tn</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <componentInstance>
-                <componentName>quoteToolWrapper</componentName>
-                <identifier>c_quoteToolWrapper</identifier>
-            </componentInstance>
-        </itemInstances>
-        <name>Facet-rq7ba2cp49r</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -6111,6 +6424,16 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
+                <componentName>ri_RenewalComparisonSummary</componentName>
+                <identifier>c_ri_RenewalComparisonSummary2</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-5e6zz07flwx</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
                     <value>Facet-lw4k605was</value>
@@ -6197,20 +6520,6 @@
             <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
-                    <value>Facet-rq7ba2cp49r</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>title</name>
-                    <value>Quoting Tool</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:tab</componentName>
-                <identifier>flexipage_tab6</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>body</name>
                     <value>Facet-dh7q20dsmcd</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
@@ -6233,6 +6542,20 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:tab</componentName>
                 <identifier>flexipage_tab13</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-5e6zz07flwx</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>title</name>
+                    <value>Renewal Information</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:tab</componentName>
+                <identifier>flexipage_tab6</identifier>
             </componentInstance>
         </itemInstances>
         <name>Facet-h79jduicfvd</name>
@@ -6397,7 +6720,7 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>label</name>
-                    <value>Renewal &amp; Remarket Checklist - Pre Renewal</value>
+                    <value>Renewal &amp; Remarket Checklist - Renewal Prep</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:fieldSection</componentName>
                 <identifier>flexipage_fieldSection8</identifier>
@@ -6405,7 +6728,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Pre-Renewal</rightValue>
+                        <rightValue>Renewal Prep</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>
@@ -6422,7 +6745,7 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>label</name>
-                    <value>Renewal &amp; Remarket Checklist - Risk Review</value>
+                    <value>Renewal &amp; Remarket Checklist - Policy Review</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:fieldSection</componentName>
                 <identifier>flexipage_fieldSection9</identifier>
@@ -6430,7 +6753,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Risk Review</rightValue>
+                        <rightValue>Policy Review</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>
@@ -6572,55 +6895,6 @@
         <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
-                    <name>actionNames</name>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>maxRecordsToDisplay</name>
-                    <value>1</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>parentFieldApiName</name>
-                    <value>VRNA__Policy__c.Id</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>relatedListApiName</name>
-                    <value>Risk_Profiles__r</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>relatedListDisplayType</name>
-                    <value>CARD</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>relatedListFieldAliases</name>
-                    <valueList>
-                        <valueListItems>
-                            <value>NAME</value>
-                        </valueListItems>
-                    </valueList>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>relatedListLabel</name>
-                    <value>Renewal Preparation</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>showActionBar</name>
-                    <value>false</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>sortFieldAlias</name>
-                    <value>__DEFAULT__</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>sortFieldOrder</name>
-                    <value>Default</value>
-                </componentInstanceProperties>
-                <componentName>lst:dynamicRelatedList</componentName>
-                <identifier>lst_dynamicRelatedList5</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
                     <name>recordId</name>
                 </componentInstanceProperties>
                 <componentName>ri_ShowProductOfferings</componentName>
@@ -6636,12 +6910,12 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Pre-Renewal</rightValue>
+                        <rightValue>Renewal Prep</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Risk Review</rightValue>
+                        <rightValue>Policy Review</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
@@ -6886,7 +7160,7 @@
                 <componentInstanceProperties>
                     <name>richTextValue</name>
                     <value
-					>&lt;p&gt;&lt;strong style=&quot;font-family: sans-serif; font-size: 14px; color: rgb(255, 0, 0);&quot;&gt;﻿Policy is at Critical Risk!&amp;nbsp;&lt;/strong&gt;&lt;/p&gt;</value>
+                    >&lt;p&gt;&lt;strong style=&quot;font-family: sans-serif; font-size: 14px; color: rgb(255, 0, 0);&quot;&gt;﻿Policy is at Critical Risk!&amp;nbsp;&lt;/strong&gt;&lt;/p&gt;</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:richText</componentName>
                 <identifier>flexipage_richText2</identifier>
@@ -6919,7 +7193,7 @@
                 <componentInstanceProperties>
                     <name>richTextValue</name>
                     <value
-					>&lt;p&gt;&lt;strong style=&quot;color: rgb(236, 149, 15); font-size: 14px; font-family: sans-serif;&quot;&gt;﻿Policy is at High Risk!&lt;/strong&gt;&lt;strong style=&quot;color: rgb(254, 154, 18); font-size: 14px; font-family: sans-serif;&quot;&gt;&lt;span class=&quot;ql-cursor&quot;&gt;﻿&lt;/span&gt;&lt;/strong&gt;&lt;/p&gt;</value>
+                    >&lt;p&gt;&lt;strong style=&quot;color: rgb(236, 149, 15); font-size: 14px; font-family: sans-serif;&quot;&gt;﻿Policy is at High Risk!&lt;/strong&gt;&lt;strong style=&quot;color: rgb(254, 154, 18); font-size: 14px; font-family: sans-serif;&quot;&gt;&lt;span class=&quot;ql-cursor&quot;&gt;﻿&lt;/span&gt;&lt;/strong&gt;&lt;/p&gt;</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:richText</componentName>
                 <identifier>flexipage_richText3</identifier>
@@ -6952,7 +7226,7 @@
                 <componentInstanceProperties>
                     <name>richTextValue</name>
                     <value
-					>&lt;p&gt;&lt;strong style=&quot;color: rgb(208, 191, 0); font-size: 14px; font-family: sans-serif;&quot;&gt;﻿Policy is at Medium Risk!﻿﻿&lt;/strong&gt;&lt;/p&gt;</value>
+                    >&lt;p&gt;&lt;strong style=&quot;color: rgb(208, 191, 0); font-size: 14px; font-family: sans-serif;&quot;&gt;﻿Policy is at Medium Risk!﻿﻿&lt;/strong&gt;&lt;/p&gt;</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:richText</componentName>
                 <identifier>flexipage_richText4</identifier>
@@ -6985,7 +7259,7 @@
                 <componentInstanceProperties>
                     <name>richTextValue</name>
                     <value
-					>&lt;p&gt;&lt;strong style=&quot;font-family: sans-serif; font-size: 14px; color: rgb(50, 157, 76);&quot;&gt;﻿Policy is at Low Risk! &lt;/strong&gt;&lt;/p&gt;</value>
+                    >&lt;p&gt;&lt;strong style=&quot;font-family: sans-serif; font-size: 14px; color: rgb(50, 157, 76);&quot;&gt;﻿Policy is at Low Risk! &lt;/strong&gt;&lt;/p&gt;</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:richText</componentName>
                 <identifier>flexipage_richText5</identifier>
@@ -7011,13 +7285,25 @@
         </itemInstances>
         <itemInstances>
             <componentInstance>
+                <componentName>ri_Activities</componentName>
+                <identifier>c_ri_Activities</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>ri_quotingToolSidePane</componentName>
+                <identifier>ri_quotingToolSidePane</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
                 <componentName>ri_Invoke8x8Call</componentName>
                 <identifier>c_ri_Invoke8x8Call</identifier>
                 <visibilityRule>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>NE</operator>
-                        <rightValue>Risk Review</rightValue>
+                        <rightValue>Policy Review</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>
@@ -7030,7 +7316,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Risk Review</rightValue>
+                        <rightValue>Policy Review</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>
@@ -7083,6 +7369,19 @@
                         <leftValue>{!Record.RecordType.Name}</leftValue>
                         <operator>CONTAINS</operator>
                         <rightValue>Remarket</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>ri_NAICSLookupHandler</componentName>
+                <identifier>c_ri_NAICSLookupHandler</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.RecordType.Name}</leftValue>
+                        <operator>CONTAINS</operator>
+                        <rightValue>CL</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>

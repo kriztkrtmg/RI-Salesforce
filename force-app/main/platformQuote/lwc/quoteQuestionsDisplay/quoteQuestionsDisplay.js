@@ -61,13 +61,7 @@ export default class QuoteQuestionsDisplay extends LightningElement {
     }
     
     evaluateQuestionHeader(){
-        if (!this._questionCategory || !this.quoteRequestSource) {
-            // Wait until all values are available
-            this.showPreviousButton = true;
-            return;
-        }
-        if (this.quoteRequestSource == "New Business Flow") {
-            getFirstQuestionHeaderApi({lob: this.lineOfBusiness})
+        getFirstQuestionHeaderApi({lob: this.lineOfBusiness})
             .then(headerApiName => {
                 if (headerApiName === this._questionCategory.apiName) {
                     this.showPreviousButton = false;
@@ -78,9 +72,6 @@ export default class QuoteQuestionsDisplay extends LightningElement {
             .catch(error => {
                 console.error('Error loading question header info.', error);
             });
-        } else {
-            this.showPreviousButton = true;
-        }
     }
 
     getChoicesForNextQuestion(event){

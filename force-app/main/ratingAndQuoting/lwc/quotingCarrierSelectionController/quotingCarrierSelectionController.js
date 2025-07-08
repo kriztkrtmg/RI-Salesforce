@@ -1,7 +1,7 @@
 import { LightningElement, track, api } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
-import getCarrierAppointmentRequests from "@salesforce/apex/RI_RNQ_Controller.getCarrierAppointmentRequests";
-import getCarriersListForCredentials from "@salesforce/apex/RI_QuotingCredsController.getCarriersListForCredentials";
+import getCarrierAppointmentRequests from '@salesforce/apex/RI_RNQ_Controller.getCarrierAppointmentRequests';
+import getCarriersForQuoting from '@salesforce/apex/RI_QuotingCredsController.getCarriersForQuoting';
 
 const COLUMNS = [
     {
@@ -9,66 +9,85 @@ const COLUMNS = [
         fieldName: 'carrierInfo',
         type: 'carrierInfoType',
         typeAttributes: {
-            imageurlvalue: { fieldName: 'carrierLogo'},
-            carriernamevalue: {fieldName: 'carrierName'}
+            imageurlvalue: { fieldName: 'carrierLogo' },
+            carriernamevalue: { fieldName: 'carrierName' },
         },
         cellAttributes: {
-            style: "background-color: #FFFFFF",
+            style: 'background-color: #FFFFFF',
         },
-        hideDefaultActions: true
+        hideDefaultActions: true,
     },
     {
         label: 'Credentials',
         fieldName: 'credentialActions',
         type: 'credentialActionButton',
         typeAttributes: {
-            action: { fieldName: 'setlogin'},
-            recordid : { fieldName : 'id'},
-            recordname : { fieldName : 'carrierName'},
-            recordlabel : {fieldName: 'subCodeLabel'}
+            action: { fieldName: 'setlogin' },
+            recordid: { fieldName: 'id' },
+            recordname: { fieldName: 'carrierName' },
+            recordlabel: { fieldName: 'subCodeLabel' },
         },
         cellAttributes: {
-            style: "background-color: #FFFFFF",
+            style: 'background-color: #FFFFFF',
         },
-        hideDefaultActions: true
+        hideDefaultActions: true,
     },
     {
-        label: 'Accepting NB?',
-        fieldName: 'newBusiness',
-        cellAttributes: {
-            style: "background-color: #FFFFFF",
-        },
-        hideDefaultActions: true
-    },
-    {
-        label: 'Commission Structure',
+        label: 'Commission',
         fieldName: 'commissionInfo',
         type: 'commissionInfoType',
         typeAttributes: {
-            richTextContent: { fieldName: 'commissionStatement'}
+            richTextContent: { fieldName: 'commissionStatement' },
+            textContent: { fieldName: 'commissionBasePercent' }
         },
         cellAttributes: {
-            style: "background-color: #FFFFFF",
+            style: 'background-color: #FFFFFF',
         },
-        hideDefaultActions: true
+        hideDefaultActions: true,
+    },
+    {
+        label: 'Policy Share',
+        fieldName: 'marketShareName',
+        cellAttributes: {
+            style: 'background-color: #FFFFFF',
+        },
+        hideDefaultActions: true,
+    },
+    {
+        label: 'NB Appetite',
+        fieldName: 'newBusiness',
+        cellAttributes: {
+            style: 'background-color: #FFFFFF',
+        },
+        hideDefaultActions: true,
+    },
+    {
+        label: 'Promotions',
+        fieldName: 'promotionContent',
+        type: 'promotionInfoType',
+        typeAttributes: {
+            promotionContent: { fieldName: 'promotions' },
+        },
+        cellAttributes: {
+            style: 'background-color: #FFFFFF',
+        },
     }
-    
 ];
 
 const APPOINTMENT_COLUMN = {
-    label: 'Appointment Status',
+    label: 'Appointment',
     fieldName: 'appointmentAction',
     type: 'appointmentActionButton',
     typeAttributes: {
-        action: { fieldName: 'setRequest'},
-        accountId : { fieldName : 'carrierAccountId'},
-        recordStatus : { fieldName : 'appointmentStatus'}
+        action: { fieldName: 'setRequest' },
+        accountId: { fieldName: 'carrierAccountId' },
+        recordStatus: { fieldName: 'appointmentStatus' },
     },
     cellAttributes: {
-        style: "background-color: #FFFFFF",
+        style: 'background-color: #FFFFFF',
     },
-    hideDefaultActions: true
-}
+    hideDefaultActions: true,
+};
 
 export default class QuotingCarrierSelectionController extends LightningElement {
     loginDataSet = false;
@@ -98,116 +117,130 @@ export default class QuotingCarrierSelectionController extends LightningElement 
     @api hideAppointment;
 
     @api
-    get providerOptions(){
+    get providerOptions() {
         return this.providerData;
     }
-    set providerOptions(value){
-        this.providerData = value.map(provider => ({...provider}));
-        if (Array.isArray(this.providerData) && this.providerData.length > 0){
+    set providerOptions(value) {
+        this.providerData = value.map((provider) => ({ ...provider }));
+        if (Array.isArray(this.providerData) && this.providerData.length > 0) {
             this.loadCarrierData();
-            if(!this.hideAppointment){
+            if (!this.hideAppointment) {
                 this.loadCarrierAppointmentRequests();
-            };
+            }
         }
     }
 
     @api selectedProviders; // selectedCarrierCodes from quotingCarriers lwc
 
-    getSelectedRow(event){
+    getSelectedRow(event) {
         const selectedRows = event.detail.selectedRows;
-        this.dispatchEvent(new CustomEvent('selected', {detail: selectedRows}));
+        this.dispatchEvent(
+            new CustomEvent('selected', { detail: selectedRows })
+        );
     }
 
-    loadCarrierAppointmentRequests(){
+    loadCarrierAppointmentRequests() {
         this.isLoading = true;
         getCarrierAppointmentRequests({
-            carrierAccountIds: this.providerData.map(provider => provider.carrierAccountId),
-            policyType: this.policyType,
-            quotingState: this.quotingState
+            carrierAccountIds: this.providerData.map(
+                (provider) => provider.carrierAccountId
+            ),
+            quotingState: this.quotingState,
         })
-        .then(result => {
-            // Create a map of carrierAccountId to appointment info for easier lookup
-            const appointmentMap = new Map();
-            result.forEach(appointment => {
-                appointmentMap.set(appointment.carrierAccountId, appointment);
-            });
+            .then((result) => {
+                // Create a map of carrierAccountId to appointment info for easier lookup
+                const appointmentMap = new Map();
+                result.forEach((appointment) => {
+                    appointmentMap.set(
+                        appointment.carrierAccountId,
+                        appointment
+                    );
+                });
 
-            // Update providerData with appointment information
-            this.providerData = this.providerData.map(provider => {
-                const appointmentInfo = appointmentMap.get(provider.carrierAccountId);
-                if (appointmentInfo) {
-                    return {
-                        ...provider,
-                        appointmentStatus: appointmentInfo.appointmentStatus,
-                        setRequest: appointmentInfo.setRequest
-                    };
-                }
-                return provider;
+                // Update providerData with appointment information
+                this.providerData = this.providerData.map((provider) => {
+                    const appointmentInfo = appointmentMap.get(
+                        provider.carrierAccountId
+                    );
+                    if (appointmentInfo) {
+                        return {
+                            ...provider,
+                            appointmentStatus:
+                                appointmentInfo.appointmentStatus,
+                            setRequest: appointmentInfo.setRequest,
+                        };
+                    }
+                    return provider;
+                });
+            })
+            .catch((error) => {
+                console.error('Error loading carrier requests:', error);
+            })
+            .finally(() => {
+                this.isLoading = false;
             });
-        })
-        .catch(error => {
-            console.error('Error loading carrier requests:', error);
-        })
-        .finally(() => {
-            this.isLoading = false;
-        });
     }
 
     /**
      * To summarize, this function is responsible for getting credential information from enigma service.
      * We just reused the existing code since we're planning to discontinue enigma service soon.
      */
-    loadCarrierData(){
+    loadCarrierData() {
         this.isLoading = true;
         this.loadingMessage = 'Loading carriers...';
-        // Get all the credentials for carriers from enigma service of logged in user
-        getCarriersListForCredentials()
-        .then(result => {
-            if(result){
-                let setLoginMap = new Map();
-                result.forEach(logindata => {
-                    // Filling setLoginMap with information in object type
-                    setLoginMap.set(logindata.carriercode, {
-                        setLogin: logindata.setlogin,
-                        id: logindata.id,
-                        subCodeLabel: logindata.subCodeLabel
+        this.dispatchEvent(new CustomEvent('carrierlistavailable', { detail: false }));
+        // Get all the credentials for carriers from enigma service of logged in user        
+        getCarriersForQuoting({ lobType: this.policyType, stateCode: this.quotingState })
+            .then((result) => {
+                if (result) {
+                    let setLoginMap = new Map();
+                    result.forEach((logindata) => {
+                        // Filling setLoginMap with information in object type
+                        setLoginMap.set(logindata.carriercode, {
+                            setLogin: logindata.setlogin,
+                            id: logindata.id,
+                            subCodeLabel: logindata.subCodeLabel,
+                        });
                     });
-                });
 
-                // Since providerData is the validCarriers, we only need credential info for these carriers
-                this.providerData.forEach(provider => {
-                    const loginInfo = setLoginMap.get(provider.carrierCode);
-                    // Filling setlogin, id, subCodeLabel info for each of the providerData records that are found in setLoginMap
-                    if (loginInfo) {
-                        provider.setlogin = loginInfo.setLogin;
-                        provider.id = loginInfo.id;
-                        provider.subCodeLabel = loginInfo.subCodeLabel;
-                    }
-                });
+                    // Since providerData is the validCarriers, we only need credential info for these carriers
+                    this.providerData.forEach((provider) => {
+                        const loginInfo = setLoginMap.get(provider.carrierCode);
+                        // Filling setlogin, id, subCodeLabel info for each of the providerData records that are found in setLoginMap
+                        if (loginInfo) {
+                            provider.setlogin = loginInfo.setLogin;
+                            provider.id = loginInfo.id;
+                            provider.subCodeLabel = loginInfo.subCodeLabel;
+                        }
+                    });
 
-                // Now we have credential information for providerData records.
-                this.loginDataSet = true;
-            }
-        })
-        .catch(error => {
-            this.dispatchEvent(new ShowToastEvent({
-                title: "Error",
-                message: error?.body?.message || 'An unexpected error occurred',
-                variant: "error",
-                mode: "sticky",
-                duration: 3000
-            }));
-        })
-        .finally(() => {
-            this.isLoading = false;
-        });
-        
+                    // Now we have credential information for providerData records.
+                    this.loginDataSet = true;
+                    this.dispatchEvent(new CustomEvent('carrierlistavailable', { detail: true }));
+                }
+            })
+            .catch((error) => {
+                this.dispatchEvent(
+                    new ShowToastEvent({
+                        title: 'Error',
+                        message:
+                            error?.body?.message ||
+                            'An unexpected error occurred',
+                        variant: 'error',
+                        mode: 'sticky',
+                        duration: 3000,
+                    })
+                );
+            })
+            .finally(() => {
+                this.isLoading = false;
+            });
     }
 
     /**
      * This function dispatched quotingCarrierSelectionTable when we clicked Set Login button for carrier
      */
-    handleSetLoginControl(event){
+    handleSetLoginControl(event) {
         this.openSetLogin = true; // Controller to open quotingCredential lwc
         // Determines for which carrier we need to open quotingCredential lwc to Set the login credential
         this.selectedProviderId = event.detail.recordid;
@@ -215,40 +248,45 @@ export default class QuotingCarrierSelectionController extends LightningElement 
         this.subCodeLabel = this.getSubCodeLabel(event.detail.recordid);
     }
 
-    handleSetRequestControl(event){
+    handleSetRequestControl(event) {
         this.openSetRequest = true;
         this.carrierAccountId = event.detail.accountId;
     }
 
-    handleSaveRequest(){
-        this.showToast('Success', 'Request has been successfully created.', 'success');
+    handleSaveRequest() {
+        this.showToast(
+            'Success',
+            'Request has been successfully created.',
+            'success'
+        );
         this.loadCarrierAppointmentRequests();
     }
 
-    handleSetLoading(){
+    handleSetLoading() {
         this.openSetRequest = false;
         this.isLoading = true;
         this.loadingMessage = 'Requesting appointment...';
     }
 
     // Dispatched from quotingCredential lwc when modal is closed
-    handleCloseModal(){
+    handleCloseModal() {
         this.openSetLogin = false;
         this.openSetRequest = false;
     }
 
     // Provides sub code label info. this.subCodeLabel will be filled or null
-    getSubCodeLabel(recordid){
-        let index = this.providerData.findIndex(p=>p.id==recordid);
+    getSubCodeLabel(recordid) {
+        let index = this.providerData.findIndex((p) => p.id == recordid);
         return this.providerData.at(index).subCodeLabel;
     }
 
-    showToast(title, message, variant){
-        this.dispatchEvent(new ShowToastEvent({
-            title: title,
-            message: message,
-            variant: variant
-        }));
+    showToast(title, message, variant) {
+        this.dispatchEvent(
+            new ShowToastEvent({
+                title: title,
+                message: message,
+                variant: variant,
+            })
+        );
     }
-
 }

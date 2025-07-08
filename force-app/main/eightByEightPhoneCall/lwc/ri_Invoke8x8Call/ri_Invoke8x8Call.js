@@ -40,8 +40,7 @@ const CALL_PURPOSES = {
 	POLICY: [
 		{ label: "Quoting", value: "Quoting Call" },
 		{ label: "Proposal", value: "Proposal Call" },
-		{ label: "Risk Review", value: "Risk Review Call" },
-		{ label: "Renewal Review", value: "Renewal Review Call" },
+		{ label: "Policy Review", value: "Risk Review Call" },
 		{ label: "Cancellation", value: "Cancellation Call" },
 		{ label: "Others", value: "Others" }
 	],
@@ -55,7 +54,7 @@ const CALL_PURPOSES = {
 const STATUS_CALL_PURPOSE_MAP = [
 	{ keyword: "quoting", purpose: "Quoting Call" },
 	{ keyword: "proposal", purpose: "Proposal Call" },
-	{ keyword: "renewal", purpose: "Renewal Review Call" },
+	{ keyword: "renewal", purpose: "Risk Review Call" },
 	{ keyword: "cancel", purpose: "Cancellation Call" }
 ];
 

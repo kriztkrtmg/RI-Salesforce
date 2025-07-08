@@ -1,8 +1,6 @@
 import { LightningElement, track } from 'lwc';
 import getCancellationPipelineData from '@salesforce/apex/RI_CancellationPipelineExtractor.getCancellationPipelineData';
 import getCancellationPipelineCount from '@salesforce/apex/RI_CancellationPipelineExtractor.getCancellationPipelineCount';
-import hasPermission from "@salesforce/customPermission/RNG_Beta_User_Visibility";
-import imageUrl from "@salesforce/resourceUrl/RI_Stay_Tuned";
 
 export default class CancellationPipelineLandingPage extends LightningElement {
     policies = [];
@@ -12,7 +10,6 @@ export default class CancellationPipelineLandingPage extends LightningElement {
     pageNumber = 1;
     totalRecords = 0;
     totalPages = 0;
-    stayTunedImageUrl = imageUrl
     isModalOpen = false;  
     @track activeFilterSections = [];
     @track filters = {
@@ -38,11 +35,6 @@ export default class CancellationPipelineLandingPage extends LightningElement {
         this.init();
     }
 
-    // Component visible to only Beta Users
-    get hasBetaPermission(){
-        return hasPermission;
-    }
-    
     /**
      * @description Handles active sections change event from filter component
      * @param {CustomEvent} event - Event with active sections detail
@@ -142,11 +134,30 @@ export default class CancellationPipelineLandingPage extends LightningElement {
                         : '',
                     Name: policy?.Name || '',
                     VRNA__Status__c: policy?.VRNA__Status__c || '',
-                    VRNA__Effective_Date__c: policy?.VRNA__Effective_Date__c || null,
-                    VRNA__Cancellation_Date__c: policy?.VRNA__Cancellation_Date__c || null,
+                    VRNA__Effective_Date__c: policy?.VRNA__Effective_Date__c
+                        ? new Date(policy.VRNA__Effective_Date__c + 'T00:00:00').toLocaleDateString('en-US', {
+                            year: 'numeric',
+                            month: 'short',
+                            day: '2-digit'
+                        })
+                        : "",
+                    VRNA__Cancellation_Date__c: policy?.VRNA__Cancellation_Date__c
+                        ? new Date(policy.VRNA__Cancellation_Date__c + 'T00:00:00').toLocaleDateString('en-US', {
+                            year: 'numeric',
+                            month: 'short',
+                            day: '2-digit'
+                        })
+                        : "",
                     Risk_Category__c: policy?.Risk_Category__c || '',
                     Lost_Reason__c: policy?.Lost_Reason__c || '',
-                    VRNA__Initial_Premium_Amount__c: policy?.VRNA__Initial_Premium_Amount__c || 0
+                    cancellationType: policy?.VRNA__Change_Requests_Endorsements__r?.length > 0 
+                        ? policy.VRNA__Change_Requests_Endorsements__r[0].VRNA__Cancellation_Reason__c || ''
+                        : '',
+                    VRNA__Initial_Premium_Amount__c: policy?.VRNA__Initial_Premium_Amount__c || 0,
+                    primaryProducer: policy?.VRNA__Primary_Producer__r?.Name || "",
+                    billingCompany: policy?.VRNA__Billing_Company__r?.Name || "",
+                    tier: policy?.VRNA__Account__r?.Customer_Tier__c || "",
+                    remarketBillingCompany: policy?.VRNA__Superseded_By__r?.VRNA__Billing_Company__r?.Name || ""
                 };
             });
         } catch (err) {

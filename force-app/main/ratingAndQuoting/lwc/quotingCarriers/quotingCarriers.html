@@ -1,3 +1,9 @@
+<!--
+  @description       : This component is used to display the carriers available for quoting.
+  @author            : Christopher Thokar
+  @group             : Rating and Quoting
+  @last modified on  : 06-03-2025
+-->
 <template>
   <!-- showHeaderInfo will be true only if we have carriers available for rater -->
   <template if:true={showHeaderInfo}>
@@ -31,6 +37,9 @@
             </span>
         </label>
       </div>
+      <div class="slds-p-around_small policy-share">
+        Note: Policy share represents the percentage of {policyType} policies sold in {quotingState} over the past 6 months, excluding underwriting factors.
+      </div>
       <div>
         <c-quoting-carrier-selection-controller
           class="carrierSelector"
@@ -40,25 +49,29 @@
           hide-appointment={hideAppointment}
           provider-options={validCarriers}
           selected-providers={selectedCarrierCodes}
+          oncarrierlistavailable={handleCarrierTableLoaded}
           onselected={handleCarrierSelection}>
         </c-quoting-carrier-selection-controller>
       </div>
       <div class="launch-rater">
-        <lightning-button variant="brand" label="Launch Rater" onclick={selectCarriers}></lightning-button>
+        <lightning-button variant="brand" label={labelName} onclick={selectCarriers} disabled={carrierListNotLoaded}></lightning-button>
       </div>
     </div>
   </template>
-  <!-- confirmEffectiveDate will be true after we clicked Launch Rater button -->
-  <template if:true={confirmEffectiveDate}>
-    <c-quoting-effective-date
-      policy-id={policyId}
-      lob-type={lineOfBusiness}
-      effective-date={policyEffectiveDate}
-      ondateconfirmed={proceedToQuoteRequestCreation}
-      onclosemodal={handleEffectiveDateModalClose}
-      onsetloading={handleSetLoading}>
-    </c-quoting-effective-date>
+  <template if:false={skipEffectiveDateConfirmation}>
+    <!-- confirmEffectiveDate will be true after we clicked Launch Rater button -->
+    <template if:true={confirmEffectiveDate}>
+      <c-quoting-effective-date
+        policy-id={policyId}
+        lob-type={lineOfBusiness}
+        effective-date={policyEffectiveDate}
+        ondateconfirmed={proceedToQuoteRequestCreation}
+        onclosemodal={handleEffectiveDateModalClose}
+        onsetloading={handleSetLoading}>
+      </c-quoting-effective-date>
+    </template>
   </template>
+
   <!-- loading animation after effective date is confirmed -->
   <template if:true={isLoading}>
     <div class="loading-overlay">
@@ -69,11 +82,11 @@
     </div>
   </template>
   <!-- quoteRequestId will be true only after we created Quote_Request__c record -->
-  <template if:true={quoteRequestId}>
+  <template if:true={_quoteRequestId}>
     <c-quote-wizard 
       class="quoteWizard" 
       record-id={policyId}
-      quote-request-id={quoteRequestId}
+      quote-request-id={_quoteRequestId}
       line-of-business={lineOfBusiness}
       onfinishtool={handleFinishTool}>
     </c-quote-wizard>

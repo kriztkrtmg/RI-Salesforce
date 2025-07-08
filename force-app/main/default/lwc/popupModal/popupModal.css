@@ -1,0 +1,147 @@
+.custom-backdrop {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.7);
+    opacity: 0;
+    transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 9000;
+    overflow: hidden;
+}
+
+.custom-backdrop.open {
+    display: block;
+    opacity: 1;
+    animation: fadeIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.custom-backdrop.closing {
+    opacity: 0;
+    animation: fadeOut 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.modal-container {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    z-index: 9001;
+    transform: translate(-50%, -50%) scale(0.8);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.modal-container.extra-small .modal-content{
+    width: 400px;
+    min-height: auto;
+}
+
+.modal-container.small {
+    width: 700px;
+}
+
+.modal-container.medium {
+    width: 900px;
+}
+
+.modal-container.large {
+    width: calc(100vw - 5rem);
+    height: auto; 
+    max-height: calc(100vh - 5rem);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.8); /* initial scale for animation */
+}
+
+.modal-container.xlarge .modal-content {
+    width: calc(100vw - 2rem);
+    max-width: 1600px;
+    height: 90vh;
+    min-height: 70vh;
+    max-height: calc(100vh - 1rem);
+}
+
+.modal-container.open {
+    display: block;
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+    animation: popIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.modal-container.closing {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.8);
+    animation: popOut 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes popIn {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.8);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+}
+
+@keyframes popOut {
+    from {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.8);
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes fadeOut {
+    from {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+    }
+}
+
+.modal-content {
+    background: white;
+    border-radius: 8px;
+    min-height: 60vh;
+    max-height: 80vh;
+    overflow-y: auto;
+    position: relative;
+    padding: 1.5rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.close-button {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    background: transparent;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: #555;
+    padding: 0.25rem;
+    border-radius: 50%;
+}
+
+.close-button:hover {
+    color: #000;
+    transform: scale(1.1);
+}

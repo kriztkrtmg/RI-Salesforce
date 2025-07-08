@@ -1,6 +1,5 @@
-<messaging:emailTemplate subject="Important Documents Needed for Your {!relatedTo.Policy_Type__c} Policy"
-    recipientType="Contact" relatedToType="Document_Request__c">
-    <messaging:htmlEmailBody>
+<messaging:emailTemplate subject="Action Required: Documents needed for your policy" recipientType="Contact" relatedToType="Document_Request__c">
+    <messaging:htmlEmailBody >
         <html>
 
         <head>
@@ -82,136 +81,86 @@
                 }
             </style>
         </head>
-
-        <body style="word-spacing: normal; background-color: #d7dde5;">
-
+    <body style="word-spacing:normal;background-color:#d7dde5;">
+        <div style="background-color:#d7dde5;">
             <!-- Renegade Logo-->
             <div>
-                <c:riEmailHeader />
+              <c:riEmailHeader />
             </div>
 
-            <!-- Email Body-->
             <div style="background:#ffffff;background-color:#ffffff;margin:0px auto;max-width:600px;">
                 <table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation"
-                    style="background:#ffffff;background-color:#ffffff;width:100%;">
+                style="background:#ffffff;background-color:#ffffff;width:100%;">
                     <tbody>
                         <tr>
                             <td style="direction:ltr;font-size:0px;padding:20px 0;text-align:center;">
                                 <div class="mj-column-per-100 mj-outlook-group-fix content"
                                     style="font-size:0px;text-align:left;direction:ltr;display:inline-block;vertical-align:top;width:100%;">
-                                    <table border="0" cellpadding="0" cellspacing="0" role="presentation"
-                                        style="vertical-align:top;" width="100%">
+                                    <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="vertical-align:top;" width="100%">
                                         <tbody>
-                                            <tr>
-                                                <td align="left"
-                                                    style="font-size:0px;padding:10px 25px;word-break:break-word;">
-                                                    <div
-                                                        style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:0px;text-align:left;color:#000000;">
-                                                        Hi {!relatedTo.Contact_First_Name__c},
-                                                    </div>
+                                          <tr>
+                                                <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
+                                                    <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:0px;text-align:left;color:#000000;">Hey {!relatedTo.Policy__r.VRNA__Account__r.VRNA__First_Name__c},</div>
                                                 </td>
                                             </tr>
+
                                             <tr>
-                                                <td align="left"
-                                                    style="font-size:0px;padding:10px 25px;padding-top:20px;word-break:break-word;">
-                                                    <div
-                                                        style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                                                        I hope you're doing well. My name is
-                                                        {!IF(NOT(ISBLANK(relatedTo.Policy__r.VRNA__Primary_Producer__c)),
-                                                        relatedTo.Policy__r.VRNA__Primary_Producer__r.Name,
-                                                        relatedTo.Policy__r.VRNA__Account_Manager__r.Name)}
-                                                        from Renegade Insurance. To ensure we finalize your
-                                                        {!relatedTo.Policy_Type__c} insurance policy promptly,
-                                                        we need a few important documents from you. Providing these will
-                                                        help us secure your coverage without unnecessary delays.
-                                                    </div>
+                                                    <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
+                                                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
+                                                            Please upload the following documents in the next 48-hours:
+                                                            <p>
+                                                            <apex:outputText value="{!relatedTo.Document_Types_for_Email_Template__c}" escape="false"/>
+                                                            </p>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+
+                                            <tr>
+                                                <td align="center" style="font-size:0px;padding:10px 25px;word-break:break-word;">
+                                                    <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="border-collapse:separate;line-height:100%;">
+                                                        <tbody>
+                                                            <tr>
+                                                                <td align="center" bgcolor="#2b6cb0" role="presentation" style="border:none;border-radius:4px;cursor:auto;mso-padding-alt:10px 25px;background:#007bff;" valign="middle">
+                                                                    <a href="{!relatedTo.Document_Request_Link__c}" style="display:inline-block;background:#2b6cb0;color:#ffffff;font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:120%;margin:0;text-decoration:none;text-transform:none;padding:10px 25px;mso-padding-alt:0px;border-radius:4px;" target="_blank">
+                                                                        Upload Documents
+                                                                    </a>
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
                                                 </td>
                                             </tr>
+
                                             <tr>
-                                                <td align="left"
-                                                    style="font-size:0px;padding:10px 25px;padding-top:10px;word-break:break-word;">
-                                                    <div
-                                                        style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                                                        <b> Please <a href="{!relatedTo.Document_Request_Link__c}">click here</a> to securely upload the following documents:</b><br/>
-                                                        <apex:outputText value="{!relatedTo.Document_Types_for_Email_Template__c}" escape="false"/>
-                                                    </div>
-                                                </td>
+                                                <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
+                                                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
+                                                            Please let me know if you have any questions.
+                                                        </div>
+                                                    </td>
                                             </tr>
-                                            <tr>
-                                                <td align="left"
-                                                    style="font-size:0px;padding:10px 25px;padding-top:10px;word-break:break-word;">
-                                                    <div
-                                                        style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                                                        Your privacy is our priority. We use a protected platform to
-                                                        ensure your personal information remains confidential and
-                                                        secure.
-                                                        If you have any questions or need assistance at any point,
-                                                        please feel free to reach out.
-                                                        I'm here to help make this process as smooth as possible.
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td align="left"
-                                                    style="font-size:0px;padding:10px 25px;padding-top:10px;word-break:break-word;">
-                                                    <div
-                                                        style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
-                                                        Thank you for your prompt attention, and I look forward to
-                                                        finalizing your policy.
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td align="left"
-                                                    style="font-size: 0px; padding: 0px 25px; padding-top: 0px; word-break: break-word;">
-                                                    <div
-                                                        style="font-family: NoirNo1, sans-serif; font-size: 14px; font-weight: 400; line-height: 22px; text-align: left; color: #000000;">
-                                                        Best regards,
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td align="left"
-                                                    style="font-size: 0px; padding: 10px 25px; padding-top: 0px; word-break: break-word;">
-                                                    <div
-                                                        style="font-family: NoirNo1, sans-serif; font-size: 14px; font-weight: 400; line-height: 24px; text-align: left; color: #000000;">
-                                                        <apex:outputPanel
-                                                            rendered="{!NOT(ISBLANK(relatedTo.Policy__r.VRNA__Primary_Producer__c))}">
-                                                            <div>{!relatedTo.Policy__r.VRNA__Primary_Producer__r.Name}
-                                                            </div>
-                                                            <div>
-                                                                <apex:outputPanel
-                                                                    rendered="{!NOT(ISBLANK(relatedTo.Policy__r.VRNA__Primary_Producer__r.Phone))}">
-                                                                    {!relatedTo.Policy__r.VRNA__Primary_Producer__r.Phone}<br />
-                                                                </apex:outputPanel>
-                                                            </div>
-                                                            <div>
-                                                                <apex:outputPanel
-                                                                    rendered="{!NOT(ISBLANK(relatedTo.Policy__r.VRNA__Primary_Producer__r.Email))}">
-                                                                    {!relatedTo.Policy__r.VRNA__Primary_Producer__r.Email}<br />
-                                                                </apex:outputPanel>
-                                                            </div>
-                                                        </apex:outputPanel>
-                                                        <apex:outputPanel
-                                                            rendered="{!ISBLANK(relatedTo.Policy__r.VRNA__Primary_Producer__c)}">
-                                                            <div>{!relatedTo.Policy__r.VRNA__Account_Manager__r.Name}
-                                                            </div>
-                                                            <div>
-                                                                <apex:outputPanel
-                                                                    rendered="{!NOT(ISBLANK(relatedTo.Policy__r.VRNA__Account_Manager__r.Phone))}">
-                                                                    {!relatedTo.Policy__r.VRNA__Account_Manager__r.Phone}<br />
-                                                                </apex:outputPanel>
-                                                            </div>
-                                                            <div>
-                                                                <apex:outputPanel
-                                                                    rendered="{!NOT(ISBLANK(relatedTo.Policy__r.VRNA__Account_Manager__r.Email))}">
-                                                                    {!relatedTo.Policy__r.VRNA__Account_Manager__r.Email}<br />
-                                                                </apex:outputPanel>
-                                                            </div>
-                                                        </apex:outputPanel>
-                                                    </div>
-                                                </td>
-                                            </tr>
+                                                    
+                                                <tr>
+                                                    <td align="left" style="font-size:0px;padding:0 25px;word-break:break-word;">
+                                                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
+                                                            Regards,
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td align="left" style="font-size:0px;padding:0 25px;word-break:break-word;">
+                                                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
+                                                            {!relatedTo.Policy__r.VRNA__Primary_Producer__r.Name}
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td align="left" style="font-size:0px;padding:0 25px;word-break:break-word;">
+                                                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">
+                                                            {!relatedTo.Policy__r.VRNA__Primary_Producer__r.Email}
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                                
                                         </tbody>
                                     </table>
                                 </div>
@@ -223,10 +172,10 @@
 
             <!-- Renegade Footer -->
             <div>
-                <c:riEmailFooter />
+              <c:riEmailFooter />
             </div>
-        </body>
-
-        </html>
+        </div>
+    </body>
+    </html>
     </messaging:htmlEmailBody>
 </messaging:emailTemplate>

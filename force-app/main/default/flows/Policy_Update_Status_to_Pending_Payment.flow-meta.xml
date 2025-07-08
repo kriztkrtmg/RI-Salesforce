@@ -12,7 +12,7 @@
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Policy_Reinstated</name>
-            <conditionLogic>and</conditionLogic>
+            <conditionLogic>or</conditionLogic>
             <conditions>
                 <leftValueReference>Get_Policy_change.VRNA__Type__c</leftValueReference>
                 <operator>EqualTo</operator>
@@ -20,13 +20,22 @@
                     <stringValue>Reinstatement</stringValue>
                 </rightValue>
             </conditions>
+            <conditions>
+                <leftValueReference>Get_Policy_change</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
             <label>Yes</label>
         </rules>
     </decisions>
     <decisions>
-        <description>Checks two options:
+        <description>
+            Checks two options:
 1. if the flow is triggered by the Update operation and the policy status is changed during that update.
-2. if the flow is for Before Insert case.</description>
+2. if the flow is for Before Insert case.
+        </description>
         <name>Operation_Type</name>
         <label>Operation Type</label>
         <locationX>50</locationX>
@@ -71,9 +80,12 @@
         </rules>
     </decisions>
     <decisions>
-        <description>Check if the Policy is upserted by Veruna Admin and the Billing Company of the policy doesn&apos;t have Bypass_Pending_Payment_on_Downloads__c checked.</description>
-        <name>Upsert_By_Veruna_Admin_and_Billing_Company_cannot_Bypass</name>
-        <label>Upsert By Veruna Admin and Billing Company cannot Bypass</label>
+        <description>
+            Check if the Policy is upserted by Veruna Admin and the Issuing carrier of the policy doesn &apos; t have
+            Bypass_Pending_Payment_on_Downloads__c checked.
+        </description>
+        <name>Upsert_By_Veruna_Admin_and_Issuing_carrier_cannot_Bypass</name>
+        <label>Upsert By Veruna Admin and Issuing carrier cannot Bypass</label>
         <locationX>270</locationX>
         <locationY>287</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
@@ -81,14 +93,14 @@
             <name>Yes</name>
             <conditionLogic>1 AND 2 AND ((3 AND 5) OR (4 AND 6))</conditionLogic>
             <conditions>
-                <leftValueReference>$Record.VRNA__Billing_Company__r.Download_Enabled__c</leftValueReference>
+                <leftValueReference>$Record.VRNA__Issuing_Carrier__r.Download_Enabled__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <booleanValue>true</booleanValue>
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>$Record.VRNA__Billing_Company__r.Bypass_Pending_Payment_on_Downloads__c</leftValueReference>
+                <leftValueReference>$Record.VRNA__Issuing_Carrier__r.Bypass_Pending_Payment_on_Downloads__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
@@ -128,7 +140,11 @@
             <label>Yes</label>
         </rules>
     </decisions>
-    <description>When a Renewal Policy from Download is inserted or updated then based on the value of Bypass Pending Payment of the Billing Company, status of the same Policy is Determined. If Bypass is checked then go to Renewal otherwise status will be Bound / Pending.</description>
+    <description>
+        When a Renewal Policy from Download is inserted or updated then based on the value of Bypass Pending Payment of
+        the issuing carrier, status of the same Policy is Determined. If Bypass is checked then go to Renewal otherwise
+        status will be Bound / Pending.
+    </description>
     <environments>Default</environments>
     <formulas>
         <description>Finds appropriate record type from written to remarket.</description>
@@ -246,7 +262,7 @@
         <locationX>144</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Upsert_By_Veruna_Admin_and_Billing_Company_cannot_Bypass</targetReference>
+            <targetReference>Upsert_By_Veruna_Admin_and_Issuing_carrier_cannot_Bypass</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -257,7 +273,7 @@
             </value>
         </filters>
         <filters>
-            <field>VRNA__Billing_Company__c</field>
+            <field>VRNA__Issuing_Carrier__c</field>
             <operator>IsNull</operator>
             <value>
                 <booleanValue>false</booleanValue>

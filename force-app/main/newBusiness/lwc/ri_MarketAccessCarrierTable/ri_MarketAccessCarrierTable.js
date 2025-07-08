@@ -2,6 +2,7 @@ import LightningDatatable from 'lightning/datatable';
 import commissionInfo from './commissionInfo.html';
 import carrierPortal from './carrierPortal.html';
 import carrierAppointmentRequestAction from './carrierAppointmentRequestAction.html';
+import carrierAttributePromotion from './carrierAttributePromotion.html';
 export default class Ri_MarketAccessCarrierTable extends LightningDatatable {
 
     static customTypes = {
@@ -11,11 +12,15 @@ export default class Ri_MarketAccessCarrierTable extends LightningDatatable {
         },
         commissionInfoType: {
             template: commissionInfo,
-            typeAttributes: ['richTextContent']
+            typeAttributes: ['richTextContent', 'textContent']
         },
         carrierPortalUrlType: {
             template: carrierPortal,
             typeAttributes: ['carrierurlvalue']
+        },
+        promotionInfoType: {
+            template: carrierAttributePromotion,
+            typeAttributes: ['promotionContent']
         }
     };
 }

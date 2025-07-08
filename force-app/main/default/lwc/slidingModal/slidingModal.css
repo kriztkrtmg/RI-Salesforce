@@ -29,10 +29,25 @@
     top: 0;
     right: 0;
     bottom: 0;
-    width: 400px;
     z-index: 9001;
     transform: translateX(100%);
     transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.modal-container.small {
+    width: 400px;
+}
+
+.modal-container.medium {
+    width: 700px;
+}
+
+.modal-container.large {
+    width: 1000px;
+}
+
+.modal-container.xlarge {
+    width: 1400px;
 }
 
 .modal-container.open {

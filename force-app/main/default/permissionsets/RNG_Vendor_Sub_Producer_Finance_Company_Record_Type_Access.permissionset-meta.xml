@@ -338,11 +338,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Account.VRNA__Birthdate__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>Account.VRNA__Cell_Phone__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -559,11 +554,6 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.VRNA__Secondary_Phone__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Account.VRNA__Social_Security_Number__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

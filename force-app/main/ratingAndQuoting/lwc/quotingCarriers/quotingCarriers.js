@@ -5,8 +5,10 @@ import {ShowToastEvent} from "lightning/platformShowToastEvent";
 import getCarrierAttribute from '@salesforce/apex/RI_RNQ_Controller.getCarrierAttribute';
 import getLobFromPolicyType from '@salesforce/apex/RI_RNQ_Controller.getLobFromPolicyType';
 import createQuoteRequestRecord from '@salesforce/apex/RI_RNQ_Controller.createQuoteRequestRecord';
+import updateQuoteRequestRecord from '@salesforce/apex/RI_RNQ_Controller.updateQuoteRequestRecord';
 import getCarriersForStateAndLOB from '@salesforce/apex/RI_RNQ_Controller.getCarriersForStateAndLOB';
 import hasBackOfficePermission from '@salesforce/apex/RI_RNQ_Controller.hasBackOfficePermission';
+import getPolicyMarketShare from '@salesforce/apex/RI_RNQ_Controller.getPolicyMarketShare';
 
 const QUICK_QUOTE_INFO = 'Default values (e.g., coverage limits, deductibles) are used for a faster quote. Turn it off to customize fields for a more accurate, personalized quote.';
 
@@ -22,6 +24,8 @@ const POLICY_FIELDS = [
 export default class QuotingCarriers extends NavigationMixin(LightningElement) {
     
     @api policyId; // This lwc only requires VRNA__Policy__c record Id
+    @api accessFromPolicyPage = false; // track if the quotingCarriers lwc is accessed from policy page directly
+    @api quoteRequestId; // Stores created Quote_Request__c object recordId set by the parent component
     @track isLoading = false; // For loading animation
     @track showHeaderInfo = false; // Controller to show header container - check html for details
     @track showCarriers = true; // Controller to show or hide carrier list table
@@ -33,6 +37,9 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
     @track selectedCarrierCodes = []; // Stores list of carrierCodes
     @track confirmEffectiveDate = false;
     @track hideAppointment = true; // Default to true (hide column) until we know for sure
+    @track skipEffectiveDateConfirmation = false; // track if we need to continue to quote wizard
+
+    carrierListNotLoaded = true;
 
     quotingState; //Policy Risk State - VRNA__Policy_Issuing_State_picklist__c
     policyType; // VRNA__Policy_Type__c
@@ -40,7 +47,7 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
     lineOfBusiness; // Mapped value of policyType - HOME/AUTO/FLOOD
     policyCreationSource; // Creation_Source__c
     policyEffectiveDate; // VRNA__Effective_Date__c
-    quoteRequestId; // Stores created Quote_Request__c object recordId
+    _quoteRequestId; // local variable to store created Quote_Request__c object recordId
     accountId; // Stores lookup account record id of policyId
 
     // First get the POLICY_FIELDS information from policyId
@@ -149,9 +156,22 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
                         newBusiness: carrier.Rating__c,
                         selected: true,
                         carrierAccountId: carrier.Carrier__c,
-                        commissionStatement: carrier.Carrier__r.Commission_Percentage__c
+                        commissionBasePercent: carrier.Commission_Percent__c,
+                        commissionStatement: carrier.Carrier__r.Commission_Percentage__c,
+                        marketShareValue: 0,
+                        marketShareName: '-',
+                        promotions: carrier.Promotions__c
                     };
                 });
+
+                // Sort by commission value
+                this.validCarriers.sort((a, b) => {
+                    const valueA = this.parseCommissionValue(a.commissionBasePercent);
+                    const valueB = this.parseCommissionValue(b.commissionBasePercent);
+                    return valueB - valueA;
+                });
+
+                this.loadPolicyMarketShare();
                 // Finally we are okay to show the headerInfo - html.
                 this.showHeaderInfo = true;
             } else {
@@ -161,6 +181,12 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
         .catch(error => {
             console.error('Error getting carrier attribute record.', error);
         });
+    }
+
+    parseCommissionValue(commissionStr) {
+        const cleaned = (commissionStr || '').replace(/\s+/g, '').replace(/%/g, '');
+        const match = cleaned.match(/\d+(\.\d+)?/);
+        return match ? parseFloat(match[0]) : 0;
     }
 
     // Quick quote toggle button handle function to change boolean value
@@ -187,13 +213,69 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
         });
     }
 
+    loadPolicyMarketShare(){
+        getPolicyMarketShare({
+                carrierAccountIds: this.validCarriers.map(carrier => carrier.carrierAccountId),
+                policyType: this.policyType,
+                quotingState: this.quotingState
+        })
+        .then(marketShareData => {
+            console.log("Market Share Data", marketShareData);
+            if (Array.isArray(marketShareData) && marketShareData.length > 0){
+                // Create a map for quick lookup of market share by Account ID
+                const marketShareMap = new Map();
+                marketShareData.forEach(shareData => {
+                    marketShareMap.set(shareData.Account__c, shareData.Market_Share__c);
+                });
+                
+                // Update validCarriers with market share information only if found in marketShareData
+                this.validCarriers = this.validCarriers.map(carrier => {
+                    // Only update the marketShare if it exists in marketShareMap
+                    if (marketShareMap.has(carrier.carrierAccountId)) {
+                        return {
+                            ...carrier,
+                            marketShareValue: marketShareMap.get(carrier.carrierAccountId),
+                            marketShareName: marketShareMap.get(carrier.carrierAccountId) + ' %'
+                        };
+                    }
+                    // Otherwise, return the carrier object unchanged
+                    return carrier;
+                });
+
+                // Sort validCarriers by marketShareValue in descending order, then by newBusiness alphabetically
+                // this.validCarriers.sort((a, b) => {
+                //     if (b.marketShareValue !== a.marketShareValue) {
+                //         return b.marketShareValue - a.marketShareValue;
+                //     }
+                //     // If marketShareValue is the same, sort by newBusiness (NB Appetite)
+                //     if (a.newBusiness && b.newBusiness) {
+                //         return a.newBusiness.localeCompare(b.newBusiness);
+                //     }
+                //     return 0;
+                // });
+                
+            }
+        })
+        .catch(error => {
+            console.error('Error getting policy market share.', error);
+        });
+    }
+
     // Calls this function after we clicked Launch Rater button
     selectCarriers(){
         if(!this.validateSelectedCarriers()){
             return;
         }
-        // Opens quotingEffectiveDate lwc
-        this.confirmEffectiveDate = true;
+
+        // only confirm effective date if this lwc is not accessed from policy page.
+        if(!this.accessFromPolicyPage){
+            // Opens quotingEffectiveDate lwc
+            this.confirmEffectiveDate = true;
+        }else{
+            this.showHeaderInfo = false;
+            this.skipEffectiveDateConfirmation = true;
+            this.proceedToQuoteRequestCreation();
+        }
     }
 
     // Close quotingEffectiveDate lwc
@@ -243,11 +325,24 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
             source: this.policyCreationSource,
             status: 'Beginning Quoting' 
         }
+
+        if(this.quoteRequestId){
+            updateQuoteRequestRecord({requestData: quoteRequestDto, accountId : this.accountId, quoteRequestId : this.quoteRequestId})
+            .then(qrId => {
+                this._quoteRequestId = qrId;
+            }).catch(error => {
+                console.error('Error updating quote request record.', error);
+            })  .finally(() => {
+                this.showHeaderInfo = false;
+                this.isLoading = false;
+            });
+        }
+
         // Sends quoteRequestDto to apex to create Quote_Request__c object
         createQuoteRequestRecord({requestData: quoteRequestDto, accountId : this.accountId})
         .then(qrId => {
             // qrId is Quote_Request__c recordId
-            this.quoteRequestId = qrId;
+            this._quoteRequestId = qrId;
         })
         .catch(error => {
             console.error('Error creating quote request record.', error);
@@ -257,6 +352,10 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
             this.isLoading = false;
         });
 
+    }
+
+    get labelName(){
+        return this.accessFromPolicyPage ? 'Continue' : 'Launch Rater';
     }
 
     // This function is called from lightning-button-icon clicks
@@ -291,29 +390,13 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
         // Check carrierSelector class in html to get providerOptions (carriers)
         const providerOptions = this.template.querySelector('.carrierSelector').providerOptions;
         let credentialsSet = true;
-        let appointmentRequestSet = true;
         providerOptions.forEach(provider => {
             if(this.selectedCarrierCodes.includes(provider.carrierCode)){
                 if(provider.setlogin){
                     credentialsSet = false;
                 }
-                if(provider.appointmentStatus && provider.appointmentStatus !== 'Appointed'){
-                    appointmentRequestSet = false;
-                }
             };
         });
-         // If any one of selected carriers doesn't have carrier appointment
-        if(!appointmentRequestSet){
-            this.dispatchEvent(
-                new ShowToastEvent({
-                    title: "Carrier Appointment Required",
-                    message: "Carrier appointment is required for all the selected carriers.",
-                    variant: "warning",
-                    mode: "dismissable"
-                })
-            );
-            return false;
-        }
         // If any one of selected carriers doesn't have credentials set
         if(!credentialsSet){
             this.dispatchEvent(
@@ -327,5 +410,9 @@ export default class QuotingCarriers extends NavigationMixin(LightningElement) {
             return false;
         }
         return true;
+    }
+
+    handleCarrierTableLoaded(event) {
+        this.carrierListNotLoaded = !event.detail;
     }
 }

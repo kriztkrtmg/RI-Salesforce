@@ -125,6 +125,12 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
+                <componentName>ri_Activities</componentName>
+                <identifier>c_ri_Activities</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
                 <componentName>ri_Invoke8x8Call</componentName>
                 <identifier>c_ri_Invoke8x8Call</identifier>
             </componentInstance>

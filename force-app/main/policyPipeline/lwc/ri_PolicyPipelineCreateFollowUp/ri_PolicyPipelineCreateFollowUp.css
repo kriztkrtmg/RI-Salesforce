@@ -1,0 +1,138 @@
+/* Container styles */
+.follow-up-container {
+    max-width: 100%;
+    padding: 1.5rem;
+    font-family: 'Salesforce Sans', Arial, sans-serif;
+}
+
+/* Header styles */
+.follow-up-header {
+    display: flex;
+    margin-bottom: 1.5rem;
+    align-items: center;    
+    gap: 1rem;
+}
+
+.icon-container {
+    flex: 0 0 56px;
+}
+
+.follow-up-icon {
+    width: 56px;
+    height: 56px;
+}
+
+.header-content {
+    flex: 1;
+}
+
+.follow-up-title {
+    font-size: 2rem;
+    font-weight: 600;
+    color: #032D60;
+    margin-bottom: 0.25rem;
+    line-height: 1.2;
+}
+
+.selected-count {
+    font-size: 1.2rem;
+    color: #848990;
+    margin: 0;
+}
+
+.follow-up-form-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 100%;
+    gap: 1rem;
+}
+
+/* Form styles */
+.follow-up-form {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: 1rem;
+}
+
+.form-row {
+    display: flex;
+    width: 100%;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.form-row lightning-input,
+.form-row lightning-combobox,
+.form-row lightning-textarea {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+/* Required field styles */
+.required-field {
+    position: relative;
+}
+
+/* Button styles */
+.button-container {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 1.5rem;
+    gap: 1rem;
+}
+
+.button-secondary {
+    padding: 0.5rem 1rem;
+    background: transparent;
+    border: 1px solid #DDDBDA;
+    border-radius: 0.25rem;
+    font-size: 0.875rem;
+    color: #0070D2;
+    cursor: pointer;
+    transition: background-color 0.1s linear;
+}
+
+.button-secondary:hover {
+    background-color: #F4F6F9;
+}
+
+.button-primary {
+    padding: 0.5rem 1rem;
+    background-color: #0070D2;
+    border: 1px solid #0070D2;
+    border-radius: 0.25rem;
+    font-size: 0.875rem;
+    color: white;
+    cursor: pointer;
+    transition: background-color 0.1s linear;
+}
+
+.button-primary:hover {
+    background-color: #005FB2;
+    border-color: #005FB2;
+}
+
+.button-primary:disabled {
+    background-color: #c9c7c5;
+    border-color: #c9c7c5;
+    cursor: not-allowed;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .form-row {
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+    
+    .follow-up-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .icon-container {
+        margin-bottom: 0.75rem;
+    }
+}

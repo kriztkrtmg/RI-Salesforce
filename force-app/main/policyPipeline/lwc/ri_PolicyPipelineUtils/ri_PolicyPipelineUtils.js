@@ -1,0 +1,31 @@
+import createLog from '@salesforce/apex/RI_PolicyPipelineExtractor.createLog';
+
+export const tagColors = {
+	"Fresh": { bg: '#c8f7c5', text: '#218c5a' },
+	"Cross-sell": { bg: '#e1bee7', text: '#7b1fa2' },
+	"Follow-up": { bg: '#fff9c4', text: '#f57f17' },
+	"Late": { bg: '#ffcdd2', text: '#c62828' },
+	"Win-back": { bg: '#bbdefb', text: '#1976d2' }
+};
+
+export const statusColors = {
+	"Pre-Qualification": { bg: '#e0f7fa', text: '#00796b' },
+	"Quoting": { bg: '#e6f7b2', text: '#7a9a01' },
+	"Submission to Carrier(s)": { bg: '#a1d2fa', text: '#0056b3' },
+	"Proposal": { bg: '#c8f7c5', text: '#218c5a' },
+	"Pending": { bg: '#d0f5e8', text: '#218c5a' },
+	"Not Written (Not Sold)": { bg: '#f8bbd0', text: '#b71c5a' }
+};
+
+export const logInteraction = ({ actionName, policyId = null, sObjectType = 'VRNA__Policy__c', apiPath = 'Policy_Pipeline', numberOfRecords = 0, description = null }) => {
+	const loggerDto = {
+		action: actionName,
+		sObjectType: sObjectType,
+		apiPath: apiPath,
+		description: description,
+		policyId: policyId,
+		numberOfRecords: numberOfRecords,
+		status: 'Success',
+	};
+	createLog({ loggerDto });
+}

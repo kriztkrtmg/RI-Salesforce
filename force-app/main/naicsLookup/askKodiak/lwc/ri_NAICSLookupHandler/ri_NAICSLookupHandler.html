@@ -2,13 +2,19 @@
   @description       : HTML component for NAICS Lookup
   @author            : Arijeet
   @group             : 
-  @last modified on  : 05-13-2025
+  @last modified on  : 06-09-2025
 -->
 <template>
-    <lightning-card title="NAICS Lookup" icon-name="standard:record_lookup">
+    <lightning-card title="NAICS Lookup Utility" icon-name="standard:record_lookup">
+        <div class="slds-p-horizontal_small slds-p-top_x-small">
+            <div class="slds-text-color_weak slds-text-body_small slds-box">
+                <lightning-icon icon-name="utility:info" size="x-small" class="slds-m-right_xx-small"></lightning-icon>
+                <span><i>Updates the Account and Policy records.<br></i></span>
+                <span><strong>NAICS details for the business are required for policy submission.</strong></span>
+            </div>
+        </div>
         <div class="slds-p-around_medium" style="position:relative;">
             <div class="slds-form-element">
-                <!-- <label class="slds-form-element__label" for="naics-search">Search NAICS Code or Description</label> -->
                 <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_left-right">
                     <lightning-icon icon-name="utility:search" size="x-small" class="slds-icon slds-input__icon slds-input__icon_left"></lightning-icon>
                     <input
@@ -48,6 +54,8 @@
                                     onclick={handleOptionClick}
                                     data-code={result.code}
                                     data-description={result.description}
+                                    data-sic={result.sic}
+                                    data-industry={result.industry}
                                 >
                                     <span class="slds-media slds-listbox__option_entity">
                                         <span class="slds-media__figure">
@@ -56,6 +64,10 @@
                                         <span class="slds-media__body">
                                             <span class="slds-listbox__option-text">
                                                 <strong>{result.code}</strong>: {result.description}
+                                                <br>
+                                                <small class="slds-text-body_x-small slds-text-color_weak">
+                                                    <strong>Industry:</strong> {result.industry}
+                                                </small>
                                             </span>
                                         </span>
                                     </span>
@@ -69,21 +81,26 @@
             <template if:true={selectedResult}>
                 <div class="slds-p-top_medium">
                     <div class="slds-box slds-theme_shade">
-                        <div class="slds-grid slds-gutters">
-                            <div class="slds-col slds-size_3-of-4">
-                                <p>
-                                    <strong>Selected NAICS:</strong><br>
-                                    {selectedResult.code} - {selectedResult.description}
-                                </p>
+                        <div>
+                            <div class="slds-m-bottom_xx-small">
+                                <span class="slds-text-heading_small"><strong>Description:</strong> {selectedResult.description}</span>
                             </div>
-                            <div class="slds-col slds-size_1-of-4 slds-text-align_right slds-align-bottom">
-                                <lightning-button 
-                                    variant="brand" 
-                                    label="Update" 
-                                    onclick={handleApply}
-                                    disabled={isApplyDisabled}>
-                                </lightning-button>
+                            <div class="slds-m-bottom_xx-small">
+                                <span class="slds-text-body_regular"><strong>Code:</strong> {selectedResult.code}</span>
                             </div>
+                            <div class="slds-m-top_xx-small">
+                                <small class="slds-text-body_x-small slds-text-color_weak">
+                                    <strong>Industry:</strong> {selectedResult.industry}
+                                </small>
+                            </div>
+                        </div>
+                        <div class="slds-p-top_small slds-text-align_right">
+                            <lightning-button 
+                                variant="brand" 
+                                label="Update" 
+                                onclick={handleApply}
+                                disabled={isApplyDisabled}>
+                            </lightning-button>
                         </div>
                     </div>
                 </div>

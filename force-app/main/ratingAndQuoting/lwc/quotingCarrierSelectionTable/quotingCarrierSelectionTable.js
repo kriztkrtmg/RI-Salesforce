@@ -3,6 +3,7 @@ import carrierInfo from './carrierInfo.html';
 import commissionInfo from './commissionInfo.html';
 import carrierCredentialActions from './carrierCredentialActions.html';
 import carrierAppointmentRequestAction from './carrierAppointmentRequestAction.html';
+import carrierAttributePromotion from './carrierAttributePromotion.html';
 
 // This lwc is customization on top of standard LightningDatatable
 export default class QuotingCarrierSelectionTable extends LightningDatatable {
@@ -27,7 +28,11 @@ export default class QuotingCarrierSelectionTable extends LightningDatatable {
         },
         commissionInfoType: {
             template: commissionInfo,
-            typeAttributes: ['richTextContent']
+            typeAttributes: ['richTextContent', 'textContent']
+        },
+        promotionInfoType: {
+            template: carrierAttributePromotion,
+            typeAttributes: ['promotionContent']
         }
     };
 }

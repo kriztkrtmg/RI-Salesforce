@@ -8,7 +8,19 @@
     <picklistValues>
         <picklist>Address_discrepancies__c</picklist>
         <values>
+            <fullName>Need to Send for eSign</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Not Applicable</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
@@ -85,7 +97,19 @@
     <picklistValues>
         <picklist>Any_excluded_drivers__c</picklist>
         <values>
+            <fullName>Need to Send for eSign</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Not Applicable</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
@@ -115,7 +139,19 @@
     <picklistValues>
         <picklist>Beneficiary_and_tax_forms_submitted__c</picklist>
         <values>
+            <fullName>Need to Send for eSign</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Not Applicable</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
@@ -126,7 +162,19 @@
     <picklistValues>
         <picklist>Beneficiary_forms_submitted__c</picklist>
         <values>
+            <fullName>Need to Send for eSign</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Not Applicable</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
@@ -137,7 +185,19 @@
     <picklistValues>
         <picklist>Carrier_requested_photos__c</picklist>
         <values>
+            <fullName>Need to Send for eSign</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Not Applicable</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
@@ -146,13 +206,17 @@
         </values>
     </picklistValues>
     <picklistValues>
-	    <picklist>Carrier_Related_Risk__c</picklist>
+        <picklist>Carrier_Related_Risk__c</picklist>
         <values>
             <fullName>Carrier_De_Population</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Carrier_Non_Renewal</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Excess_and_Surplus</fullName>
             <default>false</default>
         </values>
         <values>
@@ -179,7 +243,19 @@
     <picklistValues>
         <picklist>Central_Alarm_discount_applied__c</picklist>
         <values>
+            <fullName>Need to Send for eSign</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Not Applicable</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
@@ -240,6 +316,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Customer Onboarding</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>QuickCreate_global</fullName>
             <default>false</default>
         </values>
@@ -290,7 +370,19 @@
     <picklistValues>
         <picklist>Defensive_Driving_Discount_applied__c</picklist>
         <values>
+            <fullName>Need to Send for eSign</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Not Applicable</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
@@ -301,7 +393,19 @@
     <picklistValues>
         <picklist>Different_carriers_for_base_policies__c</picklist>
         <values>
+            <fullName>Need to Send for eSign</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Not Applicable</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
@@ -312,7 +416,19 @@
     <picklistValues>
         <picklist>Diligent_effort_forms_submitted__c</picklist>
         <values>
+            <fullName>Need to Send for eSign</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Not Applicable</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
@@ -421,7 +537,19 @@
     <picklistValues>
         <picklist>FEIN_MC_DOT_numbers_provided__c</picklist>
         <values>
+            <fullName>Need to Send for eSign</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Not Applicable</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
@@ -432,7 +560,19 @@
     <picklistValues>
         <picklist>Flood_policy_rejection_acceptance_form__c</picklist>
         <values>
+            <fullName>Need to Send for eSign</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Not Applicable</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
@@ -443,7 +583,19 @@
     <picklistValues>
         <picklist>Good_Student_Discount_applied__c</picklist>
         <values>
+            <fullName>Need to Send for eSign</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Not Applicable</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
@@ -454,7 +606,19 @@
     <picklistValues>
         <picklist>Have_4_point_inspections_done__c</picklist>
         <values>
+            <fullName>Need to Send for eSign</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Not Applicable</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
@@ -465,7 +629,19 @@
     <picklistValues>
         <picklist>IFTA_reports_provided_with_the_quote__c</picklist>
         <values>
+            <fullName>Need to Send for eSign</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Not Applicable</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
@@ -476,7 +652,19 @@
     <picklistValues>
         <picklist>Loss_Runs_provided_with_the_quote__c</picklist>
         <values>
+            <fullName>Need to Send for eSign</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Not Applicable</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
@@ -527,6 +715,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Divorced</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Failed Inspection</fullName>
             <default>false</default>
         </values>
@@ -547,11 +739,19 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Insured Passed Away</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Misrating</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Modifications Not Disclosed</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Moved out of Country%2FState</fullName>
             <default>false</default>
         </values>
         <values>
@@ -630,7 +830,19 @@
     <picklistValues>
         <picklist>MVRs_provided_with_Quote_if_applicable__c</picklist>
         <values>
+            <fullName>Need to Send for eSign</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Not Applicable</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
@@ -652,7 +864,19 @@
     <picklistValues>
         <picklist>NFIP_policy_submitted__c</picklist>
         <values>
+            <fullName>Need to Send for eSign</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Not Applicable</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
@@ -663,7 +887,19 @@
     <picklistValues>
         <picklist>PIP_rejected__c</picklist>
         <values>
+            <fullName>Need to Send for eSign</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Not Applicable</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
@@ -694,6 +930,14 @@
         </values>
         <values>
             <fullName>Missed_Payments</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Premium_Increase_0_to_14</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Premium_Increase_15_to_24</fullName>
             <default>false</default>
         </values>
         <values>
@@ -782,7 +1026,19 @@
     <picklistValues>
         <picklist>Policy_Binder_submitted__c</picklist>
         <values>
+            <fullName>Need to Send for eSign</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Not Applicable</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
@@ -820,7 +1076,19 @@
     <picklistValues>
         <picklist>Proof_of_Homeownership_Discount_applied__c</picklist>
         <values>
+            <fullName>Need to Send for eSign</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Not Applicable</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
@@ -831,7 +1099,19 @@
     <picklistValues>
         <picklist>Proof_of_Prior_New_Purchase_provided__c</picklist>
         <values>
+            <fullName>Need to Send for eSign</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Not Applicable</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
@@ -842,7 +1122,19 @@
     <picklistValues>
         <picklist>Proof_of_Prior__c</picklist>
         <values>
+            <fullName>Need to Send for eSign</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Not Applicable</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
@@ -853,7 +1145,19 @@
     <picklistValues>
         <picklist>Quote_Proposal_signed__c</picklist>
         <values>
+            <fullName>Need to Send for eSign</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Not Applicable</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
@@ -864,7 +1168,19 @@
     <picklistValues>
         <picklist>Quote_Proposal_submitted__c</picklist>
         <values>
+            <fullName>Need to Send for eSign</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Not Applicable</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
@@ -928,7 +1244,19 @@
     <picklistValues>
         <picklist>Signed_Application_provided__c</picklist>
         <values>
+            <fullName>Need to Send for eSign</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Not Applicable</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
@@ -939,7 +1267,19 @@
     <picklistValues>
         <picklist>Supplemental_Applications_submitted__c</picklist>
         <values>
+            <fullName>Need to Send for eSign</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Not Applicable</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
@@ -950,7 +1290,19 @@
     <picklistValues>
         <picklist>Terrorism_Form_signed_if_rejected__c</picklist>
         <values>
+            <fullName>Need to Send for eSign</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Not Applicable</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
@@ -961,7 +1313,19 @@
     <picklistValues>
         <picklist>Terrorism_Form_submitted__c</picklist>
         <values>
+            <fullName>Need to Send for eSign</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Not Applicable</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
@@ -972,7 +1336,19 @@
     <picklistValues>
         <picklist>UM_UIM_is_rejected__c</picklist>
         <values>
+            <fullName>Need to Send for eSign</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Not Applicable</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
@@ -983,7 +1359,19 @@
     <picklistValues>
         <picklist>UM_UIM_is_rejected_lower_limit_than_BI__c</picklist>
         <values>
+            <fullName>Need to Send for eSign</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Not Applicable</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1109,6 +1497,10 @@
     <picklistValues>
         <picklist>VRNA__Branch__c</picklist>
         <values>
+            <fullName>AAD Group LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Active Auto Insurance</fullName>
             <default>false</default>
         </values>
@@ -1150,6 +1542,18 @@
         </values>
         <values>
             <fullName>Harun Ciplak</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Lawrence Golden Agency</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Pari Business Group</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Torch Insurance Group</fullName>
             <default>false</default>
         </values>
         <values>
@@ -2248,7 +2652,19 @@
     <picklistValues>
         <picklist>Wind_Mitigation_discount__c</picklist>
         <values>
+            <fullName>Need to Send for eSign</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Not Applicable</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Upload Later</fullName>
             <default>false</default>
         </values>
         <values>

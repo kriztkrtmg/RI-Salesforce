@@ -1,0 +1,333 @@
+import { LightningElement, api, track } from 'lwc';
+import { ShowToastEvent } from "lightning/platformShowToastEvent";
+import { logInteraction } from 'c/ri_PolicyPipelineUtils';
+import markAsLost from '@salesforce/apex/RI_PolicyPipelineExtractor.markAsLost';
+
+export default class Ri_PolicyPipelineTable extends LightningElement {
+    @api policies;
+    @api loading;
+    @api isAppending;
+    @api isQuickFiltersCollapsed;
+
+    @track modals = {
+        addQuote: false,
+        documentRequest: false,
+        exploreMarkets: false,
+        esign: false,
+        markAsLost: false,
+        productOfferings: false,
+        submitPolicy: false
+    };
+    @track actionRow;
+    @track selectedPolicies = [];
+
+    _selectedRows = [];
+
+    get tableHeightStyle() {
+        return `height: ${this.isQuickFiltersCollapsed ? 'calc(100vh - 320px)' : 'calc(100vh - 420px)'}; position: relative;`;
+    }
+
+    get actionMap() {
+        return {
+            'Pre-Qualification': [
+                { label: 'Explore Markets', eventName: 'exploremarkets' },
+                { label: 'Add a Quote', eventName: 'addquote' },
+                { label: 'Submit Policy', eventName: 'submitpolicy' },
+                { label: 'Mark as Lost', eventName: 'markaslost' },
+                { label: 'Log a Cross-Sell', eventName: 'productofferings' }
+            ],
+            'Quoting': [
+                { label: 'Add a Proposal', eventName: 'addquote' },
+                { label: 'Submit Policy', eventName: 'submitpolicy' },
+                { label: 'Mark as Lost', eventName: 'markaslost' },
+                { label: 'Log a Cross-Sell', eventName: 'productofferings' }
+            ],
+            'Submission to Carrier(s)': [
+                { label: 'Add a Proposal', eventName: 'addquote' },
+                { label: 'Submit Policy', eventName: 'submitpolicy' },
+                { label: 'Mark as Lost', eventName: 'markaslost' },
+                { label: 'Log a Cross-Sell', eventName: 'productofferings' }
+            ],
+            'Proposal': [
+                { label: 'Submit Policy', eventName: 'submitpolicy' },
+                { label: 'Mark as Lost', eventName: 'markaslost' },
+                { label: 'Log a Cross-Sell', eventName: 'productofferings' }
+            ],
+            'Pending': [
+                { label: 'Submit Policy', eventName: 'submitpolicy' },
+                { label: 'Mark as Lost', eventName: 'markaslost' },
+                { label: 'Log a Cross-Sell', eventName: 'productofferings' }
+            ],
+            'Not Written (Not Sold)': [
+                { label: 'Log a Cross-Sell', eventName: 'productofferings' }
+            ]
+        };
+    }
+
+    get defaultActions() {
+        return [
+            { label: 'Log a Cross-Sell', eventName: 'productofferings' }
+        ];
+    }
+
+    get columns() {
+        return [
+            {
+                label: 'Tag',
+                fieldName: 'tag',
+                type: 'customTag',
+                initialWidth: 120,
+                typeAttributes: {
+                    tagValue: { fieldName: 'tag' }
+                }
+            },
+            {
+                label: 'Status',
+                fieldName: 'VRNA__Status__c',
+                type: 'customStatus',
+                initialWidth: 170,
+                typeAttributes: {
+                    statusValue: { fieldName: 'VRNA__Status__c' }
+                }
+            },
+            {
+                label: 'Account',
+                fieldName: 'accountLink',
+                type: 'url',
+                typeAttributes: { label: { fieldName: 'accountName' }, target: '_blank' }
+            },
+            {
+                label: 'Policy Name',
+                fieldName: 'policyLink',
+                type: 'url',
+                initialWidth: 320,
+                wrapText: true,
+                typeAttributes: { label: { fieldName: 'Name' }, target: '_self' }
+            },
+            { label: 'Added Date', fieldName: 'CreatedDate', type: 'date' },
+            { label: 'Effective Date', fieldName: 'VRNA__Effective_Date__c', type: 'text' },
+            { label: 'Premium', fieldName: 'VRNA__Initial_Premium_Amount__c', type: 'currency', cellAttributes: { alignment: 'left' } },
+            {
+                label: 'Quick Action',
+                fieldName: 'quickAction',
+                type: 'quickActionCell',
+                initialWidth: 160,
+                hideDefaultActions: true,
+                typeAttributes: {
+                    rowId: { fieldName: 'Id' }
+                }
+            },
+            {
+                label: "Next Actions",
+                type: "customAction",
+                wrapText: true,
+                initialWidth: 200,
+                hideDefaultActions: true,
+                typeAttributes: {
+                    rowId: { fieldName: 'Id' },
+                    actionButtons: { fieldName: 'nextBestActions' }
+                }
+            }
+        ];
+    }
+
+    get processedPolicies() {
+        if (!this.policies) return [];
+
+        const processed = this.policies.map(policy => ({
+            ...policy,
+            nextBestActions: this.getNextBestActions(policy.VRNA__Status__c)
+        }));
+
+        return processed;
+    }
+
+    getNextBestActions(stage) {
+        return this.actionMap[stage] || this.defaultActions;
+    }
+
+    /**
+     * @description Resets all selected rows in the data table
+     * @api
+     */
+    @api
+    resetSelection() {
+        // Get a reference to the datatable
+        const datatable = this.template.querySelector('c-ri-_-policy-pipeline-datatable');
+
+        // Reset the datatable's selectedRows
+        if (datatable && typeof datatable.selectedRows !== 'undefined') {
+            try {
+                datatable.selectedRows = [];
+            } catch (error) {
+                console.error('Error resetting datatable selection:', error);
+            }
+        }
+
+        this.dispatchEvent(new CustomEvent('rowselected', {
+            detail: {
+                selectedRows: []
+            }
+        }));
+    }
+
+    handleRowSelection(event) {
+        this._selectedRows = event.detail.selectedRows.map(row => ({
+            Id: row.Id,
+            Name: row.Name,
+            tag: row.tag,
+            VRNA__Expiration_Date__c: row.VRNA__Expiration_Date__c
+        }));
+
+        this.dispatchEvent(new CustomEvent('rowselected', {
+            detail: {
+                dispatchedRows: this._selectedRows,
+            }
+        }));
+
+    }
+
+    handleCloseDocumentRequestModal() {
+        this.modals.documentRequest = false;
+    }
+
+    handleOpenDocumentRequestModal() {
+        this.modals.documentRequest = true;
+        logInteraction({ actionName: 'Document Request Button', description: 'Document Request button clicked.', policyId: this.rowId });
+    }
+
+    handleOpenExploreMarketsModal() {
+        this.modals.exploreMarkets = true;
+        logInteraction({ actionName: 'Explore Markets Button', description: 'Explore Markets button clicked.', policyId: this.rowId });
+    }
+
+    handleCloseExploreMarketsModal() {
+        this.modals.exploreMarkets = false;
+    }
+
+    handleOpenEsignModal() {
+        this.modals.esign = true;
+        logInteraction({ actionName: 'E-Sign Request Button', description: 'E-Sign Request button clicked.', policyId: this.rowId });
+    }
+
+    handleCloseEsignModal() {
+        this.modals.esign = false;
+    }
+
+    handleOpenSubmitPolicyModal() {
+        this.modals.submitPolicy = true;
+    }
+
+    handleCloseSubmitPolicyModal() {
+        this.modals.submitPolicy = false;
+    }
+
+    handleActionEvent(event) {
+        event.stopPropagation();
+        this.rowId = event.detail.rowId;
+        this.actionRow = this.policies.find(policy => policy.Id === event.detail.rowId);
+        this.selectedPolicies = [this.policies.find(policy => policy.Id === event.detail.rowId)];
+
+        switch (event.detail.eventName) {
+            case 'documentrequest':
+                this.handleOpenDocumentRequestModal();
+                break;
+            case 'exploremarkets':
+                this.handleOpenExploreMarketsModal();
+                break;
+            case 'esign':
+                this.handleOpenEsignModal();
+                break;
+            case 'submitpolicy':
+                this.handleOpenSubmitPolicyModal();
+                break;
+            case 'addquote':
+                this.handleOpenAddQuoteModal();
+                break;
+            case 'markaslost':
+                this.handleOpenMarkAsLostModal();
+                break;
+            case 'productofferings':
+                this.handleOpenProductOfferingsModal();
+                break;
+        }
+    }
+
+    handleOpenAddQuoteModal() {
+        this.modals.addQuote = true;
+        logInteraction({ actionName: 'Add Quote Button', apiPath: 'Policy_Pipeline', description: 'Add Quote button clicked on the policy pipeline table.', policyId: this.rowId });
+    }
+
+    handleCloseAddQuoteModal() {
+        this.modals.addQuote = false;
+    }
+
+    handleOpenMarkAsLostModal() {
+        this.modals.markAsLost = true;
+        logInteraction({ actionName: 'Mark as Lost Button', apiPath: 'Policy_Pipeline', description: 'Mark as Lost button clicked on the policy pipeline table.', policyId: this.rowId });
+    }
+
+    handleCloseMarkAsLostModal() {
+        this.modals.markAsLost = false;
+    }
+
+    handleOpenProductOfferingsModal() {
+        this.modals.productOfferings = true;
+        logInteraction({ actionName: 'Cross-Sell Opportunities Button', apiPath: 'Policy_Pipeline', description: 'Cross-Sell Opportunities button clicked on the policy pipeline table.', policyId: this.rowId });
+    }
+
+    handleCloseProductOfferingsModal() {
+        this.modals.productOfferings = false;
+    }
+
+    handleDocumentRequest() {
+        this.handleCloseDocumentRequestModal();
+        // This event is bubbled up to the parent component from the child component
+        // and the parent component will handle the document request
+    }
+
+    async handleMarkAsLost(event) {
+        this.loading = true;
+        const policies = event.detail.lostPoliciesData;
+        try {
+            await markAsLost({
+                requestDto: policies,
+            });
+
+            this.showToast(
+                'Success',
+                'Policy marked as lost successfully',
+                'success'
+            );
+            this.handleCloseMarkAsLostModal();
+            this.refreshTable();
+        } catch (error) {
+            this.showToast(
+                'Error',
+                'Error marking policy as lost: ' +
+                (error?.message || error?.body?.message || 'unknown error'),
+                'error'
+            );
+        } finally {
+            this.loading = false;
+        }
+    }
+
+    showToast(title, message, variant) {
+        this.dispatchEvent(
+            new ShowToastEvent({
+                title,
+                message,
+                variant
+            })
+        );
+    }
+
+    refreshTable() {
+        this.dispatchEvent(new CustomEvent('refresh', { bubbles: true, composed: true }));
+    }
+
+    handleLoadMore() {
+        this.dispatchEvent(new CustomEvent('loadmore', { bubbles: true, composed: true }));
+    }
+}
