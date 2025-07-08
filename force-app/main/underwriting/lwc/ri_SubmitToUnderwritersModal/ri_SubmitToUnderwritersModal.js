@@ -4,6 +4,7 @@ import saveUnderwriterInfo from '@salesforce/apex/RI_SubmitToUnderwriterControll
 import { ShowToastEvent }  from 'lightning/platformShowToastEvent';
 import { CurrentPageReference }      from 'lightning/navigation';
 import { CloseActionScreenEvent } from 'lightning/actions';
+import { getRecordNotifyChange } from 'lightning/uiRecordApi';
 
 export default class RI_SubmitToUnderwritersModal extends LightningElement {
   @api recordId;
@@ -343,7 +344,7 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
   }
 
   refreshPolicyDetail() {
-    window.location.reload();
+    getRecordNotifyChange([{ recordId: this.recordId }]);
   }
 
 }
