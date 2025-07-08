@@ -67,7 +67,7 @@
                         value={localFormData.policyNumber} onchange={handleFieldChange} required></lightning-input>
                 </div>
             </div>
-            <template if:true={isCommercial}>
+            <template if:true={isCommercialOrTrucking}>
                 <div class="form-row">
                     <div class="form-col">
                         <template if:true={hasExistingNaicsCode}>
