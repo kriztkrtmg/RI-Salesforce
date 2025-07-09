@@ -56,15 +56,21 @@ public with sharing class RI_UnderwritingSubmissionTriggerHandler {
      */
     private static void handleAfterUpdate(
         List<Underwriting_Submission__c> newList,
-        Map<Id, Underwriting_Submission__c> oldMap) {
+        Map<Id, Underwriting_Submission__c> oldMap)
+    {
+        // Statuses that require a note to be created
+        Set<String> noteRequiredStatuses = new Set<String>{
+            'Needs Info',
+            'Quotes Received',
+            'Closed - No Quotes'
+        };
         for (Underwriting_Submission__c us : newList) {
             Underwriting_Submission__c oldUs = oldMap.get(us.Id);
 
             // 1. Create note if status is 'Needs Info' or 'Closed' and Required_Information__c is not blank
             if (
-                (us.Status__c == 'Needs Info' || us.Status__c == 'Closed') &&
-                String.isNotBlank(us.Required_Information__c) &&
-                us.Status__c != oldUs.Status__c
+                noteRequiredStatuses.contains(us.Status__c) &&
+                String.isNotBlank(us.Required_Information__c)
             ) {
                 createNote(us);
             }

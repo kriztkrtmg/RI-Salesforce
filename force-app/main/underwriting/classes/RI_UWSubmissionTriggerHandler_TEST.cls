@@ -96,7 +96,7 @@ private class RI_UWSubmissionTriggerHandler_TEST {
                 Id, Underwriting_Submission__c, Content__c
                 FROM RI_Notes__c
                 WHERE Underwriting_Submission__r.Policy__r.VRNA__Account__r.Name = 'Account for Submission note and notification'
-                AND Name = 'Submission Update - Needs Info'
+                AND Name = 'Sent to Submitter - Needs Info'
             ];
             System.assertEquals(1, notes.size(), 'A note should be created on the submission');
             System.assertEquals('Please provide additional docs.', notes[0].Content__c, 'Note content should match');
