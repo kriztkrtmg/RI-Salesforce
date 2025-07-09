@@ -8,11 +8,55 @@
 public with sharing class RI_UnderwritingSubmissionTriggerHandler {
 
     /**
-     * @description After update trigger for Underwriting Submission
+     * @description Main trigger handler method
+     * @param newList List of Underwriting Submission records
+     * @param oldMap Map of old Underwriting Submission records
+     * @param isBefore Whether this is a before trigger
+     * @param isAfter Whether this is an after trigger
+     * @param isUpdate Whether this is an update trigger
+     */
+    @SuppressWarnings('PMD.ExcessiveParameterList')
+    public static void handleTrigger(
+        List<Underwriting_Submission__c> newList,
+        Map<Id, Underwriting_Submission__c> oldMap,
+        Boolean isBefore,
+        Boolean isAfter,
+        Boolean isUpdate) {
+        if (isBefore && isUpdate) {
+            handleBeforeUpdate(newList, oldMap);
+        }
+
+        if (isAfter && isUpdate) {
+            handleAfterUpdate(newList, oldMap);
+        }
+    }
+
+    /**
+     * @description Handles the before update trigger
      * @param newList List of Underwriting Submission records
      * @param oldMap Map of old Underwriting Submission records
      */
-    public static void afterUpdate(List<Underwriting_Submission__c> newList, Map<Id, Underwriting_Submission__c> oldMap) {
+    private static void handleBeforeUpdate(
+        List<Underwriting_Submission__c> newList,
+        Map<Id, Underwriting_Submission__c> oldMap) {
+        for (Underwriting_Submission__c us : newList) {
+            Underwriting_Submission__c oldUs = oldMap.get(us.Id);
+
+            // Update status dates (in before trigger, records are writable)
+            if (us.Status__c != oldUs.Status__c) {
+                updateStatusDates(us);
+            }
+        }
+    }
+
+    /**
+     * @description Handles the after update trigger
+     * @param newList List of Underwriting Submission records
+     * @param oldMap Map of old Underwriting Submission records
+     */
+    private static void handleAfterUpdate(
+        List<Underwriting_Submission__c> newList,
+        Map<Id, Underwriting_Submission__c> oldMap) {
         for (Underwriting_Submission__c us : newList) {
             Underwriting_Submission__c oldUs = oldMap.get(us.Id);
 
@@ -49,9 +93,15 @@ public with sharing class RI_UnderwritingSubmissionTriggerHandler {
             'content' => us.Required_Information__c,
             'priority' => 'High'
         };
-        RI_NotesController.saveNoteRecord(paramsForOwner);
-        Logger.debug('Underwriting Submission Note created for submission: ' + us.Id);
-        Logger.saveLog();
+        try{
+            RI_NotesController.saveNoteRecord(paramsForOwner);
+            Logger.debug('Underwriting Submission Note created for submission: ' + us.Id);
+        } catch (Exception e) {
+            Logger.error('Failed to create note for submission: ' + us.Id + ' - ' + e.getMessage());
+        }
+        finally {
+            Logger.saveLog();
+        }
     }
 
     private static void sendCustomNotification(Underwriting_Submission__c us) {
@@ -96,11 +146,46 @@ public with sharing class RI_UnderwritingSubmissionTriggerHandler {
         notif.setTargetId(us.Policy__c);
         try {
             notif.send(new Set<String>{us.Submitted_By__c});
+            Logger.debug('Underwriting Submission Notification sent to user: ' + us.Submitted_By__c);
         } catch (Exception e) {
             Logger.error('Failed to send notification: ' + e.getMessage());
+        }
+        finally {
             Logger.saveLog();
         }
-        Logger.debug('Underwriting Submission Notification sent to user: ' + us.Submitted_By__c);
+    }
+
+    private static void updateStatusDates(Underwriting_Submission__c us) {
+        switch on us.Status__c {
+            when 'Accepted' {
+                us.Accepted_At__c = System.now();
+                Logger.debug('Accepted_At__c to be updated for submission: ' + us.Id);
+            }
+            when 'Reviewing' {
+                us.In_Progress_At__c = System.now();
+                Logger.debug('In_Progress_At__c to be updated for submission: ' + us.Id);
+            }
+            when 'Needs Info' {
+                us.Rejected_Missing_Information_At__c = System.now();
+                Logger.debug('Rejected_Missing_Information_At__c to be updated for submission: ' + us.Id);
+            }
+            when 'Quoting' {
+                us.Quoting_At__c = System.now();
+                Logger.debug('Quoting_At__c to be updated for submission: ' + us.Id);
+            }
+            when 'Quotes Received' {
+                us.Quote_Received_At__c = System.now();
+                Logger.debug('Quote_Received_At__c to be updated for submission: ' + us.Id);
+            }
+            when 'Closed' {
+                us.Closed_At__c = System.now();
+                Logger.debug('Closed_At__c to be updated for submission: ' + us.Id);
+            }
+            when 'Closed - No Quotes' {
+                us.Rejected_No_Quote_At__c = System.now();
+                Logger.debug('Rejected_No_Quote_At__c to be updated for submission: ' + us.Id);
+            }
+        }
         Logger.saveLog();
     }
 }
