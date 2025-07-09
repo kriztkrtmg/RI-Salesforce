@@ -60,6 +60,7 @@ public with sharing class RI_NotesController {
                 OR Product_Offering__c = :recordId
                 OR Proposed_Carrier__c = :recordId
                 OR Task__c = :recordId
+                OR Underwriting_Submission__c = :recordId
             ORDER BY CreatedDate DESC
             LIMIT 5
         ];
