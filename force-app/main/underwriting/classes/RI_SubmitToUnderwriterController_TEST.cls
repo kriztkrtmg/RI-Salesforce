@@ -6,7 +6,6 @@
  */
 @IsTest
 private class RI_SubmitToUnderwriterController_TEST {
-    private static User testUser;
     private static Account testAccount;
     private static VRNA__Policy__c testPolicy;
     private static Account carrierAccount;
@@ -16,13 +15,31 @@ private class RI_SubmitToUnderwriterController_TEST {
      */
     @TestSetup
     static void setupTestData() {
-        // Create admin user
-        testUser = RI_TestUtility.createAdminUser();
-        testUser.VRNA__Account_Manager__c = true;
-        testUser.VRNA__Producer__c = true;
-        update testUser;
+        // Get RNG Producer Profile
+        Profile rngProfile = [SELECT Id FROM Profile WHERE Name = 'RNG Producer' LIMIT 1];
+        List<User> users = new List<User>();
+        // Create User 1 (submission creator)
+        User user1 = RI_TestUtility.createUser('User', 'One', rngProfile.Id);
+        user1.Username = 'test.user.one@yopmail.com';
+        user1.Email = 'test.user.one@yopmail.com';
+        user1.id = null;
+        users.add(user1);
+        // Create User 2 (submission updater)
+        User user2 = RI_TestUtility.createUser('User', 'Two', rngProfile.Id);
+        user2.Username = 'test.user.two@yopmail.com';
+        user2.Email = 'test.user.two@yopmail.com';
+        user2.id = null;
+        users.add(user2);
+        insert users;
+        // Assign minimal access permission set to access Risk_Profile__c
+        Id minimalPermSetId = [SELECT Id FROM PermissionSet WHERE Name = 'RNG_Minimal_Access_Permission_Set' LIMIT 1]
+        .Id;
+        insert new PermissionSetAssignment(AssigneeId = user1.Id, PermissionSetId = minimalPermSetId);
+        insert new PermissionSetAssignment(AssigneeId = user2.Id, PermissionSetId = minimalPermSetId);
+        Id uwQueuePermSetId = [SELECT Id FROM PermissionSet WHERE Name = 'RNG_Underwriter_Queue' LIMIT 1].Id;
+        insert new PermissionSetAssignment(AssigneeId = user2.Id, PermissionSetId = uwQueuePermSetId);
 
-        System.runAs(testUser) {
+        System.runAs(user1) {
             // Create carrier account
             carrierAccount = RI_TestUtility.createCarrierAccount('Test Carrier');
             insert carrierAccount;
@@ -49,7 +66,7 @@ private class RI_SubmitToUnderwriterController_TEST {
             testPolicy.VRNA__Issuing_Carrier__c = carrierAccount.Id;
             testPolicy.VRNA__Effective_Date__c = Date.today();
             testPolicy.VRNA__Expiration_Date__c = Date.today().addYears(1);
-            testPolicy.OwnerId = testUser.Id;
+            testPolicy.OwnerId = user1.Id;
             insert testPolicy;
         }
     }
@@ -59,44 +76,51 @@ private class RI_SubmitToUnderwriterController_TEST {
      */
     @IsTest
     static void testGetPolicyDataSuccess() {
-        // Given
-        VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+        User user1 = [SELECT Id FROM User WHERE Username = 'test.user.one@yopmail.com' LIMIT 1];
+        System.runAs(user1) {
+            // Given
+            VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 
-        // When
-        Test.startTest();
-        VRNA__Policy__c result = RI_SubmitToUnderwriterController.getPolicyData(policy.Id);
-        Test.stopTest();
+            // When
+            Test.startTest();
+            VRNA__Policy__c result = RI_SubmitToUnderwriterController.getPolicyData(policy.Id);
+            Test.stopTest();
 
-        // Then
-        System.assertNotEquals(null, result, 'Policy data should be retrieved');
-        System.assertEquals(
-            'Test Business Account',
-            result.VRNA__First_Named_Insured__c,
-            'First named insured should match'
-        );
-        System.assertEquals('Test DBA', result.VRNA__Account__r.VRNA__D_B_A__c, 'DBA should match');
-        System.assertEquals('Accident', result.VRNA__Policy_Type__c, 'Policy type should match');
-        System.assertEquals(
-            '12-3456789',
-            result.VRNA__Account__r.VRNA__Federal_TaxID__c,
-            'Federal Tax ID should match'
-        );
-        System.assertNotEquals(
-            null,
-            result.VRNA__Account__r.VRNA__Date_Business_Started__c,
-            'Business started date should not be null'
-        );
-        System.assertEquals(2, result.VRNA__Account__r.VRNA__NumberofLocations__c, 'Number of locations should match');
-        System.assertEquals(25, result.VRNA__Account__r.NumberOfEmployees, 'Number of employees should match');
-        System.assertEquals(1000000, result.VRNA__Account__r.AnnualRevenue, 'Annual revenue should match');
-        System.assertEquals(
-            500000,
-            result.VRNA__Account__r.VRNA__Estimated_Payroll__c,
-            'Estimated payroll should match'
-        );
-        System.assertEquals('Test Carrier', result.VRNA__Issuing_Carrier__r.Name, 'Issuing carrier should match');
-        System.assertEquals(5000, result.VRNA__Initial_Premium_Amount__c, 'Initial premium should match');
-        System.assertEquals(4500, result.VRNA__Target_Premium__c, 'Target premium should match');
+            // Then
+            System.assertNotEquals(null, result, 'Policy data should be retrieved');
+            System.assertEquals(
+                'Test Business Account',
+                result.VRNA__First_Named_Insured__c,
+                'First named insured should match'
+            );
+            System.assertEquals('Test DBA', result.VRNA__Account__r.VRNA__D_B_A__c, 'DBA should match');
+            System.assertEquals('Accident', result.VRNA__Policy_Type__c, 'Policy type should match');
+            System.assertEquals(
+                '12-3456789',
+                result.VRNA__Account__r.VRNA__Federal_TaxID__c,
+                'Federal Tax ID should match'
+            );
+            System.assertNotEquals(
+                null,
+                result.VRNA__Account__r.VRNA__Date_Business_Started__c,
+                'Business started date should not be null'
+            );
+            System.assertEquals(
+                2,
+                result.VRNA__Account__r.VRNA__NumberofLocations__c,
+                'Number of locations should match'
+            );
+            System.assertEquals(25, result.VRNA__Account__r.NumberOfEmployees, 'Number of employees should match');
+            System.assertEquals(1000000, result.VRNA__Account__r.AnnualRevenue, 'Annual revenue should match');
+            System.assertEquals(
+                500000,
+                result.VRNA__Account__r.VRNA__Estimated_Payroll__c,
+                'Estimated payroll should match'
+            );
+            System.assertEquals('Test Carrier', result.VRNA__Issuing_Carrier__r.Name, 'Issuing carrier should match');
+            System.assertEquals(5000, result.VRNA__Initial_Premium_Amount__c, 'Initial premium should match');
+            System.assertEquals(4500, result.VRNA__Target_Premium__c, 'Target premium should match');
+        }
     }
 
     /**
@@ -104,19 +128,22 @@ private class RI_SubmitToUnderwriterController_TEST {
      */
     @IsTest
     static void testGetPolicyDataNullPolicyId() {
-        // When & Then
-        Test.startTest();
-        try {
-            RI_SubmitToUnderwriterController.getPolicyData(null);
-            System.assert(false, 'Should have thrown an exception');
-        } catch (RI_SubmitToUnderwriterController.RI_SubmitToUnderwriterException e) {
-            System.assert(
-                e.getMessage().contains('Policy Id must be provided') ||
-                e.getMessage().contains('Script-thrown exception'),
-                'Error message should contain expected text'
-            );
+        User user1 = [SELECT Id FROM User WHERE Username = 'test.user.one@yopmail.com' LIMIT 1];
+        System.runAs(user1) {
+            // When & Then
+            Test.startTest();
+            try {
+                RI_SubmitToUnderwriterController.getPolicyData(null);
+                System.assert(false, 'Should have thrown an exception');
+            } catch (RI_SubmitToUnderwriterController.RI_SubmitToUnderwriterException e) {
+                System.assert(
+                    e.getMessage().contains('Policy Id must be provided') ||
+                    e.getMessage().contains('Script-thrown exception'),
+                    'Error message should contain expected text'
+                );
+            }
+            Test.stopTest();
         }
-        Test.stopTest();
     }
 
     /**
@@ -124,16 +151,19 @@ private class RI_SubmitToUnderwriterController_TEST {
      */
     @IsTest
     static void testGetPolicyDataInvalidPolicyId() {
-        // Given
-        Id invalidId = RI_TestUtility.getFakeId(VRNA__Policy__c.SObjectType);
+        User user1 = [SELECT Id FROM User WHERE Username = 'test.user.one@yopmail.com' LIMIT 1];
+        System.runAs(user1) {
+            // Given
+            Id invalidId = RI_TestUtility.getFakeId(VRNA__Policy__c.SObjectType);
 
-        // When
-        Test.startTest();
-        VRNA__Policy__c result = RI_SubmitToUnderwriterController.getPolicyData(invalidId);
-        Test.stopTest();
+            // When
+            Test.startTest();
+            VRNA__Policy__c result = RI_SubmitToUnderwriterController.getPolicyData(invalidId);
+            Test.stopTest();
 
-        // Then
-        System.assertEquals(null, result, 'Should return null for invalid policy ID');
+            // Then
+            System.assertEquals(null, result, 'Should return null for invalid policy ID');
+        }
     }
 
     /**
@@ -141,68 +171,82 @@ private class RI_SubmitToUnderwriterController_TEST {
      */
     @IsTest
     static void testSaveUnderwriterInfoSuccess() {
-        // Given
-        VRNA__Policy__c policy = [SELECT Id, VRNA__Account__c, OwnerId FROM VRNA__Policy__c LIMIT 1];
-        String submissionReason = 'Complex risk requiring underwriter review';
-        String coverageLimits = 'General Liability: $1M per occurrence, $2M aggregate';
-        Decimal targetPremium = 4800.00;
+        User user1 = [SELECT Id FROM User WHERE Username = 'test.user.one@yopmail.com' LIMIT 1];
+        System.runAs(user1) {
+            // Given
+            VRNA__Policy__c policy = [SELECT Id, VRNA__Account__c, OwnerId FROM VRNA__Policy__c LIMIT 1];
+            String submissionReason = 'Complex risk requiring underwriter review';
+            String coverageLimits = 'General Liability: $1M per occurrence, $2M aggregate';
+            Decimal targetPremium = 4800.00;
 
-        // When
-        Test.startTest();
-        Map<String, Object> data = new Map<String, Object>();
-        data.put('policyId', policy.Id);
-        data.put('submissionReason', submissionReason);
-        data.put('coverageLimits', coverageLimits);
-        data.put('targetPremium', targetPremium);
-        data.put('numberOfEmployees', 10);
-        data.put('annualRevenue', 1000000);
-        data.put('estimatedPayroll', 500000);
-        data.put('yearsOfExperience', '10+');
-        data.put('numberOfLocations', 2);
-        data.put('dba', 'Test DBA');
-        data.put('federalTaxID', '12-3456789');
-        RI_SubmitToUnderwriterController.saveUnderwriterInfo(data);
-        Test.stopTest();
+            // When
+            Test.startTest();
+            Map<String, Object> data = new Map<String, Object>();
+            data.put('policyId', policy.Id);
+            data.put('submissionReason', submissionReason);
+            data.put('coverageLimits', coverageLimits);
+            data.put('targetPremium', targetPremium);
+            data.put('numberOfEmployees', 10);
+            data.put('annualRevenue', 1000000);
+            data.put('estimatedPayroll', 500000);
+            data.put('yearsOfExperience', '10+');
+            data.put('numberOfLocations', 2);
+            data.put('dba', 'Test DBA');
+            data.put('federalTaxID', '12-3456789');
+            RI_SubmitToUnderwriterController.saveUnderwriterInfo(data);
+            Test.stopTest();
 
-        // Then
-        // Verify policy was updated
-        VRNA__Policy__c updatedPolicy = [
-            SELECT Id, VRNA__Target_Premium__c, VRNA__Status__c
-            FROM VRNA__Policy__c
-            WHERE Id = :policy.Id
-        ];
-        System.assertEquals(4800.00, updatedPolicy.VRNA__Target_Premium__c, 'Target premium should be updated');
-        System.assertEquals('Submission to Underwriters', updatedPolicy.VRNA__Status__c, 'Status should be updated');
+            // Then
+            // Verify policy was updated
+            VRNA__Policy__c updatedPolicy = [
+                SELECT Id, VRNA__Target_Premium__c, VRNA__Status__c
+                FROM VRNA__Policy__c
+                WHERE Id = :policy.Id
+            ];
+            System.assertEquals(4800.00, updatedPolicy.VRNA__Target_Premium__c, 'Target premium should be updated');
+            System.assertEquals(
+                'Submission to Underwriters',
+                updatedPolicy.VRNA__Status__c,
+                'Status should be updated'
+            );
 
-        // Verify underwriting submission was created
-        List<Underwriting_Submission__c> submissions = [
-            SELECT
-                Id,
-                Policy__c,
-                Reason_for_Submitting_to_Underwriter__c,
-                Coverage_and_Limits_Details__c,
-                Account__c,
-                Status__c,
-                CreatedDate,
-                Submitted_By__c,
-                Email__c,
-                Phone__c,
-                OwnerId
-            FROM Underwriting_Submission__c
-            WHERE Policy__c = :policy.Id
-        ];
-        System.assertEquals(1, submissions.size(), 'One underwriting submission should be created');
+            User user2 = [SELECT Id FROM User WHERE Username = 'test.user.two@yopmail.com' LIMIT 1];
+            System.runAs(user2) {
+                // Verify underwriting submission was created
+                List<Underwriting_Submission__c> submissions = [
+                    SELECT
+                        Id,
+                        Policy__c,
+                        Reason_for_Submitting_to_Underwriter__c,
+                        Coverage_and_Limits_Details__c,
+                        Account__c,
+                        Status__c,
+                        CreatedDate,
+                        Submitted_By__c,
+                        Email__c,
+                        Phone__c,
+                        OwnerId
+                    FROM Underwriting_Submission__c
+                    WHERE Policy__c = :policy.Id
+                ];
+                System.assertEquals(1, submissions.size(), 'One underwriting submission should be created');
 
-        Underwriting_Submission__c submission = submissions[0];
-        System.assertEquals(policy.Id, submission.Policy__c, 'Policy should match');
-        System.assertEquals(
-            submissionReason,
-            submission.Reason_for_Submitting_to_Underwriter__c,
-            'Submission reason should match'
-        );
-        System.assertEquals(coverageLimits, submission.Coverage_and_Limits_Details__c, 'Coverage limits should match');
-        System.assertEquals(policy.VRNA__Account__c, submission.Account__c, 'Account should match');
-        System.assertEquals('Submitted', submission.Status__c, 'Status should be Submitted');
+                Underwriting_Submission__c submission = submissions[0];
+                System.assertEquals(policy.Id, submission.Policy__c, 'Policy should match');
+                System.assertEquals(
+                    submissionReason,
+                    submission.Reason_for_Submitting_to_Underwriter__c,
+                    'Submission reason should match'
+                );
+                System.assertEquals(
+                    coverageLimits,
+                    submission.Coverage_and_Limits_Details__c,
+                    'Coverage limits should match'
+                );
+                System.assertEquals(policy.VRNA__Account__c, submission.Account__c, 'Account should match');
+                System.assertEquals('Submitted', submission.Status__c, 'Status should be Submitted');
+            }
+        }
     }
 
     /**
@@ -210,24 +254,27 @@ private class RI_SubmitToUnderwriterController_TEST {
      */
     @IsTest
     static void testSaveUnderwriterInfoNullPolicyId() {
-        // When & Then
-        Test.startTest();
-        try {
-            Map<String, Object> data = new Map<String, Object>();
-            data.put('policyId', null);
-            data.put('submissionReason', '');
-            data.put('coverageLimits', '');
-            data.put('targetPremium', 0);
-            RI_SubmitToUnderwriterController.saveUnderwriterInfo(data);
-            System.assert(false, 'Should have thrown an exception');
-        } catch (RI_SubmitToUnderwriterController.RI_SubmitToUnderwriterException e) {
-            System.assertEquals(
-                'Insufficient access to update Policy',
-                e.getMessage(),
-                'Error message should contain expected text'
-            );
+        User user1 = [SELECT Id FROM User WHERE Username = 'test.user.two@yopmail.com' LIMIT 1];
+        System.runAs(user1) {
+            // When & Then
+            Test.startTest();
+            try {
+                Map<String, Object> data = new Map<String, Object>();
+                data.put('policyId', null);
+                data.put('submissionReason', '');
+                data.put('coverageLimits', '');
+                data.put('targetPremium', 0);
+                RI_SubmitToUnderwriterController.saveUnderwriterInfo(data);
+                System.assert(false, 'Should have thrown an exception');
+            } catch (RI_SubmitToUnderwriterController.RI_SubmitToUnderwriterException e) {
+                System.assertEquals(
+                    'Insufficient access to update Policy',
+                    e.getMessage(),
+                    'Error message should contain expected text'
+                );
+            }
+            Test.stopTest();
         }
-        Test.stopTest();
     }
 
     /**
@@ -235,30 +282,33 @@ private class RI_SubmitToUnderwriterController_TEST {
      */
     @IsTest
     static void testSaveUnderwriterInfoPolicyAlreadySubmitted() {
-        // Given
-        VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
-        policy.VRNA__Status__c = 'Submission to Underwriters';
-        update policy;
+        User user1 = [SELECT Id FROM User WHERE Username = 'test.user.one@yopmail.com' LIMIT 1];
+        System.runAs(user1) {
+            // Given
+            VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+            policy.VRNA__Status__c = 'Submission to Underwriters';
+            update policy;
 
-        Map<String, Object> data = new Map<String, Object>();
-        data.put('policyId', policy.Id);
-        data.put('submissionReason', 'Reason');
-        data.put('coverageLimits', 'Limits');
-        data.put('targetPremium', 1000.00);
+            Map<String, Object> data = new Map<String, Object>();
+            data.put('policyId', policy.Id);
+            data.put('submissionReason', 'Reason');
+            data.put('coverageLimits', 'Limits');
+            data.put('targetPremium', 1000.00);
 
-        // When
-        Test.startTest();
-        try {
-            RI_SubmitToUnderwriterController.saveUnderwriterInfo(data);
-            System.assert(false, 'Should have thrown an exception');
-        } catch (RI_SubmitToUnderwriterController.RI_SubmitToUnderwriterException e) {
-            System.assertEquals(
-                'Policy is already submitted to underwriters',
-                e.getMessage(),
-                'Error message should contain expected text'
-            );
+            // When
+            Test.startTest();
+            try {
+                RI_SubmitToUnderwriterController.saveUnderwriterInfo(data);
+                System.assert(false, 'Should have thrown an exception');
+            } catch (RI_SubmitToUnderwriterController.RI_SubmitToUnderwriterException e) {
+                System.assertEquals(
+                    'Policy is already submitted to underwriters',
+                    e.getMessage(),
+                    'Error message should contain expected text'
+                );
+            }
+            Test.stopTest();
         }
-        Test.stopTest();
     }
 
     /**
@@ -266,27 +316,30 @@ private class RI_SubmitToUnderwriterController_TEST {
      */
     @IsTest
     static void testSaveUnderwriterInfoInvalidPolicyId() {
-        // Given
-        Id invalidId = RI_TestUtility.getFakeId(VRNA__Policy__c.SObjectType);
-        Map<String, Object> data = new Map<String, Object>();
-        data.put('policyId', invalidId);
-        data.put('submissionReason', '');
-        data.put('coverageLimits', '');
-        data.put('targetPremium', 0);
+        User user1 = [SELECT Id FROM User WHERE Username = 'test.user.one@yopmail.com' LIMIT 1];
+        System.runAs(user1) {
+            // Given
+            Id invalidId = RI_TestUtility.getFakeId(VRNA__Policy__c.SObjectType);
+            Map<String, Object> data = new Map<String, Object>();
+            data.put('policyId', invalidId);
+            data.put('submissionReason', '');
+            data.put('coverageLimits', '');
+            data.put('targetPremium', 0);
 
-        // When & Then
-        Test.startTest();
-        try {
-            RI_SubmitToUnderwriterController.saveUnderwriterInfo(data);
-            System.assert(false, 'Should have thrown an exception');
-        } catch (RI_SubmitToUnderwriterController.RI_SubmitToUnderwriterException e) {
-            System.assertEquals(
-                'List has no rows for assignment to SObject',
-                e.getMessage(),
-                'Error message should contain expected text'
-            );
+            // When & Then
+            Test.startTest();
+            try {
+                RI_SubmitToUnderwriterController.saveUnderwriterInfo(data);
+                System.assert(false, 'Should have thrown an exception');
+            } catch (RI_SubmitToUnderwriterController.RI_SubmitToUnderwriterException e) {
+                System.assertEquals(
+                    'List has no rows for assignment to SObject',
+                    e.getMessage(),
+                    'Error message should contain expected text'
+                );
+            }
+            Test.stopTest();
         }
-        Test.stopTest();
     }
 
     /**
@@ -294,27 +347,34 @@ private class RI_SubmitToUnderwriterController_TEST {
      */
     @IsTest
     static void testSaveUnderwriterInfoEmptyFields() {
-        // Given
-        VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
-        Map<String, Object> data = new Map<String, Object>();
-        data.put('policyId', policy.Id);
-        data.put('submissionReason', '');
-        data.put('coverageLimits', '');
-        data.put('targetPremium', 0);
+        User user1 = [SELECT Id FROM User WHERE Username = 'test.user.one@yopmail.com' LIMIT 1];
+        System.runAs(user1) {
+            // Given
+            VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+            Map<String, Object> data = new Map<String, Object>();
+            data.put('policyId', policy.Id);
+            data.put('submissionReason', '');
+            data.put('coverageLimits', '');
+            data.put('targetPremium', 0);
 
-        // When
-        Test.startTest();
-        RI_SubmitToUnderwriterController.saveUnderwriterInfo(data);
-        Test.stopTest();
+            // When
+            Test.startTest();
+            RI_SubmitToUnderwriterController.saveUnderwriterInfo(data);
+            Test.stopTest();
 
-        // Then
-        // Should still create the submission with empty values
-        List<Underwriting_Submission__c> submissions = [
-            SELECT Id
-            FROM Underwriting_Submission__c
-            WHERE Policy__c = :policy.Id
-        ];
-        System.assertEquals(1, submissions.size(), 'Underwriting submission should be created even with empty fields');
+            // Then
+            // Should still create the submission with empty values
+            List<Underwriting_Submission__c> submissions = [
+                SELECT Id
+                FROM Underwriting_Submission__c
+                WHERE Policy__c = :policy.Id
+            ];
+            System.assertEquals(
+                1,
+                submissions.size(),
+                'Underwriting submission should be created even with empty fields'
+            );
+        }
     }
 
     /**
@@ -322,21 +382,24 @@ private class RI_SubmitToUnderwriterController_TEST {
      */
     @IsTest
     static void testYearsOfExperienceCalculationSuccess() {
-        // Given
-        VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+        User user1 = [SELECT Id FROM User WHERE Username = 'test.user.one@yopmail.com' LIMIT 1];
+        System.runAs(user1) {
+            // Given
+            VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
 
-        // When
-        Test.startTest();
-        VRNA__Policy__c result = RI_SubmitToUnderwriterController.getPolicyData(policy.Id);
-        Test.stopTest();
+            // When
+            Test.startTest();
+            VRNA__Policy__c result = RI_SubmitToUnderwriterController.getPolicyData(policy.Id);
+            Test.stopTest();
 
-        // Then
-        Date businessStarted = result.VRNA__Account__r.VRNA__Date_Business_Started__c;
-        System.assertNotEquals(null, businessStarted, 'Business started date should not be null');
-        System.assert(businessStarted < Date.today(), 'Business should have started in the past');
-        System.assert(
-            businessStarted.year() <= Date.today().year() - 4,
-            'Business should have started at least 4 years ago'
-        );
+            // Then
+            Date businessStarted = result.VRNA__Account__r.VRNA__Date_Business_Started__c;
+            System.assertNotEquals(null, businessStarted, 'Business started date should not be null');
+            System.assert(businessStarted < Date.today(), 'Business should have started in the past');
+            System.assert(
+                businessStarted.year() <= Date.today().year() - 4,
+                'Business should have started at least 4 years ago'
+            );
+        }
     }
 }
