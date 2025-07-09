@@ -40,7 +40,7 @@ export default class RiActivities extends LightningElement {
     }
 
     get showTaskTab() {
-        return !this.isTask && !this.isUnderwritingSubmission;
+        return !this.isTask;
     }
 
     get showEmailTab() {
