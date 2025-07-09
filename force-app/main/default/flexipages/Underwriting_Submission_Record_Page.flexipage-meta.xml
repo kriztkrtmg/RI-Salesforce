@@ -310,6 +310,22 @@
                 <identifier>RecordOwnerIdField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Policy__c</fieldItem>
+                <identifier>RecordPolicy_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldItem>Record.Policy__r.VRNA__Account__c</fieldItem>
+                <identifier>RecordPolicy_rVRNA_Account_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-07fdb150-32e5-4662-84bb-89d445259f4a</name>
         <type>Facet</type>
     </flexiPageRegions>
