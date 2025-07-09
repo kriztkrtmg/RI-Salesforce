@@ -57,25 +57,24 @@
 
 /* Modal Size Variants */
 .modal-container.extra-small {
-    width: 480px;
-    height: 320px;
-    min-width: 400px;
-    min-height: 280px;
+    width: 25vw;
+    height: 30vh;
+    min-width: 20vw;
+    min-height: 25vh;
 }
 
 .modal-container.small {
-    width: 640px;
-    height: 480px;
-    min-width: 560px;
-    min-height: 400px;
-    
+    width: 35vw;
+    height: 45vh;
+    min-width: 30vw;
+    min-height: 40vh;
 }
 
 .modal-container.medium {
-    width: 900px;
-    height: 700px;
-    min-width: 800px;
-    min-height: 600px;
+    width: 50vw;
+    height: 65vh;
+    min-width: 40vw;
+    min-height: 55vh;
 }
 
 .modal-container.large {
@@ -83,7 +82,6 @@
     height: 85vh;
     max-width: 1600px;
     max-height: 1200px;
-   
 }
 
 .modal-container.xlarge {
