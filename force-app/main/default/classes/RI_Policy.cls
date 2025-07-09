@@ -109,20 +109,20 @@ public with sharing class RI_Policy {
             }
             RI_PolicyShare_Helper.sharePolicyRecordWithAccountOwner(current);
 
-            if (!Test.isRunningTest() && current.size() == 1) {
-                RI_PolicyRiskFlagging.evaluateAndFlagPaymentRelatedRisk(current);
-                RI_PolicyRiskFlagging.evaluateAndFlagCoverageRelatedRisk(current);
-                RI_PolicyRiskFlagging.evaluateAndFlagCarrierRelatedRisk(current);
-                RI_PolicyRiskFlagging.evaluateAndFlagPeopleRelatedRisk(current);
-                RI_PolicyRiskFlagging.evaluateAndFlagEngagementRelatedRisk(current);
+            // if (!Test.isRunningTest() && current.size() == 1) {
+            //     RI_PolicyRiskFlagging.evaluateAndFlagPaymentRelatedRisk(current);
+            //     RI_PolicyRiskFlagging.evaluateAndFlagCoverageRelatedRisk(current);
+            //     RI_PolicyRiskFlagging.evaluateAndFlagCarrierRelatedRisk(current);
+            //     RI_PolicyRiskFlagging.evaluateAndFlagPeopleRelatedRisk(current);
+            //     RI_PolicyRiskFlagging.evaluateAndFlagEngagementRelatedRisk(current);
 
-                // Set<Id> policyIds = new Set<Id>();
-                // for (VRNA__Policy__c policy : current) {
-                //     policyIds.add(policy.VRNA__Prior_Expired_Policy__c);
-                // }
-                // RI_PolicySummaryScheduler batch = new RI_PolicySummaryScheduler(policyIds);
-                // Database.executeBatch(batch, 5);
-            }
+            //     // Set<Id> policyIds = new Set<Id>();
+            //     // for (VRNA__Policy__c policy : current) {
+            //     //     policyIds.add(policy.VRNA__Prior_Expired_Policy__c);
+            //     // }
+            //     // RI_PolicySummaryScheduler batch = new RI_PolicySummaryScheduler(policyIds);
+            //     // Database.executeBatch(batch, 5);
+            // }
 
             if (!Test.isRunningTest()) {
                 RI_PolicyShortLinkUpdateHelper.updatePoliciesWithRenewalSummaryShortLink(current);
@@ -171,8 +171,8 @@ public with sharing class RI_Policy {
             RI_PolicyUpdateHelper.updatePolicyLostDate(current, historyMap);
             RI_Policy_UpdateDuplicateIdentifier.handleDuplicateIdentifier(current);
             RI_Policy_CCV.handleCCVPolicy(current, historyMap);
-            RI_ProposedCarrier.handleProposalPolicy(current, historyMap);
-            RI_Policy_ProposedCarrierMap.handleCarrierAndPremium(current, historyMap);
+            // RI_ProposedCarrier.handleProposalPolicy(current, historyMap);
+            // RI_Policy_ProposedCarrierMap.handleCarrierAndPremium(current, historyMap);
             RI_Policy_WrittenRestriction.handlePolicy(current, historyMap);
         }
     }
@@ -219,12 +219,12 @@ public with sharing class RI_Policy {
             }
 
             // Evaluate and flag risk flags
-            if (!Test.isRunningTest() && current.size() == 1) {
-                RI_PolicyRiskFlagging.evaluateAndFlagCoverageRelatedRisk(current);
-                RI_PolicyRiskFlagging.evaluateAndFlagCarrierRelatedRisk(current);
-                RI_PolicyRiskFlagging.evaluateAndFlagPeopleRelatedRisk(current);
-                RI_PolicyRiskFlagging.evaluateAndFlagEngagementRelatedRisk(current);
-            }
+            // if (!Test.isRunningTest() && current.size() == 1) {
+            //     RI_PolicyRiskFlagging.evaluateAndFlagCoverageRelatedRisk(current);
+            //     RI_PolicyRiskFlagging.evaluateAndFlagCarrierRelatedRisk(current);
+            //     RI_PolicyRiskFlagging.evaluateAndFlagPeopleRelatedRisk(current);
+            //     RI_PolicyRiskFlagging.evaluateAndFlagEngagementRelatedRisk(current);
+            // }
 
             RI_PolicyRiskCategoryHelper.evaluateUpdatedRiskCategory(current, historyMap);
 
