@@ -1,93 +1,94 @@
 @SuppressWarnings('PMD.CognitiveComplexity')
 public with sharing class RI_ProposedCarrier {
-    // public static String wonErrorMessage = 'This policy already has a Proposed Carrier with a Won status.';
-    // public static String proposalPolicyErrorMessage = 'At least one proposed carrier should be "Proposed to Insured" or "Won" or "Rejected by insured".';
+    public static String wonErrorMessage = 'This policy already has a Proposed Carrier with a Won status.';
+    public static String proposalPolicyErrorMessage = 'At least one proposed carrier should be "Proposed to Insured" or "Won" or "Rejected by insured".';
 
-    // public static void execute(List<Proposed_Carrier__c> previous, List<Proposed_Carrier__c> current) {
-    // 	if (Trigger.isBefore) {
-    // 		if (Trigger.isInsert) {
-    // 			handleBeforeInsertOrUpdate(null, current);
-    // 		} else if (Trigger.isUpdate) {
-    // 			handleBeforeInsertOrUpdate(previous, current);
-    // 		}
-    // 	}
-    // }
+    public static void execute(List<Proposed_Carrier__c> previous, List<Proposed_Carrier__c> current) {
+        if (Trigger.isBefore) {
+            if (Trigger.isInsert) {
+                handleBeforeInsertOrUpdate(null, current);
+            } else if (Trigger.isUpdate) {
+                handleBeforeInsertOrUpdate(previous, current);
+            }
+        }
+    }
 
-    // private static void handleBeforeInsertOrUpdate(List<Proposed_Carrier__c> history, List<Proposed_Carrier__c> newPC) {
-    // 	Set<Id> policyIdsToCheck = new Set<Id>();
-    // 	List<Proposed_Carrier__c> wonPC = new List<Proposed_Carrier__c>();
-    // 	Map<Id, Proposed_Carrier__c> oldPCMap = history != null ? new Map<Id, Proposed_Carrier__c>(history) : null;
-    //     Map<Id, Proposed_Carrier__c> mapValuesToUpdatePolicy = new Map<Id, Proposed_Carrier__c>();
+    private static void handleBeforeInsertOrUpdate(List<Proposed_Carrier__c> history, List<Proposed_Carrier__c> newPC) {
+        Set<Id> policyIdsToCheck = new Set<Id>();
+        List<Proposed_Carrier__c> wonPC = new List<Proposed_Carrier__c>();
+        Map<Id, Proposed_Carrier__c> oldPCMap = history != null ? new Map<Id, Proposed_Carrier__c>(history) : null;
+        Map<Id, Proposed_Carrier__c> mapValuesToUpdatePolicy = new Map<Id, Proposed_Carrier__c>();
 
-    // 	for (Proposed_Carrier__c pc : newPC) {
-    // 		if (
-    // 			pc.Policy__c != null &&
-    // 			pc.Status__c == 'Won' &&
-    // 			(oldPCMap == null ||
-    // 			pc.Status__c != oldPCMap.get(pc.Id)?.Status__c)
-    // 		) {
-    // 			policyIdsToCheck.add(pc.Policy__c);
-    // 			wonPC.add(pc);
-    // 		} else if (
-    //         	pc.Policy__c != null &&
-    //             pc.Status__c == 'Won' &&
-    //             (oldPCMap != null && pc.Status__c == oldPCMap.get(pc.Id)?.Status__c &&
-    //             (pc.Carrier_Name__c != oldPCMap.get(pc.Id)?.Carrier_Name__c ||
-    //             pc.Premium__c != oldPCMap.get(pc.Id)?.Premium__c))
-    //         ) {
-    //             mapValuesToUpdatePolicy.put(pc.Policy__c, pc);
-    //         }
-    // 	}
+        for (Proposed_Carrier__c pc : newPC) {
+            if (
+                pc.Policy__c != null &&
+                pc.Status__c == 'Won' &&
+                (oldPCMap == null ||
+                pc.Status__c != oldPCMap.get(pc.Id)?.Status__c)
+            ) {
+                policyIdsToCheck.add(pc.Policy__c);
+                wonPC.add(pc);
+            } else if (
+                pc.Policy__c != null &&
+                pc.Status__c == 'Won' &&
+                (oldPCMap != null &&
+                pc.Status__c == oldPCMap.get(pc.Id)?.Status__c &&
+                (pc.Carrier_Name__c != oldPCMap.get(pc.Id)?.Carrier_Name__c ||
+                pc.Premium__c != oldPCMap.get(pc.Id)?.Premium__c))
+            ) {
+                mapValuesToUpdatePolicy.put(pc.Policy__c, pc);
+            }
+        }
 
-    // 	if (!policyIdsToCheck.isEmpty()) {
-    // 		validateOneWonRecordPerPolicy(policyIdsToCheck, wonPC);
-    // 	}
+        if (!policyIdsToCheck.isEmpty()) {
+            validateOneWonRecordPerPolicy(policyIdsToCheck, wonPC);
+        }
 
-    //     if (!mapValuesToUpdatePolicy.isEmpty()) {
-    //         mapWonPCToPolicy(mapValuesToUpdatePolicy);
-    //     }
-    // }
+        if (!mapValuesToUpdatePolicy.isEmpty()) {
+            mapWonPCToPolicy(mapValuesToUpdatePolicy);
+        }
+    }
 
-    // private static void validateOneWonRecordPerPolicy(Set<Id> policyIdsToCheck, List<Proposed_Carrier__c> wonPC) {
-    // 	Set<Id> wonPolicyIds = new Set<Id>();
-    // 	for (Proposed_Carrier__c existingWonPC : [
-    // 		SELECT Policy__c
-    // 		FROM Proposed_Carrier__c
-    // 		WHERE Policy__c IN :policyIdsToCheck AND Status__c = 'Won'
-    // 	]) {
-    // 		wonPolicyIds.add(existingWonPC.Policy__c);
-    // 	}
+    private static void validateOneWonRecordPerPolicy(Set<Id> policyIdsToCheck, List<Proposed_Carrier__c> wonPC) {
+        Set<Id> wonPolicyIds = new Set<Id>();
+        for (Proposed_Carrier__c existingWonPC : [
+            SELECT Policy__c
+            FROM Proposed_Carrier__c
+            WHERE Policy__c IN :policyIdsToCheck AND Status__c = 'Won'
+        ]) {
+            wonPolicyIds.add(existingWonPC.Policy__c);
+        }
 
-    // 	Map<Id, Proposed_Carrier__c> mapValuesToPolicy = new Map<Id, Proposed_Carrier__c>();
-    // 	for (Proposed_Carrier__c wpc : wonPC) {
-    // 		if (wonPolicyIds.contains(wpc.Policy__c)) {
-    // 			wpc.addError(wonErrorMessage);
-    // 		} else {
-    // 			mapValuesToPolicy.put(wpc.Policy__c, wpc);
-    // 		}
-    // 	}
-    // 	if (!mapValuesToPolicy.isEmpty()) {
-    // 		mapWonPCToPolicy(mapValuesToPolicy);
-    // 	}
-    // }
+        Map<Id, Proposed_Carrier__c> mapValuesToPolicy = new Map<Id, Proposed_Carrier__c>();
+        for (Proposed_Carrier__c wpc : wonPC) {
+            if (wonPolicyIds.contains(wpc.Policy__c)) {
+                wpc.addError(wonErrorMessage);
+            } else {
+                mapValuesToPolicy.put(wpc.Policy__c, wpc);
+            }
+        }
+        if (!mapValuesToPolicy.isEmpty()) {
+            mapWonPCToPolicy(mapValuesToPolicy);
+        }
+    }
 
-    // private static void mapWonPCToPolicy(Map<Id, Proposed_Carrier__c> policiesWithWonPC) {
-    // 	List<VRNA__Policy__c> policiesToUpdate = new List<VRNA__Policy__c>();
-    // 	Set<String> policyRecordTypes = new Set<String>{ 'Prospective_PL', 'Prospective_P_C' };
-    // 	for (VRNA__Policy__c policy : [
-    // 		SELECT Id
-    // 		FROM VRNA__Policy__c
-    // 		WHERE Id IN :policiesWithWonPC.keySet() AND RecordType.DeveloperName IN :policyRecordTypes
-    // 	]) {
-    // 		Proposed_Carrier__c wonPC = policiesWithWonPC.get(policy.Id);
-    // 		policy.VRNA__Issuing_Carrier__c = wonPC.Carrier_Name__c;
-    // 		policy.VRNA__Initial_Premium_Amount__c = wonPC.Premium__c;
-    // 		policiesToUpdate.add(policy);
-    // 	}
-    // 	if (!policiesToUpdate.isEmpty()) {
-    // 		update policiesToUpdate;
-    // 	}
-    // }
+    private static void mapWonPCToPolicy(Map<Id, Proposed_Carrier__c> policiesWithWonPC) {
+        List<VRNA__Policy__c> policiesToUpdate = new List<VRNA__Policy__c>();
+        Set<String> policyRecordTypes = new Set<String>{ 'Prospective_PL', 'Prospective_P_C' };
+        for (VRNA__Policy__c policy : [
+            SELECT Id
+            FROM VRNA__Policy__c
+            WHERE Id IN :policiesWithWonPC.keySet() AND RecordType.DeveloperName IN :policyRecordTypes
+        ]) {
+            Proposed_Carrier__c wonPC = policiesWithWonPC.get(policy.Id);
+            policy.VRNA__Issuing_Carrier__c = wonPC.Carrier_Name__c;
+            policy.VRNA__Initial_Premium_Amount__c = wonPC.Premium__c;
+            policiesToUpdate.add(policy);
+        }
+        if (!policiesToUpdate.isEmpty()) {
+            update policiesToUpdate;
+        }
+    }
 
     // public static void handleProposalPolicy(List<VRNA__Policy__c> newPolicies, Map<Id, VRNA__Policy__c> oldPolicyMap) {
     // 	/*
