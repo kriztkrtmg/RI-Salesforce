@@ -95,13 +95,6 @@ export default class BusinessInfo extends LightningElement {
         return parts.join(', ');
     }
 
-    get accountLink() {
-        return this.accountId ? `${ACCOUNT_URL_PREFIX}${this.accountId}/view` : null;
-    }
-    get policyLink() {
-        return this.policy?.id ? `${POLICY_URL_PREFIX}${this.policy.id}/view` : null;
-    }
-
     get leftFields() {
         return [
             { label: '(First) Named Insured', value: this.account?.name },
