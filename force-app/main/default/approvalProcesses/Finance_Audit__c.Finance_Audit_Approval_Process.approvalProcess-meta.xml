@@ -77,6 +77,10 @@
         <allowDelegate>true</allowDelegate>
         <assignedApprover>
             <approver>
+                <name>saurav.hamal@vrna.renegadeinsurance.com</name>
+                <type>user</type>
+            </approver>
+            <approver>
                 <name>sonali.gaur@vrna.renegadeinsurance.com</name>
                 <type>user</type>
             </approver>
