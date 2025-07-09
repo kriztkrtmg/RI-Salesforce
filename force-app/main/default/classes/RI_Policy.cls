@@ -17,6 +17,7 @@
  * @date
  * 2025-06-03
  */
+@SuppressWarnings('PMD.EmptyStatementBlock')
 public with sharing class RI_Policy {
     /**
      * @description Flag to bypass creation of offerings when needed (e.g., in test classes or certain flows).
@@ -115,12 +116,12 @@ public with sharing class RI_Policy {
                 RI_PolicyRiskFlagging.evaluateAndFlagPeopleRelatedRisk(current);
                 RI_PolicyRiskFlagging.evaluateAndFlagEngagementRelatedRisk(current);
 
-                Set<Id> policyIds = new Set<Id>();
-                for (VRNA__Policy__c policy : current) {
-                    policyIds.add(policy.VRNA__Prior_Expired_Policy__c);
-                }
-                RI_PolicySummaryScheduler batch = new RI_PolicySummaryScheduler(policyIds);
-                Database.executeBatch(batch, 5);
+                // Set<Id> policyIds = new Set<Id>();
+                // for (VRNA__Policy__c policy : current) {
+                //     policyIds.add(policy.VRNA__Prior_Expired_Policy__c);
+                // }
+                // RI_PolicySummaryScheduler batch = new RI_PolicySummaryScheduler(policyIds);
+                // Database.executeBatch(batch, 5);
             }
 
             if (!Test.isRunningTest()) {
@@ -131,13 +132,13 @@ public with sharing class RI_Policy {
             RI_PolicyActiveFlaggingHelper.evaluateAndUpdateActiveFlag(null, current);
 
             // Update customer segmentation premium category for affected accounts
-            updateCustomerSegmentationPremiumCategory(current, null);
+            // updateCustomerSegmentationPremiumCategory(current, null);
 
             // Update customer segmentation policy density and cross-sell potential when policy active status changes
-            RI_AccountMetricsHandler.updateCustomerSegmentationOnActiveStatusChange(current, null);
+            // RI_AccountMetricsHandler.updateCustomerSegmentationOnActiveStatusChange(current, null);
 
             // Update customer segmentation when CCV status changes
-            RI_AccountMetricsHandler.updateCustomerSegmentationOnCCVChange(current, null);
+            // RI_AccountMetricsHandler.updateCustomerSegmentationOnCCVChange(current, null);
 
             /* Commented out for now as this is not required for now.
 			if (!RI_Policy.bypassOfferingCreationTrigger) {
@@ -231,13 +232,13 @@ public with sharing class RI_Policy {
             RI_PolicyActiveFlaggingHelper.evaluateAndUpdateActiveFlag(history, current);
 
             // Update customer segmentation premium category for affected accounts
-            updateCustomerSegmentationPremiumCategory(current, historyMap);
+            // updateCustomerSegmentationPremiumCategory(current, historyMap);
 
             // Update customer segmentation policy density and cross-sell potential when policy active status changes
-            RI_AccountMetricsHandler.updateCustomerSegmentationOnActiveStatusChange(current, historyMap);
+            // RI_AccountMetricsHandler.updateCustomerSegmentationOnActiveStatusChange(current, historyMap);
 
             // Update customer segmentation when CCV status changes
-            RI_AccountMetricsHandler.updateCustomerSegmentationOnCCVChange(current, historyMap);
+            // RI_AccountMetricsHandler.updateCustomerSegmentationOnCCVChange(current, historyMap);
         }
     }
 
@@ -246,52 +247,52 @@ public with sharing class RI_Policy {
      * @param current List of current policy records
      * @param historyMap Map of old policy records (optional, for update scenarios)
      */
-    private static void updateCustomerSegmentationPremiumCategory(
-        VRNA__Policy__c[] current,
-        Map<Id, VRNA__Policy__c> historyMap
-    ) {
-        Set<Id> accountIdsToUpdate = new Set<Id>();
+    // private static void updateCustomerSegmentationPremiumCategory(
+    //     VRNA__Policy__c[] current,
+    //     Map<Id, VRNA__Policy__c> historyMap
+    // ) {
+    //     Set<Id> accountIdsToUpdate = new Set<Id>();
 
-        for (VRNA__Policy__c policy : current) {
-            // Check if the policy is active and has a valid premium amount
-            if (isActivePolicy(policy) && hasValidPremium(policy)) {
-                accountIdsToUpdate.add(policy.VRNA__Account__c);
-            }
+    //     for (VRNA__Policy__c policy : current) {
+    //         // Check if the policy is active and has a valid premium amount
+    //         if (isActivePolicy(policy) && hasValidPremium(policy)) {
+    //             accountIdsToUpdate.add(policy.VRNA__Account__c);
+    //         }
 
-            // For updates, check if relevant fields changed
-            if (historyMap != null && historyMap.containsKey(policy.Id)) {
-                VRNA__Policy__c oldPolicy = historyMap.get(policy.Id);
-                if (hasRelevantFieldChanged(policy, oldPolicy)) {
-                    accountIdsToUpdate.add(policy.VRNA__Account__c);
-                }
-            }
-        }
+    //         // For updates, check if relevant fields changed
+    //         if (historyMap != null && historyMap.containsKey(policy.Id)) {
+    //             VRNA__Policy__c oldPolicy = historyMap.get(policy.Id);
+    //             if (hasRelevantFieldChanged(policy, oldPolicy)) {
+    //                 accountIdsToUpdate.add(policy.VRNA__Account__c);
+    //             }
+    //         }
+    //     }
 
-        // Update the customer segmentation premium category for affected accounts
-        if (!accountIdsToUpdate.isEmpty()) {
-            RI_PremiumCategoryHandler.updatePremiumCategory(accountIdsToUpdate);
-        }
-    }
+    //     // Update the customer segmentation premium category for affected accounts
+    //     // if (!accountIdsToUpdate.isEmpty()) {
+    //     //     RI_PremiumCategoryHandler.updatePremiumCategory(accountIdsToUpdate);
+    //     // }
+    // }
 
     /**
      * @description Helper method to check if a policy is active
      * @param policy The policy record
      * @return True if the policy is active
      */
-    private static Boolean isActivePolicy(VRNA__Policy__c policy) {
-        return policy.Active_Policy__c == true;
-    }
+    // private static Boolean isActivePolicy(VRNA__Policy__c policy) {
+    //     return policy.Active_Policy__c == true;
+    // }
 
     /**
      * @description Helper method to check if a policy has a valid premium amount
      * @param policy The policy record
      * @return True if the policy has a valid premium amount
      */
-    private static Boolean hasValidPremium(VRNA__Policy__c policy) {
-        return policy.VRNA__Initial_Premium_Amount__c != null &&
-            policy.VRNA__Initial_Premium_Amount__c > 0 &&
-            policy.Active_Policy__c == true;
-    }
+    // private static Boolean hasValidPremium(VRNA__Policy__c policy) {
+    //     return policy.VRNA__Initial_Premium_Amount__c != null &&
+    //         policy.VRNA__Initial_Premium_Amount__c > 0 &&
+    //         policy.Active_Policy__c == true;
+    // }
 
     /**
      * @description Helper method to check if relevant fields have changed
@@ -299,12 +300,12 @@ public with sharing class RI_Policy {
      * @param oldPolicy The old policy record
      * @return True if relevant fields have changed
      */
-    private static Boolean hasRelevantFieldChanged(VRNA__Policy__c newPolicy, VRNA__Policy__c oldPolicy) {
-        return newPolicy.VRNA__Initial_Premium_Amount__c != oldPolicy.VRNA__Initial_Premium_Amount__c ||
-            newPolicy.VRNA__Account__c != oldPolicy.VRNA__Account__c ||
-            newPolicy.Active_Policy__c != oldPolicy.Active_Policy__c ||
-            newPolicy.CCV_Policy__c != oldPolicy.CCV_Policy__c;
-    }
+    // private static Boolean hasRelevantFieldChanged(VRNA__Policy__c newPolicy, VRNA__Policy__c oldPolicy) {
+    //     return newPolicy.VRNA__Initial_Premium_Amount__c != oldPolicy.VRNA__Initial_Premium_Amount__c ||
+    //         newPolicy.VRNA__Account__c != oldPolicy.VRNA__Account__c ||
+    //         newPolicy.Active_Policy__c != oldPolicy.Active_Policy__c ||
+    //         newPolicy.CCV_Policy__c != oldPolicy.CCV_Policy__c;
+    // }
 
     /**
 	 * Method to create product offerings for the current policy.
@@ -415,10 +416,10 @@ public with sharing class RI_Policy {
          */
         public void handle(VRNA__Policy__c[] history, VRNA__Policy__c[] current) {
             // Update customer segmentation premium category for affected accounts
-            updatePremiumCategoryAfterDelete(history);
+            // updatePremiumCategoryAfterDelete(history);
 
             // Update customer segmentation policy density and cross-sell potential for affected accounts
-            RI_AccountMetricsHandler.updateCustomerSegmentationAfterDelete(history);
+            // RI_AccountMetricsHandler.updateCustomerSegmentationAfterDelete(history);
         }
     }
 
@@ -426,18 +427,18 @@ public with sharing class RI_Policy {
      * @description Updates customer segmentation premium category for accounts after policy deletion
      * @param deletedPolicies List of deleted policy records
      */
-    private static void updatePremiumCategoryAfterDelete(VRNA__Policy__c[] deletedPolicies) {
-        Set<Id> accountIdsToUpdate = new Set<Id>();
+    // private static void updatePremiumCategoryAfterDelete(VRNA__Policy__c[] deletedPolicies) {
+    //     Set<Id> accountIdsToUpdate = new Set<Id>();
 
-        for (VRNA__Policy__c deletedPolicy : deletedPolicies) {
-            // Always update the account when a policy is deleted, regardless of its status
-            // This ensures the category is recalculated based on remaining policies
-            accountIdsToUpdate.add(deletedPolicy.VRNA__Account__c);
-        }
+    //     for (VRNA__Policy__c deletedPolicy : deletedPolicies) {
+    //         // Always update the account when a policy is deleted, regardless of its status
+    //         // This ensures the category is recalculated based on remaining policies
+    //         accountIdsToUpdate.add(deletedPolicy.VRNA__Account__c);
+    //     }
 
-        // Update the customer segmentation premium category for affected accounts
-        if (!accountIdsToUpdate.isEmpty()) {
-            RI_PremiumCategoryHandler.updatePremiumCategory(accountIdsToUpdate);
-        }
-    }
+    //     // Update the customer segmentation premium category for affected accounts
+    //     // if (!accountIdsToUpdate.isEmpty()) {
+    //     //     RI_PremiumCategoryHandler.updatePremiumCategory(accountIdsToUpdate);
+    //     // }
+    // }
 }
