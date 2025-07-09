@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomNotificationType xmlns="http://soap.sforce.com/2006/04/metadata">
-    <customNotifTypeName>UnderWritingSubmissionUpdate</customNotifTypeName>
+    <customNotifTypeName>UnderwritingSubmissionUpdate</customNotifTypeName>
     <desktop>true</desktop>
-    <masterLabel>UnderWritingSubmissionUpdate</masterLabel>
+    <masterLabel>UnderwritingSubmissionUpdate</masterLabel>
     <mobile>false</mobile>
     <slack>false</slack>
 </CustomNotificationType>
