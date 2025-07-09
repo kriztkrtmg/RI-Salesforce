@@ -35,19 +35,23 @@
 }
 
 .modal-container.small {
-    width: 400px;
+    width: min(30vw, calc(100vw - 2rem));
+    min-width: 350px;
 }
 
 .modal-container.medium {
-    width: 700px;
+    width: min(50vw, calc(100vw - 2rem));
+    min-width: 450px;
 }
 
 .modal-container.large {
-    width: 1000px;
+    width: min(70vw, calc(100vw - 2rem));
+    min-width: 550px;
 }
 
 .modal-container.xlarge {
-    width: 1400px;
+    width: min(85vw, calc(100vw - 2rem));
+    min-width: 650px;
 }
 
 .modal-container.open {
