@@ -60,9 +60,9 @@ public with sharing class RI_UnderwritingSubmissionTriggerHandler {
         for (Underwriting_Submission__c us : newList) {
             Underwriting_Submission__c oldUs = oldMap.get(us.Id);
 
-            // 1. Create note if status is 'Needs Info' or 'Bound / Closed' and Required_Information__c is not blank
+            // 1. Create note if status is 'Needs Info' or 'Closed' and Required_Information__c is not blank
             if (
-                (us.Status__c == 'Needs Info' || us.Status__c == 'Bound / Closed') &&
+                (us.Status__c == 'Needs Info' || us.Status__c == 'Closed') &&
                 String.isNotBlank(us.Required_Information__c) &&
                 us.Status__c != oldUs.Status__c
             ) {
@@ -89,7 +89,7 @@ public with sharing class RI_UnderwritingSubmissionTriggerHandler {
 
         Map<String, Object> paramsForOwner = new Map<String, Object>{
             'parentId' => us.Id,
-            'title' => 'Submission Update - ' + us.Status__c,
+            'title' => 'Sent to Submitter - ' + us.Status__c,
             'content' => us.Required_Information__c,
             'priority' => 'High'
         };
