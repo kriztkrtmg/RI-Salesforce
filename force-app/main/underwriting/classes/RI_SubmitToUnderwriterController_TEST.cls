@@ -5,7 +5,6 @@
  * @last modified on 2025-01-27
  */
 @IsTest
-@SuppressWarnings('PMD.AvoidHardcodingId')
 private class RI_SubmitToUnderwriterController_TEST {
     private static User testUser;
     private static Account testAccount;
@@ -126,7 +125,7 @@ private class RI_SubmitToUnderwriterController_TEST {
     @IsTest
     static void testGetPolicyDataInvalidPolicyId() {
         // Given
-        Id invalidId = 'a0A000000000000';
+        Id invalidId = RI_TestUtility.getFakeId(VRNA__Policy__c.SObjectType);
 
         // When
         Test.startTest();
@@ -268,7 +267,7 @@ private class RI_SubmitToUnderwriterController_TEST {
     @IsTest
     static void testSaveUnderwriterInfoInvalidPolicyId() {
         // Given
-        Id invalidId = 'a0A000000000000';
+        Id invalidId = RI_TestUtility.getFakeId(VRNA__Policy__c.SObjectType);
         Map<String, Object> data = new Map<String, Object>();
         data.put('policyId', invalidId);
         data.put('submissionReason', '');
