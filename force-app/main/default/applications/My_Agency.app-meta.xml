@@ -977,7 +977,6 @@
         <profile>RNG Producer</profile>
     </profileActionOverrides>
     <tabs>standard-home</tabs>
-    <tabs>Policy_Pipeline</tabs>
     <tabs>Consolidated_Policy_Pipeline</tabs>
     <tabs>New_Business_Flow</tabs>
     <tabs>Inbound_Lead_Form__c</tabs>
@@ -985,6 +984,7 @@
     <tabs>standard-Account</tabs>
     <tabs>standard-Contact</tabs>
     <tabs>Partner__c</tabs>
+    <tabs>Partner_Bank</tabs>
     <tabs>VRNA__Policy__c</tabs>
     <tabs>VRNA__Claims__c</tabs>
     <tabs>Carrier_Login_Management</tabs>
