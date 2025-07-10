@@ -693,8 +693,8 @@ export default class Ri_SubmissionTab extends LightningElement {
 
         switch (modalKey) {
             case 'policyInformation':
-                // If department is Commercial, require naicsCode
-                if (this.department === 'Commercial') {
+                // If department is Commercial or Trucking, require naicsCode
+                if (this.department === 'Commercial' || this.department === 'Trucking') {
                     allPolicyFieldsPresent = allPolicyFieldsPresent && formData.naicsCode && formData.naicsCode.toString().trim() !== '';
                 }
                 // Require either primaryProducerId OR house to be present
