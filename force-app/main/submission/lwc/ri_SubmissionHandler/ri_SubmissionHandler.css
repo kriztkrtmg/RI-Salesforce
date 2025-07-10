@@ -123,8 +123,8 @@
 
 .submission-success {
     text-align: center;
-    height: 100vh;
-    max-width: 1000px;
+    height: 90vh;
+    max-width: 900px;
     margin:0 auto;
 }
 
@@ -248,6 +248,7 @@
     justify-content: flex-end;
     gap: 1.5rem;
     margin-top: 2.5rem;
+    padding-bottom: 1rem;
 }
 
 .success-btn {

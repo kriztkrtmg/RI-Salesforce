@@ -7,6 +7,24 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
+                <fieldItem>Record.Name</fieldItem>
+                <identifier>RecordNameField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-9fba0eb3-6246-47a9-99ed-3eb126fef0ab</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <name>Facet-37795074-620a-4dc4-b10f-d7dac23ab85c</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Issuing_Carrier__c</fieldItem>
                 <identifier>RecordVRNA_Issuing_Carrier_cField</identifier>
             </fieldInstance>
@@ -453,6 +471,129 @@
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>actionNames</name>
+                    <valueList>
+                        <valueListItems>
+                            <value>VRNA__Policy__c.RI_Renew</value>
+                            <visibilityRule>
+                                <booleanFilter>1 AND (NOT 2) AND (3 AND 6 AND 7 AND 8)AND 4 AND 5</booleanFilter>
+                                <criteria>
+                                    <leftValue>{!Record.RecordType.Name}</leftValue>
+                                    <operator>CONTAINS</operator>
+                                    <rightValue>Written</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.RecordType.Name}</leftValue>
+                                    <operator>CONTAINS</operator>
+                                    <rightValue>LOB</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                                    <operator>NE</operator>
+                                    <rightValue>Cancelled</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Superseded_By_SF_ID__c}</leftValue>
+                                    <operator>NE</operator>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>true</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                                    <operator>NE</operator>
+                                    <rightValue>Pending Cancellation</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                                    <operator>NE</operator>
+                                    <rightValue>Flat Cancelled</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                                    <operator>NE</operator>
+                                    <rightValue>Non-Renewed</rightValue>
+                                </criteria>
+                            </visibilityRule>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Edit</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>CustomButton.VRNA__Policy__c.VRNA__ACORD_Application1</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>CustomButton.VRNA__Policy__c.VRAS__Insert_Accounting_Records</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Delete</value>
+                            <visibilityRule>
+                                <criteria>
+                                    <leftValue>{!$Permission.CustomPermission.RNG_Delete_Button_Visibility}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>true</rightValue>
+                                </criteria>
+                            </visibilityRule>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>VRNA__Policy__c.Remarket</value>
+                            <visibilityRule>
+                                <booleanFilter>1 AND 2 AND (3 OR 4 OR 5 OR 6)</booleanFilter>
+                                <criteria>
+                                    <leftValue>{!Record.RecordType.Name}</leftValue>
+                                    <operator>CONTAINS</operator>
+                                    <rightValue>Written</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.RecordType.Name}</leftValue>
+                                    <operator>CONTAINS</operator>
+                                    <rightValue>LOB</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Pending Cancellation</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Cancelled</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Flat Cancelled</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Non-Renewed</rightValue>
+                                </criteria>
+                            </visibilityRule>
+                        </valueListItems>
+                    </valueList>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>numVisibleActions</name>
+                    <value>2</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>primaryField</name>
+                    <value>Facet-9fba0eb3-6246-47a9-99ed-3eb126fef0ab</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>secondaryFields</name>
+                    <value>Facet-37795074-620a-4dc4-b10f-d7dac23ab85c</value>
+                </componentInstanceProperties>
+                <componentName>record_flexipage:dynamicHighlights</componentName>
+                <identifier>record_flexipage_dynamicHighlights</identifier>
+            </componentInstance>
+        </itemInstances>
         <itemInstances>
             <componentInstance>
                 <componentName>ri_PolicyBasicDetails</componentName>
@@ -3207,24 +3348,6 @@
     </flexiPageRegions>
     <flexiPageRegions>
         <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Name</fieldItem>
-                <identifier>RecordNameField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <name>Facet-9fba0eb3-6246-47a9-99ed-3eb126fef0ab</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <name>Facet-37795074-620a-4dc4-b10f-d7dac23ab85c</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
             <componentInstance>
                 <componentName>VRNA:Veruna_NewPackageLOB</componentName>
                 <identifier>Veruna_NewPackageLOB</identifier>
@@ -3282,129 +3405,6 @@
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>actionNames</name>
-                    <valueList>
-                        <valueListItems>
-                            <value>VRNA__Policy__c.RI_Renew</value>
-                            <visibilityRule>
-                                <booleanFilter>1 AND (NOT 2) AND (3 AND 6 AND 7 AND 8)AND 4 AND 5</booleanFilter>
-                                <criteria>
-                                    <leftValue>{!Record.RecordType.Name}</leftValue>
-                                    <operator>CONTAINS</operator>
-                                    <rightValue>Written</rightValue>
-                                </criteria>
-                                <criteria>
-                                    <leftValue>{!Record.RecordType.Name}</leftValue>
-                                    <operator>CONTAINS</operator>
-                                    <rightValue>LOB</rightValue>
-                                </criteria>
-                                <criteria>
-                                    <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                                    <operator>NE</operator>
-                                    <rightValue>Cancelled</rightValue>
-                                </criteria>
-                                <criteria>
-                                    <leftValue>{!Record.VRNA__Superseded_By_SF_ID__c}</leftValue>
-                                    <operator>NE</operator>
-                                </criteria>
-                                <criteria>
-                                    <leftValue>{!$Permission.CustomPermission.RNG_Renew_Rewrite_Button_Visibility}</leftValue>
-                                    <operator>EQUAL</operator>
-                                    <rightValue>true</rightValue>
-                                </criteria>
-                                <criteria>
-                                    <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                                    <operator>NE</operator>
-                                    <rightValue>Pending Cancellation</rightValue>
-                                </criteria>
-                                <criteria>
-                                    <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                                    <operator>NE</operator>
-                                    <rightValue>Flat Cancelled</rightValue>
-                                </criteria>
-                                <criteria>
-                                    <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                                    <operator>NE</operator>
-                                    <rightValue>Non-Renewed</rightValue>
-                                </criteria>
-                            </visibilityRule>
-                        </valueListItems>
-                        <valueListItems>
-                            <value>Edit</value>
-                        </valueListItems>
-                        <valueListItems>
-                            <value>CustomButton.VRNA__Policy__c.VRNA__ACORD_Application1</value>
-                        </valueListItems>
-                        <valueListItems>
-                            <value>CustomButton.VRNA__Policy__c.VRAS__Insert_Accounting_Records</value>
-                        </valueListItems>
-                        <valueListItems>
-                            <value>Delete</value>
-                            <visibilityRule>
-                                <criteria>
-                                    <leftValue>{!$Permission.CustomPermission.RNG_Delete_Button_Visibility}</leftValue>
-                                    <operator>EQUAL</operator>
-                                    <rightValue>true</rightValue>
-                                </criteria>
-                            </visibilityRule>
-                        </valueListItems>
-                        <valueListItems>
-                            <value>VRNA__Policy__c.Remarket</value>
-                            <visibilityRule>
-                                <booleanFilter>1 AND 2 AND (3 OR 4 OR 5 OR 6)</booleanFilter>
-                                <criteria>
-                                    <leftValue>{!Record.RecordType.Name}</leftValue>
-                                    <operator>CONTAINS</operator>
-                                    <rightValue>Written</rightValue>
-                                </criteria>
-                                <criteria>
-                                    <leftValue>{!Record.RecordType.Name}</leftValue>
-                                    <operator>CONTAINS</operator>
-                                    <rightValue>LOB</rightValue>
-                                </criteria>
-                                <criteria>
-                                    <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                                    <operator>EQUAL</operator>
-                                    <rightValue>Pending Cancellation</rightValue>
-                                </criteria>
-                                <criteria>
-                                    <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                                    <operator>EQUAL</operator>
-                                    <rightValue>Cancelled</rightValue>
-                                </criteria>
-                                <criteria>
-                                    <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                                    <operator>EQUAL</operator>
-                                    <rightValue>Flat Cancelled</rightValue>
-                                </criteria>
-                                <criteria>
-                                    <leftValue>{!Record.VRNA__Status__c}</leftValue>
-                                    <operator>EQUAL</operator>
-                                    <rightValue>Non-Renewed</rightValue>
-                                </criteria>
-                            </visibilityRule>
-                        </valueListItems>
-                    </valueList>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>numVisibleActions</name>
-                    <value>2</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>primaryField</name>
-                    <value>Facet-9fba0eb3-6246-47a9-99ed-3eb126fef0ab</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>secondaryFields</name>
-                    <value>Facet-37795074-620a-4dc4-b10f-d7dac23ab85c</value>
-                </componentInstanceProperties>
-                <componentName>record_flexipage:dynamicHighlights</componentName>
-                <identifier>record_flexipage_dynamicHighlights</identifier>
-            </componentInstance>
-        </itemInstances>
         <itemInstances>
             <componentInstance>
                 <componentName>ri_Activities</componentName>
