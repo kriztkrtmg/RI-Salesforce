@@ -4,7 +4,7 @@ import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
 import quoteRushVisibility from "@salesforce/customPermission/RNG_Quoterush_Visibility";
 import STATUS_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Status__c';
 import RECORD_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.RecordType.Name';
-import RISK_STATE_FIELD from '@salesforce/schema/VRNA__Policy__c.Policy_Risk_State__c';
+import RISK_STATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Issuing_State_picklist__c';
 import DEPARTMENT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Department__c';
 import { logInteraction } from 'c/ri_PolicyPipelineUtils';
 
@@ -16,6 +16,7 @@ export default class RiPolicyLayoutNextActions extends LightningElement {
     recordType;
     riskState;
     department;
+    _yesCount = 0;
 
 
 
@@ -50,9 +51,9 @@ export default class RiPolicyLayoutNextActions extends LightningElement {
     get actions() {
         // All possible actions
         const allActions = [
+            { label: 'Review Renewal', eventName: 'renewalpreparation' },
             { label: 'Start Quoting', eventName: 'exploremarkets' },
             { label: 'Add a Quote / Proposal', eventName: 'addquote' },
-            { label: 'Review Renewal', eventName: 'renewalpreparation' },
             { label: 'Submit Policy', eventName: 'submitpolicy' },
             { label: 'Mark as Renewed', eventName: 'renew' },
             { label: 'Mark as Lost', eventName: 'markaslost' }
@@ -60,14 +61,12 @@ export default class RiPolicyLayoutNextActions extends LightningElement {
 
         // Map statuses to allowed actions
         const allowedActionsByStatus = {
-            'Pre-Qualification': ['exploremarkets', 'submitpolicy', 'addquote'],
-            'Renewal Prep': ['renewalpreparation', 'addquote', 'renew'],
+            'Pre-Qualification': ['exploremarkets', 'submitpolicy','addquote'],
+            'Renewal Prep': ['renewalpreparation','exploremarkets','addquote', 'renew'],
             'Policy Review': ['addquote', 'renew'],
-            'Quoting': ['addquote', 'renew'],
+            'Quoting': ['addquote', 'renew','submitpolicy'],
             'Proposal': ['renew','submitpolicy'],
-            'Pending': ['renew'],
-            'Renewal': ['exploremarkets'],
-            'Not Written (Not Sold)': ['exploremarkets']
+            'Pending': ['renew','submitpolicy']
         };
 
         const allowed = allowedActionsByStatus[this.status] || [];
@@ -174,6 +173,11 @@ export default class RiPolicyLayoutNextActions extends LightningElement {
     }
 
     get isQuoteOnSalesforceAvailable() {
-        return true;
+        return !!this._yesCount;
+    }
+
+    handleRaterCountFound(event) {
+        event.stopPropagation();
+        this._yesCount = event.detail.yesCount;
     }
 }
