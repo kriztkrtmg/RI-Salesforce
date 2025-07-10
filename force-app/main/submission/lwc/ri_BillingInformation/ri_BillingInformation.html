@@ -61,7 +61,7 @@
             value={localFormData.billingCompanyId} data-id="billingCompanyId"></lightning-record-picker>
         </div>
         <div class="form-col">
-          <lightning-combobox label="Policy Term" name="policyTerm" value={localFormData.policyTerm}
+          <lightning-combobox label="Policy Term (in months)" name="policyTerm" value={localFormData.policyTerm}
             options={policyTermOptions} onchange={handleFieldChange} data-id="policyTerm"
             required={isCommercialOrTrucking}></lightning-combobox>
         </div>
