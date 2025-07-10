@@ -168,11 +168,18 @@ export default class Ri_SubmissionHandler extends NavigationMixin(LightningEleme
                 }
             } catch (error) {
                 console.error('Error updating policy status:', JSON.stringify(error));
-                this.showToast(
-                    'Error',
-                    error.body?.message || 'Failed to update policy status',
-                    'error'
-                );
+                
+                // Try to handle specific field errors first
+                const hasFieldErrors = this.handleFieldErrors(error);
+                
+                // If no field errors were found, show generic error
+                if (!hasFieldErrors) {
+                    this.showToast(
+                        'Error',
+                        error.body?.message || 'Failed to update policy status',
+                        'error'
+                    );
+                }
             } finally {
                 this.isLoading = false;
             }
@@ -187,8 +194,32 @@ export default class Ri_SubmissionHandler extends NavigationMixin(LightningEleme
         this.dispatchEvent(evt);
     }
 
+    handleFieldErrors(error) {
+        const fieldErrors = error?.body?.output?.fieldErrors || {};
+        let hasFieldErrors = false;
+        
+        // Process each field error and show toast messages
+        Object.keys(fieldErrors).forEach(fieldApiName => {
+            const errors = fieldErrors[fieldApiName];
+            if (errors && errors.length > 0) {
+                hasFieldErrors = true;
+                const errorMessage = errors[0].message || 'Invalid value';
+                const fieldLabel = errors[0].fieldLabel || fieldApiName;
+                
+                // Show toast for the specific field error
+                this.showToast(
+                    'Validation Error', 
+                    `${fieldLabel}: ${errorMessage}`, 
+                    'error'
+                );
+            }
+        });
+        
+        return hasFieldErrors;
+    }
+
     get pipelineUrl() {
-        return `${BASE_URL}/lightning/n/Policy_Pipeline`;
+        return `${BASE_URL}/lightning/n/Consolidated_Policy_Pipeline`;
     }
 
     get policyUrl() {
