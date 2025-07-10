@@ -35,7 +35,7 @@
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
-            <field>Name__c</field>
+            <field>Agency_Name__c</field>
             <operator>EqualTo</operator>
             <value>
                 <elementReference>$Record.VRNA__Branch__c</elementReference>
