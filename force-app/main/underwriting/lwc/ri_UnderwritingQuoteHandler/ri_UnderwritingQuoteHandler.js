@@ -27,10 +27,27 @@ export default class Ri_UnderwritingQuoteHandler extends LightningElement {
     @track error;
     @track isError = false;
     @track showForm = false;
+    @track isMinimized = false;
 
     get shouldShowForm() {
         // Show the form if no quote has been added, or if user clicked "Add Another Quote"
         return !this.quoteAddedToPolicy || this.showForm;
+    }
+
+    get showExpanded() {
+        return !this.isMinimized;
+    }
+
+    get showMinimizedStatus() {
+        return this.isMinimized && this.quoteAddedToPolicy;
+    }
+
+    get toggleIcon() {
+        return this.isMinimized ? 'utility:chevronright' : 'utility:chevrondown';
+    }
+
+    handleToggleMinimize() {
+        this.isMinimized = !this.isMinimized;
     }
 
     handleAddAnotherQuote() {
