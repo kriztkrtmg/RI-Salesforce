@@ -140,12 +140,12 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
       policyId         : this.computedRecordId,
       submissionReason : this.submissionReason,
       coverageLimits   : this.coverageLimits,
-      targetPremium    : parseFloat(this.targetPremium),
-      numberOfEmployees: parseInt(this.numberOfEmployees),
-      annualRevenue    : parseFloat(this.annualRevenue),
-      estimatedPayroll : parseFloat(this.estimatedPayroll),
+      targetPremium    : this.targetPremium ? parseFloat(this.targetPremium) : null,
+      numberOfEmployees: this.numberOfEmployees ? parseInt(this.numberOfEmployees) : null,
+      annualRevenue    : this.annualRevenue ? parseFloat(this.annualRevenue) : null,
+      estimatedPayroll : this.estimatedPayroll ? parseFloat(this.estimatedPayroll) : null,
       yearsOfExperience: this.yearsOfExperience,
-      numberOfLocations: parseInt(this.numberOfLocations),
+      numberOfLocations: this.numberOfLocations ? parseInt(this.numberOfLocations) : null,
       dba              : this.dba,
       federalTaxID     : this.federalTaxID,
     };
@@ -343,7 +343,7 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
   }
 
   refreshPolicyDetail() {
-    getRecordNotifyChange([{ recordId: this.recordId }]);
+    getRecordNotifyChange([{ recordId: this.computedRecordId }]);
   }
 
 }
