@@ -157,10 +157,11 @@
     <nameField>
         <displayFormat>US-{0000}</displayFormat>
         <label>Underwriting Submission Number</label>
+        <trackHistory>true</trackHistory>
         <type>AutoNumber</type>
     </nameField>
     <pluralLabel>Underwriting Submissions</pluralLabel>
-    <searchLayouts/>
+    <searchLayouts></searchLayouts>
     <sharingModel>ReadWrite</sharingModel>
     <visibility>Public</visibility>
-</CustomObject> 
+</CustomObject>

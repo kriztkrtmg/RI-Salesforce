@@ -32,6 +32,11 @@ export default class BusinessInfo extends LightningElement {
     }
 
     fetchPolicyData() {
+        if (!this.policyId) {
+            this.error = 'Policy ID is required';
+            this.loading = false;
+            return;
+        }
         this.loading = true;
         getPolicyData({ policyId: this.policyId })
             .then(result => {
@@ -58,30 +63,30 @@ export default class BusinessInfo extends LightningElement {
             return;
         }
         const acct = policy.VRNA__Account__r || {};
-        const naics = acct.Business_NAICS_Code__r || {};
+        const naics = acct?.Business_NAICS_Code__r || {};
         this.accountId = acct.Id;
         this.account = {
-            name: policy.VRNA__First_Named_Insured__c,
-            dba: acct.VRNA__D_B_A__c,
-            federalTaxId: acct.VRNA__Federal_TaxID__c,
-            dateBusinessStarted: acct.VRNA__Date_Business_Started__c,
-            naicsCode: naics.NAICS_Code__c,
-            naicsDescription: naics.NAICS_Description__c,
-            naicsIndustry: naics.Industry_Title__c,
-            numberOfLocations: acct.VRNA__NumberofLocations__c,
-            numberOfEmployees: acct.NumberOfEmployees,
-            annualRevenue: acct.AnnualRevenue,
-            estimatedPayroll: acct.VRNA__Estimated_Payroll__c,
-            yearsOfExperience: acct.Experience__c
+            name: policy?.VRNA__First_Named_Insured__c,
+            dba: acct?.VRNA__D_B_A__c,
+            federalTaxId: acct?.VRNA__Federal_TaxID__c,
+            dateBusinessStarted: acct?.VRNA__Date_Business_Started__c,
+            naicsCode: naics?.NAICS_Code__c,
+            naicsDescription: naics?.NAICS_Description__c,
+            naicsIndustry: naics?.Industry_Title__c,
+            numberOfLocations: acct?.VRNA__NumberofLocations__c,
+            numberOfEmployees: acct?.NumberOfEmployees,
+            annualRevenue: acct?.AnnualRevenue,
+            estimatedPayroll: acct?.VRNA__Estimated_Payroll__c,
+            yearsOfExperience: acct?.Experience__c
         };
         this.policy = {
-            policyCoverageType: policy.VRNA__Policy_Type__c,
-            id: policy.Id,
-            name: policy.Name
+            policyCoverageType: policy?.VRNA__Policy_Type__c,
+            id: policy?.Id,
+            name: policy?.Name
         };
         // Format addresses
-        this.billingAddress = this.formatAddress(acct.BillingAddress);
-        this.shippingAddress = this.formatAddress(acct.ShippingAddress);
+        this.billingAddress = this.formatAddress(acct?.BillingAddress);
+        this.shippingAddress = this.formatAddress(acct?.ShippingAddress);
     }
 
     formatAddress(addr) {
@@ -103,8 +108,7 @@ export default class BusinessInfo extends LightningElement {
             { label: 'NAICS Description', value: this.account?.naicsDescription },
             { label: 'Number of Locations', value: this.account?.numberOfLocations },
             { label: 'Annual Revenue', value: this.account?.annualRevenue },
-            { label: 'Years of Experience', value: this.account?.yearsOfExperience },
-            { label: 'Billing Address', value: this.billingAddress },
+            { label: 'Years of Experience', value: this.account?.yearsOfExperience }
         ];
     }
 
@@ -115,8 +119,7 @@ export default class BusinessInfo extends LightningElement {
             { label: 'NAICS Code', value: this.account?.naicsCode },
             { label: 'NAICS Industry', value: this.account?.naicsIndustry },
             { label: '# of Employees', value: this.account?.numberOfEmployees },
-            { label: 'Estimated Payroll', value: this.account?.estimatedPayroll },
-            { label: 'Shipping Address', value: this.shippingAddress },
+            { label: 'Estimated Payroll', value: this.account?.estimatedPayroll }
         ];
     }
 
