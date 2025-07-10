@@ -2,7 +2,7 @@
   @description       : 
   @author            : Sankalpa KC
   @group             : 
-  @last modified on  : 07-07-2025
+  @last modified on  : 07-09-2025
   @last modified by  : Sankalpa KC
 -->
 <template>
@@ -48,7 +48,7 @@
         </c-sliding-modal>
 
         <!-- Submit Policy Modal -->
-        <c-sliding-modal is-open={modals.submitPolicy} onclosemodal={handleCloseSubmitPolicyModal} size="xlarge">
+        <c-sliding-modal is-open={modals.submitPolicy} onclosemodal={handleCloseSubmitPolicyModal} size="large">
             <div class="slds-p-around_medium slds-p-x_large">
                 <c-ri-_-submission-handler record-id={rowId} parent-action-row={actionRow}
                     onsubmissioncompleted={handleCloseSubmitPolicyModal}>

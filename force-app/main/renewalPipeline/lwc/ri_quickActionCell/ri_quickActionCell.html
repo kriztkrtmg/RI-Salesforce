@@ -2,8 +2,8 @@
   @description       : Quick Action Cell to show call, email, note and document actions
   @author            : Kishan Ghimire
   @group             : Communication
-  @last modified on  : 06-26-2025
-  @last modified by  : Arijeet
+  @last modified on  : 07-09-2025
+  @last modified by  : Sankalpa KC
 -->
 <template>
     <div class="quick-action-cell">
@@ -30,7 +30,7 @@
     </c-popup-modal>
 
     <!-- Email Popup Modal -->
-    <c-popup-modal is-open={showEmailModal} onclosemodal={closeEmailModal} size="xlarge">
+    <c-popup-modal is-open={showEmailModal} onclosemodal={closeEmailModal} size="large">
         <div class="slds-p-around_medium">
             <h2 class="slds-text-heading_medium slds-m-bottom_medium">Email</h2>
             <c-ri-_-email record-id={typeAttributes.rowId} oncloseparentmodal={closeEmailModal}></c-ri-_-email>
