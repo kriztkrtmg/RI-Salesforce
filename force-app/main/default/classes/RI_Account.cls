@@ -72,7 +72,7 @@ public with sharing class RI_Account {
             RI_EmployeeAccountNIPRSync.syncNIPR(accountIds);
 
             // Trigger customer segmentation calculation for new accounts
-            RI_CustomerSegmentationTriggerHelper.triggerSegmentationForNewAccounts(accountIds);
+            // RI_CustomerSegmentationTriggerHelper.triggerSegmentationForNewAccounts(accountIds);
         }
     }
 
@@ -156,7 +156,7 @@ public with sharing class RI_Account {
             }
 
             // Trigger customer segmentation calculation for updated accounts
-            RI_CustomerSegmentationTriggerHelper.triggerSegmentationForUpdatedAccounts(current, history);
+            // RI_CustomerSegmentationTriggerHelper.triggerSegmentationForUpdatedAccounts(current, history);
         }
     }
 
