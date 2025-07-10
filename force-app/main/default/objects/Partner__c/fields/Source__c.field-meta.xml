@@ -62,11 +62,6 @@
                 <default>false</default>
                 <label>Others</label>
             </value>
-            <value>
-                <fullName>Renegade Partner Bank</fullName>
-                <default>false</default>
-                <label>Renegade Partner Bank</label>
-            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>
