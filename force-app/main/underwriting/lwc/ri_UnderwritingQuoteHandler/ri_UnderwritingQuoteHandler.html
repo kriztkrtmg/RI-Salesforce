@@ -1,0 +1,87 @@
+<!--
+  @description       : This component is used to add a quote from an underwriting submission.
+  @author            : Arijeet
+  @group             : Underwriting Submission
+  @last modified on  : 07-10-2025
+  @last modified by  : Arijeet
+-->
+<template>
+    <div class="slds-box slds-box_xx-small">
+        <!-- Header Bar (always visible) -->
+        <div class="slds-grid slds-grid_align-spread slds-p-vertical_x-small slds-p-horizontal_small" style="align-items: center;">
+            <div class="slds-grid slds-grid_vertical-align-center">
+                <span class="slds-text-heading_small">Quote Management</span>
+                <template if:true={showMinimizedStatus}>
+                    <lightning-icon icon-name="utility:success" alternative-text="Success" variant="success" size="x-small" class="slds-m-left_small"></lightning-icon>
+                    <span class="slds-text-color_weak slds-m-left_x-small" style="font-size:0.9em;">
+                        A Quote has been added. <span style="font-size:0.85em;">Once all quotes are added, please update status to <b>"Quote Received"</b>.</span>
+                    </span>
+                </template>
+            </div>
+            <lightning-button-icon
+                icon-name={toggleIcon}
+                variant="border-filled"
+                onclick={handleToggleMinimize}
+                size="small">
+            </lightning-button-icon>
+        </div>
+
+        <!-- Expanded Content -->
+        <template if:true={showExpanded}>
+            <lightning-card>
+                <template if:true={quoteAddedToPolicy}>
+                    <div class="slds-p-around_medium slds-text-align_left">
+                        <div class="slds-grid slds-wrap slds-gutters_small">
+                            <div class="slds-col slds-size_1-of-12 slds-align-top">
+                                <lightning-icon icon-name="utility:success" alternative-text="Success" variant="success" size="medium"></lightning-icon>
+                            </div>
+                            <div class="slds-col slds-size_11-of-12 slds-medium-size_8-of-12 slds-align-top">
+                                <div class="slds-text-color_weak slds-text-body_large">
+                                    A quote has already been added to this submission.
+                                    <br/>
+                                    <small>
+                                        Once you’ve added all available quotes, don’t forget to update the status to <b>"Quote Received"</b> so the submitter is notified.
+                                    </small>
+                                </div>
+                            </div>
+                            <div class="slds-col slds-size_12-of-12 slds-medium-size_3-of-12 slds-m-top_small slds-align-end">
+                                <lightning-button
+                                    label="Add Another Quote"
+                                    variant="brand"
+                                    onclick={handleAddAnotherQuote}
+                                    style="font-size:0.9em;">
+                                </lightning-button>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+                <template if:true={shouldShowForm}>
+                    <div class="slds-p-around_medium">
+                        <lightning-record-picker name="issuer" label="Issuing Carrier:" placeholder="Search Carrier Account..."
+                            object-api-name="Account" value={issuer} onchange={handleCarrierSelectChange}
+                            filter={carrierAccountFilterCriteria} required data-id="carrierPicker"></lightning-record-picker>
+                        <lightning-input name="premium" label="Premium (in $)" value={premium} type="number"
+                            onchange={handleFieldChange} required></lightning-input>
+                        <lightning-input name="term" label="Term (in months)" value={term} type="number"
+                            onchange={handleFieldChange} required></lightning-input>
+                        <lightning-input name="comments" label="Comments" value={comments}
+                            onchange={handleFieldChange}></lightning-input>
+                        <lightning-input type="file" label="Upload Files" onchange={handleFileChange} accept="*" required></lightning-input>
+                        <div class="slds-m-top_medium">
+                            <lightning-button variant="brand" label="Submit" onclick={handleSubmit}
+                                disabled={isLoading}></lightning-button>
+                        </div>
+                        <template if:true={quoteAddedToPolicy}>
+                            <div class="slds-m-top_medium">
+                                <lightning-button variant="neutral" label="Back" onclick={handleBack}></lightning-button>
+                            </div>
+                        </template>
+                        <template if:true={isLoading}>
+                            <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+                        </template>
+                    </div>
+                </template>
+            </lightning-card>
+        </template>
+    </div>
+</template>
