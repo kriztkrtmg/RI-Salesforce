@@ -120,6 +120,7 @@ public with sharing class RI_UnderwritingSubmissionTriggerHandler {
      * @description Sends a custom notification to the submitter based on the status change
      * @param us Underwriting Submission record
      */
+    @SuppressWarnings('PMD.ApexCRUDViolation')
     private static void sendCustomNotification(Underwriting_Submission__c us) {
         String policyName = '';
         if (us.Policy__c != null && Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
@@ -140,11 +141,7 @@ public with sharing class RI_UnderwritingSubmissionTriggerHandler {
             body = 'The status of your submission for policy - \'' + policyName + '\' has changed to \'' + us.Status__c + '\'.';
         }
 
-        if (!Schema.sObjectType.CustomNotificationType.isAccessible()) {
-            Logger.error('CustomNotificationType is not accessible');
-            Logger.saveLog();
-            return;
-        }
+        //Supressed ApexCRUDViolation as this is not accessible to the users in salesforce
         List<CustomNotificationType> notifTypes = [
             SELECT Id FROM CustomNotificationType WHERE DeveloperName = :notifTypeName LIMIT 1
         ];

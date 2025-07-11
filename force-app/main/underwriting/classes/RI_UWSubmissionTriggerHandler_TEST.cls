@@ -325,4 +325,33 @@ private class RI_UWSubmissionTriggerHandler_TEST {
             System.assertEquals(System.today(), updatedSubmission.Closed_At__c.date(), 'Closed_At__c should be today');
         }
     }
+
+    /**
+     * @description Test rejected no quote status date update
+     */
+    @isTest
+    static void testRejectedNoQuoteStatusDateUpdate() {
+        User underwriter = [SELECT Id FROM User WHERE Username = 'test.user.two@yopmail.com' LIMIT 1];
+        System.runAs(underwriter) {
+            Underwriting_Submission__c createdSubmission = [
+                SELECT Id, Status__c, Rejected_No_Quote_At__c
+                FROM Underwriting_Submission__c
+                WHERE Policy__r.VRNA__Account__r.Name = 'Account for Submission Status Events'
+                LIMIT 1
+            ];
+            System.assertEquals(null, createdSubmission.Rejected_No_Quote_At__c, 'Rejected_No_Quote_At__c should be null');
+            Test.startTest();
+            createdSubmission.Status__c = 'Closed - No Quotes';
+            update createdSubmission;
+            Test.stopTest();
+            Underwriting_Submission__c updatedSubmission = [
+                SELECT Id, Status__c, Rejected_No_Quote_At__c
+                FROM Underwriting_Submission__c
+                WHERE Id = :createdSubmission.Id
+            ];
+            System.assertEquals('Closed - No Quotes', updatedSubmission.Status__c, 'Status should be Closed - No Quotes');
+            System.assertNotEquals(null, updatedSubmission.Rejected_No_Quote_At__c, 'Rejected_No_Quote_At__c should be updated');
+            System.assertEquals(System.today(), updatedSubmission.Rejected_No_Quote_At__c.date(), 'Rejected_No_Quote_At__c should be today');
+        }
+    }
 }
