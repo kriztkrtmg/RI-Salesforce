@@ -208,3 +208,35 @@
   color: #fff;
   border-color: #222b45;
 }
+
+/* Submit Policy Section */
+.submit-policy-section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  margin-top: 2rem;
+}
+
+.submit-policy-btn button{
+  min-width: 200px;
+  height: 50px;
+  font-size: 1.2rem;
+  font-weight: 600;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+  padding: 0.5rem 1rem;
+}
+
+.submit-policy-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.submit-loading {
+  margin-top: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #666;
+  font-size: 0.9rem;
+}

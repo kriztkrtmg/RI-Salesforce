@@ -623,9 +623,37 @@ export default class Ri_SubmissionTab extends LightningElement {
         }
     }
 
+    // Method to open the next modal in sequence
+    openNextModal(currentModalKey) {
+        const modalSequence = ['policyInformation', 'billingInformation', 'complianceInformation'];
+        const currentIndex = modalSequence.indexOf(currentModalKey);
+        
+        if (currentIndex >= 0 && currentIndex < modalSequence.length - 1) {
+            // Find the next incomplete modal
+            for (let i = currentIndex + 1; i < modalSequence.length; i++) {
+                const nextModalKey = modalSequence[i];
+                const nextStepIndex = this.steps.findIndex(step => step.modalKey === nextModalKey);
+                
+                if (nextStepIndex >= 0) {
+                    // Check if this modal is incomplete
+                    const formData = this.formData[nextModalKey];
+                    const isFormComplete = this.isFormComplete(formData, nextModalKey);
+                    
+                    // Only open if the modal is incomplete
+                    if (!isFormComplete) {                      
+                        this.openModal(nextStepIndex);
+                        return;
+                    } else {
+                        console.log(`Skipping ${nextModalKey} (already complete)`);
+                    }
+                }
+            }
+        }
+    }
+
     handleFormUpdate(event) {
         try {
-            const { modalKey, formData, success, refreshData } = event.detail;
+            const { modalKey, formData, success, refreshData, continueToNext } = event.detail;
             if (success) {
                 this.updateFormData(modalKey, formData);
                 if (refreshData) {
@@ -634,6 +662,11 @@ export default class Ri_SubmissionTab extends LightningElement {
                 this.updateStepStates();
             }
             this.modals[modalKey] = false;
+            
+            // Auto-advance to next modal if continueToNext is true
+            if (success && continueToNext) {
+                this.openNextModal(modalKey);
+            }
         } catch (error) {
             console.error('Error in handleFormUpdate:', error);
         }

@@ -232,7 +232,8 @@ export default class Ri_PolicyInformation extends LightningElement {
                     modalKey: 'policyInformation',
                     formData: this.localFormData,
                     success: true,
-                    refreshData: true
+                    refreshData: true,
+                    continueToNext: true
                 }
             }));
         } catch (error) {

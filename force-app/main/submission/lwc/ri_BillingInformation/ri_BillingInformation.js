@@ -334,7 +334,8 @@ export default class Ri_BillingInformation extends LightningElement {
                     modalKey: 'billingInformation',
                     formData: this.localFormData,
                     success: true,
-                    refreshData: true
+                    refreshData: true,
+                    continueToNext: true
                 }
             }));
             

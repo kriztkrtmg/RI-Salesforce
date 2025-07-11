@@ -247,6 +247,17 @@ export default class Ri_ComplainceInformation extends LightningElement {
                     refreshData: true
                 }
             }));
+            
+        
+            this.dispatchEvent(new CustomEvent('formupdate', {
+                detail: {
+                    modalKey: 'complianceInformation',
+                    formData: this.localQuestionAnswers,
+                    success: true,
+                    refreshData: true,
+                    continueToNext: false // No next modal for compliance
+                }
+            }));
         } catch (error) {
             this.showToast('Error', 'An error occurred while saving: ' + (error.body?.message || error.message), 'error');
         } finally {
