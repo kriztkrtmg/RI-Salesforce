@@ -2,23 +2,35 @@ import { LightningElement, api, wire, track } from 'lwc';
 import { getRecord } from 'lightning/uiRecordApi';
 import getPoliciesOnAccount from '@salesforce/apex/RI_LinkedPolicySummaryController.getPoliciesOnAccount';
 
-
 const ACCOUNT_FIELD = 'VRNA__Policy__c.VRNA__Account__c';
+const ACCOUNT_TYPE_FIELD = 'VRNA__Policy__c.VRNA__Account__r.RecordType.Name';
+const ACCOUNT_RECORD_FIELD = 'VRNA__Policy__c.VRNA__Account__c';
 
 export default class RiLinkedPoliciesSummary extends LightningElement {
     @api recordId; // Current Policy Id
     error;
     accountId;
+    accountType;
+    accountRecord;
     @track policies = [];
     @track groupedPolicies = [];
     @track selectedPolicyId;
     @track isModalOpen = false;
     @track isAddPolicyModalOpen = false;
+    @track flowApiName;
+    @track flowInputVariables = [];
 
-    @wire(getRecord, { recordId: '$recordId', fields: [ACCOUNT_FIELD] })
+    @wire(getRecord, { recordId: '$recordId', fields: [ACCOUNT_FIELD, ACCOUNT_TYPE_FIELD, ACCOUNT_RECORD_FIELD] })
     wiredPolicy({ error, data }) {
         if (data) {
             this.accountId = data.fields.VRNA__Account__c.value;
+            this.accountType = data.fields.VRNA__Account__r.value.fields.RecordType.value.fields.Name.value;
+            this.accountRecord = data.fields.VRNA__Account__c.value;
+            if (this.accountType && this.accountType.toLowerCase().includes('business')) {
+                this.flowApiName = 'Veruna_Commercial_Track';
+            } else {
+                this.flowApiName = 'Veruna_Personal_Track';
+            }
         } else if (error) {
             this.error = error;
         }
@@ -41,8 +53,7 @@ export default class RiLinkedPoliciesSummary extends LightningElement {
         const today = new Date();
         const tabGroups = {
             Current: {},
-            Prior: {},
-            Prospect: {}
+            Prior: {}
         };
 
         (this.policies || []).forEach(policy => {
@@ -50,14 +61,12 @@ export default class RiLinkedPoliciesSummary extends LightningElement {
             const eff = policy.effectiveDate ? new Date(policy.effectiveDate) : null;
             const exp = policy.expirationDate ? new Date(policy.expirationDate) : null;
 
+            // Merge Current and Prospect
             let tabKey;
             if (!eff) {
-                // No effective date, treat as Prospect
-                tabKey = 'Prospect';
+                tabKey = 'Current';
             } else if (exp && exp < today) {
                 tabKey = 'Prior';
-            } else if (eff > today) {
-                tabKey = 'Prospect';
             } else {
                 tabKey = 'Current';
             }
@@ -68,21 +77,21 @@ export default class RiLinkedPoliciesSummary extends LightningElement {
             tabGroups[tabKey][lob].push(policy);
         });
 
+        // Sort policies by effectiveDate ascending, nulls last
+        const sortPolicies = (a, b) => {
+            if (!a.effectiveDate && !b.effectiveDate) return 0;
+            if (!a.effectiveDate) return 1;
+            if (!b.effectiveDate) return -1;
+            return new Date(a.effectiveDate) - new Date(b.effectiveDate);
+        };
+
         this.groupedPolicies = [
             {
                 tabName: 'Current',
                 label: 'Current',
                 lobGroups: Object.keys(tabGroups.Current).map(lob => ({
                     type: lob,
-                    policies: tabGroups.Current[lob]
-                })).filter(group => group.policies.length > 0)
-            },
-            {
-                tabName: 'Prospect',
-                label: 'Future',
-                lobGroups: Object.keys(tabGroups.Prospect).map(lob => ({
-                    type: lob,
-                    policies: tabGroups.Prospect[lob]
+                    policies: tabGroups.Current[lob].slice().sort(sortPolicies)
                 })).filter(group => group.policies.length > 0)
             },
             {
@@ -90,7 +99,7 @@ export default class RiLinkedPoliciesSummary extends LightningElement {
                 label: 'Prior',
                 lobGroups: Object.keys(tabGroups.Prior).map(lob => ({
                     type: lob,
-                    policies: tabGroups.Prior[lob]
+                    policies: tabGroups.Prior[lob].slice().sort(sortPolicies)
                 })).filter(group => group.policies.length > 0)
             }
         ].filter(tab => tab.lobGroups.length > 0);
@@ -200,5 +209,17 @@ export default class RiLinkedPoliciesSummary extends LightningElement {
 
     handleAddPolicyClick() {
         this.isAddPolicyModalOpen = true;
+        this.flowInputVariables = [
+            { name: 'varAccountID', type: 'String', value: this.accountId },
+            { name: 'varAccountRecord', type: 'SObject', value: this.accountRecord },
+            { name: 'trigger_source', type: 'String', value: 'PolicyQuickAdd' }
+        ];
+    }
+
+    handleFlowStatusChange(event) {
+        if (event.detail.status === 'FINISHED' || event.detail.status === 'FINISHED_SCREEN') {
+            this.isAddPolicyModalOpen = false;
+            this.wiredPolicies();
+        }
     }
 }
