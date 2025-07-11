@@ -21,16 +21,6 @@
                 <identifier>RecordEmail_cField</identifier>
             </fieldInstance>
         </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Closed_At__c</fieldItem>
-                <identifier>RecordClosed_At__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
         <name>Facet-mxayrn2igb</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -233,6 +223,12 @@
                 <identifier>RecordPolicy_cField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldItem>Record.Policy__r.VRNA__Account__c</fieldItem>
+                <identifier>RecordPolicy_rVRNA_Account_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-879225e3-942c-411f-9597-78427e431a90</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -256,7 +252,7 @@
                 <fieldItem>Record.Required_Information__c</fieldItem>
                 <identifier>RecordRequired_Information_cField</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 OR 2 OR 3</booleanFilter>
+                    <booleanFilter>1 OR 2 OR 3 OR 4</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -266,6 +262,11 @@
                         <leftValue>{!Record.Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Quotes Received</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Closed</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.Status__c}</leftValue>
@@ -289,26 +290,10 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.OwnerId</fieldItem>
-                <identifier>RecordOwnerIdField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldItem>Record.Policy__r.VRNA__Account__c</fieldItem>
-                <identifier>RecordPolicy_rVRNA_Account_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
                     <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Accepted_At__c</fieldItem>
-                <identifier>RecordAccepted_At_cField2</identifier>
+                <identifier>RecordAccepted_At_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -318,7 +303,24 @@
                     <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.In_Progress_At__c</fieldItem>
-                <identifier>RecordIn_Progress_At_cField2</identifier>
+                <identifier>RecordIn_Progress_At_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Rejected_Missing_Information_At__c</fieldItem>
+                <identifier>RecordRejected_Missing_Information_At_cField2</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Needs Info</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -328,17 +330,37 @@
                     <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Quoting_At__c</fieldItem>
-                <identifier>RecordQuoting_At_cField2</identifier>
+                <identifier>RecordQuoting_At_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>readonly</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Quote_Received_At__c</fieldItem>
-                <identifier>RecordQuote_Received_At_cField3</identifier>
+                <identifier>RecordQuote_Received_At_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Closed_At__c</fieldItem>
+                <identifier>RecordClosed_At_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.OwnerId</fieldItem>
+                <identifier>RecordOwnerIdField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-07fdb150-32e5-4662-84bb-89d445259f4a</name>
@@ -439,15 +461,15 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>readonly</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Accepted_At__c</fieldItem>
-                <identifier>RecordAccepted_At_cField</identifier>
+                <identifier>RecordAccepted_At_cField2</identifier>
                 <visibilityRule>
                     <criteria>
-                        <leftValue>{!Record.Claimed__c}</leftValue>
+                        <leftValue>{!Record.Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>true</rightValue>
+                        <rightValue>Accepted</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -456,10 +478,10 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>readonly</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.In_Progress_At__c</fieldItem>
-                <identifier>RecordIn_Progress_At_cField</identifier>
+                <identifier>RecordIn_Progress_At_cField2</identifier>
                 <visibilityRule>
                     <criteria>
                         <leftValue>{!Record.Status__c}</leftValue>
@@ -476,7 +498,7 @@
                     <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Rejected_Missing_Information_At__c</fieldItem>
-                <identifier>RecordRejected_Missing_Information_At_cField2</identifier>
+                <identifier>RecordRejected_Missing_Information_At_cField3</identifier>
                 <visibilityRule>
                     <criteria>
                         <leftValue>{!Record.Status__c}</leftValue>
@@ -490,10 +512,10 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>readonly</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Quoting_At__c</fieldItem>
-                <identifier>RecordQuoting_At_cField</identifier>
+                <identifier>RecordQuoting_At_cField2</identifier>
                 <visibilityRule>
                     <criteria>
                         <leftValue>{!Record.Status__c}</leftValue>
@@ -510,29 +532,12 @@
                     <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Quote_Received_At__c</fieldItem>
-                <identifier>RecordQuote_Received_At_cField2</identifier>
+                <identifier>RecordQuote_Received_At_cField3</identifier>
                 <visibilityRule>
                     <criteria>
                         <leftValue>{!Record.Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Quotes Received</rightValue>
-                    </criteria>
-                </visibilityRule>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Closed_At__c</fieldItem>
-                <identifier>RecordClosed_At_cField</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Closed</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -550,6 +555,23 @@
                         <leftValue>{!Record.Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Closed - No Quotes</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Closed_At__c</fieldItem>
+                <identifier>RecordClosed_At_cField2</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Closed</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -584,6 +606,19 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
+                <componentName>ri_UnderwritingQuoteHandler</componentName>
+                <identifier>c_ri_UnderwritingQuoteHandler</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Quoting</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
                 <componentInstanceProperties>
                     <name>columns</name>
                     <value>Facet-b5aad01e-85d0-420b-9d62-8fd5fd572934</value>
@@ -598,19 +633,6 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:fieldSection</componentName>
                 <identifier>flexipage_fieldSection</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentName>ri_UnderwritingQuoteHandler</componentName>
-                <identifier>c_ri_UnderwritingQuoteHandler</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Quoting</rightValue>
-                    </criteria>
-                </visibilityRule>
             </componentInstance>
         </itemInstances>
         <itemInstances>
