@@ -3,7 +3,7 @@
  * @author      Binod Mishra
  * @date        2025-06-03
  * @group       Notes
- * @last modified on  : 07-01-2025
+ * @last modified on  : 07-08-2025
  * @last modified by  : Arijeet
  */
 @isTest
@@ -342,6 +342,38 @@ private class RI_NotesController_TEST {
                 e.getMessage().contains('Notes cannot be updated'),
                 'Expected error message for preventing note updation'
             );
+        }
+    }
+
+    /**
+     * @description Test save and fetch note for Underwriting Submission
+     */
+    @isTest
+    static void testSaveAndFetchNoteForUnderwritingSubmission() {
+        User testAdminUser = RI_TestUtility.createAdminUser();
+        System.runAs(testAdminUser) {
+            // Create an Underwriting_Submission__c record
+            Underwriting_Submission__c submission = new Underwriting_Submission__c(Status__c = 'Pending');
+            insert submission;
+
+            // Save a note with Underwriting_Submission__c as parent
+            Map<String, Object> params = new Map<String, Object>{
+                'parentId' => submission.Id,
+                'title' => 'Submission Note',
+                'content' => 'Note for Underwriting Submission',
+                'priority' => 'High'
+            };
+            RI_Notes__c note = RI_NotesController.saveNoteRecord(params);
+            // Fetch the note with SOQL
+            RI_Notes__c savedNote = [SELECT Id, Name, Underwriting_Submission__c FROM RI_Notes__c WHERE Id = :note.Id];
+            System.assert(savedNote != null, 'Note should be saved');
+            System.assertEquals('Submission Note', savedNote.Name, 'Note name should match');
+            System.assertEquals(submission.Id, savedNote.Underwriting_Submission__c, 'Note should be linked to Underwriting_Submission__c');
+
+            // Fetch notes for the submission
+            List<RI_Notes__c> fetchedNotes = RI_NotesController.getNotes(submission.Id);
+            System.assert(fetchedNotes.size() > 0, 'Should fetch at least one note for Underwriting_Submission__c');
+            System.assert(fetchedNotes[0].Id == note.Id, 'Saved note should be present in fetched notes');
         }
     }
 }
