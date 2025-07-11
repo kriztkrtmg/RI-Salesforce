@@ -27,23 +27,6 @@
             </div>
         </div>
         </template>
-        <div class="button-container">
-            <!-- Removed Save and Exit button becasue no functionality than closing the modal for now. -->
-            <!-- <button class="custom-btn secondary-btn">Save and Exit</button> -->
-            <template if:true={isSubmission}>
-                <template if:false={isLoading}>
-                    <button class="custom-btn primary-btn" disabled={isSubmitDisabled} onclick={handleSubmitPolicies}>Submit Policy</button>
-                      </template>
-                      <template if:true={isLoading}>
-                        <div class="slds-align_absolute-center">
-                          <lightning-spinner 
-                            alternative-text="Saving..." 
-                            size="small">
-                          </lightning-spinner>
-                        </div>
-                      </template>
-            </template>
-        </div>
     </div>
     <div class="custom-tabs">
         <button class={quotesTabClass} onclick={selectQuotes}>Quotes</button>
@@ -58,7 +41,10 @@
                 <c-ri-_-submission-tab 
                     won-quotes={wonQuotes} 
                     record-id={recordId}
-                    onallformscomplete={handleAllFormsComplete}>
+                    action-row={actionRow}
+                    onallformscomplete={handleAllFormsComplete}
+                    onsubmissioncompleted={handleSubmissionCompleted}
+                    onplatformsubmissioncompleted={handlePlatformSubmissionCompleted}>
                 </c-ri-_-submission-tab>
             </template>
             <template if:false={isPolicyWon}>

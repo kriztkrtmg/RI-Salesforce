@@ -1,5 +1,8 @@
 import { LightningElement, track, api, wire } from 'lwc';
 import { getRecord } from 'lightning/uiRecordApi';
+import STATUS_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Status__c';
+import { updateRecord } from 'lightning/uiRecordApi';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 
 import POLICY_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c';
 import DEPARTMENT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Department__c';
@@ -63,6 +66,11 @@ import MVR_PROVIDED_WITH_QUOTE_FIELD from '@salesforce/schema/VRNA__Policy__c.MV
 import IFTA_REPORTS_PROVIDED_WITH_QUOTE_FIELD from '@salesforce/schema/VRNA__Policy__c.IFTA_reports_provided_with_the_quote__c';
 import FEIN_MC_DOT_NUMBERS_PROVIDED_FIELD from '@salesforce/schema/VRNA__Policy__c.FEIN_MC_DOT_numbers_provided__c';
 import QUOTE_PROPOSAL_SUBMITTED_FIELD from '@salesforce/schema/VRNA__Policy__c.Quote_Proposal_Submitted__c';
+
+// Constants for policy states
+const WRITTEN_SOLD = 'Written (Sold)';
+const PENDING = 'Pending';
+
 // Field arrays organized by category for better readability
 const BILLING_FIELDS = [
     POLICY_TYPE_FIELD,
@@ -333,6 +341,7 @@ const YES_NO_OPTIONS = [
 export default class Ri_SubmissionTab extends LightningElement {
     @api wonQuotes = [];
     @api recordId;
+    @api actionRow;
 
     // Form data for all modals, this is for the state management for new, incomplete, and complete
     @track formData = {
@@ -379,6 +388,11 @@ export default class Ri_SubmissionTab extends LightningElement {
 
     // Policy data fetched from the policy record
     @track policyData = null;
+    
+    // Submit functionality properties
+    @track isSubmitting = false;
+    @track policyState = null;
+    @track allFormsCompleted = false;
 
     // UI states
     @track steps = [
@@ -486,6 +500,11 @@ export default class Ri_SubmissionTab extends LightningElement {
 
     get yesNoOptions() {
         return YES_NO_OPTIONS;
+    }
+
+    // Submit button state
+    get isSubmitDisabled() {
+        return !this.allFormsCompleted;
     }
 
     get processedSteps() {
@@ -804,9 +823,11 @@ export default class Ri_SubmissionTab extends LightningElement {
         );
 
         if (policyComplete && billingComplete && complianceComplete) {
+            this.allFormsCompleted = true;
             this.dispatchAllFormsCompleteEvent();
         } else {
             // Reset the flag if any form becomes incomplete
+            this.allFormsCompleted = false;
             this.allFormsCompletedDispatched = false;
         }
     }
@@ -1073,5 +1094,98 @@ export default class Ri_SubmissionTab extends LightningElement {
         }
 
         return requiredBillingFields;
+    }
+
+    // Submit policy method - same functionality as parent component
+    async handleSubmitPolicy() {
+        try {
+            this.isSubmitting = true;
+            
+            // Set policy state based on billing information
+            this.setPolicyState();
+            
+            await updateRecord({
+                fields: {
+                    [STATUS_FIELD.fieldApiName]: this.policyState,
+                    Id: this.recordId,
+                },
+            });
+            
+            // Check if this is Platform branch
+            if (this.actionRow?.VRNA__Branch__c === 'Platform') {
+                // For Platform branch, dispatch a different event to show thank you page
+                this.dispatchEvent(new CustomEvent('platformsubmissioncompleted'));
+            } else {
+                // For other branches, dispatch the regular submission completed event
+                this.dispatchEvent(new CustomEvent('submissioncompleted'));
+            }
+            
+        } catch (error) {
+            console.error('Error updating policy status:', JSON.stringify(error));
+            
+            // Try to handle specific field errors first
+            const hasFieldErrors = this.handleFieldErrors(error);
+            
+            // If no field errors were found, show generic error
+            if (!hasFieldErrors) {
+                this.showToast(
+                    'Error',
+                    error.body?.message || 'Failed to update policy status',
+                    'error'
+                );
+            }
+        } finally {
+            this.isSubmitting = false;
+        }
+    }
+
+    // Method to set policy state based on billing information
+    setPolicyState() {
+        const billingInformation = this.formData.billingInformation;
+        if (billingInformation) {
+            const { billingType, billingFrequency } = billingInformation;
+            if (billingType === 'Agency' && billingFrequency === 'Annual') {
+                this.policyState = PENDING;
+            } else {
+                this.policyState = WRITTEN_SOLD;
+            }
+        } else {
+            this.policyState = WRITTEN_SOLD;
+        }
+    }
+
+    // Method to handle field errors
+    handleFieldErrors(error) {
+        const fieldErrors = error?.body?.output?.fieldErrors || {};
+        let hasFieldErrors = false;
+        
+        // Process each field error and show toast messages
+        Object.keys(fieldErrors).forEach(fieldApiName => {
+            const errors = fieldErrors[fieldApiName];
+            if (errors && errors.length > 0) {
+                hasFieldErrors = true;
+                const errorMessage = errors[0].message || 'Invalid value';
+                const fieldLabel = errors[0].fieldLabel || fieldApiName;
+                
+                // Show toast for the specific field error
+                this.showToast(
+                    'Validation Error', 
+                    `${fieldLabel}: ${errorMessage}`, 
+                    'error'
+                );
+            }
+        });
+        
+        return hasFieldErrors;
+    }
+
+    // Method to show toast messages
+    showToast(title, message, variant) {
+        const evt = new ShowToastEvent({
+            title: title,
+            message: message,
+            variant: variant
+        });
+        this.dispatchEvent(evt);
     }
 }

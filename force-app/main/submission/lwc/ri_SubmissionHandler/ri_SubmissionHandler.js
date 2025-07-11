@@ -137,6 +137,16 @@ export default class Ri_SubmissionHandler extends NavigationMixin(LightningEleme
         }
     }
 
+    // Handle submission completed event from submission tab
+    handleSubmissionCompleted() {
+        this.dispatchEvent(new CustomEvent('submissioncompleted'));
+    }
+
+    // Handle platform submission completed event from submission tab
+    handlePlatformSubmissionCompleted() {
+        this.isSubmitted = true;
+    }
+
     // Method to set policy state based on billing information
     // If billing type is Agency and billing frequency is Annual, set state to Pending - Insert Billing Condition
     setPolicyState(billingInformation) {

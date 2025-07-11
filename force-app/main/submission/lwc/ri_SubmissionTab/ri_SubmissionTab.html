@@ -54,6 +54,23 @@
       </div>
     </div>
     
+    <!-- Submit Policy Button -->
+    <div class="submit-policy-section">
+      <lightning-button 
+        label="Submit Policy" 
+        variant="brand" 
+        onclick={handleSubmitPolicy}
+        disabled={isSubmitDisabled}
+        class="submit-policy-btn">
+      </lightning-button>
+      <template if:true={isSubmitting}>
+        <div class="submit-loading">
+          <lightning-spinner alternative-text="Submitting policy..." size="small">
+          </lightning-spinner>
+        </div>
+      </template>
+    </div>
+    
     <c-popup-modal is-open={modals.policyInformation} onclosemodal={handleClosePolicyInformation} size="medium">
       <c-ri-_-policy-information
         department={department}
