@@ -3,17 +3,22 @@ import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
 
 import quoteRushVisibility from "@salesforce/customPermission/RNG_Quoterush_Visibility";
 import STATUS_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Status__c';
-import RISK_STATE_FIELD from '@salesforce/schema/VRNA__Policy__c.Policy_Risk_State__c';
+import RECORD_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.RecordType.Name';
+import RISK_STATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Issuing_State_picklist__c';
 import DEPARTMENT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Department__c';
 import { logInteraction } from 'c/ri_PolicyPipelineUtils';
 
-const FIELDS = [STATUS_FIELD, RISK_STATE_FIELD, DEPARTMENT_FIELD];
-
+const FIELDS = [STATUS_FIELD, RISK_STATE_FIELD, DEPARTMENT_FIELD, RECORD_TYPE_FIELD];
+const RENEWAL_STATUSES = ['Remarket CL', 'Remarket PL','Remarket Benefits','Remarket PL LOB','Remarket CL LOB'];
 export default class RiPolicyLayoutNextActions extends LightningElement {
     @api recordId;
     status;
+    recordType;
     riskState;
     department;
+    _yesCount = 0;
+
+
 
     @track modals = {
         renewalPrep: false,
@@ -30,40 +35,52 @@ export default class RiPolicyLayoutNextActions extends LightningElement {
             this.status = getFieldValue(data, STATUS_FIELD);
             this.riskState = getFieldValue(data, RISK_STATE_FIELD);
             this.department = getFieldValue(data, DEPARTMENT_FIELD);
+            this.recordType = getFieldValue(data, RECORD_TYPE_FIELD);
         } else if (error) {
             this.status = undefined;
             this.riskState = undefined;
             this.department = undefined;
+            this.recordType = undefined;
         }
+    }
+
+    get isRenewalRecord(){
+        return RENEWAL_STATUSES.includes(this.recordType);
     }
 
     get actions() {
         // All possible actions
         const allActions = [
-            { label: 'Start Quoting', eventName: 'exploremarkets' },
-            { label: 'Submit Policy', eventName: 'submitpolicy' },
             { label: 'Review Renewal', eventName: 'renewalpreparation' },
+            { label: 'Start Quoting', eventName: 'exploremarkets' },
             { label: 'Add a Quote / Proposal', eventName: 'addquote' },
+            { label: 'Submit Policy', eventName: 'submitpolicy' },
             { label: 'Mark as Renewed', eventName: 'renew' },
             { label: 'Mark as Lost', eventName: 'markaslost' }
         ];
 
         // Map statuses to allowed actions
         const allowedActionsByStatus = {
-            'Pre-Qualification': ['exploremarkets', 'submitpolicy', 'addquote', 'markaslost'],
-            'Renewal Prep': ['renewalpreparation', 'addquote', 'renew', 'markaslost'],
-            'Policy Review': ['addquote', 'renew', 'markaslost'],
-            'Quoting': ['addquote', 'renew', 'markaslost'],
-            'Proposal': ['renew', 'markaslost'],
-            'Pending': ['renew', 'markaslost'],
-            'Renewal': ['markaslost'],
-            'Not Written (Not Sold)': ['exploremarkets']
+            'Pre-Qualification': ['exploremarkets', 'submitpolicy','addquote'],
+            'Renewal Prep': ['renewalpreparation','exploremarkets','addquote', 'renew'],
+            'Policy Review': ['addquote', 'renew'],
+            'Quoting': ['addquote', 'renew','submitpolicy'],
+            'Proposal': ['renew','submitpolicy'],
+            'Pending': ['renew','submitpolicy']
         };
 
         const allowed = allowedActionsByStatus[this.status] || [];
 
+        // Filter out renew/renewalpreparation if not a renewal record
+        let filteredActions = allActions;
+        if (!this.isRenewalRecord) {
+            filteredActions = allActions.filter(
+                action => action.eventName !== 'renew' && action.eventName !== 'renewalpreparation'
+            );
+        }
+
         // Set variant for each action, but do NOT set disabled
-        return allActions.map(action => {
+        return filteredActions.map(action => {
             const isActive = allowed.includes(action.eventName);
             return {
                 ...action,
@@ -156,6 +173,11 @@ export default class RiPolicyLayoutNextActions extends LightningElement {
     }
 
     get isQuoteOnSalesforceAvailable() {
-        return true;
+        return !!this._yesCount;
+    }
+
+    handleRaterCountFound(event) {
+        event.stopPropagation();
+        this._yesCount = event.detail.yesCount;
     }
 }

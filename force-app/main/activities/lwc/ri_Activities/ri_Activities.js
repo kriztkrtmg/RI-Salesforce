@@ -20,7 +20,7 @@ export default class RiActivities extends LightningElement {
     }
 
     get showSMSTab() {
-        return !this.isTask;
+        return false; // !this.isTask; // TODO: remove this once SMS opt-in is checked
     }
 
     get showDocumentTab() {
