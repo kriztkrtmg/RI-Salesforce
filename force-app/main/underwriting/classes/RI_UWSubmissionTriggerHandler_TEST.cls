@@ -2,7 +2,7 @@
  * @description       : Test class for RI_UnderwritingSubmissionTriggerHandler
  * @author            : Arijeet
  * @group             : Underwriting Submission
- * @last modified on  : 07-09-2025
+ * @last modified on  : 07-11-2025
  * @last modified by  : Arijeet
 **/
 @isTest
@@ -17,14 +17,14 @@ private class RI_UWSubmissionTriggerHandler_TEST {
          Profile rngProfile = [SELECT Id FROM Profile WHERE Name = 'RNG Producer' LIMIT 1];
 
          List<User> users = new List<User>();
-         // Create User 1 (submission creator)
+         // Create Submitter (submission creator)
          User submitter = RI_TestUtility.createUser('User', 'One', rngProfile.Id);
          submitter.Username = 'test.user.one@yopmail.com';
          submitter.Email = 'test.user.one@yopmail.com';
          submitter.id = null;
          users.add(submitter);
 
-         // Create User 2 (submission updater)
+         // Create Underwriter (submission updater)
          User underwriter = RI_TestUtility.createUser('User', 'Two', rngProfile.Id);
          underwriter.Username = 'test.user.two@yopmail.com';
          underwriter.Email = 'test.user.two@yopmail.com';
@@ -42,29 +42,55 @@ private class RI_UWSubmissionTriggerHandler_TEST {
 
          // The submitter creates the account, policy and submission
         System.runAs(submitter) {
-            // Create an account
-            Account account = RI_TestUtility.createAccount('Account for Submission note and notification');
-            account.VRNA__Email__c = 'account.a@yopmail.com';
-            account.Phone = '9998881111';
-            account.Agency__c = 'Renegade Insurance LLC';
-            account.Branch__c = 'Platform';
-            account.id = null;
-            insert account;
-            // Create a Policy
-            VRNA__Policy__c policy = RI_TestUtility.createPolicy(account.Id, null, false);
-            policy.id = null;
-            policy.VRNA__Agency__c = 'Renegade Insurance LLC';
-            policy.VRNA__Branch__c = 'Platform';
-            insert policy;
+            // Create accounts
+            List<Account> accounts = new List<Account>();
+            Account account1 = RI_TestUtility.createAccount('Account for Submission note and notification');
+            account1.VRNA__Email__c = 'account.1@yopmail.com';
+            account1.Phone = '9998881111';
+            account1.Agency__c = 'Renegade Insurance LLC';
+            account1.Branch__c = 'Platform';
+            account1.id = null;
+            accounts.add(account1);
+            Account account2 = RI_TestUtility.createAccount('Account for Submission status events');
+            account2.VRNA__Email__c = 'account.2@yopmail.com';
+            account2.Phone = '9998881111';
+            account2.Agency__c = 'Renegade Insurance LLC';
+            account2.Branch__c = 'Platform';
+            account2.id = null;
+            accounts.add(account2);
+            insert accounts;
 
-            // Creates a submission
-            Underwriting_Submission__c submission = new Underwriting_Submission__c(
-                Policy__c = policy.Id,
+            // Create a Policies
+            List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>();
+            VRNA__Policy__c policy1 = RI_TestUtility.createPolicy(account1.Id, null, false);
+            policy1.id = null;
+            policy1.VRNA__Agency__c = 'Renegade Insurance LLC';
+            policy1.VRNA__Branch__c = 'Platform';
+            policies.add(policy1);
+            VRNA__Policy__c policy2 = RI_TestUtility.createPolicy(account2.Id, null, false);
+            policy2.id = null;
+            policy2.VRNA__Agency__c = 'Renegade Insurance LLC';
+            policy2.VRNA__Branch__c = 'Platform';
+            policies.add(policy2);
+            insert policies;
+
+            // Creates a submissions
+            List<Underwriting_Submission__c> submissions = new List<Underwriting_Submission__c>();
+            Underwriting_Submission__c submission1 = new Underwriting_Submission__c(
+                Policy__c = policy1.Id,
                 Status__c = 'Submitted',
                 Submitted_By__c = submitter.Id,
                 OwnerId = underwriter.Id
             );
-            insert submission;
+            submissions.add(submission1);
+            Underwriting_Submission__c submission2 = new Underwriting_Submission__c(
+                Policy__c = policy2.Id,
+                Status__c = 'Submitted',
+                Submitted_By__c = submitter.Id,
+                OwnerId = underwriter.Id
+            );
+            submissions.add(submission2);
+            insert submissions;
         }
     }
 
@@ -72,7 +98,7 @@ private class RI_UWSubmissionTriggerHandler_TEST {
      * @description Test note and notification on submission update
      */
     @isTest
-    static void testNoteAndNotificationOnSubmissionUpdate() {
+    static void testNotesOnSubmissionUpdate() {
         User submitter = [SELECT Id FROM User WHERE Username = 'test.user.one@yopmail.com' LIMIT 1];
         User underwriter = [SELECT Id FROM User WHERE Username = 'test.user.two@yopmail.com' LIMIT 1];
 
@@ -124,33 +150,179 @@ private class RI_UWSubmissionTriggerHandler_TEST {
     }
 
     /**
-     * @description Test that status dates are updated asynchronously
+     * @description Test accepted status date update
      */
     @isTest
-    static void testStatusDateUpdate() {
-        User underwriter = [SELECT Id FROM User WHERE Username = 'test.user.two@yopmail.com' LIMIT 1];
+    static void testAcceptedStatusDateUpdate() {
 
-        // The underwriter updates the submission
+        User underwriter = [SELECT Id FROM User WHERE Username = 'test.user.two@yopmail.com' LIMIT 1];
         System.runAs(underwriter) {
-            Underwriting_Submission__c submissionToUpdate = [
-                SELECT Id
+            // Create a new submission for this test to avoid conflicts
+            Underwriting_Submission__c createdSubmission = [
+                SELECT  Id, Status__c, Accepted_At__c
                 FROM Underwriting_Submission__c
-                WHERE Policy__r.VRNA__Account__r.Name = 'Account for Submission note and notification'
+                WHERE Policy__r.VRNA__Account__r.Name = 'Account for Submission Status Events'
+                LIMIT 1
             ];
 
+            System.assertEquals(null, createdSubmission.Accepted_At__c, 'Accepted_At__c should be null');
             Test.startTest();
-            submissionToUpdate.Status__c = 'Reviewing';
-            update submissionToUpdate;
+            createdSubmission.Status__c = 'Accepted';
+            update createdSubmission;
             Test.stopTest();
+            Underwriting_Submission__c updatedSubmission = [
+                SELECT Id, Status__c, Accepted_At__c
+                FROM Underwriting_Submission__c
+                WHERE Id = :createdSubmission.Id
+            ];
+            System.assertEquals('Accepted', updatedSubmission.Status__c, 'Status should be Accepted');
+            System.assertNotEquals(null, updatedSubmission.Accepted_At__c, 'Accepted_At__c should be updated');
+            System.assertEquals(System.today(), updatedSubmission.Accepted_At__c.date(), 'Accepted_At__c should be today');
+        }
+    }
 
-            List<Underwriting_Submission__c> submissions = [
+    /**
+     * @description Test reviewing status date update
+     */
+    @isTest
+    static void testReviewingStatusDateUpdate() {
+        User underwriter = [SELECT Id FROM User WHERE Username = 'test.user.two@yopmail.com' LIMIT 1];
+        System.runAs(underwriter) {
+            Underwriting_Submission__c createdSubmission = [
                 SELECT Id, Status__c, In_Progress_At__c
                 FROM Underwriting_Submission__c
-                WHERE Policy__r.VRNA__Account__r.Name = 'Account for Submission note and notification'
+                WHERE Policy__r.VRNA__Account__r.Name = 'Account for Submission Status Events'
+                LIMIT 1
             ];
+            System.assertEquals(null, createdSubmission.In_Progress_At__c, 'In_Progress_At__c should be null');
+            Test.startTest();
+            createdSubmission.Status__c = 'Reviewing';
+            update createdSubmission;
+            Test.stopTest();
+            Underwriting_Submission__c updatedSubmission = [
+                SELECT Id, Status__c, In_Progress_At__c
+                FROM Underwriting_Submission__c
+                WHERE Id = :createdSubmission.Id
+            ];
+            System.assertEquals('Reviewing', updatedSubmission.Status__c, 'Status should be Reviewing');
+            System.assertNotEquals(null, updatedSubmission.In_Progress_At__c, 'In_Progress_At__c should be updated');
+            System.assertEquals(System.today(), updatedSubmission.In_Progress_At__c.date(), 'In_Progress_At__c should be today');
+        }
+    }
 
-            System.assertEquals('Reviewing', submissions[0].Status__c, 'Status should be Reviewing');
-            System.assertNotEquals(null, submissions[0].In_Progress_At__c, 'In_Progress_At__c should be updated');
+    /**
+     * @description Test needs info status date update
+     */
+    @isTest
+    static void testNeedsInfoStatusDateUpdate() {
+        User underwriter = [SELECT Id FROM User WHERE Username = 'test.user.two@yopmail.com' LIMIT 1];
+        System.runAs(underwriter) {
+            Underwriting_Submission__c createdSubmission = [
+                SELECT Id, Status__c, Rejected_Missing_Information_At__c
+                FROM Underwriting_Submission__c
+                WHERE Policy__r.VRNA__Account__r.Name = 'Account for Submission Status Events'
+                LIMIT 1
+            ];
+            System.assertEquals(null, createdSubmission.Rejected_Missing_Information_At__c, 'Rejected_Missing_Information_At__c should be null');
+            Test.startTest();
+            createdSubmission.Status__c = 'Needs Info';
+            update createdSubmission;
+            Test.stopTest();
+            Underwriting_Submission__c updatedSubmission = [
+                SELECT Id, Status__c, Rejected_Missing_Information_At__c
+                FROM Underwriting_Submission__c
+                WHERE Id = :createdSubmission.Id
+            ];
+            System.assertEquals('Needs Info', updatedSubmission.Status__c, 'Status should be Needs Info');
+            System.assertNotEquals(null, updatedSubmission.Rejected_Missing_Information_At__c, 'Rejected_Missing_Information_At__c should be updated');
+            System.assertEquals(System.today(), updatedSubmission.Rejected_Missing_Information_At__c.date(), 'Rejected_Missing_Information_At__c should be today');
+        }
+    }
+
+    /**
+     * @description Test quoting status date update
+     */
+    @isTest
+    static void testQuotingStatusDateUpdate() {
+        User underwriter = [SELECT Id FROM User WHERE Username = 'test.user.two@yopmail.com' LIMIT 1];
+        System.runAs(underwriter) {
+            Underwriting_Submission__c createdSubmission = [
+                SELECT Id, Status__c, Quoting_At__c
+                FROM Underwriting_Submission__c
+                WHERE Policy__r.VRNA__Account__r.Name = 'Account for Submission Status Events'
+                LIMIT 1
+            ];
+            System.assertEquals(null, createdSubmission.Quoting_At__c, 'Quoting_At__c should be null');
+            Test.startTest();
+            createdSubmission.Status__c = 'Quoting';
+            update createdSubmission;
+            Test.stopTest();
+            Underwriting_Submission__c updatedSubmission = [
+                SELECT Id, Status__c, Quoting_At__c
+                FROM Underwriting_Submission__c
+                WHERE Id = :createdSubmission.Id
+            ];
+            System.assertEquals('Quoting', updatedSubmission.Status__c, 'Status should be Quoting');
+            System.assertNotEquals(null, updatedSubmission.Quoting_At__c, 'Quoting_At__c should be updated');
+            System.assertEquals(System.today(), updatedSubmission.Quoting_At__c.date(), 'Quoting_At__c should be today');
+        }
+    }
+
+    /**
+     * @description Test quotes received status date update
+     */
+    @isTest
+    static void testQuotesReceivedStatusDateUpdate() {
+        User underwriter = [SELECT Id FROM User WHERE Username = 'test.user.two@yopmail.com' LIMIT 1];
+        System.runAs(underwriter) {
+            Underwriting_Submission__c createdSubmission = [
+                SELECT Id, Status__c, Quote_Received_At__c
+                FROM Underwriting_Submission__c
+                WHERE Policy__r.VRNA__Account__r.Name = 'Account for Submission Status Events'
+                LIMIT 1
+            ];
+            System.assertEquals(null, createdSubmission.Quote_Received_At__c, 'Quote_Received_At__c should be null');
+            Test.startTest();
+            createdSubmission.Status__c = 'Quotes Received';
+            update createdSubmission;
+            Test.stopTest();
+            Underwriting_Submission__c updatedSubmission = [
+                SELECT Id, Status__c, Quote_Received_At__c
+                FROM Underwriting_Submission__c
+                WHERE Id = :createdSubmission.Id
+            ];
+            System.assertEquals('Quotes Received', updatedSubmission.Status__c, 'Status should be Quotes Received');
+            System.assertNotEquals(null, updatedSubmission.Quote_Received_At__c, 'Quote_Received_At__c should be updated');
+            System.assertEquals(System.today(), updatedSubmission.Quote_Received_At__c.date(), 'Quote_Received_At__c should be today');
+        }
+    }
+
+    /**
+     * @description Test closed status date update
+     */
+    @isTest
+    static void testClosedStatusDateUpdate() {
+        User underwriter = [SELECT Id FROM User WHERE Username = 'test.user.two@yopmail.com' LIMIT 1];
+        System.runAs(underwriter) {
+            Underwriting_Submission__c createdSubmission = [
+                SELECT Id, Status__c, Closed_At__c
+                FROM Underwriting_Submission__c
+                WHERE Policy__r.VRNA__Account__r.Name = 'Account for Submission Status Events'
+                LIMIT 1
+            ];
+            System.assertEquals(null, createdSubmission.Closed_At__c, 'Closed_At__c should be null');
+            Test.startTest();
+            createdSubmission.Status__c = 'Closed';
+            update createdSubmission;
+            Test.stopTest();
+            Underwriting_Submission__c updatedSubmission = [
+                SELECT Id, Status__c, Closed_At__c
+                FROM Underwriting_Submission__c
+                WHERE Id = :createdSubmission.Id
+            ];
+            System.assertEquals('Closed', updatedSubmission.Status__c, 'Status should be Closed');
+            System.assertNotEquals(null, updatedSubmission.Closed_At__c, 'Closed_At__c should be updated');
+            System.assertEquals(System.today(), updatedSubmission.Closed_At__c.date(), 'Closed_At__c should be today');
         }
     }
 }

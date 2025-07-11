@@ -2,7 +2,7 @@
  * @description       : Handler for Underwriting Submission trigger
  * @author            : Arijeet
  * @group             : Underwriting Submission
- * @last modified on  : 07-09-2025
+ * @last modified on  : 07-11-2025
  * @last modified by  : Arijeet
 **/
 public with sharing class RI_UnderwritingSubmissionTriggerHandler {
@@ -64,24 +64,30 @@ public with sharing class RI_UnderwritingSubmissionTriggerHandler {
             'Quotes Received',
             'Closed - No Quotes'
         };
-        for (Underwriting_Submission__c us : newList) {
-            Underwriting_Submission__c oldUs = oldMap.get(us.Id);
+        for (Underwriting_Submission__c submission : newList) {
+            Underwriting_Submission__c oldSubmission = oldMap.get(submission.Id);
 
             // 1. Create note if status is 'Needs Info' or 'Closed' and Required_Information__c is not blank
             if (
-                noteRequiredStatuses.contains(us.Status__c) &&
-                String.isNotBlank(us.Required_Information__c)
+                noteRequiredStatuses.contains(submission.Status__c) &&
+                String.isNotBlank(submission.Required_Information__c)
             ) {
-                createNote(us);
+                createNote(submission);
             }
 
             // 2. Send notification for any status change (or add more conditions if needed)
-            if (us.Status__c != oldUs.Status__c && us.Submitted_By__c != null && us.Status__c != 'Submitted') {
-                sendCustomNotification(us);
+            if (submission.Status__c != oldSubmission.Status__c
+                && submission.Submitted_By__c != null
+                && submission.Status__c != 'Submitted') {
+                sendCustomNotification(submission);
             }
         }
     }
 
+    /**
+     * @description Creates two notes for the submission event - one for the submitter and one for the owner
+     * @param us Underwriting Submission record
+     */
     private static void createNote(Underwriting_Submission__c us) {
         Map<String, Object> paramsForSubmitter = new Map<String, Object>{
             'parentId' => us.Policy__c,
@@ -110,6 +116,10 @@ public with sharing class RI_UnderwritingSubmissionTriggerHandler {
         }
     }
 
+    /**
+     * @description Sends a custom notification to the submitter based on the status change
+     * @param us Underwriting Submission record
+     */
     private static void sendCustomNotification(Underwriting_Submission__c us) {
         String policyName = '';
         if (us.Policy__c != null && Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
@@ -119,7 +129,7 @@ public with sharing class RI_UnderwritingSubmissionTriggerHandler {
 
         String notifTypeName;
         String body;
-        if (us.Status__c == 'Bound / Closed') {
+        if (us.Status__c == 'Closed') {
             notifTypeName = 'UnderWritingSubmissionClosed';
             body = 'Your submission for policy - \'' + policyName + '\' has been closed with a note.';
         } else if (us.Status__c == 'Needs Info') {
@@ -161,35 +171,39 @@ public with sharing class RI_UnderwritingSubmissionTriggerHandler {
         }
     }
 
-    private static void updateStatusDates(Underwriting_Submission__c us) {
-        switch on us.Status__c {
+    /**
+     * @description Updates the status dates for the submission
+     * @param submission Underwriting Submission record
+     */
+    private static void updateStatusDates(Underwriting_Submission__c submission) {
+        switch on submission.Status__c {
             when 'Accepted' {
-                us.Accepted_At__c = System.now();
-                Logger.debug('Accepted_At__c to be updated for submission: ' + us.Id);
+                submission.Accepted_At__c = System.now();
+                Logger.debug('Accepted_At__c to be updated for submission: ' + submission.Id);
             }
             when 'Reviewing' {
-                us.In_Progress_At__c = System.now();
-                Logger.debug('In_Progress_At__c to be updated for submission: ' + us.Id);
+                submission.In_Progress_At__c = System.now();
+                Logger.debug('In_Progress_At__c to be updated for submission: ' + submission.Id);
             }
             when 'Needs Info' {
-                us.Rejected_Missing_Information_At__c = System.now();
-                Logger.debug('Rejected_Missing_Information_At__c to be updated for submission: ' + us.Id);
+                submission.Rejected_Missing_Information_At__c = System.now();
+                Logger.debug('Rejected_Missing_Information_At__c to be updated for submission: ' + submission.Id);
             }
             when 'Quoting' {
-                us.Quoting_At__c = System.now();
-                Logger.debug('Quoting_At__c to be updated for submission: ' + us.Id);
+                submission.Quoting_At__c = System.now();
+                Logger.debug('Quoting_At__c to be updated for submission: ' + submission.Id);
             }
             when 'Quotes Received' {
-                us.Quote_Received_At__c = System.now();
-                Logger.debug('Quote_Received_At__c to be updated for submission: ' + us.Id);
+                submission.Quote_Received_At__c = System.now();
+                Logger.debug('Quote_Received_At__c to be updated for submission: ' + submission.Id);
             }
             when 'Closed' {
-                us.Closed_At__c = System.now();
-                Logger.debug('Closed_At__c to be updated for submission: ' + us.Id);
+                submission.Closed_At__c = System.now();
+                Logger.debug('Closed_At__c to be updated for submission: ' + submission.Id);
             }
             when 'Closed - No Quotes' {
-                us.Rejected_No_Quote_At__c = System.now();
-                Logger.debug('Rejected_No_Quote_At__c to be updated for submission: ' + us.Id);
+                submission.Rejected_No_Quote_At__c = System.now();
+                Logger.debug('Rejected_No_Quote_At__c to be updated for submission: ' + submission.Id);
             }
         }
         Logger.saveLog();
