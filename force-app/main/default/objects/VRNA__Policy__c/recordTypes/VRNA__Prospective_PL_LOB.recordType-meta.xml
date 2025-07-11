@@ -2412,6 +2412,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Home Protection</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Identity Theft</fullName>
             <default>false</default>
         </values>
@@ -2465,6 +2469,10 @@
         </values>
         <values>
             <fullName>Renters</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Roadside Assistance</fullName>
             <default>false</default>
         </values>
         <values>
