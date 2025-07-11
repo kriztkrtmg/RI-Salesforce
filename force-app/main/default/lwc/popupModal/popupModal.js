@@ -2,7 +2,18 @@ import { LightningElement, api, track } from 'lwc';
 
 export default class PopupModal extends LightningElement {
     @api isOpen = false;
-    @api size = 'small'; // 'small', 'medium', 'large', 'xlarge', 'extra-small'
+    
+    // Size variants: 'extra-small', 'small', 'medium', 'large', 'xlarge'
+    @api 
+    get size() {
+        return this._size;
+    }
+    set size(value) {
+        const validSizes = ['extra-small', 'small', 'medium', 'large', 'xlarge'];
+        this._size = validSizes.includes(value) ? value : 'small';
+    }
+    _size = 'small';
+    
     @track isClosing = false;
     @track isOpening = false;
     scrollPosition = 0;
@@ -13,7 +24,7 @@ export default class PopupModal extends LightningElement {
     }
 
     get containerClass() {
-        return `modal-container ${this.isOpen ? 'open' : ''} ${this.isClosing ? 'closing' : ''} ${this.isOpening ? 'opening' : ''} ${this.size}`;
+        return `modal-container ${this.isOpen ? 'open' : ''} ${this.isClosing ? 'closing' : ''} ${this.isOpening ? 'opening' : ''} ${this._size}`;
     }
 
     renderedCallback() {
@@ -74,5 +85,7 @@ export default class PopupModal extends LightningElement {
     disconnectedCallback() {
         // Ensure scroll is restored if component is destroyed while modal is open
         this.enableBodyScroll();
+        // Clear any pending timeouts
+        clearTimeout(this.openTimeout);
     }
 }
