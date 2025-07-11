@@ -1,6 +1,29 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>61.0</apiVersion>
+    <decisions>
+        <description>Checks if the Agency Meta record exists to proceed with branch update</description>
+        <name>Did_we_find_the_Agency_Record</name>
+        <label>Did we find the Agency Record?</label>
+        <locationX>182</locationX>
+        <locationY>431</locationY>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Agency_Meta_Record</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Update_Related_Branch</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
     <description>Automatically populates the Related_Branch__c lookup field when the VRNA__Branch__c field is updated on a Policy record.</description>
     <environments>Default</environments>
     <interviewLabel>Policy - Update Related Branch {!$Flow.CurrentDateTime}</interviewLabel>
@@ -27,11 +50,11 @@
     <recordLookups>
         <name>Get_Agency_Meta_Record</name>
         <label>Get Agency Meta Record</label>
-        <locationX>176</locationX>
+        <locationX>182</locationX>
         <locationY>323</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Update_Related_Branch</targetReference>
+            <targetReference>Did_we_find_the_Agency_Record</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -50,8 +73,8 @@
     <recordUpdates>
         <name>Update_Related_Branch</name>
         <label>Update Related Branch</label>
-        <locationX>176</locationX>
-        <locationY>431</locationY>
+        <locationX>50</locationX>
+        <locationY>539</locationY>
         <inputAssignments>
             <field>Related_Branch__c</field>
             <value>
@@ -61,7 +84,7 @@
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
-        <locationX>50</locationX>
+        <locationX>56</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Get_Agency_Meta_Record</targetReference>
