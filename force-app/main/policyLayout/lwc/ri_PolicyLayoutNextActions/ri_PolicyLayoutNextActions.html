@@ -46,8 +46,8 @@
                 </div>
             </template>
             <div class="slds-card slds-p-around_large slds-m-top_medium">
-                <c-ri-_-market-access-table record-id={recordId} rater-available="true" show-table-by-default="true"
-                    onclose={handleCloseExploreMarketsModal}></c-ri-_-market-access-table>
+                <c-ri-_-market-access-table record-id={recordId} rater-available=true show-table-by-default=true
+                    onratercountfound={handleRaterCountFound} onclose={handleCloseExploreMarketsModal}></c-ri-_-market-access-table>
             </div>
             <c-ri_quoting-tool-side-pane record-id={recordId}
                 hide-get-quote-banner="true"></c-ri_quoting-tool-side-pane>
