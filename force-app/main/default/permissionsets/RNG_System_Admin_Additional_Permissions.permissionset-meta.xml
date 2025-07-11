@@ -79,11 +79,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Agency_Meta__c.Agency_Name__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>Agency_Meta__c.Insured_Communication__c</field>
         <readable>true</readable>
     </fieldPermissions>
