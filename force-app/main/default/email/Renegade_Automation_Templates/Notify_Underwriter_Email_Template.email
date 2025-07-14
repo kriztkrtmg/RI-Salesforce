@@ -106,13 +106,31 @@
                                        <p class="email-text">
                                           I hope this message finds you well.
                                        </p>
+                                    </td>
+                                 </tr>
+                                 <tr>
+                                    <td class="email-content" align="left">
                                        <p class="email-text">
-                                          Please find all available documentation &amp; information for the above-referenced client via this link: 
-                                          <a href="{!LEFT($Api.Partner_Server_URL_140,FIND('.com',$Api.Partner_Server_URL_140)+4)}{!relatedTo.Id}">Details</a>
+                                          We are requesting a quote for {!relatedTo.Policy__r.VRNA__Policy_Type__c} policy effective on&nbsp; 
+                                          <apex:outputText value="{0,date,MMM dd, yyyy}">
+                                             <apex:param value="{!relatedTo.Policy__r.VRNA__Effective_Date__c}" />
+                                          </apex:outputText>
+                                          for {!relatedTo.Policy__r.VRNA__Policy_Issuing_State_picklist__c} state.
                                        </p>
-                                       <p class="email-text">We are requesting a quote for {!relatedTo.Policy__r.VRNA__Policy_Type__c} policy effective in {!relatedTo.Policy__r.VRNA__Effective_Date__c} for {!relatedTo.Policy__r.VRNA__Policy_Issuing_State_picklist__c} state.</p>
+                                    </td>
+                                 </tr>
+                                 <tr>
+                                    <td class="email-content" align="left">
                                        <p class="email-text">
-                                          If any additional information is required to proceed with quoting, kindly let us know, and we will do our best to provide it promptly. 
+                                          All relevant details and information for the above-referenced client can be accessed  
+                                          <a href="{!LEFT($Api.Partner_Server_URL_140,FIND('.com',$Api.Partner_Server_URL_140)+4)}{!relatedTo.Id}">here.</a>
+                                       </p>
+                                    </td>
+                                 </tr>
+                                 <tr>
+                                    <td class="email-content" align="left">
+                                       <p class="email-text">
+                                          If any additional information is needed to proceed with the quote, please don't hesitate to let us know — we'll be happy to provide it promptly.
                                        </p>
                                     </td>
                                  </tr>
