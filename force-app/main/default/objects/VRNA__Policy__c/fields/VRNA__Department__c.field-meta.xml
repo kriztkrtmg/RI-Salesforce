@@ -46,6 +46,7 @@
             <controllingFieldValue>Glass</controllingFieldValue>
             <controllingFieldValue>Golf Cart</controllingFieldValue>
             <controllingFieldValue>Homeowners</controllingFieldValue>
+            <controllingFieldValue>Home Protection</controllingFieldValue>
             <controllingFieldValue>Identity Theft</controllingFieldValue>
             <controllingFieldValue>Installation / Builders Risk</controllingFieldValue>
             <controllingFieldValue>Life</controllingFieldValue>
@@ -60,6 +61,7 @@
             <controllingFieldValue>Pet Insurance</controllingFieldValue>
             <controllingFieldValue>Recreational Vehicles</controllingFieldValue>
             <controllingFieldValue>Renters</controllingFieldValue>
+            <controllingFieldValue>Roadside Assistance</controllingFieldValue>
             <controllingFieldValue>Scheduled Property</controllingFieldValue>
             <controllingFieldValue>Small Farm/Ranch</controllingFieldValue>
             <controllingFieldValue>Travel</controllingFieldValue>
@@ -137,6 +139,7 @@
             <controllingFieldValue>Physicians And Surgeons</controllingFieldValue>
             <controllingFieldValue>Pollution Liability</controllingFieldValue>
             <controllingFieldValue>Railroad Protective Liability</controllingFieldValue>
+            <controllingFieldValue>Roadside Assistance</controllingFieldValue>
             <controllingFieldValue>Signs</controllingFieldValue>
             <controllingFieldValue>Social Media</controllingFieldValue>
             <controllingFieldValue>Special Event</controllingFieldValue>
@@ -205,6 +208,7 @@
             <controllingFieldValue>Non-Trucking Liability</controllingFieldValue>
             <controllingFieldValue>Occupational Accident</controllingFieldValue>
             <controllingFieldValue>Physical Damage</controllingFieldValue>
+            <controllingFieldValue>Roadside Assistance</controllingFieldValue>
             <controllingFieldValue>Transportation</controllingFieldValue>
             <controllingFieldValue>Truckers</controllingFieldValue>
             <controllingFieldValue>Worker&apos;s Compensation</controllingFieldValue>

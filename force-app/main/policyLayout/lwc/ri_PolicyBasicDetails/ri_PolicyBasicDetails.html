@@ -2,7 +2,7 @@
   @description       : Policy Basic Details
   @author            : Arijeet
   @group             : Policy Management
-  @last modified on  : 07-10-2025
+  @last modified on  : 07-12-2025
   @last modified by  : Arijeet
 -->
 <template>
@@ -20,8 +20,14 @@
         <hr class="slds-m-vertical_small"> -->
         <div class="slds-grid slds-wrap">
             <div class="slds-col slds-size_1-of-2">
-                <div class="slds-text-title slds-m-bottom_xx-small">Primary Producer</div>
-                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{primaryProducer}</div>
+                <template if:true={isHousePolicy}>
+                    <div class="slds-text-title slds-m-bottom_xx-small">House Policy</div>
+                    <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">Yes</div>
+                </template>
+                <template if:false={isHousePolicy}>
+                    <div class="slds-text-title slds-m-bottom_xx-small">Primary Producer</div>
+                    <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{primaryProducer}</div>
+                </template>
                 <div class="slds-text-title slds-m-bottom_xx-small">Account Manager</div>
                 <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{accountManager}</div>
                 <div class="slds-text-title slds-m-bottom_xx-small">Customer Service Representative</div>
