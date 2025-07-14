@@ -351,6 +351,16 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
+                <fieldItem>Record.Remarketing_Specialist__c</fieldItem>
+                <identifier>RecordRemarketing_Specialist_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
                 <fieldItem>Record.Customer_Service_Representative__c</fieldItem>
                 <identifier>RecordCustomer_Service_Representative_cField</identifier>
             </fieldInstance>
@@ -543,16 +553,11 @@
                         <valueListItems>
                             <value>VRNA__Policy__c.Remarket</value>
                             <visibilityRule>
-                                <booleanFilter>1 AND 2 AND (3 OR 4 OR 5 OR 6)</booleanFilter>
+                                <booleanFilter>1 AND (2 OR 3 OR 4 OR 5) AND (NOT 6)</booleanFilter>
                                 <criteria>
                                     <leftValue>{!Record.RecordType.Name}</leftValue>
                                     <operator>CONTAINS</operator>
                                     <rightValue>Written</rightValue>
-                                </criteria>
-                                <criteria>
-                                    <leftValue>{!Record.RecordType.Name}</leftValue>
-                                    <operator>CONTAINS</operator>
-                                    <rightValue>LOB</rightValue>
                                 </criteria>
                                 <criteria>
                                     <leftValue>{!Record.VRNA__Status__c}</leftValue>
@@ -573,6 +578,11 @@
                                     <leftValue>{!Record.VRNA__Status__c}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>Non-Renewed</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.RecordType.Name}</leftValue>
+                                    <operator>CONTAINS</operator>
+                                    <rightValue>LOB</rightValue>
                                 </criteria>
                             </visibilityRule>
                         </valueListItems>
