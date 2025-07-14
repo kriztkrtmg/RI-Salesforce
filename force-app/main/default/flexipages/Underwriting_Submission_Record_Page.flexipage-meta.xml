@@ -284,8 +284,8 @@
         </itemInstances>
         <itemInstances>
             <fieldInstance>
-                <fieldItem>Record.Policy__r.VRNA__Account__r.Years_of_Experience__c</fieldItem>
-                <identifier>RecordPolicy_rVRNA_Account_rYears_of_Experience_cField</identifier>
+                <fieldItem>Record.Policy__r.VRNA__Account__r.Experience__c</fieldItem>
+                <identifier>RecordPolicy_rVRNA_Account_rExperience__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-57dcbe90-bd9a-43e8-8409-d5256da2b710</name>
