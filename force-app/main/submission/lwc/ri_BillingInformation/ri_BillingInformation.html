@@ -22,7 +22,8 @@
         <div class="form-col">
           <lightning-input label="Initial Premium Amount" name="initialPremiumAmount"
             value={localFormData.initialPremiumAmount} onchange={handleFieldChange} required type="currency"
-            disabled="true" data-id="initialPremiumAmount"></lightning-input>
+            data-id="initialPremiumAmount" message-when-value-missing="Initial Premium Amount is required"
+            message-when-range-underflow="Premium amount must be greater than 0"></lightning-input>
         </div>
       </div>
 

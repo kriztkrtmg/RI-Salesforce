@@ -162,4 +162,21 @@ export default class Ri_Quote extends LightningElement {
             }));
         }
     }
+
+    // Method to refresh proposals data
+    async refreshProposals() {
+        try {
+            await refreshApex(this.wiredProposal);
+            
+            // After refresh, dispatch the proposals loaded event to update parent state
+            this.dispatchEvent(new CustomEvent('proposalsloaded', {
+                detail: {
+                    proposals: this.proposals,
+                    hasWonStatus: this.isProposalWon
+                }
+            }));
+        } catch (error) {
+            console.error('Error refreshing proposals:', error);
+        }
+    }
 }

@@ -7,7 +7,9 @@ import DATE_BOUND_FIELD from '@salesforce/schema/VRNA__Policy__c.Date_Bound__c';
 import VRNA__POLICY_NUMBER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Number__c';
 import VRNA__SUB_PRODUCER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Sub_Producer__c';
 import VRNA__HOUSE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__House__c';
+import VRNA__INITIAL_PREMIUM_AMOUNT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Initial_Premium_Amount__c';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import updateWonQuoteFromSubmission from '@salesforce/apex/RI_SubmissionUpdateService.updateWonQuoteFromSubmission';
 
 export default class Ri_PolicyInformation extends LightningElement {
     @api recordId;
@@ -31,6 +33,25 @@ export default class Ri_PolicyInformation extends LightningElement {
     @track _formDataVersion = 0; // Track when formData changes
     @track naicsCode = '';
     @track isNaicsValid = false;
+
+    // Carrier filter for record picker
+    get carrierFilter() {
+        return {
+            criteria: [
+                {
+                    fieldPath: 'RecordType.DeveloperName',
+                    operator: 'eq',
+                    value: 'Carrier_Broker_Billing_Company'
+                },
+                {
+                    fieldPath: 'VRNA__Issuing_Carrier__c',
+                    operator: 'eq',
+                    value: true
+                }
+            ],
+            filterLogic: '1 AND 2'
+        };
+    }
 
         get subProducerFilters() {
         return {
@@ -215,16 +236,29 @@ export default class Ri_PolicyInformation extends LightningElement {
                 [VRNA__POLICY_NUMBER_FIELD.fieldApiName]: this.localFormData.policyNumber,
                 [VRNA__SUB_PRODUCER_FIELD.fieldApiName]: this.localFormData.subProducerId,
                 [VRNA__HOUSE_FIELD.fieldApiName]: this.localFormData.house,
-                //not needed as won quote has this field
-                // [VRNA__INITIAL_PREMIUM_AMOUNT_FIELD.fieldApiName]: cleanPremium
+                [VRNA__INITIAL_PREMIUM_AMOUNT_FIELD.fieldApiName]: this.localFormData.premium,
             };
 
             // Add NAICS code for commercial policies
             if (this.isCommercialOrTrucking) {
                 fields['VRNA__NAICS_Code__c'] = this.naicsCode;
             }
-            // Update the record
+            
+            // Update the policy record
             await updateRecord({ fields });
+            
+            // Update the won quote to reflect the changes
+            if (this.localFormData.issuingCarrier.id || this.localFormData.premium) {
+                await updateWonQuoteFromSubmission({
+                    policyId: this.recordId,
+                    newIssuingCarrierId: this.localFormData.issuingCarrier.id,
+                    newPremiumAmount: this.localFormData.premium ? parseFloat(this.localFormData.premium) : null
+                });
+                
+                // Add a small delay to ensure the update is processed
+                await new Promise(resolve => setTimeout(resolve, 500));
+            }
+            
             this.showToast('Success', 'Policy information updated successfully', 'success');
             // Dispatch event to parent to refresh state and close modal
             this.dispatchEvent(new CustomEvent('formupdate', { 

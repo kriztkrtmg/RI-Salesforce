@@ -108,6 +108,24 @@ export default class Ri_SubmissionHandler extends NavigationMixin(LightningEleme
         }
     }
 
+    // Handle refresh won quotes event from submission tab
+    async handleRefreshWonQuotes(event) {
+        try {
+            // Trigger a refresh of the quote tab to get updated won quote data
+            const quoteTab = this.template.querySelector('c-ri_-quote-tab');
+            if (quoteTab) {
+                await quoteTab.refreshProposals();
+                
+                // Wait a moment for the refresh to complete, then update our state
+                setTimeout(() => {
+                    this.updateSubmissionTabState();
+                }, 500);
+            }
+        } catch (error) {
+            console.error('Error refreshing won quotes:', error);
+        }
+    }
+
     updateSubmissionTabState() {
         if (!this.allProposals || this.allProposals.length === 0) {
             this.isPolicyWon = false;
@@ -178,11 +196,8 @@ export default class Ri_SubmissionHandler extends NavigationMixin(LightningEleme
                 }
             } catch (error) {
                 console.error('Error updating policy status:', JSON.stringify(error));
-                
-                // Try to handle specific field errors first
                 const hasFieldErrors = this.handleFieldErrors(error);
-                
-                // If no field errors were found, show generic error
+                               
                 if (!hasFieldErrors) {
                     this.showToast(
                         'Error',

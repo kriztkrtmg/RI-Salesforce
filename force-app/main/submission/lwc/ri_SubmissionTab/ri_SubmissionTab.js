@@ -670,13 +670,17 @@ export default class Ri_SubmissionTab extends LightningElement {
         }
     }
 
-    handleFormUpdate(event) {
+    async handleFormUpdate(event) {
         try {
             const { modalKey, formData, success, refreshData, continueToNext } = event.detail;
             if (success) {
                 this.updateFormData(modalKey, formData);
                 if (refreshData) {
                     this.refreshPolicyData();
+                    // Refresh won quotes when policy information or billing information is updated
+                    if (modalKey === 'policyInformation' || modalKey === 'billingInformation') {
+                        await this.refreshWonQuotes();
+                    }
                 }
                 this.updateStepStates();
             }
@@ -689,6 +693,19 @@ export default class Ri_SubmissionTab extends LightningElement {
         } catch (error) {
             console.error('Error in handleFormUpdate:', error);
         }
+    }
+
+    // Method to refresh won quotes data
+    async refreshWonQuotes() {
+        // Dispatch an event to refresh won quotes in the parent component
+        this.dispatchEvent(new CustomEvent('refreshwonquotes', {
+            detail: {
+                policyId: this.recordId
+            }
+        }));
+        
+        // Wait a moment for the refresh to complete
+        await new Promise(resolve => setTimeout(resolve, 1000));
     }
 
     // Method to update form data from child components

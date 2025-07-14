@@ -21,6 +21,7 @@ import VRNA__CUSTOM_FEE_2_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__C
 import BILLED_VIA_BROKER_FIELD from '@salesforce/schema/VRNA__Policy__c.Billed_Via_Broker__c';
 import DETAILED_OPERATION_DESCRIPTIONS_FIELD from '@salesforce/schema/VRNA__Policy__c.Detailed_Operation_Descriptions__c';
 import PLEASE_PROVIDE_MORE_DETAIL_FIELD from '@salesforce/schema/VRNA__Policy__c.Please_provide_more_detail__c';
+import updateWonQuoteFromSubmission from '@salesforce/apex/RI_SubmissionUpdateService.updateWonQuoteFromSubmission';
 
 export default class Ri_BillingInformation extends LightningElement {
     @api recordId;
@@ -324,6 +325,18 @@ export default class Ri_BillingInformation extends LightningElement {
 
             //Update the record
             await updateRecord({ fields });
+            
+            // Update the won quote to reflect the changes
+            if (this.localFormData.issuingCarrierId || this.localFormData.initialPremiumAmount) {
+                await updateWonQuoteFromSubmission({
+                    policyId: this.recordId,
+                    newIssuingCarrierId: this.localFormData.issuingCarrierId,
+                    newPremiumAmount: this.localFormData.initialPremiumAmount ? parseFloat(this.localFormData.initialPremiumAmount) : null
+                });
+                
+                // Add a small delay to ensure the update is processed
+                await new Promise(resolve => setTimeout(resolve, 500));
+            }
             
             // Show success message
             this.showToast('Success', 'Billing information updated successfully', 'success');

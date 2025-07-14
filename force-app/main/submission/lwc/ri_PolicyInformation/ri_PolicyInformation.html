@@ -14,13 +14,30 @@
         <div class="form-body">
             <div class="form-row">
                 <div class="form-col">
-                    <lightning-input label="Issuing Carrier" name="issuingCarrier" data-id="issuingCarrier"
-                        value={localFormData.issuingCarrier.name} onchange={handleFieldChange}
-                        disabled></lightning-input>
+                    <lightning-record-picker
+                        label="Issuing Carrier"
+                        placeholder="Search Carrier Account..."
+                        object-api-name="Account"
+                        filter={carrierFilter}
+                        value={localFormData.issuingCarrier.id}
+                        onchange={handleIssuingCarrierChange}
+                        required
+                        data-id="issuingCarrier"
+                        message-when-value-missing="Issuing Carrier is required"
+                    ></lightning-record-picker>
                 </div>
                 <div class="form-col">
-                    <lightning-input type="currency" label="Premium Amount (in $)" name="premium" data-id="premium"
-                        value={localFormData.premium} onchange={handleFieldChange} disabled required></lightning-input>
+                    <lightning-input 
+                        type="currency" 
+                        label="Premium Amount (in $)" 
+                        name="premium" 
+                        data-id="premium"
+                        value={localFormData.premium} 
+                        onchange={handleFieldChange} 
+                        required
+                        message-when-value-missing="Premium amount is required"
+                        message-when-range-underflow="Premium amount must be greater than 0"
+                    ></lightning-input>
                 </div>
             </div>
             <div class="form-row">
