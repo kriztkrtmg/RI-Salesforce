@@ -24,6 +24,8 @@ public without sharing class RI_AccountSelector {
 		'ShippingState',
 		'ShippingStateCode',
 		'ShippingPostalCode',
+		'ShippingCountry',
+		'ShippingCountryCode',
 		'BillingStreet',
 		'BillingCity',
 		'BillingState',

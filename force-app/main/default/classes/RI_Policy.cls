@@ -174,6 +174,7 @@ public with sharing class RI_Policy {
             // RI_ProposedCarrier.handleProposalPolicy(current, historyMap);
             // RI_Policy_ProposedCarrierMap.handleCarrierAndPremium(current, historyMap);
             RI_Policy_WrittenRestriction.handlePolicy(current, historyMap);
+            RI_PolicyUpdateHelper.updateRiskAddress(current);
         }
     }
 
