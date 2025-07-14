@@ -2244,6 +2244,11 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.Prior_Agency__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>false</editable>
         <field>Account.Property_Lookup__c</field>
         <readable>true</readable>
@@ -9006,6 +9011,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>VRNA__Policy__c.Primary_Contact__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.Prior_Agency__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
