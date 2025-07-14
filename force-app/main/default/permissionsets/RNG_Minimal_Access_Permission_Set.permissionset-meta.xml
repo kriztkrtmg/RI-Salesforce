@@ -1510,6 +1510,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Underwriting_Submission__c.Closed_At__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Underwriting_Submission__c.Required_Information__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -7630,6 +7635,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Underwriting_Submission__c.Quote_added_to_Policy__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Underwriting_Submission__c.Account__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -12912,6 +12922,10 @@
     </recordTypeVisibilities>
     <tabSettings>
         <tab>Carrier_Library_V2</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
+    <tabSettings>
+        <tab>Underwriting_Submission__c</tab>
         <visibility>Visible</visibility>
     </tabSettings>
     <tabSettings>

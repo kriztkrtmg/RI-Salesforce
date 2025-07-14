@@ -12,6 +12,10 @@
         <application>Renegade_Service</application>
         <visible>true</visible>
     </applicationVisibilities>
+    <applicationVisibilities>
+        <application>Clearing_House</application>
+        <visible>true</visible>
+    </applicationVisibilities>
     <customPermissions>
         <enabled>true</enabled>
         <name>RNG_Insert_Billing_Permission</name>
@@ -7529,6 +7533,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Underwriting_Submission__c.Quote_added_to_Policy__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Underwriting_Submission__c.Required_Information__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -7600,6 +7609,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Underwriting_Submission__c.Submitted_By__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Underwriting_Submission__c.Closed_At__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
