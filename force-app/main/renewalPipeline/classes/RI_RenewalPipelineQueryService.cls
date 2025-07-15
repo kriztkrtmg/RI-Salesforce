@@ -433,7 +433,11 @@ public with sharing class RI_RenewalPipelineQueryService {
          * @return QueryBuilder for chaining
          */
         public QueryBuilder addUserAccessFilter() {
-            if (USER_PROFILE_NAME != 'System Administrator') {
+            if (
+                USER_PROFILE_NAME != 'System Administrator' &&
+                USER_PROFILE_NAME != 'Veruna Power User' &&
+                USER_PROFILE_NAME != 'RNG Account Manager'
+            ) {
                 conditions.add(
                     '(OwnerId = \'' +
                         USER_ID +
