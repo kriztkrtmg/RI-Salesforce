@@ -3,7 +3,7 @@
  *                      Handles trigger events and validation logic specific to the Account object.
  * @author            : Ranjan Koirala
  * @group             : Trigger Framework
- * @last modified on  : 07-14-2025
+ * @last modified on  : 07-15-2025
  * @last modified by  : Ranjan Koirala
  **/
 
@@ -14,7 +14,7 @@ public class TF_AccountTriggerHandler extends TF_TriggerHandlerBase {
      * @param newAccounts List of newly inserted Account records.
      */
     public override void beforeInsert(List<SObject> newAccounts) {
-        TF_AccountFieldUpdateService.updateRecordTypeInitial(newAccounts, null);
+        TF_AccountFieldUpdateService.updateAccountFields(newAccounts, null);
     }
 
     /**
@@ -23,7 +23,7 @@ public class TF_AccountTriggerHandler extends TF_TriggerHandlerBase {
      * @param oldAccountsMap Map of old Account records by ID.
      */
     public override void beforeUpdate(List<SObject> newAccounts, Map<Id, SObject> oldAccountsMap) {
-        TF_AccountFieldUpdateService.updateRecordTypeInitial(newAccounts, oldAccountsMap);
+        TF_AccountFieldUpdateService.updateAccountFields(newAccounts, oldAccountsMap);
     }
 
     /**

@@ -7,25 +7,35 @@
  **/
 public with sharing class TF_AccountFieldUpdateService {
     /**
-     * @description Updates record type initial logic for Account records
+     * @description Updates the Account fields based on the specific field changes
      * @param current List of Account records
      * @param historyMap Map of old Account records by ID (optional - null for before insert)
      */
-    public static void updateRecordTypeInitial(List<SObject> current, Map<Id, SObject> historyMap) {
+    public static void updateAccountFields(List<SObject> current, Map<Id, SObject> historyMap) {
+        updateRecordTypeBasedFields(current, historyMap);
+        updateOwnerBasedFields(current, historyMap);
+    }
+
+    /**
+     * @description Updates the Account fields based on the RecordType change
+     * @param current List of Account records
+     * @param historyMap Map of old Account records by ID (optional - null for before insert)
+     */
+    private static void updateRecordTypeBasedFields(List<SObject> current, Map<Id, SObject> historyMap) {
         List<Account> scope = (List<Account>) TF_TriggerScopeUtils.getScopeRecords(
             current,
             historyMap,
             new List<String>{ 'RecordTypeId' }
         );
 
-        assignRecordTypeInitial(scope);
+        updateRecordTypeInitial(scope);
     }
 
     /**
-     * @description Assigns the record type initial to the Account records
+     * @description Updates the RecordType initial field for the Account records
      * @param accounts List of Account records
      */
-    private static void assignRecordTypeInitial(List<Account> accounts) {
+    private static void updateRecordTypeInitial(List<Account> accounts) {
         Map<Id, RecordType> accountRecordTypesMap = UTILS_RecordTypeCache.getRecordTypesById('Account');
         for (Account account : accounts) {
             RecordType rt = accountRecordTypesMap.get(account.RecordTypeId);
@@ -35,29 +45,33 @@ public with sharing class TF_AccountFieldUpdateService {
     }
 
     /**
-     * @description Updates the AM Producer CSR fields for the Account records
+     * @description Updates the Account fields based on the OwnerId change
      * @param current List of Account records
      * @param historyMap Map of old Account records by ID (optional - null for before insert)
      */
-    public static void updateAMProducerCSRFields(List<SObject> current, Map<Id, SObject> historyMap) {
+    private static void updateOwnerBasedFields(List<SObject> current, Map<Id, SObject> historyMap) {
         List<Account> scope = (List<Account>) TF_TriggerScopeUtils.getScopeRecords(
             current,
             historyMap,
             new List<String>{ 'OwnerId' }
         );
 
-        assignAMProducerCSRFields(scope);
+        updateAMProducerCSRFields(scope);
+        updateAgencyBranchFields(scope);
     }
 
     /**
-     * @description Assigns the AM Producer CSR fields for the Account records
+     * @description Updates the AM Producer CSR fields for the Account records
      * @param accounts List of Account records
      */
-    private static void assignAMProducerCSRFields(List<Account> accounts) {
+    private static void updateAMProducerCSRFields(List<Account> accounts) {
         Map<Id, Account> ownersEmployeeAccountsMap = getOwnersEmployeeAccountsMap(accounts);
         for (Account account : accounts) {
             Account ownerEmployeeAccount = ownersEmployeeAccountsMap.get(account.OwnerId);
-            if (account.Record_Type_Initial__c == 'Individual' || account.Record_Type_Initial__c == 'Business') {
+            if (
+                (account.Record_Type_Initial__c == 'Individual' || account.Record_Type_Initial__c == 'Business') &&
+                ownerEmployeeAccount != null
+            ) {
                 account.VRNA__Account_Manager__c = account.Record_Type_Initial__c == 'Individual'
                     ? ownerEmployeeAccount.VRNA__Account_Manager__c
                     : ownerEmployeeAccount.CL_Account_Manager__c;
@@ -96,5 +110,41 @@ public with sharing class TF_AccountFieldUpdateService {
             return employeeAccountsMap;
         }
         return new Map<Id, Account>();
+    }
+
+    /**
+     * @description Updates the Agency Branch fields for the Account records
+     * @param accounts List of Account records
+     */
+    private static void updateAgencyBranchFields(List<Account> accounts) {
+        Map<Id, User> ownersUsersMap = getOwnersUsersMap(accounts);
+        for (Account account : accounts) {
+            User ownerUser = ownersUsersMap.get(account.OwnerId);
+            if (
+                (account.Record_Type_Initial__c == 'Individual' || account.Record_Type_Initial__c == 'Business') &&
+                ownerUser != null
+            ) {
+                account.Agency__c = ownerUser.VRNA__Agency__c;
+                account.Branch__c = ownerUser.VRNA__Branch__c;
+            }
+        }
+    }
+
+    /**
+     * @description Gets the owners Users by owner ID
+     * @param accounts List of Account records
+     * @return Map of owner ID to User record
+     */
+    private static Map<Id, User> getOwnersUsersMap(List<Account> accounts) {
+        Set<Id> ownerIds = new Set<Id>();
+        for (Account account : accounts) {
+            ownerIds.add(account.OwnerId);
+        }
+
+        if (Schema.sObjectType.User.isAccessible()) {
+            return new Map<Id, User>([SELECT Id, VRNA__Agency__c, VRNA__Branch__c FROM User WHERE Id IN :ownerIds]);
+        }
+
+        return new Map<Id, User>();
     }
 }
