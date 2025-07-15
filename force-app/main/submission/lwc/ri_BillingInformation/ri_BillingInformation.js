@@ -21,7 +21,9 @@ import VRNA__CUSTOM_FEE_2_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__C
 import BILLED_VIA_BROKER_FIELD from '@salesforce/schema/VRNA__Policy__c.Billed_Via_Broker__c';
 import DETAILED_OPERATION_DESCRIPTIONS_FIELD from '@salesforce/schema/VRNA__Policy__c.Detailed_Operation_Descriptions__c';
 import PLEASE_PROVIDE_MORE_DETAIL_FIELD from '@salesforce/schema/VRNA__Policy__c.Please_provide_more_detail__c';
-import updateWonQuoteFromSubmission from '@salesforce/apex/RI_SubmissionUpdateService.updateWonQuoteFromSubmission';
+// Import field references for Proposed_Carrier__c
+import PROPOSED_CARRIER_CARRIER_NAME from '@salesforce/schema/Proposed_Carrier__c.Carrier_Name__c';
+import PROPOSED_CARRIER_PREMIUM from '@salesforce/schema/Proposed_Carrier__c.Premium__c';
 
 export default class Ri_BillingInformation extends LightningElement {
     @api recordId;
@@ -327,15 +329,8 @@ export default class Ri_BillingInformation extends LightningElement {
             await updateRecord({ fields });
             
             // Update the won quote to reflect the changes
-            if (this.localFormData.issuingCarrierId || this.localFormData.initialPremiumAmount) {
-                await updateWonQuoteFromSubmission({
-                    policyId: this.recordId,
-                    newIssuingCarrierId: this.localFormData.issuingCarrierId,
-                    newPremiumAmount: this.localFormData.initialPremiumAmount ? parseFloat(this.localFormData.initialPremiumAmount) : null
-                });
-                
-                // Add a small delay to ensure the update is processed
-                await new Promise(resolve => setTimeout(resolve, 500));
+            if ((this.localFormData.issuingCarrierId || this.localFormData.initialPremiumAmount) && this.wonQuote) {
+                await this.updateWonQuote();
             }
             
             // Show success message
@@ -366,6 +361,49 @@ export default class Ri_BillingInformation extends LightningElement {
         } finally {
             this.isLoading = false;
            
+        }
+    }
+
+    /**
+     * @description Updates the won quote using updateRecord instead of Apex
+     */
+    async updateWonQuote() {
+        try {
+            if (!this.wonQuote) {
+                console.warn('No won quote found to update');
+                return;
+            }
+
+            const currentCarrierId = this.wonQuote.Carrier_Name__c;
+            const currentPremium = this.wonQuote.Premium__c;
+            
+            let hasChanges = false;
+            const fields = { Id: this.wonQuote.Id };
+
+            // Update carrier if different
+            if (this.localFormData.issuingCarrierId && currentCarrierId !== this.localFormData.issuingCarrierId) {
+                fields[PROPOSED_CARRIER_CARRIER_NAME.fieldApiName] = this.localFormData.issuingCarrierId;
+                hasChanges = true;
+            }
+
+            // Update premium if different
+            const newPremiumAmount = this.localFormData.initialPremiumAmount ? parseFloat(this.localFormData.initialPremiumAmount) : null;
+            if (newPremiumAmount && currentPremium !== newPremiumAmount) {
+                fields[PROPOSED_CARRIER_PREMIUM.fieldApiName] = newPremiumAmount;
+                hasChanges = true;
+            }
+
+            // Only update if there are actual changes
+            if (hasChanges) {
+                await updateRecord({ fields });
+                console.log('Won quote updated successfully');
+            } else {
+                console.log('No changes detected in won quote');
+            }
+        } catch (error) {
+            console.error('Error updating won quote:', error);
+            // Don't throw the error to avoid breaking the main flow
+            // Just log it for debugging
         }
     }
 

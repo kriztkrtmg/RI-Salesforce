@@ -91,6 +91,14 @@ export default class Ri_SubmissionHandler extends NavigationMixin(LightningEleme
         } else {
             this.wonQuotes = [];
         }
+        
+        // Refresh the submission tab to get updated won quotes data
+        setTimeout(() => {
+            const submissionTab = this.template.querySelector('c-ri_-submission-tab');
+            if (submissionTab) {
+                submissionTab.refreshWonQuotesData();
+            }
+        }, 500);
     }
 
     // Handle proposals loaded event from quote tab
@@ -105,6 +113,12 @@ export default class Ri_SubmissionHandler extends NavigationMixin(LightningEleme
         // If we're currently on the submission tab, update the state immediately
         if (this.isSubmission) {
             this.updateSubmissionTabState();
+            
+            // Also refresh the submission tab to get updated won quotes data
+            const submissionTab = this.template.querySelector('c-ri_-submission-tab');
+            if (submissionTab) {
+                submissionTab.refreshWonQuotesData();
+            }
         }
     }
 
@@ -119,7 +133,13 @@ export default class Ri_SubmissionHandler extends NavigationMixin(LightningEleme
                 // Wait a moment for the refresh to complete, then update our state
                 setTimeout(() => {
                     this.updateSubmissionTabState();
-                }, 500);
+                    
+                    // Also refresh the submission tab to get updated won quotes data
+                    const submissionTab = this.template.querySelector('c-ri_-submission-tab');
+                    if (submissionTab) {
+                        submissionTab.refreshWonQuotesData();
+                    }
+                }, 1000); // Increased timeout to ensure data is refreshed
             }
         } catch (error) {
             console.error('Error refreshing won quotes:', error);
@@ -141,6 +161,14 @@ export default class Ri_SubmissionHandler extends NavigationMixin(LightningEleme
         } else {
             this.wonQuotes = [];
         }
+        
+        // Refresh the submission tab to get updated won quotes data
+        setTimeout(() => {
+            const submissionTab = this.template.querySelector('c-ri_-submission-tab');
+            if (submissionTab) {
+                submissionTab.refreshWonQuotesData();
+            }
+        }, 500);
     }
 
     // Handle all forms complete event from submission tab

@@ -9,11 +9,15 @@ import VRNA__SUB_PRODUCER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__S
 import VRNA__HOUSE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__House__c';
 import VRNA__INITIAL_PREMIUM_AMOUNT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Initial_Premium_Amount__c';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
-import updateWonQuoteFromSubmission from '@salesforce/apex/RI_SubmissionUpdateService.updateWonQuoteFromSubmission';
+
+// Import field references for Proposed_Carrier__c
+import PROPOSED_CARRIER_CARRIER_NAME from '@salesforce/schema/Proposed_Carrier__c.Carrier_Name__c';
+import PROPOSED_CARRIER_PREMIUM from '@salesforce/schema/Proposed_Carrier__c.Premium__c';
 
 export default class Ri_PolicyInformation extends LightningElement {
     @api recordId;
     @api department;
+    @api wonQuotes = []; // Array of won quotes passed from parent
     
     @track localFormData = {
         issuingCarrier: {
@@ -106,6 +110,10 @@ export default class Ri_PolicyInformation extends LightningElement {
 
     get hasExistingNaicsCode() {
         return !!this.naicsCode && this.naicsCode.trim() !== '';
+    }
+
+    get firstWonQuote() {
+        return this.wonQuotes && this.wonQuotes.length > 0 ? this.wonQuotes[0] : null;
     }
 
     initializeFormData() {
@@ -248,15 +256,8 @@ export default class Ri_PolicyInformation extends LightningElement {
             await updateRecord({ fields });
             
             // Update the won quote to reflect the changes
-            if (this.localFormData.issuingCarrier.id || this.localFormData.premium) {
-                await updateWonQuoteFromSubmission({
-                    policyId: this.recordId,
-                    newIssuingCarrierId: this.localFormData.issuingCarrier.id,
-                    newPremiumAmount: this.localFormData.premium ? parseFloat(this.localFormData.premium) : null
-                });
-                
-                // Add a small delay to ensure the update is processed
-                await new Promise(resolve => setTimeout(resolve, 500));
+            if ((this.localFormData.issuingCarrier.id || this.localFormData.premium) && this.firstWonQuote) {
+                await this.updateWonQuote();
             }
             
             this.showToast('Success', 'Policy information updated successfully', 'success');
@@ -283,6 +284,49 @@ export default class Ri_PolicyInformation extends LightningElement {
             }));
         } finally {
             this.isLoading = false;
+        }
+    }
+
+    /**
+     * @description Updates the won quote using updateRecord instead of Apex
+     */
+    async updateWonQuote() {
+        try {
+            if (!this.firstWonQuote) {
+                console.warn('No won quote found to update');
+                return;
+            }
+
+            const currentCarrierId = this.firstWonQuote.Carrier_Name__c;
+            const currentPremium = this.firstWonQuote.Premium__c;
+            
+            let hasChanges = false;
+            const fields = { Id: this.firstWonQuote.Id };
+
+            // Update carrier if different
+            if (this.localFormData.issuingCarrier.id && currentCarrierId !== this.localFormData.issuingCarrier.id) {
+                fields[PROPOSED_CARRIER_CARRIER_NAME.fieldApiName] = this.localFormData.issuingCarrier.id;
+                hasChanges = true;
+            }
+
+            // Update premium if different
+            const newPremiumAmount = this.localFormData.premium ? parseFloat(this.localFormData.premium) : null;
+            if (newPremiumAmount && currentPremium !== newPremiumAmount) {
+                fields[PROPOSED_CARRIER_PREMIUM.fieldApiName] = newPremiumAmount;
+                hasChanges = true;
+            }
+
+            // Only update if there are actual changes
+            if (hasChanges) {
+                await updateRecord({ fields });
+                console.log('Won quote updated successfully');
+            } else {
+                console.log('No changes detected in won quote');
+            }
+        } catch (error) {
+            console.error('Error updating won quote:', error);
+            // Don't throw the error to avoid breaking the main flow
+            // Just log it for debugging
         }
     }
     showToast(title, message, variant) {

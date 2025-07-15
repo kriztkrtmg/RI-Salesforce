@@ -706,6 +706,15 @@ export default class Ri_SubmissionTab extends LightningElement {
         
         // Wait a moment for the refresh to complete
         await new Promise(resolve => setTimeout(resolve, 1000));
+        
+        // Force refresh of the policy data to get updated won quote information
+        await this.refreshPolicyData();
+    }
+
+    // Public method to refresh won quotes data (can be called from parent)
+    @api
+    async refreshWonQuotesData() {
+        await this.refreshWonQuotes();
     }
 
     // Method to update form data from child components
