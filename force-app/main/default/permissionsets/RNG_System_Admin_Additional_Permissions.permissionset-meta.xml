@@ -1094,6 +1094,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Account.Prior_Agency__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Account.Professional_Summary__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -6240,6 +6245,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.Post_Binding_Follow_Up_Task_Created__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.Prior_Agency__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
