@@ -211,7 +211,7 @@ export default class RiDocumentUploader extends LightningElement {
                     }
                 }
             }));
-
+            this.refreshActivities();
         } catch (error) {
             console.error('error: ' + JSON.stringify(error));
             throw new Error(`Failed to upload ${fileData.name}: ${error.message}`);
@@ -273,5 +273,15 @@ export default class RiDocumentUploader extends LightningElement {
 
     get isTypeNotSelected() {
         return this.documentType === null || this.documentType === '' || this.documentType === undefined;
+    }
+
+    refreshActivities() {
+    // Send message to refresh activities timeline
+    window.postMessage({
+                    source: 'ri_documentUploader',
+                    action: 'refreshActivities',
+            recordId: this.recordId,
+            timestamp: Date.now()
+        }, '*');
     }
 }
