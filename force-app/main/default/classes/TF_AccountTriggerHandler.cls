@@ -14,6 +14,7 @@ public class TF_AccountTriggerHandler extends TF_TriggerHandlerBase {
      * @param newAccounts List of newly inserted Account records.
      */
     public override void beforeInsert(List<SObject> newAccounts) {
+        TF_AccountFieldUpdateService.updateRecordTypeInitial(newAccounts, null);
     }
 
     /**
@@ -22,6 +23,7 @@ public class TF_AccountTriggerHandler extends TF_TriggerHandlerBase {
      * @param oldAccountsMap Map of old Account records by ID.
      */
     public override void beforeUpdate(List<SObject> newAccounts, Map<Id, SObject> oldAccountsMap) {
+        TF_AccountFieldUpdateService.updateRecordTypeInitial(newAccounts, oldAccountsMap);
     }
 
     /**
