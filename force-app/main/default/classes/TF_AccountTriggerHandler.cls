@@ -38,6 +38,7 @@ public class TF_AccountTriggerHandler extends TF_TriggerHandlerBase {
      * @param newAccounts List of newly inserted Account records.
      */
     public override void afterInsert(List<SObject> newAccounts) {
+        TF_AccountFieldUpdateService.updateCountyFieldViaAddressVerification(newAccounts, null);
     }
 
     /**
@@ -46,6 +47,7 @@ public class TF_AccountTriggerHandler extends TF_TriggerHandlerBase {
      * @param oldAccountsMap Map of old Account records by ID.
      */
     public override void afterUpdate(List<SObject> newAccounts, Map<Id, SObject> oldAccountsMap) {
+        TF_AccountFieldUpdateService.updateCountyFieldViaAddressVerification(newAccounts, oldAccountsMap);
     }
 
     /**

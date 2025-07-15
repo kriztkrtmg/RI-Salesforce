@@ -60,7 +60,7 @@ public with sharing class RI_Account {
          * @param current List of new Account records to be inserted
          */
         public void handle(Account[] history, Account[] current) {
-            populateCountyFieldInAccountOnInsert(current);
+            // populateCountyFieldInAccountOnInsert(current);
             if (!Test.isRunningTest()) {
                 RI_AccountShare_Helper.shareAccountsWithAgencyMembers(current);
             }
@@ -115,7 +115,7 @@ public with sharing class RI_Account {
          */
         public void handle(Account[] history, Account[] current) {
             // Process address updates and NIPR sync
-            populateCountyFieldInAccountOnAddressUpdate(history, current);
+            // populateCountyFieldInAccountOnAddressUpdate(history, current);
             handleNIPR(history, current);
 
             Map<Id, Account> historyMap = new Map<Id, Account>(history);

@@ -15,6 +15,7 @@ public with sharing class TF_AccountFieldUpdateService {
         updateRecordTypeBasedFields(current, historyMap);
         updateOwnerBasedFields(current, historyMap);
         updateEmployeeAccountOwner(current, historyMap);
+        updateCountyFieldViaAddressVerification(current, historyMap);
     }
 
     /**
@@ -26,7 +27,8 @@ public with sharing class TF_AccountFieldUpdateService {
         List<Account> scope = (List<Account>) TF_TriggerScopeUtils.getScopeRecords(
             current,
             historyMap,
-            new List<String>{ 'RecordTypeId' }
+            new List<String>{ 'RecordTypeId' },
+            TF_TriggerScopeUtils.FieldChangeMode.ANY_CHANGE
         );
 
         updateRecordTypeInitial(scope);
@@ -54,7 +56,8 @@ public with sharing class TF_AccountFieldUpdateService {
         List<Account> scope = (List<Account>) TF_TriggerScopeUtils.getScopeRecords(
             current,
             historyMap,
-            new List<String>{ 'OwnerId' }
+            new List<String>{ 'OwnerId' },
+            TF_TriggerScopeUtils.FieldChangeMode.ANY_CHANGE
         );
 
         updateAMProducerCSRFields(scope);
@@ -158,7 +161,8 @@ public with sharing class TF_AccountFieldUpdateService {
         List<Account> scope = (List<Account>) TF_TriggerScopeUtils.getScopeRecords(
             current,
             historyMap,
-            new List<String>{ 'VRNA__Producers_User_Record__c' }
+            new List<String>{ 'VRNA__Producers_User_Record__c' },
+            TF_TriggerScopeUtils.FieldChangeMode.ANY_CHANGE
         );
 
         assignEmployeeAccountOwner(scope);
@@ -170,9 +174,32 @@ public with sharing class TF_AccountFieldUpdateService {
      */
     private static void assignEmployeeAccountOwner(List<Account> accounts) {
         for (Account account : accounts) {
-            if (account.VRNA__Producers_User_Record__c != null && account.Record_Type_Initial__c == 'Employee') {
+            if (account.Record_Type_Initial__c == 'Employee') {
                 account.OwnerId = account.VRNA__Producers_User_Record__c;
             }
+        }
+    }
+
+    /**
+     * @description Updates the County field via Address Verification
+     * @param current List of Account records
+     * @param historyMap Map of old Account records by ID (optional - null for before insert)
+     */
+    private static void updateCountyFieldViaAddressVerification(List<SObject> current, Map<Id, SObject> historyMap) {
+        List<Account> scope = (List<Account>) TF_TriggerScopeUtils.getScopeRecords(
+            current,
+            historyMap,
+            new List<String>{ 'ShippingStreet', 'ShippingCity', 'ShippingStateCode', 'ShippingPostalCode' },
+            TF_TriggerScopeUtils.FieldChangeMode.ALL_CHANGE
+        );
+
+        List<Id> validAccountIds = new List<Id>();
+        for (Account acc : scope) {
+            validAccountIds.add(acc.Id);
+        }
+
+        if (!validAccountIds.isEmpty()) {
+            RI_AddressVerificationService.processAddressVerifications('Account', new Set<Id>(validAccountIds));
         }
     }
 }
