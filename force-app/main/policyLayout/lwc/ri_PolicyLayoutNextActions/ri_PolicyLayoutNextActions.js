@@ -55,8 +55,7 @@ export default class RiPolicyLayoutNextActions extends LightningElement {
             { label: 'Start Quoting', eventName: 'exploremarkets' },
             { label: 'Add a Quote / Proposal', eventName: 'addquote' },
             { label: 'Submit Policy', eventName: 'submitpolicy' },
-            { label: 'Mark as Renewed', eventName: 'renew' },
-            { label: 'Mark as Lost', eventName: 'markaslost' }
+            { label: 'Mark as Renewed', eventName: 'renew' }
         ];
 
         // Map statuses to allowed actions
@@ -73,6 +72,11 @@ export default class RiPolicyLayoutNextActions extends LightningElement {
 
         // Filter out renew/renewalpreparation if not a renewal record
         let filteredActions = allActions;
+        console.log('recordType', this.recordType);
+        // Add "Mark as Lost" button if record type contains "Written"
+        if (this.recordType && !this.recordType.includes('Written')) {
+            filteredActions.push({ label: 'Mark as Lost', eventName: 'markaslost' });
+        }
         if (!this.isRenewalRecord) {
             filteredActions = allActions.filter(
                 action => action.eventName !== 'renew' && action.eventName !== 'renewalpreparation'
