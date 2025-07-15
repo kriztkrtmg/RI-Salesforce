@@ -14,6 +14,7 @@ public with sharing class TF_AccountFieldUpdateService {
     public static void updateAccountFields(List<SObject> current, Map<Id, SObject> historyMap) {
         updateRecordTypeBasedFields(current, historyMap);
         updateOwnerBasedFields(current, historyMap);
+        updateEmployeeAccountOwner(current, historyMap);
     }
 
     /**
@@ -146,5 +147,32 @@ public with sharing class TF_AccountFieldUpdateService {
         }
 
         return new Map<Id, User>();
+    }
+
+    /**
+     * @description Updates the Employee Account owner for the Account records
+     * @param current List of Account records
+     * @param historyMap Map of old Account records by ID (optional - null for before insert)
+     */
+    private static void updateEmployeeAccountOwner(List<SObject> current, Map<Id, SObject> historyMap) {
+        List<Account> scope = (List<Account>) TF_TriggerScopeUtils.getScopeRecords(
+            current,
+            historyMap,
+            new List<String>{ 'VRNA__Producers_User_Record__c' }
+        );
+
+        assignEmployeeAccountOwner(scope);
+    }
+
+    /**
+     * @description Assigns the Employee Account owner for the Account records
+     * @param accounts List of Account records
+     */
+    private static void assignEmployeeAccountOwner(List<Account> accounts) {
+        for (Account account : accounts) {
+            if (account.VRNA__Producers_User_Record__c != null && account.Record_Type_Initial__c == 'Employee') {
+                account.OwnerId = account.VRNA__Producers_User_Record__c;
+            }
+        }
     }
 }
