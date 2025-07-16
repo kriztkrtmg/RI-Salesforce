@@ -52,7 +52,7 @@ private class RI_SubmitToUnderwriterController_TEST {
             testAccount.VRNA__D_B_A__c = 'Test DBA';
             testAccount.VRNA__Federal_TaxID__c = '12-3456789';
             testAccount.VRNA__NumberofLocations__c = 2;
-            testAccount.NumberOfEmployees = 25;
+            testAccount.VRNA__Number_of_Employees__c = 25;
             testAccount.AnnualRevenue = 1000000;
             testAccount.VRNA__Estimated_Payroll__c = 500000;
             insert testAccount;
@@ -110,7 +110,11 @@ private class RI_SubmitToUnderwriterController_TEST {
                 result.VRNA__Account__r.VRNA__NumberofLocations__c,
                 'Number of locations should match'
             );
-            System.assertEquals(25, result.VRNA__Account__r.NumberOfEmployees, 'Number of employees should match');
+            System.assertEquals(
+                25,
+                result.VRNA__Account__r.VRNA__Number_of_Employees__c,
+                'Number of employees should match'
+            );
             System.assertEquals(1000000, result.VRNA__Account__r.AnnualRevenue, 'Annual revenue should match');
             System.assertEquals(
                 500000,
