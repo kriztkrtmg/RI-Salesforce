@@ -29,7 +29,7 @@
         <inputParameters>
             <name>body</name>
             <value>
-                <stringValue>New policy submitted to Underwriting. Review required.</stringValue>
+                <elementReference>NotificationBody</elementReference>
             </value>
         </inputParameters>
         <inputParameters>
@@ -257,6 +257,13 @@
     </decisions>
     <description>This flow is created to send custom notification and email alert to the UW team upon policy submission and UW record creation</description>
     <environments>Default</environments>
+    <formulas>
+        <name>NotificationBody</name>
+        <dataType>String</dataType>
+        <expression>TEXT({!$Record.Policy__r.VRNA__Policy_Type__c}) &amp; &quot; - &quot; &amp; 
+TEXT({!$Record.Policy__r.VRNA__Policy_Issuing_State_picklist__c}) &amp; &quot; - &quot; &amp; 
+TEXT({!$Record.Policy__r.VRNA__Effective_Date__c})</expression>
+    </formulas>
     <interviewLabel>Email and Notification alert to UW users upon policy submission {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Underwriting Submission - Email and Notification alert to UW users upon policy submission</label>
     <loops>
