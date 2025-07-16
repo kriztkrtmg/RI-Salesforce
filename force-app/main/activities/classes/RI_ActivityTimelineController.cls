@@ -14,7 +14,7 @@ public with sharing class RI_ActivityTimelineController {
      * @param recordId    : The ID of the record to get the activities for
      * @return            : A list of RI_ActivityWrapper objects
      */
-    @AuraEnabled(cacheable=true)
+    @AuraEnabled(cacheable=false)
     public static List<RI_ActivityWrapper> getActivities(Id recordId) {
         if (recordId == null) {
             throw new AuraHandledException('Record ID is required');
@@ -37,7 +37,7 @@ public with sharing class RI_ActivityTimelineController {
      * @param policyId    : The ID of the policy to get the activities for
      * @return            : A list of RI_ActivityWrapper objects
      */
-    @AuraEnabled(cacheable=true)
+    @AuraEnabled(cacheable=false)
     public static List<RI_ActivityWrapper> getPriorPolicyActivities(Id policyId) {
         if (policyId == null) {
             throw new AuraHandledException('Policy ID is required');
@@ -201,8 +201,10 @@ public with sharing class RI_ActivityTimelineController {
                 WHERE Policy__c IN :policyIds
                 ORDER BY CreatedDate DESC
             ];
+            System.debug('=== getNotes: Found ' + notes.size() + ' notes for policyIds: ' + policyIds);
             // Process Notes
             for (RI_Notes__c n : notes) {
+                System.debug('=== getNotes: Processing note: ' + n.Name + ' for policy: ' + n.Policy__c);
                 activities.add(new RI_ActivityWrapper(n, priorPolicies));
             }
         }
