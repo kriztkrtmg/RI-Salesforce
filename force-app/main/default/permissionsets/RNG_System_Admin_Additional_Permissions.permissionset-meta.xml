@@ -2438,6 +2438,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Agency__c.Unique_Agency_ID__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Appetite_Guide__c.Link__c</field>
         <readable>true</readable>
     </fieldPermissions>
