@@ -9,5 +9,5 @@
  *
  */
 trigger RI_AccountTrigger on Account(after insert, after update, before insert, before update) {
-    RI_Account.execute(Trigger.old, Trigger.new);
+    // RI_Account.execute(Trigger.old, Trigger.new);
 }

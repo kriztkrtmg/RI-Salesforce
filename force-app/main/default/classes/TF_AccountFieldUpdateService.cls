@@ -1,8 +1,8 @@
 /**
  * @description       : Service class for Account field updates.
  * @author            : Ranjan Koirala
- * @group             : Trigger Framework
- * @last modified on  : 07-15-2025
+ * @group             : Account Trigger Services
+ * @last modified on  : 07-16-2025
  * @last modified by  : Ranjan Koirala
  **/
 public with sharing class TF_AccountFieldUpdateService {
@@ -15,7 +15,6 @@ public with sharing class TF_AccountFieldUpdateService {
         updateRecordTypeBasedFields(current, historyMap);
         updateOwnerBasedFields(current, historyMap);
         updateEmployeeAccountOwner(current, historyMap);
-        updateCountyFieldViaAddressVerification(current, historyMap);
     }
 
     /**
@@ -185,7 +184,7 @@ public with sharing class TF_AccountFieldUpdateService {
      * @param current List of Account records
      * @param historyMap Map of old Account records by ID (optional - null for before insert)
      */
-    private static void updateCountyFieldViaAddressVerification(List<SObject> current, Map<Id, SObject> historyMap) {
+    public static void updateCountyFieldViaAddressVerification(List<SObject> current, Map<Id, SObject> historyMap) {
         List<Account> scope = (List<Account>) TF_TriggerScopeUtils.getScopeRecords(
             current,
             historyMap,
@@ -200,6 +199,31 @@ public with sharing class TF_AccountFieldUpdateService {
 
         if (!validAccountIds.isEmpty()) {
             RI_AddressVerificationService.processAddressVerifications('Account', new Set<Id>(validAccountIds));
+        }
+    }
+
+    /**
+     * @description Syncs the NIPR for the Account records
+     * @param current List of Account records
+     * @param historyMap Map of old Account records by ID (optional - null for before insert)
+     */
+    public static void syncNIPR(List<SObject> current, Map<Id, SObject> historyMap) {
+        List<Account> scope = (List<Account>) TF_TriggerScopeUtils.getScopeRecords(
+            current,
+            historyMap,
+            new List<String>{ 'National_Producer_Number__c' },
+            TF_TriggerScopeUtils.FieldChangeMode.ANY_CHANGE
+        );
+
+        Set<Id> validAccountIds = new Set<Id>();
+        for (Account account : scope) {
+            if (account.Record_Type_Initial__c == 'Employee' && account.VRNA__Active_Employee__c == true) {
+                validAccountIds.add(account.Id);
+            }
+        }
+
+        if (!validAccountIds.isEmpty()) {
+            RI_EmployeeAccountNIPRSync.syncNIPR(validAccountIds);
         }
     }
 }

@@ -3,7 +3,7 @@
  *                      and for validating field population on SObject records.
  * @author            : Ranjan Koirala
  * @group             : Trigger Framework
- * @last modified on  : 07-15-2025
+ * @last modified on  : 07-16-2025
  * @last modified by  : Ranjan Koirala
  **/
 public class TF_TriggerScopeUtils {
@@ -66,13 +66,18 @@ public class TF_TriggerScopeUtils {
      * @return Boolean indicating if any of the specified fields have changed
      */
     private static Boolean hasAnyFieldChanged(SObject record, SObject oldRecord, List<String> fieldsToCheck) {
+        if (!areFieldsPopulated(record, fieldsToCheck)) {
+            return false;
+        }
+
         for (String field : fieldsToCheck) {
             Object currentVal = record.get(field);
             Object oldVal = oldRecord.get(field);
-            if (isFieldPopulated(record, field) && !currentVal.equals(oldVal)) {
+            if (!areEqual(currentVal, oldVal)) {
                 return true;
             }
         }
+
         return false;
     }
 
@@ -84,14 +89,29 @@ public class TF_TriggerScopeUtils {
      * @return Boolean indicating if all specified fields have changed
      */
     private static Boolean haveAllFieldsChanged(SObject record, SObject oldRecord, List<String> fieldsToCheck) {
+        if (!areFieldsPopulated(record, fieldsToCheck)) {
+            return false;
+        }
+
         for (String field : fieldsToCheck) {
             Object currentVal = record.get(field);
             Object oldVal = oldRecord.get(field);
-            if (!isFieldPopulated(record, field) || currentVal.equals(oldVal)) {
+            if (areEqual(currentVal, oldVal)) {
                 return false;
             }
         }
+
         return true;
+    }
+
+    /**
+     * @description Checks if two values are equal
+     * @param currentVal Current value
+     * @param oldVal Old value
+     * @return true if the values are equal; false otherwise
+     */
+    private static Boolean areEqual(Object currentVal, Object oldVal) {
+        return currentVal == oldVal || (currentVal != null && currentVal.equals(oldVal));
     }
 
     /**

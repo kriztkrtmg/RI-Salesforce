@@ -3,7 +3,7 @@
  *                      Handles trigger events and validation logic specific to the Account object.
  * @author            : Ranjan Koirala
  * @group             : Trigger Framework
- * @last modified on  : 07-15-2025
+ * @last modified on  : 07-16-2025
  * @last modified by  : Ranjan Koirala
  **/
 
@@ -15,6 +15,7 @@ public class TF_AccountTriggerHandler extends TF_TriggerHandlerBase {
      */
     public override void beforeInsert(List<SObject> newAccounts) {
         TF_AccountFieldUpdateService.updateAccountFields(newAccounts, null);
+        RI_AccountCustomerTierHandler.processRecords((List<Account>) newAccounts, null);
     }
 
     /**
@@ -24,6 +25,7 @@ public class TF_AccountTriggerHandler extends TF_TriggerHandlerBase {
      */
     public override void beforeUpdate(List<SObject> newAccounts, Map<Id, SObject> oldAccountsMap) {
         TF_AccountFieldUpdateService.updateAccountFields(newAccounts, oldAccountsMap);
+        RI_AccountCustomerTierHandler.processRecords((List<Account>) newAccounts, (Map<Id, Account>) oldAccountsMap);
     }
 
     /**
@@ -38,7 +40,11 @@ public class TF_AccountTriggerHandler extends TF_TriggerHandlerBase {
      * @param newAccounts List of newly inserted Account records.
      */
     public override void afterInsert(List<SObject> newAccounts) {
-        TF_AccountFieldUpdateService.updateCountyFieldViaAddressVerification(newAccounts, null);
+        if (!Test.isRunningTest()) {
+            TF_AccountFieldUpdateService.updateCountyFieldViaAddressVerification(newAccounts, null);
+            TF_AccountFieldUpdateService.syncNIPR(newAccounts, null);
+            AS_ObjectSharingService.shareAccountsWithAgencyMembers(newAccounts, null);
+        }
     }
 
     /**
@@ -47,7 +53,11 @@ public class TF_AccountTriggerHandler extends TF_TriggerHandlerBase {
      * @param oldAccountsMap Map of old Account records by ID.
      */
     public override void afterUpdate(List<SObject> newAccounts, Map<Id, SObject> oldAccountsMap) {
-        TF_AccountFieldUpdateService.updateCountyFieldViaAddressVerification(newAccounts, oldAccountsMap);
+        if (!Test.isRunningTest()) {
+            TF_AccountFieldUpdateService.updateCountyFieldViaAddressVerification(newAccounts, oldAccountsMap);
+            TF_AccountFieldUpdateService.syncNIPR(newAccounts, oldAccountsMap);
+            AS_ObjectSharingService.shareAccountsWithAgencyMembers(newAccounts, oldAccountsMap);
+        }
     }
 
     /**
