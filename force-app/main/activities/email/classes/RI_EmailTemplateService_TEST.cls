@@ -2,7 +2,7 @@
  * @description       : Test class for RI_EmailTemplateService.
  * @author            : Arijeet
  * @group             : Email Management
- * @last modified on  : 06-23-2025
+ * @last modified on  : 07-17-2025
  * @last modified by  : Arijeet
 **/
 @IsTest
@@ -217,43 +217,96 @@ private class RI_EmailTemplateService_TEST {
     }
 
     /**
-     * @description Tests email template alert validation for compatible template.
+     * @description Tests fetching all available email templates for a policy record without folder selection.
+     *              Verifies that only compatible templates are returned from all folders.
      */
     @IsTest
-    static void testGetEmailTemplateAlertCompatible() {
+    static void testGetAllAvailableEmailTemplatesForPolicy() {
         User testUser = getTestUser();
         VRNA__Policy__c testPolicy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
-        EmailTemplate policyTemplate = [SELECT Id FROM EmailTemplate WHERE Name = 'Policy Template' LIMIT 1];
 
         System.runAs(testUser) {
             Test.startTest();
-            String alert = RI_EmailTemplateService.getEmailTemplateAlert(testPolicy.Id, policyTemplate.Id);
+            List<EmailTemplate> templates = RI_EmailTemplateService.getAllAvailableEmailTemplates(testPolicy.Id);
             Test.stopTest();
 
-            // Should return null for compatible template
-            System.assertEquals(null, alert, 'Should return null for compatible template.');
+            // Should return at least the policy template
+            System.assertNotEquals(0, templates.size(), 'Should return at least one template for policy.');
+
+            // Verify all returned templates are active
+            for (EmailTemplate template : templates) {
+                System.assertEquals(true, template.IsActive, 'Should only return active templates.');
+            }
+
+            // Verify that policy template is included
+            Boolean foundPolicyTemplate = false;
+            for (EmailTemplate template : templates) {
+                if (template.Name == 'Policy Template') {
+                    foundPolicyTemplate = true;
+                    break;
+                }
+            }
+            System.assertEquals(true, foundPolicyTemplate, 'Should include the policy template.');
         }
     }
 
     /**
-     * @description Tests email template alert validation for incompatible template.
+     * @description Tests fetching all available email templates for an account record.
      */
     @IsTest
-    static void testGetEmailTemplateAlertIncompatible() {
+    static void testGetAllAvailableEmailTemplatesForAccount() {
         User testUser = getTestUser();
-        VRNA__Policy__c testPolicy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
-        EmailTemplate accountTemplate = [SELECT Id FROM EmailTemplate WHERE Name = 'Account Template' LIMIT 1];
+        Account testAccount = [SELECT Id FROM Account WHERE Name = 'Test Account' LIMIT 1];
 
         System.runAs(testUser) {
             Test.startTest();
-            String alert = RI_EmailTemplateService.getEmailTemplateAlert(testPolicy.Id, accountTemplate.Id);
+            List<EmailTemplate> templates = RI_EmailTemplateService.getAllAvailableEmailTemplates(testAccount.Id);
             Test.stopTest();
 
-            // Should return error message for incompatible template
-            System.assertNotEquals(null, alert, 'Should return error message for incompatible template.');
-            System.assert(alert.contains('not supported'), 'Error message should indicate template is not supported.');
+            // Should return at least the account template
+            System.assertNotEquals(0, templates.size(), 'Should return at least one template for account.');
+
+            // Verify that account template is included
+            Boolean foundAccountTemplate = false;
+            for (EmailTemplate template : templates) {
+                if (template.Name == 'Account Template') {
+                    foundAccountTemplate = true;
+                    break;
+                }
+            }
+            System.assertEquals(true, foundAccountTemplate, 'Should include the account template.');
         }
     }
+
+    /**
+     * @description Tests fetching all available email templates for a contact record.
+     */
+    @IsTest
+    static void testGetAllAvailableEmailTemplatesForContact() {
+        User testUser = getTestUser();
+        Contact testContact = [SELECT Id FROM Contact LIMIT 1];
+
+        System.runAs(testUser) {
+            Test.startTest();
+            List<EmailTemplate> templates = RI_EmailTemplateService.getAllAvailableEmailTemplates(testContact.Id);
+            Test.stopTest();
+
+            // Should return at least the contact template
+            System.assertNotEquals(0, templates.size(), 'Should return at least one template for contact.');
+
+            // Verify that contact template is included
+            Boolean foundContactTemplate = false;
+            for (EmailTemplate template : templates) {
+                if (template.Name == 'Contact Template') {
+                    foundContactTemplate = true;
+                    break;
+                }
+            }
+            System.assertEquals(true, foundContactTemplate, 'Should include the contact template.');
+        }
+    }
+
+
 
     /**
      * @description Tests fetching email template content.

@@ -1,14 +1,16 @@
 import { LightningElement, api, track, wire } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
-import getEmailFolders from '@salesforce/apex/RI_EmailFolderService.getEmailFolders';
-import getAvailableEmailTemplates from '@salesforce/apex/RI_EmailTemplateService.getAvailableEmailTemplates';
-import getEmailTemplateAlert from '@salesforce/apex/RI_EmailTemplateService.getEmailTemplateAlert';
+import getAllAvailableEmailTemplates from '@salesforce/apex/RI_EmailTemplateService.getAllAvailableEmailTemplates';
+import checkTemplateMortgageFolder from '@salesforce/apex/RI_EmailTemplateService.checkTemplateMortgageFolder';
 import getCurrentUserEmail from '@salesforce/apex/RI_ContactService.getCurrentUserEmail';
 import getContactsForRecord from '@salesforce/apex/RI_ContactService.getContactsForRecord';
+import getMortgageContacts from '@salesforce/apex/RI_ContactService.getMortgageContacts';
 import getEmailTemplateContent from '@salesforce/apex/RI_EmailTemplateService.getEmailTemplateContent';
 import sendEmail from '@salesforce/apex/RI_EmailService.sendEmail';
 import removeFile from '@salesforce/apex/RI_FileService.removeFile';
 import getRecentEmailsForRecord from '@salesforce/apex/RI_EmailHistoryService.getRecentEmailsForRecord';
+import Renegade_Email_Template_Footer from "@salesforce/resourceUrl/Renegade_Email_Template_Footer";
+import Renegade_Email_Template_Header from "@salesforce/resourceUrl/Renegade_Email_Template_Header";
 
 export default class RiEmailCompact extends LightningElement {
     @api recordId;
@@ -22,34 +24,26 @@ export default class RiEmailCompact extends LightningElement {
     @track bccAddress = '';
     @track subject = '';
     @track emailBody = '';
-    @track selectedFolderId = '';
     @track selectedTemplateId = '';
-    @track emailTemplateAlert = '';
     @track isTemplateNone = true;
     @track uploadedFileNames = [];
     @track fromOptions = [];
-    @track folderOptions = [];
     @track emailTemplateOptions = [];
     @track contacts = [];
+    @track showAiComposeButton = false; // Future AI compose feature
+    @track isMortgageContactVisible = false;
+    @track showCcBcc = false; // Toggle for CC/BCC fields
 
     // Wire methods for reactive data
-    @wire(getEmailFolders)
-    wiredEmailFolders({ error, data }) {
-        if (data) {
-            this.folderOptions = data.map(folder => ({
-                label: folder.name,
-                value: folder.id
-            }));
-        } else if (error) {
-            this.showToast('Error', 'Failed to load email folders', 'error');
-        }
-    }
-
-        @wire(getCurrentUserEmail)
+    @wire(getCurrentUserEmail)
     wiredCurrentUserEmail({ error, data }) {
         if (data) {
             this.fromAddress = data;
-            this.fromOptions = [{ label: data, value: data }];
+            this.fromOptions = [
+                { label: data, value: data },
+                { label: 'donotreply@renegadeinsurance.com', value: 'donotreply@renegadeinsurance.com' },
+                { label: 'plchanges@renegadeinsurance.com', value: 'plchanges@renegadeinsurance.com' }
+            ];
         } else if (error) {
             this.showToast('Error', 'Failed to load user email', 'error');
         }
@@ -59,9 +53,14 @@ export default class RiEmailCompact extends LightningElement {
     wiredContacts({ error, data }) {
         if (data) {
             this.contacts = data.map(contact => ({
-                label: contact.Name,
+                label: `${contact.Name} - ${contact.Email}`,
                 value: contact.Id
             }));
+
+            // Auto-prefill if only one contact
+            if (this.contacts.length === 1) {
+                this.selectedContactId = this.contacts[0].value;
+            }
         } else if (error) {
             this.showToast('Error', 'Failed to load contacts', 'error');
         }
@@ -88,6 +87,7 @@ export default class RiEmailCompact extends LightningElement {
     // Event handlers
     openModal() {
         this.isModalOpen = true;
+        this.loadAllAvailableTemplates();
     }
 
     closeModal() {
@@ -103,12 +103,15 @@ export default class RiEmailCompact extends LightningElement {
         this.selectedContactId = event.detail.value;
     }
 
+    toggleCcBcc() {
+        this.showCcBcc = !this.showCcBcc;
+    }
     handleInputChange(event) {
         const field = event.target.dataset.id;
         const value = event.target.value;
 
         switch (field) {
-            case         'ccAddress':
+            case 'ccAddress':
                 this.ccAddress = value;
                 break;
             case 'bccAddress':
@@ -123,29 +126,20 @@ export default class RiEmailCompact extends LightningElement {
         }
     }
 
-    async handleFolderChange(event) {
-        this.selectedFolderId = event.detail.value;
-        this.selectedTemplateId = '';
-        this.emailTemplateOptions = [];
-        this.emailTemplateAlert = '';
-        this.isTemplateNone = true;
-
-        if (this.selectedFolderId        ) {
-            await this.loadEmailTemplates();
-        }
-    }
-
     async handleTemplateChange(event) {
         this.selectedTemplateId = event.detail.value;
         this.isTemplateNone = !this.selectedTemplateId;
 
         if (this.selectedTemplateId) {
             await this.loadTemplateContent();
-            await this.checkTemplateAlert();
         } else {
             this.emailBody = '';
             this.subject = '';
-            this.emailTemplateAlert = '';
+            // Clear the preview
+            const previewElement = this.template.querySelector('.email-body-preview');
+            if (previewElement) {
+                previewElement.innerHTML = '';
+            }
         }
     }
 
@@ -167,16 +161,20 @@ export default class RiEmailCompact extends LightningElement {
             });
     }
 
+    // Future AI compose functionality
+    handleAiCompose() {
+        // TODO: Implement AI compose functionality
+        this.showToast('Info', 'AI compose feature coming soon!', 'info');
+    }
+
     clearForm() {
         this.selectedContactId = '';
         this.ccAddress = '';
         this.bccAddress = '';
         this.subject = '';
         this.emailBody = '';
-        this.selectedFolderId = '';
         this.selectedTemplateId = '';
         this.emailTemplateOptions = [];
-        this.emailTemplateAlert = '';
         this.isTemplateNone = true;
         this.uploadedFileNames = [];
     }
@@ -192,7 +190,7 @@ export default class RiEmailCompact extends LightningElement {
             const selectedContact = this.contacts.find(contact => contact.value === this.selectedContactId);
             const toAddress = selectedContact ? selectedContact.label : '';
 
-            await sendEmail({
+            const emailRequest = {
                 toAddress: toAddress,
                 fromAddress: this.fromAddress,
                 bccAddress: this.bccAddress,
@@ -203,7 +201,9 @@ export default class RiEmailCompact extends LightningElement {
                 templateId: this.selectedTemplateId,
                 whatId: this.recordId,
                 contactId: this.selectedContactId
-            });
+            };
+
+            await sendEmail({ params: emailRequest });
 
             this.showToast('Success', 'Email sent successfully', 'success');
             this.closeModal();
@@ -215,19 +215,23 @@ export default class RiEmailCompact extends LightningElement {
     }
 
     // Helper methods
-    async loadEmailTemplates() {
-                try {
-            const templates = await getAvailableEmailTemplates({
-                recordId: this.recordId,
-                folderId: this.selectedFolderId
-            })            ;
+    async loadAllAvailableTemplates() {
+        try {
+            const templates = await getAllAvailableEmailTemplates({ recordId: this.recordId });
 
-            this.emailTemplateOptions = templates.map(template => ({
-                label: template.Name,
-                value: template.Id
-            }));
+            this.emailTemplateOptions = [
+                { label: 'None', value: '' },
+                ...templates.map(template => ({
+                    label: template.Name,
+                    value: template.Id,
+                    subject: template.Subject,
+                    body: template.Body
+                }))
+            ];
         } catch (error) {
+            console.error('@@Error loading templates:', error);
             this.showToast('Error', 'Failed to load email templates', 'error');
+            this.emailTemplateOptions = [{ label: 'None', value: '' }];
         }
     }
 
@@ -237,9 +241,27 @@ export default class RiEmailCompact extends LightningElement {
                 templateId: this.selectedTemplateId,
                 recordId: this.recordId,
                 contactId: this.selectedContactId
-                        });
+            });
 
-                        this.emailBody = content;
+            this.emailBody = content;
+
+            // Set the subject from the selected template
+            const selectedTemplate = this.emailTemplateOptions.find(template => template.value === this.selectedTemplateId);
+            if (selectedTemplate && selectedTemplate.subject) {
+                this.subject = selectedTemplate.subject;
+            }
+
+            // Check if template is from mortgage folder and switch contacts if needed
+            try {
+                const isFromMortgageFolder = await checkTemplateMortgageFolder({ templateId: this.selectedTemplateId });
+                if (isFromMortgageFolder) {
+                    await this.switchToMortgageContacts();
+                } else if (this.isMortgageContactVisible) {
+                    await this.switchToRegularContacts();
+                }
+            } catch (error) {
+                console.error('@@Error checking mortgage folder:', error);
+            }
 
             // Update the preview
             const previewElement = this.template.querySelector('.email-body-preview');
@@ -251,16 +273,64 @@ export default class RiEmailCompact extends LightningElement {
         }
     }
 
-    async checkTemplateAlert() {
+    // Method to switch to mortgage contacts
+    async switchToMortgageContacts() {
         try {
-            const alert = await getEmailTemplateAlert({
-                recordId: this.recordId,
-                templateId: this.selectedTemplateId
-            });
+            const mortgageContacts = await getMortgageContacts();
+            this.contacts = mortgageContacts.map(contact => ({
+                label: `${contact.Name} - ${contact.Email}`,
+                value: contact.Id
+            }));
 
-            this.emailTemplateAlert = alert;
+            // Auto-prefill if only one contact
+            if (this.contacts.length === 1) {
+                this.selectedContactId = this.contacts[0].value;
+            }
+
+            // Add renewals email to FROM options
+            const RENEWALS_EMAIL = 'renewals@renegadeinsurance.com';
+            if (!this.fromOptions.some(option => option.value === RENEWALS_EMAIL)) {
+                this.fromOptions = [
+                    ...this.fromOptions,
+                    { label: RENEWALS_EMAIL, value: RENEWALS_EMAIL }
+                ];
+                this.fromAddress = RENEWALS_EMAIL;
+            }
+
+            this.isMortgageContactVisible = true;
         } catch (error) {
-            this.showToast('Error', 'Failed to check template compatibility', 'error');
+            console.error('@@Error switching to mortgage contacts:', error);
+            this.showToast('Error', 'Failed to load mortgage contacts', 'error');
+        }
+    }
+
+    // Switch back to regular contacts
+    async switchToRegularContacts() {
+        try {
+            const regularContacts = await getContactsForRecord({ recordId: this.recordId });
+            this.contacts = regularContacts.map(contact => ({
+                label: `${contact.Name} - ${contact.Email}`,
+                value: contact.Id
+            }));
+
+            // Auto-prefill if only one contact
+            if (this.contacts.length === 1) {
+                this.selectedContactId = this.contacts[0].value;
+            }
+
+            // Remove renewals email from FROM options
+            const RENEWALS_EMAIL = 'renewals@renegadeinsurance.com';
+            this.fromOptions = this.fromOptions.filter(option => option.value !== RENEWALS_EMAIL);
+
+            // Reset to user's email if renewals was selected
+            if (this.fromAddress === RENEWALS_EMAIL && this.fromOptions.length > 0) {
+                this.fromAddress = this.fromOptions[0].value;
+            }
+
+            this.isMortgageContactVisible = false;
+        } catch (error) {
+            console.error('@@Error switching to regular contacts:', error);
+            this.showToast('Error', 'Failed to load regular contacts', 'error');
         }
     }
 
@@ -298,6 +368,28 @@ export default class RiEmailCompact extends LightningElement {
 
     formatDate(date) {
         if (!date) return '';
-                        return new Date(date).toLocaleDateString();
+        return new Date(date).toLocaleDateString();
+    }
+
+    // Add template header/footer merge functionality
+    mergeTemplate() {
+        this.emailBody = `
+        <div style="text-align: center;">
+            <img src="${Renegade_Email_Template_Header}" alt="Header" style="width: 100%; max-width: 600px;"/>
+            <br>
+            <div style="text-align: left; margin: 20px;"></div>
+            <br><br><br>
+            <img src="${Renegade_Email_Template_Footer}" alt="Footer" style="width: 100%; max-width: 600px;"/>
+        </div>`;
+    }
+
+    // Getter for accepted file formats
+    get acceptedFormats() {
+        return ['.pdf', '.png', '.jpg', '.jpeg', '.gif', '.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx', '.txt'];
+    }
+
+    // Getter for To label
+    get toLabel() {
+        return this.isMortgageContactVisible ? "To - Mortgage Contacts" : "To:";
     }
 }

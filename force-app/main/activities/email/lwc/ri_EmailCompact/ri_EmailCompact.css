@@ -1,3 +1,4 @@
+/* Email body preview styling */
 .email-body-preview {
     max-height: 300px;
     overflow-y: auto;
@@ -9,29 +10,7 @@
     line-height: 1.5;
 }
 
-.template-preview-card {
-    border: 1px solid #e3e3e3;
-    border-radius: 0.25rem;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-.template-preview-card .slds-card__header {
-    background-color: #f3f3f3;
-    border-bottom: 1px solid #dcdcdc;
-    padding: 0.75rem 1rem;
-}
-
-.template-preview-card .slds-card__body {
-    padding: 0;
-}
-
-.table-border {
-    border: 1px solid #d8dde6;
-    border-radius: 0.25rem;
-    padding: 0.5rem;
-}
-
-/* Timeline styling improvements */
+/* Timeline styling - this is actually custom */
 .timeline-container {
     background-color: #ffffff;
     border-radius: 0.25rem;
@@ -54,37 +33,7 @@
     top: 0;
 }
 
-/* Section styling */
-.slds-section {
-    margin-bottom: 1.5rem;
-}
-
-.slds-section__title {
-    font-weight: 600;
-    color: #16325c;
-    background-color: #f3f3f3;
-    border-radius: 0.25rem 0.25rem 0 0;
-    padding: 0.75rem 1rem;
-    margin: 0;
-    border-bottom: 1px solid #dcdcdc;
-}
-
-.slds-section__content {
-    padding: 1rem;
-    background-color: #ffffff;
-    border: 1px solid #dcdcdc;
-    border-top: none;
-    border-radius: 0 0 0.25rem 0.25rem;
-}
-
-/* Form field improvements */
-lightning-combobox,
-lightning-input,
-lightning-textarea {
-    margin-bottom: 0.75rem;
-}
-
-/* Modal improvements */
+/* Modal size adjustment */
 .slds-modal__container {
     max-width: 800px;
     width: 90%;
@@ -95,37 +44,10 @@ lightning-textarea {
     overflow-y: auto;
 }
 
-/* File upload area styling */
-lightning-file-upload {
-    border: 2px dashed #dcdcdc;
-    border-radius: 0.25rem;
-    padding: 1rem;
-    background-color: #f8f9fa;
-    transition: border-color 0.2s ease;
-}
-
-lightning-file-upload:hover {
-    border-color: #0070d2;
-}
-
-/* Error notification styling */
-.slds-notify_alert {
-    margin: 0.5rem 0;
-    border-radius: 0.25rem;
-}
-
 /* Responsive improvements */
 @media (max-width: 768px) {
     .slds-modal__container {
         width: 95%;
         margin: 1rem;
-    }
-
-    .slds-grid.slds-gutters > .slds-col {
-        margin-bottom: 0.5rem;
-    }
-
-    .slds-col.slds-size_1-of-2 {
-        width: 100%;
     }
 }
