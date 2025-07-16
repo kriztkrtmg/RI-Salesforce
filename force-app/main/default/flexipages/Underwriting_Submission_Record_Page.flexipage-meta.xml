@@ -165,12 +165,8 @@
         </itemInstances>
         <itemInstances>
             <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>readonly</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Reason_for_Submitting_to_Underwriter__c</fieldItem>
-                <identifier>RecordReason_for_Submitting_to_Underwriter_cField</identifier>
+                <fieldItem>Record.Policy__r.VRNA__Policy_Type__c</fieldItem>
+                <identifier>RecordPolicy_rVRNA_Policy_Type_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -179,8 +175,8 @@
                     <name>uiBehavior</name>
                     <value>readonly</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Coverage_and_Limits_Details__c</fieldItem>
-                <identifier>RecordCoverage_and_Limits_Details_cField</identifier>
+                <fieldItem>Record.Reason_for_Submitting_to_Underwriter__c</fieldItem>
+                <identifier>RecordReason_for_Submitting_to_Underwriter_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-879225e3-942c-411f-9597-78427e431a90</name>
@@ -230,6 +226,16 @@
                 </visibilityRule>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Coverage_and_Limits_Details__c</fieldItem>
+                <identifier>RecordCoverage_and_Limits_Details_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-07fdb150-32e5-4662-84bb-89d445259f4a</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -262,12 +268,6 @@
             <fieldInstance>
                 <fieldItem>Record.Policy__r.VRNA__First_Named_Insured__c</fieldItem>
                 <identifier>RecordPolicy_rVRNA_First_Named_Insured_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldItem>Record.Policy__r.VRNA__Coverage_Type__c</fieldItem>
-                <identifier>RecordPolicy_rVRNA_Coverage_Type_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>

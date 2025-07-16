@@ -1,5 +1,7 @@
 import { LightningElement, api, wire, track } from 'lwc';
 import { getRecord } from 'lightning/uiRecordApi';
+import { refreshApex } from '@salesforce/apex';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getPoliciesOnAccount from '@salesforce/apex/RI_LinkedPolicySummaryController.getPoliciesOnAccount';
 
 const ACCOUNT_FIELD = 'VRNA__Policy__c.VRNA__Account__c';
@@ -21,6 +23,7 @@ export default class RiLinkedPoliciesSummary extends LightningElement {
     @track flowInputVariables = [];
     @track openSections = [];
     @track hasRendered = false;
+    wiredPoliciesResult;
 
     @wire(getRecord, { recordId: '$recordId', fields: [ACCOUNT_FIELD, ACCOUNT_TYPE_FIELD, ACCOUNT_RECORD_FIELD] })
     wiredPolicy({ error, data }) {
@@ -39,13 +42,14 @@ export default class RiLinkedPoliciesSummary extends LightningElement {
     }
 
     @wire(getPoliciesOnAccount, { accountId: '$accountId' })
-    wiredPolicies({ error, data }) {
-        if (data) {
-            this.policies = this.processPolicies(data);
+    wiredPolicies(result) {
+        this.wiredPoliciesResult = result;
+        if (result.data) {
+            this.policies = this.processPolicies(result.data);
             this.groupAndCategorizePolicies();
             this.error = undefined;
-        } else if (error) {
-            this.error = error;
+        } else if (result.error) {
+            this.error = result.error;
             this.policies = [];
             this.groupedPolicies = [];
         }
@@ -295,7 +299,27 @@ export default class RiLinkedPoliciesSummary extends LightningElement {
     handleFlowStatusChange(event) {
         if (event.detail.status === 'FINISHED' || event.detail.status === 'FINISHED_SCREEN') {
             this.isAddPolicyModalOpen = false;
-            this.wiredPolicies();
+            // Refresh the data using refreshApex
+            this.refreshData();
+            this.showToast('Policy Added', 'The policy has been added successfully', 'success');
         }
+    }
+
+    async refreshData() {
+        try {
+            // Refresh the wire service to get updated data
+            await refreshApex(this.wiredPoliciesResult);
+        } catch (error) {
+            console.error('Error refreshing data:', error);
+        }
+    }
+    showToast(title, message, variant) {
+        this.dispatchEvent(
+            new ShowToastEvent({
+                title,
+                message,
+                variant
+            })
+        );
     }
 }

@@ -38,7 +38,7 @@ public with sharing class RI_SubmitToUnderwriterController {
                 VRNA__Account__r.Business_NAICS_Code__r.NAICS_Description__c,
                 VRNA__Account__r.Business_NAICS_Code__r.Industry_Title__c,
                 VRNA__Account__r.VRNA__NumberofLocations__c,
-                VRNA__Account__r.NumberOfEmployees,
+                VRNA__Account__r.VRNA__Number_of_Employees__c,
                 VRNA__Account__r.AnnualRevenue,
                 VRNA__Account__r.VRNA__Estimated_Payroll__c,
                 VRNA__Account__r.Experience__c,
@@ -161,7 +161,7 @@ public with sharing class RI_SubmitToUnderwriterController {
             try {
                 Account account = new Account(
                     Id = accountId,
-                    NumberOfEmployees = numberOfEmployees == null ? null : numberOfEmployees.intValue(),
+                    VRNA__Number_of_Employees__c = numberOfEmployees == null ? null : numberOfEmployees.intValue(),
                     AnnualRevenue = annualRevenue,
                     VRNA__Estimated_Payroll__c = estimatedPayroll,
                     Experience__c = yearsOfExperience,
