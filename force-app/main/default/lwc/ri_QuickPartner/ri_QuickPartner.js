@@ -144,7 +144,6 @@ export default class Ri_QuickPartner extends LightningElement {
                                 // Map Salesforce field names to our data-id names
                                 const fieldMapping = {
                                     'Name': 'partnerName',
-                                    'Email__c': 'email',
                                     'Source__c': 'partnerSource',
                                     'Phone__c': 'phone',
                                     'Partner_Type__c': 'partnerType',
@@ -210,9 +209,9 @@ export default class Ri_QuickPartner extends LightningElement {
             isValid = false;
         }
 
-        // Validate Email
-        if (!this.email || this.email.trim() === '') {
-            this.showErrorMessage('email', 'Email is required.');
+        // Validate Phone
+        if (!this.phone || this.phone.trim() === '') {
+            this.showErrorMessage('phone', 'Phone is required.');
             isValid = false;
         }
 
