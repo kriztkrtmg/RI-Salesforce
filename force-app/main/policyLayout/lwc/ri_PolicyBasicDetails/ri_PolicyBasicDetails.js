@@ -24,6 +24,7 @@ import ADDRESS_2_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Address_2_
 import CITY_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__City__c';
 import STATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__State_txt__c';
 import ZIP_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Postal_Code__c';
+import HOUSE_CHECK_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__House__c';
 
 export default class RiPolicyBasicDetails extends LightningElement {
     @api recordId;
@@ -51,6 +52,7 @@ export default class RiPolicyBasicDetails extends LightningElement {
     city;
     state;
     zip;
+    isHousePolicy;
 
     @wire(getRecord, { recordId: '$recordId', fields: [
         NAME_FIELD,
@@ -75,7 +77,8 @@ export default class RiPolicyBasicDetails extends LightningElement {
         ADDRESS_2_FIELD,
         CITY_FIELD,
         STATE_FIELD,
-        ZIP_FIELD
+        ZIP_FIELD,
+        HOUSE_CHECK_FIELD
     ] })
     wiredPolicy({ error, data }) {
         if (data) {
@@ -102,6 +105,7 @@ export default class RiPolicyBasicDetails extends LightningElement {
             this.city = getFieldValue(data, CITY_FIELD);
             this.state = getFieldValue(data, STATE_FIELD);
             this.zip = getFieldValue(data, ZIP_FIELD);
+            this.isHousePolicy = getFieldValue(data, HOUSE_CHECK_FIELD);
         } else if (error) {
             this.name = 'Error';
             this.recordType = '';
@@ -125,6 +129,7 @@ export default class RiPolicyBasicDetails extends LightningElement {
             this.city = '';
             this.state = '';
             this.zip = '';
+            this.isHousePolicy = false;
         }
     }
 

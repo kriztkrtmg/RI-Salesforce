@@ -364,4 +364,8 @@
         <recordType>Account.Agent_Account_Suspect_Prospect</recordType>
         <visible>true</visible>
     </recordTypeVisibilities>
+    <tabSettings>
+        <tab>Partner_Bank</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
 </PermissionSet>

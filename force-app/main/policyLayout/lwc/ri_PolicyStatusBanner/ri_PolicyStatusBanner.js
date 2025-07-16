@@ -13,6 +13,7 @@ import PRIOR_CARRIER_RISK_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__P
 import PRIOR_CLAIMS_RISK_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Prior_Expired_Policy__r.Claims_Related_Risk__c';
 import PRIOR_RISK_PROFILE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Prior_Expired_Policy__r.Risk_Profile_Related_Risk__c';
 import PRIOR_PAYMENT_RISK_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Prior_Expired_Policy__r.Payment_Related_Risk__c';
+import { refreshApex } from "@salesforce/apex";
 export default class RiPolicyStatusBanner extends LightningElement {
     @api recordId;
 
@@ -35,6 +36,7 @@ export default class RiPolicyStatusBanner extends LightningElement {
     priorClaimsRisk;
     priorRiskProfile;
     priorPaymentRisk;
+    wiredHighlightedNotes;
 
     @wire(getRecord, { recordId: '$recordId', fields: [
         RISK_CATEGORY_FIELD,
@@ -78,7 +80,9 @@ export default class RiPolicyStatusBanner extends LightningElement {
     }
 
     @wire(getHighlightedNotes, { recordId: '$recordId' })
-    wiredHighlightedNotes({ error, data }) {
+    wiredHighlightedNotes(result) {
+        this.wiredHighlightedNotes = result;
+        const { error, data } = result;
         if (data) {
             this.highlightedNotes = data;
             this.highlightedNotesError = undefined;
@@ -86,6 +90,41 @@ export default class RiPolicyStatusBanner extends LightningElement {
             this.highlightedNotes = [];
             this.highlightedNotesError = error;
         }
+    }
+
+    connectedCallback() {
+        // Listen for refresh messages from various components
+        this.messageHandler = this.handleMessage.bind(this);
+        window.addEventListener('message', this.messageHandler);
+    }
+
+    disconnectedCallback() {
+        // Clean up event listener
+        if (this.messageHandler) {
+            window.removeEventListener('message', this.messageHandler);
+        }
+    }
+
+    handleMessage(event) {
+        // Process messages from various components that might affect the banner
+        if (event.data && event.data.source === 'ri_notes' && event.data.action === 'refreshActivities' ) {
+            // Check if it's for the correct record
+            if (event.data.recordId === this.recordId) {
+                this.refreshBanner();
+            }
+        }
+    }
+
+    @api
+    refreshActivities() {
+        this.refreshBanner();
+    }
+
+    refreshBanner() {
+        // Refresh both policy data and highlighted notes
+        refreshApex(this.wiredHighlightedNotes);
+        // Note: The policy data will automatically refresh via the @wire decorator
+        // when the record is updated, so we don't need to manually refresh it
     }
 
     setSummary() {

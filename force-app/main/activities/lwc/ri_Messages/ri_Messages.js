@@ -426,6 +426,7 @@ export default class RiMessages extends LightningElement {
         }).then(() => {
             this.showToast('Success', 'SMS sent successfully!', 'success');
             this.toggleSMSForm();
+            this.refreshActivities();
         }).catch((error) => {
             console.error('Error sending SMS:', error);
             this.showToast('Error', error.body?.message || 'Failed to send SMS', 'error');
@@ -433,6 +434,16 @@ export default class RiMessages extends LightningElement {
             refreshApex(this.wiredMessagesResult);
             this.isLoading = false;
         });
+    }
+
+    refreshActivities() {
+    // Send message to refresh activities timeline
+    window.postMessage({
+                    source: 'ri_messages',
+                    action: 'refreshActivities',
+            recordId: this.recordId,
+            timestamp: Date.now()
+        }, '*');
     }
 
 } 

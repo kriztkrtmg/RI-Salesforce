@@ -11,7 +11,8 @@ public with sharing class RI_NotesController {
         'Product_Offering__c' => new ProductOfferingNoteHandler(),
         'Contact' => new ContactNoteHandler(),
         'Proposed_Carrier__c' => new ProposedCarrierNoteHandler(),
-        'Task' => new TaskNoteHandler()
+        'Task' => new TaskNoteHandler(),
+        'Underwriting_Submission__c' => new UnderwritingSubmissionNoteHandler()
     };
 
     /**
@@ -34,6 +35,7 @@ public with sharing class RI_NotesController {
                 OR Product_Offering__c = :recordId
                 OR Proposed_Carrier__c = :recordId
                 OR Task__c = :recordId
+                OR Underwriting_Submission__c = :recordId
             ORDER BY CreatedDate DESC
         ];
     }
@@ -58,6 +60,7 @@ public with sharing class RI_NotesController {
                 OR Product_Offering__c = :recordId
                 OR Proposed_Carrier__c = :recordId
                 OR Task__c = :recordId
+                OR Underwriting_Submission__c = :recordId
             ORDER BY CreatedDate DESC
             LIMIT 5
         ];
@@ -362,6 +365,20 @@ public with sharing class RI_NotesController {
                 return noteData;
             }
             return new Map<String, Object>{ 'Task__c' => task.Id };
+        }
+    }
+
+    /**
+     * @description Handler for Underwriting Submission object type
+     */
+    private with sharing class UnderwritingSubmissionNoteHandler implements NoteDataHandler {
+        /**
+         * @description Get the note data for the Underwriting Submission object type
+         * @param parentId The Id of the parent record
+         * @return Map of field names and values to populate the note record
+         */
+        public Map<String, Object> getNoteData(Id parentId) {
+            return new Map<String, Object>{ 'Underwriting_Submission__c' => parentId };
         }
     }
 
