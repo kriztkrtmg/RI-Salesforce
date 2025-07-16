@@ -188,13 +188,26 @@ public with sharing class RI_ServiceRequestController {
         }
     }
 
-    private static Boolean isCitizensCarrier(VRNA__Policy__c policy) {
+    /**
+     * @description Determines if the given policy is issued by a Citizens carrier.
+     * @param policy The VRNA__Policy__c record to check.
+     * @return true if the policy's issuing carrier is a Citizens carrier, false otherwise.
+     */
+    public static Boolean isCitizensCarrier(VRNA__Policy__c policy) {
         if (policy.VRNA__Issuing_Carrier__c == null) {
             return false;
         }
         try {
-            Account carrier = [SELECT Name FROM Account WHERE Id = :policy.VRNA__Issuing_Carrier__c LIMIT 1];
-            return carrier.Name == 'Citizens';
+            List<Account> carriers = [
+                SELECT Name, VRNA__Issuing_Carrier__c
+                FROM Account
+                WHERE
+                    Id = :policy.VRNA__Issuing_Carrier__c
+                    AND Name = 'Citizens Property Insurance Corporation'
+                    AND VRNA__Issuing_Carrier__c = TRUE
+                LIMIT 1
+            ];
+            return !carriers.isEmpty();
         } catch (Exception e) {
             return false;
         }
