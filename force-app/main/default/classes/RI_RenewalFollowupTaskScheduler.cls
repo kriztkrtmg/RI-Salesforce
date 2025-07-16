@@ -66,7 +66,8 @@ public without sharing class RI_RenewalFollowupTaskScheduler implements Schedula
                 VRNA__Branch__c,
                 VRNA__Department__c,
                 Related_Branch__c,
-                Related_Branch__r.Assignment_Type__c
+                Related_Branch__r.Assignment_Type__c,
+                Customer_Service_Representative__c
             FROM VRNA__Policy__c
             WHERE
                 VRNA__Expiration_Date__c IN :new List<Date>{ clCheckDate, plCheckDate, plHomeCheckDate }
