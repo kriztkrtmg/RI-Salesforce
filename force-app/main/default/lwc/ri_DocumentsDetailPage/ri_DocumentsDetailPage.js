@@ -28,6 +28,7 @@ export default class DocumentList extends LightningElement {
 	wiredDocumentResult;
 	fileName;
 	actionName;
+	messageHandler;
 	columns = [
 		{ label: "File Name", fieldName: "fileName", type: "text" },
 		{ label: "Description", fieldName: "description", type: "text" },
@@ -71,6 +72,29 @@ export default class DocumentList extends LightningElement {
 			}));
 		} else if (error) {
 			this.showToast("Error", error.body.message, "error");
+		}
+	}
+
+	connectedCallback() {
+		// Listen for document upload messages
+		this.messageHandler = this.handleMessage.bind(this);
+		window.addEventListener('message', this.messageHandler);
+	}
+
+	disconnectedCallback() {
+		// Clean up event listener
+		if (this.messageHandler) {
+			window.removeEventListener('message', this.messageHandler);
+		}
+	}
+
+	handleMessage(event) {
+		// Only process messages from document uploader
+		if (event.data && event.data.source === 'ri_documentUploader' && event.data.action === 'refreshActivities') {
+			// Check if it's for the correct record
+			if (event.data.recordId === this.recordId) {
+				this.handleRefresh();
+			}
 		}
 	}
 

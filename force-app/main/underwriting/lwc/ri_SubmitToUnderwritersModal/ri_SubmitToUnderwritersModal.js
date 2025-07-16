@@ -76,7 +76,7 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
       .then(data => {
         this.policy = data;
         this.targetPremium = data.VRNA__Target_Premium__c;
-        this.numberOfEmployees = data.VRNA__Account__r?.NumberOfEmployees;
+        this.numberOfEmployees = data.VRNA__Account__r?.VRNA__Number_of_Employees__c;
         this.annualRevenue = data.VRNA__Account__r?.AnnualRevenue;
         this.estimatedPayroll = data.VRNA__Account__r?.VRNA__Estimated_Payroll__c;
         this.yearsOfExperience = data.VRNA__Account__r?.Experience__c;

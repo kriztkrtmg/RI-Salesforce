@@ -1,0 +1,111 @@
+/* Activities Component Styles */
+.activities-container {
+    height: 100%;
+    min-height: 100px;
+    display: flex;
+    flex-direction: column;
+}
+
+.activities-tabset {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+/* Decrease tab header size */
+.activities-tabset ::ng-deep .slds-tabs_default__nav {
+    min-height: 0.75rem;
+}
+
+.activities-tabset ::ng-deep .slds-tabs_default__item {
+    padding: 0.03125rem 0.125rem;
+    font-size: 0.5625rem;
+    line-height: 1.1;
+}
+
+.activities-tabset ::ng-deep .slds-tabs_default__item lightning-icon {
+    width: 0.5rem;
+    height: 0.5rem;
+}
+
+.activities-tabset ::ng-deep .slds-tabs_default__item lightning-icon ::ng-deep svg {
+    width: 0.5rem;
+    height: 0.5rem;
+}
+
+/* Ensure tabset content is properly sized */
+.activities-tabset ::ng-deep lightning-tabset {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.activities-tabset ::ng-deep .slds-tabs_default__content {
+    flex: 1;
+    overflow: auto;
+    min-height: 0;
+}
+
+.activities-tabset ::ng-deep .slds-tabs_default__tab-content {
+    height: 100%;
+    padding: 0;
+}
+
+/* Tab content wrapper for consistent spacing */
+.tab-content-wrapper {
+    height: 100%;
+    padding: 0.0625rem;
+    overflow: auto;
+}
+
+/* Lightning Card specific styles */
+lightning-card {
+    height: 15%;
+    display: flex;
+    flex-direction: column;
+}
+
+lightning-card ::ng-deep .slds-card__body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+lightning-card ::ng-deep .slds-card__body_inner {
+    height: 15%;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Responsive adjustments for maximized screens */
+@media screen and (min-width: 1200px) {
+    .activities-container {
+        min-height: 120px;
+    }
+    
+    .tab-content-wrapper {
+        padding: 0.125rem;
+    }
+}
+
+/* Ensure proper overflow handling */
+.activities-container ::ng-deep * {
+    box-sizing: border-box;
+}
+
+/* Fix for Lightning Design System tabset in maximized mode */
+.activities-tabset ::ng-deep .slds-tabs_default__content {
+    position: relative;
+    height: 100%;
+}
+
+.activities-tabset ::ng-deep .slds-tabs_default__tab-content {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    overflow: auto;
+} 

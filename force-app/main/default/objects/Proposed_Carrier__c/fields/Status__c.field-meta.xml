@@ -35,6 +35,11 @@
                 <default>false</default>
                 <label>Rejected by Insured</label>
             </value>
+            <value>
+                <fullName>Received from Underwriters</fullName>
+                <default>false</default>
+                <label>Received from Underwriters</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>
