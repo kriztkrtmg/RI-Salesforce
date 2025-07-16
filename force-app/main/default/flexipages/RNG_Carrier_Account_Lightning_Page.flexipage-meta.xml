@@ -393,6 +393,23 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
+                <fieldItem>Record.Carrier_Equivalent__c</fieldItem>
+                <identifier>RecordCarrier_Equivalent__cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__MGA_Broker_Checkbox__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
                 <fieldItem>Record.AMBest_Rating__c</fieldItem>
                 <identifier>RecordAMBest_Rating_cField</identifier>
             </fieldInstance>
@@ -664,6 +681,16 @@
                         <rightValue>true</rightValue>
                     </criteria>
                 </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Agent_Visibility__c</fieldItem>
+                <identifier>RecordAgent_Visibility__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-eb2302c8-cb69-4437-abea-55d0ef041c5f</name>

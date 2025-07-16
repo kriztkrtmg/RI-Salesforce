@@ -4,7 +4,7 @@
                        Useful for quickly viewing related policies on the policy record page.
   @author            : Arijeet
   @group             : Policy Management
-  @last modified on  : 06-20-2025
+  @last modified on  : 07-12-2025
   @last modified by  : Arijeet
 -->
 <template>
@@ -16,9 +16,18 @@
                 </div>
                 <div class="slds-media__body">
                     <h2 class="slds-card__header-title">
-                        <span>Policies on Account</span>
+                        <span>Policies on Account {policiesCount}</span>
                     </h2>
                 </div>
+            </div>
+            <div class="slds-no-flex slds-m-left_auto">
+                <lightning-button-icon
+                    icon-name="utility:add"
+                    alternative-text="New Policy"
+                    title="New Policy"
+                    onclick={handleAddPolicyClick}
+                    variant="border-filled"
+                ></lightning-button-icon>
             </div>
         </header>
         <div class="slds-card__body slds-card__body_inner">
@@ -26,19 +35,23 @@
                 <lightning-tabset>
                     <template for:each={groupedPolicies} for:item="tab">
                         <lightning-tab key={tab.tabName} label={tab.label} value={tab.tabName}>
-                            <lightning-accordion allow-multiple-sections-open>
+                            <div class="custom-accordion">
                                 <template for:each={tab.lobGroups} for:item="lobGroup">
-                                    <lightning-accordion-section key={lobGroup.type} name={lobGroup.type} label={lobGroup.type}>
-                                        <template for:each={lobGroup.policies} for:item="policy">
+                                    <div key={lobGroup.type} class="accordion-section">
+                                        <div class="accordion-header" data-section={lobGroup.type} onclick={toggleSection}>
+                                            <lightning-icon icon-name="utility:chevrondown" size="x-small" class="accordion-icon"></lightning-icon>
+                                            <span class="accordion-label">{lobGroup.type}</span>
+                                        </div>
+                                        <div class="accordion-content">
+                                            <template for:each={lobGroup.policies} for:item="policy">
                                             <div key={policy.id} class="slds-box slds-box_x-small slds-m-bottom_xx-small">
                                                 <div class="slds-grid slds-grid_align-spread">
                                                     <lightning-formatted-url
                                                         value={policy.link}
                                                         label={policy.name}
-                                                        target="_blank"
                                                         class="policy-title slds-text-title_bold">
                                                     </lightning-formatted-url>
-                                                    <lightning-button-icon 
+                                                    <lightning-button-icon
                                                         icon-name="utility:preview"
                                                         variant="bare"
                                                         size="medium"
@@ -48,8 +61,8 @@
                                                         >
                                                     </lightning-button-icon>
                                                 </div>
-                                                <div class="slds-grid slds-grid_vertical-align-center slds-grid_align-spread slds-m-top_xx-small">
-                                                    <div class="slds-col slds-size_2-of-4 slds-text-align_left">
+                                                <div class="slds-grid slds-wrap slds-grid_vertical-align-center slds-grid_align-spread slds-m-top_xx-small">
+                                                    <div class="slds-col slds-size_1-of-4 slds-text-align_left slds-grid slds-grid_vertical">
                                                         <span class="policy-meta slds-m-right_small">
                                                             <template if:false={policy.isFuturePolicy}>
                                                                 {policy.currentAnnualPremium}
@@ -59,10 +72,10 @@
                                                             </template>
                                                         </span>
                                                         <template if:true={policy.isFuturePolicy}>
-                                                            <span class="policy-meta slds-m-left_small">{policy.shortEffectiveDate}</span>
+                                                            <span class="policy-meta slds-m-top_xx-small">{policy.shortEffectiveDate}</span>
                                                         </template>
                                                     </div>
-                                                    <div class="slds-col slds-size_1-of-4 slds-text-align_right">
+                                                    <div class="slds-col slds-size_2-of-4 slds-text-align_right">
                                                         <span class={policy.statusPillClass}>{policy.status}</span>
                                                     </div>
                                                     <div class="slds-col slds-size_1-of-4 slds-text-align_right">
@@ -100,9 +113,10 @@
                                                 </div>
                                             </div>
                                         </template>
-                                    </lightning-accordion-section>
+                                        </div>
+                                    </div>
                                 </template>
-                            </lightning-accordion>
+                            </div>
                         </lightning-tab>
                     </template>
                 </lightning-tabset>
@@ -118,42 +132,70 @@
         <div class="slds-modal slds-fade-in-open slds-modal_medium">
             <div class="slds-modal__container">
                 <header class="slds-modal__header">
-                    <button class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse" title="Close" onclick={handleModalClose}>
-                        <lightning-icon icon-name="utility:close" alternative-text="close" variant="inverse" size="small"></lightning-icon>
-                        <span class="slds-assistive-text">Close</span>
-                    </button>
                     <h2 class="slds-modal__title slds-hyphenate">Policy Details</h2>
                 </header>
                 <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-1">
-                    <lightning-record-view-form
-                        record-id={selectedPolicyId}
-                        object-api-name="VRNA__Policy__c"
-                        density="compact">
-                        <div class="slds-grid slds-wrap">
-                            <div class="slds-col slds-size_1-of-2 slds-p-right_small">
-                                <lightning-output-field field-name="Name"></lightning-output-field>
-                                <lightning-output-field field-name="VRNA__Status__c"></lightning-output-field>
-                                <lightning-output-field field-name="VRNA__Department__c"></lightning-output-field>
-                                <lightning-output-field field-name="VRNA__Branch__c"></lightning-output-field>
-                                <lightning-output-field field-name="VRNA__Primary_Producer__c"></lightning-output-field>
-                                <lightning-output-field field-name="VRNA__Account_Manager__c"></lightning-output-field>
-                                <lightning-output-field field-name="VRNA__Prior_Expired_Policy__c"></lightning-output-field>
-                                <lightning-output-field field-name="VRNA__Superseded_By__c"></lightning-output-field>
-                                
+                    <div class="slds-box slds-box_x-small slds-p-around_small">
+                        <lightning-record-view-form
+                            record-id={selectedPolicyId}
+                            object-api-name="VRNA__Policy__c"
+                            density="compact">
+                            <div class="slds-grid slds-wrap">
+                                <div class="slds-col slds-size_1-of-2 slds-p-right_small">
+                                    <lightning-output-field field-name="Name"></lightning-output-field>
+                                    <lightning-output-field field-name="VRNA__Status__c"></lightning-output-field>
+                                    <lightning-output-field field-name="VRNA__Department__c"></lightning-output-field>
+                                    <lightning-output-field field-name="VRNA__Branch__c"></lightning-output-field>
+                                    <lightning-output-field field-name="VRNA__Primary_Producer__c"></lightning-output-field>
+                                    <lightning-output-field field-name="VRNA__Account_Manager__c"></lightning-output-field>
+                                    <lightning-output-field field-name="VRNA__House__c"></lightning-output-field>
+                                    <lightning-output-field field-name="VRNA__Prior_Expired_Policy__c"></lightning-output-field>
+                                    <lightning-output-field field-name="VRNA__Superseded_By__c"></lightning-output-field>
+
+                                </div>
+                                <div class="slds-col slds-size_1-of-2">
+                                    <lightning-output-field field-name="Risk_Category__c"></lightning-output-field>
+                                    <lightning-output-field field-name="VRNA__Issuing_Carrier__c"></lightning-output-field>
+                                    <lightning-output-field field-name="VRNA__Effective_Date__c"></lightning-output-field>
+                                    <lightning-output-field field-name="VRNA__Expiration_Date__c"></lightning-output-field>
+                                    <lightning-output-field field-name="VRNA__Policy_Issuing_State_picklist__c"></lightning-output-field>
+                                    <lightning-output-field field-name="VRNA__Target_Premium__c"></lightning-output-field>
+                                    <lightning-output-field field-name="VRNA__Current_Annual_Premium__c"></lightning-output-field>
+                                    <lightning-output-field field-name="VRNA__Billing_Type__c"></lightning-output-field>
+                                    <lightning-output-field field-name="VRNA__Billing_Frequency__c"></lightning-output-field>
+                                </div>
                             </div>
-                            <div class="slds-col slds-size_1-of-2">
-                                <lightning-output-field field-name="Risk_Category__c"></lightning-output-field>
-                                <lightning-output-field field-name="VRNA__Issuing_Carrier__c"></lightning-output-field>
-                                <lightning-output-field field-name="VRNA__Effective_Date__c"></lightning-output-field>
-                                <lightning-output-field field-name="VRNA__Expiration_Date__c"></lightning-output-field>
-                                <lightning-output-field field-name="VRNA__Policy_Issuing_State_picklist__c"></lightning-output-field>
-                                <lightning-output-field field-name="VRNA__Target_Premium__c"></lightning-output-field>
-                                <lightning-output-field field-name="VRNA__Current_Annual_Premium__c"></lightning-output-field>
-                                <lightning-output-field field-name="VRNA__Billing_Type__c"></lightning-output-field>
-                                <lightning-output-field field-name="VRNA__Billing_Frequency__c"></lightning-output-field>
-                            </div>
-                        </div>
-                    </lightning-record-view-form>
+                        </lightning-record-view-form>
+                    </div>
+                </div>
+                <footer class="slds-modal__footer">
+                    <lightning-button
+                        variant="neutral"
+                        label="Close"
+                        onclick={handleModalClose}>
+                    </lightning-button>
+                </footer>
+            </div>
+        </div>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
+
+    <!-- Modal for Adding New Business -->
+    <template if:true={isAddPolicyModalOpen}>
+        <div class="slds-modal slds-fade-in-open slds-modal_medium">
+            <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <button class="slds-button slds-button_icon slds-modal__close" title="Close" onclick={handleAddPolicyModalClose}>
+                        <lightning-icon icon-name="utility:close" size="small"></lightning-icon>
+                    </button>
+                    <h2 class="slds-modal__title slds-hyphenate">Add Policy</h2>
+                </header>
+                <div class="slds-modal__content" style="max-height: 70vh; overflow-y: auto;">
+                    <lightning-flow
+                        flow-api-name={flowApiName}
+                        flow-input-variables={flowInputVariables}
+                        onstatuschange={handleFlowStatusChange}>
+                    </lightning-flow>
                 </div>
             </div>
         </div>

@@ -79,6 +79,8 @@ export default class RiDocumentUploader extends LightningElement {
             return Promise.reject(error);
         } finally {
             this.isUploading = false;
+            // Fire event to close parent modal always
+            this.dispatchEvent(new CustomEvent('closeparentmodal', { bubbles: true, composed: true }));
         }
     }
 
@@ -94,7 +96,7 @@ export default class RiDocumentUploader extends LightningElement {
                 ...doc,
                 uploadDate: this.formatDate(doc.uploadDate)
             }));
-            
+
             // Dispatch event for existing documents
             if (result && result.length > 0) {
                 this.dispatchEvent(new CustomEvent('uploadsuccess', {
@@ -164,9 +166,9 @@ export default class RiDocumentUploader extends LightningElement {
                 notes: this.comments,
                 customDocumentTypeName: this.customDocumentTypeName
             };
-            
+
             const uploadFileRequestMeta = await prepareUploadRequest({documentUploadRequest});
-            
+
             const [token, url] = await Promise.all([
                 getSynergyToken(),
                 getUploadUrl()
@@ -174,7 +176,7 @@ export default class RiDocumentUploader extends LightningElement {
 
             const headers = new Headers();
             headers.append('Authorization', `Bearer ${token}`);
-            
+
             const formData = new FormData();
             formData.append('file', fileData.file);
             formData.append('uploadFileRequestMeta', uploadFileRequestMeta);
@@ -197,7 +199,7 @@ export default class RiDocumentUploader extends LightningElement {
                 this.handleCreateEvent(fileData.name, result.docId);
             }
             // Dispatch event for successful upload
-            this.dispatchEvent(new CustomEvent('uploadsuccess', {   
+            this.dispatchEvent(new CustomEvent('uploadsuccess', {
                 detail: {
                     documentType: this.documentType,
                     fileName: fileData.name,
@@ -209,7 +211,7 @@ export default class RiDocumentUploader extends LightningElement {
                     }
                 }
             }));
-
+            this.refreshActivities();
         } catch (error) {
             console.error('error: ' + JSON.stringify(error));
             throw new Error(`Failed to upload ${fileData.name}: ${error.message}`);
@@ -268,4 +270,18 @@ export default class RiDocumentUploader extends LightningElement {
             })
         );
     }
-} 
+
+    get isTypeNotSelected() {
+        return this.documentType === null || this.documentType === '' || this.documentType === undefined;
+    }
+
+    refreshActivities() {
+    // Send message to refresh activities timeline
+    window.postMessage({
+                    source: 'ri_documentUploader',
+                    action: 'refreshActivities',
+            recordId: this.recordId,
+            timestamp: Date.now()
+        }, '*');
+    }
+}

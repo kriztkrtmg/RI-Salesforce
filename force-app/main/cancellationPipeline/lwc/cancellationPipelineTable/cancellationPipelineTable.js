@@ -10,35 +10,44 @@ const COLUMNS = [
             tagValue: { fieldName: 'tag' }
         }
     },
+    { label: 'Tier', fieldName: 'tier', type: 'text' },
     {
-        label: 'Policy Name',
+        label: 'Policy',
         fieldName: 'policyLink',
         type: 'url',
         wrapText: true,
-        typeAttributes: { 
-            label: { fieldName: 'Name' }, 
+        typeAttributes: {
+            label: { fieldName: 'Name' },
             target: '_self',
         }
     },
-    { label: 'Status', fieldName: 'VRNA__Status__c' },
-    { label: 'Effective Date', fieldName: 'VRNA__Effective_Date__c', type: 'text', initialWidth: 100 },
-    { label: 'Cancellation Date', fieldName: 'VRNA__Cancellation_Date__c', type: 'text', initialWidth: 100 },
-    { label: 'Risk Category', fieldName: 'Risk_Category__c', initialWidth: 80 },
-    { label: 'Lost Reason', fieldName: 'Lost_Reason__c', wrapText: true },
+    { label: 'Cancellation Type', fieldName: 'cancellationType', wrapText: true },
+    { label: 'Producer', fieldName: 'primaryProducer', type: 'text' },
+    { label: 'Billing Company', fieldName: 'billingCompany', type: 'text'},
+    { label: 'Cancellation Date', fieldName: 'VRNA__Cancellation_Date__c', type: 'text' },
     { label: 'Premium', fieldName: 'VRNA__Initial_Premium_Amount__c', type: 'currency',
         initialWidth: 75,
         cellAttributes:{
                 alignment:'left'
-            } 
+            }
     },
-    { label: 'Email', fieldName: 'email', type:'email', initialWidth: 90 },
-    { label: 'Phone', fieldName: 'phone', type:'phone', initialWidth: 90 },
-    { label: 'Renewal Shell', 
-        fieldName: 'Superseded_By_Deep_Link__c', 
-        type: 'url', 
+    { label: 'Remarket Policy',
+        fieldName: 'Superseded_By_Deep_Link__c',
+        type: 'url',
         initialWidth: 70,
         typeAttributes: { label: 'View', target: '_blank' } },
-    { label: 'Renewal Shell Status', fieldName: 'supersededByStatus' }
+    { label: 'Remarket Billing', fieldName: 'remarketBillingCompany', type: 'text' },
+    { label: 'Remarket Status', fieldName: 'supersededByStatus' },
+    {
+        label: 'Quick Action',
+        fieldName: 'quickAction',
+        type: 'quickActionCell',
+        initialWidth: 160,
+        hideDefaultActions: true,
+        typeAttributes: {
+            rowId: { fieldName: 'Id' }
+        }
+    }
 ];
 
 export default class PolicyPipelineTable extends LightningElement {
@@ -49,9 +58,9 @@ export default class PolicyPipelineTable extends LightningElement {
     //This is for bulk actions
     handleRowAction(event) {
 		//To be implemented
-        
+
     }
-  
+
 }
 
 

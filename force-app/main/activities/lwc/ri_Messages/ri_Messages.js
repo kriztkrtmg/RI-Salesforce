@@ -2,6 +2,11 @@ import { LightningElement, api, wire, track } from 'lwc';
 import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
 
 import getRecentMessages from '@salesforce/apex/RI_MessagingController.getRecentMessages';
+import sendTwilioSMS from '@salesforce/apex/RI_MessagingController.sendTwilioSMS';
+import getContacts from '@salesforce/apex/RI_MessagingController.getContacts';
+import getSMSTemplates from '@salesforce/apex/RI_MessagingController.getSMSTemplates';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import { refreshApex } from '@salesforce/apex';
 
 // Constants for better organization and maintainability
 const OBJECT_TYPES = {
@@ -39,6 +44,38 @@ export default class RiMessages extends LightningElement {
     @track accountName;
     @track contactNumber;
     error;
+
+    // SMS Form properties
+    @track showSMSForm = false;
+    @track isLoading = false;
+    
+    // Account information for SMS
+    @track accountNameForSMS = '';
+    @track accountPhoneForSMS = '';
+    @track accountIdForSMS = '';
+    
+    // Contact selection for SMS
+    @track contactOptions = [];
+    @track selectedContactId = '';
+    @track selectedContactPhone = '';
+    @track contacts = [];
+    
+    // Message for SMS
+    @track messageBody = '';
+    @track messageLength = 0;
+
+    // Form validation
+    @track contactError = '';
+    @track messageError = '';
+    @track wiredMessagesResult;
+
+    // SMS Template properties
+    @track smsTemplates = [];
+    @track smsTemplateOptions = [];
+    @track selectedTemplateId = '';
+    @track selectedCategory = '';
+    @track categoryOptions = [];
+    @track filteredTemplateOptions = [];
 
     /**
 	 * Initial component setup
@@ -78,6 +115,27 @@ export default class RiMessages extends LightningElement {
     get isMessagesLoaded() {
         return this.messages.length > 0;
     }
+
+    get hasMoreMessages() {
+        return this.messages.length > 5;
+    }
+
+    // Computed property for send button state
+    get isSendDisabled() {
+        return !this.selectedContactPhone || !this.messageBody.trim() || this.isLoading;
+    }
+
+    // Computed property to check if selected contact has a phone number
+    get hasContactPhone() {
+        if (!this.selectedContactId) return false;
+        const selectedContact = this.contacts.find(contact => contact.Id === this.selectedContactId);
+        return selectedContact && (selectedContact.Phone || selectedContact.MobilePhone);
+    }
+
+    // Computed property to determine if template combobox should be disabled
+    get isTemplateDisabled() {
+        return this.selectedCategory === '' && this.categoryOptions.length > 1;
+    }
     
     @wire(getRecord, { recordId: "$accountId", fields: FIELD_MAPPINGS.ACCOUNT })
 	wiredAccountRecord(result) {
@@ -116,7 +174,10 @@ export default class RiMessages extends LightningElement {
 	}
 
     @wire(getRecentMessages, { recordId: '$relatedRecordId' })
-    wiredMessages({ error, data }) {
+    wiredMessages(result) {
+        this.isLoading = true;
+        this.wiredMessagesResult = result;
+        const { data, error } = result;
         if (data) {
             this.messages = data.map(msg => {
                 const isTruncated = msg.Description && msg.Description.length > TRUNCATE_LENGTH;
@@ -141,7 +202,8 @@ export default class RiMessages extends LightningElement {
                         : '',
                     phoneNumber: msg.Subject && msg.Subject.includes('Phone: ')
                         ? msg.Subject.split('Phone: ')[1].trim()
-                        : ''
+                        : '',
+                    linkName: `/lightning/r/${msg.Id}/view`
                 };
             });
             this.error = undefined;
@@ -149,6 +211,7 @@ export default class RiMessages extends LightningElement {
             this.error = error;
             this.messages = [];
         }
+        this.isLoading = false;
     }
 
     handleToggleExpand(event) {
@@ -161,4 +224,226 @@ export default class RiMessages extends LightningElement {
     handleUnsupportedObject() {
         this.error = "Messages are only supported for Account and Policy records.";
     }
+
+    // SMS Methods
+    /**
+     * Toggles the SMS form display
+     */
+    toggleSMSForm() {
+        this.showSMSForm = !this.showSMSForm;
+        if (this.showSMSForm) {
+            this.loadContacts();
+            this.loadSMSTemplates();
+        } else {
+            this.resetForm();
+        }
+    }
+
+    /**
+     * Loads contacts for the account
+     */
+    async loadContacts() {
+        try {
+            this.contacts = await getContacts({ recordId: this.recordId });
+            this.contactOptions = this.contacts.map(contact => ({
+                label: contact.Name + ' - ' + (contact.Phone || contact.MobilePhone),
+                value: contact.Id,
+                phone: contact.Phone || contact.MobilePhone
+            }));
+        } catch (error) {
+            console.error('Error loading contacts:', error);
+            this.showToast('Error', 'Failed to load contacts', 'error');
+        }
+    }
+
+    /**
+     * Loads SMS templates
+     */
+    async loadSMSTemplates() {
+        try {
+            this.smsTemplates = await getSMSTemplates();
+            
+            // Create all template options
+            this.smsTemplateOptions = this.smsTemplates.map(template => ({
+                label: template.Name,
+                value: template.Id,
+                body: template.Body__c,
+                category: template.Category__c
+            }));
+            
+            // Create category options (unique categories)
+            const categories = [...new Set(this.smsTemplates.map(template => template.Category__c).filter(Boolean))];
+            this.categoryOptions = [
+                { label: 'All Categories', value: '' },
+                ...categories.map(category => ({
+                    label: category,
+                    value: category
+                }))
+            ];
+            
+            // Initially show all templates
+            this.filteredTemplateOptions = this.smsTemplateOptions;
+            
+        } catch (error) {
+            console.error('Error loading SMS templates:', error);
+            this.showToast('Error', 'Failed to load SMS templates', 'error');
+        }
+    }
+
+    /**
+     * Handles contact selection change
+     */
+    handleContactChange(event) {
+        this.selectedContactId = event.target.value;
+        this.selectedContactPhone = '';
+        this.contactError = '';
+        
+        if (this.selectedContactId) {
+            const selectedContact = this.contacts.find(contact => contact.Id === this.selectedContactId);
+            if (selectedContact) {
+                // Prefill phone number if contact has one
+                this.selectedContactPhone = selectedContact.Phone || selectedContact.MobilePhone || '';
+            }
+        }
+    }
+
+    /**
+     * Handles message text change
+     */
+    handleMessageChange(event) {
+        this.messageBody = event.target.value;
+        this.messageLength = this.messageBody.length;
+        this.messageError = '';
+    }
+
+    /**
+     * Handles manual phone number input
+     */
+    handlePhoneChange(event) {
+        this.selectedContactPhone = event.target.value;
+        this.contactError = '';
+    }
+
+    /**
+     * Handles SMS template selection
+     */
+    handleTemplateChange(event) {
+        this.selectedTemplateId = event.target.value;
+        this.messageBody = '';
+        this.messageLength = 0;
+        this.messageError = '';
+        
+        if (this.selectedTemplateId) {
+            const selectedTemplate = this.smsTemplates.find(template => template.Id === this.selectedTemplateId);
+            if (selectedTemplate) {
+                this.messageBody = selectedTemplate.Body__c || '';
+                this.messageLength = this.messageBody.length;
+            }
+        }
+    }
+
+    /**
+     * Handles category selection and filters templates
+     */
+    handleCategoryChange(event) {
+        this.selectedCategory = event.target.value;
+        this.selectedTemplateId = '';
+        this.messageBody = '';
+        this.messageLength = 0;
+        this.messageError = '';
+        
+        // Filter templates based on selected category
+        if (this.selectedCategory) {
+            this.filteredTemplateOptions = this.smsTemplateOptions.filter(template => 
+                template.category === this.selectedCategory
+            );
+        } else {
+            // Show all templates when "All Categories" is selected
+            this.filteredTemplateOptions = this.smsTemplateOptions;
+        }
+    }
+
+    /**
+     * Shows toast notification
+     */
+    showToast(title, message, variant) {
+        const evt = new ShowToastEvent({
+            title: title,
+            message: message,
+            variant: variant,
+        });
+        this.dispatchEvent(evt);
+    }
+
+    /**
+     * Validates the SMS form
+     */
+    validateForm() {
+        let isValid = true;
+        
+        if (!this.selectedContactPhone) {
+            this.contactError = 'Please select a contact with a phone number or enter a phone number manually';
+            isValid = false;
+        }
+        
+        if (!this.messageBody.trim()) {
+            this.messageError = 'Please enter a message';
+            isValid = false;
+        }
+        
+        return isValid;
+    }
+
+    /**
+     * Resets the SMS form
+     */
+    resetForm() {
+        this.selectedContactId = '';
+        this.selectedContactPhone = '';
+        this.selectedCategory = '';
+        this.selectedTemplateId = '';
+        this.messageBody = '';
+        this.messageLength = 0;
+        this.contactError = '';
+        this.messageError = '';
+        this.filteredTemplateOptions = this.smsTemplateOptions;
+    }
+
+    /**
+     * Sends the SMS
+     */
+    async sendTwilioSMS() {
+        if (!this.validateForm()) {
+            return;
+        }
+
+        this.isLoading = true;
+
+        await sendTwilioSMS({
+            toNumber: this.selectedContactPhone,
+            messageBody: this.messageBody.trim(),
+            recordId: this.recordId
+        }).then(() => {
+            this.showToast('Success', 'SMS sent successfully!', 'success');
+            this.toggleSMSForm();
+            this.refreshActivities();
+        }).catch((error) => {
+            console.error('Error sending SMS:', error);
+            this.showToast('Error', error.body?.message || 'Failed to send SMS', 'error');
+        }).finally(() => {
+            refreshApex(this.wiredMessagesResult);
+            this.isLoading = false;
+        });
+    }
+
+    refreshActivities() {
+    // Send message to refresh activities timeline
+    window.postMessage({
+                    source: 'ri_messages',
+                    action: 'refreshActivities',
+            recordId: this.recordId,
+            timestamp: Date.now()
+        }, '*');
+    }
+
 } 

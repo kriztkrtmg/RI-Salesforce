@@ -30,7 +30,7 @@
                         <valueListItems>
                             <value>VRNA__Policy__c.Sync_with_QuoteRush</value>
                             <visibilityRule>
-                                <booleanFilter>1 AND 2 AND 3</booleanFilter>
+                                <booleanFilter>1 AND 2 AND 3 AND (4 OR 5 OR 6 OR 7)</booleanFilter>
                                 <criteria>
                                     <leftValue>{!Record.VRNA__Department__c}</leftValue>
                                     <operator>EQUAL</operator>
@@ -45,6 +45,26 @@
                                     <leftValue>{!$Permission.CustomPermission.RNG_Quoterush_Visibility}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>true</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Homeowners</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Renters</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Dwelling Fire</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Condominium</rightValue>
                                 </criteria>
                             </visibilityRule>
                         </valueListItems>
@@ -282,6 +302,16 @@
                                     <leftValue>{!Record.VRNA__Status__c}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>Non-Renewed</rightValue>
+                                </criteria>
+                            </visibilityRule>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>VRNA__Policy__c.Submit_to_UW</value>
+                            <visibilityRule>
+                                <criteria>
+                                    <leftValue>{!Record.RecordType.Name}</leftValue>
+                                    <operator>CONTAINS</operator>
+                                    <rightValue>Remarket CL</rightValue>
                                 </criteria>
                             </visibilityRule>
                         </valueListItems>
@@ -770,7 +800,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Pre-Renewal</rightValue>
+                        <rightValue>Renewal Prep</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
@@ -815,7 +845,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Pre-Renewal</rightValue>
+                        <rightValue>Renewal Prep</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -862,7 +892,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Pre-Renewal</rightValue>
+                        <rightValue>Renewal Prep</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -1063,7 +1093,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Pre-Renewal</rightValue>
+                        <rightValue>Renewal Prep</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -2064,7 +2094,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Pre-Renewal</rightValue>
+                        <rightValue>Renewal Prep</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
@@ -2122,7 +2152,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Pre-Renewal</rightValue>
+                        <rightValue>Renewal Prep</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
@@ -2160,7 +2190,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Pre-Renewal</rightValue>
+                        <rightValue>Renewal Prep</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
@@ -2197,7 +2227,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Risk Review</rightValue>
+                        <rightValue>Policy Review</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -3168,7 +3198,7 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>label</name>
-                    <value>Address</value>
+                    <value>Risk Address</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:fieldSection</componentName>
                 <identifier>flexipage_fieldSection3</identifier>
@@ -3877,7 +3907,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Pre-Renewal</rightValue>
+                        <rightValue>Renewal Prep</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
@@ -3899,7 +3929,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Pre-Renewal</rightValue>
+                        <rightValue>Renewal Prep</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -3946,7 +3976,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Pre-Renewal</rightValue>
+                        <rightValue>Renewal Prep</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -4147,7 +4177,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Pre-Renewal</rightValue>
+                        <rightValue>Renewal Prep</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -4990,7 +5020,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Pre-Renewal</rightValue>
+                        <rightValue>Renewal Prep</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
@@ -5038,7 +5068,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Pre-Renewal</rightValue>
+                        <rightValue>Renewal Prep</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
@@ -5075,7 +5105,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Risk Review</rightValue>
+                        <rightValue>Policy Review</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -6186,6 +6216,55 @@
                 <identifier>flexipage_fieldSection7</identifier>
             </componentInstance>
         </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>actionNames</name>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>maxRecordsToDisplay</name>
+                    <value>1</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>parentFieldApiName</name>
+                    <value>VRNA__Policy__c.Id</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>relatedListApiName</name>
+                    <value>Risk_Profiles__r</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>relatedListDisplayType</name>
+                    <value>CARD</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>relatedListFieldAliases</name>
+                    <valueList>
+                        <valueListItems>
+                            <value>NAME</value>
+                        </valueListItems>
+                    </valueList>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>relatedListLabel</name>
+                    <value>Renewal Preparation</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>showActionBar</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>sortFieldAlias</name>
+                    <value>__DEFAULT__</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>sortFieldOrder</name>
+                    <value>Default</value>
+                </componentInstanceProperties>
+                <componentName>lst:dynamicRelatedList</componentName>
+                <identifier>lst_dynamicRelatedList5</identifier>
+            </componentInstance>
+        </itemInstances>
         <name>Facet-o3dtp8eazec</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -6651,7 +6730,7 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>label</name>
-                    <value>Renewal &amp; Remarket Checklist - Pre Renewal</value>
+                    <value>Renewal &amp; Remarket Checklist - Renewal Prep</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:fieldSection</componentName>
                 <identifier>flexipage_fieldSection8</identifier>
@@ -6659,7 +6738,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Pre-Renewal</rightValue>
+                        <rightValue>Renewal Prep</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>
@@ -6676,7 +6755,7 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>label</name>
-                    <value>Renewal &amp; Remarket Checklist - Risk Review</value>
+                    <value>Renewal &amp; Remarket Checklist - Policy Review</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:fieldSection</componentName>
                 <identifier>flexipage_fieldSection9</identifier>
@@ -6684,7 +6763,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Risk Review</rightValue>
+                        <rightValue>Policy Review</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>
@@ -6826,55 +6905,6 @@
         <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
-                    <name>actionNames</name>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>maxRecordsToDisplay</name>
-                    <value>1</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>parentFieldApiName</name>
-                    <value>VRNA__Policy__c.Id</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>relatedListApiName</name>
-                    <value>Risk_Profiles__r</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>relatedListDisplayType</name>
-                    <value>CARD</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>relatedListFieldAliases</name>
-                    <valueList>
-                        <valueListItems>
-                            <value>NAME</value>
-                        </valueListItems>
-                    </valueList>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>relatedListLabel</name>
-                    <value>Renewal Preparation</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>showActionBar</name>
-                    <value>false</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>sortFieldAlias</name>
-                    <value>__DEFAULT__</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>sortFieldOrder</name>
-                    <value>Default</value>
-                </componentInstanceProperties>
-                <componentName>lst:dynamicRelatedList</componentName>
-                <identifier>lst_dynamicRelatedList5</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
                     <name>recordId</name>
                 </componentInstanceProperties>
                 <componentName>ri_ShowProductOfferings</componentName>
@@ -6886,16 +6916,16 @@
                 <componentName>ri_quickProposal</componentName>
                 <identifier>c_ri_quickProposal</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 OR 2 OR 3 OR 4 OR 5</booleanFilter>
+                    <booleanFilter>1 OR 2 OR 3 OR 4 OR 5 OR 6</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Pre-Renewal</rightValue>
+                        <rightValue>Renewal Prep</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Risk Review</rightValue>
+                        <rightValue>Policy Review</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
@@ -6911,6 +6941,11 @@
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Proposal</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Submission to Underwriters</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>
@@ -7139,8 +7174,7 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>richTextValue</name>
-                    <value
-                    >&lt;p&gt;&lt;strong style=&quot;font-family: sans-serif; font-size: 14px; color: rgb(255, 0, 0);&quot;&gt;﻿Policy is at Critical Risk!&amp;nbsp;&lt;/strong&gt;&lt;/p&gt;</value>
+                    <value>&lt;p&gt;&lt;strong style=&quot;font-family: sans-serif; font-size: 14px; color: rgb(255, 0, 0);&quot;&gt;﻿Policy is at Critical Risk!&amp;nbsp;&lt;/strong&gt;&lt;/p&gt;</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:richText</componentName>
                 <identifier>flexipage_richText2</identifier>
@@ -7172,8 +7206,7 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>richTextValue</name>
-                    <value
-                    >&lt;p&gt;&lt;strong style=&quot;color: rgb(236, 149, 15); font-size: 14px; font-family: sans-serif;&quot;&gt;﻿Policy is at High Risk!&lt;/strong&gt;&lt;strong style=&quot;color: rgb(254, 154, 18); font-size: 14px; font-family: sans-serif;&quot;&gt;&lt;span class=&quot;ql-cursor&quot;&gt;﻿&lt;/span&gt;&lt;/strong&gt;&lt;/p&gt;</value>
+                    <value>&lt;p&gt;&lt;strong style=&quot;color: rgb(236, 149, 15); font-size: 14px; font-family: sans-serif;&quot;&gt;﻿Policy is at High Risk!&lt;/strong&gt;&lt;strong style=&quot;color: rgb(254, 154, 18); font-size: 14px; font-family: sans-serif;&quot;&gt;&lt;span class=&quot;ql-cursor&quot;&gt;﻿&lt;/span&gt;&lt;/strong&gt;&lt;/p&gt;</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:richText</componentName>
                 <identifier>flexipage_richText3</identifier>
@@ -7205,8 +7238,7 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>richTextValue</name>
-                    <value
-                    >&lt;p&gt;&lt;strong style=&quot;color: rgb(208, 191, 0); font-size: 14px; font-family: sans-serif;&quot;&gt;﻿Policy is at Medium Risk!﻿﻿&lt;/strong&gt;&lt;/p&gt;</value>
+                    <value>&lt;p&gt;&lt;strong style=&quot;color: rgb(208, 191, 0); font-size: 14px; font-family: sans-serif;&quot;&gt;﻿Policy is at Medium Risk!﻿﻿&lt;/strong&gt;&lt;/p&gt;</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:richText</componentName>
                 <identifier>flexipage_richText4</identifier>
@@ -7238,8 +7270,7 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>richTextValue</name>
-                    <value
-                    >&lt;p&gt;&lt;strong style=&quot;font-family: sans-serif; font-size: 14px; color: rgb(50, 157, 76);&quot;&gt;﻿Policy is at Low Risk! &lt;/strong&gt;&lt;/p&gt;</value>
+                    <value>&lt;p&gt;&lt;strong style=&quot;font-family: sans-serif; font-size: 14px; color: rgb(50, 157, 76);&quot;&gt;﻿Policy is at Low Risk! &lt;/strong&gt;&lt;/p&gt;</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:richText</componentName>
                 <identifier>flexipage_richText5</identifier>
@@ -7283,7 +7314,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>NE</operator>
-                        <rightValue>Risk Review</rightValue>
+                        <rightValue>Policy Review</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>
@@ -7296,7 +7327,7 @@
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Risk Review</rightValue>
+                        <rightValue>Policy Review</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>

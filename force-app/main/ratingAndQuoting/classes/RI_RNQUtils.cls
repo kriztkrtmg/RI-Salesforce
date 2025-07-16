@@ -131,4 +131,17 @@ public with sharing class RI_RNQUtils {
             LIMIT 1
         ];
     }
+
+    /**
+     * @description Gets carrier attributes for the given carrier codes and filters
+     * @param carriers List of RI_CarrierWrapper objects to extract carrier codes from
+     * @return List of Carrier_Attribute__c records matching the filter criteria
+     */
+    public static List<String> extractCarrierCodes(List<RI_CarrierWrapper> carriers) {
+        List<String> carrierCodes = new List<String>();
+        for (RI_CarrierWrapper carrier : carriers) {
+            carrierCodes.add(carrier.carrierCode);
+        }
+        return carrierCodes;
+    }
 }

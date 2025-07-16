@@ -1,4 +1,6 @@
 import { LightningElement, api, track } from 'lwc';
+import { stageColors, tagColors, riskFlagColors, riskCategoryColors, tierColors } from 'c/ri_renewalPipelineUtils';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 
 export default class RI_RenewalPipelineQuickFilters extends LightningElement {
     @api 
@@ -17,119 +19,168 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
 
     @track _selectedFilters = [];
     _initialized = false;
+    @api isCollapsed;
+    @api counterData;
 
     filters = [
         // Stage Filters
         {
-            label: 'Pre-Renewal',
-            value: 'Pre-Renewal',
+            label: 'Renewal Prep',
+            value: 'Renewal Prep',
             category: 'Stage',
-            color: '#4CAF50'
+            color: stageColors['Renewal Prep'].bg,
+            textColor: stageColors['Renewal Prep'].text
         },
         {
-            label: 'Risk Review',
-            value: 'Risk Review',
+            label: 'Policy Review',
+            value: 'Policy Review',
             category: 'Stage',
-            color: '#2196F3'
+            color: stageColors['Policy Review'].bg,
+            textColor: stageColors['Policy Review'].text
         },
         {
             label: 'Quoting',
             value: 'Quoting',
             category: 'Stage',
-            color: '#FF9800'
+            color: stageColors['Quoting'].bg,
+            textColor: stageColors['Quoting'].text
         },
         {
             label: 'Proposal',
             value: 'Proposal',
             category: 'Stage',
-            color: '#9C27B0'
+            color: stageColors['Proposal'].bg,
+            textColor: stageColors['Proposal'].text
         },
         {
             label: 'Pending',
             value: 'Pending',
             category: 'Stage',
-            color: '#607D8B'
+            color: stageColors['Pending'].bg,
+            textColor: stageColors['Pending'].text
         },
         {
             label: 'Renewed',
             value: 'Renewed',
             category: 'Stage',
-            color: '#4CAF50'
+            color: stageColors['Renewed'].bg,
+            textColor: stageColors['Renewed'].text
         },
         {
             label: 'Lost',
             value: 'Lost',
             category: 'Stage',
-            color: '#F44336'
+            color: stageColors['Lost'].bg,
+            textColor: stageColors['Lost'].text
         },
         // Tag Filters
         {
             label: 'On Track',
             value: 'On Track',
             category: 'Tag',
-            color: '#4CAF50'
+            color: tagColors['On Track'].bg,
+            textColor: tagColors['On Track'].text
         },
         {
             label: 'Needs Attention',
             value: 'Needs Attention',
             category: 'Tag',
-            color: '#FF9800'
+            color: tagColors['Needs Attention'].bg,
+            textColor: tagColors['Needs Attention'].text
         },
         {
             label: 'Late',
             value: 'Late',
             category: 'Tag',
-            color: '#F44336'
+            color: tagColors['Late'].bg,
+            textColor: tagColors['Late'].text
         },
         // Risk Flag Filters
         {
             label: 'Carrier Non Renewal',
             value: 'Carrier Non Renewal',
             category: 'Risk Flag',
-            color: '#F44336'
+            color: riskFlagColors['Carrier Non Renewal'].bg,
+            textColor: riskFlagColors['Carrier Non Renewal'].text
         },
         {
             label: 'Multiple Claims',
             value: 'Multiple Claims',
             category: 'Risk Flag',
-            color: '#FF9800'
+            color: riskFlagColors['Multiple Claims'].bg,
+            textColor: riskFlagColors['Multiple Claims'].text
         },
         {
             label: 'Price Increase',
             value: 'Price Increase',
             category: 'Risk Flag',
-            color: '#FF9800'
+            color: riskFlagColors['Price Increase'].bg,
+            textColor: riskFlagColors['Price Increase'].text
         },
         {
             label: 'High Premium Value',
             value: 'High Premium Value',
             category: 'Risk Flag',
-            color: '#2196F3'
+            color: riskFlagColors['High Premium Value'].bg,
+            textColor: riskFlagColors['High Premium Value'].text
         },
         // Risk Category Filters
         {
             label: 'Critical',
             value: 'Critical',
             category: 'Risk Category',
-            color: '#F44336'
+            color: riskCategoryColors['Critical'].bg,
+            textColor: riskCategoryColors['Critical'].text
         },
         {
             label: 'High',
             value: 'High',
             category: 'Risk Category',
-            color: '#FF9800'
+            color: riskCategoryColors['High'].bg,
+            textColor: riskCategoryColors['High'].text
         },
         {
             label: 'Moderate',
             value: 'Moderate',
             category: 'Risk Category',
-            color: '#2196F3'
+            color: riskCategoryColors['Moderate'].bg,
+            textColor: riskCategoryColors['Moderate'].text
         },
         {
             label: 'Low',
             value: 'Low',
             category: 'Risk Category',
-            color: '#4CAF50'
+            color: riskCategoryColors['Low'].bg,
+            textColor: riskCategoryColors['Low'].text
+        },
+        // Tier Filters
+        {
+            label: 'Diamond',
+            value: 'Diamond',
+            category: 'Tier',
+            color: tierColors['Diamond'].bg,
+            textColor: tierColors['Diamond'].text
+        },
+        {
+            label: 'Platinum',
+            value: 'Platinum',
+            category: 'Tier',
+            color: tierColors['Platinum'].bg,
+            textColor: tierColors['Platinum'].text
+        },
+        {
+            label: 'Gold',
+            value: 'Gold',
+            category: 'Tier',
+            color: tierColors['Gold'].bg,
+            textColor: tierColors['Gold'].text
+        },
+        {
+            label: 'Silver',
+            value: 'Silver',
+            category: 'Tier',
+            color: tierColors['Silver'].bg,
+            textColor: tierColors['Silver'].text
         }
     ];
 
@@ -142,7 +193,7 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
             groups[filter.category].push({
                 ...filter,
                 style: this._selectedFilters.includes(filter.value) 
-                    ? `background-color: ${filter.color}; color: white;` 
+                    ? `background-color: ${filter.color}; color: ${filter.textColor || 'white'};` 
                     : ''
             });
         });
@@ -150,6 +201,29 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
             key,
             value
         }));
+    }
+
+    get hasSelectedFilters() {
+        return this._selectedFilters.length > 0;
+    }
+
+    get selectedFiltersWithStyles() {
+        return this.filters
+            .filter(filter => this._selectedFilters.includes(filter.value))
+            .map(filter => ({
+                ...filter,
+                label: filter.label,
+                chipStyle: `background-color: ${filter.color}; color: ${filter.textColor || 'white'};`
+            }));
+    }
+
+    get formattedTotalPremium() {
+        const premium = this.counterData?.expiringPremium || 0;
+        return premium.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+    }
+
+    get totalExpiringPolicies() {
+        return this.counterData?.expiringLobs || 0;
     }
 
     updateFilterStyles() {
@@ -162,6 +236,25 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
         let newFilters = [...this._selectedFilters];
 
         if (newFilters.includes(selectedValue)) {
+            // Check if this is a stage filter and if deselecting would leave no stage filters
+            const clickedFilter = this.filters.find(filter => filter.value === selectedValue);
+            if (clickedFilter && clickedFilter.category === 'Stage') {
+                const currentStageFilters = newFilters.filter(filter => 
+                    this.filters.find(f => f.value === filter && f.category === 'Stage')
+                );
+                
+                // If this is the last stage filter, prevent deselection
+                if (currentStageFilters.length <= 1) {
+                    // Show error message to user
+                    const toastEvent = new ShowToastEvent({
+                        title: 'Cannot Deselect',
+                        message: 'At least one stage filter must remain selected.',
+                        variant: 'warning'
+                    });
+                    this.dispatchEvent(toastEvent);
+                    return; // Don't allow deselecting the last stage filter
+                }
+            }
             newFilters = newFilters.filter(filter => filter !== selectedValue);
         } else {
             newFilters.push(selectedValue);

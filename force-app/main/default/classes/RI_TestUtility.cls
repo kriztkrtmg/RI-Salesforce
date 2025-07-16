@@ -297,6 +297,7 @@ public class RI_TestUtility {
         Account carrierAccount = createAccount('Carrier 123');
         carrierAccount.RecordTypeId = CARRIER_ACCOUNT;
         carrierAccount.VRNA__Billing_Company__c = true;
+        carrierAccount.Agent_Visibility__c = true;
         insert carrierAccount;
 
         Agency__c agency = createAgency('Test Agency');
@@ -438,6 +439,7 @@ public class RI_TestUtility {
         acc.Creation_Source__c = 'Manual';
         acc.VRNA__Issuing_Carrier__c = true;
         acc.VRNA__Billing_Company__c = true;
+        acc.Agent_Visibility__c = true;
         return acc;
     }
 
@@ -551,7 +553,12 @@ public class RI_TestUtility {
      * @return VRNA__Policy__c The created policy record
      */
     @TestVisible
-    static VRNA__Policy__c createWrittenPolicyWithType(Id accountId, String policyType, String packageType, Boolean setMockId) {
+    static VRNA__Policy__c createWrittenPolicyWithType(
+        Id accountId,
+        String policyType,
+        String packageType,
+        Boolean setMockId
+    ) {
         VRNA__Policy__c policy = new VRNA__Policy__c();
         if (setMockId) {
             policy.Id = getFakeId(VRNA__Policy__c.SObjectType);
@@ -1856,12 +1863,63 @@ public class RI_TestUtility {
      * @return VRNA__Policy_Download_Detail__c The created policy download detail record
      */
     @TestVisible
-    static VRNA__Policy_Download_Detail__c createPolicyDownloadDetail(Id policyId, String transactionCode, String status) {
+    static VRNA__Policy_Download_Detail__c createPolicyDownloadDetail(
+        Id policyId,
+        String transactionCode,
+        String status
+    ) {
         VRNA__Policy_Download_Detail__c downloadDetail = new VRNA__Policy_Download_Detail__c(
             VRNA__System_Policy__c = policyId,
             VRNA__Transaction_Code__c = transactionCode,
             VRNA__Status__c = status
         );
         return downloadDetail;
+    }
+
+    /**
+     * @description Creates test SMS templates for testing
+     * @return List<SMS_Template__c> List of test SMS templates
+     */
+    @TestVisible
+    static List<SMS_Template__c> createTestSMSTemplates() {
+        List<SMS_Template__c> templates = new List<SMS_Template__c>();
+
+        SMS_Template__c renewalTemplate = new SMS_Template__c(
+            Name = 'Renewal Reminder',
+            Body__c = 'Hi {clientName}, your policy renews in {days} days. Please call us to ensure coverage.',
+            Category__c = 'Renewal',
+            IsActive__c = true,
+            Version__c = 1
+        );
+        templates.add(renewalTemplate);
+
+        SMS_Template__c marketingTemplate = new SMS_Template__c(
+            Name = 'Marketing Offer',
+            Body__c = 'Hi {clientName}, we have a special offer for you! Call us today.',
+            Category__c = 'Marketing',
+            IsActive__c = true,
+            Version__c = 1
+        );
+        templates.add(marketingTemplate);
+
+        SMS_Template__c crossSellTemplate = new SMS_Template__c(
+            Name = 'Cross-sell Opportunity',
+            Body__c = 'Hi {clientName}, did you know you could save money by bundling your policies?',
+            Category__c = 'Cross-sell',
+            IsActive__c = true,
+            Version__c = 1
+        );
+        templates.add(crossSellTemplate);
+
+        SMS_Template__c inactiveTemplate = new SMS_Template__c(
+            Name = 'Inactive Template',
+            Body__c = 'This template should not be returned',
+            Category__c = 'Marketing',
+            IsActive__c = false,
+            Version__c = 1
+        );
+        templates.add(inactiveTemplate);
+
+        return templates;
     }
 }

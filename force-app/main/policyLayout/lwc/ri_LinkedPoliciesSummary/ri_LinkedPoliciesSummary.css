@@ -71,3 +71,55 @@
     background-color: #a1d2fa;
     color: #0056b3;
 }
+
+:host ::ng-deep .slds-form-element {
+    margin-bottom: 0.15rem; /* Reduce space between fields */
+}
+
+:host ::ng-deep .slds-form-element__control {
+    margin-bottom: 0.15rem; /* Reduce space between fields */
+}
+
+/* Custom accordion styles */
+.custom-accordion {
+    border: 1px solid #dddbda;
+    border-radius: 0.25rem;
+}
+
+.accordion-section {
+    border-bottom: 1px solid #dddbda;
+}
+
+.accordion-section:last-child {
+    border-bottom: none;
+}
+
+.accordion-header {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem;
+    background-color: #f3f2f2;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.accordion-header:hover {
+    background-color: #eef1f6;
+}
+
+.accordion-icon {
+    margin-right: 0.5rem;
+    --slds-c-icon-color-foreground: #706e6b;
+}
+
+.accordion-label {
+    font-weight: 600;
+    color: #080707;
+    font-size: 0.875rem;
+}
+
+.accordion-content {
+    display: block; /* Open by default */
+    padding: 0.75rem;
+    background-color: #ffffff;
+}

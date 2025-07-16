@@ -11,7 +11,8 @@ public with sharing class RI_NotesController {
         'Product_Offering__c' => new ProductOfferingNoteHandler(),
         'Contact' => new ContactNoteHandler(),
         'Proposed_Carrier__c' => new ProposedCarrierNoteHandler(),
-        'Task' => new TaskNoteHandler()
+        'Task' => new TaskNoteHandler(),
+        'Underwriting_Submission__c' => new UnderwritingSubmissionNoteHandler()
     };
 
     /**
@@ -34,6 +35,7 @@ public with sharing class RI_NotesController {
                 OR Product_Offering__c = :recordId
                 OR Proposed_Carrier__c = :recordId
                 OR Task__c = :recordId
+                OR Underwriting_Submission__c = :recordId
             ORDER BY CreatedDate DESC
         ];
     }
@@ -58,8 +60,36 @@ public with sharing class RI_NotesController {
                 OR Product_Offering__c = :recordId
                 OR Proposed_Carrier__c = :recordId
                 OR Task__c = :recordId
+                OR Underwriting_Submission__c = :recordId
             ORDER BY CreatedDate DESC
             LIMIT 5
+        ];
+    }
+
+    /**
+     * @description Get the highlighted notes related to a record
+     * @param recordId The Id of the parent record
+     * @return List of RI_Notes__c records
+     */
+    @AuraEnabled(cacheable=true)
+    public static List<RI_Notes__c> getHighlightedNotes(Id recordId) {
+        if (!Schema.sObjectType.RI_Notes__c.isAccessible()) {
+            return new List<RI_Notes__c>();
+        }
+        return [
+            SELECT Id, Name, CreatedDate, CreatedBy.Name, Content__c, Priority__c
+            FROM RI_Notes__c
+            WHERE
+                Show_In_Highlight__c = true
+                AND (
+                    Account__c = :recordId
+                    OR Policy__c = :recordId
+                    OR Contact__c = :recordId
+                    OR Product_Offering__c = :recordId
+                    OR Proposed_Carrier__c = :recordId
+                    OR Task__c = :recordId
+                )
+            ORDER BY CreatedDate DESC
         ];
     }
 
@@ -78,12 +108,13 @@ public with sharing class RI_NotesController {
         String title = (String) params.get('title');
         String content = (String) params.get('content');
         String priority = params.containsKey('priority') ? (String) params.get('priority') : null;
+        Boolean isHighlight = params.containsKey('isHighlight') ? (Boolean) params.get('isHighlight') : false;
 
         RI_Notes__c note = new RI_Notes__c();
         note.Name = title;
         note.Content__c = content;
         note.Priority__c = priority;
-
+        note.Show_In_Highlight__c = isHighlight;
         validateNoteData(note, parentId);
 
         return note;
@@ -334,6 +365,20 @@ public with sharing class RI_NotesController {
                 return noteData;
             }
             return new Map<String, Object>{ 'Task__c' => task.Id };
+        }
+    }
+
+    /**
+     * @description Handler for Underwriting Submission object type
+     */
+    private with sharing class UnderwritingSubmissionNoteHandler implements NoteDataHandler {
+        /**
+         * @description Get the note data for the Underwriting Submission object type
+         * @param parentId The Id of the parent record
+         * @return Map of field names and values to populate the note record
+         */
+        public Map<String, Object> getNoteData(Id parentId) {
+            return new Map<String, Object>{ 'Underwriting_Submission__c' => parentId };
         }
     }
 

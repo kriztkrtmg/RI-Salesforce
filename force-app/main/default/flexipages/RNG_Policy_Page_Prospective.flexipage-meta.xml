@@ -30,7 +30,7 @@
                         <valueListItems>
                             <value>VRNA__Policy__c.Sync_with_QuoteRush</value>
                             <visibilityRule>
-                                <booleanFilter>1 AND 2 AND 3</booleanFilter>
+                                <booleanFilter>1 AND 2 AND 3 AND (4 OR 5 OR 6 OR 7)</booleanFilter>
                                 <criteria>
                                     <leftValue>{!Record.VRNA__Department__c}</leftValue>
                                     <operator>EQUAL</operator>
@@ -45,6 +45,26 @@
                                     <leftValue>{!$Permission.CustomPermission.RNG_Quoterush_Visibility}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>true</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Homeowners</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Renters</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Condominium</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.VRNA__Policy_Type__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Dwelling Fire</rightValue>
                                 </criteria>
                             </visibilityRule>
                         </valueListItems>
@@ -282,6 +302,16 @@
                                     <leftValue>{!Record.VRNA__Policy_Issuing_State_picklist__c}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>TX</rightValue>
+                                </criteria>
+                            </visibilityRule>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>VRNA__Policy__c.Submit_to_UW</value>
+                            <visibilityRule>
+                                <criteria>
+                                    <leftValue>{!Record.RecordType.Name}</leftValue>
+                                    <operator>CONTAINS</operator>
+                                    <rightValue>Prospective CL</rightValue>
                                 </criteria>
                             </visibilityRule>
                         </valueListItems>
@@ -2554,7 +2584,7 @@
                 <componentName>lst:dynamicRelatedList</componentName>
                 <identifier>lst_dynamicRelatedList5</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 AND 2</booleanFilter>
+                    <booleanFilter>1 AND 2 AND 3</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -2564,6 +2594,11 @@
                         <leftValue>{!$Permission.CustomPermission.RNG_Proposal_Edit_Access}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>true</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Submission to Underwriters</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>
@@ -2617,7 +2652,7 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>label</name>
-                    <value>Address</value>
+                    <value>Risk Address</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:fieldSection</componentName>
                 <identifier>flexipage_fieldSection3</identifier>
@@ -5771,7 +5806,7 @@
                 <componentName>ri_quickProposal</componentName>
                 <identifier>c_ri_quickProposal</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 OR 2 OR 3 OR 4</booleanFilter>
+                    <booleanFilter>1 OR 2 OR 3 OR 4 OR 5</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -5791,6 +5826,11 @@
                         <leftValue>{!Record.VRNA__Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Submission to Carrier(s)</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.VRNA__Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Submission to Underwriters</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>

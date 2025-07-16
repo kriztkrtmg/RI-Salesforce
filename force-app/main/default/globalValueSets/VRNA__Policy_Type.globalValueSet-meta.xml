@@ -311,6 +311,11 @@
         <label>Homeowners</label>
     </customValue>
     <customValue>
+        <fullName>Home Protection</fullName>
+        <default>false</default>
+        <label>Home Protection</label>
+    </customValue>
+    <customValue>
         <fullName>Hospital Indemnity</fullName>
         <default>false</default>
         <label>Hospital Indemnity</label>
@@ -604,6 +609,11 @@
         <fullName>Retirement Plan</fullName>
         <default>false</default>
         <label>Retirement Plan</label>
+    </customValue>
+    <customValue>
+        <fullName>Roadside Assistance</fullName>
+        <default>false</default>
+        <label>Roadside Assistance</label>
     </customValue>
     <customValue>
         <fullName>Scheduled Property</fullName>

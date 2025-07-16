@@ -1,0 +1,349 @@
+import { LightningElement, api, track, wire } from 'lwc';
+import getPolicyData       from '@salesforce/apex/RI_SubmitToUnderwriterController.getPolicyData';
+import saveUnderwriterInfo from '@salesforce/apex/RI_SubmitToUnderwriterController.saveUnderwriterInfo';
+import { ShowToastEvent }  from 'lightning/platformShowToastEvent';
+import { CurrentPageReference }      from 'lightning/navigation';
+import { CloseActionScreenEvent } from 'lightning/actions';
+import { getRecordNotifyChange } from 'lightning/uiRecordApi';
+
+export default class RI_SubmitToUnderwritersModal extends LightningElement {
+  @api recordId;
+  @track policy;
+  @track error;
+  @track errors = [];
+  @track fieldErrors = {
+    submissionReason: '',
+    coverageLimits: '',
+    targetPremium: '',
+    numberOfEmployees: '',
+    annualRevenue: '',
+    estimatedPayroll: '',
+    yearsOfExperience: '',
+    numberOfLocations: '',
+    dba: '',
+    federalTaxID: ''
+  };
+  isLoading = false;
+
+  @track isModalOpen = true;
+  activeSections = ['business','address','priorCarrier','additional'];
+
+  submissionReason = '';
+  coverageLimits   = '';
+  targetPremium    = '';
+  numberOfEmployees = '';
+  annualRevenue = '';
+  estimatedPayroll = '';
+  yearsOfExperience = '';
+  numberOfLocations = '';
+  dba = '';
+  federalTaxID = '';
+  @wire(CurrentPageReference) pageRef; // what’s in the URL/state
+
+  get computedRecordId() {
+    // The Quick Action injection, or fallback to URL param
+    return (
+      this.recordId ||
+      this.pageRef?.state?.recordId   ||
+      this.pageRef?.state?.c__recordId
+    );
+  }
+
+  yearsOfExperienceOptions = [
+    { label: '1', value: '1' },
+    { label: '2', value: '2' },
+    { label: '3', value: '3' },
+    { label: '4', value: '4' },
+    { label: '5', value: '5' },
+    { label: '6', value: '6' },
+    { label: '7', value: '7' },
+    { label: '8', value: '8' },
+    { label: '9', value: '9' },
+    { label: '10+', value: '10+'}
+  ];
+
+
+  connectedCallback() {
+   this.loadPolicy(this.computedRecordId);
+  }
+
+  loadPolicy(pid) {
+    if (!pid) {
+        return;
+    }
+    this.isLoading = true;
+    getPolicyData({ policyId: pid })
+      .then(data => {
+        this.policy = data;
+        this.targetPremium = data.VRNA__Target_Premium__c;
+        this.numberOfEmployees = data.VRNA__Account__r?.VRNA__Number_of_Employees__c;
+        this.annualRevenue = data.VRNA__Account__r?.AnnualRevenue;
+        this.estimatedPayroll = data.VRNA__Account__r?.VRNA__Estimated_Payroll__c;
+        this.yearsOfExperience = data.VRNA__Account__r?.Experience__c;
+        this.numberOfLocations = data.VRNA__Account__r?.VRNA__NumberofLocations__c;
+        this.dba = data.VRNA__Account__r?.VRNA__D_B_A__c;
+        this.federalTaxID = data.VRNA__Account__r?.VRNA__Federal_TaxID__c;
+      })
+      .catch(err => {
+        this.error = err;
+        this.showToast('Error loading policy', err.body?.message ?? err.message, 'error');
+      }).finally(() => {
+        this.isLoading = false;
+      });
+  }
+
+  closeModal() {
+    this.dispatchEvent(new CloseActionScreenEvent());
+  }
+
+  handleFieldChange(event) {
+    const { name, value } = event.target;
+    if (name === 'submissionReason') {
+      this.submissionReason = value;
+      this.fieldErrors.submissionReason = '';
+    } else if (name === 'coverageLimits') {
+      this.coverageLimits = value;
+      this.fieldErrors.coverageLimits = '';
+    } else if (name === 'targetPremium') {
+      this.targetPremium = value;
+      this.fieldErrors.targetPremium = '';
+    } else if (name === 'numberOfEmployees') {
+      this.numberOfEmployees = value;
+      this.fieldErrors.numberOfEmployees = '';
+    } else if (name === 'annualRevenue') {
+      this.annualRevenue = value;
+      this.fieldErrors.annualRevenue = '';
+    } else if (name === 'estimatedPayroll') {
+      this.estimatedPayroll = value;
+      this.fieldErrors.estimatedPayroll = '';
+    } else if (name === 'yearsOfExperience') {
+      this.yearsOfExperience = value;
+      this.fieldErrors.yearsOfExperience = '';
+    } else if (name === 'numberOfLocations') {
+      this.numberOfLocations = value;
+      this.fieldErrors.numberOfLocations = '';
+    } else if (name === 'dba') {
+      this.dba = value;
+      this.fieldErrors.dba = '';
+    } else if (name === 'federalTaxID') {
+      this.federalTaxID = value;
+      this.fieldErrors.federalTaxID = '';
+    }
+  }
+
+  submitForm() {
+    if (!this.validateForm()) {
+      return;
+    }
+    this.isLoading = true;
+    const data = {
+      policyId         : this.computedRecordId,
+      submissionReason : this.submissionReason,
+      coverageLimits   : this.coverageLimits,
+      targetPremium    : this.targetPremium ? parseFloat(this.targetPremium) : null,
+      numberOfEmployees: this.numberOfEmployees ? parseInt(this.numberOfEmployees) : null,
+      annualRevenue    : this.annualRevenue ? parseFloat(this.annualRevenue) : null,
+      estimatedPayroll : this.estimatedPayroll ? parseFloat(this.estimatedPayroll) : null,
+      yearsOfExperience: this.yearsOfExperience,
+      numberOfLocations: this.numberOfLocations ? parseInt(this.numberOfLocations) : null,
+      dba              : this.dba,
+      federalTaxID     : this.federalTaxID,
+    };
+
+    saveUnderwriterInfo({ data: data })
+      .then(() => {
+        this.showToast('Success', 'Underwriting info submitted', 'success');
+        this.closeModal();
+        this.refreshPolicyDetail();
+      })
+      .catch(err => {
+        this.error = err;
+        this.showToast('Error saving', err.body?.message ?? err.message, 'error');
+      }).finally(() => {
+        this.isLoading = false;
+      });
+  }
+
+  validateForm() {
+    this.errors = [];
+    this.fieldErrors = {
+      submissionReason: '',
+      coverageLimits: '',
+      targetPremium: '',
+      numberOfEmployees: '',
+      annualRevenue: '',
+      estimatedPayroll: '',
+      yearsOfExperience: '',
+      numberOfLocations: '',
+      dba: '',
+      federalTaxID: ''
+    };
+    
+    let hasErrors = false;
+    
+    if (!this.submissionReason) {
+      this.fieldErrors.submissionReason = 'Submission Reason is required';
+      this.errors.push('Submission Reason is required');
+      hasErrors = true;
+    }
+    if (!this.coverageLimits) {
+      this.fieldErrors.coverageLimits = 'Coverage Limits is required';
+      this.errors.push('Coverage Limits is required');
+      hasErrors = true;
+    }
+    if (!this.targetPremium) {
+      this.fieldErrors.targetPremium = 'Target Premium is required';
+      this.errors.push('Target Premium is required');
+      hasErrors = true;
+    }
+    if (!this.numberOfEmployees) {
+      this.fieldErrors.numberOfEmployees = 'Number of Employees is required';
+      this.errors.push('Number of Employees is required');
+      hasErrors = true;
+    }
+    if (!this.annualRevenue) {
+      this.fieldErrors.annualRevenue = 'Annual Revenue is required';
+      this.errors.push('Annual Revenue is required');
+      hasErrors = true;
+    }
+    if (!this.estimatedPayroll) {
+      this.fieldErrors.estimatedPayroll = 'Estimated Payroll is required';
+      this.errors.push('Estimated Payroll is required');
+      hasErrors = true;
+    }
+    if (!this.yearsOfExperience) {
+      this.fieldErrors.yearsOfExperience = 'Years of Experience is required';
+      this.errors.push('Years of Experience is required');
+      hasErrors = true;
+    }
+    if (!this.numberOfLocations) {
+      this.fieldErrors.numberOfLocations = 'Number of Locations is required';
+      this.errors.push('Number of Locations is required');
+      hasErrors = true;
+    }
+    if (!this.dba) {
+      this.fieldErrors.dba = 'DBA is required';
+      this.errors.push('DBA is required');
+      hasErrors = true;
+    }
+    if (!this.federalTaxID) {
+      this.fieldErrors.federalTaxID = 'Federal Tax ID is required';
+      this.errors.push('Federal Tax ID is required');
+      hasErrors = true;
+    }
+    if (hasErrors) {
+      return false;
+    }
+    return true;
+  }
+
+  showToast(title, message, variant) {
+    this.dispatchEvent(new ShowToastEvent({ title, message, variant }));
+  }
+
+  get firstNamedInsured() {
+    return this.policy?.VRNA__First_Named_Insured__c ?? '';
+  }
+  get coverageType() {
+    return this.policy?.VRNA__Policy_Type__c ?? '';
+  }
+  get dateBusinessStarted() {
+    return this.policy?.VRNA__Account__r?.VRNA__Date_Business_Started__c ?? '';
+  }
+  get naicsCode() {
+    return this.policy?.VRNA__Account__r?.Business_NAICS_Code__r?.NAICS_Code__c ?? '';
+  }
+  get naicsDescription() {
+    return this.policy?.VRNA__Account__r?.Business_NAICS_Code__r?.NAICS_Description__c ?? '';
+  }
+  get industry() {
+    return this.policy?.VRNA__Account__r?.Business_NAICS_Code__r?.Industry_Title__c ?? '';
+  }
+
+  get billingAddress() {
+    const addr = this.policy?.VRNA__Account__r?.BillingAddress;
+    return addr
+      ? `${addr.street}, ${addr.city}, ${addr.state}, ${addr.postalCode}`
+      : '';
+  }
+  get shippingAddress() {
+    const addr = this.policy?.VRNA__Account__r?.ShippingAddress;
+    return addr
+      ? `${addr.street}, ${addr.city}, ${addr.state}, ${addr.postalCode}`
+      : '';
+  }
+  get priorAgencyCarrier() {
+    return this.policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Issuing_Carrier__r?.Name ?? '';
+  }
+  get expiringPremium() {
+    return this.policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Initial_Premium_Amount__c ?? '';
+  }
+  // Field error getters
+  get submissionReasonError() {
+    return this.fieldErrors.submissionReason;
+  }
+  get coverageLimitsError() {
+    return this.fieldErrors.coverageLimits;
+  }
+  get targetPremiumError() {
+    return this.fieldErrors.targetPremium;
+  }
+  get numberOfEmployeesError() {
+    return this.fieldErrors.numberOfEmployees;
+  }
+  get annualRevenueError() {
+    return this.fieldErrors.annualRevenue;
+  }
+  get estimatedPayrollError() {
+    return this.fieldErrors.estimatedPayroll;
+  }
+  get dbaError() {
+    return this.fieldErrors.dba;
+  }
+  get federalTaxIDError() {
+    return this.fieldErrors.federalTaxID;
+  }
+  get yearsOfExperienceError() {
+    return this.fieldErrors.yearsOfExperience;
+  }
+  get numberOfLocationsError() {
+    return this.fieldErrors.numberOfLocations;
+  }
+
+  // Field error state getters
+  get submissionReasonHasError() {
+    return !!this.fieldErrors.submissionReason;
+  }
+  get coverageLimitsHasError() {
+    return !!this.fieldErrors.coverageLimits;
+  }
+  get targetPremiumHasError() {
+    return !!this.fieldErrors.targetPremium;
+  }
+  get numberOfEmployeesHasError() {
+    return !!this.fieldErrors.numberOfEmployees;
+  }
+  get annualRevenueHasError() {
+    return !!this.fieldErrors.annualRevenue;
+  }
+  get estimatedPayrollHasError() {
+    return !!this.fieldErrors.estimatedPayroll;
+  }
+  get yearsOfExperienceHasError() {
+    return !!this.fieldErrors.yearsOfExperience;
+  }
+  get numberOfLocationsHasError() {
+    return !!this.fieldErrors.numberOfLocations;
+  }
+  get dbaHasError() {
+    return !!this.fieldErrors.dba;
+  }
+  get federalTaxIDHasError() {
+    return !!this.fieldErrors.federalTaxID;
+  }
+
+  refreshPolicyDetail() {
+    getRecordNotifyChange([{ recordId: this.computedRecordId }]);
+  }
+
+}

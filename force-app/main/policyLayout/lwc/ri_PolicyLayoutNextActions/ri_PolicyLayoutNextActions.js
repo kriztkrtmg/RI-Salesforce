@@ -1,0 +1,187 @@
+import { LightningElement, api, wire, track } from 'lwc';
+import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
+
+import quoteRushVisibility from "@salesforce/customPermission/RNG_Quoterush_Visibility";
+import STATUS_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Status__c';
+import RECORD_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.RecordType.Name';
+import RISK_STATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Issuing_State_picklist__c';
+import DEPARTMENT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Department__c';
+import { logInteraction } from 'c/ri_PolicyPipelineUtils';
+
+const FIELDS = [STATUS_FIELD, RISK_STATE_FIELD, DEPARTMENT_FIELD, RECORD_TYPE_FIELD];
+const RENEWAL_STATUSES = ['Remarket CL', 'Remarket PL','Remarket Benefits','Remarket PL LOB','Remarket CL LOB'];
+export default class RiPolicyLayoutNextActions extends LightningElement {
+    @api recordId;
+    status;
+    recordType;
+    riskState;
+    department;
+    _yesCount = 0;
+
+
+
+    @track modals = {
+        renewalPrep: false,
+        addQuote: false,
+        renew: false,
+        markAsLost: false,
+        exploreMarkets: false,
+        submitPolicy: false
+    };
+
+    @wire(getRecord, { recordId: '$recordId', fields: FIELDS })
+    wiredPolicy({ error, data }) {
+        if (data) {
+            this.status = getFieldValue(data, STATUS_FIELD);
+            this.riskState = getFieldValue(data, RISK_STATE_FIELD);
+            this.department = getFieldValue(data, DEPARTMENT_FIELD);
+            this.recordType = getFieldValue(data, RECORD_TYPE_FIELD);
+        } else if (error) {
+            this.status = undefined;
+            this.riskState = undefined;
+            this.department = undefined;
+            this.recordType = undefined;
+        }
+    }
+
+    get isRenewalRecord(){
+        return RENEWAL_STATUSES.includes(this.recordType);
+    }
+
+    get actions() {
+        // All possible actions
+        const allActions = [
+            { label: 'Review Renewal', eventName: 'renewalpreparation' },
+            { label: 'Start Quoting', eventName: 'exploremarkets' },
+            { label: 'Add a Quote / Proposal', eventName: 'addquote' },
+            { label: 'Submit Policy', eventName: 'submitpolicy' },
+            { label: 'Mark as Renewed', eventName: 'renew' }
+        ];
+
+        // Map statuses to allowed actions
+        const allowedActionsByStatus = {
+            'Pre-Qualification': ['exploremarkets', 'submitpolicy','addquote'],
+            'Renewal Prep': ['renewalpreparation','exploremarkets','addquote', 'renew'],
+            'Policy Review': ['addquote', 'renew'],
+            'Quoting': ['addquote', 'renew','submitpolicy'],
+            'Proposal': ['renew','submitpolicy'],
+            'Pending': ['renew','submitpolicy']
+        };
+
+        const allowed = allowedActionsByStatus[this.status] || [];
+
+        // Filter out renew/renewalpreparation if not a renewal record
+        let filteredActions = allActions;
+        console.log('recordType', this.recordType);
+        // Add "Mark as Lost" button if record type contains "Written"
+        if (this.recordType && !this.recordType.includes('Written')) {
+            filteredActions.push({ label: 'Mark as Lost', eventName: 'markaslost' });
+        }
+        if (!this.isRenewalRecord) {
+            filteredActions = allActions.filter(
+                action => action.eventName !== 'renew' && action.eventName !== 'renewalpreparation'
+            );
+        }
+
+        // Set variant for each action, but do NOT set disabled
+        return filteredActions.map(action => {
+            const isActive = allowed.includes(action.eventName);
+            return {
+                ...action,
+                variant: isActive ? 'brand' : 'brand-outline' // or 'neutral'
+            };
+        });
+    }
+
+    handleActionClick(event) {
+        const eventName = event.target.dataset.eventName;
+        switch (eventName) {
+            case 'renewalpreparation':
+                this.modals.renewalPrep = true;
+                break;
+            case 'addquote':
+                this.modals.addQuote = true;
+                break;
+            case 'renew':
+                this.modals.renew = true;
+                break;
+            case 'markaslost':
+                this.modals.markAsLost = true;
+                break;
+            case 'exploremarkets':
+                this.modals.exploreMarkets = true;
+                break;
+            case 'submitpolicy':
+                this.modals.submitPolicy = true;
+                break;
+        }
+    }
+
+    handleCloseRenewalPrepModal() {
+        this.modals.renewalPrep = false;
+    }
+    handleCloseAddQuoteModal() {
+        this.modals.addQuote = false;
+    }
+    handleCloseRenewModal() {
+        this.modals.renew = false;
+    }
+    handleCloseMarkAsLostModal() {
+        this.modals.markAsLost = false;
+    }
+    handlePolicyRenewed() {
+        this.handleCloseRenewModal();
+    }
+    handleRenewalPrepCompleted() {
+        this.handleCloseRenewalPrepModal();
+    }
+    handleExploreMarkets() {
+        this.modals.exploreMarkets = false;
+    }
+    handleCloseExploreMarketsModal() {
+        this.modals.exploreMarkets = false;
+    }
+    handleSubmitPolicy() {
+        this.modals.submitPolicy = false;
+    }
+    handleCloseSubmitPolicyModal() {
+        this.modals.submitPolicy = false;
+    }
+
+    handleQuoteOnSalesforce() {
+        const quotingTool = this.template.querySelector('c-ri_quoting-tool-side-pane');
+        if (quotingTool) {
+            quotingTool.launchQuotingTool();
+        }
+        logInteraction({ actionName: 'Quote On Salesforce', description: 'Quote On Salesforce button clicked.', policyId: this.recordId });
+    }
+
+    handleQuoteViaQuoteRush() {
+        const createQuoteRushLead = this.template.querySelector('c-create-quote-rush-lead');
+        if (createQuoteRushLead) {
+            createQuoteRushLead.invoke();
+        }
+        logInteraction({ actionName: 'Quote Via Quote Rush', description: 'Quote Via Quote Rush button clicked.', policyId: this.recordId });
+    }
+
+    get selectedPolicies() {
+        return [this.recordId];
+    }
+
+    get isRiskStateAvailable() {
+        return !!this.riskState;
+    }
+
+    get isQuoteViaQuoteRushAvailable() {
+        return this.riskState === 'FL' && this.department === 'Personal' && quoteRushVisibility;
+    }
+
+    get isQuoteOnSalesforceAvailable() {
+        return !!this._yesCount;
+    }
+
+    handleRaterCountFound(event) {
+        event.stopPropagation();
+        this._yesCount = event.detail.yesCount;
+    }
+}

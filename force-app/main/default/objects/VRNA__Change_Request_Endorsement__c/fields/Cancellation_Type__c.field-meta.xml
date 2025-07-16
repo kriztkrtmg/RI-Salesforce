@@ -238,6 +238,11 @@
                 <label>Underwriting Reasons</label>
             </value>
             <value>
+                <fullName>Moved out of Country/State</fullName>
+                <default>false</default>
+                <label>Moved out of Country/State</label>
+            </value>
+            <value>
                 <fullName>AOR/BOR</fullName>
                 <default>false</default>
                 <isActive>false</isActive>

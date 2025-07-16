@@ -331,6 +331,10 @@
             <fullName>QuickCreate_utility</fullName>
             <default>false</default>
         </values>
+        <values>
+            <fullName>PolicyQuickAdd</fullName>
+            <default>false</default>
+        </values>
     </picklistValues>
     <picklistValues>
         <picklist>Commission_Status__c</picklist>
@@ -750,11 +754,19 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Insured Passed Away</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Misrating</fullName>
             <default>false</default>
         </values>
         <values>
             <fullName>Modifications Not Disclosed</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Moved out of Country%2FState</fullName>
             <default>false</default>
         </values>
         <values>
@@ -2419,6 +2431,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Home Protection</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Identity Theft</fullName>
             <default>false</default>
         </values>
@@ -2472,6 +2488,10 @@
         </values>
         <values>
             <fullName>Renters</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Roadside Assistance</fullName>
             <default>false</default>
         </values>
         <values>

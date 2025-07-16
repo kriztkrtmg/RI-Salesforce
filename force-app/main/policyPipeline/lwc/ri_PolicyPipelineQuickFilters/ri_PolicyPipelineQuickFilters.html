@@ -2,44 +2,61 @@
   @description       : Quick filters component for policy pipeline
   @author            : Sankalpa KC
   @group             : Policy Pipeline
-  @last modified on  : 06-03-2025
+  @last modified on  : 07-04-2025
   @last modified by  : Sankalpa KC
 -->
 <template>
-    <div class="filters-wrapper">
-        <div class="total-opportunities-container">
-            <div class="total-opportunities-label">
-                Total Opportunities
-            </div>
-            <div class="total-opportunities-value">
-                <span>{totalOpportunitiesCount}</span>
-                <span>{totalOpportunitiesPremium}</span>
-            </div>
-        </div>
+    <!-- Expanded state -->
+    <template if:false={isCollapsed}>
+        <div class="filters-wrapper">
+            <div class="filter-label">Quick Filters:</div>
             <div class="filters-container">
-                    <template for:each={filterButtons} for:item="filter">
-                        <button 
-                            key={filter.value}
-                            class={filter.class}
-                            style={filter.style}
-                            data-value={filter.value}
-                            onclick={handleFilterClick}
-                        >
-                            <div class="tag-label">{filter.label}</div>
-                            <div class="tag-count">{filter.count}</div>
-                        </button>
-                    </template>
-                    <div class="icon-wrapper">
-                        <img src={toolTip} alt="Info" class="info-icon" />
-                        <div class="tooltip">
-                            <h3>How do Tags work?</h3>
-                            <p><strong>Fresh:</strong> Policies added within the last 24 hours.</p>
-                            <p><strong>Follow-up:</strong> Policies with a follow-up task within the due date.</p>
-                            <p><strong>Late:</strong> Policies abandoned without follow-up for over 24 hours or with a past-due follow-up.</p>
-                            <p><strong>Cross-sell:</strong> Cross-sell opportunities with an existing customer logged by a service professional through the account or policy page.</p>
-                            <p><strong>Win-back:</strong> Lost opportunities from last year reappearing in the pipeline, staying for 7 days after the X-date.</p>
+                <template for:each={groupedFilters} for:item="category">
+                    <div key={category.key} class="filter-category">
+                        <div class="category-label">{category.key}</div>
+                        <div class="category-filters">
+                            <template for:each={category.value} for:item="filter">
+                                <button 
+                                    key={filter.value}
+                                    class="filter-button" 
+                                    data-value={filter.value}
+                                    onclick={handleFilterClick}
+                                    style={filter.style}
+                                >
+                                    {filter.label}
+                                </button>
+                            </template>
                         </div>
                     </div>
+                </template>
             </div>
-    </div>
+        </div>
+    </template>
+
+    <!-- Collapsed state -->
+    <template if:true={isCollapsed}>
+        <div class="filters-wrapper collapsed">
+            <template if:false={hasNoSelectedFilters}>
+                <div class="filter-label-collapsed">Selected Filters:</div>
+                <div class="selected-filters-container">
+                    <template for:each={selectedFiltersWithStyles} for:item="filter">
+                        <span key={filter.value}
+                              class="selected-filter-chip"
+                              style={filter.chipStyle}>
+                            {filter.label}
+                        </span>
+                    </template>
+                </div>
+            </template>
+            <!-- This is necessary to align the summary with the toggle filter button, when no filters are selected. -->
+            <template if:true={hasNoSelectedFilters}>
+                <div style="margin-left: -1.5rem;"></div>
+            </template>
+            <!-- Always show the summary, even if no filters are selected -->
+            <div class="selected-filters-summary">
+                <span class="filter-label-collapsed">Total Count: </span><strong>{totalOpportunities.totalOpportunities}</strong> 
+                <span class="filter-label-collapsed">  |  Total Premium: </span><strong>{formattedTotalPremium}</strong>
+            </div>
+        </div>
+    </template>
 </template>

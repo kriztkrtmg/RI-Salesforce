@@ -13,7 +13,7 @@
         <picklistValueName>Dropped</picklistValueName>
     </pathAssistantSteps>
     <pathAssistantSteps>
-        <info>&lt;p&gt;This stage indicates that your partner hasn&amp;#39;t sent you any leads in the past 60 days. Act now – reconnect to revive the partnership.&lt;/p&gt;</info>
+        <info>&lt;p&gt;This stage indicates that your partner hasn't sent you any lead in the past 60 days. Act now – reconnect to revive the partnership.&lt;/p&gt;</info>
         <picklistValueName>Inactive</picklistValueName>
     </pathAssistantSteps>
     <pathAssistantSteps>

@@ -159,6 +159,57 @@
         </values>
     </picklistValues>
     <picklistValues>
+        <picklist>Agent_Type__c</picklist>
+        <values>
+            <fullName>Account Manager</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>CSR Role</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Captive Principal Agent</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Captive Producer</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Franchise Agent</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Green with Sales Experience</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Independent Life%2FHealth Producer</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Independent Principal Agent</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Independent Producer</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Independent Sub Agent</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Less than 1 year in insurance %28GREEN%29</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Office Manager</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
         <picklist>Allowed_LOBs__c</picklist>
         <values>
             <fullName>CL P%26C</fullName>

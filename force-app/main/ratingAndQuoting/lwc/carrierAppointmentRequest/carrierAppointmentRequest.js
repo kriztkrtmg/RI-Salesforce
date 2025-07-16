@@ -1,6 +1,5 @@
 import { LightningElement, api, wire, track } from 'lwc';
 import { getObjectInfo } from 'lightning/uiObjectInfoApi';
-import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import REQUEST_OBJECT from '@salesforce/schema/Request__c';
 import CARRIER_NEED from '@salesforce/schema/Request__c.Why_do_you_need_this_carrier__c';
 import TARGET_CLIENT_TYPE from '@salesforce/schema/Request__c.Type_of_target_client__c';
@@ -60,7 +59,7 @@ export default class CarrierAppointmentRequest extends LightningElement {
         payload.stateAppliedFor = this.quotingState;
         payload.policyType = this.policyType;
         createAppointmentRequestRecord({requestData: payload})
-        .then(requestId => {
+        .then(() => {
             this.dispatchEvent(new CustomEvent('saverequest'));
         })
         .catch(error => {

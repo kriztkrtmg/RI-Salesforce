@@ -66,6 +66,10 @@
             <fullName>QuickCreate_utility</fullName>
             <default>false</default>
         </values>
+        <values>
+            <fullName>PolicyQuickAdd</fullName>
+            <default>false</default>
+        </values>
     </picklistValues>
     <picklistValues>
         <picklist>Rate_Increase_Reason__c</picklist>
@@ -739,6 +743,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Insured Passed Away</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Agents Licensing Issue</fullName>
             <default>false</default>
         </values>
@@ -748,6 +756,10 @@
         </values>
         <values>
             <fullName>Modifications Not Disclosed</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Moved out of Country%2FState</fullName>
             <default>false</default>
         </values>
         <values>
@@ -2687,6 +2699,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Roadside Assistance</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Signs</fullName>
             <default>false</default>
         </values>
@@ -2849,6 +2865,10 @@
     </picklistValues>
     <picklistValues>
         <picklist>VRNA__Status__c</picklist>
+        <values>
+            <fullName>AOR Prospect</fullName>
+            <default>false</default>
+        </values>
         <values>
             <fullName>Cancelled</fullName>
             <default>false</default>

@@ -34,14 +34,7 @@ const COLUMNS = [
 		hideDefaultActions: true
 	},
 	{
-		label: "NB Appetite",
-		fieldName: "newBusiness",
-		cellAttributes: {
-			style: "background-color: #FFFFFF"
-		}
-	},
-	{
-		label: "Carrier Link",
+		label: "Portal",
 		fieldName: "carrierPortalUrl",
 		type: "carrierPortalUrlType",
 		typeAttributes: {
@@ -66,11 +59,29 @@ const COLUMNS = [
 		hideDefaultActions: true
 	},
 	{
-        label: 'Policy Share %',
+        label: 'Policy Share',
         fieldName: 'marketShareName',
         cellAttributes: {
             style: "background-color: #FFFFFF",
         }
+    },
+	{
+		label: "NB Appetite",
+		fieldName: "newBusiness",
+		cellAttributes: {
+			style: "background-color: #FFFFFF"
+		}
+	},
+	{
+        label: 'Promotions',
+        fieldName: 'promotionContent',
+        type: 'promotionInfoType',
+        typeAttributes: {
+            promotionContent: { fieldName: 'promotions' },
+        },
+        cellAttributes: {
+            style: 'background-color: #FFFFFF',
+        },
     }
 ];
 
@@ -178,7 +189,6 @@ export default class Ri_MarketAccessTable extends LightningElement {
         this.isLoading = true;
         getCarrierAppointmentRequests({
             carrierAccountIds: this.carrierData.map(carrier => carrier.carrierId),
-            policyType: this.policyType,
             quotingState: this.riskState
         })
         .then(result => {
@@ -200,7 +210,7 @@ export default class Ri_MarketAccessTable extends LightningElement {
                 }
                 return carrier;
             });
-            this.showHeaderInfo = this.carrierData.length > 0;
+            this.showHeaderInfo = this.carrierData && this.carrierData.length > 0;
 			if (this.showHeaderInfo) {
 				this.showCarriers = this.showTableByDefault;
 			}
@@ -226,7 +236,7 @@ export default class Ri_MarketAccessTable extends LightningElement {
                 marketShareData.forEach(shareData => {
                     marketShareMap.set(shareData.Account__c, shareData.Market_Share__c);
                 });
-                
+
                 // Update carrierData with market share information only if found in marketShareData
                 this.carrierData = this.carrierData.map(carrier => {
                     // Only update the marketShare if it exists in marketShareMap
@@ -294,7 +304,7 @@ export default class Ri_MarketAccessTable extends LightningElement {
 	get toggleIconClass() {
 		return this.showCarriers ? "utility:up" : "utility:down";
 	}
-	
+
 	showToast(title, message, variant){
         this.dispatchEvent(new ShowToastEvent({
             title: title,
@@ -302,4 +312,8 @@ export default class Ri_MarketAccessTable extends LightningElement {
             variant: variant
         }));
     }
+
+	get showCarrierNotAvailableMessage() {
+		return this.carrierData.length === 0;
+	}
 }

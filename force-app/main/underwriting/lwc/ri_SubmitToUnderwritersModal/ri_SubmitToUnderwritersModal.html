@@ -1,0 +1,307 @@
+<template>
+    <!-- HEADER -->
+    <header class="slds-modal__header">
+        <lightning-button-icon
+            icon-name="utility:close"
+            alternative-text="Close"
+            onclick={closeModal}
+            class="slds-modal__close"
+        ></lightning-button-icon>
+        <h2 class="slds-text-heading_medium">Please provide additional information</h2>
+    </header>
+    <c-loading-status is-loading={isLoading} message="Loading policy data..."></c-loading-status>
+    <!-- BODY -->
+    <div class="slds-modal__content slds-p-around_medium">
+        <lightning-accordion allow-multiple-sections-open active-section-name={activeSections}>
+            <!-- BUSINESS INFO -->
+            <lightning-accordion-section name="business" label="Business Information">
+                <div class="slds-grid slds-wrap slds-gutters">
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-input
+                            label="First Named Insured"
+                            value={firstNamedInsured}
+                            disabled
+                        ></lightning-input>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-input
+                            label="NAICS Code"
+                            value={naicsCode}
+                            disabled
+                        ></lightning-input>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-input
+                            label="Coverage Type"
+                            value={coverageType}
+                            disabled
+                        ></lightning-input>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-input
+                            label="NAICS Description"
+                            value={naicsDescription}
+                            disabled
+                        ></lightning-input>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-input
+                            label="Industry"
+                            value={industry}
+                            disabled
+                        ></lightning-input>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-input
+                            label="Date Business Started"
+                            value={dateBusinessStarted}
+                            disabled
+                        ></lightning-input>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-input
+                            label="DBA"
+                            value={dba}
+                            name="dba"
+                            onchange={handleFieldChange}
+                            required
+                            message-when-value-missing={dbaError}
+                        ></lightning-input>
+                        <template if:true={dbaHasError}>
+                            <div
+                                class="slds-text-color_error slds-text-body_small slds-m-top_xx-small"
+                            >
+                                {dbaError}
+                            </div>
+                        </template>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-input
+                            label="Federal Tax ID"
+                            value={federalTaxID}
+                            name="federalTaxID"
+                            onchange={handleFieldChange}
+                            required
+                            message-when-value-missing={federalTaxIDError}
+                            variant={federalTaxIDHasError}
+                        ></lightning-input>
+                        <template if:true={federalTaxIDHasError}>
+                            <div
+                                class="slds-text-color_error slds-text-body_small slds-m-top_xx-small"
+                            >
+                                {federalTaxIDError}
+                            </div>
+                        </template>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-input
+                            type="number"
+                            label="Number of Locations"
+                            value={numberOfLocations}
+                            name="numberOfLocations"
+                            onchange={handleFieldChange}
+                            required
+                            message-when-value-missing={numberOfLocationsError}
+                            variant={numberOfLocationsHasError}
+                        ></lightning-input>
+                        <template if:true={numberOfLocationsHasError}>
+                            <div
+                                class="slds-text-color_error slds-text-body_small slds-m-top_xx-small"
+                            >
+                                {numberOfLocationsError}
+                            </div>
+                        </template>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-input
+                            type="number"
+                            label="Number of Employees"
+                            value={numberOfEmployees}
+                            name="numberOfEmployees"
+                            onchange={handleFieldChange}
+                            required
+                            message-when-value-missing={numberOfEmployeesError}
+                            variant={numberOfEmployeesHasError}
+                        ></lightning-input>
+                        <template if:true={numberOfEmployeesHasError}>
+                            <div
+                                class="slds-text-color_error slds-text-body_small slds-m-top_xx-small"
+                            >
+                                {numberOfEmployeesError}
+                            </div>
+                        </template>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-input
+                            type="currency"
+                            label="Annual Revenue"
+                            value={annualRevenue}
+                            name="annualRevenue"
+                            onchange={handleFieldChange}
+                            required
+                            message-when-value-missing={annualRevenueError}
+                            variant={annualRevenueHasError}
+                        ></lightning-input>
+                        <template if:true={annualRevenueHasError}>
+                            <div
+                                class="slds-text-color_error slds-text-body_small slds-m-top_xx-small"
+                            >
+                                {annualRevenueError}
+                            </div>
+                        </template>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-input
+                            type="currency"
+                            label="Estimated Payroll"
+                            value={estimatedPayroll}
+                            name="estimatedPayroll"
+                            onchange={handleFieldChange}
+                            required
+                            message-when-value-missing={estimatedPayrollError}
+                            variant={estimatedPayrollHasError}
+                        ></lightning-input>
+                        <template if:true={estimatedPayrollHasError}>
+                            <div
+                                class="slds-text-color_error slds-text-body_small slds-m-top_xx-small"
+                            >
+                                {estimatedPayrollError}
+                            </div>
+                        </template>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-combobox
+                            label="Years of Experience"
+                            options={yearsOfExperienceOptions}
+                            value={yearsOfExperience}
+                            name="yearsOfExperience"
+                            onchange={handleFieldChange}
+                            required
+                            message-when-value-missing={yearsOfExperienceError}
+                            variant={yearsOfExperienceHasError}
+                        ></lightning-combobox>
+                        <template if:true={yearsOfExperienceHasError}>
+                            <div
+                                class="slds-text-color_error slds-text-body_small slds-m-top_xx-small"
+                            >
+                                {yearsOfExperienceError}
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </lightning-accordion-section>
+
+            <!-- ADDRESS INFO -->
+            <lightning-accordion-section name="address" label="Address Information">
+                <div class="slds-grid slds-wrap">
+                    <div class="slds-col slds-size_1-of-2 slds-p-around_small">
+                        <h3 class="slds-text-heading_small">Billing Address</h3>
+                        <lightning-input
+                            label="Billing Address"
+                            value={billingAddress}
+                            disabled
+                        ></lightning-input>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2 slds-p-around_small">
+                        <h3 class="slds-text-heading_small">Physical Address</h3>
+                        <lightning-input
+                            label="Physical Address"
+                            value={shippingAddress}
+                            disabled
+                        ></lightning-input>
+                    </div>
+                </div>
+            </lightning-accordion-section>
+
+            <!-- PRIOR CARRIER INFO -->
+            <lightning-accordion-section name="priorCarrier" label="Prior Carrier Information">
+                <div class="slds-grid slds-wrap slds-gutters">
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-input
+                            label="Prior Agency Carrier"
+                            value={priorAgencyCarrier}
+                            disabled
+                        ></lightning-input>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-input
+                            label="Initial Premium Amount"
+                            value={expiringPremium}
+                            disabled
+                        ></lightning-input>
+                    </div>
+                </div>
+            </lightning-accordion-section>
+
+            <!-- ADDITIONAL INFO -->
+            <lightning-accordion-section name="additional" label="Additional Information">
+                <div class="slds-grid slds-wrap slds-gutters">
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-textarea
+                            name="submissionReason"
+                            label="Underwriter Submission Reason"
+                            value={submissionReason}
+                            required
+                            onchange={handleFieldChange}
+                            field-level-help="Please provide a detailed reason for submitting to underwriters"
+                            message-when-value-missing={submissionReasonError}
+                            variant={submissionReasonHasError}
+                        ></lightning-textarea>
+                        <template if:true={submissionReasonHasError}>
+                            <div
+                                class="slds-text-color_error slds-text-body_small slds-m-top_xx-small"
+                            >
+                                {submissionReasonError}
+                            </div>
+                        </template>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-textarea
+                            name="coverageLimits"
+                            label="Coverage and Limits Requested"
+                            value={coverageLimits}
+                            required
+                            onchange={handleFieldChange}
+                            field-level-help="Please specify the coverage types and limits you are requesting"
+                            message-when-value-missing={coverageLimitsError}
+                            variant={coverageLimitsHasError}
+                        ></lightning-textarea>
+                        <template if:true={coverageLimitsHasError}>
+                            <div
+                                class="slds-text-color_error slds-text-body_small slds-m-top_xx-small"
+                            >
+                                {coverageLimitsError}
+                            </div>
+                        </template>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-input
+                            name="targetPremium"
+                            label="Target Premium"
+                            type="number"
+                            value={targetPremium}
+                            required
+                            onchange={handleFieldChange}
+                            field-level-help="Enter the target premium amount"
+                            message-when-value-missing={targetPremiumError}
+                            variant={targetPremiumHasError}
+                        ></lightning-input>
+                        <template if:true={targetPremiumHasError}>
+                            <div
+                                class="slds-text-color_error slds-text-body_small slds-m-top_xx-small"
+                            >
+                                {targetPremiumError}
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </lightning-accordion-section>
+        </lightning-accordion>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="slds-modal__footer">
+        <lightning-button variant="neutral" label="Cancel" onclick={closeModal} class="slds-m-right_small"></lightning-button>
+        <lightning-button variant="brand" label="Save" onclick={submitForm}></lightning-button>
+    </footer>
+</template>

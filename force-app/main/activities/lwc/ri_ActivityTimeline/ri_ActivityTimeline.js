@@ -22,8 +22,40 @@ export default class ActivityTimeline extends LightningElement {
     allActivities = [];
     @track visibleCount = PAGE_SIZE;
     isLoading = false;
+    isRefreshing = false; // Flag to prevent multiple rapid refreshes
+    lastRefreshTime = 0; // Track last refresh time
 
     connectedCallback() {
+        this.loadActivities();
+        // Listen for refresh messages from ri_notes
+        this.messageHandler = this.handleMessage.bind(this);
+        window.addEventListener('message', this.messageHandler);
+    }
+
+    disconnectedCallback() {
+        // Clean up event listener
+        if (this.messageHandler) {
+            window.removeEventListener('message', this.messageHandler);
+        }
+    }
+
+    handleMessage(event) {
+        // Only process messages from ri_notes
+        if (event.data && (event.data.source === 'ri_notes' 
+            || event.data.source === 'ri_documentUploader' 
+            || event.data.source === 'ri_email' 
+            || event.data.source === 'ri_messages' 
+            || event.data.source === 'ri_call'
+            || event.data.source === 'ri_activities') && event.data.action === 'refreshActivities' ) {
+            // Check if it's for the correct record
+            if (event.data.recordId === this.recordId) {
+                this.loadActivities();
+            }
+        }
+    }
+
+    @api
+    refreshActivities() {
         this.loadActivities();
     }
 
@@ -38,13 +70,13 @@ export default class ActivityTimeline extends LightningElement {
                 const prior = await getPriorPolicyActivities({ policyId: this.recordId });
                 activities = activities.concat(prior);
             }
-            console.log('activities', activities);
             this.allActivities = activities;
             this.groupActivities();
         } catch (e) {
             this.error = e;
         } finally {
             this.isLoading = false;
+            this.isRefreshing = false; // Reset refreshing flag after load
         }
     }
 
@@ -108,6 +140,8 @@ export default class ActivityTimeline extends LightningElement {
                             return activity.activityType === 'Email';
                         case 'Notes':
                             return activity.type === 'E&O Notes' || activity.activityType === 'Note';
+                        case 'SMS':
+                            return activity.type === 'SMS';
                         default:
                             return false;
                     }
@@ -246,4 +280,4 @@ export default class ActivityTimeline extends LightningElement {
             return { ...group, activities: updatedActivities };
         });
     }
-} 
+}
