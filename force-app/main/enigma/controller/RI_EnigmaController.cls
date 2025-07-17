@@ -1,0 +1,95 @@
+/**
+ * @description       : Controller class for Enigma functionality.
+ *                      Provides public methods for accessing Enigma services.
+ * @author            : Tridev Rai
+ * @group             : Enigma
+ * @last modified on  : 07-07-2025
+ **/
+public with sharing class RI_EnigmaController {
+    
+    private static final RI_EnigmaService ENIGMA_SERVICE = new RI_EnigmaServiceImpl();
+    
+    /**
+     * @description Gets all rater enabled carriers for an agent.
+     * @param agentId The agent ID.
+     * @return List<RI_EnigmaRaterEnabledCarrier> List of rater enabled carriers.
+     */
+    @AuraEnabled(cacheable=true)
+    public static List<RI_EnigmaRaterEnabledCarrier> getRaterEnabledCarriers(Id agentId) {
+        try {
+            return ENIGMA_SERVICE.getRaterEnabledCarriers(agentId);
+        } catch (Exception e) {
+            throw new AuraHandledException('Error retrieving rater enabled carriers: ' + e.getMessage());
+        }
+    }
+    
+    /**
+     * @description Gets credentials for an agent and carrier code.
+     * @param agentId The agent ID.
+     * @param carrierCode The carrier code.
+     * @return List<RI_EnigmaCredentialPayload> List of credential payloads.
+     */
+    @AuraEnabled
+    public static List<RI_EnigmaCredentialPayload> getCredentials(Id agentId, String carrierCode) {
+        try {
+            return ENIGMA_SERVICE.getCredentials(agentId, carrierCode);
+        } catch (Exception e) {
+            throw new AuraHandledException('Error retrieving credentials: ' + e.getMessage());
+        }
+    }
+    
+    /**
+     * @description Gets dynamic labels for a carrier code.
+     * @param carrierCode The carrier code.
+     * @return List<RI_EnigmaDynamicLabel> Dynamic label information.
+     */
+    @AuraEnabled(cacheable=true)
+    public static List<RI_EnigmaDynamicLabel> getLabels(String carrierCode) {
+        try {
+            return ENIGMA_SERVICE.getLabels(carrierCode);
+        } catch (Exception e) {
+            throw new AuraHandledException('Error retrieving labels: ' + e.getMessage());
+        }
+    }
+    
+    /**
+     * @description Saves a credential payload.
+     * @param payloadJson JSON string of the credential payload.
+     */
+    @AuraEnabled
+    public static void saveCredential(String payloadJson) {
+        try {
+            RI_EnigmaCredentialPayload payload = (RI_EnigmaCredentialPayload) JSON.deserialize(payloadJson, RI_EnigmaCredentialPayload.class);
+            ENIGMA_SERVICE.saveCredential(payload);
+        } catch (Exception e) {
+            throw new AuraHandledException('Error saving credential: ' + e.getMessage());
+        }
+    }
+    
+    /**
+     * @description Edits a credential payload.
+     * @param payloadJson JSON string of the credential payload.
+     */
+    @AuraEnabled
+    public static void editCredential(String payloadJson) {
+        try {
+            RI_EnigmaCredentialPayload payload = (RI_EnigmaCredentialPayload) JSON.deserialize(payloadJson, RI_EnigmaCredentialPayload.class);
+            ENIGMA_SERVICE.editCredential(payload);
+        } catch (Exception e) {
+            throw new AuraHandledException('Error editing credential: ' + e.getMessage());
+        }
+    }
+    
+    /**
+     * @description Deletes a credential by record ID.
+     * @param recordId The record ID to delete.
+     */
+    @AuraEnabled
+    public static void deleteCredential(String recordId) {
+        try {
+            ENIGMA_SERVICE.deleteCredential(recordId);
+        } catch (Exception e) {
+            throw new AuraHandledException('Error deleting credential: ' + e.getMessage());
+        }
+    }
+}
