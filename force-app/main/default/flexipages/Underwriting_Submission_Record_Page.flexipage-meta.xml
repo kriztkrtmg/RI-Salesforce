@@ -65,27 +65,17 @@
     <flexiPageRegions>
         <itemInstances>
             <fieldInstance>
-                <fieldItem>Record.Policy__r.VRNA__Issuing_Carrier__c</fieldItem>
-                <identifier>RecordPolicy_rVRNA_Issuing_Carrier_cField</identifier>
+                <fieldItem>Record.Policy__r.VRNA__Prior_Expired_Policy__r.VRNA__Issuing_Carrier__c</fieldItem>
+                <identifier>RecordPolicy_rVRNA_Prior_Expired_Policy_rVRNA_Issuing_Carrier_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
             <fieldInstance>
-                <fieldItem>Record.Policy__r.VRNA__Target_Premium__c</fieldItem>
-                <identifier>RecordPolicy_rVRNA_Target_Premium_cField</identifier>
+                <fieldItem>Record.Policy__r.VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c</fieldItem>
+                <identifier>RecordPolicy_rVRNA_Prior_Expired_Policy_rVRNA_Initial_Premium_Amount_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-1xye5uik8b</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <fieldInstance>
-                <fieldItem>Record.Policy__r.VRNA__Initial_Premium_Amount__c</fieldItem>
-                <identifier>RecordPolicy_rVRNA_Initial_Premium_Amount_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <name>Facet-9jmyanscr9g</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -97,16 +87,6 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:column</componentName>
                 <identifier>flexipage_column13</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>body</name>
-                    <value>Facet-9jmyanscr9g</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:column</componentName>
-                <identifier>flexipage_column14</identifier>
             </componentInstance>
         </itemInstances>
         <name>Facet-6k6zsgmrimu</name>
@@ -171,12 +151,14 @@
         </itemInstances>
         <itemInstances>
             <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>readonly</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Reason_for_Submitting_to_Underwriter__c</fieldItem>
-                <identifier>RecordReason_for_Submitting_to_Underwriter_cField</identifier>
+                <fieldItem>Record.Policy__r.VRNA__Target_Premium__c</fieldItem>
+                <identifier>RecordPolicy_rVRNA_Target_Premium_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldItem>Record.Policy__r.VRNA__Effective_Date__c</fieldItem>
+                <identifier>RecordPolicy_rVRNA_Effective_Date_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-879225e3-942c-411f-9597-78427e431a90</name>
@@ -234,6 +216,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Coverage_and_Limits_Details__c</fieldItem>
                 <identifier>RecordCoverage_and_Limits_Details_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Reason_for_Submitting_to_Underwriter__c</fieldItem>
+                <identifier>RecordReason_for_Submitting_to_Underwriter_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-07fdb150-32e5-4662-84bb-89d445259f4a</name>
