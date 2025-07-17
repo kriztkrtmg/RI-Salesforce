@@ -103,26 +103,7 @@ export default class DataImportUpload extends LightningElement {
         
         const resultData = [];
         
-        // Add successful records
-        this.importResult.successfulRecords.forEach(record => {
-            const originalRow = this.csvData[record.rowNumber - 1]; // rowNumber is 1-based
-            const resultRecord = {
-                rowNumber: record.rowNumber, // Keep for internal use
-                status: 'Success',
-                message: record.message
-            };
-            
-            // Add all CSV field values
-            if (originalRow) {
-                Object.keys(originalRow).forEach(fieldName => {
-                    resultRecord[fieldName] = originalRow[fieldName] || '';
-                });
-            }
-            
-            resultData.push(resultRecord);
-        });
-        
-        // Add failed records
+        // Add only failed records
         this.importResult.failedRecords.forEach(record => {
             const originalRow = this.csvData[record.rowNumber - 1]; // rowNumber is 1-based
             const resultRecord = {
