@@ -170,10 +170,15 @@ export default class Ri_SubmissionHandler extends NavigationMixin(LightningEleme
                 console.error('Error updating policy status:', JSON.stringify(error));
                 
                 // Try to handle specific field errors first
-                const hasFieldErrors = this.handleFieldErrors(error);
+                const hasFieldErrors = this.hasFieldErrors(error);
                 
-                // If no field errors were found, show generic error
-                if (!hasFieldErrors) {
+                if (hasFieldErrors) {
+                    this.showToast(
+                        'Validation Error', 
+                        'All fields must be completed before submitting the policy.',
+                        'error'
+                    );
+                } else {
                     this.showToast(
                         'Error',
                         error.body?.message || 'Failed to update policy status',
@@ -194,28 +199,12 @@ export default class Ri_SubmissionHandler extends NavigationMixin(LightningEleme
         this.dispatchEvent(evt);
     }
 
-    handleFieldErrors(error) {
+    hasFieldErrors(error) {
         const fieldErrors = error?.body?.output?.fieldErrors || {};
-        let hasFieldErrors = false;
-        
-        // Process each field error and show toast messages
-        Object.keys(fieldErrors).forEach(fieldApiName => {
+        return Object.keys(fieldErrors).some(fieldApiName => {
             const errors = fieldErrors[fieldApiName];
-            if (errors && errors.length > 0) {
-                hasFieldErrors = true;
-                const errorMessage = errors[0].message || 'Invalid value';
-                const fieldLabel = errors[0].fieldLabel || fieldApiName;
-                
-                // Show toast for the specific field error
-                this.showToast(
-                    'Validation Error', 
-                    `${fieldLabel}: ${errorMessage}`, 
-                    'error'
-                );
-            }
+            return errors && errors.length > 0
         });
-        
-        return hasFieldErrors;
     }
 
     get pipelineUrl() {
