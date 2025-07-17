@@ -65,6 +65,7 @@
                 <default>false</default>
                 <label>Closed - No Quotes</label>
             </value>
+
         </valueSetDefinition>
     </valueSet>
 </CustomField>
