@@ -1,0 +1,44 @@
+<template>
+    <lightning-card>
+        <div class="slds-p-around_medium">
+            <h2 class="slds-text-heading_medium">Autofill using AI</h2>
+            
+            <lightning-input
+                type="file"
+                accept=".pdf"
+                multiple
+                label="Upload Insurance Quotes"
+                onchange={handleFileChange}>
+            </lightning-input>
+            
+            <template for:each={files} for:item="file">
+                <span key={file.name} class="slds-pill">
+                    <span class="slds-pill__label">{file.name}</span>
+                    <lightning-button-icon
+                        icon-name="utility:close"
+                        alternative-text="Remove"
+                        title="Remove"
+                        onclick={removeFile}
+                        data-file-name={file.name}
+                        class="slds-pill__remove">
+                    </lightning-button-icon>
+                </span>
+            </template>
+            
+            <div class="slds-m-top_medium">
+                <lightning-button
+                    variant="brand"
+                    label={submitButtonLabel}
+                    onclick={submitToApi}
+                    disabled={isSubmitDisabled}
+                    loading={isLoading}
+                    class="slds-m-right_x-small">
+                </lightning-button>
+                
+                <template if:true={isLoading}>
+                    <lightning-spinner alternative-text="Processing files..." size="small"></lightning-spinner>
+                </template>
+            </div>
+        </div>
+    </lightning-card>
+</template>
