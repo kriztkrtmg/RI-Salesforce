@@ -33,6 +33,7 @@ export default class RiEmailCompact extends LightningElement {
     @track showAiComposeButton = false; // Future AI compose feature
     @track isMortgageContactVisible = false;
     @track showCcBcc = false; // Toggle for CC/BCC fields
+    @track templatesLoaded = false;
 
     // Wire methods for reactive data
     @wire(getCurrentUserEmail)
@@ -88,6 +89,9 @@ export default class RiEmailCompact extends LightningElement {
     openModal() {
         this.isModalOpen = true;
         this.loadAllAvailableTemplates();
+        if (!this.selectedTemplateId) {
+            this.loadDefaultBody();
+        }
     }
 
     closeModal() {
@@ -133,7 +137,7 @@ export default class RiEmailCompact extends LightningElement {
         if (this.selectedTemplateId) {
             await this.loadTemplateContent();
         } else {
-            this.emailBody = '';
+            this.loadDefaultBody();
             this.subject = '';
             // Clear the preview
             const previewElement = this.template.querySelector('.email-body-preview');
@@ -174,9 +178,9 @@ export default class RiEmailCompact extends LightningElement {
         this.subject = '';
         this.emailBody = '';
         this.selectedTemplateId = '';
-        this.emailTemplateOptions = [];
         this.isTemplateNone = true;
         this.uploadedFileNames = [];
+        this.loadDefaultBody();
     }
 
     async _sendEmail() {
@@ -216,6 +220,7 @@ export default class RiEmailCompact extends LightningElement {
 
     // Helper methods
     async loadAllAvailableTemplates() {
+        this.templatesLoaded = false;
         try {
             const templates = await getAllAvailableEmailTemplates({ recordId: this.recordId });
 
@@ -229,9 +234,10 @@ export default class RiEmailCompact extends LightningElement {
                 }))
             ];
         } catch (error) {
-            console.error('@@Error loading templates:', error);
             this.showToast('Error', 'Failed to load email templates', 'error');
-            this.emailTemplateOptions = [{ label: 'None', value: '' }];
+            // this.emailTemplateOptions = [{ label: 'None', value: '' }];
+        } finally {
+            this.templatesLoaded = true;
         }
     }
 
@@ -243,13 +249,10 @@ export default class RiEmailCompact extends LightningElement {
                 contactId: this.selectedContactId
             });
 
-            this.emailBody = content;
-
-            // Set the subject from the selected template
-            const selectedTemplate = this.emailTemplateOptions.find(template => template.value === this.selectedTemplateId);
-            if (selectedTemplate && selectedTemplate.subject) {
-                this.subject = selectedTemplate.subject;
-            }
+            // Parse the JSON response to get both subject and body
+            const templateContent = JSON.parse(content);
+            this.emailBody = templateContent.body;
+            this.subject = templateContent.subject;
 
             // Check if template is from mortgage folder and switch contacts if needed
             try {
@@ -260,16 +263,18 @@ export default class RiEmailCompact extends LightningElement {
                     await this.switchToRegularContacts();
                 }
             } catch (error) {
-                console.error('@@Error checking mortgage folder:', error);
+                this.showToast('Error', 'Failed to load appropriate contact', 'error');
+                // this.emailTemplateOptions = [{ label: 'None', value: '' }];
             }
 
             // Update the preview
             const previewElement = this.template.querySelector('.email-body-preview');
             if (previewElement) {
-                previewElement.innerHTML = content;
+                previewElement.innerHTML = templateContent.body;
             }
         } catch (error) {
             this.showToast('Error', 'Failed to load template content', 'error');
+            // this.emailTemplateOptions = [{ label: 'None', value: '' }];
         }
     }
 
@@ -299,7 +304,6 @@ export default class RiEmailCompact extends LightningElement {
 
             this.isMortgageContactVisible = true;
         } catch (error) {
-            console.error('@@Error switching to mortgage contacts:', error);
             this.showToast('Error', 'Failed to load mortgage contacts', 'error');
         }
     }
@@ -329,7 +333,6 @@ export default class RiEmailCompact extends LightningElement {
 
             this.isMortgageContactVisible = false;
         } catch (error) {
-            console.error('@@Error switching to regular contacts:', error);
             this.showToast('Error', 'Failed to load regular contacts', 'error');
         }
     }
@@ -372,9 +375,9 @@ export default class RiEmailCompact extends LightningElement {
     }
 
     // Add template header/footer merge functionality
-    mergeTemplate() {
+    loadDefaultBody() {
         this.emailBody = `
-        <div style="text-align: center;">
+        <div style="text-align: left;">
             <img src="${Renegade_Email_Template_Header}" alt="Header" style="width: 100%; max-width: 600px;"/>
             <br>
             <div style="text-align: left; margin: 20px;"></div>

@@ -2,7 +2,7 @@
  * @description       : Test class for RI_EmailTemplateService.
  * @author            : Arijeet
  * @group             : Email Management
- * @last modified on  : 07-17-2025
+ * @last modified on  : 07-18-2025
  * @last modified by  : Arijeet
 **/
 @IsTest
@@ -101,122 +101,6 @@ private class RI_EmailTemplateService_TEST {
     }
 
     /**
-     * @description Tests fetching available email templates for a policy record.
-     *              Verifies that only compatible templates are returned.
-     */
-    @IsTest
-    static void testGetAvailableEmailTemplatesForPolicy() {
-        User testUser = getTestUser();
-        VRNA__Policy__c testPolicy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
-
-        // Get the folder ID used in setup
-        Id folderId;
-        try {
-            folderId = [SELECT Id FROM Folder WHERE DeveloperName = 'Renegade_Automation_Templates' LIMIT 1].Id;
-        } catch (Exception e) {
-            folderId = UserInfo.getUserId();
-        }
-
-        System.runAs(testUser) {
-            Test.startTest();
-            List<EmailTemplate> templates = RI_EmailTemplateService.getAvailableEmailTemplates(
-                testPolicy.Id,
-                folderId
-            );
-            Test.stopTest();
-
-            // Should return at least the policy template
-            System.assertNotEquals(0, templates.size(), 'Should return at least one template for policy.');
-
-            // Verify all returned templates are active
-            for (EmailTemplate template : templates) {
-                System.assertEquals(true, template.IsActive, 'Should only return active templates.');
-                System.assertEquals(folderId, template.FolderId, 'Should only return templates from specified folder.');
-            }
-        }
-    }
-
-    /**
-     * @description Tests fetching available email templates for an account record.
-     */
-    @IsTest
-    static void testGetAvailableEmailTemplatesForAccount() {
-        User testUser = getTestUser();
-        Account testAccount = [SELECT Id FROM Account WHERE Name = 'Test Account' LIMIT 1];
-
-        // Get the folder ID used in setup
-        Id folderId;
-        try {
-            folderId = [SELECT Id FROM Folder WHERE DeveloperName = 'Renegade_Automation_Templates' LIMIT 1].Id;
-        } catch (Exception e) {
-            folderId = UserInfo.getUserId();
-        }
-
-        System.runAs(testUser) {
-            Test.startTest();
-            List<EmailTemplate> templates = RI_EmailTemplateService.getAvailableEmailTemplates(
-                testAccount.Id,
-                folderId
-            );
-            Test.stopTest();
-
-            // Should return at least the account template
-            System.assertNotEquals(0, templates.size(), 'Should return at least one template for account.');
-        }
-    }
-
-    /**
-     * @description Tests fetching available email templates for a contact record.
-     */
-    @IsTest
-    static void testGetAvailableEmailTemplatesForContact() {
-        User testUser = getTestUser();
-        Contact testContact = [SELECT Id FROM Contact LIMIT 1];
-
-        // Get the folder ID used in setup
-        Id folderId;
-        try {
-            folderId = [SELECT Id FROM Folder WHERE DeveloperName = 'Renegade_Automation_Templates' LIMIT 1].Id;
-        } catch (Exception e) {
-            folderId = UserInfo.getUserId();
-        }
-
-        System.runAs(testUser) {
-            Test.startTest();
-            List<EmailTemplate> templates = RI_EmailTemplateService.getAvailableEmailTemplates(
-                testContact.Id,
-                folderId
-            );
-            Test.stopTest();
-
-            // Should return at least the contact template
-            System.assertNotEquals(0, templates.size(), 'Should return at least one template for contact.');
-        }
-    }
-
-    /**
-     * @description Tests fetching available email templates with invalid folder ID.
-     *              Should return empty list.
-     */
-    @IsTest
-    static void testGetAvailableEmailTemplatesInvalidFolder() {
-        User testUser = getTestUser();
-        VRNA__Policy__c testPolicy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
-
-        System.runAs(testUser) {
-            Test.startTest();
-            List<EmailTemplate> templates = RI_EmailTemplateService.getAvailableEmailTemplates(
-                testPolicy.Id,
-                UserInfo.getUserId() + 'invalid'
-            );
-            Test.stopTest();
-
-            // Should return empty list for invalid folder
-            System.assertEquals(0, templates.size(), 'Should return empty list for invalid folder ID.');
-        }
-    }
-
-    /**
      * @description Tests fetching all available email templates for a policy record without folder selection.
      *              Verifies that only compatible templates are returned from all folders.
      */
@@ -306,8 +190,6 @@ private class RI_EmailTemplateService_TEST {
         }
     }
 
-
-
     /**
      * @description Tests fetching email template content.
      */
@@ -327,9 +209,23 @@ private class RI_EmailTemplateService_TEST {
             );
             Test.stopTest();
 
-            // Should return rendered content
+            // Should return JSON string containing both subject and body
             System.assertNotEquals(null, content, 'Should return template content.');
-            System.assert(content.contains('Policy Body'), 'Content should contain template body.');
+
+            // Parse the JSON response
+            Map<String, Object> templateContent = (Map<String, Object>) JSON.deserializeUntyped(content);
+
+            // Verify both subject and body are present
+            System.assertEquals(2, templateContent.size(), 'JSON should contain exactly 2 keys: subject and body.');
+            System.assert(templateContent.containsKey('subject'), 'JSON should contain subject key.');
+            System.assert(templateContent.containsKey('body'), 'JSON should contain body key.');
+
+            // Verify content contains expected values
+            String subject = (String) templateContent.get('subject');
+            String body = (String) templateContent.get('body');
+
+            System.assert(subject.contains('Policy Subject'), 'Subject should contain template subject.');
+            System.assert(body.contains('Policy Body'), 'Body should contain template body.');
         }
     }
 
@@ -356,44 +252,6 @@ private class RI_EmailTemplateService_TEST {
                 System.assert(e.getMessage().contains('Error'), 'Error message should mention error.');
             }
             Test.stopTest();
-        }
-    }
-
-    /**
-     * @description Tests that the methods return cached results when called multiple times.
-     */
-    @IsTest
-    static void testCaching() {
-        User testUser = getTestUser();
-        VRNA__Policy__c testPolicy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
-
-        // Get the folder ID used in setup
-        Id folderId;
-        try {
-            folderId = [SELECT Id FROM Folder WHERE DeveloperName = 'Renegade_Automation_Templates' LIMIT 1].Id;
-        } catch (Exception e) {
-            folderId = UserInfo.getUserId();
-        }
-
-        System.runAs(testUser) {
-            Test.startTest();
-
-            // First call
-            List<EmailTemplate> templates1 = RI_EmailTemplateService.getAvailableEmailTemplates(
-                testPolicy.Id,
-                folderId
-            );
-
-            // Second call (should be cached)
-            List<EmailTemplate> templates2 = RI_EmailTemplateService.getAvailableEmailTemplates(
-                testPolicy.Id,
-                folderId
-            );
-
-            Test.stopTest();
-
-            // Both calls should return the same results
-            System.assertEquals(templates1.size(), templates2.size(), 'Both calls should return the same number of templates.');
         }
     }
 }

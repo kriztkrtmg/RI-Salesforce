@@ -6,6 +6,7 @@
     <encodingKey>UTF-8</encodingKey>
     <name>Agent Fee Consent Form</name>
     <style>none</style>
+    <subject>Agent Fee Consent Notice</subject>
     <type>visualforce</type>
     <uiType>Aloha</uiType>
 </EmailTemplate>
