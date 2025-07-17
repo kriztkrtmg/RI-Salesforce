@@ -14,6 +14,11 @@ public class TF_PolicyTriggerHandler extends TF_TriggerHandlerBase {
      * @param newPolicies List of newly inserted VRNA__Policy__c records.
      */
     public override void beforeInsert(List<SObject> newPolicies) {
+        // Update Agency and Branch from Account if not already populated
+        TF_PolicyFieldUpdateService.updateAgencyAndBranch(newPolicies, null);
+
+        //Update Commission Status for late submissions
+        TF_PolicyFieldUpdateService.updateCommissionStatus(newPolicies, null);
     }
 
     /**
@@ -22,6 +27,14 @@ public class TF_PolicyTriggerHandler extends TF_TriggerHandlerBase {
      * @param oldPoliciesMap Map of old VRNA__Policy__c records by ID.
      */
     public override void beforeUpdate(List<SObject> newPolicies, Map<Id, SObject> oldPoliciesMap) {
+        // Update Agency and Branch from Account if not already populated
+        TF_PolicyFieldUpdateService.updateAgencyAndBranch(newPolicies, oldPoliciesMap);
+
+        // Update Policy Term and Expiration Date based on changes
+        TF_PolicyFieldUpdateService.updatePolicyTermAndExpiration(newPolicies, oldPoliciesMap);
+
+        // Update Commission Status for late submissions
+        TF_PolicyFieldUpdateService.updateCommissionStatus(newPolicies, oldPoliciesMap);
     }
 
     /**
