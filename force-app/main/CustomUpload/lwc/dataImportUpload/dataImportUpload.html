@@ -1,0 +1,228 @@
+<template>
+    <lightning-card title="Data Import Tool" icon-name="standard:data_mapping">
+        <div class="slds-p-around_medium">
+            <!-- Progress Indicator -->
+            <lightning-progress-indicator 
+                current-step={currentStep} 
+                variant="base" 
+                class="slds-m-bottom_medium">
+                <template for:each={stepTitles} for:item="stepTitle" for:index="index">
+                    <lightning-progress-step 
+                        key={stepTitle} 
+                        label={stepTitle} 
+                        value={index}>
+                    </lightning-progress-step>
+                </template>
+            </lightning-progress-indicator>
+
+            <!-- Step 1: Object Selection -->
+            <template if:true={isStep1}>
+                <div class="slds-box slds-theme_default">
+                    <h2 class="slds-text-heading_medium slds-m-bottom_medium">Select Salesforce Object</h2>
+                    <lightning-combobox
+                        name="object"
+                        label="Select Object"
+                        placeholder="Choose an object..."
+                        options={objectOptions}
+                        value={selectedObject}
+                        onchange={handleObjectSelection}
+                        required>
+                    </lightning-combobox>
+                    
+                    <template if:true={selectedObject}>
+                        <div class="slds-m-top_medium">
+                            <p class="slds-text-body_small slds-text-color_weak">
+                                Selected: <strong>{selectedObject}</strong>
+                            </p>
+                        </div>
+                    </template>
+                </div>
+            </template>
+
+            <!-- Step 2: File Upload -->
+            <template if:true={isStep2}>
+                <div class="slds-box slds-theme_default">
+                    <h2 class="slds-text-heading_medium slds-m-bottom_medium">Upload CSV File</h2>
+                    
+                    <lightning-file-upload
+                        label="Upload CSV File"
+                        name="fileUploader"
+                        accept={acceptedFormats}
+                        record-id={recordId}
+                        onuploadfinished={handleUploadFinished}
+                        multiple="false">
+                    </lightning-file-upload>
+
+                    <div class="slds-m-top_medium">
+                        <p class="slds-text-body_small slds-text-color_weak">
+                            Please ensure your CSV file has headers in the first row.
+                        </p>
+                    </div>
+
+                    <template if:true={csvData.length}>
+                        <div class="slds-m-top_medium">
+                            <p class="slds-text-body_small">
+                                <strong>Preview:</strong> {csvData.length} rows loaded
+                            </p>
+                        </div>
+                    </template>
+                </div>
+            </template>
+
+            <!-- Step 3: Field Mapping -->
+            <template if:true={isStep3}>
+                <div class="slds-box slds-theme_default">
+                    <h2 class="slds-text-heading_medium slds-m-bottom_medium">Map CSV Fields to Salesforce Fields</h2>
+                    
+                    <!-- Debug Information -->
+                    <div class="slds-m-bottom_medium">
+                        <p class="slds-text-body_small">
+                            <strong>Debug Info:</strong> Available Fields: {availableFields.length} | 
+                            Field Options: {fieldOptions.length}
+                        </p>
+                    </div>
+                    
+                    <template if:true={csvHeaders.length}>
+                        <div class="slds-grid slds-wrap">
+                            <template for:each={csvHeaders} for:item="csvField">
+                                <div key={csvField} class="slds-col slds-size_1-of-1 slds-m-bottom_small">
+                                    <div class="slds-grid slds-gutters">
+                                        <div class="slds-col slds-size_1-of-3">
+                                            <label class="slds-form-element__label">
+                                                CSV Field: <strong>{csvField}</strong>
+                                            </label>
+                                        </div>
+                                        <div class="slds-col slds-size_1-of-3">
+                                            <lightning-combobox
+                                                name={csvField}
+                                                label="Map to Salesforce Field"
+                                                placeholder="Select field..."
+                                                options={fieldOptions}
+                                                onchange={handleFieldMapping}
+                                                data-csv-field={csvField}>
+                                            </lightning-combobox>
+                                        </div>
+                                        <div class="slds-col slds-size_1-of-3">
+                                            <template if:true={fieldMappings.length}>
+                                                <p class="slds-text-body_small slds-text-color_success">
+                                                    ✓ Field mapping available
+                                                </p>
+                                            </template>
+                                        </div>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+                </div>
+            </template>
+
+            <!-- Step 4: Preview and Import -->
+            <template if:true={isStep4}>
+                <div class="slds-box slds-theme_default">
+                    <h2 class="slds-text-heading_medium slds-m-bottom_medium">Preview and Import</h2>
+                    
+                    <template if:true={previewData.length}>
+                        <div class="slds-m-bottom_medium">
+                            <h3 class="slds-text-heading_small slds-m-bottom_small">Preview (First 5 records)</h3>
+                            <lightning-datatable
+                                data={previewData}
+                                columns={previewColumns}
+                                key-field="id"
+                                hide-checkbox-column>
+                            </lightning-datatable>
+                        </div>
+                        
+                        <div class="slds-m-top_medium">
+                            <p class="slds-text-body_small">
+                                <strong>Total records to import:</strong> {csvData.length}
+                            </p>
+                        </div>
+                    </template>
+
+                    <!-- Import Results -->
+                    <template if:true={showImportResults}>
+                        <div class="slds-m-top_large slds-box slds-theme_default">
+                            <h3 class="slds-text-heading_small slds-m-bottom_small">Import Results</h3>
+                            
+                            <!-- Summary -->
+                            <div class="slds-grid slds-gutters slds-m-bottom_medium">
+                                <div class="slds-col slds-size_1-of-3">
+                                    <div class="slds-text-align_center">
+                                        <p class="slds-text-heading_large slds-text-color_success">{importResult.successCount}</p>
+                                        <p class="slds-text-body_small">Successful</p>
+                                    </div>
+                                </div>
+                                <div class="slds-col slds-size_1-of-3">
+                                    <div class="slds-text-align_center">
+                                        <p class="slds-text-heading_large slds-text-color_error">{importResult.failureCount}</p>
+                                        <p class="slds-text-body_small">Failed</p>
+                                    </div>
+                                </div>
+                                <div class="slds-col slds-size_1-of-3">
+                                    <div class="slds-text-align_center">
+                                        <p class="slds-text-heading_large">{importResult.totalCount}</p>
+                                        <p class="slds-text-body_small">Total</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Detailed Results Table -->
+                            <template if:true={importResultData.length}>
+                                <lightning-datatable
+                                    data={importResultData}
+                                    columns={importResultColumns}
+                                    key-field="rowNumber"
+                                    hide-checkbox-column>
+                                </lightning-datatable>
+                            </template>
+                        </div>
+                    </template>
+                </div>
+            </template>
+
+            <!-- Navigation Buttons -->
+            <div class="slds-m-top_large slds-grid slds-grid_align-spread">
+                <lightning-button
+                    label="Previous"
+                    variant="neutral"
+                    onclick={previousStep}
+                    disabled={isStep1}>
+                </lightning-button>
+                
+                <div>
+                    <template if:true={isStep4}>
+                        <template if:false={showImportResults}>
+                            <lightning-button
+                                label="Import Records"
+                                variant="brand"
+                                onclick={importRecords}
+                                disabled={isLoading}>
+                            </lightning-button>
+                        </template>
+                        <template if:true={showImportResults}>
+                            <lightning-button
+                                label="Start New Import"
+                                variant="brand"
+                                onclick={resetComponent}>
+                            </lightning-button>
+                        </template>
+                    </template>
+                    <template if:false={isStep4}>
+                        <lightning-button
+                            label="Next"
+                            variant="brand"
+                            onclick={nextStep}
+                            disabled={isLoading}>
+                        </lightning-button>
+                    </template>
+                </div>
+            </div>
+
+            <!-- Loading Spinner -->
+            <template if:true={isLoading}>
+                <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+            </template>
+        </div>
+    </lightning-card>
+</template> 

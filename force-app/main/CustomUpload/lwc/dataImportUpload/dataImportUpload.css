@@ -1,0 +1,124 @@
+.slds-box {
+    border: 1px solid #dddbda;
+    border-radius: 0.25rem;
+    background: #ffffff;
+}
+
+.slds-theme_default {
+    background: #ffffff;
+}
+
+.slds-text-heading_medium {
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.slds-text-heading_small {
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.slds-text-body_small {
+    font-size: 0.75rem;
+    line-height: 1.25;
+}
+
+.slds-text-color_weak {
+    color: #706e6b;
+}
+
+.slds-text-color_success {
+    color: #04844b;
+}
+
+.slds-m-bottom_medium {
+    margin-bottom: 0.75rem;
+}
+
+.slds-m-top_medium {
+    margin-top: 0.75rem;
+}
+
+.slds-m-top_large {
+    margin-top: 1rem;
+}
+
+.slds-p-around_medium {
+    padding: 0.75rem;
+}
+
+.slds-grid {
+    display: flex;
+}
+
+.slds-wrap {
+    flex-wrap: wrap;
+}
+
+.slds-col {
+    flex: 1 1 auto;
+}
+
+.slds-size_1-of-1 {
+    width: 100%;
+}
+
+.slds-size_1-of-3 {
+    width: 33.3333333333%;
+}
+
+.slds-gutters {
+    margin: 0 -0.5rem;
+}
+
+.slds-gutters > .slds-col {
+    padding: 0 0.5rem;
+}
+
+.slds-grid_align-spread {
+    justify-content: space-between;
+}
+
+.slds-form-element__label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #3e3e3c;
+    display: block;
+    margin-bottom: 0.25rem;
+}
+
+/* Custom styles for better UX */
+.step-container {
+    min-height: 300px;
+}
+
+.field-mapping-row {
+    border-bottom: 1px solid #f3f2f2;
+    padding: 0.5rem 0;
+}
+
+.field-mapping-row:last-child {
+    border-bottom: none;
+}
+
+.preview-section {
+    background: #f8f9fa;
+    border-radius: 0.25rem;
+    padding: 1rem;
+    margin: 1rem 0;
+}
+
+.import-summary {
+    background: #f3f2f2;
+    border-radius: 0.25rem;
+    padding: 0.75rem;
+    margin: 0.75rem 0;
+}
+
+.navigation-buttons {
+    border-top: 1px solid #dddbda;
+    padding-top: 1rem;
+    margin-top: 1rem;
+} 
