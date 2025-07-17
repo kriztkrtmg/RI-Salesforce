@@ -15,6 +15,16 @@ public with sharing class RI_CarrierAttributeController {
         AppetiteFilterProcessor.class => new AppetiteFilterProcessor(),
         DepartmentFilterProcessor.class => new DepartmentFilterProcessor()
     };
+
+    /**
+     * @description Map of query names to their corresponding queries
+     */
+    public static final Map<String, String> QUERY_MAP = new Map<String, String>{
+        'baseQuery' => getBaseQuery(),
+        'simpleQuery' => getSimpleQuery(),
+        'enigmaQuery' => getEnigmaQuery()
+    };
+
     /**
      * @description Method to prepare the common query that can be used over multiple filter methods
      * @return query string
@@ -36,6 +46,19 @@ public with sharing class RI_CarrierAttributeController {
         return 'SELECT Carrier_Name__c, Quoting_Portal_URL__c , Carrier__r.Carrier_Portal_URL__c , Rating__c, Sub_LOBs__c' +
             ' FROM Carrier_Attribute__c ' +
             ' WHERE Carrier__c != \'\'';
+    }
+
+    /**
+     * @description Method to prepare the enigma query that can be used over multiple filter methods
+     * @return query string
+     */
+    @AuraEnabled(cacheable=true)
+    public static String getEnigmaQuery() {
+        return 'SELECT Id, Carrier_Name__c, Quoting_Carrier_Code__c, Carrier__r.VRNA__Company_Logo_URL__c, ' +
+                           'Quoting_Portal_URL__c, Carrier__r.Carrier_Portal_URL__c, Appointed_LOBs__c, State__c, ' +
+                           'Renegade_Appointment__c ' +
+                           'FROM Carrier_Attribute__c ' +
+                           'WHERE Carrier__c != \'\'';
     }
 
     /**
