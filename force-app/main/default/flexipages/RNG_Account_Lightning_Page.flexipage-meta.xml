@@ -77,6 +77,16 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Lead_Subsource__c</fieldItem>
+                <identifier>RecordLead_Subsource_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
                     <value>required</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Partner__c</fieldItem>
@@ -2305,6 +2315,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Referral_Source__c</fieldItem>
                 <identifier>RecordVRNA_Referral_Source_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Lead_Subsource__c</fieldItem>
+                <identifier>RecordLead_Subsource_cField2</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>

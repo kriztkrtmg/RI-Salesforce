@@ -357,6 +357,7 @@ export default class RiEmail extends LightningElement {
             this.clearForm();
             getRecordNotifyChange([{ recordId: this.recordId }]);
             this.dispatchEvent(new CustomEvent('closeparentmodal', { bubbles: true, composed: true }));
+            this.refreshActivities();
         })
         .then(() => {
             refreshApex(this._wiredRecentEmails);
@@ -417,5 +418,15 @@ export default class RiEmail extends LightningElement {
 
     get hasRecentEmails() {
         return this.isEmailLoaded && this.recentEmails.length > 0;
+    }
+
+    refreshActivities() {
+    // Send message to refresh activities timeline
+    window.postMessage({
+                    source: 'ri_email',
+                    action: 'refreshActivities',
+            recordId: this.recordId,
+            timestamp: Date.now()
+        }, '*');
     }
 }

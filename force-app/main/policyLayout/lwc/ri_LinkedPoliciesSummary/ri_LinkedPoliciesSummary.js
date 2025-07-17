@@ -1,5 +1,7 @@
 import { LightningElement, api, wire, track } from 'lwc';
 import { getRecord } from 'lightning/uiRecordApi';
+import { refreshApex } from '@salesforce/apex';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getPoliciesOnAccount from '@salesforce/apex/RI_LinkedPolicySummaryController.getPoliciesOnAccount';
 
 const ACCOUNT_FIELD = 'VRNA__Policy__c.VRNA__Account__c';
@@ -19,6 +21,9 @@ export default class RiLinkedPoliciesSummary extends LightningElement {
     @track isAddPolicyModalOpen = false;
     @track flowApiName;
     @track flowInputVariables = [];
+    @track openSections = [];
+    @track hasRendered = false;
+    wiredPoliciesResult;
 
     @wire(getRecord, { recordId: '$recordId', fields: [ACCOUNT_FIELD, ACCOUNT_TYPE_FIELD, ACCOUNT_RECORD_FIELD] })
     wiredPolicy({ error, data }) {
@@ -37,13 +42,14 @@ export default class RiLinkedPoliciesSummary extends LightningElement {
     }
 
     @wire(getPoliciesOnAccount, { accountId: '$accountId' })
-    wiredPolicies({ error, data }) {
-        if (data) {
-            this.policies = this.processPolicies(data);
+    wiredPolicies(result) {
+        this.wiredPoliciesResult = result;
+        if (result.data) {
+            this.policies = this.processPolicies(result.data);
             this.groupAndCategorizePolicies();
             this.error = undefined;
-        } else if (error) {
-            this.error = error;
+        } else if (result.error) {
+            this.error = result.error;
             this.policies = [];
             this.groupedPolicies = [];
         }
@@ -103,6 +109,12 @@ export default class RiLinkedPoliciesSummary extends LightningElement {
                 })).filter(group => group.policies.length > 0)
             }
         ].filter(tab => tab.lobGroups.length > 0);
+
+        // Set all sections to be open by default
+        this.openSections = this.groupedPolicies.flatMap(tab => 
+            tab.lobGroups.map(group => group.type)
+        );
+        console.log('Open sections set to:', this.openSections);
     }
 
     handlePolicyHover(event) {
@@ -207,6 +219,74 @@ export default class RiLinkedPoliciesSummary extends LightningElement {
         return this.policies && this.policies.length > 0? `- (${this.policies.length})` : '';
     }
 
+    handleSectionToggle(event) {
+        console.log('Section toggle event:', event.detail);
+    }
+
+    toggleSection(event) {
+        const sectionName = event.currentTarget.dataset.section;
+        const section = event.currentTarget.closest('.accordion-section');
+        const content = section.querySelector('.accordion-content');
+        const icon = event.currentTarget.querySelector('.accordion-icon');
+        
+        if (content.style.display === 'none') {
+            content.style.display = 'block';
+            icon.iconName = 'utility:chevrondown';
+        } else {
+            content.style.display = 'none';
+            icon.iconName = 'utility:chevronright';
+        }
+    }
+
+    get openSectionsList() {
+        if (!this.groupedPolicies || this.groupedPolicies.length === 0) {
+            return [];
+        }
+        const sections = this.groupedPolicies.flatMap(tab => 
+            tab.lobGroups.map(group => group.type)
+        );
+        console.log('Open sections getter returning:', sections);
+        return sections;
+    }
+
+    renderedCallback() {
+        if (!this.hasRendered && this.groupedPolicies && this.groupedPolicies.length > 0) {
+            this.hasRendered = true;
+            // Use setTimeout to ensure the accordion is fully rendered
+            setTimeout(() => {
+                console.log('Attempting to open accordion sections');
+                // Try multiple approaches to open sections
+                this.openAllSections();
+            }, 300);
+        }
+    }
+
+    openAllSections() {
+        // Method 1: Try to find and click accordion section buttons
+        const sections = this.template.querySelectorAll('lightning-accordion-section');
+        console.log('Found sections:', sections.length);
+        
+        sections.forEach((section, index) => {
+            setTimeout(() => {
+                // Try to find the button inside the section
+                const button = section.querySelector('button[aria-expanded]');
+                if (button) {
+                    console.log(`Clicking section ${index + 1}:`, button.getAttribute('aria-expanded'));
+                    if (button.getAttribute('aria-expanded') === 'false') {
+                        button.click();
+                    }
+                } else {
+                    // Try alternative selectors
+                    const summaryAction = section.querySelector('.slds-accordion__summary-action');
+                    if (summaryAction) {
+                        console.log(`Clicking section ${index + 1} via summary action`);
+                        summaryAction.click();
+                    }
+                }
+            }, index * 100); // Stagger the clicks
+        });
+    }
+
     handleAddPolicyClick() {
         this.isAddPolicyModalOpen = true;
         this.flowInputVariables = [
@@ -219,7 +299,27 @@ export default class RiLinkedPoliciesSummary extends LightningElement {
     handleFlowStatusChange(event) {
         if (event.detail.status === 'FINISHED' || event.detail.status === 'FINISHED_SCREEN') {
             this.isAddPolicyModalOpen = false;
-            this.wiredPolicies();
+            // Refresh the data using refreshApex
+            this.refreshData();
+            this.showToast('Policy Added', 'The policy has been added successfully', 'success');
         }
+    }
+
+    async refreshData() {
+        try {
+            // Refresh the wire service to get updated data
+            await refreshApex(this.wiredPoliciesResult);
+        } catch (error) {
+            console.error('Error refreshing data:', error);
+        }
+    }
+    showToast(title, message, variant) {
+        this.dispatchEvent(
+            new ShowToastEvent({
+                title,
+                message,
+                variant
+            })
+        );
     }
 }

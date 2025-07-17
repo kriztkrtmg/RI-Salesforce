@@ -13,8 +13,8 @@
             <lightning-layout multiple-rows>
                 <lightning-layout-item size="6" class="custom-layout-item" padding="around-medium">
                     <lightning-input label="Partner Name" required data-id="partnerName" value={partnerName} onchange={handleChange}></lightning-input>
-                    <lightning-input label="Email" type="email" required data-id="email" value={email} onchange={handleChange}></lightning-input>
-                    <lightning-input label="Phone" type="tel" data-id="phone" value={phone} onchange={handleChange}></lightning-input>
+                    <lightning-input label="Phone" type="tel" required data-id="phone" value={phone} onchange={handleChange}></lightning-input>
+                    <lightning-input label="Email" type="email"  data-id="email" value={email} onchange={handleChange}></lightning-input>
                     <lightning-combobox
                         data-id="stage"
                         label="Stage"

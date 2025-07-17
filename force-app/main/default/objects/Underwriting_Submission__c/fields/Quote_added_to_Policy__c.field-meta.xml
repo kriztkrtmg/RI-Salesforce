@@ -5,7 +5,7 @@
     <externalId>false</externalId>
     <inlineHelpText>This gets checked when a quote is added on the Policy via the add quote utility</inlineHelpText>
     <label>Quote added to Policy?</label>
-    <trackHistory>false</trackHistory>
+    <trackHistory>true</trackHistory>
     <trackTrending>false</trackTrending>
     <type>Checkbox</type>
 </CustomField>

@@ -220,6 +220,7 @@ export default class RI_Notes extends LightningElement {
                 // Reset form and show success message
                 this.resetForm();
                 this.showToast('Success', 'Note saved successfully', 'success');
+                this.refreshActivities();
             }
     
         } catch (error) {
@@ -275,5 +276,15 @@ export default class RI_Notes extends LightningElement {
         this.contentError = '';
         this.priorityError = '';
         this.showAddForm = false;
+    }
+
+    refreshActivities() {
+    // Send message to refresh activities timeline
+    window.postMessage({
+                    source: 'ri_notes',
+                    action: 'refreshActivities',
+            recordId: this.recordId,
+            timestamp: Date.now()
+        }, '*');
     }
 }

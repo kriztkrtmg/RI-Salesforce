@@ -12,8 +12,6 @@
     <isNavTabPersistenceDisabled>false</isNavTabPersistenceDisabled>
     <label>Clearing House</label>
     <navType>Standard</navType>
-    <tabs>standard-Account</tabs>
-    <tabs>VRNA__Policy__c</tabs>
     <tabs>Underwriting_Submission__c</tabs>
     <uiType>Lightning</uiType>
     <utilityBar>Clearing_House_UtilityBar</utilityBar>
