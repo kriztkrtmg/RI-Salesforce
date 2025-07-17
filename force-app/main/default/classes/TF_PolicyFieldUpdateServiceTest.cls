@@ -2,11 +2,11 @@
  * @description       : Test class for TF_PolicyFieldUpdateService
  * @author            : Kishan Ghimire
  * @group             : Trigger Framework
- * @last modified on  : 07-15-2025
- * @last modified by  : Kishan Ghimire
+ * @last modified on  : 07-17-2025
+ * @last modified by  : Ranjan Koirala
  **/
 @IsTest
-private class TF_PolicyFieldUpdateService_TEST {
+private class TF_PolicyFieldUpdateServiceTest {
     @TestSetup
     static void setupTestData() {
         // First, handle all setup object operations (User creation/update)

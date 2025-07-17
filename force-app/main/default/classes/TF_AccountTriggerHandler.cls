@@ -7,7 +7,6 @@
  * @last modified by  : Ranjan Koirala
  **/
 
-@SuppressWarnings('PMD.EmptyStatementBlock')
 public class TF_AccountTriggerHandler extends TF_TriggerHandlerBase {
     /**
      * @description Handles before-insert logic, such as triggering other actions.

@@ -7,7 +7,6 @@
  * @last modified by  : Ranjan Koirala
  **/
 
-@SuppressWarnings('PMD.EmptyStatementBlock')
 public class TF_PolicyTriggerHandler extends TF_TriggerHandlerBase {
     /**
      * @description Handles before-insert logic, such as triggering other actions.
@@ -41,30 +40,30 @@ public class TF_PolicyTriggerHandler extends TF_TriggerHandlerBase {
      * @description Handles before-delete logic, such as triggering other actions.
      * @param oldPolicies List of deleted VRNA__Policy__c records.
      */
-    public override void beforeDelete(List<SObject> oldPolicies) {
-    }
+    // public override void beforeDelete(List<SObject> oldPolicies) {
+    // }
 
     /**
      * @description Handles post-insert logic, such as triggering other actions.
      * @param newPolicies List of newly inserted VRNA__Policy__c records.
      */
-    public override void afterInsert(List<SObject> newPolicies) {
-    }
+    // public override void afterInsert(List<SObject> newPolicies) {
+    // }
 
     /**
      * @description Handles post-update logic, such as triggering other actions.
      * @param newPolicies List of newly updated VRNA__Policy__c records.
      * @param oldPoliciesMap Map of old VRNA__Policy__c records by ID.
      */
-    public override void afterUpdate(List<SObject> newPolicies, Map<Id, SObject> oldPoliciesMap) {
-    }
+    // public override void afterUpdate(List<SObject> newPolicies, Map<Id, SObject> oldPoliciesMap) {
+    // }
 
     /**
      * @description Handles post-delete logic, such as triggering other actions.
      * @param oldPolicies List of deleted VRNA__Policy__c records.
      */
-    public override void afterDelete(List<SObject> oldPolicies) {
-    }
+    // public override void afterDelete(List<SObject> oldPolicies) {
+    // }
 
     /**
      * @description Handles post-undelete logic, such as triggering other actions.
