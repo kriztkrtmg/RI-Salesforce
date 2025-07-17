@@ -444,7 +444,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Submitted_By__c</fieldItem>
                 <identifier>RecordSubmitted_By_cField2</identifier>
@@ -458,7 +458,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Accepted_At__c</fieldItem>
                 <identifier>RecordAccepted_At_cField2</identifier>
@@ -475,7 +475,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.In_Progress_At__c</fieldItem>
                 <identifier>RecordIn_Progress_At_cField2</identifier>
@@ -492,7 +492,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Rejected_Missing_Information_At__c</fieldItem>
                 <identifier>RecordRejected_Missing_Information_At_cField3</identifier>
@@ -509,7 +509,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Quoting_At__c</fieldItem>
                 <identifier>RecordQuoting_At_cField2</identifier>
@@ -526,7 +526,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Quote_Received_At__c</fieldItem>
                 <identifier>RecordQuote_Received_At_cField3</identifier>
@@ -543,7 +543,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Rejected_No_Quote_At__c</fieldItem>
                 <identifier>RecordRejected_No_Quote_At_cField2</identifier>
@@ -560,7 +560,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Closed_At__c</fieldItem>
                 <identifier>RecordClosed_At_cField2</identifier>
@@ -784,7 +784,7 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>relatedListApiName</name>
-                    <value>ActivityHistories</value>
+                    <value>Histories</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>relatedListComponentOverride</name>

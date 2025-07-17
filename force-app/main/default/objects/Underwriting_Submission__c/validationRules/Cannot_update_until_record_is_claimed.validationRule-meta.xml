@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Cannot_update_until_record_is_claimed</fullName>
+    <active>true</active>
+    <description>The record should not be updated until the record is claimed.</description>
+    <errorConditionFormula>AND(
+  NOT(ISNEW()),
+  Claimed__c = FALSE
+)</errorConditionFormula>
+    <errorMessage>Cannot update until record is claimed.</errorMessage>
+</ValidationRule>
