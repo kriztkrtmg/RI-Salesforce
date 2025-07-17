@@ -1,9 +1,9 @@
 /**
  * @description Controller for Service Request creation from LWC and related logic.
  * Handles owner assignment, task creation, and routing for service requests.
- * @author Veruna Engineering
+ * @author Bisoj Biswakarma
  */
-@SuppressWarnings('PMD.ApexCRUDViolation')
+
 public with sharing class RI_ServiceRequestController {
     private static final String SERVICE_REQUEST_RECORD_TYPE = 'Service_Request_Task';
     private static final String SERVICE_REQUEST_ASSIGNMENT_TEMPLATE = 'SR_Assignment';
