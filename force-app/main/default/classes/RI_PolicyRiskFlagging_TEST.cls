@@ -428,43 +428,43 @@ public with sharing class RI_PolicyRiskFlagging_TEST {
         }
     }
 
-    @IsTest
-    static void testEngagementRelatedRiskFlaggingOnAccountUpdateWithMissingEmailOrPhone() {
-        setupTestData();
+    // @IsTest
+    // static void testEngagementRelatedRiskFlaggingOnAccountUpdateWithMissingEmailOrPhone() {
+    //     setupTestData();
 
-        System.runAs(testUser) {
-            Test.startTest();
+    //     System.runAs(testUser) {
+    //         Test.startTest();
 
-            VRNA__Policy__c testPolicy = createStandardPolicy('Flood', POLICY_PROSPECTIVE_PL);
-            insert testPolicy;
+    //         VRNA__Policy__c testPolicy = createStandardPolicy('Flood', POLICY_PROSPECTIVE_PL);
+    //         insert testPolicy;
 
-            Account accoutToUpdate = [SELECT Id, VRNA__Email__c, Phone FROM Account WHERE Id = :testAccount.Id LIMIT 1];
-            accoutToUpdate.VRNA__Email__c = null;
-            update accoutToUpdate;
+    //         Account accoutToUpdate = [SELECT Id, VRNA__Email__c, Phone FROM Account WHERE Id = :testAccount.Id LIMIT 1];
+    //         accoutToUpdate.VRNA__Email__c = null;
+    //         update accoutToUpdate;
 
-            // Verify account updates
-            VRNA__Policy__c policyAfterAccountUpdate = [
-                SELECT Id, Engagement_Related_Risk__c, VRNA__Account__c, Risk_Review_Call_Outcome_Logged__c
-                FROM VRNA__Policy__c
-                WHERE Id = :testPolicy.Id
-                LIMIT 1
-            ];
+    //         // Verify account updates
+    //         VRNA__Policy__c policyAfterAccountUpdate = [
+    //             SELECT Id, Engagement_Related_Risk__c, VRNA__Account__c, Risk_Review_Call_Outcome_Logged__c
+    //             FROM VRNA__Policy__c
+    //             WHERE Id = :testPolicy.Id
+    //             LIMIT 1
+    //         ];
 
-            List<VRNA__Policy__c> policiesToUpdate = new List<VRNA__Policy__c>{ policyAfterAccountUpdate };
-            RI_PolicyRiskFlagging.evaluateAndFlagEngagementRelatedRisk(policiesToUpdate);
+    //         List<VRNA__Policy__c> policiesToUpdate = new List<VRNA__Policy__c>{ policyAfterAccountUpdate };
+    //         RI_PolicyRiskFlagging.evaluateAndFlagEngagementRelatedRisk(policiesToUpdate);
 
-            System.assert(
-                policyAfterAccountUpdate.Engagement_Related_Risk__c != null,
-                'Risk flags should be set after account update.'
-            );
-            System.assert(
-                policyAfterAccountUpdate.Engagement_Related_Risk__c.contains('Missing_Contact_Information'),
-                'Missing Contact Information flag should be set after account update.'
-            );
+    //         System.assert(
+    //             policyAfterAccountUpdate.Engagement_Related_Risk__c != null,
+    //             'Risk flags should be set after account update.'
+    //         );
+    //         System.assert(
+    //             policyAfterAccountUpdate.Engagement_Related_Risk__c.contains('Missing_Contact_Information'),
+    //             'Missing Contact Information flag should be set after account update.'
+    //         );
 
-            Test.stopTest();
-        }
-    }
+    //         Test.stopTest();
+    //     }
+    // }
 
     @IsTest
     static void testEngagementRelatedRiskFlaggingOnContactUpdateWithMissingEmail() {

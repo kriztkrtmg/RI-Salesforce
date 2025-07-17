@@ -3,7 +3,7 @@
  *                      Handles trigger events and validation logic specific to the Policy object.
  * @author            : Ranjan Koirala
  * @group             : Trigger Framework
- * @last modified on  : 07-14-2025
+ * @last modified on  : 07-17-2025
  * @last modified by  : Ranjan Koirala
  **/
 
@@ -70,6 +70,6 @@ public class TF_PolicyTriggerHandler extends TF_TriggerHandlerBase {
      * @description Handles post-undelete logic, such as triggering other actions.
      * @param restoredPolicies List of restored VRNA__Policy__c records.
      */
-    public override void afterUndelete(List<SObject> restoredPolicies) {
-    }
+    // public override void afterUndelete(List<SObject> restoredPolicies) {
+    // }
 }

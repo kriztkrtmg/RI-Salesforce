@@ -3,7 +3,7 @@
  * 						and default implementations for trigger event handlers.
  * @author            : Ranjan Koirala
  * @group             : Trigger Framework
- * @last modified on  : 07-09-2025
+ * @last modified on  : 07-17-2025
  * @last modified by  : Ranjan Koirala
  **/
 
@@ -73,8 +73,8 @@ public abstract class TF_TriggerHandlerBase implements TF_TriggerHandlerInterfac
      * @description Default no-op implementation for afterUndelete.
      * @param restoredRecords List of restored records.
      */
-    public virtual void afterUndelete(List<SObject> restoredRecords) {
-    }
+    // public virtual void afterUndelete(List<SObject> restoredRecords) {
+    // }
 
     /**
      * @description Determines whether this trigger should execute.

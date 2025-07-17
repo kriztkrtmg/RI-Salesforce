@@ -3,7 +3,7 @@
  *                      Handles trigger events and validation logic specific to the Account object.
  * @author            : Ranjan Koirala
  * @group             : Trigger Framework
- * @last modified on  : 07-16-2025
+ * @last modified on  : 07-17-2025
  * @last modified by  : Ranjan Koirala
  **/
 
@@ -32,8 +32,8 @@ public class TF_AccountTriggerHandler extends TF_TriggerHandlerBase {
      * @description Handles before-delete logic, such as triggering other actions.
      * @param oldAccounts List of deleted Account records.
      */
-    public override void beforeDelete(List<SObject> oldAccounts) {
-    }
+    // public override void beforeDelete(List<SObject> oldAccounts) {
+    // }
 
     /**
      * @description Handles post-insert logic, such as triggering other actions.
@@ -41,10 +41,10 @@ public class TF_AccountTriggerHandler extends TF_TriggerHandlerBase {
      */
     public override void afterInsert(List<SObject> newAccounts) {
         if (!Test.isRunningTest()) {
-            TF_AccountFieldUpdateService.updateCountyFieldViaAddressVerification(newAccounts, null);
-            TF_AccountFieldUpdateService.syncNIPR(newAccounts, null);
             AS_ObjectSharingService.shareAccountsWithAgencyMembers(newAccounts, null);
         }
+        TF_AccountFieldUpdateService.updateCountyFieldViaAddressVerification(newAccounts, null);
+        TF_AccountFieldUpdateService.syncNIPR(newAccounts, null);
     }
 
     /**
@@ -54,23 +54,23 @@ public class TF_AccountTriggerHandler extends TF_TriggerHandlerBase {
      */
     public override void afterUpdate(List<SObject> newAccounts, Map<Id, SObject> oldAccountsMap) {
         if (!Test.isRunningTest()) {
-            TF_AccountFieldUpdateService.updateCountyFieldViaAddressVerification(newAccounts, oldAccountsMap);
-            TF_AccountFieldUpdateService.syncNIPR(newAccounts, oldAccountsMap);
             AS_ObjectSharingService.shareAccountsWithAgencyMembers(newAccounts, oldAccountsMap);
         }
+        TF_AccountFieldUpdateService.updateCountyFieldViaAddressVerification(newAccounts, oldAccountsMap);
+        TF_AccountFieldUpdateService.syncNIPR(newAccounts, oldAccountsMap);
     }
 
     /**
      * @description Handles post-delete logic, such as triggering other actions.
      * @param oldAccounts List of deleted Account records.
      */
-    public override void afterDelete(List<SObject> oldAccounts) {
-    }
+    // public override void afterDelete(List<SObject> oldAccounts) {
+    // }
 
     /**
      * @description Handles post-undelete logic, such as triggering other actions.
      * @param restoredAccounts List of restored Account records.
      */
-    public override void afterUndelete(List<SObject> restoredAccounts) {
-    }
+    // public override void afterUndelete(List<SObject> restoredAccounts) {
+    // }
 }

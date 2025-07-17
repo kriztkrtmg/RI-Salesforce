@@ -3,7 +3,7 @@
  *                      and for validating field population on SObject records.
  * @author            : Ranjan Koirala
  * @group             : Trigger Framework
- * @last modified on  : 07-16-2025
+ * @last modified on  : 07-17-2025
  * @last modified by  : Ranjan Koirala
  **/
 public class TF_TriggerScopeUtils {
@@ -43,10 +43,6 @@ public class TF_TriggerScopeUtils {
 
         for (SObject record : current) {
             SObject oldRecord = historyMap.get(record.Id);
-            if (oldRecord == null) {
-                continue;
-            }
-
             Boolean hasChanged = (mode == FieldChangeMode.ANY_CHANGE)
                 ? hasAnyFieldChanged(record, oldRecord, fieldsToCheck)
                 : haveAllFieldsChanged(record, oldRecord, fieldsToCheck);

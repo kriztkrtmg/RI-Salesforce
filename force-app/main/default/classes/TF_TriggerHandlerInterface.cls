@@ -4,7 +4,7 @@
  * 						in an organized and scalable way.
  * @author            : Ranjan Koirala
  * @group             :
- * @last modified on  : 07-09-2025
+ * @last modified on  : 07-17-2025
  * @last modified by  : Ranjan Koirala
  **/
 
@@ -51,7 +51,7 @@ public interface TF_TriggerHandlerInterface {
      * @description Handles operations after records have been undeleted.
      * @param restoredRecords List of records that have been restored from the Recycle Bin.
      */
-    void afterUndelete(List<SObject> restoredRecords);
+    // void afterUndelete(List<SObject> restoredRecords);
 
     /**
      * @description Determines whether the trigger logic should execute.

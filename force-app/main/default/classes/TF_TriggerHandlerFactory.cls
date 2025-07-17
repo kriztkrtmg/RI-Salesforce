@@ -2,7 +2,7 @@
  * @description       : Factory class to manage execution of trigger handlers.
  * @author            : Ranjan Koirala
  * @group             :
- * @last modified on  : 07-14-2025
+ * @last modified on  : 07-17-2025
  * @last modified by  : Ranjan Koirala
  **/
 
@@ -16,8 +16,8 @@ public class TF_TriggerHandlerFactory {
         'BEFORE_DELETE' => new BeforeDeleteHandler(),
         'AFTER_INSERT' => new AfterInsertHandler(),
         'AFTER_UPDATE' => new AfterUpdateHandler(),
-        'AFTER_DELETE' => new AfterDeleteHandler(),
-        'AFTER_UNDELETE' => new AfterUndeleteHandler()
+        'AFTER_DELETE' => new AfterDeleteHandler()
+        // 'AFTER_UNDELETE' => new AfterUndeleteHandler()
     };
 
     /**
@@ -113,9 +113,9 @@ public class TF_TriggerHandlerFactory {
     /**
      * @description Concrete handler implementations for after undelete
      */
-    private class AfterUndeleteHandler extends TriggerHandler {
-        override void execute(TF_TriggerHandlerInterface handler) {
-            handler.afterUndelete(Trigger.new);
-        }
-    }
+    // private class AfterUndeleteHandler extends TriggerHandler {
+    //     override void execute(TF_TriggerHandlerInterface handler) {
+    //         handler.afterUndelete(Trigger.new);
+    //     }
+    // }
 }
