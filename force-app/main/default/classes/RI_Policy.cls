@@ -129,7 +129,7 @@ public with sharing class RI_Policy {
             }
 
             // Active policy flagging - ensures final state after all automations
-            RI_PolicyActiveFlaggingHelper.evaluateAndUpdateActiveFlag(null, current);
+            // RI_PolicyActiveFlaggingHelper.evaluateAndUpdateActiveFlag(null, current);
 
             // Update customer segmentation premium category for affected accounts
             // updateCustomerSegmentationPremiumCategory(current, null);
@@ -229,7 +229,7 @@ public with sharing class RI_Policy {
             // RI_PolicyRiskCategoryHelper.evaluateUpdatedRiskCategory(current, historyMap);
 
             // Active policy flagging - ensures final state after all automations
-            RI_PolicyActiveFlaggingHelper.evaluateAndUpdateActiveFlag(history, current);
+            // RI_PolicyActiveFlaggingHelper.evaluateAndUpdateActiveFlag(history, current);
 
             // Update customer segmentation premium category for affected accounts
             // updateCustomerSegmentationPremiumCategory(current, historyMap);
