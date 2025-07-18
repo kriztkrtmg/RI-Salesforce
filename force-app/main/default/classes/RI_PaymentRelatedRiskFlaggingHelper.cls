@@ -101,7 +101,19 @@ public with sharing class RI_PaymentRelatedRiskFlaggingHelper {
         VRNA__Policy__c currentPolicy,
         Map<Id, Boolean> currentPolicyHasPCH
     ) {
-        Set<String> riskFlags = currentPolicy.Payment_Related_Risk__c.split(';');
+        Set<String> riskFlags = new Set<String>();
+
+        // If policy is null, return empty set
+        if (currentPolicy == null) {
+            return riskFlags;
+        }
+
+        // Maintain existing risk flags
+        if (!String.isBlank(currentPolicy.Payment_Related_Risk__c)) {
+            riskFlags.addAll(currentPolicy.Payment_Related_Risk__c.split(';'));
+        }
+
+        // Remove old premium flags
         riskFlags.removeAll(
             new Set<String>{
                 'Premium_Increase_0_to_14',
@@ -111,6 +123,7 @@ public with sharing class RI_PaymentRelatedRiskFlaggingHelper {
             }
         );
 
+        // Apply premium flags
         applyPremiumFlags(riskFlags, currentPolicy, currentPolicyHasPCH);
 
         return riskFlags;

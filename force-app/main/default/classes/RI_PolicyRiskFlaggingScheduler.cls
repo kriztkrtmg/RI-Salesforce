@@ -48,7 +48,7 @@ public with sharing class RI_PolicyRiskFlaggingScheduler implements Schedulable,
             scope,
             policiesToUpdate
         );
-        policiesToUpdate = RI_PaymentRelatedRiskFlaggingHelper.processPaymentRelatedRisks(scope, policiesToUpdate);
+        policiesToUpdate = RI_PaymentRelatedRiskFlaggingHelper.processPaymentRelatedRiskFlags(scope, policiesToUpdate);
         policiesToUpdate = RI_PeopleRelatedRiskFlaggingHelper.processPeopleRelatedRiskFlags(scope, policiesToUpdate);
 
         List<VRNA__Policy__c> policiesToUpdateList = policiesToUpdate.values();
