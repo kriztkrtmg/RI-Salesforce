@@ -123,6 +123,8 @@
 } 
 .tag-filter-container {
     align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
 }
 .filter-tag {
     display: inline-block;
@@ -174,3 +176,164 @@
     background-color: #f0baba;
     color: #571118;
 }
+
+/* Filter tag wrapper and add button styles */
+.filter-tag-wrapper {
+    display: flex;
+    align-items: center;
+    position: relative;
+    background: transparent;
+    border-radius: 1rem;
+    transition: background-color 0.2s ease-in-out;
+    flex-shrink: 0;
+}
+
+.filter-tag-wrapper:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+}
+
+.add-button {
+    opacity: 0.6;
+    transition: all 0.2s ease-in-out;
+    border-radius: 50%;
+    width: 1rem;
+    height: 1rem;
+    --sds-c-button-spacing-horizontal: 0.15rem;
+    --sds-c-button-spacing-vertical: 0.15rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.add-button:hover {
+    opacity: 1;
+    background-color: rgba(0, 0, 0, 0.1);
+}
+
+/* Modal drawer styles */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 9000;
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+.modal-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 500px;
+    height: 100%;
+    background-color: white;
+    box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
+    z-index: 9001;
+    animation: slideInRight 0.3s ease-in-out;
+    display: flex;
+    flex-direction: column;
+}
+
+.drawer-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid #d8dde6;
+    background-color: #f8f9fa;
+}
+
+.drawer-title {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #16325c;
+}
+
+.close-button {
+    color: #706e6b;
+}
+
+.close-button:hover {
+    color: #16325c;
+}
+
+.drawer-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1rem;
+}
+
+/* Animations */
+@keyframes slideInRight {
+    from {
+        transform: translateX(100%);
+    }
+    to {
+        transform: translateX(0);
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .modal-drawer {
+        width: 100%;
+    }
+    
+    .tag-filter-container {
+        gap: 0.25rem;
+    }
+    
+    .filter-tag {
+        padding: 0.3rem 0.7rem;
+        font-size: 0.7rem;
+    }
+    
+    .add-button {
+        width: 0.9rem;
+        height: 0.9rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .tag-filter-container {
+        gap: 0.2rem;
+    }
+    
+    .filter-tag {
+        padding: 0.25rem 0.6rem;
+        font-size: 0.65rem;
+    }
+    
+    .add-button {
+        width: 0.8rem;
+        height: 0.8rem;
+    }
+}
+
+/* Notes form styles */
+.notes-form-container {
+    padding: 1rem;
+}
+
+.notes-form-container .slds-form {
+    max-width: 100%;
+}
+
+.notes-form-container lightning-input-rich-text {
+    min-height: 200px;
+    max-height: 500px;
+    overflow-y: auto;
+}
+

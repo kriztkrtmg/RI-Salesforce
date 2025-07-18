@@ -1,0 +1,92 @@
+<template>
+    <template if:true={showForm}>
+        <div class="slds-box slds-theme_default slds-m-top_medium" style="max-width: 100%; overflow-wrap: break-word">
+            <c-loading-status is-loading={isLoading} message="Saving event..."></c-loading-status>
+
+            <h3 class="slds-text-heading_small slds-m-bottom_medium">Add Event</h3>
+
+            <!-- Event Form -->
+            <div class="slds-form">
+                <template if:true={error}>
+                    <div class="slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_error" role="alert">
+                        <span class="slds-assistive-text">error</span>
+                        <h2>{error}</h2>
+                    </div>
+                </template>
+
+                <lightning-input
+                    label="Subject"
+                    value={eventData.Subject}
+                    onchange={handleInputChange}
+                    name="Subject"
+                    required
+                ></lightning-input>
+
+                <lightning-combobox
+                    label="Type"
+                    options={typeOptions}
+                    value={eventData.Type}
+                    onchange={handleInputChange}
+                    name="Type"
+                ></lightning-combobox>
+
+                <lightning-combobox
+                    label="Show As"
+                    options={showAsOptions}
+                    value={eventData.ShowAs}
+                    onchange={handleInputChange}
+                    name="ShowAs"
+                ></lightning-combobox>
+
+                <lightning-input
+                    type="datetime-local"
+                    label="Start Date & Time"
+                    value={eventData.StartDateTime}
+                    onchange={handleInputChange}
+                    name="StartDateTime"
+                ></lightning-input>
+
+                <lightning-input
+                    type="datetime-local"
+                    label="End Date & Time"
+                    value={eventData.EndDateTime}
+                    onchange={handleInputChange}
+                    name="EndDateTime"
+                ></lightning-input>
+
+                <lightning-input
+                    label="Location"
+                    value={eventData.Location}
+                    onchange={handleInputChange}
+                    name="Location"
+                ></lightning-input>
+
+                <br />
+                <p>Description</p>
+                <lightning-textarea
+                    name="Description"
+                    value={eventData.Description}
+                    onchange={handleInputChange}
+                    rows="4"
+                    style="min-height: 100px; max-height: 300px; overflow-y: auto"
+                ></lightning-textarea>
+
+                <div class="slds-grid slds-grid_align-end slds-m-top_small">
+                    <template if:false={showAddEventOnly}>
+                        <lightning-button
+                            label="Cancel"
+                            class="slds-m-right_x-small"
+                            onclick={handleCancel}
+                        ></lightning-button>
+                    </template>
+                    <lightning-button
+                        label="Save"
+                        variant="brand"
+                        onclick={handleSubmit}
+                        disabled={isLoading}
+                    ></lightning-button>
+                </div>
+            </div>
+        </div>
+    </template>
+</template> 

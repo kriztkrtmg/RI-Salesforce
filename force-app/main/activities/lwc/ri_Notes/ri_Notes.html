@@ -6,89 +6,89 @@
   @last modified by  : Arijeet
 -->
 <template>
-    <div class="slds-box slds-m-around_xxx-small">
-        <template if:true={isNotesLoaded}>
-            <!-- Notes Timeline Grouped -->
-            <div class="timeline-container slds-p-around_small">
-                <div class="slds-text-heading_x-small slds-p-bottom_x-small slds-border_bottom">
-                    Recent Notes
-                </div>
+    <template if:false={showAddNoteOnly}>
+        <div class="slds-box slds-m-around_xxx-small">
+            <template if:true={isNotesLoaded}>
+                <!-- Notes Timeline Grouped -->
+                <div class="timeline-container slds-p-around_small">
+                    <div class="slds-text-heading_x-small slds-p-bottom_x-small slds-border_bottom">
+                        Recent Notes
+                    </div>
 
-                <template for:each={recentNotes} for:item="note">
-                    <div
-                        key={note.Id}
-                        class="slds-grid slds-wrap slds-m-vertical_small timeline-item"
-                    >
-                        <!-- Left timeline line + icon -->
-                        <div class="slds-col slds-size_1-of-12 slds-text-align_center">
-                            <lightning-icon
-                                icon-name="standard:note"
-                                alternative-text="Note"
-                                title="Note"
-                                size="small"
-                                class="slds-m-top_xxx-small slds-m-right_x-small"
-                            ></lightning-icon>
-                        </div>
+                    <template for:each={recentNotes} for:item="note">
+                        <div
+                            key={note.Id}
+                            class="slds-grid slds-wrap slds-m-vertical_small timeline-item"
+                        >
+                            <!-- Left timeline line + icon -->
+                            <div class="slds-col slds-size_1-of-12 slds-text-align_center">
+                                <lightning-icon
+                                    icon-name="standard:note"
+                                    alternative-text="Note"
+                                    title="Note"
+                                    size="small"
+                                    class="slds-m-top_xxx-small slds-m-right_x-small"
+                                ></lightning-icon>
+                            </div>
 
-                        <!-- Right content -->
-                        <div class="slds-col slds-size_11-of-12">
-                            <h5
-                                class="slds-text-heading_small slds-m-bottom_xxx-small slds-m-left_x-small"
-                            >
-                                <a
-                                    href={note.linkName}
-                                    target="_blank"
-                                    class="slds-text-link_small"
+                            <!-- Right content -->
+                            <div class="slds-col slds-size_11-of-12">
+                                <h5
+                                    class="slds-text-heading_small slds-m-bottom_xxx-small slds-m-left_x-small"
                                 >
-                                    {note.Name}
-                                </a>
-                            </h5>
-                            <div
-                                class="slds-text-color_weak slds-text-body_small slds-m-left_x-small"
-                            >
-                                <span>{note.displayText}</span>
-                                <br />
-                                <span>
-                                    {note.priority} • {note.createdDateFormatted} •
-                                    <i> {note.CreatedByName}</i>
-                                </span>
+                                    <a
+                                        href={note.linkName}
+                                        target="_blank"
+                                        class="slds-text-link_small"
+                                    >
+                                        {note.Name}
+                                    </a>
+                                </h5>
+                                <div
+                                    class="slds-text-color_weak slds-text-body_small slds-m-left_x-small"
+                                >
+                                    <span>{note.displayText}</span>
+                                    <br />
+                                    <span>
+                                        {note.priority} • {note.createdDateFormatted} •
+                                        <i>{note.CreatedByName}</i>
+                                    </span>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                </template>
-            </div>
-        </template>
-
-        <!-- View All + Add Notes Buttons -->
-
-        <div class="slds-grid slds-grid_align-spread">
-            <template if:true={hasMoreNotes}>
-                <lightning-button
-                    label="View All"
-                    onclick={handleViewAll}
-                    variant="neutral"
-                    class="slds-m-right_x-small"
-                ></lightning-button>
+                    </template>
+                </div>
             </template>
-            <!-- <template if:false={showAddForm}> -->
-            <lightning-button
-                label="+ Add Notes"
-                onclick={toggleAddForm}
-                variant="brand"
-                disabled={showAddForm}
-            ></lightning-button>
-            <!-- </template> -->
-        </div>
-    </div>
 
+            <!-- View All + Add Notes Buttons -->
+
+            <div class="slds-grid slds-grid_align-spread">
+                <template if:true={hasMoreNotes}>
+                    <lightning-button
+                        label="View All"
+                        onclick={handleViewAll}
+                        variant="neutral"
+                        class="slds-m-right_x-small"
+                    ></lightning-button>
+                </template>
+                <!-- <template if:false={showAddForm}> -->
+                <lightning-button
+                    label="+ Add Notes"
+                    onclick={toggleAddForm}
+                    variant="brand"
+                    disabled={showAddForm}
+                ></lightning-button>
+                <!-- </template> -->
+            </div>
+        </div>
+    </template>
     <!-- Add Note Form -->
     <template if:true={showAddForm}>
-
         <div
             class="slds-box slds-theme_default slds-m-top_medium"
             style="max-width: 100%; overflow-wrap: break-word"
         >
-        <c-loading-status is-loading={loading} message={loadingMessage}></c-loading-status>
+            <c-loading-status is-loading={loading} message={loadingMessage}></c-loading-status>
 
             <h3 class="slds-text-heading_small slds-m-bottom_medium">Add Note</h3>
 
@@ -114,7 +114,7 @@
                 <div class="slds-form-element__help slds-text-color_error" if:true={priorityError}>
                     {priorityError}
                 </div>
-                <br/>
+                <br />
                 <p>Content</p>
                 <lightning-input-rich-text
                     id="noteContent"
@@ -128,11 +128,9 @@
                 <div class="slds-form-element__help slds-text-color_error" if:true={contentError}>
                     {contentError}
                 </div>
-                <br/>
+                <br />
                 <label class="slds-checkbox_toggle slds-grid">
-                    <span
-                        class="slds-form-element__label slds-m-bottom_none slds-m-right_small"
-                    >
+                    <span class="slds-form-element__label slds-m-bottom_none slds-m-right_small">
                         Show this note in Highlight Panel?
                     </span>
                     <input
@@ -167,11 +165,13 @@
                 ></c-ri_document-uploader>
 
                 <div class="slds-grid slds-grid_align-end slds-m-top_small">
-                    <lightning-button
-                        label="Cancel"
-                        class="slds-m-right_x-small"
-                        onclick={toggleAddForm}
-                    ></lightning-button>
+                    <template if:false={showAddNoteOnly}>
+                        <lightning-button
+                            label="Cancel"
+                            class="slds-m-right_x-small"
+                            onclick={toggleAddForm}
+                        ></lightning-button>
+                    </template>
                     <lightning-button
                         label="Save"
                         variant="brand"

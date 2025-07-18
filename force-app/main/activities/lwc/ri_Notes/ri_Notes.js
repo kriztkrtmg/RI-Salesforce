@@ -8,6 +8,7 @@ import { refreshApex } from '@salesforce/apex';
 
 export default class RI_Notes extends LightningElement {
     @api recordId;
+    @api showAddNoteOnly = false;
     @track notes = [];
     @track showAddForm = false;
     newNoteTitle = '';
@@ -53,6 +54,12 @@ export default class RI_Notes extends LightningElement {
     formats = ["font", "size", "bold", "italic", "underline", "list", "indent", "align", "link", "table", "color"];
 
     wiredRecentNotesResult;
+
+    connectedCallback() {
+        if (this.showAddNoteOnly) {
+            this.showAddForm = true;
+        }
+    }
 
     @wire(getRecentNotes, { recordId: '$recordId' })
     wiredRecentNotes(result) {

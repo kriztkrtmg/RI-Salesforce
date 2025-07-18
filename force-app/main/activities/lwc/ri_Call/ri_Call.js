@@ -69,6 +69,7 @@ const STATUS_CALL_PURPOSE_MAP = [
 export default class RiCall extends LightningElement {
 	@api recordId;
 	@api objectApiName;
+	@api showAddCallOnly = false;
 
 	// Internal record tracking
 	@track accountId;
@@ -103,6 +104,9 @@ export default class RiCall extends LightningElement {
 	 * Initial component setup
 	 */
 	connectedCallback() {
+		if (this.showAddCallOnly) {
+			this.showDetails = true;
+		}
 		this.initializeComponent();
 	}
 

@@ -5,27 +5,92 @@
             message="Loading activities..."
         ></c-loading-status>
         <div class="slds-p-around_medium">
-            <div class="slds-grid slds-gutters">
-                <div class="slds-col slds-size_1-of-3">
-                    <!-- Search Input -->
-                    <lightning-input
-                        type="search"
-                        value={searchTerm}
-                        label="Search Activities"
-                        onchange={handleSearch}
-                        class="slds-m-bottom_medium"
-                    ></lightning-input>
-                </div>
-                <div class="slds-col slds-size_2-of-3 tag-filter-container slds-grid">
-                    <!-- Filter Tags -->
+            <div class="slds-col">
+                <!-- Search Input -->
+                <lightning-input
+                    type="search"
+                    value={searchTerm}
+                    label="Search Activities"
+                    onchange={handleSearch}
+                    class="slds-m-bottom_medium"
+                ></lightning-input>
+            </div>         
+            <div class="slds-col tag-filter-container slds-grid">
+                <!-- Filter Tags with Add Buttons -->
+                <div class="filter-tag-wrapper">
                     <span class="filter-tag task-tag" data-type="Tasks" onclick={filterByTags}>Tasks</span>
+                                            <lightning-button-icon
+                            icon-name="utility:add"
+                            variant="bare"
+                            size="small"
+                            class="add-button"
+                            onclick={openModal}
+                            data-type="Tasks"
+                            title="Add Task"
+                        ></lightning-button-icon>
+                </div>
+                <div class="filter-tag-wrapper">
                     <span class="filter-tag event-tag" data-type="Events" onclick={filterByTags}>Events</span>
+                                            <lightning-button-icon
+                            icon-name="utility:add"
+                            variant="bare"
+                            size="small"
+                            class="add-button"
+                            onclick={openModal}
+                            data-type="Events"
+                            title="Add Event"
+                        ></lightning-button-icon>
+                </div>
+                <div class="filter-tag-wrapper">
                     <span class="filter-tag call-tag" data-type="Calls" onclick={filterByTags}>Calls</span>
+                                            <lightning-button-icon
+                            icon-name="utility:add"
+                            variant="bare"
+                            size="small"
+                            class="add-button"
+                            onclick={openModal}
+                            data-type="Calls"
+                            title="Make a Call"
+                        ></lightning-button-icon>
+                </div>
+                <div class="filter-tag-wrapper">
                     <span class="filter-tag email-tag" data-type="Emails" onclick={filterByTags}>Emails</span>
+                                            <lightning-button-icon
+                            icon-name="utility:add"
+                            variant="bare"
+                            size="small"
+                            class="add-button"
+                            onclick={openModal}
+                            data-type="Emails"
+                            title="Send an Email"
+                        ></lightning-button-icon>
+                </div>
+                <div class="filter-tag-wrapper">
                     <span class="filter-tag sms-tag" data-type="SMS" onclick={filterByTags}>SMS</span>
+                                            <lightning-button-icon
+                            icon-name="utility:add"
+                            variant="bare"
+                            size="small"
+                            class="add-button"
+                            onclick={openModal}
+                            data-type="SMS"
+                            title="Send SMS"
+                        ></lightning-button-icon>
+                </div>
+                <div class="filter-tag-wrapper">
                     <span class="filter-tag note-tag" data-type="Notes" onclick={filterByTags}>Notes</span>
+                                            <lightning-button-icon
+                            icon-name="utility:add"
+                            variant="bare"
+                            size="small"
+                            class="add-button"
+                            onclick={openModal}
+                            data-type="Notes"
+                            title="Add Note"
+                        ></lightning-button-icon>
                 </div>
             </div>
+            <br>
             <!-- Timeline Groups -->
             <template if:true={groupedActivities}>
                 <div class="timeline-outer">
@@ -254,4 +319,62 @@
             </template>
         </div>
     </lightning-card>
+
+    <!-- Modal Drawer -->
+    <template if:true={showModal}>
+        <div class="modal-overlay" onclick={closeModal}></div>
+        <div class="modal-drawer" onclick={handleDrawerClick}>
+            <div class="drawer-header">
+                <h2 class="drawer-title">{modalTitle}</h2>
+                <lightning-button-icon
+                    icon-name="utility:close"
+                    variant="bare"
+                    size="medium"
+                    onclick={closeModal}
+                    class="close-button"
+                ></lightning-button-icon>
+            </div>
+            <div class="drawer-content">
+                <template if:true={showNotes}>
+                    <c-ri-_-notes
+                        record-id={recordId}
+                        show-add-note-only="true"
+                    ></c-ri-_-notes>
+                </template>
+                <template if:true={showEmail}>
+                    <c-ri-_-email
+                        record-id={recordId}
+                        show-add-form="true"
+                    ></c-ri-_-email>
+                </template>
+                <template if:true={showMessages}>
+                    <c-ri-_-messages
+                        record-id={recordId}
+                        show-add-message-only="true"
+                    ></c-ri-_-messages>
+                </template>
+                <template if:true={showCall}>
+                    <c-ri-_-call
+                        record-id={recordId}
+                        object-api-name={resolvedObjectApiName}
+                        show-add-call-only="true"
+                    ></c-ri-_-call>
+                </template>
+                <template if:true={showTask}>
+                    <c-ri-_-task
+                        record-id={recordId}
+                        show-add-task-only="true"
+                        ontasksuccess={handleTaskSuccess}
+                    ></c-ri-_-task>
+                </template>
+                <template if:true={showEvent}>
+                    <c-ri-_-event
+                        record-id={recordId}
+                        show-add-event-only="true"
+                        oneventsuccess={handleEventSuccess}
+                    ></c-ri-_-event>
+                </template>
+            </div>
+        </div>
+    </template>
 </template>

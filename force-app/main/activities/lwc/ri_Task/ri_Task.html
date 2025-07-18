@@ -6,77 +6,173 @@
   @last modified by  : Arijeet
 -->
 <template>
-    <div class="slds-box slds-m-around_xxx-small">
-        <c-loading-status is-loading={isLoading} message="Loading tasks..."></c-loading-status>
-        <template if:true={isTasksLoaded}>
-            <div class="timeline-container slds-p-around_small">
-                <template if:true={isTasksLoaded}>
-                    <div class="slds-text-heading_x-small slds-p-bottom_x-small slds-border_bottom">
-                        Recent Tasks
-                    </div>
-                    <template for:each={tasks} for:item="task">
-                        <div key={task.Id} class="slds-grid slds-wrap slds-m-vertical_small timeline-item">
-                            <!-- Left timeline line + icon -->
-                            <div class="slds-col slds-size_1-of-12 slds-text-align_center">
-                                <div class="timeline-line"></div>
-                                <lightning-icon
-                                    icon-name="standard:task"
-                                    alternative-text="Task"
-                                    title="Task"
-                                    size="small"
-                                    class="slds-m-top_xxx-small slds-m-right_x-small">
-                                </lightning-icon>
-                            </div>
-                            <!-- Right content -->
-                            <div class="slds-col slds-size_11-of-12">
-                                <h5 class="slds-text-heading_small slds-m-bottom_xxx-small slds-m-left_x-small">
-                                    <a
-                                        href={task.linkName}
-                                        target="_blank"
-                                        class="slds-text-link_small"
-                                    >
-                                        {task.formattedSubject}
-                                    </a>
-                                </h5>
-                                <div class="slds-text-color_weak slds-text-body_small slds-m-left_x-small">
-                                    <span>
-                                        <template if:true={task.expanded}>
-                                            {task.Description}
-                                            <a href="javascript:void(0);" data-id={task.Id} onclick={handleToggleExpand}> Show less</a>
-                                        </template>
-                                        <template if:false={task.expanded}>
-                                            {task.truncatedDescription}
-                                            <template if:true={task.isTruncated}>
-                                                <a href="javascript:void(0);" data-id={task.Id} onclick={handleToggleExpand}> Show more</a>
+    <template if:false={showAddTaskOnly}>
+        <div class="slds-box slds-m-around_xxx-small">
+            <c-loading-status is-loading={isLoading} message="Loading tasks..."></c-loading-status>
+            <template if:true={isTasksLoaded}>
+                <div class="timeline-container slds-p-around_small">
+                    <template if:true={isTasksLoaded}>
+                        <div class="slds-text-heading_x-small slds-p-bottom_x-small slds-border_bottom">
+                            Recent Tasks
+                        </div>
+                        <template for:each={tasks} for:item="task">
+                            <div key={task.Id} class="slds-grid slds-wrap slds-m-vertical_small timeline-item">
+                                <!-- Left timeline line + icon -->
+                                <div class="slds-col slds-size_1-of-12 slds-text-align_center">
+                                    <div class="timeline-line"></div>
+                                    <lightning-icon
+                                        icon-name="standard:task"
+                                        alternative-text="Task"
+                                        title="Task"
+                                        size="small"
+                                        class="slds-m-top_xxx-small slds-m-right_x-small">
+                                    </lightning-icon>
+                                </div>
+                                <!-- Right content -->
+                                <div class="slds-col slds-size_11-of-12">
+                                    <h5 class="slds-text-heading_small slds-m-bottom_xxx-small slds-m-left_x-small">
+                                        <a
+                                            href={task.linkName}
+                                            target="_blank"
+                                            class="slds-text-link_small"
+                                        >
+                                            {task.formattedSubject}
+                                        </a>
+                                    </h5>
+                                    <div class="slds-text-color_weak slds-text-body_small slds-m-left_x-small">
+                                        <span>
+                                            <template if:true={task.expanded}>
+                                                {task.Description}
+                                                <a href="javascript:void(0);" data-id={task.Id} onclick={handleToggleExpand}> Show less</a>
                                             </template>
-                                        </template>
-                                    </span>
-                                    <br/>
-                                    <span>
-                                        {task.status} • {task.priority} • {task.lastModifiedDateFormatted} • <i>{task.ownerName}</i>
-                                    </span>
+                                            <template if:false={task.expanded}>
+                                                {task.truncatedDescription}
+                                                <template if:true={task.isTruncated}>
+                                                    <a href="javascript:void(0);" data-id={task.Id} onclick={handleToggleExpand}> Show more</a>
+                                                </template>
+                                            </template>
+                                        </span>
+                                        <br/>
+                                        <span>
+                                            {task.status} • {task.priority} • {task.lastModifiedDateFormatted} • <i>{task.ownerName}</i>
+                                        </span>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
+                        </template>
                     </template>
-                </template>
-            </div>
-        </template>
-        <div class="slds-grid slds-grid_align-spread">
-            <template if:true={hasMoreTasks}>
-                <lightning-button
-                    label="View All"
-                    onclick={handleViewAll}
-                    variant="neutral"
-                    class="slds-m-right_x-small">
-                </lightning-button>
+                </div>
             </template>
-            <lightning-button
-                label="Add Task"
-                icon-name="utility:add"
-                onclick={handleAddTask}
-                variant="brand">
-            </lightning-button>
+            <div class="slds-grid slds-grid_align-spread">
+                <template if:true={hasMoreTasks}>
+                    <lightning-button
+                        label="View All"
+                        onclick={handleViewAll}
+                        variant="neutral"
+                        class="slds-m-right_x-small">
+                    </lightning-button>
+                </template>
+                <lightning-button
+                    label="Add Task"
+                    icon-name="utility:add"
+                    onclick={handleAddTask}
+                    variant="brand">
+                </lightning-button>
+            </div>
         </div>
-    </div>
-</template>
+    </template>
+
+    <!-- Task Creation Form -->
+    <template if:true={showForm}>
+        <div class="slds-box slds-theme_default slds-m-top_medium" style="max-width: 100%; overflow-wrap: break-word">
+            <c-loading-status is-loading={isLoading} message="Saving task..."></c-loading-status>
+
+            <h3 class="slds-text-heading_small slds-m-bottom_medium">Add Task</h3>
+
+            <!-- Task Form -->
+            <div class="slds-form">
+                <template if:true={error}>
+                    <div class="slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_error" role="alert">
+                        <span class="slds-assistive-text">error</span>
+                        <h2>{error}</h2>
+                    </div>
+                </template>
+
+                <lightning-input
+                    label="Subject"
+                    value={taskData.Subject}
+                    onchange={handleInputChange}
+                    name="Subject"
+                    required
+                ></lightning-input>
+
+                <lightning-combobox
+                    label="Status"
+                    options={statusOptions}
+                    value={taskData.Status}
+                    onchange={handleInputChange}
+                    name="Status"
+                ></lightning-combobox>
+
+                <lightning-combobox
+                    label="Type"
+                    options={typeOptions}
+                    value={taskData.Type}
+                    onchange={handleInputChange}
+                    name="Type"
+                ></lightning-combobox>
+
+                <lightning-combobox
+                    label="Priority"
+                    options={taskPriorityOptions}
+                    value={taskData.Priority}
+                    onchange={handleInputChange}
+                    name="Priority"
+                ></lightning-combobox>
+
+                <lightning-record-picker
+                    label="Assigned To"
+                    object-api-name="User"
+                    value={taskData.AssignedTo}
+                    onchange={handleInputChange}
+                    name="AssignedTo"
+                    placeholder="Search Users..."
+                    target-fields="Name"
+                ></lightning-record-picker>
+
+                <lightning-input
+                    type="date"
+                    label="Due Date"
+                    value={taskData.ActivityDate}
+                    onchange={handleInputChange}
+                    name="ActivityDate"
+                ></lightning-input>
+
+                <br />
+                <p>Comment</p>
+                <lightning-textarea
+                    name="Comment"
+                    value={taskData.Comment}
+                    onchange={handleInputChange}
+                    rows="4"
+                    style="min-height: 100px; max-height: 300px; overflow-y: auto"
+                ></lightning-textarea>
+
+                <div class="slds-grid slds-grid_align-end slds-m-top_small">
+                    <template if:false={showAddTaskOnly}>
+                        <lightning-button
+                            label="Cancel"
+                            class="slds-m-right_x-small"
+                            onclick={handleCancel}
+                        ></lightning-button>
+                    </template>
+                    <lightning-button
+                        label="Save"
+                        variant="brand"
+                        onclick={handleSubmit}
+                        disabled={isLoading}
+                    ></lightning-button>
+                </div>
+            </div>
+        </div>
+    </template>

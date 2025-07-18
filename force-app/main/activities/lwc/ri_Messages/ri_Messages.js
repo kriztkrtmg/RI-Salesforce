@@ -36,6 +36,7 @@ const TRUNCATE_LENGTH = 30;
 
 export default class RiMessages extends LightningElement {
     @api recordId;
+    @api showAddMessageOnly = false;
 	@api objectApiName;
     @track messages = [];
     @track relatedRecordId;
@@ -81,6 +82,9 @@ export default class RiMessages extends LightningElement {
 	 * Initial component setup
 	 */
 	connectedCallback() {
+        if (this.showAddMessageOnly) {
+            this.showSMSForm = true;
+        }
 		this.initializeComponent();
 	}
 

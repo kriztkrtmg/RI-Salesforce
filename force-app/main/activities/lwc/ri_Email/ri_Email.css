@@ -1,13 +1,41 @@
 .email-body-preview {
-    max-height: 200px; /* Limit the height to 200px */
+    max-height: 400px; /* Maximum height for scrolling */
+    min-height: 0; /* Start with no height */
     overflow-y: auto;  /* Add vertical scrolling */
     padding: 1rem;     /* Optional: add some padding */
     border: 1px solid #dcdcdc; /* Optional: a subtle border for better visibility */
     background-color: #f3f3f3; /* Optional: light background color */
+    transition: min-height 0.3s ease; /* Smooth transition for height changes */
+}
+
+.email-body-preview.has-content {
+    min-height: 300px; /* Show height when there's content */
+}
+
+.email-body-preview.no-content {
+    min-height: 0;
+    padding: 0;
+    border: none;
+    background-color: transparent;
 }
 
 .table-border {
     border: 1px solid #d8dde6;
     border-radius: 0.25rem;
     padding: 0.5rem;
+}
+
+/* Inline form styles */
+.slds-form lightning-input-rich-text {
+    min-height: 200px;
+    max-height: 500px;
+    overflow-y: auto;
+}
+
+.slds-form .slds-grid {
+    margin-bottom: 1rem;
+}
+
+.slds-form lightning-card {
+    margin-bottom: 1rem;
 }

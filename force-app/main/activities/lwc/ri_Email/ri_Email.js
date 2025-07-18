@@ -42,6 +42,7 @@ export default class RiEmail extends LightningElement {
     @track selectedFolderLabel;
     @track recentEmails = [];
     @track isEmailLoaded = false;
+    @api showAddForm = false;
 
     // Wire adaptor results for refreshing
     _wiredRecentEmails;
@@ -413,6 +414,20 @@ export default class RiEmail extends LightningElement {
         const div = this.template.querySelector('.email-body-preview');
         if (div) {
             div.innerHTML = this.emailBodyHtml;
+            
+            // Check if there's actual content (not just "No preview available")
+            const hasContent = this.emailBodyHtml && 
+                             this.emailBodyHtml !== 'No preview available.' && 
+                             this.emailBodyHtml.trim() !== '';
+            
+            // Update CSS classes based on content
+            if (hasContent) {
+                div.classList.remove('no-content');
+                div.classList.add('has-content');
+            } else {
+                div.classList.remove('has-content');
+                div.classList.add('no-content');
+            }
         }
     }
 
