@@ -1,5 +1,7 @@
 import { LightningElement, api, track, wire } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import { getRecord } from 'lightning/uiRecordApi';
+import USER_NAME_FIELD from '@salesforce/schema/User.Name';
 import getAllAvailableEmailTemplates from '@salesforce/apex/RI_EmailTemplateService.getAllAvailableEmailTemplates';
 import checkTemplateMortgageFolder from '@salesforce/apex/RI_EmailTemplateService.checkTemplateMortgageFolder';
 import getCurrentUserEmail from '@salesforce/apex/RI_ContactService.getCurrentUserEmail';
@@ -11,7 +13,7 @@ import removeFile from '@salesforce/apex/RI_FileService.removeFile';
 import getRecentEmailsForRecord from '@salesforce/apex/RI_EmailHistoryService.getRecentEmailsForRecord';
 import Renegade_Email_Template_Footer from "@salesforce/resourceUrl/Renegade_Email_Template_Footer";
 import Renegade_Email_Template_Header from "@salesforce/resourceUrl/Renegade_Email_Template_Header";
-
+import Id from '@salesforce/user/Id';
 export default class RiEmailCompact extends LightningElement {
     @api recordId;
     @track isModalOpen = false;
@@ -34,6 +36,8 @@ export default class RiEmailCompact extends LightningElement {
     @track isMortgageContactVisible = false;
     @track showCcBcc = false; // Toggle for CC/BCC fields
     @track templatesLoaded = false;
+    @track currentUserName = '';
+    @track policyContactName = '';
 
     // Wire methods for reactive data
     @wire(getCurrentUserEmail)
@@ -82,6 +86,33 @@ export default class RiEmailCompact extends LightningElement {
             this.isEmailLoaded = true;
         } else if (error) {
             this.showToast('Error', 'Failed to load recent emails', 'error');
+        }
+    }
+
+    @wire(getRecord, { recordId: Id, fields: [USER_NAME_FIELD]})
+    currentUserInfo({error, data}) {
+        if (data) {
+            this.currentUserName = data.fields.Name.value;
+        } else if (error) {
+            this.error = error ;
+        }
+    }
+
+    @wire(getRecord, { recordId: '$recordId', fields: [
+        'VRNA__Policy__c.VRNA__Account__r.VRNA__First_Name__c'
+    ] })
+    wiredPolicy({ error, data }) {
+        if (data) {
+            try{
+                if(!!data.fields.VRNA__Account__r.value.fields.VRNA__First_Name__c.value){
+                    this.policyContactName = data.fields.VRNA__Account__r.value.fields.VRNA__First_Name__c.value;
+                }
+            }
+            catch(e) {
+                console.error('@@error in get policyContact:', JSON.stringify(e.message));
+            }
+        } else if (error) {
+            console.error('@@error in get policyContact:', JSON.stringify(error));
         }
     }
 
@@ -379,11 +410,32 @@ export default class RiEmailCompact extends LightningElement {
         this.emailBody = `
         <div style="text-align: left;">
             <img src="${Renegade_Email_Template_Header}" alt="Header" style="width: 100%; max-width: 600px;"/>
-            <br>
-            <div style="text-align: left; margin: 20px;"></div>
-            <br><br><br>
+            ${this.buildSalutation()}
+            <div style="text-align: left; padding-left: 20px; padding-right: 20px; min-height: 20px; max-height: 450px;">
+            <i>Type your email content here...</i><p><p>
+            </div>
+            ${this.buildSignature()}
             <img src="${Renegade_Email_Template_Footer}" alt="Footer" style="width: 100%; max-width: 600px;"/>
         </div>`;
+    }
+
+    buildSalutation() {
+        if (this.policyContactName) {
+            return  '<div style="text-align: left; padding-left: 20px; padding-right: 20px; margin-bottom: 20px;">' +
+                    `Dear ${this.policyContactName},` +
+                    '</div>';
+        }
+        return '';
+    }
+
+    buildSignature() {
+        if (this.currentUserName) {
+            return  '<div style="text-align: left; padding-left: 20px; padding-right: 20px; margin-top: 20px; margin-bottom: 20px;">' +
+                    'Regards,' +
+                    `<p><strong>${this.currentUserName}</strong></p>` +
+                    '</div>';
+        }
+        return '';
     }
 
     // Getter for accepted file formats

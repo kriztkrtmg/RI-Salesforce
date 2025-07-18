@@ -1,6 +1,8 @@
 /* Email body preview styling */
 .email-body-preview {
-    max-height: 300px;
+    min-height: 300px;
+    max-height: 450px;
+    max-width: 600px;
     overflow-y: auto;
     padding: 1rem;
     border: 1px solid #dcdcdc;
@@ -35,12 +37,13 @@
 
 /* Modal size adjustment */
 .slds-modal__container {
-    max-width: 800px;
-    width: 90%;
+    max-width: 1000px; /* or larger if you want */
+    width: 80%;
 }
 
 .slds-modal__content {
-    max-height: 70vh;
+    max-height: 85vh;
+    min-height: 600px;
     overflow-y: auto;
 }
 
@@ -50,4 +53,9 @@
         width: 95%;
         margin: 1rem;
     }
+}
+
+.default-email-content {
+    --slds-c-textarea-sizing-min-height: 100%;
+    --slds-c-textarea-sizing-max-height: 100%;
 }
