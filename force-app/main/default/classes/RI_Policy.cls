@@ -171,8 +171,8 @@ public with sharing class RI_Policy {
             RI_PolicyUpdateHelper.updatePolicyLostDate(current, historyMap);
             RI_Policy_UpdateDuplicateIdentifier.handleDuplicateIdentifier(current);
             RI_Policy_CCV.handleCCVPolicy(current, historyMap);
-            // RI_ProposedCarrier.handleProposalPolicy(current, historyMap);
-            // RI_Policy_ProposedCarrierMap.handleCarrierAndPremium(current, historyMap);
+            RI_ProposedCarrier.handleProposalPolicy(current, historyMap);
+            RI_Policy_ProposedCarrierMap.handleCarrierAndPremium(current, historyMap);
             RI_Policy_WrittenRestriction.handlePolicy(current, historyMap);
         }
     }
@@ -206,17 +206,17 @@ public with sharing class RI_Policy {
             }
 
             // Evaluate and flag payment-related risks if initial premium changes
-            List<VRNA__Policy__c> initialPremiumUpdatedPolicies = new List<VRNA__Policy__c>();
-            for (VRNA__Policy__c policy : current) {
-                if (
-                    policy.VRNA__Initial_Premium_Amount__c != historyMap.get(policy.Id).VRNA__Initial_Premium_Amount__c
-                ) {
-                    initialPremiumUpdatedPolicies.add(policy);
-                }
-            }
-            if (!initialPremiumUpdatedPolicies.isEmpty()) {
-                RI_PolicyRiskFlagging.evaluateAndFlagPaymentRelatedRisk(initialPremiumUpdatedPolicies);
-            }
+            // List<VRNA__Policy__c> initialPremiumUpdatedPolicies = new List<VRNA__Policy__c>();
+            // for (VRNA__Policy__c policy : current) {
+            //     if (
+            //         policy.VRNA__Initial_Premium_Amount__c != historyMap.get(policy.Id).VRNA__Initial_Premium_Amount__c
+            //     ) {
+            //         initialPremiumUpdatedPolicies.add(policy);
+            //     }
+            // }
+            // if (!initialPremiumUpdatedPolicies.isEmpty()) {
+            //     RI_PolicyRiskFlagging.evaluateAndFlagPaymentRelatedRisk(initialPremiumUpdatedPolicies);
+            // }
 
             // Evaluate and flag risk flags
             // if (!Test.isRunningTest() && current.size() == 1) {
@@ -226,7 +226,7 @@ public with sharing class RI_Policy {
             //     RI_PolicyRiskFlagging.evaluateAndFlagEngagementRelatedRisk(current);
             // }
 
-            RI_PolicyRiskCategoryHelper.evaluateUpdatedRiskCategory(current, historyMap);
+            // RI_PolicyRiskCategoryHelper.evaluateUpdatedRiskCategory(current, historyMap);
 
             // Active policy flagging - ensures final state after all automations
             RI_PolicyActiveFlaggingHelper.evaluateAndUpdateActiveFlag(history, current);
