@@ -144,5 +144,81 @@ export default class RiPolicyBasicDetails extends LightningElement {
             && this.recordType.startsWith('Renewal')
             && this.oldProducer !== null
             && this.oldProducer !== '';
+        }
+
+    get getDisplayPrimaryProducer() {
+        return this.primaryProducer || '--';
+    }
+
+    get getDisplayAccountManager() {
+        return this.accountManager || '--';
+    }
+
+    get getDisplayCsr() {
+        return this.csr || '--';
+    }
+
+    get getDisplayDepartment() {
+        return this.department || '--';
+    }
+
+    get getDisplayBranch() {
+        return this.branch || '--';
+    }
+
+    get getDisplayOldProducer() {
+        return this.oldProducer || '--';
+    }
+
+    get getDisplayPolicyNumber() {
+        return this.policyNumber || '--';
+    }
+
+    get getDisplayRecordType() {
+        return this.recordType || '--';
+    }
+
+    get hasCurrentAnnualPremium() {
+        return this.currentAnnualPremium !== null && this.currentAnnualPremium !== '';
+    }
+
+    get getDisplayExpiry() {
+        return this.expiry || '--';
+    }
+
+    get getDisplayStatus() {
+        return this.status || '--';
+    }
+    
+    get getDisplayPriorPolicyName() {
+        return this.priorPolicyName || '--';
+    }
+
+    get getDisplaySupersededPolicyName() {
+        return this.supersededPolicyName || '--';
+    }
+
+    get getDisplayAddress1() {
+        return this.address1 || '--';
+    }
+
+    get getDisplayAddress2() {
+        return this.address2 || '--';
+    }
+
+    get getDisplayCity() {
+        return this.city || '--';
+    }
+
+    get getDisplayState() {
+        return this.state || '--';
+    }
+    
+    get getDisplayZip() {
+        return this.zip || '--';
+    }
+
+    get getDisplayRiskState() {
+        return this.riskState || '--';
     }
 }
