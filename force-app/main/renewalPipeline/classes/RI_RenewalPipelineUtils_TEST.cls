@@ -2,7 +2,7 @@
  * @description       :
  * @author            : Sumee
  * @group             :
- * @last modified on  : 05-08-2025
+ * @last modified on  : 07-18-2025
  * @last modified by  : Sumee
  **/
 @isTest
@@ -173,6 +173,7 @@ private class RI_RenewalPipelineUtils_TEST {
             'Should return correct LOB filter condition'
         );
     }
+    /*
     @isTest
     static void testBuildPremiumFilterConditions() {
         // Setup

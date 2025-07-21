@@ -1,3 +1,10 @@
+/**
+ * @description       : Landing page for the Renewal Pipeline
+ * @author            : Sumee
+ * @group             : 
+ * @last modified on  : 07-21-2025
+ * @last modified by  : Sumee
+**/
 import { LightningElement, track } from "lwc";
 import getRenewalPipelineData from "@salesforce/apex/RI_RenewalPipelineExtractor.getRenewalPipelineData";
 import getRenewalPipelineCount from "@salesforce/apex/RI_RenewalPipelineExtractor.getRenewalPipelineCount";
@@ -244,14 +251,12 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			searchTerm: filters?.searchTerm || '',
 			quickFilters: filters?.quickFilters || {},
 			billingCompanyFilter: filters?.billingCompanyFilter || [],
-			primaryProducerFilter: filters?.primaryProducerFilter || '',
-			accountManagerFilter: filters?.accountManagerFilter || '',
+			primaryProducerFilter: filters?.primaryProducerFilter || [],
+			accountManagerFilter: filters?.accountManagerFilter || [],
 			houseFilter: filters?.houseFilter || false,
 			expirationDateFromFilter: filters?.expirationDateFromFilter || '',
 			expirationDateToFilter: filters?.expirationDateToFilter || '',
 			lobFilter: filters?.lobFilter || [],
-			initialPremiumMinimumFilter: filters?.initialPremiumMinimumFilter || '',
-			initialPremiumMaximumFilter: filters?.initialPremiumMaximumFilter || '',
 			...additionalParams
 		};
 	}

@@ -1,3 +1,10 @@
+/**
+ * @description       : 
+ * @author            : Sumee
+ * @group             : 
+ * @last modified on  : 07-18-2025
+ * @last modified by  : Sumee
+**/
 import { LightningElement, api, track } from 'lwc';
 import { stageColors, tagColors, riskFlagColors, riskCategoryColors, tierColors } from 'c/ri_renewalPipelineUtils';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
@@ -104,54 +111,11 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
             textColor: riskFlagColors['Carrier Non Renewal'].text
         },
         {
-            label: 'Multiple Claims',
-            value: 'Multiple Claims',
-            category: 'Risk Flag',
-            color: riskFlagColors['Multiple Claims'].bg,
-            textColor: riskFlagColors['Multiple Claims'].text
-        },
-        {
             label: 'Price Increase',
             value: 'Price Increase',
             category: 'Risk Flag',
             color: riskFlagColors['Price Increase'].bg,
             textColor: riskFlagColors['Price Increase'].text
-        },
-        {
-            label: 'High Premium Value',
-            value: 'High Premium Value',
-            category: 'Risk Flag',
-            color: riskFlagColors['High Premium Value'].bg,
-            textColor: riskFlagColors['High Premium Value'].text
-        },
-        // Risk Category Filters
-        {
-            label: 'Critical',
-            value: 'Critical',
-            category: 'Risk Category',
-            color: riskCategoryColors['Critical'].bg,
-            textColor: riskCategoryColors['Critical'].text
-        },
-        {
-            label: 'High',
-            value: 'High',
-            category: 'Risk Category',
-            color: riskCategoryColors['High'].bg,
-            textColor: riskCategoryColors['High'].text
-        },
-        {
-            label: 'Moderate',
-            value: 'Moderate',
-            category: 'Risk Category',
-            color: riskCategoryColors['Moderate'].bg,
-            textColor: riskCategoryColors['Moderate'].text
-        },
-        {
-            label: 'Low',
-            value: 'Low',
-            category: 'Risk Category',
-            color: riskCategoryColors['Low'].bg,
-            textColor: riskCategoryColors['Low'].text
         },
         // Tier Filters
         {

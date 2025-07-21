@@ -1,6 +1,14 @@
+/**
+ * @description       : 
+ * @author            : Sumee
+ * @group             : 
+ * @last modified on  : 07-21-2025
+ * @last modified by  : Sumee
+**/
 import { LightningElement, api, track, wire } from 'lwc';
 import { getRecord } from 'lightning/uiRecordApi';
 import NAME_FIELD from '@salesforce/schema/Account.Name';
+import USER_NAME_FIELD from '@salesforce/schema/User.Name';
 import { getPicklistValues } from 'lightning/uiObjectInfoApi';
 import POLICY_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Type__c';
 
@@ -9,7 +17,12 @@ export default class RiRenewalPipelineFilters extends LightningElement {
     @api activeFilterSections = []; // Controlled by parent component
     @track localFilters = {};
     @track selectedBillingCompanies = [];
+    @track selectedProducers = [];
+    @track selectedAccountManagers = [];
     @track pendingRecordId = null;
+    @track pendingUserRecordId = null;
+    @track pendingUserType = null; // 'producer' or 'accountManager'
+    @track pendingUserQueue = []; // Queue for pending user requests
     @track lobOptions = [];
     allLobOptions = [];
 
@@ -44,8 +57,31 @@ export default class RiRenewalPipelineFilters extends LightningElement {
         };
     }
 
-    // Options for dual listboxes
+    // Filter for producers
+    get primaryProducerFilter() {
+        return {
+            criteria: [
+                {
+                    fieldPath: 'VRNA__Producer__c',
+                    operator: 'eq',
+                    value: true
+                }
+            ]
+        };
+    }
 
+    // Filter for account managers
+    get accountManagerFilter() {
+        return {
+            criteria: [
+                {
+                    fieldPath: 'VRNA__Account_Manager__c',
+                    operator: 'eq',
+                    value: true
+                }
+            ]
+        };
+    }
 
     @wire(getRecord, { recordId: '$pendingRecordId', fields: [NAME_FIELD] })
     wiredAccount({ error, data }) {
@@ -75,29 +111,60 @@ export default class RiRenewalPipelineFilters extends LightningElement {
         }
     }
 
-    get primaryProducerFilter() {
-        return {
-            criteria: [
-                {
-                    fieldPath: 'VRNA__Producer__c',
-                    operator: 'eq',
-                    value: true
+    @wire(getRecord, { recordId: '$pendingUserRecordId', fields: [USER_NAME_FIELD] })
+    wiredUser({ error, data }) {
+        if (data) {
+            const recordId = this.pendingUserRecordId;
+            const userName = data.fields.Name.value;
+            
+            if (this.pendingUserType === 'producer') {
+                // Check if producer is already selected
+                const isAlreadySelected = this.selectedProducers.some(producer => producer.name === recordId);
+                
+                if (!isAlreadySelected) {
+                    this.selectedProducers = [...this.selectedProducers, {
+                        label: userName,
+                        name: recordId
+                    }];
+                    this.localFilters.primaryProducerFilter = this.selectedProducers.map(producer => producer.name);
                 }
-            ]
-        };
+            } else if (this.pendingUserType === 'accountManager') {
+                // Check if account manager is already selected
+                const isAlreadySelected = this.selectedAccountManagers.some(manager => manager.name === recordId);
+                
+                if (!isAlreadySelected) {
+                    this.selectedAccountManagers = [...this.selectedAccountManagers, {
+                        label: userName,
+                        name: recordId
+                    }];
+                    this.localFilters.accountManagerFilter = this.selectedAccountManagers.map(manager => manager.name);
+                }
+            }
+            
+            // Process next item in queue
+            this.processNextUserInQueue();
+        } else if (error) {
+            console.error('Error fetching user:', error);
+            this.processNextUserInQueue();
+        }
     }
 
-    get accountManagerFilter() {
-    
-        return {
-            criteria: [
-                {
-                    fieldPath: 'VRNA__Account_Manager__c',
-                    operator: 'eq',
-                    value: true
-                }
-            ]
-        };
+    processNextUserInQueue() {
+        if (this.pendingUserQueue.length > 0) {
+            const nextUser = this.pendingUserQueue.shift();
+            this.pendingUserRecordId = nextUser.recordId;
+            this.pendingUserType = nextUser.type;
+        } else {
+            this.pendingUserRecordId = null;
+            this.pendingUserType = null;
+        }
+    }
+
+    addToUserQueue(recordId, type) {
+        this.pendingUserQueue.push({ recordId, type });
+        if (!this.pendingUserRecordId) {
+            this.processNextUserInQueue();
+        }
     }
 
     connectedCallback() {
@@ -120,10 +187,8 @@ export default class RiRenewalPipelineFilters extends LightningElement {
                 expirationDateFromFilter: this.filters.expirationDateFromFilter || '',
                 expirationDateToFilter: this.filters.expirationDateToFilter || '',
                 lobFilter: [...(this.filters.lobFilter || [])],
-                initialPremiumMinimumFilter: this.filters.initialPremiumMinimumFilter || '',
-                initialPremiumMaximumFilter: this.filters.initialPremiumMaximumFilter || '',
-                primaryProducerFilter: this.filters.primaryProducerFilter || '',
-                accountManagerFilter: this.filters.accountManagerFilter || '',
+                primaryProducerFilter: this.filters.primaryProducerFilter || [],
+                accountManagerFilter: this.filters.accountManagerFilter || [],
             };
             // Initialize selected billing companies if they exist
             if (this.filters.billingCompanyFilter) {
@@ -131,6 +196,28 @@ export default class RiRenewalPipelineFilters extends LightningElement {
                     label: company.name,
                     name: company.id
                 }));
+            }
+            // Initialize selected producers if they exist
+            if (this.filters.primaryProducerFilter) {
+                this.selectedProducers = this.filters.primaryProducerFilter.map(producerId => ({
+                    label: producerId, // Will be updated when we fetch the user name
+                    name: producerId
+                }));
+                // Add all producer IDs to the queue for fetching names
+                this.filters.primaryProducerFilter.forEach(producerId => {
+                    this.addToUserQueue(producerId, 'producer');
+                });
+            }
+            // Initialize selected account managers if they exist
+            if (this.filters.accountManagerFilter) {
+                this.selectedAccountManagers = this.filters.accountManagerFilter.map(managerId => ({
+                    label: managerId, // Will be updated when we fetch the user name
+                    name: managerId
+                }));
+                // Add all account manager IDs to the queue for fetching names
+                this.filters.accountManagerFilter.forEach(managerId => {
+                    this.addToUserQueue(managerId, 'accountManager');
+                });
             }
         }
     }
@@ -193,19 +280,6 @@ export default class RiRenewalPipelineFilters extends LightningElement {
             }
         }
 
-        // Validate premium range
-        if (this.localFilters.initialPremiumMinimumFilter && this.localFilters.initialPremiumMaximumFilter) {
-            const minPremium = parseFloat(this.localFilters.initialPremiumMinimumFilter);
-            const maxPremium = parseFloat(this.localFilters.initialPremiumMaximumFilter);
-            if (minPremium > maxPremium) {
-                this.dispatchEvent(new CustomEvent('error', {
-                    detail: {
-                        message: 'Minimum premium cannot be greater than Maximum premium'
-                    }
-                }));
-                return;
-            }
-        }
         console.log('localFilters', this.localFilters);
 
         this.dispatchEvent(new CustomEvent('filterchange', {
@@ -223,12 +297,12 @@ export default class RiRenewalPipelineFilters extends LightningElement {
             expirationDateFromFilter: '',
             expirationDateToFilter: '',
             lobFilter: [],
-            initialPremiumMinimumFilter: '',
-            initialPremiumMaximumFilter: '',
-            primaryProducerFilter: '',
-            accountManagerFilter: '',
+            primaryProducerFilter: [],
+            accountManagerFilter: [],
         };
         this.selectedBillingCompanies = [];
+        this.selectedProducers = [];
+        this.selectedAccountManagers = [];
 
         this.handleApplyFilters();
     }
@@ -243,13 +317,56 @@ export default class RiRenewalPipelineFilters extends LightningElement {
     }
 
     handlePrimaryProducerChange(event) {
-        // event.detail.recordId is the selected User's Id
-        this.localFilters.primaryProducerFilter = event.detail.recordId || '';
-        console.log('primaryProducerFilter', this.localFilters.primaryProducerFilter);
+        const recordId = event.detail.recordId;
+        if (recordId) {
+            // Check if producer is already selected
+            const isAlreadySelected = this.selectedProducers.some(producer => producer.name === recordId);
+            
+            if (!isAlreadySelected) {
+                // Add to queue for fetching user name
+                this.addToUserQueue(recordId, 'producer');
+            }
+        }
+        
+        // Clear the record picker immediately
+        const recordPicker = this.template.querySelector('lightning-record-picker[name="primaryProducerFilter"]');
+        if (recordPicker) {
+            recordPicker.clearSelection();
+        }
+    }
+
+    handleRemoveProducer(event) {
+        const producerId = event.detail.item.name;
+        this.selectedProducers = this.selectedProducers.filter(
+            producer => producer.name !== producerId
+        );
+        this.localFilters.primaryProducerFilter = this.selectedProducers.map(producer => producer.name);
     }
 
     handleAccountManagerChange(event) {
-        this.localFilters.accountManagerFilter = event.detail.recordId || '';
-        console.log('accountManagerFilter', this.localFilters.accountManagerFilter);
+        const recordId = event.detail.recordId;
+        if (recordId) {
+            // Check if account manager is already selected
+            const isAlreadySelected = this.selectedAccountManagers.some(manager => manager.name === recordId);
+            
+            if (!isAlreadySelected) {
+                // Add to queue for fetching user name
+                this.addToUserQueue(recordId, 'accountManager');
+            }
+        }
+        
+        // Clear the record picker immediately
+        const recordPicker = this.template.querySelector('lightning-record-picker[name="accountManagerFilter"]');
+        if (recordPicker) {
+            recordPicker.clearSelection();
+        }
+    }
+
+    handleRemoveAccountManager(event) {
+        const managerId = event.detail.item.name;
+        this.selectedAccountManagers = this.selectedAccountManagers.filter(
+            manager => manager.name !== managerId
+        );
+        this.localFilters.accountManagerFilter = this.selectedAccountManagers.map(manager => manager.name);
     }
 } 

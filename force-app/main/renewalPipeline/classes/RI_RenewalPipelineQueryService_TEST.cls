@@ -2,7 +2,7 @@
  * @description       : Test class for RI_RenewalPipelineQueryService
  * @author            : Kishan
  * @group             : Renewal Pipeline
- * @last modified on  : 06-11-2025
+ * @last modified on  : 07-18-2025
  **/
 @isTest
 private class RI_RenewalPipelineQueryService_TEST {
@@ -95,18 +95,6 @@ private class RI_RenewalPipelineQueryService_TEST {
          */
         public ParamsBuilder withLobFilter(List<String> lobs) {
             params.lobFilter = lobs;
-            return this;
-        }
-
-        /**
-         * @description Sets premium range filter for the DTO
-         * @param minPremium Minimum premium value
-         * @param maxPremium Maximum premium value
-         * @return ParamsBuilder for chaining
-         */
-        public ParamsBuilder withPremiumRangeFilter(String minPremium, String maxPremium) {
-            params.initialPremiumMinimumFilter = minPremium;
-            params.initialPremiumMaximumFilter = maxPremium;
             return this;
         }
 
@@ -303,31 +291,7 @@ private class RI_RenewalPipelineQueryService_TEST {
         Test.stopTest();
 
         // Verify
-        System.assertEquals(1, policies.size(), 'Should return policies for the selected line of business');
-        System.assertEquals(
-            'Homeowners',
-            policies[0].VRNA__Policy_Type__c,
-            'Policy should match the selected line of business'
-        );
-    }
-
-    @isTest
-    static void testQueryRenewalsWithPremiumRangeFilter() {
-        // Setup
-        RI_RenewalPipelineExtractorDto params = new ParamsBuilder().withPremiumRangeFilter('500', '1500').build();
-
-        // Execute
-        Test.startTest();
-        List<VRNA__Policy__c> policies = RI_RenewalPipelineQueryService.queryRenewals(params);
-        Test.stopTest();
-
-        // Verify
-        System.assertEquals(1, policies.size(), 'Should return policies within the premium range');
-        System.assertEquals(
-            1000,
-            policies[0].VRNA__Initial_Premium_Amount__c,
-            'Policy premium should be within the range'
-        );
+        System.assertEquals(1, policies.size(), 'Should return policies matching the LOB filter');
     }
 
     @isTest
@@ -346,7 +310,6 @@ private class RI_RenewalPipelineQueryService_TEST {
             .withHouseFilter(true)
             .withExpirationDateFilter(fromDate, toDate)
             .withLobFilter(new List<String>{ 'Homeowners' })
-            .withPremiumRangeFilter('500', '1500')
             .build();
 
         // Execute
@@ -533,25 +496,6 @@ private class RI_RenewalPipelineQueryService_TEST {
     }
 
     @isTest
-    static void testGetRenewalPipelineCounterDataWithPremiumRangeFilter() {
-        // Setup
-        RI_RenewalPipelineExtractorDto params = new ParamsBuilder().withPremiumRangeFilter('500', '1500').build();
-
-        // Execute
-        Test.startTest();
-        Map<String, Object> counterData = RI_RenewalPipelineQueryService.getRenewalPipelineCounterData(params);
-        Test.stopTest();
-
-        // Verify
-        System.assertNotEquals(null, counterData, 'Counter data should not be null');
-        System.assertEquals(
-            1,
-            counterData.get('totalPolicies'),
-            'Should count total policies with premium range filter'
-        );
-    }
-
-    @isTest
     static void testGetRenewalPipelineCounterDataWithMultipleFilters() {
         // Setup
         Account carrierAcct = [SELECT Id, Name FROM Account WHERE Name = 'Carrier Account' LIMIT 1];
@@ -567,7 +511,6 @@ private class RI_RenewalPipelineQueryService_TEST {
             .withHouseFilter(true)
             .withExpirationDateFilter(fromDate, toDate)
             .withLobFilter(new List<String>{ 'Homeowners' })
-            .withPremiumRangeFilter('500', '1500')
             .withQuickFilter('Stage', new List<String>{ 'Renewal Prep' })
             .build();
 

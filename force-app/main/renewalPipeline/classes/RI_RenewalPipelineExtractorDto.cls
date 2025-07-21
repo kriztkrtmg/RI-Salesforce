@@ -2,8 +2,8 @@
  * @description       : Data Transfer Object for Renewal Pipeline Extractor parameters
  * @author            : Sumee
  * @group             :
- * @last modified on  : 06-17-2025
- * @last modified by  : Kishan
+ * @last modified on  : 07-21-2025
+ * @last modified by  : Sumee
  **/
 @SuppressWarnings('PMD.ExcessivePublicCount')
 public class RI_RenewalPipelineExtractorDto {
@@ -41,13 +41,13 @@ public class RI_RenewalPipelineExtractorDto {
      * @description Selected primary producer ID for filtering
      */
     @AuraEnabled
-    public String primaryProducerFilter { get; set; }
+    public List<PrimaryProducerFilter> primaryProducerFilter { get; set; }
 
     /**
      * @description Selected account manager ID for filtering
      */
     @AuraEnabled
-    public String accountManagerFilter { get; set; }
+    public List<AccountManagerFilter> accountManagerFilter { get; set; }
 
     /**
      * @description House filter flag
@@ -74,18 +74,6 @@ public class RI_RenewalPipelineExtractorDto {
     public List<String> lobFilter { get; set; }
 
     /**
-     * @description Minimum premium value for premium range filter
-     */
-    @AuraEnabled
-    public String initialPremiumMinimumFilter { get; set; }
-
-    /**
-     * @description Maximum premium value for premium range filter
-     */
-    @AuraEnabled
-    public String initialPremiumMaximumFilter { get; set; }
-
-    /**
      * @description Inner class to represent billing company filter data
      */
     public class BillingCompanyFilter {
@@ -102,6 +90,34 @@ public class RI_RenewalPipelineExtractorDto {
         public String name { get; set; }
     }
 
+    public class PrimaryProducerFilter {
+        /**
+         * @description The Salesforce ID of the primary producer User
+         */
+        @AuraEnabled
+        public String id { get; set; }
+
+        /**
+         * @description The name of the primary producer User
+         */
+        @AuraEnabled
+        public String name { get; set; }
+    }
+
+    public class AccountManagerFilter {
+        /**
+         * @description The Salesforce ID of the account manager User
+         */
+        @AuraEnabled
+        public String id { get; set; }
+
+        /**
+         * @description The name of the account manager User
+         */
+        @AuraEnabled
+        public String name { get; set; }
+    }
+
     /**
      * @description Constructor to initialize the quickFilters map and other collections
      */
@@ -109,5 +125,7 @@ public class RI_RenewalPipelineExtractorDto {
         this.quickFilters = new Map<String, List<String>>();
         this.billingCompanyFilter = new List<BillingCompanyFilter>();
         this.lobFilter = new List<String>();
+        this.primaryProducerFilter = new List<PrimaryProducerFilter>();
+        this.accountManagerFilter = new List<AccountManagerFilter>();
     }
 }
