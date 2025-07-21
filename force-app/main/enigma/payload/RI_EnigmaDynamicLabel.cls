@@ -3,7 +3,7 @@
  *                      Used to return dynamic labels based on carrier configuration.
  * @author            : Tridev Rai
  * @group             : Enigma
- * @last modified on  : 07-07-2025
+ * @last modified on  : 07-18-2025
  **/
 public with sharing class RI_EnigmaDynamicLabel {
     /**
@@ -11,18 +11,36 @@ public with sharing class RI_EnigmaDynamicLabel {
      */
     @AuraEnabled
     public String usernameLabel;
+
+    /**
+     * @description Username tooltip
+     */
+    @AuraEnabled
+    public String usernameTooltip;
     
     /**
      * @description Password label
      */
     @AuraEnabled
     public String passwordLabel;
+
+    /**
+     * @description Password tooltip
+     */
+    @AuraEnabled
+    public String passwordTooltip;
     
     /**
      * @description Subcode label
      */
     @AuraEnabled
     public String subcodeLabel;
+
+    /**
+     * @description Subcode tooltip
+     */
+    @AuraEnabled
+    public String subcodeTooltip;
     
     /**
      * @description List of states
