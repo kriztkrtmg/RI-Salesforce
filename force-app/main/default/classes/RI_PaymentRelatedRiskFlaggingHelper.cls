@@ -22,11 +22,11 @@ public with sharing class RI_PaymentRelatedRiskFlaggingHelper {
             return policiesToUpdate;
         }
 
-        Map<Id, Boolean> currentPolicyHasPCH = fetchPCHRecords(scopeFiltered.keySet());
+        Map<Id, Boolean> priorExpiredPolicyHasPCH = fetchPCHRecords(scopeFiltered.keySet());
 
-        for (Id currentPolicyId : scopeFiltered.keySet()) {
-            VRNA__Policy__c currentPolicy = scopeFiltered.get(currentPolicyId);
-            Set<String> newFlags = evaluatePaymentRelatedRiskFlags(currentPolicy, currentPolicyHasPCH);
+        for (Id priorExpiredPolicyId : scopeFiltered.keySet()) {
+            VRNA__Policy__c currentPolicy = scopeFiltered.get(priorExpiredPolicyId);
+            Set<String> newFlags = evaluatePaymentRelatedRiskFlags(currentPolicy, priorExpiredPolicyHasPCH);
             String existingFlags = currentPolicy.Payment_Related_Risk__c;
 
             if (RI_PolicyRiskFlagging.isNotEqual(newFlags, existingFlags)) {
@@ -54,11 +54,12 @@ public with sharing class RI_PaymentRelatedRiskFlaggingHelper {
         Map<Id, VRNA__Policy__c> scopeFiltered = new Map<Id, VRNA__Policy__c>();
         for (VRNA__Policy__c policy : scope) {
             if (
-                policy.VRNA__Superseded_By__c != null &&
-                policy.VRNA__Superseded_By__r.VRNA__Initial_Premium_Amount__c != null &&
-                policy.VRNA__Current_Annual_Premium__c != null
+                policy.VRNA__Prior_Expired_Policy__c != null &&
+                policy.VRNA__Initial_Premium_Amount__c != null &&
+                (policy.VRNA__Prior_Expired_Policy__r.VRNA__Current_Annual_Premium__c != null ||
+                policy.VRNA__Prior_Expired_Policy__r.VRNA__Annualized_Premium__c != null)
             ) {
-                scopeFiltered.put(policy.Id, policy);
+                scopeFiltered.put(policy.VRNA__Prior_Expired_Policy__c, policy);
             }
         }
         return scopeFiltered;
@@ -72,7 +73,7 @@ public with sharing class RI_PaymentRelatedRiskFlaggingHelper {
     private static Map<Id, Boolean> fetchPCHRecords(Set<Id> policyIds) {
         Map<Id, Boolean> policyHasPCH = new Map<Id, Boolean>();
 
-        if (!Schema.sObjectType.VRNA__Change_Request_Endorsement__c.isAccessible()) {
+        if (Schema.sObjectType.VRNA__Change_Request_Endorsement__c.isAccessible()) {
             for (VRNA__Change_Request_Endorsement__c pch : [
                 SELECT VRNA__Policy__c
                 FROM VRNA__Change_Request_Endorsement__c
@@ -94,12 +95,12 @@ public with sharing class RI_PaymentRelatedRiskFlaggingHelper {
     /**
      * @description Evaluates the payment-related risk flags for a policy
      * @param currentPolicy Current policy
-     * @param currentPolicyHasPCH Map indicating if current policies have PCH records
+     * @param priorExpiredPolicyHasPCH Map indicating if prior expired policies have PCH records
      * @return Set of risk flags
      */
     private static Set<String> evaluatePaymentRelatedRiskFlags(
         VRNA__Policy__c currentPolicy,
-        Map<Id, Boolean> currentPolicyHasPCH
+        Map<Id, Boolean> priorExpiredPolicyHasPCH
     ) {
         Set<String> riskFlags = new Set<String>();
 
@@ -124,7 +125,7 @@ public with sharing class RI_PaymentRelatedRiskFlaggingHelper {
         );
 
         // Apply premium flags
-        applyPremiumFlags(riskFlags, currentPolicy, currentPolicyHasPCH);
+        applyPremiumFlags(riskFlags, currentPolicy, priorExpiredPolicyHasPCH);
 
         return riskFlags;
     }
@@ -133,12 +134,12 @@ public with sharing class RI_PaymentRelatedRiskFlaggingHelper {
      * @description Applies premium flags to the risk flags
      * @param riskFlags Set of risk flags
      * @param currentPolicy Current policy
-     * @param currentPolicyHasPCH Map indicating if current policies have PCH records
+     * @param priorExpiredPolicyHasPCH Map indicating if prior expired policies have PCH records
      */
     private static void applyPremiumFlags(
         Set<String> riskFlags,
         VRNA__Policy__c currentPolicy,
-        Map<Id, Boolean> currentPolicyHasPCH
+        Map<Id, Boolean> priorExpiredPolicyHasPCH
     ) {
         Decimal premiumIncrease = calculatePremiumIncrease(currentPolicy);
 
@@ -146,10 +147,10 @@ public with sharing class RI_PaymentRelatedRiskFlaggingHelper {
             riskFlags.add('Premium_Increase_0_to_14');
         } else if (premiumIncrease >= 15 && premiumIncrease < 25) {
             riskFlags.add('Premium_Increase_15_to_24');
-            addWithoutEndorsementIfRequired(riskFlags, currentPolicy, currentPolicyHasPCH);
+            addWithoutEndorsementIfRequired(riskFlags, currentPolicy, priorExpiredPolicyHasPCH);
         } else if (premiumIncrease >= 25) {
             riskFlags.add('Premium_Increase_Greater_Than_25');
-            addWithoutEndorsementIfRequired(riskFlags, currentPolicy, currentPolicyHasPCH);
+            addWithoutEndorsementIfRequired(riskFlags, currentPolicy, priorExpiredPolicyHasPCH);
         }
     }
 
@@ -159,25 +160,32 @@ public with sharing class RI_PaymentRelatedRiskFlaggingHelper {
      * @return Decimal premium increase percentage
      */
     private static Decimal calculatePremiumIncrease(VRNA__Policy__c currentPolicy) {
-        if (currentPolicy.VRNA__Current_Annual_Premium__c == 0) {
+        Decimal priorPremium = currentPolicy.VRNA__Prior_Expired_Policy__r.VRNA__Current_Annual_Premium__c;
+
+        // Use Annualized_Premium__c as fallback if Current_Annual_Premium__c is null
+        if (priorPremium == null || priorPremium == 0) {
+            priorPremium = currentPolicy.VRNA__Prior_Expired_Policy__r.VRNA__Annualized_Premium__c;
+        }
+
+        if (priorPremium == null || priorPremium == 0) {
             return 0;
         }
-        return ((currentPolicy.VRNA__Superseded_By__r.VRNA__Initial_Premium_Amount__c -
-            currentPolicy.VRNA__Current_Annual_Premium__c) / currentPolicy.VRNA__Current_Annual_Premium__c) * 100;
+
+        return ((currentPolicy.VRNA__Initial_Premium_Amount__c - priorPremium) / priorPremium) * 100;
     }
 
     /**
      * @description Adds the without endorsement flag if required
      * @param riskFlags Set of risk flags
      * @param currentPolicy Current policy
-     * @param currentPolicyHasPCH Map indicating if current policies have PCH records
+     * @param priorExpiredPolicyHasPCH Map indicating if prior expired policies have PCH records
      */
     private static void addWithoutEndorsementIfRequired(
         Set<String> riskFlags,
         VRNA__Policy__c currentPolicy,
-        Map<Id, Boolean> currentPolicyHasPCH
+        Map<Id, Boolean> priorExpiredPolicyHasPCH
     ) {
-        if (!currentPolicyHasPCH.containsKey(currentPolicy.Id)) {
+        if (!priorExpiredPolicyHasPCH.containsKey(currentPolicy.VRNA__Prior_Expired_Policy__c)) {
             riskFlags.add('Premium_Increase_Without_Endorsement');
         }
     }

@@ -11,15 +11,30 @@ public with sharing class RI_PolicyRiskFlaggingScheduler implements Schedulable,
      */
     public Database.QueryLocator start(Database.BatchableContext context) {
         String query =
-            'SELECT Id, VRNA__Account__c, VRNA__Policy_Type__c, VRNA__Package_Type__c, ' +
-            'VRNA__Initial_Premium_Amount__c, VRNA__Prior_Expired_Policy__c, ' +
-            'VRNA__Primary_Producer__c, Billed_Via_Broker__c, ' +
-            'VRNA__Superseded_By__c, VRNA__Superseded_By__r.VRNA__Initial_Premium_Amount__c, ' +
-            'VRNA__Current_Annual_Premium__c, ' +
-            'Payment_Related_Risk__c, Engagement_Related_Risk__c, Claims_Related_Risk__c, ' +
-            'Coverage_Related_Risk__c, Carrier_Related_Risk__c, People_Related_Risk__c, ' +
-            'Documents_Related_Risk__c, Risk_Profile_Related_Risk__c, Risk_Category__c ' +
-            'FROM VRNA__Policy__c WHERE CCV_Policy__c = FALSE';
+            'SELECT Id, ' +
+            'VRNA__Account__c, ' +
+            'VRNA__Policy_Type__c, ' +
+            'VRNA__Package_Type__c, ' +
+            'VRNA__Initial_Premium_Amount__c, ' +
+            'VRNA__Prior_Expired_Policy__c, ' +
+            'VRNA__Primary_Producer__c, ' +
+            'Billed_Via_Broker__c, ' +
+            'Risk_Review_Call_Outcome_Logged__c, ' +
+            'VRNA__Prior_Expired_Policy__r.VRNA__Current_Annual_Premium__c, ' +
+            'VRNA__Prior_Expired_Policy__r.VRNA__Annualized_Premium__c, ' +
+            'Payment_Related_Risk__c, ' +
+            'Engagement_Related_Risk__c, ' +
+            'Claims_Related_Risk__c, ' +
+            'Coverage_Related_Risk__c, ' +
+            'Carrier_Related_Risk__c, ' +
+            'People_Related_Risk__c, ' +
+            'Documents_Related_Risk__c, ' +
+            'Risk_Profile_Related_Risk__c, ' +
+            'Risk_Category__c ' +
+            'FROM VRNA__Policy__c ' +
+            'WHERE CCV_Policy__c = FALSE ' +
+            'AND VRNA__Expiration_Date__c > TODAY ' +
+            'AND VRNA__Status__c != \'Not Written (Not Sold)\'';
 
         return Database.getQueryLocator(query);
     }

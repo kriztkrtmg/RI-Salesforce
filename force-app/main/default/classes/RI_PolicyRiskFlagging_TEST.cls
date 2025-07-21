@@ -43,6 +43,8 @@ public with sharing class RI_PolicyRiskFlagging_TEST {
             testAccount = RI_TestUtility.createAccount('Test Account');
             testAccount.Agency__c = 'Renegade Insurance LLC';
             testAccount.Branch__c = 'Platform';
+            testAccount.VRNA__Email__c = 'test@example.com'; // Add contact info to prevent Missing_Contact_Information flag
+            testAccount.Phone = '555-123-4567'; // Add contact info to prevent Missing_Contact_Information flag
             insert testAccount;
         }
     }
@@ -174,18 +176,28 @@ public with sharing class RI_PolicyRiskFlagging_TEST {
 
         System.runAs(testUser) {
             // Create prior policy
-            VRNA__Policy__c priorPolicy = createStandardPolicy('Personal Auto', POLICY_PROSPECTIVE_PL);
-            priorPolicy.VRNA__Initial_Premium_Amount__c = 1000;
-            priorPolicy.VRNA__Target_Premium__c = 1000;
-            priorPolicy.VRNA__Annualized_Premium__c = 1000;
+            VRNA__Policy__c priorPolicy = createStandardPolicy('Personal Package', POLICY_PROSPECTIVE_PL);
+            priorPolicy.VRNA__Package_Type__c = 'Package Parent'; // Prevent Monoline_Policy flag
             insert priorPolicy;
 
+            VRNA__Policy__c childPolicy = RI_TestUtility.createPolicy(testAccount.Id, null, false);
+            childPolicy.VRNA__Policy_Type__c = 'Earthquake';
+            childPolicy.VRNA__Package_Type__c = 'Package LOB';
+            childPolicy.VRNA__LOBs_Parent_Policy__c = priorPolicy.Id;
+
+            insert childPolicy;
+
+            updateToWrittenPolicy(priorPolicy, 1000);
+            update priorPolicy;
+
             // Create renewal policy with premium increase
-            VRNA__Policy__c renewalPolicy = createStandardPolicy('Personal Auto', POLICY_REMARKET_PL);
-            renewalPolicy.VRNA__Superseded_By__c = priorPolicy.Id;
+            VRNA__Policy__c renewalPolicy = createStandardPolicy('Personal Package', POLICY_REMARKET_PL);
+            renewalPolicy.VRNA__Prior_Expired_Policy__c = priorPolicy.Id;
             renewalPolicy.VRNA__Target_Premium__c = 1200;
             renewalPolicy.VRNA__Annualized_Premium__c = 1200;
             renewalPolicy.VRNA__Initial_Premium_Amount__c = 1200; // 20% increase
+            renewalPolicy.Risk_Review_Call_Outcome_Logged__c = 'Connected'; // Prevent No_Recent_Contact flag
+            renewalPolicy.VRNA__Package_Type__c = 'Package Parent'; // Prevent Monoline_Policy flag
             insert renewalPolicy;
 
             Test.startTest();
@@ -203,11 +215,14 @@ public with sharing class RI_PolicyRiskFlagging_TEST {
                 LIMIT 1
             ];
 
+            // Add null check before calling contains()
             System.assert(
+                refreshedRenewalPolicy.Payment_Related_Risk__c != null &&
                 refreshedRenewalPolicy.Payment_Related_Risk__c.contains('Premium_Increase_15_to_24'),
                 'Payment risk flag should be set for 15-24% premium increase.'
             );
             System.assert(
+                refreshedRenewalPolicy.Payment_Related_Risk__c != null &&
                 refreshedRenewalPolicy.Payment_Related_Risk__c.contains('Premium_Increase_Without_Endorsement'),
                 'Payment risk flag should be set for premium increase without endorsement.'
             );
@@ -226,22 +241,23 @@ public with sharing class RI_PolicyRiskFlagging_TEST {
         System.runAs(testUser) {
             // Create prior policy
             VRNA__Policy__c priorPolicy = createStandardPolicy('Homeowners', POLICY_PROSPECTIVE_PL);
-            priorPolicy.VRNA__Initial_Premium_Amount__c = 1000;
-            priorPolicy.VRNA__Target_Premium__c = 1000;
-            priorPolicy.VRNA__Annualized_Premium__c = 1000;
             insert priorPolicy;
+
+            updateToWrittenPolicy(priorPolicy, 1000);
+            update priorPolicy;
 
             // Create renewal policy with premium increase
             VRNA__Policy__c renewalPolicy = createStandardPolicy('Homeowners', POLICY_REMARKET_PL);
-            renewalPolicy.VRNA__Superseded_By__c = priorPolicy.Id;
+            renewalPolicy.VRNA__Prior_Expired_Policy__c = priorPolicy.Id; // Fix: use correct field
             renewalPolicy.VRNA__Target_Premium__c = 1300;
             renewalPolicy.VRNA__Annualized_Premium__c = 1300;
             renewalPolicy.VRNA__Initial_Premium_Amount__c = 1300; // 30% increase
+            renewalPolicy.Risk_Review_Call_Outcome_Logged__c = 'Connected'; // Prevent No_Recent_Contact flag
             insert renewalPolicy;
 
-            // Create endorsement for the renewal policy
+            // Create endorsement for the prior policy
             VRNA__Change_Request_Endorsement__c endorsement = new VRNA__Change_Request_Endorsement__c(
-                VRNA__Policy__c = renewalPolicy.Id,
+                VRNA__Policy__c = priorPolicy.Id,
                 VRNA__Type__c = 'Endorsement',
                 VRNA__Endorsement_Effective_Date__c = Date.today(),
                 VRNA__Description__c = 'Test Endorsement',
@@ -265,11 +281,14 @@ public with sharing class RI_PolicyRiskFlagging_TEST {
                 LIMIT 1
             ];
 
+            // Add null check before calling contains()
             System.assert(
+                refreshedRenewalPolicy.Payment_Related_Risk__c != null &&
                 refreshedRenewalPolicy.Payment_Related_Risk__c.contains('Premium_Increase_Greater_Than_25'),
                 'Payment risk flag should be set for >25% premium increase.'
             );
             System.assert(
+                refreshedRenewalPolicy.Payment_Related_Risk__c != null &&
                 !refreshedRenewalPolicy.Payment_Related_Risk__c.contains('Premium_Increase_Without_Endorsement'),
                 'Payment risk flag should not be set when endorsement exists.'
             );
@@ -443,6 +462,7 @@ public with sharing class RI_PolicyRiskFlagging_TEST {
         System.runAs(testUser) {
             // Create policy with inactive producer
             VRNA__Policy__c testPolicy = createStandardPolicy('Flood', POLICY_PROSPECTIVE_PL);
+            testPolicy.VRNA__House__c = false;
             testPolicy.VRNA__Primary_Producer__c = producerUser.Id;
             testPolicy.VRNA__Target_Premium__c = 1000;
             testPolicy.VRNA__Annualized_Premium__c = 1000;
