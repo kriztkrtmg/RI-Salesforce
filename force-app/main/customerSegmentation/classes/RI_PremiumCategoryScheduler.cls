@@ -123,7 +123,7 @@ public with sharing class RI_PremiumCategoryScheduler implements Schedulable, Da
 
         if (!accountsToClear.isEmpty()) {
             List<Account> accountsToNullify = buildAccountsToNullify(accountsToClear);
-            update accountsToNullify;
+            Database.update(accountsToNullify, false);
         }
     }
 
