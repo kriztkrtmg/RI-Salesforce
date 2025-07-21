@@ -3,6 +3,7 @@
  * @author Sumee
  * @created 2025
  */
+@SuppressWarnings('PMD.ExcessiveParamterList')
 @IsTest
 private class RI_PremiumCategoryScheduler_TEST {
     private static Integer policyCounter = 1;
