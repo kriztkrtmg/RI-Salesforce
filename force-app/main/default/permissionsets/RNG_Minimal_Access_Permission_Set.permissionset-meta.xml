@@ -3884,6 +3884,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Agency_Meta__c.Assignment_Type__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Agency_Meta__c.Insured_Communication__c</field>
         <readable>true</readable>
     </fieldPermissions>
