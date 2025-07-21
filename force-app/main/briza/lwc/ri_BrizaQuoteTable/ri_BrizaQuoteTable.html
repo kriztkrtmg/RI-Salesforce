@@ -1,0 +1,18 @@
+<!--
+  @description       : 
+  @author            : Sankalpa KC
+  @group             : 
+  @last modified on  : 07-18-2025
+  @last modified by  : Sankalpa KC
+-->
+<template>
+    <div class="quote-container">
+      <div class="quote-table-header">Quote Received</div>
+        <lightning-datatable
+            data={quoteData}
+            columns={columns}
+            key-field="id"
+        ></lightning-datatable>
+        <button class="save-quote-button" onclick={handleSaveQuote}>Save Quote</button>
+    </div>
+</template>

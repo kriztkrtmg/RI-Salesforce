@@ -1,0 +1,38 @@
+<!--
+  @description       : 
+  @author            : Sankalpa KC
+  @group             : 
+  @last modified on  : 07-21-2025
+  @last modified by  : Sankalpa KC
+-->
+<template>
+  <div class="relative-container">
+    <template if:true={showLoader}>
+      <div class="loader-overlay">
+        <lightning-spinner alternative-text="Loading" size="small"> Loading...</lightning-spinner>
+        <template if:true={isWorkersCompensation}>
+          <div class="loader-overlay-text">Workers Compensation policies may take longer to load...</div>
+        </template>
+      </div>
+    </template>
+    <template if:false={error}>
+      <template if:true={hasFetchedData}>
+        <div class="app-container">
+          <c-ri-_-briza-header header-data={headerData} ></c-ri-_-briza-header>
+          <template if:false={isProcessTypeQuote}>
+            <iframe src={pageUrl} width="100%" height="1000px" frameborder="0" style={iframeStyle}></iframe>
+          </template>
+          <template if:true={isProcessTypeQuote}>
+            <c-ri-_-briza-quote-table quotes={quoteData} onsavequote={handleSaveQuote} policy-id={policyId}></c-ri-_-briza-quote-table>
+          </template>
+        </div>
+      </template>
+    </template>
+    <template if:true={error}>
+      <div class="error-overlay">
+        <p>{errorMessage}</p>
+        <button onclick={handleError} class="error-overlay-button">Retry</button>
+      </div>
+    </template>
+  </div>
+</template>

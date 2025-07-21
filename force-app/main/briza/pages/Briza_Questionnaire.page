@@ -1,0 +1,214 @@
+<!--
+   @description       : 
+   @author            : Sankalpa KC
+   @group             : 
+   @last modified on  : 07-21-2025
+   @last modified by  : Sankalpa KC
+   -->
+   <apex:page showHeader="false" standardStylesheets="false" sidebar="false">
+    <style>
+       body { margin: 0; }
+    </style>
+    <div id="briza-container">
+       <air-questionnaire id="briza-questionnaire"></air-questionnaire>
+       <air-button id="briza-button">Submit</air-button>
+    </div>
+    <script>
+       const brizaQuestionnaire = document.getElementById('briza-questionnaire');
+       const brizaButton = document.getElementById('briza-button');
+       let currentType = null;
+
+
+       function sendMessageToParent(message) {
+        window.parent.postMessage(message, '*');
+       }
+       
+       async function initData(data){
+       currentType = data.type;
+       brizaQuestionnaire.questions = data.payload.questions;
+       brizaQuestionnaire.sections = data.payload.layout;
+       brizaQuestionnaire.answers = data.payload.answers;
+       
+       if(currentType === 'pre-application') {
+       brizaQuestionnaire.skipPrefilledQuestions = true;
+       brizaQuestionnaire.businessClasses = data.payload.businessClasses;
+       
+       if(data.payload.workersCompConfig) {
+           const workersCompData = await handleWorkersCompensation(data.payload.workersCompConfig);
+           if(workersCompData && Object.keys(workersCompData).length > 0) {
+               brizaQuestionnaire.workersCompensationClassesByState = workersCompData;
+               console.log('workersCompData event sending now');
+               sendMessageToParent({ type: 'workers-comp-ready' });
+               console.log('workersCompData event sent');
+           }
+       }
+       }
+       }
+       
+       async function handleWorkersCompensation(config) {
+       try {
+       // Check if data exists in IndexedDB
+       const existingData = await getWorkersCompensationFromIndexedDB(config);
+       if (existingData && Object.keys(existingData).length > 0) {
+           return existingData;
+       }
+       // Data doesn't exist, fetch from S3 and store
+       const s3Data = await fetchWorkersCompensationFromS3(config.s3Url);
+       brizaQuestionnaire.workersCompensationClassesByState = s3Data;
+       storeWorkersCompensationData(config, s3Data);
+       return s3Data;
+       } catch (error) {
+       console.error('Error handling workers compensation:', error);
+       return {};
+       }
+       }
+       
+       async function getWorkersCompensationFromIndexedDB(config) {
+       return new Promise((resolve) => {
+       const request = indexedDB.open(config.dbName, config.dbVersion +1);
+       
+       request.onerror = () => {
+           console.error('Error opening IndexedDB in iframe');
+           resolve([]);
+       };
+       
+       request.onsuccess = (event) => {
+           const db = event.target.result;
+       
+           try {
+               // Check if the object store exists
+               if (!db.objectStoreNames.contains(config.dbStoreName)) {
+                   resolve([]);
+                   return;
+               }
+       
+               const transaction = db.transaction([config.dbStoreName], 'readonly');
+               const store = transaction.objectStore(config.dbStoreName);
+               const getAll = store.getAll();
+               getAll.onsuccess = () => {
+                   const records = getAll.result;
+                   const resultObj = {};
+                   for (const rec of records) {
+                       resultObj[rec.stateCode] = rec.data;
+                   }
+                   resolve(resultObj);
+               };
+       
+               getAll.onerror = (errorEvent) => {
+                   console.error('Error reading records in iframe:', errorEvent);
+                   resolve([]);
+               };
+       
+               transaction.onerror = (errorEvent) => {
+                   console.error('Transaction error in iframe:', errorEvent);
+                   resolve([]);
+               };
+       
+           } catch (error) {
+               console.error('Error accessing object store in iframe:', error);
+               resolve([]);
+           }
+       };
+       
+       request.onupgradeneeded = (event) => {
+           const db = event.target.result;
+           if (!db.objectStoreNames.contains(config.dbStoreName)) {
+               db.createObjectStore(config.dbStoreName, { keyPath: config.dbKey });
+           }
+       };
+       });
+       }
+       
+       async function fetchWorkersCompensationFromS3(s3Url) {
+       try {
+       const response = await fetch(s3Url);
+       if (!response.ok) {
+           throw new Error(`HTTP error! status: ${response.status}`);
+       }
+       const data = await response.json();
+       return data;
+       } catch (error) {
+       console.error('Error fetching from S3 in iframe:', error);
+       throw error;
+       }
+       }
+       
+       async function storeWorkersCompensationData(config, s3Data) {
+       return new Promise((resolve, reject) => {
+       const request = indexedDB.open(config.dbName, config.dbVersion +1);
+       
+       request.onerror = () => {
+           console.error('Error opening IndexedDB for storage in iframe');
+           reject(new Error('Failed to open IndexedDB for storage'));
+       };
+       
+       request.onsuccess = (event) => {
+           const db = event.target.result;
+           
+           try {
+               const transaction = db.transaction([config.dbStoreName], 'readwrite');
+               const store = transaction.objectStore(config.dbStoreName);
+               
+               // Clear existing data first
+               const clearRequest = store.clear();
+               
+               clearRequest.onsuccess = () => {
+                   
+                   // Insert new data
+                   for (const [stateCode, data] of Object.entries(s3Data)) {
+                       store.put({ stateCode, data });
+                   }
+                   
+               };
+               
+               transaction.oncomplete = () => {
+                   console.log("Storage transaction completed in iframe");
+                   resolve();
+               };
+               
+               transaction.onerror = (error) => {
+                   console.error('Storage transaction error in iframe:', error);
+                   reject(error);
+               };
+               
+           } catch (error) {
+               console.error('Error during storage in iframe:', error);
+               reject(error);
+           }
+       };
+       
+       request.onupgradeneeded = (event) => {
+           const db = event.target.result;
+           if (!db.objectStoreNames.contains(config.dbStoreName)) {
+               db.createObjectStore(config.dbStoreName, { keyPath: config.dbKey });
+           }
+       };
+       });
+       }
+       
+       window.addEventListener('message', function(event) {
+       if (
+       event.data &&
+       typeof event.data === 'object' &&
+       'type' in event.data &&
+       'payload' in event.data &&
+       brizaQuestionnaire
+       ) {
+       initData(event.data);
+       }
+       });
+       
+       document.addEventListener('DOMContentLoaded', function() {
+       brizaButton.addEventListener('click', function() {
+       sendMessageToParent({ type: currentType, answers: brizaQuestionnaire.answers });
+       });
+       });
+    </script>
+    <script type="module">
+       import { defineCustomElements } from 'https://cdn.jsdelivr.net/npm/@briza/air@0.1.21/dist/esm/loader.js';
+       defineCustomElements().then(() => {
+           const brizaQuestionnaire = document.getElementById('briza-questionnaire');
+           sendMessageToParent({ type: 'briza-iframe-ready' });
+       });
+    </script>
+ </apex:page>

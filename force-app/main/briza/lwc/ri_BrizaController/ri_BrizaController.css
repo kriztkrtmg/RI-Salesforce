@@ -1,0 +1,66 @@
+.relative-container {
+    position: relative;
+    width: 100%;
+    height: 95%;
+    margin: 0.5rem 0;
+    overflow: clip;
+}
+
+.loader-overlay {
+    width: 100vw;
+    height: 100vh;
+    background: #fff;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.loader-overlay-text {
+    position: absolute;
+    top: 55%;
+    left: 50%;
+    transform: translate(-50%, -55%);
+    font-size: 1.25rem;
+    color: black;
+    text-align: center;
+}
+
+.app-container {
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    width: 100%;
+}
+
+.error-overlay {
+    width: 100%;
+    height: 100vh;
+    background: #fff;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    max-width: 50rem;
+    gap: 1rem;
+}
+.error-overlay p {
+    font-size: 1rem;
+    font-weight: bold;
+    color: #bf3333;
+    text-align: center;
+    text-wrap: balance;
+    max-width: 80%;
+}
+
+.error-overlay-button {
+    font-size: 1rem;
+    font-weight: bold;
+    color: #fff;
+    background-color: #605151;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+}
