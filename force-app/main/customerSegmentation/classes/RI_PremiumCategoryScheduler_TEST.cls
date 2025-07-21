@@ -176,7 +176,7 @@ private class RI_PremiumCategoryScheduler_TEST {
 
         // Execute the batch job
         RI_PremiumCategoryScheduler batchJob = new RI_PremiumCategoryScheduler();
-        Id jobId = Database.executeBatch(batchJob, 200);
+        Database.executeBatch(batchJob, 200);
 
         Test.stopTest(); // This forces all async operations to complete
 
