@@ -173,12 +173,12 @@
                                             <tbody>
                                                 <tr>
                                                     <td align="left" style="font-size:0px;padding:10px 25px;word-break:break-word;">
-                                                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:0px;text-align:left;color:#000000;">Hi <b>{!relatedTo.Owner.FirstName}</b>,</div>
+                                                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:0px;text-align:left;color:#000000;">Hi {!relatedTo.Owner.FirstName},</div>
                                                     </td>
                                                 </tr>
                                                 <tr>
                                                     <td align="left" style="font-size:0px;padding:10px 25px;padding-top:26px;padding-bottom:20px;word-break:break-word;">
-                                                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">Great news! Your client <b>{!relatedTo.VRNA__Account__r.Name}</b>, has just completed their <b>Renewal Review Form</b>. You can now review their responses and take the next steps in preparing for their policy renewal.
+                                                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:22px;text-align:left;color:#000000;">Great news! Your client {!relatedTo.VRNA__Account__r.Name}, has just completed their Renewal Review Form. You can now review their responses and take the next steps in preparing for their policy renewal.
                                                         </div>
                                                     </td>
                                                 </tr>
@@ -188,10 +188,10 @@
                                         <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="vertical-align:top;" width="100%">
                                             <tbody>
                                                 <tr>
-                                                    <td align="left" style="font-size:0px;padding:10px 25px;padding-top:16px;word-break:break-word;">
-                                                        <p style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:24px;text-align:left;color:#000000;" >
+                                                    <td align="left" style="font-size:0px;padding-left:25px;padding-right:25px;word-break:break-word;">
+                                                        <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:24px;text-align:left;color:#000000;" >
                                                         <apex:outputLink value="{!LEFT($Api.Partner_Server_URL_140,FIND('.com',$Api.Partner_Server_URL_140)+4)}{!relatedTo.Id}">Click here</apex:outputlink> <span>to view the submission in Salesforce.</span>
-                                                        </p>
+                                                        </div>
                                                     </td>
                                                 </tr>
                                             </tbody>
@@ -204,7 +204,7 @@
                                                     <tr>
                                                         <td align="left" style="font-size:0px;padding:10px 25px;padding-top:16px;word-break:break-word;">
                                                             <div style="font-family:NoirNo1, sans-serif;font-size:14px;font-weight:400;line-height:24px;text-align:left;color:#000000;">Thank you for staying on top of your renewals and ensuring an exceptional client experience.
-                                                                <br /><br /> <b>Thank you!</b><br /> <b>Team Renegade</b>
+                                                                <br /><br />Regards,<br /> Team Renegade
                                                             </div>
                                                         </td>
                                                     </tr>

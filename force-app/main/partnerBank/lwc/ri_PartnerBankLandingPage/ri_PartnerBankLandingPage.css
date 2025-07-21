@@ -53,9 +53,10 @@
 
 .load-more-button{
     margin-top: 10px;
-    margin-bottom: 10px;
     min-height: 20px;
     align-self: center;
+    position: absolute;
+    bottom: 0px;
 }
 
 /* Action Bar Styles */

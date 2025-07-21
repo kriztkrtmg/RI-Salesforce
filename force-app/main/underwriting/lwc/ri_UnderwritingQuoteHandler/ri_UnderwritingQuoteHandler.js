@@ -8,7 +8,7 @@ import { fileUpload as sharedFileUpload } from 'c/ri_FileUploadHelper';
 const SUBMISSION_POLICY_FIELD = 'Policy__c';
 const QUOTE_UPLOADED_CHECK = 'Quote_added_to_Policy__c';
 const SUBMISSION_OBJECT = 'Underwriting_Submission__c';
-const QUOTE_STATUS = 'Received from Carrier';
+const QUOTE_STATUS = 'Received from Underwriters';
 const DOCUMENT_TYPE = 'QUOTE';
 
 export default class Ri_UnderwritingQuoteHandler extends LightningElement {
@@ -18,7 +18,7 @@ export default class Ri_UnderwritingQuoteHandler extends LightningElement {
     @track issuer = '';
     @track premium = '';
     @track term = '';
-    @track status = 'Received from Carrier';
+    @track status = 'Received from Underwriters';
     @track comments = '';
     @track fileData;
     @track fileName = '';

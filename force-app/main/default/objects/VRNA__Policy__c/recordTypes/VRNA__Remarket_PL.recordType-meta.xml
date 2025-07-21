@@ -66,6 +66,10 @@
             <fullName>QuickCreate_utility</fullName>
             <default>false</default>
         </values>
+        <values>
+            <fullName>PolicyQuickAdd</fullName>
+            <default>false</default>
+        </values>
     </picklistValues>
     <picklistValues>
         <picklist>Agent_of_Record__c</picklist>
@@ -1529,6 +1533,10 @@
         </values>
         <values>
             <fullName>Bellwether Risk Management, LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Bonham &amp; Associates LLC</fullName>
             <default>false</default>
         </values>
         <values>

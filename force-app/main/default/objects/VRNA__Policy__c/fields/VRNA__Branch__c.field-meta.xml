@@ -123,6 +123,11 @@
                 <label>Bellwether Risk Management, LLC</label>
             </value>
             <value>
+                <fullName>Bonham &amp; Associates LLC</fullName>
+                <default>false</default>
+                <label>Bonham &amp; Associates LLC</label>
+            </value>
+            <value>
                 <fullName>Harun Ciplak</fullName>
                 <default>false</default>
                 <label>Harun Ciplak</label>
@@ -236,6 +241,10 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Bellwether Risk Management, LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Bonham &amp; Associates LLC</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>

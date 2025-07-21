@@ -45,6 +45,11 @@
         <default>false</default>
         <label>Customer Onboarding</label>
     </customValue>
+    <customValue>
+        <fullName>PolicyQuickAdd</fullName>
+        <default>false</default>
+        <label>PolicyQuickAdd</label>
+    </customValue>
     <description>How the record was created.</description>
     <masterLabel>Creation Source</masterLabel>
     <sorted>false</sorted>
