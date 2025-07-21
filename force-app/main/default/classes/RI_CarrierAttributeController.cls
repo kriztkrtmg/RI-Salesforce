@@ -56,7 +56,6 @@ public with sharing class RI_CarrierAttributeController {
     public static String getEnigmaQuery() {
         return 'SELECT Id, Carrier_Name__c, Quoting_Carrier_Code__c, Carrier__r.VRNA__Company_Logo_URL__c, ' +
                            'Quoting_Portal_URL__c, Carrier__r.Carrier_Portal_URL__c, Appointed_LOBs__c, State__c, ' +
-                           'Renegade_Appointment__c ' +
                            'FROM Carrier_Attribute__c ' +
                            'WHERE Carrier__c != \'\'';
     }
