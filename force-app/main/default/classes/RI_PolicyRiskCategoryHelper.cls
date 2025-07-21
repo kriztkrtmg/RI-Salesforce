@@ -1,15 +1,9 @@
 /**
  * @name RI_PolicyRiskCategoryHelper
- * @description
- * Helper class for calculating and updating the Risk Category on VRNA__Policy__c records
- * based on multiple multi-select risk-related fields. It maps risk flags to categories
- * using defined precedence, supports change tracking, and ensures only relevant updates.
- *
+ * @description Helper class for calculating and updating the Risk Category on VRNA__Policy__c records
+ *              based on multiple multi-select risk-related fields.
  * @author Ranjan Koirala
- * @date 2025-06-02
- * @modification
- * - Combined insert/update logic with field change tracking.
- * - Introduced flag-to-category mapping with configurable precedence.
+ * @date 2025-07-18
  */
 public with sharing class RI_PolicyRiskCategoryHelper {
     /**
@@ -51,60 +45,18 @@ public with sharing class RI_PolicyRiskCategoryHelper {
     }
 
     /**
-     * @method evaluateUpdatedRiskCategory
-     * @description
-     * Evaluates whether the Risk_Category__c field should be updated based on changed risk fields.
-     * Returns the new category only if it differs from the current one.
-     *
-     * @param newPolicies The new version of the policy.
-     * @param oldPoliciesMap The old version of the policy.
+     * @description Evaluates the highest risk category for a policy.
+     * @param policies The policies to evaluate.
+     * @return The policies with the updated risk category.
      */
-    public static void evaluateUpdatedRiskCategory(
-        VRNA__Policy__c[] newPolicies,
-        Map<Id, VRNA__Policy__c> oldPoliciesMap
-    ) {
-        List<VRNA__Policy__c> riskFlagsUpdatedPolicies = new List<VRNA__Policy__c>();
-        if (
-            Schema.sObjectType.VRNA__Policy__c.isUpdateable() &&
-            Schema.sObjectType.VRNA__Policy__c.fields.Risk_Category__c.isUpdateable()
-        ) {
-            for (VRNA__Policy__c newPolicy : newPolicies) {
-                VRNA__Policy__c oldPolicy = oldPoliciesMap.get(newPolicy.Id);
-                String evaluatedCategory = evaluateHighestRiskCategory(newPolicy);
-                if (haveRiskFlagsChanged(newPolicy, oldPolicy) && newPolicy.Risk_Category__c != evaluatedCategory) {
-                    // Create a shallow clone with just the ID and field to update
-                    VRNA__Policy__c policyToUpdate = new VRNA__Policy__c(
-                        Id = newPolicy.Id,
-                        Risk_Category__c = evaluatedCategory
-                    );
-                    riskFlagsUpdatedPolicies.add(policyToUpdate);
-                }
-            }
-
-            if (!riskFlagsUpdatedPolicies.isEmpty()) {
-                update riskFlagsUpdatedPolicies;
+    public static List<VRNA__Policy__c> evaluateUpdatedRiskCategory(VRNA__Policy__c[] policies) {
+        for (VRNA__Policy__c policy : policies) {
+            String evaluatedCategory = evaluateHighestRiskCategory(policy);
+            if (policy.Risk_Category__c != evaluatedCategory) {
+                policy.Risk_Category__c = evaluatedCategory;
             }
         }
-    }
-
-    /**
-     * @method haveRiskFlagsChanged
-     * @description
-     * Determines whether any of the eight risk-related multi-select fields have changed.
-     *
-     * @param current The current (new) policy.
-     * @param previous The previous version of the policy.
-     * @return True if any field changed, else false.
-     */
-    private static Boolean haveRiskFlagsChanged(VRNA__Policy__c current, VRNA__Policy__c previous) {
-        return current.Carrier_Related_Risk__c != previous.Carrier_Related_Risk__c ||
-            current.Claims_Related_Risk__c != previous.Claims_Related_Risk__c ||
-            current.Coverage_Related_Risk__c != previous.Coverage_Related_Risk__c ||
-            current.Documents_Related_Risk__c != previous.Documents_Related_Risk__c ||
-            current.Engagement_Related_Risk__c != previous.Engagement_Related_Risk__c ||
-            current.Payment_Related_Risk__c != previous.Payment_Related_Risk__c ||
-            current.People_Related_Risk__c != previous.People_Related_Risk__c ||
-            current.Risk_Profile_Related_Risk__c != previous.Risk_Profile_Related_Risk__c;
+        return policies;
     }
 
     /**
