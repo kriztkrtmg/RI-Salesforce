@@ -188,7 +188,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	/**
 	 * @description Handles refresh data event from the table component
 	 */
-	async handleRefreshData(event) {
+	async handleRefreshData() {
 		await this.executeWithLoading(async () => {
 			await this.resetToFirstPageAndRefresh();
 		});

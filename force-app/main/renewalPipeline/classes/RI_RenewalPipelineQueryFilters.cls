@@ -2,24 +2,19 @@
  * @description       : Utility class for adding filter conditions to renewal pipeline SOQL queries
  * @author            : Kishan
  * @group             : Renewal Pipeline
- * @last modified on  : 06-11-2025
- * @last modified by  : Kishan
+ * @last modified on  : 07-21-2025
+ * @last modified by  : Sumee
  **/
 public class RI_RenewalPipelineQueryFilters {
     // Constants for risk flag filters
     private static final String CARRIER_NON_RENEWAL = 'Carrier Non Renewal';
-    private static final String MULTIPLE_CLAIMS = 'Multiple Claims';
-    private static final String HIGH_PREMIUM_VALUE = 'High Premium Value';
     private static final String PRICE_INCREASE = 'Price Increase';
 
     // Field name constants
     private static final String FIELD_RECORD_TYPE = 'RecordType.DeveloperName';
     private static final String FIELD_STATUS = 'VRNA__Status__c';
     private static final String FIELD_RENEWAL_STAGE = 'Renewal_Stage__c';
-    private static final String FIELD_RISK_CATEGORY = 'VRNA__Prior_Expired_Policy__r.Risk_Category__c';
     private static final String FIELD_CARRIER_RISK = 'VRNA__Prior_Expired_Policy__r.Carrier_Related_Risk__c';
-    private static final String FIELD_CLAIMS_RISK = 'VRNA__Prior_Expired_Policy__r.Claims_Related_Risk__c';
-    private static final String FIELD_RISK_PROFILE = 'VRNA__Prior_Expired_Policy__r.Risk_Profile_Related_Risk__c';
     private static final String FIELD_PAYMENT_RISK = 'VRNA__Prior_Expired_Policy__r.Payment_Related_Risk__c';
 
     /**
@@ -104,14 +99,6 @@ public class RI_RenewalPipelineQueryFilters {
             conditions.add(FIELD_CARRIER_RISK + ' INCLUDES (\'Carrier_Non_Renewal\')');
         }
 
-        if (riskFilterSet.contains(MULTIPLE_CLAIMS)) {
-            conditions.add(FIELD_CLAIMS_RISK + ' INCLUDES (\'Multiple_Claims\')');
-        }
-
-        if (riskFilterSet.contains(HIGH_PREMIUM_VALUE)) {
-            conditions.add(FIELD_RISK_PROFILE + ' INCLUDES (\'High_Premium_Value\')');
-        }
-
         if (riskFilterSet.contains(PRICE_INCREASE)) {
             List<String> priceIncreaseValues = new List<String>{
                 'Premium_Increase_0_to_14',
@@ -121,19 +108,6 @@ public class RI_RenewalPipelineQueryFilters {
             };
             conditions.add(FIELD_PAYMENT_RISK + ' INCLUDES (\'' + String.join(priceIncreaseValues, '\',\'') + '\')');
         }
-    }
-
-    /**
-     * @description Adds risk category filter conditions to the SOQL query conditions list
-     * @param riskCategoryFilters List of selected risk category filter values
-     * @param conditions List of SOQL conditions to append to
-     */
-    public static void addRiskCategoryFilters(List<String> riskCategoryFilters, List<String> conditions) {
-        if (isEmpty(riskCategoryFilters)) {
-            return;
-        }
-
-        addConditionIfNotEmpty(conditions, FIELD_RISK_CATEGORY, riskCategoryFilters);
     }
 
     /**

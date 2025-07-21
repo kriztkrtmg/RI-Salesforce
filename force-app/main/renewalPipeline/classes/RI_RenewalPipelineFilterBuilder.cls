@@ -75,7 +75,7 @@ public class RI_RenewalPipelineFilterBuilder {
 
     /**
      * @description Adds account manager filter condition
-     * @param accountManagerIds List of selected account manager IDs
+     * @param accountManagers List of selected account managers
      * @param conditions List to add the condition to
      */
     private static void addAccountManagerCondition(

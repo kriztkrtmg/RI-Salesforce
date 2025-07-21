@@ -1,12 +1,12 @@
 /**
- * @description       : 
+ * @description       : Quick filters component for the Renewal Pipeline
  * @author            : Sumee
  * @group             : 
- * @last modified on  : 07-18-2025
+ * @last modified on  : 07-21-2025
  * @last modified by  : Sumee
 **/
 import { LightningElement, api, track } from 'lwc';
-import { stageColors, tagColors, riskFlagColors, riskCategoryColors, tierColors } from 'c/ri_renewalPipelineUtils';
+import { stageColors, tagColors, riskFlagColors, tierColors } from 'c/ri_renewalPipelineUtils';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 
 export default class RI_RenewalPipelineQuickFilters extends LightningElement {

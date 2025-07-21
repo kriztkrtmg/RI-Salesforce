@@ -2,8 +2,8 @@
  * @description       : Service class for renewal pipeline query operations
  * @author            : Kishan
  * @group             :
- * @last modified on  : 06-17-2025
- * @last modified by  : Kishan
+ * @last modified on  : 07-21-2025
+ * @last modified by  : Sumee
  **/
 public with sharing class RI_RenewalPipelineQueryService {
     private static final Date TODAY = Date.today();
@@ -424,7 +424,6 @@ public with sharing class RI_RenewalPipelineQueryService {
             RI_RenewalPipelineQueryFilters.addTagFilters(quickFilters.get('Tag'), conditions);
             RI_RenewalPipelineQueryFilters.addTierFilters(quickFilters.get('Tier'), conditions);
             RI_RenewalPipelineQueryFilters.addRiskFlagFilters(quickFilters.get('Risk Flag'), conditions);
-            RI_RenewalPipelineQueryFilters.addRiskCategoryFilters(quickFilters.get('Risk Category'), conditions);
             return this;
         }
 

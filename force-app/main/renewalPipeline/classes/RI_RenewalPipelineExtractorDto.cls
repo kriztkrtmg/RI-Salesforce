@@ -90,6 +90,9 @@ public class RI_RenewalPipelineExtractorDto {
         public String name { get; set; }
     }
 
+    /**
+     * @description Inner class to represent primary producer filter data
+     */
     public class PrimaryProducerFilter {
         /**
          * @description The Salesforce ID of the primary producer User
@@ -104,6 +107,9 @@ public class RI_RenewalPipelineExtractorDto {
         public String name { get; set; }
     }
 
+    /**
+     * @description Inner class to represent account manager filter data
+     */
     public class AccountManagerFilter {
         /**
          * @description The Salesforce ID of the account manager User

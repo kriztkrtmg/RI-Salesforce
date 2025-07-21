@@ -1,3 +1,10 @@
+/**
+ * @description       : Utility functions for the Renewal Pipeline
+ * @author            : Sumee
+ * @group             : 
+ * @last modified on  : 07-21-2025
+ * @last modified by  : Sumee
+**/
 export const tagColors = {
 	'On Track':      { bg: '#a8e8d4', text: '#218c5a' },
 	'Needs Attention': { bg: '#ffe0b2', text: '#b26a00' },
@@ -24,16 +31,7 @@ export const stageColors = {
 
 export const riskFlagColors = {
 	'Carrier Non Renewal': { bg: '#ffcdd2', text: '#b71c1c' },
-	'Multiple Claims': { bg: '#ffe0b2', text: '#b26a00' },
-	'Price Increase': { bg: '#ffe0b2', text: '#b26a00' },
-	'High Premium Value': { bg: '#bbdefb', text: '#1565c0' }
-};
-
-export const riskCategoryColors = {
-	'Critical': { bg: '#ffcdd2', text: '#b71c1c' },
-	'High': { bg: '#ffe0b2', text: '#b26a00' },
-	'Moderate': { bg: '#bbdefb', text: '#1565c0' },
-	'Low': { bg: '#d0f5e8', text: '#218c5a' }
+	'Price Increase': { bg: '#ffe0b2', text: '#b26a00' }
 };
 
 export const tierColors = {
