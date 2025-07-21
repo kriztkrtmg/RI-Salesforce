@@ -25,12 +25,6 @@ public with sharing class RI_PremiumCategoryHandler {
             // Get active policies for the accounts
             List<VRNA__Policy__c> activePolicies = getActivePolicies(accountIds);
 
-            if (activePolicies.isEmpty()) {
-                // If no active policies, set category to null
-                updateAccountsWithCategory(accountIds, null);
-                return;
-            }
-
             // Group policies by account
             Map<Id, List<VRNA__Policy__c>> accountPoliciesMap = groupPoliciesByAccount(activePolicies);
 
@@ -40,7 +34,7 @@ public with sharing class RI_PremiumCategoryHandler {
             );
 
             // Update accounts with their calculated categories
-            updateAccountsWithCategory(accountCategoryMap.keySet(), accountCategoryMap);
+            updateAccounts(accountCategoryMap);
         } catch (Exception e) {
             Logger.error('Error updating Customer Segmentation Premium Category: ' + e.getMessage());
             Logger.saveLog();
@@ -48,21 +42,17 @@ public with sharing class RI_PremiumCategoryHandler {
     }
 
     /**
-     * @description Retrieves active policies for the given account IDs. Only policies with status 'New' or 'Renewal',
-     * non-CCV policies, and with valid premium amounts are considered active.
+     * @description Retrieves active policies for the given account IDs. The scheduler has already
+     * filtered to only pass account IDs that have active policies with valid premium amounts.
      *
-     * @param accountIds Set of Account IDs to retrieve policies for
-     * @return List of active policies that meet the criteria for categorization
+     * @param accountIds Set of Account IDs to retrieve policies for (pre-filtered by scheduler)
+     * @return List of active policies for the given accounts
      */
     private static List<VRNA__Policy__c> getActivePolicies(Set<Id> accountIds) {
         return [
             SELECT Id, VRNA__Account__c, VRNA__Policy_Type__c, VRNA__Initial_Premium_Amount__c
             FROM VRNA__Policy__c
-            WHERE
-                VRNA__Account__c IN :accountIds
-                AND Active_Policy__c = TRUE
-                AND VRNA__Initial_Premium_Amount__c != NULL
-                AND VRNA__Initial_Premium_Amount__c > 0
+            WHERE VRNA__Account__c IN :accountIds
             WITH SECURITY_ENFORCED
         ];
     }
@@ -88,70 +78,29 @@ public with sharing class RI_PremiumCategoryHandler {
     }
 
     /**
-     * @description Updates accounts with their calculated premium categories. This method handles
-     * both single category updates (when all accounts get the same category) and multiple category
-     * updates (when each account gets its own calculated category).
+     * @description Updates accounts with their calculated premium categories.
      *
-     * @param accountIds Set of Account IDs to update
-     * @param categoryValue Either a Map<Id, String> for different categories per account, or a String for the same category for all accounts
+     * @param accountCategoryMap Map of Account ID to calculated premium category
      */
-    private static void updateAccountsWithCategory(Set<Id> accountIds, Object categoryValue) {
-        List<Account> accountsToUpdate = buildAccountUpdateList(accountIds, categoryValue);
+    private static void updateAccounts(Map<Id, String> accountCategoryMap) {
+        if (accountCategoryMap.isEmpty()) {
+            return;
+        }
+
+        List<Account> accountsToUpdate = new List<Account>();
+        for (Id accountId : accountCategoryMap.keySet()) {
+            accountsToUpdate.add(
+                new Account(
+                    Id = accountId,
+                    Customer_Segmentation_Premium_Category__c = accountCategoryMap.get(accountId)
+                )
+            );
+        }
 
         if (!accountsToUpdate.isEmpty()) {
             List<Database.SaveResult> results = Database.update(accountsToUpdate, false);
             logUpdateResults(results);
         }
-    }
-
-    /**
-     * @description Builds the list of Account records to update based on category value type.
-     *
-     * @param accountIds Set of Account IDs to update
-     * @param categoryValue Either a Map<Id, String> for different categories per account, or a String for the same category for all accounts
-     * @return List of Account records ready for update
-     */
-    private static List<Account> buildAccountUpdateList(Set<Id> accountIds, Object categoryValue) {
-        if (categoryValue instanceof Map<Id, String>) {
-            return buildAccountsWithCategoryMap((Map<Id, String>) categoryValue);
-        } else {
-            return buildAccountsWithSingleCategory(accountIds, (String) categoryValue);
-        }
-    }
-
-    /**
-     * @description Builds Account records with different categories for each account.
-     *
-     * @param categoryMap Map of Account ID to category value
-     * @return List of Account records with individual categories
-     */
-    private static List<Account> buildAccountsWithCategoryMap(Map<Id, String> categoryMap) {
-        List<Account> accountsToUpdate = new List<Account>();
-
-        for (Id accountId : categoryMap.keySet()) {
-            accountsToUpdate.add(
-                new Account(Id = accountId, Customer_Segmentation_Premium_Category__c = categoryMap.get(accountId))
-            );
-        }
-
-        return accountsToUpdate;
-    }
-
-    /**
-     * @description Builds Account records with the same category for all accounts.
-     *
-     * @param accountIds Set of Account IDs to update
-     * @param category Category value to apply to all accounts
-     * @return List of Account records with the same category
-     */
-    private static List<Account> buildAccountsWithSingleCategory(Set<Id> accountIds, String category) {
-        List<Account> accountsToUpdate = new List<Account>();
-
-        for (Id accountId : accountIds) {
-            accountsToUpdate.add(new Account(Id = accountId, Customer_Segmentation_Premium_Category__c = category));
-        }
-
-        return accountsToUpdate;
     }
 
     /**

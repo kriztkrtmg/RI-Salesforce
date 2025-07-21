@@ -128,7 +128,11 @@
 
     <!-- Mark as Lost Modal -->
     <c-popup-modal is-open={modals.markAsLost} onclosemodal={handleCloseMarkAsLostModal} size="large">
+        <c-loading-status
+            is-loading={isLoading}
+            message="Loading next actions..."
+        ></c-loading-status>
         <c-ri-_-policy-pipeline-mark-as-lost selected-policies={selectedPolicies}
-            onmarkaslost={handleCloseMarkAsLostModal}></c-ri-_-policy-pipeline-mark-as-lost>
+            onmarkaslost={handleMarkAsLost}></c-ri-_-policy-pipeline-mark-as-lost>
     </c-popup-modal>
 </template>

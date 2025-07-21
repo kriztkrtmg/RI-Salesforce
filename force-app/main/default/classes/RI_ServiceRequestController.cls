@@ -173,7 +173,7 @@ public with sharing class RI_ServiceRequestController {
     private static Id determineMortgageChangeOwner(VRNA__Policy__c policy) {
         Id queueId = getLenderDockQueueId();
         if (isCitizensCarrier(policy)) {
-            return getDefaultOwner(policy);
+            return policy.VRNA__Account_Manager__c;
         }
         // For non-Citizens or lookup failure, assign to queue if found
         return queueId != null ? queueId : getDefaultOwner(policy);
