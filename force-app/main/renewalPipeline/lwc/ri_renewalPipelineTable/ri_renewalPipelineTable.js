@@ -1,3 +1,10 @@
+/**
+ * @description       : Table component for the Renewal Pipeline
+ * @author            : Sumee
+ * @group             : 
+ * @last modified on  : 07-21-2025
+ * @last modified by  : Sumee
+**/
 import { LightningElement, api, track } from 'lwc';
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
 import markAsLost from '@salesforce/apex/RI_PolicyPipelineExtractor.markAsLost';
@@ -123,6 +130,17 @@ export default class RenewalPipelineTable extends LightningElement {
                 label: 'Risk Flags',
                 fieldName: 'priorRiskFlags',
                 type: 'text',
+                wrapText: true,
+                initialWidth: 250
+            },
+            {
+                label: 'Carrier',
+                fieldName: 'carrierDisplay',
+                type: 'carrierLink', // custom type for hyperlink logic
+                typeAttributes: {
+                    carrierPortalUrl: { fieldName: 'carrierPortalUrl' },
+                    carrierDisplay: { fieldName: 'carrierDisplay' }
+                },
                 wrapText: true,
                 initialWidth: 250
             },

@@ -368,6 +368,12 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			// Only show 'Person Account - Personal Auto' (no expiration date)
 			const name = `${policy?.VRNA__Account__r?.Name || ''} - ${policy?.VRNA__Policy_Type__c || ''}`;
 
+			// Carrier display logic
+			const billingCompanyName = policy?.VRNA__Billing_Company__r?.Name || '';
+			const policyNumber = policy?.VRNA__Policy_Number__c || '';
+			const carrierPortalUrl = policy?.VRNA__Billing_Company__r?.Carrier_Portal_URL__c || '';
+			let carrierDisplay = billingCompanyName && policyNumber ? `${billingCompanyName} - ${policyNumber}` : '';
+
 			return {
 				...policy,
 				email,
@@ -383,7 +389,9 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 				primaryProducer: policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Primary_Producer__r?.Name || "",
 				policySummary: policy?.VRNA__Prior_Expired_Policy__r?.Policy_Summary__c || "",
 				comparisonSummary: policy?.Comparison_Summary__c || "",
-				renewalSummaryReceived: policy?.Renewal_Summary_Received__c || false
+				renewalSummaryReceived: policy?.Renewal_Summary_Received__c || false,
+				carrierDisplay,
+				carrierPortalUrl
 			};
 		});
 	}
