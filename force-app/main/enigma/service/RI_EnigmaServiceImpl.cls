@@ -2,7 +2,7 @@
  * @description       : This class is used to implement the RI_EnigmaService interface.
  * @author            : Tridev Rai
  * @group             : Enigma
- * @last modified on  : 16-07-2025
+ * @last modified on  : 07-18-2025
  **/
 public with sharing class RI_EnigmaServiceImpl implements RI_EnigmaService{
 
@@ -13,7 +13,6 @@ public with sharing class RI_EnigmaServiceImpl implements RI_EnigmaService{
      */
     public List<RI_EnigmaRaterEnabledCarrier> getRaterEnabledCarriers(Id agentId) {
         RI_CarrierAttributeFilter filter = new RI_CarrierAttributeFilter();
-        //@TODO: verify what other filters are needed expect rater available.
         filter.raterAvailable = 'true';
         return getCarriers(agentId, filter);
     }
@@ -96,8 +95,11 @@ public with sharing class RI_EnigmaServiceImpl implements RI_EnigmaService{
             if (metadata.Carrier_Code__c == carrierCode) {
                 RI_EnigmaDynamicLabel label = new RI_EnigmaDynamicLabel();
                 label.subcodeLabel = metadata.SubCode_Label__c;
+                label.subcodeTooltip = metadata.SubCode_Tooltip__c;
                 label.usernameLabel = metadata.Username_Label__c;
+                label.usernameTooltip = metadata.Username_Tooltip__c;
                 label.passwordLabel = metadata.Password_Label__c;
+                label.passwordTooltip = metadata.Password_Tooltip__c;
                 label.states = metadata.Applicable_States__c.split(';');
                 label.policyTypes = metadata.Applicable_Policy_Types__c.split(';');
                 result.add(label);
