@@ -117,6 +117,28 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
             color: riskFlagColors['Price Increase'].bg,
             textColor: riskFlagColors['Price Increase'].text
         },
+        // Billing Type as Risk Flag
+        {
+            label: 'Direct',
+            value: 'Direct',
+            category: 'Risk Flag',
+            color: stageColors['Policy Review'].bg,
+            textColor: stageColors['Policy Review'].text
+        },
+        {
+            label: 'Agency Billed',
+            value: 'Agency Bill',
+            category: 'Risk Flag',
+            color: stageColors['Quoting'].bg,
+            textColor: stageColors['Quoting'].text
+        },
+        {
+            label: 'Broker',
+            value: 'Broker',
+            category: 'Risk Flag',
+            color: stageColors['Proposal'].bg,
+            textColor: stageColors['Proposal'].text
+        },
         // Expiration Date Filters
         {
             label: 'Last 30 Days',

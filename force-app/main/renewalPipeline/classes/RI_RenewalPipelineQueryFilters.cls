@@ -10,6 +10,11 @@ public class RI_RenewalPipelineQueryFilters {
     private static final String CARRIER_NON_RENEWAL = 'Carrier Non Renewal';
     private static final String PRICE_INCREASE = 'Price Increase';
 
+    // Constants for billing type filters
+    private static final String BILLING_TYPE_DIRECT = 'Direct';
+    private static final String BILLING_TYPE_AGENCY_BILL = 'Agency Bill';
+    private static final String BILLING_TYPE_BROKER = 'Broker';
+
     // Field name constants
     private static final String FIELD_RECORD_TYPE = 'RecordType.DeveloperName';
     private static final String FIELD_STATUS = 'VRNA__Status__c';
@@ -94,9 +99,10 @@ public class RI_RenewalPipelineQueryFilters {
         }
 
         Set<String> riskFilterSet = new Set<String>(riskFlagFilters);
+        List<String> orConditions = new List<String>();
 
         if (riskFilterSet.contains(CARRIER_NON_RENEWAL)) {
-            conditions.add(FIELD_CARRIER_RISK + ' INCLUDES (\'Carrier_Non_Renewal\')');
+            orConditions.add(FIELD_CARRIER_RISK + ' INCLUDES (\'Carrier_Non_Renewal\')');
         }
 
         if (riskFilterSet.contains(PRICE_INCREASE)) {
@@ -106,7 +112,21 @@ public class RI_RenewalPipelineQueryFilters {
                 'Premium_Increase_Greater_Than_25',
                 'Premium_Increase_Without_Endorsement'
             };
-            conditions.add(FIELD_PAYMENT_RISK + ' INCLUDES (\'' + String.join(priceIncreaseValues, '\',\'') + '\')');
+            orConditions.add(FIELD_PAYMENT_RISK + ' INCLUDES (\'' + String.join(priceIncreaseValues, '\',\'') + '\')');
+        }
+
+        if (riskFilterSet.contains(BILLING_TYPE_DIRECT)) {
+            orConditions.add('VRNA__Billing_Type__c = \'Direct\'');
+        }
+        if (riskFilterSet.contains(BILLING_TYPE_AGENCY_BILL)) {
+            orConditions.add('VRNA__Billing_Type__c = \'Agency Bill\'');
+        }
+        if (riskFilterSet.contains(BILLING_TYPE_BROKER)) {
+            orConditions.add('VRNA__Billing_Type__c = \'Broker\'');
+        }
+
+        if (!orConditions.isEmpty()) {
+            conditions.add('(' + String.join(orConditions, ' OR ') + ')');
         }
     }
 
