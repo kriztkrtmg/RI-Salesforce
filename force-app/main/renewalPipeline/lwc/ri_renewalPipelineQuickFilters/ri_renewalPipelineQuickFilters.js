@@ -117,6 +117,35 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
             color: riskFlagColors['Price Increase'].bg,
             textColor: riskFlagColors['Price Increase'].text
         },
+        // Expiration Date Filters
+        {
+            label: 'Last 30 Days',
+            value: 'Last 30 Days',
+            category: 'Expiration Date',
+            color: tagColors['Late'].bg,
+            textColor: tagColors['Late'].text
+        },
+        {
+            label: 'Next 7 Days',
+            value: 'Next 7 Days',
+            category: 'Expiration Date',
+            color: tagColors['Needs Attention'].bg,
+            textColor: tagColors['Needs Attention'].text
+        },
+        {
+            label: 'Next 15 Days',
+            value: 'Next 15 Days',
+            category: 'Expiration Date',
+            color: stageColors['Quoting'].bg,
+            textColor: stageColors['Quoting'].text
+        },
+        {
+            label: 'Next 30 Days',
+            value: 'Next 30 Days',
+            category: 'Expiration Date',
+            color: stageColors['Policy Review'].bg,
+            textColor: stageColors['Policy Review'].text
+        },
         // Tier Filters
         {
             label: 'Diamond',

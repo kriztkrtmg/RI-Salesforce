@@ -111,6 +111,36 @@ public class RI_RenewalPipelineQueryFilters {
     }
 
     /**
+     * @description Adds expiration date filter conditions to the SOQL query conditions list
+     * @param expirationDateFilters List of selected expiration date filter values
+     * @param conditions List of SOQL conditions to append to
+     */
+    public static void addExpirationDateFilters(List<String> expirationDateFilters, List<String> conditions) {
+        if (isEmpty(expirationDateFilters)) {
+            return;
+        }
+        for (String filter : expirationDateFilters) {
+            if (filter == 'Last 30 Days') {
+                conditions.add(
+                    'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c >= LAST_N_DAYS:30 AND VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c <= TODAY'
+                );
+            } else if (filter == 'Next 7 Days') {
+                conditions.add(
+                    'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c >= TOMORROW AND VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c <= NEXT_N_DAYS:7'
+                );
+            } else if (filter == 'Next 15 Days') {
+                conditions.add(
+                    'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c >= TOMORROW AND VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c <= NEXT_N_DAYS:15'
+                );
+            } else if (filter == 'Next 30 Days') {
+                conditions.add(
+                    'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c >= TOMORROW AND VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c <= NEXT_N_DAYS:30'
+                );
+            }
+        }
+    }
+
+    /**
      * @description Adds tier filter conditions to the SOQL query conditions list
      * @param tierFilters List of selected tier filter values
      * @param conditions List of SOQL conditions to append to
