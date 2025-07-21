@@ -73,7 +73,7 @@ public with sharing class RI_PolicyRiskFlaggingScheduler implements Schedulable,
 
         // Perform the final update
         if (!policiesToUpdateList.isEmpty()) {
-            update policiesToUpdateList;
+            Database.update(policiesToUpdateList, false);
         }
     }
 
