@@ -148,12 +148,12 @@ public with sharing class RI_Account {
             }
 
             // Process empty contact info
-            if (!accountIdsWithEmptyEmailOrPhone.isEmpty()) {
-                List<VRNA__Policy__c> policies = getAllPoliciesAssociatedToAccounts(accountIdsWithEmptyEmailOrPhone);
-                if (!policies.isEmpty()) {
-                    RI_PolicyRiskFlagging.evaluateAndFlagEngagementRelatedRisk(policies);
-                }
-            }
+            // if (!accountIdsWithEmptyEmailOrPhone.isEmpty()) {
+            //     List<VRNA__Policy__c> policies = getAllPoliciesAssociatedToAccounts(accountIdsWithEmptyEmailOrPhone);
+            //     if (!policies.isEmpty()) {
+            //         RI_PolicyRiskFlagging.evaluateAndFlagEngagementRelatedRisk(policies);
+            //     }
+            // }
 
             // Trigger customer segmentation calculation for updated accounts
             // RI_CustomerSegmentationTriggerHelper.triggerSegmentationForUpdatedAccounts(current, history);
