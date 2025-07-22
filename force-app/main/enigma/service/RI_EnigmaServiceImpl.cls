@@ -114,6 +114,11 @@ public with sharing class RI_EnigmaServiceImpl implements RI_EnigmaService{
      * @param payload The credential payload to save.
      */
     public void saveCredential(RI_EnigmaCredentialPayload payload) {
+        if (payload == null) {
+            Logger.error('RI_EnigmaServiceImpl.saveCredential: Payload cannot be null.');
+            Logger.saveLog();
+            throw new AuraHandledException('Payload cannot be null.');
+        }
         RI_AgentCarrierCredentialRepo.createCredential(payload);
     }
 
@@ -122,6 +127,11 @@ public with sharing class RI_EnigmaServiceImpl implements RI_EnigmaService{
      * @param payload The credential payload to edit.
      */
     public void editCredential(RI_EnigmaCredentialPayload payload) {
+        if (payload == null) {
+            Logger.error('RI_EnigmaServiceImpl.editCredential: Payload cannot be null.');
+            Logger.saveLog();
+            throw new AuraHandledException('Payload cannot be null.');
+        }
         RI_AgentCarrierCredentialRepo.updateCredential(payload);
     }
 
