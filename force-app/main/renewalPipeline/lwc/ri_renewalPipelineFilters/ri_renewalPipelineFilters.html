@@ -2,7 +2,7 @@
   @description       : Filter component for Renewal Pipeline
   @author            : Kishan
   @group             : Renewal Pipeline
-  @last modified on  : 07-18-2025
+  @last modified on  : 07-22-2025
   @last modified by  : Sumee
 -->
 <template>
@@ -16,6 +16,7 @@
         <lightning-accordion-section name="billingCompany" label="Billing Company">
             <div class="slds-form-element">
                 <lightning-record-picker
+                    class="billing-company-picker"
                     name="billingCompanyFilter"
                     label="Select Billing Companies"
                     placeholder="Search Billing Companies..."
@@ -39,6 +40,7 @@
         <lightning-accordion-section name="primaryProducer" label="Primary Producer">
             <div class="slds-form-element">
                 <lightning-record-picker
+                    class="primary-producer-picker"
                     name="primaryProducerFilter"
                     label="Select Primary Producers"
                     placeholder="Search Primary Producers..."
@@ -62,6 +64,7 @@
         <lightning-accordion-section name="accountManager" label="Account Manager">
             <div class="slds-form-element">
                 <lightning-record-picker
+                    class="account-manager-picker"
                     name="accountManagerFilter"
                     label="Select Account Managers"
                     placeholder="Search Account Managers..."

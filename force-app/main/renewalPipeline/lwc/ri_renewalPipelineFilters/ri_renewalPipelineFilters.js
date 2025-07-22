@@ -126,7 +126,10 @@ export default class RiRenewalPipelineFilters extends LightningElement {
                         label: userName,
                         name: recordId
                     }];
-                    this.localFilters.primaryProducerFilter = this.selectedProducers.map(producer => producer.name);
+                    this.localFilters.primaryProducerFilter = this.selectedProducers.map(producer => ({
+                        id: producer.name,
+                        name: producer.label
+                    }));
                 }
             } else if (this.pendingUserType === 'accountManager') {
                 // Check if account manager is already selected
@@ -137,7 +140,10 @@ export default class RiRenewalPipelineFilters extends LightningElement {
                         label: userName,
                         name: recordId
                     }];
-                    this.localFilters.accountManagerFilter = this.selectedAccountManagers.map(manager => manager.name);
+                    this.localFilters.accountManagerFilter = this.selectedAccountManagers.map(manager => ({
+                        id: manager.name,
+                        name: manager.label
+                    }));
                 }
             }
             
@@ -220,8 +226,8 @@ export default class RiRenewalPipelineFilters extends LightningElement {
         const recordId = event.detail.recordId;
         this.pendingRecordId = recordId; // This will trigger the wire service
         
-        // Clear the record picker
-        const recordPicker = this.template.querySelector('lightning-record-picker');
+        // Clear the correct record picker
+        const recordPicker = this.template.querySelector('.billing-company-picker');
         if (recordPicker) {
             recordPicker.clearSelection();
         }
@@ -236,8 +242,6 @@ export default class RiRenewalPipelineFilters extends LightningElement {
             id: company.name,
             name: company.label
         }));
-        console.log('selectedBillingCompanies', this.selectedBillingCompanies);
-        console.log('localFilters', this.localFilters);
     }
 
     handleFilterChange(event) {
@@ -284,8 +288,6 @@ export default class RiRenewalPipelineFilters extends LightningElement {
             name: manager.label
         }));
 
-        console.log('localFilters', this.localFilters);
-
         this.dispatchEvent(new CustomEvent('filterchange', {
             detail: this.localFilters
         }));
@@ -307,9 +309,6 @@ export default class RiRenewalPipelineFilters extends LightningElement {
         this.selectedBillingCompanies = [];
         this.selectedProducers = [];
         this.selectedAccountManagers = [];
-        // Ensure filters are empty arrays of objects for consistency
-        this.localFilters.primaryProducerFilter = [];
-        this.localFilters.accountManagerFilter = [];
         this.handleApplyFilters();
     }
 
@@ -334,8 +333,8 @@ export default class RiRenewalPipelineFilters extends LightningElement {
             }
         }
         
-        // Clear the record picker
-        const recordPicker = this.template.querySelector('lightning-record-picker[name="primaryProducerFilter"]');
+        // Clear the correct record picker
+        const recordPicker = this.template.querySelector('.primary-producer-picker');
         if (recordPicker) {
             recordPicker.clearSelection();
         }
@@ -346,7 +345,6 @@ export default class RiRenewalPipelineFilters extends LightningElement {
         this.selectedProducers = this.selectedProducers.filter(
             producer => producer.name !== producerId
         );
-        // Update the filter to match backend expectations
         this.localFilters.primaryProducerFilter = this.selectedProducers.map(producer => ({
             id: producer.name,
             name: producer.label
@@ -365,8 +363,8 @@ export default class RiRenewalPipelineFilters extends LightningElement {
             }
         }
         
-        // Clear the record picker
-        const recordPicker = this.template.querySelector('lightning-record-picker[name="accountManagerFilter"]');
+        // Clear the correct record picker
+        const recordPicker = this.template.querySelector('.account-manager-picker');
         if (recordPicker) {
             recordPicker.clearSelection();
         }
@@ -377,10 +375,9 @@ export default class RiRenewalPipelineFilters extends LightningElement {
         this.selectedAccountManagers = this.selectedAccountManagers.filter(
             manager => manager.name !== managerId
         );
-        // Update the filter to match backend expectations
         this.localFilters.accountManagerFilter = this.selectedAccountManagers.map(manager => ({
             id: manager.name,
             name: manager.label
         }));
     }
-} 
+}
