@@ -2,7 +2,7 @@
  * @description       : 
  * @author            : Sumee
  * @group             : 
- * @last modified on  : 07-21-2025
+ * @last modified on  : 07-22-2025
  * @last modified by  : Sumee
 **/
 import { LightningElement, api, track, wire } from 'lwc';
@@ -199,25 +199,19 @@ export default class RiRenewalPipelineFilters extends LightningElement {
             }
             // Initialize selected producers if they exist
             if (this.filters.primaryProducerFilter) {
-                this.selectedProducers = this.filters.primaryProducerFilter.map(producerId => ({
-                    label: producerId, // Will be updated when we fetch the user name
-                    name: producerId
-                }));
-                // Add all producer IDs to the queue for fetching names
-                this.filters.primaryProducerFilter.forEach(producerId => {
-                    this.addToUserQueue(producerId, 'producer');
-                });
+                this.selectedProducers = this.filters.primaryProducerFilter.map(producer =>
+                    typeof producer === 'object'
+                        ? { label: producer.name, name: producer.id }
+                        : { label: producer, name: producer }
+                );
             }
             // Initialize selected account managers if they exist
             if (this.filters.accountManagerFilter) {
-                this.selectedAccountManagers = this.filters.accountManagerFilter.map(managerId => ({
-                    label: managerId, // Will be updated when we fetch the user name
-                    name: managerId
-                }));
-                // Add all account manager IDs to the queue for fetching names
-                this.filters.accountManagerFilter.forEach(managerId => {
-                    this.addToUserQueue(managerId, 'accountManager');
-                });
+                this.selectedAccountManagers = this.filters.accountManagerFilter.map(manager =>
+                    typeof manager === 'object'
+                        ? { label: manager.name, name: manager.id }
+                        : { label: manager, name: manager }
+                );
             }
         }
     }
@@ -280,6 +274,16 @@ export default class RiRenewalPipelineFilters extends LightningElement {
             }
         }
 
+        // Ensure correct structure for primaryProducerFilter and accountManagerFilter
+        this.localFilters.primaryProducerFilter = this.selectedProducers.map(producer => ({
+            id: producer.name,
+            name: producer.label
+        }));
+        this.localFilters.accountManagerFilter = this.selectedAccountManagers.map(manager => ({
+            id: manager.name,
+            name: manager.label
+        }));
+
         console.log('localFilters', this.localFilters);
 
         this.dispatchEvent(new CustomEvent('filterchange', {
@@ -303,7 +307,9 @@ export default class RiRenewalPipelineFilters extends LightningElement {
         this.selectedBillingCompanies = [];
         this.selectedProducers = [];
         this.selectedAccountManagers = [];
-
+        // Ensure filters are empty arrays of objects for consistency
+        this.localFilters.primaryProducerFilter = [];
+        this.localFilters.accountManagerFilter = [];
         this.handleApplyFilters();
     }
 
@@ -328,7 +334,7 @@ export default class RiRenewalPipelineFilters extends LightningElement {
             }
         }
         
-        // Clear the record picker immediately
+        // Clear the record picker
         const recordPicker = this.template.querySelector('lightning-record-picker[name="primaryProducerFilter"]');
         if (recordPicker) {
             recordPicker.clearSelection();
@@ -340,7 +346,11 @@ export default class RiRenewalPipelineFilters extends LightningElement {
         this.selectedProducers = this.selectedProducers.filter(
             producer => producer.name !== producerId
         );
-        this.localFilters.primaryProducerFilter = this.selectedProducers.map(producer => producer.name);
+        // Update the filter to match backend expectations
+        this.localFilters.primaryProducerFilter = this.selectedProducers.map(producer => ({
+            id: producer.name,
+            name: producer.label
+        }));
     }
 
     handleAccountManagerChange(event) {
@@ -355,7 +365,7 @@ export default class RiRenewalPipelineFilters extends LightningElement {
             }
         }
         
-        // Clear the record picker immediately
+        // Clear the record picker
         const recordPicker = this.template.querySelector('lightning-record-picker[name="accountManagerFilter"]');
         if (recordPicker) {
             recordPicker.clearSelection();
@@ -367,6 +377,10 @@ export default class RiRenewalPipelineFilters extends LightningElement {
         this.selectedAccountManagers = this.selectedAccountManagers.filter(
             manager => manager.name !== managerId
         );
-        this.localFilters.accountManagerFilter = this.selectedAccountManagers.map(manager => manager.name);
+        // Update the filter to match backend expectations
+        this.localFilters.accountManagerFilter = this.selectedAccountManagers.map(manager => ({
+            id: manager.name,
+            name: manager.label
+        }));
     }
 } 
