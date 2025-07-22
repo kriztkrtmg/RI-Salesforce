@@ -4,10 +4,13 @@
             <div class="slds-text-body_regular slds-grid slds-grid_vertical-align-center clickable-text" onclick={handleClick}>View</div>
         </template>
     </div>
-    <c-popup-modal is-open={isModalOpen} onclosemodal={handleCloseModal} size="small">
-        <div class="promotion-container">
-            <div class="promotion-header">Promotions</div>
-            <div class="promotion-content">{promotionContent}</div>
-        </div>
-    </c-popup-modal>
+    <div>
+        <c-carrier-popup-modal class="promotion-modal-container" is-open={isModalOpen} onclosemodal={handleCloseModal} size="small">
+            <div class="promotion-container">
+                <div class="promotion-header">Promotions</div>
+                <div class="promotion-content">{promotionContent}</div>
+            </div>
+        </c-carrier-popup-modal>
+    </div>
+    
 </template>
