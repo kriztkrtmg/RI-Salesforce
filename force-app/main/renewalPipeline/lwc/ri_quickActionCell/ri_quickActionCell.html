@@ -2,38 +2,100 @@
   @description       : Quick Action Cell to show call, email, note and document actions
   @author            : Kishan Ghimire
   @group             : Communication
-  @last modified on  : 07-09-2025
-  @last modified by  : Sankalpa KC
+  @last modified on  : 07-22-2025
+  @last modified by  : Sumee
 -->
 <template>
     <div class="quick-action-cell">
-        <button class="quick-action-button" title="Call" onclick={handleCallClick}>
-            <lightning-icon icon-name="standard:voice_call" size="x-small" alternative-text="Call"></lightning-icon>
+        <!-- Single Contact Icon -->
+        <button class="quick-action-button contact-button" title="Contact" onclick={handleContactClick}>
+            <lightning-icon icon-name="standard:contact" size="x-small" alternative-text="Contact"></lightning-icon>
         </button>
-        <button class="quick-action-button" title="Email" onclick={handleEmailClick}>
-            <lightning-icon icon-name="standard:email_chatter" size="x-small" alternative-text="Email"></lightning-icon>
-        </button>
+        
+        <!-- Notes Button -->
         <button class="quick-action-button" title="Note" onclick={handleNoteClick}>
             <lightning-icon icon-name="standard:note" size="x-small" alternative-text="Note"></lightning-icon>
         </button>
+        
+        <!-- Document Button -->
         <button class="quick-action-button" title="Document" onclick={handleDocumentClick}>
             <lightning-icon icon-name="doctype:gdoc" size="x-small" alternative-text="Document"></lightning-icon>
         </button>
+        
+        <!-- Task Button -->
+        <button class="quick-action-button" title="Task" onclick={handleTaskClick}>
+            <lightning-icon icon-name="standard:task" size="x-small" alternative-text="Task"></lightning-icon>
+        </button>
     </div>
 
-    <!-- Call Popup Modal -->
-    <c-popup-modal is-open={showCallModal} onclosemodal={closeCallModal} size="medium">
+    <!-- Contact Modal with Tabs -->
+    <c-popup-modal is-open={showContactModal} onclosemodal={closeContactModal} size="large">
         <div class="slds-p-around_medium">
-            <h2 class="slds-text-heading_medium slds-m-bottom_medium">Call</h2>
-            <c-ri-_-call record-id={typeAttributes.rowId} object-api-name="VRNA__Policy__c" oncloseparentmodal={closeCallModal}></c-ri-_-call>
+            <h2 class="slds-text-heading_medium slds-m-bottom_medium">Contact Options</h2>
+            
+            <!-- Tab Navigation -->
+            <div class="contact-tabs">
+                <button 
+                    class="contact-tab {contactActiveTab}" 
+                    data-tab="call" 
+                    onclick={handleTabClick}>
+                    <lightning-icon icon-name="standard:voice_call" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                    Call
+                </button>
+                <button 
+                    class="contact-tab {emailActiveTab}" 
+                    data-tab="email" 
+                    onclick={handleTabClick}>
+                    <lightning-icon icon-name="standard:email_chatter" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                    Email
+                </button>
+                <template if:false={disableSMS}>
+                    <button 
+                        class="contact-tab {smsActiveTab}" 
+                        data-tab="sms" 
+                        onclick={handleTabClick}>
+                        <lightning-icon icon-name="standard:chat" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                        SMS
+                    </button>
+                </template>
+            </div>
+
+            <!-- Tab Content -->
+            <div class="tab-content">
+                <!-- Call Tab -->
+                <template if:true={isCallTab}>
+                    <div class="tab-panel">
+                        <c-ri-_-call record-id={typeAttributes.rowId} object-api-name="VRNA__Policy__c" oncloseparentmodal={closeContactModal}></c-ri-_-call>
+                    </div>
+                </template>
+                
+                <!-- Email Tab -->
+                <template if:true={isEmailTab}>
+                    <div class="tab-panel">
+                        <c-ri-_-email record-id={typeAttributes.rowId} oncloseparentmodal={closeContactModal}></c-ri-_-email>
+                    </div>
+                </template>
+                
+                <template if:false={disableSMS}>
+                    <!-- SMS Tab -->
+                    <template if:true={isSMSTab}>
+                        <div class="tab-panel">
+                            <c-ri-_-messages 
+                                record-id={typeAttributes.rowId} 
+                                object-api-name="VRNA__Policy__c">
+                            </c-ri-_-messages>
+                        </div>
+                    </template>
+                </template>
+            </div>
         </div>
     </c-popup-modal>
 
-    <!-- Email Popup Modal -->
-    <c-popup-modal is-open={showEmailModal} onclosemodal={closeEmailModal} size="large">
+    <!-- Task Popup Modal -->
+    <c-popup-modal is-open={showTaskModal} onclosemodal={closeTaskModal} size="large">
         <div class="slds-p-around_medium">
-            <h2 class="slds-text-heading_medium slds-m-bottom_medium">Email</h2>
-            <c-ri-_-email record-id={typeAttributes.rowId} oncloseparentmodal={closeEmailModal}></c-ri-_-email>
+            <h2 class="slds-text-heading_medium slds-m-bottom_medium">Add Task</h2>
+            <c-ri-_-task record-id={typeAttributes.rowId} object-api-name="VRNA__Policy__c" oncloseparentmodal={closeTaskModal}></c-ri-_-task>
         </div>
     </c-popup-modal>
 
