@@ -133,6 +133,11 @@
                 <label>Harun Ciplak</label>
             </value>
             <value>
+                <fullName>JTB INSURANCE SERVICES LLC</fullName>
+                <default>false</default>
+                <label>JTB INSURANCE SERVICES LLC</label>
+            </value>
+            <value>
                 <fullName>Lawrence Golden Agency</fullName>
                 <default>false</default>
                 <label>Lawrence Golden Agency</label>
@@ -253,6 +258,10 @@
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Harun Ciplak</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>JTB INSURANCE SERVICES LLC</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
