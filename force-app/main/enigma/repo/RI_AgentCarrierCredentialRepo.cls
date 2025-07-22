@@ -64,6 +64,8 @@ public with sharing class RI_AgentCarrierCredentialRepo {
      */
     public static Agent_Carrier_Credential__c createCredential(RI_EnigmaCredentialPayload payload) {
         if (!Agent_Carrier_Credential__c.SObjectType.getDescribe().isCreateable()) {
+            Logger.error('RI_AgentCarrierCredentialRepo.createCredential: You don\'t have permission to create Agent Carrier Credential records.');
+            Logger.saveLog();
             throw new AuraHandledException('You don\'t have permission to create Agent Carrier Credential records.');
         }
 
