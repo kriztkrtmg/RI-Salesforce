@@ -13,10 +13,7 @@ const WORKERS_COMP_DB_NAME = 'BrizaWorkersCompDB';
 const WORKERS_COMP_DB_VERSION = 1;
 const WORKERS_COMP_STORE_NAME = 'workersCompensationClasses';
 const WORKERS_KEY = 'stateCode';
-// const WORKERS_COMP_S3_URL = 'https://s3.us-east-1.amazonaws.com/ri.sage-image/briza/workersCompensationClasses.json';
 const WORKERS_COMP_S3_URL = 'https://s3.us-east-1.amazonaws.com/ri.sage-image/briza/wcClassCodes.zip';
-
-
 const BASE_URL = window.location.origin;
 
 export default class ri_BrizaController extends NavigationMixin(LightningElement) {
@@ -68,7 +65,7 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
  }
 
   get isWorkersCompensationPreApplication() {
-    return this.processType === 'pre-application' && this.isWorkersCompensation;
+    return this.processType === 'pre-application' && this.isWorkersCompensation && !this.hasFetchedData;
   }
 
   connectedCallback() {
@@ -202,10 +199,11 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
     } catch (error) {
       console.error('Error saving quote: ', error.message || error.body || error.stack);
       this.error = error;
-    }finally{
+    } finally{
       this.showLoader = false;
     }
   }
+
   handleError() {
     this.error = null;
     this.hasFetchedData = false;
@@ -316,14 +314,14 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
       const classKey = `Location${i}ClassOfBusiness`;
       const address = answers[addrKey];
       if (!address || typeof address !== 'object') {
-        errors.push(`${addrKey} is required and must be an object.`);
+        errors.push(`${addrKey} is required with valid address fields.`);
         continue;
       }
       // Use helper for address validation
       errors.push(...this.validateLocationAddress(address, i));
       // class of business required
       if (!answers[classKey] || typeof answers[classKey] !== 'string' || !answers[classKey].trim()) {
-        errors.push(`${classKey} is required.`);
+        errors.push(`${classKey} (NAICS Code) is required.`);
       }
     }
 

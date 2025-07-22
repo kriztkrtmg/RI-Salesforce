@@ -144,7 +144,7 @@
             const arrayBuffer = await response.arrayBuffer();
             const zip = await JSZip.loadAsync(arrayBuffer);
             const data = await zip.file('wcClassCodes.json').async('text');
-            return data;
+            return JSON.parse(data);
             } catch (error) {
             console.error('Error fetching from S3 in iframe:', error);
             throw error;
