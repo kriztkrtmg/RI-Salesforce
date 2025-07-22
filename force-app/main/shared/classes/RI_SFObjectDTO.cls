@@ -12,6 +12,7 @@ public class RI_SFObjectDTO {
         public PLCoverageDTO plCoverage;
         public PropertyDTO property;
         public List<ProposedCarrierDTO> proposedCarriers;
+        public List<QuoteResponseDTO> quoteResponses;
     }
 
     /**
@@ -111,5 +112,19 @@ public class RI_SFObjectDTO {
         public Decimal premium;
         public String source;
         public String status;
+    }
+
+    /**
+     * @description Quote Response data transfer object containing quote-specific information
+     */
+    public class QuoteResponseDTO {
+        public Id policyId;
+        public String transactionId;
+        public Boolean success;
+        public String source;
+        public String name;
+        public String failedReason;
+        public String carrierName;
+        public String carrierCode;
     }
 }
