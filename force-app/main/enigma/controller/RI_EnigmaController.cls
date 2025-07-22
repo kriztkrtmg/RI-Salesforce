@@ -19,6 +19,8 @@ public with sharing class RI_EnigmaController {
         try {
             return ENIGMA_SERVICE.getRaterEnabledCarriers(agentId);
         } catch (Exception e) {
+            Logger.error('RI_EnigmaController.getRaterEnabledCarriers: Error retrieving rater enabled carriers: ' + e.getMessage());
+            Logger.saveLog();
             throw new AuraHandledException('Error retrieving rater enabled carriers: ' + e.getMessage());
         }
     }
@@ -34,6 +36,8 @@ public with sharing class RI_EnigmaController {
         try {
             return ENIGMA_SERVICE.getCredentials(agentId, carrierCode);
         } catch (Exception e) {
+            Logger.error('RI_EnigmaController.getCredentials: Error retrieving credentials: ' + e.getMessage());
+            Logger.saveLog();
             throw new AuraHandledException('Error retrieving credentials: ' + e.getMessage());
         }
     }
@@ -48,6 +52,8 @@ public with sharing class RI_EnigmaController {
         try {
             return ENIGMA_SERVICE.getLabels(carrierCode);
         } catch (Exception e) {
+            Logger.error('RI_EnigmaController.getLabels: Error retrieving labels: ' + e.getMessage());
+            Logger.saveLog();
             throw new AuraHandledException('Error retrieving labels: ' + e.getMessage());
         }
     }
@@ -57,11 +63,12 @@ public with sharing class RI_EnigmaController {
      * @param payloadJson JSON string of the credential payload.
      */
     @AuraEnabled
-    public static void saveCredential(String payloadJson) {
+    public static void saveCredential(RI_EnigmaCredentialPayload payload) {
         try {
-            RI_EnigmaCredentialPayload payload = (RI_EnigmaCredentialPayload) JSON.deserialize(payloadJson, RI_EnigmaCredentialPayload.class);
             ENIGMA_SERVICE.saveCredential(payload);
         } catch (Exception e) {
+            Logger.error('RI_EnigmaController.saveCredential: Error saving credential: ' + e.getMessage());
+            Logger.saveLog();
             throw new AuraHandledException('Error saving credential: ' + e.getMessage());
         }
     }
@@ -71,11 +78,12 @@ public with sharing class RI_EnigmaController {
      * @param payloadJson JSON string of the credential payload.
      */
     @AuraEnabled
-    public static void editCredential(String payloadJson) {
+    public static void editCredential(RI_EnigmaCredentialPayload payload) {
         try {
-            RI_EnigmaCredentialPayload payload = (RI_EnigmaCredentialPayload) JSON.deserialize(payloadJson, RI_EnigmaCredentialPayload.class);
             ENIGMA_SERVICE.editCredential(payload);
         } catch (Exception e) {
+            Logger.error('RI_EnigmaController.editCredential: Error editing credential: ' + e.getMessage());
+            Logger.saveLog();
             throw new AuraHandledException('Error editing credential: ' + e.getMessage());
         }
     }
@@ -89,6 +97,8 @@ public with sharing class RI_EnigmaController {
         try {
             ENIGMA_SERVICE.deleteCredential(recordId);
         } catch (Exception e) {
+            Logger.error('RI_EnigmaController.deleteCredential: Error deleting credential: ' + e.getMessage());
+            Logger.saveLog();
             throw new AuraHandledException('Error deleting credential: ' + e.getMessage());
         }
     }
