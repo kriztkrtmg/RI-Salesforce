@@ -129,7 +129,7 @@ public with sharing class RI_Policy {
             }
 
             // Active policy flagging - ensures final state after all automations
-            RI_PolicyActiveFlaggingHelper.evaluateAndUpdateActiveFlag(null, current);
+            // RI_PolicyActiveFlaggingHelper.evaluateAndUpdateActiveFlag(null, current);
 
             // Update customer segmentation premium category for affected accounts
             // updateCustomerSegmentationPremiumCategory(current, null);
@@ -206,17 +206,17 @@ public with sharing class RI_Policy {
             }
 
             // Evaluate and flag payment-related risks if initial premium changes
-            List<VRNA__Policy__c> initialPremiumUpdatedPolicies = new List<VRNA__Policy__c>();
-            for (VRNA__Policy__c policy : current) {
-                if (
-                    policy.VRNA__Initial_Premium_Amount__c != historyMap.get(policy.Id).VRNA__Initial_Premium_Amount__c
-                ) {
-                    initialPremiumUpdatedPolicies.add(policy);
-                }
-            }
-            if (!initialPremiumUpdatedPolicies.isEmpty()) {
-                RI_PolicyRiskFlagging.evaluateAndFlagPaymentRelatedRisk(initialPremiumUpdatedPolicies);
-            }
+            // List<VRNA__Policy__c> initialPremiumUpdatedPolicies = new List<VRNA__Policy__c>();
+            // for (VRNA__Policy__c policy : current) {
+            //     if (
+            //         policy.VRNA__Initial_Premium_Amount__c != historyMap.get(policy.Id).VRNA__Initial_Premium_Amount__c
+            //     ) {
+            //         initialPremiumUpdatedPolicies.add(policy);
+            //     }
+            // }
+            // if (!initialPremiumUpdatedPolicies.isEmpty()) {
+            //     RI_PolicyRiskFlagging.evaluateAndFlagPaymentRelatedRisk(initialPremiumUpdatedPolicies);
+            // }
 
             // Evaluate and flag risk flags
             // if (!Test.isRunningTest() && current.size() == 1) {
@@ -226,10 +226,10 @@ public with sharing class RI_Policy {
             //     RI_PolicyRiskFlagging.evaluateAndFlagEngagementRelatedRisk(current);
             // }
 
-            RI_PolicyRiskCategoryHelper.evaluateUpdatedRiskCategory(current, historyMap);
+            // RI_PolicyRiskCategoryHelper.evaluateUpdatedRiskCategory(current, historyMap);
 
             // Active policy flagging - ensures final state after all automations
-            RI_PolicyActiveFlaggingHelper.evaluateAndUpdateActiveFlag(history, current);
+            // RI_PolicyActiveFlaggingHelper.evaluateAndUpdateActiveFlag(history, current);
 
             // Update customer segmentation premium category for affected accounts
             // updateCustomerSegmentationPremiumCategory(current, historyMap);
