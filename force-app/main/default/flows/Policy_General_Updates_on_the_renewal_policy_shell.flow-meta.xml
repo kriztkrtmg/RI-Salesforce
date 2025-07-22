@@ -5,7 +5,7 @@
         <name>Is_prior_policy_canceled</name>
         <label>Is prior policy canceled?</label>
         <locationX>380</locationX>
-        <locationY>395</locationY>
+        <locationY>539</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes</name>
@@ -55,7 +55,7 @@
         <name>Is_the_policy_commercial</name>
         <label>Is the policy commercial?</label>
         <locationX>182</locationX>
-        <locationY>611</locationY>
+        <locationY>755</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes_the_policy_is_CL</name>
@@ -99,7 +99,7 @@
         <name>Update_Agency_Business_Type_and_Carrier_Business_Type_status</name>
         <label>Update Agency Business Type and Carrier Business Type status</label>
         <locationX>50</locationX>
-        <locationY>719</locationY>
+        <locationY>863</locationY>
         <inputAssignments>
             <field>VRNA__Agency_Business_Type__c</field>
             <value>
@@ -115,12 +115,42 @@
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <recordUpdates>
-        <description
-		>Update policy with empty effective and expiration date, rewrite policy with true and set approval null.</description>
+        <name>Update_prior_policy_s_superseded_by_field</name>
+        <label>Update prior policy&apos;s superseded by field</label>
+        <locationX>380</locationX>
+        <locationY>431</locationY>
+        <connector>
+            <targetReference>Is_prior_policy_canceled</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.VRNA__Prior_Expired_Policy__c</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__Superseded_By__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>VRNA__Superseded_By__c</field>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <object>VRNA__Policy__c</object>
+    </recordUpdates>
+    <recordUpdates>
+        <description>Update policy with empty effective and expiration date, rewrite policy with true and set approval null.</description>
         <name>Update_triggered_policy</name>
         <label>Update triggered policy</label>
         <locationX>182</locationX>
-        <locationY>503</locationY>
+        <locationY>647</locationY>
         <connector>
             <targetReference>Is_the_policy_commercial</targetReference>
         </connector>
@@ -161,9 +191,9 @@
         <name>Update_triggered_policy_status_to_Renewal_Prep</name>
         <label>Update triggered policy status to Renewal Prep</label>
         <locationX>380</locationX>
-        <locationY>287</locationY>
+        <locationY>323</locationY>
         <connector>
-            <targetReference>Is_prior_policy_canceled</targetReference>
+            <targetReference>Update_prior_policy_s_superseded_by_field</targetReference>
         </connector>
         <inputAssignments>
             <field>Agent_of_Record__c</field>
@@ -242,7 +272,7 @@
         </filters>
         <object>VRNA__Policy__c</object>
         <recordTriggerType>Create</recordTriggerType>
-        <triggerType>RecordBeforeSave</triggerType>
+        <triggerType>RecordAfterSave</triggerType>
     </start>
     <status>Active</status>
 </Flow>
