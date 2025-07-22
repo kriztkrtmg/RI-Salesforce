@@ -5,13 +5,18 @@ import getBusinessClasses from "@salesforce/apex/RI_BrizaController.getBusinessC
 import createProposedCarriers from "@salesforce/apex/RI_BrizaController.createProposedCarriers";
 import patchPreApplication from "@salesforce/apex/RI_BrizaController.patchPreApplication";
 import patchApplication from "@salesforce/apex/RI_BrizaController.patchApplication";
+import Toast from 'lightning/toast';
+
 
 const BRIZA_PAGE_URL = '/apex/Briza_Questionnaire';
 const WORKERS_COMP_DB_NAME = 'BrizaWorkersCompDB';
 const WORKERS_COMP_DB_VERSION = 1;
 const WORKERS_COMP_STORE_NAME = 'workersCompensationClasses';
 const WORKERS_KEY = 'stateCode';
-const WORKERS_COMP_S3_URL = 'https://s3.us-east-1.amazonaws.com/ri.sage-image/briza/workersCompensationClasses.json';
+// const WORKERS_COMP_S3_URL = 'https://s3.us-east-1.amazonaws.com/ri.sage-image/briza/workersCompensationClasses.json';
+const WORKERS_COMP_S3_URL = 'https://s3.us-east-1.amazonaws.com/ri.sage-image/briza/wcClassCodes.zip';
+
+
 const BASE_URL = window.location.origin;
 
 export default class ri_BrizaController extends NavigationMixin(LightningElement) {
@@ -152,18 +157,18 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
       throw new Error('Error fetching business classes: ' + error.message);
     }
   }
-  
+ 
   async submitPreApplication(answers) {
     try {
-      this.iframeReady = false;
-      this.hasFetchedData = false;
       this.showLoader = true;
+      this.normalizeAllLocationAddresses(answers);
+      this.validatePreApplicationFields(answers);
       await patchPreApplication({preApplicationId: this.preApplicationId, requestBody: answers, policyId: this.policyId});
       await this.init();
     } catch (error) {
       console.error('Error submitting pre-application: ', error.message || error.body || error.stack);
-      this.error = error;
-    }finally{
+      this.showToast({ label: 'Error', message: error.message || error.body || error.stack, variant: 'error' });
+    } finally {
       this.showLoader = false;
     }
   }
@@ -290,4 +295,91 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
     this.init();
   }
 
+  // Validates required fields for pre-application answers
+  validatePreApplicationFields(answers) {
+    const errors = [];
+
+    // Top-level required fields
+    if (!answers.BusinessName || typeof answers.BusinessName !== 'string' || !answers.BusinessName.trim()) {
+      errors.push('BusinessName is required.');
+    }
+    if (!Array.isArray(answers.RequestedTypesOfInsurance) || answers.RequestedTypesOfInsurance.length === 0) {
+      errors.push('RequestedTypesOfInsurance is required.');
+    }
+    if (typeof answers.NumberOfLocations !== 'number' || answers.NumberOfLocations < 1) {
+      errors.push('NumberOfLocations is required and must be at least 1.');
+    }
+
+    // Validate each location
+    for (let i = 1; i <= (answers.NumberOfLocations || 0); i++) {
+      const addrKey = `Location${i}Address`;
+      const classKey = `Location${i}ClassOfBusiness`;
+      const address = answers[addrKey];
+      if (!address || typeof address !== 'object') {
+        errors.push(`${addrKey} is required and must be an object.`);
+        continue;
+      }
+      // Use helper for address validation
+      errors.push(...this.validateLocationAddress(address, i));
+      // class of business required
+      if (!answers[classKey] || typeof answers[classKey] !== 'string' || !answers[classKey].trim()) {
+        errors.push(`${classKey} is required.`);
+      }
+    }
+
+    if (errors.length > 0) {
+      throw new Error(errors.join('\n'));
+    }
+  }
+
+  // Helper to validate individual location address fields
+  validateLocationAddress(address, locationIndex) {
+    const errors = [];
+    const addrKey = `Location${locationIndex}Address`;
+
+    if (!address.street || !address.street.trim()) {
+      errors.push(`${addrKey}.street is required.`);
+    }
+    if (!address.city || !address.city.trim()) {
+      errors.push(`${addrKey}.city is required.`);
+    }
+    if (!address.region || !address.region.trim()) {
+      errors.push(`${addrKey}.region (state code) is required.`);
+    }
+    if (!address.postalCode || !address.postalCode.trim()) {
+      errors.push(`${addrKey}.postalCode is required.`);
+    }
+    if (!address.country || !address.country.trim()) {
+      errors.push(`${addrKey}.country is required.`);
+    }
+    return errors;
+  }
+
+  // Helper: Normalize all Location{i}Address fields in answers (ensures all address fields are present, even if empty)
+  normalizeAllLocationAddresses(answers) {
+    for (let i = 1; i <= (answers.NumberOfLocations || 0); i++) {
+      const addrKey = `Location${i}Address`;
+      const address = answers[addrKey] || {};
+      answers[addrKey] = {
+        street: address.street || "",
+        secondary: address.secondary || "",
+        city: address.city || "",
+        region: address.region || "",
+        postalCode: address.postalCode || "",
+        country: address.country || "",
+        county: address.county || ""
+      };
+    }
+  }
+
+  showToast({ label, message, labelLinks, messageLinks, variant = 'info', mode = 'sticky' }) {
+    Toast.show({
+      label,
+      message,
+      labelLinks,
+      messageLinks,
+      variant,
+      mode
+    }, this);
+  }
 }
