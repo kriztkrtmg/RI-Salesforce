@@ -61,10 +61,12 @@ public with sharing class RI_PolicyRiskCategoryHelper_TEST {
     }
 
     @isTest
-    static void testEvaluateHighestRiskCategoryAllFlags() {
+    static void testSchedulerCriticalRiskCategory() {
         setupTestData();
         System.runAs(testUser) {
             Test.startTest();
+
+            // Update policy with Critical risk flag
             VRNA__Policy__c testPolicy = [
                 SELECT Id
                 FROM VRNA__Policy__c
@@ -73,8 +75,14 @@ public with sharing class RI_PolicyRiskCategoryHelper_TEST {
             ];
             testPolicy.Carrier_Related_Risk__c = 'Carrier_Non_Renewal';
             update testPolicy;
+
+            // Execute the scheduler
+            RI_PolicyRiskFlaggingScheduler scheduler = new RI_PolicyRiskFlaggingScheduler();
+            Database.executeBatch(scheduler, 50);
+
             Test.stopTest();
 
+            // Verify the risk category was updated
             VRNA__Policy__c updatedPolicy = [
                 SELECT Id, Risk_Category__c
                 FROM VRNA__Policy__c
@@ -85,10 +93,12 @@ public with sharing class RI_PolicyRiskCategoryHelper_TEST {
     }
 
     @isTest
-    static void testEvaluateHighestRiskCategoryHigh() {
+    static void testSchedulerHighRiskCategory() {
         setupTestData();
         System.runAs(testUser) {
             Test.startTest();
+
+            // Update policy with High risk flag
             VRNA__Policy__c testPolicy = [
                 SELECT Id
                 FROM VRNA__Policy__c
@@ -97,8 +107,14 @@ public with sharing class RI_PolicyRiskCategoryHelper_TEST {
             ];
             testPolicy.People_Related_Risk__c = 'Inactive_Producer';
             update testPolicy;
+
+            // Execute the scheduler
+            RI_PolicyRiskFlaggingScheduler scheduler = new RI_PolicyRiskFlaggingScheduler();
+            Database.executeBatch(scheduler, 50);
+
             Test.stopTest();
 
+            // Verify the risk category was updated
             VRNA__Policy__c updatedPolicy = [
                 SELECT Id, Risk_Category__c
                 FROM VRNA__Policy__c
@@ -109,10 +125,12 @@ public with sharing class RI_PolicyRiskCategoryHelper_TEST {
     }
 
     @isTest
-    static void testEvaluateHighestRiskCategoryModerate() {
+    static void testSchedulerModerateRiskCategory() {
         setupTestData();
         System.runAs(testUser) {
             Test.startTest();
+
+            // Update policy with Moderate risk flag
             VRNA__Policy__c testPolicy = [
                 SELECT Id
                 FROM VRNA__Policy__c
@@ -121,8 +139,14 @@ public with sharing class RI_PolicyRiskCategoryHelper_TEST {
             ];
             testPolicy.Payment_Related_Risk__c = 'Premium_Increase_15_to_24';
             update testPolicy;
+
+            // Execute the scheduler
+            RI_PolicyRiskFlaggingScheduler scheduler = new RI_PolicyRiskFlaggingScheduler();
+            Database.executeBatch(scheduler, 50);
+
             Test.stopTest();
 
+            // Verify the risk category was updated
             VRNA__Policy__c updatedPolicy = [
                 SELECT Id, Risk_Category__c
                 FROM VRNA__Policy__c
@@ -133,10 +157,12 @@ public with sharing class RI_PolicyRiskCategoryHelper_TEST {
     }
 
     @isTest
-    static void testEvaluateHighestRiskCategoryLow() {
+    static void testSchedulerLowRiskCategory() {
         setupTestData();
         System.runAs(testUser) {
             Test.startTest();
+
+            // Update policy with Low risk flag
             VRNA__Policy__c testPolicy = [
                 SELECT Id
                 FROM VRNA__Policy__c
@@ -145,8 +171,14 @@ public with sharing class RI_PolicyRiskCategoryHelper_TEST {
             ];
             testPolicy.Payment_Related_Risk__c = 'Premium_Increase_0_to_14';
             update testPolicy;
+
+            // Execute the scheduler
+            RI_PolicyRiskFlaggingScheduler scheduler = new RI_PolicyRiskFlaggingScheduler();
+            Database.executeBatch(scheduler, 50);
+
             Test.stopTest();
 
+            // Verify the risk category was updated
             VRNA__Policy__c updatedPolicy = [
                 SELECT Id, Risk_Category__c
                 FROM VRNA__Policy__c
@@ -157,48 +189,52 @@ public with sharing class RI_PolicyRiskCategoryHelper_TEST {
     }
 
     @isTest
-    static void testEvaluateHighestRiskCategoryMultipleFlags() {
+    static void testSchedulerMultipleRiskFlags() {
         setupTestData();
         System.runAs(testUser) {
             Test.startTest();
+
+            // Update policy with multiple risk flags
             VRNA__Policy__c testPolicy = [
                 SELECT Id
                 FROM VRNA__Policy__c
                 WHERE VRNA__Account__c = :testAccount.Id
                 LIMIT 1
             ];
-            // Set a High and a Moderate flag
+            // Set a Low and a High flag
             testPolicy.Payment_Related_Risk__c = 'Premium_Increase_0_to_14';
-            testPolicy.Claims_Related_Risk__c = 'Recent_Claims_Filed';
+            testPolicy.People_Related_Risk__c = 'Inactive_Producer';
             update testPolicy;
+
+            // Execute the scheduler
+            RI_PolicyRiskFlaggingScheduler scheduler = new RI_PolicyRiskFlaggingScheduler();
+            Database.executeBatch(scheduler, 50);
+
             Test.stopTest();
 
+            // Verify the risk category was updated (High should take precedence)
             VRNA__Policy__c updatedPolicy = [
                 SELECT Id, Risk_Category__c
                 FROM VRNA__Policy__c
                 WHERE Id = :testPolicy.Id
             ];
-            // High should take precedence
-            System.assertEquals(
-                'Low',
-                updatedPolicy.Risk_Category__c,
-                'Should update to Low due to precedence, and Recent_Claims_Filed ignored for Homeowners'
-            );
+            System.assertEquals('High', updatedPolicy.Risk_Category__c, 'Should update to High due to precedence');
         }
     }
 
     @isTest
-    static void testEvaluateHighestRiskCategoryNoFlags() {
+    static void testSchedulerNoRiskFlags() {
         setupTestData();
         System.runAs(testUser) {
             Test.startTest();
+
+            // Clear all risk fields
             VRNA__Policy__c testPolicy = [
                 SELECT Id
                 FROM VRNA__Policy__c
                 WHERE VRNA__Account__c = :testAccount.Id
                 LIMIT 1
             ];
-            // Clear all risk fields
             testPolicy.Carrier_Related_Risk__c = null;
             testPolicy.Claims_Related_Risk__c = null;
             testPolicy.Coverage_Related_Risk__c = null;
@@ -208,14 +244,122 @@ public with sharing class RI_PolicyRiskCategoryHelper_TEST {
             testPolicy.People_Related_Risk__c = null;
             testPolicy.Risk_Profile_Related_Risk__c = null;
             update testPolicy;
+
+            // Execute the scheduler
+            RI_PolicyRiskFlaggingScheduler scheduler = new RI_PolicyRiskFlaggingScheduler();
+            Database.executeBatch(scheduler, 50);
+
             Test.stopTest();
 
+            // Verify the risk category is null
             VRNA__Policy__c updatedPolicy = [
                 SELECT Id, Risk_Category__c
                 FROM VRNA__Policy__c
                 WHERE Id = :testPolicy.Id
             ];
             System.assertEquals(null, updatedPolicy.Risk_Category__c, 'Should be null if no flags are set');
+        }
+    }
+
+    @isTest
+    static void testSchedulerPersonalAutoClaimsFlagIgnored() {
+        setupTestData();
+        System.runAs(testUser) {
+            Test.startTest();
+
+            // Update policy to Personal Auto and set Claims flag
+            VRNA__Policy__c testPolicy = [
+                SELECT Id
+                FROM VRNA__Policy__c
+                WHERE VRNA__Account__c = :testAccount.Id
+                LIMIT 1
+            ];
+            testPolicy.VRNA__Policy_Type__c = 'Personal Auto';
+            testPolicy.Claims_Related_Risk__c = 'Recent_Claims_Filed';
+            update testPolicy;
+
+            // Execute the scheduler
+            RI_PolicyRiskFlaggingScheduler scheduler = new RI_PolicyRiskFlaggingScheduler();
+            Database.executeBatch(scheduler, 50);
+
+            Test.stopTest();
+
+            // Verify the risk category is null (Recent_Claims_Filed should be ignored for Personal Auto)
+            VRNA__Policy__c updatedPolicy = [
+                SELECT Id, Risk_Category__c
+                FROM VRNA__Policy__c
+                WHERE Id = :testPolicy.Id
+            ];
+            System.assertEquals(
+                null,
+                updatedPolicy.Risk_Category__c,
+                'Should be null as Recent_Claims_Filed is ignored for Personal Auto'
+            );
+        }
+    }
+
+    @isTest
+    static void testSchedulerBatchProcessing() {
+        setupTestData();
+        System.runAs(testUser) {
+            Test.startTest();
+
+            // Create multiple policies with different risk flags
+            List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>();
+
+            // Policy 1 - Critical risk
+            VRNA__Policy__c policy1 = RI_TestUtility.createPolicy(testAccount.Id, null, false);
+            policy1.RecordTypeId = POLICY_PROSPECTIVE_PL;
+            policy1.VRNA__Status__c = 'Pre-Qualification';
+            policy1.VRNA__Effective_Date__c = Date.today();
+            policy1.VRNA__Expiration_Date__c = Date.today().addDays(30);
+            policy1.Policy_Term__c = 'Other';
+            policy1.VRNA__Policy_Type__c = 'Homeowners';
+            policy1.VRNA__Account_Manager__c = testUser.Id;
+            policy1.VRNA__Agency__c = 'Renegade Insurance LLC';
+            policy1.VRNA__Branch__c = 'Platform';
+            policy1.VRNA__Department__c = 'Personal';
+            policy1.VRNA__House__c = true;
+            policy1.VRNA__Issuing_Carrier__c = billingCompany.Id;
+            policy1.Carrier_Related_Risk__c = 'Carrier_Non_Renewal';
+            policies.add(policy1);
+
+            // Policy 2 - High risk
+            VRNA__Policy__c policy2 = RI_TestUtility.createPolicy(testAccount.Id, null, false);
+            policy2.RecordTypeId = POLICY_PROSPECTIVE_PL;
+            policy2.VRNA__Status__c = 'Pre-Qualification';
+            policy2.VRNA__Effective_Date__c = Date.today();
+            policy2.VRNA__Expiration_Date__c = Date.today().addDays(30);
+            policy2.Policy_Term__c = 'Other';
+            policy2.VRNA__Policy_Type__c = 'Homeowners';
+            policy2.VRNA__Account_Manager__c = testUser.Id;
+            policy2.VRNA__Agency__c = 'Renegade Insurance LLC';
+            policy2.VRNA__Branch__c = 'Platform';
+            policy2.VRNA__Department__c = 'Personal';
+            policy2.VRNA__House__c = true;
+            policy2.VRNA__Issuing_Carrier__c = billingCompany.Id;
+            policy2.People_Related_Risk__c = 'Inactive_Producer';
+            policies.add(policy2);
+
+            insert policies;
+
+            // Execute the scheduler
+            RI_PolicyRiskFlaggingScheduler scheduler = new RI_PolicyRiskFlaggingScheduler();
+            Database.executeBatch(scheduler, 50);
+
+            Test.stopTest();
+
+            // Verify both policies were processed correctly
+            List<VRNA__Policy__c> updatedPolicies = [
+                SELECT Id, Risk_Category__c
+                FROM VRNA__Policy__c
+                WHERE Id IN :new Map<Id, VRNA__Policy__c>(policies).keySet()
+                ORDER BY Id
+            ];
+
+            System.assertEquals(2, updatedPolicies.size(), 'Should have 2 policies');
+            System.assertEquals('Critical', updatedPolicies[0].Risk_Category__c, 'First policy should be Critical');
+            System.assertEquals('High', updatedPolicies[1].Risk_Category__c, 'Second policy should be High');
         }
     }
 }
