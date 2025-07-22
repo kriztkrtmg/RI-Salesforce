@@ -23,7 +23,7 @@
             <iframe src={pageUrl} width="100%" height="1000px" frameborder="0" style={iframeStyle}></iframe>
           </template>
           <template if:true={isProcessTypeQuote}>
-            <c-ri-_-briza-quote-table quotes={quoteData} onsavequote={handleSaveQuote} policy-id={policyId}></c-ri-_-briza-quote-table>
+            <c-ri-_-briza-quote-table quotes={quoteData} onsavequote={handleSaveQuote} policy-id={policyId} onrefreshquote={handleRefreshQuote}></c-ri-_-briza-quote-table>
           </template>
         </div>
       </template>

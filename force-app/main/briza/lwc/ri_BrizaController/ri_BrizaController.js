@@ -2,6 +2,7 @@ import { LightningElement, track, api } from 'lwc';
 import { NavigationMixin } from 'lightning/navigation';
 import getApplication from "@salesforce/apex/RI_BrizaController.getApplication";
 import getBusinessClasses from "@salesforce/apex/RI_BrizaController.getBusinessClasses";
+import createProposedCarriers from "@salesforce/apex/RI_BrizaController.createProposedCarriers";
 import patchPreApplication from "@salesforce/apex/RI_BrizaController.patchPreApplication";
 import patchApplication from "@salesforce/apex/RI_BrizaController.patchApplication";
 
@@ -11,7 +12,7 @@ const WORKERS_COMP_DB_VERSION = 1;
 const WORKERS_COMP_STORE_NAME = 'workersCompensationClasses';
 const WORKERS_KEY = 'stateCode';
 const WORKERS_COMP_S3_URL = 'https://s3.us-east-1.amazonaws.com/ri.sage-image/briza/workersCompensationClasses.json';
-
+const BASE_URL = window.location.origin;
 
 export default class ri_BrizaController extends NavigationMixin(LightningElement) {
 
@@ -59,11 +60,11 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
         Array.isArray(this.answers.RequestedTypesOfInsurance) &&
         this.answers.RequestedTypesOfInsurance[0] === 'wc'
     );
-}
+ }
 
-// get isWorkersCompensation() {
-//   return this.answers.RequestedTypesOfInsurance[0] === 'wc';
-// }
+  get isWorkersCompensationPreApplication() {
+    return this.processType === 'pre-application' && this.isWorkersCompensation;
+  }
 
   connectedCallback() {
     this.init();
@@ -76,7 +77,6 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
 
   async init() {
     try {
-      console.log('init  parent started');
           await this.getQuestionnaire();
           if(this.processType === 'pre-application') {
             await Promise.all([
@@ -85,7 +85,6 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
           }
 
     this.hasFetchedData = true;
-    console.log('init parent complete');
     } catch (error) {
       console.error('Error during initialization: ', error.message );
       this.error = error;
@@ -100,13 +99,13 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
 
       switch(this.processType) {
         case 'pre-application':
-          this.handlePreApplication(result);
+          this.handleLoadPreApplication(result);
           break;
         case 'application':
-          this.handleApplication(result);
+          this.handleLoadApplication(result);
           break;
         case 'quote':
-          this.handleQuote(result);
+          this.handleLoadQuote(result);
           break;
       }
     } catch (error) {
@@ -114,19 +113,19 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
     }
   }
 
-  handlePreApplication(result) {
+  handleLoadPreApplication(result) {
     this.preApplicationId = result.application.id;
     this.extractQuestionnaireData(result.application);
     this.extractHeaderData(result.application.answers);
   }
 
-  handleApplication(result) {
+  handleLoadApplication(result) {
     this.applicationId = result.application.id;
     this.extractQuestionnaireData(result.application);
     this.extractHeaderData(result.application.answers);
   }
 
-  handleQuote(result) {
+  handleLoadQuote(result) {
     this.headerData = result.policyHeader;
     this.quoteData = result.quotes.data;
     // As there is no iframe for quote, we set the loader to false
@@ -184,12 +183,31 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
     }
   }
 
-  handleSaveQuote(event) {
-    console.log('handleSaveQuote entered');
-    console.log('event : ', JSON.stringify(event));
-    console.log('handleSaveQuote done');
+  async handleSaveQuote(event) {
+    try {
+      this.showLoader = true;
+      const payload = {
+        data : [...event.detail.quotes],
+        policyId : this.policyId
+      }
+      const response = await createProposedCarriers({quotes: payload});
+      if(response){
+        window.open(`${BASE_URL}/lightning/r/VRNA__Policy__c/${this.policyId}/view`, '_self');
+      }
+    } catch (error) {
+      console.error('Error saving quote: ', error.message || error.body || error.stack);
+      this.error = error;
+    }finally{
+      this.showLoader = false;
+    }
   }
-  
+  handleError() {
+    this.error = null;
+    this.hasFetchedData = false;
+    this.showLoader = true;
+    this.init();
+  }
+
   get errorMessage() {
     if (!this.error) return '';
     if (typeof this.error === 'string') return this.error;
@@ -215,7 +233,7 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
             case 'briza-iframe-ready':
                 this.iframeReady = true;
                 this.sendDataToIframe();
-                if(!this.isWorkersCompensation) {
+                if(!this.isWorkersCompensationPreApplication) {
                   this.showLoader = false;
                 }
                 break;
@@ -226,7 +244,6 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
                 this.submitApplication(event.data.answers);
                 break;
             case 'workers-comp-ready':
-                console.log('workers-comp-ready received');
                 this.showLoader = false;
                 break;
             default:
@@ -264,8 +281,13 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
             { type: this.processType, payload: dataToSend },
             '*'
         );
-        console.log('sendDataToIframe complete', JSON.stringify(dataToSend));
     }
+  }
+
+  handleRefreshQuote() {
+    this.hasFetchedData = false;
+    this.showLoader = true;
+    this.init();
   }
 
 }

@@ -3,12 +3,14 @@ import { LightningElement, api } from 'lwc';
 const POLICY_TYPE = {
     "gl": "General Liability",
     "wc": "Worker's Compensation",
-    "bop": "BOP Property",
-    "pl": "Professional Liability"
+    "bop": "Business Owners",
+    "pl": "Professional Liability",
+    "cyber": "Commercial Cyber and Privacy Liability"
   };
 
 export default class Ri_BrizaHeader extends LightningElement {
     @api headerData;
+    
 
     get getBusinessName() {
         return this.headerData.BusinessName + ' -(' + POLICY_TYPE[this.headerData.RequestedTypesOfInsurance[0]] + ')';
@@ -37,7 +39,6 @@ export default class Ri_BrizaHeader extends LightningElement {
         return `${line1} ${line2}`.trim();
     }
     
-
     get accountInitials() {
         const accountName = this.headerData.BusinessName;
         if (!accountName || typeof accountName !== 'string') return '';

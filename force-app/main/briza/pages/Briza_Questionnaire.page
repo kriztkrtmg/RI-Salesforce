@@ -2,12 +2,12 @@
    @description       : 
    @author            : Sankalpa KC
    @group             : 
-   @last modified on  : 07-21-2025
+   @last modified on  : 07-22-2025
    @last modified by  : Sankalpa KC
    -->
    <apex:page showHeader="false" standardStylesheets="false" sidebar="false">
     <style>
-       body { margin: 0; }
+       body { margin: 0; width: 100%; }
     </style>
     <div id="briza-container">
        <air-questionnaire id="briza-questionnaire"></air-questionnaire>
@@ -37,9 +37,8 @@
            const workersCompData = await handleWorkersCompensation(data.payload.workersCompConfig);
            if(workersCompData && Object.keys(workersCompData).length > 0) {
                brizaQuestionnaire.workersCompensationClassesByState = workersCompData;
-               console.log('workersCompData event sending now');
+               // for loading state for worker compensation policies
                sendMessageToParent({ type: 'workers-comp-ready' });
-               console.log('workersCompData event sent');
            }
        }
        }
@@ -70,6 +69,13 @@
        request.onerror = () => {
            console.error('Error opening IndexedDB in iframe');
            resolve([]);
+       };
+
+       request.onupgradeneeded = (event) => {
+           const db = event.target.result;
+           if (!db.objectStoreNames.contains(config.dbStoreName)) {
+               db.createObjectStore(config.dbStoreName, { keyPath: config.dbKey });
+           }
        };
        
        request.onsuccess = (event) => {
@@ -110,12 +116,7 @@
            }
        };
        
-       request.onupgradeneeded = (event) => {
-           const db = event.target.result;
-           if (!db.objectStoreNames.contains(config.dbStoreName)) {
-               db.createObjectStore(config.dbStoreName, { keyPath: config.dbKey });
-           }
-       };
+       
        });
        }
        
@@ -148,21 +149,16 @@
            try {
                const transaction = db.transaction([config.dbStoreName], 'readwrite');
                const store = transaction.objectStore(config.dbStoreName);
-               
                // Clear existing data first
                const clearRequest = store.clear();
-               
                clearRequest.onsuccess = () => {
-                   
                    // Insert new data
                    for (const [stateCode, data] of Object.entries(s3Data)) {
                        store.put({ stateCode, data });
-                   }
-                   
+                   }  
                };
                
                transaction.oncomplete = () => {
-                   console.log("Storage transaction completed in iframe");
                    resolve();
                };
                
