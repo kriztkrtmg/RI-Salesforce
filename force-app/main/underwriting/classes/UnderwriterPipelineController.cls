@@ -42,21 +42,21 @@ public with sharing class UnderwriterPipelineController {
 
     private static WhereClauseResult buildWhereClauses(String searchTerm, String ownership, List<String> statuses) {
         List<String> whereClauses = new List<String>();
-        Map<String, Object> bindVars = new Map<String, Object>();
         if (statuses != null && !statuses.isEmpty()) {
-            whereClauses.add('Status__c IN :statuses');
-            bindVars.put('statuses', statuses);
+            List<String> quotedStatuses = new List<String>();
+            for (String s : statuses) {
+                quotedStatuses.add('\'' + String.escapeSingleQuotes(s) + '\'');
+            }
+            whereClauses.add('Status__c IN (' + String.join(quotedStatuses, ',') + ')');
         }
         if (String.isNotBlank(searchTerm)) {
-            // Escaped for SOQL injection
             String safeSearchPattern = '%' + String.escapeSingleQuotes(searchTerm) + '%';
-            bindVars.put('safeSearchPattern', safeSearchPattern);
-            whereClauses.add('(Name LIKE :safeSearchPattern OR Policy__r.Name LIKE :safeSearchPattern)');
+            whereClauses.add('(Name LIKE \'' + safeSearchPattern + '\' OR Policy__r.Name LIKE \'' + safeSearchPattern + '\')');
         }
-        return new WhereClauseResult(whereClauses, bindVars);
+        return new WhereClauseResult(whereClauses, new Map<String, Object>()); // bindVars no longer used
     }
 
-    // Update runPipelineQuery to use bind variables
+    // Update runPipelineQuery to use inlined, escaped variables
     private static List<Underwriting_Submission__c> runPipelineQuery(UnderwriterPipelineQueryParams params, Integer limitVal, Integer offsetVal) {
         if (String.isNotBlank(params.searchTerm)) {
             // Escaped for SOSL injection
@@ -64,7 +64,7 @@ public with sharing class UnderwriterPipelineController {
             List<List<SObject>> searchResults = Search.query('FIND :searchPattern IN ALL FIELDS RETURNING Underwriting_Submission__c(Id, Name, Policy__c, Policy__r.Name, Policy__r.VRNA__Target_Premium__c, Policy__r.VRNA__Expiration_Date__c, Status__c, Reason_for_Submitting_to_Underwriter__c, Effective_Date__c, Submitted_By__r.Name, Owner_Name__r.Name WHERE ' + buildSOSLWhereClause(params.ownership, params.statuses) + ' LIMIT ' + limitVal + ' OFFSET ' + offsetVal + ')');
             return (List<Underwriting_Submission__c>)searchResults[0];
         } else {
-            WhereClauseResult whereResult = buildWhereClauses(null, params.ownership, params.statuses);
+            WhereClauseResult whereResult = buildWhereClauses(params.searchTerm, params.ownership, params.statuses);
             String baseQuery = 'SELECT Id, Name,' +
                 ' Policy__c, Policy__r.Name, Policy__r.VRNA__Target_Premium__c, Policy__r.VRNA__Expiration_Date__c,' +
                 ' Status__c, Reason_for_Submitting_to_Underwriter__c, Effective_Date__c,' +
@@ -74,7 +74,7 @@ public with sharing class UnderwriterPipelineController {
                 baseQuery += ' WHERE ' + String.join(whereResult.clauses, ' AND ');
             }
             baseQuery += ' ORDER BY CreatedDate DESC LIMIT ' + limitVal + ' OFFSET ' + offsetVal;
-            return Database.query(baseQuery, whereResult.bindVars);
+            return Database.query(baseQuery);
         }
     }
 
