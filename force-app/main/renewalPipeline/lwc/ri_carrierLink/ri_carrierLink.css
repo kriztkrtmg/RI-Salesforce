@@ -1,0 +1,12 @@
+.carrier-link-cell {
+    display: flex;
+    align-items: center;
+}
+
+.copy-icon {
+    margin-left: 0.5rem;
+}
+
+.copy-icon:hover {
+    background-color: #f3f2f2;
+} 

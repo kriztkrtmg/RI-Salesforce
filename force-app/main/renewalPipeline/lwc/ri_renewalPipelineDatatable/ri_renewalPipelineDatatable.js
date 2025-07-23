@@ -2,7 +2,7 @@
  * @description       : Datatable component for the Renewal Pipeline
  * @author            : Sumee
  * @group             : 
- * @last modified on  : 07-21-2025
+ * @last modified on  : 07-22-2025
  * @last modified by  : Sumee
 **/
 import LightningDatatable from 'lightning/datatable';
@@ -59,7 +59,8 @@ export default class RI_RenewalPipelineDatatable extends LightningDatatable {
                 standardCellLayout: true,
                 typeAttributes: [
                     'carrierPortalUrl',
-                    'carrierDisplay'
+                    'carrierDisplay',
+                    'policyNumber'
                 ]
             }
         };

@@ -1,8 +1,7 @@
 <template>
-    <template if:true={typeAttributes.carrierPortalUrl}>
-        <a href={typeAttributes.carrierPortalUrl} target="_blank" rel="noopener noreferrer">{typeAttributes.carrierDisplay}</a>
-    </template>
-    <template if:false={typeAttributes.carrierPortalUrl}>
-        <span>{typeAttributes.carrierDisplay}</span>
-    </template>
-</template> 
+    <c-ri-_carrier-link
+        type-attributes={typeAttributes}>
+    </c-ri-_carrier-link>
+</template>
+
+

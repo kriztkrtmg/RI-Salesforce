@@ -2,7 +2,7 @@
  * @description       : Landing page for the Renewal Pipeline
  * @author            : Sumee
  * @group             : 
- * @last modified on  : 07-21-2025
+ * @last modified on  : 07-22-2025
  * @last modified by  : Sumee
 **/
 import { LightningElement, track } from "lwc";
@@ -391,7 +391,8 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 				comparisonSummary: policy?.Comparison_Summary__c || "",
 				renewalSummaryReceived: policy?.Renewal_Summary_Received__c || false,
 				carrierDisplay,
-				carrierPortalUrl
+				carrierPortalUrl,
+				policyNumber
 			};
 		});
 	}

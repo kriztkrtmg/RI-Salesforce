@@ -2,7 +2,7 @@
  * @description       : Table component for the Renewal Pipeline
  * @author            : Sumee
  * @group             : 
- * @last modified on  : 07-21-2025
+ * @last modified on  : 07-22-2025
  * @last modified by  : Sumee
 **/
 import { LightningElement, api, track } from 'lwc';
@@ -139,7 +139,8 @@ export default class RenewalPipelineTable extends LightningElement {
                 type: 'carrierLink', // custom type for hyperlink logic
                 typeAttributes: {
                     carrierPortalUrl: { fieldName: 'carrierPortalUrl' },
-                    carrierDisplay: { fieldName: 'carrierDisplay' }
+                    carrierDisplay: { fieldName: 'carrierDisplay' },
+                    policyNumber: { fieldName: 'policyNumber' } // Pass policy number
                 },
                 wrapText: true,
                 initialWidth: 250
@@ -345,5 +346,23 @@ export default class RenewalPipelineTable extends LightningElement {
             bubbles: true,
             composed: true
         }));
+    }
+
+    connectedCallback() {
+        this.addEventListener('copypolicynumber', this.handleCopyPolicyNumberToast.bind(this));
+    }
+
+    handleCopyPolicyNumberToast(event) {
+        this.showToast('Success', event.detail.message, 'success');
+    }
+
+    showToast(title, message, variant) {
+        this.dispatchEvent(
+            new ShowToastEvent({
+                title,
+                message,
+                variant
+            })
+        );
     }
 }
