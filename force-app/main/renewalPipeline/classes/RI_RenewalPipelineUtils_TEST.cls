@@ -2,7 +2,7 @@
  * @description       :
  * @author            : Sumee
  * @group             :
- * @last modified on  : 07-18-2025
+ * @last modified on  : 07-23-2025
  * @last modified by  : Sumee
  **/
 @isTest
@@ -103,10 +103,19 @@ private class RI_RenewalPipelineUtils_TEST {
         preQualPolicy.VRNA__City__c = 'Atlanta';
         preQualPolicy.VRNA__Postal_Code__c = '30301';
         preQualPolicy.VRNA__State_txt__c = 'GA';
+        preQualPolicy.Risk_Address__Street__s = '123 Main St';
+        preQualPolicy.Risk_Address__City__s = 'Test City';
+        preQualPolicy.Risk_Address__PostalCode__s = '12345';
+        preQualPolicy.Risk_Address__StateCode__s = 'GA';
+        preQualPolicy.VRNA__Date_First_Written__c = Date.today().addDays(2);
         preQualPolicy.VRNA__Initial_Premium_Amount__c = 1000;
         preQualPolicy.RecordTypeId = POLICY_PERSONAL_WRITTEN_ID;
-        preQualPolicy.VRNA__Status__c = 'New';
 
+        // Update without setting status to 'New' to avoid validation rule
+        update preQualPolicy;
+
+        // Now set the status to 'New' in a separate update after all fields are set
+        preQualPolicy.VRNA__Status__c = 'New';
         update preQualPolicy;
     }
 
