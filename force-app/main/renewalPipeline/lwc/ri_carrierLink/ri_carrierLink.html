@@ -1,0 +1,22 @@
+<!--
+  @description       : 
+  @author            : Sumee
+  @group             : 
+  @last modified on  : 07-23-2025
+  @last modified by  : Sumee
+-->
+<template>
+    <div class="carrier-link-cell">
+        <span style="display: flex; align-items: center; gap: 0.5rem; justify-content: space-between;">
+            <template if:true={typeAttributes.carrierPortalUrl}>
+                <a href={typeAttributes.carrierPortalUrl} target="_blank" rel="noopener noreferrer">{typeAttributes.carrierDisplay}</a>
+            </template>
+            <template if:false={typeAttributes.carrierPortalUrl}>
+                <span>{typeAttributes.carrierDisplay}</span>
+            </template>
+            <template if:true={typeAttributes.policyNumber}>
+                    <lightning-icon icon-name="utility:copy" size="x-small" alternative-text="Copy Policy Number" onclick={handleCopyClick} class="copy-icon"></lightning-icon>
+            </template>
+        </span>
+    </div>
+</template> 

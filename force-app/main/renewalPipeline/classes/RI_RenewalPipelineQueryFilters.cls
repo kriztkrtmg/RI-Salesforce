@@ -2,24 +2,24 @@
  * @description       : Utility class for adding filter conditions to renewal pipeline SOQL queries
  * @author            : Kishan
  * @group             : Renewal Pipeline
- * @last modified on  : 06-11-2025
- * @last modified by  : Kishan
+ * @last modified on  : 07-21-2025
+ * @last modified by  : Sumee
  **/
 public class RI_RenewalPipelineQueryFilters {
     // Constants for risk flag filters
     private static final String CARRIER_NON_RENEWAL = 'Carrier Non Renewal';
-    private static final String MULTIPLE_CLAIMS = 'Multiple Claims';
-    private static final String HIGH_PREMIUM_VALUE = 'High Premium Value';
     private static final String PRICE_INCREASE = 'Price Increase';
+
+    // Constants for billing type filters
+    private static final String BILLING_TYPE_DIRECT = 'Direct';
+    private static final String BILLING_TYPE_AGENCY_BILL = 'Agency Bill';
+    private static final String BILLING_TYPE_BROKER = 'Broker';
 
     // Field name constants
     private static final String FIELD_RECORD_TYPE = 'RecordType.DeveloperName';
     private static final String FIELD_STATUS = 'VRNA__Status__c';
     private static final String FIELD_RENEWAL_STAGE = 'Renewal_Stage__c';
-    private static final String FIELD_RISK_CATEGORY = 'VRNA__Prior_Expired_Policy__r.Risk_Category__c';
     private static final String FIELD_CARRIER_RISK = 'VRNA__Prior_Expired_Policy__r.Carrier_Related_Risk__c';
-    private static final String FIELD_CLAIMS_RISK = 'VRNA__Prior_Expired_Policy__r.Claims_Related_Risk__c';
-    private static final String FIELD_RISK_PROFILE = 'VRNA__Prior_Expired_Policy__r.Risk_Profile_Related_Risk__c';
     private static final String FIELD_PAYMENT_RISK = 'VRNA__Prior_Expired_Policy__r.Payment_Related_Risk__c';
 
     /**
@@ -99,17 +99,10 @@ public class RI_RenewalPipelineQueryFilters {
         }
 
         Set<String> riskFilterSet = new Set<String>(riskFlagFilters);
+        List<String> orConditions = new List<String>();
 
         if (riskFilterSet.contains(CARRIER_NON_RENEWAL)) {
-            conditions.add(FIELD_CARRIER_RISK + ' INCLUDES (\'Carrier_Non_Renewal\')');
-        }
-
-        if (riskFilterSet.contains(MULTIPLE_CLAIMS)) {
-            conditions.add(FIELD_CLAIMS_RISK + ' INCLUDES (\'Multiple_Claims\')');
-        }
-
-        if (riskFilterSet.contains(HIGH_PREMIUM_VALUE)) {
-            conditions.add(FIELD_RISK_PROFILE + ' INCLUDES (\'High_Premium_Value\')');
+            orConditions.add(FIELD_CARRIER_RISK + ' INCLUDES (\'Carrier_Non_Renewal\')');
         }
 
         if (riskFilterSet.contains(PRICE_INCREASE)) {
@@ -119,21 +112,52 @@ public class RI_RenewalPipelineQueryFilters {
                 'Premium_Increase_Greater_Than_25',
                 'Premium_Increase_Without_Endorsement'
             };
-            conditions.add(FIELD_PAYMENT_RISK + ' INCLUDES (\'' + String.join(priceIncreaseValues, '\',\'') + '\')');
+            orConditions.add(FIELD_PAYMENT_RISK + ' INCLUDES (\'' + String.join(priceIncreaseValues, '\',\'') + '\')');
+        }
+
+        if (riskFilterSet.contains(BILLING_TYPE_DIRECT)) {
+            orConditions.add('VRNA__Billing_Type__c = \'Direct\'');
+        }
+        if (riskFilterSet.contains(BILLING_TYPE_AGENCY_BILL)) {
+            orConditions.add('VRNA__Billing_Type__c = \'Agency Bill\'');
+        }
+        if (riskFilterSet.contains(BILLING_TYPE_BROKER)) {
+            orConditions.add('VRNA__Billing_Type__c = \'Broker\'');
+        }
+
+        if (!orConditions.isEmpty()) {
+            conditions.add('(' + String.join(orConditions, ' OR ') + ')');
         }
     }
 
     /**
-     * @description Adds risk category filter conditions to the SOQL query conditions list
-     * @param riskCategoryFilters List of selected risk category filter values
+     * @description Adds expiration date filter conditions to the SOQL query conditions list
+     * @param expirationDateFilters List of selected expiration date filter values
      * @param conditions List of SOQL conditions to append to
      */
-    public static void addRiskCategoryFilters(List<String> riskCategoryFilters, List<String> conditions) {
-        if (isEmpty(riskCategoryFilters)) {
+    public static void addExpirationDateFilters(List<String> expirationDateFilters, List<String> conditions) {
+        if (isEmpty(expirationDateFilters)) {
             return;
         }
-
-        addConditionIfNotEmpty(conditions, FIELD_RISK_CATEGORY, riskCategoryFilters);
+        for (String filter : expirationDateFilters) {
+            if (filter == 'Last 30 Days') {
+                conditions.add(
+                    'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c >= LAST_N_DAYS:30 AND VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c <= TODAY'
+                );
+            } else if (filter == 'Next 7 Days') {
+                conditions.add(
+                    'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c >= TOMORROW AND VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c <= NEXT_N_DAYS:7'
+                );
+            } else if (filter == 'Next 15 Days') {
+                conditions.add(
+                    'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c >= TOMORROW AND VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c <= NEXT_N_DAYS:15'
+                );
+            } else if (filter == 'Next 30 Days') {
+                conditions.add(
+                    'VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c >= TOMORROW AND VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c <= NEXT_N_DAYS:30'
+                );
+            }
+        }
     }
 
     /**

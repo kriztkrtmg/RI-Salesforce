@@ -2,8 +2,8 @@
   @description       : Filter component for Renewal Pipeline
   @author            : Kishan
   @group             : Renewal Pipeline
-  @last modified on  : 06-17-2025
-  @last modified by  : Kishan
+  @last modified on  : 07-22-2025
+  @last modified by  : Sumee
 -->
 <template>
     <h2 class="slds-text-heading_medium slds-m-bottom_medium"><strong>Apply Filters:</strong></h2>
@@ -16,6 +16,7 @@
         <lightning-accordion-section name="billingCompany" label="Billing Company">
             <div class="slds-form-element">
                 <lightning-record-picker
+                    class="billing-company-picker"
                     name="billingCompanyFilter"
                     label="Select Billing Companies"
                     placeholder="Search Billing Companies..."
@@ -39,30 +40,48 @@
         <lightning-accordion-section name="primaryProducer" label="Primary Producer">
             <div class="slds-form-element">
                 <lightning-record-picker
+                    class="primary-producer-picker"
                     name="primaryProducerFilter"
-                    label="Select Primary Producer"
-                    placeholder="Search Primary Producer..."
+                    label="Select Primary Producers"
+                    placeholder="Search Primary Producers..."
                     object-api-name="User"
                     onchange={handlePrimaryProducerChange}
                     filter={primaryProducerFilter}
-                    >
+                    multiple>
                 </lightning-record-picker>
             </div>
+            <!-- Selected Producers Pills -->
+            <template if:true={selectedProducers.length}>
+                <lightning-pill-container
+                    items={selectedProducers}
+                    onitemremove={handleRemoveProducer}
+                    class="slds-m-top_small">
+                </lightning-pill-container>
+            </template>
         </lightning-accordion-section>
 
         <!-- Account Manager Filter -->
         <lightning-accordion-section name="accountManager" label="Account Manager">
             <div class="slds-form-element">
                 <lightning-record-picker
+                    class="account-manager-picker"
                     name="accountManagerFilter"
-                    label="Select Account Manager"
-                    placeholder="Search Account Manager..."
+                    label="Select Account Managers"
+                    placeholder="Search Account Managers..."
                     object-api-name="User"
                     onchange={handleAccountManagerChange}
                     filter={accountManagerFilter}
-                    >
+                    multiple>
                 </lightning-record-picker>
             </div>
+            <!-- Selected Account Managers Pills -->
+            <template if:true={selectedAccountManagers.length}>
+                <lightning-pill-container
+                    items={selectedAccountManagers}
+                    onitemremove={handleRemoveAccountManager}
+                    class="slds-m-top_small">
+                </lightning-pill-container>
+            </template>
         </lightning-accordion-section>
 
         <!-- House Filter -->
@@ -101,51 +120,24 @@
             </div>
         </lightning-accordion-section>
 
-        <!-- Line of Business Filter -->
-        <lightning-accordion-section name="lob" label="Coverage Type">
-            <lightning-input
-                name="lobSearch"
-                label="Search Coverages"
-                variant="label-hidden"
-                placeholder="Search Coverages..."
-                type="search"
-                onkeyup={handleLobSearch}
-                class="slds-m-bottom_x-small">
-            </lightning-input>
-            <lightning-dual-listbox
-                name="lobFilter"
-                label="Select Coverage Type"
-                source-label="Available"
-                selected-label="Selected"
-                options={lobOptions}
-                value={localFilters.lobFilter}
-                onchange={handleFilterChange}>
-            </lightning-dual-listbox>
-        </lightning-accordion-section>
-
-        <!-- Premium Range Filter -->
-        <lightning-accordion-section name="premium" label="Premium Range">
-            <div class="slds-grid slds-gutters">
-                <div class="slds-col">
-                    <lightning-input 
-                        type="number" 
-                        name="initialPremiumMinimumFilter" 
-                        label="Minimum Premium" 
-                        formatter="currency"
-                        value={localFilters.initialPremiumMinimumFilter}
-                        onchange={handleFilterChange}>
-                    </lightning-input>
-                </div>
-                <div class="slds-col">
-                    <lightning-input 
-                        type="number" 
-                        name="initialPremiumMaximumFilter" 
-                        label="Maximum Premium" 
-                        formatter="currency"
-                        value={localFilters.initialPremiumMaximumFilter}
-                        onchange={handleFilterChange}>
-                    </lightning-input>
-                </div>
+        <!-- LOB Filter -->
+        <lightning-accordion-section name="lob" label="Line of Business">
+            <div class="slds-form-element">
+                <lightning-input 
+                    type="search" 
+                    label="Search LOB" 
+                    placeholder="Search LOB..."
+                    onchange={handleLobSearch}>
+                </lightning-input>
+                <lightning-dual-listbox
+                    name="lobFilter"
+                    label="Select Lines of Business"
+                    source-label="Available"
+                    selected-label="Selected"
+                    options={lobOptions}
+                    value={localFilters.lobFilter}
+                    onchange={handleFilterChange}>
+                </lightning-dual-listbox>
             </div>
         </lightning-accordion-section>
 

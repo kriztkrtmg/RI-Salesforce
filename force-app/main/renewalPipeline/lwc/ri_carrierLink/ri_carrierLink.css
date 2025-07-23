@@ -1,0 +1,19 @@
+.carrier-link-cell {
+    display: flex;
+    align-items: center;
+}
+
+.copy-icon {
+    margin-left: 0.5rem;
+    border: none;
+    background-color: transparent;
+    cursor: pointer;
+
+}
+
+.copy-icon:hover {
+    transition: all 0.3s ease;
+    transform: scale(1.1);
+   background-color: transparent;
+
+}
