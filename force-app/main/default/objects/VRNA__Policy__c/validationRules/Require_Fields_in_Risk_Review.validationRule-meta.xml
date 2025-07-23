@@ -17,10 +17,7 @@
         ISPICKVAL(VRNA__Policy_Issuing_State_picklist__c, &quot;&quot;),
         ISPICKVAL(VRNA__Status__c, &quot;&quot;),
         ISPICKVAL(Rate_Increase_Reason__c, &quot;&quot;),
-        ISBLANK(Risk_Address__Street__s),
-        ISBLANK(Risk_Address__City__s),
-        ISBLANK(Risk_Address__PostalCode__s),
-        ISPICKVAL(Risk_Address__StateCode__s,&quot;&quot;)    
+        ISBLANK(VRNA__Billing_Company__c)
     ),
     CONTAINS(RecordType.Name, &quot;Remarket&quot;),
     NOT(CONTAINS(RecordType.Name, &quot;LOB&quot;)),

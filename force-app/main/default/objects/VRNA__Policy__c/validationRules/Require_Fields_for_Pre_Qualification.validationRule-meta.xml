@@ -10,11 +10,7 @@
         ISBLANK(VRNA__Account__c),        
         ISPICKVAL(VRNA__Department__c, &quot;&quot;),
         ISPICKVAL(VRNA__Policy_Issuing_State_picklist__c, &quot;&quot;),
-        ISPICKVAL(VRNA__Status__c, &quot;&quot;),
-        ISBLANK(Risk_Address__Street__s),
-        ISBLANK(Risk_Address__City__s),
-        ISBLANK(Risk_Address__PostalCode__s),
-        ISPICKVAL(Risk_Address__StateCode__s,&quot;&quot;)    
+        ISPICKVAL(VRNA__Status__c, &quot;&quot;)
     ),
     OR(
         CONTAINS(RecordType.Name, &quot;Prospective&quot;),

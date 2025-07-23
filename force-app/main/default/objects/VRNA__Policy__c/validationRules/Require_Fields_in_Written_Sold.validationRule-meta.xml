@@ -33,10 +33,7 @@
         ISBLANK(VRNA__Billing_Company__c),
         ISPICKVAL(VRNA__Billing_Type__c, &quot;&quot;),
         ISPICKVAL(Payment_Type__c, &quot;&quot;),
-        ISBLANK(Risk_Address__Street__s),
-        ISBLANK(Risk_Address__City__s),
-        ISBLANK(Risk_Address__PostalCode__s),
-        ISPICKVAL(Risk_Address__StateCode__s,&quot;&quot;)   
+        ISBLANK(VRNA__Billing_Company__c)
     ),
     OR(
         RecordTypeDeveloperName__c = &apos;Written_PL&apos;,
