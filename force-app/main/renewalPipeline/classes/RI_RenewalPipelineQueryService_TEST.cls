@@ -2,7 +2,7 @@
  * @description       : Test class for RI_RenewalPipelineQueryService
  * @author            : Kishan
  * @group             : Renewal Pipeline
- * @last modified on  : 07-18-2025
+ * @last modified on  : 07-23-2025
  **/
 @isTest
 private class RI_RenewalPipelineQueryService_TEST {
@@ -157,6 +157,11 @@ private class RI_RenewalPipelineQueryService_TEST {
         policy.CCV_Policy__c = false;
         policy.VRNA__Policy_Number__c = '123456789';
         policy.VRNA__Initial_Premium_Amount__c = 1000;
+        policy.Risk_Address__Street__s = '123 Main St';
+        policy.Risk_Address__City__s = 'Test City';
+        policy.Risk_Address__PostalCode__s = '12345';
+        policy.Risk_Address__StateCode__s = 'GA';
+        policy.VRNA__Date_First_Written__c = Date.today().addDays(2);
         policy.VRNA__Expiration_Date__c = System.today().addDays(10);
 
         insert policy;

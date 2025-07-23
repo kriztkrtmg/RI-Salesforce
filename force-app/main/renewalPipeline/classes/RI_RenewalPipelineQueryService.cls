@@ -2,7 +2,7 @@
  * @description       : Service class for renewal pipeline query operations
  * @author            : Kishan
  * @group             :
- * @last modified on  : 07-21-2025
+ * @last modified on  : 07-23-2025
  * @last modified by  : Sumee
  **/
 public with sharing class RI_RenewalPipelineQueryService {
@@ -376,6 +376,7 @@ public with sharing class RI_RenewalPipelineQueryService {
          */
         public QueryBuilder addBaseConditions() {
             conditions.add('CCV_Policy__c = false');
+            conditions.add('VRNA__Prior_Expired_Policy__c != null');
             return this;
         }
 
