@@ -90,6 +90,11 @@ public class RI_PolicyActiveFlagScheduler_TEST {
         basePolicy.RecordTypeId = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName()
             .get('Written_PL')
             .getRecordTypeId();
+
+        basePolicy.Risk_Address__Street__s = '123 Main St';
+        basePolicy.Risk_Address__City__s = 'Atlanta';
+        basePolicy.Risk_Address__PostalCode__s = '30301';
+        basePolicy.Risk_Address__StateCode__s = 'GA';
         insert basePolicy;
     }
 
@@ -177,6 +182,11 @@ public class RI_PolicyActiveFlagScheduler_TEST {
         policyToActivate.VRNA__Effective_Date__c = System.today().addDays(-1);
         policyToActivate.VRNA__Expiration_Date__c = System.today().addDays(30);
         policyToActivate.VRNA__Policy_Number__c = 'POL-BASIC-1';
+
+        policyToActivate.Risk_Address__Street__s = '123 Main St';
+        policyToActivate.Risk_Address__City__s = 'Atlanta';
+        policyToActivate.Risk_Address__PostalCode__s = '30301';
+        policyToActivate.Risk_Address__StateCode__s = 'GA';
         insert policyToActivate;
 
         Test.startTest();
@@ -269,6 +279,11 @@ public class RI_PolicyActiveFlagScheduler_TEST {
         testPolicy.VRNA__Effective_Date__c = System.today().addDays(-1);
         testPolicy.VRNA__Expiration_Date__c = System.today().addDays(30);
         testPolicy.VRNA__Policy_Number__c = 'POL-SCHED-1';
+
+        testPolicy.Risk_Address__Street__s = '123 Main St';
+        testPolicy.Risk_Address__City__s = 'Atlanta';
+        testPolicy.Risk_Address__PostalCode__s = '30301';
+        testPolicy.Risk_Address__StateCode__s = 'GA';
         insert testPolicy;
 
         Test.startTest();
@@ -300,6 +315,10 @@ public class RI_PolicyActiveFlagScheduler_TEST {
         expiredActive.VRNA__Effective_Date__c = System.today().addDays(-30);
         expiredActive.VRNA__Expiration_Date__c = System.today().addDays(-1);
         expiredActive.VRNA__Policy_Number__c = 'POL-DEACT-EXPIRED';
+        expiredActive.Risk_Address__Street__s = '123 Main St';
+        expiredActive.Risk_Address__City__s = 'Atlanta';
+        expiredActive.Risk_Address__PostalCode__s = '30301';
+        expiredActive.Risk_Address__StateCode__s = 'GA';
         deactivationPolicies.add(expiredActive);
 
         // 2. Active CCV policy
@@ -310,6 +329,10 @@ public class RI_PolicyActiveFlagScheduler_TEST {
         ccvActive.VRNA__Effective_Date__c = System.today().addDays(-10);
         ccvActive.VRNA__Expiration_Date__c = System.today().addDays(10);
         ccvActive.VRNA__Policy_Number__c = 'POL-DEACT-CCV';
+        ccvActive.Risk_Address__Street__s = '123 Main St';
+        ccvActive.Risk_Address__City__s = 'Atlanta';
+        ccvActive.Risk_Address__PostalCode__s = '30301';
+        ccvActive.Risk_Address__StateCode__s = 'GA';
         deactivationPolicies.add(ccvActive);
 
         // 3. Active policy with invalid status
@@ -320,6 +343,10 @@ public class RI_PolicyActiveFlagScheduler_TEST {
         invalidStatusActive.VRNA__Effective_Date__c = System.today().addDays(-10);
         invalidStatusActive.VRNA__Expiration_Date__c = System.today().addDays(10);
         invalidStatusActive.VRNA__Policy_Number__c = 'POL-DEACT-INVALID';
+        invalidStatusActive.Risk_Address__Street__s = '123 Main St';
+        invalidStatusActive.Risk_Address__City__s = 'Atlanta';
+        invalidStatusActive.Risk_Address__PostalCode__s = '30301';
+        invalidStatusActive.Risk_Address__StateCode__s = 'GA';
         deactivationPolicies.add(invalidStatusActive);
 
         insert deactivationPolicies;
@@ -362,6 +389,10 @@ public class RI_PolicyActiveFlagScheduler_TEST {
         toActivate.VRNA__Effective_Date__c = System.today().addDays(-1);
         toActivate.VRNA__Expiration_Date__c = System.today().addDays(30);
         toActivate.VRNA__Policy_Number__c = 'POL-MIXED-ACTIVATE';
+        toActivate.Risk_Address__Street__s = '123 Main St';
+        toActivate.Risk_Address__City__s = 'Atlanta';
+        toActivate.Risk_Address__PostalCode__s = '30301';
+        toActivate.Risk_Address__StateCode__s = 'GA';
         mixedPolicies.add(toActivate);
 
         // Policy to be deactivated (expired)
@@ -372,6 +403,10 @@ public class RI_PolicyActiveFlagScheduler_TEST {
         toDeactivate.VRNA__Effective_Date__c = System.today().addDays(-30);
         toDeactivate.VRNA__Expiration_Date__c = System.today().addDays(-1);
         toDeactivate.VRNA__Policy_Number__c = 'POL-MIXED-DEACTIVATE';
+        toDeactivate.Risk_Address__Street__s = '123 Main St';
+        toDeactivate.Risk_Address__City__s = 'Atlanta';
+        toDeactivate.Risk_Address__PostalCode__s = '30301';
+        toDeactivate.Risk_Address__StateCode__s = 'GA';
         mixedPolicies.add(toDeactivate);
 
         insert mixedPolicies;
@@ -415,6 +450,10 @@ public class RI_PolicyActiveFlagScheduler_TEST {
             policy.VRNA__Effective_Date__c = System.today().addDays(-1);
             policy.VRNA__Expiration_Date__c = System.today().addDays(30);
             policy.VRNA__Policy_Number__c = 'POL-STATUS-' + i;
+            policy.Risk_Address__Street__s = '123 Main St';
+            policy.Risk_Address__City__s = 'Atlanta';
+            policy.Risk_Address__PostalCode__s = '30301';
+            policy.Risk_Address__StateCode__s = 'GA';
             statusPolicies.add(policy);
         }
 

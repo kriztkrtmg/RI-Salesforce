@@ -60,7 +60,6 @@ private class RI_RenewPolicyController_TEST {
 
             testPolicy.RecordTypeId = RI_PolicyHelper.PL_TO_RTID.get(RI_PolicyHelper.WRITTEN_PL);
             testPolicy.Approval_Status__c = 'Approved';
-            testPolicy.VRNA__Status__c = 'New';
             testPolicy.Date_Bound__c = Date.today();
             testPolicy.VRNA__Agency_Code__c = 'AGC123';
             testPolicy.VRNA__Policy_Number__c = 'POL_TEST_12345';
@@ -73,6 +72,14 @@ private class RI_RenewPolicyController_TEST {
             testPolicy.VRNA__State_txt__c = 'GA';
             testPolicy.VRNA__Policy_Issuing_State_picklist__c = 'GA';
             testPolicy.Initial_Amount_Collected__c = 600;
+
+            testPolicy.Risk_Address__Street__s = '123 Main St';
+            testPolicy.Risk_Address__City__s = 'Atlanta';
+            testPolicy.Risk_Address__PostalCode__s = '30301';
+            testPolicy.Risk_Address__StateCode__s = 'GA';
+            update testPolicy;
+
+            testPolicy.VRNA__Status__c = 'New';
             update testPolicy;
 
             VRNA.customClone.cloneRemarketPolicy(testPolicy.Id);

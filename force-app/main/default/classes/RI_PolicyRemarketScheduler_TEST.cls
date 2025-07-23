@@ -89,7 +89,6 @@ public class RI_PolicyRemarketScheduler_TEST {
 
             autoPolicy.RecordTypeId = RI_PolicyHelper.PL_TO_RTID.get(RI_PolicyHelper.WRITTEN_PL);
             autoPolicy.Approval_Status__c = 'Submitted';
-            autoPolicy.VRNA__Status__c = 'New';
             autoPolicy.Date_Bound__c = Date.today();
             autoPolicy.VRNA__Agency_Code__c = 'AGC123';
             autoPolicy.VRNA__Policy_Number__c = 'POL1234567';
@@ -101,6 +100,14 @@ public class RI_PolicyRemarketScheduler_TEST {
             autoPolicy.VRNA__Postal_Code__c = '30655';
             autoPolicy.VRNA__State_txt__c = 'GA';
             autoPolicy.VRNA__Policy_Issuing_State_picklist__c = 'GA';
+
+            autoPolicy.Risk_Address__Street__s = '123 Main St';
+            autoPolicy.Risk_Address__City__s = 'Atlanta';
+            autoPolicy.Risk_Address__PostalCode__s = '30301';
+            autoPolicy.Risk_Address__StateCode__s = 'GA';
+            update autoPolicy;
+
+            autoPolicy.VRNA__Status__c = 'New';
             update autoPolicy;
 
             // Execute the batch

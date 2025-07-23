@@ -179,6 +179,10 @@ private class RI_PolicyActiveFlaggingHelper_TEST {
 
         VRNA__Policy__c policy = clonePolicyWithReference(basePolicy);
         policy.VRNA__Status__c = 'New';
+        policy.Risk_Address__Street__s = '123 Main St';
+        policy.Risk_Address__City__s = 'Atlanta';
+        policy.Risk_Address__PostalCode__s = '30301';
+        policy.Risk_Address__StateCode__s = 'GA';
         policy.VRNA__Policy_Number__c = 'POL-TEST1';
         insert policy;
 
