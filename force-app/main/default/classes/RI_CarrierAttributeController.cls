@@ -24,7 +24,7 @@ public with sharing class RI_CarrierAttributeController {
             ', Additional_Qualifier__c, Rater_Available__c, Appointment_Fees__c, Rating__c, Accepting_Appointments__c ' +
             ', Quoting_Portal_URL__c, Carrier__r.Carrier_Portal_URL__c, Commission_Percent__c, Promotions__c ' +
             ' FROM Carrier_Attribute__c ' +
-            ' WHERE Carrier__c != \'\'';
+            ' WHERE Carrier__c != \'\' AND Carrier__r.Agent_Visibility__c = true';
     }
 
     /**
