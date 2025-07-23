@@ -11,6 +11,7 @@ public class RI_BrizaApplicationService {
      */
     @AuraEnabled
     public static RI_BrizaDTO.ResponseDTO getApplication(String applicationId) {
+        Logger.info('RI_BrizaApplicationService.getApplication Started:');
         RI_Briza__c settings = RI_BrizaHelper.getCustomSetting();
         String endpoint = settings.Api_Url__c + '/applications/' + applicationId;
         Map<String, String> headers = RI_BrizaConfig.getHeaders(settings.Api_Key__c);
@@ -20,6 +21,8 @@ public class RI_BrizaApplicationService {
         RI_BrizaDTO.ResponseDTO methodResponse = new RI_BrizaDTO.ResponseDTO();
         methodResponse.application = transformedResponse;
         methodResponse.processType = 'application';
+        Logger.info('RI_BrizaApplicationService.getApplication Ended: ' + JSON.serialize(methodResponse));
+        Logger.saveLog();
         return methodResponse;
     }
 
@@ -32,6 +35,7 @@ public class RI_BrizaApplicationService {
      */
     public static RI_BrizaDTO.ResponseDTO createApplication(String policyId, String preApplicationId) {
         try {
+            Logger.info('RI_BrizaApplicationService.createApplication Started:');
             RI_Briza__c settings = RI_BrizaHelper.getCustomSetting();
             String endpoint = settings.Api_Url__c + '/applications';
             Map<String, String> headers = RI_BrizaConfig.getHeaders(settings.Api_Key__c);
@@ -48,6 +52,8 @@ public class RI_BrizaApplicationService {
             RI_BrizaDTO.ResponseDTO methodResponse = new RI_BrizaDTO.ResponseDTO();
             methodResponse.application = transformedResponse;
             methodResponse.processType = 'application';
+            Logger.info('RI_BrizaApplicationService.createApplication Ended: ' + JSON.serialize(methodResponse));
+            Logger.saveLog();
             return methodResponse;
         } catch (Exception e) {
             Logger.error('Error creating application', e);
@@ -70,6 +76,7 @@ public class RI_BrizaApplicationService {
         Map<String, Object> requestBody
     ) {
         try {
+            Logger.info('RI_BrizaApplicationService.patchApplication Started:');
             Map<String, Object> payload = new Map<String, Object>();
             payload.put('answers', requestBody);
             RI_Briza__c settings = RI_BrizaHelper.getCustomSetting();
@@ -77,6 +84,8 @@ public class RI_BrizaApplicationService {
             Map<String, String> headers = RI_BrizaConfig.getHeaders(settings.Api_Key__c);
             // PATCH application with answers - response not needed, only success/failure matters
             RI_BrizaCalloutUtility.doPatch(endpoint, headers, JSON.serialize(payload));
+            Logger.info('RI_BrizaApplicationService.patchApplication Quote Patched:');
+            Logger.saveLog();
             return RI_BrizaQuoteService.createQuote(policyId, applicationId);
         } catch (Exception e) {
             Logger.error('Error patching application', e);

@@ -14,6 +14,7 @@ public with sharing class RI_BrizaQuoteResponse {
         String applicationId,
         RI_BrizaDTO.QuoteResponseDTO quoteResponse
     ) {
+        Logger.info('Save Quote Started:');
         RI_SFObjectDTO.DataContainer container = new RI_SFObjectDTO.DataContainer();
         container.quoteResponses = mapToQuoteResponse(quoteResponse.data, policyId, applicationId);
         Map<String, Object> salesforceRecords = RI_SFObjectDtoFieldMapper.processor(container);
@@ -31,6 +32,7 @@ public with sharing class RI_BrizaQuoteResponse {
             }
         }
         deleteAndCreateQuoteResponse(policyId, quoteResponseRecords);
+        Logger.info('Save Quote Ended:');
         Logger.saveLog();
     }
 
@@ -46,13 +48,15 @@ public with sharing class RI_BrizaQuoteResponse {
         String policyId,
         String applicationId
     ) {
+        Logger.info('Map To Quote Response Started:');
         List<RI_SFObjectDTO.QuoteResponseDTO> quoteResponseRecords = new List<RI_SFObjectDTO.QuoteResponseDTO>();
         for (RI_BrizaDTO.QuoteDTO quote : quotes) {
             RI_SFObjectDTO.QuoteResponseDTO quoteResponseRecord = new RI_SFObjectDTO.QuoteResponseDTO();
             quoteResponseRecord.policyId = policyId;
             quoteResponseRecord.transactionId = applicationId;
             quoteResponseRecord.success =
-                Decimal.valueOf(quote.policyPremium) != null &&
+                quote.policyPremium != null &&
+                String.isNotBlank(quote.policyPremium) &&
                 Decimal.valueOf(quote.policyPremium) > 0;
             quoteResponseRecord.source = 'Briza';
             quoteResponseRecord.name = quote.carrierName + ' - Briza Quote';
@@ -62,6 +66,7 @@ public with sharing class RI_BrizaQuoteResponse {
             quoteResponseRecord.carrierName = quote.carrierName;
             quoteResponseRecords.add(quoteResponseRecord);
         }
+        Logger.info('Map To Quote Response Ended: ' + JSON.serialize(quoteResponseRecords));
         return quoteResponseRecords;
     }
 

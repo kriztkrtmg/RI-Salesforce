@@ -127,7 +127,6 @@ public class RI_BrizaController {
                 }
             }
             RI_BrizaProposedCarrier.deleteAndCreateProposedCarriers(proposedCarrierRecords, quoteResponse.policyId);
-            Logger.saveLog();
             return true;
         } catch (Exception e) {
             Logger.error('Error in createProposedCarriers method: ' + e.getMessage());

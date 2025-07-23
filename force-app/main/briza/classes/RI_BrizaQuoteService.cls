@@ -17,6 +17,7 @@ public class RI_BrizaQuoteService {
      */
     public static RI_BrizaDTO.ResponseDTO createQuote(String policyId, String applicationId) {
         try {
+            Logger.info('RI_BrizaQuoteService.createQuote Started:');
             RI_Briza__c settings = RI_BrizaHelper.getCustomSetting();
             String endpoint = settings.Api_Url__c + '/quotes';
             Map<String, String> headers = RI_BrizaConfig.getHeaders(settings.Api_Key__c);
@@ -28,6 +29,8 @@ public class RI_BrizaQuoteService {
             // Now perform the DML operation after all callouts are complete
             Map<String, Object> fieldsToUpdate = new Map<String, Object>{ 'Briza_IsQuoteCreated__c' => true };
             RI_BrizaHelper.updatePolicy(policyId, fieldsToUpdate);
+            Logger.info('RI_BrizaQuoteService.createQuote Ended:');
+            Logger.saveLog();
             return quoteResponse;
         } catch (Exception e) {
             Logger.error('Error creating quote', e);
@@ -48,6 +51,7 @@ public class RI_BrizaQuoteService {
      */
     @AuraEnabled
     public static RI_BrizaDTO.ResponseDTO getQuote(String policyId, String applicationId) {
+        Logger.info('RI_BrizaQuoteService.getQuote Started:');
         RI_Briza__c settings = RI_BrizaHelper.getCustomSetting();
         String endpoint = settings.Api_Url__c + '/quotes/?applicationId=' + applicationId;
         Map<String, String> headers = RI_BrizaConfig.getHeaders(settings.Api_Key__c);
@@ -61,6 +65,8 @@ public class RI_BrizaQuoteService {
         methodResponse.processType = 'quote';
         methodResponse.policyHeader = RI_BrizaHelper.getPreApplicationAnswers(policyId);
         RI_BrizaQuoteResponse.saveQuoteResponse(policyId, applicationId, methodResponse.quotes);
+        Logger.info('RI_BrizaQuoteService.getQuote Ended:');
+        Logger.saveLog();
         return methodResponse;
     }
 

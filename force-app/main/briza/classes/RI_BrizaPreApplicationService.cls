@@ -40,6 +40,7 @@ public class RI_BrizaPreApplicationService {
      */
     public static RI_BrizaDTO.ResponseDTO createApplication(String policyId) {
         try {
+            Logger.info('RI_BrizaPreApplicationService.createApplication Started:');
             RI_Briza__c settings = RI_BrizaHelper.getCustomSetting();
             String endpoint = settings.Api_Url__c + '/pre-applications';
             Map<String, String> headers = RI_BrizaConfig.getHeaders(settings.Api_Key__c);
@@ -54,6 +55,8 @@ public class RI_BrizaPreApplicationService {
             RI_BrizaDTO.ResponseDTO methodResponse = new RI_BrizaDTO.ResponseDTO();
             methodResponse.application = transformedResponse;
             methodResponse.processType = 'pre-application';
+            Logger.info('RI_BrizaPreApplicationService.createApplication Ended: ' + JSON.serialize(methodResponse));
+            Logger.saveLog();
             return methodResponse;
         } catch (Exception e) {
             Logger.error('Error creating pre-application', e);
@@ -80,6 +83,7 @@ public class RI_BrizaPreApplicationService {
         Map<String, Object> requestBody
     ) {
         try {
+            Logger.info('RI_BrizaPreApplicationService.patchApplication Started:');
             Map<String, Object> payload = new Map<String, Object>();
             payload.put('answers', requestBody);
             RI_Briza__c settings = RI_BrizaHelper.getCustomSetting();
@@ -87,6 +91,8 @@ public class RI_BrizaPreApplicationService {
             Map<String, String> headers = RI_BrizaConfig.getHeaders(settings.Api_Key__c);
             // PATCH pre-application with answers - response not needed, only success/failure matters
             RI_BrizaCalloutUtility.doPatch(endpoint, headers, JSON.serialize(payload));
+            Logger.info('RI_BrizaPreApplicationService.patchApplication Patched:');
+            Logger.saveLog();
             return RI_BrizaApplicationService.createApplication(policyId, preApplicationId);
         } catch (Exception e) {
             Logger.error('Error patching pre-application', e);
