@@ -2,7 +2,7 @@
  * @description       : Table component for the Renewal Pipeline
  * @author            : Sumee
  * @group             : 
- * @last modified on  : 07-22-2025
+ * @last modified on  : 07-23-2025
  * @last modified by  : Sumee
 **/
 import { LightningElement, api, track } from 'lwc';
@@ -143,7 +143,7 @@ export default class RenewalPipelineTable extends LightningElement {
                     policyNumber: { fieldName: 'policyNumber' } // Pass policy number
                 },
                 wrapText: true,
-                initialWidth: 250
+                initialWidth: 180
             },
             {
                 label: 'Summary',

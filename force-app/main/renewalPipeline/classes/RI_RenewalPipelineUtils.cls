@@ -2,7 +2,7 @@
  * @description       : Utility class for Renewal Pipeline operations
  * @author            : Kishan
  * @group             :
- * @last modified on  : 07-18-2025
+ * @last modified on  : 07-23-2025
  * @last modified by  : Sumee
  **/
 public class RI_RenewalPipelineUtils {
@@ -82,7 +82,7 @@ public class RI_RenewalPipelineUtils {
     //     }
 
     //     if (String.isNotBlank(params.effectiveDateFromFilter)) {
-    //         Date effectiveDateFrom = Date.valueOf(params.effectiveDateToFilter);
+    //         Date effectiveDateFrom = Date.valueOf(params.effectiveDateFromFilter);
     //         conditions += ' AND VRNA__Effective_Date__c >= ' + formatDateLiteral(effectiveDateFrom);
     //     }
 

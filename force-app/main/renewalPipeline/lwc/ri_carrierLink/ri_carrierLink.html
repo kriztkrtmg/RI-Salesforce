@@ -7,7 +7,7 @@
 -->
 <template>
     <div class="carrier-link-cell">
-        <span style="display: flex; align-items: center; gap: 0.5rem;">
+        <span style="display: flex; align-items: center; gap: 0.5rem; justify-content: space-between;">
             <template if:true={typeAttributes.carrierPortalUrl}>
                 <a href={typeAttributes.carrierPortalUrl} target="_blank" rel="noopener noreferrer">{typeAttributes.carrierDisplay}</a>
             </template>
@@ -15,13 +15,7 @@
                 <span>{typeAttributes.carrierDisplay}</span>
             </template>
             <template if:true={typeAttributes.policyNumber}>
-                <button class="quick-action-button slds-button slds-button_icon slds-button_icon-border-filled copy-icon" 
-                        title="Copy Policy Number" 
-                        onclick={handleCopyClick} 
-                        tabindex="0" 
-                        aria-label="Copy Policy Number">
-                    <lightning-icon icon-name="utility:copy" size="x-small" alternative-text="Copy Policy Number"></lightning-icon>
-                </button>
+                    <lightning-icon icon-name="utility:copy" size="x-small" alternative-text="Copy Policy Number" onclick={handleCopyClick} class="copy-icon"></lightning-icon>
             </template>
         </span>
     </div>
