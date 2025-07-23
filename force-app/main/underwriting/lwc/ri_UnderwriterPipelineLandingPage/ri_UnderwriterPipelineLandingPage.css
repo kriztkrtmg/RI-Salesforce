@@ -1,6 +1,6 @@
 .pipeline-container {
     padding: 1.5rem;
-    background: #fff;
+    background: var(--lwc-colorBackgroundAlt);
 }
 .header {
     margin-bottom: 1.5rem;
@@ -23,6 +23,12 @@
     color: #0056b3;
     font-weight: bold;
     cursor: pointer;
+}
+.toggle-filters:focus-visible {
+    outline: 3px solid #1976d2;
+    outline-offset: 2px;
+    border-radius: 6px;
+    background: #e3f0ff;
 }
 .filter-box {
     background: #fff;
