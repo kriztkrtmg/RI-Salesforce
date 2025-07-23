@@ -2,234 +2,255 @@
     @description       : 
     @author            : Sankalpa KC
     @group             : 
-    @last modified on  : 07-22-2025
+    @last modified on  : 07-23-2025
     @last modified by  : Sankalpa KC
     -->
     <apex:page showHeader="false" standardStylesheets="false" sidebar="false">
         <style>
-            body { margin: 0; padding: 0; }
+            body {
+                margin: 0;
+                padding: 0;
+            }
         </style>
         <div id="briza-container">
             <air-questionnaire id="briza-questionnaire"></air-questionnaire>
             <air-button id="briza-button">Submit</air-button>
         </div>
-        <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
         <script>
             const brizaQuestionnaire = document.getElementById('briza-questionnaire');
             const brizaButton = document.getElementById('briza-button');
+            // Variable to store the current type of questionnaire - pre-application or application
             let currentType = null;
+            // Load JSZip library dynamically if needed
+            function loadJSZip() {
+                return new Promise((resolve, reject) => {
+                    const script = document.createElement('script');
+                    script.src = 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';
+                    script.onload = resolve;
+                    script.onerror = reject;
+                    document.head.appendChild(script);
+                });
+            }
             
-            
+            function checkIfEventOriginIsParent(event){
+                return event.data && typeof event.data === 'object' && 'type' in event.data && 'payload' in event.data && brizaQuestionnaire;
+            }
+
+            // Wrapper function to send message to parent window
             function sendMessageToParent(message) {
-             window.parent.postMessage(message, '*');
+                window.parent.postMessage(message, '*');
             }
-            
-            async function initData(data){
-            currentType = data.type;
-            brizaQuestionnaire.questions = data.payload.questions;
-            brizaQuestionnaire.sections = data.payload.layout;
-            brizaQuestionnaire.answers = data.payload.answers;
-            
-            if(currentType === 'pre-application') {
-            brizaQuestionnaire.skipPrefilledQuestions = true;
-            brizaQuestionnaire.businessClasses = data.payload.businessClasses;
-            
-            if(data.payload.workersCompConfig) {
-                const workersCompData = await handleWorkersCompensation(data.payload.workersCompConfig);
-                if(workersCompData && Object.keys(workersCompData).length > 0) {
-                    brizaQuestionnaire.workersCompensationClassesByState = workersCompData;
-                    // for loading state for worker compensation policies
-                    sendMessageToParent({ type: 'workers-comp-ready' });
-                }
-            }
-            }
-            }
-            
-            async function handleWorkersCompensation(config) {
-            try {
-            // Check if data exists in IndexedDB
-            const existingData = await getWorkersCompensationFromIndexedDB(config);
-            if (existingData && Object.keys(existingData).length > 0) {
-                return existingData;
-            }
-            // Data doesn't exist, fetch from S3 and store
-            const s3Data = await fetchWorkersCompensationFromS3(config.s3Url);
-            brizaQuestionnaire.workersCompensationClassesByState = s3Data;
-            storeWorkersCompensationData(config, s3Data);
-            return s3Data;
-            } catch (error) {
-            console.error('Error handling workers compensation:', error);
-            return {};
-            }
-            }
-            
-            async function getWorkersCompensationFromIndexedDB(config) {
-            return new Promise((resolve) => {
-            const request = indexedDB.open(config.dbName, config.dbVersion +1);
-            
-            request.onerror = () => {
-                console.error('Error opening IndexedDB in iframe');
-                resolve([]);
-            };
-            
-            request.onupgradeneeded = (event) => {
-                const db = event.target.result;
-                if (!db.objectStoreNames.contains(config.dbStoreName)) {
-                    db.createObjectStore(config.dbStoreName, { keyPath: config.dbKey });
-                }
-            };
-            
-            request.onsuccess = (event) => {
-                const db = event.target.result;
-            
-                try {
-                    // Check if the object store exists
-                    if (!db.objectStoreNames.contains(config.dbStoreName)) {
-                        resolve([]);
-                        return;
+
+            // Function to initialize data for the questionnaire
+            async function initData(data) {
+                currentType = data.type;
+                brizaQuestionnaire.questions = data.payload.questions;
+                brizaQuestionnaire.sections = data.payload.layout;
+                brizaQuestionnaire.answers = data.payload.answers;
+                if (currentType === 'pre-application') {
+                    brizaQuestionnaire.skipPrefilledQuestions = true;
+                    brizaQuestionnaire.businessClasses = data.payload.businessClasses;
+                    if (data.payload.workersCompConfig) {
+                        const workersCompData = await handleWorkersCompensation(data.payload.workersCompConfig);
+                        if (workersCompData && Object.keys(workersCompData).length > 0) {
+                            brizaQuestionnaire.workersCompensationClassesByState = workersCompData;
+                            // for loading state for worker compensation policies
+                            sendMessageToParent({
+                                type: 'workers-comp-ready'
+                            });
+                        }
                     }
-            
-                    const transaction = db.transaction([config.dbStoreName], 'readwrite');
-                    const store = transaction.objectStore(config.dbStoreName);
-                    const getAll = store.getAll();
-                    getAll.onsuccess = () => {
-                        const records = getAll.result;
-                        const resultObj = {};
-                        if (records.length > 0) {
-                            const lastAddedDate = records[0].lastUpdated;
-                            if (isWorkersCompensationStale(lastAddedDate)) {
-                                const clearRequest = store.clear();
-                                clearRequest.onsuccess = () => {
-                                    resolve([]);
-                                };
-                                clearRequest.onerror = (errorEvent) => {
-                                    console.error('Error clearing stale records in iframe:', errorEvent);
-                                    resolve([]);
-                                };
+                }
+            }
+
+            // Function to handle workers compensation data
+            async function handleWorkersCompensation(config) {
+                try {
+                    // Check if data exists in IndexedDB
+                    const existingData = await getWorkersCompensationFromIndexedDB(config);
+                    if (existingData && Object.keys(existingData).length > 0) {
+                        return existingData;
+                    }
+                    // Data doesn't exist, fetch from S3 and store
+                    const s3Data = await fetchWorkersCompensationFromS3(config.s3Url);
+                    brizaQuestionnaire.workersCompensationClassesByState = s3Data;
+                    storeWorkersCompensationData(config, s3Data);
+                    return s3Data;
+                } catch (error) {
+                    console.error('Error handling workers compensation:', error);
+                    return {};
+                }
+            }
+
+            // Function to get workers compensation data from IndexedDB
+            async function getWorkersCompensationFromIndexedDB(config) {
+                return new Promise((resolve) => {
+                    const request = indexedDB.open(config.dbName, config.dbVersion + 1);
+                    request.onerror = () => {
+                        console.error('Error opening IndexedDB in iframe');
+                        resolve([]);
+                    };
+                    request.onupgradeneeded = (event) => {
+                        const db = event.target.result;
+                        if (!db.objectStoreNames.contains(config.dbStoreName)) {
+                            db.createObjectStore(config.dbStoreName, {
+                                keyPath: config.dbKey
+                            });
+                        }
+                    };
+                    request.onsuccess = (event) => {
+                        const db = event.target.result;
+                        try {
+                            // Check if the object store exists
+                            if (!db.objectStoreNames.contains(config.dbStoreName)) {
+                                resolve([]);
                                 return;
                             }
+                            const transaction = db.transaction([config.dbStoreName], 'readwrite');
+                            const store = transaction.objectStore(config.dbStoreName);
+                            const getAll = store.getAll();
+                            getAll.onsuccess = () => {
+                                const records = getAll.result;
+                                const resultObj = {};
+                                if (records.length > 0) {
+                                    const lastAddedDate = records[0].lastUpdated;
+                                    if (isWorkersCompensationStale(lastAddedDate)) {
+                                        const clearRequest = store.clear();
+                                        clearRequest.onsuccess = () => {
+                                            resolve([]);
+                                        };
+                                        clearRequest.onerror = (errorEvent) => {
+                                            console.error('Error clearing stale records in iframe:', errorEvent);
+                                            resolve([]);
+                                        };
+                                        return;
+                                    }
+                                }
+                                for (const rec of records) {
+                                    resultObj[rec.stateCode] = rec.data;
+                                }
+                                resolve(resultObj);
+                            };
+                            getAll.onerror = (errorEvent) => {
+                                console.error('Error reading records in iframe:', errorEvent);
+                                resolve([]);
+                            };
+                            transaction.onerror = (errorEvent) => {
+                                console.error('Transaction error in iframe:', errorEvent);
+                                resolve([]);
+                            };
+                        } catch (error) {
+                            console.error('Error accessing object store in iframe:', error);
+                            resolve([]);
                         }
-                        for (const rec of records) {
-                            resultObj[rec.stateCode] = rec.data;
-                        }
-                        resolve(resultObj);
                     };
-            
-                    getAll.onerror = (errorEvent) => {
-                        console.error('Error reading records in iframe:', errorEvent);
-                        resolve([]);
-                    };
-            
-                    transaction.onerror = (errorEvent) => {
-                        console.error('Transaction error in iframe:', errorEvent);
-                        resolve([]);
-                    };
-            
-                } catch (error) {
-                    console.error('Error accessing object store in iframe:', error);
-                    resolve([]);
-                }
-            };
-            
-            
-            });
+                });
             }
-            
+
+            // Function to fetch workers compensation data from S3 if not found in IndexedDB
             async function fetchWorkersCompensationFromS3(s3Url) {
-            try {
-            const response = await fetch(s3Url);
-            if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
-            }
-            const arrayBuffer = await response.arrayBuffer();
-            const zip = await JSZip.loadAsync(arrayBuffer);
-            const data = await zip.file('wcClassCodes.json').async('text');
-            return JSON.parse(data);
-            } catch (error) {
-            console.error('Error fetching from S3 in iframe:', error);
-            throw error;
-            }
-            }
-            
-            async function storeWorkersCompensationData(config, s3Data) {
-            return new Promise((resolve, reject) => {
-            const request = indexedDB.open(config.dbName, config.dbVersion +1);
-            
-            request.onerror = () => {
-                console.error('Error opening IndexedDB for storage in iframe');
-                reject(new Error('Failed to open IndexedDB for storage'));
-            };
-            
-            request.onsuccess = (event) => {
-                const db = event.target.result;
-                const currentDate = Date.now();
-                
                 try {
-                    const transaction = db.transaction([config.dbStoreName], 'readwrite');
-                    const store = transaction.objectStore(config.dbStoreName);
-                    // Clear existing data first
-                    const clearRequest = store.clear();
-                    clearRequest.onsuccess = () => {
-                        // Insert new data
-                        for (const [stateCode, data] of Object.entries(s3Data)) {
-                            store.put({ stateCode, data, lastUpdated: currentDate });
-                        }  
-                    };
-                    
-                    transaction.oncomplete = () => {
-                        resolve();
-                    };
-                    
-                    transaction.onerror = (error) => {
-                        console.error('Storage transaction error in iframe:', error);
-                        reject(error);
-                    };
-                    
+                    if (typeof JSZip === 'undefined') {
+                        await loadJSZip();
+                    }
+                    const response = await fetch(s3Url);
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    const arrayBuffer = await response.arrayBuffer();
+                    const zip = await JSZip.loadAsync(arrayBuffer);
+                    const data = await zip.file('wcClassCodes.json').async('text');
+                    return JSON.parse(data);
                 } catch (error) {
-                    console.error('Error during storage in iframe:', error);
-                    reject(error);
+                    console.error('Error fetching from S3 in iframe:', error);
+                    throw error;
                 }
-            };
-            
-            request.onupgradeneeded = (event) => {
-                const db = event.target.result;
-                if (!db.objectStoreNames.contains(config.dbStoreName)) {
-                    db.createObjectStore(config.dbStoreName, { keyPath: config.dbKey });
-                }
-            };
-            });
             }
-            
+
+            // Function to store workers compensation data in IndexedDB
+            async function storeWorkersCompensationData(config, s3Data) {
+                return new Promise((resolve, reject) => {
+                    const request = indexedDB.open(config.dbName, config.dbVersion + 1);
+                    request.onerror = () => {
+                        console.error('Error opening IndexedDB for storage in iframe');
+                        reject(new Error('Failed to open IndexedDB for storage'));
+                    };
+                    request.onsuccess = (event) => {
+                        const db = event.target.result;
+                        const currentDate = Date.now();
+                        try {
+                            const transaction = db.transaction([config.dbStoreName], 'readwrite');
+                            const store = transaction.objectStore(config.dbStoreName);
+                            // Clear existing data first
+                            const clearRequest = store.clear();
+                            clearRequest.onsuccess = () => {
+                                // Insert new data
+                                for (const [stateCode, data] of Object.entries(s3Data)) {
+                                    store.put({
+                                        stateCode,
+                                        data,
+                                        lastUpdated: currentDate
+                                    });
+                                }
+                            };
+                            transaction.oncomplete = () => {
+                                resolve();
+                            };
+                            transaction.onerror = (error) => {
+                                console.error('Storage transaction error in iframe:', error);
+                                reject(error);
+                            };
+                        } catch (error) {
+                            console.error('Error during storage in iframe:', error);
+                            reject(error);
+                        }
+                    };
+                    request.onupgradeneeded = (event) => {
+                        const db = event.target.result;
+                        if (!db.objectStoreNames.contains(config.dbStoreName)) {
+                            db.createObjectStore(config.dbStoreName, {
+                                keyPath: config.dbKey
+                            });
+                        }
+                    };
+                });
+            }
+
             // Helper function to check if data is stale (older than 2 hours)
             function isWorkersCompensationStale(lastUpdated) {
                 if (!lastUpdated) return true;
                 const now = Date.now();
                 return now - lastUpdated > 2 * 60 * 60 * 1000;
             }
-            
+
+            // Event listener for messages from parent window
             window.addEventListener('message', function(event) {
-            if (
-            event.data &&
-            typeof event.data === 'object' &&
-            'type' in event.data &&
-            'payload' in event.data &&
-            brizaQuestionnaire
-            ) {
-            initData(event.data);
-            }
+                if (checkIfEventOriginIsParent(event)) {
+                    initData(event.data);
+                }
+            });
+            // Event listener for DOMContentLoaded 
+            document.addEventListener('DOMContentLoaded', function() {
+                // Event listener for click event on brizaButton
+                brizaButton.addEventListener('click', function() {
+                    brizaQuestionnaire.validate();
+                    sendMessageToParent({
+                        type: currentType,
+                        answers: brizaQuestionnaire.answers
+                    });
+                });
             });
             
-            document.addEventListener('DOMContentLoaded', function() {
-            brizaButton.addEventListener('click', function() {
-            sendMessageToParent({ type: currentType, answers: brizaQuestionnaire.answers });
-            });
-            });
         </script>
         <script type="module">
-            import { defineCustomElements } from 'https://cdn.jsdelivr.net/npm/@briza/air@0.1.21/dist/esm/loader.js';
+            import {
+                defineCustomElements
+            } from 'https://cdn.jsdelivr.net/npm/@briza/air@0.1.21/dist/esm/loader.js';
             defineCustomElements().then(() => {
                 const brizaQuestionnaire = document.getElementById('briza-questionnaire');
-                sendMessageToParent({ type: 'briza-iframe-ready' });
+                sendMessageToParent({
+                    type: 'briza-iframe-ready'
+                });
             });
         </script>
     </apex:page>

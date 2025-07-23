@@ -5,7 +5,9 @@ import getBusinessClasses from "@salesforce/apex/RI_BrizaController.getBusinessC
 import createProposedCarriers from "@salesforce/apex/RI_BrizaController.createProposedCarriers";
 import patchPreApplication from "@salesforce/apex/RI_BrizaController.patchPreApplication";
 import patchApplication from "@salesforce/apex/RI_BrizaController.patchApplication";
-import Toast from 'lightning/toast';
+// import Toast from 'lightning/toast';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+
 
 
 const BRIZA_PAGE_URL = '/apex/Briza_Questionnaire';
@@ -15,6 +17,14 @@ const WORKERS_COMP_STORE_NAME = 'workersCompensationClasses';
 const WORKERS_KEY = 'stateCode';
 const WORKERS_COMP_S3_URL = 'https://s3.us-east-1.amazonaws.com/ri.sage-image/briza/wcClassCodes.zip';
 const BASE_URL = window.location.origin;
+const ERROR_TOAST_TIMEOUT = 5000;
+
+class ValidationError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = 'ValidationError';
+  }
+}
 
 export default class ri_BrizaController extends NavigationMixin(LightningElement) {
 
@@ -44,18 +54,22 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
   // header data for all process types, includes business name, address, and policy type
   @track headerData = {}
  
-  get iframeStyle() {
-    return this.showLoader ? 'display:none;' : '';
+  // iframe style for loading
+  get iframeClass() {
+    return this.showLoader ? 'iframe-loading' : '';
   }
 
+  // iframe url for loading
   get pageUrl() {
     return BRIZA_PAGE_URL;
   }
 
+  // check if process type is quote
   get isProcessTypeQuote() {
     return this.processType === 'quote';
   }
 
+  // check if policy type is workers compensation
   get isWorkersCompensation() {
     return (
         this.answers &&
@@ -64,19 +78,40 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
     );
  }
 
+  // check if policy type is workers compensation and pre-application 
   get isWorkersCompensationPreApplication() {
-    return this.processType === 'pre-application' && this.isWorkersCompensation && !this.hasFetchedData;
+    return this.processType === 'pre-application' && this.isWorkersCompensation;
   }
 
+  get showErrorToast() {
+    return !!(this.error && this.error.length > 0);
+  }
+
+  // Helper to set error and auto-clear after 3 seconds
+  setErrorWithTimeout(error, timeout = ERROR_TOAST_TIMEOUT) {
+    this.error = error;
+    if (this._errorTimeout) {
+      clearTimeout(this._errorTimeout);
+    }
+    this._errorTimeout = setTimeout(() => {
+      this.error = null;
+      this._errorTimeout = null;
+    }, ERROR_TOAST_TIMEOUT);
+  }
+
+  // connected callback - initialize the questionnaire and add event listener for iframe messages
   connectedCallback() {
     this.init();
+    // Event listener for iframe messages binded to iframeMessageHandler
     window.addEventListener('message', this.iframeMessageHandler.bind(this));
   }
 
+  // disconnected callback - remove event listener for iframe messages
   disconnectedCallback() {
     window.removeEventListener('message', this.iframeMessageHandler.bind(this));
   }
 
+  // initialize the questionnaire and business classes if needed
   async init() {
     try {
           await this.getQuestionnaire();
@@ -88,12 +123,11 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
 
     this.hasFetchedData = true;
     } catch (error) {
-      console.error('Error during initialization: ', error.message );
-      this.error = error;
-      
+      this.handleError(error);
     }
   }
 
+  // get the questionnaire data from the server
   async getQuestionnaire() {
     try {
       const result = await getApplication({policyId: this.policyId});
@@ -111,22 +145,25 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
           break;
       }
     } catch (error) {
-      throw new Error('Error fetching data: ' + error.message);
+      throw new Error('Error fetching data: ' + error.message || error.body || error.stackTrace);
     }
   }
 
+  // Load the pre-application data
   handleLoadPreApplication(result) {
     this.preApplicationId = result.application.id;
     this.extractQuestionnaireData(result.application);
     this.extractHeaderData(result.application.answers);
   }
 
+  // Load the application data
   handleLoadApplication(result) {
     this.applicationId = result.application.id;
     this.extractQuestionnaireData(result.application);
     this.extractHeaderData(result.application.answers);
   }
 
+  // Load the quote data
   handleLoadQuote(result) {
     this.headerData = result.policyHeader;
     this.quoteData = result.quotes.data;
@@ -134,18 +171,21 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
     this.showLoader = false;
   }
 
+  //  Helper function to extract the questionnaire data from the pre-application or application
   extractQuestionnaireData(application) {
     this.questions = application.questionnaire.questions;
     this.answers = application.answers;
     this.layout = application.questionnaire.layout;
   }
 
+  // Helper function to extract the header data from the answers
   extractHeaderData(answers) {
     this.headerData.BusinessName = answers.BusinessName;
     this.headerData.Location1Address = answers.Location1Address;
     this.headerData.RequestedTypesOfInsurance = answers.RequestedTypesOfInsurance;
   }
 
+  // Get the business classes from the server for pre-application 
   async getBusinessClasses() {
     try {
       const result = await getBusinessClasses({productTypeSlug: this.answers.RequestedTypesOfInsurance[0]});
@@ -155,6 +195,7 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
     }
   }
  
+  // Submit the pre-application data to the server
   async submitPreApplication(answers) {
     try {
       this.showLoader = true;
@@ -163,29 +204,27 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
       await patchPreApplication({preApplicationId: this.preApplicationId, requestBody: answers, policyId: this.policyId});
       await this.init();
     } catch (error) {
-      console.error('Error submitting pre-application: ', error.message || error.body || error.stack);
-      this.showToast({ label: 'Error', message: error.message || error.body || error.stack, variant: 'error' });
+      this.handlePreApplicationPatchError(error);
     } finally {
       this.showLoader = false;
     }
   }
 
+  // Submit the application data to the server
   async submitApplication(answers) {
     try {
-      this.iframeReady = false;
-      this.hasFetchedData = false;
       this.showLoader = true;
       await patchApplication({applicationId: this.applicationId, requestBody: answers, policyId: this.policyId});
       await this.init();
     } catch (error) {
-      console.error('Error submitting application: ', error.message || error.body || error.stack);
-      this.error = error;
-    }finally{
+      this.handleError(error);
+    } finally{
       this.showLoader = false;
     }
   }
 
-  async handleSaveQuote(event) {
+  // Submit the quote data to the server
+  async submitQuote(event) {
     try {
       this.showLoader = true;
       const payload = {
@@ -197,39 +236,105 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
         window.open(`${BASE_URL}/lightning/r/VRNA__Policy__c/${this.policyId}/view`, '_self');
       }
     } catch (error) {
-      console.error('Error saving quote: ', error.message || error.body || error.stack);
-      this.error = error;
+      this.handleError(error);
     } finally{
       this.showLoader = false;
     }
   }
 
-  handleError() {
-    this.error = null;
-    this.hasFetchedData = false;
-    this.showLoader = true;
-    this.init();
+  // Handle the error
+  handleError(error) {
+    const errorMessage = this.formatErrorMessage(error);
+    console.error('Error: ', errorMessage);
+    this.setErrorWithTimeout(errorMessage);
+    this.showToast('Error', errorMessage, 'error');
   }
 
-  get errorMessage() {
-    if (!this.error) return '';
-    if (typeof this.error === 'string') return this.error;
-    if (this.error.message) {
-        if (typeof this.error.message === 'string') return this.error.message;
-        if (typeof this.error.message === 'object') {
-            if (this.error.message.meta) {
-                if (typeof this.error.message.meta === 'string') return this.error.message.meta;
-                if (typeof this.error.message.meta === 'object' && this.error.message.meta.reason) return this.error.message.meta.reason;
-            }
+  handlePreApplicationPatchError(error) {
+    if (error instanceof ValidationError) {
+      this.handleError(error);
+    } else {
+      let errorMessage = this.formatErrorMessage(error);
+      errorMessage += '\nThere was an error submitting the pre-application. Will restart in 3 seconds';
+      this.handleError(errorMessage, 3000);
+      setTimeout(() => {
+        this.handleRefreshQuote();
+      }, 3000);
+    }
+  }
+
+  formatErrorMessage(error) {
+    if (!error) return '';
+    // If error is a string, just return it
+    if (typeof error === 'string') return error;
+  
+    // Prefer error.body.message, then error.message
+    const rawMessage = error.body?.message || error.message;
+  
+    // Try to parse JSON error messages
+    if (typeof rawMessage === 'string') {
+      try {
+        const parsed = JSON.parse(rawMessage);
+        let msg = '';
+        if (parsed.code) {
+          msg += `[${parsed.code}] `;
         }
+        if (parsed.message) {
+          msg += parsed.message;
+        }
+        if (parsed.meta) {
+          msg += '\nDetails: ';
+          if (typeof parsed.meta === 'string') {
+            msg += parsed.meta;
+          } else if (Array.isArray(parsed.meta)) {
+            msg += parsed.meta.join(', ');
+          } else if (typeof parsed.meta === 'object') {
+            // Flatten meta object for display
+            msg += Object.entries(parsed.meta)
+              .map(([k, v]) => `${k}: ${v}`)
+              .join(', ');
+          }
+        }
+        return msg.trim();
+      } catch {
+        // Not JSON, just return the string
+        return rawMessage;
+      }
     }
+  
+    // If error.message is an object with meta
+    if (typeof rawMessage === 'object' && rawMessage !== null) {
+      let msg = '';
+      if (rawMessage.code) {
+        msg += `[${rawMessage.code}] `;
+      }
+      if (rawMessage.message) {
+        msg += rawMessage.message;
+      }
+      if (rawMessage.meta) {
+        msg += '\nDetails: ';
+        if (typeof rawMessage.meta === 'string') {
+          msg += rawMessage.meta;
+        } else if (Array.isArray(rawMessage.meta)) {
+          msg += rawMessage.meta.join(', ');
+        } else if (typeof rawMessage.meta === 'object') {
+          msg += Object.entries(rawMessage.meta)
+            .map(([k, v]) => `${k}: ${v}`)
+            .join(', ');
+        }
+      }
+      return msg.trim();
+    }
+  
+    // Fallback: JSON stringify
     try {
-        return JSON.stringify(this.error);
-    } catch (e) {
-        return 'An error occurred while loading the questionnaire';
+      return JSON.stringify(error);
+    } catch {
+      return 'An error occurred';
     }
   }
 
+  // Handle messages received from iframe
   iframeMessageHandler(event) {
     if (event.data && event.data.type) {
         switch (event.data.type) {
@@ -255,6 +360,7 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
     }
   }
 
+  // Send message to iframe
   sendDataToIframe() {
     const iframe = this.template.querySelector('iframe');
     if (iframe && this.iframeReady) {
@@ -287,13 +393,14 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
     }
   }
 
+  // Refresh the data for quote
   handleRefreshQuote() {
     this.hasFetchedData = false;
     this.showLoader = true;
     this.init();
   }
 
-  // Validates required fields for pre-application answers
+  // Helper function for pre-application: Validate required fields for answers
   validatePreApplicationFields(answers) {
     const errors = [];
 
@@ -314,46 +421,70 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
       const classKey = `Location${i}ClassOfBusiness`;
       const address = answers[addrKey];
       if (!address || typeof address !== 'object') {
-        errors.push(`${addrKey} is required with valid address fields.`);
+        errors.push(`Location ${i}: Address information is required and must be valid.`);
         continue;
       }
       // Use helper for address validation
       errors.push(...this.validateLocationAddress(address, i));
       // class of business required
       if (!answers[classKey] || typeof answers[classKey] !== 'string' || !answers[classKey].trim()) {
-        errors.push(`${classKey} (NAICS Code) is required.`);
+        errors.push(`Location ${i}: NAICS Code (Class of Business) is required.`);
+      }
+
+      // Workers Comp codes validation
+      if (this.isWorkersCompensationPreApplication) {
+        errors.push(...this.validateWorkersCompensationCodesForLocation(answers, i));
       }
     }
 
     if (errors.length > 0) {
-      throw new Error(errors.join('\n'));
+      throw new ValidationError('Please correct the following errors before submitting: \n' + errors.join('\n'));
     }
   }
 
-  // Helper to validate individual location address fields
-  validateLocationAddress(address, locationIndex) {
+  // Helper: Validate all WC codes for a given location index
+  validateWorkersCompensationCodesForLocation(answers, locationIndex) {
     const errors = [];
-    const addrKey = `Location${locationIndex}Address`;
-
-    if (!address.street || !address.street.trim()) {
-      errors.push(`${addrKey}.street is required.`);
-    }
-    if (!address.city || !address.city.trim()) {
-      errors.push(`${addrKey}.city is required.`);
-    }
-    if (!address.region || !address.region.trim()) {
-      errors.push(`${addrKey}.region (state code) is required.`);
-    }
-    if (!address.postalCode || !address.postalCode.trim()) {
-      errors.push(`${addrKey}.postalCode is required.`);
-    }
-    if (!address.country || !address.country.trim()) {
-      errors.push(`${addrKey}.country is required.`);
+    // Find all WC code keys for this location
+    const wcCodeKeys = Object.keys(answers).filter(
+      key => key.startsWith(`Location${locationIndex}Wc`) && key.endsWith('Code')
+    );
+    if (wcCodeKeys.length === 0) {
+      errors.push(`Location ${locationIndex}: At least one Workers Compensation code is required.`);
+    } else {
+      wcCodeKeys.forEach((wcKey, idx) => {
+        const wcCode = answers[wcKey];
+        if (!wcCode || typeof wcCode.code !== 'string' || !wcCode.code.trim()) {
+          errors.push(`Location ${locationIndex}: Workers Comp code #${idx + 1} is missing or invalid.`);
+        }
+      });
     }
     return errors;
   }
 
-  // Helper: Normalize all Location{i}Address fields in answers (ensures all address fields are present, even if empty)
+  // Helper function for pre-application: Validate individual location address fields
+  validateLocationAddress(address, locationIndex) {
+    const errors = [];
+    const prefix = `Location ${locationIndex}`;
+
+    if (!address.street || !address.street.trim()) {
+      errors.push(`${prefix}: Street address is required.`);
+    }
+    if (!address.city || !address.city.trim()) {
+      errors.push(`${prefix}: City is required.`);
+    }
+    if (!address.region || !address.region.trim()) {
+      errors.push(`${prefix}: State/Region is required.`);
+    }
+    if (!address.postalCode || !address.postalCode.trim()) {
+      errors.push(`${prefix}: Postal Code is required.`);
+    }
+    if (!address.country || !address.country.trim()) {
+      errors.push(`${prefix}: Country is required.`);
+    }
+    return errors;
+  }
+  // Helper function for pre-application: Normalize all Location{i}Address fields in answers (ensures all address fields are present, even if empty)
   normalizeAllLocationAddresses(answers) {
     for (let i = 1; i <= (answers.NumberOfLocations || 0); i++) {
       const addrKey = `Location${i}Address`;
@@ -370,14 +501,13 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
     }
   }
 
-  showToast({ label, message, labelLinks, messageLinks, variant = 'info', mode = 'sticky' }) {
-    Toast.show({
-      label,
-      message,
-      labelLinks,
-      messageLinks,
-      variant,
-      mode
-    }, this);
-  }
+  showToast(label, message, variant) {
+    this.dispatchEvent(
+        new ShowToastEvent({
+            title: label,
+            message,
+            variant
+        })
+    );
+}
 }

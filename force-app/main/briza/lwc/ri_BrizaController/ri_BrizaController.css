@@ -26,6 +26,10 @@
     text-align: center;
 }
 
+.iframe-loading {
+    display: none;
+}
+
 .app-container {
     padding: 1rem;
     display: flex;
@@ -63,4 +67,29 @@
     border: none;
     padding: 0.5rem 1rem;
     border-radius: 0.5rem;
+}
+
+.submission-error {
+    position: absolute;
+    right: 1rem;
+    top: 1rem;
+    margin: 0;
+    padding: 0.75rem;
+    background-color: #f8d7da;
+    border: 1px solid #f5c6cb;
+    border-radius: 0.25rem;
+    color: #721c24;
+}
+
+.error-container {
+    display: flex;
+    align-items: center;
+}
+
+.error-icon {
+    --sds-c-icon-color-foreground-default: #dc3545;
+}
+
+.error-message {
+    font-weight: 500;
 }

@@ -13,7 +13,7 @@ export default class Ri_BrizaHeader extends LightningElement {
     
 
     get getBusinessName() {
-        return this.headerData.BusinessName + ' -(' + POLICY_TYPE[this.headerData.RequestedTypesOfInsurance[0]] + ')';
+        return this.headerData.BusinessName + ' - (' + POLICY_TYPE[this.headerData.RequestedTypesOfInsurance[0]] + ')';
     }
     get getAddress() {
         const address = this.headerData.Location1Address;
@@ -28,7 +28,7 @@ export default class Ri_BrizaHeader extends LightningElement {
             county
         } = address;
     
-        const line1 = [street, city].filter(Boolean).join(' ');
+        const line1 = [street, city].filter(Boolean).join(', ');
         const line2 = [
             postalCode ? `- ${postalCode}` : '',
             county ? `(${county})` : '',

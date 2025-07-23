@@ -20,6 +20,12 @@
     letter-spacing: 1px;
     flex-shrink: 0;
 }
+.header-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
 .title {
     font-size: 1.5rem;
     font-weight: 700;
