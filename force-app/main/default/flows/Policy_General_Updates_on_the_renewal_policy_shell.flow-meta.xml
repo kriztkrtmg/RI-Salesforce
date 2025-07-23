@@ -155,6 +155,9 @@
             <targetReference>Is_the_policy_commercial</targetReference>
         </connector>
         <inputAssignments>
+            <field>Active_Policy__c</field>
+        </inputAssignments>
+        <inputAssignments>
             <field>Approval_Status__c</field>
         </inputAssignments>
         <inputAssignments>

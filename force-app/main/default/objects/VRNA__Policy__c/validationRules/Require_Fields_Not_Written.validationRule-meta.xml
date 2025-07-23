@@ -18,10 +18,10 @@
         ISPICKVAL(VRNA__Agency_Business_Type__c, &quot;&quot;),
         ISPICKVAL(VRNA__Carrier_Business_Type__c, &quot;&quot;),
         ISPICKVAL(Lost_Reason__c, &quot;&quot;),
-        ISBLANK(VRNA__Address_1__c),
-        ISBLANK(VRNA__City__c),
-        ISBLANK(VRNA__Postal_Code__c),
-        ISBLANK(VRNA__State_txt__c)    
+        ISBLANK(Risk_Address__Street__s),
+        ISBLANK(Risk_Address__City__s),
+        ISBLANK(Risk_Address__PostalCode__s),
+        ISPICKVAL(Risk_Address__StateCode__s,&quot;&quot;)    
     ),
     OR(
         CONTAINS(RecordType.Name, &quot;Prospective&quot;),

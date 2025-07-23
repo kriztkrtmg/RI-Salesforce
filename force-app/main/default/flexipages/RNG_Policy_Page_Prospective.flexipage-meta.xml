@@ -2460,50 +2460,10 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.VRNA__Address_1__c</fieldItem>
-                <identifier>RecordVRNA_Address_1_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.VRNA__Address_2__c</fieldItem>
-                <identifier>RecordVRNA_Address_2_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>required</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.VRNA__City__c</fieldItem>
-                <identifier>RecordVRNA_City_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>required</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.VRNA__State_txt__c</fieldItem>
-                <identifier>RecordVRNA_State_txt_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>required</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.VRNA__Postal_Code__c</fieldItem>
-                <identifier>RecordVRNA_Postal_Code_cField</identifier>
+                <fieldItem>Record.Risk_Address__c</fieldItem>
+                <identifier>RecordRisk_Address_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-2c27fc32-32ba-496e-94d2-5c61c29c70d5</name>
@@ -2834,8 +2794,7 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>richTextValue</name>
-                    <value
-                    >&lt;p class=&quot;ql-indent-1&quot;&gt;&lt;em style=&quot;font-size: 16px; color: rgb(35, 42, 64);&quot;&gt;Please reach out to the product team to have this enabled for you.&lt;/em&gt;&lt;/p&gt;</value>
+                    <value>&lt;p class=&quot;ql-indent-1&quot;&gt;&lt;em style=&quot;font-size: 16px; color: rgb(35, 42, 64);&quot;&gt;Please reach out to the product team to have this enabled for you.&lt;/em&gt;&lt;/p&gt;</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:richText</componentName>
                 <identifier>flexipage_richText2</identifier>
@@ -4931,50 +4890,10 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.VRNA__Address_1__c</fieldItem>
-                <identifier>RecordVRNA_Address_1_cField2</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.VRNA__Address_2__c</fieldItem>
-                <identifier>RecordVRNA_Address_2_cField2</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>required</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.VRNA__City__c</fieldItem>
-                <identifier>RecordVRNA_City_cField2</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>required</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.VRNA__State_txt__c</fieldItem>
-                <identifier>RecordVRNA_State_txt_cField2</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>required</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.VRNA__Postal_Code__c</fieldItem>
-                <identifier>RecordVRNA_Postal_Code_cField2</identifier>
+                <fieldItem>Record.Risk_Address__c</fieldItem>
+                <identifier>RecordRisk_Address_cField2</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-q2vsgm3ycfm</name>

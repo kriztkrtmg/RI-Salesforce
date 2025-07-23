@@ -98,4 +98,29 @@ public with sharing class RI_PolicyUpdateHelper {
             }
         }
     }
+
+    /**
+     * @description Fills the risk address based on the account address.
+     *
+     * @param policies List of policies to update
+     */
+    public static void updateRiskAddress(VRNA__Policy__c[] policies) {
+        Set<Id> accountIds = new Set<Id>();
+        for (VRNA__Policy__c policy : policies) {
+            accountIds.add(policy.VRNA__Account__c);
+        }
+        List<Account> accounts = RI_AccountSelector.getAccountsByAccountIds(new List<Id>(accountIds));
+        Map<Id, Account> accountMap = new Map<Id, Account>(accounts);
+
+        for (VRNA__Policy__c policy : policies) {
+            Account account = accountMap.get(policy.VRNA__Account__c);
+            if (account != null && policy.Risk_Address__c == null) {
+                policy.Risk_Address__Street__s = account.ShippingStreet;
+                policy.Risk_Address__City__s = account.ShippingCity;
+                policy.Risk_Address__StateCode__s = account.ShippingStateCode;
+                policy.Risk_Address__PostalCode__s = account.ShippingPostalCode;
+                policy.Risk_Address__CountryCode__s = account.ShippingCountryCode;
+            }
+        }
+    }
 }
