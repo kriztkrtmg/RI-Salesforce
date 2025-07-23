@@ -19,10 +19,10 @@
         ISPICKVAL(VRNA__Status__c, &quot;&quot;),
         ISBLANK(VRNA__Issuing_Carrier__c),
         ISBLANK(VRNA__Billing_Company__c),
-        ISBLANK(VRNA__Address_1__c),
-        ISBLANK(VRNA__City__c),
-        ISBLANK(VRNA__Postal_Code__c),
-        ISBLANK(VRNA__State_txt__c)    
+        ISBLANK(Risk_Address__Street__s),
+        ISBLANK(Risk_Address__City__s),
+        ISBLANK(Risk_Address__PostalCode__s),
+        ISPICKVAL(Risk_Address__StateCode__s,&quot;&quot;)    
     ),
     CONTAINS(RecordType.Name, &quot;Remarket&quot;),
     NOT(CONTAINS(TEXT(VRNA__Policy_Type__c), &quot;Package&quot;)),

@@ -19,11 +19,11 @@ import PRIOR_POLICY_NUMBER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__
 import SUPERSEDED_POLICY_NUMBER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Superseded_By__c';
 import PRIOR_POLICY_NAME_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Prior_Expired_Policy__r.Name';
 import SUPERSEDED_POLICY_NAME_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Superseded_By__r.Name';
-import ADDRESS_1_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Address_1__c';
+import ADDRESS_1_FIELD from '@salesforce/schema/VRNA__Policy__c.Risk_Address__Street__s';
 import ADDRESS_2_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Address_2__c';
-import CITY_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__City__c';
-import STATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__State_txt__c';
-import ZIP_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Postal_Code__c';
+import CITY_FIELD from '@salesforce/schema/VRNA__Policy__c.Risk_Address__City__s';
+import STATE_FIELD from '@salesforce/schema/VRNA__Policy__c.Risk_Address__StateCode__s';
+import ZIP_FIELD from '@salesforce/schema/VRNA__Policy__c.Risk_Address__PostalCode__s';
 import HOUSE_CHECK_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__House__c';
 
 export default class RiPolicyBasicDetails extends LightningElement {
