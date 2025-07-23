@@ -31,6 +31,7 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
     showFilters = true;
     showClaimModal = false;
     claimRecordId = null;
+    searchDebounceTimeout = null; // Debounce timeout for search
 
     get statusOptions() {
         return STATUS_OPTIONS;
@@ -114,19 +115,7 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
                 actionLabel: this.getActionLabel(row),
                 actionDisabled: false
             }));
-            this.submissions.forEach((submission, idx) => {
-                console.log(`Submission[${idx}]:`);
-                console.log('  Policy Name:', submission.policyName);
-                console.log('  Status:', submission.Status__c);
-                console.log('  Submission Reason:', submission.Reason_for_Submitting_to_Underwriter__c);
-                console.log('  Estimated Premium:', submission.estimatedPremium);
-                console.log('  Effective Date:', submission.Effective_Date__c);
-                console.log('  Expiration Date:', submission.expirationDate);
-                console.log('  Submitter:', submission.submitterName);
-                console.log('  Owner:', submission.ownerName);
-                console.log('  Action Label:', submission.actionLabel);
-                console.log('  Status Class:', submission.statusClass);
-            });
+
         } catch (e) {
             this.error = e.body ? e.body.message : e.message;
         } finally {
@@ -139,6 +128,7 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
             this.summary = await getUnderwriterPipelineCounts();
         } catch (e) {
             this.summary = {};
+            this.showToast('Error', e.body ? e.body.message : e.message, 'error');
         }
     }
 
@@ -174,8 +164,16 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
     }
 
     handleSearch(event) {
-        this.filters.search = event.target.value;
-        this.loadData();
+        const value = event.target.value;
+        this.filters.search = value;
+        if (this.searchDebounceTimeout) {
+            clearTimeout(this.searchDebounceTimeout);
+        }
+        this.searchDebounceTimeout = setTimeout(() => {
+            this.loadData();
+            this.loadCounts();
+            this.searchDebounceTimeout = null;
+        }, 300);
     }
 
     handleRowAction(event) {
