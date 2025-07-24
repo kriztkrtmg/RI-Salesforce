@@ -11,14 +11,19 @@
         <valueSetDefinition>
             <sorted>false</sorted>
             <value>
-                <fullName>Accepted</fullName>
+                <fullName>Approved</fullName>
                 <default>false</default>
-                <label>Accepted</label>
+                <label>Approved</label>
             </value>
             <value>
                 <fullName>Rejected</fullName>
                 <default>false</default>
                 <label>Rejected</label>
+            </value>
+            <value>
+                <fullName>Reassigned</fullName>
+                <default>false</default>
+                <label>Reassigned</label>
             </value>
         </valueSetDefinition>
     </valueSet>
