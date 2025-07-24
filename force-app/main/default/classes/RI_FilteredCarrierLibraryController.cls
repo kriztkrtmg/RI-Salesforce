@@ -49,6 +49,7 @@ public with sharing class RI_FilteredCarrierLibraryController {
                 AND Appointed_LOBs__c = :policyType
                 AND State__c = :riskState
                 AND Rating__c != 'Not Accepting'
+                AND Carrier__r.Agent_Visibility__c = TRUE
                 AND (Rater_Available__c = :raterAvailable
                 OR Rater_Available__c = FALSE)
             ORDER BY Rating__c DESC
