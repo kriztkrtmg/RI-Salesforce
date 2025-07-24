@@ -1,14 +1,19 @@
 /**
- * @description       : 
+ * @description       :
  * @author            : Sumee
- * @group             : 
- * @last modified on  : 07-23-2025
+ * @group             :
+ * @last modified on  : 07-24-2025
  * @last modified by  : Sumee
 **/
 import { LightningElement, api } from 'lwc';
 
 export default class ri_carrierLink extends LightningElement {
     @api typeAttributes;
+
+    get formattedCarrierPortalUrl() {
+        if (!this.typeAttributes.carrierPortalUrl) return '';
+        return this.typeAttributes.carrierPortalUrl.startsWith('http') ? this.typeAttributes.carrierPortalUrl : `https://${this.typeAttributes.carrierPortalUrl}`;
+    }
 
     handleCopyClick(event) {
         event.preventDefault();
@@ -26,4 +31,4 @@ export default class ri_carrierLink extends LightningElement {
             });
         }
     }
-} 
+}
