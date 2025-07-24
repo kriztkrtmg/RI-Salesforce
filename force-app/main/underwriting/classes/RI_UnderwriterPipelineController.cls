@@ -7,6 +7,12 @@
 
 @SuppressWarnings('PMD.ApexSOQLInjection')
 public with sharing class RI_UnderwriterPipelineController {
+    // Status constants for easier maintenance
+    private static final List<String> STATUS_UNDER_REVIEW = new List<String>{'In Progress','Needs Info'};
+    private static final List<String> STATUS_WORK_IN_PROGRESS = new List<String>{'Quoted','Decision Pending'};
+    private static final String STATUS_CLOSED = 'Closed';
+    private static final String STATUS_NOT_PROCEEDING = 'Declined';
+
     /**
      * @description
      *   Query parameter wrapper for pipeline data retrieval. Used for passing filter and pagination options from LWC.
@@ -56,6 +62,9 @@ public with sharing class RI_UnderwriterPipelineController {
     /**
      * @description
      *   Helper class for returning where clause and bind variables for dynamic SOQL construction.
+     *   Used internally for query building.
+     * @param clauses List of WHERE clause strings.
+     * @param bindVars Map of bind variables for dynamic SOQL.
      */
     private class WhereClauseResult {
         public List<String> clauses;
@@ -103,8 +112,7 @@ public with sharing class RI_UnderwriterPipelineController {
     private static List<Underwriting_Submission__c> runPipelineQuery(UnderwriterPipelineQueryParams params, Integer limitVal, Integer offsetVal) {
         if (String.isNotBlank(params.searchTerm)) {
             // Escaped for SOSL injection
-            String searchPattern = String.escapeSingleQuotes(params.searchTerm) + '*';
-            List<List<SObject>> searchResults = Search.query('FIND :searchPattern IN ALL FIELDS RETURNING Underwriting_Submission__c(Id, Name, Policy__c, Policy__r.Name, Policy__r.VRNA__Target_Premium__c, Policy__r.VRNA__Expiration_Date__c, Status__c, Reason_for_Submitting_to_Underwriter__c, Effective_Date__c, Submitted_By__r.Name, Owner_Name__r.Name WHERE ' + buildSOSLWhereClause(params.ownership, params.statuses) + ' LIMIT ' + limitVal + ' OFFSET ' + offsetVal + ')');
+            List<List<SObject>> searchResults = Search.query('FIND :params.searchTerm IN ALL FIELDS RETURNING Underwriting_Submission__c(Id, Name, Policy__c, Policy__r.Name, Policy__r.VRNA__Target_Premium__c, Policy__r.VRNA__Expiration_Date__c, Status__c, Reason_for_Submitting_to_Underwriter__c, Effective_Date__c, Submitted_By__r.Name, Owner_Name__r.Name WHERE ' + buildSOSLWhereClause(params.ownership, params.statuses) + ' LIMIT ' + limitVal + ' OFFSET ' + offsetVal + ')');
             return (List<Underwriting_Submission__c>)searchResults[0];
         } else {
             WhereClauseResult whereResult = buildWhereClauses(params.searchTerm, params.ownership, params.statuses);
@@ -170,12 +178,6 @@ public with sharing class RI_UnderwriterPipelineController {
         return String.join(clauses, ' AND ');
     }
 
-    // Status constants for easier maintenance
-    private static final List<String> STATUS_UNDER_REVIEW = new List<String>{'In Progress','Needs Info'};
-    private static final List<String> STATUS_WORK_IN_PROGRESS = new List<String>{'Quoted','Decision Pending'};
-    private static final String STATUS_CLOSED = 'Closed';
-    private static final String STATUS_NOT_PROCEEDING = 'Declined';
-
     /**
      * @description
      *   Retrieves counts for various pipeline statuses for the current user.
@@ -185,7 +187,6 @@ public with sharing class RI_UnderwriterPipelineController {
     @AuraEnabled(cacheable=true)
     public static Map<String, Integer> getUnderwriterPipelineCounts() {
         Id userId = UserInfo.getUserId();
-        System.debug(LoggingLevel.DEBUG, 'getUnderwriterPipelineCounts called for userId=' + userId);
 
         Map<String, Integer> counts = new Map<String, Integer>{
             'total' => 0,
@@ -196,15 +197,32 @@ public with sharing class RI_UnderwriterPipelineController {
             'notProceeding' => 0
         };
 
-        // Aggregate query for all statuses except openForClaim
+        Integer total = aggregateStatusCounts(userId, counts);
+        counts.put('total', total);
+
+        // Separate query for openForClaim
+        counts.put(
+            'openForClaim',
+            [SELECT count() FROM Underwriting_Submission__c WHERE Owner_Name__c = null]
+        );
+        return counts;
+    }
+
+    /**
+     * @description
+     *   Helper to aggregate status counts for getUnderwriterPipelineCounts.
+     * @param userId The current user's Id.
+     * @param counts The map to update with status counts.
+     * @return The total count of records.
+     */
+    private static Integer aggregateStatusCounts(Id userId, Map<String, Integer> counts) {
+        Integer total = 0;
         AggregateResult[] groupedResults = [
             SELECT Status__c, COUNT(Id) cnt
             FROM Underwriting_Submission__c
             WHERE (Owner_Name__c = :userId OR Owner_Name__c = null)
             GROUP BY Status__c
         ];
-
-        Integer total = 0;
         for (AggregateResult ar : groupedResults) {
             String status = (String)ar.get('Status__c');
             Integer cnt = (Integer)ar.get('cnt');
@@ -222,15 +240,7 @@ public with sharing class RI_UnderwriterPipelineController {
                 counts.put('notProceeding', counts.get('notProceeding') + cnt);
             }
         }
-        counts.put('total', total);
-
-        // Separate query for openForClaim
-        counts.put(
-            'openForClaim',
-            [SELECT count() FROM Underwriting_Submission__c WHERE Owner_Name__c = null]
-        );
-        System.debug(LoggingLevel.DEBUG, 'Counts: ' + counts);
-        return counts;
+        return total;
     }
 
     /**
@@ -241,15 +251,7 @@ public with sharing class RI_UnderwriterPipelineController {
      */
     @AuraEnabled
     public static void claimSubmission(Id submissionId) {
-        System.debug(LoggingLevel.DEBUG, 'claimSubmission called for submissionId=' + submissionId);
-        // Field-level security checks
-        Schema.DescribeFieldResult ownerNameDescribe = Schema.SObjectType.Underwriting_Submission__c.fields.getMap().get('Owner_Name__c').getDescribe();
-        if (!ownerNameDescribe.isAccessible()) {
-            throw new AuraHandledException('You do not have read access to the Owner field.');
-        }
-        if (!ownerNameDescribe.isUpdateable()) {
-            throw new AuraHandledException('You do not have update access to the Owner field.');
-        }
+        checkOwnerFieldFLS();
         try {
             Underwriting_Submission__c rec = [
                 SELECT Owner_Name__c
@@ -257,22 +259,33 @@ public with sharing class RI_UnderwriterPipelineController {
                 WHERE Id = :submissionId
                 LIMIT 1
             ];
-            System.debug(LoggingLevel.DEBUG, 'Current Owner_Name__c: ' + rec.Owner_Name__c);
             if (rec.Owner_Name__c == null) {
                 if (!Schema.sObjectType.Underwriting_Submission__c.isUpdateable()) {
                     throw new AuraHandledException('You do not have update access to Underwriting_Submission__c.');
                 }
                 update rec;
-                System.debug(LoggingLevel.DEBUG, 'Submission claimed by: ' + rec.Owner_Name__c);
             } else {
-                System.debug(LoggingLevel.WARN, 'Attempt to claim already owned submission');
                 throw new AuraHandledException('Submission already claimed.');
             }
         } catch (AuraHandledException e) {
             throw e;
         } catch (Exception e) {
-            System.debug(LoggingLevel.ERROR, 'Error in claimSubmission: ' + e.getMessage());
             throw new AuraHandledException('An unexpected error occurred while claiming the submission: ' + e.getMessage());
+        }
+    }
+
+    /**
+     * @description
+     *   Checks FLS for the Owner_Name__c field on Underwriting_Submission__c.
+     *   Throws an exception if access is not permitted.
+     */
+    private static void checkOwnerFieldFLS() {
+        Schema.DescribeFieldResult ownerNameDescribe = Schema.SObjectType.Underwriting_Submission__c.fields.getMap().get('Owner_Name__c').getDescribe();
+        if (!ownerNameDescribe.isAccessible()) {
+            throw new AuraHandledException('You do not have read access to the Owner field.');
+        }
+        if (!ownerNameDescribe.isUpdateable()) {
+            throw new AuraHandledException('You do not have update access to the Owner field.');
         }
     }
 }
