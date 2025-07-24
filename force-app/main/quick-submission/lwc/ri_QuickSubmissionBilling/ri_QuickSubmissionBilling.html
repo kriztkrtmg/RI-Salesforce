@@ -1,15 +1,23 @@
 <template>
-    <lightning-card title="Billing Information">
-        <div class="slds-p-around_medium">
-            <lightning-record-form
-                object-api-name="Policy__c"
-                record-id={recordId}
-                layout-type="Full"
-                mode="edit"
-                fields={fields}
-                onsuccess={handleSuccess}
-                onerror={handleError}>
-            </lightning-record-form>
+    <lightning-record-edit-form
+        object-api-name="Policy__c"
+        record-id={recordId}
+        onsuccess={handleSuccess}
+        onerror={handleError}
+    >
+        <lightning-input-field field-name="VRNA__Billing_Type__c"></lightning-input-field>
+        <lightning-input-field field-name="VRNA__Billing_Frequency__c"></lightning-input-field>
+        <lightning-input-field field-name="Billed_Via_Broker__c"></lightning-input-field>
+        <lightning-input-field field-name="VRNA__Billing_Company__c"></lightning-input-field>
+        <lightning-input-field field-name="Payment_Type__c"></lightning-input-field>
+        <lightning-input-field field-name="Post_Bind_Inspection_Required__c"></lightning-input-field>
+        <lightning-input-field field-name="Offered_300K_Personal_Liability_limit__c"></lightning-input-field>
+        <lightning-input-field field-name="VRNA__Initial_Premium_Amount__c"></lightning-input-field>
+        <lightning-input-field field-name="Initial_Amount_Collected__c"></lightning-input-field>
+        <lightning-input-field field-name="VRNA__Agency_Code__c"></lightning-input-field>
+        <lightning-input-field field-name="Pay_Mode__c"></lightning-input-field>
+        <div class="slds-m-top_medium">
+            <lightning-button type="submit" label="Save" variant="brand"></lightning-button>
         </div>
-    </lightning-card>
+    </lightning-record-edit-form>
 </template>
