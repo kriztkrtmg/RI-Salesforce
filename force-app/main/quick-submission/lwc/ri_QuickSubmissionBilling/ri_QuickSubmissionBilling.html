@@ -1,0 +1,15 @@
+<template>
+    <lightning-card title="Billing Information">
+        <div class="slds-p-around_medium">
+            <lightning-record-form
+                object-api-name="Policy__c"
+                record-id={recordId}
+                layout-type="Full"
+                mode="edit"
+                fields={fields}
+                onsuccess={handleSuccess}
+                onerror={handleError}>
+            </lightning-record-form>
+        </div>
+    </lightning-card>
+</template>

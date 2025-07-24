@@ -1,0 +1,126 @@
+import { LightningElement, api, track } from 'lwc';
+import submitCAODetails from '@salesforce/apex/RI_QuickSubmissionService.submitCAODetails';
+
+export default class RiQuickSubmissionCAOForm extends LightningElement {
+    @track selectedLOB = 'Personal';
+    @track isLoading = false;
+
+    get lobOptions() {
+        return [
+            { label: 'Personal', value: 'Personal' },
+            { label: 'Commercial', value: 'Commercial' }
+        ];
+    }
+
+    get isPersonal() {
+        return this.selectedLOB === 'Personal';
+    }
+
+    get isCommercial() {
+        return this.selectedLOB === 'Commercial';
+    }
+
+    get hasLOBSelection() {
+        return this.selectedLOB;
+    }
+
+    handleLOBSelected(event) {
+        this.selectedLOB = event.detail;
+    }
+
+    async handleSubmit(event) {
+        event.preventDefault();
+        
+        if (this.validateForm()) {
+            this.isLoading = true;
+            
+            try {
+                let formData = {};
+                
+                if (this.isPersonal) {
+                    const personalForm = this.template.querySelector('c-ri-_-quick-submission-personal-form');
+                    if (personalForm) {
+                        formData = personalForm.getFormData();
+                    }
+                } else if (this.isCommercial) {
+                    const commercialForm = this.template.querySelector('c-ri-_-quick-submission-commercial-form');
+                    if (commercialForm) {
+                        formData = commercialForm.getFormData();
+                    }
+                }
+
+                const payload = {
+                    accountDetails: formData.accountDetails,
+                    policyDetails: formData.policyDetails,
+                    lob: this.selectedLOB,
+                };
+
+                const result = await submitCAODetails({ payload: payload });
+                
+                this.dispatchEvent(new CustomEvent('caoformcomplete', {
+                    detail: {
+                        isValid: true,
+                        formData: formData,
+                        result: result
+                    }
+                }));
+                
+            } catch (error) {
+                console.error('Error submitting CAO details:', error);
+                this.showToast('Error', 'Failed to submit CAO details: ' + error.body?.message || error.message, 'error');
+            } finally {
+                this.isLoading = false;
+            }
+        }
+    }
+
+    validateForm() {
+        if (!this.hasLOBSelection) {
+            this.showToast('Error', 'Please select a Line of Business', 'error');
+            return false;
+        }
+
+        // Validate form data using child component validation methods
+        if (this.isPersonal) {
+            const personalForm = this.template.querySelector('c-ri-_-quick-submission-personal-form');
+            if (personalForm) {
+                if (!personalForm.validate()) {
+                    return false;
+                }
+            } else {
+                this.showToast('Error', 'Personal form component not found', 'error');
+                return false;
+            }
+        } else if (this.isCommercial) {
+            const commercialForm = this.template.querySelector('c-ri-_-quick-submission-commercial-form');
+            if (commercialForm) {
+                if (!commercialForm.validate()) {
+                    return false;
+                }
+            } else {
+                this.showToast('Error', 'Commercial form component not found', 'error');
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    showToast(title, message, variant) {
+        const event = new CustomEvent('showtoast', {
+            detail: {
+                title: title,
+                message: message,
+                variant: variant
+            }
+        });
+        this.dispatchEvent(event);
+    }
+
+    @api
+    getFormData() {
+        return {
+            selectedLOB: this.selectedLOB
+        };
+    }
+} 

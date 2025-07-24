@@ -1,0 +1,15 @@
+<template>
+    <div class="tab-container {classname}">
+        <template for:each={customTabs} for:item="tab">
+            <button
+                key={tab.value}
+                class={tab.customClass}
+                type="button"
+                onclick={onTabSelected}
+                data-id={tab.value}
+            >
+                {tab.label}
+            </button>
+        </template>
+    </div>
+</template>
