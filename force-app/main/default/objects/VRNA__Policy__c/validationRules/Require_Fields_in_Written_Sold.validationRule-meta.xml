@@ -32,8 +32,7 @@
         ISBLANK(VRNA__Policy_Number__c),
         ISBLANK(VRNA__Billing_Company__c),
         ISPICKVAL(VRNA__Billing_Type__c, &quot;&quot;),
-        ISPICKVAL(Payment_Type__c, &quot;&quot;),
-        ISBLANK(VRNA__Billing_Company__c)
+        ISPICKVAL(Payment_Type__c, &quot;&quot;)
     ),
     OR(
         RecordTypeDeveloperName__c = &apos;Written_PL&apos;,
