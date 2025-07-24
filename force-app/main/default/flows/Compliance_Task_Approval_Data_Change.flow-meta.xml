@@ -122,7 +122,7 @@
         <connector>
             <targetReference>Get_Compliance_Audit_Task</targetReference>
         </connector>
-        <filterLogic>1 AND (2 OR 3) AND 4</filterLogic>
+        <filterLogic>and</filterLogic>
         <filters>
             <field>Approval_Status__c</field>
             <operator>IsChanged</operator>
@@ -132,16 +132,9 @@
         </filters>
         <filters>
             <field>Approval_Status__c</field>
-            <operator>EqualTo</operator>
+            <operator>IsNull</operator>
             <value>
-                <stringValue>Approved</stringValue>
-            </value>
-        </filters>
-        <filters>
-            <field>Approval_Status__c</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Rejected</stringValue>
+                <booleanValue>false</booleanValue>
             </value>
         </filters>
         <filters>
