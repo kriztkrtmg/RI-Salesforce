@@ -17,8 +17,7 @@
         ISPICKVAL(VRNA__Status__c, &quot;&quot;),
         ISPICKVAL(VRNA__Agency_Business_Type__c, &quot;&quot;),
         ISPICKVAL(VRNA__Carrier_Business_Type__c, &quot;&quot;),
-        ISPICKVAL(Lost_Reason__c, &quot;&quot;),
-        ISBLANK(VRNA__Billing_Company__c)
+        ISPICKVAL(Lost_Reason__c, &quot;&quot;)
     ),
     OR(
         CONTAINS(RecordType.Name, &quot;Prospective&quot;),

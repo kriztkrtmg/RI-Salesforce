@@ -3782,26 +3782,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>Commission_Statement_Details__c.AP_Disbursement_Net_Amount__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>Commission_Statement_Details__c.Agent_commission_percent__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>Commission_Statement_Details__c.Billing_Actual_Agency_Commission__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>Commission_Statement_Details__c.Billing_Agency_Commission_Percent__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
         <field>Commission_Statement_Details__c.Billing_Billing_Frequency__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -3908,11 +3888,6 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Commission_Statement_Details__c.Payable_Payable_Name__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>Commission_Statement_Details__c.Payable_Payee__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
