@@ -6,6 +6,7 @@ import createProposedCarriers from "@salesforce/apex/RI_BrizaController.createPr
 import patchPreApplication from "@salesforce/apex/RI_BrizaController.patchPreApplication";
 import patchApplication from "@salesforce/apex/RI_BrizaController.patchApplication";
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import { formatErrorMessage, normalizeAllLocationAddresses, validatePreApplicationFields, ValidationError } from 'c/ri_BrizaUtils';
 
 /**
  * Constants
@@ -26,18 +27,6 @@ const WORKERS_KEY = 'stateCode';
 const WORKERS_COMP_S3_URL = 'https://s3.us-east-1.amazonaws.com/ri.sage-image/briza/wcClassCodes.zip';
 const BASE_URL = window.location.origin;
 const ERROR_TOAST_TIMEOUT = 5000;
-
-
-/**
- * ValidationError class for validation errors for client side validation
- * @param {string} message - The error message
- */
-class ValidationError extends Error {
-  constructor(message) {
-    super(message);
-    this.name = 'ValidationError';
-  }
-}
 
 export default class ri_BrizaController extends NavigationMixin(LightningElement) {
 
@@ -212,8 +201,8 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
   async submitPreApplication(answers) {
     try {
       this.showLoader = true;
-      this.normalizeAllLocationAddresses(answers);
-      this.validatePreApplicationFields(answers);
+      normalizeAllLocationAddresses(answers);
+      validatePreApplicationFields(answers);
       await patchPreApplication({preApplicationId: this.preApplicationId, requestBody: answers, policyId: this.policyId});
       await this.init();
     } catch (error) {
@@ -257,7 +246,7 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
 
   // Handle the error
   handleError(error) {
-    const errorMessage = this.formatErrorMessage(error);
+    const errorMessage = formatErrorMessage(error);
     console.error('Error: ', errorMessage);
     this.setErrorWithTimeout(errorMessage);
     this.showToast('Error', errorMessage, 'error');
@@ -279,77 +268,6 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
       setTimeout(() => {
         this.handleRefreshApplication();
       }, 3000);
-    }
-  }
-
-  formatErrorMessage(error) {
-    if (!error) return '';
-    // If error is a string, just return it
-    if (typeof error === 'string') return error;
-  
-    // Prefer error.body.message, then error.message
-    const rawMessage = error.body?.message || error.message;
-  
-    // Try to parse JSON error messages
-    if (typeof rawMessage === 'string') {
-      try {
-        const parsed = JSON.parse(rawMessage);
-        let msg = '';
-        if (parsed.code) {
-          msg += `[${parsed.code}] `;
-        }
-        if (parsed.message) {
-          msg += parsed.message;
-        }
-        if (parsed.meta) {
-          msg += '\nDetails: ';
-          if (typeof parsed.meta === 'string') {
-            msg += parsed.meta;
-          } else if (Array.isArray(parsed.meta)) {
-            msg += parsed.meta.join(', ');
-          } else if (typeof parsed.meta === 'object') {
-            // Flatten meta object for display
-            msg += Object.entries(parsed.meta)
-              .map(([k, v]) => `${k}: ${v}`)
-              .join(', ');
-          }
-        }
-        return msg.trim();
-      } catch {
-        // Not JSON, just return the string
-        return rawMessage;
-      }
-    }
-  
-    // If error.message is an object with meta
-    if (typeof rawMessage === 'object' && rawMessage !== null) {
-      let msg = '';
-      if (rawMessage.code) {
-        msg += `[${rawMessage.code}] `;
-      }
-      if (rawMessage.message) {
-        msg += rawMessage.message;
-      }
-      if (rawMessage.meta) {
-        msg += '\nDetails: ';
-        if (typeof rawMessage.meta === 'string') {
-          msg += rawMessage.meta;
-        } else if (Array.isArray(rawMessage.meta)) {
-          msg += rawMessage.meta.join(', ');
-        } else if (typeof rawMessage.meta === 'object') {
-          msg += Object.entries(rawMessage.meta)
-            .map(([k, v]) => `${k}: ${v}`)
-            .join(', ');
-        }
-      }
-      return msg.trim();
-    }
-  
-    // Fallback: JSON stringify
-    try {
-      return JSON.stringify(error);
-    } catch {
-      return 'An error occurred';
     }
   }
 
@@ -417,107 +335,6 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
     this.hasFetchedData = false;
     this.showLoader = true;
     this.init();
-  }
-
-  // Helper function for pre-application: Validate required fields for answers
-  validatePreApplicationFields(answers) {
-    const errors = [];
-
-    // Top-level required fields
-    if (!answers.BusinessName || typeof answers.BusinessName !== 'string' || !answers.BusinessName.trim()) {
-      errors.push('BusinessName is required.');
-    }
-    if (!Array.isArray(answers.RequestedTypesOfInsurance) || answers.RequestedTypesOfInsurance.length === 0) {
-      errors.push('RequestedTypesOfInsurance is required.');
-    }
-    if (typeof answers.NumberOfLocations !== 'number' || answers.NumberOfLocations < 1) {
-      errors.push('NumberOfLocations is required and must be at least 1.');
-    }
-
-    // Validate each location
-    for (let i = 1; i <= (answers.NumberOfLocations || 0); i++) {
-      const addrKey = `Location${i}Address`;
-      const classKey = `Location${i}ClassOfBusiness`;
-      const address = answers[addrKey];
-      if (!address || typeof address !== 'object') {
-        errors.push(`Location ${i}: Address information is required and must be valid.`);
-        continue;
-      }
-      // Use helper for address validation
-      errors.push(...this.validateLocationAddress(address, i));
-      // class of business required
-      if (!answers[classKey] || typeof answers[classKey] !== 'string' || !answers[classKey].trim()) {
-        errors.push(`Location ${i}: NAICS Code (Class of Business) is required.`);
-      }
-
-      // Workers Comp codes validation
-      if (this.isWorkersCompensationPreApplication) {
-        errors.push(...this.validateWorkersCompensationCodesForLocation(answers, i));
-      }
-    }
-
-    if (errors.length > 0) {
-      throw new ValidationError('Please correct the following errors before submitting: \n' + errors.join('\n'));
-    }
-  }
-
-  // Helper: Validate all WC codes for a given location index
-  validateWorkersCompensationCodesForLocation(answers, locationIndex) {
-    const errors = [];
-    // Find all WC code keys for this location
-    const wcCodeKeys = Object.keys(answers).filter(
-      key => key.startsWith(`Location${locationIndex}Wc`) && key.endsWith('Code')
-    );
-    if (wcCodeKeys.length === 0) {
-      errors.push(`Location ${locationIndex}: At least one Workers Compensation code is required.`);
-    } else {
-      wcCodeKeys.forEach((wcKey, idx) => {
-        const wcCode = answers[wcKey];
-        if (!wcCode || typeof wcCode.code !== 'string' || !wcCode.code.trim()) {
-          errors.push(`Location ${locationIndex}: Workers Comp code #${idx + 1} is missing or invalid.`);
-        }
-      });
-    }
-    return errors;
-  }
-
-  // Helper function for pre-application: Validate individual location address fields
-  validateLocationAddress(address, locationIndex) {
-    const errors = [];
-    const prefix = `Location ${locationIndex}`;
-
-    if (!address.street || !address.street.trim()) {
-      errors.push(`${prefix}: Street address is required.`);
-    }
-    if (!address.city || !address.city.trim()) {
-      errors.push(`${prefix}: City is required.`);
-    }
-    if (!address.region || !address.region.trim()) {
-      errors.push(`${prefix}: State/Region is required.`);
-    }
-    if (!address.postalCode || !address.postalCode.trim()) {
-      errors.push(`${prefix}: Postal Code is required.`);
-    }
-    if (!address.country || !address.country.trim()) {
-      errors.push(`${prefix}: Country is required.`);
-    }
-    return errors;
-  }
-  // Helper function for pre-application: Normalize all Location{i}Address fields in answers (ensures all address fields are present, even if empty)
-  normalizeAllLocationAddresses(answers) {
-    for (let i = 1; i <= (answers.NumberOfLocations || 0); i++) {
-      const addrKey = `Location${i}Address`;
-      const address = answers[addrKey] || {};
-      answers[addrKey] = {
-        street: address.street || "",
-        secondary: address.secondary || "",
-        city: address.city || "",
-        region: address.region || "",
-        postalCode: address.postalCode || "",
-        country: address.country || "",
-        county: address.county || ""
-      };
-    }
   }
 
   showToast(label, message, variant) {

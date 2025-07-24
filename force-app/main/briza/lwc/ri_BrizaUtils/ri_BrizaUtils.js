@@ -1,0 +1,182 @@
+/**
+ * ValidationError class for validation errors for client side validation
+ * @param {string} message - The error message
+ */
+export class ValidationError extends Error {
+    constructor(message) {
+        super(message);
+        this.name = 'ValidationError';
+    }
+}
+
+// Helper function for formatting error messages received from Briza/Apex/LWC
+export function formatErrorMessage(error) {
+    if (!error) return '';
+    // If error is a string, just return it
+    if (typeof error === 'string') return error;
+
+    // Prefer error.body.message, then error.message
+    const rawMessage = error.body?.message || error.message;
+
+    // Try to parse JSON error messages
+    if (typeof rawMessage === 'string') {
+        try {
+            const parsed = JSON.parse(rawMessage);
+            let msg = '';
+            if (parsed.code) {
+                msg += `[${parsed.code}] `;
+            }
+            if (parsed.message) {
+                msg += parsed.message;
+            }
+            if (parsed.meta) {
+                msg += '\nDetails: ';
+                if (typeof parsed.meta === 'string') {
+                    msg += parsed.meta;
+                } else if (Array.isArray(parsed.meta)) {
+                    msg += parsed.meta.join(', ');
+                } else if (typeof parsed.meta === 'object') {
+                    // Flatten meta object for display
+                    msg += Object.entries(parsed.meta)
+                        .map(([k, v]) => `${k}: ${v}`)
+                        .join(', ');
+                }
+            }
+            return msg.trim();
+        } catch {
+            // Not JSON, just return the string
+            return rawMessage;
+        }
+    }
+
+    // If error.message is an object with meta
+    if (typeof rawMessage === 'object' && rawMessage !== null) {
+        let msg = '';
+        if (rawMessage.code) {
+            msg += `[${rawMessage.code}] `;
+        }
+        if (rawMessage.message) {
+            msg += rawMessage.message;
+        }
+        if (rawMessage.meta) {
+            msg += '\nDetails: ';
+            if (typeof rawMessage.meta === 'string') {
+                msg += rawMessage.meta;
+            } else if (Array.isArray(rawMessage.meta)) {
+                msg += rawMessage.meta.join(', ');
+            } else if (typeof rawMessage.meta === 'object') {
+                msg += Object.entries(rawMessage.meta)
+                    .map(([k, v]) => `${k}: ${v}`)
+                    .join(', ');
+            }
+        }
+        return msg.trim();
+    }
+
+    // Fallback: JSON stringify
+    try {
+        return JSON.stringify(error);
+    } catch {
+        return 'An error occurred';
+    }
+}
+
+// Helper function for pre-application: Normalize all Location{i}Address fields in answers (ensures all address fields are present, even if empty)
+export function normalizeAllLocationAddresses(answers) {
+    for (let i = 1; i <= (answers.NumberOfLocations || 0); i++) {
+        const addrKey = `Location${i}Address`;
+        const address = answers[addrKey] || {};
+        answers[addrKey] = {
+            street: address.street || "",
+            secondary: address.secondary || "",
+            city: address.city || "",
+            region: address.region || "",
+            postalCode: address.postalCode || "",
+            country: address.country || "",
+            county: address.county || ""
+        };
+    }
+}
+
+// Helper function for pre-application: Validate required fields for answers
+export function validatePreApplicationFields(answers, isWorkersCompensationPreApplication = false) {
+    const errors = [];
+
+    // Top-level required fields
+    if (!answers.BusinessName || typeof answers.BusinessName !== 'string' || !answers.BusinessName.trim()) {
+        errors.push('BusinessName is required.');
+    }
+    if (!Array.isArray(answers.RequestedTypesOfInsurance) || answers.RequestedTypesOfInsurance.length === 0) {
+        errors.push('RequestedTypesOfInsurance is required.');
+    }
+    if (typeof answers.NumberOfLocations !== 'number' || answers.NumberOfLocations < 1) {
+        errors.push('NumberOfLocations is required and must be at least 1.');
+    }
+    // Validate each location
+    for (let i = 1; i <= (answers.NumberOfLocations || 0); i++) {
+        const addrKey = `Location${i}Address`;
+        const classKey = `Location${i}ClassOfBusiness`;
+        const address = answers[addrKey];
+        if (!address || typeof address !== 'object') {
+            errors.push(`Location ${i}: Address information is required and must be valid.`);
+            continue;
+        }
+        // Use helper for address validation
+        errors.push(...validateLocationAddress(address, i));
+        // class of business required
+        if (!answers[classKey] || typeof answers[classKey] !== 'string' || !answers[classKey].trim()) {
+            errors.push(`Location ${i}: NAICS Code (Class of Business) is required.`);
+        }
+
+        // Workers Comp codes validation
+        if (isWorkersCompensationPreApplication) {
+            errors.push(...validateWorkersCompensationCodesForLocation(answers, i));
+        }
+    }
+    if (errors.length > 0) {
+        throw new ValidationError('Please correct the following errors before submitting: \n' + errors.join('\n'));
+    }
+}
+
+// Helper: Validate all WC codes for a given location index
+function validateWorkersCompensationCodesForLocation(answers, locationIndex) {
+    const errors = [];
+    // Find all WC code keys for this location
+    const wcCodeKeys = Object.keys(answers).filter(
+        key => key.startsWith(`Location${locationIndex}Wc`) && key.endsWith('Code')
+    );
+    if (wcCodeKeys.length === 0) {
+        errors.push(`Location ${locationIndex}: At least one Workers Compensation code is required.`);
+    } else {
+        wcCodeKeys.forEach((wcKey, idx) => {
+            const wcCode = answers[wcKey];
+            if (!wcCode || typeof wcCode.code !== 'string' || !wcCode.code.trim()) {
+                errors.push(`Location ${locationIndex}: Workers Comp code #${idx + 1} is missing or invalid.`);
+            }
+        });
+    }
+    return errors;
+}
+
+// Helper function for pre-application: Validate individual location address fields
+function validateLocationAddress(address, locationIndex) {
+    const errors = [];
+    const prefix = `Location ${locationIndex}`;
+
+    if (!address.street || !address.street.trim()) {
+        errors.push(`${prefix}: Street address is required.`);
+    }
+    if (!address.city || !address.city.trim()) {
+        errors.push(`${prefix}: City is required.`);
+    }
+    if (!address.region || !address.region.trim()) {
+        errors.push(`${prefix}: State/Region is required.`);
+    }
+    if (!address.postalCode || !address.postalCode.trim()) {
+        errors.push(`${prefix}: Postal Code is required.`);
+    }
+    if (!address.country || !address.country.trim()) {
+        errors.push(`${prefix}: Country is required.`);
+    }
+    return errors;
+}

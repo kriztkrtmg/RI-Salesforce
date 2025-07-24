@@ -2,15 +2,15 @@
   @description       : 
   @author            : Sankalpa KC
   @group             : 
-  @last modified on  : 07-23-2025
+  @last modified on  : 07-24-2025
   @last modified by  : Sankalpa KC
 -->
 <template>
   <div class="relative-container">
     <!-- Submission Error Display -->
     <template if:true={showErrorToast}>
-      <div class="submission-error">
-        <div class="error-container">
+      <div class="error-container">
+        <div class="error-content">
           <lightning-icon icon-name="utility:error" size="x-small"
             class="slds-m-right_x-small error-icon"></lightning-icon>
           <span class="error-message">{error}</span>
