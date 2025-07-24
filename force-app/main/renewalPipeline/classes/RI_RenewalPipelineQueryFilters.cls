@@ -12,7 +12,7 @@ public class RI_RenewalPipelineQueryFilters {
 
     // Constants for billing type filters
     private static final String BILLING_TYPE_DIRECT = 'Direct';
-    private static final String BILLING_TYPE_AGENCY_BILL = 'Agency Bill';
+    private static final String BILLING_TYPE_AGENCY_BILL = 'Agency';
     private static final String BILLING_TYPE_BROKER = 'Broker';
 
     // Field name constants
@@ -119,7 +119,7 @@ public class RI_RenewalPipelineQueryFilters {
             orConditions.add('VRNA__Billing_Type__c = \'Direct\'');
         }
         if (riskFilterSet.contains(BILLING_TYPE_AGENCY_BILL)) {
-            orConditions.add('VRNA__Billing_Type__c = \'Agency Bill\'');
+            orConditions.add('VRNA__Billing_Type__c = \'Agency\'');
         }
         if (riskFilterSet.contains(BILLING_TYPE_BROKER)) {
             orConditions.add('VRNA__Billing_Type__c = \'Broker\'');
