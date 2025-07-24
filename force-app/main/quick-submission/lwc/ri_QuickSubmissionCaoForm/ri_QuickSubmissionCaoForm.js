@@ -35,7 +35,7 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
             this.isLoading = true;
             
             try {
-                let formData = {};
+                let formData = null;
                 
                 if (this.isPersonal) {
                     const personalForm = this.template.querySelector('c-ri-_-quick-submission-personal-form');
@@ -47,6 +47,10 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
                     if (commercialForm) {
                         formData = commercialForm.getFormData();
                     }
+                }
+
+                if(formData == null) {
+                    return;
                 }
 
                 const payload = {
