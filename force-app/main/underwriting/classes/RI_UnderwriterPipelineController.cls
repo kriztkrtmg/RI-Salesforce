@@ -16,6 +16,7 @@ public with sharing class RI_UnderwriterPipelineController {
     /**
      * @description
      *   Query parameter wrapper for pipeline data retrieval. Used for passing filter and pagination options from LWC.
+     *   Contains search term, ownership, statuses, page size, and page number.
      */
     public class UnderwriterPipelineQueryParams {
         @AuraEnabled public String searchTerm;
@@ -77,6 +78,20 @@ public with sharing class RI_UnderwriterPipelineController {
 
     /**
      * @description
+     *   Quotes and escapes a list of status strings for use in SOQL/SOSL IN clauses.
+     * @param statuses List of status strings.
+     * @return List of quoted and escaped status strings.
+     */
+    private static List<String> quoteStatuses(List<String> statuses) {
+        List<String> quotedStatuses = new List<String>();
+        for (String s : statuses) {
+            quotedStatuses.add('\'' + String.escapeSingleQuotes(s) + '\'');
+        }
+        return quotedStatuses;
+    }
+
+    /**
+     * @description
      *   Builds the WHERE clause for dynamic SOQL based on search term, ownership, and statuses.
      *   Escapes user input to prevent SOQL injection.
      * @param searchTerm The search string to filter by name or policy name.
@@ -87,10 +102,7 @@ public with sharing class RI_UnderwriterPipelineController {
     private static WhereClauseResult buildWhereClauses(String searchTerm, String ownership, List<String> statuses) {
         List<String> whereClauses = new List<String>();
         if (statuses != null && !statuses.isEmpty()) {
-            List<String> quotedStatuses = new List<String>();
-            for (String s : statuses) {
-                quotedStatuses.add('\'' + String.escapeSingleQuotes(s) + '\'');
-            }
+            List<String> quotedStatuses = quoteStatuses(statuses);
             whereClauses.add('Status__c IN (' + String.join(quotedStatuses, ',') + ')');
         }
         if (String.isNotBlank(searchTerm)) {
@@ -166,11 +178,7 @@ public with sharing class RI_UnderwriterPipelineController {
     private static String buildSOSLWhereClause(String ownership, List<String> statuses) {
         List<String> clauses = new List<String>();
         if (statuses != null && !statuses.isEmpty()) {
-            // Properly join statuses for SOSL IN clause
-            List<String> quotedStatuses = new List<String>();
-            for (String s : statuses) {
-                quotedStatuses.add('\'' + String.escapeSingleQuotes(s) + '\'');
-            }
+            List<String> quotedStatuses = quoteStatuses(statuses);
             String statusList = String.join(quotedStatuses, ', ');
             clauses.add('Status__c IN (' + statusList + ')');
         }
