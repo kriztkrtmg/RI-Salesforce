@@ -1,0 +1,53 @@
+<template>
+    <form onsubmit={handleSubmit}>
+        <div class="form-container">
+            <!-- Account Selection Section -->
+            <div class="form-section">
+                <h2>Please fill in the submission details!</h2>
+                <p>Once you create an account, you cannot change the insurance type.</p>
+
+                <div>
+                    <c-ri-_-tab-selector
+                        tabs={lobOptions}
+                        selected-tab={selectedLOB}
+                        ontabselected={handleLOBSelected}
+                    ></c-ri-_-tab-selector>
+                </div>
+            </div>
+
+            <!-- LOB Selection Section -->
+            <div class="form-section">
+                <!-- LOB Selection -->
+
+                <!-- Form Components -->
+                <template if:true={isPersonal}>
+                    <c-ri-_-quick-submission-personal-form
+                        default-value={personalFormData}
+                    ></c-ri-_-quick-submission-personal-form>
+                </template>
+
+                <template if:true={isCommercial}>
+                    <c-ri-_-quick-submission-commercial-form
+                        default-value={commercialFormData}
+                    ></c-ri-_-quick-submission-commercial-form>
+                </template>
+            </div>
+
+            <div class="form-actions">
+                <lightning-button
+                    label="Continue"
+                    type="submit"
+                    variant="brand"
+                    disabled={isLoading}
+                ></lightning-button>
+            </div>
+
+            <template if:true={isLoading}>
+                <lightning-spinner
+                    alternative-text="Processing..."
+                    size="medium"
+                ></lightning-spinner>
+            </template>
+        </div>
+    </form>
+</template>

@@ -1,0 +1,18 @@
+<template>
+    <lightning-radio-group
+        name="entryMode"
+        label="How would you like to start?"
+        options={entryModeOptions}
+        value={entryMode}
+        onchange={handleEntryModeChange}
+        type="radio"
+        class="slds-m-bottom_medium"
+    ></lightning-radio-group>
+
+    <template if:true={isAccountSelectionMode}>
+        <c-ri-_-account-selection-flow onaccountselectioncomplete={handleAccountSelectionComplete}></c-ri-_-account-selection-flow>
+    </template>
+    <template if:true={isManualEntryMode}>
+        <c-ri-_-quick-submission-cao-form oncaoformcomplete={handleCaoFormComplete}></c-ri-_-quick-submission-cao-form>
+    </template>
+</template>
