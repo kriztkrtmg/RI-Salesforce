@@ -5,11 +5,19 @@ import getBusinessClasses from "@salesforce/apex/RI_BrizaController.getBusinessC
 import createProposedCarriers from "@salesforce/apex/RI_BrizaController.createProposedCarriers";
 import patchPreApplication from "@salesforce/apex/RI_BrizaController.patchPreApplication";
 import patchApplication from "@salesforce/apex/RI_BrizaController.patchApplication";
-// import Toast from 'lightning/toast';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 
-
-
+/**
+ * Constants
+ * BRIZA_PAGE_URL: URL of the Briza Questionnaire page
+ * WORKERS_COMP_DB_NAME: Name of the IndexedDB for Workers Compensation
+ * WORKERS_COMP_DB_VERSION: Version of the IndexedDB for Workers Compensation (Required for IndexedDB)
+ * WORKERS_COMP_STORE_NAME: Name of the object store in the IndexedDB for Workers Compensation (Required for IndexedDB)
+ * WORKERS_KEY: Key of the object store in the IndexedDB for Workers Compensation (Required for IndexedDB)
+ * WORKERS_COMP_S3_URL: URL of the S3 bucket for Workers Compensation
+ * BASE_URL: Base URL of the Salesforce instance (Used for navigation)
+ * ERROR_TOAST_TIMEOUT: Timeout for the error toast (5 seconds, by default can be overridden) 
+ */
 const BRIZA_PAGE_URL = '/apex/Briza_Questionnaire';
 const WORKERS_COMP_DB_NAME = 'BrizaWorkersCompDB';
 const WORKERS_COMP_DB_VERSION = 1;
@@ -19,6 +27,11 @@ const WORKERS_COMP_S3_URL = 'https://s3.us-east-1.amazonaws.com/ri.sage-image/br
 const BASE_URL = window.location.origin;
 const ERROR_TOAST_TIMEOUT = 5000;
 
+
+/**
+ * ValidationError class for validation errors for client side validation
+ * @param {string} message - The error message
+ */
 class ValidationError extends Error {
   constructor(message) {
     super(message);
@@ -250,15 +263,21 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
     this.showToast('Error', errorMessage, 'error');
   }
 
+/**
+ * Handle the error for pre-application patch
+ * If the error is a ValidationError, handle it as a normal error
+ * If the error is not a ValidationError, show a toast message and refresh the application after 3 seconds to create a new Pre-Application in the background
+ * @param {*} error - The error object
+ */
   handlePreApplicationPatchError(error) {
     if (error instanceof ValidationError) {
       this.handleError(error);
     } else {
       let errorMessage = this.formatErrorMessage(error);
-      errorMessage += '\nThere was an error submitting the pre-application. Will restart in 3 seconds';
+      errorMessage += '\n New form will be created in 3 seconds...';
       this.handleError(errorMessage, 3000);
       setTimeout(() => {
-        this.handleRefreshQuote();
+        this.handleRefreshApplication();
       }, 3000);
     }
   }
@@ -394,7 +413,7 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
   }
 
   // Refresh the data for quote
-  handleRefreshQuote() {
+  handleRefreshApplication() {
     this.hasFetchedData = false;
     this.showLoader = true;
     this.init();

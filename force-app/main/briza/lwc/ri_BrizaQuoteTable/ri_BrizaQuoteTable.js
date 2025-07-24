@@ -69,7 +69,7 @@ export default class ri_BrizaQuoteTable extends LightningElement {
             { label: 'Term (In Months)', fieldName: 'monthsOfCoverage', wrapText: true, initialWidth: 80 },
             { label: 'Status', fieldName: 'status', wrapText: true, initialWidth: 100 },
             { label: 'Failure Reason', fieldName: 'failureReason', wrapText: true },
-            { label: 'Link', fieldName: 'externalQuoteUrl', type: 'url', wrapText: true, typeAttributes: { label: 'View', target: '_blank' } }
+            { label: 'Bridge', fieldName: 'externalQuoteUrl', type: 'url', wrapText: true, typeAttributes: { label: 'Link', target: '_blank' } }
         ];
     }
 
