@@ -6107,6 +6107,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>VRNA__Policy__c.Legacy_Policy_DetailId__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>VRNA__Policy__c.Legacy_PolicyId__c</field>
         <readable>true</readable>
     </fieldPermissions>
