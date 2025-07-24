@@ -180,3 +180,41 @@ function validateLocationAddress(address, locationIndex) {
     }
     return errors;
 }
+
+/**
+ * Filters out answers for questions of type 'Void', then splits into coverage and acknowledgement answers.
+ * @param {Object} answers - The answers object (from the questionnaire)
+ * @param {Array} acknowledgementQuestionIds - Array of acknowledgement question IDs
+ * @param {Array} questions - Array of all questions (combined, as passed to the questionnaire)
+ * @returns {Object} { coverageAnswers, acknowledgementAnswers }
+ */
+export function transformCoverageAndAcknowledgementAnswers(answers, acknowledgementQuestionIds, questions) {
+    // Build a map of questionId -> questionType for fast lookup
+    const questionTypeMap = {};
+    (questions || []).forEach(q => {
+        if (q && q.id) {
+            questionTypeMap[q.id] = q.type;
+        }
+    });
+
+    // Filter out answers for questions of type 'Void'
+    const filteredAnswers = {};
+    Object.entries(answers).forEach(([key, value]) => {
+        if (questionTypeMap[key] !== 'Void') {
+            filteredAnswers[key] = value;
+        }
+    });
+
+    // Now split into coverage and acknowledgement answers
+    const coverageAnswers = {};
+    const acknowledgementAnswers = {};
+    Object.entries(filteredAnswers).forEach(([key, value]) => {
+        if (acknowledgementQuestionIds.includes(key)) {
+            acknowledgementAnswers[key] = value;
+        } else {
+            coverageAnswers[key] = value;
+        }
+    });
+
+    return { coverageAnswers, acknowledgementAnswers };
+}

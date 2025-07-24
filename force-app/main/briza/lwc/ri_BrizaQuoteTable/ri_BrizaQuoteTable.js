@@ -1,9 +1,32 @@
 import { LightningElement, api, track } from 'lwc';
-
+const COUNTDOWN_TIME_IN_SECONDS = 15;
 export default class ri_BrizaQuoteTable extends LightningElement {
-    @api quotes;
     @api policyId;
     @track selectedRowKeys = [];
+
+    @track isCoverageModalOpen = false;
+    @track selectedRowData = null;
+    @track actionRowData = {};
+    @track countdown = 0;
+    @track _countdownInterval = null;
+    @track _quotes = [];
+
+    @api
+    set quotes(value) {
+        this._quotes = value;
+        if (this.hasQueuedQuote) {
+            this.startQueuedCountdown();
+        } else {
+            this.stopQueuedCountdown();
+        }
+    }
+    get quotes() {
+        return this._quotes;
+    }
+
+    disconnectedCallback() {
+        this.stopQueuedCountdown();
+    }
 
     get hasInvalidQuotesSelected() {
         // Disable if no quotes are selected or if selected quotes are invalid
@@ -64,16 +87,72 @@ export default class ri_BrizaQuoteTable extends LightningElement {
 
     get columns() {
         return [
-            { label: 'Carrier Name', fieldName: 'carrierName', wrapText: true },
-            { label: 'Premium', fieldName: 'policyPremium', wrapText: true },
-            { label: 'Term (In Months)', fieldName: 'monthsOfCoverage', wrapText: true, initialWidth: 80 },
+            { label: 'Carrier Name', fieldName: 'carrierName', wrapText: true, initialWidth: 140 },
+            { label: 'Premium', fieldName: 'policyPremium', wrapText: true, initialWidth: 80 },
+            { label: 'Term (In Months)', fieldName: 'monthsOfCoverage', wrapText: true, initialWidth: 100 },
             { label: 'Status', fieldName: 'status', wrapText: true, initialWidth: 100 },
             { label: 'Failure Reason', fieldName: 'failureReason', wrapText: true },
-            { label: 'Bridge', fieldName: 'externalQuoteUrl', type: 'url', wrapText: true, typeAttributes: { label: 'Link', target: '_blank' } }
+            { label: 'Bridge', fieldName: 'externalQuoteUrl', type: 'url', wrapText: true,  typeAttributes: { label: 'Link', target: '_blank' }, initialWidth: 100 },
+            { label: 'Coverage Questions', fieldName: 'coverage', type: 'button', wrapText: true, typeAttributes: { label: 'Answer', name: 'coverage', variant: 'base' } }
         ];
     }
 
     handleRefreshQuote() {
+        this.stopQueuedCountdown();
         this.dispatchEvent(new CustomEvent('refreshquote'));
     }
+
+    handleCoverageModalOpen() {
+        this.isCoverageModalOpen = true;
+    }
+
+    handleCoverageModalClose() {
+        this.isCoverageModalOpen = false;
+        this.dispatchEvent(new CustomEvent('modalclosed'));
+    }
+
+    handleRowAction(event) {
+        const { action, row } = event.detail;
+        
+        if (action.name === 'coverage') {
+            // Store the selected row data for the modal
+            this.actionRowData.id = row.id;
+            this.actionRowData.carrierName = row.carrierName;
+            this.handleCoverageModalOpen();
+        }
+    }
+
+    handleCoverageSubmitted() {
+        this.handleCoverageModalClose();
+        this.handleRefreshQuote();
+    }
+
+    get hasQueuedQuote() {
+        return (this.quotes || []).some(q => q.status && q.status.toLowerCase() === 'queued');
+    }
+
+    startQueuedCountdown() {
+        if (this._countdownInterval) {
+            clearInterval(this._countdownInterval);
+        }
+        this.countdown = COUNTDOWN_TIME_IN_SECONDS;
+        this._countdownInterval = setInterval(() => {
+            this.countdown -= 1;
+            if (this.countdown <= 0) {
+                clearInterval(this._countdownInterval);
+                this._countdownInterval = null;
+                this.handleRefreshQuote();
+            }
+        }, 1000);
+    }
+
+    stopQueuedCountdown() {
+        if (this._countdownInterval) {
+            clearInterval(this._countdownInterval);
+            this._countdownInterval = null;
+        }
+        this.countdown = 0;
+    }
+
+   
 }

@@ -2,7 +2,7 @@
     @description       : 
     @author            : Sankalpa KC
     @group             : 
-    @last modified on  : 07-23-2025
+    @last modified on  : 07-24-2025
     @last modified by  : Sankalpa KC
     -->
     <apex:page showHeader="false" standardStylesheets="false" sidebar="false">
@@ -17,10 +17,9 @@
             <air-button id="briza-button">Submit</air-button>
         </div>
         <script>
-            const brizaQuestionnaire = document.getElementById('briza-questionnaire');
-            const brizaButton = document.getElementById('briza-button');
             // Variable to store the current type of questionnaire - pre-application or application
             let currentType = null;
+            window.brizaReady = false;
             // Load JSZip library dynamically if needed
             function loadJSZip() {
                 return new Promise((resolve, reject) => {
@@ -41,12 +40,28 @@
                 window.parent.postMessage(message, '*');
             }
 
+            function flushData() {
+       const container = document.getElementById('briza-container');
+    const oldQ = window.brizaQuestionnaire;
+    if (oldQ) {
+        container.removeChild(oldQ);
+    }
+    const newQ = document.createElement('air-questionnaire');
+    newQ.id = 'briza-questionnaire';
+    container.insertBefore(newQ, brizaButton);
+    window.brizaQuestionnaire = newQ;
+}
+
             // Function to initialize data for the questionnaire
             async function initData(data) {
+                flushData();
                 currentType = data.type;
                 brizaQuestionnaire.questions = data.payload.questions;
                 brizaQuestionnaire.sections = data.payload.layout;
-                brizaQuestionnaire.answers = data.payload.answers;
+
+                if(currentType !== 'coverage'){
+                    brizaQuestionnaire.answers = data.payload.answers;
+                } 
                 if (currentType === 'pre-application') {
                     brizaQuestionnaire.skipPrefilledQuestions = true;
                     brizaQuestionnaire.businessClasses = data.payload.businessClasses;
@@ -225,7 +240,7 @@
 
             // Event listener for messages from parent window
             window.addEventListener('message', function(event) {
-                if (checkIfEventOriginIsParent(event)) {
+                if (window.brizaReady && checkIfEventOriginIsParent(event)) {
                     initData(event.data);
                 }
             });
@@ -247,7 +262,9 @@
                 defineCustomElements
             } from 'https://cdn.jsdelivr.net/npm/@briza/air@0.1.21/dist/esm/loader.js';
             defineCustomElements().then(() => {
-                const brizaQuestionnaire = document.getElementById('briza-questionnaire');
+                window.brizaQuestionnaire = document.getElementById('briza-questionnaire');
+                window.brizaButton = document.getElementById('briza-button');
+                window.brizaReady = true;
                 sendMessageToParent({
                     type: 'briza-iframe-ready'
                 });

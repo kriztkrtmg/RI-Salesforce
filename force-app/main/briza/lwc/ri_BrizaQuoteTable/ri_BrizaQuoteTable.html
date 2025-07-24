@@ -2,26 +2,48 @@
   @description       : 
   @author            : Sankalpa KC
   @group             : 
-  @last modified on  : 07-21-2025
+  @last modified on  : 07-24-2025
   @last modified by  : Sankalpa KC
 -->
 <template>
-    <div class="quote-container">
-      <div class="quote-table-top">
+  <div class="quote-container">
+    <div class="quote-table-top">
       <div class="quote-table-header">
-        <div class="quote-table-header-text">Quote Received</div>
-        <lightning-icon icon-name="utility:refresh" size="small" class="refresh-quote-button" onclick={handleRefreshQuote} title="Refresh"></lightning-icon>
+        <div class="quote-table-header-text">
+          <h1>Quote Received</h1>
+          <template if:true={hasQueuedQuote}>
+            <div class="queued-quote-countdown">
+              <h2>Auto-refetching quotes in {countdown} seconds...</h2>
+            </div>
+          </template>
+          <template if:false={hasQueuedQuote}>
+            <div class="quote-table-subheader">
+              <h2>Please answer the coverage questions for better quotes.</h2>
+            </div>
+          </template>
+        </div>
+
+        <lightning-icon icon-name="utility:refresh" size="small" class="refresh-quote-button"
+          onclick={handleRefreshQuote} title="Refresh"></lightning-icon>
       </div>
-        <lightning-datatable
-            data={quoteData}
-            columns={columns}
-            key-field="id"
-            onrowselection={handleRowSelection}
-        ></lightning-datatable>
+      <lightning-datatable data={quoteData} columns={columns} key-field="id" onrowselection={handleRowSelection}
+        onrowaction={handleRowAction}></lightning-datatable>
+    </div>
+    <div class="quote-table-bottom">
+      <button class="save-quote-button secondary" onclick={handleSaveQuote}>Requote</button>
+      <button class="save-quote-button primary" onclick={handleSaveQuote} disabled={hasInvalidQuotesSelected}>Save
+        Quote</button>
+    </div>
+  </div>
+  <c-popup-modal is-open={isCoverageModalOpen} onclosemodal={handleCoverageModalClose} size="medium">
+    <div class="coverage-modal-container">
+      <div class="coverage-modal-header">
+        <p>Coverage Questions for {actionRowData.carrierName}</p>
       </div>
-      <div class="quote-table-bottom">
-        <button class="save-quote-button secondary" onclick={handleSaveQuote}>Requote</button>
-        <button class="save-quote-button primary" onclick={handleSaveQuote} disabled={hasInvalidQuotesSelected}>Save Quote</button>
+      <div class="coverage-modal-content">
+        <c-ri-_-briza-controller quote-id={actionRowData.id}
+          oncoveragesubmitted={handleCoverageSubmitted}></c-ri-_-briza-controller>
       </div>
     </div>
+  </c-popup-modal>
 </template>

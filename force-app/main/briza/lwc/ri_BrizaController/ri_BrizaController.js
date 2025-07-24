@@ -2,11 +2,14 @@ import { LightningElement, track, api } from 'lwc';
 import { NavigationMixin } from 'lightning/navigation';
 import getApplication from "@salesforce/apex/RI_BrizaController.getApplication";
 import getBusinessClasses from "@salesforce/apex/RI_BrizaController.getBusinessClasses";
-import createProposedCarriers from "@salesforce/apex/RI_BrizaController.createProposedCarriers";
+import getCoverages from "@salesforce/apex/RI_BrizaCoverageService.getCoverages";
+import getAcknowledgements from "@salesforce/apex/RI_BrizaCoverageService.getAcknowledgements";
 import patchPreApplication from "@salesforce/apex/RI_BrizaController.patchPreApplication";
 import patchApplication from "@salesforce/apex/RI_BrizaController.patchApplication";
+import createProposedCarriers from "@salesforce/apex/RI_BrizaController.createProposedCarriers";
+import patchCoverages from "@salesforce/apex/RI_BrizaCoverageService.patchCoverages";
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
-import { formatErrorMessage, normalizeAllLocationAddresses, validatePreApplicationFields, ValidationError } from 'c/ri_BrizaUtils';
+import { formatErrorMessage, normalizeAllLocationAddresses, validatePreApplicationFields, ValidationError, transformCoverageAndAcknowledgementAnswers } from 'c/ri_BrizaUtils';
 
 /**
  * Constants
@@ -31,6 +34,7 @@ const ERROR_TOAST_TIMEOUT = 5000;
 export default class ri_BrizaController extends NavigationMixin(LightningElement) {
 
   @api policyId;
+  @api quoteId = null;
 
   // ids for pre-application and application
   @track preApplicationId;
@@ -55,6 +59,8 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
 
   // header data for all process types, includes business name, address, and policy type
   @track headerData = {}
+
+  @track acknowledgementQuestionIds = [];
  
   // iframe style for loading
   get iframeClass() {
@@ -89,6 +95,10 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
     return !!(this.error && this.error.length > 0);
   }
 
+  get isProcessTypeNotCoverage() {
+    return this.processType !== 'coverage';
+  }
+
   // Helper to set error and auto-clear after 3 seconds
   setErrorWithTimeout(error, timeout = ERROR_TOAST_TIMEOUT) {
     this.error = error;
@@ -98,7 +108,7 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
     this._errorTimeout = setTimeout(() => {
       this.error = null;
       this._errorTimeout = null;
-    }, ERROR_TOAST_TIMEOUT);
+    }, timeout);
   }
 
   // connected callback - initialize the questionnaire and add event listener for iframe messages
@@ -118,23 +128,40 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
     try {
           await this.getQuestionnaire();
           if(this.processType === 'pre-application') {
-            await Promise.all([
-              this.getBusinessClasses(),
-            ]);
+              await Promise.all([
+                this.getBusinessClasses(),
+              ]);
           }
-
     this.hasFetchedData = true;
     } catch (error) {
       this.handleError(error);
     }
   }
-
   // get the questionnaire data from the server
   async getQuestionnaire() {
     try {
-      const result = await getApplication({policyId: this.policyId});
-      this.processType = result.processType;
+      let result;
+      if (this.quoteId) 
+        {
+        const [result1, result2] = await Promise.all([
+          getCoverages({ quoteId: this.quoteId }),
+          getAcknowledgements({ quoteId: this.quoteId })
+        ]);
+        result = {
+          layout: [...(result1.layout || []), ...(result2.layout || [])],
+          questions: [...(result1.questions || []), ...(result2.questions || [])]
+        };
 
+        this.processType = 'coverage';
+        this.acknowledgementQuestionIds = (result2.questions || []).map(q => q.id);
+      }
+      else if(this.policyId) {
+        result = await getApplication({policyId: this.policyId});
+        this.processType = result.processType;
+      }
+      else {
+        throw new Error('No policy or quote ID provided');
+      }
       switch(this.processType) {
         case 'pre-application':
           this.handleLoadPreApplication(result);
@@ -144,6 +171,9 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
           break;
         case 'quote':
           this.handleLoadQuote(result);
+          break;
+        case 'coverage':
+          this.handleLoadCoverage(result);
           break;
       }
     } catch (error) {
@@ -173,6 +203,12 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
     this.showLoader = false;
   }
 
+  // Load the coverage data
+  handleLoadCoverage(result) {
+    this.layout = result.layout;
+    this.questions = result.questions;
+  }
+
   //  Helper function to extract the questionnaire data from the pre-application or application
   extractQuestionnaireData(application) {
     this.questions = application.questionnaire.questions;
@@ -193,7 +229,7 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
       const result = await getBusinessClasses({productTypeSlug: this.answers.RequestedTypesOfInsurance[0]});
       this.businessClasses = result.data;
     } catch (error) {
-      throw new Error('Error fetching business classes: ' + error.message);
+      throw new Error('Error fetching business classes: ' + error.message || error.body || error.stackTrace);
     }
   }
  
@@ -204,6 +240,7 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
       normalizeAllLocationAddresses(answers);
       validatePreApplicationFields(answers);
       await patchPreApplication({preApplicationId: this.preApplicationId, requestBody: answers, policyId: this.policyId});
+      this.hasFetchedData = false;
       await this.init();
     } catch (error) {
       this.handlePreApplicationPatchError(error);
@@ -244,6 +281,27 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
     }
   }
 
+  // Submit the coverage data to the server
+  async submitCoverage(answers) {
+    try {
+      this.showLoader = true;
+    const { coverageAnswers, acknowledgementAnswers } = transformCoverageAndAcknowledgementAnswers(
+        answers,
+        this.acknowledgementQuestionIds,
+        this.questions
+    );
+    const payload = { coverageAnswers, acknowledgementAnswers };
+      const response = await patchCoverages({ quoteId: this.quoteId, requestBody: payload });
+      if(response){
+        this.dispatchEvent(new CustomEvent('coveragesubmitted', { detail: payload }));
+      }
+    } catch (error) {
+      this.handleError(error);
+    } finally{
+      this.showLoader = false;
+    }
+  }
+
   // Handle the error
   handleError(error) {
     const errorMessage = formatErrorMessage(error);
@@ -262,7 +320,7 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
     if (error instanceof ValidationError) {
       this.handleError(error);
     } else {
-      let errorMessage = this.formatErrorMessage(error);
+      let errorMessage = formatErrorMessage(error);
       errorMessage += '\n New form will be created in 3 seconds...';
       this.handleError(errorMessage, 3000);
       setTimeout(() => {
@@ -291,6 +349,9 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
             case 'workers-comp-ready':
                 this.showLoader = false;
                 break;
+            case 'coverage':
+                this.submitCoverage(event.data.answers);
+                break;
             default:
             break;
         }
@@ -304,7 +365,7 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
         const dataToSend = {
             answers: this.answers,
             questions: this.questions,
-            layout: this.layout,
+            layout: this.layout
         };
         
         // Only add businessClasses if it exists
