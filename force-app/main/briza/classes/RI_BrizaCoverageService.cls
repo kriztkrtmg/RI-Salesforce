@@ -24,31 +24,86 @@ public class RI_BrizaCoverageService {
     }
 
     /**
+     * @description Retrieves coverage data for a specific quote from the Briza API.
+     * This method fetches the coverage layout and questions associated with a quote.
+     *
+     * @param quoteId The unique identifier of the quote to retrieve coverages for
+     * @return RI_BrizaDTO.QuestionnaireDTO containing the coverage layout and questions
+     */
+    @AuraEnabled
+    public static RI_BrizaDTO.QuestionnaireDTO getAcknowledgements(String quoteId) {
+        RI_Briza__c settings = RI_BrizaHelper.getCustomSetting();
+        String endpoint = settings.Api_Url__c + '/quotes/' + quoteId + '/acknowledgements';
+        Map<String, String> headers = RI_BrizaConfig.getHeaders(settings.Api_Key__c);
+        HttpResponse response = RI_BrizaCalloutUtility.doGet(endpoint, headers);
+        Map<String, Object> responseBody = (Map<String, Object>) JSON.deserializeUntyped(response.getBody());
+        return transformResponse(responseBody);
+    }
+
+    /**
      * @description Updates coverage information for a specific policy and quote via the Briza API.
      * This method patches the coverage answers and returns the updated quote information.
      *
-     * @param policyId The unique identifier of the policy to update
      * @param quoteId The unique identifier of the quote to update
      * @param requestBody Map containing the coverage answers to be updated
-     * @return RI_BrizaDTO.ResponseDTO containing the updated quote information
+     * @return Boolean indicating the success of the operation
      */
     @AuraEnabled
-    public static RI_BrizaDTO.ResponseDTO patchCoverages(
-        String policyId,
-        String quoteId,
-        Map<String, Object> requestBody
-    ) {
-        Logger.info('RI_BrizaCoverageService.patchCoverages Started:');
-        VRNA__Policy__c policy = RI_BrizaHelper.getPolicy(policyId);
-        Map<String, Object> payload = new Map<String, Object>();
-        payload.put('coverageAnswers', requestBody);
-        RI_Briza__c settings = RI_BrizaHelper.getCustomSetting();
-        String endpoint = settings.Api_Url__c + '/quotes/' + quoteId;
-        Map<String, String> headers = RI_BrizaConfig.getHeaders(settings.Api_Key__c);
-        RI_BrizaCalloutUtility.doPatch(endpoint, headers, JSON.serialize(requestBody));
-        Logger.info('RI_BrizaCoverageService.patchCoverages Patched:');
-        Logger.saveLog();
-        return RI_BrizaQuoteService.getQuote(policyId, policy.Briza_ApplicationId__c);
+    public static Boolean patchCoverages(String quoteId, Map<String, Object> requestBody) {
+        try {
+            Logger.info('RI_BrizaCoverageService.patchCoverages Started:');
+            Map<String, Object> payload = new Map<String, Object>();
+            payload.put('coverageAnswers', requestBody);
+            return patchQuote(quoteId, payload);
+        } catch (Exception e) {
+            Logger.error('RI_BrizaCoverageService.patchCoverages Error: ' + e.getMessage());
+            Logger.saveLog();
+            return false;
+        }
+    }
+
+    /**
+     * @description Updates coverage information for a specific policy and quote via the Briza API.
+     * This method patches the coverage answers and returns the updated quote information.
+     *
+     * @param quoteId The unique identifier of the quote to update
+     * @param requestBody Map containing the coverage answers to be updated
+     * @return Boolean indicating the success of the operation
+     */
+    @AuraEnabled
+    public static Boolean patchAcknowledgements(String quoteId, Map<String, Object> requestBody) {
+        try {
+            Logger.info('RI_BrizaCoverageService.patchAcknowledgements Started:');
+            Map<String, Object> payload = new Map<String, Object>();
+            payload.put('acknowledgementAnswers', requestBody);
+            return patchQuote(quoteId, payload);
+        } catch (Exception e) {
+            Logger.error('RI_BrizaCoverageService.patchAcknowledgements Error: ' + e.getMessage());
+            Logger.saveLog();
+            return false;
+        }
+    }
+
+    /**
+     * @description Patches the quote information for a specific quote via the Briza API.
+     * This method patches the quote information and returns the updated quote information.
+     *
+     * @param quoteId The unique identifier of the quote to update
+     * @param requestBody Map containing the quote information to be updated
+     * @return Boolean indicating the success of the operation
+     */
+    private static Boolean patchQuote(String quoteId, Map<String, Object> requestBody) {
+        try {
+            RI_Briza__c settings = RI_BrizaHelper.getCustomSetting();
+            String endpoint = settings.Api_Url__c + '/quotes/' + quoteId;
+            Map<String, String> headers = RI_BrizaConfig.getHeaders(settings.Api_Key__c);
+            RI_BrizaCalloutUtility.doPatch(endpoint, headers, JSON.serialize(requestBody));
+            Logger.info('RI_BrizaCoverageService.patchQuote Completed:');
+            Logger.saveLog();
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     /**
