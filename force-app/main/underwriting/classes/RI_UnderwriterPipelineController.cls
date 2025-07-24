@@ -120,6 +120,10 @@ public with sharing class RI_UnderwriterPipelineController {
      */
     @AuraEnabled(cacheable=true)
     public static Map<String, Integer> getUnderwriterPipelineCounts() {
+        // CRUD check for query
+        if (!Schema.sObjectType.Underwriting_Submission__c.isAccessible()) {
+            throw new AuraHandledException('You do not have permission to access Underwriting Submissions.');
+        }
         Id userId = UserInfo.getUserId();
 
         Map<String, Integer> counts = new Map<String, Integer>{
@@ -150,6 +154,10 @@ public with sharing class RI_UnderwriterPipelineController {
      * @return The total count of records.
      */
     private static Integer aggregateStatusCounts(Id userId, Map<String, Integer> counts) {
+        // CRUD check for query
+        if (!Schema.sObjectType.Underwriting_Submission__c.isAccessible()) {
+            throw new AuraHandledException('You do not have permission to access Underwriting Submissions.');
+        }
         Integer total = 0;
         AggregateResult[] groupedResults = [
             SELECT Status__c, COUNT(Id) cnt

@@ -87,6 +87,12 @@ public class RI_UnderwriterPipelineUtil {
     public class WhereClauseResult {
         public List<String> clauses;
         public Map<String, Object> bindVars;
+        /**
+         * @description
+         *   Constructor for WhereClauseResult.
+         *   @param clauses List of WHERE clause strings.
+         *   @param bindVars Map of bind variables for dynamic SOQL.
+         */
         public WhereClauseResult(List<String> clauses, Map<String, Object> bindVars) {
             this.clauses = clauses;
             this.bindVars = bindVars;
