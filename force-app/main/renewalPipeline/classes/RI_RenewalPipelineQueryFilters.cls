@@ -12,7 +12,7 @@ public class RI_RenewalPipelineQueryFilters {
 
     // Constants for billing type filters
     private static final String BILLING_TYPE_DIRECT = 'Direct';
-    private static final String BILLING_TYPE_AGENCY_BILL = 'Agency Bill';
+    private static final String BILLING_TYPE_AGENCY_BILL = 'Agency';
     private static final String BILLING_TYPE_BROKER = 'Broker';
 
     // Field name constants

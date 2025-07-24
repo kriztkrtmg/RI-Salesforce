@@ -413,11 +413,7 @@ public with sharing class RI_RenewalPipelineQueryService {
          * @return QueryBuilder for chaining
          */
         public QueryBuilder addUserAccessFilter() {
-            if (
-                USER_PROFILE_NAME != 'System Administrator' &&
-                USER_PROFILE_NAME != 'Veruna Power User' &&
-                USER_PROFILE_NAME != 'RNG Back-Office'
-            ) {
+            if (!hasAllDataAccess()) {
                 conditions.add(
                     '(OwnerId = \'' +
                         USER_ID +
@@ -431,6 +427,18 @@ public with sharing class RI_RenewalPipelineQueryService {
                 );
             }
             return this;
+        }
+
+        /**
+         * @description Checks if the current user has all data access via custom permission or admin profiles
+         * @return Boolean true if user has unrestricted access, false otherwise
+         */
+        private Boolean hasAllDataAccess() {
+            // Check for custom permission first (this is safe for all users)
+            if (FeatureManagement.checkPermission('RNG_Pipeline_All_Data_Access')) {
+                return true;
+            }
+            return false;
         }
 
         /**

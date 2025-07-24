@@ -119,7 +119,7 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
         },
         // Billing Type as Risk Flag
         {
-            label: 'Direct',
+            label: 'Direct Billed',
             value: 'Direct',
             category: 'Risk Flag',
             color: stageColors['Policy Review'].bg,
@@ -127,7 +127,7 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
         },
         {
             label: 'Agency Billed',
-            value: 'Agency Bill',
+            value: 'Agency',
             category: 'Risk Flag',
             color: stageColors['Quoting'].bg,
             textColor: stageColors['Quoting'].text
