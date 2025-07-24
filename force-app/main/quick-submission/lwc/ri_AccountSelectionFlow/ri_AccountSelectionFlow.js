@@ -30,7 +30,6 @@ export default class RiAccountSelectionFlow extends LightningElement {
 
     @wire(getProspectivePolicies, { accountId: "$selectedAccountId" })
     wiredPolicies({ data, error }) {
-      console.log('account policies data', data);
       if (data) {
         this.accountPolicies = data;
       } else if (error) {
@@ -58,6 +57,9 @@ export default class RiAccountSelectionFlow extends LightningElement {
 
     handleSubmit(event) {
         event.preventDefault();
-        this.dispatchEvent(new CustomEvent('accountselected', { detail: this.selectedAccountId }));
+        this.dispatchEvent(new CustomEvent('accountselected', { detail: {
+          account: this.selectedAccountId,
+          // policy: this.accountPolicies
+        } }));
     }
 }
