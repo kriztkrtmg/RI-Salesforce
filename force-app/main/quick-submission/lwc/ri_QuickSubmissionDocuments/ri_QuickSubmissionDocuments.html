@@ -1,0 +1,149 @@
+<template>
+    <div class="form-container">
+        <!-- Document Upload Section -->
+        <div class="form-section">
+            <h2>Upload Supporting Documents</h2>
+            <p class="section-description">
+                Upload any additional documents related to this submission. This step is optional and does not block submission.
+            </p>
+            
+            <div class="upload-section">
+                <lightning-file-upload
+                    label="Upload Documents"
+                    name="fileUploader"
+                    accept={acceptedFormats}
+                    multiple="true"
+                    onuploadfinished={handleFileUpload}
+                    class="file-uploader"
+                ></lightning-file-upload>
+                
+                <div class="upload-info">
+                    <p><strong>Accepted file types:</strong> PDF, DOCX, PNG, JPG, JPEG</p>
+                    <p><strong>Maximum file size:</strong> 25 MB per file</p>
+                    <p><strong>Note:</strong> Upload is optional and does not block submission</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Uploaded Files Section -->
+        <template if:true={hasUploadedFiles}>
+            <div class="form-section">
+                <h2>Uploaded Documents ({fileCount})</h2>
+                
+                <div class="files-list">
+                    <template for:each={filesWithFormattedSizes} for:item="file" for:index="index">
+                        <div key={file.name} class="file-item">
+                            <div class="file-info">
+                                <lightning-icon 
+                                    icon-name="doctype:pdf" 
+                                    size="small" 
+                                    class="file-icon">
+                                </lightning-icon>
+                                <div class="file-details">
+                                    <div class="file-name">{file.name}</div>
+                                    <div class="file-size">{file.formattedSize}</div>
+                                </div>
+                            </div>
+                            <lightning-button-icon
+                                icon-name="utility:delete"
+                                variant="bare"
+                                alternative-text="Remove file"
+                                data-index={index}
+                                onclick={handleFileRemove}
+                                class="remove-button"
+                            ></lightning-button-icon>
+                        </div>
+                    </template>
+                </div>
+                
+                <div class="files-summary">
+                    <p><strong>Total files:</strong> {fileCount}</p>
+                    <p><strong>Total size:</strong> {formattedTotalFileSize}</p>
+                </div>
+            </div>
+        </template>
+
+        <!-- Document Notes Section -->
+        <div class="form-section">
+            <h2>Document Notes</h2>
+            
+            <div class="form-row full-width">
+                <lightning-textarea
+                    label="Additional Notes"
+                    name="documentNotes"
+                    value={documentNotes}
+                    onchange={handleNotesChange}
+                    rows="4"
+                    placeholder="Add any notes about the uploaded documents or additional information..."
+                ></lightning-textarea>
+            </div>
+        </div>
+
+        <!-- Submission Summary Section -->
+        <div class="form-section">
+            <h2>Submission Summary</h2>
+            
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <label>Line of Business:</label>
+                    <span>{lob}</span>
+                </div>
+                
+                <template if:true={caoData}>
+                    <div class="summary-item">
+                        <label>Account Name:</label>
+                        <span>{caoData.firstName} {caoData.lastName}</span>
+                    </div>
+                    
+                    <div class="summary-item">
+                        <label>Policy Type:</label>
+                        <span>{caoData.policyCoverageType}</span>
+                    </div>
+                    
+                    <div class="summary-item">
+                        <label>Carrier:</label>
+                        <span>{caoData.carrier}</span>
+                    </div>
+                </template>
+                
+                <template if:true={billingData}>
+                    <div class="summary-item">
+                        <label>Billing Method:</label>
+                        <span>{billingData.billingMethod}</span>
+                    </div>
+                    
+                    <div class="summary-item">
+                        <label>Payment Type:</label>
+                        <span>{billingData.paymentType}</span>
+                    </div>
+                </template>
+                
+                <div class="summary-item">
+                    <label>Documents Uploaded:</label>
+                    <span>{fileCount} file(s)</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="form-actions">
+            <lightning-button
+                label="Back"
+                onclick={handleBack}
+                variant="neutral"
+            ></lightning-button>
+            
+            <lightning-button
+                label="Complete Submission"
+                onclick={handleSubmit}
+                variant="brand"
+                disabled={isLoading}
+            ></lightning-button>
+        </div>
+
+        <!-- Loading State -->
+        <template if:true={isLoading}>
+            <lightning-spinner alternative-text="Processing submission..." size="medium"></lightning-spinner>
+        </template>
+    </div>
+</template> 
