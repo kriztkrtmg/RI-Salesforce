@@ -16,8 +16,7 @@
         ISBLANK(VRNA__Expiration_Date__c),
         ISPICKVAL(VRNA__Policy_Issuing_State_picklist__c, &quot;&quot;),
         ISPICKVAL(VRNA__Status__c, &quot;&quot;),
-        ISPICKVAL(Rate_Increase_Reason__c, &quot;&quot;),
-        ISBLANK(VRNA__Billing_Company__c)
+        ISPICKVAL(Rate_Increase_Reason__c, &quot;&quot;)
     ),
     CONTAINS(RecordType.Name, &quot;Remarket&quot;),
     NOT(CONTAINS(RecordType.Name, &quot;LOB&quot;)),
