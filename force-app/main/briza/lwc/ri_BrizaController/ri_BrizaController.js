@@ -8,6 +8,8 @@ import patchPreApplication from "@salesforce/apex/RI_BrizaController.patchPreApp
 import patchApplication from "@salesforce/apex/RI_BrizaController.patchApplication";
 import createProposedCarriers from "@salesforce/apex/RI_BrizaController.createProposedCarriers";
 import patchCoverages from "@salesforce/apex/RI_BrizaCoverageService.patchCoverages";
+import requote from "@salesforce/apex/RI_BrizaController.requote";
+import restartQuote from "@salesforce/apex/RI_BrizaController.restartQuote";
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { formatErrorMessage, normalizeAllLocationAddresses, validatePreApplicationFields, ValidationError, transformCoverageAndAcknowledgementAnswers } from 'c/ri_BrizaUtils';
 
@@ -61,6 +63,9 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
   @track headerData = {}
 
   @track acknowledgementQuestionIds = [];
+
+  // iframe error
+  @track criticalError;
  
   // iframe style for loading
   get iframeClass() {
@@ -75,6 +80,10 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
   // check if process type is quote
   get isProcessTypeQuote() {
     return this.processType === 'quote';
+  }
+
+  get shouldIframeBeLoaded() {
+    return this.isReadyToSendToIframe();
   }
 
   // check if policy type is workers compensation
@@ -96,7 +105,7 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
   }
 
   get isProcessTypeNotCoverage() {
-    return this.processType !== 'coverage';
+    return   this.processType !== 'coverage';
   }
 
   // Helper to set error and auto-clear after 3 seconds
@@ -134,7 +143,7 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
           }
     this.hasFetchedData = true;
     } catch (error) {
-      this.handleError(error);
+      this.handleCriticalError(error);
     }
   }
   // get the questionnaire data from the server
@@ -173,6 +182,9 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
           this.handleLoadQuote(result);
           break;
         case 'coverage':
+          if (!this.quoteId) {
+            return;
+        }
           this.handleLoadCoverage(result);
           break;
       }
@@ -274,6 +286,9 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
       if(response){
         window.open(`${BASE_URL}/lightning/r/VRNA__Policy__c/${this.policyId}/view`, '_self');
       }
+      else {
+        throw new Error('Error creating proposed carriers', response);
+      }
     } catch (error) {
       this.handleError(error);
     } finally{
@@ -284,20 +299,55 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
   // Submit the coverage data to the server
   async submitCoverage(answers) {
     try {
+      if (!this.quoteId) {
+        return
+      }
       this.showLoader = true;
-    const { coverageAnswers, acknowledgementAnswers } = transformCoverageAndAcknowledgementAnswers(
+    const { transformedCoverageAnswers, transformedAcknowledgementAnswers } = transformCoverageAndAcknowledgementAnswers(
         answers,
         this.acknowledgementQuestionIds,
         this.questions
     );
-    const payload = { coverageAnswers, acknowledgementAnswers };
-      const response = await patchCoverages({ quoteId: this.quoteId, requestBody: payload });
-      if(response){
-        this.dispatchEvent(new CustomEvent('coveragesubmitted', { detail: payload }));
-      }
+    const payload = { coverageAnswers: transformedCoverageAnswers, acknowledgementAnswers: transformedAcknowledgementAnswers };
+      await patchCoverages({ quoteId: this.quoteId, requestBody: payload });
     } catch (error) {
       this.handleError(error);
     } finally{
+      this.dispatchEvent(new CustomEvent('coveragesubmitted'));
+      this.showLoader = false;
+    }
+  }
+
+  async handleRequote() {
+    try {
+      this.showLoader = true;
+      const response = await requote({ policyId: this.policyId });
+      if(response){
+        this.handleRefreshApplication();
+      }
+      else {
+        throw new Error('Error requoting', response);
+      }
+    } catch (error) {
+      this.handleError(error);
+    } finally {
+      this.showLoader = false;
+    }
+  }
+
+  async handleRestartQuote() {
+    try {
+      this.showLoader = true;
+      const response = await restartQuote({ policyId: this.policyId });
+      if(response){
+        this.handleRefreshApplication();
+      }
+      else {
+        throw new Error('Error restarting quote', response);
+      }
+    } catch (error) {
+      this.handleError(error);
+    } finally {
       this.showLoader = false;
     }
   }
@@ -309,6 +359,14 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
     this.setErrorWithTimeout(errorMessage);
     this.showToast('Error', errorMessage, 'error');
   }
+
+  handleCriticalError(error, message='There was an error loading the questionnaire. Please check the policy type and try again later.') {
+    this.showLoader = false;
+    this.hasFetchedData = false;
+    console.error('Critical Error: ', formatErrorMessage(error));
+    this.criticalError = message;
+  }
+  
 
 /**
  * Handle the error for pre-application patch
@@ -329,8 +387,22 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
     }
   }
 
+  isReadyToSendToIframe() {
+    // For coverage, require quoteId
+    if (this.processType === 'coverage') {
+        return Boolean(this.quoteId);
+    }
+    // For application/pre-application, require policyId
+    if (this.processType === 'application' || this.processType === 'pre-application') {
+        return Boolean(this.policyId);
+    }
+    // Add other process types as needed
+    return false;
+}
+
   // Handle messages received from iframe
   iframeMessageHandler(event) {
+
     if (event.data && event.data.type) {
         switch (event.data.type) {
             case 'briza-iframe-ready':
@@ -351,6 +423,9 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
                 break;
             case 'coverage':
                 this.submitCoverage(event.data.answers);
+                break;
+            case 'error':
+                this.handleCriticalError(event.data.message,);
                 break;
             default:
             break;

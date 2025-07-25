@@ -4,7 +4,12 @@ export default class ri_BrizaQuoteTable extends LightningElement {
     @api policyId;
     @track selectedRowKeys = [];
 
-    @track isCoverageModalOpen = false;
+    @track modals = {
+        requoteModal: false,
+        restartQuoteModal: false,
+        coverageModal: false
+    };
+    
     @track selectedRowData = null;
     @track actionRowData = {};
     @track countdown = 0;
@@ -26,8 +31,7 @@ export default class ri_BrizaQuoteTable extends LightningElement {
 
     disconnectedCallback() {
         this.stopQueuedCountdown();
-    }
-
+    }  
     get hasInvalidQuotesSelected() {
         // Disable if no quotes are selected or if selected quotes are invalid
         return this.selectedRowKeys.length === 0 || !this.validateQuote(this.getSelectedQuotes());
@@ -103,12 +107,37 @@ export default class ri_BrizaQuoteTable extends LightningElement {
     }
 
     handleCoverageModalOpen() {
-        this.isCoverageModalOpen = true;
+        this.modals.coverageModal = true;
     }
 
     handleCoverageModalClose() {
-        this.isCoverageModalOpen = false;
-        this.dispatchEvent(new CustomEvent('modalclosed'));
+        this.modals.coverageModal = false;
+    }
+
+    handleRequoteModalOpen() {
+        this.modals.requoteModal = true;
+    }
+
+    handleRequoteModalClose() {
+        this.modals.requoteModal = false;
+    }
+
+    handleRestartQuoteModalOpen() {
+        this.modals.restartQuoteModal = true;
+    }
+
+    handleRestartQuoteModalClose() {
+        this.modals.restartQuoteModal = false;
+    }
+
+    handleRequote() {
+        this.modals.requoteModal = false;
+        this.dispatchEvent(new CustomEvent('requote'));
+    }
+
+    handleRestartQuote() {
+        this.modals.restartQuoteModal = false;
+        this.dispatchEvent(new CustomEvent('restartquote'));
     }
 
     handleRowAction(event) {

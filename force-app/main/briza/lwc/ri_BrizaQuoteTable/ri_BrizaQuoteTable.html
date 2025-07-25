@@ -2,7 +2,7 @@
   @description       : 
   @author            : Sankalpa KC
   @group             : 
-  @last modified on  : 07-24-2025
+  @last modified on  : 07-25-2025
   @last modified by  : Sankalpa KC
 -->
 <template>
@@ -30,20 +30,51 @@
         onrowaction={handleRowAction}></lightning-datatable>
     </div>
     <div class="quote-table-bottom">
-      <button class="save-quote-button secondary" onclick={handleSaveQuote}>Requote</button>
+      <button class="save-quote-button secondary" onclick={handleRestartQuoteModalOpen}>Restart Quote</button>
+      <button class="save-quote-button secondary" onclick={handleRequoteModalOpen}>Requote</button>
       <button class="save-quote-button primary" onclick={handleSaveQuote} disabled={hasInvalidQuotesSelected}>Save
         Quote</button>
+
     </div>
   </div>
-  <c-popup-modal is-open={isCoverageModalOpen} onclosemodal={handleCoverageModalClose} size="medium">
+  <c-popup-modal is-open={modals.coverageModal} onclosemodal={handleCoverageModalClose} size="medium">
     <div class="coverage-modal-container">
       <div class="coverage-modal-header">
         <p>Coverage Questions for {actionRowData.carrierName}</p>
       </div>
+      <template if:true={actionRowData.id}>
       <div class="coverage-modal-content">
-        <c-ri-_-briza-controller quote-id={actionRowData.id}
-          oncoveragesubmitted={handleCoverageSubmitted}></c-ri-_-briza-controller>
+          <c-ri-_-briza-controller quote-id={actionRowData.id} oncoveragesubmitted={handleCoverageSubmitted}></c-ri-_-briza-controller>
+      </div>
+    </template>
+    </div>
+  </c-popup-modal>
+
+  <c-popup-modal is-open={modals.requoteModal} onclosemodal={handleRequoteModalClose} size="small">
+    <div class="confirmation-modal-container">
+      <div class="confirmation-modal-content">
+        <h2>Are you sure you want to requote?</h2>
+        <p>This will clear all the existing quotes and start a new requote process.</p>
+      </div>
+      <div class="confirmation-modal-footer">
+        <button class="save-quote-button yes" onclick={handleRequote}>Yes</button>
+        <button class="save-quote-button no" onclick={handleRequoteModalClose}>No</button>
+      </div>
+    </div>
+
+  </c-popup-modal>
+
+  <c-popup-modal is-open={modals.restartQuoteModal} onclosemodal={handleRestartQuoteModalClose} size="small">
+    <div class="confirmation-modal-container">
+      <div class="confirmation-modal-content">
+        <h2>Are you sure you want to restart?</h2>
+        <p>This will clear all the existing quotes and start a new quote process from the beginning.</p>
+      </div>
+      <div class="confirmation-modal-footer">
+        <button class="save-quote-button yes" onclick={handleRestartQuote}>Yes</button>
+        <button class="save-quote-button no" onclick={handleRestartQuoteModalClose}>No</button>
       </div>
     </div>
   </c-popup-modal>
+
 </template>
