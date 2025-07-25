@@ -21,9 +21,9 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
      */
     public static String buildBaseQuery(String agentId) {
         return 'SELECT Id, Username__c, Password__c, State__c, Policy_Type__c, Sub_Code__c, ' +
-               'Agent__c, Carrier_Code__c, Carrier_Name__c ' +
+               'Agent__c, Carrier_Code__c, Name_Of_Carrier__c ' +
                'FROM Agent_Carrier_Credential__c ' +
-               'WHERE Agent__c = \'' + String.escapeSingleQuotes(agentId) + '\'';
+               'WHERE Is_Deleted__c = false AND Agent__c = \'' + String.escapeSingleQuotes(agentId) + '\'';
     }
 
     /**
@@ -51,7 +51,7 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
     public static void addStateConditions(List<String> states, List<String> conditions) {
         if (states != null && !states.isEmpty()) {
             String escapedStates = buildEscapedList(states);
-            conditions.add('State__c INCLUDES (' + escapedStates + ')');
+            conditions.add('State__c IN (' + escapedStates + ')');
         }
     }
 
@@ -63,7 +63,7 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
     public static void addPolicyTypeConditions(List<String> policyTypes, List<String> conditions) {
         if (policyTypes != null && !policyTypes.isEmpty()) {
             String escapedPolicyTypes = buildEscapedList(policyTypes);
-            conditions.add('Policy_Type__c INCLUDES (' + escapedPolicyTypes + ')');
+            conditions.add('Policy_Type__c IN (' + escapedPolicyTypes + ')');
         }
     }
 
