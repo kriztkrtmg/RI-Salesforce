@@ -2,7 +2,7 @@
  * @description       : This class is used to implement the RI_EnigmaService interface.
  * @author            : Tridev Rai
  * @group             : Enigma
- * @last modified on  : 07-18-2025
+ * @last modified on  : 07-24-2025
  **/
 public with sharing class RI_EnigmaServiceImpl implements RI_EnigmaService{
 
@@ -39,43 +39,16 @@ public with sharing class RI_EnigmaServiceImpl implements RI_EnigmaService{
     }
 
     /**
-     * @description Gets credentials for an agent and carrier code.
+     * @description Gets consolidated credentials for an agent and carrier code.
+     *              Groups by username, password, and subcode, and aggregates states and products.
      * @param agentId The agent ID.
      * @param carrierCode The carrier code.
-     * @return List<RI_EnigmaCredentialPayload> List of credential payloads.
+     * @return List<RI_EnigmaCredentialPayload> List of grouped credential payloads.
      */
     public List<RI_EnigmaCredentialPayload> getCredentials(Id agentId, String carrierCode) {
-        List<RI_EnigmaCredentialPayload> result = new List<RI_EnigmaCredentialPayload>();
-        
-        // Get credentials using repository
         List<Agent_Carrier_Credential__c> credentials = RI_AgentCarrierCredentialRepo.getCredentialsByAgentAndCarrier(agentId, carrierCode);
-
-        for (Agent_Carrier_Credential__c cred : credentials) {
-            RI_EnigmaCredentialPayload payload = new RI_EnigmaCredentialPayload();
-            payload.username = cred.Username__c;
-            payload.subcode = cred.Sub_Code__c;
-            payload.id = cred.Id;
-            payload.agentId = cred.Agent__c;
-            payload.carrierCode = cred.Carrier_Code__c;
-            payload.carrierName = cred.Carrier_Name__c;
-
-            if (String.isNotBlank(cred.State__c)) {
-                List<String> states = cred.State__c.split(';');
-                for (String state : states) {
-                    payload.states.add(state.trim());
-                }
-            }
-            if (String.isNotBlank(cred.Policy_Type__c)) {
-                List<String> policyTypes = cred.Policy_Type__c.split(';');
-                for (String policyType : policyTypes) {
-                    payload.policyTypes.add(policyType.trim());
-                }
-            }
-
-            result.add(payload);
-        }
-
-        return result;
+        Map<String, RI_EnigmaCredentialPayload> grouped = RI_EnigmaServiceHelper.groupCredentials(credentials);
+        return new List<RI_EnigmaCredentialPayload>(grouped.values());
     }
 
     /**
@@ -110,37 +83,123 @@ public with sharing class RI_EnigmaServiceImpl implements RI_EnigmaService{
     }
 
     /**
-     * @description Saves a credential payload.
+     * @description Saves a credential payload. For each (state, product) combination, soft deletes any existing record and inserts a new one.
      * @param payload The credential payload to save.
+     * @throws AuraHandledException if required fields are missing or permissions are insufficient.
      */
     public void saveCredential(RI_EnigmaCredentialPayload payload) {
-        if (payload == null) {
-            Logger.error('RI_EnigmaServiceImpl.saveCredential: Payload cannot be null.');
-            Logger.saveLog();
-            throw new AuraHandledException('Payload cannot be null.');
+        RI_EnigmaServiceHelper.validateCredentialPayload(payload);
+
+        List<Agent_Carrier_Credential__c> toInsert = new List<Agent_Carrier_Credential__c>();
+        List<Agent_Carrier_Credential__c> toSoftDelete = new List<Agent_Carrier_Credential__c>();
+
+        Map<String, Agent_Carrier_Credential__c> existingMap = RI_EnigmaServiceHelper.buildStateProductMap(
+            RI_AgentCarrierCredentialRepo.getCredentialsByAgentAndCarrier(payload.agentId, payload.carrierCode)
+        );
+
+        for (String state : payload.states) {
+            for (String product : payload.policyTypes) {
+                String key = RI_EnigmaServiceHelper.buildStateProductKey(state, product);
+                if (existingMap.containsKey(key)) {
+                    Agent_Carrier_Credential__c cred = existingMap.get(key);
+                    cred.Is_Deleted__c = true;
+                    toSoftDelete.add(cred);
+                }
+                toInsert.add(RI_EnigmaCredentialPayload.toAgentCarrierCredential(payload, state, product));
+            }
         }
-        RI_AgentCarrierCredentialRepo.createCredential(payload);
+
+        checkCredentialDmlPermissions();
+
+        if (!toSoftDelete.isEmpty()) {
+            update toSoftDelete;
+        }
+        if (!toInsert.isEmpty()) {
+            insert toInsert;
+        }
     }
 
+
+
     /**
-     * @description Edits a credential payload.
+     * @description Edits a credential payload. Updates, inserts, or soft deletes records as needed for each (state, product) combination.
      * @param payload The credential payload to edit.
+     * @throws AuraHandledException if required fields are missing or permissions are insufficient.
      */
     public void editCredential(RI_EnigmaCredentialPayload payload) {
-        if (payload == null) {
-            Logger.error('RI_EnigmaServiceImpl.editCredential: Payload cannot be null.');
+        RI_EnigmaServiceHelper.validateCredentialPayload(payload);
+        if (payload.recordIds == null || payload.recordIds.isEmpty()) {
+            Logger.error('RI_EnigmaServiceImpl.editCredential: Record IDs cannot be null or empty.');
             Logger.saveLog();
-            throw new AuraHandledException('Payload cannot be null.');
+            throw new AuraHandledException('Record IDs cannot be null or empty.');
         }
-        RI_AgentCarrierCredentialRepo.updateCredential(payload);
+        List<Agent_Carrier_Credential__c> existingRecords = RI_AgentCarrierCredentialRepo.getCredentialsByIds(payload.recordIds);
+        Set<String> newCombos = RI_EnigmaServiceHelper.buildComboSet(payload.states, payload.policyTypes);
+        Set<String> existingCombos = RI_EnigmaServiceHelper.getComboSetFromRecords(existingRecords);
+        List<Agent_Carrier_Credential__c> toUpdate = RI_EnigmaServiceHelper.getCredentialsToUpdate(existingRecords, newCombos, payload);
+        List<Agent_Carrier_Credential__c> toSoftDelete = RI_EnigmaServiceHelper.getCredentialsToSoftDelete(existingRecords, newCombos);
+        List<Agent_Carrier_Credential__c> toInsert = RI_EnigmaServiceHelper.getCredentialsToInsert(newCombos, existingCombos, payload);
+        checkCredentialDmlPermissions();
+        List<Agent_Carrier_Credential__c> allUpdates = new List<Agent_Carrier_Credential__c>();
+        allUpdates.addAll(toUpdate);
+        allUpdates.addAll(toSoftDelete);
+        if (!allUpdates.isEmpty()) {
+            update allUpdates;
+        }
+        if (!toInsert.isEmpty()) {
+            insert toInsert;
+        }
     }
 
     /**
-     * @description Deletes a credential by record ID.
-     * @param recordId The record ID to delete.
+     * @description Deletes multiple credentials by record IDs (soft delete).
+     * @param recordIds List of record IDs to soft delete.
+     * @throws AuraHandledException if recordIds is null/empty or permissions are insufficient.
      */
-    public void deleteCredential(String recordId) {
-        RI_AgentCarrierCredentialRepo.deleteCredential(recordId);
+    public void deleteCredentials(List<String> recordIds) {
+        if (recordIds == null || recordIds.isEmpty()) {
+            Logger.error('RI_EnigmaServiceImpl.deleteCredentials: Record IDs cannot be null or empty.');
+            Logger.saveLog();
+            throw new AuraHandledException('Record IDs cannot be null or empty.');
+        }
+        checkCredentialDmlPermissions();
+        List<Agent_Carrier_Credential__c> recordsToDelete = RI_AgentCarrierCredentialRepo.getCredentialsByIds(recordIds);
+        
+        for (Agent_Carrier_Credential__c record : recordsToDelete) {
+            record.Is_Deleted__c = true;
+        }
+        if (!recordsToDelete.isEmpty()) {
+            update recordsToDelete;
+        }
+    }
+
+    /**
+     * @description Deletes credentials for specific criteria using RI_EnigmaRequestPayload.
+     * @param payload The request payload containing filter criteria.
+     * @throws AuraHandledException if required fields are missing or permissions are insufficient.
+     */
+    public void deleteCredentials(RI_EnigmaCredentialPayload payload) {
+        RI_EnigmaServiceHelper.validateCredentialPayload(payload);
+        checkCredentialDmlPermissions();
+
+        // Query records matching the criteria and soft delete them
+        List<Agent_Carrier_Credential__c> recordsToDelete = [
+            SELECT Id 
+            FROM Agent_Carrier_Credential__c 
+            WHERE Agent__c = :payload.agentId 
+            AND Carrier_Code__c = :payload.carrierCode
+            AND State__c IN :payload.states 
+            AND Policy_Type__c IN :payload.policyTypes
+            AND Is_Deleted__c = false
+        ];
+
+        for (Agent_Carrier_Credential__c record : recordsToDelete) {
+            record.Is_Deleted__c = true;
+        }
+
+        if (!recordsToDelete.isEmpty()) {
+            update recordsToDelete;
+        }
     }
 
     /**
@@ -151,16 +210,19 @@ public with sharing class RI_EnigmaServiceImpl implements RI_EnigmaService{
     public RI_EnigmaResponsePayload getThirdPartyCredentials(RI_EnigmaRequestPayload requestPayload) {
         // Get stored credentials from repository
         List<Agent_Carrier_Credential__c> storedCredentials = RI_AgentCarrierCredentialRepo.getThirdPartyCredentials(requestPayload);
+        // Group credentials by username, password, and subcode
+        Map<String, RI_EnigmaCredentialPayload> grouped = RI_EnigmaServiceHelper.groupCredentials(storedCredentials);
+        
         // resulting credentials to be returned to the caller
         List<RI_EnigmaCredentialPayload> resultCredentials = new List<RI_EnigmaCredentialPayload>();
         
-        for (Agent_Carrier_Credential__c storedCredential : storedCredentials) {
+        for (RI_EnigmaCredentialPayload groupedCredential : grouped.values()) {
             // Create a new credential payload for the result
             RI_EnigmaCredentialPayload resultCredential = new RI_EnigmaCredentialPayload();
-            resultCredential.username = storedCredential.Username__c;
-            resultCredential.password = storedCredential.Password__c;
-            resultCredential.subcode = storedCredential.Sub_Code__c;
-            resultCredential.carrierCode = storedCredential.Carrier_Code__c;
+            resultCredential.username = groupedCredential.username;
+            resultCredential.password = groupedCredential.password;
+            resultCredential.subcode = groupedCredential.subcode;
+            resultCredential.carrierCode = groupedCredential.carrierCode;
             resultCredentials.add(resultCredential);
         }
 
@@ -168,5 +230,27 @@ public with sharing class RI_EnigmaServiceImpl implements RI_EnigmaService{
         RI_EnigmaResponsePayload result = new RI_EnigmaResponsePayload();
         result.credentials = resultCredentials;
         return result;
+    }
+
+    /**
+     * @description Checks if the running user has permission to perform DML on Agent_Carrier_Credential__c.
+     * @throws AuraHandledException if permissions are insufficient.
+     */
+    private void checkCredentialDmlPermissions() {
+        if (!Agent_Carrier_Credential__c.SObjectType.getDescribe().isAccessible()) {
+            Logger.error('RI_EnigmaServiceImpl.saveCredential: You don\'t have permission to access Agent Carrier Credential records.');
+            Logger.saveLog();
+            throw new AuraHandledException('You don\'t have permission to access Agent Carrier Credential records.');
+        }
+        if (!Agent_Carrier_Credential__c.SObjectType.getDescribe().isUpdateable()) {
+            Logger.error('RI_EnigmaServiceImpl.saveCredential: You don\'t have permission to update Agent Carrier Credential records.');
+            Logger.saveLog();
+            throw new AuraHandledException('You don\'t have permission to update Agent Carrier Credential records.');
+        }
+        if (!Agent_Carrier_Credential__c.SObjectType.getDescribe().isCreateable()) {
+            Logger.error('RI_EnigmaServiceImpl.saveCredential: You don\'t have permission to create Agent Carrier Credential records.');
+            Logger.saveLog();
+            throw new AuraHandledException('You don\'t have permission to create Agent Carrier Credential records.');
+        }
     }
 }
