@@ -193,4 +193,46 @@ public with sharing class RI_BrizaHelper {
         }
         return mockBrizaCarrierMappers;
     }
+
+    /**
+     * @description Resets the quote creation status for a policy, allowing for a new quote to be created.
+     *
+     * @param policyId The Salesforce ID of the policy record to reset
+     * @return Boolean True if the operation was successful, false otherwise
+     */
+    public static Boolean requote(String policyId) {
+        Map<String, Object> fieldsToUpdate = new Map<String, Object>{
+            'Briza_IsQuoteCreated__c' => false
+        };
+        try {
+            updatePolicy(policyId, fieldsToUpdate);
+            return true;
+        } catch (Exception e) {
+            Logger.error('Error requoting', e);
+            Logger.saveLog();
+            return false;
+        }
+    }
+
+    /**
+     * @description Resets the quote creation status and application/pre-application IDs for a policy, allowing for a new quote to be created.
+     *
+     * @param policyId The Salesforce ID of the policy record to reset
+     * @return Boolean True if the operation was successful, false otherwise
+     */
+    public static Boolean restartQuote(String policyId) {
+        Map<String, Object> fieldsToUpdate = new Map<String, Object>{
+            'Briza_IsQuoteCreated__c' => false,
+            'Briza_ApplicationId__c' => null,
+            'Briza_PreApplicationId__c' => null
+        };
+        try {
+            updatePolicy(policyId, fieldsToUpdate);
+            return true;
+        } catch (Exception e) {
+            Logger.error('Error restarting quoting', e);
+            Logger.saveLog();
+            return false;
+        }
+    }
 }

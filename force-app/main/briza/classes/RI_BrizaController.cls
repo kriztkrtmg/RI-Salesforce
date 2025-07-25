@@ -134,4 +134,27 @@ public class RI_BrizaController {
             return false;
         }
     }
+
+    /**
+     * @description Resets the quote creation status for a policy, allowing for a new quote to be created.
+     *
+     * @param policyId The Salesforce ID of the policy record to reset
+     * @return Boolean True if the operation was successful, false otherwise
+     */
+    @AuraEnabled
+    public static Boolean requote(String policyId) {
+        return RI_BrizaHelper.requote(policyId);
+    }
+
+    /**
+     * @description Resets the quote creation status and application/pre-application IDs for a policy, allowing for a new quote to be created.
+     *
+     * @param policyId The Salesforce ID of the policy record to reset
+     * @return Boolean True if the operation was successful, false otherwise
+     */
+    @AuraEnabled
+    public static Boolean restartQuote(String policyId) {
+        return RI_BrizaHelper.restartQuote(policyId);
+    }
+
 }
