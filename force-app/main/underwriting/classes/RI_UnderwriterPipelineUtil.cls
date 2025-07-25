@@ -14,7 +14,7 @@ public class RI_UnderwriterPipelineUtil {
             throw new AuraHandledException('You do not have access to Underwriting_Submission__c.');
         }
         Map<String, Schema.SObjectField> fieldMap = Schema.SObjectType.Underwriting_Submission__c.fields.getMap();
-        for (String fieldName : new List<String>{'Id','Name','Policy__c','Status__c','Reason_for_Submitting_to_Underwriter__c','Effective_Date__c'}) {
+        for (String fieldName : new List<String>{'Id','Name','Policy__c','Status__c','Reason_for_Submitting_to_Underwriter__c','Policy__r.VRNA__Effective_Date__c'}) {
             if (!fieldMap.get(fieldName).getDescribe().isAccessible()) {
                 throw new AuraHandledException('You do not have access to field: ' + fieldName);
             }
@@ -27,11 +27,11 @@ public class RI_UnderwriterPipelineUtil {
      *   Throws an exception if access is not permitted.
      */
     public static void checkOwnerFieldFLS() {
-        Schema.DescribeFieldResult ownerNameDescribe = Schema.SObjectType.Underwriting_Submission__c.fields.getMap().get('Owner_Name__c').getDescribe();
-        if (!ownerNameDescribe.isAccessible()) {
+        Schema.DescribeFieldResult ownerDescribe = Schema.SObjectType.Underwriting_Submission__c.fields.getMap().get('OwnerId').getDescribe();
+        if (!ownerDescribe.isAccessible()) {
             throw new AuraHandledException('You do not have read access to the Owner field.');
         }
-        if (!ownerNameDescribe.isUpdateable()) {
+        if (!ownerDescribe.isUpdateable()) {
             throw new AuraHandledException('You do not have update access to the Owner field.');
         }
     }
@@ -67,10 +67,10 @@ public class RI_UnderwriterPipelineUtil {
                 'Status__c'         => rec.Status__c,
                 'Reason_for_Submitting_to_Underwriter__c'            => rec.Reason_for_Submitting_to_Underwriter__c,
                 'estimatedPremium'  => rec.Policy__r  != null ? rec.Policy__r.VRNA__Target_Premium__c : null,
-                'Effective_Date__c'     => rec.Effective_Date__c,
+                'Effective_Date__c'     => rec.Policy__r != null ? rec.Policy__r.VRNA__Effective_Date__c : null,
                 'expirationDate'    => rec.Policy__r  != null ? rec.Policy__r.VRNA__Expiration_Date__c : null,
                 'submitterName'     => rec.Submitted_By__r != null ? rec.Submitted_By__r.Name : '',
-                'ownerName'         => rec.Owner_Name__r   != null ? rec.Owner_Name__r.Name : ''
+                'ownerName'         => rec.Owner != null ? rec.Owner.Name : ''
             };
             result.add(row);
         }
