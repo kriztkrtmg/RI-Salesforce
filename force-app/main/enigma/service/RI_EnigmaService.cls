@@ -2,7 +2,7 @@
  * @description       : This interface is used to define the methods for the RI_EnigmaService.
  * @author            : Tridev Rai
  * @group             : Enigma
- * @last modified on  : 07-07-2025
+ * @last modified on  : 07-24-2025
  **/
 public interface RI_EnigmaService {
     /**
@@ -49,10 +49,16 @@ public interface RI_EnigmaService {
     void editCredential(RI_EnigmaCredentialPayload payload);
 
     /**
-     * @description Deletes a credential by record ID.
-     * @param recordId The record ID to delete.
+     * @description Deletes credentials by payload.
+     * @param payload The credential payload to delete.
      */
-    void deleteCredential(String recordId);
+    void deleteCredentials(RI_EnigmaCredentialPayload payload);
+
+    /**
+     * @description Deletes credentials by record ID.
+     * @param recordIds The record IDs to delete.
+     */
+    void deleteCredentials(List<String> recordIds);
 
     /**
      * @description Gets credentials for third party integration.
