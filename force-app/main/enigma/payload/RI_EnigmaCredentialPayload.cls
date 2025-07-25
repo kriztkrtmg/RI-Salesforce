@@ -37,10 +37,10 @@ public with sharing class RI_EnigmaCredentialPayload {
     public String subcode;
     
     /**
-     * @description ID of the credential
+     * @description List of Agent_Carrier_Credential__c record IDs
      */
     @AuraEnabled
-    public String id;
+    public List<String> recordIds;
     
     /**
      * @description Agent ID
@@ -66,5 +66,27 @@ public with sharing class RI_EnigmaCredentialPayload {
     public RI_EnigmaCredentialPayload() {
         this.states = new List<String>();
         this.policyTypes = new List<String>();
+        this.recordIds = new List<String>();
     }
+    /**
+     * @description Converts a credential payload to an Agent_Carrier_Credential__c record
+     * @param payload The credential payload containing agent and carrier information
+     * @param state The state for this credential
+     * @param policyType The policy type for this credential
+     * @return Agent_Carrier_Credential__c The converted credential record
+     */
+    public static Agent_Carrier_Credential__c toAgentCarrierCredential(RI_EnigmaCredentialPayload payload, String state, String policyType) {
+        Agent_Carrier_Credential__c newCred = new Agent_Carrier_Credential__c();
+                newCred.Agent__c = payload.agentId;
+                newCred.Carrier_Code__c = payload.carrierCode;
+                newCred.Name_Of_Carrier__c = payload.carrierName;
+                newCred.Username__c = payload.username;
+                newCred.Password__c = RI_QuotingCredsHelper.encryptAndEncodePassword(payload.password);
+                newCred.Sub_Code__c = payload.subcode;
+                newCred.State__c = state;
+                newCred.Policy_Type__c = policyType;
+                newCred.Is_Deleted__c = false;
+        return newCred;
+    }
+    
 } 
