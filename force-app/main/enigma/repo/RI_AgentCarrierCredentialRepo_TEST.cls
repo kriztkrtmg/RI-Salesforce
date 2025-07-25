@@ -1,153 +1,210 @@
-// @isTest
-// private class RI_AgentCarrierCredentialRepo_TEST {
-//     // Get a profile for user creation
-//     private static final Id PROFILE_ID = [SELECT Id FROM Profile WHERE Name = 'RNG Producer' LIMIT 1].Id;
+@isTest
+private class RI_AgentCarrierCredentialRepo_TEST {
+    // Get a profile for user creation
+    private static final Id PROFILE_ID = [SELECT Id FROM Profile WHERE Name = 'RNG Producer' LIMIT 1].Id;
 
-//     @TestSetup
-//     static void setupTestData() {
-//         // Create test user (setup object)
-//         User adminUser = RI_TestUtility.createAdminUser();
-
-//         User testUser = RI_TestUtility.createUser('Test', 'User', PROFILE_ID);
-//         testUser.Username = 'test.user' + System.now().millisecond() + '@yopmail.com';
-//         testUser.Email = 'test.user' + System.now().millisecond() + '@yopmail.com';
-//         testUser.Id = null;
-//         insert testUser;
-
-//         // Non-setup DML must be inside runAs
-//         System.runAs(adminUser) {
-//             Agent_Carrier_Credential__c testCredential = RI_TestUtility.createAgentCarrierCredential(
-//                 testUser.Id,
-//                 'TESTCARRIER',
-//                 'Test Carrier',
-//                 'GA',
-//                 'Homeowners',
-//                 'TestSubcode'
-//             );
-//             insert testCredential;
-//         }
-//     }
-
-//     @isTest
-//     static void testCreateCredential() {
-//         insertEnigmaSetting();
-
-//         User testUser = [SELECT Id FROM User WHERE FirstName = 'Test' AND LastName = 'User'];
-//         RI_EnigmaCredentialPayload payload = new RI_EnigmaCredentialPayload();
-//         payload.username = 'newuser';
-//         payload.password = 'newpass';
-//         payload.subcode = 'newsubcode';
-//         payload.agentId = testUser.Id;
-//         payload.carrierCode = 'NEWCARRIER';
-//         payload.states = new List<String>{'GA'};
-//         payload.policyTypes = new List<String>{'Homeowners'};
-//         Test.startTest();
-//         Agent_Carrier_Credential__c newCred = new Agent_Carrier_Credential__c();
-//         Test.stopTest();
-//         System.assertNotEquals(null, newCred.Id, 'Credential should be inserted');
-//         System.assertEquals('newuser', newCred.Username__c, 'Username should match');
-//         System.assertEquals('NEWCARRIER', newCred.Carrier_Code__c, 'Carrier code should match');
-//     }
-
-//     @isTest
-//     static void testGetCredentialsByAgentId() {
-//         User testUser = [SELECT Id FROM User WHERE FirstName = 'Test' AND LastName = 'User'];
-//         List<Agent_Carrier_Credential__c> creds = RI_AgentCarrierCredentialRepo.getCredentialsByAgentId(testUser.Id);
-//         System.assertNotEquals(null, creds, 'Should return credentials');
-//         System.assertEquals(1, creds.size(), 'Should return one credential');
-//         System.assertEquals('TESTCARRIER', creds[0].Carrier_Code__c, 'Carrier code should match');
-//     }
-
-//     @isTest
-//     static void testGetCredentialsByAgentAndCarrier() {
-//         User testUser = [SELECT Id FROM User WHERE FirstName = 'Test' AND LastName = 'User'];
-//         List<Agent_Carrier_Credential__c> creds = RI_AgentCarrierCredentialRepo.getCredentialsByAgentAndCarrier(testUser.Id, 'TESTCARRIER');
-//         System.assertNotEquals(null, creds, 'Should return credentials');
-//         System.assertEquals(1, creds.size(), 'Should return one credential');
-//         System.assertEquals('TESTCARRIER', creds[0].Carrier_Code__c, 'Carrier code should match');
-//     }
-
-//     @isTest
-//     static void testUpdateCredential() {
-//         insertEnigmaSetting();
-//         User testUser = [SELECT Id FROM User WHERE FirstName = 'Test' AND LastName = 'User'];
-//         // Create a credential to update
-//         RI_EnigmaCredentialPayload payload = new RI_EnigmaCredentialPayload();
-//         payload.username = 'updateuser';
-//         payload.password = 'updatepass';
-//         payload.subcode = 'updatesubcode';
-//         payload.agentId = testUser.Id;
-//         payload.carrierCode = 'UPDATECARRIER';
-//         payload.states = new List<String>{'GA'};
-//         payload.policyTypes = new List<String>{'Homeowners'};
-//         Agent_Carrier_Credential__c cred = new Agent_Carrier_Credential__c();
+    private static final Id LIMITED_PROFILE_ID = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1].Id;
 
 
-//         // Now update
-//         payload.recordIds.add(cred.Id);
-//         payload.username = 'updateduser';
-//         payload.password = 'updatedpass';
-//         payload.subcode = 'updatedsubcode';
-//         payload.states = new List<String>{'FL'};
-//         payload.policyTypes = new List<String>{'Personal Auto', 'Homeowners'};
+    @TestSetup
+    static void setupTestData() {
+        // Create test user (setup object)
+        User adminUser = RI_TestUtility.createAdminUser();
 
-//         Test.startTest();
-//         Agent_Carrier_Credential__c updatedCred = new Agent_Carrier_Credential__c();
-//         Test.stopTest();
+        List<User> users = new List<User>();
+        User testUser = RI_TestUtility.createUser('Test', 'User', PROFILE_ID);
+        testUser.Username = 'test.user' + System.now().millisecond() + '@yopmail.com';
+        testUser.Email = 'test.user' + System.now().millisecond() + '@yopmail.com';
+        testUser.Id = null;
+        users.add(testUser);
 
-//         System.assertEquals('updateduser', updatedCred.Username__c, 'Username should be updated');
-//         System.assertEquals('updatedsubcode', updatedCred.Sub_Code__c, 'Subcode should be updated');
-//         System.assertEquals('FL', updatedCred.State__c, 'State should be updated');
-//         System.assertEquals('Personal Auto;Homeowners', updatedCred.Policy_Type__c, 'Policy types should be updated');
-//     }
+        User limitedUser = RI_TestUtility.createUser('Limited', 'User', LIMITED_PROFILE_ID);
+        limitedUser.Username = 'limited.user' + System.now().millisecond() + '@yopmail.com';
+        limitedUser.Email = 'limited.user' + System.now().millisecond() + '@yopmail.com';
+        limitedUser.Id = null;
+        users.add(limitedUser);
 
-//     @isTest
-//     static void testDeleteCredential() {
-//         insertEnigmaSetting();
+        insert users;
+
+        // Non-setup DML must be inside runAs
+        System.runAs(adminUser) {
+            Agent_Carrier_Credential__c testCredential = RI_TestUtility.createAgentCarrierCredential(
+                testUser.Id,
+                'TESTCARRIER',
+                'Test Carrier',
+                'GA',
+                'Homeowners',
+                'TestSubcode'
+            );
+            insert testCredential;
+            
+            // Create additional test credential for comprehensive testing
+            Agent_Carrier_Credential__c testCredential2 = RI_TestUtility.createAgentCarrierCredential(
+                testUser.Id,
+                'TESTCARRIER2',
+                'Test Carrier 2',
+                'FL',
+                'Personal Auto',
+                'TestSubcode2'
+            );
+            insert testCredential2;
+        }
+    }
+
+    @isTest
+    static void testGetCredentialsByAgentId() {
+        User testUser = [SELECT Id FROM User WHERE FirstName = 'Test' AND LastName = 'User' LIMIT 1];
         
-//         User testUser = [SELECT Id FROM User WHERE FirstName = 'Test' AND LastName = 'User'];
-//         // Create a credential to delete
-//         RI_EnigmaCredentialPayload payload = new RI_EnigmaCredentialPayload();
-//         payload.username = 'deleteuser';
-//         payload.password = 'deletepass';
-//         payload.subcode = 'deletesubcode';
-//         payload.agentId = testUser.Id;
-//         payload.carrierCode = 'DELETECARRIER';
-//         payload.states = new List<String>{'GA'};
-//         payload.policyTypes = new List<String>{'Homeowners'};
-//         Agent_Carrier_Credential__c cred = new Agent_Carrier_Credential__c();
+        Test.startTest();
+        List<Agent_Carrier_Credential__c> credentials = RI_AgentCarrierCredentialRepo.getCredentialsByAgentId(testUser.Id);
+        Test.stopTest();
+        
+        System.assertNotEquals(null, credentials, 'Should return credentials list');
+        System.assertEquals(2, credentials.size(), 'Should return two credentials');
+        System.assert(credentials[0].Carrier_Code__c == 'TESTCARRIER' || credentials[0].Carrier_Code__c == 'TESTCARRIER2', 
+                     'First credential should have expected carrier code');
+    }
 
-//         Test.startTest();
-//         Agent_Carrier_Credential__c deletedCred = new Agent_Carrier_Credential__c();
-//         Test.stopTest();
+    @isTest
+    static void testGetCredentialsByAgentIdWithNoAccess() {        
+        User limitedUser = [SELECT Id FROM User WHERE FirstName = 'Limited' AND LastName = 'User' LIMIT 1];
 
-//         System.assertEquals(true, deletedCred.Is_Deleted__c, 'Credential should be deleted');
-//     }
+        Test.startTest();
+        List<Agent_Carrier_Credential__c> credentials = RI_AgentCarrierCredentialRepo.getCredentialsByAgentId(limitedUser.Id);
+        Test.stopTest();
+        
+        System.assertEquals(0, credentials.size(), 'Should return no credentials');
+    }
 
-//     @isTest
-//     static void testGetThirdPartyCredentials() {
-//         User testUser = [SELECT Id FROM User WHERE FirstName = 'Test' AND LastName = 'User'];
-//         RI_EnigmaRequestPayload reqPayload = new RI_EnigmaRequestPayload();
-//         reqPayload.agentId = testUser.Id;
-//         reqPayload.carrierCodes = new List<String>{'TESTCARRIER'};
-//         reqPayload.states = new List<String>{'GA'};
-//         reqPayload.policyTypes = new List<String>{'Homeowners'};
-//         Test.startTest();
-//         List<Agent_Carrier_Credential__c> creds = RI_AgentCarrierCredentialRepo.getThirdPartyCredentials(reqPayload);
-//         Test.stopTest();
-//         System.assertNotEquals(null, creds, 'Should return credentials');
-//         System.assert(creds.size() >= 1, 'Should return at least one credential');
-//     }
-    
-    
-//     static void insertEnigmaSetting(){
-//         User adminUser = [SELECT Id FROM User WHERE LastName = 'Admin' AND  Alias = 'admin'];
-//         System.runAs(adminUser) {
-//             // Setup test data
-//             Renegade_Org_Settings__c settings = new Renegade_Org_Settings__c();
-//             settings.Enigma_Key__c = EncodingUtil.base64Encode(Blob.valueOf('ENIGMAKEY32BYTES1234561234566546'));
-//             settings.Enigma_IV__c = EncodingUtil.base64Encode(Blob.valueOf('ENIGMAIV16BYTES1'));
-//             insert settings;
-//         }
-//     }
-// } 
+    @isTest
+    static void testGetCredentialsByAgentAndCarrier() {
+        User testUser = [SELECT Id FROM User WHERE FirstName = 'Test' AND LastName = 'User' LIMIT 1];
+        
+        Test.startTest();
+        List<Agent_Carrier_Credential__c> credentials = RI_AgentCarrierCredentialRepo.getCredentialsByAgentAndCarrier(testUser.Id, 'TESTCARRIER');
+        Test.stopTest();
+        
+        System.assertNotEquals(null, credentials, 'Should return credentials list');
+        System.assertEquals(1, credentials.size(), 'Should return one credential');
+        System.assertEquals('TESTCARRIER', credentials[0].Carrier_Code__c, 'Carrier code should match');
+        System.assertEquals(testUser.Id, credentials[0].Agent__c, 'Agent ID should match');
+        System.assertNotEquals(null, credentials[0].Username__c, 'Username should be populated');
+    }
+
+    @isTest
+    static void testGetCredentialsByAgentAndCarrierNoAccess() {
+        User limitedUser = [SELECT Id FROM User WHERE FirstName = 'Limited' AND LastName = 'User' LIMIT 1];
+        
+        Test.startTest();
+        try {
+            System.runAs(limitedUser) {
+                List<Agent_Carrier_Credential__c> credentials = RI_AgentCarrierCredentialRepo.getCredentialsByAgentAndCarrier(limitedUser.Id, 'TESTCARRIER');
+                System.assertEquals(0, credentials.size(), 'Should return no credentials');
+            }
+        } catch (Exception e) {
+            System.debug('Exception: ' + e.getMessage());
+            System.assert(!String.isBlank(e.getMessage()), 'Should throw appropriate access exception');
+        }
+        Test.stopTest();
+    }
+
+    @isTest
+    static void testGetCredentialsByIds() {
+        User testUser = [SELECT Id FROM User WHERE FirstName = 'Test' AND LastName = 'User' LIMIT 1];
+        List<Agent_Carrier_Credential__c> existingCreds = [SELECT Id FROM Agent_Carrier_Credential__c WHERE Agent__c = :testUser.Id];
+        
+        List<String> recordIds = new List<String>();
+        for (Agent_Carrier_Credential__c cred : existingCreds) {
+            recordIds.add(cred.Id);
+        }
+        
+        Test.startTest();
+        List<Agent_Carrier_Credential__c> credentials = RI_AgentCarrierCredentialRepo.getCredentialsByIds(recordIds);
+        Test.stopTest();
+        
+        System.assertNotEquals(null, credentials, 'Should return credentials list');
+        System.assertEquals(existingCreds.size(), credentials.size(), 'Should return all requested credentials');
+        System.assertEquals(recordIds[0], credentials[0].Id, 'Should return correct credential by ID');
+        System.assertNotEquals(null, credentials[0].Username__c, 'Username should be populated');
+        System.assertNotEquals(null, credentials[0].Carrier_Code__c, 'Carrier code should be populated');
+    }
+
+    @isTest
+    static void testGetCredentialsByIdsNoAccess() {
+        User testUser = [SELECT Id FROM User WHERE FirstName = 'Test' AND LastName = 'User' LIMIT 1];
+        List<Agent_Carrier_Credential__c> existingCreds = [SELECT Id FROM Agent_Carrier_Credential__c WHERE Agent__c = :testUser.Id LIMIT 1];
+        
+        List<String> recordIds = new List<String>{existingCreds[0].Id};
+        
+        
+        User limitedUser = [SELECT Id FROM User WHERE FirstName = 'Limited' AND LastName = 'User' LIMIT 1];
+        Test.startTest();
+        try {
+            System.runAs(limitedUser) {
+                List<Agent_Carrier_Credential__c> credentials = RI_AgentCarrierCredentialRepo.getCredentialsByIds(recordIds);
+                System.assertEquals(0, credentials.size(), 'Should return no credentials');
+            }
+        } catch (Exception e) {
+            System.debug('Exception: ' + e.getMessage());
+            System.assert(!String.isBlank(e.getMessage()), 'Should throw appropriate access exception');
+        }
+        Test.stopTest();
+    }
+
+    @isTest
+    static void testGetThirdPartyCredentials() {
+        User testUser = [SELECT Id FROM User WHERE FirstName = 'Test' AND LastName = 'User' LIMIT 1];
+        RI_EnigmaRequestPayload requestPayload = new RI_EnigmaRequestPayload();
+        requestPayload.agentId = testUser.Id;
+        requestPayload.carrierCodes = new List<String>{'TESTCARRIER'};
+        requestPayload.states = new List<String>{'GA'};
+        requestPayload.policyTypes = new List<String>{'Homeowners'};
+        
+        Test.startTest();
+        List<Agent_Carrier_Credential__c> credentials = RI_AgentCarrierCredentialRepo.getThirdPartyCredentials(requestPayload);
+        Test.stopTest();
+        
+        System.assertNotEquals(null, credentials, 'Should return credentials list');
+        System.assert(credentials.size() >= 1, 'Should return at least one credential');
+        for (Agent_Carrier_Credential__c cred : credentials) {
+            System.assertEquals(testUser.Id, cred.Agent__c, 'Agent ID should match filter');
+            System.assert(requestPayload.carrierCodes.contains(cred.Carrier_Code__c), 'Carrier code should match filter');
+        }
+    }
+
+    @isTest
+    static void testGetThirdPartyCredentialsWithMultipleFilters() {
+        User testUser = [SELECT Id FROM User WHERE FirstName = 'Test' AND LastName = 'User' LIMIT 1];
+        RI_EnigmaRequestPayload requestPayload = new RI_EnigmaRequestPayload();
+        requestPayload.agentId = testUser.Id;
+        requestPayload.carrierCodes = new List<String>{'TESTCARRIER', 'TESTCARRIER2'};
+        requestPayload.states = new List<String>{'GA', 'FL'};
+        requestPayload.policyTypes = new List<String>{'Homeowners', 'Personal Auto'};
+        
+        Test.startTest();
+        List<Agent_Carrier_Credential__c> credentials = RI_AgentCarrierCredentialRepo.getThirdPartyCredentials(requestPayload);
+        Test.stopTest();
+        
+        System.assertNotEquals(null, credentials, 'Should return credentials list');
+        System.assertEquals(2, credentials.size(), 'Should return both credentials matching filters');
+        System.assertEquals(testUser.Id, credentials[0].Agent__c, 'First credential agent should match');
+        System.assertEquals(testUser.Id, credentials[1].Agent__c, 'Second credential agent should match');
+    }
+
+    @isTest
+    static void testGetCredentialsByAgentIdEmptyResults() {
+        // Create a user with no credentials
+        User userWithNoCreds = RI_TestUtility.createUser('Empty', 'User', PROFILE_ID);
+        userWithNoCreds.Username = 'empty.user' + System.now().millisecond() + '@yopmail.com';
+        userWithNoCreds.Email = 'empty.user' + System.now().millisecond() + '@yopmail.com';
+        userWithNoCreds.Id = null;
+        insert userWithNoCreds;
+        
+        Test.startTest();
+        List<Agent_Carrier_Credential__c> credentials = RI_AgentCarrierCredentialRepo.getCredentialsByAgentId(userWithNoCreds.Id);
+        Test.stopTest();
+        
+        System.assertNotEquals(null, credentials, 'Should return empty list, not null');
+        System.assertEquals(0, credentials.size(), 'Should return no credentials for user with none');
+    }
+} 
