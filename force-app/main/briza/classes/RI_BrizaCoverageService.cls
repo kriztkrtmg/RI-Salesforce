@@ -63,7 +63,6 @@ public class RI_BrizaCoverageService {
             Logger.error('RI_BrizaCoverageService.patchCoverages Error: ' + e.getMessage());
             Logger.saveLog();
             throw RI_BrizaCalloutUtility.throwException(e.getMessage());
-            return false;
         }
     }
 
