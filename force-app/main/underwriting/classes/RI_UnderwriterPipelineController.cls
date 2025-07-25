@@ -54,14 +54,14 @@ public with sharing class RI_UnderwriterPipelineController {
     private static List<Underwriting_Submission__c> runPipelineQuery(UnderwriterPipelineQueryParams params, Integer limitVal, Integer offsetVal) {
         if (String.isNotBlank(params.searchTerm)) {
             // Escaped for SOSL injection
-            List<List<SObject>> searchResults = Search.query('FIND :params.searchTerm IN ALL FIELDS RETURNING Underwriting_Submission__c(Id, Name, Policy__c, Policy__r.Name, Policy__r.VRNA__Target_Premium__c, Policy__r.VRNA__Expiration_Date__c, Status__c, Reason_for_Submitting_to_Underwriter__c, Effective_Date__c, Submitted_By__r.Name, Owner_Name__r.Name WHERE ' + buildSOSLWhereClause(params.ownership, params.statuses) + ' LIMIT ' + limitVal + ' OFFSET ' + offsetVal + ')');
+            List<List<SObject>> searchResults = Search.query('FIND :params.searchTerm IN ALL FIELDS RETURNING Underwriting_Submission__c(Id, Name, Policy__c, Policy__r.Name, Policy__r.VRNA__Target_Premium__c, Policy__r.VRNA__Expiration_Date__c, Status__c, Reason_for_Submitting_to_Underwriter__c, Policy__r.VRNA__Effective_Date__c, Submitted_By__r.Name, Owner.Name WHERE ' + buildSOSLWhereClause(params.ownership, params.statuses) + ' LIMIT ' + limitVal + ' OFFSET ' + offsetVal + ')');
             return (List<Underwriting_Submission__c>)searchResults[0];
         } else {
             RI_UnderwriterPipelineUtil.WhereClauseResult whereResult = buildWhereClauses(params.searchTerm, params.ownership, params.statuses);
             String baseQuery = 'SELECT Id, Name,' +
                 ' Policy__c, Policy__r.Name, Policy__r.VRNA__Target_Premium__c, Policy__r.VRNA__Expiration_Date__c,' +
-                ' Status__c, Reason_for_Submitting_to_Underwriter__c, Effective_Date__c,' +
-                ' Submitted_By__r.Name, Owner_Name__r.Name' +
+                ' Status__c, Reason_for_Submitting_to_Underwriter__c, Policy__r.VRNA__Effective_Date__c,' +
+                ' Submitted_By__r.Name, Owner.Name' +
                 ' FROM Underwriting_Submission__c';
             if (!whereResult.clauses.isEmpty()) {
                 baseQuery += ' WHERE ' + String.join(whereResult.clauses, ' AND ');
@@ -141,7 +141,7 @@ public with sharing class RI_UnderwriterPipelineController {
         // Separate query for openForClaim
         counts.put(
             'openForClaim',
-            [SELECT count() FROM Underwriting_Submission__c WHERE Owner_Name__c = null]
+            [SELECT count() FROM Underwriting_Submission__c WHERE OwnerId = null]
         );
         return counts;
     }
@@ -162,7 +162,7 @@ public with sharing class RI_UnderwriterPipelineController {
         AggregateResult[] groupedResults = [
             SELECT Status__c, COUNT(Id) cnt
             FROM Underwriting_Submission__c
-            WHERE (Owner_Name__c = :userId OR Owner_Name__c = null)
+            WHERE (OwnerId = :userId OR OwnerId = null)
             GROUP BY Status__c
         ];
         for (AggregateResult ar : groupedResults) {
@@ -196,12 +196,12 @@ public with sharing class RI_UnderwriterPipelineController {
         RI_UnderwriterPipelineUtil.checkOwnerFieldFLS();
         try {
             Underwriting_Submission__c rec = [
-                SELECT Owner_Name__c
+                SELECT OwnerId
                 FROM Underwriting_Submission__c
                 WHERE Id = :submissionId
                 LIMIT 1
             ];
-            if (rec.Owner_Name__c == null) {
+            if (rec.OwnerId == null) {
                 if (!Schema.sObjectType.Underwriting_Submission__c.isUpdateable()) {
                     throw new AuraHandledException('You do not have update access to Underwriting_Submission__c.');
                 }

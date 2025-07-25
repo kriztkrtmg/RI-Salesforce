@@ -1,7 +1,7 @@
 import { LightningElement, track } from 'lwc';
-import getUnderwriterPipelineData from '@salesforce/apex/UnderwriterPipelineController.getUnderwriterPipelineData';
-import getUnderwriterPipelineCounts from '@salesforce/apex/UnderwriterPipelineController.getUnderwriterPipelineCounts';
-import claimSubmission from '@salesforce/apex/UnderwriterPipelineController.claimSubmission';
+import getUnderwriterPipelineData from '@salesforce/apex/RI_UnderwriterPipelineController.getUnderwriterPipelineData';
+import getUnderwriterPipelineCounts from '@salesforce/apex/RI_UnderwriterPipelineController.getUnderwriterPipelineCounts';
+import claimSubmission from '@salesforce/apex/RI_UnderwriterPipelineController.claimSubmission';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { NavigationMixin } from 'lightning/navigation';
 import USER_ID from '@salesforce/user/Id';

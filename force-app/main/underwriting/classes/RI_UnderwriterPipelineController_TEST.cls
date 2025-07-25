@@ -68,12 +68,12 @@ private class RI_UnderwriterPipelineController_TEST {
     @IsTest
     static void testClaimSubmission() {
         // Get an unclaimed submission
-        Underwriting_Submission__c submission = [SELECT Id, Owner_Name__c FROM Underwriting_Submission__c WHERE Owner_Name__c = null LIMIT 1];
+        Underwriting_Submission__c submission = [SELECT Id, OwnerId FROM Underwriting_Submission__c WHERE OwnerId = null LIMIT 1];
         Test.startTest();
         UnderwriterPipelineController.claimSubmission(submission.Id);
         Test.stopTest();
-        Underwriting_Submission__c updated = [SELECT Owner_Name__c FROM Underwriting_Submission__c WHERE Id = :submission.Id];
-        System.assertNotEquals(null, updated.Owner_Name__c, 'Submission should be claimed');
+        Underwriting_Submission__c updated = [SELECT OwnerId FROM Underwriting_Submission__c WHERE Id = :submission.Id];
+        System.assertNotEquals(null, updated.OwnerId, 'Submission should be claimed');
     }
 
     /**
@@ -84,7 +84,7 @@ private class RI_UnderwriterPipelineController_TEST {
     static void testClaimSubmissionAlreadyClaimed() {
         // Get a claimed submission or claim one
         Underwriting_Submission__c submission = [SELECT Id FROM Underwriting_Submission__c LIMIT 1];
-        submission.Owner_Name__c = UserInfo.getUserId();
+        submission.OwnerId = UserInfo.getUserId();
         update submission;
         Boolean exceptionThrown = false;
         try {
