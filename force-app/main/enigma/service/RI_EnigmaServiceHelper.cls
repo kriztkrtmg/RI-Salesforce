@@ -74,8 +74,7 @@ public with sharing class RI_EnigmaServiceHelper {
     public static RI_EnigmaCredentialPayload buildCredentialPayload(Agent_Carrier_Credential__c cred) {
         RI_EnigmaCredentialPayload payload = new RI_EnigmaCredentialPayload();
         payload.username = cred.Username__c;
-        // @TODO: make *** in the LWC.
-        //payload.password = cred.Password__c;
+        payload.password = cred.Password__c;
         payload.subcode = cred.Sub_Code__c;
         payload.agentId = cred.Agent__c;
         payload.carrierCode = cred.Carrier_Code__c;
@@ -205,7 +204,7 @@ public with sharing class RI_EnigmaServiceHelper {
         List<Agent_Carrier_Credential__c> toInsert = new List<Agent_Carrier_Credential__c>();
         for (String combo : newCombos) {
             if (!existingCombos.contains(combo)) {
-                String[] parts = combo.split('|');
+                String[] parts = combo.split('\\|');
                 toInsert.add(RI_EnigmaCredentialPayload.toAgentCarrierCredential(payload, parts[0], parts[1]));
             }
         }
