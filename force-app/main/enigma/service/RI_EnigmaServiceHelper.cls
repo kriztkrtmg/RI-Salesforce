@@ -1,0 +1,193 @@
+/**
+ * @description       : Helper class for RI_EnigmaServiceImpl operations.
+ *                      Contains utility methods for credential grouping and payload building.
+ * @author            : Tridev Rai
+ * @group             : Enigma
+ * @last modified on  : 07-25-2025
+ **/
+public with sharing class RI_EnigmaServiceHelper {
+
+    /**
+     * @description Groups credentials by username, password, and subcode, and aggregates states, products, and record IDs.
+     * @param credentials List of Agent_Carrier_Credential__c records.
+     * @return Map<String, RI_EnigmaCredentialPayload> Grouped by unique key.
+     */
+    public static Map<String, RI_EnigmaCredentialPayload> groupCredentials(List<Agent_Carrier_Credential__c> credentials) {
+        Map<String, RI_EnigmaCredentialPayload> grouped = new Map<String, RI_EnigmaCredentialPayload>();
+        for (Agent_Carrier_Credential__c cred : credentials) {
+            String groupKey = buildGroupKey(cred);
+            if (!grouped.containsKey(groupKey)) {
+                grouped.put(groupKey, buildCredentialPayload(cred));
+            }
+            RI_EnigmaCredentialPayload groupPayload = grouped.get(groupKey);
+            if (!groupPayload.states.contains(cred.State__c)) {
+                groupPayload.states.add(cred.State__c);
+            }
+            if (!groupPayload.policyTypes.contains(cred.Policy_Type__c)) {
+                groupPayload.policyTypes.add(cred.Policy_Type__c);
+            }
+            groupPayload.recordIds.add(cred.Id);
+        }
+        return grouped;
+    }
+
+    /**
+     * @description Builds a unique group key for a credential based on username, password, and subcode.
+     * @param cred The Agent_Carrier_Credential__c record.
+     * @return String The group key.
+     */
+    public static String buildGroupKey(Agent_Carrier_Credential__c cred) {
+        return cred.Username__c + '|' + cred.Password__c + '|' + cred.Sub_Code__c;
+    }
+
+    /**
+     * @description Builds a unique key for state and product combination.
+     * @param state The state code.
+     * @param product The product type.
+     * @return String The state|product key.
+     */
+    public static String buildStateProductKey(String state, String product) {
+        return state + '|' + product;
+    }
+
+    /**
+     * @description Builds a set of state|product combo keys from lists of states and products.
+     * @param states List of states.
+     * @param products List of products.
+     * @return Set<String> of state|product keys.
+     */
+    public static Set<String> buildComboSet(List<String> states, List<String> products) {
+        Set<String> combos = new Set<String>();
+        for (String state : states) {
+            for (String product : products) {
+                combos.add(buildStateProductKey(state, product));
+            }
+        }
+        return combos;
+    }
+
+    /**
+     * @description Builds a RI_EnigmaCredentialPayload from a credential for grouping.
+     * @param cred The Agent_Carrier_Credential__c record.
+     * @return RI_EnigmaCredentialPayload The initial payload for the group.
+     */
+    public static RI_EnigmaCredentialPayload buildCredentialPayload(Agent_Carrier_Credential__c cred) {
+        RI_EnigmaCredentialPayload payload = new RI_EnigmaCredentialPayload();
+        payload.username = cred.Username__c;
+        // @TODO: make *** in the LWC.
+        //payload.password = cred.Password__c;
+        payload.subcode = cred.Sub_Code__c;
+        payload.agentId = cred.Agent__c;
+        payload.carrierCode = cred.Carrier_Code__c;
+        payload.carrierName = cred.Name_Of_Carrier__c;
+        payload.states = new List<String>();
+        payload.policyTypes = new List<String>();
+        payload.recordIds = new List<String>();
+        return payload;
+    }
+
+        /**
+     * @description Validates the credential payload for both save and edit operations.
+     * @param payload The credential payload to validate.
+     * @throws AuraHandledException if required fields are missing.
+     */
+    public static void validateCredentialPayload(RI_EnigmaCredentialPayload payload) {
+        if (payload == null ||
+            payload.agentId == null ||
+            String.isBlank(payload.carrierCode) ||
+            payload.states == null || payload.states.isEmpty() ||
+            payload.policyTypes == null || payload.policyTypes.isEmpty() ||
+            String.isBlank(payload.username) ||
+            String.isBlank(payload.password)) {
+            Logger.error('RI_EnigmaServiceImpl: Payload or required fields cannot be null or empty.');
+            Logger.saveLog();
+            throw new AuraHandledException('Payload or required fields cannot be null or empty.');
+        }
+    }
+
+    /**
+     * @description Builds a map of (state|product) to credential for quick lookup.
+     * @param creds List of Agent_Carrier_Credential__c records.
+     * @return Map<String, Agent_Carrier_Credential__c> keyed by state|product.
+     */
+    public static Map<String, Agent_Carrier_Credential__c> buildStateProductMap(List<Agent_Carrier_Credential__c> creds) {
+        Map<String, Agent_Carrier_Credential__c> mapResult = new Map<String, Agent_Carrier_Credential__c>();
+        for (Agent_Carrier_Credential__c cred : creds) {
+            String key = RI_EnigmaServiceHelper.buildStateProductKey(cred.State__c, cred.Policy_Type__c);
+            mapResult.put(key, cred);
+        }
+        return mapResult;
+    }
+
+     /**
+     * @description Returns a set of state|product combo keys from a list of credentials.
+     * @param records List of Agent_Carrier_Credential__c records.
+     * @return Set<String> of state|product keys.
+     */
+    public static Set<String> getComboSetFromRecords(List<Agent_Carrier_Credential__c> records) {
+        Set<String> combos = new Set<String>();
+        for (Agent_Carrier_Credential__c record : records) {
+            combos.add(RI_EnigmaServiceHelper.buildStateProductKey(record.State__c, record.Policy_Type__c));
+        }
+        return combos;
+    }
+
+    /**
+     * @description Returns a list of credentials to update based on new combos and payload.
+     * @param existingRecords List of Agent_Carrier_Credential__c records.
+     * @param newCombos Set of new state|product combos.
+     * @param payload The credential payload.
+     * @return List<Agent_Carrier_Credential__c> to update.
+     */
+    public static List<Agent_Carrier_Credential__c> getCredentialsToUpdate(List<Agent_Carrier_Credential__c> existingRecords, Set<String> newCombos, RI_EnigmaCredentialPayload payload) {
+        List<Agent_Carrier_Credential__c> toUpdate = new List<Agent_Carrier_Credential__c>();
+        for (Agent_Carrier_Credential__c record : existingRecords) {
+            String combo = RI_EnigmaServiceHelper.buildStateProductKey(record.State__c, record.Policy_Type__c);
+            if (newCombos.contains(combo)) {
+                Boolean changed = false;
+                if (record.Username__c != payload.username) { record.Username__c = payload.username; changed = true; }
+                if (record.Password__c != RI_QuotingCredsHelper.encryptAndEncodePassword(payload.password)) { record.Password__c = RI_QuotingCredsHelper.encryptAndEncodePassword(payload.password); changed = true; }
+                if (record.Sub_Code__c != payload.subcode) { record.Sub_Code__c = payload.subcode; changed = true; }
+                if (changed) { toUpdate.add(record); }
+            }
+        }
+        return toUpdate;
+    }
+
+    /**
+     * @description Returns a list of credentials to soft delete based on new combos.
+     * @param existingRecords List of Agent_Carrier_Credential__c records.
+     * @param newCombos Set of new state|product combos.
+     * @return List<Agent_Carrier_Credential__c> to soft delete.
+     */
+    public static List<Agent_Carrier_Credential__c> getCredentialsToSoftDelete(List<Agent_Carrier_Credential__c> existingRecords, Set<String> newCombos) {
+        List<Agent_Carrier_Credential__c> toSoftDelete = new List<Agent_Carrier_Credential__c>();
+        for (Agent_Carrier_Credential__c record : existingRecords) {
+            String combo = RI_EnigmaServiceHelper.buildStateProductKey(record.State__c, record.Policy_Type__c);
+            if (!newCombos.contains(combo)) {
+                record.Is_Deleted__c = true;
+                toSoftDelete.add(record);
+            }
+        }
+        return toSoftDelete;
+    }
+
+    /**
+     * @description Returns a list of credentials to insert based on new combos and existing combos.
+     * @param newCombos Set of new state|product combos.
+     * @param existingCombos Set of existing state|product combos.
+     * @param payload The credential payload.
+     * @return List<Agent_Carrier_Credential__c> to insert.
+     */
+    public static List<Agent_Carrier_Credential__c> getCredentialsToInsert(Set<String> newCombos, Set<String> existingCombos, RI_EnigmaCredentialPayload payload) {
+        List<Agent_Carrier_Credential__c> toInsert = new List<Agent_Carrier_Credential__c>();
+        for (String combo : newCombos) {
+            if (!existingCombos.contains(combo)) {
+                String[] parts = combo.split('|');
+                toInsert.add(RI_EnigmaCredentialPayload.toAgentCarrierCredential(payload, parts[0], parts[1]));
+            }
+        }
+        return toInsert;
+    }
+    
+} 
