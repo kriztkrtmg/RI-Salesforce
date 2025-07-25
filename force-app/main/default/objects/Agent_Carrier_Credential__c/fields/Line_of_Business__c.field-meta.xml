@@ -2,10 +2,12 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Line_of_Business__c</fullName>
     <externalId>false</externalId>
-    <formula>TRIM(
-  IF(INCLUDES(Policy_Type__c, &quot;Flood&quot;), &quot;FLOOD;&quot;, &quot;&quot;) &amp;
-  IF(INCLUDES(Policy_Type__c, &quot;Homeowners&quot;), &quot;HOME;&quot;, &quot;&quot;) &amp;
-  IF(INCLUDES(Policy_Type__c, &quot;Personal Auto&quot;), &quot;AUTO;&quot;, &quot;&quot;)
+    <formula>CASE(
+    TEXT(Policy_Type__c),
+    &quot;Flood&quot;, &quot;FLOOD&quot;,
+    &quot;Homeowners&quot;, &quot;HOME&quot;,
+    &quot;Personal Auto&quot;, &quot;AUTO&quot;,
+    &quot;&quot;  
 )</formula>
     <label>Line of Business</label>
     <required>false</required>
