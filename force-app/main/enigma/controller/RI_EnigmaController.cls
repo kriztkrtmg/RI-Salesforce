@@ -89,17 +89,17 @@ public with sharing class RI_EnigmaController {
     }
     
     /**
-     * @description Deletes a credential by record ID.
-     * @param recordId The record ID to delete.
+     * @description Deletes credentials by record ID.
+     * @param recordIds The record IDs to delete.
      */
     @AuraEnabled
-    public static void deleteCredential(String recordId) {
+    public static void deleteCredentials(List<String> recordIds) {
         try {
-            ENIGMA_SERVICE.deleteCredential(recordId);
+            ENIGMA_SERVICE.deleteCredentials(recordIds);
         } catch (Exception e) {
-            Logger.error('RI_EnigmaController.deleteCredential: Error deleting credential: ' + e.getMessage());
+            Logger.error('RI_EnigmaController.deleteCredentials: Error deleting credentials: ' + e.getMessage());
             Logger.saveLog();
-            throw new AuraHandledException('Error deleting credential: ' + e.getMessage());
+            throw new AuraHandledException('Error deleting credentials: ' + e.getMessage());
         }
     }
 }
