@@ -144,14 +144,36 @@ public with sharing class RI_EnigmaServiceHelper {
         for (Agent_Carrier_Credential__c record : existingRecords) {
             String combo = RI_EnigmaServiceHelper.buildStateProductKey(record.State__c, record.Policy_Type__c);
             if (newCombos.contains(combo)) {
-                Boolean changed = false;
-                if (record.Username__c != payload.username) { record.Username__c = payload.username; changed = true; }
-                if (record.Password__c != RI_QuotingCredsHelper.encryptAndEncodePassword(payload.password)) { record.Password__c = RI_QuotingCredsHelper.encryptAndEncodePassword(payload.password); changed = true; }
-                if (record.Sub_Code__c != payload.subcode) { record.Sub_Code__c = payload.subcode; changed = true; }
-                if (changed) { toUpdate.add(record); }
+                if (updateCredentialFieldsIfChanged(record, payload)) {
+                    toUpdate.add(record);
+                }
             }
         }
         return toUpdate;
+    }
+
+    /**
+     * @description Updates credential fields if they differ from the payload. Returns true if any field was changed.
+     * @param record The credential record to update.
+     * @param payload The credential payload with new values.
+     * @return Boolean True if any field was changed, false otherwise.
+     */
+    private static Boolean updateCredentialFieldsIfChanged(Agent_Carrier_Credential__c record, RI_EnigmaCredentialPayload payload) {
+        Boolean changed = false;
+        if (record.Username__c != payload.username) {
+            record.Username__c = payload.username;
+            changed = true;
+        }
+        String encryptedPassword = RI_QuotingCredsHelper.encryptAndEncodePassword(payload.password);
+        if (record.Password__c != encryptedPassword) {
+            record.Password__c = encryptedPassword;
+            changed = true;
+        }
+        if (record.Sub_Code__c != payload.subcode) {
+            record.Sub_Code__c = payload.subcode;
+            changed = true;
+        }
+        return changed;
     }
 
     /**
