@@ -16,10 +16,51 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
     }
 
     /**
+     * @description Validates input for common SQL injection patterns.
+     * @param inputValue The input value to validate.
+     * @param context Context description for error messages.
+     */
+    private static void validateInputSecurity(String inputValue, String context) {
+        if (String.isBlank(inputValue)) {
+            return;
+        }
+        
+        String lowerInput = inputValue.toLowerCase();
+        if (lowerInput.contains('drop table') || 
+            lowerInput.contains('delete from') || 
+            lowerInput.contains('insert into') ||
+            lowerInput.contains('update ') ||
+            lowerInput.contains('union select') ||
+            lowerInput.contains('--') ||
+            lowerInput.contains(';')) {
+            throw new AuraHandledException('Potentially malicious input detected in ' + context);
+        }
+    }
+
+    /**
      * @description Builds the base SOQL query.
      * @return String The base query string.
      */
     public static String buildBaseQuery(String agentId) {
+        // Validate agentId to prevent injection
+        if (String.isBlank(agentId)) {
+            throw new IllegalArgumentException('Agent ID cannot be null or empty');
+        }
+        
+        // Additional validation - ensure it's a valid Salesforce ID format
+        // Salesforce IDs are either 15 or 18 characters, alphanumeric
+        if (agentId.length() != 15 && agentId.length() != 18) {
+            throw new IllegalArgumentException('Invalid Agent ID length - must be 15 or 18 characters');
+        }
+        
+        // Check if it contains only valid Salesforce ID characters (alphanumeric)
+        if (!Pattern.matches('^[a-zA-Z0-9]+$', agentId)) {
+            throw new IllegalArgumentException('Invalid Agent ID format - contains invalid characters');
+        }
+        
+        // Check for common SQL injection patterns
+        validateInputSecurity(agentId, 'Agent ID');
+        
         return 'SELECT Id, Username__c, Password__c, State__c, Policy_Type__c, Sub_Code__c, ' +
                'Agent__c, Carrier_Code__c, Name_Of_Carrier__c ' +
                'FROM Agent_Carrier_Credential__c ' +
@@ -85,9 +126,20 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
      * @return String Comma-separated escaped values.
      */
     public static String buildEscapedList(List<String> values) {
+        if (values == null || values.isEmpty()) {
+            return '';
+        }
+        
         List<String> escapedValues = new List<String>();
         for (String value : values) {
-            escapedValues.add('\'' + String.escapeSingleQuotes(value) + '\'');
+            if (String.isNotBlank(value)) {
+                // Validate for SQL injection patterns before processing
+                validateInputSecurity(value, 'filter values');
+                
+                // Escape for SOQL safety
+                String escapedValue = String.escapeSingleQuotes(value);
+                escapedValues.add('\'' + escapedValue + '\'');
+            }
         }
         return String.join(escapedValues, ',');
     }

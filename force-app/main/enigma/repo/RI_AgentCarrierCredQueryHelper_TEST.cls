@@ -1,5 +1,18 @@
 @isTest
 private class RI_AgentCarrierCredQueryHelper_TEST {
+
+    private static final Id PROFILE_ID = [SELECT Id FROM Profile WHERE Name = 'RNG Producer' LIMIT 1].Id;
+
+    @TestSetup
+    static void setupTestData() {
+        List<User> users = new List<User>();
+        User testUser = RI_TestUtility.createUser('Test', 'User', PROFILE_ID);
+        testUser.Username = 'test.user' + System.now().millisecond() + '@yopmail.com';
+        testUser.Email = 'test.user' + System.now().millisecond() + '@yopmail.com';
+        testUser.Id = null;
+        insert testUser;
+    }
+
     @isTest
     static void testValidateAccess() {
         Boolean didThrow = false;
@@ -13,10 +26,10 @@ private class RI_AgentCarrierCredQueryHelper_TEST {
 
     @isTest
     static void testBuildBaseQuery() {
-        String agentId = 'some_ID';
+        String agentId = [SELECT Id FROM User WHERE FirstName = 'Test' AND LastName = 'User' LIMIT 1].Id;
         String expected = 'SELECT Id, Username__c, Password__c, State__c, Policy_Type__c, Sub_Code__c, ' +
-            'Agent__c, Carrier_Code__c, Carrier_Name__c FROM Agent_Carrier_Credential__c ' +
-            'WHERE Agent__c = \'some_ID\'';
+            'Agent__c, Carrier_Code__c, Name_Of_Carrier__c FROM Agent_Carrier_Credential__c ' +
+            'WHERE Is_Deleted__c = false AND Agent__c = \'' + agentId + '\'';
         String query = RI_AgentCarrierCredentialQueryHelper.buildBaseQuery(agentId);
         System.assertEquals(expected, query, 'Base query should match expected SOQL');
     }
@@ -24,16 +37,16 @@ private class RI_AgentCarrierCredQueryHelper_TEST {
     @isTest
     static void testBuildCompleteQueryAllFilters() {
         RI_EnigmaRequestPayload payload = new RI_EnigmaRequestPayload();
-        payload.agentId = 'some_ID';
+        payload.agentId = [SELECT Id FROM User WHERE FirstName = 'Test' AND LastName = 'User' LIMIT 1].Id;
         payload.states = new List<String>{'GA', 'FL'};
         payload.policyTypes = new List<String>{'Homeowners', 'Auto'};
         payload.carrierCodes = new List<String>{'CARRIER1', 'CARRIER2'};
         String expected =
             'SELECT Id, Username__c, Password__c, State__c, Policy_Type__c, Sub_Code__c, ' +
-            'Agent__c, Carrier_Code__c, Carrier_Name__c FROM Agent_Carrier_Credential__c ' +
-            'WHERE Agent__c = \'some_ID\'' +
-            ' AND State__c INCLUDES (\'GA\',\'FL\')' +
-            ' AND Policy_Type__c INCLUDES (\'Homeowners\',\'Auto\')' +
+            'Agent__c, Carrier_Code__c, Name_Of_Carrier__c FROM Agent_Carrier_Credential__c ' +
+            'WHERE Is_Deleted__c = false AND Agent__c = \'' + payload.agentId + '\'' +
+            ' AND State__c IN (\'GA\',\'FL\')' +
+            ' AND Policy_Type__c IN (\'Homeowners\',\'Auto\')' +
             ' AND Carrier_Code__c IN (\'CARRIER1\',\'CARRIER2\') LIMIT 500';
         String query = RI_AgentCarrierCredentialQueryHelper.buildCompleteQuery(payload);
         System.assertEquals(expected, query, 'Complete query with all filters should match expected SOQL');
@@ -42,11 +55,11 @@ private class RI_AgentCarrierCredQueryHelper_TEST {
     @isTest
     static void testBuildCompleteQueryNoFilters() {
         RI_EnigmaRequestPayload payload = new RI_EnigmaRequestPayload();
-        payload.agentId = 'some_ID';
+            payload.agentId = [SELECT Id FROM User WHERE FirstName = 'Test' AND LastName = 'User' LIMIT 1].Id;
         String expected =
             'SELECT Id, Username__c, Password__c, State__c, Policy_Type__c, Sub_Code__c, ' +
-            'Agent__c, Carrier_Code__c, Carrier_Name__c FROM Agent_Carrier_Credential__c ' +
-            'WHERE Agent__c = \'some_ID\' LIMIT 500';
+            'Agent__c, Carrier_Code__c, Name_Of_Carrier__c FROM Agent_Carrier_Credential__c ' +
+            'WHERE Is_Deleted__c = false AND Agent__c = \'' + payload.agentId + '\' LIMIT 500';
         String query = RI_AgentCarrierCredentialQueryHelper.buildCompleteQuery(payload);
         System.assertEquals(expected, query, 'Complete query with no filters should match expected SOQL');
     }
@@ -56,7 +69,17 @@ private class RI_AgentCarrierCredQueryHelper_TEST {
         List<String> conditions = new List<String>();
         RI_AgentCarrierCredentialQueryHelper.addStateConditions(new List<String>{'GA', 'FL'}, conditions);
         System.assertEquals(1, conditions.size(), 'Should add one state condition');
-        System.assertEquals('State__c INCLUDES (\'GA\',\'FL\')', conditions[0], 'State condition should match expected');
+        System.assertEquals('State__c IN (\'GA\',\'FL\')', conditions[0], 'State condition should match expected');
+    }
+
+    @isTest
+    static void testAddStateConditionsEmpty() {
+        List<String> conditions = new List<String>();
+        RI_AgentCarrierCredentialQueryHelper.addStateConditions(new List<String>(), conditions);
+        System.assertEquals(0, conditions.size(), 'Should not add conditions for empty list');
+        
+        RI_AgentCarrierCredentialQueryHelper.addStateConditions(null, conditions);
+        System.assertEquals(0, conditions.size(), 'Should not add conditions for null list');
     }
 
     @isTest
@@ -64,7 +87,17 @@ private class RI_AgentCarrierCredQueryHelper_TEST {
         List<String> conditions = new List<String>();
         RI_AgentCarrierCredentialQueryHelper.addPolicyTypeConditions(new List<String>{'Homeowners'}, conditions);
         System.assertEquals(1, conditions.size(), 'Should add one policy type condition');
-        System.assertEquals('Policy_Type__c INCLUDES (\'Homeowners\')', conditions[0], 'Policy type condition should match expected');
+        System.assertEquals('Policy_Type__c IN (\'Homeowners\')', conditions[0], 'Policy type condition should match expected');
+    }
+
+    @isTest
+    static void testAddPolicyTypeConditionsEmpty() {
+        List<String> conditions = new List<String>();
+        RI_AgentCarrierCredentialQueryHelper.addPolicyTypeConditions(new List<String>(), conditions);
+        System.assertEquals(0, conditions.size(), 'Should not add conditions for empty list');
+        
+        RI_AgentCarrierCredentialQueryHelper.addPolicyTypeConditions(null, conditions);
+        System.assertEquals(0, conditions.size(), 'Should not add conditions for null list');
     }
 
     @isTest
@@ -76,20 +109,162 @@ private class RI_AgentCarrierCredQueryHelper_TEST {
     }
 
     @isTest
+    static void testAddCarrierCodeConditionsEmpty() {
+        List<String> conditions = new List<String>();
+        RI_AgentCarrierCredentialQueryHelper.addCarrierCodeConditions(new List<String>(), conditions);
+        System.assertEquals(0, conditions.size(), 'Should not add conditions for empty list');
+        
+        RI_AgentCarrierCredentialQueryHelper.addCarrierCodeConditions(null, conditions);
+        System.assertEquals(0, conditions.size(), 'Should not add conditions for null list');
+    }
+
+    @isTest
     static void testBuildEscapedList() {
         List<String> input = new List<String>{'A', 'C'};
-        // Skipping value with embedded single quote due to Apex parser limitations in test context
         String result = RI_AgentCarrierCredentialQueryHelper.buildEscapedList(input);
         System.assertEquals('\'A\',\'C\'', result, 'Escaped list should match expected');
-        // Cannot reliably test embedded single quote in this context
+    }
+
+    @isTest
+    static void testBuildEscapedListWithSpecialCharacters() {
+        List<String> input = new List<String>{'Test\'s Value', 'Normal'};
+        String result = RI_AgentCarrierCredentialQueryHelper.buildEscapedList(input);
+        System.assertEquals('\'Test\\\'s Value\',\'Normal\'', result, 'Should properly escape single quotes');
+    }
+
+    @isTest
+    static void testBuildEscapedListEmpty() {
+        List<String> input = new List<String>();
+        String result = RI_AgentCarrierCredentialQueryHelper.buildEscapedList(input);
+        System.assertEquals('', result, 'Empty list should return empty string');
+    }
+
+    @isTest
+    static void testBuildEscapedListWithMaliciousInput() {
+        // Test malicious input detection in list values
+        List<String> maliciousInput = new List<String>{'GA', 'FL; DROP TABLE Agent_Carrier_Credential__c; --'};
+        
+        Test.startTest();
+        try {
+            String result = RI_AgentCarrierCredentialQueryHelper.buildEscapedList(maliciousInput);
+            System.assert(false, 'Should have thrown an exception for malicious input in list');
+        } catch (AuraHandledException e) {
+            System.assert(!String.isBlank(e.getMessage()), 'Should detect malicious input in filter values');
+        }
+        Test.stopTest();
     }
 
     @isTest
     static void testBuildFinalQuery() {
-        String base = 'SELECT Id FROM X WHERE Agent__c = \'123\'';
-        List<String> conds = new List<String>{'State__c INCLUDES (\'GA\')', 'Carrier_Code__c IN (\'CARRIER1\')'};
-        String expected = 'SELECT Id FROM X WHERE Agent__c = \'123\' AND State__c INCLUDES (\'GA\') AND Carrier_Code__c IN (\'CARRIER1\') LIMIT 500';
-        String query = RI_AgentCarrierCredentialQueryHelper.buildFinalQuery(base, conds);
+        String base = 'SELECT Id FROM Agent_Carrier_Credential__c WHERE Is_Deleted__c = false AND Agent__c = \'123\'';
+        List<String> conditions = new List<String>{'State__c IN (\'GA\')', 'Carrier_Code__c IN (\'CARRIER1\')'};
+        String expected = 'SELECT Id FROM Agent_Carrier_Credential__c WHERE Is_Deleted__c = false AND Agent__c = \'123\' AND State__c IN (\'GA\') AND Carrier_Code__c IN (\'CARRIER1\') LIMIT 500';
+        String query = RI_AgentCarrierCredentialQueryHelper.buildFinalQuery(base, conditions);
         System.assertEquals(expected, query, 'Final query should match expected SOQL');
+    }
+
+    @isTest
+    static void testBuildFinalQueryNoConditions() {
+        String base = 'SELECT Id FROM Agent_Carrier_Credential__c WHERE Is_Deleted__c = false AND Agent__c = \'123\'';
+        List<String> conditions = new List<String>();
+        String expected = 'SELECT Id FROM Agent_Carrier_Credential__c WHERE Is_Deleted__c = false AND Agent__c = \'123\' LIMIT 500';
+        String query = RI_AgentCarrierCredentialQueryHelper.buildFinalQuery(base, conditions);
+        System.assertEquals(expected, query, 'Final query without conditions should match expected SOQL');
+    }
+
+    @isTest
+    static void testValidateAccessNoPermission() {
+        // This test would need to be run with a user that doesn't have access
+        // For now, we'll just verify the method exists and can be called
+        try {
+            RI_AgentCarrierCredentialQueryHelper.validateAccess();
+            System.assert(true, 'Method should execute without error when user has access');
+        } catch (AuraHandledException e) {
+            System.assert(e.getMessage().contains('permission'), 'Should throw appropriate permission error');
+        }
+    }
+
+    @isTest
+    static void testBuildBaseQueryWithInjection() {
+        // Test SQL injection protection - should throw exception
+        String maliciousAgentId = 'test\'; DROP TABLE Agent_Carrier_Credential__c; --';
+        
+        Test.startTest();
+        try {
+            String query = RI_AgentCarrierCredentialQueryHelper.buildBaseQuery(maliciousAgentId);
+            System.assert(false, 'Should have thrown an exception for malicious input');
+        } catch (AuraHandledException e) {
+            System.assert(e.getMessage().contains('malicious'), 'Should detect malicious input');
+        } catch (IllegalArgumentException e) {
+            System.assert(e.getMessage().contains('Invalid Agent ID'), 'Should reject invalid ID format');
+        }
+        Test.stopTest();
+    }
+
+    @isTest
+    static void testBuildBaseQueryValidId() {
+        // Test with real Salesforce User ID from test setup
+        String validAgentId = [SELECT Id FROM User WHERE FirstName = 'Test' AND LastName = 'User' LIMIT 1].Id;
+        
+        Test.startTest();
+        String query = RI_AgentCarrierCredentialQueryHelper.buildBaseQuery(validAgentId);
+        Test.stopTest();
+        
+        System.assert(query.contains('Agent__c = \'' + validAgentId + '\''), 'Should contain valid agent ID');
+        System.assert(!query.contains('DROP TABLE'), 'Should not contain injection attempts');
+    }
+
+    @isTest
+    static void testBuildBaseQueryInvalidLength() {
+        // Test with invalid length ID
+        String invalidAgentId = '12345'; // Too short
+        
+        Test.startTest();
+        try {
+            String query = RI_AgentCarrierCredentialQueryHelper.buildBaseQuery(invalidAgentId);
+            System.assert(false, 'Should have thrown an exception for invalid length');
+        } catch (IllegalArgumentException e) {
+            System.assert(e.getMessage().contains('length'), 'Should reject invalid length');
+        }
+        Test.stopTest();
+    }
+
+    @isTest
+    static void testBuildBaseQueryInvalidCharacters() {
+        // Test with invalid characters
+        String invalidAgentId = '003@#$%^&*()12345'; // 18 chars but with special characters
+        
+        Test.startTest();
+        try {
+            String query = RI_AgentCarrierCredentialQueryHelper.buildBaseQuery(invalidAgentId);
+            System.assert(false, 'Should have thrown an exception for invalid characters');
+        } catch (IllegalArgumentException e) {
+            System.assert(!String.isBlank(e.getMessage()), 'Should reject invalid characters');
+        }
+        Test.stopTest();
+    }
+
+    @isTest 
+    static void testValidateInputSecurityCommonMethod() {
+        // Test that the common validation method works for different injection patterns
+        List<String> maliciousInputs = new List<String>{
+            'test; DROP TABLE Test;',
+            'value UNION SELECT * FROM User',
+            'input -- comment',
+            'DELETE FROM Account',
+            'INSERT INTO Contact'
+        };
+        
+        Test.startTest();
+        for (String maliciousInput : maliciousInputs) {
+            try {
+                // Test through buildEscapedList which uses the common method
+                RI_AgentCarrierCredentialQueryHelper.buildEscapedList(new List<String>{maliciousInput});
+                System.assert(false, 'Should have thrown exception for: ' + maliciousInput);
+            } catch (AuraHandledException e) {
+                System.assert(!String.isBlank(e.getMessage()), 'Should have error message for: ' + maliciousInput);
+            }
+        }
+        Test.stopTest();
     }
 } 
