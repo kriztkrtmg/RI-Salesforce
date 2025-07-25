@@ -1,3 +1,10 @@
+/**
+ * @description       : Landing page for the Renewal Pipeline
+ * @author            : Sumee
+ * @group             : 
+ * @last modified on  : 07-22-2025
+ * @last modified by  : Sumee
+**/
 import { LightningElement, track } from "lwc";
 import getRenewalPipelineData from "@salesforce/apex/RI_RenewalPipelineExtractor.getRenewalPipelineData";
 import getRenewalPipelineCount from "@salesforce/apex/RI_RenewalPipelineExtractor.getRenewalPipelineCount";
@@ -181,7 +188,7 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 	/**
 	 * @description Handles refresh data event from the table component
 	 */
-	async handleRefreshData(event) {
+	async handleRefreshData() {
 		await this.executeWithLoading(async () => {
 			await this.resetToFirstPageAndRefresh();
 		});
@@ -244,14 +251,12 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			searchTerm: filters?.searchTerm || '',
 			quickFilters: filters?.quickFilters || {},
 			billingCompanyFilter: filters?.billingCompanyFilter || [],
-			primaryProducerFilter: filters?.primaryProducerFilter || '',
-			accountManagerFilter: filters?.accountManagerFilter || '',
+			primaryProducerFilter: filters?.primaryProducerFilter || [],
+			accountManagerFilter: filters?.accountManagerFilter || [],
 			houseFilter: filters?.houseFilter || false,
 			expirationDateFromFilter: filters?.expirationDateFromFilter || '',
 			expirationDateToFilter: filters?.expirationDateToFilter || '',
 			lobFilter: filters?.lobFilter || [],
-			initialPremiumMinimumFilter: filters?.initialPremiumMinimumFilter || '',
-			initialPremiumMaximumFilter: filters?.initialPremiumMaximumFilter || '',
 			...additionalParams
 		};
 	}
@@ -363,6 +368,12 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 			// Only show 'Person Account - Personal Auto' (no expiration date)
 			const name = `${policy?.VRNA__Account__r?.Name || ''} - ${policy?.VRNA__Policy_Type__c || ''}`;
 
+			// Carrier display logic
+			const billingCompanyName = policy?.VRNA__Billing_Company__r?.Name || '';
+			const policyNumber = policy?.VRNA__Policy_Number__c || '';
+			const carrierPortalUrl = policy?.VRNA__Billing_Company__r?.Carrier_Portal_URL__c || '';
+			let carrierDisplay = billingCompanyName && policyNumber ? `${billingCompanyName} - ${policyNumber}` : '';
+
 			return {
 				...policy,
 				email,
@@ -378,7 +389,10 @@ export default class RI_RenewalPipelineLandingPage extends LightningElement {
 				primaryProducer: policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Primary_Producer__r?.Name || "",
 				policySummary: policy?.VRNA__Prior_Expired_Policy__r?.Policy_Summary__c || "",
 				comparisonSummary: policy?.Comparison_Summary__c || "",
-				renewalSummaryReceived: policy?.Renewal_Summary_Received__c || false
+				renewalSummaryReceived: policy?.Renewal_Summary_Received__c || false,
+				carrierDisplay,
+				carrierPortalUrl,
+				policyNumber
 			};
 		});
 	}

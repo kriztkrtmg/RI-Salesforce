@@ -39,7 +39,7 @@ public with sharing class RI_PolicyPipelineQueryService {
             'AND Tag__c IN :filteredTags ' +
             'AND VRNA__Department__c IN :filteredLobs ';
 
-        if (USER_PROFILE_NAME != 'System Administrator') {
+        if (!hasAllDataAccess()) {
             queryStr += 'AND (OwnerId = :USER_ID OR VRNA__Account_Manager__c = :USER_ID OR Customer_Service_Representative__c = :USER_ID OR VRNA__Primary_Producer__c = :USER_ID) ';
         }
         queryStr += RI_PolicyPipelineUtils.buildDateFilterConditions(params);
@@ -79,7 +79,7 @@ public with sharing class RI_PolicyPipelineQueryService {
             'AND Tag__c IN :filteredTags ' +
             'AND VRNA__Department__c IN :filteredLobs ';
 
-        if (USER_PROFILE_NAME != 'System Administrator') {
+        if (!hasAllDataAccess()) {
             queryStr += 'AND (OwnerId = :USER_ID OR VRNA__Account_Manager__c = :USER_ID OR Customer_Service_Representative__c = :USER_ID OR VRNA__Primary_Producer__c = :USER_ID) ';
         }
 
@@ -107,7 +107,7 @@ public with sharing class RI_PolicyPipelineQueryService {
             'AND Tag__c IN :VALID_TAG_TYPES ' +
             'AND CCV_Policy__c = false ';
 
-        if (USER_PROFILE_NAME != 'System Administrator') {
+        if (!hasAllDataAccess()) {
             whereClause += 'AND (OwnerId = :USER_ID OR VRNA__Account_Manager__c = :USER_ID OR Customer_Service_Representative__c = :USER_ID OR VRNA__Primary_Producer__c = :USER_ID) ';
         }
 
@@ -128,5 +128,17 @@ public with sharing class RI_PolicyPipelineQueryService {
             'totalOpportunities' => totalOpportunities,
             'tagCounts' => tagCounts
         };
+    }
+
+    /**
+     * @description Checks if the current user has all data access via custom permission
+     * @return Boolean true if user has unrestricted access, false otherwise
+     */
+    private static Boolean hasAllDataAccess() {
+        // Check for custom permission
+        if (FeatureManagement.checkPermission('RNG_Pipeline_All_Data_Access')) {
+            return true;
+        }
+        return false;
     }
 }

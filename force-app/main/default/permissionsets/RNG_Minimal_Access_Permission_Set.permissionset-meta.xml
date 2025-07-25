@@ -4622,26 +4622,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>Commission_Statement_Details__c.AP_Disbursement_Net_Amount__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>Commission_Statement_Details__c.Agent_commission_percent__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>Commission_Statement_Details__c.Billing_Actual_Agency_Commission__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>Commission_Statement_Details__c.Billing_Agency_Commission_Percent__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
         <field>Commission_Statement_Details__c.Billing_Billing_Frequency__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -4748,11 +4728,6 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Commission_Statement_Details__c.Payable_Payable_Name__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>Commission_Statement_Details__c.Payable_Payee__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -7396,6 +7371,16 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>false</editable>
+        <field>Task.Approval_Status__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Task.Approval_Status_Changed_At__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>Task.Audit_Status__c</field>
         <readable>true</readable>
@@ -9228,6 +9213,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.Requote_Justification_Logged__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.Risk_Address__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

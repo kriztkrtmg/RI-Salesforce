@@ -2,8 +2,8 @@
  * @description       : Utility class for Renewal Pipeline operations
  * @author            : Kishan
  * @group             :
- * @last modified on  : 06-11-2025
- * @last modified by  : Kishan
+ * @last modified on  : 07-23-2025
+ * @last modified by  : Sumee
  **/
 public class RI_RenewalPipelineUtils {
     /**
@@ -93,28 +93,6 @@ public class RI_RenewalPipelineUtils {
 
     //     return conditions;
     // }
-
-    /**
-     * @description Builds premium range filter conditions for the query
-     * @param minPremium String Minimum premium value
-     * @param maxPremium String Maximum premium value
-     * @return Map<String, Object> Map containing the filter string and bind variables
-     */
-    public static String buildPremiumFilterConditions(String minPremium, String maxPremium) {
-        String conditions = '';
-
-        if (String.isNotBlank(minPremium)) {
-            Decimal premiumMin = Decimal.valueOf(minPremium);
-            conditions += ' AND VRNA__Initial_Premium_Amount__c >= ' + String.valueOf(premiumMin);
-        }
-
-        if (String.isNotBlank(maxPremium)) {
-            Decimal premiumMax = Decimal.valueOf(maxPremium);
-            conditions += ' AND VRNA__Initial_Premium_Amount__c <= ' + String.valueOf(premiumMax);
-        }
-
-        return conditions;
-    }
 
     /**
      * @description Builds LOB (Line of Business) filter conditions for the query
