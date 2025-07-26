@@ -109,17 +109,8 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
                 ownership: this.filters.ownership,
                 statuses: this.filters.statuses
             };
-            console.log('Calling getUnderwriterPipelineData with:', params);
             const data = await getUnderwriterPipelineData({params:params});
-            console.log('Raw data from Apex:', data);
             this.submissions = data.map(row => {
-                if (!row.policyName) console.warn('policyName is missing for row:', row);
-                if (!row.Status__c) console.warn('Status__c is missing for row:', row);
-                if (!row.estimatedPremium) console.warn('estimatedPremium is missing for row:', row);
-                if (!row.Effective_Date__c) console.warn('Effective_Date__c is missing for row:', row);
-                if (!row.expirationDate) console.warn('expirationDate is missing for row:', row);
-                if (!row.submitterName) console.warn('submitterName is missing for row:', row);
-                if (!row.ownerName) console.warn('ownerName is missing for row:', row);
                 return {
                     ...row,
                     statusClass: this.getStatusClass(row.Status__c),
@@ -127,10 +118,8 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
                     actionDisabled: false
                 };
             });
-            console.log('Mapped submissions for datatable:', this.submissions);
         } catch (e) {
             this.error = e.body ? e.body.message : e.message;
-            console.error('Error in loadData:', e);
         } finally {
             this.loading = false;
         }
@@ -139,11 +128,9 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
     async loadCounts() {
         try {
             this.summary = await getUnderwriterPipelineCounts();
-            console.log('Pipeline counts:', this.summary);
         } catch (e) {
             this.summary = {};
             this.showToast('Error', e.body ? e.body.message : e.message, 'error');
-            console.error('Error in loadCounts:', e);
         }
     }
 

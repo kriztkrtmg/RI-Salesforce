@@ -14,8 +14,12 @@ public class RI_UnderwriterPipelineUtil {
             throw new AuraHandledException('You do not have access to Underwriting_Submission__c.');
         }
         Map<String, Schema.SObjectField> fieldMap = Schema.SObjectType.Underwriting_Submission__c.fields.getMap();
-        for (String fieldName : new List<String>{'Id','Name','Policy__c','Status__c','Reason_for_Submitting_to_Underwriter__c','Policy__r.VRNA__Effective_Date__c'}) {
-            if (!fieldMap.get(fieldName).getDescribe().isAccessible()) {
+        for (String fieldName : new List<String>{'Id','Name','Policy__c','Status__c','Reason_for_Submitting_to_Underwriter__c','Submitted_By__c'}) {
+            Schema.SObjectField field = fieldMap.get(fieldName);
+            if (field == null) {
+                throw new AuraHandledException('Field not found: ' + fieldName);
+            }
+            if (!field.getDescribe().isAccessible()) {
                 throw new AuraHandledException('You do not have access to field: ' + fieldName);
             }
         }

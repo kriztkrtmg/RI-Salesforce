@@ -19,11 +19,11 @@ public with sharing class RI_UnderwriterPipelineController {
      *   Contains search term, ownership, statuses, page size, and page number.
      */
     public class UnderwriterPipelineQueryParams {
-        @AuraEnabled public String searchTerm;
-        @AuraEnabled public String ownership;
-        @AuraEnabled public List<String> statuses;
-        @AuraEnabled public Integer pageSize;
-        @AuraEnabled public Integer pageNumber;
+        @AuraEnabled public String searchTerm {get; set;}
+        @AuraEnabled public String ownership {get; set;}
+        @AuraEnabled public List<String> statuses {get; set;}
+        @AuraEnabled public Integer pageSize {get; set;}
+        @AuraEnabled public Integer pageNumber {get; set;}
     }
 
     /**
@@ -36,19 +36,12 @@ public with sharing class RI_UnderwriterPipelineController {
     @AuraEnabled(cacheable=true)
     public static List<Map<String, Object>> getUnderwriterPipelineData(UnderwriterPipelineQueryParams params) {
         if (params == null) {
-            System.debug(LoggingLevel.ERROR, 'getUnderwriterPipelineData called with NULL params!');
             throw new AuraHandledException('No parameters provided to getUnderwriterPipelineData. Please contact your administrator.');
         }
-        System.debug(LoggingLevel.DEBUG, 'getUnderwriterPipelineData called with params: ' + params);
         RI_UnderwriterPipelineUtil.checkFLS();
         Integer limitVal = params.pageSize != null && params.pageSize > 0 ? params.pageSize : 50;
         Integer offsetVal = (params.pageNumber != null && params.pageNumber > 0 ? (params.pageNumber - 1) * limitVal : 0);
         List<Underwriting_Submission__c> records = runPipelineQuery(params, limitVal, offsetVal);
-        System.debug(LoggingLevel.DEBUG, 'Records returned: ' + records.size());
-        for (Underwriting_Submission__c rec : records) {
-            if (rec.Policy__r == null) System.debug(LoggingLevel.WARN, 'Policy__r is null for record: ' + rec.Id);
-            if (rec.Owner == null) System.debug(LoggingLevel.WARN, 'Owner is null for record: ' + rec.Id);
-        }
         return RI_UnderwriterPipelineUtil.mapResults(records);
     }
 
@@ -62,28 +55,24 @@ public with sharing class RI_UnderwriterPipelineController {
      * @return List of Underwriting_Submission__c records matching the filters.
      */
     private static List<Underwriting_Submission__c> runPipelineQuery(UnderwriterPipelineQueryParams params, Integer limitVal, Integer offsetVal) {
-        if (String.isNotBlank(params.searchTerm)) {
-            // Escaped for SOSL injection
-            String sQuery = 'FIND :params.searchTerm IN ALL FIELDS RETURNING Underwriting_Submission__c(Id, Name, Policy__c, Policy__r.Name, Policy__r.VRNA__Target_Premium__c, Policy__r.VRNA__Expiration_Date__c, Status__c, Reason_for_Submitting_to_Underwriter__c, Policy__r.VRNA__Effective_Date__c, Submitted_By__r.Name, Owner.Name WHERE ' + buildSOSLWhereClause(params.ownership, params.statuses) + ' LIMIT ' + limitVal + ' OFFSET ' + offsetVal + ')';
-            System.debug(LoggingLevel.DEBUG, 'SOSL Query: ' + sQuery);
-            List<List<SObject>> searchResults = Search.query(sQuery);
-            return (List<Underwriting_Submission__c>)searchResults[0];
-        } else {
-            RI_UnderwriterPipelineUtil.WhereClauseResult whereResult = buildWhereClauses(params.searchTerm, params.ownership, params.statuses);
-            String baseQuery = 'SELECT Id, Name,' +
-                ' Policy__c, Policy__r.Name, Policy__r.VRNA__Target_Premium__c, Policy__r.VRNA__Expiration_Date__c,' +
-                ' Status__c, Reason_for_Submitting_to_Underwriter__c, Policy__r.VRNA__Effective_Date__c,' +
-                ' Submitted_By__r.Name, Owner.Name' +
-                ' FROM Underwriting_Submission__c';
-            if (!whereResult.clauses.isEmpty()) {
-                baseQuery += ' WHERE ' + String.join(whereResult.clauses, ' AND ');
-            }
-            baseQuery += ' ORDER BY CreatedDate DESC LIMIT ' + limitVal + ' OFFSET ' + offsetVal;
-            System.debug(LoggingLevel.DEBUG, 'SOQL Query: ' + baseQuery);
-            List<Underwriting_Submission__c> result = Database.query(baseQuery);
-            System.debug(LoggingLevel.DEBUG, 'SOQL Query returned ' + result.size() + ' records');
-            return result;
+        // Build where clauses for both search and non-search scenarios
+        RI_UnderwriterPipelineUtil.WhereClauseResult whereResult = buildWhereClauses(params.searchTerm, params.ownership, params.statuses);
+        
+        // Construct the base query with all required fields
+        String baseQuery = 'SELECT Id, Name,' +
+            ' Policy__c, Policy__r.Name, Policy__r.VRNA__Target_Premium__c, Policy__r.VRNA__Expiration_Date__c,' +
+            ' Status__c, Reason_for_Submitting_to_Underwriter__c, Policy__r.VRNA__Effective_Date__c,' +
+            ' Submitted_By__c, Submitted_By__r.Name, OwnerId, Owner.Name' +
+            ' FROM Underwriting_Submission__c';
+        
+        if (!whereResult.clauses.isEmpty()) {
+            baseQuery += ' WHERE ' + String.join(whereResult.clauses, ' AND ');
         }
+        
+        baseQuery += ' ORDER BY CreatedDate DESC LIMIT ' + limitVal + ' OFFSET ' + offsetVal;
+        
+        List<Underwriting_Submission__c> result = Database.query(baseQuery);
+        return result;
     }
 
     /**
@@ -108,24 +97,7 @@ public with sharing class RI_UnderwriterPipelineController {
         return new RI_UnderwriterPipelineUtil.WhereClauseResult(whereClauses, new Map<String, Object>()); // bindVars no longer used
     }
 
-    /**
-     * @description
-     *   Builds the WHERE clause for SOSL queries based on ownership and statuses.
-     *   Escapes user input to prevent SOSL injection.
-     * @param ownership The ownership filter.
-     * @param statuses List of statuses to filter.
-     * @return String representing the SOSL WHERE clause.
-     */
-    private static String buildSOSLWhereClause(String ownership, List<String> statuses) {
-        List<String> clauses = new List<String>();
-        if (statuses != null && !statuses.isEmpty()) {
-            List<String> quotedStatuses = RI_UnderwriterPipelineUtil.quoteStatuses(statuses);
-            String statusList = String.join(quotedStatuses, ', ');
-            clauses.add('Status__c IN (' + statusList + ')');
-        }
-        // Ownership logic can be added here if needed
-        return String.join(clauses, ' AND ');
-    }
+
 
     /**
      * @description
