@@ -19,10 +19,15 @@ public with sharing class RI_UnderwriterPipelineController {
      *   Contains search term, ownership, statuses, page size, and page number.
      */
     public class UnderwriterPipelineQueryParams {
+        /** @description Search term to filter records by name or policy name */
         @AuraEnabled public String searchTerm {get; set;}
+        /** @description Ownership filter (e.g., 'myQueue', 'unclaimed') */
         @AuraEnabled public String ownership {get; set;}
+        /** @description List of status values to filter records */
         @AuraEnabled public List<String> statuses {get; set;}
+        /** @description Number of records per page for pagination */
         @AuraEnabled public Integer pageSize {get; set;}
+        /** @description Current page number for pagination */
         @AuraEnabled public Integer pageNumber {get; set;}
     }
 
