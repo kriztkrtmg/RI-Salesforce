@@ -42,7 +42,10 @@ private class RI_UnderwriterPipelineController_TEST {
     @IsTest
     static void testGetUnderwriterPipelineData() {
         Test.startTest();
-        List<Map<String, Object>> result = UnderwriterPipelineController.getUnderwriterPipelineData('Test', null, new List<String>{'Submitted', 'Needs Info'});
+        RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams params = new RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams();
+        params.searchTerm = 'Test';
+        params.statuses = new List<String>{'Submitted', 'Needs Info'};
+        List<Map<String, Object>> result = RI_UnderwriterPipelineController.getUnderwriterPipelineData(params);
         Test.stopTest();
         System.assertNotEquals(null, result, 'Result should not be null');
         System.assert(result.size() > 0, 'Should return at least one record');
@@ -55,7 +58,7 @@ private class RI_UnderwriterPipelineController_TEST {
     @IsTest
     static void testGetUnderwriterPipelineCounts() {
         Test.startTest();
-        Map<String, Integer> counts = UnderwriterPipelineController.getUnderwriterPipelineCounts();
+        Map<String, Integer> counts = RI_UnderwriterPipelineController.getUnderwriterPipelineCounts();
         Test.stopTest();
         System.assertNotEquals(null, counts, 'Counts should not be null');
         System.assert(counts.containsKey('total'), 'Counts should contain total');
@@ -70,7 +73,7 @@ private class RI_UnderwriterPipelineController_TEST {
         // Get an unclaimed submission
         Underwriting_Submission__c submission = [SELECT Id, OwnerId FROM Underwriting_Submission__c WHERE OwnerId = null LIMIT 1];
         Test.startTest();
-        UnderwriterPipelineController.claimSubmission(submission.Id);
+        RI_UnderwriterPipelineController.claimSubmission(submission.Id);
         Test.stopTest();
         Underwriting_Submission__c updated = [SELECT OwnerId FROM Underwriting_Submission__c WHERE Id = :submission.Id];
         System.assertNotEquals(null, updated.OwnerId, 'Submission should be claimed');
@@ -89,7 +92,7 @@ private class RI_UnderwriterPipelineController_TEST {
         Boolean exceptionThrown = false;
         try {
             Test.startTest();
-            UnderwriterPipelineController.claimSubmission(submission.Id);
+            RI_UnderwriterPipelineController.claimSubmission(submission.Id);
             Test.stopTest();
         } catch (Exception e) {
             exceptionThrown = true;
