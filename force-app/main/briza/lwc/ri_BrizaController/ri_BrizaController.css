@@ -1,4 +1,4 @@
-.relative-container {
+.app-container {
     position: relative;
     width: 100%;
     height: 95%;
@@ -30,7 +30,7 @@
     display: none;
 }
 
-.app-container {
+.main-section {
     padding: 1rem;
     display: flex;
     flex-direction: column;

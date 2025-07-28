@@ -2,12 +2,12 @@
   @description       : 
   @author            : Sankalpa KC
   @group             : 
-  @last modified on  : 07-25-2025
+  @last modified on  : 07-28-2025
   @last modified by  : Sankalpa KC
 -->
 <template>
-  <div class="relative-container">
-    <!-- Submission Error Display -->
+  <div class="app-container">
+    <!-- Submission Error Display, for errors related to validation, submission, etc. -->
     <template if:true={showErrorToast}>
       <div class="error-container">
         <div class="error-content">
@@ -26,14 +26,12 @@
       </div>
     </template>
     <template if:true={hasFetchedData}>
-      <div class="app-container">
+      <div class="main-section">
         <template if:true={isProcessTypeNotCoverage}>
           <c-ri-_-briza-header header-data={headerData}></c-ri-_-briza-header>
         </template>
-        <template if:false={isProcessTypeQuote}>
-          <template if:true={shouldIframeBeLoaded}>
-            <iframe src={pageUrl} width="100%" height="1000px" frameborder="0" class={iframeClass}></iframe>
-          </template>
+        <template if:true={shouldIframeBeInitialized}>
+          <iframe src={pageUrl} width="100%" height="1000px" frameborder="0" class={iframeClass}></iframe>
         </template>
         <template if:true={isProcessTypeQuote}>
           <c-ri-_-briza-quote-table quotes={quoteData} onsavequote={submitQuote} policy-id={policyId}
@@ -42,6 +40,7 @@
         </template>
       </div>
     </template>
+    <!-- Critical Error Display, for errors related to incorrrect policy type, iframe loading, questionnaire fetching, etc. -->
     <template if:true={criticalError}>
       <div class="whole-page-error">
         <h1>{criticalError}</h1>

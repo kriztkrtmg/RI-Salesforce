@@ -15,7 +15,7 @@ import { formatErrorMessage, normalizeAllLocationAddresses, validatePreApplicati
 
 /**
  * Constants
- * BRIZA_PAGE_URL: URL of the Briza Questionnaire page
+ * BRIZA_PAGE_URL: URL of the Briza Questionnaire Salesforce Visualforce page
  * WORKERS_COMP_DB_NAME: Name of the IndexedDB for Workers Compensation
  * WORKERS_COMP_DB_VERSION: Version of the IndexedDB for Workers Compensation (Required for IndexedDB)
  * WORKERS_COMP_STORE_NAME: Name of the object store in the IndexedDB for Workers Compensation (Required for IndexedDB)
@@ -66,6 +66,8 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
 
   // iframe error
   @track criticalError;
+  // reference to the iframe message handler
+  @track _iframeMessageHandlerRef;
  
   // iframe style for loading
   get iframeClass() {
@@ -80,10 +82,6 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
   // check if process type is quote
   get isProcessTypeQuote() {
     return this.processType === 'quote';
-  }
-
-  get shouldIframeBeLoaded() {
-    return this.isReadyToSendToIframe();
   }
 
   // check if policy type is workers compensation
@@ -107,7 +105,22 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
   get isProcessTypeNotCoverage() {
     return   this.processType !== 'coverage';
   }
-
+  
+  get shouldIframeBeInitialized() {
+    if (this.processType === 'quote') {
+      return false;
+    }
+    // For coverage, require quoteId
+    if (this.processType === 'coverage') {
+        return Boolean(this.quoteId);
+    }
+    // For application/pre-application, require policyId
+    if (this.processType === 'application' || this.processType === 'pre-application') {
+        return Boolean(this.policyId);
+    }
+    // Add other process types as needed
+    return false;
+  }
   // Helper to set error and auto-clear after 3 seconds
   setErrorWithTimeout(error, timeout = ERROR_TOAST_TIMEOUT) {
     this.error = error;
@@ -123,14 +136,14 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
   // connected callback - initialize the questionnaire and add event listener for iframe messages
   connectedCallback() {
     this.init();
-    // Event listener for iframe messages binded to iframeMessageHandler
-    window.addEventListener('message', this.iframeMessageHandler.bind(this));
+    this._iframeMessageHandlerRef = this.iframeMessageHandler.bind(this);
+    window.addEventListener('message', this._iframeMessageHandlerRef);
   }
-
-  // disconnected callback - remove event listener for iframe messages
+  
   disconnectedCallback() {
-    window.removeEventListener('message', this.iframeMessageHandler.bind(this));
+    window.removeEventListener('message', this._iframeMessageHandlerRef);
   }
+  
 
   // initialize the questionnaire and business classes if needed
   async init() {
@@ -309,11 +322,16 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
         this.questions
     );
     const payload = { coverageAnswers: transformedCoverageAnswers, acknowledgementAnswers: transformedAcknowledgementAnswers };
-      await patchCoverages({ quoteId: this.quoteId, requestBody: payload });
+      const response = await patchCoverages({ quoteId: this.quoteId, requestBody: payload });
+      if (response) {
+        this.dispatchEvent(new CustomEvent('coveragesubmitted'));
+      }
+      else {
+        throw new Error('Error submitting coverage', response);
+      }
     } catch (error) {
       this.handleError(error);
     } finally{
-      this.dispatchEvent(new CustomEvent('coveragesubmitted'));
       this.showLoader = false;
     }
   }
@@ -387,19 +405,6 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
     }
   }
 
-  isReadyToSendToIframe() {
-    // For coverage, require quoteId
-    if (this.processType === 'coverage') {
-        return Boolean(this.quoteId);
-    }
-    // For application/pre-application, require policyId
-    if (this.processType === 'application' || this.processType === 'pre-application') {
-        return Boolean(this.policyId);
-    }
-    // Add other process types as needed
-    return false;
-}
-
   // Handle messages received from iframe
   iframeMessageHandler(event) {
 
@@ -445,7 +450,7 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
         
         // Only add businessClasses if it exists
         if(this.processType === 'pre-application') {
-          if ( this.businessClasses && this.businessClasses.length > 0) {
+          if (this.businessClasses && this.businessClasses.length > 0) {
               dataToSend.businessClasses = this.businessClasses;
           }
           if (this.isWorkersCompensation) {
@@ -456,7 +461,7 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
               dbKey: WORKERS_KEY,
               s3Url: WORKERS_COMP_S3_URL
             };
-          }
+        }
         }
         
         iframe.contentWindow.postMessage(
@@ -483,3 +488,4 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
     );
 }
 }
+
