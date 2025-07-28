@@ -1,0 +1,48 @@
+<template>
+    <lightning-card>
+        <div class="slds-p-around_medium">
+            <table class="slds-table slds-table_bordered slds-table_cell-buffer">
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Password</th>
+                        <th>Subcode</th>
+                        <th>State</th>
+                        <th>LOBs</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <template for:each={logins} for:item="login">
+                        <tr key={login.id}>
+                            <td>{login.username}</td>
+                            <td>{login.password}</td>
+                            <td>{login.subcode}</td>
+                            <td>{login.state}</td>
+                            <td>{login.lobs}</td>
+                            <td>
+                                <div class="slds-grid slds-grid_align-center">
+                                    <lightning-button 
+                                        variant="neutral" 
+                                        label="Edit" 
+                                        data-id={login.id}
+                                        onclick={handleEdit}
+                                        class="edit-button">
+                                    </lightning-button>
+                                    <lightning-button-icon 
+                                        icon-name="utility:delete" 
+                                        variant="bare" 
+                                        alternative-text="Delete"
+                                        data-id={login.id}
+                                        onclick={handleDelete}
+                                        class="delete-button">
+                                    </lightning-button-icon>
+                                </div>
+                            </td>
+                        </tr>
+                    </template>
+                </tbody>
+            </table>
+        </div>
+    </lightning-card>
+</template>
