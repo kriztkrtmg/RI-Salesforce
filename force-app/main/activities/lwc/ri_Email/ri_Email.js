@@ -43,6 +43,11 @@ export default class RiEmail extends LightningElement {
     @track recentEmails = [];
     @track isEmailLoaded = false;
 
+    // AI Composer variables
+    @track isAIComposerOpen = false; // Flag to control AI popup modal
+    @track showAIContent = false; // Flag to control template display
+    @track aiContent = '';
+
     // Wire adaptor results for refreshing
     _wiredRecentEmails;
 
@@ -115,14 +120,41 @@ export default class RiEmail extends LightningElement {
     }
 
     mergeTemplate() {
-        this.emailBody = `
-        <div style="text-align: center;">
-            <img src="${Renegade_Email_Template_Header}" alt="Header" style="width: 100%; max-width: 600px;"/>
-            <br>
-            <div style="text-align: left; margin: 20px;"></div>
-            <br><br><br>
-            <img src="${Renegade_Email_Template_Footer}" alt="Footer" style="width: 100%; max-width: 600px;"/>
-        </div>`;
+        let templateContent = '';
+        
+        if (this.showAIContent) {
+            templateContent = `
+            <div style="text-align: left;">
+                <div style="text-align: center;">
+                    <img src="${Renegade_Email_Template_Header}" alt="Header" style="width: 100%; max-width: 600px;"/>
+                </div>
+                <br>
+                <div style="text-align: left; margin: 20px; padding: 20px;">
+                    <p style="text-align: left; margin: 0; padding: 0;">${this.aiContent}</p>
+                </div>
+                <br><br><br>
+                <div style="text-align: center;">
+                    <img src="${Renegade_Email_Template_Footer}" alt="Footer" style="width: 100%; max-width: 600px;"/>
+                </div>
+            </div>`;
+        } else {
+            templateContent = `
+            <div style="text-align: left;">
+                <div style="text-align: center;">
+                    <img src="${Renegade_Email_Template_Header}" alt="Header" style="width: 100%; max-width: 600px;"/>
+                </div>
+                <br>
+                <div style="text-align: left; margin: 20px; padding: 20px;">
+                    <p style="text-align: left; margin: 0; padding: 0;">Your email content here...</p>
+                </div>
+                <br><br><br>
+                <div style="text-align: center;">
+                    <img src="${Renegade_Email_Template_Footer}" alt="Footer" style="width: 100%; max-width: 600px;"/>
+                </div>
+            </div>`;
+        }
+        
+        this.emailBody = templateContent;
     }
 
     fetchEmailFolders() {
@@ -428,5 +460,22 @@ export default class RiEmail extends LightningElement {
             recordId: this.recordId,
             timestamp: Date.now()
         }, '*');
+    }
+
+    // AI Email Composer Methods
+    handleAIComposer() {
+        this.isAIComposerOpen = true;
+    }
+
+    handleAIComposerClose(event) {
+        this.isAIComposerOpen = false;
+    }
+
+    handleAIGenerate(event) {
+        const { aiContent } = event.detail;
+        this.aiContent = aiContent;
+        this.showAIContent = true;
+        this.mergeTemplate();
+        this.isAIComposerOpen = false;
     }
 }

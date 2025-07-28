@@ -108,6 +108,27 @@
 
                     <br>
 
+                    <div class="slds-text-align_right">
+                        <lightning-button
+                            label="Compose with AI"
+                            onclick={handleAIComposer}
+                            variant="brand"
+                            icon-name="utility:magicwand"
+                            class="ai-button"
+                            style="margin-bottom: 10px; margin-right: 10px;"
+                        ></lightning-button>
+                    </div>
+
+                    <br />
+
+                    <!-- AI Email Composer Component -->
+                    <c-ri-_ai-email-composer 
+                        is-open={isAIComposerOpen}
+                        policy-id={recordId}
+                        onclose={handleAIComposerClose}
+                        ongenerate={handleAIGenerate}>
+                    </c-ri-_ai-email-composer>
+
                     <template if:true={emailTemplateAlert}>
                         <span style="color: red;">{emailTemplateAlert}</span>
                     </template>

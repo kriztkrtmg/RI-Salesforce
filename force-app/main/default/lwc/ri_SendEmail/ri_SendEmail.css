@@ -5,3 +5,17 @@
     border: 1px solid #dcdcdc; /* Optional: a subtle border for better visibility */
     background-color: #f3f3f3; /* Optional: light background color */
 }
+
+/* AI Button Styling */
+.ai-button {
+    --slds-c-button-brand-color-background: #9b17e3;
+    --slds-c-button-brand-color-border: #9b17e3;
+    --slds-c-button-brand-color-text: white;
+}
+
+/* Force hover effects to work */
+.ai-button:hover {
+    --slds-c-button-brand-color-background: #c40dce !important;
+    --slds-c-button-brand-color-border: #c40dce !important;
+    --slds-c-button-brand-color-text-hover: white !important;
+}
