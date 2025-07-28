@@ -29,16 +29,6 @@
                 <c-ri-_-policy-pipeline-market-access record-id={actionRow.Id} action-row={actionRow}>
                 </c-ri-_-policy-pipeline-market-access>
             </c-sliding-modal>
-
-            <!-- Launch Rater Modal -->
-            <c-sliding-modal is-open={modals.launchRater} onclosemodal={handleCloseLaunchRaterModal} size="xlarge">
-                <div class="slds-p-around_large">
-                    <c-quoting-carriers 
-                        policy-id={actionRow.Id}
-                        access-from-policy-page="true">
-                    </c-quoting-carriers>
-                </div>
-            </c-sliding-modal>
         </template>
     </div>
 </template>

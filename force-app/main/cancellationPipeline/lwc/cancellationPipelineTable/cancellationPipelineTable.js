@@ -74,16 +74,14 @@ export default class PolicyPipelineTable extends LightningElement {
     @track actionRow = null;
     @track selectedPolicies = [];
     @track modals = {
-        exploreMarkets: false,
-        launchRater: false
+        exploreMarkets: false
     };
 
     _selectedRows = [];
 
     get carrierAvailabilityActions() {
         return [
-            { label: 'Explore Markets', eventName: 'exploremarket' },
-            { label: 'Launch Rater', eventName: 'launchrater' }
+            { label: 'Explore Markets', eventName: 'exploremarket' }
         ];
     }
 
@@ -117,9 +115,6 @@ export default class PolicyPipelineTable extends LightningElement {
             case 'exploremarket':
                 this.handleExploreMarket();
                 break;
-            case 'launchrater':
-                this.handleLaunchRater();
-                break;
         }
     }
 
@@ -133,19 +128,6 @@ export default class PolicyPipelineTable extends LightningElement {
 
     handleCloseExploreMarketsModal() {
         this.modals.exploreMarkets = false;
-        this.actionRow = null;
-    }
-
-    handleLaunchRater() {
-        // Handle Launch Rater action
-        console.log('Launch Rater clicked for policy:', this.actionRow?.Id);
-        if (this.actionRow) {
-            this.modals.launchRater = true;
-        }
-    }
-
-    handleCloseLaunchRaterModal() {
-        this.modals.launchRater = false;
         this.actionRow = null;
     }
 }
