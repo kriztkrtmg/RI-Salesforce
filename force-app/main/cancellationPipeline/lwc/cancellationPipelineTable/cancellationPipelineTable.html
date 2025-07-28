@@ -1,9 +1,9 @@
 <!--
-  @description       : 
-  @author            : Sankalpa KC
+  @description       : Cancellation Pipeline Table
+  @author            : Sumee
   @group             : Cancellation Pipeline
-  @last modified on  : 05-06-2025
-  @last modified by  : Sankalpa KC
+  @last modified on  : 07-28-2025
+  @last modified by  : Sumee
 -->
 <template>
     <div class="slds-is-relative">
@@ -15,11 +15,30 @@
 
         <c-cancellation-pipeline-datatable
             key-field="Id"
-            data={policies}
+            data={processedPolicies}
             columns={columns}
             show-row-number-column
             onrowaction={handleRowAction}
+            onactionevent={handleActionEvent}
             class="slds-p-around_medium"
         ></c-cancellation-pipeline-datatable>
+
+        <!-- Explore Markets Modal -->
+        <template if:true={actionRow}>
+            <c-sliding-modal is-open={modals.exploreMarkets} onclosemodal={handleCloseExploreMarketsModal} size="xlarge">
+                <c-ri-_-policy-pipeline-market-access record-id={actionRow.Id} action-row={actionRow}>
+                </c-ri-_-policy-pipeline-market-access>
+            </c-sliding-modal>
+
+            <!-- Launch Rater Modal -->
+            <c-sliding-modal is-open={modals.launchRater} onclosemodal={handleCloseLaunchRaterModal} size="xlarge">
+                <div class="slds-p-around_large">
+                    <c-quoting-carriers 
+                        policy-id={actionRow.Id}
+                        access-from-policy-page="true">
+                    </c-quoting-carriers>
+                </div>
+            </c-sliding-modal>
+        </template>
     </div>
 </template>

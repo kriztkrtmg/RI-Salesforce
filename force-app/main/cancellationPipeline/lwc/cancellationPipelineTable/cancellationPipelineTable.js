@@ -1,4 +1,11 @@
-import { LightningElement, api } from 'lwc';
+/**
+ * @description       : Cancellation Pipeline Table
+ * @author            : Sumee
+ * @group             : 
+ * @last modified on  : 07-28-2025
+ * @last modified by  : Sumee
+**/
+import { LightningElement, api, track } from 'lwc';
 
 const COLUMNS = [
     {
@@ -47,20 +54,100 @@ const COLUMNS = [
         typeAttributes: {
             rowId: { fieldName: 'Id' }
         }
+    },
+    {
+        label: "Carrier Availability",
+        type: "customAction",
+        wrapText: true,
+        initialWidth: 200,
+        hideDefaultActions: true,
+        typeAttributes: {
+            rowId: { fieldName: 'Id' },
+            actionButtons: { fieldName: 'carrierAvailabilityActions' }
+        }
     }
 ];
 
 export default class PolicyPipelineTable extends LightningElement {
     @api policies
     @api loading
-    columns = COLUMNS;
+    @track actionRow = null;
+    @track selectedPolicies = [];
+    @track modals = {
+        exploreMarkets: false,
+        launchRater: false
+    };
+
+    _selectedRows = [];
+
+    get carrierAvailabilityActions() {
+        return [
+            { label: 'Explore Markets', eventName: 'exploremarket' },
+            { label: 'Launch Rater', eventName: 'launchrater' }
+        ];
+    }
+
+    get columns() {
+        return COLUMNS;
+    }
+
+    get processedPolicies() {
+        if (!this.policies) return [];
+
+        const processed = this.policies.map(policy => ({
+            ...policy,
+            carrierAvailabilityActions: this.carrierAvailabilityActions
+        }));
+
+        return processed;
+    }
 
     //This is for bulk actions
     handleRowAction(event) {
 		//To be implemented
-
     }
 
+    handleActionEvent(event) {
+        event.stopPropagation();
+        const rowId = event.detail.rowId;
+        this.actionRow = this.policies ? this.policies.find(policy => policy.Id === rowId) : null;
+        this.selectedPolicies = this.actionRow ? [this.actionRow] : [];
+
+        switch (event.detail.eventName) {
+            case 'exploremarket':
+                this.handleExploreMarket();
+                break;
+            case 'launchrater':
+                this.handleLaunchRater();
+                break;
+        }
+    }
+
+    handleExploreMarket() {
+        // Handle Explore Market action
+        console.log('Explore Market clicked for policy:', this.actionRow?.Id);
+        if (this.actionRow) {
+            this.modals.exploreMarkets = true;
+        }
+    }
+
+    handleCloseExploreMarketsModal() {
+        this.modals.exploreMarkets = false;
+        this.actionRow = null;
+    }
+
+    handleLaunchRater() {
+        // Handle Launch Rater action
+        console.log('Launch Rater clicked for policy:', this.actionRow?.Id);
+        if (this.actionRow) {
+            this.modals.launchRater = true;
+        }
+    }
+
+    handleCloseLaunchRaterModal() {
+        this.modals.launchRater = false;
+        this.actionRow = null;
+    }
 }
 
 
