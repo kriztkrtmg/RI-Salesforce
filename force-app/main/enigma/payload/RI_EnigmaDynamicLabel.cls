@@ -10,49 +10,49 @@ public with sharing class RI_EnigmaDynamicLabel {
      * @description Username label
      */
     @AuraEnabled
-    public String usernameLabel;
+    public String usernameLabel { get; set; }
 
     /**
      * @description Username tooltip
      */
     @AuraEnabled
-    public String usernameTooltip;
+    public String usernameTooltip { get; set; }
     
     /**
      * @description Password label
      */
     @AuraEnabled
-    public String passwordLabel;
+    public String passwordLabel { get; set; }
 
     /**
      * @description Password tooltip
      */
     @AuraEnabled
-    public String passwordTooltip;
+    public String passwordTooltip { get; set; }
     
     /**
      * @description Subcode label
      */
     @AuraEnabled
-    public String subcodeLabel;
+    public String subcodeLabel { get; set; }
 
     /**
      * @description Subcode tooltip
      */
     @AuraEnabled
-    public String subcodeTooltip;
+    public String subcodeTooltip { get; set; }
     
     /**
      * @description List of states
      */
     @AuraEnabled
-    public List<String> states;
+    public List<String> states { get; set; }
     
     /**
      * @description List of policy types
      */
     @AuraEnabled
-    public List<String> policyTypes;
+    public List<String> policyTypes { get; set; }
     
     /**
      * @description Default constructor

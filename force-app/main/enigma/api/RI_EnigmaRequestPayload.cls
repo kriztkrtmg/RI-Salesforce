@@ -7,8 +7,8 @@
  **/
 @SuppressWarnings('PMD.AvoidGlobalModifier')
 global class RI_EnigmaRequestPayload{
-    global String agentId;
-    global List<String> policyTypes;
-    global List<String> states;
-    global List<String> carrierCodes;
+    global String agentId { get; set; }
+    global List<String> policyTypes { get; set; }
+    global List<String> states { get; set; }
+    global List<String> carrierCodes { get; set; }
 }

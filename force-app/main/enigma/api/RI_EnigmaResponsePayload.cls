@@ -10,5 +10,5 @@ global with sharing class RI_EnigmaResponsePayload{
     /**
      * @description List of encrypted credential payloads.
      */
-    global List<RI_EnigmaCredentialPayload> credentials;
+    global List<RI_EnigmaCredentialPayload> credentials { get; set; }
 }
