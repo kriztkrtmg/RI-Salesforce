@@ -1,0 +1,156 @@
+<template>
+    <lightning-card title="Add state login">
+        <div class="slds-p-around_medium">
+            <!-- LOB Selection -->
+            <div class="slds-m-bottom_medium">
+                <lightning-combobox
+                    name="lobSelector"
+                    label="Select LOBs"
+                    placeholder="Choose LOBs to add"
+                    options={availableLobOptions}
+                    onchange={handleLobAdd}>
+                </lightning-combobox>
+                <div class="slds-m-top_small">
+                    <div if:true={selectedLobs.length} class="slds-text-body_small slds-text-color_success">
+                        Selected LOBs: {selectedLobs}
+                    </div>
+                    <div if:true={selectedLobs.length} class="slds-m-top_x-small">
+                        <div class="slds-pill_container">
+                            <template for:each={selectedLobs} for:item="lob" for:index="index">
+                                <span key={lob} class="slds-pill slds-pill_link">
+                                    <a href="#" class="slds-pill__action" title={lob}>
+                                        <span class="slds-pill__label">{lob}</span>
+                                    </a>
+                                    <button class="slds-button slds-button_icon slds-button_icon slds-pill__remove" 
+                                            title="Remove"
+                                            data-name={lob}
+                                            onclick={handleLobRemove}>
+                                        <lightning-icon icon-name="utility:close" size="x-small"></lightning-icon>
+                                        <span class="slds-assistive-text">Remove</span>
+                                    </button>
+                                </span>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- State Selection -->
+            <div class="slds-m-bottom_medium">
+                <lightning-combobox
+                    name="stateSelector"
+                    label="Select states"
+                    placeholder="Choose states to add"
+                    options={availableStateOptions}
+                    onchange={handleStateAdd}>
+                </lightning-combobox>
+                <div class="slds-m-top_small">
+                    <div if:true={selectedStates.length} class="slds-text-body_small slds-text-color_success">
+                        Selected States: {selectedStates}
+                    </div>
+                    <div if:true={selectedStates.length} class="slds-m-top_x-small">
+                        <div class="slds-pill_container">
+                            <template for:each={selectedStates} for:item="state" for:index="index">
+                                <span key={state} class="slds-pill slds-pill_link">
+                                    <a href="#" class="slds-pill__action" title={state}>
+                                        <span class="slds-pill__label">{state}</span>
+                                    </a>
+                                    <button class="slds-button slds-button_icon slds-button_icon slds-pill__remove" 
+                                            title="Remove"
+                                            data-name={state}
+                                            onclick={handleStateRemove}>
+                                        <lightning-icon icon-name="utility:close" size="x-small"></lightning-icon>
+                                        <span class="slds-assistive-text">Remove</span>
+                                    </button>
+                                </span>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="slds-m-bottom_medium">
+                <div class="slds-form-element">
+                    <label class="slds-form-element__label">
+                        <span class="slds-grid slds-grid_align-center slds-gutters_small">
+                            <span class="slds-col">
+                                <abbr class="slds-required" title="required">*</abbr>
+                                {usernameLabel}
+                            </span>
+                            <span class="slds-col slds-col_bump-left">
+                                <lightning-helptext 
+                                    content={usernameHelperText}
+                                    icon-name="utility:info_alt">
+                                </lightning-helptext>
+                            </span>
+                        </span>
+                    </label>
+                    <div class="slds-form-element__control">
+                        <lightning-input
+                            type="text"
+                            value={username}
+                            onchange={handleUsernameChange}>
+                        </lightning-input>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="slds-m-bottom_medium">
+                <div class="slds-form-element">
+                    <label class="slds-form-element__label">
+                        <span class="slds-grid slds-grid_align-center slds-gutters_small">
+                            <span class="slds-col">
+                                <abbr class="slds-required" title="required">*</abbr>
+                                {passwordLabel}
+                            </span>
+                            <span class="slds-col slds-col_bump-left">
+                                <lightning-helptext 
+                                    content={passwordHelperText}
+                                    icon-name="utility:info_alt">
+                                </lightning-helptext>
+                            </span>
+                        </span>
+                    </label>
+                    <div class="slds-form-element__control">
+                        <lightning-input
+                            type="password"
+                            value={password}
+                            onchange={handlePasswordChange}>
+                        </lightning-input>
+                    </div>
+                </div>
+            </div>
+
+            <div class="slds-m-bottom_medium" if:true={subcodeLabel}>
+                <div class="slds-form-element">
+                    <label class="slds-form-element__label">
+                        <span class="slds-grid slds-grid_align-center slds-gutters_small">
+                            <span class="slds-col">
+                                <abbr class="slds-required" title="required">*</abbr>
+                                {subcodeLabel}
+                            </span>
+                            <span class="slds-col slds-col_bump-left">
+                                <lightning-helptext 
+                                    content={subcodeHelperText}
+                                    icon-name="utility:info_alt">
+                                </lightning-helptext>
+                            </span>
+                        </span>
+                    </label>
+                    <div class="slds-form-element__control">
+                        <lightning-input
+                            type="text"
+                            value={subcode}
+                            onchange={handleSubcodeChange}>
+                        </lightning-input>
+                    </div>
+                </div>
+            </div>
+
+            <div class="slds-m-top_medium">
+                <lightning-button label="Cancel" onclick={handleCancel} class="slds-m-right_small"></lightning-button>
+                <lightning-button variant="brand" label="Save" onclick={handleSave}></lightning-button>
+            </div>
+        </div>
+    </lightning-card>
+</template>
