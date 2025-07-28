@@ -1,0 +1,23 @@
+<template>
+    <div class="card">
+        <div class="header">
+            <img src={logoUrl} alt={carrierName} class="logo"/>
+            <span class="name">{carrierName}</span>
+            <a href={carrierUrl} target="_blank" class="external-link">
+                <lightning-icon icon-name="utility:new_window" size="x-small"></lightning-icon>
+            </a>
+        </div>
+        <div class={loginStatusClass}>{loginStatusText}</div>
+        <div class="details">
+            <div>
+                <lightning-icon icon-name="utility:file" size="xx-small"></lightning-icon>
+                <span>{formattedProductTypes}</span>
+            </div>
+            <div>
+                <lightning-icon icon-name="utility:checkin" size="xx-small"></lightning-icon>
+                <span>Available in <b>{stateCount}</b> state(s)</span>
+            </div>
+        </div>
+        <button class={buttonClass} onclick={handleButtonClick}>{buttonLabel}</button>
+    </div>
+</template>
