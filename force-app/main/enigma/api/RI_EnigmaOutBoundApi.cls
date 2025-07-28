@@ -12,7 +12,6 @@ global with sharing class RI_EnigmaOutBoundApi {
     /**
      * @description Returns list of encrypted agent specific credentials.
      * @post params see RI_EnigmaRequestPayload.cls
-     * @return List<RI_EnigmaCredentialPayload> List of encrypted credential payloads.
      */
     @HttpPost
     global static void getAgentCredentials() {

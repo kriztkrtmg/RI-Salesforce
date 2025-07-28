@@ -102,7 +102,6 @@ private class RI_AgentCarrierCredentialRepo_TEST {
                 System.assertEquals(0, credentials.size(), 'Should return no credentials');
             }
         } catch (Exception e) {
-            System.debug('Exception: ' + e.getMessage());
             System.assert(!String.isBlank(e.getMessage()), 'Should throw appropriate access exception');
         }
         Test.stopTest();
@@ -145,7 +144,6 @@ private class RI_AgentCarrierCredentialRepo_TEST {
                 System.assertEquals(0, credentials.size(), 'Should return no credentials');
             }
         } catch (Exception e) {
-            System.debug('Exception: ' + e.getMessage());
             System.assert(!String.isBlank(e.getMessage()), 'Should throw appropriate access exception');
         }
         Test.stopTest();

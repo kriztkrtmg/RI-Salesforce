@@ -1275,7 +1275,8 @@ public class RI_TestUtility {
     static Id getFakeId(Schema.SObjectType sObjectType) {
         String result = String.valueOf(counter++);
         // Get only the key prefix without loading the full describe result
-        String keyPrefix = sObjectType.getDescribe().getKeyPrefix();
+        Schema.DescribeSObjectResult describeResult = sObjectType.getDescribe();
+        String keyPrefix = describeResult.getKeyPrefix();
         return keyPrefix + '0'.repeat(12 - result.length()) + result;
     }
 
@@ -1879,6 +1880,7 @@ public class RI_TestUtility {
 
     /**
      * @description Creates an agent carrier credential record for testing
+     * @param agentId The agent ID
      * @param carrierCode The carrier code
      * @param carrierName The carrier name
      * @param state The state

@@ -10,7 +10,8 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
      * @description Validates access to Agent_Carrier_Credential__c object.
      */
     public static void validateAccess() {
-        if (!Agent_Carrier_Credential__c.SObjectType.getDescribe().isAccessible()) {
+        Schema.DescribeSObjectResult describeResult = Agent_Carrier_Credential__c.SObjectType.getDescribe();
+        if (!describeResult.isAccessible()) {
             throw new AuraHandledException('You don\'t have permission to access Agent Carrier Credential records.');
         }
     }
@@ -26,14 +27,14 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
         }
         
         String lowerInput = inputValue.toLowerCase();
-        if (lowerInput.contains('drop table') || 
-            lowerInput.contains('delete from') || 
-            lowerInput.contains('insert into') ||
-            lowerInput.contains('update ') ||
-            lowerInput.contains('union select') ||
-            lowerInput.contains('--') ||
-            lowerInput.contains(';')) {
-            throw new AuraHandledException('Potentially malicious input detected in ' + context);
+        Set<String> maliciousPatterns = new Set<String>{
+            'drop table', 'delete from', 'insert into', 'update ', 'union select', '--', ';'
+        };
+        
+        for (String pattern : maliciousPatterns) {
+            if (lowerInput.contains(pattern)) {
+                throw new AuraHandledException('Potentially malicious input detected in ' + context);
+            }
         }
     }
 

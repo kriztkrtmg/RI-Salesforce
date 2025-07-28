@@ -5,7 +5,6 @@ private class RI_AgentCarrierCredQueryHelper_TEST {
 
     @TestSetup
     static void setupTestData() {
-        List<User> users = new List<User>();
         User testUser = RI_TestUtility.createUser('Test', 'User', PROFILE_ID);
         testUser.Username = 'test.user' + System.now().millisecond() + '@yopmail.com';
         testUser.Email = 'test.user' + System.now().millisecond() + '@yopmail.com';
@@ -146,7 +145,7 @@ private class RI_AgentCarrierCredQueryHelper_TEST {
         
         Test.startTest();
         try {
-            String result = RI_AgentCarrierCredentialQueryHelper.buildEscapedList(maliciousInput);
+            RI_AgentCarrierCredentialQueryHelper.buildEscapedList(maliciousInput);
             System.assert(false, 'Should have thrown an exception for malicious input in list');
         } catch (AuraHandledException e) {
             System.assert(!String.isBlank(e.getMessage()), 'Should detect malicious input in filter values');
@@ -191,7 +190,7 @@ private class RI_AgentCarrierCredQueryHelper_TEST {
         
         Test.startTest();
         try {
-            String query = RI_AgentCarrierCredentialQueryHelper.buildBaseQuery(maliciousAgentId);
+            RI_AgentCarrierCredentialQueryHelper.buildBaseQuery(maliciousAgentId);
             System.assert(false, 'Should have thrown an exception for malicious input');
         } catch (AuraHandledException e) {
             System.assert(e.getMessage().contains('malicious'), 'Should detect malicious input');
@@ -221,7 +220,7 @@ private class RI_AgentCarrierCredQueryHelper_TEST {
         
         Test.startTest();
         try {
-            String query = RI_AgentCarrierCredentialQueryHelper.buildBaseQuery(invalidAgentId);
+            RI_AgentCarrierCredentialQueryHelper.buildBaseQuery(invalidAgentId);
             System.assert(false, 'Should have thrown an exception for invalid length');
         } catch (IllegalArgumentException e) {
             System.assert(e.getMessage().contains('length'), 'Should reject invalid length');
@@ -236,7 +235,7 @@ private class RI_AgentCarrierCredQueryHelper_TEST {
         
         Test.startTest();
         try {
-            String query = RI_AgentCarrierCredentialQueryHelper.buildBaseQuery(invalidAgentId);
+            RI_AgentCarrierCredentialQueryHelper.buildBaseQuery(invalidAgentId);
             System.assert(false, 'Should have thrown an exception for invalid characters');
         } catch (IllegalArgumentException e) {
             System.assert(!String.isBlank(e.getMessage()), 'Should reject invalid characters');

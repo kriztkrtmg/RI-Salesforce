@@ -255,17 +255,18 @@ public with sharing class RI_EnigmaServiceImpl implements RI_EnigmaService{
      * @throws AuraHandledException if permissions are insufficient.
      */
     private void checkCredentialDmlPermissions() {
-        if (!Agent_Carrier_Credential__c.SObjectType.getDescribe().isAccessible()) {
+        Schema.DescribeSObjectResult describeResult = Agent_Carrier_Credential__c.SObjectType.getDescribe();
+        if (!describeResult.isAccessible()) {
             Logger.error('RI_EnigmaServiceImpl.saveCredential: You don\'t have permission to access Agent Carrier Credential records.');
             Logger.saveLog();
             throw new AuraHandledException('You don\'t have permission to access Agent Carrier Credential records.');
         }
-        if (!Agent_Carrier_Credential__c.SObjectType.getDescribe().isUpdateable()) {
+        if (!describeResult.isUpdateable()) {
             Logger.error('RI_EnigmaServiceImpl.saveCredential: You don\'t have permission to update Agent Carrier Credential records.');
             Logger.saveLog();
             throw new AuraHandledException('You don\'t have permission to update Agent Carrier Credential records.');
         }
-        if (!Agent_Carrier_Credential__c.SObjectType.getDescribe().isCreateable()) {
+        if (!describeResult.isCreateable()) {
             Logger.error('RI_EnigmaServiceImpl.saveCredential: You don\'t have permission to create Agent Carrier Credential records.');
             Logger.saveLog();
             throw new AuraHandledException('You don\'t have permission to create Agent Carrier Credential records.');

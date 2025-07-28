@@ -2,8 +2,7 @@
 private class RI_EnigmaServiceHelper_TEST {
     @testSetup
     static void setupTestData() {
-
-        User adminUser = RI_TestUtility.createAdminUser();   
+        User adminUser = RI_TestUtility.createAdminUser();
 
         // Create a test user and agent
         Id profileId = [SELECT Id FROM Profile WHERE Name = 'RNG Producer' LIMIT 1].Id;

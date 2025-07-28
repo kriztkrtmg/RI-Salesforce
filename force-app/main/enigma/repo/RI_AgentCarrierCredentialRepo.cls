@@ -13,7 +13,8 @@ public with sharing class RI_AgentCarrierCredentialRepo {
      */
     public static List<Agent_Carrier_Credential__c> getCredentialsByAgentId(Id agentId) {
         
-        if (Agent_Carrier_Credential__c.SObjectType.getDescribe().isAccessible()) {
+        Schema.DescribeSObjectResult describeResult = Agent_Carrier_Credential__c.SObjectType.getDescribe();
+        if (describeResult.isAccessible()) {
             List<Agent_Carrier_Credential__c> existingCredentials = [
                 SELECT Id, Carrier_Code__c
                 FROM Agent_Carrier_Credential__c 
@@ -33,7 +34,8 @@ public with sharing class RI_AgentCarrierCredentialRepo {
      * @return List<Agent_Carrier_Credential__c> List of credentials.
      */
     public static List<Agent_Carrier_Credential__c> getCredentialsByAgentAndCarrier(Id agentId, String carrierCode) {
-        if (!Agent_Carrier_Credential__c.SObjectType.getDescribe().isAccessible()) {
+        Schema.DescribeSObjectResult describeResult = Agent_Carrier_Credential__c.SObjectType.getDescribe();
+        if (!describeResult.isAccessible()) {
             throw new AuraHandledException('You don\'t have permission to access Agent Carrier Credential records.');
         }
 
@@ -51,7 +53,8 @@ public with sharing class RI_AgentCarrierCredentialRepo {
      * @return List<Agent_Carrier_Credential__c> List of credentials.
      */
     public static List<Agent_Carrier_Credential__c> getCredentialsByIds(List<String> recordIds) {
-        if (!Agent_Carrier_Credential__c.SObjectType.getDescribe().isAccessible()) {
+        Schema.DescribeSObjectResult describeResult = Agent_Carrier_Credential__c.SObjectType.getDescribe();
+        if (!describeResult.isAccessible()) {
             throw new AuraHandledException('You don\'t have permission to access Agent Carrier Credential records.');
         }
 

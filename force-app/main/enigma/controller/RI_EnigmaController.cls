@@ -60,7 +60,7 @@ public with sharing class RI_EnigmaController {
     
     /**
      * @description Saves a credential payload.
-     * @param payloadJson JSON string of the credential payload.
+     * @param payload The credential payload to save.
      */
     @AuraEnabled
     public static void saveCredential(RI_EnigmaCredentialPayload payload) {
@@ -75,7 +75,7 @@ public with sharing class RI_EnigmaController {
     
     /**
      * @description Edits a credential payload.
-     * @param payloadJson JSON string of the credential payload.
+     * @param payload The credential payload to edit.
      */
     @AuraEnabled
     public static void editCredential(RI_EnigmaCredentialPayload payload) {

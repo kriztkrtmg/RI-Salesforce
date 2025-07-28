@@ -91,17 +91,32 @@ public with sharing class RI_EnigmaServiceHelper {
      * @throws AuraHandledException if required fields are missing.
      */
     public static void validateCredentialPayload(RI_EnigmaCredentialPayload payload) {
-        if (payload == null ||
-            payload.agentId == null ||
-            String.isBlank(payload.carrierCode) ||
-            payload.states == null || payload.states.isEmpty() ||
-            payload.policyTypes == null || payload.policyTypes.isEmpty() ||
-            String.isBlank(payload.username) ||
-            String.isBlank(payload.password)) {
+        if (!isValidPayload(payload)) {
             Logger.error('RI_EnigmaServiceImpl: Payload or required fields cannot be null or empty.');
             Logger.saveLog();
             throw new AuraHandledException('Payload or required fields cannot be null or empty.');
         }
+    }
+    
+    /**
+     * @description Checks if the payload is valid by validating all required fields.
+     * @param payload The credential payload to validate.
+     * @return Boolean True if payload is valid, false otherwise.
+     */
+    private static Boolean isValidPayload(RI_EnigmaCredentialPayload payload) {
+        if (payload == null || payload.agentId == null) {
+            return false;
+        }
+        
+        if (String.isBlank(payload.carrierCode) || String.isBlank(payload.username) || String.isBlank(payload.password)) {
+            return false;
+        }
+        
+        if (payload.states == null || payload.states.isEmpty() || payload.policyTypes == null || payload.policyTypes.isEmpty()) {
+            return false;
+        }
+        
+        return true;
     }
 
     /**
