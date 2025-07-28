@@ -8,6 +8,7 @@
                     label="Select LOBs"
                     placeholder="Choose LOBs to add"
                     options={availableLobOptions}
+                    value=""
                     onchange={handleLobAdd}>
                 </lightning-combobox>
                 <div class="slds-m-top_small">
@@ -42,6 +43,7 @@
                     label="Select states"
                     placeholder="Choose states to add"
                     options={availableStateOptions}
+                    value=""
                     onchange={handleStateAdd}>
                 </lightning-combobox>
                 <div class="slds-m-top_small">
@@ -149,7 +151,7 @@
 
             <div class="slds-m-top_medium">
                 <lightning-button label="Cancel" onclick={handleCancel} class="slds-m-right_small"></lightning-button>
-                <lightning-button variant="brand" label="Save" onclick={handleSave}></lightning-button>
+                <lightning-button variant="brand" label={saveButtonLabel} onclick={handleSave}></lightning-button>
             </div>
         </div>
     </lightning-card>

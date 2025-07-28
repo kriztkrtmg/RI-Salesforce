@@ -2,15 +2,44 @@ import { LightningElement, track, api, wire } from 'lwc';
 import { getPicklistValues, getObjectInfo } from 'lightning/uiObjectInfoApi';
 import getLabels from '@salesforce/apex/RI_EnigmaController.getLabels';
 import saveCredential from '@salesforce/apex/RI_EnigmaController.saveCredential';
+import editCredential from '@salesforce/apex/RI_EnigmaController.editCredential';
 
 export default class LoginEntry extends LightningElement {
     @api selectedCarrier;
     @api agentId;
+    
     @track selectedLobs = [];
     @track selectedStates = [];
     @track username = '';
     @track password = '';
     @track subcode = '';
+    @track isEditMode = false; // Track if we're in edit mode
+    
+    // Use a setter to watch for editData changes
+    _editData = null;
+    
+    @api
+    get editData() {
+        return this._editData;
+    }
+    
+    set editData(value) {
+        console.log('editData setter called with:', value);
+        
+        // Always clear the form when editData changes to ensure clean state
+        this.clearForm();
+        
+        this._editData = value;
+        
+        // If we have edit data, prefill the form
+        if (value) {
+            console.log('Prefilling form with new edit data');
+            // Use a small delay to ensure the form is properly cleared before prefilling
+            setTimeout(() => {
+                this.prefillFormWithEditData();
+            }, 50);
+        }
+    }
 
     // Dynamic labels from API
     usernameLabel = 'Username';
@@ -56,6 +85,11 @@ export default class LoginEntry extends LightningElement {
     connectedCallback() {
         console.log('LoginEntry connectedCallback - carrierCode:', this.selectedCarrier.carrierCode);
         
+        // Only clear form if we're not in edit mode
+        if (!this.isEditMode) {
+            this.clearForm();
+        }
+        
         // Only call getLabels if carrierCode is provided
         if (this.selectedCarrier.carrierCode && this.selectedCarrier.carrierCode.trim() !== '') {
             console.log('Calling getLabels with carrierCode:', this.selectedCarrier.carrierCode);
@@ -76,6 +110,12 @@ export default class LoginEntry extends LightningElement {
         } else {
             console.warn('carrierCode is empty or null, skipping getLabels call');
         }
+    }
+
+    disconnectedCallback() {
+        // Clear any lingering state when component disconnects
+        this.clearForm();
+        this.clearEditMode();
     }
 
     // Wire service change handlers
@@ -113,9 +153,89 @@ export default class LoginEntry extends LightningElement {
             console.error('Policy Type picklist error:', this.policyTypePicklistError);
             this.__policyTypePicklistErrorLogged = true;
         }
+        
+        // Ensure comboboxes are cleared when in edit mode and form is rendered
+        if (this.isEditMode) {
+            this.clearComboboxSelections();
+        }
     }
 
+    // Method to prefill form with edit data
+    prefillFormWithEditData() {
+        console.log('Prefilling form with edit data:', this._editData);
+        
+        if (this._editData) {
+            this.isEditMode = true;
+            
+            // Prefill basic fields
+            this.username = this._editData.username || '';
+            this.password = this._editData.originalPassword || this._editData.password || '';
+            this.subcode = this._editData.subcode || '';
+            
+            // Prefill states (convert comma-separated string to array)
+            if (this._editData.state) {
+                this.selectedStates = this._editData.state.split(',').map(s => s.trim()).filter(s => s);
+            } else {
+                this.selectedStates = [];
+            }
+            
+            // Prefill LOBs (convert comma-separated string to array)
+            if (this._editData.lobs) {
+                this.selectedLobs = this._editData.lobs.split(',').map(l => l.trim()).filter(l => l);
+            } else {
+                this.selectedLobs = [];
+            }
+            
+            console.log('Form prefilled - username:', this.username, 'states:', this.selectedStates, 'lobs:', this.selectedLobs);
+        }
+    }
 
+    // Method to clear edit mode
+    clearEditMode() {
+        this.isEditMode = false;
+        this._editData = null;
+    }
+
+    // Method to clear the form completely
+    clearForm() {
+        this.selectedLobs = [];
+        this.selectedStates = [];
+        this.username = '';
+        this.password = '';
+        this.subcode = '';
+        this.isEditMode = false;
+        
+        // Clear combobox selections
+        this.clearComboboxSelections();
+    }
+
+    // Method to clear combobox selections
+    clearComboboxSelections() {
+        // Use setTimeout to ensure DOM is ready
+        setTimeout(() => {
+            const lobSelector = this.template.querySelector('[name="lobSelector"]');
+            const stateSelector = this.template.querySelector('[name="stateSelector"]');
+            
+            if (lobSelector) {
+                lobSelector.value = '';
+                // Force the combobox to update its internal state
+                lobSelector.dispatchEvent(new Event('change'));
+                // Also try to reset the component's internal state
+                if (lobSelector.reset) {
+                    lobSelector.reset();
+                }
+            }
+            if (stateSelector) {
+                stateSelector.value = '';
+                // Force the combobox to update its internal state
+                stateSelector.dispatchEvent(new Event('change'));
+                // Also try to reset the component's internal state
+                if (stateSelector.reset) {
+                    stateSelector.reset();
+                }
+            }
+        }, 0);
+    }
 
     // Getters for wire service error handling
     get isStatePicklistLoading() {
@@ -154,6 +274,10 @@ export default class LoginEntry extends LightningElement {
         return filtered;
     }
 
+    get saveButtonLabel() {
+        return this.isEditMode ? 'Update' : 'Save';
+    }
+
     handleLobAdd(event) {
         try {
             if (!event || !event.detail) {
@@ -180,10 +304,12 @@ export default class LoginEntry extends LightningElement {
             }
             
             // Clear the combobox selection safely
-            const lobSelector = this.template.querySelector('[name="lobSelector"]');
-            if (lobSelector) {
-                lobSelector.value = '';
-            }
+            setTimeout(() => {
+                const lobSelector = this.template.querySelector('[name="lobSelector"]');
+                if (lobSelector) {
+                    lobSelector.value = '';
+                }
+            }, 0);
         } catch (error) {
             console.error('Error in handleLobAdd:', error);
         }
@@ -215,10 +341,12 @@ export default class LoginEntry extends LightningElement {
             }
             
             // Clear the combobox selection safely
-            const stateSelector = this.template.querySelector('[name="stateSelector"]');
-            if (stateSelector) {
-                stateSelector.value = '';
-            }
+            setTimeout(() => {
+                const stateSelector = this.template.querySelector('[name="stateSelector"]');
+                if (stateSelector) {
+                    stateSelector.value = '';
+                }
+            }, 0);
         } catch (error) {
             console.error('Error in handleStateAdd:', error);
         }
@@ -284,16 +412,14 @@ export default class LoginEntry extends LightningElement {
     }
 
     resetForm() {
-        this.handleCancel();
+        this.clearForm();
+        this.clearEditMode();
     }
 
     handleCancel() {
         try {
-            this.selectedLobs = [];
-            this.selectedStates = [];
-            this.username = '';
-            this.password = '';
-            this.subcode = '';
+            this.clearForm();
+            this.clearEditMode(); 
         } catch (error) {
             console.error('Error in handleCancel:', error);
         }
@@ -307,6 +433,7 @@ export default class LoginEntry extends LightningElement {
         console.log('handleSave - username:', this.username);
         console.log('handleSave - password:', this.password);
         console.log('handleSave - subcode:', this.subcode);
+        console.log('handleSave - isEditMode:', this.isEditMode);
 
         // Create the payload object matching RI_EnigmaCredentialPayload Apex class structure
         const payload = {
@@ -316,7 +443,7 @@ export default class LoginEntry extends LightningElement {
             states: this.selectedStates || [],
             policyTypes: this.selectedLobs || [],
             subcode: this.subcode || '',
-            recordIds: [], // Initialize as empty array as per Apex constructor
+            recordIds: this.isEditMode ? (this._editData.recordIds || []) : [], // Use recordIds for edit mode
             agentId: this.agentId || '',
             carrierCode: this.selectedCarrier?.carrierCode || '',
             carrierName: this.selectedCarrier?.carrierName || ''
@@ -340,10 +467,19 @@ export default class LoginEntry extends LightningElement {
             return;
         }
 
+        // Additional validation for edit mode
+        if (this.isEditMode && (!payload.recordIds || payload.recordIds.length === 0)) {
+            console.error('Record IDs are required for edit mode');
+            return;
+        }
+
         try {
-            saveCredential(payload).then(() => { 
+            const savePromise = this.isEditMode ? editCredential({payload: payload}) : saveCredential({payload: payload});
+            
+            savePromise.then(() => { 
                 this.dispatchEvent(new CustomEvent('loginsaved', { detail: true }));
-                this.resetForm(); // Only reset after successful save
+                this.clearForm(); // Clear form after successful save
+                this.clearEditMode(); // Clear edit mode after successful save
             }).catch((error) => {
                 console.error('Error saving login:', error);
                 // Don't reset form on error
