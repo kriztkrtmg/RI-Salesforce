@@ -36,7 +36,7 @@
                         </div>
                     </div>
                     <hr />
-                    <c-login-entry selected-carrier={selectedCarrier} agent-id={agentId} onloginsaved={handleSavedLogin}></c-login-entry>
+                    <c-login-entry selected-carrier={selectedCarrier} agent-id={agentId} edit-data={editData} onloginsaved={handleSavedLogin}></c-login-entry>
                     </div>
                 </div>
                 <!-- Right Card: Tabs -->
@@ -44,7 +44,7 @@
                     <div class="custom-card slds-p-around_large">
                         <lightning-tabset active-tab-value={activeTab} onactive={handleTabChange}>
                             <lightning-tab label="Saved Logins" value="savedLogins">
-                                <c-saved-logins key={savedLoginsKey}></c-saved-logins>
+                                <c-saved-logins agent-id={agentId} carrier-code={selectedCarrierCode} oneditlogin={handleEditLogin} ondeletelogin={handleDeleteLogin}></c-saved-logins>
                             </lightning-tab>
                             <lightning-tab label="Carrier Details" value="carrierDetails">
                                 <c-carrier-details></c-carrier-details>

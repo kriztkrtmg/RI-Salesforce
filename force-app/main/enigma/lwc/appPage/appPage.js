@@ -1,6 +1,8 @@
 import { LightningElement, track, api } from 'lwc';
 import USER_ID from '@salesforce/user/Id';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import deleteCredentials from '@salesforce/apex/RI_EnigmaController.deleteCredentials';
+
 
 export default class AppPage extends LightningElement {
     @track activeTab = 'savedLogins';
@@ -13,9 +15,21 @@ export default class AppPage extends LightningElement {
     @api agentId = USER_ID; // Default to current user if not provided
     
     @track selectedCarrier;// holds the selected carrier object
+    @track editData = null; // holds the data for editing a login
+    @track pendingRefresh = false; // flag to refresh when tab becomes active
     
     handleTabChange(event) {
         this.activeTab = event.target.value;
+        
+        // If we have a pending refresh and the saved logins tab is now active, refresh the data
+        if (this.pendingRefresh && this.activeTab === 'savedLogins') {
+            console.log('Tab changed to savedLogins, executing pending refresh...');
+            this.pendingRefresh = false;
+            // Use setTimeout to ensure the component is rendered
+            setTimeout(() => {
+                this.refreshSavedLogins();
+            }, 100);
+        }
     }
 
     handleShowLoginContainer(event) {
@@ -35,25 +49,77 @@ export default class AppPage extends LightningElement {
         this.selectedCarrierCode = '';
         this.selectedCarrierLogoUrl = '';
         this.selectedCarrierLoginSet = false;
+        this.editData = null; // Clear edit data when going back
     }
 
     handleSavedLogin(event) {
         console.log('Login saved successfully:', event.detail);
         
+        // Clear edit data after successful save
+        this.editData = null;
+        
         // Update the login status to indicate login is now set
         this.selectedCarrierLoginSet = true;
         
-        // Force re-render of saved-logins component by updating the key
-        this.savedLoginsKey++;
+        // Refresh the saved logins data
+        this.refreshSavedLogins();
         
-        this.showSuccessMessage();
+        this.showSuccessMessage('Login Set', 'Login set successfully!');
+    }
+    
+    // Method to refresh saved logins
+    refreshSavedLogins() {
+        // Get the saved-logins component and call its refresh method
+        const savedLoginsComponent = this.template.querySelector('c-saved-logins');
+        if (savedLoginsComponent) {
+            console.log('Refreshing saved logins component...');
+            savedLoginsComponent.refreshLogins();
+        } else {
+            console.warn('Saved logins component not found, will refresh when tab becomes active');
+            // If component is not found (e.g., tab not active), we'll refresh when the tab becomes active
+            this.pendingRefresh = true;
+        }
     }
 
-    showSuccessMessage() {
+    handleEditLogin(event) {
+        console.log('handleEditLogin called in appPage');
+        console.log('Edit login event:', event);
+        console.log('Edit login detail:', event.detail);
+        
+        // Pass the edit data to the login entry component
+        this.editData = event.detail;
+        console.log('editData set to:', this.editData);
+    }
+
+    handleDeleteLogin(event) {
+        //show a confirmation dialog
+        const confirmDelete = window.confirm('Are you sure you want to delete this login?');
+        if (confirmDelete) {
+            deleteCredentials({recordIds: event.detail.recordIds}).then(() => {
+                // Refresh the saved logins data after successful deletion
+                this.refreshSavedLogins();
+                this.showSuccessMessage('Login Deleted', 'Login deleted successfully!');
+            }).catch(error => {
+                console.error('Error deleting login:', error);
+                this.showErrorMessage('Error', 'Failed to delete login. Please try again.');
+            });
+        }
+    }
+
+    showSuccessMessage(title, message) {
         const toast = new ShowToastEvent({
-            title: 'Login Set',
-            message: 'Login set successfully!',
+            title: title,
+            message: message,
             variant: 'success'
+        });
+        this.dispatchEvent(toast);
+    }
+    
+    showErrorMessage(title, message) {
+        const toast = new ShowToastEvent({
+            title: title,
+            message: message,
+            variant: 'error'
         });
         this.dispatchEvent(toast);
     }
