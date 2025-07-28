@@ -10,55 +10,55 @@ public with sharing class RI_EnigmaCredentialPayload {
      * @description Username for the credential
      */
     @AuraEnabled
-    public String username;
+    public String username { get; set; }
     
     /**
      * @description Password for the credential
      */
     @AuraEnabled
-    public String password;
+    public String password { get; set; }
     
     /**
      * @description List of states
      */
     @AuraEnabled
-    public List<String> states;
+    public List<String> states { get; set; }
     
     /**
      * @description List of policy types
      */
     @AuraEnabled
-    public List<String> policyTypes;
+    public List<String> policyTypes { get; set; }
     
     /**
      * @description Subcode for the credential
      */
     @AuraEnabled
-    public String subcode;
+    public String subcode { get; set; }
     
     /**
      * @description List of Agent_Carrier_Credential__c record IDs
      */
     @AuraEnabled
-    public List<String> recordIds;
+    public List<String> recordIds { get; set; }
     
     /**
      * @description Agent ID
      */
     @AuraEnabled
-    public String agentId;
+    public String agentId { get; set; }
     
     /**
      * @description Carrier code
      */
     @AuraEnabled
-    public String carrierCode;
+    public String carrierCode { get; set; }
     
     /**
      * @description Carrier name
      */
     @AuraEnabled
-    public String carrierName;
+    public String carrierName { get; set; }
     
     /**
      * @description Default constructor
