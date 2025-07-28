@@ -62,6 +62,12 @@ public with sharing class RI_EnigmaServiceImpl implements RI_EnigmaService{
     public List<RI_EnigmaDynamicLabel> getLabels(String carrierCode) {
         List<RI_EnigmaDynamicLabel> result = new List<RI_EnigmaDynamicLabel>();
         
+        // Validate input parameter
+        if (String.isBlank(carrierCode)) {
+            Logger.warn('RI_EnigmaServiceImpl.getLabels: carrierCode is null or empty');
+            throw new AuraHandledException('Carrier code is required');
+        }
+        
         // Get carrier credential management metadata
         Map<String, Carrier_Credential_Management__mdt> carrierMetadata = Carrier_Credential_Management__mdt.getAll();
         for (Carrier_Credential_Management__mdt metadata : carrierMetadata.values()) {
@@ -73,8 +79,20 @@ public with sharing class RI_EnigmaServiceImpl implements RI_EnigmaService{
                 label.usernameTooltip = metadata.Username_Tooltip__c;
                 label.passwordLabel = metadata.Password_Label__c;
                 label.passwordTooltip = metadata.Password_Tooltip__c;
-                label.states = metadata.Applicable_States__c.split(';');
-                label.policyTypes = metadata.Applicable_Policy_Types__c.split(';');
+                
+                // Safely split states and policy types, handling null values
+                if (String.isNotBlank(metadata.Applicable_States__c)) {
+                    label.states = metadata.Applicable_States__c.split(';');
+                } else {
+                    label.states = new List<String>();
+                }
+                
+                if (String.isNotBlank(metadata.Applicable_Policy_Types__c)) {
+                    label.policyTypes = metadata.Applicable_Policy_Types__c.split(';');
+                } else {
+                    label.policyTypes = new List<String>();
+                }
+                
                 result.add(label);
             }
         }

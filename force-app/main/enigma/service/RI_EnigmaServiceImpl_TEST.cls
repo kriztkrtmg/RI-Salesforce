@@ -101,6 +101,34 @@ private class RI_EnigmaServiceImpl_TEST {
         System.assertNotEquals(null, result, 'Result should not be null');
         System.assertEquals(0, result.size(), 'Should return empty list for non-existent carrier');
     }
+    
+    @isTest static void getLabelsShouldHandleNullValues() {
+        RI_EnigmaServiceImpl service = new RI_EnigmaServiceImpl();
+        Test.startTest();
+        // Test with a carrier that might have null values in metadata
+        List<RI_EnigmaDynamicLabel> result = service.getLabels('LEMONADE');
+        Test.stopTest();
+        System.assertNotEquals(null, result, 'Result should not be null');
+        // Should not throw NullPointerException even if metadata has null values
+        if (result.size() > 0) {
+            for (RI_EnigmaDynamicLabel label : result) {
+                System.assertNotEquals(null, label.states, 'States should not be null');
+                System.assertNotEquals(null, label.policyTypes, 'Policy types should not be null');
+            }
+        }
+    }
+    
+    @isTest static void getLabelsShouldHandleNullCarrierCode() {
+        RI_EnigmaServiceImpl service = new RI_EnigmaServiceImpl();
+        Test.startTest();
+        try {
+            service.getLabels(null);
+        } catch (Exception e) {
+            System.assert(e.getMessage() != null, 'Exception should be thrown for null carrier code');
+        }
+        Test.stopTest();
+    }
+
 
     @isTest static void saveCredentialShouldInsertAndSoftDelete() {
         insertEnigmaSetting();

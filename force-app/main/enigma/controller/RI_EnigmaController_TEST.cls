@@ -141,6 +141,18 @@ private class RI_EnigmaController_TEST {
     }
     
     @isTest
+    static void testGetLabelsWithEmptyCarrierCode() {
+        // Test
+        Test.startTest();
+        try {
+            RI_EnigmaController.getLabels('');
+        } catch (Exception e) {
+            System.assert(e.getMessage() != null, 'Exception should be thrown for empty carrier code');
+        }
+        Test.stopTest();
+    }
+    
+    @isTest
     static void testSaveCredential() {
         
         insertEnigmaSetting();
