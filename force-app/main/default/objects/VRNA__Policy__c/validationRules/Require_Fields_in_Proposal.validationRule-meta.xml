@@ -20,8 +20,7 @@
         ISBLANK(VRNA__Issuing_Carrier__c),
         ISBLANK(VRNA__Initial_Premium_Amount__c),
         ISPICKVAL(VRNA__Policy_Issuing_State_picklist__c, &quot;&quot;),
-        ISPICKVAL(VRNA__Status__c, &quot;&quot;),
-        ISBLANK(VRNA__Billing_Company__c)
+        ISPICKVAL(VRNA__Status__c, &quot;&quot;)
     ),
     OR(
         CONTAINS(RecordType.Name, &quot;Remarket&quot;)

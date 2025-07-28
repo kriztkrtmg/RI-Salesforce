@@ -1,11 +1,163 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>59.0</apiVersion>
+    <assignments>
+        <name>Assign_ABT_and_CBT_fields</name>
+        <label>Assign ABT and CBT fields</label>
+        <locationX>50</locationX>
+        <locationY>755</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.VRNA__Agency_Business_Type__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Rewrite</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.VRNA__Carrier_Business_Type__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>New Business</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Update_the_renewal_policy</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Field_Updates_on_Renewal_Policy_Shell</name>
+        <label>Field Updates on Renewal Policy Shell</label>
+        <locationX>336</locationX>
+        <locationY>323</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.Active_Policy__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.Agent_of_Record__c</assignToReference>
+            <operator>Assign</operator>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.Commission_Status__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Eligible</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.Date_Bound__c</assignToReference>
+            <operator>Assign</operator>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.Detailed_Lost_Reason__c</assignToReference>
+            <operator>Assign</operator>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.Email_To_Be_Sent__c</assignToReference>
+            <operator>Assign</operator>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.Limit_Category__c</assignToReference>
+            <operator>Assign</operator>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.Lost_Reason__c</assignToReference>
+            <operator>Assign</operator>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.SMS_To_Be_Sent__c</assignToReference>
+            <operator>Assign</operator>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.VRNA__Agency_Fee__c</assignToReference>
+            <operator>Assign</operator>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.VRNA__Amount_Financed__c</assignToReference>
+            <operator>Assign</operator>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.VRNA__Cancellation_Date__c</assignToReference>
+            <operator>Assign</operator>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.VRNA__Financing_Company__c</assignToReference>
+            <operator>Assign</operator>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.VRNA__Paid_To_Party__c</assignToReference>
+            <operator>Assign</operator>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.VRNA__Status__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Renewal Prep</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Is_prior_policy_canceled</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>More_Field_Updates_on_Renewal_Shell</name>
+        <label>More Field Updates on Renewal Shell</label>
+        <locationX>182</locationX>
+        <locationY>539</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.Approval_Status__c</assignToReference>
+            <operator>Assign</operator>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.Is_Rewrite_Policy__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.VRNA__Billing_Company__c</assignToReference>
+            <operator>Assign</operator>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.VRNA__Default_Agency_Commission__c</assignToReference>
+            <operator>Assign</operator>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.VRNA__Effective_Date__c</assignToReference>
+            <operator>Assign</operator>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.VRNA__Expiration_Date__c</assignToReference>
+            <operator>Assign</operator>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.VRNA__Initial_Premium_Amount__c</assignToReference>
+            <operator>Assign</operator>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.VRNA__Issuing_Carrier__c</assignToReference>
+            <operator>Assign</operator>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.VRNA__Policy_Number__c</assignToReference>
+            <operator>Assign</operator>
+        </assignmentItems>
+        <connector>
+            <targetReference>Is_the_policy_commercial</targetReference>
+        </connector>
+    </assignments>
     <decisions>
         <name>Is_prior_policy_canceled</name>
         <label>Is prior policy canceled?</label>
-        <locationX>380</locationX>
-        <locationY>539</locationY>
+        <locationX>336</locationX>
+        <locationY>431</locationY>
+        <defaultConnector>
+            <targetReference>Update_the_renewal_policy</targetReference>
+        </defaultConnector>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes</name>
@@ -46,7 +198,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Update_triggered_policy</targetReference>
+                <targetReference>More_Field_Updates_on_Renewal_Shell</targetReference>
             </connector>
             <label>Yes</label>
         </rules>
@@ -55,7 +207,10 @@
         <name>Is_the_policy_commercial</name>
         <label>Is the policy commercial?</label>
         <locationX>182</locationX>
-        <locationY>755</locationY>
+        <locationY>647</locationY>
+        <defaultConnector>
+            <targetReference>Update_the_renewal_policy</targetReference>
+        </defaultConnector>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes_the_policy_is_CL</name>
@@ -68,7 +223,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Update_Agency_Business_Type_and_Carrier_Business_Type_status</targetReference>
+                <targetReference>Assign_ABT_and_CBT_fields</targetReference>
             </connector>
             <label>Yes</label>
         </rules>
@@ -96,32 +251,10 @@
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
     <recordUpdates>
-        <name>Update_Agency_Business_Type_and_Carrier_Business_Type_status</name>
-        <label>Update Agency Business Type and Carrier Business Type status</label>
-        <locationX>50</locationX>
-        <locationY>863</locationY>
-        <inputAssignments>
-            <field>VRNA__Agency_Business_Type__c</field>
-            <value>
-                <stringValue>Rewrite</stringValue>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>VRNA__Carrier_Business_Type__c</field>
-            <value>
-                <stringValue>New Business</stringValue>
-            </value>
-        </inputAssignments>
-        <inputReference>$Record</inputReference>
-    </recordUpdates>
-    <recordUpdates>
         <name>Update_prior_policy_s_superseded_by_field</name>
         <label>Update prior policy&apos;s superseded by field</label>
-        <locationX>380</locationX>
-        <locationY>431</locationY>
-        <connector>
-            <targetReference>Is_prior_policy_canceled</targetReference>
-        </connector>
+        <locationX>336</locationX>
+        <locationY>1139</locationY>
         <filterLogic>and</filterLogic>
         <filters>
             <field>Id</field>
@@ -146,110 +279,20 @@
         <object>VRNA__Policy__c</object>
     </recordUpdates>
     <recordUpdates>
-        <description>Update policy with empty effective and expiration date, rewrite policy with true and set approval null.</description>
-        <name>Update_triggered_policy</name>
-        <label>Update triggered policy</label>
-        <locationX>182</locationX>
-        <locationY>647</locationY>
-        <connector>
-            <targetReference>Is_the_policy_commercial</targetReference>
-        </connector>
-        <inputAssignments>
-            <field>Active_Policy__c</field>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Approval_Status__c</field>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Is_Rewrite_Policy__c</field>
-            <value>
-                <booleanValue>true</booleanValue>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>VRNA__Billing_Company__c</field>
-        </inputAssignments>
-        <inputAssignments>
-            <field>VRNA__Default_Agency_Commission__c</field>
-        </inputAssignments>
-        <inputAssignments>
-            <field>VRNA__Effective_Date__c</field>
-        </inputAssignments>
-        <inputAssignments>
-            <field>VRNA__Expiration_Date__c</field>
-        </inputAssignments>
-        <inputAssignments>
-            <field>VRNA__Initial_Premium_Amount__c</field>
-        </inputAssignments>
-        <inputAssignments>
-            <field>VRNA__Issuing_Carrier__c</field>
-        </inputAssignments>
-        <inputAssignments>
-            <field>VRNA__Policy_Number__c</field>
-        </inputAssignments>
-        <inputReference>$Record</inputReference>
-    </recordUpdates>
-    <recordUpdates>
-        <description>Update triggered policy status to Renewal Prep</description>
-        <name>Update_triggered_policy_status_to_Renewal_Prep</name>
-        <label>Update triggered policy status to Renewal Prep</label>
-        <locationX>380</locationX>
-        <locationY>323</locationY>
+        <name>Update_the_renewal_policy</name>
+        <label>Update the renewal policy</label>
+        <locationX>336</locationX>
+        <locationY>1031</locationY>
         <connector>
             <targetReference>Update_prior_policy_s_superseded_by_field</targetReference>
         </connector>
-        <inputAssignments>
-            <field>Agent_of_Record__c</field>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Commission_Status__c</field>
-            <value>
-                <stringValue>Eligible</stringValue>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Date_Bound__c</field>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Detailed_Lost_Reason__c</field>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Email_To_Be_Sent__c</field>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Limit_Category__c</field>
-        </inputAssignments>
-        <inputAssignments>
-            <field>Lost_Reason__c</field>
-        </inputAssignments>
-        <inputAssignments>
-            <field>SMS_To_Be_Sent__c</field>
-        </inputAssignments>
-        <inputAssignments>
-            <field>VRNA__Amount_Financed__c</field>
-        </inputAssignments>
-        <inputAssignments>
-            <field>VRNA__Cancellation_Date__c</field>
-        </inputAssignments>
-        <inputAssignments>
-            <field>VRNA__Financing_Company__c</field>
-        </inputAssignments>
-        <inputAssignments>
-            <field>VRNA__Paid_To_Party__c</field>
-        </inputAssignments>
-        <inputAssignments>
-            <field>VRNA__Status__c</field>
-            <value>
-                <stringValue>Renewal Prep</stringValue>
-            </value>
-        </inputAssignments>
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
-        <locationX>254</locationX>
+        <locationX>210</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Update_triggered_policy_status_to_Renewal_Prep</targetReference>
+            <targetReference>Field_Updates_on_Renewal_Policy_Shell</targetReference>
         </connector>
         <filterLogic>1 AND (2 OR 3)</filterLogic>
         <filters>

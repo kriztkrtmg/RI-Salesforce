@@ -2,7 +2,7 @@
  * @description       : Quick filters component for the Renewal Pipeline
  * @author            : Sumee
  * @group             : 
- * @last modified on  : 07-21-2025
+ * @last modified on  : 07-24-2025
  * @last modified by  : Sumee
 **/
 import { LightningElement, api, track } from 'lwc';
@@ -119,7 +119,7 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
         },
         // Billing Type as Risk Flag
         {
-            label: 'Direct',
+            label: 'Direct Billed',
             value: 'Direct',
             category: 'Risk Flag',
             color: stageColors['Policy Review'].bg,
@@ -127,7 +127,7 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
         },
         {
             label: 'Agency Billed',
-            value: 'Agency Bill',
+            value: 'Agency',
             category: 'Risk Flag',
             color: stageColors['Quoting'].bg,
             textColor: stageColors['Quoting'].text
@@ -250,14 +250,15 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
         const selectedValue = event.currentTarget.dataset.value;
         let newFilters = [...this._selectedFilters];
 
+        const clickedFilter = this.filters.find(filter => filter.value === selectedValue);
+        const isExpirationDate = clickedFilter && clickedFilter.category === 'Expiration Date';
+
         if (newFilters.includes(selectedValue)) {
             // Check if this is a stage filter and if deselecting would leave no stage filters
-            const clickedFilter = this.filters.find(filter => filter.value === selectedValue);
             if (clickedFilter && clickedFilter.category === 'Stage') {
                 const currentStageFilters = newFilters.filter(filter => 
                     this.filters.find(f => f.value === filter && f.category === 'Stage')
                 );
-                
                 // If this is the last stage filter, prevent deselection
                 if (currentStageFilters.length <= 1) {
                     // Show error message to user
@@ -272,11 +273,17 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
             }
             newFilters = newFilters.filter(filter => filter !== selectedValue);
         } else {
+            if (isExpirationDate) {
+                // Remove any other Expiration Date filters
+                newFilters = newFilters.filter(filterValue => {
+                    const filterObj = this.filters.find(f => f.value === filterValue);
+                    return !(filterObj && filterObj.category === 'Expiration Date');
+                });
+            }
             newFilters.push(selectedValue);
         }
 
         this._selectedFilters = newFilters;
-        
         // Group selected filters by category
         const groupedSelectedFilters = this.filters
             .filter(filter => newFilters.includes(filter.value))

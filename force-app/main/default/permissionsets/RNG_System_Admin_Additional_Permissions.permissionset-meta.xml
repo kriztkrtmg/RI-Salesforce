@@ -18,6 +18,10 @@
     </applicationVisibilities>
     <customPermissions>
         <enabled>true</enabled>
+        <name>RNG_Agency_Commission_Visibility</name>
+    </customPermissions>
+    <customPermissions>
+        <enabled>true</enabled>
         <name>RNG_Insert_Billing_Permission</name>
     </customPermissions>
     <customPermissions>
@@ -6099,6 +6103,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.Legacy_PartnerId__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.Legacy_Policy_DetailId__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
