@@ -6,6 +6,88 @@
     <description>Use for customer Business Accounts</description>
     <label>Business Account - Customer</label>
     <picklistValues>
+        <picklist>Lead_Category__c</picklist>
+        <values>
+            <fullName>Direct Mail</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Internal</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Local SEO</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Manual Outreach</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Marketplaces</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Offline</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Other</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Owned Media</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Paid Ads</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Partner</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Phone%2FEmail</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Purchased List</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Social Media</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Lead_Channel__c</picklist>
+        <values>
+            <fullName>Cross-sell</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Inbound</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Outbound</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Paid</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Referral</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Events</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
         <picklist>AccountSource</picklist>
         <values>
             <fullName>Other</fullName>
@@ -143,6 +225,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Bonham &amp; Associates LLC</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Charleston</fullName>
             <default>false</default>
         </values>
@@ -172,6 +258,10 @@
         </values>
         <values>
             <fullName>Harun Ciplak</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>JTB INSURANCE SERVICES LLC</fullName>
             <default>false</default>
         </values>
         <values>

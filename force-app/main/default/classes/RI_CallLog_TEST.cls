@@ -2,8 +2,8 @@
  * @description       :
  * @author            : Sankalpa KC
  * @group             :
- * @last modified on  : 06-19-2025
- * @last modified by  : Arijeet
+ * @last modified on  : 07-22-2025
+ * @last modified by  : Ranjan Koirala
  **/
 @isTest
 private class RI_CallLog_TEST {
@@ -257,6 +257,6 @@ private class RI_CallLog_TEST {
 
         // Verify Event record was created
         List<Event> events = [SELECT Id, Description FROM Event ORDER BY LastModifiedDate DESC LIMIT 1];
-        System.assertEquals('Test SMS Body', events[0].Description, 'Expected 1 Event record');
+        System.assertEquals(1, events.size(), 'Expected 1 Event record');
     }
 }

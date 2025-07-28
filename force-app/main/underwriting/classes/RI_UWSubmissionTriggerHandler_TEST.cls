@@ -113,6 +113,7 @@ private class RI_UWSubmissionTriggerHandler_TEST {
             submissionToUpdate.OwnerId = underwriter.Id;
             submissionToUpdate.Status__c = 'Needs Info';
             submissionToUpdate.Required_Information__c = 'Please provide additional docs.';
+            submissionToUpdate.Claimed__c = true;
             update submissionToUpdate;
             Test.stopTest();
             // Assert a note was created on the submission and viewable by the underwriter
@@ -171,6 +172,7 @@ private class RI_UWSubmissionTriggerHandler_TEST {
             System.assertEquals(null, createdSubmission.Accepted_At__c, 'Accepted_At__c should be null');
             Test.startTest();
             createdSubmission.Status__c = 'Accepted';
+            createdSubmission.Claimed__c = true;
             update createdSubmission;
             Test.stopTest();
             Underwriting_Submission__c updatedSubmission = [
@@ -204,6 +206,7 @@ private class RI_UWSubmissionTriggerHandler_TEST {
             System.assertEquals(null, createdSubmission.In_Progress_At__c, 'In_Progress_At__c should be null');
             Test.startTest();
             createdSubmission.Status__c = 'Reviewing';
+            createdSubmission.Claimed__c = true;
             update createdSubmission;
             Test.stopTest();
             Underwriting_Submission__c updatedSubmission = [
@@ -241,6 +244,7 @@ private class RI_UWSubmissionTriggerHandler_TEST {
             );
             Test.startTest();
             createdSubmission.Status__c = 'Needs Info';
+            createdSubmission.Claimed__c = true;
             update createdSubmission;
             Test.stopTest();
             Underwriting_Submission__c updatedSubmission = [
@@ -278,6 +282,7 @@ private class RI_UWSubmissionTriggerHandler_TEST {
             System.assertEquals(null, createdSubmission.Quoting_At__c, 'Quoting_At__c should be null');
             Test.startTest();
             createdSubmission.Status__c = 'Quoting';
+            createdSubmission.Claimed__c = true;
             update createdSubmission;
             Test.stopTest();
             Underwriting_Submission__c updatedSubmission = [
@@ -312,6 +317,7 @@ private class RI_UWSubmissionTriggerHandler_TEST {
             Test.startTest();
             createdSubmission.Status__c = 'Quotes Received';
             createdSubmission.Quote_added_to_Policy__c = true;
+            createdSubmission.Claimed__c = true;
             update createdSubmission;
             Test.stopTest();
             Underwriting_Submission__c updatedSubmission = [
@@ -349,6 +355,7 @@ private class RI_UWSubmissionTriggerHandler_TEST {
             System.assertEquals(null, createdSubmission.Closed_At__c, 'Closed_At__c should be null');
             Test.startTest();
             createdSubmission.Status__c = 'Closed';
+            createdSubmission.Claimed__c = true;
             update createdSubmission;
             Test.stopTest();
             Underwriting_Submission__c updatedSubmission = [
@@ -382,6 +389,7 @@ private class RI_UWSubmissionTriggerHandler_TEST {
             );
             Test.startTest();
             createdSubmission.Status__c = 'Closed - No Quotes';
+            createdSubmission.Claimed__c = true;
             update createdSubmission;
             Test.stopTest();
             Underwriting_Submission__c updatedSubmission = [

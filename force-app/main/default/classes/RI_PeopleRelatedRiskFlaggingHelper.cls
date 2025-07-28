@@ -3,40 +3,39 @@
  */
 public with sharing class RI_PeopleRelatedRiskFlaggingHelper {
     /**
-     * @description Updates people-related risk flags on policies
-     * @param currentPolicies List of policies to evaluate
+     * @description Processes people-related risk flags for a list of policies
+     * @param scope List of policies to evaluate
+     * @param policiesToUpdate Map of policies to update
+     * @return Map of policies to update
      */
-    public static void updatePeopleRelatedRiskFlags(List<VRNA__Policy__c> currentPolicies) {
-        if (!Schema.sObjectType.VRNA__Policy__c.isUpdateable()) {
-            return;
+    public static Map<Id, VRNA__Policy__c> processPeopleRelatedRiskFlags(
+        List<VRNA__Policy__c> scope,
+        Map<Id, VRNA__Policy__c> policiesToUpdate
+    ) {
+        if (scope == null || scope.isEmpty()) {
+            return policiesToUpdate;
         }
 
-        List<VRNA__Policy__c> policiesToUpdate = new List<VRNA__Policy__c>();
-        Map<Id, Boolean> producerIsActiveMap = getProducerIsActiveMap(currentPolicies);
+        Map<Id, Boolean> producerIsActiveMap = getProducerIsActiveMap(scope);
 
-        for (VRNA__Policy__c policy : currentPolicies) {
-            List<String> newRiskFlags = new List<String>(evaluatePeopleRelatedRiskFlags(policy, producerIsActiveMap));
-            newRiskFlags.sort();
-            String newSortedRiskFlags = String.join(newRiskFlags, ';');
+        for (VRNA__Policy__c policy : scope) {
+            Set<String> newFlags = evaluatePeopleRelatedRiskFlags(policy, producerIsActiveMap);
+            String existingFlags = policy.People_Related_Risk__c;
 
-            List<String> existingRiskFlags = policy.People_Related_Risk__c != null
-                ? policy.People_Related_Risk__c.split(';')
-                : new List<String>();
-            existingRiskFlags.sort();
-            String existingSortedRiskFlags = String.join(existingRiskFlags, ';');
+            if (RI_PolicyRiskFlagging.isNotEqual(newFlags, existingFlags)) {
+                List<String> newRiskFlags = new List<String>(newFlags);
+                newRiskFlags.sort();
+                String newSortedRiskFlags = String.join(newRiskFlags, ';');
 
-            if (newSortedRiskFlags != existingSortedRiskFlags) {
-                VRNA__Policy__c updatedPolicy = new VRNA__Policy__c(
-                    Id = policy.Id,
-                    People_Related_Risk__c = newSortedRiskFlags
+                VRNA__Policy__c updatedPolicy = RI_PolicyRiskFlagging.getOrCreateUpdatedPolicy(
+                    policy.Id,
+                    policiesToUpdate
                 );
-                policiesToUpdate.add(updatedPolicy);
+                updatedPolicy.People_Related_Risk__c = newSortedRiskFlags;
             }
         }
 
-        if (!policiesToUpdate.isEmpty()) {
-            update policiesToUpdate;
-        }
+        return policiesToUpdate;
     }
 
     /**
@@ -49,11 +48,12 @@ public with sharing class RI_PeopleRelatedRiskFlaggingHelper {
         VRNA__Policy__c policy,
         Map<Id, Boolean> producerIsActiveMap
     ) {
-        if (policy == null) {
-            return new Set<String>();
-        }
-
         Set<String> riskFlags = new Set<String>();
+
+        // If policy is null, return empty set
+        if (policy == null) {
+            return riskFlags;
+        }
 
         // Maintain existing risk flags
         if (!String.isBlank(policy.People_Related_Risk__c)) {

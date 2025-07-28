@@ -1,221 +1,246 @@
 @IsTest
 public with sharing class RI_PolicyRiskCategoryHelper_TEST {
-    // Record type constants
-    @TestVisible
-    static final Id POLICY_PROSPECTIVE_PL = RI_TestUtility.POLICY_PERSONAL_RT_ID;
+    @isTest
+    static void testCriticalRiskCategory() {
+        // Test with the Critical risk flag
+        VRNA__Policy__c testPolicy = new VRNA__Policy__c();
 
-    // Common test setup variables
-    private static User testUser;
-    private static Account billingCompany;
-    private static Account testAccount;
+        // Set only the Critical risk flag, explicitly set all others to null
+        testPolicy.Carrier_Related_Risk__c = 'Carrier_Non_Renewal';
+        testPolicy.Claims_Related_Risk__c = null;
+        testPolicy.Coverage_Related_Risk__c = null;
+        testPolicy.Documents_Related_Risk__c = null;
+        testPolicy.Engagement_Related_Risk__c = null;
+        testPolicy.Payment_Related_Risk__c = null;
+        testPolicy.People_Related_Risk__c = null;
+        testPolicy.Risk_Profile_Related_Risk__c = null;
 
-    /**
-     * @description Create basic test setup for all tests
-     */
-    private static void setupTestData() {
-        testUser = RI_TestUtility.createAdminUser();
-        testUser.VRNA__Account_Manager__c = true;
-        update testUser;
+        // Test the direct method
+        List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>{ testPolicy };
+        policies = RI_PolicyRiskCategoryHelper.evaluateUpdatedRiskCategory(policies);
 
-        System.runAs(testUser) {
-            // Create billing format, bank account, and ledger
-            AcctSeed__Billing_Format__c billingFormat = RI_TestUtility.createBillingFormat();
-            insert billingFormat;
-
-            AcctSeed__GL_Account__c bank = RI_TestUtility.createBankAccount();
-            insert bank;
-
-            AcctSeed__Ledger__c ledger = RI_TestUtility.createLedger(billingFormat.Id, bank.Id);
-            ledger.Name = 'Renegade Insurance LLC';
-            insert ledger;
-
-            // Create accounts
-            billingCompany = RI_TestUtility.createCarrierAccount('TestCarrier');
-            insert billingCompany;
-
-            testAccount = RI_TestUtility.createAccount('Test Account');
-            testAccount.Agency__c = 'Renegade Insurance LLC';
-            testAccount.Branch__c = 'Platform';
-            insert testAccount;
-
-            VRNA__Policy__c policy = RI_TestUtility.createPolicy(testAccount.Id, null, false);
-            policy.RecordTypeId = POLICY_PROSPECTIVE_PL;
-            policy.VRNA__Status__c = 'Pre-Qualification';
-            policy.VRNA__Effective_Date__c = Date.today();
-            policy.VRNA__Expiration_Date__c = Date.today().addDays(30);
-            policy.Policy_Term__c = 'Other';
-            policy.VRNA__Policy_Type__c = 'Homeowners';
-            policy.VRNA__Account_Manager__c = testUser.Id;
-            policy.VRNA__Agency__c = 'Renegade Insurance LLC';
-            policy.VRNA__Branch__c = 'Platform';
-            policy.VRNA__Department__c = 'Personal';
-            policy.VRNA__House__c = true;
-            policy.VRNA__Issuing_Carrier__c = billingCompany.Id;
-            policy.VRNA__Address_1__c = '655 Unisia Drive';
-            policy.VRNA__City__c = 'Monroe';
-            policy.VRNA__Postal_Code__c = '30655';
-            policy.VRNA__State_txt__c = 'GA';
-            policy.VRNA__Policy_Issuing_State_picklist__c = 'GA';
-            insert policy;
-        }
+        System.assertEquals(
+            'Critical',
+            policies[0].Risk_Category__c,
+            'Should update to Critical for Carrier_Non_Renewal flag'
+        );
     }
 
     @isTest
-    static void testEvaluateHighestRiskCategoryAllFlags() {
-        setupTestData();
-        System.runAs(testUser) {
-            Test.startTest();
-            VRNA__Policy__c testPolicy = [
-                SELECT Id
-                FROM VRNA__Policy__c
-                WHERE VRNA__Account__c = :testAccount.Id
-                LIMIT 1
-            ];
-            testPolicy.Carrier_Related_Risk__c = 'Carrier_Non_Renewal';
-            update testPolicy;
-            Test.stopTest();
+    static void testHighRiskCategory() {
+        // Test with a High risk flag using direct method reference
+        VRNA__Policy__c testPolicy = new VRNA__Policy__c();
 
-            VRNA__Policy__c updatedPolicy = [
-                SELECT Id, Risk_Category__c
-                FROM VRNA__Policy__c
-                WHERE Id = :testPolicy.Id
-            ];
-            System.assertEquals('Critical', updatedPolicy.Risk_Category__c, 'Should update to Critical');
-        }
+        // Set only the High risk flag, explicitly set all others to null
+        testPolicy.People_Related_Risk__c = 'Inactive_Producer';
+        testPolicy.Carrier_Related_Risk__c = null;
+        testPolicy.Claims_Related_Risk__c = null;
+        testPolicy.Coverage_Related_Risk__c = null;
+        testPolicy.Documents_Related_Risk__c = null;
+        testPolicy.Engagement_Related_Risk__c = null;
+        testPolicy.Payment_Related_Risk__c = null;
+        testPolicy.Risk_Profile_Related_Risk__c = null;
+
+        // Test the direct method
+        List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>{ testPolicy };
+        policies = RI_PolicyRiskCategoryHelper.evaluateUpdatedRiskCategory(policies);
+
+        System.assertEquals('High', policies[0].Risk_Category__c, 'Should update to High for Inactive_Producer flag');
     }
 
     @isTest
-    static void testEvaluateHighestRiskCategoryHigh() {
-        setupTestData();
-        System.runAs(testUser) {
-            Test.startTest();
-            VRNA__Policy__c testPolicy = [
-                SELECT Id
-                FROM VRNA__Policy__c
-                WHERE VRNA__Account__c = :testAccount.Id
-                LIMIT 1
-            ];
-            testPolicy.People_Related_Risk__c = 'Inactive_Producer';
-            update testPolicy;
-            Test.stopTest();
+    static void testModerateRiskCategory() {
+        // Test with a Moderate risk flag using direct method reference
+        VRNA__Policy__c testPolicy = new VRNA__Policy__c();
 
-            VRNA__Policy__c updatedPolicy = [
-                SELECT Id, Risk_Category__c
-                FROM VRNA__Policy__c
-                WHERE Id = :testPolicy.Id
-            ];
-            System.assertEquals('High', updatedPolicy.Risk_Category__c, 'Should update to High');
-        }
+        // Set only the Moderate risk flag, explicitly set all others to null
+        testPolicy.Payment_Related_Risk__c = 'Premium_Increase_15_to_24';
+        testPolicy.Carrier_Related_Risk__c = null;
+        testPolicy.Claims_Related_Risk__c = null;
+        testPolicy.Coverage_Related_Risk__c = null;
+        testPolicy.Documents_Related_Risk__c = null;
+        testPolicy.Engagement_Related_Risk__c = null;
+        testPolicy.People_Related_Risk__c = null;
+        testPolicy.Risk_Profile_Related_Risk__c = null;
+
+        // Test the direct method
+        List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>{ testPolicy };
+        policies = RI_PolicyRiskCategoryHelper.evaluateUpdatedRiskCategory(policies);
+
+        System.assertEquals(
+            'Moderate',
+            policies[0].Risk_Category__c,
+            'Should update to Moderate for Premium_Increase_15_to_24 flag'
+        );
     }
 
     @isTest
-    static void testEvaluateHighestRiskCategoryModerate() {
-        setupTestData();
-        System.runAs(testUser) {
-            Test.startTest();
-            VRNA__Policy__c testPolicy = [
-                SELECT Id
-                FROM VRNA__Policy__c
-                WHERE VRNA__Account__c = :testAccount.Id
-                LIMIT 1
-            ];
-            testPolicy.Payment_Related_Risk__c = 'Premium_Increase_15_to_24';
-            update testPolicy;
-            Test.stopTest();
+    static void testLowRiskCategory() {
+        // Test with a Low risk flag using direct method reference
+        VRNA__Policy__c testPolicy = new VRNA__Policy__c();
 
-            VRNA__Policy__c updatedPolicy = [
-                SELECT Id, Risk_Category__c
-                FROM VRNA__Policy__c
-                WHERE Id = :testPolicy.Id
-            ];
-            System.assertEquals('Moderate', updatedPolicy.Risk_Category__c, 'Should update to Moderate');
-        }
+        // Set only the Low risk flag, explicitly set all others to null
+        testPolicy.Payment_Related_Risk__c = 'Premium_Increase_0_to_14';
+        testPolicy.Carrier_Related_Risk__c = null;
+        testPolicy.Claims_Related_Risk__c = null;
+        testPolicy.Coverage_Related_Risk__c = null;
+        testPolicy.Documents_Related_Risk__c = null;
+        testPolicy.Engagement_Related_Risk__c = null;
+        testPolicy.People_Related_Risk__c = null;
+        testPolicy.Risk_Profile_Related_Risk__c = null;
+
+        // Test the direct method
+        List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>{ testPolicy };
+        policies = RI_PolicyRiskCategoryHelper.evaluateUpdatedRiskCategory(policies);
+
+        System.assertEquals(
+            'Low',
+            policies[0].Risk_Category__c,
+            'Should update to Low for Premium_Increase_0_to_14 flag'
+        );
     }
 
     @isTest
-    static void testEvaluateHighestRiskCategoryLow() {
-        setupTestData();
-        System.runAs(testUser) {
-            Test.startTest();
-            VRNA__Policy__c testPolicy = [
-                SELECT Id
-                FROM VRNA__Policy__c
-                WHERE VRNA__Account__c = :testAccount.Id
-                LIMIT 1
-            ];
-            testPolicy.Payment_Related_Risk__c = 'Premium_Increase_0_to_14';
-            update testPolicy;
-            Test.stopTest();
+    static void testMultipleRiskFlags() {
+        // Test with multiple risk flags using direct method reference
+        VRNA__Policy__c testPolicy = new VRNA__Policy__c();
 
-            VRNA__Policy__c updatedPolicy = [
-                SELECT Id, Risk_Category__c
-                FROM VRNA__Policy__c
-                WHERE Id = :testPolicy.Id
-            ];
-            System.assertEquals('Low', updatedPolicy.Risk_Category__c, 'Should update to Low');
-        }
+        // Set a Low and a High flag, explicitly set all others to null
+        testPolicy.Payment_Related_Risk__c = 'Premium_Increase_0_to_14'; // Low
+        testPolicy.People_Related_Risk__c = 'Inactive_Producer'; // High
+        testPolicy.Carrier_Related_Risk__c = null;
+        testPolicy.Claims_Related_Risk__c = null;
+        testPolicy.Coverage_Related_Risk__c = null;
+        testPolicy.Documents_Related_Risk__c = null;
+        testPolicy.Engagement_Related_Risk__c = null;
+        testPolicy.Risk_Profile_Related_Risk__c = null;
+
+        // Test the direct method
+        List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>{ testPolicy };
+        policies = RI_PolicyRiskCategoryHelper.evaluateUpdatedRiskCategory(policies);
+
+        System.assertEquals(
+            'High',
+            policies[0].Risk_Category__c,
+            'Should update to High due to precedence (High takes precedence over Low)'
+        );
     }
 
     @isTest
-    static void testEvaluateHighestRiskCategoryMultipleFlags() {
-        setupTestData();
-        System.runAs(testUser) {
-            Test.startTest();
-            VRNA__Policy__c testPolicy = [
-                SELECT Id
-                FROM VRNA__Policy__c
-                WHERE VRNA__Account__c = :testAccount.Id
-                LIMIT 1
-            ];
-            // Set a High and a Moderate flag
-            testPolicy.Payment_Related_Risk__c = 'Premium_Increase_0_to_14';
-            testPolicy.Claims_Related_Risk__c = 'Recent_Claims_Filed';
-            update testPolicy;
-            Test.stopTest();
+    static void testNoRiskFlags() {
+        // Test with no risk flags using direct method reference
+        VRNA__Policy__c testPolicy = new VRNA__Policy__c();
 
-            VRNA__Policy__c updatedPolicy = [
-                SELECT Id, Risk_Category__c
-                FROM VRNA__Policy__c
-                WHERE Id = :testPolicy.Id
-            ];
-            // High should take precedence
-            System.assertEquals(
-                'Low',
-                updatedPolicy.Risk_Category__c,
-                'Should update to Low due to precedence, and Recent_Claims_Filed ignored for Homeowners'
-            );
-        }
+        // Set all risk flags to null
+        testPolicy.Carrier_Related_Risk__c = null;
+        testPolicy.Claims_Related_Risk__c = null;
+        testPolicy.Coverage_Related_Risk__c = null;
+        testPolicy.Documents_Related_Risk__c = null;
+        testPolicy.Engagement_Related_Risk__c = null;
+        testPolicy.Payment_Related_Risk__c = null;
+        testPolicy.People_Related_Risk__c = null;
+        testPolicy.Risk_Profile_Related_Risk__c = null;
+
+        // Test the direct method
+        List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>{ testPolicy };
+        policies = RI_PolicyRiskCategoryHelper.evaluateUpdatedRiskCategory(policies);
+
+        System.assertEquals(null, policies[0].Risk_Category__c, 'Should be null if no flags are set');
     }
 
     @isTest
-    static void testEvaluateHighestRiskCategoryNoFlags() {
-        setupTestData();
-        System.runAs(testUser) {
-            Test.startTest();
-            VRNA__Policy__c testPolicy = [
-                SELECT Id
-                FROM VRNA__Policy__c
-                WHERE VRNA__Account__c = :testAccount.Id
-                LIMIT 1
-            ];
-            // Clear all risk fields
-            testPolicy.Carrier_Related_Risk__c = null;
-            testPolicy.Claims_Related_Risk__c = null;
-            testPolicy.Coverage_Related_Risk__c = null;
-            testPolicy.Documents_Related_Risk__c = null;
-            testPolicy.Engagement_Related_Risk__c = null;
-            testPolicy.Payment_Related_Risk__c = null;
-            testPolicy.People_Related_Risk__c = null;
-            testPolicy.Risk_Profile_Related_Risk__c = null;
-            update testPolicy;
-            Test.stopTest();
+    static void testPersonalAutoClaimsFlag() {
+        // Test that Recent_Claims_Filed is included for Personal Auto (not ignored)
+        VRNA__Policy__c testPolicy = new VRNA__Policy__c();
 
-            VRNA__Policy__c updatedPolicy = [
-                SELECT Id, Risk_Category__c
-                FROM VRNA__Policy__c
-                WHERE Id = :testPolicy.Id
-            ];
-            System.assertEquals(null, updatedPolicy.Risk_Category__c, 'Should be null if no flags are set');
-        }
+        // Set policy type to Personal Auto and set Claims flag, explicitly set all others to null
+        testPolicy.VRNA__Policy_Type__c = 'Personal Auto';
+        testPolicy.Claims_Related_Risk__c = 'Recent_Claims_Filed';
+        testPolicy.Carrier_Related_Risk__c = null;
+        testPolicy.Coverage_Related_Risk__c = null;
+        testPolicy.Documents_Related_Risk__c = null;
+        testPolicy.Engagement_Related_Risk__c = null;
+        testPolicy.Payment_Related_Risk__c = null;
+        testPolicy.People_Related_Risk__c = null;
+        testPolicy.Risk_Profile_Related_Risk__c = null;
+
+        // Test the direct method
+        List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>{ testPolicy };
+        policies = RI_PolicyRiskCategoryHelper.evaluateUpdatedRiskCategory(policies);
+
+        // Recent_Claims_Filed should be included for Personal Auto and has High precedence
+        System.assertEquals(
+            'High',
+            policies[0].Risk_Category__c,
+            'Should be High as Recent_Claims_Filed is included for Personal Auto'
+        );
+    }
+
+    @isTest
+    static void testBatchProcessing() {
+        // Test batch processing using direct method reference
+        List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>();
+
+        // Policy 1 - Critical risk
+        VRNA__Policy__c policy1 = new VRNA__Policy__c();
+        policy1.Carrier_Related_Risk__c = 'Carrier_Non_Renewal';
+        policy1.Claims_Related_Risk__c = null;
+        policy1.Coverage_Related_Risk__c = null;
+        policy1.Documents_Related_Risk__c = null;
+        policy1.Engagement_Related_Risk__c = null;
+        policy1.Payment_Related_Risk__c = null;
+        policy1.People_Related_Risk__c = null;
+        policy1.Risk_Profile_Related_Risk__c = null;
+        policies.add(policy1);
+
+        // Policy 2 - High risk
+        VRNA__Policy__c policy2 = new VRNA__Policy__c();
+        policy2.People_Related_Risk__c = 'Inactive_Producer';
+        policy2.Carrier_Related_Risk__c = null;
+        policy2.Claims_Related_Risk__c = null;
+        policy2.Coverage_Related_Risk__c = null;
+        policy2.Documents_Related_Risk__c = null;
+        policy2.Engagement_Related_Risk__c = null;
+        policy2.Payment_Related_Risk__c = null;
+        policy2.Risk_Profile_Related_Risk__c = null;
+        policies.add(policy2);
+
+        // Test the direct method
+        policies = RI_PolicyRiskCategoryHelper.evaluateUpdatedRiskCategory(policies);
+
+        System.assertEquals(2, policies.size(), 'Should have 2 policies');
+        System.assertEquals('Critical', policies[0].Risk_Category__c, 'First policy should be Critical');
+        System.assertEquals('High', policies[1].Risk_Category__c, 'Second policy should be High');
+    }
+
+    @isTest
+    static void testCarrierRiskFlaggingHelper() {
+        // Test that carrier risk flagging helper preserves existing flags
+        VRNA__Policy__c testPolicy = new VRNA__Policy__c();
+
+        // Set the Critical risk flag
+        testPolicy.Carrier_Related_Risk__c = 'Carrier_Non_Renewal';
+        testPolicy.Billed_Via_Broker__c = false;
+
+        // Test the carrier risk flagging helper directly
+        Map<Id, VRNA__Policy__c> policiesToUpdate = new Map<Id, VRNA__Policy__c>();
+        List<VRNA__Policy__c> policies = new List<VRNA__Policy__c>{ testPolicy };
+
+        // Since the policy doesn't have an ID, it won't be added to the map
+        // This is expected behavior for in-memory objects
+        policiesToUpdate = RI_CarrierRelatedRiskFlaggingHelper.processCarrierRelatedRiskFlags(
+            policies,
+            policiesToUpdate
+        );
+
+        // The map should be empty since the policy has no ID
+        System.assertEquals(0, policiesToUpdate.size(), 'Map should be empty for in-memory policy without ID');
+
+        // Test that the original policy still has the flag
+        System.assertEquals(
+            'Carrier_Non_Renewal',
+            testPolicy.Carrier_Related_Risk__c,
+            'Carrier_Non_Renewal flag should be preserved in original policy'
+        );
     }
 }

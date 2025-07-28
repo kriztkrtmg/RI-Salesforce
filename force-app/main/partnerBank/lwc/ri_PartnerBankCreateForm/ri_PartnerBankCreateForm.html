@@ -20,6 +20,17 @@
                             message-when-value-missing="Partner Name is required"
                             class="form-field">
                         </lightning-input>
+
+                        <lightning-input 
+                            label="Phone" 
+                            type="tel"
+                            value={formData.Phone__c}
+                            onchange={handleInputChange}
+                            data-field="Phone__c"
+                            required
+                            message-when-value-missing="Phone number is required."
+                            class="form-field">
+                        </lightning-input>
                         
                         <lightning-input 
                             label="Email" 
@@ -27,20 +38,10 @@
                             value={formData.Email__c}
                             onchange={handleInputChange}
                             data-field="Email__c"
-                            required
-                            message-when-value-missing="Email is required"
-                            message-when-type-mismatch="Please enter a valid email address"
                             class="form-field">
                         </lightning-input>
                         
-                        <lightning-input 
-                            label="Phone" 
-                            type="tel"
-                            value={formData.Phone__c}
-                            onchange={handleInputChange}
-                            data-field="Phone__c"
-                            class="form-field">
-                        </lightning-input>
+                        
                         
                         <lightning-textarea 
                             label="Partner Notes" 

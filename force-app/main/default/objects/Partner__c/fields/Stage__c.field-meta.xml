@@ -6,7 +6,7 @@
     <inlineHelpText>Designates the current status of the Partner.</inlineHelpText>
     <label>Stage</label>
     <required>false</required>
-    <trackHistory>false</trackHistory>
+    <trackHistory>true</trackHistory>
     <trackTrending>false</trackTrending>
     <type>Picklist</type>
     <valueSet>
