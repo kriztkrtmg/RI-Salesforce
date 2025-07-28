@@ -42,12 +42,12 @@
                 <!-- Right Card: Tabs -->
                 <div class="right-panel slds-col slds-size_2-of-3">
                     <div class="custom-card slds-p-around_large">
-                        <lightning-tabset active-tab-value={activeTab} onactive={handleTabChange}>
+                        <lightning-tabset active-tab-value={activeTab} onselect={handleTabChange}>
                             <lightning-tab label="Saved Logins" value="savedLogins">
                                 <c-saved-logins agent-id={agentId} carrier-code={selectedCarrierCode} oneditlogin={handleEditLogin} ondeletelogin={handleDeleteLogin}></c-saved-logins>
                             </lightning-tab>
                             <lightning-tab label="Carrier Details" value="carrierDetails">
-                                <c-carrier-details></c-carrier-details>
+                                <c-carrier-details selected-carrier={selectedCarrier}></c-carrier-details>
                             </lightning-tab>
                         </lightning-tabset>
                     </div>

@@ -11,7 +11,6 @@ export default class AppPage extends LightningElement {
     @track selectedCarrierCode = '';
     @track selectedCarrierLogoUrl = '';
     @track selectedCarrierLoginSet = false;
-    @track savedLoginsKey = 0; // Key to force re-render of saved-logins component
     @api agentId = USER_ID; // Default to current user if not provided
     
     @track selectedCarrier;// holds the selected carrier object
@@ -20,6 +19,15 @@ export default class AppPage extends LightningElement {
     
     handleTabChange(event) {
         this.activeTab = event.target.value;
+        console.log('Tab changed to:', this.activeTab);
+        
+        // Debug selectedCarrier when carrierDetails tab is active
+        if (this.activeTab === 'carrierDetails') {
+            console.log('CarrierDetails tab activated, selectedCarrier value:', JSON.stringify(this.selectedCarrier));
+            console.log('selectedCarrier type:', typeof this.selectedCarrier);
+            console.log('selectedCarrier === null:', this.selectedCarrier === null);
+            console.log('selectedCarrier === undefined:', this.selectedCarrier === undefined);
+        }
         
         // If we have a pending refresh and the saved logins tab is now active, refresh the data
         if (this.pendingRefresh && this.activeTab === 'savedLogins') {
@@ -34,12 +42,16 @@ export default class AppPage extends LightningElement {
 
     handleShowLoginContainer(event) {
         const { selectedCarrier, isLoginSet, agentId } = event.detail;
+        console.log('handleShowLoginContainer called with selectedCarrier:', JSON.stringify(selectedCarrier));
+        console.log('handleShowLoginContainer called with selectedCarrier.stateToPolicyTypes:', JSON.stringify(selectedCarrier?.stateToPolicyTypes));
+        
         this.agentId = agentId;
         this.selectedCarrierName = selectedCarrier.carrierName;
         this.selectedCarrierCode = selectedCarrier.carrierCode;
         this.selectedCarrierLogoUrl = selectedCarrier.carrierLogoUrl;
         this.selectedCarrierLoginSet = isLoginSet;
         this.selectedCarrier = selectedCarrier;
+        console.log('selectedCarrier set in appPage:', JSON.stringify(this.selectedCarrier));
         this.showLoginContainer = true;
     }
 
