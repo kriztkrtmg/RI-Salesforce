@@ -141,6 +141,7 @@ export default class AppPage extends LightningElement {
     }
 
     get loginStatusClass() {
-        return this.selectedCarrierLoginSet ? 'slds-badge slds-theme_success' : 'slds-badge slds-theme_warning';
+        const baseClass = this.selectedCarrierLoginSet ? 'slds-badge slds-theme_success' : 'slds-badge slds-theme_warning';
+        return `${baseClass} slds-m-left_small`;
     }
 }
