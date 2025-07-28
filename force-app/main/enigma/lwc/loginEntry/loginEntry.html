@@ -75,11 +75,11 @@
                 <div class="slds-form-element">
                     <label class="slds-form-element__label">
                         <span class="slds-grid slds-grid_align-center slds-gutters_small">
-                            <span class="slds-col">
+                            <span class="slds-col" style="padding-top: 4px; padding-right: 1px">
                                 <abbr class="slds-required" title="required">*</abbr>
                                 {usernameLabel}
                             </span>
-                            <span class="slds-col slds-col_bump-left">
+                            <span if:true={hasUsernameHelpText} style="padding: 0px; padding-left: 1px">
                                 <lightning-helptext 
                                     content={usernameHelperText}
                                     icon-name="utility:info_alt">
@@ -87,13 +87,11 @@
                             </span>
                         </span>
                     </label>
-                    <div class="slds-form-element__control">
                         <lightning-input
                             type="text"
                             value={username}
                             onchange={handleUsernameChange}>
                         </lightning-input>
-                    </div>
                 </div>
             </div>
             
@@ -101,11 +99,11 @@
                 <div class="slds-form-element">
                     <label class="slds-form-element__label">
                         <span class="slds-grid slds-grid_align-center slds-gutters_small">
-                            <span class="slds-col">
+                            <span class="slds-col" style="padding-top: 4px; padding-right: 1px">
                                 <abbr class="slds-required" title="required">*</abbr>
                                 {passwordLabel}
                             </span>
-                            <span class="slds-col slds-col_bump-left">
+                            <span if:true={hasPasswordHelpText} style="padding: 0px; padding-left: 1px">
                                 <lightning-helptext 
                                     content={passwordHelperText}
                                     icon-name="utility:info_alt">
@@ -123,15 +121,15 @@
                 </div>
             </div>
 
-            <div class="slds-m-bottom_medium" if:true={subcodeLabel}>
+            <div class="slds-m-bottom_medium" if:true={shouldShowSubcode}>
                 <div class="slds-form-element">
                     <label class="slds-form-element__label">
                         <span class="slds-grid slds-grid_align-center slds-gutters_small">
-                            <span class="slds-col">
+                            <span class="slds-col" style="padding-top: 4px; padding-right: 1px">
                                 <abbr class="slds-required" title="required">*</abbr>
                                 {subcodeLabel}
                             </span>
-                            <span class="slds-col slds-col_bump-left">
+                            <span if:true={hasSubcodeHelpText} style="padding: 0px; padding-left: 1px">
                                 <lightning-helptext 
                                     content={subcodeHelperText}
                                     icon-name="utility:info_alt">

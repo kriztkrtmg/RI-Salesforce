@@ -278,6 +278,24 @@ export default class LoginEntry extends LightningElement {
         return this.isEditMode ? 'Update' : 'Save';
     }
 
+    // Getters to check if help text is available
+    get hasUsernameHelpText() {
+        return this.usernameHelperText && this.usernameHelperText.trim() !== '';
+    }
+
+    get hasPasswordHelpText() {
+        return this.passwordHelperText && this.passwordHelperText.trim() !== '';
+    }
+
+    get hasSubcodeHelpText() {
+        return this.subcodeHelperText && this.subcodeHelperText.trim() !== '';
+    }
+
+    // Getter to check if subcode field should be shown
+    get shouldShowSubcode() {
+        return this.subcodeLabel && this.subcodeLabel.trim() !== '';
+    }
+
     handleLobAdd(event) {
         try {
             if (!event || !event.detail) {
