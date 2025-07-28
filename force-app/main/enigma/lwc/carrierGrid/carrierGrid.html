@@ -1,0 +1,18 @@
+<template>
+    <c-carrier-search-bar onsearch={handleSearch}></c-carrier-search-bar>
+    <div class="grid slds-container_center slds-grid_align-center">
+        <template for:each={filteredCarriers} for:item="carrier">
+            <c-carrier-card
+                key={carrier.id}
+                logo-url={carrier.carrierLogoUrl}
+                carrier-name={carrier.carrierName}
+                carrier-code={carrier.carrierCode}
+                carrier-url={carrier.carrierLoginUrl}
+                login-set={carrier.atLeastOneCredentialRecordSaved}
+                product-types={carrier.policyTypes}
+                state-count={carrier.states.length}
+                onlogin={handleLogin}
+            ></c-carrier-card>
+        </template>
+    </div>
+</template> 
