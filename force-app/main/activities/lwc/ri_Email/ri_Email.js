@@ -472,8 +472,9 @@ export default class RiEmail extends LightningElement {
     }
 
     handleAIGenerate(event) {
-        const { aiContent } = event.detail;
+        const { aiContent, subject } = event.detail;
         this.aiContent = aiContent;
+        this.subject = subject;
         this.showAIContent = true;
         this.mergeTemplate();
         this.isAIComposerOpen = false;
