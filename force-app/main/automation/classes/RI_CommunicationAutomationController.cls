@@ -1,0 +1,718 @@
+/**
+ * @description Controller for Communication Automation LWC
+ *              Handles saving automation configurations including email, SMS, and task settings
+ * @author AI Assistant
+ */
+public with sharing class RI_CommunicationAutomationController {
+    /**
+     * @description Data transfer object for automation configuration
+     */
+    public class AutomationData {
+        @AuraEnabled
+        public String automationName { get; set; }
+        @AuraEnabled
+        public String targetObject { get; set; }
+        @AuraEnabled
+        public String lifecycleStage { get; set; }
+        @AuraEnabled
+        public String scheduleFrequency { get; set; }
+        @AuraEnabled
+        public String executionTime { get; set; }
+        @AuraEnabled
+        public Boolean isActive { get; set; }
+        @AuraEnabled
+        public String description { get; set; }
+        @AuraEnabled
+        public String whereClause { get; set; }
+
+        // Email configuration
+        @AuraEnabled
+        public Boolean enableEmail { get; set; }
+        @AuraEnabled
+        public String emailTemplateId { get; set; }
+        @AuraEnabled
+        public String emailSenderType { get; set; }
+        @AuraEnabled
+        public String emailRecipientType { get; set; }
+        @AuraEnabled
+        public String emailContactField { get; set; }
+
+        // SMS configuration
+        @AuraEnabled
+        public Boolean enableSMS { get; set; }
+        @AuraEnabled
+        public String smsTemplate { get; set; }
+        @AuraEnabled
+        public String smsRecipientType { get; set; }
+        @AuraEnabled
+        public String smsPhoneField { get; set; }
+        @AuraEnabled
+        public String smsCustomMessage { get; set; }
+
+        // Task configuration
+        @AuraEnabled
+        public Boolean enableTask { get; set; }
+        @AuraEnabled
+        public String taskSubject { get; set; }
+        @AuraEnabled
+        public String taskType { get; set; }
+        @AuraEnabled
+        public String taskPriority { get; set; }
+        @AuraEnabled
+        public String taskAssigneeType { get; set; }
+        @AuraEnabled
+        public String taskAssigneeField { get; set; }
+        @AuraEnabled
+        public String taskDescription { get; set; }
+    }
+
+    /**
+     * @description Saves a communication automation with its related configurations
+     * @param automationData The automation configuration data
+     * @return String The ID of the created automation
+     */
+    @AuraEnabled
+    public static String saveAutomation(AutomationData automationData) {
+        try {
+            System.debug('=== SAVING AUTOMATION ===');
+            System.debug('Automation Name: ' + automationData.automationName);
+            System.debug('Schedule Frequency: ' + automationData.scheduleFrequency);
+            System.debug('Is Active (from data): ' + automationData.isActive);
+            System.debug('Execution Time: ' + automationData.executionTime);
+
+            // Validate input
+            if (automationData == null) {
+                System.debug('Throwing AuraHandledException for null data');
+                throw new AuraHandledException('Automation data is required.');
+            }
+
+            // Note: Is_Active__c field is not available in the org, so we'll skip it for now
+            // TODO: Deploy the Is_Active__c field to the org when possible
+
+            // Create the main automation record
+            // Note: Execution_Time__c is stored in the user's timezone for consistency
+            Communication_Automation__c automation = new Communication_Automation__c(
+                Name = automationData.automationName,
+                Target_Object__c = automationData.targetObject,
+                Lifecycle_Stage__c = automationData.lifecycleStage,
+                Schedule_Frequency__c = automationData.scheduleFrequency,
+                Execution_Time__c = parseDateTime(automationData.executionTime),
+                Is_Active__c = automationData.isActive,
+                Description__c = automationData.description,
+                Where_Clause__c = automationData.whereClause
+            );
+
+            System.debug('Automation record before insert - Is_Active__c: ' + automation.Is_Active__c);
+            insert automation;
+            System.debug('Automation inserted successfully with ID: ' + automation.Id);
+            System.debug('Automation record after insert - Is_Active__c: ' + automation.Is_Active__c);
+
+            // Schedule the automation if it's active and not on-demand
+            if (automation.Is_Active__c && automationData.scheduleFrequency != 'On Demand') {
+                System.debug('Attempting to schedule automation...');
+                try {
+                    String jobId = RI_CommAutomationScheduler.scheduleAutomation(automation);
+                    if (String.isNotBlank(jobId)) {
+                        System.debug('Automation scheduled with job ID: ' + jobId);
+                    } else {
+                        System.debug('Scheduling returned null job ID');
+                    }
+                } catch (Exception e) {
+                    System.debug('Error scheduling automation: ' + e.getMessage());
+                    System.debug('Exception type: ' + e.getTypeName());
+                    // Don't fail the save operation if scheduling fails
+                    // But for "Once" automations, we might want to handle this differently
+                    if (automationData.scheduleFrequency == 'Once') {
+                        System.debug('Scheduling failed for "Once" automation - this might be expected for past times');
+                    }
+                }
+            } else {
+                System.debug(
+                    'Not scheduling automation - Is_Active__c: ' +
+                        automation.Is_Active__c +
+                        ', Frequency: ' +
+                        automationData.scheduleFrequency
+                );
+            }
+
+            // Create related automation records
+            List<SObject> relatedRecords = new List<SObject>();
+
+            // Email automation
+            if (automationData.enableEmail && String.isNotBlank(automationData.emailTemplateId)) {
+                Email_Automation__c emailAuto = new Email_Automation__c(
+                    Communication_Automation__c = automation.Id,
+                    Email_Template__c = automationData.emailTemplateId,
+                    Sender_Type__c = automationData.emailSenderType,
+                    Recipient_Type__c = automationData.emailRecipientType,
+                    Contact_Field__c = automationData.emailContactField
+                );
+                relatedRecords.add(emailAuto);
+            }
+
+            // SMS automation
+            if (
+                automationData.enableSMS &&
+                (String.isNotBlank(automationData.smsTemplate) || String.isNotBlank(automationData.smsCustomMessage))
+            ) {
+                SMS_Automation__c smsAuto = new SMS_Automation__c(
+                    Communication_Automation__c = automation.Id,
+                    SMS_Template__c = automationData.smsTemplate,
+                    Recipient_Type__c = automationData.smsRecipientType,
+                    Phone_Field__c = automationData.smsPhoneField,
+                    Custom_Message__c = automationData.smsCustomMessage
+                );
+                relatedRecords.add(smsAuto);
+            }
+
+            // Task automation
+            if (automationData.enableTask && String.isNotBlank(automationData.taskSubject)) {
+                Task_Automation__c taskAuto = new Task_Automation__c(
+                    Communication_Automation__c = automation.Id,
+                    Task_Subject__c = automationData.taskSubject,
+                    Task_Description__c = automationData.taskDescription,
+                    Task_Type__c = automationData.taskType,
+                    Task_Priority__c = automationData.taskPriority,
+                    Assignee_Type__c = automationData.taskAssigneeType,
+                    Assignee_Field__c = automationData.taskAssigneeField
+                );
+                relatedRecords.add(taskAuto);
+            }
+
+            // Insert related records
+            if (!relatedRecords.isEmpty()) {
+                insert relatedRecords;
+            }
+
+            System.debug('=== END SAVING AUTOMATION ===');
+            return automation.Id;
+        } catch (AuraHandledException e) {
+            // Re-throw AuraHandledException as-is to preserve the original message
+            System.debug('Caught AuraHandledException: ' + e.getMessage());
+            throw e;
+        } catch (Exception e) {
+            System.debug('Error saving automation: ' + e.getMessage());
+            System.debug('Exception type: ' + e.getTypeName());
+            System.debug('Exception: ' + e.getStackTraceString());
+            throw new AuraHandledException('Error saving automation: ' + e.getMessage());
+        }
+    }
+
+    /**
+     * @description Loads an existing automation with its related configurations
+     * @param automationId The ID of the automation to load
+     * @return AutomationData The automation configuration data
+     */
+    @AuraEnabled
+    public static AutomationData loadAutomation(String automationId) {
+        try {
+            // Query the main automation with related records
+            Communication_Automation__c automation = [
+                SELECT
+                    Id,
+                    Name,
+                    Target_Object__c,
+                    Lifecycle_Stage__c,
+                    Schedule_Frequency__c,
+                    Execution_Time__c,
+                    Description__c,
+                    Where_Clause__c,
+                    (
+                        SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
+                        FROM Email_Automations__r
+                    ),
+                    (
+                        SELECT Id, SMS_Template__c, Recipient_Type__c, Phone_Field__c, Custom_Message__c
+                        FROM SMS_Automations__r
+                    ),
+                    (
+                        SELECT
+                            Id,
+                            Task_Subject__c,
+                            Task_Description__c,
+                            Task_Type__c,
+                            Task_Priority__c,
+                            Assignee_Type__c,
+                            Assignee_Field__c
+                        FROM Task_Automations__r
+                    )
+                FROM Communication_Automation__c
+                WHERE Id = :automationId
+                LIMIT 1
+            ];
+
+            // Build the automation data object
+            AutomationData data = new AutomationData();
+            data.automationName = automation.Name;
+            data.targetObject = automation.Target_Object__c;
+            data.lifecycleStage = automation.Lifecycle_Stage__c;
+            data.scheduleFrequency = automation.Schedule_Frequency__c;
+            data.executionTime = automation.Execution_Time__c != null
+                ? automation.Execution_Time__c.format('yyyy-MM-dd\'T\'HH:mm', UserInfo.getTimeZone().getID())
+                : '';
+            data.isActive = automation.Is_Active__c;
+            data.description = automation.Description__c;
+            data.whereClause = automation.Where_Clause__c;
+
+            // Email configuration
+            if (!automation.Email_Automations__r.isEmpty()) {
+                Email_Automation__c emailAuto = automation.Email_Automations__r[0];
+                data.enableEmail = true;
+                data.emailTemplateId = emailAuto.Email_Template__c;
+                data.emailSenderType = emailAuto.Sender_Type__c;
+                data.emailRecipientType = emailAuto.Recipient_Type__c;
+                data.emailContactField = emailAuto.Contact_Field__c;
+            }
+
+            // SMS configuration
+            if (!automation.SMS_Automations__r.isEmpty()) {
+                SMS_Automation__c smsAuto = automation.SMS_Automations__r[0];
+                data.enableSMS = true;
+                data.smsTemplate = smsAuto.SMS_Template__c;
+                data.smsRecipientType = smsAuto.Recipient_Type__c;
+                data.smsPhoneField = smsAuto.Phone_Field__c;
+                data.smsCustomMessage = smsAuto.Custom_Message__c;
+            }
+
+            // Task configuration
+            if (!automation.Task_Automations__r.isEmpty()) {
+                Task_Automation__c taskAuto = automation.Task_Automations__r[0];
+                data.enableTask = true;
+                data.taskSubject = taskAuto.Task_Subject__c;
+                data.taskDescription = taskAuto.Task_Description__c;
+                data.taskType = taskAuto.Task_Type__c;
+                data.taskPriority = taskAuto.Task_Priority__c;
+                data.taskAssigneeType = taskAuto.Assignee_Type__c;
+                data.taskAssigneeField = taskAuto.Assignee_Field__c;
+            }
+
+            return data;
+        } catch (Exception e) {
+            System.debug('Error loading automation: ' + e.getMessage());
+            System.debug('Exception: ' + e.getStackTraceString());
+            throw new AuraHandledException('Error loading automation: ' + e.getMessage());
+        }
+    }
+
+    /**
+     * @description Updates an existing communication automation with its related configurations
+     * @param automationId The ID of the automation to update
+     * @param automationData The automation configuration data
+     * @return String The ID of the updated automation
+     */
+    @AuraEnabled
+    public static String updateAutomation(String automationId, AutomationData automationData) {
+        try {
+            // Validate input
+            if (automationData == null || String.isBlank(automationId)) {
+                throw new AuraHandledException('Automation ID and data are required.');
+            }
+
+            // Get the existing automation
+            Communication_Automation__c existingAutomation = [
+                SELECT Id, Name, Is_Active__c, Schedule_Frequency__c, Execution_Time__c
+                FROM Communication_Automation__c
+                WHERE Id = :automationId
+                LIMIT 1
+            ];
+
+            // Update the automation
+            existingAutomation.Name = automationData.automationName;
+            existingAutomation.Target_Object__c = automationData.targetObject;
+            existingAutomation.Lifecycle_Stage__c = automationData.lifecycleStage;
+            existingAutomation.Schedule_Frequency__c = automationData.scheduleFrequency;
+            existingAutomation.Execution_Time__c = parseDateTime(automationData.executionTime);
+            existingAutomation.Is_Active__c = automationData.isActive;
+            existingAutomation.Description__c = automationData.description;
+            existingAutomation.Where_Clause__c = automationData.whereClause;
+
+            update existingAutomation;
+
+            // Handle scheduling changes
+            handleSchedulingUpdate(existingAutomation, automationData);
+
+            // Update related automation records
+            updateRelatedAutomations(automationId, automationData);
+
+            return existingAutomation.Id;
+        } catch (AuraHandledException e) {
+            throw e;
+        } catch (Exception e) {
+            System.debug('Error updating automation: ' + e.getMessage());
+            System.debug('Exception: ' + e.getStackTraceString());
+            throw new AuraHandledException('Error updating automation: ' + e.getMessage());
+        }
+    }
+
+    /**
+     * @description Handles scheduling updates for an automation
+     * @param automation The automation record
+     * @param automationData The automation data
+     */
+    private static void handleSchedulingUpdate(Communication_Automation__c automation, AutomationData automationData) {
+        try {
+            // Remove existing schedule
+            RI_CommAutomationScheduler.removeAutomationSchedule(automation.Id);
+
+            // Schedule if active and not on-demand
+            if (automation.Is_Active__c && automationData.scheduleFrequency != 'On Demand') {
+                String jobId = RI_CommAutomationScheduler.scheduleAutomation(automation);
+                if (String.isNotBlank(jobId)) {
+                    System.debug('Automation rescheduled with job ID: ' + jobId);
+                }
+            }
+        } catch (Exception e) {
+            System.debug('Error handling scheduling update: ' + e.getMessage());
+            // Don't fail the update operation if scheduling fails
+        }
+    }
+
+    /**
+     * @description Updates related automation records
+     * @param automationId The automation ID
+     * @param automationData The automation data
+     */
+    private static void updateRelatedAutomations(String automationId, AutomationData automationData) {
+        try {
+            // Delete existing related records
+            delete [SELECT Id FROM Email_Automation__c WHERE Communication_Automation__c = :automationId];
+            delete [SELECT Id FROM SMS_Automation__c WHERE Communication_Automation__c = :automationId];
+            delete [SELECT Id FROM Task_Automation__c WHERE Communication_Automation__c = :automationId];
+
+            // Create new related records
+            List<SObject> relatedRecords = new List<SObject>();
+
+            // Email automation
+            if (automationData.enableEmail && String.isNotBlank(automationData.emailTemplateId)) {
+                Email_Automation__c emailAuto = new Email_Automation__c(
+                    Communication_Automation__c = automationId,
+                    Email_Template__c = automationData.emailTemplateId,
+                    Sender_Type__c = automationData.emailSenderType,
+                    Recipient_Type__c = automationData.emailRecipientType,
+                    Contact_Field__c = automationData.emailContactField
+                );
+                relatedRecords.add(emailAuto);
+            }
+
+            // SMS automation
+            if (
+                automationData.enableSMS &&
+                (String.isNotBlank(automationData.smsTemplate) || String.isNotBlank(automationData.smsCustomMessage))
+            ) {
+                SMS_Automation__c smsAuto = new SMS_Automation__c(
+                    Communication_Automation__c = automationId,
+                    SMS_Template__c = automationData.smsTemplate,
+                    Recipient_Type__c = automationData.smsRecipientType,
+                    Phone_Field__c = automationData.smsPhoneField,
+                    Custom_Message__c = automationData.smsCustomMessage
+                );
+                relatedRecords.add(smsAuto);
+            }
+
+            // Task automation
+            if (automationData.enableTask && String.isNotBlank(automationData.taskSubject)) {
+                Task_Automation__c taskAuto = new Task_Automation__c(
+                    Communication_Automation__c = automationId,
+                    Task_Subject__c = automationData.taskSubject,
+                    Task_Description__c = automationData.taskDescription,
+                    Task_Type__c = automationData.taskType,
+                    Task_Priority__c = automationData.taskPriority,
+                    Assignee_Type__c = automationData.taskAssigneeType,
+                    Assignee_Field__c = automationData.taskAssigneeField
+                );
+                relatedRecords.add(taskAuto);
+            }
+
+            // Insert related records
+            if (!relatedRecords.isEmpty()) {
+                insert relatedRecords;
+            }
+        } catch (Exception e) {
+            System.debug('Error updating related automations: ' + e.getMessage());
+            throw new AuraHandledException('Error updating related automations: ' + e.getMessage());
+        }
+    }
+
+    /**
+     * @description Gets available email templates
+     * @return List<Map<String, String>> List of email templates with ID and name
+     */
+    @AuraEnabled(cacheable=true)
+    public static List<Map<String, String>> getEmailTemplates() {
+        try {
+            List<Map<String, String>> templates = new List<Map<String, String>>();
+
+            for (EmailTemplate template : [
+                SELECT Id, Name, DeveloperName
+                FROM EmailTemplate
+                WHERE IsActive = TRUE
+                ORDER BY Name
+            ]) {
+                templates.add(
+                    new Map<String, String>{
+                        'label' => template.Name,
+                        'value' => template.Id,
+                        'developerName' => template.DeveloperName
+                    }
+                );
+            }
+
+            return templates;
+        } catch (Exception e) {
+            System.debug('Error getting email templates: ' + e.getMessage());
+            throw new AuraHandledException('Error getting email templates: ' + e.getMessage());
+        }
+    }
+
+    /**
+     * @description Parses a datetime string from the LWC and converts to user's timezone
+     * @param dateTimeString The datetime string from the input field (in user's local timezone)
+     * @return DateTime The parsed datetime in user's timezone
+     */
+    private static DateTime parseDateTime(String dateTimeString) {
+        if (String.isBlank(dateTimeString)) {
+            return null;
+        }
+
+        try {
+            // The LWC sends datetime-local format: "yyyy-MM-ddTHH:mm" in user's local timezone
+            // Parse the date and time components separately
+            String[] parts = dateTimeString.split('T');
+            if (parts.size() != 2) {
+                System.debug('Invalid datetime format: ' + dateTimeString);
+                return null;
+            }
+
+            String datePart = parts[0];
+            String timePart = parts[1];
+
+            // Parse date (yyyy-MM-dd)
+            String[] dateComponents = datePart.split('-');
+            if (dateComponents.size() != 3) {
+                System.debug('Invalid date format: ' + datePart);
+                return null;
+            }
+
+            Integer year = Integer.valueOf(dateComponents[0]);
+            Integer month = Integer.valueOf(dateComponents[1]);
+            Integer day = Integer.valueOf(dateComponents[2]);
+
+            // Parse time (HH:mm)
+            String[] timeComponents = timePart.split(':');
+            if (timeComponents.size() != 2) {
+                System.debug('Invalid time format: ' + timePart);
+                return null;
+            }
+
+            Integer hour = Integer.valueOf(timeComponents[0]);
+            Integer minute = Integer.valueOf(timeComponents[1]);
+
+            // Create DateTime object in user's timezone
+            // Note: DateTime.newInstance creates the datetime in the user's timezone
+            return DateTime.newInstance(year, month, day, hour, minute, 0);
+        } catch (Exception e) {
+            System.debug('Error parsing datetime: ' + e.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * @description Manually triggers an automation for testing purposes
+     * @param automationId The ID of the automation to trigger
+     * @return String Success message
+     */
+    @AuraEnabled
+    public static String triggerAutomation(String automationId) {
+        try {
+            if (String.isBlank(automationId)) {
+                throw new AuraHandledException('Automation ID is required.');
+            }
+
+            // Get the automation
+            List<Communication_Automation__c> automations = [
+                SELECT
+                    Id,
+                    Name,
+                    Target_Object__c,
+                    Lifecycle_Stage__c,
+                    Schedule_Frequency__c,
+                    Execution_Time__c,
+                    Is_Active__c,
+                    Description__c,
+                    Where_Clause__c,
+                    Last_Execution_Time__c,
+                    (
+                        SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
+                        FROM Email_Automations__r
+                    ),
+                    (
+                        SELECT Id, SMS_Template__c, Recipient_Type__c, Phone_Field__c, Custom_Message__c
+                        FROM SMS_Automations__r
+                    ),
+                    (
+                        SELECT
+                            Id,
+                            Task_Subject__c,
+                            Task_Description__c,
+                            Task_Type__c,
+                            Task_Priority__c,
+                            Assignee_Type__c,
+                            Assignee_Field__c
+                        FROM Task_Automations__r
+                    )
+                FROM Communication_Automation__c
+                WHERE Id = :automationId
+                LIMIT 1
+            ];
+
+            if (automations.isEmpty()) {
+                throw new AuraHandledException('Automation not found.');
+            }
+
+            Communication_Automation__c automation = automations[0];
+
+            if (!automation.Is_Active__c) {
+                throw new AuraHandledException('Automation is not active.');
+            }
+
+            // Process the automation
+            RI_CommunicationAutomationEngine.processAutomation(automation);
+
+            return 'Automation "' + automation.Name + '" triggered successfully.';
+        } catch (AuraHandledException e) {
+            throw e;
+        } catch (Exception e) {
+            System.debug('Error triggering automation: ' + e.getMessage());
+            System.debug('Exception: ' + e.getStackTraceString());
+            throw new AuraHandledException('Error triggering automation: ' + e.getMessage());
+        }
+    }
+
+    /**
+     * @description Retrieves all communication automations ordered by creation date
+     * @return List<Communication_Automation__c> List of all automations
+     */
+    @AuraEnabled
+    public static List<Communication_Automation__c> getAllAutomations() {
+        try {
+            System.debug('=== GETTING ALL AUTOMATIONS ===');
+
+            List<Communication_Automation__c> automations = [
+                SELECT
+                    Id,
+                    Name,
+                    Target_Object__c,
+                    Lifecycle_Stage__c,
+                    Schedule_Frequency__c,
+                    Execution_Time__c,
+                    Is_Active__c,
+                    Description__c,
+                    Where_Clause__c,
+                    Last_Execution_Time__c
+                FROM Communication_Automation__c
+                ORDER BY CreatedDate DESC
+            ];
+
+            System.debug('Found ' + automations.size() + ' automations');
+            for (Communication_Automation__c automation : automations) {
+                System.debug('Automation: ' + automation.Name + ' - Is_Active__c: ' + automation.Is_Active__c);
+            }
+
+            return automations;
+        } catch (Exception e) {
+            System.debug('Error retrieving automations: ' + e.getMessage());
+            System.debug('Exception: ' + e.getStackTraceString());
+            throw new AuraHandledException('Error retrieving automations: ' + e.getMessage());
+        }
+    }
+
+    /**
+     * @description Starts an automation by setting it to active and scheduling it
+     * @param automationId The ID of the automation to start
+     * @return String Success message
+     */
+    @AuraEnabled
+    public static String startAutomation(String automationId) {
+        try {
+            Communication_Automation__c automation = [
+                SELECT Id, Name, Is_Active__c, Schedule_Frequency__c, Execution_Time__c
+                FROM Communication_Automation__c
+                WHERE Id = :automationId
+                LIMIT 1
+            ];
+
+            if (automation.Is_Active__c) {
+                throw new AuraHandledException('Automation is already active');
+            }
+
+            // Set automation to active first
+            automation.Is_Active__c = true;
+            update automation;
+
+            // Schedule the automation if it's not on-demand
+            if (automation.Schedule_Frequency__c != 'On Demand') {
+                try {
+                    String jobId = RI_CommAutomationScheduler.scheduleAutomation(automation);
+                    if (String.isNotBlank(jobId)) {
+                        System.debug(
+                            'Successfully scheduled automation: ' + automation.Name + ' with job ID: ' + jobId
+                        );
+                        return 'Automation started and scheduled successfully';
+                    } else {
+                        System.debug('Failed to get job ID for automation: ' + automation.Name);
+                        return 'Automation started but scheduling failed';
+                    }
+                } catch (Exception e) {
+                    System.debug('Error scheduling automation: ' + e.getMessage());
+                    return 'Automation started but scheduling failed: ' + e.getMessage();
+                }
+            } else {
+                return 'Automation started successfully (On Demand - no scheduling required)';
+            }
+        } catch (Exception e) {
+            System.debug('Error starting automation: ' + e.getMessage());
+            System.debug('Exception: ' + e.getStackTraceString());
+            throw new AuraHandledException('Error starting automation: ' + e.getMessage());
+        }
+    }
+
+    /**
+     * @description Stops an automation by setting it to inactive and removing its schedule
+     * @param automationId The ID of the automation to stop
+     * @return String Success message
+     */
+    @AuraEnabled
+    public static String stopAutomation(String automationId) {
+        try {
+            Communication_Automation__c automation = [
+                SELECT Id, Name, Is_Active__c, Schedule_Frequency__c
+                FROM Communication_Automation__c
+                WHERE Id = :automationId
+                LIMIT 1
+            ];
+
+            if (!automation.Is_Active__c) {
+                throw new AuraHandledException('Automation is already inactive');
+            }
+
+            // Always remove the schedule first, regardless of frequency
+            try {
+                RI_CommAutomationScheduler.removeAutomationSchedule(automationId);
+                System.debug('Successfully removed schedule for automation: ' + automation.Name);
+            } catch (Exception e) {
+                System.debug('Error removing automation schedule: ' + e.getMessage());
+                // Continue with stopping the automation even if schedule removal fails
+            }
+
+            // Set automation to inactive
+            automation.Is_Active__c = false;
+            update automation;
+
+            return 'Automation stopped and removed from scheduler successfully';
+        } catch (Exception e) {
+            System.debug('Error stopping automation: ' + e.getMessage());
+            System.debug('Exception: ' + e.getStackTraceString());
+            throw new AuraHandledException('Error stopping automation: ' + e.getMessage());
+        }
+    }
+}
