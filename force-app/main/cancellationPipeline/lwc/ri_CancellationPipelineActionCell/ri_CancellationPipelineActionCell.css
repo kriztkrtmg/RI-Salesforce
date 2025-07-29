@@ -13,7 +13,7 @@
     padding: 0.5rem 1rem;
     border-radius: 1.25rem;
     cursor: pointer;
-    width: 157px;
+    min-width: 157px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -21,4 +21,15 @@
     display: flex;
     align-items: center;
     justify-content: center;
+}
+
+/* Hover state for better user experience */
+.action-btn:hover {
+    filter: brightness(0.95);
+}
+
+/* Focus state for keyboard navigation accessibility */
+.action-btn:focus-visible {
+    outline: 2px solid var(--lwc-colorBorderBrand, #005fb2);
+    outline-offset: 2px;
 } 

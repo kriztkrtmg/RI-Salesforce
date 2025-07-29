@@ -7,16 +7,20 @@
 **/
 import { LightningElement, api } from 'lwc';
 
-export default class CancellationPipelineActionCell extends LightningElement {
+export default class ri_CancellationPipelineActionCell extends LightningElement {
     @api rowId;
     @api actionButtons;
+    
+    // Constants for default values
+    static DEFAULT_LABEL = 'Explore Markets';
+    static DEFAULT_EVENT_NAME = 'exploremarket';
         
-    get ActionButtonLabel() {
-        return this.actionButtons && this.actionButtons.length > 0 ? this.actionButtons[0].label : 'Explore Markets';
+    get actionButtonLabel() {
+        return this.actionButtons && this.actionButtons.length > 0 ? this.actionButtons[0].label : ri_CancellationPipelineActionCell.DEFAULT_LABEL;
     }
 
-    get ActionButtonEventName() {
-        return this.actionButtons && this.actionButtons.length > 0 ? this.actionButtons[0].eventName : 'exploremarket';
+    get actionButtonEventName() {
+        return this.actionButtons && this.actionButtons.length > 0 ? this.actionButtons[0].eventName : ri_CancellationPipelineActionCell.DEFAULT_EVENT_NAME;
     }
 
     get hasDropDownActions() {
@@ -32,7 +36,7 @@ export default class CancellationPipelineActionCell extends LightningElement {
     }
 
     handleMainButtonClick() {
-        const eventName = this.ActionButtonEventName;
+        const eventName = this.actionButtonEventName;
         
         const event = new CustomEvent('actionevent', {
             detail: { 
@@ -59,6 +63,22 @@ export default class CancellationPipelineActionCell extends LightningElement {
                 composed: true  
             });
             this.dispatchEvent(customEvent);
+        } else {
+            // Error handling for when selected action is not found
+            console.error(`Action not found for label: ${selectedLabel}. Available actions:`, this.dropDownActions);
+            
+            // Dispatch a fallback event with error information
+            const errorEvent = new CustomEvent('actionevent', {
+                detail: { 
+                    rowId: this.rowId,
+                    eventName: 'error',
+                    error: `Action not found for label: ${selectedLabel}`,
+                    selectedLabel: selectedLabel
+                },
+                bubbles: true,
+                composed: true  
+            });
+            this.dispatchEvent(errorEvent);
         }
     }
 } 

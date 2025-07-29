@@ -6,6 +6,7 @@
  * @last modified by  : Sumee
 **/
 import { LightningElement, api, track } from 'lwc';
+import { POLICY_STAGES_PRIOR_TO_PROPOSAL } from 'c/cancellationPipelineUtils';
 
 const COLUMNS = [
     {
@@ -73,20 +74,16 @@ export default class PolicyPipelineTable extends LightningElement {
     @api loading
     @track actionRow = null;
     @track selectedPolicies = [];
-    @track modals = {
-        exploreMarkets: false
-    };
+    @track isExploreMarketsOpen = false;
 
     _selectedRows = [];
 
-    get carrierAvailabilityActions() {
-        // Only show "Explore Markets" button if superseding shell is present and in stage prior to proposal
-        if (this.actionRow && this.shouldShowExploreMarkets(this.actionRow)) {
-            return [
-                { label: 'Explore Markets', eventName: 'exploremarket' }
-            ];
+    get supersedingPolicyId() {
+        // Return the superseding policy ID if available, otherwise fall back to the action row ID
+        if (this.actionRow && this.actionRow.VRNA__Superseded_By__r && this.actionRow.VRNA__Superseded_By__r.Id) {
+            return this.actionRow.VRNA__Superseded_By__r.Id;
         }
-        return [];
+        return this.actionRow ? this.actionRow.Id : null;
     }
 
     shouldShowExploreMarkets(policy) {
@@ -106,10 +103,8 @@ export default class PolicyPipelineTable extends LightningElement {
             return false;
         }
 
-        // Stages prior to proposal: Renewal Prep, Policy Review, Quoting
-        const stagesPriorToProposal = ['Renewal Prep', 'Policy Review', 'Quoting'];
-        
-        return stagesPriorToProposal.includes(supersedingStatus);
+        // Check if the status is in the stages prior to proposal
+        return POLICY_STAGES_PRIOR_TO_PROPOSAL.includes(supersedingStatus);
     }
 
     get columns() {
@@ -156,15 +151,13 @@ export default class PolicyPipelineTable extends LightningElement {
     }
 
     handleExploreMarket() {
-        // Handle Explore Market action
-        console.log('Explore Market clicked for policy:', this.actionRow?.Id);
         if (this.actionRow) {
-            this.modals.exploreMarkets = true;
+            this.isExploreMarketsOpen = true;
         }
     }
 
     handleCloseExploreMarketsModal() {
-        this.modals.exploreMarkets = false;
+        this.isExploreMarketsOpen = false;
         this.actionRow = null;
     }
 }

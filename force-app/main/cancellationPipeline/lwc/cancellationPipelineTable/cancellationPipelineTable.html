@@ -2,7 +2,7 @@
   @description       : Cancellation Pipeline Table
   @author            : Sumee
   @group             : Cancellation Pipeline
-  @last modified on  : 07-28-2025
+  @last modified on  : 07-29-2025
   @last modified by  : Sumee
 -->
 <template>
@@ -25,8 +25,8 @@
 
         <!-- Explore Markets Modal -->
         <template if:true={actionRow}>
-            <c-sliding-modal is-open={modals.exploreMarkets} onclosemodal={handleCloseExploreMarketsModal} size="xlarge">
-                <c-ri-_-policy-pipeline-market-access record-id={actionRow.Id} action-row={actionRow}>
+            <c-sliding-modal is-open={isExploreMarketsOpen} onclosemodal={handleCloseExploreMarketsModal} size="xlarge">
+                <c-ri-_-policy-pipeline-market-access record-id={supersedingPolicyId} action-row={actionRow}>
                 </c-ri-_-policy-pipeline-market-access>
             </c-sliding-modal>
         </template>
