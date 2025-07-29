@@ -353,6 +353,7 @@ export default class EmailSender extends LightningElement {
         this.bccAddress = '';
         this.ccAddress = '';
         this.subject = '';
+        this.emailBody = ''; // Clear email body after sending
         this.mergeTemplate();
         this.selectedTemplateId = '';
         this.emailTemplateOptions = [{ label: 'None', value: '' }];

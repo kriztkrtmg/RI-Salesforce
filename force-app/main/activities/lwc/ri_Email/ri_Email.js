@@ -415,6 +415,7 @@ export default class RiEmail extends LightningElement {
         this.bccAddress = '';
         this.ccAddress = '';
         this.subject = '';
+        this.emailBody = ''; // Clear email body after sending
         this.mergeTemplate();
         this.selectedTemplateId = '';
         this.emailTemplateOptions = [{ label: 'None', value: '' }];
@@ -494,7 +495,6 @@ export default class RiEmail extends LightningElement {
     // Extract user content from email body (removes header and footer)
     get userEmailContent() {
         if (this.userRichTextContent) {
-            console.log('userRichTextContent', this.userRichTextContent);
             return this.stripHtmlTags(this.userRichTextContent);
         }
         

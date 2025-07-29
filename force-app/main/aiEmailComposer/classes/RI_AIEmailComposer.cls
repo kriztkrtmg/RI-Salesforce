@@ -45,8 +45,6 @@ public with sharing class RI_AIEmailComposer {
             aiContentResponse = createResponse(response);
         } catch (RI_AIEmailComposerAdapter.AIEmailComposerException e) {
             RI_ExceptionUtils.throwAuraHandledException('AI Email Composer service error: ' + e.getMessage());
-        } catch (RI_AIEmailComposerResponseWrapper.AIEmailComposerParseException e) {
-            RI_ExceptionUtils.throwAuraHandledException('Error parsing AI Email Composer response: ' + e.getMessage());
         } catch (Exception e) {
             RI_ExceptionUtils.throwAuraHandledException('Error generating AI content: ' + e.getMessage());
         }
@@ -92,9 +90,7 @@ public with sharing class RI_AIEmailComposer {
         if (isValidResponse(response)) {
             aiContentResponse = new AIContentResponse(response.body, response.subject);
         } else {
-            RI_ExceptionUtils.throwAuraHandledException(
-                'Invalid response from AI Email Composer service: ' + getResponseErrorMessage(response)
-            );
+            RI_ExceptionUtils.throwAuraHandledException('Invalid response from AI Email Composer service.');
         }
         return aiContentResponse;
     }
@@ -106,20 +102,5 @@ public with sharing class RI_AIEmailComposer {
      */
     private static Boolean isValidResponse(RI_AIEmailComposerResponseWrapper response) {
         return response != null && response.isValid();
-    }
-
-    /**
-     * @description Gets the error message from the response
-     * @param response The response to extract the error message from
-     * @return String The error message
-     */
-    private static String getResponseErrorMessage(RI_AIEmailComposerResponseWrapper response) {
-        if (response == null) {
-            return 'No response received';
-        }
-        if (!response.isValid()) {
-            return 'Response missing required fields (subject or body)';
-        }
-        return 'Unknown error';
     }
 }
