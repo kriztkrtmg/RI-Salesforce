@@ -1,0 +1,130 @@
+<!--
+  @description       : Enhanced AI Email Composer component with accessibility and UX improvements
+  @author            : Ranjan Koirala
+  @group             : Email Management
+  @last modified on  : 07-28-2025
+  @last modified by  : Ranjan Koirala
+-->
+<template>
+    <template if:true={isOpen}>
+        <!-- Backdrop -->
+        <div
+            class="backdrop"
+            onclick={handleBackdropClick}
+            onkeydown={handleKeydown}
+            role="presentation"
+            aria-hidden="true"
+        ></div>
+
+        <!-- Modal -->
+        <div class="modal">
+            <!-- Modal Header -->
+            <header class="slds-modal__header">
+                <div class="header-content">
+                    <div class="slds-media slds-media_center">
+                        <lightning-icon
+                            icon-name="utility:magicwand"
+                            size="small"
+                            class="slds-m-right_x-small"
+                        ></lightning-icon>
+                        <h2 class="slds-text-heading_medium" id="modal-title">AI Email Composer</h2>
+                    </div>
+                    <p id="modal-description" class="slds-m-top_x-small modal-description">
+                        Let AI help you craft the perfect email
+                    </p>
+                </div>
+                <lightning-button-icon
+                    icon-name="utility:close"
+                    variant="bare"
+                    alternative-text="Close"
+                    onclick={handleClose}
+                    class="close-button"
+                    title="Close dialog"
+                ></lightning-button-icon>
+            </header>
+
+            <!-- Modal Content -->
+            <div class="modal-content">
+                <!-- Error Message -->
+                <div class="error-message" if:true={showError} id="error-message">
+                    <lightning-icon
+                        icon-name="utility:error"
+                        size="x-small"
+                        class="error-icon"
+                    ></lightning-icon>
+                    <span class="error-text">{errorMessage}</span>
+                </div>
+
+                <!-- Success Message -->
+                <div class="success-message" if:true={showSuccess} id="success-message">
+                    <lightning-icon
+                        icon-name="utility:success"
+                        size="x-small"
+                        class="success-icon"
+                    ></lightning-icon>
+                    <span class="success-text">{successMessage}</span>
+                </div>
+
+                <!-- Textarea -->
+                <template if:false={showSuccess}>
+                    <lightning-textarea
+                        name="prompt"
+                        label="What is this email about?"
+                        placeholder="Describe your email purpose, tone, key points, and any specific requirements. For example: 'Write a professional follow-up email after a meeting about insurance policy renewal. Keep it friendly but formal.'"
+                        value={aiPrompt}
+                        onchange={handlePromptChange}
+                        required
+                        rows="6"
+                        max-length="1000"
+                        message-when-value-missing="Please describe what this email is about."
+                    ></lightning-textarea>
+                </template>
+            </div>
+
+            <!-- Modal Footer -->
+            <template if:false={showSuccess}>
+                <footer class="slds-modal__footer">
+                    <lightning-button
+                        label="Cancel"
+                        variant="neutral"
+                        onclick={handleClose}
+                        disabled={isGenerating}
+                    ></lightning-button>
+                    <template if:false={generationFailed}>
+                        <lightning-button
+                            label="Generate Email"
+                            variant="brand"
+                            onclick={handleGenerate}
+                            disabled={isGenerateDisabled}
+                            class="slds-m-left_small"
+                            icon-name="utility:magicwand"
+                        ></lightning-button>
+                    </template>
+                    <template if:true={generationFailed}>
+                        <lightning-button
+                            label="Retry"
+                            variant="brand"
+                            onclick={handleRetry}
+                            disabled={isGenerating}
+                            class="slds-m-left_small"
+                            icon-name="utility:refresh"
+                        ></lightning-button>
+                    </template>
+                </footer>
+
+                <!-- Loading Overlay -->
+                <template if:true={isGenerating}>
+                    <div class="loading-overlay">
+                        <div class="loading-content">
+                            <lightning-spinner
+                                alternative-text="Generating email content..."
+                                size="medium"
+                            ></lightning-spinner>
+                            <p class="loading-text">AI is crafting your email...</p>
+                        </div>
+                    </div>
+                </template>
+            </template>
+        </div>
+    </template>
+</template>
