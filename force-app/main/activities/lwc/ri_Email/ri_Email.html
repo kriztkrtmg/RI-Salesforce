@@ -2,7 +2,7 @@
   @description       : Displays a button to compose an email. Opens a modal for email composition.
   @author            : Arijeet
   @group             : Email Management
-  @last modified on  : 07-28-2025
+  @last modified on  : 07-29-2025
   @last modified by  : Ranjan Koirala
 -->
 <template>
@@ -161,6 +161,7 @@
                     <c-ri-_ai-email-composer 
                         is-open={isAIComposerOpen}
                         policy-id={recordId}
+                        email-draft={userEmailContent}
                         onclose={handleAIComposerClose}
                         ongenerate={handleAIGenerate}>
                     </c-ri-_ai-email-composer>

@@ -5,6 +5,7 @@ export default class AiEmailComposer extends LightningElement {
     // Public properties
     @api isOpen = false;
     @api policyId;
+    @api emailDraft = '';
 
     // Private reactive properties
     @track aiPrompt = '';
@@ -54,8 +55,9 @@ export default class AiEmailComposer extends LightningElement {
         this.isGenerating = true;
 
         generateAIContent({
-            prompt: this.aiPrompt,
-            policyId: this.policyId
+            userIntent: this.aiPrompt,
+            policyId: this.policyId,
+            currentEmailDraft: this.emailDraft
         })
             .then(result => {
                 this.displaySuccess('AI content generated successfully!');
