@@ -372,6 +372,14 @@ private class RI_AIEmailComposerAdapter_TEST {
      * Simulates an HTTP 400 Bad Request response.
      */
     private class BadRequestMock implements HttpCalloutMock {
+        /**
+         * @description Implements the `HttpCalloutMock` interface method. This method simulates an HTTP response
+         * with a 400 Bad Request status, representing a failed webhook call due to invalid payload format.
+         * It returns a JSON-formatted body with an error message.
+         *
+         * @param req The simulated `HTTPRequest` object received during the test callout.
+         * @return `HttpResponse` The mocked HTTP response containing a 400 status and error message.
+         */
         public HTTPResponse respond(HTTPRequest req) {
             HttpResponse res = new HttpResponse();
             res.setHeader('Content-Type', 'application/json');
@@ -388,6 +396,14 @@ private class RI_AIEmailComposerAdapter_TEST {
      * Simulates an HTTP 404 Not Found response.
      */
     private class NotFoundMock implements HttpCalloutMock {
+        /**
+         * @description Implements the `HttpCalloutMock` interface method. This method simulates an HTTP response
+         * with a 404 Not Found status, representing a failed webhook call due to an invalid endpoint.
+         * It returns a JSON-formatted body with an error message.
+         *
+         * @param req The simulated `HTTPRequest` object received during the test callout.
+         * @return `HttpResponse` The mocked HTTP response containing a 404 status and error message.
+         */
         public HTTPResponse respond(HTTPRequest req) {
             HttpResponse res = new HttpResponse();
             res.setHeader('Content-Type', 'application/json');

@@ -1,7 +1,7 @@
 /**
  * @description Payload class for AI email composition requests.
  */
-@SuppressWarnings('PMD.PropertyNamingConventions')
+@SuppressWarnings('PMD.PropertyNamingConventions, PMD.VariableNamingConventions')
 public with sharing class RI_AIEmailComposerPayload {
     /**
      * @description The user's intent for the email (mandatory).

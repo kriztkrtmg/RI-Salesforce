@@ -1,6 +1,7 @@
 /**
  * @description Builder class for creating payloads for AI email composition.
  */
+@SuppressWarnings('PMD.ApexCRUDViolation')
 public with sharing class RI_AIEmailComposerPayloadBuilder {
     private String userIntent;
     private String currentEmailDraft;
@@ -78,7 +79,7 @@ public with sharing class RI_AIEmailComposerPayloadBuilder {
                 return 'User'; // Default fallback
             }
         } catch (Exception e) {
-            System.debug('Error getting user role: ' + e.getMessage());
+            Logger.error('Error getting user role: ' + e.getMessage());
             return 'User'; // Default fallback
         }
     }
@@ -109,7 +110,7 @@ public with sharing class RI_AIEmailComposerPayloadBuilder {
                 payload.addContextObject('policy', policies[0]);
             }
         } catch (Exception e) {
-            System.debug('Error adding policy context: ' + e.getMessage());
+            Logger.error('Error adding policy context: ' + e.getMessage());
         }
     }
 
@@ -136,7 +137,7 @@ public with sharing class RI_AIEmailComposerPayloadBuilder {
                 payload.addContextObject('account', policies[0].VRNA__Account__r);
             }
         } catch (Exception e) {
-            System.debug('Error adding account context: ' + e.getMessage());
+            Logger.error('Error adding account context: ' + e.getMessage());
         }
     }
 
@@ -167,7 +168,7 @@ public with sharing class RI_AIEmailComposerPayloadBuilder {
                 }
             }
         } catch (Exception e) {
-            System.debug('Error adding open tasks context: ' + e.getMessage());
+            Logger.error('Error adding open tasks context: ' + e.getMessage());
         }
     }
 
@@ -199,7 +200,7 @@ public with sharing class RI_AIEmailComposerPayloadBuilder {
                 }
             }
         } catch (Exception e) {
-            System.debug('Error adding call log context: ' + e.getMessage());
+            Logger.error('Error adding call log context: ' + e.getMessage());
         }
     }
 
@@ -231,7 +232,7 @@ public with sharing class RI_AIEmailComposerPayloadBuilder {
                 }
             }
         } catch (Exception e) {
-            System.debug('Error adding email context: ' + e.getMessage());
+            Logger.error('Error adding email context: ' + e.getMessage());
         }
     }
 
@@ -265,7 +266,7 @@ public with sharing class RI_AIEmailComposerPayloadBuilder {
                 }
             }
         } catch (Exception e) {
-            System.debug('Error adding SMS context: ' + e.getMessage());
+            Logger.error('Error adding SMS context: ' + e.getMessage());
         }
     }
 }

@@ -196,7 +196,7 @@ private class RI_AIEmailComposerPayloadBuilder_TEST {
     static void testBuildPayloadWithInvalidPolicyId() {
         // Given
         String userIntent = 'Send policy renewal reminder';
-        String policyId = '001000000000000'; // Invalid ID
+        String policyId = RI_TestUtility.getFakeId(VRNA__Policy__c.SObjectType); // Invalid ID
         String currentEmailDraft = 'Dear valued customer,';
 
         // When

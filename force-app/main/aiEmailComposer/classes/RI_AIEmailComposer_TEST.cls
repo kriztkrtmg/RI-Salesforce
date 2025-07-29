@@ -6,6 +6,14 @@
 private class RI_AIEmailComposer_TEST {
     // Mock class to simulate a successful AI Email Composer callout
     private class SuccessMock implements HttpCalloutMock {
+        /**
+         * @description Implements the `HttpCalloutMock` interface method. This method simulates an HTTP response
+         * with a 200 OK status, representing a successful AI Email Composer callout.
+         * It returns a JSON-formatted body with a mock response.
+         *
+         * @param req The simulated `HTTPRequest` object received during the test callout.
+         * @return `HttpResponse` The mocked HTTP response containing a 200 status and mock response.
+         */
         public HTTPResponse respond(HTTPRequest req) {
             HttpResponse res = new HttpResponse();
             res.setHeader('Content-Type', 'application/json');
@@ -19,6 +27,14 @@ private class RI_AIEmailComposer_TEST {
 
     // Mock class to simulate a failed AI Email Composer callout
     private class ErrorMock implements HttpCalloutMock {
+        /**
+         * @description Implements the `HttpCalloutMock` interface method. This method simulates an HTTP response
+         * with a 500 Internal Server Error status, representing a failed AI Email Composer callout.
+         * It returns a JSON-formatted body with an error message.
+         *
+         * @param req The simulated `HTTPRequest` object received during the test callout.
+         * @return `HttpResponse` The mocked HTTP response containing a 500 status and error message.
+         */
         public HTTPResponse respond(HTTPRequest req) {
             HttpResponse res = new HttpResponse();
             res.setHeader('Content-Type', 'application/json');
@@ -31,6 +47,14 @@ private class RI_AIEmailComposer_TEST {
 
     // Mock class to simulate an empty response
     private class EmptyResponseMock implements HttpCalloutMock {
+        /**
+         * @description Implements the `HttpCalloutMock` interface method. This method simulates an HTTP response
+         * with a 200 OK status, representing an empty response from the AI Email Composer service.
+         * It returns an empty JSON-formatted body.
+         *
+         * @param req The simulated `HTTPRequest` object received during the test callout.
+         * @return `HttpResponse` The mocked HTTP response containing a 200 status and empty body.
+         */
         public HTTPResponse respond(HTTPRequest req) {
             HttpResponse res = new HttpResponse();
             res.setHeader('Content-Type', 'application/json');
@@ -42,6 +66,14 @@ private class RI_AIEmailComposer_TEST {
 
     // Mock class to simulate an invalid response (missing required fields)
     private class InvalidResponseMock implements HttpCalloutMock {
+        /**
+         * @description Implements the `HttpCalloutMock` interface method. This method simulates an HTTP response
+         * with a 200 OK status, representing an invalid response from the AI Email Composer service.
+         * It returns a JSON-formatted body with missing required fields.
+         *
+         * @param req The simulated `HTTPRequest` object received during the test callout.
+         * @return `HttpResponse` The mocked HTTP response containing a 200 status and invalid response body.
+         */
         public HTTPResponse respond(HTTPRequest req) {
             HttpResponse res = new HttpResponse();
             res.setHeader('Content-Type', 'application/json');
@@ -53,6 +85,14 @@ private class RI_AIEmailComposer_TEST {
 
     // Mock class to simulate a general exception
     private class GeneralExceptionMock implements HttpCalloutMock {
+        /**
+         * @description Implements the `HttpCalloutMock` interface method. This method simulates a general exception
+         * during the AI Email Composer callout.
+         * It throws a `CalloutException` with a simulated error message.
+         *
+         * @param req The simulated `HTTPRequest` object received during the test callout.
+         * @return `HttpResponse` The mocked HTTP response containing a 200 status and error message.
+         */
         public HTTPResponse respond(HTTPRequest req) {
             throw new CalloutException('Simulated general exception');
         }
@@ -60,6 +100,14 @@ private class RI_AIEmailComposer_TEST {
 
     // Mock class to simulate a parse exception by returning malformed JSON
     private class ParseExceptionMock implements HttpCalloutMock {
+        /**
+         * @description Implements the `HttpCalloutMock` interface method. This method simulates an HTTP response
+         * with a 200 OK status, representing a malformed JSON response from the AI Email Composer service.
+         * It returns a JSON-formatted body that will cause a parse exception.
+         *
+         * @param req The simulated `HTTPRequest` object received during the test callout.
+         * @return `HttpResponse` The mocked HTTP response containing a 200 status and malformed JSON body.
+         */
         public HTTPResponse respond(HTTPRequest req) {
             HttpResponse res = new HttpResponse();
             res.setHeader('Content-Type', 'application/json');
@@ -71,6 +119,14 @@ private class RI_AIEmailComposer_TEST {
 
     // Mock class to simulate a null response scenario
     private class NullResponseMock implements HttpCalloutMock {
+        /**
+         * @description Implements the `HttpCalloutMock` interface method. This method simulates an HTTP response
+         * with a 200 OK status, representing a null response from the AI Email Composer service.
+         * It returns a JSON-formatted body with a null value.
+         *
+         * @param req The simulated `HTTPRequest` object received during the test callout.
+         * @return `HttpResponse` The mocked HTTP response containing a 200 status and null body.
+         */
         public HTTPResponse respond(HTTPRequest req) {
             HttpResponse res = new HttpResponse();
             res.setHeader('Content-Type', 'application/json');
@@ -232,7 +288,7 @@ private class RI_AIEmailComposer_TEST {
     static void testGenerateAIContentWithInvalidPolicyId() {
         // Given
         String userIntent = 'Send policy renewal reminder';
-        String policyId = '001000000000000'; // Invalid ID
+        String policyId = RI_TestUtility.getFakeId(VRNA__Policy__c.SObjectType); // Invalid ID
         String currentEmailDraft = 'Dear valued customer,';
 
         Test.setMock(HttpCalloutMock.class, new SuccessMock());
