@@ -1,0 +1,60 @@
+/* Scrollable columns for automation list and schedule information */
+.scrollable-column {
+    max-height: 70vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+/* Custom scrollbar styling */
+.scrollable-column::-webkit-scrollbar {
+    width: 8px;
+}
+
+.scrollable-column::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+}
+
+.scrollable-column::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 4px;
+}
+
+.scrollable-column::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}
+
+/* Ensure the automation list container has proper spacing */
+.automation-list {
+    min-height: 200px;
+}
+
+/* Ensure the schedule status container has proper spacing */
+.schedule-status-container {
+    min-height: 200px;
+}
+
+/* Status badge colors - keeping only these custom colors */
+.status-active {
+    background-color: #c8e6c9;
+    color: #1b5e20;
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 1rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    margin-right: 0.5rem;
+}
+
+.status-inactive {
+    background-color: #f0baba;
+    color: #571118;
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 1rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    margin-right: 0.5rem;
+} 
