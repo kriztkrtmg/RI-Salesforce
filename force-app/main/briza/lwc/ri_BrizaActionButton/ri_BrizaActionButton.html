@@ -2,12 +2,13 @@
   @description       : 
   @author            : Sankalpa KC
   @group             : 
-  @last modified on  : 07-28-2025
+  @last modified on  : 07-29-2025
   @last modified by  : Sankalpa KC
 -->
 <template>
     <div class="button-container">
-        <lightning-button variant="brand" label="Get Quote" onclick={handleModalOpen}></lightning-button>
+        <h1>Get quotes for your commercial policy!</h1>
+        <button class="get-quote-button" onclick={handleModalOpen}>Get Quote</button>
     </div>
     <!-- Briza Questionnaire Modal -->
     <c-sliding-modal is-open={isOpen} onclosemodal={handleModalClose} size="large">
