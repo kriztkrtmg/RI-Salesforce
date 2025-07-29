@@ -1,5 +1,16 @@
+/**
+ * @description       : REST API class for handling insured account requests
+ * @author            : Bisoj
+ * @group             : REST APIs
+ * @last modified on  : 01-29-2025
+ * @last modified by  : Bisoj
+ **/
 @RESTResource(urlMapping='/v1/insured/accounts/*')
 global with sharing class RI_InsuredAccountRequestAPI {
+    /**
+     * @description Handles HTTP GET requests for insured account endpoints
+     * @throws Exception when request processing fails
+     */
     @HttpGet
     global static void doGet() {
         try {
@@ -23,6 +34,10 @@ global with sharing class RI_InsuredAccountRequestAPI {
         }
     }
 
+    /**
+     * @description Handles requests to retrieve policies for a specific account
+     * @param accountId The account ID with /policies suffix
+     */
     private static void handlePoliciesRequest(String accountId) {
         accountId = accountId.substring(0, accountId.indexOf('/policies')).trim();
 
@@ -46,6 +61,10 @@ global with sharing class RI_InsuredAccountRequestAPI {
         RI_ApiResponseHelper.setResponse(resp);
     }
 
+    /**
+     * @description Handles requests to retrieve accounts by email address
+     * @param accountForEmail The email address with "email/" prefix
+     */
     private static void handleAccountForEmailRequest(String accountForEmail) {
         String email = accountForEmail.substringAfter('email/').trim();
 
@@ -69,6 +88,10 @@ global with sharing class RI_InsuredAccountRequestAPI {
         RI_ApiResponseHelper.setResponse(resp);
     }
 
+    /**
+     * @description Handles requests to retrieve account by ID
+     * @param accountId The Salesforce Account ID
+     */
     private static void handleAccountRequest(String accountId) {
         Logger.debug('Handling request by account ID: ' + accountId);
 
@@ -91,6 +114,11 @@ global with sharing class RI_InsuredAccountRequestAPI {
         RI_ApiResponseHelper.setResponse(resp);
     }
 
+    /**
+     * @description Sends error responses with appropriate HTTP status codes
+     * @param responseCode The HTTP response code to return
+     * @param message The error message to include in the response
+     */
     private static void sendErrorResponse(RI_ResponseCode responseCode, String message) {
         Logger.error('Error response: ' + responseCode + ' - ' + message);
         RI_SuccessResponse resp = new RI_SuccessResponse(responseCode);
