@@ -27,7 +27,10 @@ public class RI_BrizaQuoteService {
             // Make the getQuote callout BEFORE the DML operation
             RI_BrizaDTO.ResponseDTO quoteResponse = getQuote(policyId, applicationId);
             // Now perform the DML operation after all callouts are complete
-            Map<String, Object> fieldsToUpdate = new Map<String, Object>{ 'Briza_IsQuoteCreated__c' => true };
+            Map<String, Object> fieldsToUpdate = new Map<String, Object>{
+                'Briza_IsQuoteCreated__c' => true,
+                'Briza_IsApplicationPatched__c' => true
+            };
             RI_BrizaHelper.updatePolicy(policyId, fieldsToUpdate);
             Logger.info('RI_BrizaQuoteService.createQuote Ended:');
             Logger.saveLog();

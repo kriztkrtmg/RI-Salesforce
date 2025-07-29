@@ -44,8 +44,11 @@ public with sharing class RI_BrizaHelper {
             'Briza_PreApplicationId__c',
             'Briza_ApplicationId__c',
             'Briza_IsQuoteCreated__c',
+            'Briza_IsApplicationPatched__c',
             'VRNA__Policy_Issuing_State_picklist__c',
-            'VRNA__Policy_Type__c'
+            'VRNA__Effective_Date__c',
+            'VRNA__Policy_Type__c',
+            'VRNA__Account__c'
         };
 
         for (String fieldName : policyFields) {
@@ -61,6 +64,13 @@ public with sharing class RI_BrizaHelper {
             'ShippingStateCode',
             'ShippingPostalCode',
             'ShippingCountry',
+            'BillingStreet',
+            'BillingCity',
+            'BillingStateCode',
+            'BillingPostalCode',
+            'BillingCountry',
+            'VRNA__Number_of_Employees__c',
+            'VRNA__Date_Business_Started__c',
             'Mailing_County__c'
         };
         for (String fieldName : accountFields) {
@@ -74,15 +84,25 @@ public with sharing class RI_BrizaHelper {
                 Briza_PreApplicationId__c,
                 Briza_ApplicationId__c,
                 Briza_IsQuoteCreated__c,
+                Briza_IsApplicationPatched__c,
                 VRNA__Policy_Issuing_State_picklist__c,
                 VRNA__Policy_Type__c,
+                VRNA__Effective_Date__c,
+                VRNA__Account__c,
                 VRNA__Account__r.Name,
                 VRNA__Account__r.ShippingStreet,
                 VRNA__Account__r.ShippingCity,
                 VRNA__Account__r.ShippingStateCode,
                 VRNA__Account__r.ShippingPostalCode,
                 VRNA__Account__r.ShippingCountry,
-                VRNA__Account__r.Mailing_County__c
+                VRNA__Account__r.Mailing_County__c,
+                VRNA__Account__r.VRNA__Number_of_Employees__c,
+                VRNA__Account__r.VRNA__Date_Business_Started__c,
+                VRNA__Account__r.BillingStreet,
+                VRNA__Account__r.BillingCity,
+                VRNA__Account__r.BillingStateCode,
+                VRNA__Account__r.BillingPostalCode,
+                VRNA__Account__r.BillingCountry
             FROM VRNA__Policy__c
             WHERE Id = :policyId
             LIMIT 1
@@ -160,13 +180,13 @@ public with sharing class RI_BrizaHelper {
             return getMockBrizaCarrierMappers(carrierNames);
         }
         Map<String, String> brizaToNaic = new Map<String, String>();
-        if (!Schema.sObjectType.Briza_Carrier_Mapper__mdt.isAccessible()) {
-            throw new SecurityException('Insufficient permissions to access Briza Carrier Mapper records');
+        if (!Schema.sObjectType.Carrier_Mapper__mdt.isAccessible()) {
+            throw new SecurityException('Insufficient permissions to access Carrier Mapper metadata records');
         }
-        for (Briza_Carrier_Mapper__mdt brizaCarrierMapper : [
-            SELECT Carrier_Name__c, NAIC__c
-            FROM Briza_Carrier_Mapper__mdt
-            WHERE Carrier_Name__c IN :carrierNames
+        for (Carrier_Mapper__mdt brizaCarrierMapper : [
+            SELECT Carrier_Name__c, NAIC__c, Rater__c
+            FROM Carrier_Mapper__mdt
+            WHERE Carrier_Name__c IN :carrierNames AND Rater__c = 'Briza'
         ]) {
             brizaToNaic.put(brizaCarrierMapper.Carrier_Name__c, brizaCarrierMapper.NAIC__c);
         }
@@ -201,9 +221,7 @@ public with sharing class RI_BrizaHelper {
      * @return Boolean True if the operation was successful, false otherwise
      */
     public static Boolean requote(String policyId) {
-        Map<String, Object> fieldsToUpdate = new Map<String, Object>{
-            'Briza_IsQuoteCreated__c' => false
-        };
+        Map<String, Object> fieldsToUpdate = new Map<String, Object>{ 'Briza_IsQuoteCreated__c' => false };
         try {
             updatePolicy(policyId, fieldsToUpdate);
             return true;
@@ -223,6 +241,7 @@ public with sharing class RI_BrizaHelper {
     public static Boolean restartQuote(String policyId) {
         Map<String, Object> fieldsToUpdate = new Map<String, Object>{
             'Briza_IsQuoteCreated__c' => false,
+            'Briza_IsApplicationPatched__c' => false,
             'Briza_ApplicationId__c' => null,
             'Briza_PreApplicationId__c' => null
         };

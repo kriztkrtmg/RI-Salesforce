@@ -21,29 +21,11 @@ public class RI_BrizaController {
         if (policy.Briza_IsQuoteCreated__c) {
             return RI_BrizaQuoteService.getQuote(policyId, policy.Briza_ApplicationId__c);
         } else if (policy.Briza_ApplicationId__c != null) {
-            return RI_BrizaApplicationService.getApplication(policy.Briza_ApplicationId__c);
+            return RI_BrizaApplicationService.getApplication(policy);
         } else {
             return RI_BrizaPreApplicationService.createApplication(policyId);
         }
     }
-
-    // @AuraEnabled
-    // public static RI_BrizaDTO.ResponseDTO getApplication(String policyId) {
-    //     VRNA__Policy__c policy = RI_BrizaHelper.getPolicy(policyId);
-    //     if (policy.Briza_IsQuoteCreated__c) {
-    //         // Get Quote
-    //         return RI_BrizaQuoteService.getQuote(policyId, policy.Briza_ApplicationId__c);
-    //     } else if (policy.Briza_ApplicationId__c != null) {
-    //         // Get Application
-    //         return RI_BrizaApplicationService.getApplication(policy.Briza_ApplicationId__c);
-    //     } else if (policy.Briza_PreApplicationId__c != null) {
-    //         // Get Pre-Application
-    //         return RI_BrizaPreApplicationService.getApplication(policyId, policy.Briza_PreApplicationId__c);
-    //     } else {
-    //         // Create Pre-Application
-    //         return RI_BrizaPreApplicationService.createApplication(policyId);
-    //     }
-    // }
 
     /**
      * @description Patches the pre-application data for a specific policy.
@@ -79,6 +61,18 @@ public class RI_BrizaController {
         Map<String, Object> requestBody
     ) {
         return RI_BrizaApplicationService.patchApplication(policyId, applicationId, requestBody);
+    }
+
+    /**
+     * @description Patches the application flag for a specific policy.
+     * This method updates the application flag for a specific policy.
+     *
+     * @param policyId The Salesforce ID of the policy record to patch the application flag for
+     */
+    @AuraEnabled
+    public static void patchApplicationFlag(String policyId) {
+        Map<String, Object> fieldsToUpdate = new Map<String, Object>{ 'Briza_IsApplicationPatched__c' => true };
+        RI_BrizaHelper.updatePolicy(policyId, fieldsToUpdate);
     }
 
     /**
@@ -156,5 +150,4 @@ public class RI_BrizaController {
     public static Boolean restartQuote(String policyId) {
         return RI_BrizaHelper.restartQuote(policyId);
     }
-
 }

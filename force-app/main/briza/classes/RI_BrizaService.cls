@@ -56,25 +56,6 @@ public class RI_BrizaService {
     }
 
     /**
-     * @description Retrieves workers compensation class codes by state from the Briza API.
-     * This method is currently commented out but would fetch state-specific workers
-     * compensation class codes when implemented.
-     *
-     * @param stateCode String representing the state code (e.g., 'CA', 'NY')
-     * @return Map<String, Object> Map containing workers compensation class codes for the specified state
-     */
-    // public static Map<String, Object> getWorkersCompensationClassCodesByState(String stateCode) {
-    //     RI_Briza__c settings = RI_BrizaHelper.getCustomSetting();
-    //     String endpoint = settings.Api_Url__c + '/workers-compensation-class-codes/?state=' + stateCode;
-    //     Map<String, String> headers = RI_BrizaConfig.getHeaders(settings.Api_Key__c);
-    //     HttpResponse response = RI_BrizaCalloutUtility.doGet(endpoint, headers);
-    //     Map<String, Object> responseBody = (Map<String, Object>) JSON.deserializeUntyped(response.getBody());
-    //     Map<String, Object> result = new Map<String, Object>();
-    //     result.put(stateCode, responseBody.get('data'));
-    //     return result;
-    // }
-
-    /**
      * @description Retrieves all available products and their associated underwriter information
      * from the Briza API. Creates a mapping between product IDs and underwriter slugs
      * for easy lookup and reference.

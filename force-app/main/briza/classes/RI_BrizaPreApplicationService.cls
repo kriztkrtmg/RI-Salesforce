@@ -6,28 +6,6 @@
  * @author Christopher Thokar
  */
 public class RI_BrizaPreApplicationService {
-    // /**
-    //  * @description Retrieves an existing pre-application from Briza API
-    //  * @param policyId The Salesforce Policy ID to retrieve pre-application answers for
-    //  * @param preApplicationId The Briza pre-application ID to retrieve
-    //  * @return RI_BrizaDTO.ResponseDTO containing the pre-application data and process type
-    //  */
-    // public static RI_BrizaDTO.ResponseDTO getApplication(String policyId, String preApplicationId) {
-    //     RI_Briza__c settings = RI_BrizaHelper.getCustomSetting();
-    //     String endpoint = settings.Api_Url__c + '/pre-applications/' + preApplicationId;
-    //     Map<String, String> headers = RI_BrizaConfig.getHeaders(settings.Api_Key__c);
-    //     HttpResponse response = RI_BrizaCalloutUtility.doGet(endpoint, headers);
-    //     Map<String, Object> responseBody = (Map<String, Object>) JSON.deserializeUntyped(response.getBody());
-    //     RI_BrizaDTO.ApplicationDTO transformedResponse = RI_BrizaService.transformResponse(responseBody);
-    //     if (transformedResponse.answers == null || transformedResponse.answers.isEmpty()) {
-    //         transformedResponse.answers = RI_BrizaHelper.getPreApplicationAnswers(policyId);
-    //     }
-    //     RI_BrizaDTO.ResponseDTO methodResponse = new RI_BrizaDTO.ResponseDTO();
-    //     methodResponse.application = transformedResponse;
-    //     methodResponse.processType = 'pre-application';
-    //     return methodResponse;
-    // }
-
     /**
      * @description Creates a new pre-application in the Briza system for the specified policy.
      * This method initiates a new pre-application with basic brokerage information and

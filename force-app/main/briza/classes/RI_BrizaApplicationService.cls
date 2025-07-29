@@ -10,15 +10,21 @@ public class RI_BrizaApplicationService {
      * @return RI_BrizaDTO.ResponseDTO containing the application data and process type
      */
     @AuraEnabled
-    public static RI_BrizaDTO.ResponseDTO getApplication(String applicationId) {
+    public static RI_BrizaDTO.ResponseDTO getApplication(VRNA__Policy__c policy) {
         Logger.info('RI_BrizaApplicationService.getApplication Started:');
         RI_Briza__c settings = RI_BrizaHelper.getCustomSetting();
-        String endpoint = settings.Api_Url__c + '/applications/' + applicationId;
+        String endpoint = settings.Api_Url__c + '/applications/' + policy.Briza_ApplicationId__c;
         Map<String, String> headers = RI_BrizaConfig.getHeaders(settings.Api_Key__c);
         HttpResponse response = RI_BrizaCalloutUtility.doGet(endpoint, headers);
         Map<String, Object> responseBody = (Map<String, Object>) JSON.deserializeUntyped(response.getBody());
         RI_BrizaDTO.ApplicationDTO transformedResponse = RI_BrizaService.transformResponse(responseBody);
         RI_BrizaDTO.ResponseDTO methodResponse = new RI_BrizaDTO.ResponseDTO();
+        if (!policy.Briza_IsApplicationPatched__c) {
+            transformedResponse.answers = RI_BrizaApplicationPrefill.prefillApplication(
+                policy,
+                transformedResponse.answers
+            );
+        }
         methodResponse.application = transformedResponse;
         methodResponse.processType = 'application';
         Logger.info('RI_BrizaApplicationService.getApplication Ended: ' + JSON.serialize(methodResponse));
