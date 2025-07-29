@@ -442,9 +442,6 @@
                     <name>relatedListFieldAliases</name>
                     <valueList>
                         <valueListItems>
-                            <value>NAME</value>
-                        </valueListItems>
-                        <valueListItems>
                             <value>Cash_Disbursement_Reference__c</value>
                         </valueListItems>
                         <valueListItems>
