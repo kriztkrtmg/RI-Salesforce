@@ -106,8 +106,8 @@ export default class PolicyPipelineTable extends LightningElement {
             return false;
         }
 
-        // Stages prior to proposal: New, Pre-Qualification, Renewal Prep, Policy Review, Quoting
-        const stagesPriorToProposal = ['New', 'Pre-Qualification', 'Renewal Prep', 'Policy Review', 'Quoting'];
+        // Stages prior to proposal: Renewal Prep, Policy Review, Quoting
+        const stagesPriorToProposal = ['Renewal Prep', 'Policy Review', 'Quoting'];
         
         return stagesPriorToProposal.includes(supersedingStatus);
     }
