@@ -88,6 +88,7 @@ public with sharing class RI_Account {
          */
         public void handle(Account[] history, Account[] current) {
             // RI_AccountCustomerTierHandler.processRecords(current, null);
+            populateNormalizedPhoneField(null, current);
         }
     }
 
@@ -101,7 +102,9 @@ public with sharing class RI_Account {
          * @param current List of new Account records to be inserted
          */
         public void handle(Account[] history, Account[] current) {
+            Map<Id, Account> historyMap = new Map<Id, Account>(history);
             // RI_AccountCustomerTierHandler.processRecords(current, history);
+            populateNormalizedPhoneField(historyMap, current);
         }
     }
 
@@ -251,4 +254,24 @@ public with sharing class RI_Account {
     //         RI_AddressVerificationService.processAddressVerifications('Account', accountIds);
     //     }
     // }
+
+    /**
+     * @description Populates the Normalized_Phone__c field in the Account object
+     * @param oldMap Map of old Account records
+     * @param accounts List of new Account records
+     */
+    private static void populateNormalizedPhoneField(Map<Id, Account> oldMap, Account[] accounts) {
+        if (accounts == null || accounts.isEmpty()) {
+            return;
+        }
+        for (Account account : accounts) {
+            Account oldAccount = oldMap != null ? oldMap.get(account.Id) : null;
+            if (oldAccount == null && String.isNotBlank(account.Phone)) {
+                account.Normalized_Phone__c = RI_PhoneUtility.stripFormatting(account.Phone);
+            }
+            if (oldAccount != null && account.Phone != oldAccount.Phone) {
+                account.Normalized_Phone__c = RI_PhoneUtility.stripFormatting(account.Phone);
+            }
+        }
+    }
 }

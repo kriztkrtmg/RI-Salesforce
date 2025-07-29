@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Require_Risk_Address_Field</fullName>
+    <active>true</active>
+    <description>This validation is to notify, Risk Address field is required on respective policy status.</description>
+    <errorConditionFormula>AND(
+    $Permission.Bypass_Object_Validation_Rules = FALSE,
+    OR(
+    ISPICKVAL(VRNA__Status__c, &quot;Submission to Carrier(s)&quot;),
+    ISPICKVAL(VRNA__Status__c, &quot;Quoting&quot;),
+    ISPICKVAL(VRNA__Status__c, &quot;Proposal&quot;),
+    ISPICKVAL(VRNA__Status__c, &quot;Pending&quot;)
+    ),
+    OR(
+    
+    ISBLANK(Risk_Address__City__s),
+    ISBLANK(Risk_Address__PostalCode__s),
+    ISBLANK(Risk_Address__Street__s),
+    ISPICKVAL(Risk_Address__StateCode__s,&quot;&quot;) 
+    ),
+    OR(
+        CONTAINS(RecordType.Name, &quot;Prospective&quot;),
+        CONTAINS(RecordType.Name, &quot;Remarket&quot;)
+    ),
+    NOT(CONTAINS(TEXT(VRNA__Policy_Type__c), &quot;Package&quot;)),
+    NOT(CONTAINS(RecordType.Name, &quot;Package&quot;)),
+    NOT(CONTAINS(RecordType.Name, &quot;LOB&quot;)),
+    NOT(CONTAINS(RecordType.Name, &quot;Benefits&quot;))
+)</errorConditionFormula>
+    <errorDisplayField>Risk_Address__StateCode__s</errorDisplayField>
+    <errorMessage>These required fields must be completed: Risk Address City, Risk Address State, Risk Address Postal Code, Risk Address Street</errorMessage>
+</ValidationRule>
