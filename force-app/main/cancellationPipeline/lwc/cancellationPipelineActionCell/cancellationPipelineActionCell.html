@@ -2,20 +2,22 @@
   @description       : Carrier Availability action cell for cancellation pipeline
   @author            : Sumee
   @group             : 
-  @last modified on  : 07-28-2025
+  @last modified on  : 07-29-2025
   @last modified by  : Sumee
 -->
 <template>
-    <div class="action-container">
-        <button class="action-btn" onclick={handleMainButtonClick}>{ActionButtonLabel}</button>
+    <template if:true={hasActions}>
+        <div class="action-container">
+            <button class="action-btn" onclick={handleMainButtonClick}>{ActionButtonLabel}</button>
 
-        <!-- Dropdown menu: This is for future use -->
-         <template if:true={hasDropDownActions}>
-            <lightning-button-menu alternative-text="Show menu" onselect={handleMenuSelect} menu-alignment="right" variant="bare">
-                <template for:each={dropDownActions} for:item="item">
-                    <lightning-menu-item key={item.label} value={item.label} label={item.label}></lightning-menu-item>
-                </template>
-            </lightning-button-menu>
-        </template>
-    </div>
+            <!-- Dropdown menu: This is for future use -->
+             <template if:true={hasDropDownActions}>
+                <lightning-button-menu alternative-text="Show menu" onselect={handleMenuSelect} menu-alignment="right" variant="bare">
+                    <template for:each={dropDownActions} for:item="item">
+                        <lightning-menu-item key={item.label} value={item.label} label={item.label}></lightning-menu-item>
+                    </template>
+                </lightning-button-menu>
+            </template>
+        </div>
+    </template>
 </template> 

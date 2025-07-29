@@ -2,7 +2,7 @@
  * @description       : Carrier Availability action cell for cancellation pipeline
  * @author            : Sumee
  * @group             : 
- * @last modified on  : 07-28-2025
+ * @last modified on  : 07-29-2025
  * @last modified by  : Sumee
 **/
 import { LightningElement, api } from 'lwc';
@@ -25,6 +25,10 @@ export default class CancellationPipelineActionCell extends LightningElement {
 
     get dropDownActions() {
         return this.actionButtons ? this.actionButtons.slice(1) : [];
+    }
+
+    get hasActions() {
+        return this.actionButtons && this.actionButtons.length > 0;
     }
 
     handleMainButtonClick() {

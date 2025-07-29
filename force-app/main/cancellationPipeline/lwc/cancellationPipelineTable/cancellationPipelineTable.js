@@ -2,7 +2,7 @@
  * @description       : Cancellation Pipeline Table
  * @author            : Sumee
  * @group             : 
- * @last modified on  : 07-28-2025
+ * @last modified on  : 07-29-2025
  * @last modified by  : Sumee
 **/
 import { LightningElement, api, track } from 'lwc';
@@ -80,9 +80,36 @@ export default class PolicyPipelineTable extends LightningElement {
     _selectedRows = [];
 
     get carrierAvailabilityActions() {
-        return [
-            { label: 'Explore Markets', eventName: 'exploremarket' }
-        ];
+        // Only show "Explore Markets" button if superseding shell is present and in stage prior to proposal
+        if (this.actionRow && this.shouldShowExploreMarkets(this.actionRow)) {
+            return [
+                { label: 'Explore Markets', eventName: 'exploremarket' }
+            ];
+        }
+        return [];
+    }
+
+    shouldShowExploreMarkets(policy) {
+        // Check if superseding shell exists
+        if (!policy.VRNA__Superseded_By__r) {
+            return false;
+        }
+
+        // Check if superseding shell is not a CCV policy
+        if (policy.VRNA__Superseded_By__r.CCV_Policy__c) {
+            return false;
+        }
+
+        // Get the status of the superseding shell
+        const supersedingStatus = policy.VRNA__Superseded_By__r.VRNA__Status__c;
+        if (!supersedingStatus) {
+            return false;
+        }
+
+        // Stages prior to proposal: New, Pre-Qualification, Renewal Prep, Policy Review, Quoting
+        const stagesPriorToProposal = ['New', 'Pre-Qualification', 'Renewal Prep', 'Policy Review', 'Quoting'];
+        
+        return stagesPriorToProposal.includes(supersedingStatus);
     }
 
     get columns() {
@@ -94,10 +121,20 @@ export default class PolicyPipelineTable extends LightningElement {
 
         const processed = this.policies.map(policy => ({
             ...policy,
-            carrierAvailabilityActions: this.carrierAvailabilityActions
+            carrierAvailabilityActions: this.getCarrierAvailabilityActionsForPolicy(policy)
         }));
 
         return processed;
+    }
+
+    getCarrierAvailabilityActionsForPolicy(policy) {
+        // Check if superseding shell is present and in stage prior to proposal
+        if (this.shouldShowExploreMarkets(policy)) {
+            return [
+                { label: 'Explore Markets', eventName: 'exploremarket' }
+            ];
+        }
+        return [];
     }
 
     //This is for bulk actions
