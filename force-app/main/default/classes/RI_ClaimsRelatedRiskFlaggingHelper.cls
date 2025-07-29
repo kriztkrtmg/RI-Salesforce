@@ -3,6 +3,56 @@
  */
 public with sharing class RI_ClaimsRelatedRiskFlaggingHelper {
     /**
+     * @description Processes claims-related risk flags for a list of policies
+     * @param scope List of policies to evaluate
+     * @param policiesToUpdate Map of policies to update
+     * @return Map of policies to update
+     */
+    public static Map<Id, VRNA__Policy__c> processClaimsRelatedRiskFlags(
+        List<VRNA__Policy__c> scope,
+        Map<Id, VRNA__Policy__c> policiesToUpdate
+    ) {
+        if (scope == null || scope.isEmpty()) {
+            return policiesToUpdate;
+        }
+
+        Set<Id> policyIds = new Set<Id>();
+
+        // Extract policy IDs from scope
+        for (VRNA__Policy__c policy : scope) {
+            if (policy.Id != null) {
+                policyIds.add(policy.Id);
+            }
+        }
+
+        Map<Id, List<VRNA__Claims__c>> policiesToAllRelatedClaims = fetchPoliciesToAllRelatedClaims(policyIds);
+
+        for (VRNA__Policy__c policy : scope) {
+            List<VRNA__Claims__c> relatedClaims = policiesToAllRelatedClaims.get(policy.Id);
+            if (relatedClaims == null) {
+                relatedClaims = new List<VRNA__Claims__c>();
+            }
+
+            Set<String> newFlags = evaluateClaimsRelatedRiskFlags(policy, relatedClaims);
+            String existingFlags = policy.Claims_Related_Risk__c;
+
+            if (RI_PolicyRiskFlagging.isNotEqual(newFlags, existingFlags)) {
+                List<String> newRiskFlags = new List<String>(newFlags);
+                newRiskFlags.sort();
+                String newSortedRiskFlags = String.join(newRiskFlags, ';');
+
+                VRNA__Policy__c updatedPolicy = RI_PolicyRiskFlagging.getOrCreateUpdatedPolicy(
+                    policy.Id,
+                    policiesToUpdate
+                );
+                updatedPolicy.Claims_Related_Risk__c = newSortedRiskFlags;
+            }
+        }
+
+        return policiesToUpdate;
+    }
+
+    /**
      * @description Fetches all claims related to given policies
      * @param policyIds Set of policy IDs
      * @return Map of policy IDs to lists of related claims
@@ -29,75 +79,6 @@ public with sharing class RI_ClaimsRelatedRiskFlaggingHelper {
 
                 return policiesToAllRelatedClaims;
             }
-        }
-    }
-
-    /**
-     * @description Fetches policies with claims-related risk fields
-     * @param policyIds Set of policy IDs
-     * @return Map of policy IDs to policy records
-     */
-    public static Map<Id, VRNA__Policy__c> fetchClaimsRelatedPolicies(Set<Id> policyIds) {
-        if (!Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
-            return new Map<Id, VRNA__Policy__c>();
-        } else {
-            return new Map<Id, VRNA__Policy__c>(
-                [
-                    SELECT Id, Claims_Related_Risk__c
-                    FROM VRNA__Policy__c
-                    WHERE Id IN :policyIds
-                ]
-            );
-        }
-    }
-
-    /**
-     * @description Updates claims-related risk flags on policies
-     * @param policiesToAllRelatedClaims Map of policies to their related claims
-     * @param policiesMap Map of policy IDs to policy records
-     */
-    public static void updateClaimsRelatedRiskFlags(
-        Map<Id, List<VRNA__Claims__c>> policiesToAllRelatedClaims,
-        Map<Id, VRNA__Policy__c> policiesMap
-    ) {
-        if (!Schema.sObjectType.VRNA__Policy__c.isUpdateable()) {
-            return;
-        }
-
-        List<VRNA__Policy__c> policiesToUpdate = new List<VRNA__Policy__c>();
-
-        for (Id policyId : policiesToAllRelatedClaims.keySet()) {
-            VRNA__Policy__c policy = policiesMap.get(policyId);
-            if (policy == null) {
-                continue;
-            }
-
-            List<VRNA__Claims__c> relatedClaims = policiesToAllRelatedClaims.get(policyId);
-            if (relatedClaims == null) {
-                continue;
-            }
-
-            List<String> newRiskFlags = new List<String>(evaluateClaimsRelatedRiskFlags(policy, relatedClaims));
-            newRiskFlags.sort();
-            String newSortedRiskFlags = String.join(newRiskFlags, ';');
-
-            List<String> existingRiskFlags = policy.Claims_Related_Risk__c != null
-                ? policy.Claims_Related_Risk__c.split(';')
-                : new List<String>();
-            existingRiskFlags.sort();
-            String existingSortedRiskFlags = String.join(existingRiskFlags, ';');
-
-            if (newSortedRiskFlags != existingSortedRiskFlags) {
-                VRNA__Policy__c updatedPolicy = new VRNA__Policy__c(
-                    Id = policy.Id,
-                    Claims_Related_Risk__c = newSortedRiskFlags
-                );
-                policiesToUpdate.add(updatedPolicy);
-            }
-        }
-
-        if (!policiesToUpdate.isEmpty()) {
-            update policiesToUpdate;
         }
     }
 

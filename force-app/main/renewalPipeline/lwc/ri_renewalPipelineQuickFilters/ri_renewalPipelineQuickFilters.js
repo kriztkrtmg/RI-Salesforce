@@ -1,5 +1,12 @@
+/**
+ * @description       : Quick filters component for the Renewal Pipeline
+ * @author            : Sumee
+ * @group             : 
+ * @last modified on  : 07-24-2025
+ * @last modified by  : Sumee
+**/
 import { LightningElement, api, track } from 'lwc';
-import { stageColors, tagColors, riskFlagColors, riskCategoryColors, tierColors } from 'c/ri_renewalPipelineUtils';
+import { stageColors, tagColors, riskFlagColors, tierColors } from 'c/ri_renewalPipelineUtils';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 
 export default class RI_RenewalPipelineQuickFilters extends LightningElement {
@@ -104,54 +111,62 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
             textColor: riskFlagColors['Carrier Non Renewal'].text
         },
         {
-            label: 'Multiple Claims',
-            value: 'Multiple Claims',
-            category: 'Risk Flag',
-            color: riskFlagColors['Multiple Claims'].bg,
-            textColor: riskFlagColors['Multiple Claims'].text
-        },
-        {
             label: 'Price Increase',
             value: 'Price Increase',
             category: 'Risk Flag',
             color: riskFlagColors['Price Increase'].bg,
             textColor: riskFlagColors['Price Increase'].text
         },
+        // Billing Type as Risk Flag
         {
-            label: 'High Premium Value',
-            value: 'High Premium Value',
+            label: 'Direct Billed',
+            value: 'Direct',
             category: 'Risk Flag',
-            color: riskFlagColors['High Premium Value'].bg,
-            textColor: riskFlagColors['High Premium Value'].text
-        },
-        // Risk Category Filters
-        {
-            label: 'Critical',
-            value: 'Critical',
-            category: 'Risk Category',
-            color: riskCategoryColors['Critical'].bg,
-            textColor: riskCategoryColors['Critical'].text
+            color: stageColors['Policy Review'].bg,
+            textColor: stageColors['Policy Review'].text
         },
         {
-            label: 'High',
-            value: 'High',
-            category: 'Risk Category',
-            color: riskCategoryColors['High'].bg,
-            textColor: riskCategoryColors['High'].text
+            label: 'Agency Billed',
+            value: 'Agency',
+            category: 'Risk Flag',
+            color: stageColors['Quoting'].bg,
+            textColor: stageColors['Quoting'].text
         },
         {
-            label: 'Moderate',
-            value: 'Moderate',
-            category: 'Risk Category',
-            color: riskCategoryColors['Moderate'].bg,
-            textColor: riskCategoryColors['Moderate'].text
+            label: 'Broker',
+            value: 'Broker',
+            category: 'Risk Flag',
+            color: stageColors['Proposal'].bg,
+            textColor: stageColors['Proposal'].text
+        },
+        // Expiration Date Filters
+        {
+            label: 'Last 30 Days',
+            value: 'Last 30 Days',
+            category: 'Expiration Date',
+            color: tagColors['Late'].bg,
+            textColor: tagColors['Late'].text
         },
         {
-            label: 'Low',
-            value: 'Low',
-            category: 'Risk Category',
-            color: riskCategoryColors['Low'].bg,
-            textColor: riskCategoryColors['Low'].text
+            label: 'Next 7 Days',
+            value: 'Next 7 Days',
+            category: 'Expiration Date',
+            color: tagColors['Needs Attention'].bg,
+            textColor: tagColors['Needs Attention'].text
+        },
+        {
+            label: 'Next 15 Days',
+            value: 'Next 15 Days',
+            category: 'Expiration Date',
+            color: stageColors['Quoting'].bg,
+            textColor: stageColors['Quoting'].text
+        },
+        {
+            label: 'Next 30 Days',
+            value: 'Next 30 Days',
+            category: 'Expiration Date',
+            color: stageColors['Policy Review'].bg,
+            textColor: stageColors['Policy Review'].text
         },
         // Tier Filters
         {
@@ -235,14 +250,15 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
         const selectedValue = event.currentTarget.dataset.value;
         let newFilters = [...this._selectedFilters];
 
+        const clickedFilter = this.filters.find(filter => filter.value === selectedValue);
+        const isExpirationDate = clickedFilter && clickedFilter.category === 'Expiration Date';
+
         if (newFilters.includes(selectedValue)) {
             // Check if this is a stage filter and if deselecting would leave no stage filters
-            const clickedFilter = this.filters.find(filter => filter.value === selectedValue);
             if (clickedFilter && clickedFilter.category === 'Stage') {
                 const currentStageFilters = newFilters.filter(filter => 
                     this.filters.find(f => f.value === filter && f.category === 'Stage')
                 );
-                
                 // If this is the last stage filter, prevent deselection
                 if (currentStageFilters.length <= 1) {
                     // Show error message to user
@@ -257,11 +273,17 @@ export default class RI_RenewalPipelineQuickFilters extends LightningElement {
             }
             newFilters = newFilters.filter(filter => filter !== selectedValue);
         } else {
+            if (isExpirationDate) {
+                // Remove any other Expiration Date filters
+                newFilters = newFilters.filter(filterValue => {
+                    const filterObj = this.filters.find(f => f.value === filterValue);
+                    return !(filterObj && filterObj.category === 'Expiration Date');
+                });
+            }
             newFilters.push(selectedValue);
         }
 
         this._selectedFilters = newFilters;
-        
         // Group selected filters by category
         const groupedSelectedFilters = this.filters
             .filter(filter => newFilters.includes(filter.value))

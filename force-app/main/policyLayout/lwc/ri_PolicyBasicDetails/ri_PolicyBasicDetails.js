@@ -19,11 +19,11 @@ import PRIOR_POLICY_NUMBER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__
 import SUPERSEDED_POLICY_NUMBER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Superseded_By__c';
 import PRIOR_POLICY_NAME_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Prior_Expired_Policy__r.Name';
 import SUPERSEDED_POLICY_NAME_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Superseded_By__r.Name';
-import ADDRESS_1_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Address_1__c';
+import ADDRESS_1_FIELD from '@salesforce/schema/VRNA__Policy__c.Risk_Address__Street__s';
 import ADDRESS_2_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Address_2__c';
-import CITY_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__City__c';
-import STATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__State_txt__c';
-import ZIP_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Postal_Code__c';
+import CITY_FIELD from '@salesforce/schema/VRNA__Policy__c.Risk_Address__City__s';
+import STATE_FIELD from '@salesforce/schema/VRNA__Policy__c.Risk_Address__StateCode__s';
+import ZIP_FIELD from '@salesforce/schema/VRNA__Policy__c.Risk_Address__PostalCode__s';
 import HOUSE_CHECK_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__House__c';
 
 export default class RiPolicyBasicDetails extends LightningElement {
@@ -144,5 +144,81 @@ export default class RiPolicyBasicDetails extends LightningElement {
             && this.recordType.startsWith('Renewal')
             && this.oldProducer !== null
             && this.oldProducer !== '';
+        }
+
+    get getDisplayPrimaryProducer() {
+        return this.primaryProducer || '--';
+    }
+
+    get getDisplayAccountManager() {
+        return this.accountManager || '--';
+    }
+
+    get getDisplayCsr() {
+        return this.csr || '--';
+    }
+
+    get getDisplayDepartment() {
+        return this.department || '--';
+    }
+
+    get getDisplayBranch() {
+        return this.branch || '--';
+    }
+
+    get getDisplayOldProducer() {
+        return this.oldProducer || '--';
+    }
+
+    get getDisplayPolicyNumber() {
+        return this.policyNumber || '--';
+    }
+
+    get getDisplayRecordType() {
+        return this.recordType || '--';
+    }
+
+    get hasCurrentAnnualPremium() {
+        return this.currentAnnualPremium !== null && this.currentAnnualPremium !== '';
+    }
+
+    get getDisplayExpiry() {
+        return this.expiry || '--';
+    }
+
+    get getDisplayStatus() {
+        return this.status || '--';
+    }
+    
+    get getDisplayPriorPolicyName() {
+        return this.priorPolicyName || '--';
+    }
+
+    get getDisplaySupersededPolicyName() {
+        return this.supersededPolicyName || '--';
+    }
+
+    get getDisplayAddress1() {
+        return this.address1 || '--';
+    }
+
+    get getDisplayAddress2() {
+        return this.address2 || '--';
+    }
+
+    get getDisplayCity() {
+        return this.city || '--';
+    }
+
+    get getDisplayState() {
+        return this.state || '--';
+    }
+    
+    get getDisplayZip() {
+        return this.zip || '--';
+    }
+
+    get getDisplayRiskState() {
+        return this.riskState || '--';
     }
 }

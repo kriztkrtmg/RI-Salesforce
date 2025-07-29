@@ -3,7 +3,7 @@
     <fullName>Business_NAICS_Text__c</fullName>
     <description>NAICS Code and Description as text</description>
     <externalId>false</externalId>
-    <label>Business NAICS Text</label>
+    <label>Business NAICS</label>
     <length>255</length>
     <required>false</required>
     <trackHistory>false</trackHistory>

@@ -1,4 +1,4 @@
-<messaging:emailTemplate subject="Quote Request – {!relatedTo.Account__r.Name} | Eff. {!relatedTo.Policy__r.VRNA__Effective_Date__c} | [LOB: WC, GL, Trucking, etc.]" recipientType="User"
+<messaging:emailTemplate subject="Quote Request – {!relatedTo.Account__r.Name} | Eff. {!relatedTo.Policy__r.VRNA__Effective_Date__c} | {!relatedTo.Policy__r.VRNA__Policy_Type__c}" recipientType="User"
    relatedToType="Underwriting_Submission__c">
    <messaging:htmlEmailBody >
       <html>

@@ -123,9 +123,19 @@
                 <label>Bellwether Risk Management, LLC</label>
             </value>
             <value>
+                <fullName>Bonham &amp; Associates LLC</fullName>
+                <default>false</default>
+                <label>Bonham &amp; Associates LLC</label>
+            </value>
+            <value>
                 <fullName>Harun Ciplak</fullName>
                 <default>false</default>
                 <label>Harun Ciplak</label>
+            </value>
+            <value>
+                <fullName>JTB INSURANCE SERVICES LLC</fullName>
+                <default>false</default>
+                <label>JTB INSURANCE SERVICES LLC</label>
             </value>
             <value>
                 <fullName>Lawrence Golden Agency</fullName>
@@ -239,11 +249,19 @@
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>Bonham &amp; Associates LLC</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Galaxy Quote LLC</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
             <valueName>Harun Ciplak</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
+            <valueName>JTB INSURANCE SERVICES LLC</valueName>
         </valueSettings>
         <valueSettings>
             <controllingFieldValue>Renegade Insurance Franchising LLC</controllingFieldValue>
