@@ -74,18 +74,12 @@ public without sharing class RI_AccountSelector {
      * @param emails The Email Address.
      * @return A list of Account records.
      */
-    public static List<Account> getAccountByEmailAddressWithSoldPolicy(List<String> emails) {
+    public static List<Account> getAccountByEmailAddress(List<String> emails) {
         if (emails == null || emails.isEmpty()) {
             return new List<Account>();
         }
 
-        String query =
-            'SELECT ' +
-            String.join(fieldList, ',') +
-            ' FROM Account ' +
-            'WHERE VRNA__Email__c IN :emails ' +
-            'AND Id IN (SELECT VRNA__Account__c FROM VRNA__Policy__c ' +
-            'WHERE RecordType.DeveloperName LIKE \'%Written%\')';
+        String query = 'SELECT ' + String.join(fieldList, ',') + ' FROM Account ' + 'WHERE VRNA__Email__c IN :emails ';
 
         return Database.query(query);
     }
