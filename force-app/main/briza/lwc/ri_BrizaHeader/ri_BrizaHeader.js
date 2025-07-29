@@ -4,14 +4,13 @@ const POLICY_TYPE = {
     "gl": "General Liability",
     "wc": "Worker's Compensation",
     "bop": "Business Owners",
-    "pl": "Professional Liability",
+    "eo": "Miscellaneous Professional Liability",
     "cyber": "Commercial Cyber and Privacy Liability"
   };
 
 export default class Ri_BrizaHeader extends LightningElement {
     @api headerData;
     
-
     get getBusinessName() {
         return this.headerData.BusinessName + ' - (' + POLICY_TYPE[this.headerData.RequestedTypesOfInsurance[0]] + ')';
     }

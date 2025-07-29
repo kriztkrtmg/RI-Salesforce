@@ -2,7 +2,7 @@
   @description       : 
   @author            : Sankalpa KC
   @group             : 
-  @last modified on  : 07-28-2025
+  @last modified on  : 07-29-2025
   @last modified by  : Sankalpa KC
 -->
 <template>
@@ -20,8 +20,8 @@
     <template if:true={showLoader}>
       <div class="loader-overlay">
         <lightning-spinner alternative-text="Loading" size="small"> Loading...</lightning-spinner>
-        <template if:true={isWorkersCompensation}>
-          <div class="loader-overlay-text">Workers Compensation policies may take longer to load...</div>
+        <template if:true={isWorkersCompensationPreApplication}>
+          <div class="loader-overlay-text">Worker's Compensation policies may take longer to load...</div>
         </template>
       </div>
     </template>

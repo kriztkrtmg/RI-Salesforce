@@ -2,7 +2,7 @@
     @description       : Briza Questionnaire 
     @author            : Sankalpa KC
     @group             : 
-    @last modified on  : 07-25-2025
+    @last modified on  : 07-29-2025
     @last modified by  : Sankalpa KC
 -->
 <apex:page showHeader="false" standardStylesheets="false" sidebar="false">
@@ -243,7 +243,6 @@
              * Initialize questionnaire with data from parent
              */
             async initializeQuestionnaire(data) {
-                this.resetQuestionnaire();
                 this.currentType = data.type;
                 
                 // Set basic questionnaire data
@@ -279,22 +278,6 @@
                         console.error('Failed to load workers compensation data:', error);
                     }
                 }
-            }
-
-            /**
-             * Reset questionnaire to clean state
-             */
-            resetQuestionnaire() {
-                const container = document.getElementById('briza-container');
-                const oldQuestionnaire = this.questionnaire;
-                
-                if (oldQuestionnaire) {
-                    container.removeChild(oldQuestionnaire);
-                }
-                
-                const newQuestionnaire = BrizaUtils.createElement('air-questionnaire', { id: 'briza-questionnaire' });
-                container.insertBefore(newQuestionnaire, this.submitButton);
-                this.questionnaire = newQuestionnaire;
             }
 
             /**
