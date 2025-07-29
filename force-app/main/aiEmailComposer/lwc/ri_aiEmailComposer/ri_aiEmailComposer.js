@@ -1,5 +1,5 @@
 import { LightningElement, api, track } from 'lwc';
-import generateAIContent from '@salesforce/apex/RI_EmailController.generateAIContent';
+import generateAIContent from '@salesforce/apex/RI_AIEmailComposer.generateAIContent';
 
 export default class AiEmailComposer extends LightningElement {
     // Public properties
