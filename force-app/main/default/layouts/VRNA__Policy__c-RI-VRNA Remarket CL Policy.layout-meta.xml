@@ -90,7 +90,7 @@
                 <emptySpace>true</emptySpace>
             </layoutItems>
             <layoutItems>
-                <behavior>Required</behavior>
+                <behavior>Readonly</behavior>
                 <field>VRNA__Policy_Issuing_State_picklist__c</field>
             </layoutItems>
             <layoutItems>

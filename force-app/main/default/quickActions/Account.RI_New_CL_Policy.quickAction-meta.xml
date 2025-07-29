@@ -84,7 +84,7 @@
             <quickActionLayoutItems>
                 <emptySpace>false</emptySpace>
                 <field>VRNA__Policy_Issuing_State_picklist__c</field>
-                <uiBehavior>Required</uiBehavior>
+                <uiBehavior>Readonly</uiBehavior>
             </quickActionLayoutItems>
         </quickActionLayoutColumns>
         <quickActionLayoutColumns>
