@@ -6,6 +6,7 @@ import getCoverages from "@salesforce/apex/RI_BrizaCoverageService.getCoverages"
 import getAcknowledgements from "@salesforce/apex/RI_BrizaCoverageService.getAcknowledgements";
 import patchPreApplication from "@salesforce/apex/RI_BrizaController.patchPreApplication";
 import patchApplication from "@salesforce/apex/RI_BrizaController.patchApplication";
+import patchApplicationFlag from "@salesforce/apex/RI_BrizaController.patchApplicationFlag";
 import createProposedCarriers from "@salesforce/apex/RI_BrizaController.createProposedCarriers";
 import patchCoverages from "@salesforce/apex/RI_BrizaCoverageService.patchCoverages";
 import requote from "@salesforce/apex/RI_BrizaController.requote";
@@ -260,8 +261,12 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
   async submitApplication(answers) {
     try {
       this.showLoader = true;
-      await patchApplication({applicationId: this.applicationId, requestBody: answers, policyId: this.policyId});
-      await this.init();
+      await Promise.all([
+        patchApplication({applicationId: this.applicationId, requestBody: answers, policyId: this.policyId}),
+        patchApplicationFlag({policyId: this.policyId}),
+        this.init()
+      ]);
+      // await this.init();
     } catch (error) {
       this.handleError(error);
     } finally{
@@ -459,13 +464,13 @@ export default class ri_BrizaController extends NavigationMixin(LightningElement
   }
 
   showToast(label, message, variant) {
-    this.dispatchEvent(
-        new ShowToastEvent({
-            title: label,
-            message,
-            variant
-        })
-    );
+    const toastEvent = new ShowToastEvent({
+        title: label,
+        message,
+        variant
+    });
+    toastEvent.stopPropagation();
+    this.dispatchEvent(toastEvent);
   }
 }
 
