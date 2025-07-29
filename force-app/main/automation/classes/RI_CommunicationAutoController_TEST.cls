@@ -6,13 +6,18 @@
 private class RI_CommunicationAutoController_TEST {
     @TestSetup
     static void setupTestData() {
-        // Create test email template
+        // Create test email template - use a proper folder
+        // First, get the default email template folder
+        Folder emailFolder = [SELECT Id FROM Folder WHERE Type = 'Email' AND AccessType = 'Public' LIMIT 1];
+
         EmailTemplate template = new EmailTemplate(
             Name = 'Test Template',
             DeveloperName = 'Test_Template',
             IsActive = true,
-            FolderId = UserInfo.getUserId(),
-            TemplateType = 'text'
+            FolderId = emailFolder.Id,
+            TemplateType = 'text',
+            Subject = 'Test Email Subject',
+            Body = 'Test email body content'
         );
         insert template;
 
@@ -48,6 +53,12 @@ private class RI_CommunicationAutoController_TEST {
             WHERE DeveloperName = 'Test_Template'
         ];
         System.debug('Found templates: ' + templates);
+
+        // Ensure we have a template to work with
+        if (templates.isEmpty()) {
+            System.assert(false, 'No email template found for testing');
+            return;
+        }
 
         // Prepare test data
         RI_CommunicationAutomationController.AutomationData data = new RI_CommunicationAutomationController.AutomationData();
@@ -264,6 +275,14 @@ private class RI_CommunicationAutoController_TEST {
 
     @IsTest
     static void testSaveAutomation_AllTypes() {
+        // Get email template for this test
+        List<EmailTemplate> templates = [SELECT Id FROM EmailTemplate WHERE DeveloperName = 'Test_Template' LIMIT 1];
+
+        if (templates.isEmpty()) {
+            System.assert(false, 'No email template found for testing');
+            return;
+        }
+
         // Prepare test data
         RI_CommunicationAutomationController.AutomationData data = new RI_CommunicationAutomationController.AutomationData();
         data.automationName = 'Test Full Automation';
@@ -277,7 +296,7 @@ private class RI_CommunicationAutoController_TEST {
 
         // Email configuration
         data.enableEmail = true;
-        data.emailTemplateId = [SELECT Id FROM EmailTemplate WHERE DeveloperName = 'Test_Template' LIMIT 1].Id;
+        data.emailTemplateId = templates[0].Id;
         data.emailSenderType = 'Account Manager';
         data.emailRecipientType = 'Primary Contact';
         data.emailContactField = 'VRNA__Account__r.VRNA__Primary_Contact__c';
@@ -375,6 +394,14 @@ private class RI_CommunicationAutoController_TEST {
 
     @IsTest
     static void testLoadAutomation() {
+        // Get email template for this test
+        List<EmailTemplate> templates = [SELECT Id FROM EmailTemplate WHERE DeveloperName = 'Test_Template' LIMIT 1];
+
+        if (templates.isEmpty()) {
+            System.assert(false, 'No email template found for testing');
+            return;
+        }
+
         // Create test automation
         Communication_Automation__c automation = new Communication_Automation__c(
             Name = 'Test Load Automation',
@@ -386,41 +413,73 @@ private class RI_CommunicationAutoController_TEST {
             Description__c = 'Test automation for loading',
             Where_Clause__c = 'Name != null'
         );
-        insert automation;
+
+        try {
+            insert automation;
+            System.debug('Automation created successfully with ID: ' + automation.Id);
+        } catch (Exception e) {
+            System.debug('Error creating automation: ' + e.getMessage());
+            System.debug('Stack trace: ' + e.getStackTraceString());
+            throw e;
+        }
 
         // Create related email automation
         Email_Automation__c emailAuto = new Email_Automation__c(
             Communication_Automation__c = automation.Id,
-            Email_Template__c = [SELECT Id FROM EmailTemplate WHERE DeveloperName = 'Test_Template' LIMIT 1]
-            .Id,
+            Email_Template__c = templates[0].Id,
             Sender_Type__c = 'NoReply',
             Recipient_Type__c = 'Primary Contact',
             Contact_Field__c = 'VRNA__Primary_Contact__c'
         );
-        insert emailAuto;
+
+        try {
+            insert emailAuto;
+            System.debug('Email automation created successfully with ID: ' + emailAuto.Id);
+        } catch (Exception e) {
+            System.debug('Error creating email automation: ' + e.getMessage());
+            System.debug('Stack trace: ' + e.getStackTraceString());
+            throw e;
+        }
+
+        // Verify the automation exists before calling loadAutomation
+        List<Communication_Automation__c> existingAutomations = [
+            SELECT Id, Name, Is_Active__c
+            FROM Communication_Automation__c
+            WHERE Id = :automation.Id
+        ];
+        System.debug('Found ' + existingAutomations.size() + ' automations with ID: ' + automation.Id);
+        if (!existingAutomations.isEmpty()) {
+            System.debug('Automation details: ' + existingAutomations[0]);
+        }
 
         Test.startTest();
 
-        RI_CommunicationAutomationController.AutomationData loadedData = RI_CommunicationAutomationController.loadAutomation(
-            automation.Id
-        );
+        try {
+            RI_CommunicationAutomationController.AutomationData loadedData = RI_CommunicationAutomationController.loadAutomation(
+                automation.Id
+            );
 
-        Test.stopTest();
+            Test.stopTest();
 
-        // Verify loaded data
-        System.assertEquals('Test Load Automation', loadedData.automationName);
-        System.assertEquals('Account', loadedData.targetObject);
-        System.assertEquals('Prospective', loadedData.lifecycleStage);
-        System.assertEquals('Daily', loadedData.scheduleFrequency);
-        System.assertEquals(true, loadedData.isActive);
-        System.assertEquals('Test automation for loading', loadedData.description);
-        System.assertEquals('Name != null', loadedData.whereClause);
+            // Verify loaded data
+            System.assertEquals('Test Load Automation', loadedData.automationName);
+            System.assertEquals('Account', loadedData.targetObject);
+            System.assertEquals('Prospective', loadedData.lifecycleStage);
+            System.assertEquals('Daily', loadedData.scheduleFrequency);
+            System.assertEquals(true, loadedData.isActive);
+            System.assertEquals('Test automation for loading', loadedData.description);
+            System.assertEquals('Name != null', loadedData.whereClause);
 
-        // Verify email configuration
-        System.assertEquals(true, loadedData.enableEmail);
-        System.assertEquals(emailAuto.Email_Template__c, loadedData.emailTemplateId);
-        System.assertEquals('NoReply', loadedData.emailSenderType);
-        System.assertEquals('Primary Contact', loadedData.emailRecipientType);
-        System.assertEquals('VRNA__Primary_Contact__c', loadedData.emailContactField);
+            // Verify email configuration
+            System.assertEquals(true, loadedData.enableEmail);
+            System.assertEquals(emailAuto.Email_Template__c, loadedData.emailTemplateId);
+            System.assertEquals('NoReply', loadedData.emailSenderType);
+            System.assertEquals('Primary Contact', loadedData.emailRecipientType);
+            System.assertEquals('VRNA__Primary_Contact__c', loadedData.emailContactField);
+        } catch (Exception e) {
+            System.debug('Error in loadAutomation: ' + e.getMessage());
+            System.debug('Stack trace: ' + e.getStackTraceString());
+            throw e;
+        }
     }
 }

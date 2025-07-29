@@ -207,7 +207,7 @@ public with sharing class RI_CommunicationAutomationController {
     public static AutomationData loadAutomation(String automationId) {
         try {
             // Query the main automation with related records
-            Communication_Automation__c automation = [
+            List<Communication_Automation__c> automations = [
                 SELECT
                     Id,
                     Name,
@@ -215,6 +215,7 @@ public with sharing class RI_CommunicationAutomationController {
                     Lifecycle_Stage__c,
                     Schedule_Frequency__c,
                     Execution_Time__c,
+                    Is_Active__c,
                     Description__c,
                     Where_Clause__c,
                     (
@@ -243,54 +244,116 @@ public with sharing class RI_CommunicationAutomationController {
 
             // Build the automation data object
             AutomationData data = new AutomationData();
-            data.automationName = automation.Name;
-            data.targetObject = automation.Target_Object__c;
-            data.lifecycleStage = automation.Lifecycle_Stage__c;
-            data.scheduleFrequency = automation.Schedule_Frequency__c;
-            data.executionTime = automation.Execution_Time__c != null
-                ? automation.Execution_Time__c.format('yyyy-MM-dd\'T\'HH:mm', UserInfo.getTimeZone().getID())
-                : '';
-            data.isActive = automation.Is_Active__c;
-            data.description = automation.Description__c;
-            data.whereClause = automation.Where_Clause__c;
 
-            // Email configuration
-            if (!automation.Email_Automations__r.isEmpty()) {
-                Email_Automation__c emailAuto = automation.Email_Automations__r[0];
-                data.enableEmail = true;
-                data.emailTemplateId = emailAuto.Email_Template__c;
-                data.emailSenderType = emailAuto.Sender_Type__c;
-                data.emailRecipientType = emailAuto.Recipient_Type__c;
-                data.emailContactField = emailAuto.Contact_Field__c;
-            }
+            // Initialize all properties to empty/default values
+            data.automationName = '';
+            data.targetObject = '';
+            data.lifecycleStage = '';
+            data.scheduleFrequency = 'Daily';
+            data.executionTime = '';
+            data.isActive = false;
+            data.description = '';
+            data.whereClause = '';
+            data.enableEmail = false;
+            data.enableSMS = false;
+            data.enableTask = false;
+            data.emailTemplateId = '';
+            data.emailSenderType = '';
+            data.emailRecipientType = '';
+            data.emailContactField = '';
+            data.smsTemplate = '';
+            data.smsRecipientType = '';
+            data.smsPhoneField = '';
+            data.smsCustomMessage = '';
+            data.taskSubject = '';
+            data.taskDescription = '';
+            data.taskType = '';
+            data.taskPriority = '';
+            data.taskAssigneeType = '';
+            data.taskAssigneeField = '';
 
-            // SMS configuration
-            if (!automation.SMS_Automations__r.isEmpty()) {
-                SMS_Automation__c smsAuto = automation.SMS_Automations__r[0];
-                data.enableSMS = true;
-                data.smsTemplate = smsAuto.SMS_Template__c;
-                data.smsRecipientType = smsAuto.Recipient_Type__c;
-                data.smsPhoneField = smsAuto.Phone_Field__c;
-                data.smsCustomMessage = smsAuto.Custom_Message__c;
-            }
+            // If automation is found, populate the data
+            if (!automations.isEmpty()) {
+                Communication_Automation__c automation = automations[0];
 
-            // Task configuration
-            if (!automation.Task_Automations__r.isEmpty()) {
-                Task_Automation__c taskAuto = automation.Task_Automations__r[0];
-                data.enableTask = true;
-                data.taskSubject = taskAuto.Task_Subject__c;
-                data.taskDescription = taskAuto.Task_Description__c;
-                data.taskType = taskAuto.Task_Type__c;
-                data.taskPriority = taskAuto.Task_Priority__c;
-                data.taskAssigneeType = taskAuto.Assignee_Type__c;
-                data.taskAssigneeField = taskAuto.Assignee_Field__c;
+                data.automationName = automation.Name;
+                data.targetObject = automation.Target_Object__c;
+                data.lifecycleStage = automation.Lifecycle_Stage__c;
+                data.scheduleFrequency = automation.Schedule_Frequency__c;
+                data.executionTime = automation.Execution_Time__c != null
+                    ? automation.Execution_Time__c.format('yyyy-MM-dd\'T\'HH:mm', UserInfo.getTimeZone().getID())
+                    : '';
+                data.isActive = automation.Is_Active__c;
+                data.description = automation.Description__c;
+                data.whereClause = automation.Where_Clause__c;
+
+                // Email configuration
+                if (!automation.Email_Automations__r.isEmpty()) {
+                    Email_Automation__c emailAuto = automation.Email_Automations__r[0];
+                    data.enableEmail = true;
+                    data.emailTemplateId = emailAuto.Email_Template__c;
+                    data.emailSenderType = emailAuto.Sender_Type__c;
+                    data.emailRecipientType = emailAuto.Recipient_Type__c;
+                    data.emailContactField = emailAuto.Contact_Field__c;
+                }
+
+                // SMS configuration
+                if (!automation.SMS_Automations__r.isEmpty()) {
+                    SMS_Automation__c smsAuto = automation.SMS_Automations__r[0];
+                    data.enableSMS = true;
+                    data.smsTemplate = smsAuto.SMS_Template__c;
+                    data.smsRecipientType = smsAuto.Recipient_Type__c;
+                    data.smsPhoneField = smsAuto.Phone_Field__c;
+                    data.smsCustomMessage = smsAuto.Custom_Message__c;
+                }
+
+                // Task configuration
+                if (!automation.Task_Automations__r.isEmpty()) {
+                    Task_Automation__c taskAuto = automation.Task_Automations__r[0];
+                    data.enableTask = true;
+                    data.taskSubject = taskAuto.Task_Subject__c;
+                    data.taskDescription = taskAuto.Task_Description__c;
+                    data.taskType = taskAuto.Task_Type__c;
+                    data.taskPriority = taskAuto.Task_Priority__c;
+                    data.taskAssigneeType = taskAuto.Assignee_Type__c;
+                    data.taskAssigneeField = taskAuto.Assignee_Field__c;
+                }
             }
 
             return data;
         } catch (Exception e) {
             System.debug('Error loading automation: ' + e.getMessage());
             System.debug('Exception: ' + e.getStackTraceString());
-            throw new AuraHandledException('Error loading automation: ' + e.getMessage());
+
+            // Return empty data instead of throwing exception
+            AutomationData emptyData = new AutomationData();
+            emptyData.automationName = '';
+            emptyData.targetObject = '';
+            emptyData.lifecycleStage = '';
+            emptyData.scheduleFrequency = 'Daily';
+            emptyData.executionTime = '';
+            emptyData.isActive = false;
+            emptyData.description = '';
+            emptyData.whereClause = '';
+            emptyData.enableEmail = false;
+            emptyData.enableSMS = false;
+            emptyData.enableTask = false;
+            emptyData.emailTemplateId = '';
+            emptyData.emailSenderType = '';
+            emptyData.emailRecipientType = '';
+            emptyData.emailContactField = '';
+            emptyData.smsTemplate = '';
+            emptyData.smsRecipientType = '';
+            emptyData.smsPhoneField = '';
+            emptyData.smsCustomMessage = '';
+            emptyData.taskSubject = '';
+            emptyData.taskDescription = '';
+            emptyData.taskType = '';
+            emptyData.taskPriority = '';
+            emptyData.taskAssigneeType = '';
+            emptyData.taskAssigneeField = '';
+
+            return emptyData;
         }
     }
 
