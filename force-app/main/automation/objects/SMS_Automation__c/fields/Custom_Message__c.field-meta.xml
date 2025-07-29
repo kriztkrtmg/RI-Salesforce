@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Custom_Message__c</fullName>
+    <description>Custom SMS message content with merge fields (e.g., Hi {!Name}, your policy expires on {!VRNA__Expiration_Date__c})</description>
+    <externalId>false</externalId>
+    <label>Custom Message</label>
+    <length>1600</length>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>LongTextArea</type>
+    <visibleLines>4</visibleLines>
+</CustomField> 

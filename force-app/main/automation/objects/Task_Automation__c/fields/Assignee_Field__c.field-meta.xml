@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Assignee_Field__c</fullName>
+    <description>API name of the field that contains the assignee for the task (e.g., OwnerId, VRNA__Account_Manager__c)</description>
+    <externalId>false</externalId>
+    <label>Assignee Field</label>
+    <length>255</length>
+    <required>true</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+</CustomField> 
