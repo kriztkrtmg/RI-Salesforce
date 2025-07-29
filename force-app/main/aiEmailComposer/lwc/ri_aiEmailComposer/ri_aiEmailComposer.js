@@ -5,7 +5,7 @@ export default class AiEmailComposer extends LightningElement {
     // Public properties
     @api isOpen = false;
     @api policyId;
-    @api emailDraft = '';
+    @api emailDraft;
 
     // Private reactive properties
     @track aiPrompt = '';

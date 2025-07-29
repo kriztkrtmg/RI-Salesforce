@@ -47,7 +47,7 @@ export default class RiEmail extends LightningElement {
     @track isAIComposerOpen = false; // Flag to control AI popup modal
     @track showAIContent = false; // Flag to control template display
     @track aiContent = '';
-    @track userEditedContent = ''; // Track user edits after AI generation
+    @track userRichTextContent = ''; // Track the actual rich text input
 
     // Wire adaptor results for refreshing
     _wiredRecentEmails;
@@ -269,13 +269,9 @@ export default class RiEmail extends LightningElement {
         const field = event.target.dataset.id;
         this[field] = event.target.value;
         
-        // If user is editing email body after AI generation, track their edits
-        if (field === 'emailBody' && this.showAIContent) {
-            // Extract user content from the full email body
-            const contentMatch = this.emailBody.match(/<div style="text-align: left; margin: 20px; padding: 20px;">(.*?)<\/div>/s);
-            if (contentMatch && contentMatch[1]) {
-                this.userEditedContent = contentMatch[1].replace(/<[^>]+>/g, '').trim();
-            }
+        // Track the actual rich text input
+        if (field === 'emailBody') {
+            this.userRichTextContent = event.target.value;
         }
     }
 
@@ -433,7 +429,7 @@ export default class RiEmail extends LightningElement {
         // Reset AI-related properties
         this.showAIContent = false;
         this.aiContent = '';
-        this.userEditedContent = '';
+        this.userRichTextContent = '';
     }
 
     showToast(title, message, variant) {
@@ -490,34 +486,25 @@ export default class RiEmail extends LightningElement {
         this.aiContent = aiContent;
         this.subject = subject;
         this.showAIContent = true;
-        this.userEditedContent = ''; // Reset user edits when new AI content is generated
+        this.userRichTextContent = aiContent; // Set the rich text content to AI content
         this.mergeTemplate();
         this.isAIComposerOpen = false;
     }
 
     // Extract user content from email body (removes header and footer)
     get userEmailContent() {
-        if (!this.emailBody) return '';
-        
-        // If user has edited content after AI generation, prioritize their edits
-        if (this.showAIContent && this.userEditedContent) {
-            return this.userEditedContent;
+        if (this.userRichTextContent) {
+            console.log('userRichTextContent', this.userRichTextContent);
+            return this.stripHtmlTags(this.userRichTextContent);
         }
         
-        // If we have AI content and no user edits, return AI content
-        if (this.showAIContent && this.aiContent) {
-            return this.aiContent;
-        }
-        
-        // Extract content from the email body by removing header and footer
-        // The content is between the header and footer images
-        const contentMatch = this.emailBody.match(/<div style="text-align: left; margin: 20px; padding: 20px;">(.*?)<\/div>/s);
-        if (contentMatch && contentMatch[1]) {
-            // Remove any HTML tags and return clean text
-            return contentMatch[1].replace(/<[^>]+>/g, '').trim();
-        }
-        
-        // Fallback: if no structured content found, return empty
+        // Fallback: if no content found, return empty
         return '';
+    }
+
+    // Helper method to strip HTML tags
+    stripHtmlTags(htmlContent) {
+        if (!htmlContent) return '';
+        return htmlContent.replace(/<[^>]+>/g, '').trim();
     }
 }
