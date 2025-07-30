@@ -89,8 +89,8 @@ export default class AiEmailComposer extends LightningElement {
             return false;
         }
 
-        if (this.aiPrompt.length > 250) {
-            this.showInlineError('Prompt is too long. Please keep it under 250 characters.');
+        if (this.aiPrompt.length > 1000) {
+            this.showInlineError('Prompt is too long. Please keep it under 1000 characters.');
             this.focusTextarea();
             return false;
         }
@@ -138,9 +138,10 @@ export default class AiEmailComposer extends LightningElement {
 
     // Utility functions
     focusModal() {
-        const modal = this.template.querySelector('.modal');
-        if (modal) {
-            modal.focus();
+        // Focus the textarea for immediate typing
+        const textarea = this.template.querySelector('lightning-textarea');
+        if (textarea) {
+            textarea.focus();
         }
     }
 
