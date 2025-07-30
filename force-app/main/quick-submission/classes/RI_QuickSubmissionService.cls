@@ -33,9 +33,30 @@ public with sharing class RI_QuickSubmissionService {
     @AuraEnabled
     public static CAOSubmissionResult submitCAODetails(RI_QuickSubmissionCAOPayload payload) {
         try {
+            if (payload == null) {
+                System.debug('Payload is null - deserialization failed');
+                throw new AuraHandledException('Payload is null');
+            }
+            System.debug('submitCAODetails called with payload: ' + payload);
+
+            if (payload.accountDetails == null) {
+                System.debug('AccountDetails is null');
+            } else {
+                System.debug('AccountDetails: ' + JSON.serialize(payload.accountDetails));
+            }
+
+            if (payload.policyDetails == null) {
+                System.debug('PolicyDetails is null');
+            } else {
+                System.debug('PolicyDetails: ' + JSON.serialize(payload.policyDetails));
+            }
+
             Account newAccount = createAccount(payload);
+            System.debug('newAccount: ' + newAccount);
             VRNA__Policy__c newPolicy = createPolicy(payload, newAccount.Id);
+            System.debug('newPolicy: ' + newPolicy);
             CAOSubmissionResult result = new CAOSubmissionResult(newAccount, newPolicy);
+            System.debug('result: ' + result);
             return result;
         } catch (Exception e) {
             Logger.debug('Error in submitCAODetails: ' + e.getMessage());
@@ -51,6 +72,7 @@ public with sharing class RI_QuickSubmissionService {
     private static Account createAccount(RI_QuickSubmissionCAOPayload payload) {
         Account acc = RI_SubmissionFieldMapper.mapAccountFields(payload);
         insert acc;
+        System.debug('acc: ' + acc);
         return acc;
     }
 
@@ -61,6 +83,11 @@ public with sharing class RI_QuickSubmissionService {
      * @return Policy record with mapped fields
      */
     private static VRNA__Policy__c createPolicy(RI_QuickSubmissionCAOPayload payload, Id accountId) {
+        System.debug('createPolicy called with payload: ' + payload);
+        if (String.isBlank(accountId)) {
+            return null;
+        }
+
         VRNA__Policy__c policy = new VRNA__Policy__c();
         RI_QuickSubmissionCAOPayload.PolicyDetails policyData = payload.policyDetails;
 
