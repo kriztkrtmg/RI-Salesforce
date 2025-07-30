@@ -34,7 +34,10 @@ public class RI_UnderwriterPipelineUtil {
         }
         
         // Check User object access for Name field
-        if (!Schema.sObjectType.User.isAccessible() || !Schema.sObjectType.User.fields.Name.getDescribe().isAccessible()) {
+        if (!Schema.sObjectType.User.isAccessible()) {
+            throw new AuraHandledException('You do not have access to User object.');
+        }
+        if (!Schema.sObjectType.User.fields.Name.isAccessible()) {
             throw new AuraHandledException('You do not have access to User.Name field.');
         }
     }
