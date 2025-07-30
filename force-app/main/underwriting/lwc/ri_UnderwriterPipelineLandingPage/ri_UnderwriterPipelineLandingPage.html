@@ -1,3 +1,9 @@
+<!--
+   @description       : Landing page for underwriter pipeline with quick filters and data table
+   @author            : Navdisha Batra
+   @group             : Underwriter Pipeline
+   @accessibility     : VRNA-7380 - Converted interactive span elements to semantic button elements for better accessibility and keyboard support
+   -->
 <template>
     <c-popup-modal is-open={showClaimModal} onclosemodal={handleCloseClaimModal} size="small">
         <c-ri-_-underwriting-claim-handler record-id={claimRecordId} onclosemodal={handleCloseClaimModal}></c-ri-_-underwriting-claim-handler>
@@ -21,20 +27,22 @@
                                 <!-- Ownership Pills -->
                                 <template for:each={ownershipOptionsWithSelection} for:item="opt">
                                     <template if:true={opt.isSelected}>
-                                        <span key={opt.value}
+                                        <button key={opt.value}
+                                            type="button"
                                             class="pill"
                                             data-value={opt.value}
                                             onclick={handleOwnershipFilter}>
                                             {opt.label}
-                                        </span>
+                                        </button>
                                     </template>
                                     <template if:false={opt.isSelected}>
-                                        <span key={opt.value}
+                                        <button key={opt.value}
+                                            type="button"
                                             class="pill pill-outline"
                                             data-value={opt.value}
                                             onclick={handleOwnershipFilter}>
                                             {opt.label}
-                                        </span>
+                                        </button>
                                     </template>
                                 </template>
                             </div>
@@ -43,20 +51,22 @@
                                 <!-- First 5 Status Pills -->
                                 <template for:each={statusOptionsFirstRow} for:item="opt">
                                     <template if:true={opt.isSelected}>
-                                        <span key={opt.value}
+                                        <button key={opt.value}
+                                            type="button"
                                             class="pill"
                                             data-value={opt.value}
                                             onclick={handleStatusFilter}>
                                             {opt.label}
-                                        </span>
+                                        </button>
                                     </template>
                                     <template if:false={opt.isSelected}>
-                                        <span key={opt.value}
+                                        <button key={opt.value}
+                                            type="button"
                                             class="pill pill-outline"
                                             data-value={opt.value}
                                             onclick={handleStatusFilter}>
                                             {opt.label}
-                                        </span>
+                                        </button>
                                     </template>
                                 </template>
                             </div>
@@ -64,20 +74,22 @@
                                 <!-- Remaining Status Pills -->
                                 <template for:each={statusOptionsSecondRow} for:item="opt">
                                     <template if:true={opt.isSelected}>
-                                        <span key={opt.value}
+                                        <button key={opt.value}
+                                            type="button"
                                             class="pill"
                                             data-value={opt.value}
                                             onclick={handleStatusFilter}>
                                             {opt.label}
-                                        </span>
+                                        </button>
                                     </template>
                                     <template if:false={opt.isSelected}>
-                                        <span key={opt.value}
+                                        <button key={opt.value}
+                                            type="button"
                                             class="pill pill-outline"
                                             data-value={opt.value}
                                             onclick={handleStatusFilter}>
                                             {opt.label}
-                                        </span>
+                                        </button>
                                     </template>
                                 </template>
                             </div>

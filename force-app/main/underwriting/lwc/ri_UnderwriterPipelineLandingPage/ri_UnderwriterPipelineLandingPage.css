@@ -76,6 +76,12 @@
     border: 1.5px solid #b3b3b3;
     background: #f5f7fa;
     transition: background 0.2s, color 0.2s;
+    /* Button-specific overrides to maintain visual fidelity */
+    font-family: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+    text-decoration: none;
+    outline: none;
 }
 .pill {
     background: #e3f0ff;
@@ -86,6 +92,15 @@
     background: #fff;
     color: #0056b3;
     border: 1.5px solid #b3b3b3;
+}
+
+/* Focus styles for accessibility */
+.pill:focus-visible,
+.pill-outline:focus-visible {
+    outline: 3px solid #1976d2;
+    outline-offset: 2px;
+    border-radius: 999px;
+    background: #e3f0ff;
 }
 .card {
     background: #f5f7fa;
