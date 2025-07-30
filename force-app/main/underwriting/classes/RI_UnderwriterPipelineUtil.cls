@@ -8,35 +8,53 @@ public class RI_UnderwriterPipelineUtil {
      * @description
      *   Checks field-level and object-level security for Underwriting_Submission__c and key fields.
      *   Throws an exception if access is not permitted.
+     *   VRNA-7375: Enhanced FLS checks to include related object fields (Policy and User) 
+     *   to prevent runtime exceptions when users lack access to these fields.
      */
     public static void checkFLS() {
         if (!Schema.sObjectType.Underwriting_Submission__c.isAccessible()) {
             throw new AuraHandledException('You do not have access to Underwriting_Submission__c.');
         }
         Map<String, Schema.SObjectField> fieldMap = Schema.SObjectType.Underwriting_Submission__c.fields.getMap();
-        for (String fieldName : new List<String>{'Id','Name','Policy__c','Status__c','Reason_for_Submitting_to_Underwriter__c','Submitted_By__c'}) {
-            Schema.SObjectField field = fieldMap.get(fieldName);
-            if (field == null) {
-                throw new AuraHandledException('Field not found: ' + fieldName);
-            }
-            if (!field.getDescribe().isAccessible()) {
+        for (String fieldName : new List<String>{'Id','Name','Policy__c','Status__c','Reason_for_Submitting_to_Underwriter__c','Submitted_By__c','OwnerId'}) {
+            if (!fieldMap.get(fieldName).getDescribe().isAccessible()) {
                 throw new AuraHandledException('You do not have access to field: ' + fieldName);
             }
+        }
+        
+        // Check related object fields - Policy
+        if (!Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
+            throw new AuraHandledException('You do not have access to Policy object.');
+        }
+        Map<String, Schema.SObjectField> policyFieldMap = Schema.sObjectType.VRNA__Policy__c.fields.getMap();
+        for (String fieldName : new List<String>{'Name','VRNA__Target_Premium__c','VRNA__Effective_Date__c','VRNA__Expiration_Date__c'}) {
+            if (!policyFieldMap.get(fieldName).getDescribe().isAccessible()) {
+                throw new AuraHandledException('You do not have access to Policy field: ' + fieldName);
+            }
+        }
+        
+        // Check User object access for Name field
+        if (!Schema.sObjectType.User.isAccessible() || !Schema.sObjectType.User.fields.Name.getDescribe().isAccessible()) {
+            throw new AuraHandledException('You do not have access to User.Name field.');
         }
     }
 
     /**
      * @description
-     *   Checks FLS for the Owner_Name__c field on Underwriting_Submission__c.
-     *   Throws an exception if access is not permitted.
+     *   Checks field-level and object-level security for Underwriting_Submission__c update operations.
+     *   Specifically checks update permissions for fields that can be modified during claim operations.
+     *   VRNA-7375: Enhanced FLS checks for update operations to prevent runtime exceptions.
+     *   Throws an exception if update access is not permitted.
      */
-    public static void checkOwnerFieldFLS() {
-        Schema.DescribeFieldResult ownerDescribe = Schema.SObjectType.Underwriting_Submission__c.fields.getMap().get('OwnerId').getDescribe();
-        if (!ownerDescribe.isAccessible()) {
-            throw new AuraHandledException('You do not have read access to the Owner field.');
+    public static void checkUpdateFLS() {
+        if (!Schema.sObjectType.Underwriting_Submission__c.isUpdateable()) {
+            throw new AuraHandledException('You do not have update access to Underwriting_Submission__c.');
         }
-        if (!ownerDescribe.isUpdateable()) {
-            throw new AuraHandledException('You do not have update access to the Owner field.');
+        Map<String, Schema.SObjectField> fieldMap = Schema.SObjectType.Underwriting_Submission__c.fields.getMap();
+        for (String fieldName : new List<String>{'OwnerId'}) {
+            if (!fieldMap.get(fieldName).getDescribe().isUpdateable()) {
+                throw new AuraHandledException('You do not have update access to field: ' + fieldName);
+            }
         }
     }
 

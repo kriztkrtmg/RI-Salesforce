@@ -181,11 +181,13 @@ public with sharing class RI_UnderwriterPipelineController {
      * @description
      *   Claims an unclaimed Underwriting_Submission__c record for the current user.
      *   Checks FLS/CRUD and throws an exception if the record is already claimed or access is denied.
+     *   VRNA-7375: Enhanced FLS checks to include update permissions for claim operations.
      * @param submissionId The Id of the submission to claim.
      */
     @AuraEnabled
     public static void claimSubmission(Id submissionId) {
-        RI_UnderwriterPipelineUtil.checkOwnerFieldFLS();
+        RI_UnderwriterPipelineUtil.checkFLS();
+        RI_UnderwriterPipelineUtil.checkUpdateFLS();
         try {
             Underwriting_Submission__c rec = [
                 SELECT OwnerId
