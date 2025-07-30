@@ -5,7 +5,7 @@
         <description>If Creation Source is Manual, ILF or null</description>
         <name>Check_Record_Type</name>
         <label>Check Record Type</label>
-        <locationX>314</locationX>
+        <locationX>446</locationX>
         <locationY>323</locationY>
         <defaultConnectorLabel>Else</defaultConnectorLabel>
         <rules>
@@ -37,6 +37,22 @@
                 <targetReference>Get_Business_Contact_Record_Type</targetReference>
             </connector>
             <label>If Commercial Account</label>
+        </rules>
+        <rules>
+            <name>If_Employee_Account</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.RecordType.DeveloperName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Employee</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <isGoTo>true</isGoTo>
+                <targetReference>Get_Individual_Contact_Record_Type</targetReference>
+            </connector>
+            <label>If Employee Account</label>
         </rules>
     </decisions>
     <environments>Default</environments>
@@ -73,7 +89,7 @@
     <recordCreates>
         <name>Create_Contact_Record</name>
         <label>Create Contact Record</label>
-        <locationX>314</locationX>
+        <locationX>446</locationX>
         <locationY>623</locationY>
         <inputAssignments>
             <field>AccountId</field>
@@ -241,7 +257,7 @@
         </outputAssignments>
     </recordLookups>
     <start>
-        <locationX>188</locationX>
+        <locationX>320</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Check_Record_Type</targetReference>
@@ -253,7 +269,8 @@
     ),
     OR(
         CONTAINS({!$Record.RecordType.Name}, &quot;Individual&quot;),
-        CONTAINS({!$Record.RecordType.Name}, &quot;Business&quot;)
+        CONTAINS({!$Record.RecordType.Name}, &quot;Business&quot;),
+        CONTAINS({!$Record.RecordType.Name}, &quot;Employee&quot;)
     )
 )</filterFormula>
         <object>Account</object>
