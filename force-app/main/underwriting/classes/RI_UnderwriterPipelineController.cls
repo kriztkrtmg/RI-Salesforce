@@ -197,6 +197,9 @@ public with sharing class RI_UnderwriterPipelineController {
                 if (!Schema.sObjectType.Underwriting_Submission__c.isUpdateable()) {
                     throw new AuraHandledException('You do not have update access to Underwriting_Submission__c.');
                 }
+                //below lines added to fix ownership assignment as a part of VRNA-7373
+                rec.OwnerId = UserInfo.getUserId();
+                System.debug('Claiming submission: ' + submissionId + ' for user: ' + UserInfo.getUserId() + ' (' + UserInfo.getName() + ')');
                 update rec;
             } else {
                 throw new AuraHandledException('Submission already claimed.');
