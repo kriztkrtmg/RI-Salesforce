@@ -39,21 +39,9 @@ public with sharing class RI_QuickSubmissionService {
             }
             System.debug('submitCAODetails called with payload: ' + payload);
 
-            if (payload.accountDetails == null) {
-                System.debug('AccountDetails is null');
-            } else {
-                System.debug('AccountDetails: ' + JSON.serialize(payload.accountDetails));
-            }
-
-            if (payload.policyDetails == null) {
-                System.debug('PolicyDetails is null');
-            } else {
-                System.debug('PolicyDetails: ' + JSON.serialize(payload.policyDetails));
-            }
-
             Account newAccount = createAccount(payload);
             System.debug('newAccount: ' + newAccount);
-            VRNA__Policy__c newPolicy = createPolicy(payload, newAccount.Id);
+            VRNA__Policy__c newPolicy = createPolicy(payload, newAccount);
             System.debug('newPolicy: ' + newPolicy);
             CAOSubmissionResult result = new CAOSubmissionResult(newAccount, newPolicy);
             System.debug('result: ' + result);
@@ -82,16 +70,16 @@ public with sharing class RI_QuickSubmissionService {
      * @param accountId - Id of the account to create the policy for
      * @return Policy record with mapped fields
      */
-    private static VRNA__Policy__c createPolicy(RI_QuickSubmissionCAOPayload payload, Id accountId) {
+    private static VRNA__Policy__c createPolicy(RI_QuickSubmissionCAOPayload payload, Account account) {
         System.debug('createPolicy called with payload: ' + payload);
-        if (String.isBlank(accountId)) {
+        if (account == null || String.isBlank(account.Id)) {
             return null;
         }
 
         VRNA__Policy__c policy = new VRNA__Policy__c();
         RI_QuickSubmissionCAOPayload.PolicyDetails policyData = payload.policyDetails;
 
-        policy.VRNA__Account__c = accountId;
+        policy.VRNA__Account__c = account.Id;
         policy.VRNA__Policy_Type__c = policyData.policyCoverageType;
         policy.VRNA__Issuing_Carrier__c = policyData.carrier;
         policy.VRNA__Department__c = payload.department;
@@ -111,6 +99,12 @@ public with sharing class RI_QuickSubmissionService {
         if (String.isNotBlank(policyData.policyTerm)) {
             policy.Policy_Term__c = policyData.policyTerm;
         }
+        if (String.isNotBlank(account.VRNA__Account_Manager__c)) {
+            policy.VRNA__Account_Manager__c = account.VRNA__Account_Manager__c;
+        }
+        if (String.isNotBlank(account.ShippingStateCode)) {
+            policy.VRNA__Policy_Issuing_State_picklist__c = account.ShippingStateCode;
+        }
 
         policy.VRNA__Status__c = 'Proposal';
 
@@ -121,6 +115,8 @@ public with sharing class RI_QuickSubmissionService {
             policy.RecordTypeId = RI_Constants.POLICY_PERSONAL_RT_ID;
         }
 
+        policy.VRNA__Primary_Producer__c = UserInfo.getUserId();
+
         insert policy;
 
         // Create Proposed carrier record in Won stage
@@ -130,15 +126,13 @@ public with sharing class RI_QuickSubmissionService {
         proposedCarrier.Status__c = 'Won';
         proposedCarrier.Premium__c = Decimal.valueOf(policyData.premium);
         proposedCarrier.Policy_Term__c = policyData.policyTerm;
+        proposedCarrier.VRNA__Policy__c = policy.Id;
+        if (isNotNullOrEmpty(policyData.wonQuoteOtherDetails)) {
+            proposedCarrier.Comments__c = policyData.wonQuoteOtherDetails;
+        }
         insert proposedCarrier;
 
-        // Move to Won stage after a won proposal is created
-        VRNA__Policy__c wonPolicy = new VRNA__Policy__c();
-        wonPolicy.Id = policy.Id;
-        wonPolicy.VRNA__Status__c = 'Won';
-        update wonPolicy;
-
-        return wonPolicy;
+        return policy;
     }
 
     /**
