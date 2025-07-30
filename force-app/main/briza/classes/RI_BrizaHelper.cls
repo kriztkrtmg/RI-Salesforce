@@ -254,17 +254,4 @@ public with sharing class RI_BrizaHelper {
             return false;
         }
     }
-
-    /**
-     * @description Retrieves the current user's information for Briza integration.
-     *
-     * @return User The current user's information
-     * @throws SecurityException If insufficient permissions to access User records
-     */
-    public static User getUserDetails(String userId) {
-        if (!Schema.sObjectType.User.isAccessible()) {
-            throw new SecurityException('Insufficient permissions to access User records');
-        }
-        return [SELECT Id, Name, Email, FirstName, LastName, Briza_BrokerageId__c FROM User WHERE Id = :userId LIMIT 1];
-    }
 }

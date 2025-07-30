@@ -166,6 +166,77 @@ public class RI_BrizaDTO {
     }
 
     /**
+     * @description Response DTO containing a list of underwriters
+     * Used when retrieving underwriters from Briza
+     */
+    public class UnderwriterResponseDTO {
+        @AuraEnabled
+        public List<UnderwriterDTO> data;
+    }
+
+    /**
+     * @description DTO representing a single underwriter
+     * Contains the underwriter's ID, name, slug, and logo URL
+     */
+    public class UnderwriterDTO {
+        @AuraEnabled
+        public String logoUrl;
+        @AuraEnabled
+        public String id;
+        @AuraEnabled
+        public String name;
+        @AuraEnabled
+        public String slug;
+    }
+
+    /**
+     * @description Response DTO containing a list of credentials
+     * Used when retrieving credentials from Briza
+     */
+    public class CredentialResponseDTO {
+        @AuraEnabled
+        public List<CredentialDTO> data;
+    }
+
+    /**
+     * @description DTO representing a single credential
+     * Contains the credential's ID, brokerage ID, underwriter ID, and credentials
+     */
+    public class CredentialDTO {
+        @AuraEnabled
+        public String id;
+        @AuraEnabled
+        public String brokerageId;
+        @AuraEnabled
+        public String underwriterId;
+        @AuraEnabled
+        public Map<String, String> credentials;
+    }
+
+    /**
+     * @description DTO representing a single credential wrapper
+     * Contains the credential's ID, brokerage ID, carrier ID, carrier name, carrier logo URL, carrier slug, and credentials
+     */
+    public class CredentialWrapperDTO {
+        @AuraEnabled
+        public String carrierId;
+        @AuraEnabled
+        public String carrierName;
+        @AuraEnabled
+        public String carrierLogoUrl;
+        @AuraEnabled
+        public String carrierSlug;
+        @AuraEnabled
+        public String credentialId;
+        @AuraEnabled
+        public String brokerageId;
+        @AuraEnabled
+        public Boolean isCredentialAvailable;
+        @AuraEnabled
+        public Map<String, String> credentials;
+    }
+
+    /**
      * @description Utility class for building HTTP API requests
      * Provides a fluent interface for constructing API calls to Briza services
      *

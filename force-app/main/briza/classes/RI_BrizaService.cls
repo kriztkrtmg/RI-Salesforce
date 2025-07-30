@@ -80,4 +80,134 @@ public class RI_BrizaService {
         }
         return products;
     }
+
+    /**
+     * @description Retrieves all available underwriters from the Briza API.
+     *
+     * @return List<RI_BrizaDTO.UnderwriterDTO> List of underwriters
+     *
+     * @throws CalloutException If the HTTP request fails or returns an error response
+     */
+    public static List<RI_BrizaDTO.UnderwriterDTO> getUnderwriters() {
+        RI_Briza__c settings = RI_BrizaHelper.getCustomSetting();
+        String endpoint = settings.Api_Url__c + '/underwriters';
+        Map<String, String> headers = RI_BrizaConfig.getHeaders(settings.Api_Key__c);
+        HttpResponse response = RI_BrizaCalloutUtility.doGet(endpoint, headers);
+        RI_BrizaDTO.UnderwriterResponseDTO responseBody = (RI_BrizaDTO.UnderwriterResponseDTO) JSON.deserialize(
+            response.getBody(),
+            RI_BrizaDTO.UnderwriterResponseDTO.class
+        );
+        return responseBody.data;
+    }
+
+    /**
+     * @description Retrieves all credentials for a specific brokerage from the Briza API.
+     *
+     * @param brokerageId The ID of the brokerage to retrieve credentials for
+     * @return List<RI_BrizaDTO.CredentialDTO> List of credentials
+     *
+     * @throws CalloutException If the HTTP request fails or returns an error response
+     */
+    public static List<RI_BrizaDTO.CredentialDTO> getCredentials(String brokerageId) {
+        RI_Briza__c settings = RI_BrizaHelper.getCustomSetting();
+        String endpoint = settings.Api_Url__c + '/brokerages/' + brokerageId + '/credentials';
+        Map<String, String> headers = RI_BrizaConfig.getHeaders(settings.Api_Key__c);
+        HttpResponse response = RI_BrizaCalloutUtility.doGet(endpoint, headers);
+        RI_BrizaDTO.CredentialResponseDTO responseBody = (RI_BrizaDTO.CredentialResponseDTO) JSON.deserialize(
+            response.getBody(),
+            RI_BrizaDTO.CredentialResponseDTO.class
+        );
+        return responseBody.data;
+    }
+
+    /**
+     * @description Creates a new brokerage in Briza and updates the user record with the new ID.
+     *
+     * @param user The user record to create the brokerage for
+     * @return String The brokerage ID for the new brokerage
+     */
+    public static String createBrokerage(User user) {
+        RI_Briza__c settings = RI_BrizaHelper.getCustomSetting();
+        String endpoint = settings.Api_Url__c + '/brokerages';
+        Map<String, String> headers = RI_BrizaConfig.getHeaders(settings.Api_Key__c);
+        Map<String, String> requestBody = new Map<String, String>{ 'name' => user.Name, 'email' => user.Email };
+        HttpResponse response = RI_BrizaCalloutUtility.doPost(endpoint, headers, JSON.serialize(requestBody));
+        Map<String, Object> responseBody = (Map<String, Object>) JSON.deserializeUntyped(response.getBody());
+        String brokerageId = (String) responseBody.get('id');
+        RI_BrizaUserHelper.updateUser(user.Id, new Map<String, Object>{ 'Briza_BrokerageId__c' => brokerageId });
+        return brokerageId;
+    }
+
+    /**
+     * @description Updates a credential for a specific brokerage from the Briza API.
+     *
+     * @param brokerageId The ID of the brokerage to update the credential for
+     * @param credentialId The ID of the credential to update
+     * @param requestBody The request body containing the credentials to update
+     * @return Boolean True if the credential was updated successfully, false otherwise
+     */
+    public static Boolean updateCredential(String brokerageId, String credentialId, Map<String, Object> requestBody) {
+        try {
+            Logger.info('RI_BrizaService.updateCredential Started:');
+            RI_Briza__c settings = RI_BrizaHelper.getCustomSetting();
+            String endpoint = settings.Api_Url__c + '/brokerages/' + brokerageId + '/credentials/' + credentialId;
+            Map<String, String> headers = RI_BrizaConfig.getHeaders(settings.Api_Key__c);
+            RI_BrizaCalloutUtility.doPatch(endpoint, headers, JSON.serialize(requestBody));
+            Logger.info('RI_BrizaService.updateCredential Completed:');
+            Logger.saveLog();
+            return true;
+        } catch (Exception e) {
+            Logger.error('RI_BrizaService.updateCredential Error: ' + e.getMessage());
+            Logger.saveLog();
+            throw RI_BrizaCalloutUtility.throwException(e.getMessage());
+        }
+    }
+
+    /**
+     * @description Deletes a credential for a specific brokerage from the Briza API.
+     *
+     * @param brokerageId The ID of the brokerage to delete the credential for
+     * @param credentialId The ID of the credential to delete
+     * @return Boolean True if the credential was deleted successfully, false otherwise
+     */
+    public static Boolean deleteCredential(String brokerageId, String credentialId) {
+        try {
+            Logger.info('RI_BrizaService.deleteCredential Started:');
+            RI_Briza__c settings = RI_BrizaHelper.getCustomSetting();
+            String endpoint = settings.Api_Url__c + '/brokerages/' + brokerageId + '/credentials/' + credentialId;
+            Map<String, String> headers = RI_BrizaConfig.getHeaders(settings.Api_Key__c);
+            RI_BrizaCalloutUtility.doDelete(endpoint, headers);
+            Logger.info('RI_BrizaService.deleteCredential Completed:');
+            Logger.saveLog();
+            return true;
+        } catch (Exception e) {
+            Logger.error('RI_BrizaService.deleteCredential Error: ' + e.getMessage());
+            Logger.saveLog();
+            throw RI_BrizaCalloutUtility.throwException(e.getMessage());
+        }
+    }
+
+    /**
+     * @description Creates a new credential for a specific brokerage from the Briza API.
+     *
+     * @param brokerageId The ID of the brokerage to create the credential for
+     * @param requestBody The request body containing the credentials to create
+     * @return Boolean True if the credential was created successfully, false otherwise
+     */
+    public static Boolean createCredential(String brokerageId, Map<String, Object> requestBody) {
+        try {
+            Logger.info('RI_BrizaService.createCredential Started:');
+            RI_Briza__c settings = RI_BrizaHelper.getCustomSetting();
+            String endpoint = settings.Api_Url__c + '/brokerages/' + brokerageId + '/credentials';
+            Map<String, String> headers = RI_BrizaConfig.getHeaders(settings.Api_Key__c);
+            RI_BrizaCalloutUtility.doPost(endpoint, headers, JSON.serialize(requestBody));
+            Logger.info('RI_BrizaService.createCredential Completed:');
+            Logger.saveLog();
+            return true;
+        } catch (Exception e) {
+            Logger.error('RI_BrizaService.createCredential Error: ' + e.getMessage());
+            Logger.saveLog();
+            throw RI_BrizaCalloutUtility.throwException(e.getMessage());
+        }
+    }
 }

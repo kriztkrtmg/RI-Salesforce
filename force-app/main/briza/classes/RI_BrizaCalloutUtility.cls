@@ -57,6 +57,21 @@ public class RI_BrizaCalloutUtility {
     }
 
     /**
+     * @description Makes a DELETE request to the specified Briza endpoint
+     * @param endpoint The full URL endpoint to call
+     * @param headers Map of HTTP headers to include in the request
+     * @return HttpResponse The response from the API call
+     * @throws AuraHandledException When the API returns a non-200 status code
+     */
+    public static HttpResponse doDelete(String endpoint, Map<String, String> headers) {
+        RI_BrizaDTO.ApiRequest apiRequest = new RI_BrizaDTO.ApiRequest()
+            .setEndpoint(endpoint)
+            .setMethod('DELETE')
+            .setHeaders(headers);
+        return makeRequest(apiRequest);
+    }
+
+    /**
      * @description Core method that executes the HTTP request based on the ApiRequest configuration
      * @param apiRequest RI_BrizaDTO.ApiRequest object containing endpoint, method, headers, and body
      * @return HttpResponse The response from the API call
@@ -91,7 +106,7 @@ public class RI_BrizaCalloutUtility {
         HttpResponse response = http.send(req);
 
         // Check for successful response (200 status code)
-        if (response.getStatusCode() != 200) {
+        if (response.getStatusCode() != 200 && response.getStatusCode() != 201 && response.getStatusCode() != 204) {
             throw throwException(response.getBody());
         }
 

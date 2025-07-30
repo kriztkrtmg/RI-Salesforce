@@ -20,7 +20,7 @@ public class RI_BrizaPreApplicationService {
         try {
             Logger.info('RI_BrizaPreApplicationService.createApplication Started:');
             RI_Briza__c settings = RI_BrizaHelper.getCustomSetting();
-            User user = RI_BrizaHelper.getUserDetails(UserInfo.getUserId());
+            User user = RI_BrizaUserHelper.getUserDetails(UserInfo.getUserId());
             String endpoint = settings.Api_Url__c + '/pre-applications';
             Map<String, String> headers = RI_BrizaConfig.getHeaders(settings.Api_Key__c);
             Map<String, Object> requestBody = new Map<String, Object>{
