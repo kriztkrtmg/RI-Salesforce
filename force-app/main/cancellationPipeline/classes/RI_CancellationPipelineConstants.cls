@@ -2,8 +2,8 @@
  * @description       : Constants class for Cancellation Pipeline
  * @author            : Sankalpa KC
  * @group             : Cancellation Pipeline
- * @last modified on  : 05-13-2025
- * @last modified by  : Sankalpa KC
+ * @last modified on  : 07-29-2025
+ * @last modified by  : Sumee
  **/
 public class RI_CancellationPipelineConstants {
     /**
@@ -48,7 +48,8 @@ public class RI_CancellationPipelineConstants {
         'Id, Name, VRNA__Status__c, VRNA__Effective_Date__c, VRNA__Cancellation_Date__c, ' +
         'Lost_Reason__c, Risk_Category__c, VRNA__Initial_Premium_Amount__c, ' +
         'VRNA__Account__r.VRNA__Email__c, VRNA__Account__r.Phone, VRNA__Account__r.Customer_Tier__c, ' +
-        'VRNA__Primary_Producer__r.Name, VRNA__Billing_Company__r.Name, VRNA__Superseded_By__r.VRNA__Billing_Company__r.Name, ' +
+        'VRNA__Primary_Producer__r.Name, VRNA__Billing_Company__r.Name, VRNA__Superseded_By__r.Id, VRNA__Superseded_By__r.VRNA__Billing_Company__r.Name, ' +
         'Cancellation_Tag__c, Superseded_By_Deep_Link__c, VRNA__Superseded_By__r.VRNA__Status__c, VRNA__Superseded_By__r.CCV_Policy__c, ' +
+        'VRNA__Policy_Issuing_State_picklist__c, ' +
         '(SELECT Id, VRNA__Cancellation_Reason__c FROM VRNA__Change_Requests_Endorsements__r WHERE VRNA__Type__c = \'Cancellation\' ORDER BY CreatedDate DESC LIMIT 1)';
 }

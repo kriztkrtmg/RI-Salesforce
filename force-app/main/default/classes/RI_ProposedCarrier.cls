@@ -51,6 +51,9 @@ public with sharing class RI_ProposedCarrier {
 
     private static void validateOneWonRecordPerPolicy(Set<Id> policyIdsToCheck, List<Proposed_Carrier__c> wonPC) {
         Set<Id> wonPolicyIds = new Set<Id>();
+        if (!Schema.sObjectType.Proposed_Carrier__c.isAccessible()) {
+            return;
+        }
         for (Proposed_Carrier__c existingWonPC : [
             SELECT Policy__c
             FROM Proposed_Carrier__c
@@ -73,6 +76,9 @@ public with sharing class RI_ProposedCarrier {
     }
 
     private static void mapWonPCToPolicy(Map<Id, Proposed_Carrier__c> policiesWithWonPC) {
+        if (!Schema.sObjectType.VRNA__Policy__c.isAccessible() || !Schema.sObjectType.VRNA__Policy__c.isUpdateable()) {
+            return;
+        }
         List<VRNA__Policy__c> policiesToUpdate = new List<VRNA__Policy__c>();
         Set<String> policyRecordTypes = new Set<String>{ 'Prospective_PL', 'Prospective_P_C' };
         for (VRNA__Policy__c policy : [
@@ -90,57 +96,60 @@ public with sharing class RI_ProposedCarrier {
         }
     }
 
-    // public static void handleProposalPolicy(List<VRNA__Policy__c> newPolicies, Map<Id, VRNA__Policy__c> oldPolicyMap) {
-    // 	/*
-    //      	To update the policy into proposal stage,
-    // 		there must be at least one proposed carrier whose status is either
-    // 		"Proposed to Insured" or "Won" or "Rejected by Insured".
-    // 		This is applicable for PL and CL policies but not for child policies.
-    // 	*/
-    // 	Set<Id> policyIdsToCheck = new Set<Id>();
-    // 	List<VRNA__Policy__c> proposalPolicies = new List<VRNA__Policy__c>();
-    // 	Set<String> policyRecordTypes = new Set<String>{ 'Prospective_PL', 'Prospective_P_C' };
-    // 	Map<Id, String> recordTypeIdMap = new Map<Id, String>();
-    // 	for (RecordType rt : [
-    // 		SELECT Id, DeveloperName
-    // 		FROM RecordType
-    // 		WHERE SObjectType = 'VRNA__Policy__c' AND DeveloperName IN :policyRecordTypes
-    // 	]) {
-    // 		recordTypeIdMap.put(rt.Id, rt.DeveloperName);
-    // 	}
+    public static void handleProposalPolicy(List<VRNA__Policy__c> newPolicies, Map<Id, VRNA__Policy__c> oldPolicyMap) {
+        /*
+         	To update the policy into proposal stage,
+    		there must be at least one proposed carrier whose status is either
+    		"Proposed to Insured" or "Won" or "Rejected by Insured".
+    		This is applicable for PL and CL policies but not for child policies.
+    	*/
+        if (!Schema.sObjectType.RecordType.isAccessible()) {
+            return;
+        }
+        Set<Id> policyIdsToCheck = new Set<Id>();
+        List<VRNA__Policy__c> proposalPolicies = new List<VRNA__Policy__c>();
+        Set<String> policyRecordTypes = new Set<String>{ 'Prospective_PL', 'Prospective_P_C' };
+        Map<Id, String> recordTypeIdMap = new Map<Id, String>();
+        for (RecordType rt : [
+            SELECT Id, DeveloperName
+            FROM RecordType
+            WHERE SObjectType = 'VRNA__Policy__c' AND DeveloperName IN :policyRecordTypes
+        ]) {
+            recordTypeIdMap.put(rt.Id, rt.DeveloperName);
+        }
 
-    // 	for (VRNA__Policy__c policy : newPolicies) {
-    // 		VRNA__Policy__c oldPolicy = oldPolicyMap.get(policy.Id);
-    // 		if (
-    // 			policy.VRNA__Status__c != oldPolicy.VRNA__Status__c &&
-    // 			policy.VRNA__Status__c == 'Proposal' &&
-    // 			recordTypeIdMap.containsKey(policy.RecordTypeId)
-    // 		) {
-    // 			policyIdsToCheck.add(policy.Id);
-    // 			proposalPolicies.add(policy);
-    // 		}
-    // 	}
+        for (VRNA__Policy__c policy : newPolicies) {
+            VRNA__Policy__c oldPolicy = oldPolicyMap.get(policy.Id);
+            if (
+                policy.VRNA__Status__c != oldPolicy.VRNA__Status__c &&
+                policy.VRNA__Status__c == 'Proposal' &&
+                recordTypeIdMap.containsKey(policy.RecordTypeId)
+            ) {
+                policyIdsToCheck.add(policy.Id);
+                proposalPolicies.add(policy);
+            }
+        }
 
-    // 	if (!policyIdsToCheck.isEmpty()) {
-    // 		List<AggregateResult> results = [
-    // 			SELECT Policy__c
-    // 			FROM Proposed_Carrier__c
-    // 			WHERE
-    // 				Policy__c IN :policyIdsToCheck
-    // 				AND Status__c IN ('Won', 'Proposed to Insured', 'Rejected by Insured')
-    // 			GROUP BY Policy__c
-    // 		];
+        if (!policyIdsToCheck.isEmpty()) {
+            List<AggregateResult> results = [
+                SELECT Policy__c
+                FROM Proposed_Carrier__c
+                WHERE
+                    Policy__c IN :policyIdsToCheck
+                    AND Status__c IN ('Won', 'Proposed to Insured', 'Rejected by Insured')
+                GROUP BY Policy__c
+            ];
 
-    // 		Set<Id> policiesValidForProposalStage = new Set<Id>();
-    // 		for (AggregateResult result : results) {
-    // 			policiesValidForProposalStage.add((Id) result.get('Policy__c'));
-    // 		}
+            Set<Id> policiesValidForProposalStage = new Set<Id>();
+            for (AggregateResult result : results) {
+                policiesValidForProposalStage.add((Id) result.get('Policy__c'));
+            }
 
-    // 		for (VRNA__Policy__c policy : proposalPolicies) {
-    // 			if (!policiesValidForProposalStage.contains(policy.Id)) {
-    // 				policy.addError(proposalPolicyErrorMessage);
-    // 			}
-    // 		}
-    // 	}
-    // }
+            for (VRNA__Policy__c policy : proposalPolicies) {
+                if (!policiesValidForProposalStage.contains(policy.Id)) {
+                    policy.addError(proposalPolicyErrorMessage);
+                }
+            }
+        }
+    }
 }
