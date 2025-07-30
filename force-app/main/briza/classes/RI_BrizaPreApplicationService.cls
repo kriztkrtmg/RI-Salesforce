@@ -20,10 +20,11 @@ public class RI_BrizaPreApplicationService {
         try {
             Logger.info('RI_BrizaPreApplicationService.createApplication Started:');
             RI_Briza__c settings = RI_BrizaHelper.getCustomSetting();
+            User user = RI_BrizaHelper.getUserDetails(UserInfo.getUserId());
             String endpoint = settings.Api_Url__c + '/pre-applications';
             Map<String, String> headers = RI_BrizaConfig.getHeaders(settings.Api_Key__c);
             Map<String, Object> requestBody = new Map<String, Object>{
-                'brokerageId' => settings.Brokerage_Id__c,
+                'brokerageId' => user.Briza_BrokerageId__c,
                 'links' => new List<Map<String, String>>{ new Map<String, String>{ 'type' => 'brokerage' } }
             };
             HttpResponse response = RI_BrizaCalloutUtility.doPost(endpoint, headers, JSON.serialize(requestBody));
