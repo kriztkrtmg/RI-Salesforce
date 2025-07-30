@@ -1,9 +1,12 @@
 /**
- * @testclass RI_AIEmailComposer_TEST
  * @description Test class for RI_AIEmailComposer
  */
 @IsTest
 private class RI_AIEmailComposer_TEST {
+    // Static variables to cache test data IDs and reduce SOQL queries
+    private static Id testAccountId;
+    private static Id testPolicyId;
+
     // Mock class to simulate a successful AI Email Composer callout
     private class SuccessMock implements HttpCalloutMock {
         /**
@@ -138,25 +141,24 @@ private class RI_AIEmailComposer_TEST {
 
     @TestSetup
     static void setupTestData() {
-        // Create test account
-        Account testAccount = new Account(
-            Name = 'Test Account',
-            VRNA__Email__c = 'test@example.com',
-            Phone = '1234567890'
-        );
+        // Create test account using RI_TestUtility
+        Account testAccount = RI_TestUtility.createAccount('Test Account');
+        testAccount.VRNA__Email__c = 'test@example.com';
+        testAccount.Phone = '1234567890';
         insert testAccount;
+        testAccountId = testAccount.Id;
 
         // Create test policy using RI_TestUtility
         VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Active', false);
         testPolicy.VRNA__Policy_Number__c = 'POL-123';
         insert testPolicy;
+        testPolicyId = testPolicy.Id;
     }
 
     @IsTest
     static void testGenerateAIContentSuccess() {
         // Given
         String userIntent = 'Send policy renewal reminder';
-        String policyId = [SELECT Id FROM VRNA__Policy__c LIMIT 1].Id;
         String currentEmailDraft = 'Dear valued customer,';
 
         Test.setMock(HttpCalloutMock.class, new SuccessMock());
@@ -165,7 +167,7 @@ private class RI_AIEmailComposer_TEST {
         Test.startTest();
         RI_AIEmailComposer.AIContentResponse response = RI_AIEmailComposer.generateAIContent(
             userIntent,
-            policyId,
+            testPolicyId,
             currentEmailDraft
         );
         Test.stopTest();
@@ -184,7 +186,6 @@ private class RI_AIEmailComposer_TEST {
     static void testGenerateAIContentWithNullEmailDraft() {
         // Given
         String userIntent = 'Send policy renewal reminder';
-        String policyId = [SELECT Id FROM VRNA__Policy__c LIMIT 1].Id;
         String currentEmailDraft = null;
 
         Test.setMock(HttpCalloutMock.class, new SuccessMock());
@@ -193,7 +194,7 @@ private class RI_AIEmailComposer_TEST {
         Test.startTest();
         RI_AIEmailComposer.AIContentResponse response = RI_AIEmailComposer.generateAIContent(
             userIntent,
-            policyId,
+            testPolicyId,
             currentEmailDraft
         );
         Test.stopTest();
@@ -212,7 +213,6 @@ private class RI_AIEmailComposer_TEST {
     static void testGenerateAIContentWithEmptyEmailDraft() {
         // Given
         String userIntent = 'Send policy renewal reminder';
-        String policyId = [SELECT Id FROM VRNA__Policy__c LIMIT 1].Id;
         String currentEmailDraft = '';
 
         Test.setMock(HttpCalloutMock.class, new SuccessMock());
@@ -221,7 +221,7 @@ private class RI_AIEmailComposer_TEST {
         Test.startTest();
         RI_AIEmailComposer.AIContentResponse response = RI_AIEmailComposer.generateAIContent(
             userIntent,
-            policyId,
+            testPolicyId,
             currentEmailDraft
         );
         Test.stopTest();
@@ -240,7 +240,6 @@ private class RI_AIEmailComposer_TEST {
     static void testGenerateAIContentWithNullUserIntent() {
         // Given
         String userIntent = null;
-        String policyId = [SELECT Id FROM VRNA__Policy__c LIMIT 1].Id;
         String currentEmailDraft = 'Dear valued customer,';
 
         Test.setMock(HttpCalloutMock.class, new SuccessMock());
@@ -248,7 +247,7 @@ private class RI_AIEmailComposer_TEST {
         // When/Then - Null user intent should not throw exception immediately, but may fail later
         Test.startTest();
         try {
-            RI_AIEmailComposer.generateAIContent(userIntent, policyId, currentEmailDraft);
+            RI_AIEmailComposer.generateAIContent(userIntent, testPolicyId, currentEmailDraft);
             // Should not throw exception for null user intent - it's handled gracefully
         } catch (AuraHandledException e) {
             // If an exception is thrown, it should be for a different reason
@@ -264,7 +263,6 @@ private class RI_AIEmailComposer_TEST {
     static void testGenerateAIContentWithEmptyUserIntent() {
         // Given
         String userIntent = '';
-        String policyId = [SELECT Id FROM VRNA__Policy__c LIMIT 1].Id;
         String currentEmailDraft = 'Dear valued customer,';
 
         Test.setMock(HttpCalloutMock.class, new SuccessMock());
@@ -272,7 +270,7 @@ private class RI_AIEmailComposer_TEST {
         // When/Then - Empty user intent should not throw exception immediately, but may fail later
         Test.startTest();
         try {
-            RI_AIEmailComposer.generateAIContent(userIntent, policyId, currentEmailDraft);
+            RI_AIEmailComposer.generateAIContent(userIntent, testPolicyId, currentEmailDraft);
             // Should not throw exception for empty user intent - it's handled gracefully
         } catch (AuraHandledException e) {
             // If an exception is thrown, it should be for a different reason
@@ -336,7 +334,6 @@ private class RI_AIEmailComposer_TEST {
     static void testGenerateAIContentWithAdapterException() {
         // Given
         String userIntent = 'Send policy renewal reminder';
-        String policyId = [SELECT Id FROM VRNA__Policy__c LIMIT 1].Id;
         String currentEmailDraft = 'Dear valued customer,';
 
         Test.setMock(HttpCalloutMock.class, new ErrorMock());
@@ -344,7 +341,7 @@ private class RI_AIEmailComposer_TEST {
         // When/Then
         Test.startTest();
         try {
-            RI_AIEmailComposer.generateAIContent(userIntent, policyId, currentEmailDraft);
+            RI_AIEmailComposer.generateAIContent(userIntent, testPolicyId, currentEmailDraft);
             System.assert(false, 'Expected exception for adapter error');
         } catch (AuraHandledException e) {
             System.assert(
@@ -359,7 +356,6 @@ private class RI_AIEmailComposer_TEST {
     static void testGenerateAIContentWithEmptyResponse() {
         // Given
         String userIntent = 'Send policy renewal reminder';
-        String policyId = [SELECT Id FROM VRNA__Policy__c LIMIT 1].Id;
         String currentEmailDraft = 'Dear valued customer,';
 
         Test.setMock(HttpCalloutMock.class, new EmptyResponseMock());
@@ -367,7 +363,7 @@ private class RI_AIEmailComposer_TEST {
         // When/Then
         Test.startTest();
         try {
-            RI_AIEmailComposer.generateAIContent(userIntent, policyId, currentEmailDraft);
+            RI_AIEmailComposer.generateAIContent(userIntent, testPolicyId, currentEmailDraft);
             System.assert(false, 'Expected exception for empty response');
         } catch (AuraHandledException e) {
             System.assert(
@@ -382,7 +378,6 @@ private class RI_AIEmailComposer_TEST {
     static void testGenerateAIContentWithInvalidResponse() {
         // Given
         String userIntent = 'Send policy renewal reminder';
-        String policyId = [SELECT Id FROM VRNA__Policy__c LIMIT 1].Id;
         String currentEmailDraft = 'Dear valued customer,';
 
         Test.setMock(HttpCalloutMock.class, new InvalidResponseMock());
@@ -390,7 +385,7 @@ private class RI_AIEmailComposer_TEST {
         // When/Then
         Test.startTest();
         try {
-            RI_AIEmailComposer.generateAIContent(userIntent, policyId, currentEmailDraft);
+            RI_AIEmailComposer.generateAIContent(userIntent, testPolicyId, currentEmailDraft);
             System.assert(false, 'Expected exception for invalid response');
         } catch (AuraHandledException e) {
             System.assert(
@@ -405,7 +400,6 @@ private class RI_AIEmailComposer_TEST {
     static void testGenerateAIContentWithParseException() {
         // Given
         String userIntent = 'Send policy renewal reminder';
-        String policyId = [SELECT Id FROM VRNA__Policy__c LIMIT 1].Id;
         String currentEmailDraft = 'Dear valued customer,';
 
         Test.setMock(HttpCalloutMock.class, new ParseExceptionMock());
@@ -413,7 +407,7 @@ private class RI_AIEmailComposer_TEST {
         // When/Then
         Test.startTest();
         try {
-            RI_AIEmailComposer.generateAIContent(userIntent, policyId, currentEmailDraft);
+            RI_AIEmailComposer.generateAIContent(userIntent, testPolicyId, currentEmailDraft);
             System.assert(false, 'Expected exception for parse error');
         } catch (AuraHandledException e) {
             Boolean isValidError =
@@ -432,7 +426,6 @@ private class RI_AIEmailComposer_TEST {
     static void testGenerateAIContentWithGeneralException() {
         // Given
         String userIntent = 'Send policy renewal reminder';
-        String policyId = [SELECT Id FROM VRNA__Policy__c LIMIT 1].Id;
         String currentEmailDraft = 'Dear valued customer,';
 
         Test.setMock(HttpCalloutMock.class, new GeneralExceptionMock());
@@ -440,7 +433,7 @@ private class RI_AIEmailComposer_TEST {
         // When/Then
         Test.startTest();
         try {
-            RI_AIEmailComposer.generateAIContent(userIntent, policyId, currentEmailDraft);
+            RI_AIEmailComposer.generateAIContent(userIntent, testPolicyId, currentEmailDraft);
             System.assert(false, 'Expected exception for general error');
         } catch (AuraHandledException e) {
             Boolean isValidError =
@@ -458,7 +451,6 @@ private class RI_AIEmailComposer_TEST {
     static void testGenerateAIContentWithNullResponse() {
         // Given
         String userIntent = 'Send policy renewal reminder';
-        String policyId = [SELECT Id FROM VRNA__Policy__c LIMIT 1].Id;
         String currentEmailDraft = 'Dear valued customer,';
 
         Test.setMock(HttpCalloutMock.class, new NullResponseMock());
@@ -466,7 +458,7 @@ private class RI_AIEmailComposer_TEST {
         // When/Then
         Test.startTest();
         try {
-            RI_AIEmailComposer.generateAIContent(userIntent, policyId, currentEmailDraft);
+            RI_AIEmailComposer.generateAIContent(userIntent, testPolicyId, currentEmailDraft);
             System.assert(false, 'Expected exception for null response');
         } catch (AuraHandledException e) {
             System.assert(

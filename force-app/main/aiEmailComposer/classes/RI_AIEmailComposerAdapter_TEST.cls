@@ -1,18 +1,5 @@
 /**
- * @testclass RI_AIEmailComposerAdapter_TEST
- * @description
- * Unit tests for the RI_AIEmailComposerAdapter class, validating various webhook call scenarios.
- *
- * Test Scenarios Covered:
- * - ✅ Successful HTTP callout with 200 status
- * - ✅ Successful HTTP callout with 201 status
- * - ❌ HTTP callout error (500) and exception validation
- * - ❌ Empty HTTP response body
- * - ❌ Null payload validation
- * - ❌ Callout exception (e.g., timeout, system error)
- * - ❌ Empty response list validation
- *
- * Each test uses a dedicated mock implementation of the HttpCalloutMock interface.
+ * @description Unit tests for the RI_AIEmailComposerAdapter class, validating various webhook call scenarios.
  */
 @isTest
 private class RI_AIEmailComposerAdapter_TEST {

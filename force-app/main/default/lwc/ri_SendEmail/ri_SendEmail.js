@@ -11,7 +11,7 @@ import removeFile from '@salesforce/apex/RI_EmailController.removeFile';
 import getEmailTemplateAlert from '@salesforce/apex/RI_EmailController.getEmailTemplateAlert';
 import Renegade_Email_Template_Footer from "@salesforce/resourceUrl/Renegade_Email_Template_Footer"; // Static resource
 import Renegade_Email_Template_Header from "@salesforce/resourceUrl/Renegade_Email_Template_Header"; // Static resource
-
+import { convertToParagraphBasedHtml } from 'c/ri_SendEmailUtils';
 
 export default class EmailSender extends LightningElement {
     @api recordId;
@@ -70,7 +70,7 @@ export default class EmailSender extends LightningElement {
 
     mergeTemplate() {
         let templateContent = '';
-        
+
         if (this.showAIContent) {
             templateContent = `
             <div style="text-align: left;">
@@ -102,8 +102,8 @@ export default class EmailSender extends LightningElement {
                 </div>
             </div>`;
         }
-        
-        this.emailBody = templateContent;
+
+        this.emailBody = convertToParagraphBasedHtml(templateContent);
     }
 
     fetchEmailFolders() {
@@ -130,11 +130,11 @@ export default class EmailSender extends LightningElement {
         this.selectedFolderId = event.detail.value;
         const RENEWALS_EMAIL = 'renewals@renegadeinsurance.com';
         const selectedFolderLabel = this.folderOptions.find(opt => opt.value === this.selectedFolderId);
-    
+
         if (selectedFolderLabel.label === 'Mortgage Email Template') {
             this.isMortgageContactVisible = true;
             this.fetchMortgageContacts();
-    
+
             // Add the renewals email to the FROM options
             if (!this.fromOptions.some(option => option.value === RENEWALS_EMAIL)) {
                 this.fromOptions = [
@@ -146,11 +146,11 @@ export default class EmailSender extends LightningElement {
         } else {
             this.isMortgageContactVisible = false;
             this.fetchContacts();
-    
+
             // Optionally remove renewals email if not Mortgage folder
             this.fromOptions = this.fromOptions.filter(option => option.value !== RENEWALS_EMAIL);
         }
-    
+
         this.fetchTemplates();
         this.emailTemplateAlert = '';
     }
@@ -169,21 +169,21 @@ export default class EmailSender extends LightningElement {
                 console.error('Error fetching current user email:', error);
             });
 
-            this.fetchContacts();
-            this.fetchEmailFolders();
-            this.emailBodyHtml = 'No preview available.';
-            this.renderEmailBodyPreview();
-            this.mergeTemplate();
+        this.fetchContacts();
+        this.fetchEmailFolders();
+        this.emailBodyHtml = 'No preview available.';
+        this.renderEmailBodyPreview();
+        this.mergeTemplate();
     }
 
     fetchContacts() {
         getContactsForRecord({ recordId: this.recordId })
             .then(contacts => {
                 this.contacts = contacts.map(contact => ({
-                    label: `${contact.Name} - ${contact.Email}`, 
+                    label: `${contact.Name} - ${contact.Email}`,
                     value: contact.Id
                 }));
-                
+
                 if (this.contacts.length === 1) {
                     this.selectedContactId = this.contacts[0].value;
                 }
@@ -197,7 +197,7 @@ export default class EmailSender extends LightningElement {
         getMortgageContacts()
             .then(contacts => {
                 this.contacts = contacts.map(contact => ({
-                    label: `${contact.Name} - ${contact.Email}`, 
+                    label: `${contact.Name} - ${contact.Email}`,
                     value: contact.Id
                 }));
                 if (this.contacts.length === 1) {
@@ -212,7 +212,7 @@ export default class EmailSender extends LightningElement {
     handleInputChange(event) {
         const field = event.target.dataset.id;
         this[field] = event.target.value;
-        
+
         // Track the actual rich text input
         if (field === 'emailBody') {
             this.userRichTextContent = event.target.value;
@@ -221,7 +221,7 @@ export default class EmailSender extends LightningElement {
 
     handleTemplateChange(event) {
         this.selectedTemplateId = event.target.value;
-    
+
         if (this.selectedTemplateId === '') {
             this.isTemplateNone = true;
             this.subject = '';
@@ -239,13 +239,13 @@ export default class EmailSender extends LightningElement {
                             recordId: this.recordId,
                             contactId: this.selectedContactId
                         })
-                        .then(markupContent => {
-                            this.emailBodyHtml = markupContent;
-                            this.renderEmailBodyPreview();
-                        })
-                        .catch(error => {
-                            console.error('Error fetching template content:', error);
-                        });
+                            .then(markupContent => {
+                                this.emailBodyHtml = markupContent;
+                                this.renderEmailBodyPreview();
+                            })
+                            .catch(error => {
+                                console.error('Error fetching template content:', error);
+                            });
                     } else {
                         this.selectedTemplateId = '';
                         this.emailBodyHtml = 'No preview available.';
@@ -261,17 +261,17 @@ export default class EmailSender extends LightningElement {
                         recordId: this.recordId,
                         contactId: this.selectedContactId
                     })
-                    .then(markupContent => {
-                        this.emailBodyHtml = markupContent;
-                        this.renderEmailBodyPreview();
-                    })
-                    .catch(error => {
-                        console.error('Error fetching template content:', error);
-                    });
+                        .then(markupContent => {
+                            this.emailBodyHtml = markupContent;
+                            this.renderEmailBodyPreview();
+                        })
+                        .catch(error => {
+                            console.error('Error fetching template content:', error);
+                        });
                 });
         }
     }
-    
+
 
     handleFromChange(event) {
         this.fromAddress = event.target.value;
@@ -293,17 +293,17 @@ export default class EmailSender extends LightningElement {
 
     handleRemoveFile(event) {
         const fileIdToRemove = event.target.dataset.id;
-    
+
         this.uploadedFileNames = this.uploadedFileNames.filter(file => file.id !== fileIdToRemove);
-    
+
         removeFile({ fileIds: [fileIdToRemove] })
-        .then(() => {
-            this.showToast('Success', 'File removed successfully.', 'success');
-        })
-        .catch(error => {
-            console.error('Error removing file:', error);
-            this.showToast('Error', 'File removal failed.', 'error');
-        });
+            .then(() => {
+                this.showToast('Success', 'File removed successfully.', 'success');
+            })
+            .catch(error => {
+                console.error('Error removing file:', error);
+                this.showToast('Error', 'File removal failed.', 'error');
+            });
     }
 
     _sendEmail() {
@@ -320,7 +320,7 @@ export default class EmailSender extends LightningElement {
             this.showToast('Error', 'Sender is required.', 'error');
             return;
         }
-    
+
         this.isLoading = true;
         sendEmail({
             toAddress: this.toAddress,
@@ -334,20 +334,20 @@ export default class EmailSender extends LightningElement {
             whatId: this.recordId,
             contactId: this.selectedContactId
         })
-        .then(() => {
-            this.showToast('Success', 'Email sent successfully!', 'success');
-            this.clearForm();
-        })
-        .catch(error => {
-            console.error('Error sending email:', error);
-            this.showToast('Error', error.body.message, 'error');
-        })
-        .finally(() => {
-            this.isLoading = false;
-            this.closeModal();
-        });
+            .then(() => {
+                this.showToast('Success', 'Email sent successfully!', 'success');
+                this.clearForm();
+            })
+            .catch(error => {
+                console.error('Error sending email:', error);
+                this.showToast('Error', error.body.message, 'error');
+            })
+            .finally(() => {
+                this.isLoading = false;
+                this.closeModal();
+            });
     }
-    
+
     clearForm() {
         this.toAddress = '';
         this.bccAddress = '';
@@ -364,7 +364,7 @@ export default class EmailSender extends LightningElement {
         this.renderEmailBodyPreview();
         this.selectedFolderId = '';
         this.emailTemplateAlert = '';
-        
+
         // Reset AI-related properties
         this.showAIContent = false;
         this.aiContent = '';
@@ -421,7 +421,7 @@ export default class EmailSender extends LightningElement {
         if (this.userRichTextContent) {
             return this.stripHtmlTags(this.userRichTextContent);
         }
-        
+
         // Fallback: if no content found, return empty
         return '';
     }

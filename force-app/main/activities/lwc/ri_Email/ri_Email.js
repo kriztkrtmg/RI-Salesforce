@@ -14,6 +14,7 @@ import Renegade_Email_Template_Header from "@salesforce/resourceUrl/Renegade_Ema
 import getRecentEmailsForRecord from '@salesforce/apex/RI_EmailController.getRecentEmailsForRecord';
 import { getRecordNotifyChange } from 'lightning/uiRecordApi';
 import { refreshApex } from '@salesforce/apex';
+import { convertToParagraphBasedHtml } from 'c/ri_SendEmailUtils';
 
 
 export default class RiEmail extends LightningElement {
@@ -122,7 +123,7 @@ export default class RiEmail extends LightningElement {
 
     mergeTemplate() {
         let templateContent = '';
-        
+
         if (this.showAIContent) {
             templateContent = `
             <div style="text-align: left;">
@@ -154,8 +155,8 @@ export default class RiEmail extends LightningElement {
                 </div>
             </div>`;
         }
-        
-        this.emailBody = templateContent;
+
+        this.emailBody = convertToParagraphBasedHtml(templateContent);
     }
 
     fetchEmailFolders() {
@@ -196,16 +197,16 @@ export default class RiEmail extends LightningElement {
                 this.fromAddress = RENEWALS_EMAIL;
             }
         } else {
-             this.isMortgageContactVisible = false;
-             this.fetchContacts();
+            this.isMortgageContactVisible = false;
+            this.fetchContacts();
 
-             // Optionally remove renewals email if not Mortgage folder
+            // Optionally remove renewals email if not Mortgage folder
             const wasRenewalsSelected = this.fromAddress === RENEWALS_EMAIL;
-             this.fromOptions = this.fromOptions.filter(option => option.value !== RENEWALS_EMAIL);
+            this.fromOptions = this.fromOptions.filter(option => option.value !== RENEWALS_EMAIL);
             if (wasRenewalsSelected && this.fromOptions.length > 0) {
                 this.fromAddress = this.fromOptions[0].value;
             }
-         }
+        }
 
         this.fetchTemplates();
         this.emailTemplateAlert = '';
@@ -225,11 +226,11 @@ export default class RiEmail extends LightningElement {
                 console.error('Error fetching current user email:', error);
             });
 
-            this.fetchContacts();
-            this.fetchEmailFolders();
-            this.emailBodyHtml = 'No preview available.';
-            this.renderEmailBodyPreview();
-            this.mergeTemplate();
+        this.fetchContacts();
+        this.fetchEmailFolders();
+        this.emailBodyHtml = 'No preview available.';
+        this.renderEmailBodyPreview();
+        this.mergeTemplate();
     }
 
     fetchContacts() {
@@ -268,7 +269,7 @@ export default class RiEmail extends LightningElement {
     handleInputChange(event) {
         const field = event.target.dataset.id;
         this[field] = event.target.value;
-        
+
         // Track the actual rich text input
         if (field === 'emailBody') {
             this.userRichTextContent = event.target.value;
@@ -295,13 +296,13 @@ export default class RiEmail extends LightningElement {
                             recordId: this.recordId,
                             contactId: this.selectedContactId
                         })
-                        .then(markupContent => {
-                            this.emailBodyHtml = markupContent;
-                            this.renderEmailBodyPreview();
-                        })
-                        .catch(error => {
-                            console.error('Error fetching template content:', error);
-                        });
+                            .then(markupContent => {
+                                this.emailBodyHtml = markupContent;
+                                this.renderEmailBodyPreview();
+                            })
+                            .catch(error => {
+                                console.error('Error fetching template content:', error);
+                            });
                     } else {
                         this.selectedTemplateId = '';
                         this.emailBodyHtml = 'No preview available.';
@@ -317,13 +318,13 @@ export default class RiEmail extends LightningElement {
                         recordId: this.recordId,
                         contactId: this.selectedContactId
                     })
-                    .then(markupContent => {
-                        this.emailBodyHtml = markupContent;
-                        this.renderEmailBodyPreview();
-                    })
-                    .catch(error => {
-                        console.error('Error fetching template content:', error);
-                    });
+                        .then(markupContent => {
+                            this.emailBodyHtml = markupContent;
+                            this.renderEmailBodyPreview();
+                        })
+                        .catch(error => {
+                            console.error('Error fetching template content:', error);
+                        });
                 });
         }
     }
@@ -353,13 +354,13 @@ export default class RiEmail extends LightningElement {
         this.uploadedFileNames = this.uploadedFileNames.filter(file => file.id !== fileIdToRemove);
 
         removeFile({ fileIds: [fileIdToRemove] })
-        .then(() => {
-            this.showToast('Success', 'File removed successfully.', 'success');
-        })
-        .catch(error => {
-            console.error('Error removing file:', error);
-            this.showToast('Error', 'File removal failed.', 'error');
-        });
+            .then(() => {
+                this.showToast('Success', 'File removed successfully.', 'success');
+            })
+            .catch(error => {
+                console.error('Error removing file:', error);
+                this.showToast('Error', 'File removal failed.', 'error');
+            });
     }
 
     _sendEmail() {
@@ -379,35 +380,35 @@ export default class RiEmail extends LightningElement {
 
         this.isLoading = true;
         sendEmail({
-                toAddress: this.toAddress,
-                fromAddress: this.fromAddress,
-                bccAddress: this.bccAddress,
-                ccAddress: this.ccAddress,
-                subject: this.subject,
-                body: this.emailBody,
-                fileIds: this.fileIds,
-                templateId: this.selectedTemplateId,
-                whatId: this.recordId,
-                contactId: this.selectedContactId
+            toAddress: this.toAddress,
+            fromAddress: this.fromAddress,
+            bccAddress: this.bccAddress,
+            ccAddress: this.ccAddress,
+            subject: this.subject,
+            body: this.emailBody,
+            fileIds: this.fileIds,
+            templateId: this.selectedTemplateId,
+            whatId: this.recordId,
+            contactId: this.selectedContactId
         })
-        .then(() => {
-            this.showToast('Success', 'Email sent successfully!', 'success');
-            this.clearForm();
-            getRecordNotifyChange([{ recordId: this.recordId }]);
-            this.dispatchEvent(new CustomEvent('closeparentmodal', { bubbles: true, composed: true }));
-            this.refreshActivities();
-        })
-        .then(() => {
-            refreshApex(this._wiredRecentEmails);
-        })
-        .catch(error => {
-            console.error('Error sending email:', error);
-            this.showToast('Error', error.body.message, 'error');
-        })
-        .finally(() => {
-            this.isLoading = false;
-            this.closeModal();
-        });
+            .then(() => {
+                this.showToast('Success', 'Email sent successfully!', 'success');
+                this.clearForm();
+                getRecordNotifyChange([{ recordId: this.recordId }]);
+                this.dispatchEvent(new CustomEvent('closeparentmodal', { bubbles: true, composed: true }));
+                this.refreshActivities();
+            })
+            .then(() => {
+                refreshApex(this._wiredRecentEmails);
+            })
+            .catch(error => {
+                console.error('Error sending email:', error);
+                this.showToast('Error', error.body.message, 'error');
+            })
+            .finally(() => {
+                this.isLoading = false;
+                this.closeModal();
+            });
     }
 
     clearForm() {
@@ -426,7 +427,7 @@ export default class RiEmail extends LightningElement {
         this.renderEmailBodyPreview();
         this.selectedFolderId = '';
         this.emailTemplateAlert = '';
-        
+
         // Reset AI-related properties
         this.showAIContent = false;
         this.aiContent = '';
@@ -464,10 +465,10 @@ export default class RiEmail extends LightningElement {
     }
 
     refreshActivities() {
-    // Send message to refresh activities timeline
-    window.postMessage({
-                    source: 'ri_email',
-                    action: 'refreshActivities',
+        // Send message to refresh activities timeline
+        window.postMessage({
+            source: 'ri_email',
+            action: 'refreshActivities',
             recordId: this.recordId,
             timestamp: Date.now()
         }, '*');
@@ -497,7 +498,7 @@ export default class RiEmail extends LightningElement {
         if (this.userRichTextContent) {
             return this.stripHtmlTags(this.userRichTextContent);
         }
-        
+
         // Fallback: if no content found, return empty
         return '';
     }
