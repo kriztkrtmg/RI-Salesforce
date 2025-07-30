@@ -12,9 +12,33 @@
                     options={leadSourceOptions}
                     onchange={handleAccountFieldChange}
                     required
+                    message-when-value-missing="Lead Source is required"
                     placeholder="Select a lead source..."
                 ></lightning-combobox>
-
+                <template if:true={isSelectedPartner}>
+                    <lightning-record-picker
+                        label="Referral Partner:"
+                        placeholder="Search Referral Partner.."
+                        object-api-name="Partner__c"
+                        onchange={handlePartnerSelectChange}
+                        value={accountData.selectedPartnerId}
+                        filter={partnerFilterCriteria}
+                        required
+                        message-when-value-missing="Referral Partner is required"
+                        ></lightning-record-picker>
+                </template>
+                <template if:true={isSelectedCustomer}>
+                    <lightning-record-picker
+                        label="Customer Name:"
+                        placeholder="Search Customer Name.."
+                        object-api-name="Account"
+                        onchange={handleCustomerSelectChange}
+                        value={accountData.selectedCustomerId}
+                        filter={customerFilterCriteria}
+                        required
+                        message-when-value-missing="Customer Name is required"
+                    ></lightning-record-picker>
+                </template>
                 <lightning-input
                     data-id="email"
                     label="Email"
@@ -23,6 +47,7 @@
                     onchange={handleAccountFieldChange}
                     type="email"
                     required
+                    message-when-value-missing="Email is required"
                     placeholder="Enter your email address..."
                 ></lightning-input>
 
@@ -49,6 +74,7 @@
                     value={accountData.firstName}
                     onchange={handleAccountFieldChange}
                     required
+                    message-when-value-missing="First Name is required"
                 ></lightning-input>
 
                 <lightning-input
@@ -58,6 +84,7 @@
                     value={accountData.lastName}
                     onchange={handleAccountFieldChange}
                     required
+                    message-when-value-missing="Last Name is required"
                 ></lightning-input>
 
                 <lightning-input
@@ -87,11 +114,12 @@
                         onchange={handleAddressChange}
                         show-address-lookup
                         required
+                        message-when-value-missing="Address is required"
                     ></lightning-input-address>
                 </div>
             </div>
         </div>
 
-        <c-ri-_-quick-submission-policy-form department="Personal"></c-ri-_-quick-submission-policy-form>
+        <c-ri-_-quick-submission-policy-form data-id="policyForm" department="Personal"></c-ri-_-quick-submission-policy-form>
     </div>
 </template>

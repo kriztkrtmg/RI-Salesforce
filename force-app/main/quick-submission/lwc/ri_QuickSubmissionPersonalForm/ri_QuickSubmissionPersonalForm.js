@@ -23,8 +23,14 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
             state: '',
             postalCode: '',
             country: 'United States'
-        }
+        },
+        selectedPartnerId: '',
+        selectedCustomerId: ''  
     };
+
+    @track isSelectedPartner = false;
+    @track isSelectedCustomer = false;
+
     @track isLoading = false;
     @track leadSourceOptions = [];
 
@@ -42,6 +48,33 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
             }
         ]
     };
+
+    partnerFilterCriteria = {
+		criteria: [
+			{
+				fieldPath: "Claim_Status__c",
+				operator: "eq",
+				value: "Claimed"
+			}
+		],
+		filterLogic: "1"
+	};
+
+    customerFilterCriteria = {
+		criteria: [
+			{
+				fieldPath: "Type",
+				operator: "eq",
+				value: "Customer"
+			},
+			{
+				fieldPath: "Type",
+				operator: "eq",
+				value: "Former Customer"
+			}
+		],
+		filterLogic: "1 OR 2"
+	};
 
     @wire(getObjectInfo, { objectApiName: ACCOUNT_OBJECT })
     objectInfo({ data, error }) {
@@ -75,25 +108,65 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
     }
 
     connectedCallback() {
-        this.policyFormElement = this.template.querySelector('c-_-ri-quick-submission-policy-form');
-
+        console.log('connectedCallback called in personal form');
+        
         if (this.defaultValue) {
             this.accountData = { ...this.accountData, ...this.defaultValue.accountData };
-            this.policyFormElement.setFormData(this.defaultValue.policyData);
+            // Policy form data will be set later when the component is available
         }
+    }
+
+    getPolicyFormElement() {
+        let policyFormElement = this.template.querySelector('c-ri-_-quick-submission-policy-form');
+        console.log('🎯 PersonalForm getPolicyFormElement found:', !!policyFormElement);
+        
+        // If not found, try alternative selector
+        if (!policyFormElement) {
+            policyFormElement = this.template.querySelector('[data-id="policyForm"]');
+            console.log('🎯 PersonalForm getPolicyFormElement alternative found:', !!policyFormElement);
+        }
+        
+        return policyFormElement;
     }
 
     handleAccountFieldChange(event) {
         const { name, value } = event.target;
         this.accountData[name] = value;
+
+        if (name === 'leadSource') {
+            if (value === "Referral Partner") {
+                this.isSelectedPartner = true;
+                this.isSelectedCustomer = false;
+            } else if (value === "Customer Referral") {
+                this.isSelectedCustomer = true;
+                this.isSelectedPartner = false;
+            } else {    
+                this.isSelectedCustomer = false;
+                this.isSelectedPartner = false;
+            }
+        }
+    }
+
+    handlePartnerSelectChange(event) {
+        console.log('🎯 PersonalForm Partner selection event:', event.detail);
+        const partnerId = event.detail.recordId || event.detail.value || event.detail;
+        console.log('🎯 PersonalForm Partner ID extracted:', partnerId);
+        this.accountData.selectedPartnerId = partnerId;
+    }
+
+    handleCustomerSelectChange(event) {
+        console.log('🎯 PersonalForm Customer selection event:', event.detail);
+        const customerId = event.detail.recordId || event.detail.value || event.detail;
+        console.log('🎯 PersonalForm Customer ID extracted:', customerId);
+        this.accountData.selectedCustomerId = customerId;
     }
 
     handleAddressChange(event) {
-        const { street, city, state, country, postalCode } = event.detail;
+        const { street, city, province, country, postalCode } = event.detail;
         this.accountData.address = {
             street: street || '',
             city: city || '',
-            state: state || '',
+            state: province || '',
             postalCode: postalCode || '',
             country: country || 'United States'
         };
@@ -104,6 +177,7 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
     }
 
     validateFields() {
+        console.log('🎯 PersonalForm validateFields called, accountData:', JSON.stringify(this.accountData));
         let invalidFormElementName = null;
         let missingFields = [];
         this.resetFieldErrors();
@@ -136,6 +210,18 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
             invalidFormElementName = 'leadSource';
             missingFields.push("Lead Source");
             this.showErrorMessage("leadSource", "Lead Source is required");
+        } else {
+            // Validate conditional partner/customer selection based on leadSource
+            if (this.accountData.leadSource === "Referral Partner" && !this.accountData.selectedPartnerId) {
+                invalidFormElementName = 'selectedPartnerId';
+                missingFields.push("Referral Partner");
+                this.showErrorMessage("leadSource", "Please select a Referral Partner");
+            }
+            if (this.accountData.leadSource === "Customer Referral" && !this.accountData.selectedCustomerId) {
+                invalidFormElementName = 'selectedCustomerId';
+                missingFields.push("Customer Name");
+                this.showErrorMessage("leadSource", "Please select a Customer");
+            }
         }
         if (!this.accountData.address.street) {
             invalidFormElementName = 'street';
@@ -162,7 +248,8 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
             this.showToast("Error", `Please fill in the following fields: ${missingFields.join(", ")}`, "error");
             this.scrollToFirstError();
         }
-        return Boolean(invalidFormElementName);
+        console.log('🎯 PersonalForm validation result:', !invalidFormElementName, 'missing fields:', missingFields);
+        return !invalidFormElementName;
     }
 
     isValidEmail(email) {
@@ -172,15 +259,35 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
 
     @api
     getFormData() {
-        if (!this.validateFields() || !this.policyFormElement.validate()) {
+        if (!this.validateFields()) {
             return null;
         }
-        const policyData = this.policyFormElement.getFormData();
-        return { 
+        
+        const policyFormElement = this.getPolicyFormElement();
+        console.log('🎯 PersonalForm policyFormElement:', policyFormElement);
+        if (!policyFormElement || !policyFormElement.validate()) {
+            return null;
+        }
+        
+        const policyData = policyFormElement.getFormData();
+        console.log('🎯 PersonalForm policyData:', policyData);
+        var a =  { 
             accountDetails: { ...this.accountData },
             policyDetails: { ...policyData },
             department: this.department
         };
+        console.log('🎯 PersonalForm getFormData result:', a);
+        return a;
+    }
+
+    @api
+    validate() {
+        const isAccountValid = this.validateFields();
+        const policyFormElement = this.getPolicyFormElement();
+        const isPolicyValid = policyFormElement ? policyFormElement.validate() : false;
+        
+        console.log('PersonalForm validation - Account:', isAccountValid, 'Policy:', isPolicyValid);
+        return isAccountValid && isPolicyValid;
     }
 
     isValidPhone(phone) {
@@ -212,6 +319,13 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
                 inline: 'nearest'
             });
         }, 100);
+    }
+
+    scrollToFirstError() {
+        const firstErrorField = this.template.querySelector('.slds-has-error, [data-has-error="true"]');
+        if (firstErrorField) {
+            this.scrollToElement(firstErrorField);
+        }
     }
 
     showToast(title, message, variant) {
