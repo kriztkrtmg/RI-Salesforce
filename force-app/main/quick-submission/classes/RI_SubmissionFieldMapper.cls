@@ -25,6 +25,12 @@ public with sharing class RI_SubmissionFieldMapper {
         account.VRNA__Last_Name__c = accountData.lastName;
         account.VRNA__Email__c = accountData.email;
         account.VRNA__Referral_Source__c = accountData.leadSource;
+        if (String.isNotBlank(accountData.selectedPartnerId)) {
+            account.Partner__c = accountData.selectedPartnerId;
+        }
+        if (String.isNotBlank(accountData.selectedCustomerId)) {
+            account.Customer_Name__c = accountData.selectedCustomerId;
+        }
 
         if (String.isNotBlank(accountData.mobilePhone)) {
             account.VRNA__Cell_Phone__c = accountData.mobilePhone;
@@ -33,14 +39,16 @@ public with sharing class RI_SubmissionFieldMapper {
             account.Home_Phone_Number__c = accountData.homePhone;
         }
 
-        // Address fields
-        account.ShippingStreet = accountData.address.street;
-        account.ShippingCity = accountData.address.city;
-        account.ShippingState = accountData.address.state;
-        account.ShippingPostalCode = accountData.address.postalCode;
-        account.ShippingCountry = String.isNotBlank(accountData.address.country)
-            ? accountData.address.country
-            : 'United States';
+        // Address fields - add null check
+        if (accountData.address != null) {
+            account.ShippingStreet = accountData.address.street;
+            account.ShippingCity = accountData.address.city;
+            account.ShippingState = accountData.address.state;
+            account.ShippingPostalCode = accountData.address.postalCode;
+            account.ShippingCountry = String.isNotBlank(accountData.address.country)
+                ? accountData.address.country
+                : 'United States';
+        }
     }
 
     private static void mapCommercialAccountFields(Account account, RI_QuickSubmissionCAOPayload caoPayload) {
@@ -49,7 +57,10 @@ public with sharing class RI_SubmissionFieldMapper {
         account.RecordTypeId = RI_Constants.BUSINESS_ACCOUNT_SUSPECT_PROSPECT_RT_ID;
         account.Name = accountData.companyName;
         account.Company__c = accountData.companyName;
-        account.VRNA__Date_Business_Started__c = Date.valueOf(accountData.dateBusinessStarted);
+        // Add null check for dateBusinessStarted
+        if (String.isNotBlank(accountData.dateBusinessStarted)) {
+            account.VRNA__Date_Business_Started__c = Date.valueOf(accountData.dateBusinessStarted);
+        }
         account.Phone = accountData.businessPhone;
 
         if (accountData.naics != null) {

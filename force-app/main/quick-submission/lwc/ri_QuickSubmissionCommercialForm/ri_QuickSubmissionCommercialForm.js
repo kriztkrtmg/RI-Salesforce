@@ -1,7 +1,7 @@
 import { LightningElement, track, wire, api } from "lwc";
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
 import { getPicklistValues, getObjectInfo } from "lightning/uiObjectInfoApi";
-import LEAD_SOURCE_FIELD from "@salesforce/schema/Account.VRNA__Referral_Source__c";    
+import LEAD_SOURCE_FIELD from "@salesforce/schema/Account.VRNA__Referral_Source__c";
 import ACCOUNT_OBJECT from "@salesforce/schema/Account";
 import POLICY_OBJECT from '@salesforce/schema/VRNA__Policy__c';
 import POLICY_TERM_FIELD from '@salesforce/schema/VRNA__Policy__c.Policy_Term__c';
@@ -28,9 +28,13 @@ export default class Ri_QuickSubmissionCommercialForm extends LightningElement {
             state: '',
             postalCode: '',
             country: 'United States'
-        }
+        },
+        selectedPartnerId: '',
+        selectedCustomerId: ''
     };
 
+    @track isSelectedPartner = false;
+    @track isSelectedCustomer = false;
     @track isLoading = false;
     
     @track leadSourceOptions = [];
@@ -51,6 +55,33 @@ export default class Ri_QuickSubmissionCommercialForm extends LightningElement {
         ]
     };
 
+    partnerFilterCriteria = {
+        criteria: [
+            {
+                fieldPath: "Claim_Status__c",
+                operator: "eq",
+                value: "Claimed"
+            }
+        ],
+        filterLogic: "1"
+    };
+
+    customerFilterCriteria = {
+        criteria: [
+            {
+                fieldPath: "Type",
+                operator: "eq",
+                value: "Customer"
+            },
+            {
+                fieldPath: "Type",
+                operator: "eq",
+                value: "Former Customer"
+            }
+        ],
+        filterLogic: "1 OR 2"
+    };
+
 
     @wire(getObjectInfo, { objectApiName: ACCOUNT_OBJECT })
     objectInfo({ data, error }) {
@@ -64,9 +95,9 @@ export default class Ri_QuickSubmissionCommercialForm extends LightningElement {
     }
 
     @wire(getObjectInfo, { objectApiName: POLICY_OBJECT })
-    objectInfo;
+    policyObjectInfo;
 
-    @wire(getPicklistValues, { recordTypeId: '$objectInfo.data.defaultRecordTypeId', fieldApiName: POLICY_TERM_FIELD })
+    @wire(getPicklistValues, { recordTypeId: '$policyObjectInfo.data.defaultRecordTypeId', fieldApiName: POLICY_TERM_FIELD })
     picklistValues({ data, error }) {
         if (data) {
             this.policyTermOptions = data.values.map(opt => ({ label: opt.label, value: opt.value }));
@@ -94,17 +125,51 @@ export default class Ri_QuickSubmissionCommercialForm extends LightningElement {
     }
 
     connectedCallback() {
-        this.policyFormElement = this.template.querySelector('c-_-ri-quick-submission-policy-form');
 
         if (this.defaultValue) {
             this.accountData = { ...this.accountData, ...this.defaultValue.accountData };
-            this.policyFormElement.setFormData(this.defaultValue.policyData);
+            // Policy form data will be set later when the component is available
         }
+    }
+
+    getPolicyFormElement() {
+        let policyFormElement = this.template.querySelector('c-ri-_-quick-submission-policy-form');
+        
+        // If not found, try alternative selector
+        if (!policyFormElement) {
+            policyFormElement = this.template.querySelector('[data-id="policyForm"]');
+
+        }
+        
+        return policyFormElement;
     }
 
     handleAccountFieldChange(event) {
         const { name, value } = event.target;
         this.accountData[name] = value;
+
+        if (name === 'leadSource') {
+            if (value === "Referral Partner") {
+                this.isSelectedPartner = true;
+                this.isSelectedCustomer = false;
+            } else if (value === "Customer Referral") {
+                this.isSelectedCustomer = true;
+                this.isSelectedPartner = false;
+            } else {    
+                this.isSelectedCustomer = false;
+                this.isSelectedPartner = false;
+            }
+        }
+    }
+
+    handlePartnerSelectChange(event) {
+        const partnerId = event.detail.recordId || event.detail.value || event.detail;
+        this.accountData.selectedPartnerId = partnerId;
+    }
+
+    handleCustomerSelectChange(event) {
+        const customerId = event.detail.recordId || event.detail.value || event.detail;
+        this.accountData.selectedCustomerId = customerId;
     }
 
     handleNaicsSelected(event) {
@@ -117,11 +182,11 @@ export default class Ri_QuickSubmissionCommercialForm extends LightningElement {
     }
     
     handleAddressChange(event) {
-        const { street, city, state, country, postalCode } = event.detail;
+        const { street, city, province, country, postalCode } = event.detail;
         this.accountData.address = {
             street: street || '',
             city: city || '',
-            state: state || '',
+            state: province || '',
             postalCode: postalCode || '',
             country: country || 'United States'
         };
@@ -170,6 +235,18 @@ export default class Ri_QuickSubmissionCommercialForm extends LightningElement {
             invalidFormElementName = 'leadSource';
             missingFields.push("Lead Source");
             this.showErrorMessage("leadSource", "Lead Source is required");
+        } else {
+            // Validate conditional partner/customer selection based on leadSource
+            if (this.accountData.leadSource === "Referral Partner" && !this.accountData.selectedPartnerId) {
+                invalidFormElementName = 'selectedPartnerId';
+                missingFields.push("Referral Partner");
+                this.showErrorMessage("leadSource", "Please select a Referral Partner");
+            }
+            if (this.accountData.leadSource === "Customer Referral" && !this.accountData.selectedCustomerId) {
+                invalidFormElementName = 'selectedCustomerId';
+                missingFields.push("Customer Name");
+                this.showErrorMessage("leadSource", "Please select a Customer");
+            }
         }
         if (!this.accountData.address.street) {
             invalidFormElementName = 'street';
@@ -192,10 +269,10 @@ export default class Ri_QuickSubmissionCommercialForm extends LightningElement {
             this.showErrorMessage("postalCode", "ZIP Code is required");
         }
 
-        if (!isValid) {
+        if (invalidFormElementName) {
             this.showToast("Error", `Please fill in the following fields: ${missingFields.join(", ")}`, "error");
         }
-        return isValid;
+        return !invalidFormElementName;
     }
 
     isValidEmail(email) {
@@ -210,15 +287,30 @@ export default class Ri_QuickSubmissionCommercialForm extends LightningElement {
 
     @api
     getFormData() {
-        if (!this.validateFields() || !this.policyFormElement.validate()) {
+        if (!this.validateFields()) {
             return null;
         }
-        const policyData = this.policyFormElement.getFormData();
+        
+        const policyFormElement = this.getPolicyFormElement();
+        if (!policyFormElement || !policyFormElement.validate()) {
+            return null;
+        }
+        
+        const policyData = policyFormElement.getFormData();
         return { 
             accountDetails: { ...this.accountData },
             policyDetails: { ...policyData },
             department: this.department
         };
+    }
+
+    @api
+    validate() {
+        const isAccountValid = this.validateFields();
+        const policyFormElement = this.getPolicyFormElement();
+        const isPolicyValid = policyFormElement ? policyFormElement.validate() : true;
+        
+        return isAccountValid && isPolicyValid;
     }
 
     showErrorMessage(fieldName, message) {

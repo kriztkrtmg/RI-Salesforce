@@ -15,7 +15,30 @@
                     placeholder="Select a lead source..."
                     message-when-value-missing="Lead Source is required"
                 ></lightning-combobox>
-
+                <template if:true={isSelectedPartner}>
+                    <lightning-record-picker
+                        label="Referral Partner:"
+                        placeholder="Search Referral Partner.."
+                        object-api-name="Partner__c"
+                        onchange={handlePartnerSelectChange}
+                        value={accountData.selectedPartnerId}
+                        filter={partnerFilterCriteria}
+                        required
+                        message-when-value-missing="Referral Partner is required"
+                        ></lightning-record-picker>
+                </template>
+                <template if:true={isSelectedCustomer}>
+                    <lightning-record-picker
+                        label="Customer Name:"
+                        placeholder="Search Customer Name.."
+                        object-api-name="Account"
+                        onchange={handleCustomerSelectChange}
+                        value={accountData.selectedCustomerId}
+                        filter={customerFilterCriteria}
+                        required
+                        message-when-value-missing="Customer Name is required"
+                    ></lightning-record-picker>
+                </template>
                 <lightning-input
                     data-id="email"
                     label="Email"
@@ -128,6 +151,6 @@
             </div>
         </div>
 
-        <c-ri-_-quick-submission-policy-form department="Commercial" ></c-ri-_-quick-submission-policy-form>
+        <c-ri-_-quick-submission-policy-form data-id="policyForm" department="Commercial" ></c-ri-_-quick-submission-policy-form>
     </div>
 </template>

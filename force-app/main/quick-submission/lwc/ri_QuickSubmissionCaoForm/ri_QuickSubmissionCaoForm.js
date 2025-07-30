@@ -33,7 +33,6 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
         
         if (this.validateForm()) {
             this.isLoading = true;
-            
             try {
                 let formData = null;
                 
@@ -54,13 +53,27 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
                 }
 
                 const payload = {
-                    accountDetails: formData.accountDetails,
-                    policyDetails: formData.policyDetails,
+                    accountDetails: {
+                        ...formData.accountDetails,
+                        companyName: formData.accountDetails.companyName || null,
+                        dateBusinessStarted: formData.accountDetails.dateBusinessStarted || null, 
+                        businessPhone: formData.accountDetails.businessPhone || null,
+                        naics: formData.accountDetails.naics || null
+                    },
+                    policyDetails: {
+                        policyCoverageType: formData.policyDetails.policyCoverageType,
+                        carrier: formData.policyDetails.carrier,
+                        effectiveDate: formData.policyDetails.effectiveDate,
+                        expirationDate: formData.policyDetails.expirationDate,
+                        premium: formData.policyDetails.premium,
+                        wonQuoteOtherDetails: formData.policyDetails.wonQuoteOtherDetails,
+                        policyTerm: formData.policyDetails.policyTerm
+                    },
                     lob: this.selectedLOB,
+                    department: this.selectedLOB
                 };
 
-                const result = await submitCAODetails({ payload: payload });
-                
+                const result = await submitCAODetails({payload: payload});
                 this.dispatchEvent(new CustomEvent('caoformcomplete', {
                     detail: {
                         isValid: true,
@@ -88,7 +101,8 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
         if (this.isPersonal) {
             const personalForm = this.template.querySelector('c-ri-_-quick-submission-personal-form');
             if (personalForm) {
-                if (!personalForm.validate()) {
+                var a = personalForm.validate()
+                if (!a) {
                     return false;
                 }
             } else {
@@ -106,7 +120,6 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
                 return false;
             }
         }
-
         return true;
     }
 
