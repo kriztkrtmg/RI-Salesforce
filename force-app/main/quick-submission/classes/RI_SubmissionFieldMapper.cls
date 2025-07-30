@@ -20,6 +20,7 @@ public with sharing class RI_SubmissionFieldMapper {
     }
 
     private static void mapCommonAccountFields(Account account, RI_QuickSubmissionCAOPayload caoPayload) {
+        System.debug('caoPayload before common Account Fields: ' + caoPayload);
         RI_QuickSubmissionCAOPayload.AccountDetails accountData = caoPayload.accountDetails;
         account.VRNA__First_Name__c = accountData.firstName;
         account.VRNA__Last_Name__c = accountData.lastName;
@@ -39,16 +40,40 @@ public with sharing class RI_SubmissionFieldMapper {
             account.Home_Phone_Number__c = accountData.homePhone;
         }
 
-        // Address fields - add null check
-        if (accountData.address != null) {
-            account.ShippingStreet = accountData.address.street;
-            account.ShippingCity = accountData.address.city;
-            account.ShippingState = accountData.address.state;
-            account.ShippingPostalCode = accountData.address.postalCode;
-            account.ShippingCountry = String.isNotBlank(accountData.address.country)
-                ? accountData.address.country
-                : 'United States';
+        System.debug('accountData before address: ' + accountData);
+
+        RI_QuickSubmissionCAOPayload.AddressDetails address = accountData.address;
+        if (address == null) {
+            return;
         }
+
+        mapAddressFields(account, address);
+
+        System.debug('accountData.address: ' + accountData.address);
+    }
+
+    private static void mapAddressFields(Account account, RI_QuickSubmissionCAOPayload.AddressDetails address) {
+        if (isNotNullOrEmpty(address.street)) {
+            account.ShippingStreet = address.street.trim();
+            account.BillingStreet = address.street.trim();
+        }
+        if (isNotNullOrEmpty(address.city)) {
+            account.ShippingCity = address.city.trim();
+            account.BillingCity = address.city.trim();
+        }
+        if (isNotNullOrEmpty(address.state)) {
+            account.ShippingStateCode = address.state.trim();
+            account.BillingStateCode = address.state.trim();
+        }
+        if (isNotNullOrEmpty(address.postalCode)) {
+            account.ShippingPostalCode = address.postalCode.trim();
+            account.BillingPostalCode = address.postalCode.trim();
+        }
+        if (isNotNullOrEmpty(address.country)) {
+            account.ShippingCountry = address.country.trim();
+            account.BillingCountry = address.country.trim();
+        }
+        System.debug('account after address: ' + account);
     }
 
     private static void mapCommercialAccountFields(Account account, RI_QuickSubmissionCAOPayload caoPayload) {
@@ -97,5 +122,9 @@ public with sharing class RI_SubmissionFieldMapper {
             ? accountData.firstName + ' ' + accountData.lastName
             : accountData.firstName;
         account.Phone = accountData.mobilePhone;
+    }
+
+    private static Boolean isNotNullOrEmpty(String value) {
+        return value != null && !String.isEmpty(value) && value != '';
     }
 }
