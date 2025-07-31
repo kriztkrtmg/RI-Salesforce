@@ -15,7 +15,7 @@ import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { CONSTANTS, EVENT_TYPES, PROCESS_TYPES, POLICY_TYPES, PreApplicationHelperService, formatErrorMessage, ValidationError } from 'c/ri_BrizaUtils';
 
 
-export default class ri_BrizaController extends NavigationMixin(LightningElement) {
+export default class Ri_BrizaController extends NavigationMixin(LightningElement) {
 
   @api policyId;
   @api quoteId = null;

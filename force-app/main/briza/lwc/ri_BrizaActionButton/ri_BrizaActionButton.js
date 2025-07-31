@@ -2,16 +2,22 @@ import { LightningElement, api, track } from 'lwc';
 
 export default class Ri_BrizaActionButton extends LightningElement {
     @api recordId;
-    @track isOpen = false;
+    @track isQuestionnaireModalOpen = false;
+    @track isCredentialsModalOpen = false;
 
-    @api invoke() {
-        this.isOpen = true;
-    }
-    handleModalOpen() {
-        this.isOpen = true;
+    handleQuestionnaireModalOpen() {
+        this.isQuestionnaireModalOpen = true;
     }
 
-    handleModalClose() {
-        this.isOpen = false;
+    handleQuestionnaireModalClose() {
+        this.isQuestionnaireModalOpen = false;
+    }
+
+    handleCredentialsModalOpen() {
+        this.isCredentialsModalOpen = true;
+    }
+
+    handleCredentialsModalClose() {
+        this.isCredentialsModalOpen = false;
     }
 }

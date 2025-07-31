@@ -1,34 +1,54 @@
-.button-container {
+.action-container {
     display: flex;
     justify-content: space-between;
     align-items: center;
     width: 100%;
-    background-color: #fff;
+    background-color: #EAEEFF;
     padding: 0.75rem;
     border-radius: 0.25rem;
     border: 1px solid #878686;
     box-shadow: 0 4px 4px rgba(0, 0, 0, 0.1);
 }
 
-.button-container h1 {
+.action-container h1 {
     font-size: 20px;
     font-weight: 300;
     letter-spacing: 0.5px;
     color: #000;
-    text-wrap: pretty;
+    text-wrap: no-wrap;
 }
 
-.get-quote-button {
-    background-color: #000;
-    color: #fff;
-    padding: 12px 32px;
-    font-size: 16px;
+.button-container {
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(to right, black 50%, white 50%);
+    box-shadow: 0 8px 12px rgba(0, 0, 0, 0.1);
+    border-radius: 12px;
+  }
+  
+.button {
+    padding: 10px 24px;
+    font-size: 12px;
     border-radius: 24px;
     border: none;
     cursor: pointer;
-    transition: background-color 0.3s ease;
+    transition: all 0.3s ease;
     font-weight: 600;
     letter-spacing: 0.5px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
     flex-shrink: 0;
+    text-wrap: nowrap;
 }
+
+.quote-button {
+    background-color: #000;
+    color: #fff;
+    border-top-right-radius: 0;
+
+}
+
+.manage-credentials-button {
+    background-color: #fff;
+    color: #000;
+    border-bottom-left-radius: 0; 
+}
+

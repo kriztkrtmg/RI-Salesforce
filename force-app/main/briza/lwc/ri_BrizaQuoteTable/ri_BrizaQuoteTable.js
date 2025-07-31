@@ -1,6 +1,6 @@
 import { LightningElement, api, track } from 'lwc';
 const COUNTDOWN_TIME_IN_SECONDS = 15;
-export default class ri_BrizaQuoteTable extends LightningElement {
+export default class Ri_BrizaQuoteTable extends LightningElement {
     @api policyId;
     @track selectedRowKeys = [];
 
