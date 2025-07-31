@@ -94,7 +94,7 @@
                         <!-- Email Body -->
                         <div class="body-section">
                             <label class="slds-form-element__label">Email Body</label>
-                            <div class="generated-body">{formattedContent}</div>
+                            <div class="generated-body">{generatedContent}</div>
                         </div>
                     </div>
                 </template>
@@ -145,7 +145,7 @@
                     <lightning-button
                         label="Revise"
                         variant="neutral"
-                        onclick={handleRevise}
+                        onclick={handleRetry}
                         class="slds-m-right_small"
                         icon-name="utility:refresh"
                     ></lightning-button>

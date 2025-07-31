@@ -30,6 +30,7 @@ export default class AiEmailComposer extends LightningElement {
     // ========================================
     renderedCallback() {
         this.handleModalStateChange();
+        this.renderGeneratedContent();
     }
 
     // ========================================
@@ -92,10 +93,6 @@ export default class AiEmailComposer extends LightningElement {
         this.clearMessages();
         this.generationFailed = false;
         this.handleGenerate();
-    }
-
-    handleRevise() {
-        this.resetAll();
     }
 
     // ========================================
@@ -262,5 +259,12 @@ export default class AiEmailComposer extends LightningElement {
                 subject: this.generatedSubject
             }
         }));
+    }
+
+    renderGeneratedContent() {
+        const bodyDiv = this.template.querySelector('.generated-body');
+        if (bodyDiv && this.generatedContent) {
+            bodyDiv.innerHTML = this.generatedContent;
+        }
     }
 } 
