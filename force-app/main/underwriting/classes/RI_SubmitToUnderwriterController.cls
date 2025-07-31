@@ -158,6 +158,7 @@ public with sharing class RI_SubmitToUnderwriterController {
         String federalTaxID = (String) data.get('federalTaxID');
 
         if (Schema.sObjectType.Account.isUpdateable()) {
+            TF_TriggerHandlerBase.bypass('TF_AccountTriggerHandler');
             try {
                 Account account = new Account(
                     Id = accountId,
@@ -173,6 +174,8 @@ public with sharing class RI_SubmitToUnderwriterController {
                 update account;
             } catch (Exception e) {
                 throw new RI_SubmitToUnderwriterException(e.getMessage());
+            } finally {
+                TF_TriggerHandlerBase.clearBypass('TF_AccountTriggerHandler');
             }
         } else {
             throw new RI_SubmitToUnderwriterException('Insufficient access to update Account');

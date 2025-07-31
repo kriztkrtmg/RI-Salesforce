@@ -1,4 +1,12 @@
-import { LightningElement, api } from 'lwc';
+/**
+ * @description       : Cancellation Pipeline Table
+ * @author            : Sumee
+ * @group             : 
+ * @last modified on  : 07-29-2025
+ * @last modified by  : Sumee
+**/
+import { LightningElement, api, track } from 'lwc';
+import { POLICY_STAGES_PRIOR_TO_PROPOSAL } from 'c/cancellationPipelineUtils';
 
 const COLUMNS = [
     {
@@ -47,20 +55,111 @@ const COLUMNS = [
         typeAttributes: {
             rowId: { fieldName: 'Id' }
         }
+    },
+    {
+        label: "Carrier Availability",
+        type: "customAction",
+        wrapText: true,
+        initialWidth: 200,
+        hideDefaultActions: true,
+        typeAttributes: {
+            rowId: { fieldName: 'Id' },
+            actionButtons: { fieldName: 'carrierAvailabilityActions' }
+        }
     }
 ];
 
 export default class PolicyPipelineTable extends LightningElement {
     @api policies
     @api loading
-    columns = COLUMNS;
+    @track actionRow = null;
+    @track selectedPolicies = [];
+    @track isExploreMarketsOpen = false;
+
+    _selectedRows = [];
+
+    get supersedingPolicyId() {
+        // Return the superseding policy ID if available, otherwise fall back to the action row ID
+        if (this.actionRow && this.actionRow.VRNA__Superseded_By__r && this.actionRow.VRNA__Superseded_By__r.Id) {
+            return this.actionRow.VRNA__Superseded_By__r.Id;
+        }
+        return this.actionRow ? this.actionRow.Id : null;
+    }
+
+    shouldShowExploreMarkets(policy) {
+        // Check if superseding shell exists
+        if (!policy.VRNA__Superseded_By__r) {
+            return false;
+        }
+
+        // Check if superseding shell is not a CCV policy
+        if (policy.VRNA__Superseded_By__r.CCV_Policy__c) {
+            return false;
+        }
+
+        // Get the status of the superseding shell
+        const supersedingStatus = policy.VRNA__Superseded_By__r.VRNA__Status__c;
+        if (!supersedingStatus) {
+            return false;
+        }
+
+        // Check if the status is in the stages prior to proposal
+        return POLICY_STAGES_PRIOR_TO_PROPOSAL.includes(supersedingStatus);
+    }
+
+    get columns() {
+        return COLUMNS;
+    }
+
+    get processedPolicies() {
+        if (!this.policies) return [];
+
+        const processed = this.policies.map(policy => ({
+            ...policy,
+            carrierAvailabilityActions: this.getCarrierAvailabilityActionsForPolicy(policy)
+        }));
+
+        return processed;
+    }
+
+    getCarrierAvailabilityActionsForPolicy(policy) {
+        // Check if superseding shell is present and in stage prior to proposal
+        if (this.shouldShowExploreMarkets(policy)) {
+            return [
+                { label: 'Explore Markets', eventName: 'exploremarket' }
+            ];
+        }
+        return [];
+    }
 
     //This is for bulk actions
     handleRowAction(event) {
 		//To be implemented
-
     }
 
+    handleActionEvent(event) {
+        event.stopPropagation();
+        const rowId = event.detail.rowId;
+        this.actionRow = this.policies ? this.policies.find(policy => policy.Id === rowId) : null;
+        this.selectedPolicies = this.actionRow ? [this.actionRow] : [];
+
+        switch (event.detail.eventName) {
+            case 'exploremarket':
+                this.handleExploreMarket();
+                break;
+        }
+    }
+
+    handleExploreMarket() {
+        if (this.actionRow) {
+            this.isExploreMarketsOpen = true;
+        }
+    }
+
+    handleCloseExploreMarketsModal() {
+        this.isExploreMarketsOpen = false;
+        this.actionRow = null;
+    }
 }
 
 
