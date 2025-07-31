@@ -1085,7 +1085,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Policy_Issuing_State_picklist__c</fieldItem>
                 <identifier>RecordVRNA_Policy_Issuing_State_picklist_cField</identifier>
@@ -4129,7 +4129,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.VRNA__Policy_Issuing_State_picklist__c</fieldItem>
                 <identifier>RecordVRNA_Policy_Issuing_State_picklist_cField2</identifier>
