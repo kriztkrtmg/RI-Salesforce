@@ -10193,11 +10193,6 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
-        <field>VRNA__Policy__c.VRNA__Test_1__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
         <editable>false</editable>
         <field>VRNA__Policy__c.VRNA__Total_Claims_Paid__c</field>
         <readable>true</readable>
