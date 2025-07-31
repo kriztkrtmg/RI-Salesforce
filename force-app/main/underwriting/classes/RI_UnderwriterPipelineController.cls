@@ -3,6 +3,8 @@
  *   Controller for Underwriter Pipeline operations. Provides methods for retrieving pipeline data,
  *   counts, and handling claim actions for Underwriting_Submission__c records. Includes FLS/CRUD checks
  *   and supports filtering, pagination, and secure query construction.
+ *   VRNA-7374: Enhanced ownership filtering logic - "In My Queue" shows only user's claimed submissions
+ *   (excluding "Submitted" status), "Unclaimed" shows only unclaimed submissions with "Submitted" status.
  */
 
 @SuppressWarnings('PMD.ApexSOQLInjection')
@@ -43,11 +45,15 @@ public with sharing class RI_UnderwriterPipelineController {
         if (params == null) {
             throw new AuraHandledException('No parameters provided to getUnderwriterPipelineData. Please contact your administrator.');
         }
+        
         RI_UnderwriterPipelineUtil.checkFLS();
         Integer limitVal = params.pageSize != null && params.pageSize > 0 ? params.pageSize : 50;
         Integer offsetVal = (params.pageNumber != null && params.pageNumber > 0 ? (params.pageNumber - 1) * limitVal : 0);
+        
         List<Underwriting_Submission__c> records = runPipelineQuery(params, limitVal, offsetVal);
-        return RI_UnderwriterPipelineUtil.mapResults(records);
+        List<Map<String, Object>> mappedResults = RI_UnderwriterPipelineUtil.mapResults(records);
+        
+        return mappedResults;
     }
 
     /**
@@ -83,6 +89,8 @@ public with sharing class RI_UnderwriterPipelineController {
     /**
      * @description
      *   Builds the WHERE clause for dynamic SOQL based on search term, ownership, and statuses.
+     *   VRNA-7374: Enhanced ownership logic - "In My Queue" shows only user's claimed submissions 
+     *   (excluding "Submitted" status), "Unclaimed" shows only unclaimed submissions with "Submitted" status.
      *   Escapes user input to prevent SOQL injection.
      * @param searchTerm The search string to filter by name or policy name.
      * @param ownership The ownership filter (e.g., 'myQueue', 'unclaimed').
@@ -91,15 +99,34 @@ public with sharing class RI_UnderwriterPipelineController {
      */
     private static RI_UnderwriterPipelineUtil.WhereClauseResult buildWhereClauses(String searchTerm, String ownership, List<String> statuses) {
         List<String> whereClauses = new List<String>();
-        if (statuses != null && !statuses.isEmpty()) {
+        
+        // Handle ownership-based filtering
+        if (String.isNotBlank(ownership)) {
+            if (ownership == 'myQueue') {
+                // "In My Queue" - only show user's claimed submissions (excluding "Submitted" status)
+                whereClauses.add('OwnerId = \'' + UserInfo.getUserId() + '\'');
+                whereClauses.add('Status__c != \'Submitted\'');
+            } else if (ownership == 'unclaimed') {
+                // "Unclaimed" - only show unclaimed submissions with "Submitted" status
+                whereClauses.add('OwnerId = null');
+                whereClauses.add('Status__c = \'Submitted\'');
+            }
+            // If ownership is blank/null, don't apply any ownership filters (show all records)
+        }
+        
+        // Handle status filtering (only apply if ownership is not specified or for additional filtering)
+        if (statuses != null && !statuses.isEmpty() && String.isBlank(ownership)) {
             List<String> quotedStatuses = RI_UnderwriterPipelineUtil.quoteStatuses(statuses);
             whereClauses.add('Status__c IN (' + String.join(quotedStatuses, ',') + ')');
         }
+        
+        // Handle search term
         if (String.isNotBlank(searchTerm)) {
             String safeSearchPattern = '%' + String.escapeSingleQuotes(searchTerm) + '%';
             whereClauses.add('(Name LIKE \'' + safeSearchPattern + '\' OR Policy__r.Name LIKE \'' + safeSearchPattern + '\')');
         }
-        return new RI_UnderwriterPipelineUtil.WhereClauseResult(whereClauses, new Map<String, Object>()); // bindVars no longer used
+        
+        return new RI_UnderwriterPipelineUtil.WhereClauseResult(whereClauses, new Map<String, Object>());
     }
 
 
@@ -141,6 +168,7 @@ public with sharing class RI_UnderwriterPipelineController {
     /**
      * @description
      *   Helper to aggregate status counts for getUnderwriterPipelineCounts.
+     *   VRNA-7374: Updated to align with new ownership logic - separate counts for claimed vs unclaimed.
      * @param userId The current user's Id.
      * @param counts The map to update with status counts.
      * @return The total count of records.
@@ -151,12 +179,27 @@ public with sharing class RI_UnderwriterPipelineController {
             throw new AuraHandledException('You do not have permission to access Underwriting Submissions.');
         }
         Integer total = 0;
-        AggregateResult[] groupedResults = [
+        
+        // Query for user's claimed submissions (excluding "Submitted" status)
+        AggregateResult[] claimedResults = [
             SELECT Status__c, COUNT(Id) cnt
             FROM Underwriting_Submission__c
-            WHERE (OwnerId = :userId OR OwnerId = null)
+            WHERE OwnerId = :userId AND Status__c != 'Submitted'
             GROUP BY Status__c
         ];
+        
+        // Query for unclaimed submissions (only "Submitted" status)
+        AggregateResult[] unclaimedResults = [
+            SELECT Status__c, COUNT(Id) cnt
+            FROM Underwriting_Submission__c
+            WHERE OwnerId = null AND Status__c = 'Submitted'
+            GROUP BY Status__c
+        ];
+        
+        // Combine results for processing
+        List<AggregateResult> groupedResults = new List<AggregateResult>();
+        groupedResults.addAll(claimedResults);
+        groupedResults.addAll(unclaimedResults);
         for (AggregateResult ar : groupedResults) {
             String status = (String)ar.get('Status__c');
             Integer cnt = (Integer)ar.get('cnt');

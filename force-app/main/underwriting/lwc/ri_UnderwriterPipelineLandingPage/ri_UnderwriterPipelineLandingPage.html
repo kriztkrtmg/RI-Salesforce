@@ -46,53 +46,56 @@
                                     </template>
                                 </template>
                             </div>
-                            <div class="filter-label" style="margin-top:1rem;">Status:</div>
-                            <div class="pill-row">
-                                <!-- First 5 Status Pills -->
-                                <template for:each={statusOptionsFirstRow} for:item="opt">
-                                    <template if:true={opt.isSelected}>
-                                        <button key={opt.value}
-                                            type="button"
-                                            class="pill"
-                                            data-value={opt.value}
-                                            onclick={handleStatusFilter}>
-                                            {opt.label}
-                                        </button>
+                            <!-- VRNA-7374: Only show status section when status pills are available -->
+                            <template if:true={showStatusSection}>
+                                <div class="filter-label" style="margin-top:1rem;">Status:</div>
+                                <div class="pill-row">
+                                    <!-- First 5 Status Pills -->
+                                    <template for:each={statusOptionsFirstRow} for:item="opt">
+                                        <template if:true={opt.isSelected}>
+                                            <button key={opt.value}
+                                                type="button"
+                                                class="pill"
+                                                data-value={opt.value}
+                                                onclick={handleStatusFilter}>
+                                                {opt.label}
+                                            </button>
+                                        </template>
+                                        <template if:false={opt.isSelected}>
+                                            <button key={opt.value}
+                                                type="button"
+                                                class="pill pill-outline"
+                                                data-value={opt.value}
+                                                onclick={handleStatusFilter}>
+                                                {opt.label}
+                                            </button>
+                                        </template>
                                     </template>
-                                    <template if:false={opt.isSelected}>
-                                        <button key={opt.value}
-                                            type="button"
-                                            class="pill pill-outline"
-                                            data-value={opt.value}
-                                            onclick={handleStatusFilter}>
-                                            {opt.label}
-                                        </button>
+                                </div>
+                                <div class="pill-row">
+                                    <!-- Remaining Status Pills -->
+                                    <template for:each={statusOptionsSecondRow} for:item="opt">
+                                        <template if:true={opt.isSelected}>
+                                            <button key={opt.value}
+                                                type="button"
+                                                class="pill"
+                                                data-value={opt.value}
+                                                onclick={handleStatusFilter}>
+                                                {opt.label}
+                                            </button>
+                                        </template>
+                                        <template if:false={opt.isSelected}>
+                                            <button key={opt.value}
+                                                type="button"
+                                                class="pill pill-outline"
+                                                data-value={opt.value}
+                                                onclick={handleStatusFilter}>
+                                                {opt.label}
+                                            </button>
+                                        </template>
                                     </template>
-                                </template>
-                            </div>
-                            <div class="pill-row">
-                                <!-- Remaining Status Pills -->
-                                <template for:each={statusOptionsSecondRow} for:item="opt">
-                                    <template if:true={opt.isSelected}>
-                                        <button key={opt.value}
-                                            type="button"
-                                            class="pill"
-                                            data-value={opt.value}
-                                            onclick={handleStatusFilter}>
-                                            {opt.label}
-                                        </button>
-                                    </template>
-                                    <template if:false={opt.isSelected}>
-                                        <button key={opt.value}
-                                            type="button"
-                                            class="pill pill-outline"
-                                            data-value={opt.value}
-                                            onclick={handleStatusFilter}>
-                                            {opt.label}
-                                        </button>
-                                    </template>
-                                </template>
-                            </div>
+                                </div>
+                            </template>
                         </div>
                     </div>
                     <div class="slds-col slds-size_1-of-1 slds-large-size_8-of-12">
