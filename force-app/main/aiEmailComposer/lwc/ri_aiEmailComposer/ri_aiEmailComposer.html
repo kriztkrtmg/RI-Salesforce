@@ -1,0 +1,180 @@
+<!--
+  @description       : Enhanced AI Email Composer component with accessibility and UX improvements
+  @author            : Ranjan Koirala
+  @group             : Email Management
+  @last modified on  : 07-31-2025
+  @last modified by  : Ranjan Koirala
+-->
+<template>
+    <template if:true={isOpen}>
+        <!-- Backdrop -->
+        <div
+            class="backdrop"
+            onclick={handleBackdropClick}
+            onkeydown={handleKeydown}
+            role="presentation"
+            aria-hidden="true"
+        ></div>
+
+        <!-- Modal -->
+        <div class="modal">
+            <!-- Modal Header -->
+            <header class="slds-modal__header">
+                <div class="header-content">
+                    <div class="slds-media slds-media_center">
+                        <lightning-icon
+                            icon-name="utility:magicwand"
+                            size="small"
+                            class="slds-m-right_x-small"
+                        ></lightning-icon>
+                        <h2 class="slds-text-heading_medium" id="modal-title">
+                            <template if:false={isImproveMode}>AI Email Composer</template>
+                            <template if:true={isImproveMode}>AI Email Improver</template>
+                        </h2>
+                    </div>
+                    <p id="modal-description" class="slds-m-top_x-small modal-description">
+                        <template if:false={isImproveMode}>Let AI help you craft the perfect email</template>
+                        <template if:true={isImproveMode}>Let AI improve your existing email content</template>
+                    </p>
+                </div>
+                <lightning-button-icon
+                    icon-name="utility:close"
+                    variant="bare"
+                    alternative-text="Close"
+                    onclick={handleClose}
+                    class="close-button"
+                    title="Close dialog"
+                ></lightning-button-icon>
+            </header>
+
+            <!-- Modal Content -->
+            <div class="modal-content">
+                <!-- Error Message -->
+                <div class="error-message" if:true={showError} id="error-message">
+                    <lightning-icon
+                        icon-name="utility:error"
+                        size="x-small"
+                        class="error-icon"
+                    ></lightning-icon>
+                    <span class="error-text">{errorMessage}</span>
+                </div>
+
+                <!-- Success Message -->
+                <div class="success-message" if:true={showSuccess} id="success-message">
+                    <lightning-icon
+                        icon-name="utility:success"
+                        size="x-small"
+                        class="success-icon"
+                    ></lightning-icon>
+                    <span class="success-text">{successMessage}</span>
+                </div>
+
+                <!-- Input Form -->
+                <template if:false={showGeneratedContent}>
+                    <lightning-textarea
+                        name="prompt"
+                        label={promptLabel}
+                        placeholder={promptPlaceholder}
+                        value={aiPrompt}
+                        onchange={handlePromptChange}
+                        required
+                        rows="6"
+                        max-length="1000"
+                        message-when-value-missing="Please describe what this email is about."
+
+                    ></lightning-textarea>
+                </template>
+
+                <!-- Generated Content Preview -->
+                <template if:true={showGeneratedContent}>
+                    <div class="generated-content-section">
+                        <h3 class="slds-text-heading_small slds-m-bottom_medium">Generated Email Content</h3>
+                        
+                        <!-- Subject Line -->
+                        <div class="subject-section slds-m-bottom_medium">
+                            <label class="slds-form-element__label">Subject Line</label>
+                            <div class="generated-subject">{generatedSubject}</div>
+                        </div>
+
+                        <!-- Email Body -->
+                        <div class="body-section">
+                            <label class="slds-form-element__label">Email Body</label>
+                            <div class="generated-body">{generatedContent}</div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <!-- Modal Footer -->
+            <template if:false={showGeneratedContent}>
+                <footer class="slds-modal__footer">
+                    <lightning-button
+                        label="Cancel"
+                        variant="neutral"
+                        onclick={handleClose}
+                        disabled={isGenerating}
+                    ></lightning-button>
+                    <template if:false={generationFailed}>
+                        <lightning-button
+                            label={generateButtonLabel}
+                            variant="brand"
+                            onclick={handleGenerate}
+                            disabled={isGenerateDisabled}
+                            class="slds-m-left_small"
+                            icon-name="utility:magicwand"
+                        ></lightning-button>
+                    </template>
+                    <template if:true={generationFailed}>
+                        <lightning-button
+                            label={retryButtonLabel}
+                            variant="brand"
+                            onclick={handleRetry}
+                            disabled={isGenerating}
+                            class="slds-m-left_small"
+                            icon-name="utility:refresh"
+                        ></lightning-button>
+                    </template>
+                </footer>
+            </template>
+
+            <!-- Accept/Ignore Footer -->
+            <template if:true={showGeneratedContent}>
+                <footer class="slds-modal__footer">
+                    <lightning-button
+                        label="Ignore"
+                        variant="neutral"
+                        onclick={handleIgnore}
+                        class="slds-m-right_small"
+                        icon-name="utility:close"
+                    ></lightning-button>
+                    <lightning-button
+                        label="Revise"
+                        variant="neutral"
+                        onclick={handleRevise}
+                        class="slds-m-right_small"
+                        icon-name="utility:refresh"
+                    ></lightning-button>
+                    <lightning-button
+                        label="Accept"
+                        variant="brand"
+                        onclick={handleAccept}
+                        icon-name="utility:check"
+                    ></lightning-button>
+                </footer>
+            </template>
+
+            <!-- Loading Overlay -->
+            <template if:true={isGenerating}>
+                <div class="loading-overlay">
+                    <div class="loading-content">
+                        <lightning-spinner
+                            alternative-text="Generating email content..."
+                            size="medium"
+                        ></lightning-spinner>
+                        <p class="loading-text">{loadingText}</p>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </template>
+</template>
