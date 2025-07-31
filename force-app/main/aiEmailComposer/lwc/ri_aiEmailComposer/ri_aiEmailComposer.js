@@ -8,6 +8,7 @@ export default class AiEmailComposer extends LightningElement {
     @api isOpen = false;
     @api policyId;
     @api emailDraft;
+    @api isImproveMode = false;
 
     // ========================================
     // PRIVATE REACTIVE PROPERTIES
@@ -50,6 +51,29 @@ export default class AiEmailComposer extends LightningElement {
 
     get shouldShowGeneratedContent() {
         return this.showGeneratedContent;
+    }
+
+    get generateButtonLabel() {
+        return this.isImproveMode ? 'Improve' : 'Generate';
+    }
+
+    get retryButtonLabel() {
+        return this.isImproveMode ? 'Retry Improve' : 'Retry';
+    }
+
+    get loadingText() {
+        return this.isImproveMode ? 'AI is improving your email...' : 'AI is crafting your email...';
+    }
+
+    get promptPlaceholder() {
+        if (this.isImproveMode) {
+            return 'Describe how you want to improve the email. For example: "Make it more professional", "Add more details about the policy", "Make it more concise", etc.';
+        }
+        return 'Describe your email purpose, tone, key points, and any specific requirements. For example: \'Write a professional follow-up email after a meeting about insurance policy renewal. Keep it friendly but formal.\'';
+    }
+
+    get promptLabel() {
+        return this.isImproveMode ? 'How would you like to improve this email?' : 'What is this email about?';
     }
 
     // ========================================
@@ -95,6 +119,10 @@ export default class AiEmailComposer extends LightningElement {
         this.handleGenerate();
     }
 
+    handleRevise() {
+        this.resetAll();
+    }
+
     // ========================================
     // PRIVATE METHODS - MODAL MANAGEMENT
     // ========================================
@@ -133,6 +161,11 @@ export default class AiEmailComposer extends LightningElement {
             policyId: this.policyId,
             currentEmailDraft: this.emailDraft
         };
+
+        // If in improve mode, ensure we pass the current email content
+        if (this.isImproveMode && this.emailDraft) {
+            params.currentEmailDraft = this.emailDraft;
+        }
 
         generateAIContent(params)
             .then(this.handleAISuccess.bind(this))
@@ -243,6 +276,7 @@ export default class AiEmailComposer extends LightningElement {
         this.showGeneratedContent = false;
         this.generatedContent = '';
         this.generatedSubject = '';
+        // Note: isImproveMode is controlled by the parent component
     }
 
     // ========================================

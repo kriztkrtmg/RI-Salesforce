@@ -145,15 +145,28 @@
                     <br>
 
                     <div class="slds-text-align_right">
-                        <button class="ai-button" onclick={handleAIComposer}>
-                            <lightning-icon 
-                                icon-name="utility:magicwand" 
-                                size="x-small" 
-                                class="ai-icon"
-                                alternative-text="AI"
-                            ></lightning-icon>
-                            <span>Compose with AI</span>
-                        </button>
+                        <template if:false={hasEmailContent}>
+                            <button class="ai-button" onclick={handleAIComposer}>
+                                <lightning-icon 
+                                    icon-name="utility:magicwand" 
+                                    size="x-small" 
+                                    class="ai-icon"
+                                    alternative-text="AI"
+                                ></lightning-icon>
+                                <span>Compose with AI</span>
+                            </button>
+                        </template>
+                        <template if:true={hasEmailContent}>
+                            <button class="ai-button" onclick={handleAIImprove}>
+                                <lightning-icon 
+                                    icon-name="utility:magicwand" 
+                                    size="x-small" 
+                                    class="ai-icon"
+                                    alternative-text="AI"
+                                ></lightning-icon>
+                                <span>Improve with AI</span>
+                            </button>
+                        </template>
                     </div>
 
                     <br />
@@ -163,6 +176,7 @@
                         is-open={isAIComposerOpen}
                         policy-id={recordId}
                         email-draft={userEmailContent}
+                        is-improve-mode={isImproveMode}
                         onclose={handleAIComposerClose}
                         ongenerate={handleAIGenerate}>
                     </c-ri-_ai-email-composer>

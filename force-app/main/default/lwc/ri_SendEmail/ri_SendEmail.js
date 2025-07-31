@@ -43,6 +43,7 @@ export default class EmailSender extends LightningElement {
     @track showAIContent = false; // Flag to control template display
     @track aiContent = '';
     @track userRichTextContent = ''; // Track the actual rich text input
+    @track isImproveMode = false; // Flag to control AI improve mode
 
     fetchTemplates() {
         getEmailTemplates({ recordId: this.recordId, folderId: this.selectedFolderId })
@@ -369,6 +370,7 @@ export default class EmailSender extends LightningElement {
         this.showAIContent = false;
         this.aiContent = '';
         this.userRichTextContent = '';
+        this.isImproveMode = false;
     }
 
     showToast(title, message, variant) {
@@ -388,6 +390,7 @@ export default class EmailSender extends LightningElement {
     // Close modal
     closeModal() {
         this.isModalOpen = false;
+        this.isImproveMode = false;
     }
 
     renderEmailBodyPreview() {
@@ -399,11 +402,18 @@ export default class EmailSender extends LightningElement {
 
     // AI Email Composer Methods
     handleAIComposer() {
+        this.isImproveMode = false;
+        this.isAIComposerOpen = true;
+    }
+
+    handleAIImprove() {
+        this.isImproveMode = true;
         this.isAIComposerOpen = true;
     }
 
     handleAIComposerClose(event) {
         this.isAIComposerOpen = false;
+        this.isImproveMode = false;
     }
 
     handleAIGenerate(event) {
@@ -414,6 +424,7 @@ export default class EmailSender extends LightningElement {
         this.userRichTextContent = aiContent; // Set the rich text content to AI content
         this.mergeTemplate();
         this.isAIComposerOpen = false;
+        this.isImproveMode = false;
     }
 
     // Extract user content from email body (removes header and footer)
@@ -424,6 +435,11 @@ export default class EmailSender extends LightningElement {
 
         // Fallback: if no content found, return empty
         return '';
+    }
+
+    // Check if there's email content to determine which AI button to show
+    get hasEmailContent() {
+        return this.userRichTextContent && this.userRichTextContent.trim().length > 0;
     }
 
     // Helper method to strip HTML tags
