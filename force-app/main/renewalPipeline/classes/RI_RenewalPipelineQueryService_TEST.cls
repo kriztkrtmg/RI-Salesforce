@@ -563,12 +563,12 @@ private class RI_RenewalPipelineQueryService_TEST {
         System.assertEquals(2, counterData.get('totalPolicies'), 'Should count total policies including renewed');
         System.assertEquals(1, counterData.get('renewedPolicies'), 'Should count renewed policies correctly');
         System.assertEquals(
-            2,
+            1,
             counterData.get('expiringLobs'),
             'Should count expiring LOBs correctly (same as total policies)'
         );
         System.assertEquals(
-            2000.0,
+            1000.0,
             counterData.get('expiringPremium'),
             'Should calculate expiring premium correctly (sum of total policies)'
         );
@@ -596,6 +596,7 @@ private class RI_RenewalPipelineQueryService_TEST {
         needsAttentionPolicy.VRNA__House__c = true;
         needsAttentionPolicy.VRNA__Department__c = 'Personal';
         needsAttentionPolicy.VRNA__Billing_Company__c = carrierAcct.Id;
+        needsAttentionPolicy.Prior_Initial_Premium_Amount__c = 1000;
         insert needsAttentionPolicy;
 
         RI_RenewalPipelineExtractorDto params = new ParamsBuilder().build();

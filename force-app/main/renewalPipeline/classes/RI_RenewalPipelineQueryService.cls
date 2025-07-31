@@ -185,10 +185,24 @@ public with sharing class RI_RenewalPipelineQueryService {
     ) {
         Map<String, Object> expiringData = new Map<String, Object>();
 
-        // Get expiring LOBs count - same as total policies count
-        Integer expiringLobs = getTotalPoliciesCount(params, hasCustomExpirationDateFilter);
+        // Get expiring LOBs count - count policies with specific statuses
+        QueryBuilder expiringLobsQueryBuilder = new QueryBuilder();
+        expiringLobsQueryBuilder.selectCount().fromObject('VRNA__Policy__c').addBaseConditions();
 
-        // Get expiring premium - sum of premium from total policies
+        // Add stage filter using specific statuses for record type calculations
+        Map<String, List<String>> hardcodedQuickFilters = new Map<String, List<String>>();
+        hardcodedQuickFilters.put('Stage', RI_RenewalPipelineConstants.EXPIRING_STATUSES);
+        expiringLobsQueryBuilder.addQuickFilters(hardcodedQuickFilters);
+
+        if (params != null) {
+            expiringLobsQueryBuilder.addAllFilters(params);
+        }
+
+        expiringLobsQueryBuilder.addUserAccessFilter();
+        String expiringLobsQuery = expiringLobsQueryBuilder.build();
+        Integer expiringLobs = Database.countQuery(expiringLobsQuery);
+
+        // Get expiring premium - sum of premium from policies with specific statuses
         QueryBuilder expiringPremiumQueryBuilder = new QueryBuilder();
         expiringPremiumQueryBuilder.selectFields(
                 'SUM(VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c) totalPremium'
@@ -196,10 +210,10 @@ public with sharing class RI_RenewalPipelineQueryService {
             .fromObject('VRNA__Policy__c')
             .addBaseConditions();
 
-        // Add stage filter using constants for record type calculations
-        Map<String, List<String>> hardcodedQuickFilters = new Map<String, List<String>>();
-        hardcodedQuickFilters.put('Stage', RI_RenewalPipelineConstants.VALID_STATUSES);
-        expiringPremiumQueryBuilder.addQuickFilters(hardcodedQuickFilters);
+        // Add stage filter using specific statuses for record type calculations
+        Map<String, List<String>> hardcodedQuickFiltersForPremium = new Map<String, List<String>>();
+        hardcodedQuickFiltersForPremium.put('Stage', RI_RenewalPipelineConstants.EXPIRING_STATUSES);
+        expiringPremiumQueryBuilder.addQuickFilters(hardcodedQuickFiltersForPremium);
 
         if (params != null) {
             expiringPremiumQueryBuilder.addAllFilters(params);
@@ -228,36 +242,39 @@ public with sharing class RI_RenewalPipelineQueryService {
     ) {
         Map<String, Integer> stageCounts = new Map<String, Integer>();
 
-        QueryBuilder stageQueryBuilder = new QueryBuilder();
-        stageQueryBuilder.selectFields('Id, Renewal_Stage__c, VRNA__Status__c')
-            .fromObject('VRNA__Policy__c')
-            .addBaseConditions();
+        // Get Needs Attention count
+        QueryBuilder needsAttentionQueryBuilder = new QueryBuilder();
+        needsAttentionQueryBuilder.selectCount().fromObject('VRNA__Policy__c').addBaseConditions();
 
         if (params?.quickFilters != null && !params.quickFilters.isEmpty()) {
-            stageQueryBuilder.addQuickFilters(params.quickFilters);
+            needsAttentionQueryBuilder.addQuickFilters(params.quickFilters);
         }
 
         if (params != null) {
-            stageQueryBuilder.addAllFilters(params);
+            needsAttentionQueryBuilder.addAllFilters(params);
         }
 
-        stageQueryBuilder.addUserAccessFilter();
-        String stageQuery = stageQueryBuilder.build();
-        List<VRNA__Policy__c> policies = Database.query(stageQuery);
+        needsAttentionQueryBuilder.addUserAccessFilter().addCustomCondition('Renewal_Stage__c = \'Needs Attention\'');
 
-        // Count by Renewal_Stage__c
-        Integer needsAttention = 0;
-        Integer late = 0;
+        String needsAttentionQuery = needsAttentionQueryBuilder.build();
+        Integer needsAttention = Database.countQuery(needsAttentionQuery);
 
-        for (VRNA__Policy__c policy : policies) {
-            String stage = policy.Renewal_Stage__c;
+        // Get Late count
+        QueryBuilder lateQueryBuilder = new QueryBuilder();
+        lateQueryBuilder.selectCount().fromObject('VRNA__Policy__c').addBaseConditions();
 
-            if (stage == 'Needs Attention') {
-                needsAttention++;
-            } else if (stage == 'Late') {
-                late++;
-            }
+        if (params?.quickFilters != null && !params.quickFilters.isEmpty()) {
+            lateQueryBuilder.addQuickFilters(params.quickFilters);
         }
+
+        if (params != null) {
+            lateQueryBuilder.addAllFilters(params);
+        }
+
+        lateQueryBuilder.addUserAccessFilter().addCustomCondition('Renewal_Stage__c = \'Late\'');
+
+        String lateQuery = lateQueryBuilder.build();
+        Integer late = Database.countQuery(lateQuery);
 
         stageCounts.put('needsAttention', needsAttention);
         stageCounts.put('late', late);
@@ -377,6 +394,7 @@ public with sharing class RI_RenewalPipelineQueryService {
         public QueryBuilder addBaseConditions() {
             conditions.add('CCV_Policy__c = false');
             conditions.add('VRNA__Prior_Expired_Policy__c != null');
+            condition.add('VRNA__Superseded_By__c = null');
             return this;
         }
 

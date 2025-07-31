@@ -20,6 +20,18 @@ public class RI_RenewalPipelineConstants {
     };
 
     /**
+     * @description List of statuses for expiring data calculations
+     */
+    public static final List<String> EXPIRING_STATUSES = new List<String>{
+        'Renewal Prep',
+        'Policy Review',
+        'Quoting',
+        'Proposal',
+        'Pending',
+        'Lost'
+    };
+
+    /**
      * @description List of valid record types for renewal pipeline
      */
     public static final List<String> VALID_RECORD_TYPES = new List<String>{
