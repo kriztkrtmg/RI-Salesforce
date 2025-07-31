@@ -2,7 +2,7 @@
   @description       : Displays a button to compose an email. Opens a modal for email composition.
   @author            : Arijeet
   @group             : Email Management
-  @last modified on  : 07-29-2025
+  @last modified on  : 07-31-2025
   @last modified by  : Ranjan Koirala
 -->
 <template>
@@ -145,14 +145,15 @@
                     <br>
 
                     <div class="slds-text-align_right">
-                        <lightning-button
-                            label="Compose with AI"
-                            onclick={handleAIComposer}
-                            variant="brand"
-                            icon-name="utility:magicwand"
-                            class="ai-button"
-                            style="margin-bottom: 10px; margin-right: 10px;"
-                        ></lightning-button>
+                        <button class="ai-button" onclick={handleAIComposer}>
+                            <lightning-icon 
+                                icon-name="utility:magicwand" 
+                                size="x-small" 
+                                class="ai-icon"
+                                alternative-text="AI"
+                            ></lightning-icon>
+                            <span>Compose with AI</span>
+                        </button>
                     </div>
 
                     <br />

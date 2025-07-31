@@ -2,7 +2,7 @@
   @description       : Enhanced AI Email Composer component with accessibility and UX improvements
   @author            : Ranjan Koirala
   @group             : Email Management
-  @last modified on  : 07-28-2025
+  @last modified on  : 07-31-2025
   @last modified by  : Ranjan Koirala
 -->
 <template>
@@ -65,8 +65,8 @@
                     <span class="success-text">{successMessage}</span>
                 </div>
 
-                <!-- Textarea -->
-                <template if:false={showSuccess}>
+                <!-- Input Form -->
+                <template if:false={showGeneratedContent}>
                     <lightning-textarea
                         name="prompt"
                         label="What is this email about?"
@@ -79,10 +79,29 @@
                         message-when-value-missing="Please describe what this email is about."
                     ></lightning-textarea>
                 </template>
+
+                <!-- Generated Content Preview -->
+                <template if:true={showGeneratedContent}>
+                    <div class="generated-content-section">
+                        <h3 class="slds-text-heading_small slds-m-bottom_medium">Generated Email Content</h3>
+                        
+                        <!-- Subject Line -->
+                        <div class="subject-section slds-m-bottom_medium">
+                            <label class="slds-form-element__label">Subject Line</label>
+                            <div class="generated-subject">{generatedSubject}</div>
+                        </div>
+
+                        <!-- Email Body -->
+                        <div class="body-section">
+                            <label class="slds-form-element__label">Email Body</label>
+                            <div class="generated-body">{formattedContent}</div>
+                        </div>
+                    </div>
+                </template>
             </div>
 
             <!-- Modal Footer -->
-            <template if:false={showSuccess}>
+            <template if:false={showGeneratedContent}>
                 <footer class="slds-modal__footer">
                     <lightning-button
                         label="Cancel"
@@ -92,7 +111,7 @@
                     ></lightning-button>
                     <template if:false={generationFailed}>
                         <lightning-button
-                            label="Generate Email"
+                            label="Generate"
                             variant="brand"
                             onclick={handleGenerate}
                             disabled={isGenerateDisabled}
@@ -111,19 +130,45 @@
                         ></lightning-button>
                     </template>
                 </footer>
+            </template>
 
-                <!-- Loading Overlay -->
-                <template if:true={isGenerating}>
-                    <div class="loading-overlay">
-                        <div class="loading-content">
-                            <lightning-spinner
-                                alternative-text="Generating email content..."
-                                size="medium"
-                            ></lightning-spinner>
-                            <p class="loading-text">AI is crafting your email...</p>
-                        </div>
+            <!-- Accept/Ignore Footer -->
+            <template if:true={showGeneratedContent}>
+                <footer class="slds-modal__footer">
+                    <lightning-button
+                        label="Ignore"
+                        variant="neutral"
+                        onclick={handleIgnore}
+                        class="slds-m-right_small"
+                        icon-name="utility:close"
+                    ></lightning-button>
+                    <lightning-button
+                        label="Revise"
+                        variant="neutral"
+                        onclick={handleRevise}
+                        class="slds-m-right_small"
+                        icon-name="utility:refresh"
+                    ></lightning-button>
+                    <lightning-button
+                        label="Accept"
+                        variant="brand"
+                        onclick={handleAccept}
+                        icon-name="utility:check"
+                    ></lightning-button>
+                </footer>
+            </template>
+
+            <!-- Loading Overlay -->
+            <template if:true={isGenerating}>
+                <div class="loading-overlay">
+                    <div class="loading-content">
+                        <lightning-spinner
+                            alternative-text="Generating email content..."
+                            size="medium"
+                        ></lightning-spinner>
+                        <p class="loading-text">AI is crafting your email...</p>
                     </div>
-                </template>
+                </div>
             </template>
         </div>
     </template>

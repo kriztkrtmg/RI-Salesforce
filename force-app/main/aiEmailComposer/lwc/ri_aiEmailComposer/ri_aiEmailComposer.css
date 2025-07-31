@@ -151,6 +151,60 @@ lightning-textarea {
     margin: 0;
 }
 
+/* Generated Content Section */
+.generated-content-section {
+    animation: slideDown 0.3s ease-out;
+}
+
+.generated-content-section h3 {
+    color: #1a1a1a;
+    font-weight: 600;
+    margin-bottom: 16px;
+    border-bottom: 2px solid #0070d2;
+    padding-bottom: 8px;
+}
+
+.subject-section {
+    background: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    padding: 16px;
+}
+
+.body-section {
+    background: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    padding: 16px;
+    margin-top: 12px;
+}
+
+.slds-form-element__label {
+    display: block;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.generated-subject {
+    font-size: 16px;
+    font-weight: 500;
+    color: #1a1a1a;
+    line-height: 1.4;
+    word-wrap: break-word;
+}
+
+.generated-body {
+    font-size: 14px;
+    color: #333;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
 /* Modal Footer */
 .slds-modal__footer {
     background: #f8f9fa;
