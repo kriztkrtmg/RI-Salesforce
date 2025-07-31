@@ -126,8 +126,7 @@ public with sharing class RI_QuickSubmissionService {
         proposedCarrier.Status__c = 'Won';
         proposedCarrier.Premium__c = Decimal.valueOf(policyData.premium);
         proposedCarrier.Policy_Term__c = policyData.policyTerm;
-        proposedCarrier.VRNA__Policy__c = policy.Id;
-        if (isNotNullOrEmpty(policyData.wonQuoteOtherDetails)) {
+        if (String.isNotBlank(policyData.wonQuoteOtherDetails)) {
             proposedCarrier.Comments__c = policyData.wonQuoteOtherDetails;
         }
         insert proposedCarrier;
