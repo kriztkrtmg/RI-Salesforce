@@ -21,7 +21,7 @@ export default class AiEmailComposer extends LightningElement {
     renderedCallback() {
         if (this.isOpen && !this.wasOpen) {
             this.resetAll();
-            this.focusModal();
+            this.focusTextarea();
             this.wasOpen = true;
         } else if (!this.isOpen) {
             this.wasOpen = false;
@@ -48,10 +48,6 @@ export default class AiEmailComposer extends LightningElement {
     }
 
     handleGenerate() {
-        if (!this.validateForm()) {
-            return;
-        }
-
         this.isGenerating = true;
 
         generateAIContent({
@@ -80,22 +76,6 @@ export default class AiEmailComposer extends LightningElement {
             .finally(() => {
                 this.isGenerating = false;
             });
-    }
-
-    // Form validation
-    validateForm() {
-        if (!this.policyId) {
-            this.showInlineError('Policy ID is required for AI generation.');
-            return false;
-        }
-
-        if (this.aiPrompt.length > 1000) {
-            this.showInlineError('Prompt is too long. Please keep it under 1000 characters.');
-            this.focusTextarea();
-            return false;
-        }
-
-        return true;
     }
 
     // Error and success handling methods
@@ -137,14 +117,6 @@ export default class AiEmailComposer extends LightningElement {
     }
 
     // Utility functions
-    focusModal() {
-        // Focus the textarea for immediate typing
-        const textarea = this.template.querySelector('lightning-textarea');
-        if (textarea) {
-            textarea.focus();
-        }
-    }
-
     focusTextarea() {
         const textarea = this.template.querySelector('lightning-textarea');
         if (textarea) {
