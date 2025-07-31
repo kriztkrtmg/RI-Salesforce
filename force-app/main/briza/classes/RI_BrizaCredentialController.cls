@@ -7,6 +7,15 @@
  */
 public with sharing class RI_BrizaCredentialController {
     /**
+     * @description Returns the credential keys map
+     * @return Map<String, List<String>> The credential keys map
+     */
+    @AuraEnabled(cacheable=true)
+    public static Map<String, List<Map<String, String>>> getCredentialKeys() {
+        return RI_BrizaConfig.CREDENTIAL_KEYS;
+    }
+
+    /**
      * @description Retrieves the list of available carriers with their credential information
      * for a specific brokerage. This method combines carrier data from Briza underwriters
      * with existing credential information to provide a comprehensive view of carrier availability.
@@ -22,14 +31,32 @@ public with sharing class RI_BrizaCredentialController {
     @AuraEnabled
     public static List<RI_BrizaDTO.CredentialWrapperDTO> getAvailableCarriers(String brokerageId) {
         List<RI_BrizaDTO.UnderwriterDTO> brizaCarriers = RI_BrizaService.getUnderwriters();
+        List<RI_BrizaDTO.UnderwriterDTO> filteredCarriers = filterCarriers(brizaCarriers);
         List<RI_BrizaDTO.CredentialDTO> brizaCredentials = RI_BrizaService.getCredentials(brokerageId);
 
         List<RI_BrizaDTO.CredentialWrapperDTO> brizaCredentialWrappers = buildCredentialWrappers(
-            brizaCarriers,
+            filteredCarriers,
             brizaCredentials
         );
 
         return brizaCredentialWrappers;
+    }
+
+    /**
+     * @description Filters the list of carriers to only include those which are supported by Renegade
+     * and have a credential key in the CREDENTIAL_KEYS map
+     *
+     * @param brizaCarriers List of underwriter DTOs containing carrier information
+     * @return List<RI_BrizaDTO.UnderwriterDTO> A list of filtered carriers
+     */
+    private static List<RI_BrizaDTO.UnderwriterDTO> filterCarriers(List<RI_BrizaDTO.UnderwriterDTO> brizaCarriers) {
+        List<RI_BrizaDTO.UnderwriterDTO> filteredCarriers = new List<RI_BrizaDTO.UnderwriterDTO>();
+        for (RI_BrizaDTO.UnderwriterDTO carrier : brizaCarriers) {
+            if (RI_BrizaConfig.CREDENTIAL_KEYS.containsKey(carrier.slug)) {
+                filteredCarriers.add(carrier);
+            }
+        }
+        return filteredCarriers;
     }
 
     /**
@@ -115,7 +142,7 @@ public with sharing class RI_BrizaCredentialController {
      * @return Boolean True if the credential was updated successfully, false otherwise
      */
     @AuraEnabled
-    public static Boolean updateCredential(String brokerageId, String credentialId, Map<String, String> requestBody) {
+    public static Boolean updateCredential(String brokerageId, String credentialId, Map<String, Object> requestBody) {
         return RI_BrizaService.updateCredential(brokerageId, credentialId, requestBody);
     }
 
@@ -135,12 +162,13 @@ public with sharing class RI_BrizaCredentialController {
      * @description Creates a new credential for a specific brokerage.
      *
      * @param brokerageId The ID of the brokerage to create the credential for
-     * @param credentialId The ID of the credential to create
      * @param requestBody The request body containing the credentials to create
      * @return Boolean True if the credential was created successfully, false otherwise
      */
     @AuraEnabled
-    public static Boolean createCredential(String brokerageId, Map<String, Object> requestBody) {
+    public static Boolean createCredential(Map<String, Object> requestBody) {
+        User user = RI_BrizaUserHelper.getUserDetails(UserInfo.getUserId());
+        String brokerageId = user.Briza_BrokerageId__c;
         return RI_BrizaService.createCredential(brokerageId, requestBody);
     }
 }
