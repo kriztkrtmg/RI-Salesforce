@@ -27,6 +27,178 @@
 /* Ensure the automation list container has proper spacing */
 .automation-list {
     min-height: 200px;
+    background-color: #ffffff;
+    padding: 1rem;
+}
+
+/* Automation Card Styles */
+.automation-card {
+    background-color: #ffffff;
+    border: 1px solid #dddbda;
+    border-radius: 0.5rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    transition: box-shadow 0.2s ease;
+}
+
+.automation-card:hover {
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.automation-card-content {
+    display: flex;
+    align-items: center;
+    padding: 1.5rem;
+    gap: 1.5rem;
+}
+
+.toggle-section {
+    flex-shrink: 0;
+    width: 4rem;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.toggle-separator {
+    width: 1px;
+    height: 3rem;
+    background-color: #dddbda;
+    margin-left: 0.25rem;
+}
+
+.delete-section {
+    flex-shrink: 0;
+    width: 3rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.delete-button-large {
+    --sds-c-button-color-background: transparent;
+    --sds-c-button-color-border: transparent;
+    --sds-c-button-color-foreground: #706e6b;
+    --sds-c-button-color-foreground-hover: #d4504c;
+    --sds-c-button-spacing-horizontal: 0.5rem;
+    --sds-c-button-sizing-utility: 1.5rem;
+}
+
+.automation-toggle {
+    --sds-c-input-toggle-color-background-checked: #04844b;
+    --sds-c-input-toggle-color-border-checked: #04844b;
+}
+
+.content-section {
+    flex: 1;
+    min-width: 0;
+}
+
+.automation-name {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: #3e3e3c;
+    margin-bottom: 0.5rem;
+    line-height: 1.3;
+}
+
+.automation-description {
+    font-size: 0.875rem;
+    color: #706e6b;
+    line-height: 1.4;
+}
+
+.details-section {
+    display: flex;
+    gap: 1.5rem;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+}
+
+.detail-column {
+    text-align: center;
+    min-width: 80px;
+    max-width: 120px;
+}
+
+.detail-label {
+    font-size: 0.75rem;
+    color: #706e6b;
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+    font-weight: 500;
+}
+
+.detail-value {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #3e3e3c;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+}
+
+.detail-value.not-scheduled {
+    color: #706e6b;
+    font-style: italic;
+}
+
+.detail-value.never {
+    color: #706e6b;
+    font-style: italic;
+}
+
+.channel-badges {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    align-items: center;
+}
+
+.channel-badge {
+    background-color: #f3f2f2;
+    color: #3e3e3c;
+    padding: 0.25rem 0.75rem;
+    border-radius: 1rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.channel-badge.email-channel {
+    background-color: #e3f2fd;
+    color: #1565c0;
+    border: 1px solid #bbdefb;
+}
+
+.channel-badge.sms-channel {
+    background-color: #f3e5f5;
+    color: #7b1fa2;
+    border: 1px solid #e1bee7;
+}
+
+.channel-badge.task-channel {
+    background-color: #e8f5e8;
+    color: #2e7d32;
+    border: 1px solid #c8e6c9;
+}
+
+.status-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 1rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-transform: uppercase;
+}
+
+.status-badge.active {
+    background-color: #c8e6c9;
+    color: #1b5e20;
+}
+
+.status-badge.inactive {
+    background-color: #f0baba;
+    color: #571118;
 }
 
 /* Ensure the schedule status container has proper spacing */
@@ -57,4 +229,155 @@
     font-weight: 600;
     text-transform: uppercase;
     margin-right: 0.5rem;
+}
+
+/* Header Section Styles */
+.automation-header {
+    background-color: #ffffff;
+    border: 1px solid #dddbda;
+    border-radius: 0.25rem;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.automation-icon {
+    border-radius: 0.5rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.status-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.status-indicator.active {
+    color: #04844b;
+}
+
+.status-indicator.active lightning-icon {
+    --sds-c-icon-color-foreground-default: #04844b;
+}
+
+.status-indicator.inactive {
+    color: #706e6b;
+}
+
+.status-indicator.inactive lightning-icon {
+    --sds-c-icon-color-foreground-default: #706e6b;
+}
+
+.status-separator {
+    color: #dddbda;
+    margin: 0 0.5rem;
+    font-weight: 300;
+}
+
+.status-text {
+    font-size: 0.875rem;
+}
+
+/* Make status indicator icons smaller */
+.status-indicator lightning-icon {
+    --sds-c-icon-sizing-utility: 0.75rem;
+}
+
+/* Make specific action icons smaller */
+.status-indicator lightning-icon[data-icon-name="action:approval"],
+.status-indicator lightning-icon[data-icon-name="action:close"] {
+    --sds-c-icon-sizing-utility: 0.5rem;
+}
+
+/* Daily and Today status indicators */
+.status-indicator.daily {
+    color: #0176d3;
+}
+
+.status-indicator.daily lightning-icon {
+    --sds-c-icon-color-foreground-default: #0176d3;
+    --sds-c-icon-sizing-utility: 0.75rem;
+}
+
+.status-indicator.today {
+    color: #ff9a3c;
+}
+
+.status-indicator.today lightning-icon {
+    --sds-c-icon-color-foreground-default: #ff9a3c;
+    --sds-c-icon-sizing-utility: 0.75rem;
+}
+
+/* Combined Container Styles */
+.automation-container {
+    background-color: #ffffff;
+    border: 1px solid #dddbda;
+    border-radius: 0.25rem;
+    overflow: hidden;
+}
+
+/* Filter Tags Styles */
+.filter-section {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #dddbda;
+    padding: 1rem;
+    min-height: 3rem;
+}
+
+.filter-tags {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    align-items: center;
+    height: 100%;
+}
+
+.filter-tag {
+    background-color: #ffffff;
+    border: 1px solid #dddbda;
+    border-radius: 1rem;
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #3e3e3c;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    height: fit-content;
+    display: inline-flex;
+    align-items: center;
+}
+
+.filter-tag:hover {
+    background-color: #f3f2f2;
+    border-color: #c9c7c5;
+}
+
+.filter-tag.active {
+    background-color: #0176d3;
+    border-color: #0176d3;
+    color: #ffffff;
+}
+
+.search-container {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    height: 100%;
+}
+
+.search-input {
+    width: 100%;
+}
+
+.search-input lightning-input {
+    --sds-c-input-color-background: #f3f2f2;
+    --sds-c-input-color-border: #dddbda;
+    --sds-c-input-radius-border: 1rem;
+    --sds-c-input-spacing-horizontal: 1rem;
 } 

@@ -1,196 +1,261 @@
 <template>
     <div class="slds-grid slds-gutters">
-        <!-- Left Column: Automation List -->
-        <div class="slds-col slds-size_1-of-2">
-            <lightning-card title="Communication Automations">
-                <div class="slds-p-around_medium">
-                    <!-- New Automation Button at Top -->
-                    <div class="slds-m-bottom_medium">
-                        <lightning-button
-                            label="New Automation"
-                            variant="brand"
-                            onclick={handleNewAutomation}
-                        ></lightning-button>
-                    </div>
-
-                    <!-- Search and Filter -->
-                    <div class="slds-m-bottom_medium">
-                        <lightning-input
-                            type="search"
-                            label="Search Automations"
-                            placeholder="Search by name..."
-                            onchange={handleSearchChange}
-                        ></lightning-input>
-                    </div>
-
-                    <!-- Automation List -->
-                    <div class="automation-list scrollable-column">
-                        <template if:true={isLoadingAutomations}>
-                            <div class="slds-p-around_medium slds-text-align_center">
-                                <lightning-spinner
-                                    alternative-text="Loading automations..."
-                                    size="small"
-                                ></lightning-spinner>
-                            </div>
-                        </template>
-                        <template if:false={isLoadingAutomations}>
-                            <template for:each={filteredAutomations} for:item="automation">
-                                <div
-                                    key={automation.Id}
-                                    class="automation-item slds-p-around_small slds-border_bottom"
-                                >
-                                    <div class="slds-grid slds-gutters">
-                                        <div class="slds-col slds-size_3-of-4">
-                                            <div class="slds-text-heading_small">
-                                                {automation.Name}
-                                            </div>
-                                            <div class="slds-text-body_small slds-text-color_weak">
-                                                {automation.Description__c}
-                                            </div>
-                                            <div class="slds-text-body_small">
-                                                <span class="slds-badge slds-theme_base">
-                                                    {automation.Schedule_Frequency__c}
-                                                </span>
-                                                <template if:true={automation.Is_Active__c}>
-                                                    <span class="status-active">
-                                                        Active
-                                                    </span>
-                                                </template>
-                                                <template if:false={automation.Is_Active__c}>
-                                                    <span class="status-inactive">
-                                                        Inactive
-                                                    </span>
-                                                </template>
-                                            </div>
-                                        </div>
-                                        <div
-                                            class="slds-col slds-size_1-of-4 slds-text-align_right"
-                                        >
-                                            <template if:true={automation.isLoading}>
-                                                <lightning-spinner
-                                                    alternative-text="Processing..."
-                                                    size="x-small"
-                                                ></lightning-spinner>
-                                            </template>
-                                            <template if:false={automation.isLoading}>
-                                                <template if:true={automation.Is_Active__c}>
-                                                    <lightning-button-icon
-                                                        icon-name="utility:stop"
-                                                        variant="bare"
-                                                        alternative-text="Stop"
-                                                        onclick={handleStopAutomation}
-                                                        data-id={automation.Id}
-                                                    ></lightning-button-icon>
-                                                </template>
-                                                <template if:false={automation.Is_Active__c}>
-                                                    <lightning-button-icon
-                                                        icon-name="utility:play"
-                                                        variant="bare"
-                                                        alternative-text="Start"
-                                                        onclick={handleStartAutomation}
-                                                        data-id={automation.Id}
-                                                    ></lightning-button-icon>
-                                                </template>
-                                                <lightning-button-icon
-                                                    icon-name="utility:forward"
-                                                    variant="bare"
-                                                    alternative-text="Run Now"
-                                                    onclick={handleRunAutomation}
-                                                    data-id={automation.Id}
-                                                ></lightning-button-icon>
-                                            </template>
-                                        </div>
-                                    </div>
+        <c-loading-status
+            is-loading={isLoadingAutomations}
+            message="Loading automations..."
+        ></c-loading-status>
+        <!-- Single Column: Automation List with Enhanced Information -->
+        <div class="slds-col slds-size_1-of-1">
+            <!-- Header Section with Status and Add Button -->
+            <div class="automation-header slds-p-around_medium slds-border_bottom">
+                <div class="slds-grid slds-gutters slds-grid_vertical-align-center">
+                    <!-- Left Side: Icon, Title, and Status -->
+                    <div class="slds-col slds-size_2-of-3">
+                        <div class="slds-grid slds-gutters slds-grid_vertical-align-center">
+                            <!-- Icon -->
+                            <div class="slds-col slds-size_1-of-12">
+                                <div class="automation-icon">
+                                    <lightning-icon
+                                        icon-name="standard:messaging_user"
+                                        size="large"
+                                        variant="inverse"
+                                    ></lightning-icon>
                                 </div>
-                            </template>
-                        </template>
-                    </div>
-                </div>
-            </lightning-card>
-        </div>
-
-        <!-- Right Column: Scheduling Information -->
-        <div class="slds-col slds-size_1-of-2">
-            <lightning-card title="Active Schedules">
-                <div class="slds-p-around_medium">
-                    <!-- Schedule Status -->
-                    <div class="slds-m-bottom_medium schedule-status-container scrollable-column">
-                        <template if:true={isLoadingSchedules}>
-                            <div class="slds-p-around_medium slds-text-align_center">
-                                <lightning-spinner
-                                    alternative-text="Loading schedules..."
-                                    size="small"
-                                ></lightning-spinner>
                             </div>
-                        </template>
-                        <template if:false={isLoadingSchedules}>
-                            <template for:each={scheduleStatus} for:item="status">
-                                <div
-                                    key={status}
-                                    class="slds-p-around_x-small slds-border_bottom slds-text-body_small"
-                                >
-                                    {status}
+                            <!-- Title and Status -->
+                            <div class="slds-col slds-size_11-of-12">
+                                <div class="slds-text-heading_medium slds-text-color_default">
+                                    Communication Automations
                                 </div>
-                            </template>
-                            <div class="slds-m-top_small">
-                                <lightning-button
-                                    label="Refresh Schedule Status"
-                                    variant="neutral"
-                                    onclick={handleRefreshSchedules}
-                                ></lightning-button>
-                            </div>
-                        </template>
-                    </div>
-
-                    <!-- Selected Automation Details -->
-                    <template if:true={selectedAutomation}>
-                        <div class="slds-m-top_medium">
-                            <h3 class="slds-text-heading_small">
-                                Selected Automation: {selectedAutomation.Name}
-                            </h3>
-                            <div class="slds-grid slds-gutters slds-m-top_small">
-                                <div class="slds-col slds-size_1-of-2">
-                                    <div class="slds-text-body_small">
-                                        <strong>Frequency:</strong>
-                                        {selectedAutomation.Schedule_Frequency__c}
-                                    </div>
-                                    <div class="slds-text-body_small">
-                                        <strong>Execution Time:</strong>
-                                        {selectedAutomation.Execution_Time__c}
-                                    </div>
-                                    <div class="slds-text-body_small">
-                                        <strong>Status:</strong>
-                                        <template if:true={selectedAutomation.Is_Active__c}>
-                                            <span class="status-active">
-                                                Active
-                                            </span>
-                                        </template>
-                                        <template if:false={selectedAutomation.Is_Active__c}>
-                                            <span class="status-inactive">
-                                                Inactive
-                                            </span>
-                                        </template>
-                                    </div>
-                                </div>
-                                <div class="slds-col slds-size_1-of-2">
-                                    <div class="slds-text-body_small">
-                                        <strong>Last Execution:</strong>
-                                        {selectedAutomation.Last_Execution_Time__c}
-                                    </div>
-                                    <div class="slds-text-body_small">
-                                        <strong>Target Object:</strong>
-                                        {selectedAutomation.Target_Object__c}
-                                    </div>
-                                    <div class="slds-text-body_small">
-                                        <strong>Lifecycle Stage:</strong>
-                                        {selectedAutomation.Lifecycle_Stage__c}
-                                    </div>
+                                <div class="slds-m-top_x-small">
+                                    <span class="status-indicator active">
+                                        <span class="status-text">{activeCount} Active</span>
+                                    </span>
+                                    <span class="status-separator">|</span>
+                                    <span class="status-indicator inactive">
+                                        <span class="status-text">{inactiveCount} Inactive</span>
+                                    </span>
+                                    <span class="status-separator">|</span>
+                                    <span class="status-indicator daily">
+                                        <span class="status-text">{dailyCount} Daily</span>
+                                    </span>
+                                    <span class="status-separator">|</span>
+                                    <span class="status-indicator today">
+                                        <span class="status-text">{todayCount} Today</span>
+                                    </span>
                                 </div>
                             </div>
                         </div>
+                    </div>
+                    <br />
+                    <!-- Right Side: Add Button -->
+                    <div class="slds-col slds-size_1-of-3 slds-text-align_right">
+                        <lightning-button
+                            label="Add new automation"
+                            variant="brand"
+                            icon-name="utility:add"
+                            onclick={handleNewAutomation}
+                        ></lightning-button>
+                    </div>
+                </div>
+            </div>
+            <!-- Combined Filter and Automation List -->
+            <div class="automation-container">
+                <!-- Filter Tags and Search -->
+                <div class="filter-section">
+                    <div class="slds-grid slds-gutters slds-grid_vertical-align-center">
+                        <!-- Filter Tags -->
+                        <div class="slds-col slds-size_2-of-3">
+                            <div class="filter-tags">
+                                <button
+                                    class="filter-tag {selectedFilter === 'all' ? 'active' : ''}"
+                                    data-filter="all"
+                                    onclick={handleFilterChange}
+                                >
+                                    All
+                                </button>
+                                <button
+                                    class="filter-tag {selectedFilter === 'triggering-today' ? 'active' : ''}"
+                                    data-filter="triggering-today"
+                                    onclick={handleFilterChange}
+                                >
+                                    Triggering Today
+                                </button>
+                                <button
+                                    class="filter-tag {selectedFilter === 'one-time' ? 'active' : ''}"
+                                    data-filter="one-time"
+                                    onclick={handleFilterChange}
+                                >
+                                    One Time
+                                </button>
+                                <button
+                                    class="filter-tag {selectedFilter === 'daily' ? 'active' : ''}"
+                                    data-filter="daily"
+                                    onclick={handleFilterChange}
+                                >
+                                    Daily
+                                </button>
+                                <button
+                                    class="filter-tag {selectedFilter === 'weekly' ? 'active' : ''}"
+                                    data-filter="weekly"
+                                    onclick={handleFilterChange}
+                                >
+                                    Weekly
+                                </button>
+                                <button
+                                    class="filter-tag {selectedFilter === 'monthly' ? 'active' : ''}"
+                                    data-filter="monthly"
+                                    onclick={handleFilterChange}
+                                >
+                                    Monthly
+                                </button>
+                                <button
+                                    class="filter-tag {selectedFilter === 'active' ? 'active' : ''}"
+                                    data-filter="active"
+                                    onclick={handleFilterChange}
+                                >
+                                    Active
+                                </button>
+                                <button
+                                    class="filter-tag {selectedFilter === 'inactive' ? 'active' : ''}"
+                                    data-filter="inactive"
+                                    onclick={handleFilterChange}
+                                >
+                                    Inactive
+                                </button>
+                            </div>
+                        </div>
+                        <!-- Search Bar -->
+                        <div class="slds-col slds-size_1-of-3">
+                            <div class="search-container">
+                                <lightning-input
+                                    type="search"
+                                    placeholder="Search automations..."
+                                    onchange={handleSearchChange}
+                                    class="search-input"
+                                ></lightning-input>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Automation List -->
+                <div class="automation-list scrollable-column">
+                    <template for:each={filteredAutomations} for:item="automation">
+                        <div key={automation.Id} class="automation-card">
+                            <div class="automation-card-content">
+                                <!-- Left Side - Toggle Switch -->
+                                <div class="toggle-section">
+                                    <lightning-input
+                                        type="toggle"
+                                        checked={automation.Is_Active__c}
+                                        onchange={handleToggleAutomation}
+                                        data-id={automation.Id}
+                                        variant="label-hidden"
+                                        class="automation-toggle"
+                                    ></lightning-input>
+                                    <div class="toggle-separator"></div>
+                                </div>
+
+                                <!-- Middle Section - Name and Description -->
+                                <div class="content-section">
+                                    <div class="automation-name">{automation.Name}</div>
+                                    <div class="automation-description">
+                                        <template if:true={automation.Description__c}>
+                                            {automation.Description__c}
+                                        </template>
+                                        <template if:false={automation.Description__c}>
+                                            The description of this automation goes here.
+                                        </template>
+                                    </div>
+                                </div>
+
+                                <!-- Right Side - Key Details -->
+                                <div class="details-section">
+                                    <!-- Frequency -->
+                                    <div class="detail-column">
+                                        <div class="detail-label">Frequency</div>
+                                        <div class="detail-value">
+                                            {automation.Schedule_Frequency__c}
+                                        </div>
+                                    </div>
+
+                                    <!-- Channel -->
+                                    <div class="detail-column">
+                                        <div class="detail-label">Channel</div>
+                                        <div class="channel-badges">
+                                            <template
+                                                for:each={automation.channels}
+                                                for:item="channel"
+                                            >
+                                                <span
+                                                    key={channel}
+                                                    class="channel-badge {channel.toLowerCase()}-channel"
+                                                >
+                                                    {channel}
+                                                </span>
+                                            </template>
+                                        </div>
+                                    </div>
+
+                                    <!-- Status -->
+                                    <div class="detail-column">
+                                        <div class="detail-label">Status</div>
+                                        <template if:true={automation.Is_Active__c}>
+                                            <span class="status-badge active">Active</span>
+                                        </template>
+                                        <template if:false={automation.Is_Active__c}>
+                                            <span class="status-badge inactive">Inactive</span>
+                                        </template>
+                                    </div>
+
+                                    <!-- Next Schedule -->
+                                    <div class="detail-column">
+                                        <div class="detail-label">Next Schedule</div>
+                                        <template if:true={automation.Next_Execution_Time__c}>
+                                            <div class="detail-value">
+                                                {automation.formattedNextExecution}
+                                            </div>
+                                        </template>
+                                        <template if:false={automation.Next_Execution_Time__c}>
+                                            <div class="detail-value not-scheduled">
+                                                Not scheduled
+                                            </div>
+                                        </template>
+                                    </div>
+
+                                                                            <!-- Last Execution -->
+                                        <div class="detail-column">
+                                            <div class="detail-label">Last Execution</div>
+                                            <template if:true={automation.Last_Execution_Time__c}>
+                                                <div class="detail-value">
+                                                    {automation.formattedLastExecution}
+                                                </div>
+                                            </template>
+                                            <template if:false={automation.Last_Execution_Time__c}>
+                                                <div class="detail-value never">Never</div>
+                                            </template>
+                                        </div>
+                                    </div>
+
+                                    <!-- Delete Button - Only for Inactive Automations -->
+                                    <div class="delete-section">
+                                        <template if:false={automation.Is_Active__c}>
+                                            <lightning-button-icon
+                                                icon-name="action:delete"
+                                                variant="bare"
+                                                alternative-text="Delete Automation"
+                                                onclick={handleDeleteAutomation}
+                                                data-id={automation.Id}
+                                                class="delete-button-large"
+                                            ></lightning-button-icon>
+                                        </template>
+                                    </div>
+                                </div>
+                            </div>
                     </template>
                 </div>
-            </lightning-card>
+            </div>
         </div>
     </div>
 

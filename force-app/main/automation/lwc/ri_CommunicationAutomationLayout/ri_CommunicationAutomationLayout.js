@@ -5,9 +5,10 @@ import loadAutomation from '@salesforce/apex/RI_CommunicationAutomationControlle
 import getEmailTemplates from '@salesforce/apex/RI_CommunicationAutomationController.getEmailTemplates';
 import triggerAutomation from '@salesforce/apex/RI_CommunicationAutomationController.triggerAutomation';
 import getAllAutomations from '@salesforce/apex/RI_CommunicationAutomationController.getAllAutomations';
-import getScheduleStatus from '@salesforce/apex/RI_CommAutomationScheduler.getScheduleStatus';
+import getSingleAutomation from '@salesforce/apex/RI_CommunicationAutomationController.getSingleAutomation';
 import startAutomation from '@salesforce/apex/RI_CommunicationAutomationController.startAutomation';
 import stopAutomation from '@salesforce/apex/RI_CommunicationAutomationController.stopAutomation';
+import deleteAutomation from '@salesforce/apex/RI_CommunicationAutomationController.deleteAutomation';
 
 export default class RI_CommunicationAutomationLayout extends LightningElement {
     @api recordId;
@@ -54,18 +55,17 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
     @track errorMessage = '';
     @track emailTemplates = [];
     
-    // New properties for two-column layout
+    // New properties for single-column layout
     @track allAutomations = [];
     @track filteredAutomations = [];
     @track selectedAutomation = null;
-    @track scheduleStatus = [];
     @track showAutomationForm = false;
     @track isEditing = false;
     @track searchTerm = '';
+    @track selectedFilter = 'all';
     
     // Loading states
     @track isLoadingAutomations = false;
-    @track isLoadingSchedules = false;
     @track loadingAutomationId = null; // Track which automation is being started/stopped
     
     // Options for picklists
@@ -185,7 +185,33 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
 
     // Computed property for modal title
     get modalTitle() {
-        return 'New Automation';
+        return this.isEditing ? 'Edit Automation' : 'New Automation';
+    }
+
+    get activeCount() {
+        return this.allAutomations.filter(automation => automation.Is_Active__c).length;
+    }
+
+    get inactiveCount() {
+        return this.allAutomations.filter(automation => !automation.Is_Active__c).length;
+    }
+
+    get dailyCount() {
+        return this.allAutomations.filter(automation => 
+            automation.Schedule_Frequency__c === 'Daily' && automation.Is_Active__c
+        ).length;
+    }
+
+    get todayCount() {
+        const today = new Date();
+        const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        const todayEnd = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
+        
+        return this.allAutomations.filter(automation => {
+            if (!automation.Next_Execution_Time__c) return false;
+            const nextExec = new Date(automation.Next_Execution_Time__c);
+            return nextExec >= todayStart && nextExec < todayEnd;
+        }).length;
     }
     
     // Check if a specific automation is loading
@@ -419,7 +445,6 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
             this.showAutomationForm = false;
             await Promise.all([
                 this.loadAllAutomations(false),
-                this.loadScheduleStatus(false)
             ]);
             
             // Reset form after successful save
@@ -542,6 +567,101 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
         return '';
     }
 
+    // Format date and time for display in the automation list
+    formatDateTime(dateTimeValue) {
+        if (!dateTimeValue) {
+            return '';
+        }
+
+        try {
+            // Convert to Date object if it's a string
+            const date = typeof dateTimeValue === 'string' ? new Date(dateTimeValue) : dateTimeValue;
+            
+            if (isNaN(date.getTime())) {
+                return '';
+            }
+
+            // Format as MM/DD/YYYY HH:MM AM/PM
+            const month = (date.getMonth() + 1).toString().padStart(2, '0');
+            const day = date.getDate().toString().padStart(2, '0');
+            const year = date.getFullYear();
+            const hours = date.getHours();
+            const minutes = date.getMinutes().toString().padStart(2, '0');
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            const displayHours = hours % 12 || 12;
+
+            return `${month}/${day}/${year} ${displayHours}:${minutes} ${ampm}`;
+        } catch (error) {
+            console.error('Error formatting date time:', error);
+            return '';
+        }
+    }
+
+    // Extract all channels from automation
+    extractChannels(automation) {
+        const channels = [];
+        
+        // Check for Email automation
+        if (automation.Email_Automations__r && automation.Email_Automations__r.length > 0) {
+            channels.push('Email');
+        }
+        
+        // Check for SMS automation
+        if (automation.SMS_Automations__r && automation.SMS_Automations__r.length > 0) {
+            channels.push('SMS');
+        }
+        
+        // Check for Task automation
+        if (automation.Task_Automations__r && automation.Task_Automations__r.length > 0) {
+            channels.push('Task');
+        }
+        
+        return channels;
+    }
+
+    // Update a single automation record
+    async updateSingleAutomation(automationId) {
+        try {
+            console.log('Updating single automation:', automationId);
+            
+            // Get the updated automation data
+            const updatedAutomation = await getSingleAutomation({ automationId: automationId });
+            console.log('Updated automation data:', updatedAutomation);
+            
+            if (updatedAutomation) {
+                // Find and update the automation in the arrays
+                const automationIndex = this.allAutomations.findIndex(automation => automation.Id === automationId);
+                
+                if (automationIndex !== -1) {
+                    // Create updated automation object with formatted dates
+                    const formattedAutomation = {
+                        ...updatedAutomation,
+                        isLoading: false,
+                        formattedNextExecution: this.formatDateTime(updatedAutomation.Next_Execution_Time__c),
+                        formattedLastExecution: this.formatDateTime(updatedAutomation.Last_Execution_Time__c)
+                    };
+                    
+                    // Update the automation in both arrays
+                    this.allAutomations[automationIndex] = formattedAutomation;
+                    
+                    // Update filtered automations if it exists there
+                    const filteredIndex = this.filteredAutomations.findIndex(automation => automation.Id === automationId);
+                    if (filteredIndex !== -1) {
+                        this.filteredAutomations[filteredIndex] = formattedAutomation;
+                    }
+                    
+                    console.log('Successfully updated automation:', automationId);
+                } else {
+                    console.warn('Automation not found in local array:', automationId);
+                }
+            }
+        } catch (error) {
+            console.error('Error updating single automation:', error);
+            // Fallback to full refresh if single update fails
+            await this.loadAllAutomations(false);
+        }
+    }
+
     // Load all automations
     async loadAllAutomations(manageLoadingState = true) {
         if (manageLoadingState && !this.isLoadingAutomations) {
@@ -553,10 +673,16 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
             this.allAutomations = await getAllAutomations();
             console.log('Raw automations from server:', this.allAutomations);
             
-            // Add isLoading property to each automation
+            // Add isLoading property and format dates for each automation
             this.allAutomations = this.allAutomations.map(automation => ({
                 ...automation,
-                isLoading: this.loadingAutomationId === automation.Id
+                isLoading: this.loadingAutomationId === automation.Id,
+                formattedNextExecution: this.formatDateTime(automation.Next_Execution_Time__c),
+                formattedLastExecution: this.formatDateTime(automation.Last_Execution_Time__c),
+                hasEmail: automation.Email_Automations__r && automation.Email_Automations__r.length > 0,
+                hasSMS: automation.SMS_Automations__r && automation.SMS_Automations__r.length > 0,
+                hasTask: automation.Task_Automations__r && automation.Task_Automations__r.length > 0,
+                channels: this.extractChannels(automation)
             }));
             this.filteredAutomations = [...this.allAutomations];
             
@@ -572,23 +698,7 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
         }
     }
 
-    // Load schedule status
-    async loadScheduleStatus(manageLoadingState = true) {
-        if (manageLoadingState && !this.isLoadingSchedules) {
-            this.isLoadingSchedules = true;
-        }
-        
-        try {
-            this.scheduleStatus = await getScheduleStatus();
-        } catch (error) {
-            console.error('Error loading schedule status:', error);
-            this.scheduleStatus = ['Error loading schedule status'];
-        } finally {
-            if (manageLoadingState) {
-                this.isLoadingSchedules = false;
-            }
-        }
-    }
+
 
     // Handle search change
     handleSearchChange(event) {
@@ -596,22 +706,174 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
         this.filterAutomations();
     }
 
-    // Filter automations based on search term
+    // Handle filter change
+    handleFilterChange(event) {
+        this.selectedFilter = event.target.dataset.filter;
+        this.filterAutomations();
+    }
+
+    // Filter automations based on search term and filter tags
     filterAutomations() {
-        if (!this.searchTerm) {
-            this.filteredAutomations = [...this.allAutomations];
-        } else {
-            this.filteredAutomations = this.allAutomations.filter(automation =>
-                automation.Name.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
-                (automation.Description__c && automation.Description__c.toLowerCase().includes(this.searchTerm.toLowerCase()))
+        if (!this.allAutomations) {
+            this.filteredAutomations = [];
+            return;
+        }
+
+        let filtered = this.allAutomations;
+
+        // Apply filter tags
+        if (this.selectedFilter && this.selectedFilter !== 'all') {
+            switch (this.selectedFilter) {
+                case 'triggering-today':
+                    const today = new Date();
+                    const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+                    const todayEnd = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
+                    filtered = filtered.filter(automation => {
+                        if (!automation.Next_Execution_Time__c) return false;
+                        const nextExec = new Date(automation.Next_Execution_Time__c);
+                        return nextExec >= todayStart && nextExec < todayEnd;
+                    });
+                    break;
+                case 'one-time':
+                    filtered = filtered.filter(automation => 
+                        automation.Schedule_Frequency__c === 'Once'
+                    );
+                    break;
+                case 'daily':
+                    filtered = filtered.filter(automation => 
+                        automation.Schedule_Frequency__c === 'Daily'
+                    );
+                    break;
+                case 'weekly':
+                    filtered = filtered.filter(automation => 
+                        automation.Schedule_Frequency__c === 'Weekly'
+                    );
+                    break;
+                case 'monthly':
+                    filtered = filtered.filter(automation => 
+                        automation.Schedule_Frequency__c === 'Monthly'
+                    );
+                    break;
+                case 'custom':
+                    filtered = filtered.filter(automation => 
+                        automation.Schedule_Frequency__c === 'On Demand'
+                    );
+                    break;
+                case 'active':
+                    filtered = filtered.filter(automation => 
+                        automation.Is_Active__c === true
+                    );
+                    break;
+                case 'inactive':
+                    filtered = filtered.filter(automation => 
+                        automation.Is_Active__c === false
+                    );
+                    break;
+            }
+        }
+
+        // Apply search filter
+        if (this.searchTerm) {
+            const searchLower = this.searchTerm.toLowerCase();
+            filtered = filtered.filter(automation =>
+                automation.Name.toLowerCase().includes(searchLower) ||
+                (automation.Description__c && automation.Description__c.toLowerCase().includes(searchLower))
             );
         }
+
+        this.filteredAutomations = filtered;
     }
 
     // Handle automation selection
     handleAutomationSelect(event) {
         const automationId = event.currentTarget.dataset.id;
         this.selectedAutomation = this.allAutomations.find(automation => automation.Id === automationId);
+    }
+
+    // Handle toggle automation
+    async handleToggleAutomation(event) {
+        const automationId = event.target.dataset.id;
+        const isActive = event.target.checked;
+        
+        console.log('Toggling automation:', automationId, 'to:', isActive);
+        
+        // Set loading state
+        this.loadingAutomationId = automationId;
+        
+        try {
+            if (isActive) {
+                const result = await startAutomation({ automationId: automationId });
+                console.log('Start automation result:', result);
+                this.showToast('Success', result, 'success');
+            } else {
+                const result = await stopAutomation({ automationId: automationId });
+                console.log('Stop automation result:', result);
+                this.showToast('Success', result, 'success');
+            }
+            
+            // Add a small delay to ensure server-side changes are committed
+            await new Promise(resolve => setTimeout(resolve, 500));
+            
+            // Update only the specific automation
+            await this.updateSingleAutomation(automationId);
+            
+        } catch (error) {
+            console.error('Error toggling automation:', error);
+            this.showToast('Error', error.body.message, 'error');
+            // Revert the toggle state on error
+            event.target.checked = !isActive;
+        } finally {
+            // Clear loading state
+            this.loadingAutomationId = null;
+        }
+    }
+
+    // Handle delete automation
+    async handleDeleteAutomation(event) {
+        const automationId = event.target.dataset.id;
+        const automation = this.allAutomations.find(a => a.Id === automationId);
+        
+        if (!automation) {
+            this.showToast('Error', 'Automation not found', 'error');
+            return;
+        }
+
+        // Only allow deletion of inactive automations
+        if (automation.Is_Active__c) {
+            this.showToast('Error', 'Only inactive automations can be deleted. Please stop the automation first.', 'error');
+            return;
+        }
+
+        // Show confirmation dialog
+        const confirmed = confirm(`Are you sure you want to delete the inactive automation "${automation.Name}"? This action cannot be undone.`);
+        
+        if (!confirmed) {
+            return;
+        }
+
+        // Set loading state
+        this.loadingAutomationId = automationId;
+        
+        try {
+            console.log('Deleting automation:', automationId);
+            
+            // Call the delete method from the Apex controller
+            const result = await deleteAutomation({ automationId: automationId });
+            console.log('Delete automation result:', result);
+            
+            this.showToast('Success', `Automation "${automation.Name}" has been deleted successfully`, 'success');
+            
+            // Remove the automation from both arrays
+            this.allAutomations = this.allAutomations.filter(a => a.Id !== automationId);
+            this.filteredAutomations = this.filteredAutomations.filter(a => a.Id !== automationId);
+            
+        } catch (error) {
+            console.error('Error deleting automation:', error);
+            this.showToast('Error', error.body?.message || 'Error deleting automation', 'error');
+        } finally {
+            // Clear loading state
+            this.loadingAutomationId = null;
+        }
     }
 
     // Handle start automation
@@ -623,7 +885,6 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
         // Set loading state
         this.loadingAutomationId = automationId;
         this.isLoadingAutomations = true;
-        this.isLoadingSchedules = true;
         
         try {
             const result = await startAutomation({ automationId: automationId });
@@ -633,13 +894,8 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
             // Add a small delay to ensure server-side changes are committed
             await new Promise(resolve => setTimeout(resolve, 500));
             
-            // Refresh both automation list and schedule status
-            await Promise.all([
-                this.loadAllAutomations(false),
-                this.loadScheduleStatus(false)
-            ]);
-            
-            console.log('Automations after refresh:', this.allAutomations);
+            // Update only the specific automation
+            await this.updateSingleAutomation(automationId);
             
         } catch (error) {
             console.error('Error starting automation:', error);
@@ -648,7 +904,6 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
             // Clear loading state
             this.loadingAutomationId = null;
             this.isLoadingAutomations = false;
-            this.isLoadingSchedules = false;
         }
     }
 
@@ -661,8 +916,6 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
         // Set loading state
         this.loadingAutomationId = automationId;
         this.isLoadingAutomations = true;
-        this.isLoadingSchedules = true;
-        
         try {
             const result = await stopAutomation({ automationId: automationId });
             console.log('Stop automation result:', result);
@@ -671,42 +924,11 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
             // Add a small delay to ensure server-side changes are committed
             await new Promise(resolve => setTimeout(resolve, 500));
             
-            // Refresh both automation list and schedule status
-            await Promise.all([
-                this.loadAllAutomations(false),
-                this.loadScheduleStatus(false)
-            ]);
-            
-            console.log('Automations after refresh:', this.allAutomations);
+            // Update only the specific automation
+            await this.updateSingleAutomation(automationId);
             
         } catch (error) {
             console.error('Error stopping automation:', error);
-            this.showToast('Error', error.body.message, 'error');
-        } finally {
-            // Clear loading state
-            this.loadingAutomationId = null;
-            this.isLoadingAutomations = false;
-            this.isLoadingSchedules = false;
-        }
-    }
-
-    // Handle run automation
-    async handleRunAutomation(event) {
-        const automationId = event.currentTarget.dataset.id;
-        
-        // Set loading state
-        this.loadingAutomationId = automationId;
-        this.isLoadingAutomations = true;
-        
-        try {
-            const result = await triggerAutomation({ automationId: automationId });
-            this.showToast('Success', result, 'success');
-            
-            // Refresh automation list to show updated last execution time
-            await this.loadAllAutomations(false);
-            
-        } catch (error) {
-            console.error('Error running automation:', error);
             this.showToast('Error', error.body.message, 'error');
         } finally {
             // Clear loading state
@@ -720,12 +942,6 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
         this.isEditing = false;
         this.resetForm();
         this.showAutomationForm = true;
-    }
-
-    // Handle refresh schedules
-    async handleRefreshSchedules() {
-        await this.loadScheduleStatus();
-        this.showToast('Success', 'Schedule status refreshed', 'success');
     }
 
     // Handle close success toast
@@ -750,9 +966,8 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
         // Load email templates
         await this.loadEmailTemplates();
         
-        // Load all automations and schedule status
+        // Load all automations
         await this.loadAllAutomations();
-        await this.loadScheduleStatus();
         
         // If we have a recordId, load the existing automation
         if (this.recordId) {
