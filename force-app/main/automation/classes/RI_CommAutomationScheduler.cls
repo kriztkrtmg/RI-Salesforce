@@ -1,21 +1,14 @@
 /**
  * @description Scheduler for Communication Automation
- *              Handles scheduling and batch processing of communication automations
+ *              Handles scheduling and batch processing of a single communication automation
  * @author AI Assistant
  */
 public with sharing class RI_CommAutomationScheduler implements Schedulable, Database.Batchable<sObject>, Database.Stateful {
-    private Id automationId; // For processing specific automation
+    private Id automationId; // The automation to process
     private Communication_Automation__c automation; // The automation being processed
     private DateTime executionTime;
     private Integer recordsProcessed = 0;
     private Integer recordsFailed = 0;
-
-    /**
-     * @description Default constructor for general scheduling
-     */
-    public RI_CommAutomationScheduler() {
-        this.executionTime = DateTime.now();
-    }
 
     /**
      * @description Constructor for processing specific automation
@@ -33,22 +26,10 @@ public with sharing class RI_CommAutomationScheduler implements Schedulable, Dat
     public void execute(SchedulableContext context) {
         try {
             System.debug('=== SCHEDULABLE EXECUTE CALLED ===');
-            System.debug('Context: ' + context);
+            System.debug('Processing automation: ' + this.automationId);
 
-            if (this.automationId != null) {
-                // Process specific automation
-                System.debug('Processing specific automation: ' + this.automationId);
-                Database.executeBatch(new RI_CommAutomationScheduler(this.automationId), 10);
-            } else {
-                // Process all automations that should run at this time
-                System.debug('Processing all automations for current time');
-                List<Communication_Automation__c> automationsToProcess = getAutomationsToProcess(DateTime.now());
-
-                for (Communication_Automation__c automation : automationsToProcess) {
-                    System.debug('Scheduling batch for automation: ' + automation.Name);
-                    Database.executeBatch(new RI_CommAutomationScheduler(automation.Id), 10);
-                }
-            }
+            // Process the specific automation
+            Database.executeBatch(new RI_CommAutomationScheduler(this.automationId), 10);
         } catch (Exception e) {
             System.debug('Error in schedulable execute: ' + e.getMessage());
             System.debug('Exception: ' + e.getStackTraceString());
@@ -237,9 +218,13 @@ public with sharing class RI_CommAutomationScheduler implements Schedulable, Dat
                 // Update the automation's last execution time
                 this.automation.Last_Execution_Time__c = DateTime.now();
 
+                // Get the next execution time from the scheduled job
+                this.automation.Next_Execution_Time__c = getNextExecutionTimeFromJob();
+
                 // For "Once" frequency, deactivate the automation after execution
                 if (this.automation.Schedule_Frequency__c == 'Once') {
                     this.automation.Is_Active__c = false;
+                    this.automation.Next_Execution_Time__c = null; // No next execution for "Once" automations
                     System.debug('Deactivating "Once" automation after execution: ' + this.automation.Name);
 
                     // Remove the scheduled job from the scheduler
@@ -253,6 +238,7 @@ public with sharing class RI_CommAutomationScheduler implements Schedulable, Dat
 
                 update this.automation;
                 System.debug('Updated automation: ' + this.automation.Name);
+                System.debug('Next execution time set to: ' + this.automation.Next_Execution_Time__c);
             }
 
             // Log the batch execution
@@ -289,6 +275,7 @@ public with sharing class RI_CommAutomationScheduler implements Schedulable, Dat
                     Description__c,
                     Where_Clause__c,
                     Last_Execution_Time__c,
+                    Next_Execution_Time__c,
                     (
                         SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
                         FROM Email_Automations__r
@@ -326,6 +313,68 @@ public with sharing class RI_CommAutomationScheduler implements Schedulable, Dat
     }
 
     /**
+     * @description Gets the next execution time from the scheduled job (instance method)
+     * @return DateTime The next execution time from the job, or null if not found
+     */
+    private DateTime getNextExecutionTimeFromJob() {
+        try {
+            if (this.automation == null) {
+                System.debug('Cannot get next execution time: automation is null');
+                return null;
+            }
+
+            // For "Once" and "On Demand" automations, there's no next execution
+            if (
+                this.automation.Schedule_Frequency__c == 'Once' ||
+                this.automation.Schedule_Frequency__c == 'On Demand'
+            ) {
+                System.debug('No next execution time for frequency: ' + this.automation.Schedule_Frequency__c);
+                return null;
+            }
+
+            return getNextExecutionTimeFromJob(this.automation.Id);
+        } catch (Exception e) {
+            System.debug('Error getting next execution time from job: ' + e.getMessage());
+            System.debug('Exception: ' + e.getStackTraceString());
+            return null;
+        }
+    }
+
+    /**
+     * @description Gets the next execution time from the scheduled job (static method)
+     * @param automationId The ID of the automation
+     * @return DateTime The next execution time from the job, or null if not found
+     */
+    private static DateTime getNextExecutionTimeFromJob(Id automationId) {
+        try {
+            // Query for the scheduled job for this automation
+            String jobNamePattern = 'Communication Automation - % (' + automationId + ')';
+
+            List<CronTrigger> triggers = [
+                SELECT Id, NextFireTime, CronJobDetail.Name, State
+                FROM CronTrigger
+                WHERE CronJobDetail.Name LIKE :jobNamePattern AND State NOT IN ('DELETED', 'COMPLETE', 'ERROR')
+                LIMIT 1
+            ];
+
+            if (!triggers.isEmpty()) {
+                DateTime nextFireTime = triggers[0].NextFireTime;
+                System.debug('Found scheduled job: ' + triggers[0].CronJobDetail.Name);
+                System.debug('Job state: ' + triggers[0].State);
+                System.debug('Next fire time: ' + nextFireTime);
+                return nextFireTime;
+            } else {
+                System.debug('No active scheduled job found for automation: ' + automationId);
+                return null;
+            }
+        } catch (Exception e) {
+            System.debug('Error getting next execution time from job: ' + e.getMessage());
+            System.debug('Exception: ' + e.getStackTraceString());
+            return null;
+        }
+    }
+
+    /**
      * @description Builds the target query based on automation configuration
      * @return String The SOQL query for target records
      */
@@ -343,10 +392,6 @@ public with sharing class RI_CommAutomationScheduler implements Schedulable, Dat
         // Add object-specific fields based on target object
         if (targetObject == 'Account') {
             baseQuery += ', Phone, BillingEmail__c, OwnerId';
-            // Add fields for email automation if configured
-            if (!this.automation.Email_Automations__r.isEmpty()) {
-                baseQuery += ', (SELECT Id, VRNA__Primary_Producer__c, VRNA__Account_Manager__c FROM VRNA__Policies__r WHERE VRNA__Primary_Producer__c != null OR VRNA__Account_Manager__c != null LIMIT 1)';
-            }
         } else if (targetObject == 'Contact') {
             baseQuery += ', Email, Phone, AccountId, Account.Name, Account.Phone, Account.OwnerId';
         } else if (targetObject == 'VRNA__Policy__c') {
@@ -643,94 +688,6 @@ public with sharing class RI_CommAutomationScheduler implements Schedulable, Dat
     }
 
     /**
-     * @description Gets automations that should be processed at the current time
-     * @param currentTime The current time to check against
-     * @return List of automations to process
-     */
-    private List<Communication_Automation__c> getAutomationsToProcess(DateTime currentTime) {
-        // Get all active automations
-        List<Communication_Automation__c> automations = [
-            SELECT
-                Id,
-                Name,
-                Target_Object__c,
-                Lifecycle_Stage__c,
-                Schedule_Frequency__c,
-                Execution_Time__c,
-                Is_Active__c,
-                Description__c,
-                Where_Clause__c,
-                Last_Execution_Time__c
-            FROM Communication_Automation__c
-            WHERE Is_Active__c = TRUE
-        ];
-
-        List<Communication_Automation__c> automationsToProcess = new List<Communication_Automation__c>();
-
-        for (Communication_Automation__c automation : automations) {
-            // For "Once" frequency, include if it hasn't been executed yet and matches the time
-            if (automation.Schedule_Frequency__c == 'Once') {
-                if (automation.Last_Execution_Time__c == null && shouldProcessAutomation(automation, currentTime)) {
-                    automationsToProcess.add(automation);
-                }
-            } else if (shouldProcessAutomation(automation, currentTime)) {
-                automationsToProcess.add(automation);
-            }
-        }
-
-        return automationsToProcess;
-    }
-
-    /**
-     * @description Determines if an automation should be processed at the current time
-     * @param automation The automation to check
-     * @param currentTime The current time
-     * @return True if the automation should be processed
-     */
-    private Boolean shouldProcessAutomation(Communication_Automation__c automation, DateTime currentTime) {
-        if (automation.Execution_Time__c == null) {
-            return false;
-        }
-
-        // Extract hour and minute from execution time
-        Integer executionHour = automation.Execution_Time__c.hour();
-        Integer executionMinute = automation.Execution_Time__c.minute();
-
-        // Check if current time matches execution time
-        Boolean timeMatches = (currentTime.hour() == executionHour && currentTime.minute() == executionMinute);
-
-        if (!timeMatches) {
-            return false;
-        }
-
-        // Check frequency constraints
-        if (automation.Schedule_Frequency__c == 'Once') {
-            // For "Once" frequency, check if it's the exact date and time
-            // Also ensure it hasn't been executed before (Last_Execution_Time__c should be null)
-            Boolean dateTimeMatches =
-                currentTime.year() == automation.Execution_Time__c.year() &&
-                currentTime.month() == automation.Execution_Time__c.month() &&
-                currentTime.day() == automation.Execution_Time__c.day() &&
-                currentTime.hour() == executionHour &&
-                currentTime.minute() == executionMinute;
-
-            // Only process if it's the exact time AND hasn't been executed before
-            return dateTimeMatches && automation.Last_Execution_Time__c == null;
-        } else if (automation.Schedule_Frequency__c == 'Daily') {
-            return true; // Run every day at the specified time
-        } else if (automation.Schedule_Frequency__c == 'Weekly') {
-            return true; // For now, run every day. Can be enhanced to check specific day
-        } else if (automation.Schedule_Frequency__c == 'Monthly') {
-            // Run once per month on the same day
-            return currentTime.day() == automation.Execution_Time__c.day();
-        } else if (automation.Schedule_Frequency__c == 'On Demand') {
-            return false; // On demand automations are triggered manually
-        }
-
-        return false;
-    }
-
-    /**
      * @description Schedules an automation based on its frequency and execution time
      * @param automation The automation to schedule
      * @return String The job ID if successful, null otherwise
@@ -785,6 +742,13 @@ public with sharing class RI_CommAutomationScheduler implements Schedulable, Dat
             System.debug('Cron expression: ' + cronExpression);
 
             String jobId = System.schedule(jobName, cronExpression, new RI_CommAutomationScheduler(automation.Id));
+
+            // Set the initial next execution time from the scheduled job
+            if (automation.Schedule_Frequency__c != 'Once' && automation.Schedule_Frequency__c != 'On Demand') {
+                automation.Next_Execution_Time__c = getNextExecutionTimeFromJob(automation.Id);
+                update automation;
+                System.debug('Set initial next execution time: ' + automation.Next_Execution_Time__c);
+            }
 
             System.debug('Successfully scheduled automation: ' + automation.Name + ' with job ID: ' + jobId);
             System.debug('=== END SCHEDULING AUTOMATION ===');

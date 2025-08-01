@@ -671,7 +671,27 @@ public with sharing class RI_CommunicationAutomationController {
                     Is_Active__c,
                     Description__c,
                     Where_Clause__c,
-                    Last_Execution_Time__c
+                    Last_Execution_Time__c,
+                    Next_Execution_Time__c,
+                    (
+                        SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
+                        FROM Email_Automations__r
+                    ),
+                    (
+                        SELECT Id, SMS_Template__c, Recipient_Type__c, Phone_Field__c, Custom_Message__c
+                        FROM SMS_Automations__r
+                    ),
+                    (
+                        SELECT
+                            Id,
+                            Task_Subject__c,
+                            Task_Description__c,
+                            Task_Type__c,
+                            Task_Priority__c,
+                            Assignee_Type__c,
+                            Assignee_Field__c
+                        FROM Task_Automations__r
+                    )
                 FROM Communication_Automation__c
                 ORDER BY CreatedDate DESC
             ];
@@ -686,6 +706,74 @@ public with sharing class RI_CommunicationAutomationController {
             System.debug('Error retrieving automations: ' + e.getMessage());
             System.debug('Exception: ' + e.getStackTraceString());
             throw new AuraHandledException('Error retrieving automations: ' + e.getMessage());
+        }
+    }
+
+    /**
+     * @description Gets a single automation by ID for updating
+     * @param automationId The ID of the automation to retrieve
+     * @return Communication_Automation__c The automation record
+     */
+    @AuraEnabled
+    public static Communication_Automation__c getSingleAutomation(String automationId) {
+        try {
+            System.debug('=== GETTING SINGLE AUTOMATION ===');
+            System.debug('Automation ID: ' + automationId);
+
+            if (String.isBlank(automationId)) {
+                throw new AuraHandledException('Automation ID is required');
+            }
+
+            List<Communication_Automation__c> automations = [
+                SELECT
+                    Id,
+                    Name,
+                    Target_Object__c,
+                    Lifecycle_Stage__c,
+                    Schedule_Frequency__c,
+                    Execution_Time__c,
+                    Is_Active__c,
+                    Description__c,
+                    Where_Clause__c,
+                    Last_Execution_Time__c,
+                    Next_Execution_Time__c,
+                    (
+                        SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
+                        FROM Email_Automations__r
+                    ),
+                    (
+                        SELECT Id, SMS_Template__c, Recipient_Type__c, Phone_Field__c, Custom_Message__c
+                        FROM SMS_Automations__r
+                    ),
+                    (
+                        SELECT
+                            Id,
+                            Task_Subject__c,
+                            Task_Description__c,
+                            Task_Type__c,
+                            Task_Priority__c,
+                            Assignee_Type__c,
+                            Assignee_Field__c
+                        FROM Task_Automations__r
+                    )
+                FROM Communication_Automation__c
+                WHERE Id = :automationId
+                LIMIT 1
+            ];
+
+            if (automations.isEmpty()) {
+                System.debug('No automation found for ID: ' + automationId);
+                return null;
+            }
+
+            Communication_Automation__c automation = automations[0];
+            System.debug('Found automation: ' + automation.Name + ' - Is_Active__c: ' + automation.Is_Active__c);
+
+            return automation;
+        } catch (Exception e) {
+            System.debug('Error retrieving single automation: ' + e.getMessage());
+            System.debug('Exception: ' + e.getStackTraceString());
+            throw new AuraHandledException('Error retrieving automation: ' + e.getMessage());
         }
     }
 
@@ -776,6 +864,45 @@ public with sharing class RI_CommunicationAutomationController {
             System.debug('Error stopping automation: ' + e.getMessage());
             System.debug('Exception: ' + e.getStackTraceString());
             throw new AuraHandledException('Error stopping automation: ' + e.getMessage());
+        }
+    }
+
+    /**
+     * @description Deletes an automation and all its related records
+     * @param automationId The ID of the automation to delete
+     * @return String Success message
+     */
+    @AuraEnabled
+    public static String deleteAutomation(String automationId) {
+        try {
+            // First, stop the automation if it's active
+            Communication_Automation__c automation = [
+                SELECT Id, Name, Is_Active__c, Schedule_Frequency__c, Execution_Time__c
+                FROM Communication_Automation__c
+                WHERE Id = :automationId
+                LIMIT 1
+            ];
+
+            // Remove the scheduled job if it exists
+            String jobNamePattern = 'Communication Automation - % (' + automationId + ')';
+            List<CronTrigger> cronTriggers = [
+                SELECT Id, CronJobDetail.Name
+                FROM CronTrigger
+                WHERE CronJobDetail.Name LIKE :jobNamePattern AND State NOT IN ('DELETED', 'COMPLETE', 'ERROR')
+            ];
+
+            for (CronTrigger cronTrigger : cronTriggers) {
+                System.abortJob(cronTrigger.Id);
+            }
+
+            // Delete the automation (this will cascade delete related records)
+            delete automation;
+
+            return 'Automation deleted successfully';
+        } catch (Exception e) {
+            System.debug('Error deleting automation: ' + e.getMessage());
+            System.debug('Exception: ' + e.getStackTraceString());
+            throw new AuraHandledException('Error deleting automation: ' + e.getMessage());
         }
     }
 }
