@@ -141,7 +141,7 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
                 ownership: this.filters.ownership,
                 statuses: this.filters.statuses
             };
-            const data = await getUnderwriterPipelineData({params:params});
+            const data = await getUnderwriterPipelineData({ params: params });
             this.submissions = data.map(row => {
                 return {
                     ...row,
@@ -152,6 +152,7 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
             });
         } catch (e) {
             this.error = e.body ? e.body.message : e.message;
+            this.showToast('Error', this.error, 'error');
         } finally {
             this.loading = false;
         }

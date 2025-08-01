@@ -21,7 +21,8 @@ private class RI_UnderwriterPipelineController_TEST {
         List<Underwriting_Submission__c> submissions = new List<Underwriting_Submission__c>{
             new Underwriting_Submission__c(
                 Policy__c = policy.Id,
-                Status__c = 'Submitted'
+                Status__c = 'Submitted',
+                OwnerId = null
             ),
             new Underwriting_Submission__c(
                 Policy__c = policy.Id,
@@ -71,10 +72,14 @@ private class RI_UnderwriterPipelineController_TEST {
     @IsTest
     static void testClaimSubmission() {
         // Get an unclaimed submission
-        Underwriting_Submission__c submission = [SELECT Id, OwnerId FROM Underwriting_Submission__c WHERE OwnerId = null LIMIT 1];
+        List<Underwriting_Submission__c> unclaimedSubs = [SELECT Id, OwnerId FROM Underwriting_Submission__c WHERE OwnerId = null LIMIT 1];
+        System.assert(!unclaimedSubs.isEmpty(), 'Test setup should create unclaimed submissions');
+        Underwriting_Submission__c submission = unclaimedSubs[0];
+        
         Test.startTest();
         RI_UnderwriterPipelineController.claimSubmission(submission.Id);
         Test.stopTest();
+        
         Underwriting_Submission__c updated = [SELECT OwnerId FROM Underwriting_Submission__c WHERE Id = :submission.Id];
         System.assertNotEquals(null, updated.OwnerId, 'Submission should be claimed');
     }
