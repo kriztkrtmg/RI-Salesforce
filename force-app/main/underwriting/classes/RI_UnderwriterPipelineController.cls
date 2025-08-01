@@ -157,7 +157,7 @@ public with sharing class RI_UnderwriterPipelineController {
         Integer total = aggregateStatusCounts(userId, counts);
         counts.put('total', total);
 
-        // Separate query for openForClaim
+        // Separate query for openForClaim - only unclaimed records
         counts.put(
             'openForClaim',
             [SELECT count() FROM Underwriting_Submission__c WHERE OwnerId = null]
@@ -168,7 +168,8 @@ public with sharing class RI_UnderwriterPipelineController {
     /**
      * @description
      *   Helper to aggregate status counts for getUnderwriterPipelineCounts.
-     *   VRNA-7374: Updated to align with new ownership logic - separate counts for claimed vs unclaimed.
+     *   VRNA-7374: Updated to align with business requirements - status counts are independent of ownership.
+     *   Total includes all records (claimed + unclaimed), status counts include all records with those statuses.
      * @param userId The current user's Id.
      * @param counts The map to update with status counts.
      * @return The total count of records.
@@ -178,32 +179,21 @@ public with sharing class RI_UnderwriterPipelineController {
         if (!Schema.sObjectType.Underwriting_Submission__c.isAccessible()) {
             throw new AuraHandledException('You do not have permission to access Underwriting Submissions.');
         }
+        
+        // Query for ALL submissions to get total count and status-based counts
+        AggregateResult[] allResults = [
+            SELECT Status__c, COUNT(Id) cnt
+            FROM Underwriting_Submission__c
+            GROUP BY Status__c
+        ];
+        
         Integer total = 0;
-        
-        // Query for user's claimed submissions (excluding "Submitted" status)
-        AggregateResult[] claimedResults = [
-            SELECT Status__c, COUNT(Id) cnt
-            FROM Underwriting_Submission__c
-            WHERE OwnerId = :userId AND Status__c != 'Submitted'
-            GROUP BY Status__c
-        ];
-        
-        // Query for unclaimed submissions (only "Submitted" status)
-        AggregateResult[] unclaimedResults = [
-            SELECT Status__c, COUNT(Id) cnt
-            FROM Underwriting_Submission__c
-            WHERE OwnerId = null AND Status__c = 'Submitted'
-            GROUP BY Status__c
-        ];
-        
-        // Combine results for processing
-        List<AggregateResult> groupedResults = new List<AggregateResult>();
-        groupedResults.addAll(claimedResults);
-        groupedResults.addAll(unclaimedResults);
-        for (AggregateResult ar : groupedResults) {
+        for (AggregateResult ar : allResults) {
             String status = (String)ar.get('Status__c');
             Integer cnt = (Integer)ar.get('cnt');
             total += cnt;
+            
+            // Status-based counts are independent of ownership
             if (STATUS_UNDER_REVIEW.contains(status)) {
                 counts.put('underReview', counts.get('underReview') + cnt);
             }
