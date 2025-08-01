@@ -1,0 +1,234 @@
+<template>
+    <div class="slds-p-around_medium">
+        <!-- Loading Spinner -->
+        <template if:true={isLoading}>
+            <lightning-spinner alternative-text="Loading automations..." size="medium"></lightning-spinner>
+        </template>
+        <!-- Error Message -->
+        <template if:true={hasError}>
+            <lightning-alert variant="error" message={error}></lightning-alert>
+        </template>
+        <!-- Content -->
+        <template if:false={hasError}>
+            <!-- Recent Automations -->
+            <div class="automation-section">
+                <div class="section-header" onclick={toggleRecentSection}>
+                    <h3 class="slds-text-heading_small slds-m-bottom_small">RECENT (1-3 days)</h3>
+                    <lightning-icon
+                        icon-name={recentSectionIconName}
+                        size="x-small"
+                        class="slds-m-left_x-small"
+                    ></lightning-icon>
+                </div>
+
+                <template if:true={recentSectionExpanded}>
+                    <template if:true={hasRecentAutomations}>
+                        <div class="automation-list">
+                            <template
+                                for:each={recentAutomations}
+                                for:item="automation"
+                                for:index="index"
+                            >
+                                <div key={automation.id} class="automation-item">
+                                    <!-- Toggle button -->
+                                    <div class="toggle-section">
+                                        <lightning-input
+                                            type="toggle"
+                                            checked={automation.isActive}
+                                            data-id={automation.id}
+                                            onchange={handleToggleAutomation}
+                                            class="automation-toggle"
+                                        ></lightning-input>
+                                        <div class="toggle-separator"></div>
+                                    </div>
+
+                                    <!-- Separator line -->
+                                    <div class="separator-line"></div>
+
+                                    <!-- Content section -->
+                                    <div class="content-section">
+                                        <div class="automation-info">
+                                            <div class="automation-title">
+                                                <lightning-icon
+                                                    icon-name="utility:email"
+                                                    size="x-small"
+                                                    class="slds-m-right_x-small"
+                                                ></lightning-icon>
+                                                Email: {automation.emailTemplateName}
+                                            </div>
+                                            <div class="automation-details">
+                                                <span class="applies-to">
+                                                    Template: {automation.appliesTo}
+                                                </span>
+                                                <div class="detail-separator"></div>
+                                                <span class="execution-datetime">
+                                                    {automation.formattedExecutionDateTime}
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        <div class="automation-actions">
+                                            <lightning-button
+                                                variant="neutral"
+                                                label="Preview"
+                                                data-id={automation.id}
+                                                onclick={handlePreviewEmail}
+                                                class="slds-m-left_x-small"
+                                            ></lightning-button>
+
+                                            <lightning-button-icon
+                                                icon-name="utility:down"
+                                                variant="bare"
+                                                data-id={automation.id}
+                                                onclick={toggleAutomationDetails}
+                                                class="slds-m-left_x-small"
+                                            ></lightning-button-icon>
+                                        </div>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+                    <template if:false={hasRecentAutomations}>
+                        <div
+                            class="slds-text-body_small slds-text-color_weak slds-p-vertical_medium"
+                        >
+                            No recent automations
+                        </div>
+                    </template>
+                </template>
+            </div>
+
+            <!-- Upcoming Automations -->
+            <div class="automation-section">
+                <div class="section-header" onclick={toggleUpcomingSection}>
+                    <h3 class="slds-text-heading_small slds-m-bottom_small">UPCOMING (3+ days)</h3>
+                    <lightning-icon
+                        icon-name={upcomingSectionIconName}
+                        size="x-small"
+                        class="slds-m-left_x-small"
+                    ></lightning-icon>
+                </div>
+
+                <template if:true={upcomingSectionExpanded}>
+                    <template if:true={hasUpcomingAutomations}>
+                        <div class="automation-list">
+                            <template
+                                for:each={upcomingAutomations}
+                                for:item="automation"
+                                for:index="index"
+                            >
+                                <div key={automation.id} class="automation-item">
+                                    <!-- Toggle button -->
+                                    <div class="toggle-section">
+                                        <lightning-input
+                                            type="toggle"
+                                            checked={automation.isActive}
+                                            data-id={automation.id}
+                                            onchange={handleToggleAutomation}
+                                            class="automation-toggle"
+                                        ></lightning-input>
+                                        <div class="toggle-separator"></div>
+                                    </div>
+
+                                    <!-- Separator line -->
+                                    <div class="separator-line"></div>
+
+                                    <!-- Content section -->
+                                    <div class="content-section">
+                                        <div class="automation-info">
+                                            <div class="automation-title">
+                                                <lightning-icon
+                                                    icon-name="utility:email"
+                                                    size="x-small"
+                                                    class="slds-m-right_x-small"
+                                                ></lightning-icon>
+                                                Email: {automation.emailTemplateName}
+                                            </div>
+                                            <div class="automation-details">
+                                                <span class="applies-to">
+                                                    {automation.description}
+                                                </span>
+                                                <div class="detail-separator"></div>
+                                                <span class="execution-datetime">
+                                                    {automation.formattedExecutionDateTime}
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        <div class="automation-actions">
+                                            <lightning-button
+                                                variant="neutral"
+                                                label="Preview"
+                                                data-id={automation.id}
+                                                onclick={handlePreviewEmail}
+                                                class="slds-m-left_x-small"
+                                            ></lightning-button>
+
+                                            <lightning-button-icon
+                                                icon-name="utility:down"
+                                                variant="bare"
+                                                data-id={automation.id}
+                                                onclick={toggleAutomationDetails}
+                                                class="slds-m-left_x-small"
+                                            ></lightning-button-icon>
+                                        </div>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+                    <template if:false={hasUpcomingAutomations}>
+                        <div
+                            class="slds-text-body_small slds-text-color_weak slds-p-vertical_medium"
+                        >
+                            No upcoming automations
+                        </div>
+                    </template>
+                </template>
+            </div>
+        </template>
+    </div>
+
+    <!-- Email Preview Modal -->
+    <template if:true={showPreviewModal}>
+        <section role="dialog" tabindex="-1" class="slds-modal">
+            <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <button
+                        class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse"
+                        title="Close"
+                        onclick={handleClosePreview}
+                    >
+                        <lightning-icon icon-name="utility:close" size="small"></lightning-icon>
+                        <span class="slds-assistive-text">Close</span>
+                    </button>
+                    <h2 class="slds-text-heading_medium slds-hyphenate">Email Preview</h2>
+                </header>
+
+                <div class="slds-modal__content slds-p-around_medium">
+                    <div class="email-preview">
+                        <div class="email-subject">
+                            <strong>Subject:</strong>
+                            {previewEmailSubject}
+                        </div>
+                        <div class="email-body slds-m-top_medium">
+                            <lightning-formatted-rich-text
+                                value={previewEmailContent}
+                            ></lightning-formatted-rich-text>
+                        </div>
+                    </div>
+                </div>
+
+                <footer class="slds-modal__footer">
+                    <lightning-button
+                        variant="neutral"
+                        label="Close"
+                        onclick={handleClosePreview}
+                    ></lightning-button>
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open" onclick={handleBackdropClick}></div>
+    </template>
+</template>

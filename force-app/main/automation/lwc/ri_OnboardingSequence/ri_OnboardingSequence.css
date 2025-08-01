@@ -1,0 +1,376 @@
+.automation-section {
+    margin-bottom: 1.5rem;
+}
+
+.section-header {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #dddbda;
+}
+
+.section-header:hover {
+    background-color: #f3f2f2;
+}
+
+.section-header h3 {
+    margin: 0;
+    flex-grow: 1;
+}
+
+.automation-list {
+    margin-top: 1rem;
+}
+
+.automation-item {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    padding: 1rem;
+    border: 1px solid #dddbda;
+    border-radius: 0.25rem;
+    margin-bottom: 0.5rem;
+    background-color: white;
+    min-height: 80px;
+}
+
+.automation-item:hover {
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Toggle section */
+.toggle-section {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    margin-right: 1rem;
+    min-width: 60px;
+    gap: 0.5rem;
+}
+
+.toggle-separator {
+    width: 1px;
+    height: 3rem;
+    background-color: #dddbda;
+    margin-left: 0.25rem;
+}
+
+/* Separator line */
+.separator-line {
+    width: 1px;
+    height: 100%;
+    background-color: #dddbda;
+    margin-right: 1rem;
+    flex-shrink: 0;
+}
+
+/* Content section */
+.content-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-grow: 1;
+    min-height: 100%;
+    padding: 0.5rem 0;
+}
+
+.automation-info {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.automation-title {
+    font-weight: 600;
+    color: #16325c;
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    line-height: 1.2;
+}
+
+.automation-details {
+    font-size: 0.875rem;
+    color: #706e6b;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    line-height: 1.2;
+}
+
+.applies-to {
+    font-weight: 500;
+}
+
+.detail-separator {
+    width: 1px;
+    height: 16px;
+    background-color: #dddbda;
+    flex-shrink: 0;
+}
+
+.execution-datetime {
+    color: #706e6b;
+}
+
+.automation-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-shrink: 0;
+}
+
+.automation-toggle {
+    --slds-c-toggle-switch-color-background: #dddbda;
+    --slds-c-toggle-switch-color-background-checked: #0070d2;
+}
+
+/* Hide any labels that appear with the toggle */
+.automation-toggle lightning-input {
+    --slds-c-input-color-border: transparent;
+}
+
+.automation-toggle .slds-form-element__label {
+    display: none !important;
+}
+
+.automation-toggle label {
+    display: none !important;
+}
+
+/* Additional rules to hide the Active label */
+.toggle-section .slds-form-element__label,
+.toggle-section label,
+.toggle-section .slds-form-element__control .slds-form-element__label,
+.toggle-section lightning-input .slds-form-element__label,
+.toggle-section lightning-input label,
+.toggle-section lightning-input .slds-form-element__control .slds-form-element__label {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    height: 0 !important;
+    width: 0 !important;
+    overflow: hidden !important;
+    position: absolute !important;
+    clip: rect(0, 0, 0, 0) !important;
+}
+
+/* Target the specific Lightning Web Component structure */
+.toggle-section lightning-input::part(label),
+.toggle-section lightning-input::part(form-element),
+.toggle-section lightning-input .slds-form-element,
+.toggle-section lightning-input .slds-form-element__label,
+.toggle-section lightning-input .slds-form-element__control,
+.toggle-section lightning-input .slds-form-element__control .slds-form-element__label,
+.toggle-section lightning-input .slds-form-element__control label,
+.toggle-section lightning-input .slds-form-element__control .slds-form-element__label,
+.toggle-section lightning-input .slds-form-element__control .slds-form-element__label span,
+.toggle-section lightning-input .slds-form-element__control .slds-form-element__label div,
+.toggle-section lightning-input .slds-form-element__control .slds-form-element__label p {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    height: 0 !important;
+    width: 0 !important;
+    overflow: hidden !important;
+    position: absolute !important;
+    clip: rect(0, 0, 0, 0) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 0 !important;
+    line-height: 0 !important;
+}
+
+/* Target any text content that might be the label */
+.toggle-section *:not(lightning-input) {
+    font-size: 0 !important;
+    line-height: 0 !important;
+    color: transparent !important;
+}
+
+/* Email Preview Modal Styles */
+.email-preview {
+    max-height: 60vh;
+    overflow-y: auto;
+}
+
+.email-subject {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #16325c;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #dddbda;
+}
+
+.email-body {
+    line-height: 1.6;
+    color: #16325c;
+}
+
+/* Smooth Modal Animations */
+.slds-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 9000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease-in-out;
+}
+
+.slds-modal.slds-fade-in-open {
+    opacity: 1;
+    visibility: visible;
+}
+
+.slds-modal__container {
+    transform: scale(0.7) translateY(-20px);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    max-width: 90vw;
+    max-height: 90vh;
+    width: 600px;
+    margin: 0 auto;
+}
+
+.slds-modal.slds-fade-in-open .slds-modal__container {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+}
+
+/* Backdrop Animation */
+.slds-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 8999;
+    background-color: rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease-in-out;
+}
+
+.slds-backdrop.slds-backdrop_open {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Modal Content Animation */
+.slds-modal__header,
+.slds-modal__content,
+.slds-modal__footer {
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.3s ease-in-out;
+    transition-delay: 0.1s;
+}
+
+.slds-modal.slds-fade-in-open .slds-modal__header,
+.slds-modal.slds-fade-in-open .slds-modal__content,
+.slds-modal.slds-fade-in-open .slds-modal__footer {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Staggered animation for modal elements */
+.slds-modal.slds-fade-in-open .slds-modal__content {
+    transition-delay: 0.15s;
+}
+
+.slds-modal.slds-fade-in-open .slds-modal__footer {
+    transition-delay: 0.2s;
+}
+
+/* Hover effects for modal buttons */
+.slds-modal__footer lightning-button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    transition: all 0.2s ease-in-out;
+}
+
+/* Close button animation */
+.slds-modal__close {
+    transition: all 0.2s ease-in-out;
+}
+
+.slds-modal__close:hover {
+    transform: scale(1.1);
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Email preview content animation */
+.email-preview {
+    animation: fadeInUp 0.4s ease-out;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Ensure modal doesn't affect page layout */
+.slds-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 9000;
+}
+
+.slds-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 8999;
+}
+
+/* Prevent body scroll when modal is open */
+:host([data-modal-open="true"]) {
+    overflow: hidden;
+}
+
+/* Ensure buttons don't cause form submission */
+lightning-button[type="button"],
+lightning-button-icon[type="button"] {
+    pointer-events: auto;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .content-section {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+    
+    .automation-actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
+    
+    .automation-details {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.25rem;
+    }
+}
