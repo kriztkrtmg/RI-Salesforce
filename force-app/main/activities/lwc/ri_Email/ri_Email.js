@@ -516,7 +516,7 @@ export default class RiEmail extends LightningElement {
 
     // Check if there's email content to determine which AI button to show
     get hasEmailContent() {
-        return this.userRichTextContent && this.userRichTextContent.trim().length > 0;
+        return this.userEmailContent && this.userEmailContent.trim().length > 0;
     }
 
     // Helper method to strip HTML tags
