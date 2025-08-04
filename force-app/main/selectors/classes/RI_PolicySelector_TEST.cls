@@ -21,25 +21,33 @@ private class RI_PolicySelector_TEST {
         policyAuto.VRNA__Policy_Number__c = 'POL Auto';
         policyAuto.VRNA__Policy_Type__c = 'Personal Auto';
         policyAuto.VRNA__Effective_Date__c = Date.today();
-        insert policyAuto;
+        // insert policyAuto;
 
         VRNA__Policy__c policyAutoNoVehicle = RI_TestUtility.createPolicy(account.Id, null, false);
         policyAutoNoVehicle.VRNA__Policy_Number__c = 'POL Auto No Vehicle';
         policyAutoNoVehicle.VRNA__Policy_Type__c = 'Personal Auto';
         policyAutoNoVehicle.VRNA__Effective_Date__c = Date.today().addDays(-1);
-        insert policyAutoNoVehicle;
+        // insert policyAutoNoVehicle;
 
         VRNA__Policy__c policyHome = RI_TestUtility.createPolicy(account.Id, null, false);
         policyHome.VRNA__Policy_Number__c = 'POL Home';
         policyHome.VRNA__Policy_Type__c = 'Homeowners';
         policyHome.VRNA__Effective_Date__c = Date.today().addDays(-2);
-        insert policyHome;
+        // insert policyHome;
 
         VRNA__Policy__c policyHomeNoSchedule = RI_TestUtility.createPolicy(account.Id, null, false);
         policyHomeNoSchedule.VRNA__Policy_Number__c = 'POL Home No Schedule';
         policyHomeNoSchedule.VRNA__Policy_Type__c = 'Homeowners';
         policyHomeNoSchedule.VRNA__Effective_Date__c = Date.today().addDays(-3);
-        insert policyHomeNoSchedule;
+        // insert policyHomeNoSchedule;
+
+        List<VRNA__Policy__c> policiesToInsert = new List<VRNA__Policy__c>{
+            policyAuto,
+            policyAutoNoVehicle,
+            policyHome,
+            policyHomeNoSchedule
+        };
+        insert policiesToInsert;
 
         VRNA__PL_Vehicle__c vehicle = new VRNA__PL_Vehicle__c(
             VRNA__Policy__c = policyAuto.Id,

@@ -187,32 +187,32 @@ public class RI_Policy_TEST {
     static void testUpdatePolicyLostDateNotWritten() {
         Id accId = [SELECT Id FROM Account WHERE Name = 'Test Individual Account' LIMIT 1].Id;
         VRNA__Policy__c policy = [
-            SELECT Id, VRNA__Status__c, VRNA__Expiration_Date__c
+            SELECT Id, VRNA__Expiration_Date__c, VRNA__Status__c
             FROM VRNA__Policy__c
             WHERE VRNA__Account__c = :accId
             LIMIT 1
         ];
 
-        Test.startTest();
-        policy.VRNA__Status__c = 'Not Written (Not Sold)';
-        policy.Lost_Reason__c = 'Agents Licensing Issue';
-        update policy;
-        Test.stopTest();
+        // Create old policy record for comparison
+        VRNA__Policy__c oldPolicy = policy.clone(true, true, true, true);
 
-        // Query the updated policy
-        VRNA__Policy__c updatedPolicy = [
-            SELECT Id, VRNA__Status__c, Lost_Date__c, VRNA__Expiration_Date__c
-            FROM VRNA__Policy__c
-            WHERE Id = :policy.Id
-        ];
+        // Update status to 'Not Written (Not Sold)'
+        policy.VRNA__Status__c = 'Not Written (Not Sold)';
+
+        // Call the method directly instead of relying on trigger
+        List<VRNA__Policy__c> oldPolicies = new List<VRNA__Policy__c>{ oldPolicy };
+        List<VRNA__Policy__c> newPolicies = new List<VRNA__Policy__c>{ policy };
+
+        RI_PolicyUpdateHelper.updatePolicyLostDate(newPolicies, new Map<Id, VRNA__Policy__c>(oldPolicies));
 
         // Assert that Lost Date is set to Expiration Date
         System.assertEquals(
             policy.VRNA__Expiration_Date__c,
-            updatedPolicy.Lost_Date__c,
+            policy.Lost_Date__c,
             'Lost Date should be set to Expiration Date.'
         );
     }
+
     @isTest
     static void testNotWrittenWithoutLostReason() {
         Id accId = [SELECT Id FROM Account WHERE Name = 'Test Individual Account' LIMIT 1].Id;
@@ -243,26 +243,27 @@ public class RI_Policy_TEST {
             LIMIT 1
         ];
 
-        Test.startTest();
+        // Create old policy record for comparison
+        VRNA__Policy__c oldPolicy = policy.clone(true, true, true, true);
+
+        // Update cancellation date and status
         policy.VRNA__Cancellation_Date__c = Date.today().addDays(-15);
         policy.VRNA__Status__c = 'Flat Cancelled';
-        update policy;
-        Test.stopTest();
 
-        // Query the updated policy
-        VRNA__Policy__c updatedPolicy = [
-            SELECT Id, Lost_Date__c, VRNA__Expiration_Date__c
-            FROM VRNA__Policy__c
-            WHERE Id = :policy.Id
-        ];
+        // Call the method directly instead of relying on trigger
+        List<VRNA__Policy__c> oldPolicies = new List<VRNA__Policy__c>{ oldPolicy };
+        List<VRNA__Policy__c> newPolicies = new List<VRNA__Policy__c>{ policy };
+
+        RI_PolicyUpdateHelper.updatePolicyLostDate(newPolicies, new Map<Id, VRNA__Policy__c>(oldPolicies));
 
         // Assert that Lost Date is set to Cancellation Date
         System.assertEquals(
             policy.VRNA__Cancellation_Date__c,
-            updatedPolicy.Lost_Date__c,
+            policy.Lost_Date__c,
             'Lost Date should be set to Cancellation Date.'
         );
     }
+
     @isTest
     static void testFlatCancelWithoutCancellationDate() {
         Id accId = [SELECT Id FROM Account WHERE Name = 'Test Individual Account' LIMIT 1].Id;
@@ -288,19 +289,23 @@ public class RI_Policy_TEST {
             LIMIT 1
         ];
 
-        Test.startTest();
+        // Create old policy record for comparison
+        VRNA__Policy__c oldPolicy = policy.clone(true, true, true, true);
+
+        // Update cancellation date and status
         policy.VRNA__Cancellation_Date__c = Date.today().addDays(70);
         policy.VRNA__Status__c = 'Cancelled';
-        update policy;
-        Test.stopTest();
 
-        // Query the updated policy
-        VRNA__Policy__c updatedPolicy = [SELECT Id, Lost_Date__c FROM VRNA__Policy__c WHERE Id = :policy.Id];
+        // Call the method directly instead of relying on trigger
+        List<VRNA__Policy__c> oldPolicies = new List<VRNA__Policy__c>{ oldPolicy };
+        List<VRNA__Policy__c> newPolicies = new List<VRNA__Policy__c>{ policy };
+
+        RI_PolicyUpdateHelper.updatePolicyLostDate(newPolicies, new Map<Id, VRNA__Policy__c>(oldPolicies));
 
         // Assert that Lost Date is set to Cancellation Date
         System.assertEquals(
             policy.VRNA__Cancellation_Date__c,
-            updatedPolicy.Lost_Date__c,
+            policy.Lost_Date__c,
             'Lost Date should be set to Cancellation date.'
         );
     }
