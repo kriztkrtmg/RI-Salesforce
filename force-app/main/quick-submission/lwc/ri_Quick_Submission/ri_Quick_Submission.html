@@ -42,8 +42,8 @@
             <!-- Step 2: Billing -->
             <template if:true={isStepBilling}>
                 <c-ri-_-quick-submission-billing
-                    cao-data={caoData}
-                    lob={lob}
+                    account={account}
+                    policy={policy}
                     onbillingcomplete={handleBillingComplete}
                     onback={handleBackClick}
                 ></c-ri-_-quick-submission-billing>

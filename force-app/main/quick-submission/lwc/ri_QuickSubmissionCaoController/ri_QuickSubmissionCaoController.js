@@ -1,6 +1,7 @@
 import { LightningElement, track } from 'lwc';
 export default class RiQuickSubmissionCAOController extends LightningElement {
     accountRecord;
+    policyRecord;
     @track entryMode = 'existing';
 
     get lobOptions() {
@@ -30,10 +31,24 @@ export default class RiQuickSubmissionCAOController extends LightningElement {
 
     handleAccountSelectionComplete(event) {
         this.accountRecord = event.detail.account;
+        this.policyRecord = event.detail.policy;
+        this.confirmCAOComplete();
     }
 
     handleCaoFormComplete(event) {
-        console.log('CAO form complete:', event.detail);
         this.accountRecord = event.detail.account;
+        this.policyRecord = event.detail.policy;
+        this.confirmCAOComplete();
+    }   
+
+    confirmCAOComplete() {
+        this.dispatchEvent(new CustomEvent('caocomplete', {
+            detail: {
+                account: this.accountRecord,
+                policy: this.policyRecord
+            }
+        }));
     }
+
+    
 } 
