@@ -41,6 +41,7 @@ export default class Ri_BrizaQuoteTable extends LightningElement {
         if (!this.quotes || !Array.isArray(this.quotes)) {
             return [];
         }
+        console.log('quotes', JSON.stringify(this.quotes));
         return this.quotes.map(quote => ({
             ...quote,
             policyPremium: quote.policyPremium ? quote.policyPremium : 'N/A',
@@ -91,6 +92,7 @@ export default class Ri_BrizaQuoteTable extends LightningElement {
 
     get columns() {
         return [
+            { label: 'Carrier Logo', type: 'carrierIcon', typeAttributes: { carrierSlug: { fieldName: 'carrierName' } } },
             { label: 'Carrier Name', fieldName: 'carrierName', wrapText: true, initialWidth: 140 },
             { label: 'Premium', fieldName: 'policyPremium', wrapText: true, initialWidth: 80 },
             { label: 'Term (In Months)', fieldName: 'monthsOfCoverage', wrapText: true, initialWidth: 100 },

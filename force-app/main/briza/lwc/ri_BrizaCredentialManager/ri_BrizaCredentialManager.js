@@ -13,6 +13,7 @@ export default class Ri_BrizaCredentialManager extends LightningElement {
     @track isLoading = false;
     @track error = null;
     @track columns = [     
+        { label: 'Carrier Logo', type: 'carrierIcon', typeAttributes: { carrierSlug: { fieldName: 'carrierSlug' } } },
         { label: 'Carrier Name', fieldName: 'carrierName', type: 'text' },
         { label: 'Actions', fieldName: 'actions', type: 'crudAction', typeAttributes: {
             carrierId: { fieldName: 'carrierId' },
@@ -20,7 +21,7 @@ export default class Ri_BrizaCredentialManager extends LightningElement {
             brokerageId: { fieldName: 'brokerageId' },
             isCredentialAvailable: { fieldName: 'isCredentialAvailable' },
             credentialFields: { fieldName: 'credentialFields' },
-            credentials: { fieldName: 'credentials' }
+            credentials: { fieldName: 'credentials' },
         } },
     ];
    
@@ -79,6 +80,7 @@ export default class Ri_BrizaCredentialManager extends LightningElement {
                     credentialFields: credentialFields
                 };
             });
+            console.log('availableCarriers', JSON.stringify(this.availableCarriers));
         } catch (error) {
             console.error('Error getting available carriers:', error);
             throw error;

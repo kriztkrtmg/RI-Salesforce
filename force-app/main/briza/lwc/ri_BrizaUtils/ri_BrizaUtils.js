@@ -16,6 +16,7 @@ export const CONSTANTS = {
     WORKERS_COMP_DB_VERSION: 1,
     WORKERS_COMP_STORE_NAME: 'workersCompensationClasses',
     WORKERS_KEY: 'stateCode',
+    S3_URL: 'https://s3.us-east-1.amazonaws.com/ri.sage-image/briza',
     WORKERS_COMP_S3_URL: 'https://s3.us-east-1.amazonaws.com/ri.sage-image/briza/wcClassCodes.zip',
     BASE_URL: window.location.origin,
     ERROR_TOAST_TIMEOUT: 5000

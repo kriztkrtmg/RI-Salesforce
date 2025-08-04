@@ -2,7 +2,7 @@
   @description       : 
   @author            : Sankalpa KC
   @group             : 
-  @last modified on  : 07-25-2025
+  @last modified on  : 08-04-2025
   @last modified by  : Sankalpa KC
 -->
 <template>
@@ -26,8 +26,8 @@
         <lightning-icon icon-name="utility:refresh" size="small" class="refresh-quote-button"
           onclick={handleRefreshQuote} title="Refresh"></lightning-icon>
       </div>
-      <lightning-datatable data={quoteData} columns={columns} key-field="id" onrowselection={handleRowSelection}
-        onrowaction={handleRowAction}></lightning-datatable>
+      <c-ri-_-briza-datatable data={quoteData} columns={columns} key-field="id" onrowselection={handleRowSelection}
+        onrowaction={handleRowAction}></c-ri-_-briza-datatable>
     </div>
     <div class="quote-table-bottom">
       <button class="save-quote-button secondary" onclick={handleRestartQuoteModalOpen}>Restart Quote</button>
