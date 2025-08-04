@@ -64,7 +64,8 @@ export default class Ri_BrizaCredentialManager extends LightningElement {
         try {
             this.brokerageId = await getBrokerageId();
         } catch (error) {
-            throw new Error('Error getting brokerage ID:', error);
+            console.error('Error getting brokerage ID:', error);
+            throw error;
         }
     }
 
@@ -79,7 +80,8 @@ export default class Ri_BrizaCredentialManager extends LightningElement {
                 };
             });
         } catch (error) {
-            throw new Error('Error getting available carriers:', error);
+            console.error('Error getting available carriers:', error);
+            throw error;
         }
     }
 
@@ -87,7 +89,8 @@ export default class Ri_BrizaCredentialManager extends LightningElement {
         try {
             this.credentialKeys = await getCredentialKeys();
         } catch (error) {
-            throw new Error('Error getting credential keys:', error);
+            console.error('Error getting credential keys:', error);
+            throw error;
         }
     }
 
