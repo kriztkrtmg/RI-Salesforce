@@ -3,6 +3,7 @@
         <div class="form-container">
             <div class="form-section">
                 <div class="form-row">
+                    <div class="slds-m-bottom_medium">
                     <lightning-record-picker
                         label="Select Account"
                         placeholder="Search for an account..."
@@ -13,31 +14,62 @@
                         filter={accountFilter}
                     ></lightning-record-picker>
                 </div>
+                </div>
 
                 <template if:true={accountDetails}>
-                    <div class="account-card">
-                        <h3>Account Details</h3>
-                        <div class="account-info">
-                            <div class="info-row">
-                                <span class="label">Name:</span>
-                                <span class="value">{accountDetails.name}</span>
-                            </div>
-                            <div class="info-row">
-                                <span class="label">Email:</span>
-                                <span class="value">{accountDetails.email}</span>
-                            </div>
-                            <div class="info-row">
-                                <span class="label">Phone:</span>
-                                <span class="value">{accountDetails.phone}</span>
-                            </div>
-                            <div class="info-row">
-                                <span class="label">Address:</span>
-                                <span class="value">
-                                    {accountDetails.BillingStreet}
-                                    <br />
-                                    {accountDetails.BillingCity}, {accountDetails.BillingState}
-                                    {accountDetails.BillingPostalCode}
-                                </span>
+                    <div class="slds-card slds-m-bottom_medium">
+                        <div class="slds-card__header">
+                            <h2 class="slds-card__header-title slds-text-heading_small">
+                                <lightning-icon icon-name="standard:account" size="small" class="slds-m-right_x-small"></lightning-icon>
+                                Account Details
+                            </h2>
+                        </div>
+                        <div class="slds-card__body slds-card__body_inner">
+                            <div class="slds-grid slds-wrap slds-gutters_small">
+                                <div class="slds-col slds-size_1-of-2">
+                                    <div class="info-item">
+                                        <div class="info-label">Name</div>
+                                        <div class="info-value">{accountDetails.name}</div>
+                                    </div>
+                                </div>
+                                <div class="slds-col slds-size_1-of-2">
+                                    <div class="info-item">
+                                        <div class="info-label">Type</div>
+                                        <div class="info-value">{accountDetails.accountType}</div>
+                                    </div>
+                                </div>
+                                <div class="slds-col slds-size_1-of-2">
+                                    <div class="info-item">
+                                        <div class="info-label">Email</div>
+                                        <div class="info-value">
+                                            <template if:true={accountDetails.email}>
+                                                <a href={emailLink}>{accountDetails.email}</a>
+                                            </template>
+                                            <template if:false={accountDetails.email}>
+                                                <span class="slds-text-color_weak">-</span>
+                                            </template>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="slds-col slds-size_1-of-2">
+                                    <div class="info-item">
+                                        <div class="info-label">Phone</div>
+                                        <div class="info-value">
+                                            <template if:true={accountDetails.phone}>
+                                                <a href={phoneLink}>{accountDetails.phone}</a>
+                                            </template>
+                                            <template if:false={accountDetails.phone}>
+                                                <span class="slds-text-color_weak">-</span>
+                                            </template>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="slds-col slds-size_1-of-1">
+                                    <div class="info-item">
+                                        <div class="info-label">Address</div>
+                                        <div class="info-value">{accountDetails.address}</div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -64,7 +96,9 @@
                     ></lightning-spinner>
                 </template>
             </div>
-
+            <div if:true={accountDetails}>
+                <c-ri-_-quick-submission-policy-form data-id="policyForm" department={department}></c-ri-_-quick-submission-policy-form>
+            </div>
             <!-- Form Actions -->
             <div class="form-actions">
 
@@ -82,6 +116,7 @@
                     size="medium"
                 ></lightning-spinner>
             </template>
+
         </div>
     </form>
 </template>
