@@ -251,6 +251,20 @@ public with sharing class RI_EnigmaServiceImpl implements RI_EnigmaService{
     }
 
     /**
+     * @description Gets carrier codes that already have credentials based on the request payload filters.
+     * @param requestQuery The request query containing filter criteria.
+     * @return Set<String> Set of carrier codes that have existing credentials.
+     */
+    public Set<String> getCarrierCodesThatHaveCredentials(RI_EnigmaRequestPayload requestQuery) {
+        List<Agent_Carrier_Credential__c> credentials = RI_AgentCarrierCredentialRepo.getThirdPartyCredentials(requestQuery);
+        Set<String> carrierCodes = new Set<String>();
+        for (Agent_Carrier_Credential__c credential : credentials) {
+            carrierCodes.add(credential.Carrier_Code__c);
+        }
+        return carrierCodes;
+    }
+
+    /**
      * @description Checks if the running user has permission to perform DML on Agent_Carrier_Credential__c.
      * @throws AuraHandledException if permissions are insufficient.
      */

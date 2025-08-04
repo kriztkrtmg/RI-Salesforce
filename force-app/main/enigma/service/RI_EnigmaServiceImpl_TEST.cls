@@ -227,4 +227,86 @@ private class RI_EnigmaServiceImpl_TEST {
         System.assertEquals(1, deletedCreds.size(), 'Credential should still exist');
         System.assertEquals(true, deletedCreds[0].Is_Deleted__c, 'Credential should be soft deleted');
     }
+
+    @isTest static void getCarrierCodesThatHaveCredentialsShouldReturnCarrierCodes() {
+        insertEnigmaSetting();
+        Id agentId = [SELECT Id FROM User WHERE FirstName = 'Test'].Id;
+        RI_EnigmaServiceImpl service = new RI_EnigmaServiceImpl();
+        
+        // Create request payload with filters
+        RI_EnigmaRequestPayload requestQuery = new RI_EnigmaRequestPayload();
+        requestQuery.agentId = agentId;
+        requestQuery.carrierCodes = new List<String>{'STILLWATER', 'TODELETE'};
+        requestQuery.states = new List<String>{'GA', 'FL'};
+        requestQuery.policyTypes = new List<String>{'Homeowners', 'Personal Auto'};
+        
+        Test.startTest();
+        Set<String> result = service.getCarrierCodesThatHaveCredentials(requestQuery);
+        Test.stopTest();
+        
+        // Assertions
+        System.assertNotEquals(null, result, 'Result should not be null');
+        System.assert(result.size() > 0, 'Should return at least one carrier code');
+        System.assert(result.contains('STILLWATER'), 'Should contain STILLWATER carrier code');
+        System.assert(result.contains('TODELETE'), 'Should contain TODELETE carrier code');
+        System.assertEquals(2, result.size(), 'Should return exactly 2 carrier codes');
+    }
+
+    @isTest static void getCarrierCodesThatHaveCredentialsWithNoMatchingCredentials() {
+        insertEnigmaSetting();
+        Id agentId = [SELECT Id FROM User WHERE FirstName = 'Test'].Id;
+        RI_EnigmaServiceImpl service = new RI_EnigmaServiceImpl();
+        
+        // Create request payload with filters that don't match any existing credentials
+        RI_EnigmaRequestPayload requestQuery = new RI_EnigmaRequestPayload();
+        requestQuery.agentId = agentId;
+        requestQuery.carrierCodes = new List<String>{'NONEXISTENT'};
+        requestQuery.states = new List<String>{'CA'};
+        requestQuery.policyTypes = new List<String>{'Commercial Auto'};
+        
+        Test.startTest();
+        Set<String> result = service.getCarrierCodesThatHaveCredentials(requestQuery);
+        Test.stopTest();
+        
+        // Assertions
+        System.assertNotEquals(null, result, 'Result should not be null');
+        System.assertEquals(0, result.size(), 'Should return empty set when no credentials match');
+    }
+
+    @isTest static void getCarrierCodesThatHaveCredentialsWithEmptyFilters() {
+        insertEnigmaSetting();
+        Id agentId = [SELECT Id FROM User WHERE FirstName = 'Test'].Id;
+        RI_EnigmaServiceImpl service = new RI_EnigmaServiceImpl();
+        
+        // Create request payload with empty filters
+        RI_EnigmaRequestPayload requestQuery = new RI_EnigmaRequestPayload();
+        requestQuery.agentId = agentId;
+        requestQuery.carrierCodes = new List<String>();
+        requestQuery.states = new List<String>();
+        requestQuery.policyTypes = new List<String>();
+        
+        Test.startTest();
+        Set<String> result = service.getCarrierCodesThatHaveCredentials(requestQuery);
+        Test.stopTest();
+        
+        // Assertions
+        System.assertNotEquals(null, result, 'Result should not be null');
+        System.assert(result.size() > 0, 'Should return carrier codes even with empty filters');
+        System.assert(result.contains('STILLWATER'), 'Should contain STILLWATER carrier code');
+        System.assert(result.contains('TODELETE'), 'Should contain TODELETE carrier code');
+    }
+
+    @isTest static void getCarrierCodesThatHaveCredentialsWithNullPayload() {
+        insertEnigmaSetting();
+        RI_EnigmaServiceImpl service = new RI_EnigmaServiceImpl();
+        
+        Test.startTest();
+        try {
+            Set<String> result = service.getCarrierCodesThatHaveCredentials(null);
+            System.assert(false, 'Should have thrown an exception for null payload');
+        } catch (Exception e) {
+            System.assert(e.getMessage() != null, 'Should throw exception for null payload');
+        }
+        Test.stopTest();
+    }
 } 

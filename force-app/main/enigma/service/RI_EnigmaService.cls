@@ -67,4 +67,12 @@ public interface RI_EnigmaService {
      */
     RI_EnigmaResponsePayload getThirdPartyCredentials(RI_EnigmaRequestPayload requestPayload);
 
+
+    /**
+     * @description Gets carrier codes that already have credentials based on the request payload filters.
+     * @param requestQuery The request query containing filter criteria.
+     * @return Set<String> Set of carrier codes that have existing credentials.
+     */
+    Set<String> getCarrierCodesThatHaveCredentials(RI_EnigmaRequestPayload requestQuery);
+
 } 
