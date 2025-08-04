@@ -1,0 +1,150 @@
+<messaging:emailTemplate subject="Commission Ineligibility Due to Late Submission - {!relatedTo.VRNA__Account__r.Name} - {!relatedTo.VRNA__Policy_Number__c}"
+    recipientType="Contact" relatedToType="VRNA__Policy__c">
+    <messaging:htmlEmailBody >
+        <html>
+
+        <head>
+            <title>Commission Ineligibility Due to Late Submission</title>
+
+            <!-- External font import -->
+            <link href="https://customer.renegadeinsurance.com/fonts/index.css" rel="stylesheet" type="text/css" />
+
+            <!-- CSS Style -->
+            <style type="text/css">
+                /* Main Container */
+                .email-container {
+                    background-color: white;
+                    max-width: 600px;
+                    margin: 0 auto;
+                    padding: 0;
+                }
+
+                /* Email Body Table */
+                .email-table {
+                    width: 100%;
+                    border-collapse: collapse;
+                }
+
+                /* Email Body Content */
+                .email-content {
+                    padding: 10px 25px;
+                    word-break: break-word;
+                }
+
+                /* Text Content */
+                .email-text {
+                    font-family: 'NoirNo1', sans-serif;
+                    font-size: 14px;
+                    font-weight: 400;
+                    line-height: 1.6;
+                    color: black;
+                    text-align: left;
+                    margin: 0;
+                }
+
+                /* Link styling */
+                .email-text a {
+                    color: #2b6cb0;
+                    text-decoration: none;
+                }
+
+                .email-text a:hover {
+                    text-decoration: underline;
+                }
+
+                /* Disclaimer styling */
+                .disclaimer {
+                    font-family: 'NoirNo1', sans-serif;
+                    font-size: 10px;
+                    color: #999;
+                    text-align: left;
+                    margin-top: 10px;
+                    line-height: 1.4;
+                }
+            </style>
+        </head>
+
+        <body style="word-spacing: normal; background-color: #d7dde5;">
+            <!-- Renegade Logo-->
+            <div>
+                <c:riEmailHeader />
+            </div>
+
+            <!-- Email Body-->
+            <div class="email-container">
+                <table role="presentation" class="email-table">
+                    <tbody>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text">Dear {!relatedTo.VRNA__Primary_Producer__r.FirstName},</p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text">
+                                    We are reaching out to inform you that Policy {!relatedTo.VRNA__Policy_Number__c} has
+                                    been marked ineligible for commission due to late submission. As per
+                                    our guidelines, policy submissions must be completed within 3
+                                    business days from the binding date to qualify for commission. For
+                                    more information, please refer to <a href="https://help.renegadeinsurance.com/quickcreate-2/">this link</a>.
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text">
+                                    Submitting a policy from a lead is quick and straightforward,
+                                    typically taking less than 3 minutes.
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text">
+                                    If this is your first time receiving this message or if technical
+                                    difficulties prevented timely submission, please contact us at 
+                                    <a href="mailto:audits@renegadeinsurance.com">audits@renegadeinsurance.com</a>.
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text">
+                                    We encourage you to prioritize timely submissions moving forward to
+                                    ensure commission eligibility.
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="email-content">
+                                <p class="email-text">
+                                    Regards,<br/>
+                                    Audit Team
+                                </p>
+                                <div class="disclaimer">
+                                    Important Notice: This e-mail and files transmitted with it are
+                                    intended solely for the use of the individual or entity to which
+                                    they are addressed. This message may contain confidential and/or
+                                    privileged material. If you are not the named addressee you should
+                                    not disseminate, distribute, or copy this email. If you received
+                                    this email by mistake, please delete it from your system and advise
+                                    the sender immediately. Please be advised that we are unable to
+                                    bind, endorse, or amend coverage until the change or request is
+                                    confirmed in writing by an authorized representative of Renegade
+                                    Insurance.
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Renegade Footer -->
+            <div>
+                <c:riEmailFooter />
+            </div>
+        </body>
+
+        </html>
+    </messaging:htmlEmailBody>
+</messaging:emailTemplate>

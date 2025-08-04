@@ -5,14 +5,8 @@
     <description>This validation is to notify, Risk Address field is required on respective policy status.</description>
     <errorConditionFormula>AND(
     $Permission.Bypass_Object_Validation_Rules = FALSE,
-    OR(
     ISPICKVAL(VRNA__Status__c, &quot;Submission to Carrier(s)&quot;),
-    ISPICKVAL(VRNA__Status__c, &quot;Quoting&quot;),
-    ISPICKVAL(VRNA__Status__c, &quot;Proposal&quot;),
-    ISPICKVAL(VRNA__Status__c, &quot;Pending&quot;)
-    ),
     OR(
-    
     ISBLANK(Risk_Address__City__s),
     ISBLANK(Risk_Address__PostalCode__s),
     ISBLANK(Risk_Address__Street__s),
