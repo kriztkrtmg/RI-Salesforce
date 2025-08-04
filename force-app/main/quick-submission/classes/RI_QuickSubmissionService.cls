@@ -34,17 +34,12 @@ public with sharing class RI_QuickSubmissionService {
     public static CAOSubmissionResult submitCAODetails(RI_QuickSubmissionCAOPayload payload) {
         try {
             if (payload == null) {
-                System.debug('Payload is null - deserialization failed');
                 throw new AuraHandledException('Payload is null');
             }
-            System.debug('submitCAODetails called with payload: ' + payload);
 
             Account newAccount = createAccount(payload);
-            System.debug('newAccount: ' + newAccount);
-            VRNA__Policy__c newPolicy = createPolicy(payload, newAccount);
-            System.debug('newPolicy: ' + newPolicy);
+            VRNA__Policy__c newPolicy = createPolicy(payload.policyDetails, newAccount, payload.department);
             CAOSubmissionResult result = new CAOSubmissionResult(newAccount, newPolicy);
-            System.debug('result: ' + result);
             return result;
         } catch (Exception e) {
             Logger.debug('Error in submitCAODetails: ' + e.getMessage());
@@ -60,7 +55,6 @@ public with sharing class RI_QuickSubmissionService {
     private static Account createAccount(RI_QuickSubmissionCAOPayload payload) {
         Account acc = RI_SubmissionFieldMapper.mapAccountFields(payload);
         insert acc;
-        System.debug('acc: ' + acc);
         return acc;
     }
 
@@ -70,19 +64,21 @@ public with sharing class RI_QuickSubmissionService {
      * @param accountId - Id of the account to create the policy for
      * @return Policy record with mapped fields
      */
-    private static VRNA__Policy__c createPolicy(RI_QuickSubmissionCAOPayload payload, Account account) {
-        System.debug('createPolicy called with payload: ' + payload);
+    private static VRNA__Policy__c createPolicy(
+        RI_QuickSubmissionCAOPayload.PolicyDetails policyData,
+        Account account,
+        String department
+    ) {
         if (account == null || String.isBlank(account.Id)) {
             return null;
         }
 
         VRNA__Policy__c policy = new VRNA__Policy__c();
-        RI_QuickSubmissionCAOPayload.PolicyDetails policyData = payload.policyDetails;
 
         policy.VRNA__Account__c = account.Id;
         policy.VRNA__Policy_Type__c = policyData.policyCoverageType;
         policy.VRNA__Issuing_Carrier__c = policyData.carrier;
-        policy.VRNA__Department__c = payload.department;
+        policy.VRNA__Department__c = department;
 
         if (String.isNotBlank(policyData.effectiveDate)) {
             policy.VRNA__Effective_Date__c = Date.valueOf(policyData.effectiveDate);
@@ -109,7 +105,7 @@ public with sharing class RI_QuickSubmissionService {
         policy.VRNA__Status__c = 'Proposal';
 
         // Set record type based on LOB
-        if (payload.lob == 'Commercial') {
+        if (department == 'Commercial') {
             policy.RecordTypeId = RI_Constants.POLICY_COMMERCIAL_RT_ID;
         } else {
             policy.RecordTypeId = RI_Constants.POLICY_PERSONAL_RT_ID;
@@ -151,6 +147,34 @@ public with sharing class RI_QuickSubmissionService {
         public CAOSubmissionResult(Account account, VRNA__Policy__c policy) {
             this.account = account;
             this.policy = policy;
+        }
+    }
+
+    /**
+     * @description Creates Policy record based on payload data
+     * @param policyDetails - PolicyDetails containing all form data
+     * @param accountId - Id of the account to create the policy for
+     * @param department - Department of the policy
+     * @return Policy record with mapped fields
+     */
+    @AuraEnabled
+    public static CAOSubmissionResult submitPolicyDetails(
+        RI_QuickSubmissionCAOPayload.PolicyDetails policyDetails,
+        String accountId,
+        String department
+    ) {
+        if (policyDetails == null) {
+            throw new AuraHandledException('policyDetails is null');
+        }
+
+        try {
+            Account account = RI_AccountSelector.getAccountsByAccountIds(new List<Id>{ accountId }).get(0);
+
+            VRNA__Policy__c newPolicy = createPolicy(policyDetails, account, department);
+            CAOSubmissionResult result = new CAOSubmissionResult(account, newPolicy);
+            return result;
+        } catch (Exception e) {
+            throw new AuraHandledException('Error creating Quick Submission: ' + e.getMessage());
         }
     }
 }
