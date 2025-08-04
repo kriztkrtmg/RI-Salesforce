@@ -36,15 +36,12 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
     };
 
     @api getFormData() {
-        console.log('Policy form getFormData called with data:', this.policyData);
-
         if (!this.validateFields()) {
             console.error('Policy form validation failed, returning null');
             return null;
         }
 
         const formData = { ...this.policyData };
-        console.log('Policy form returning data:', formData);
         return formData;
     }
 
