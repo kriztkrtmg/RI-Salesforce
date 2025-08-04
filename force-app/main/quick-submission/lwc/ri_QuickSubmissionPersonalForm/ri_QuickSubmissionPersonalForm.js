@@ -107,23 +107,18 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
         }
     }
 
-    connectedCallback() {
-        console.log('connectedCallback called in personal form');
-        
+    connectedCallback() {        
         if (this.defaultValue) {
             this.accountData = { ...this.accountData, ...this.defaultValue.accountData };
-            // Policy form data will be set later when the component is available
         }
     }
 
     getPolicyFormElement() {
         let policyFormElement = this.template.querySelector('c-ri-_-quick-submission-policy-form');
-        console.log('🎯 PersonalForm getPolicyFormElement found:', !!policyFormElement);
         
         // If not found, try alternative selector
         if (!policyFormElement) {
             policyFormElement = this.template.querySelector('[data-id="policyForm"]');
-            console.log('🎯 PersonalForm getPolicyFormElement alternative found:', !!policyFormElement);
         }
         
         return policyFormElement;
@@ -148,16 +143,12 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
     }
 
     handlePartnerSelectChange(event) {
-        console.log('🎯 PersonalForm Partner selection event:', event.detail);
         const partnerId = event.detail.recordId || event.detail.value || event.detail;
-        console.log('🎯 PersonalForm Partner ID extracted:', partnerId);
         this.accountData.selectedPartnerId = partnerId;
     }
 
     handleCustomerSelectChange(event) {
-        console.log('🎯 PersonalForm Customer selection event:', event.detail);
         const customerId = event.detail.recordId || event.detail.value || event.detail;
-        console.log('🎯 PersonalForm Customer ID extracted:', customerId);
         this.accountData.selectedCustomerId = customerId;
     }
 
@@ -177,7 +168,6 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
     }
 
     validateFields() {
-        console.log('🎯 PersonalForm validateFields called, accountData:', JSON.stringify(this.accountData));
         let invalidFormElementName = null;
         let missingFields = [];
         this.resetFieldErrors();
@@ -248,7 +238,6 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
             this.showToast("Error", `Please fill in the following fields: ${missingFields.join(", ")}`, "error");
             this.scrollToFirstError();
         }
-        console.log('🎯 PersonalForm validation result:', !invalidFormElementName, 'missing fields:', missingFields);
         return !invalidFormElementName;
     }
 
@@ -264,20 +253,16 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
         }
         
         const policyFormElement = this.getPolicyFormElement();
-        console.log('🎯 PersonalForm policyFormElement:', policyFormElement);
         if (!policyFormElement || !policyFormElement.validate()) {
             return null;
         }
         
         const policyData = policyFormElement.getFormData();
-        console.log('🎯 PersonalForm policyData:', policyData);
-        var a =  { 
+        return  { 
             accountDetails: { ...this.accountData },
             policyDetails: { ...policyData },
             department: this.department
         };
-        console.log('🎯 PersonalForm getFormData result:', a);
-        return a;
     }
 
     @api
@@ -286,7 +271,6 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
         const policyFormElement = this.getPolicyFormElement();
         const isPolicyValid = policyFormElement ? policyFormElement.validate() : false;
         
-        console.log('PersonalForm validation - Account:', isAccountValid, 'Policy:', isPolicyValid);
         return isAccountValid && isPolicyValid;
     }
 

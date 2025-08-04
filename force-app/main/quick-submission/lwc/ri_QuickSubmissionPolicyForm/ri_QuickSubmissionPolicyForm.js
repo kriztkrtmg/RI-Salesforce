@@ -36,15 +36,15 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
     };
 
     @api getFormData() {
-
+        console.log('Policy form getFormData called with data:', this.policyData);
 
         if (!this.validateFields()) {
-
+            console.error('Policy form validation failed, returning null');
             return null;
         }
 
         const formData = { ...this.policyData };
-
+        console.log('Policy form returning data:', formData);
         return formData;
     }
 
@@ -63,6 +63,7 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
         }
     }
 
+    // todo : use the api instead of hardcoding the values
     get policyCoverageTypeOptions() {
         if (this.department === 'Personal') {
             return [
@@ -210,55 +211,49 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
     }
 
     validateFields() {
-
         let isValid = true;
         let missingFields = [];
 
         // Policy Details validation
         if (!this.policyData.policyCoverageType) {
-
             isValid = false;
             missingFields.push("Policy/Coverage Type");
             this.showErrorMessage("policyCoverageType", "Policy/Coverage Type is required");
         }
         if (!this.policyData.effectiveDate) {
-
             isValid = false;
             missingFields.push("Effective Date");
             this.showErrorMessage("effectiveDate", "Effective Date is required");
         }
         if (!this.policyData.expirationDate) {
-
             isValid = false;
             missingFields.push("Expiration Date");
             this.showErrorMessage("expirationDate", "Expiration Date is required");
         }
         if (!this.policyData.policyBoundDate) {
-
             isValid = false;
             missingFields.push("Policy Bound Date");
             this.showErrorMessage("policyBoundDate", "Policy Bound Date is required");
         }
-
         if (!this.policyData.premium) {
-
             isValid = false;
             missingFields.push("Premium");
             this.showErrorMessage("premium", "Premium is required");
         }
         if (!this.policyData.carrier) {
-
             isValid = false;
             missingFields.push("Carrier");
             this.showErrorMessage("carrier", "Carrier is required");
         }
         if (!this.policyData.policyTerm) {
-
             isValid = false;
             missingFields.push("Policy Term");
             this.showErrorMessage("policyTerm", "Policy Term is required");
         }
 
+        if (!isValid) {
+            console.error('Policy form validation failed. Missing fields:', missingFields);
+        }
 
         return isValid;
     }

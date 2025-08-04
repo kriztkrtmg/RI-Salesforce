@@ -75,7 +75,7 @@
                     </div>
                 </template>
 
-                <template if:true={accountPolicies.length}>
+                <!-- <template if:true={accountPolicies.length}>
                     <div class="form-row">
                         <lightning-radio-group
                             label="Select Policy:"
@@ -86,15 +86,15 @@
                             required
                         ></lightning-radio-group>
                     </div>
-                </template>
+                </template> -->
 
                 <!-- Loading State for Policies -->
-                <template if:true={isLoading}>
+                <!-- <template if:true={isLoading}>
                     <lightning-spinner
                         alternative-text="Loading policies..."
                         size="small"
                     ></lightning-spinner>
-                </template>
+                </template> -->
             </div>
             <div if:true={accountDetails}>
                 <c-ri-_-quick-submission-policy-form data-id="policyForm" department={department}></c-ri-_-quick-submission-policy-form>
