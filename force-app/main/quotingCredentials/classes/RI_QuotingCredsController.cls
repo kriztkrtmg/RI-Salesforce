@@ -8,6 +8,7 @@
 @SuppressWarnings('PMD.ExcessivePublicCount')
 public with sharing class RI_QuotingCredsController {
     private static final Set<String> SUPPORTED_PRODUCT_CODES = new Set<String>{ 'HOME', 'AUTO' };
+    private static RI_EnigmaService enigmaService = new RI_EnigmaServiceImpl();
 
     /**
      * @description Creates quoting credentials for the current user for all supported products.
@@ -232,6 +233,7 @@ public with sharing class RI_QuotingCredsController {
      */
     @AuraEnabled
     public static List<CarrierCredentialsWrapper> getCarriersForQuoting(String lobType, String stateCode) {
+        //@TODO: verify if this is necessary or just query from the salesforce object.
         try {
             String lobCode = RI_RNQ_Config.POLICY_TYPE_LOB_MAPPING.get(lobType);
             if (String.isBlank(lobCode)) {
@@ -244,12 +246,16 @@ public with sharing class RI_QuotingCredsController {
             );
             availableCarriers.sort();
 
-            Set<String> userCarrierCodes = RI_QuotingCredsHelper.getUserCredentialedCarrierCodesByLob(
-                availableCarriers,
-                lobCode
-            );
+            Set<String> carrierCodes = new Set<String>();
+            for (RI_LOBCarrier carrier : availableCarriers) {
+                carrierCodes.add(carrier.carrierCode);
+            }
 
-            return RI_QuotingCredsHelper.createCarrierWrappers(availableCarriers, userCarrierCodes);
+            RI_EnigmaRequestPayload requestPayload = createEnigmaRequestPayload(lobCode, stateCode, carrierCodes);
+
+            Set<String> carrierCodesThatHaveCredentials = enigmaService.getCarrierCodesThatHaveCredentials(requestPayload);
+
+            return RI_QuotingCredsHelper.createCarrierWrappers(availableCarriers, carrierCodesThatHaveCredentials);
         } catch (Exception ex) {
             Logger.error('Error in getCarriersForQuoting: ' + ex.getMessage(), ex);
             Logger.error('Stack trace: ' + ex.getStackTraceString());
@@ -311,6 +317,22 @@ public with sharing class RI_QuotingCredsController {
             throw new AuraHandledException(ex.getMessage());
         }
         return resultMap;
+    }
+
+    /**
+     * @description Creates an RI_EnigmaRequestPayload object with the specified parameters.
+     * @param lobCode The line of business code (e.g., 'HOME', 'AUTO').
+     * @param stateCode The state code (e.g., 'GA', 'FL').
+     * @param carrierCodes Set of carrier codes to include in the request.
+     * @return RI_EnigmaRequestPayload The configured request payload.
+     */
+    private static RI_EnigmaRequestPayload createEnigmaRequestPayload(String lobCode, String stateCode, Set<String> carrierCodes) {
+        RI_EnigmaRequestPayload requestPayload = new RI_EnigmaRequestPayload();
+        requestPayload.agentId = UserInfo.getUserId();
+        requestPayload.policyTypes = new List<String>{ lobCode };
+        requestPayload.states = new List<String>{ stateCode };
+        requestPayload.carrierCodes = new List<String>(carrierCodes);
+        return requestPayload;
     }
 
     /**
