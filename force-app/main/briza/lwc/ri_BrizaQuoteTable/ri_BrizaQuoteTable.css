@@ -65,7 +65,7 @@ lightning-datatable {
     margin-top: 0.1rem;
     justify-self: flex-end;
     cursor: pointer;
-    color: #23293b;
+    color: #232A40;
     font-size: 1rem;
     font-weight: bold;
     border: none;
@@ -86,21 +86,21 @@ lightning-datatable {
 }
 
 .save-quote-button.primary {
-    background: #23293b;
+    background: #232A40;
     color: #fff;
-    border: 2px solid #23293b;
+    border: 2px solid #232A40;
 }
 .save-quote-button.primary:disabled {
     background: #f3f4f6;
-    color: #23293b;
-    border: 2px solid #23293b;
+    color: #232A40;
+    border: 2px solid #232A40;
     cursor: not-allowed;
 }
 
 .save-quote-button.secondary {
     background: #fff;
-    color: #23293b;
-    border: 2px solid #23293b;
+    color: #232A40;
+    border: 2px solid #232A40;
 }
 
 .save-quote-button.secondary:hover, .save-quote-button.secondary:focus {
@@ -109,15 +109,15 @@ lightning-datatable {
 }
 
 .save-quote-button.yes {
-    background: #23293b;
+    background: #232A40;
     color: #fff;
-    border: 2px solid #23293b;
+    border: 2px solid #232A40;
 }
 
 .save-quote-button.no {
     background: #fff;
-    color: #000;
-    border: 2px solid #000;
+    color: #232A40;
+    border: 2px solid #232A40;
 }
 
 .coverage-modal-container {
@@ -135,7 +135,7 @@ lightning-datatable {
     font-size: 1.2rem;
     font-weight: bold;
     padding-bottom: 1rem;
-    border-bottom: 1px solid #23293b;
+    border-bottom: 1px solid #232A40;
 }
 
 .coverage-modal-content {

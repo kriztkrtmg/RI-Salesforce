@@ -50,15 +50,26 @@ export default class Ri_BrizaCredentialCrudApp extends LightningElement {
     }
 
     generateFields() {
-        this.fields = this.credentialFields.map(fieldName => ({
-            label: this.formatFieldLabel(fieldName),
-            name: fieldName,
-        }));
+        this.fields = this.credentialFields.map(fieldObj => {
+            // Get the first (and only) key-value pair from the field object
+            const fieldKey = Object.keys(fieldObj)[0];
+            const apiName = fieldObj[fieldKey];
+            
+            return {
+                label: fieldKey,
+                name: apiName,
+                required: fieldObj.Required === 'true' || fieldObj.required === true, // handle both string and boolean
+                description: fieldObj.Description || fieldObj.description || ''
+            };
+        });
     }
 
     initializeValues() {
-        this.credentialFields.forEach(fieldName => {
-            this.values[fieldName] = this.credentials && this.credentials[fieldName] ? this.credentials[fieldName] : '';
+        // Use apiName as the key
+        this.credentialFields.forEach(fieldObj => {
+            const fieldKey = Object.keys(fieldObj)[0];
+            const apiName = fieldObj[fieldKey];
+            this.values[apiName] = this.credentials && this.credentials[apiName] ? this.credentials[apiName] : '';
         });
     }
 

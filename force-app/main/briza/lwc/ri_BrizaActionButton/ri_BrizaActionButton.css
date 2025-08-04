@@ -6,8 +6,8 @@
     background-color: #EAEEFF;
     padding: 0.75rem;
     border-radius: 0.25rem;
-    border: 1px solid #878686;
-    box-shadow: 0 4px 4px rgba(0, 0, 0, 0.1);
+    border: 1px solid #d7d3d3;
+    gap: 0.5rem;
 }
 
 .action-container h1 {
@@ -19,9 +19,11 @@
 }
 
 .button-container {
+    width: 12rem;
+    flex-shrink: 0;
     display: flex;
     flex-direction: column;
-    background: linear-gradient(to right, black 50%, white 50%);
+    background: linear-gradient(to right, #232A40 50%, white 50%);
     box-shadow: 0 8px 12px rgba(0, 0, 0, 0.1);
     border-radius: 12px;
   }
@@ -33,14 +35,16 @@
     border: none;
     cursor: pointer;
     transition: all 0.3s ease;
-    font-weight: 600;
     letter-spacing: 0.5px;
     flex-shrink: 0;
     text-wrap: nowrap;
 }
+.button:hover {
+    font-weight: 600;
+}
 
 .quote-button {
-    background-color: #000;
+    background-color: #232A40;
     color: #fff;
     border-top-right-radius: 0;
 
@@ -48,7 +52,7 @@
 
 .manage-credentials-button {
     background-color: #fff;
-    color: #000;
+    color: #232A40;
     border-bottom-left-radius: 0; 
 }
 

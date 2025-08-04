@@ -2,7 +2,7 @@
     @description       : Briza Questionnaire 
     @author            : Sankalpa KC
     @group             : 
-    @last modified on  : 07-29-2025
+    @last modified on  : 08-04-2025
     @last modified by  : Sankalpa KC
 -->
 <apex:page showHeader="false" standardStylesheets="false" sidebar="false">
@@ -10,6 +10,9 @@
         body {
             margin: 0;
             padding: 0;
+        }
+        :root{
+            --air-color-eclipse: #232A40;
         }
     </style>
     
