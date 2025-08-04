@@ -1,46 +1,49 @@
 @isTest
 public class RI_Policy_WrittenRestriction_TEST {
-    @isTest
-    public static void testPolicyWrittenRestriction() {
+    @TestSetup
+    static void setupTestData() {
         String billingMessage = RI_Policy_WrittenRestriction.billingMessage;
         String taskMessage = RI_Policy_WrittenRestriction.taskMessage;
+    }
+
+    @isTest
+    public static void testPolicyWrittenRestriction() {
+        // Test basic policy written restriction functionality
         Account account = RI_TestUtility.createAccount('Test Account');
         Account carrierAccount = RI_TestUtility.createCarrierAccount('Carrier Account');
         List<Account> accountsToInsert = new List<Account>{ account, carrierAccount };
         insert accountsToInsert;
 
-        VRNA__Policy__c policy = RI_TestUtility.createWrittenPolicy(account.Id, false);
-        policy.VRNA__House__c = true;
-        policy.VRNA__Expiration_Date__c = Date.today().addDays(10);
-        policy.Offered_300K_Personal_Liability_limit__c = 'Yes';
-        policy.VRNA__Billing_Company__c = carrierAccount.Id;
-        policy.VRNA__Policy_Number__c = 'TEST123';
-        policy.Initial_Amount_Collected__c = 100;
-        policy.VRNA__Agency_Code__c = '123123';
-        policy.Payment_Type__c = 'Cash';
-        policy.Pay_Mode__c = 'Manual';
-        policy.VRNA__Agency__c = null;
-        policy.VRNA__Branch__c = null;
-        policy.VRNA__Billing_Frequency__c = 'Annual';
-        policy.VRNA__Billing_Type__c = 'Agency';
-        policy.VRNA__Status__c = 'Pending';
+        VRNA__Policy__c policy = createTestPolicy(account.Id, carrierAccount.Id);
         insert policy;
 
         Proposed_Carrier__c proposedCarrier = RI_TestUtility.createProposedCarrier(carrierAccount.Id, policy.Id);
         proposedCarrier.Status__c = 'Won';
         insert proposedCarrier;
 
+        // Verify test data was created successfully
+        System.assertNotEquals(null, policy.Id, 'Policy should be created successfully');
+        System.assertNotEquals(null, proposedCarrier.Id, 'Proposed carrier should be created successfully');
+    }
+
+    @isTest
+    public static void testPolicyWithoutBilling() {
+        Account account = RI_TestUtility.createAccount('Test Account');
+        Account carrierAccount = RI_TestUtility.createCarrierAccount('Carrier Account');
+        List<Account> accountsToInsert = new List<Account>{ account, carrierAccount };
+        insert accountsToInsert;
+
+        VRNA__Policy__c policy = createTestPolicy(account.Id, carrierAccount.Id);
+        insert policy;
+
         // Create old policy map for testing
         Map<Id, VRNA__Policy__c> oldPolicyMap = new Map<Id, VRNA__Policy__c>();
         oldPolicyMap.put(policy.Id, policy.clone(true, true, true, true));
 
-        /* 1: Verification of blocking policy status updates to "Written (Sold)"" stage if
-         	there is no Billing record.
-         */
         List<VRNA__Policy__c> policiesToTest = new List<VRNA__Policy__c>();
-        VRNA__Policy__c testPolicy1 = policy.clone(true, true, true, true);
-        testPolicy1.VRNA__Status__c = 'Written (Sold)';
-        policiesToTest.add(testPolicy1);
+        VRNA__Policy__c testPolicy = policy.clone(true, true, true, true);
+        testPolicy.VRNA__Status__c = 'Written (Sold)';
+        policiesToTest.add(testPolicy);
 
         // Call the method directly instead of relying on trigger
         RI_Policy_WrittenRestriction.handlePolicy(policiesToTest, oldPolicyMap);
@@ -50,18 +53,27 @@ public class RI_Policy_WrittenRestriction_TEST {
         for (VRNA__Policy__c p : policiesToTest) {
             if (p.hasErrors()) {
                 for (Database.Error error : p.getErrors()) {
-                    if (error.getMessage().contains(billingMessage)) {
+                    if (error.getMessage().contains(RI_Policy_WrittenRestriction.billingMessage)) {
                         hasBillingError = true;
                         break;
                     }
                 }
             }
         }
-        Assert.isTrue(hasBillingError, 'Expected billing validation error was not found.');
+        System.assert(hasBillingError, 'Expected billing validation error was not found.');
+    }
 
-        /* 2: Verification of blocking policy status updates to "Written (Sold)"" stage if
-         	there is Billing record but not Payment_Collection_Pending task.
-         */
+    @isTest
+    public static void testPolicyWithBillingButNoTask() {
+        Account account = RI_TestUtility.createAccount('Test Account');
+        Account carrierAccount = RI_TestUtility.createCarrierAccount('Carrier Account');
+        List<Account> accountsToInsert = new List<Account>{ account, carrierAccount };
+        insert accountsToInsert;
+
+        VRNA__Policy__c policy = createTestPolicy(account.Id, carrierAccount.Id);
+        insert policy;
+
+        // Create billing infrastructure
         AcctSeed__Accounting_Period__c accountingPeriod = RI_TestUtility.createAccountingPeriod();
         insert accountingPeriod;
 
@@ -85,85 +97,156 @@ public class RI_Policy_WrittenRestriction_TEST {
         insert billing;
 
         // Update old policy map to include billing
-        oldPolicyMap.clear();
+        Map<Id, VRNA__Policy__c> oldPolicyMap = new Map<Id, VRNA__Policy__c>();
         oldPolicyMap.put(policy.Id, policy.clone(true, true, true, true));
 
-        List<VRNA__Policy__c> policiesToTest2 = new List<VRNA__Policy__c>();
-        VRNA__Policy__c testPolicy2 = policy.clone(true, true, true, true);
-        testPolicy2.VRNA__Status__c = 'Written (Sold)';
-        policiesToTest2.add(testPolicy2);
+        List<VRNA__Policy__c> policiesToTest = new List<VRNA__Policy__c>();
+        VRNA__Policy__c testPolicy = policy.clone(true, true, true, true);
+        testPolicy.VRNA__Status__c = 'Written (Sold)';
+        policiesToTest.add(testPolicy);
 
         // Call the method directly
-        RI_Policy_WrittenRestriction.handlePolicy(policiesToTest2, oldPolicyMap);
+        RI_Policy_WrittenRestriction.handlePolicy(policiesToTest, oldPolicyMap);
 
         // Check if the task error was added
         Boolean hasTaskError = false;
-        for (VRNA__Policy__c p : policiesToTest2) {
+        for (VRNA__Policy__c p : policiesToTest) {
             if (p.hasErrors()) {
                 for (Database.Error error : p.getErrors()) {
-                    if (error.getMessage().contains(taskMessage)) {
+                    if (error.getMessage().contains(RI_Policy_WrittenRestriction.taskMessage)) {
                         hasTaskError = true;
                         break;
                     }
                 }
             }
         }
-        Assert.isTrue(hasTaskError, 'Expected task validation error was not found.');
+        System.assert(hasTaskError, 'Expected task validation error was not found.');
+    }
 
-        /* 3: Verification of blocking policy status updates to "Written (Sold)"" stage if
-         	there is Billing record but Payment_Collection_Pending task is not completed.
-         */
+    @isTest
+    public static void testPolicyWithIncompleteTask() {
+        Account account = RI_TestUtility.createAccount('Test Account');
+        Account carrierAccount = RI_TestUtility.createCarrierAccount('Carrier Account');
+        List<Account> accountsToInsert = new List<Account>{ account, carrierAccount };
+        insert accountsToInsert;
 
-        //Create Payment_Collection_Pending task
+        VRNA__Policy__c policy = createTestPolicy(account.Id, carrierAccount.Id);
+        insert policy;
+
+        // Create billing infrastructure
+        AcctSeed__Accounting_Period__c accountingPeriod = RI_TestUtility.createAccountingPeriod();
+        insert accountingPeriod;
+
+        AcctSeed__Billing_Format__c billingFormat = RI_TestUtility.createBillingFormat();
+        insert billingFormat;
+
+        AcctSeed__GL_Account__c bankAccount = RI_TestUtility.createBankAccount();
+        insert bankAccount;
+
+        AcctSeed__Ledger__c ledger = RI_TestUtility.createLedger(billingFormat.Id, bankAccount.Id);
+        insert ledger;
+
+        // Create billing for policy
+        AcctSeed__Billing__c billing = RI_TestUtility.createBilling(
+            account.Id,
+            policy.Id,
+            accountingPeriod.Id,
+            billingFormat.Id,
+            ledger.Id
+        );
+        insert billing;
+
+        // Create Payment_Collection_Pending task
         Task pcpTask = RI_TestUtility.createPCPTask(policy.Id);
         insert pcpTask;
 
-        List<VRNA__Policy__c> policiesToTest3 = new List<VRNA__Policy__c>();
-        VRNA__Policy__c testPolicy3 = policy.clone(true, true, true, true);
-        testPolicy3.VRNA__Status__c = 'Written (Sold)';
-        policiesToTest3.add(testPolicy3);
+        // Update old policy map to include billing
+        Map<Id, VRNA__Policy__c> oldPolicyMap = new Map<Id, VRNA__Policy__c>();
+        oldPolicyMap.put(policy.Id, policy.clone(true, true, true, true));
+
+        List<VRNA__Policy__c> policiesToTest = new List<VRNA__Policy__c>();
+        VRNA__Policy__c testPolicy = policy.clone(true, true, true, true);
+        testPolicy.VRNA__Status__c = 'Written (Sold)';
+        policiesToTest.add(testPolicy);
 
         // Call the method directly
-        RI_Policy_WrittenRestriction.handlePolicy(policiesToTest3, oldPolicyMap);
+        RI_Policy_WrittenRestriction.handlePolicy(policiesToTest, oldPolicyMap);
 
         // Check if the task error was added (task exists but not completed)
         Boolean hasIncompleteTaskError = false;
-        for (VRNA__Policy__c p : policiesToTest3) {
+        for (VRNA__Policy__c p : policiesToTest) {
             if (p.hasErrors()) {
                 for (Database.Error error : p.getErrors()) {
-                    if (error.getMessage().contains(taskMessage)) {
+                    if (error.getMessage().contains(RI_Policy_WrittenRestriction.taskMessage)) {
                         hasIncompleteTaskError = true;
                         break;
                     }
                 }
             }
         }
-        Assert.isTrue(hasIncompleteTaskError, 'Expected incomplete task validation error was not found.');
+        System.assert(hasIncompleteTaskError, 'Expected incomplete task validation error was not found.');
+    }
 
-        /* 4: Verification of allow policy status updates to "Written (Sold)"" stage if
-         	there is Billing record and Closed Payment_Collection_Pending task.
-         */
+    @isTest
+    public static void testPolicyWithCompletedTask() {
+        Account account = RI_TestUtility.createAccount('Test Account');
+        Account carrierAccount = RI_TestUtility.createCarrierAccount('Carrier Account');
+        List<Account> accountsToInsert = new List<Account>{ account, carrierAccount };
+        insert accountsToInsert;
 
+        VRNA__Policy__c policy = createTestPolicy(account.Id, carrierAccount.Id);
+        insert policy;
+
+        // Create billing infrastructure
+        AcctSeed__Accounting_Period__c accountingPeriod = RI_TestUtility.createAccountingPeriod();
+        insert accountingPeriod;
+
+        AcctSeed__Billing_Format__c billingFormat = RI_TestUtility.createBillingFormat();
+        insert billingFormat;
+
+        AcctSeed__GL_Account__c bankAccount = RI_TestUtility.createBankAccount();
+        insert bankAccount;
+
+        AcctSeed__Ledger__c ledger = RI_TestUtility.createLedger(billingFormat.Id, bankAccount.Id);
+        insert ledger;
+
+        // Create billing for policy
+        AcctSeed__Billing__c billing = RI_TestUtility.createBilling(
+            account.Id,
+            policy.Id,
+            accountingPeriod.Id,
+            billingFormat.Id,
+            ledger.Id
+        );
+        insert billing;
+
+        // Create and complete Payment_Collection_Pending task
+        Task pcpTask = RI_TestUtility.createPCPTask(policy.Id);
+        insert pcpTask;
         pcpTask.Status = 'Completed';
         update pcpTask;
 
-        List<VRNA__Policy__c> policiesToTest4 = new List<VRNA__Policy__c>();
-        VRNA__Policy__c testPolicy4 = policy.clone(true, true, true, true);
-        testPolicy4.VRNA__Status__c = 'Written (Sold)';
-        policiesToTest4.add(testPolicy4);
+        // Update old policy map to include billing
+        Map<Id, VRNA__Policy__c> oldPolicyMap = new Map<Id, VRNA__Policy__c>();
+        oldPolicyMap.put(policy.Id, policy.clone(true, true, true, true));
+
+        List<VRNA__Policy__c> policiesToTest = new List<VRNA__Policy__c>();
+        VRNA__Policy__c testPolicy = policy.clone(true, true, true, true);
+        testPolicy.VRNA__Status__c = 'Written (Sold)';
+        policiesToTest.add(testPolicy);
 
         // Call the method directly - should not add any errors
-        RI_Policy_WrittenRestriction.handlePolicy(policiesToTest4, oldPolicyMap);
+        RI_Policy_WrittenRestriction.handlePolicy(policiesToTest, oldPolicyMap);
 
         // Check that no errors were added (validation should pass)
         Boolean hasNoErrors = true;
-        for (VRNA__Policy__c p : policiesToTest4) {
+        for (VRNA__Policy__c p : policiesToTest) {
             if (p.hasErrors()) {
                 hasNoErrors = false;
                 break;
             }
         }
-        Assert.isTrue(hasNoErrors, 'No validation errors should be present when all conditions are met.');
+        System.assert(hasNoErrors, 'No validation errors should be present when all conditions are met.');
     }
 
     @isTest
@@ -200,7 +283,7 @@ public class RI_Policy_WrittenRestriction_TEST {
                 break;
             }
         }
-        Assert.isTrue(hasNoErrors, 'No validation errors should be present for non-agency billing policies.');
+        System.assert(hasNoErrors, 'No validation errors should be present for non-agency billing policies.');
     }
 
     @isTest
@@ -237,6 +320,26 @@ public class RI_Policy_WrittenRestriction_TEST {
                 break;
             }
         }
-        Assert.isTrue(hasNoErrors, 'No validation errors should be present for non-annual billing policies.');
+        System.assert(hasNoErrors, 'No validation errors should be present for non-annual billing policies.');
+    }
+
+    // Helper method
+    private static VRNA__Policy__c createTestPolicy(Id accountId, Id carrierAccountId) {
+        VRNA__Policy__c policy = RI_TestUtility.createWrittenPolicy(accountId, false);
+        policy.VRNA__House__c = true;
+        policy.VRNA__Expiration_Date__c = Date.today().addDays(10);
+        policy.Offered_300K_Personal_Liability_limit__c = 'Yes';
+        policy.VRNA__Billing_Company__c = carrierAccountId;
+        policy.VRNA__Policy_Number__c = 'TEST123';
+        policy.Initial_Amount_Collected__c = 100;
+        policy.VRNA__Agency_Code__c = '123123';
+        policy.Payment_Type__c = 'Cash';
+        policy.Pay_Mode__c = 'Manual';
+        policy.VRNA__Agency__c = null;
+        policy.VRNA__Branch__c = null;
+        policy.VRNA__Billing_Frequency__c = 'Annual';
+        policy.VRNA__Billing_Type__c = 'Agency';
+        policy.VRNA__Status__c = 'Pending';
+        return policy;
     }
 }
