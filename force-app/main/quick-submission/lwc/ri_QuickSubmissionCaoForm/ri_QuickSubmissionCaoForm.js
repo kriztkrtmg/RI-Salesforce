@@ -76,9 +76,8 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
                 const result = await submitCAODetails({payload: payload});
                 this.dispatchEvent(new CustomEvent('caoformcomplete', {
                     detail: {
-                        isValid: true,
-                        formData: formData,
-                        result: result
+                        account: result.account,
+                        policy: result.policy
                     }
                 }));
                 

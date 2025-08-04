@@ -7,11 +7,9 @@ export default class Ri_Quick_Submission extends LightningElement {
     @track currentStepIndex = 0; // Index-based instead of number-based
     @track isLoading = false;
     
-    @track caoData = null;
     @track billingData = null;
-    @track accountId = null;
-    @track policyId = null;
-    @track lob = null;
+    @track account = null;
+    @track policy = null;
 
     @track uploadedFiles = [];
     
@@ -90,63 +88,45 @@ export default class Ri_Quick_Submission extends LightningElement {
         return this.currentStepIndex === 2;
     }
     
-    get isPersonal() {
-        return this.lob === 'Personal';
-    }
-    
-    get isCommercial() {
-        return this.lob === 'Commercial';
-    }
-    
     // Handle CAO step completion
     handleCAOComplete(event) {
-        const { lob, isValid, formData } = event.detail;
+        this.account = event.detail.account;
+        this.policy = event.detail.policy;
         
-        this.lob = lob;
-        this.caoData = formData;
-        
-        if (isValid) {
-            this.currentStepIndex = 1; // Move to Billing step
-            this.showToast("Success", "CAO information saved successfully", "success");
-        }
+        this.currentStepIndex = 1; // Move to Billing step
+        this.showToast("Success", "CAO information saved successfully", "success");
     }
     
     // Handle Billing step completion
     handleBillingComplete(event) {
-        const { isValid, billingData } = event.detail;
-        
-        if (isValid) {
-            this.billingData = billingData;
-            this.currentStepIndex = 2; // Move to Documents step
-            this.showToast("Success", "Billing information saved successfully", "success");
-        }
+        const billingData = event.detail;
+
+        this.billingData = billingData;
+        this.currentStepIndex = 2; // Move to Documents step
+        this.showToast("Success", "Billing information saved successfully", "success");
     }
     
     // Handle Documents step completion
     handleDocumentsComplete(event) {
-        const { isValid, documentsData } = event.detail;
+        const documentsData = event.detail;
         
-        if (isValid) {
-            this.isLoading = true;
+        this.isLoading = true;
+        
+        // // Simulate final processing
+        setTimeout(() => {
+            this.isLoading = false;
+            this.showToast("Success", "Quick Submission completed successfully!", "success");
             
-            // Simulate final processing
-            setTimeout(() => {
-                this.isLoading = false;
-                this.showToast("Success", "Quick Submission completed successfully!", "success");
-                
-                // Close the modal or navigate away
-                this.dispatchEvent(new CustomEvent('submissioncomplete', {
-                    detail: {
-                        accountId: this.accountId,
-                        policyId: this.policyId,
-                        lob: this.lob,
-                        caoData: this.caoData,
-                        billingData: this.billingData,
-                        documentsData: documentsData
-                    }
-                }));
-            }, 2000);
-        }
+            // Close the modal or navigate away
+            this.dispatchEvent(new CustomEvent('submissioncomplete', {
+                detail: {
+                    account: this.account,
+                    policy: this.policy,
+                    billingData: this.billingData,
+                    documentsData: documentsData
+                }
+            }));
+        }, 2000);
     }
     
     // Handle back button clicks

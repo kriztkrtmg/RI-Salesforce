@@ -159,7 +159,6 @@ export default class RiAccountSelectionFlow extends LightningElement {
 
         try {
             const policyData = this.getPolicyData();
-            console.log('policyData', policyData);
             
             if (!policyData) {
                 this.showToast('Error', 'Please fill out all required policy fields before submitting.', 'error');
@@ -172,12 +171,10 @@ export default class RiAccountSelectionFlow extends LightningElement {
                 accountId: this.selectedAccountId,
                 department: this.department
             });
-            console.log('result', result);
-            this.dispatchEvent(new CustomEvent('caoformcomplete', {
+            this.dispatchEvent(new CustomEvent('accountselectioncomplete', {
                 detail: {
-                    isValid: true,
-                    formData: policyData,
-                    result: result
+                    account: result.account,
+                    policy: result.policy
                 }
             }));
         } catch (error) {
