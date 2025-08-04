@@ -44,6 +44,7 @@ public class RI_PolicyRenewalReminderScheduler implements Database.Batchable<SOb
                     AND VRNA__Account_Manager__c != NULL
                     AND CCV_Policy__c = FALSE
                     AND VRNA__Account__r.Automated_Insured_Communication__c = TRUE
+                    AND Related_Branch__r.Insured_Communication__c = TRUE
             ]
         );
     }
