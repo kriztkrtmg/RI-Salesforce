@@ -19,37 +19,37 @@ export default class Ri_Quick_Submission extends LightningElement {
     }
     
     // Named steps array
-    get allSteps() {
-        return [
-            { 
-                id: 'cao', 
-                name: "CAO", 
-                description: "Contact, Account & Opportunities/Policies",
-                component: 'ri-quick-submission-cao',
-                stepClass: this.getStepClass(0),
-                isCompleted: this.currentStepIndex > 0,
-                isCurrent: this.currentStepIndex === 0
-            },
-            { 
-                id: 'billing', 
-                name: "Billing", 
-                description: "Billing Information & Payment Details",
-                component: 'ri-quick-submission-billing',
-                stepClass: this.getStepClass(1),
-                isCompleted: this.currentStepIndex > 1,
-                isCurrent: this.currentStepIndex === 1
-            },
-            { 
-                id: 'documents', 
-                name: "Documents", 
-                description: "Upload Supporting Documents",
-                component: 'ri-quick-submission-documents',
-                stepClass: this.getStepClass(2),
-                isCompleted: this.currentStepIndex > 2,
-                isCurrent: this.currentStepIndex === 2
-            }
-        ];
-    }
+    // get allSteps() {
+    //     return [
+    //         { 
+    //             id: 'cao', 
+    //             name: "CAO", 
+    //             description: "Contact, Account & Opportunities/Policies",
+    //             component: 'ri-quick-submission-cao',
+    //             stepClass: this.getStepClass(0),
+    //             isCompleted: this.currentStepIndex > 0,
+    //             isCurrent: this.currentStepIndex === 0
+    //         },
+    //         { 
+    //             id: 'billing', 
+    //             name: "Billing", 
+    //             description: "Billing Information & Payment Details",
+    //             component: 'ri-quick-submission-billing',
+    //             stepClass: this.getStepClass(1),
+    //             isCompleted: this.currentStepIndex > 1,
+    //             isCurrent: this.currentStepIndex === 1
+    //         },
+    //         { 
+    //             id: 'documents', 
+    //             name: "Documents", 
+    //             description: "Upload Supporting Documents",
+    //             component: 'ri-quick-submission-documents',
+    //             stepClass: this.getStepClass(2),
+    //             isCompleted: this.currentStepIndex > 2,
+    //             isCurrent: this.currentStepIndex === 2
+    //         }
+    //     ];
+    // }
     
     get currentStep() {
         return this.allSteps[this.currentStepIndex];
@@ -63,9 +63,9 @@ export default class Ri_Quick_Submission extends LightningElement {
         return this.currentStep?.description || '';
     }
     
-    get showStepIndicator() {
-        return this.currentStepIndex > 0;
-    }
+    // get showStepIndicator() {
+    //     return this.currentStepIndex > 0;
+    // }
     
     get showBackButton() {
         return this.currentStepIndex > 0;
@@ -136,16 +136,16 @@ export default class Ri_Quick_Submission extends LightningElement {
         }
     }
     
-    // Handle step navigation
-    handleStepClick(event) {
-        const stepId = event.currentTarget.dataset.step;
-        const stepIndex = this.allSteps.findIndex(step => step.id === stepId);
+    // // Handle step navigation
+    // handleStepClick(event) {
+    //     const stepId = event.currentTarget.dataset.step;
+    //     const stepIndex = this.allSteps.findIndex(step => step.id === stepId);
         
-        // Only allow navigation to completed steps or next step
-        if (stepIndex <= this.currentStepIndex || stepIndex === this.currentStepIndex + 1) {
-            this.currentStepIndex = stepIndex;
-        }
-    }
+    //     // Only allow navigation to completed steps or next step
+    //     if (stepIndex <= this.currentStepIndex || stepIndex === this.currentStepIndex + 1) {
+    //         this.currentStepIndex = stepIndex;
+    //     }
+    // }
     
     // Handle file upload
     handleFileUpload(event) {
