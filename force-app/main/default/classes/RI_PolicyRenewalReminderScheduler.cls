@@ -26,8 +26,11 @@ public class RI_PolicyRenewalReminderScheduler implements Database.Batchable<SOb
                     VRNA__Expiration_Date__c,
                     VRNA__Status__c,
                     VRNA__Account__c,
+                    VRNA__Account_Manager__c,
                     VRNA__Account_Manager__r.Email,
-                    VRNA__Account_Manager__r.X18_Digit_ID__c,
+                    VRNA__House__c,
+                    VRNA__Primary_Producer__c,
+                    VRNA__Primary_Producer__r.Email,
                     VRNA__Department__c
                 FROM VRNA__Policy__c
                 WHERE
@@ -53,57 +56,108 @@ public class RI_PolicyRenewalReminderScheduler implements Database.Batchable<SOb
      * @param policyList List of policies to process in this batch
      */
     public void execute(Database.BatchableContext context, List<VRNA__Policy__c> policyList) {
-        // Initialize collections for storing data
-        List<Messaging.SingleEmailMessage> emails = new List<Messaging.SingleEmailMessage>();
-        Map<Id, Id> accountVsContactMap = new Map<Id, Id>();
-        Map<String, Id> emailVsOWEAMap = new Map<String, Id>();
-        Map<String, Id> templatesMap = new Map<String, Id>();
-        Map<String, Account> employeeAccountMap = new Map<String, Account>();
-        Set<Id> accountIds = new Set<Id>();
-        Set<Id> accountManagerIds = new Set<Id>();
-        Set<Id> employeeAccountIds = new Set<Id>();
-
-        // Collect account and account manager IDs from policies
-        for (VRNA__Policy__c policy : policyList) {
-            accountIds.add(policy.VRNA__Account__c);
-            accountManagerIds.add(policy.VRNA__Account_Manager__c);
+        if (policyList.isEmpty()) {
+            return;
         }
 
-        // Get email templates for renewal reminders
+        // Collect required data for email processing
+        EmailProcessingData processingData = collectProcessingData(policyList);
+
+        // Create and send emails
+        List<Messaging.SingleEmailMessage> emails = createEmailMessages(policyList, processingData);
+
+        if (!emails.isEmpty()) {
+            sendAndLogEmails(emails);
+        }
+    }
+
+    /**
+     * @description Collects all required data for email processing
+     * @param policyList List of policies to process
+     * @return EmailProcessingData containing all required mappings and data
+     */
+    private EmailProcessingData collectProcessingData(List<VRNA__Policy__c> policyList) {
+        EmailProcessingData data = new EmailProcessingData();
+
+        // Collect account and producer IDs
+        Set<Id> accountIds = new Set<Id>();
+        Set<Id> producerIds = new Set<Id>();
+
+        for (VRNA__Policy__c policy : policyList) {
+            accountIds.add(policy.VRNA__Account__c);
+            if (policy.VRNA__House__c == false) {
+                producerIds.add(policy.VRNA__Primary_Producer__c);
+            }
+        }
+
+        // Get email templates
+        data.templatesMap = getEmailTemplates();
+
+        // Get contacts for accounts
+        data.accountVsContactMap = getAccountContactMap(accountIds);
+
+        // Get employee accounts
+        data.employeeAccountMap = getEmployeeAccountMap(producerIds);
+
+        // Get organization-wide email address
+        data.orgWideEmailAddress = getOrgWideEmailAddress();
+
+        return data;
+    }
+
+    /**
+     * @description Retrieves email templates for renewal reminders
+     * @return Map of template developer names to their IDs
+     */
+    private Map<String, Id> getEmailTemplates() {
+        Map<String, Id> templatesMap = new Map<String, Id>();
+
         List<EmailTemplate> templates = [
             SELECT Id, DeveloperName
             FROM EmailTemplate
             WHERE DeveloperName IN ('Upcoming_PL_Renewal_Reminder_Template', 'Upcoming_CL_Renewal_Reminder_Template')
         ];
 
-        // Map template developer names to their IDs
         for (EmailTemplate template : templates) {
             templatesMap.put(template.DeveloperName, template.Id);
         }
 
-        // Get contacts associated with the accounts
+        return templatesMap;
+    }
+
+    /**
+     * @description Retrieves contacts for the given account IDs
+     * @param accountIds Set of account IDs
+     * @return Map of account ID to contact ID
+     */
+    private Map<Id, Id> getAccountContactMap(Set<Id> accountIds) {
+        Map<Id, Id> accountVsContactMap = new Map<Id, Id>();
+
         List<Contact> contacts = RI_ContactSelector.getContactsByAccountIds(new List<Id>(accountIds));
         for (Contact contact : contacts) {
             accountVsContactMap.put(contact.AccountId, contact.Id);
         }
 
-        // Get employee users and their 18-digit IDs
-        List<User> employeeUsers = [
-            SELECT Id, X18_Digit_ID__c
-            FROM User
-            WHERE Id IN :accountManagerIds
-        ];
+        return accountVsContactMap;
+    }
 
-        for (User user : employeeUsers) {
-            employeeAccountIds.add(user.X18_Digit_ID__c);
+    /**
+     * @description Retrieves employee accounts for the given producer IDs
+     * @param producerIds Set of producer IDs
+     * @return Map of producer ID to employee account
+     */
+    private Map<String, Account> getEmployeeAccountMap(Set<Id> producerIds) {
+        Map<String, Account> employeeAccountMap = new Map<String, Account>();
+
+        if (producerIds.isEmpty()) {
+            return employeeAccountMap;
         }
 
-        // Get employee accounts and check if they are self-service producers
         List<Account> employeeAccounts = [
             SELECT Id, VRNA__Producers_User_Record__c, Is_Self_Service_Producer__c, Automated_Insured_Communication__c
             FROM Account
             WHERE
-                VRNA__Producers_User_Record__c IN :employeeAccountIds
+                VRNA__Producers_User_Record__c IN :producerIds
                 AND VRNA__Active_Employee__c = TRUE
                 AND RecordType.DeveloperName = 'Employee'
         ];
@@ -112,7 +166,14 @@ public class RI_PolicyRenewalReminderScheduler implements Database.Batchable<SOb
             employeeAccountMap.put(account.VRNA__Producers_User_Record__c, account);
         }
 
-        // Get organization-wide email address for sending emails
+        return employeeAccountMap;
+    }
+
+    /**
+     * @description Retrieves the organization-wide email address
+     * @return OrgWideEmailAddress record or null if not found
+     */
+    private OrgWideEmailAddress getOrgWideEmailAddress() {
         List<OrgWideEmailAddress> oweas = [
             SELECT Id, Address
             FROM OrgWideEmailAddress
@@ -120,42 +181,133 @@ public class RI_PolicyRenewalReminderScheduler implements Database.Batchable<SOb
             LIMIT 1
         ];
 
-        // Process each policy and create email messages
+        return oweas.isEmpty() ? null : oweas[0];
+    }
+
+    /**
+     * @description Creates email messages for the policies
+     * @param policyList List of policies to process
+     * @param processingData Data required for email processing
+     * @return List of email messages to send
+     */
+    private List<Messaging.SingleEmailMessage> createEmailMessages(
+        List<VRNA__Policy__c> policyList,
+        EmailProcessingData processingData
+    ) {
+        List<Messaging.SingleEmailMessage> emails = new List<Messaging.SingleEmailMessage>();
+
         for (VRNA__Policy__c policy : policyList) {
-            // Determine the appropriate template based on department
-            String templateDeveloperName = (policy.VRNA__Department__c.equals('Commercial') ||
-                policy.VRNA__Department__c.equals('Trucking'))
-                ? 'Upcoming_CL_Renewal_Reminder_Template'
-                : 'Upcoming_PL_Renewal_Reminder_Template';
-
-            // Check if all required data is available for sending the email
-            if (
-                accountVsContactMap.containsKey(policy.VRNA__Account__c) &&
-                templatesMap.containsKey(templateDeveloperName) &&
-                !oweas.isEmpty() &&
-                employeeAccountMap.containsKey(policy.VRNA__Account_Manager__r.X18_Digit_ID__c) &&
-                !employeeAccountMap.get(policy.VRNA__Account_Manager__r.X18_Digit_ID__c).Is_Self_Service_Producer__c &&
-                employeeAccountMap.get(policy.VRNA__Account_Manager__r.X18_Digit_ID__c)
-                    .Automated_Insured_Communication__c == true
-            ) {
-                Messaging.SingleEmailMessage email = new Messaging.SingleEmailMessage();
-
-                // Configure email settings
-                email.setTemplateId(templatesMap.get(templateDeveloperName));
-                email.setTargetObjectId(accountVsContactMap.get(policy.VRNA__Account__c));
-                email.setWhatId(policy.Id);
-                email.setOrgWideEmailAddressId(oweas[0].Id);
-                email.setReplyTo(policy.VRNA__Account_Manager__r.Email);
-                email.setCcAddresses(new List<String>{ policy.VRNA__Account_Manager__r.Email });
-
+            Messaging.SingleEmailMessage email = createEmailForPolicy(policy, processingData);
+            if (email != null) {
                 emails.add(email);
             }
         }
 
-        // Send emails if any were created
-        if (!emails.isEmpty()) {
-            sendAndLogEmails(emails);
+        return emails;
+    }
+
+    /**
+     * @description Creates an email message for a single policy
+     * @param policy The policy to create email for
+     * @param processingData Data required for email processing
+     * @return Email message or null if email should not be sent
+     */
+    private Messaging.SingleEmailMessage createEmailForPolicy(
+        VRNA__Policy__c policy,
+        EmailProcessingData processingData
+    ) {
+        // Determine template based on department
+        String templateDeveloperName = getTemplateForDepartment(policy.VRNA__Department__c);
+
+        // Check if email should be sent
+        if (!shouldSendEmailForPolicy(policy, processingData, templateDeveloperName)) {
+            return null;
         }
+
+        // Create email message
+        Messaging.SingleEmailMessage email = new Messaging.SingleEmailMessage();
+
+        String senderEmail = getSenderEmail(policy);
+
+        email.setTemplateId(processingData.templatesMap.get(templateDeveloperName));
+        email.setTargetObjectId(processingData.accountVsContactMap.get(policy.VRNA__Account__c));
+        email.setWhatId(policy.Id);
+        email.setOrgWideEmailAddressId(processingData.orgWideEmailAddress.Id);
+        email.setReplyTo(senderEmail);
+        email.setCcAddresses(new List<String>{ senderEmail });
+
+        return email;
+    }
+
+    /**
+     * @description Determines the appropriate template based on department
+     * @param department The policy department
+     * @return Template developer name
+     */
+    private String getTemplateForDepartment(String department) {
+        return (department == 'Commercial' ||
+            department == 'Trucking')
+            ? 'Upcoming_CL_Renewal_Reminder_Template'
+            : 'Upcoming_PL_Renewal_Reminder_Template';
+    }
+
+    /**
+     * @description Determines if an email should be sent for the policy
+     * @param policy The policy to check
+     * @param processingData Data required for email processing
+     * @param templateDeveloperName The template developer name
+     * @return True if email should be sent, false otherwise
+     */
+    private Boolean shouldSendEmailForPolicy(
+        VRNA__Policy__c policy,
+        EmailProcessingData processingData,
+        String templateDeveloperName
+    ) {
+        // Check if all required data is available
+        if (
+            !processingData.accountVsContactMap.containsKey(policy.VRNA__Account__c) ||
+            !processingData.templatesMap.containsKey(templateDeveloperName) ||
+            processingData.orgWideEmailAddress == null
+        ) {
+            return false;
+        }
+
+        // Check if producer is eligible for automated communication
+        return isProducerEligibleForCommunication(policy, processingData.employeeAccountMap);
+    }
+
+    /**
+     * @description Checks if the producer is eligible for automated communication
+     * @param policy The policy to check
+     * @param employeeAccountMap Map of producer IDs to employee accounts
+     * @return True if producer is eligible, false otherwise
+     */
+    private Boolean isProducerEligibleForCommunication(
+        VRNA__Policy__c policy,
+        Map<String, Account> employeeAccountMap
+    ) {
+        if (policy.VRNA__House__c == true) {
+            return true; // House policies are always eligible
+        }
+
+        if (!employeeAccountMap.containsKey(policy.VRNA__Primary_Producer__c)) {
+            return false;
+        }
+
+        Account employeeAccount = employeeAccountMap.get(policy.VRNA__Primary_Producer__c);
+        return !employeeAccount.Is_Self_Service_Producer__c &&
+            employeeAccount.Automated_Insured_Communication__c == true;
+    }
+
+    /**
+     * @description Gets the sender email for the policy
+     * @param policy The policy
+     * @return Sender email address
+     */
+    private String getSenderEmail(VRNA__Policy__c policy) {
+        return policy.VRNA__House__c == true
+            ? policy.VRNA__Account_Manager__r.Email
+            : policy.VRNA__Primary_Producer__r.Email;
     }
 
     /**
@@ -188,5 +340,21 @@ public class RI_PolicyRenewalReminderScheduler implements Database.Batchable<SOb
     public void finish(Database.BatchableContext context) {
         Logger.info('RI_PolicyRenewalReminderScheduler Batch Completed');
         Logger.saveLog();
+    }
+
+    /**
+     * @description Inner class to hold all data required for email processing
+     */
+    private class EmailProcessingData {
+        Map<String, Id> templatesMap;
+        Map<Id, Id> accountVsContactMap;
+        Map<String, Account> employeeAccountMap;
+        OrgWideEmailAddress orgWideEmailAddress;
+
+        EmailProcessingData() {
+            templatesMap = new Map<String, Id>();
+            accountVsContactMap = new Map<Id, Id>();
+            employeeAccountMap = new Map<String, Account>();
+        }
     }
 }
