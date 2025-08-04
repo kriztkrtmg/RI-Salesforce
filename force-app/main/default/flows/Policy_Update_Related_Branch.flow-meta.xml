@@ -1,12 +1,25 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>61.0</apiVersion>
+    <assignments>
+        <name>Assign_related_branch</name>
+        <label>Assign related branch</label>
+        <locationX>50</locationX>
+        <locationY>503</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.Related_Branch__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Agency_Meta_Record.Id</elementReference>
+            </value>
+        </assignmentItems>
+    </assignments>
     <decisions>
         <description>Checks if the Agency Meta record exists to proceed with branch update</description>
         <name>Did_we_find_the_Agency_Record</name>
         <label>Did we find the Agency Record?</label>
         <locationX>182</locationX>
-        <locationY>431</locationY>
+        <locationY>395</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes</name>
@@ -19,7 +32,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Update_Related_Branch</targetReference>
+                <targetReference>Assign_related_branch</targetReference>
             </connector>
             <label>Yes</label>
         </rules>
@@ -51,7 +64,7 @@
         <name>Get_Agency_Meta_Record</name>
         <label>Get Agency Meta Record</label>
         <locationX>182</locationX>
-        <locationY>323</locationY>
+        <locationY>287</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Did_we_find_the_Agency_Record</targetReference>
@@ -66,23 +79,11 @@
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>Agency_Meta__c</object>
+        <queriedFields>Id</queriedFields>
         <sortField>CreatedDate</sortField>
         <sortOrder>Desc</sortOrder>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
-    <recordUpdates>
-        <name>Update_Related_Branch</name>
-        <label>Update Related Branch</label>
-        <locationX>50</locationX>
-        <locationY>539</locationY>
-        <inputAssignments>
-            <field>Related_Branch__c</field>
-            <value>
-                <elementReference>Get_Agency_Meta_Record.Id</elementReference>
-            </value>
-        </inputAssignments>
-        <inputReference>$Record</inputReference>
-    </recordUpdates>
     <start>
         <locationX>56</locationX>
         <locationY>0</locationY>
@@ -98,7 +99,7 @@
 )</filterFormula>
         <object>VRNA__Policy__c</object>
         <recordTriggerType>CreateAndUpdate</recordTriggerType>
-        <triggerType>RecordAfterSave</triggerType>
+        <triggerType>RecordBeforeSave</triggerType>
     </start>
     <status>Active</status>
 </Flow>
