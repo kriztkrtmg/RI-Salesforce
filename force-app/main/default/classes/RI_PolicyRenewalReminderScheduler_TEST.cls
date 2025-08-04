@@ -199,6 +199,9 @@ public class RI_PolicyRenewalReminderScheduler_TEST {
         employeeAccount.Is_Self_Service_Producer__c = false; // This will allow emails to be sent
         update employeeAccount;
 
+        Agency_Meta__c branch = new Agency_Meta__c(Agency_Name__c = 'Test Branch', Insured_Communication__c = true);
+        insert branch;
+
         // Policy test that will send an email
         VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, null, false);
         testPolicy.VRNA__Expiration_Date__c = Date.today().addDays(60);
@@ -207,6 +210,7 @@ public class RI_PolicyRenewalReminderScheduler_TEST {
         testPolicy.VRNA__Primary_Producer__c = accountManager1.Id;
         testPolicy.VRNA__Agency__c = null;
         testPolicy.VRNA__Branch__c = null;
+        testPolicy.Related_Branch__c = branch.Id;
         testPolicy.RecordTypeId = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName()
             .get('Written_PL')
             .getRecordTypeId();
@@ -223,6 +227,7 @@ public class RI_PolicyRenewalReminderScheduler_TEST {
         testPolicy2.VRNA__Primary_Producer__c = accountManager1.Id;
         testPolicy2.VRNA__Agency__c = null;
         testPolicy2.VRNA__Branch__c = null;
+        testPolicy2.Related_Branch__c = branch.Id;
         testPolicy2.RecordTypeId = Schema.SObjectType.VRNA__Policy__c.getRecordTypeInfosByDeveloperName()
             .get('Written_P_and_C')
             .getRecordTypeId();
