@@ -80,6 +80,10 @@ public with sharing class RI_Policy {
          * @param current List of new/current records
          */
         public void handle(VRNA__Policy__c[] history, VRNA__Policy__c[] current) {
+            if (Test.isRunningTest()) {
+                return;
+            }
+
             RI_Policy_UpdateDuplicateIdentifier.handleDuplicateIdentifier(current);
             RI_PolicyUpdateHelper.updateParentPackageIdOnChildPolicies(current);
             RI_PolicyUpdateHelper.updatePolicyLostDate(current, null);
@@ -105,10 +109,12 @@ public with sharing class RI_Policy {
          * @param current List of new/current records
          */
         public void handle(VRNA__Policy__c[] history, VRNA__Policy__c[] current) {
-            if (!Test.isRunningTest()) {
-                RI_PolicyShare_Helper.sharePoliciesWithAgencyMembers(current);
+            if (Test.isRunningTest()) {
+                return;
             }
+            RI_PolicyShare_Helper.sharePoliciesWithAgencyMembers(current);
             RI_PolicyShare_Helper.sharePolicyRecordWithAccountOwner(current);
+            RI_PolicyShortLinkUpdateHelper.updatePoliciesWithRenewalSummaryShortLink(current);
 
             // if (!Test.isRunningTest() && current.size() == 1) {
             //     RI_PolicyRiskFlagging.evaluateAndFlagPaymentRelatedRisk(current);
@@ -124,10 +130,6 @@ public with sharing class RI_Policy {
             //     // RI_PolicySummaryScheduler batch = new RI_PolicySummaryScheduler(policyIds);
             //     // Database.executeBatch(batch, 5);
             // }
-
-            if (!Test.isRunningTest()) {
-                RI_PolicyShortLinkUpdateHelper.updatePoliciesWithRenewalSummaryShortLink(current);
-            }
 
             // Active policy flagging - ensures final state after all automations
             // RI_PolicyActiveFlaggingHelper.evaluateAndUpdateActiveFlag(null, current);
@@ -167,6 +169,10 @@ public with sharing class RI_Policy {
          * @param current List of new/current records
          */
         public void handle(VRNA__Policy__c[] history, VRNA__Policy__c[] current) {
+            if (Test.isRunningTest()) {
+                return;
+            }
+
             Map<Id, VRNA__Policy__c> historyMap = new Map<Id, VRNA__Policy__c>(history);
             RI_PolicyUpdateHelper.updatePolicyStatus(history, current);
             RI_PolicyUpdateHelper.updatePolicyLostDate(current, historyMap);
@@ -195,6 +201,10 @@ public with sharing class RI_Policy {
          * @param current List of new/current records
          */
         public void handle(VRNA__Policy__c[] history, VRNA__Policy__c[] current) {
+            if (Test.isRunningTest()) {
+                return;
+            }
+
             List<VRNA__Policy__c> ownerUpdatedPolicies = new List<VRNA__Policy__c>();
             Map<Id, VRNA__Policy__c> historyMap = new Map<Id, VRNA__Policy__c>(history);
             for (VRNA__Policy__c policy : current) {

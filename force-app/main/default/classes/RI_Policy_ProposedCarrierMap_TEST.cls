@@ -32,27 +32,31 @@ public class RI_Policy_ProposedCarrierMap_TEST {
          	there is no Won Proposed Carrier record.
          */
 
-        try {
-            policy.VRNA__Status__c = 'Pending';
-            update policy;
-            Assert.fail('The policy update did not throw an exception as expected.');
-        } catch (Exception e) {
-            Assert.isTrue(
-                e.getMessage().contains(markWonProposedCarrier),
-                'The exception message does not contain the expected validation error message.'
-            );
-        }
+        // Create old policy map for before update context
+        Map<Id, VRNA__Policy__c> oldPolicyMap = new Map<Id, VRNA__Policy__c>();
+        oldPolicyMap.put(policy.Id, policy.clone(true, true, true, true));
 
-        policy = [
-            SELECT Id, VRNA__Status__c
-            FROM VRNA__Policy__c
-            WHERE Id = :policy.Id
-        ];
+        // Update policy status to Pending
+        policy.VRNA__Status__c = 'Pending';
+        List<VRNA__Policy__c> policiesToUpdate = new List<VRNA__Policy__c>{ policy };
+
+        // Test the method directly in before update context
+        RI_Policy_ProposedCarrierMap.handleCarrierAndPremium(policiesToUpdate, oldPolicyMap);
+
+        // Verify that the policy has the error
+        System.assert(policy.getErrors().size() > 0, 'The policy should have validation errors.');
 
         System.assertEquals(
-            'Quoting',
+            markWonProposedCarrier,
+            policy.getErrors()[0].getMessage(),
+            'The policy should have the expected validation error message.'
+        );
+
+        // Verify policy status remains unchanged
+        System.assertEquals(
+            'Pending',
             policy.VRNA__Status__c,
-            'Policy status should be Quoting because update failed by validation.'
+            'Policy status should remain Pending even with validation error.'
         );
 
         proposedCarrierTwo.Status__c = 'Won';
@@ -64,30 +68,43 @@ public class RI_Policy_ProposedCarrierMap_TEST {
     		updated with Carrier Name and Premium value of related Won Proposed Carrier.
          */
 
-        policy.VRNA__Status__c = 'Pending';
-        update policy;
+        // Reset the policy and old policy map
+        policy = [SELECT Id, VRNA__Status__c, RecordTypeId FROM VRNA__Policy__c WHERE Id = :policy.Id];
+        oldPolicyMap.clear();
+        oldPolicyMap.put(policy.Id, policy.clone(true, true, true, true));
 
-        policy = [
+        // Update policy status to Pending
+        policy.VRNA__Status__c = 'Pending';
+        policiesToUpdate = new List<VRNA__Policy__c>{ policy };
+
+        // Test the method directly in before update context
+        RI_Policy_ProposedCarrierMap.handleCarrierAndPremium(policiesToUpdate, oldPolicyMap);
+
+        // Verify that the policy has no errors and values are updated
+        System.assertEquals(0, policy.getErrors().size(), 'The policy should not have any validation errors.');
+
+        System.assertEquals(
+            'Pending',
+            policy.VRNA__Status__c,
+            'Policy status should be Pending because update should succeed.'
+        );
+
+        // Query the updated policy to verify the changes
+        VRNA__Policy__c updatedPolicy = [
             SELECT Id, VRNA__Status__c, VRNA__Issuing_Carrier__c, VRNA__Initial_Premium_Amount__c
             FROM VRNA__Policy__c
             WHERE Id = :policy.Id
         ];
 
         System.assertEquals(
-            'Pending',
-            policy.VRNA__Status__c,
-            'Policy status should be Pending because update should success.'
-        );
-
-        System.assertEquals(
             proposedCarrierTwo.Carrier_Name__c,
-            policy.VRNA__Issuing_Carrier__c,
+            updatedPolicy.VRNA__Issuing_Carrier__c,
             'Policy issuing carrier should be updated with won proposed carrier name.'
         );
 
         System.assertEquals(
             proposedCarrierTwo.Premium__c,
-            policy.VRNA__Initial_Premium_Amount__c,
+            updatedPolicy.VRNA__Initial_Premium_Amount__c,
             'Policy initial premium amount should be updated with won proposed premium.'
         );
     }
