@@ -2,54 +2,22 @@ import { LightningElement, track, api } from "lwc";
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
 
 export default class Ri_Quick_Submission extends LightningElement {
-    @api recordId; // Optional: if launched from a record context
+    @api recordId;
     
-    @track currentStepIndex = 0; // Index-based instead of number-based
+    @track currentStepIndex = 0;
     @track isLoading = false;
     
     @track billingData = null;
     @track account = null;
     @track policy = null;
+    @track lob = null;
+    @track caoData = null;
 
     @track uploadedFiles = [];
     
-    // Accepted file formats
     get acceptedFormats() {
         return ['.pdf', '.docx', '.png', '.jpg', '.jpeg'];
     }
-    
-    // Named steps array
-    // get allSteps() {
-    //     return [
-    //         { 
-    //             id: 'cao', 
-    //             name: "CAO", 
-    //             description: "Contact, Account & Opportunities/Policies",
-    //             component: 'ri-quick-submission-cao',
-    //             stepClass: this.getStepClass(0),
-    //             isCompleted: this.currentStepIndex > 0,
-    //             isCurrent: this.currentStepIndex === 0
-    //         },
-    //         { 
-    //             id: 'billing', 
-    //             name: "Billing", 
-    //             description: "Billing Information & Payment Details",
-    //             component: 'ri-quick-submission-billing',
-    //             stepClass: this.getStepClass(1),
-    //             isCompleted: this.currentStepIndex > 1,
-    //             isCurrent: this.currentStepIndex === 1
-    //         },
-    //         { 
-    //             id: 'documents', 
-    //             name: "Documents", 
-    //             description: "Upload Supporting Documents",
-    //             component: 'ri-quick-submission-documents',
-    //             stepClass: this.getStepClass(2),
-    //             isCompleted: this.currentStepIndex > 2,
-    //             isCurrent: this.currentStepIndex === 2
-    //         }
-    //     ];
-    // }
     
     get currentStep() {
         return this.allSteps[this.currentStepIndex];
@@ -63,10 +31,6 @@ export default class Ri_Quick_Submission extends LightningElement {
         return this.currentStep?.description || '';
     }
     
-    // get showStepIndicator() {
-    //     return this.currentStepIndex > 0;
-    // }
-    
     get showBackButton() {
         return this.currentStepIndex > 0;
     }
@@ -76,7 +40,6 @@ export default class Ri_Quick_Submission extends LightningElement {
     }
     
     get isStepCAO() {
-        console.log('isStepCAO', this.currentStepIndex);
         return this.currentStepIndex === 0;
     }
     
@@ -136,25 +99,12 @@ export default class Ri_Quick_Submission extends LightningElement {
         }
     }
     
-    // // Handle step navigation
-    // handleStepClick(event) {
-    //     const stepId = event.currentTarget.dataset.step;
-    //     const stepIndex = this.allSteps.findIndex(step => step.id === stepId);
-        
-    //     // Only allow navigation to completed steps or next step
-    //     if (stepIndex <= this.currentStepIndex || stepIndex === this.currentStepIndex + 1) {
-    //         this.currentStepIndex = stepIndex;
-    //     }
-    // }
-    
     // Handle file upload
     handleFileUpload(event) {
         const files = event.detail.files;
         this.uploadedFiles = files;
         this.showToast("Success", `${files.length} file(s) uploaded successfully`, "success");
     }
-    
-
     
     // Handle close
     handleClose() {

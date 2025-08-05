@@ -53,7 +53,10 @@ public with sharing class RI_QuickSubmissionService {
      * @return Account record with mapped fields
      */
     private static Account createAccount(RI_QuickSubmissionCAOPayload payload) {
+        User user = RI_UserSelector.getUserById(UserInfo.getUserId()).get(0);
         Account acc = RI_SubmissionFieldMapper.mapAccountFields(payload);
+        acc.Agency__c = user.VRNA__Agency__c;
+        acc.Branch__c = user.VRNA__Branch__c;
         insert acc;
         return acc;
     }

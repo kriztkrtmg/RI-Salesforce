@@ -27,7 +27,6 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
     @api account;
     @api policy;
 
-    // Initialize properties that will be set in connectedCallback
     recordId;
     policyType;
     department;
@@ -57,7 +56,6 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
 
     @track isLoading = false;
 
-    // Picklist options
     @track billingTypeOptions = [];
     @track billingFrequencyOptions = [];
     @track postBindInspectionRequiredOptions = [];
@@ -194,21 +192,29 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
             this.localFormData[name] = value;
         }
 
-        // Clear validation error when user starts typing
         this.clearFieldError(name);
-
-        // Handle special cases
         if (name === 'paymentMethod' && ['Cheque', 'Cash', 'Money Order'].includes(value)) {
             this.localFormData.payMode = 'Manual';
+            this.clearFieldError('payMode');
         }
-
-        // Validate premium amounts when relevant fields change
         if (['initialPremiumAmount', 'initialAmountCollected', 'billingFrequency'].includes(name)) {
             this.validatePremiumAmounts();
         }
-
         if (name === 'detailedOperationsDescription' && this.isCommercialOrTrucking) {
-            this.validateDetailedOperationsDescription();
+        }
+        if (name === 'offered300KPersonalLiabilityLimit') {
+            this.clearFieldError('insuredPrefer100KOrCarrierLimit');
+            this.clearFieldError('moreDetail');
+            if (value !== 'No') {
+                this.localFormData.insuredPrefer100KOrCarrierLimit = '';
+                this.localFormData.moreDetail = '';
+            }
+        }
+        if (name === 'insuredPrefer100KOrCarrierLimit') {
+            this.clearFieldError('moreDetail');
+            if (value !== 'Insured Request') {
+                this.localFormData.moreDetail = '';
+            }
         }
     }
 
@@ -235,27 +241,21 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
         const initialCollected = parseFloat(this.localFormData.initialAmountCollected) || 0;
         const billingFreq = this.localFormData.billingFrequency;
 
-        // Reset any existing error
-        const premiumField = this.template.querySelector('[data-id="initialPremiumAmount"]');
-        const collectedField = this.template.querySelector('[data-id="initialAmountCollected"]');
-        if (premiumField) premiumField.setCustomValidity('');
-        if (collectedField) collectedField.setCustomValidity('');
+        this.clearFieldError('initialPremiumAmount');
+        this.clearFieldError('initialAmountCollected');
 
-        // Check if billing frequency is not Full Payment
         if (billingFreq && billingFreq !== 'Full Payment') {
-            // If amounts are equal, show error
             if (initialPremium === initialCollected && initialPremium !== 0) {
                 const errorMessage = 'When the Initial Amount Collected equals the Initial Premium Amount, the Billing Frequency should be set to Full Payment.';
-                if (premiumField) premiumField.setCustomValidity(errorMessage);
-                if (collectedField) collectedField.setCustomValidity(errorMessage);
-                premiumField.reportValidity();
-                collectedField.reportValidity();
+                this.showErrorMessage('initialPremiumAmount', errorMessage);
+                this.showErrorMessage('initialAmountCollected', errorMessage);
+                return false;
             }
         }
+        return true;
     }
 
     validateDetailedOperationsDescription() {
-        // Only validate if the field is rendered (Commercial or Trucking department)
         if (!this.isCommercialOrTrucking) {
             return true;
         }
@@ -277,14 +277,17 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
     }
 
     async handleSaveAndContinue() {
-        if (this.validateFields()) {
+        if (this.isLoading) {
+            return;
+        }
+
+        const isFieldsValid = this.validateFields();
+        const isPremiumAmountsValid = this.validatePremiumAmounts();
+        const isDetailedOpsValid = this.validateDetailedOperationsDescription();
+
+        if (isFieldsValid && isPremiumAmountsValid && isDetailedOpsValid) {
             try {
                 this.isLoading = true;
-
-                // Validate detailed operations description before saving
-                if (!this.validateDetailedOperationsDescription()) {
-                    throw new Error('Description of Operations is required and must be more than 30 characters for Commercial or Trucking Written policies.');
-                }
 
                 const fields = {
                     Id: this.recordId,
@@ -304,50 +307,37 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
                     [PLEASE_PROVIDE_MORE_DETAIL_FIELD.fieldApiName]: this.localFormData.moreDetail
                 };
 
-                // Add conditional fields
                 if (this.showPostBindInspectionRequired) {
                     fields[POST_BIND_INSPECTION_REQUIRED_FIELD.fieldApiName] = this.localFormData.postBindInspectionRequired;
                 }
-
                 if (this.show300KPersonalLiability) {
                     fields[OFFERED_300K_PERSONAL_LIABILITY_LIMIT_FIELD.fieldApiName] = this.localFormData.offered300KPersonalLiabilityLimit;
                 }
-
                 if (this.showInsuredPrefer100K) {
                     fields[INSURED_PREFER_100K_OR_CARRIER_LIMIT_FIELD.fieldApiName] = this.localFormData.insuredPrefer100KOrCarrierLimit;
                 }
-
                 if (this.showOfferedAutoPay) {
                     fields[OFFERED_AUTO_PAY_DECLINED_BY_INSURED_FIELD.fieldApiName] = this.localFormData.offeredAutoPayDeclinedByInsured;
                 }
 
-                //Update the record
                 await updateRecord({ fields });
 
-                // Show success message
                 this.showToast('Success', 'Billing information saved successfully', 'success');
 
-                // Dispatch event to parent to refresh state and close modal
-                this.dispatchEvent(new CustomEvent('formupdate', {
+                this.dispatchEvent(new CustomEvent('billingcomplete', {
                     detail: {
-                        modalKey: 'billingInformation',
                         formData: this.localFormData,
-                        success: true,
-                        refreshData: true
                     }
                 }));
 
             } catch (error) {
                 console.error('Error updating billing information:', error);
                 this.showToast('Error', 'Failed to update billing information: ' + (error.body?.message || error.message), 'error');
-                this.dispatchEvent(new CustomEvent('billingcomplete', {
-                    detail: {
-                        formData: this.localFormData,
-                    }
-                }));
             } finally {
                 this.isLoading = false;
             }
+        } else {
+            this.showToast('Validation Error', 'Please fix the errors shown on the form before continuing.', 'error');
         }
     }
 
@@ -404,17 +394,62 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
             this.showErrorMessage('agencyCode', 'Agency Code is required');
         }
 
-        if (this.localFormData.detailedOperationsDescription === '') {
+        if (this.isCommercialOrTrucking && this.localFormData.detailedOperationsDescription === '') {
             isValid = false;
             missingFields.push('Detailed Operations Description');
             this.showErrorMessage('detailedOperationsDescription', 'Detailed Operations Description is required');
         }
 
+        if (this.showPostBindInspectionRequired && this.localFormData.postBindInspectionRequired === '') {
+            isValid = false;
+            missingFields.push('Post Bind Inspection Required');
+            this.showErrorMessage('postBindInspectionRequired', 'Post Bind Inspection Required is required');
+        }
+
+        if (this.show300KPersonalLiability && this.localFormData.offered300KPersonalLiabilityLimit === '') {
+            isValid = false;
+            missingFields.push('Offered 300K Personal Liability Limit');
+            this.showErrorMessage('offered300KPersonalLiabilityLimit', 'Offered 300K Personal Liability Limit is required');
+        }
+
+        if (this.showInsuredPrefer100K && this.localFormData.insuredPrefer100KOrCarrierLimit === '') {
+            isValid = false;
+            missingFields.push('Insured Prefer 100K or Carrier Limit');
+            this.showErrorMessage('insuredPrefer100KOrCarrierLimit', 'Insured Prefer 100K or Carrier Limit is required');
+        }
+
+        if (this.showMoreDetail && this.localFormData.moreDetail === '') {
+            isValid = false;
+            missingFields.push('Please provide more detail');
+            this.showErrorMessage('moreDetail', 'Please provide more detail is required');
+        }
+
+        if (this.showOfferedAutoPay && this.localFormData.offeredAutoPayDeclinedByInsured === '') {
+            isValid = false;
+            missingFields.push('Offered Auto Pay Declined by Insured');
+            this.showErrorMessage('offeredAutoPayDeclinedByInsured', 'Offered Auto Pay Declined by Insured is required');
+        }
+
         if (!isValid) {
-            this.showToast('Error', `Please fill in the following fields: ${missingFields.join(", ")}`, "error");
             return false;
         }
         return true;
+    }
+
+    showErrorMessage(fieldName, message) {
+        const field = this.template.querySelector(`[data-id="${fieldName}"]`);
+        if (field) {
+            field.setCustomValidity(message);
+            field.reportValidity();
+        }
+    }
+
+    resetFieldErrors() {
+        const allFields = this.template.querySelectorAll('[data-id]');
+        allFields.forEach(field => {
+            field.setCustomValidity('');
+            field.reportValidity();
+        });
     }
 
     showToast(title, message, variant) {
@@ -426,7 +461,6 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
         this.dispatchEvent(evt);
     }
 
-    // Wire methods for picklist values
     @wire(getObjectInfo, { objectApiName: POLICY_OBJECT })
     wiredObjectInfo({ data }) {
         if (data) {
