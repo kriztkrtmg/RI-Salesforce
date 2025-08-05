@@ -10,9 +10,13 @@
     ></lightning-radio-group>
 
     <template if:true={isAccountSelectionMode}>
-        <c-ri-_-account-selection-flow onaccountselectioncomplete={handleAccountSelectionComplete}></c-ri-_-account-selection-flow>
+        <c-ri-_-account-selection-flow
+            onaccountselectioncomplete={handleAccountSelectionComplete}
+        ></c-ri-_-account-selection-flow>
     </template>
     <template if:true={isManualEntryMode}>
-        <c-ri-_-quick-submission-cao-form oncaoformcomplete={handleCaoFormComplete}></c-ri-_-quick-submission-cao-form>
+        <c-ri-_-quick-submission-cao-form
+            oncaoformcomplete={handleCaoFormComplete}
+        ></c-ri-_-quick-submission-cao-form>
     </template>
 </template>

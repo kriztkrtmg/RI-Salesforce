@@ -101,6 +101,8 @@ export default class Ri_QuickSubmissionCommercialForm extends LightningElement {
     picklistValues({ data, error }) {
         if (data) {
             this.policyTermOptions = data.values.map(opt => ({ label: opt.label, value: opt.value }));
+        } if (error) {
+            console.error('Error getting picklist values:', error);
         }
     }
 
@@ -121,6 +123,8 @@ export default class Ri_QuickSubmissionCommercialForm extends LightningElement {
                 label: item.label,
                 value: item.value
             }));
+        } if (error) {
+            console.error('Error getting lead source options:', error);
         }
     }
 
@@ -128,14 +132,12 @@ export default class Ri_QuickSubmissionCommercialForm extends LightningElement {
 
         if (this.defaultValue) {
             this.accountData = { ...this.accountData, ...this.defaultValue.accountData };
-            // Policy form data will be set later when the component is available
         }
     }
 
     getPolicyFormElement() {
         let policyFormElement = this.template.querySelector('c-ri-_-quick-submission-policy-form');
         
-        // If not found, try alternative selector
         if (!policyFormElement) {
             policyFormElement = this.template.querySelector('[data-id="policyForm"]');
 

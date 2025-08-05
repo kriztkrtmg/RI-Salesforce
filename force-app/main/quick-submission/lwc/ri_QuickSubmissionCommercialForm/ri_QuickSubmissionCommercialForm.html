@@ -25,7 +25,7 @@
                         filter={partnerFilterCriteria}
                         required
                         message-when-value-missing="Referral Partner is required"
-                        ></lightning-record-picker>
+                    ></lightning-record-picker>
                 </template>
                 <template if:true={isSelectedCustomer}>
                     <lightning-record-picker
@@ -99,7 +99,15 @@
                 ></lightning-input>
 
                 <div class="field-full-width">
-                    <c-ri-_-naics-input name="naics" label="NAICS Code" placeholder="Search NAICS Code or Description" show-result onnaicsselected={handleNaicsSelected} onclearsearch={handleClearNaics} required></c-ri-_-naics-input>
+                    <c-ri-_-naics-input
+                        name="naics"
+                        label="NAICS Code"
+                        placeholder="Search NAICS Code or Description"
+                        show-result
+                        onnaicsselected={handleNaicsSelected}
+                        onclearsearch={handleClearNaics}
+                        required
+                    ></c-ri-_-naics-input>
                 </div>
             </div>
         </div>
@@ -152,6 +160,9 @@
             </div>
         </div>
 
-        <c-ri-_-quick-submission-policy-form data-id="policyForm" department="Commercial" ></c-ri-_-quick-submission-policy-form>
+        <c-ri-_-quick-submission-policy-form
+            data-id="policyForm"
+            department="Commercial"
+        ></c-ri-_-quick-submission-policy-form>
     </div>
 </template>

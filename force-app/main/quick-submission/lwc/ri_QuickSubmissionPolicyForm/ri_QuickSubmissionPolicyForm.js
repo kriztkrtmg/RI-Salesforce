@@ -57,6 +57,8 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
     picklistValues({ data, error }) {
         if (data) {
             this.policyTermOptions = data.values.map(opt => ({ label: opt.label, value: opt.value }));
+        } if (error) {
+            console.error('Error getting picklist values:', error);
         }
     }
 

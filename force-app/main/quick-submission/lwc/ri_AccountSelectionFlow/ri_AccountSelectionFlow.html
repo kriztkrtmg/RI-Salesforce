@@ -4,23 +4,27 @@
             <div class="form-section">
                 <div class="form-row">
                     <div class="slds-m-bottom_medium">
-                    <lightning-record-picker
-                        label="Select Account"
-                        placeholder="Search for an account..."
-                        object-api-name="Account"
-                        value={selectedAccountId}
-                        onchange={handleAccountSelectionChange}
-                        name="selectedAccountId"
-                        filter={accountFilter}
-                    ></lightning-record-picker>
-                </div>
+                        <lightning-record-picker
+                            label="Select Account"
+                            placeholder="Search for an account..."
+                            object-api-name="Account"
+                            value={selectedAccountId}
+                            onchange={handleAccountSelectionChange}
+                            name="selectedAccountId"
+                            filter={accountFilter}
+                        ></lightning-record-picker>
+                    </div>
                 </div>
 
                 <template if:true={accountDetails}>
                     <div class="slds-card slds-m-bottom_medium">
                         <div class="slds-card__header">
                             <h2 class="slds-card__header-title slds-text-heading_small">
-                                <lightning-icon icon-name="standard:account" size="small" class="slds-m-right_x-small"></lightning-icon>
+                                <lightning-icon
+                                    icon-name="standard:account"
+                                    size="small"
+                                    class="slds-m-right_x-small"
+                                ></lightning-icon>
                                 Account Details
                             </h2>
                         </div>
@@ -74,34 +78,15 @@
                         </div>
                     </div>
                 </template>
-
-                <!-- <template if:true={accountPolicies.length}>
-                    <div class="form-row">
-                        <lightning-radio-group
-                            label="Select Policy:"
-                            options={policyOptions}
-                            value={selectedPolicyId}
-                            name="selectedPolicyId"
-                            onchange={handlePolicySelected}
-                            required
-                        ></lightning-radio-group>
-                    </div>
-                </template> -->
-
-                <!-- Loading State for Policies -->
-                <!-- <template if:true={isLoading}>
-                    <lightning-spinner
-                        alternative-text="Loading policies..."
-                        size="small"
-                    ></lightning-spinner>
-                </template> -->
             </div>
             <div if:true={accountDetails}>
-                <c-ri-_-quick-submission-policy-form data-id="policyForm" department={department}></c-ri-_-quick-submission-policy-form>
+                <c-ri-_-quick-submission-policy-form
+                    data-id="policyForm"
+                    department={department}
+                ></c-ri-_-quick-submission-policy-form>
             </div>
-            <!-- Form Actions -->
-            <div class="form-actions">
 
+            <div class="form-actions">
                 <lightning-button
                     label="Continue"
                     type="submit"
@@ -116,7 +101,6 @@
                     size="medium"
                 ></lightning-spinner>
             </template>
-
         </div>
     </form>
 </template>

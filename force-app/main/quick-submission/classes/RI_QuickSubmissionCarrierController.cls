@@ -4,11 +4,8 @@
  *              based on the VRNA__Carrier_Broker_Billing_Company record type.
  *              Supports filtering by issuing carrier status and other criteria.
  *
- * @author Assistant
- * @group Quick Submission
- * @last modified on 2025-01-27
  */
-@SuppressWarnings('PMD.ExcessiveParameterList, PMD.ApexSOQLInjection')
+@SuppressWarnings('PMD.ApexSOQLInjection')
 public with sharing class RI_QuickSubmissionCarrierController {
     /**
      * @method getCarriers
@@ -23,57 +20,62 @@ public with sharing class RI_QuickSubmissionCarrierController {
      *
      * @throws AuraHandledException if any exception occurs during SOQL execution
      */
-    @AuraEnabled(cacheable=true)
+    @AuraEnabled
     public static List<Account> getCarriers(String searchTerm, Boolean isIssuingCarrier, Integer limitCount) {
         try {
-            // Validate input parameters
             if (limitCount == null || limitCount <= 0) {
                 limitCount = 50;
             }
-
-            // Build the base query
-            String baseQuery =
-                'SELECT Id, Name, VRNA__NAIC__c, VRNA__AM_Best_Rating__c, ' +
-                'VRNA__Issuing_Carrier__c, VRNA__Billing_Company__c, VRNA__MGA_Broker_Checkbox__c, ' +
-                'Carrier_Short_Name__c, VRNA__D_B_A__c, Type ' +
-                'FROM Account ' +
-                'WHERE RecordType.DeveloperName = \'Carrier_Broker_Billing_Company\'';
-
-            List<String> conditions = new List<String>();
-
-            // Add search term condition if provided
-            if (String.isNotBlank(searchTerm)) {
-                String escapedSearchTerm = String.escapeSingleQuotes(searchTerm);
-                conditions.add(
-                    '(Name LIKE \'%' +
-                        escapedSearchTerm +
-                        '%\' OR ' +
-                        'Carrier_Short_Name__c LIKE \'%' +
-                        escapedSearchTerm +
-                        '%\' OR ' +
-                        'VRNA__D_B_A__c LIKE \'%' +
-                        escapedSearchTerm +
-                        '%\')'
-                );
+            if (!Schema.sObjectType.Account.isAccessible()) {
+                throw new AuraHandledException('Permission for Account object is required');
             }
 
-            // Add issuing carrier filter if specified
-            if (isIssuingCarrier != null && isIssuingCarrier) {
-                conditions.add('VRNA__Issuing_Carrier__c = true');
-            }
+            String baseQuery = getBaseQuery();
 
-            // Add conditions to query
+            List<String> conditions = buildQueryConditions(searchTerm, isIssuingCarrier);
             if (!conditions.isEmpty()) {
                 baseQuery += ' AND ' + String.join(conditions, ' AND ');
             }
 
-            // Add ordering and limit
             baseQuery += ' ORDER BY Name ASC LIMIT ' + limitCount;
 
             return Database.query(baseQuery);
         } catch (Exception e) {
             throw new AuraHandledException('Error retrieving carriers: ' + e.getMessage());
         }
+    }
+
+    private static String getBaseQuery() {
+        return 'SELECT Id, Name, VRNA__NAIC__c, VRNA__AM_Best_Rating__c, ' +
+            'VRNA__Issuing_Carrier__c, VRNA__Billing_Company__c, VRNA__MGA_Broker_Checkbox__c, ' +
+            'Carrier_Short_Name__c, VRNA__D_B_A__c, Type ' +
+            'FROM Account ' +
+            'WHERE RecordType.DeveloperName = \'Carrier_Broker_Billing_Company\'';
+    }
+
+    private static List<String> buildQueryConditions(String searchTerm, Boolean isIssuingCarrier) {
+        List<String> conditions = new List<String>();
+
+        if (String.isNotBlank(searchTerm)) {
+            String escapedSearchTerm = String.escapeSingleQuotes(searchTerm);
+            conditions.add(
+                '(Name LIKE \'%' +
+                    escapedSearchTerm +
+                    '%\' OR ' +
+                    'Carrier_Short_Name__c LIKE \'%' +
+                    escapedSearchTerm +
+                    '%\' OR ' +
+                    'VRNA__D_B_A__c LIKE \'%' +
+                    escapedSearchTerm +
+                    '%\')'
+            );
+        }
+
+        if (isIssuingCarrier != null && isIssuingCarrier) {
+            conditions.add('VRNA__Issuing_Carrier__c = true');
+        }
+
+        return conditions;
     }
 
     /**
@@ -86,68 +88,63 @@ public with sharing class RI_QuickSubmissionCarrierController {
      *
      * @return List<Account> — A list of filtered carrier account records
      */
-    @AuraEnabled(cacheable=true)
+    @AuraEnabled
     public static List<Account> getCarriersByType(String carrierType, String searchTerm, Integer limitCount) {
         try {
-            // Validate input parameters
             if (limitCount == null || limitCount <= 0) {
                 limitCount = 50;
             }
-
-            // Build the base query
-            String baseQuery =
-                'SELECT Id, Name, VRNA__NAIC__c, VRNA__AM_Best_Rating__c, ' +
-                'VRNA__Issuing_Carrier__c, VRNA__Billing_Company__c, VRNA__MGA_Broker_Checkbox__c, ' +
-                'Carrier_Short_Name__c, VRNA__D_B_A__c, Type ' +
-                'FROM Account ' +
-                'WHERE RecordType.DeveloperName = \'Carrier_Broker_Billing_Company\'';
-
-            List<String> conditions = new List<String>();
-
-            // Add type-specific conditions
-            if (String.isNotBlank(carrierType)) {
-                if (carrierType.toLowerCase() == 'issuing') {
-                    conditions.add('VRNA__Issuing_Carrier__c = true');
-                } else if (carrierType.toLowerCase() == 'billing') {
-                    conditions.add('VRNA__Billing_Company__c = true');
-                } else if (carrierType.toLowerCase() == 'mga') {
-                    conditions.add('VRNA__MGA_Broker_Checkbox__c = true');
-                } else if (carrierType.toLowerCase() == 'all') {
-                    // No additional filter needed
-                } else {
-                    // Default to issuing carriers
-                    conditions.add('VRNA__Issuing_Carrier__c = true');
-                }
+            if (!Schema.sObjectType.Account.isAccessible()) {
+                throw new AuraHandledException('Permission for Account object is required');
             }
 
-            // Add search term condition if provided
-            if (String.isNotBlank(searchTerm)) {
-                String escapedSearchTerm = String.escapeSingleQuotes(searchTerm);
-                conditions.add(
-                    '(Name LIKE \'%' +
-                        escapedSearchTerm +
-                        '%\' OR ' +
-                        'Carrier_Short_Name__c LIKE \'%' +
-                        escapedSearchTerm +
-                        '%\' OR ' +
-                        'VRNA__D_B_A__c LIKE \'%' +
-                        escapedSearchTerm +
-                        '%\')'
-                );
-            }
+            String baseQuery = getBaseQuery();
 
-            // Add conditions to query
+            List<String> conditions = buildQueryConditionsForCarriersByType(carrierType, searchTerm);
+
             if (!conditions.isEmpty()) {
                 baseQuery += ' AND ' + String.join(conditions, ' AND ');
             }
 
-            // Add ordering and limit
             baseQuery += ' ORDER BY Name ASC LIMIT ' + limitCount;
 
             return Database.query(baseQuery);
         } catch (Exception e) {
             throw new AuraHandledException('Error retrieving carriers by type: ' + e.getMessage());
         }
+    }
+
+    private static List<String> buildQueryConditionsForCarriersByType(String carrierType, String searchTerm) {
+        List<String> conditions = new List<String>();
+
+        if (String.isNotBlank(carrierType)) {
+            if (carrierType.toLowerCase() == 'issuing') {
+                conditions.add('VRNA__Issuing_Carrier__c = true');
+            } else if (carrierType.toLowerCase() == 'billing') {
+                conditions.add('VRNA__Billing_Company__c = true');
+            } else if (carrierType.toLowerCase() == 'mga') {
+                conditions.add('VRNA__MGA_Broker_Checkbox__c = true');
+            } else {
+                conditions.add('VRNA__Issuing_Carrier__c = true');
+            }
+        }
+
+        if (String.isNotBlank(searchTerm)) {
+            String escapedSearchTerm = String.escapeSingleQuotes(searchTerm);
+            conditions.add(
+                '(Name LIKE \'%' +
+                    escapedSearchTerm +
+                    '%\' OR ' +
+                    'Carrier_Short_Name__c LIKE \'%' +
+                    escapedSearchTerm +
+                    '%\' OR ' +
+                    'VRNA__D_B_A__c LIKE \'%' +
+                    escapedSearchTerm +
+                    '%\')'
+            );
+        }
+
+        return conditions;
     }
 
     /**
@@ -158,11 +155,14 @@ public with sharing class RI_QuickSubmissionCarrierController {
      *
      * @return Account — The carrier account record or null if not found
      */
-    @AuraEnabled(cacheable=true)
+    @AuraEnabled
     public static Account getCarrierById(String carrierId) {
         try {
             if (String.isBlank(carrierId)) {
                 throw new AuraHandledException('Carrier ID is required');
+            }
+            if (!Schema.sObjectType.Account.isAccessible()) {
+                throw new AuraHandledException('Permission for Account object is required');
             }
 
             List<Account> carriers = [
@@ -202,7 +202,7 @@ public with sharing class RI_QuickSubmissionCarrierController {
      *
      * @return List<Map<String, Object>> — List of carrier options with label and value
      */
-    @AuraEnabled(cacheable=true)
+    @AuraEnabled
     public static List<Map<String, Object>> getCarrierOptions(
         String carrierType,
         String searchTerm,

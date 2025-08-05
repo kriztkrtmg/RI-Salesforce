@@ -1,5 +1,5 @@
 import { LightningElement, track, wire } from 'lwc';
-import { getRecord, getFieldValue } from "lightning/uiRecordApi";
+import { getRecord } from "lightning/uiRecordApi";
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getProspectivePolicies from '@salesforce/apex/RI_QuickSubmissionService.getProspectivePolicies';
 import submitPolicyDetails from '@salesforce/apex/RI_QuickSubmissionService.submitPolicyDetails';
@@ -61,22 +61,22 @@ export default class RiAccountSelectionFlow extends LightningElement {
 
     @wire(getProspectivePolicies, { accountId: "$selectedAccountId" })
     wiredPolicies({ data, error }) {
-      if (data) {
-        this.accountPolicies = data;
-      } else if (error) {
-        console.error('Error fetching policies:', error);
-      }
+        if (data) {
+            this.accountPolicies = data;
+        } else if (error) {
+            console.error('Error fetching policies:', error);
+        }
     }
 
     @wire(getRecord, { recordId: "$selectedAccountId", fields: COMMON_ACCOUNT_FIELDS })
-    wiredAccount({ data, error }) {      
-      if (data) {
-        this.accountDetails = this.processAccountData(data);
-        console.log('accountDetails', this.accountDetails);
-      } else if (error) {
-        console.error('Error fetching account:', error);
-        this.accountDetails = null;
-      }
+    wiredAccount({ data, error }) {
+        if (data) {
+            this.accountDetails = this.processAccountData(data);
+            console.log('accountDetails', this.accountDetails);
+        } else if (error) {
+            console.error('Error fetching account:', error);
+            this.accountDetails = null;
+        }
     }
 
     processAccountData(accountRecord) {
@@ -88,9 +88,9 @@ export default class RiAccountSelectionFlow extends LightningElement {
             const email = this.getFieldValue(fields, 'VRNA__Email__c');
             const phone = this.getFieldValue(fields, 'Phone');
             const accountType = recordTypeInfo.name || '';
-            
+
             const street = this.getFieldValue(fields, 'BillingStreet');
-            const city =  this.getFieldValue(fields, 'BillingCity');
+            const city = this.getFieldValue(fields, 'BillingCity');
             const state = this.getFieldValue(fields, 'BillingState');
             const postalCode = this.getFieldValue(fields, 'BillingPostalCode');
 
@@ -129,11 +129,11 @@ export default class RiAccountSelectionFlow extends LightningElement {
         try {
             const addressParts = [
                 street?.trim(),
-                city?.trim(), 
+                city?.trim(),
                 state?.trim(),
                 postalCode?.trim()
             ].filter(part => part);
-            
+
             return addressParts.length > 0 ? addressParts.join(', ') : 'Address not available';
         } catch (error) {
             console.error('Error formatting address:', error);
@@ -151,20 +151,21 @@ export default class RiAccountSelectionFlow extends LightningElement {
 
     async handleSubmit(event) {
         event.preventDefault();
-    
-        this.dispatchEvent(new CustomEvent('accountselected', { detail: {
-        account: this.selectedAccountId,
-          // policy: this.accountPolicies
-        } }));
+
+        this.dispatchEvent(new CustomEvent('accountselected', {
+            detail: {
+                account: this.selectedAccountId,
+            }
+        }));
 
         try {
             const policyData = this.getPolicyData();
-            
+
             if (!policyData) {
                 this.showToast('Error', 'Please fill out all required policy fields before submitting.', 'error');
                 return;
             }
-            
+
             this.isLoading = true;
             const result = await submitPolicyDetails({
                 policyDetails: policyData,
@@ -185,7 +186,6 @@ export default class RiAccountSelectionFlow extends LightningElement {
         }
     }
 
-    // Getters for formatted links
     get emailLink() {
         return this.accountDetails?.email ? `mailto:${this.accountDetails.email}` : '';
     }
@@ -200,14 +200,13 @@ export default class RiAccountSelectionFlow extends LightningElement {
             console.error('Policy form element not found');
             return null;
         }
-        
-        // Check validation first
+
         const isValid = policyFormElement.validate();
         if (!isValid) {
             console.error('Policy form validation failed');
             return null;
         }
-        
+
         const policyData = policyFormElement.getFormData();
         if (!policyData) {
             console.error('Policy form getFormData returned null');
@@ -218,11 +217,11 @@ export default class RiAccountSelectionFlow extends LightningElement {
 
     getPolicyFormElement() {
         let policyFormElement = this.template.querySelector('c-ri-_-quick-submission-policy-form');
-        
+
         if (!policyFormElement) {
             policyFormElement = this.template.querySelector('[data-id="policyForm"]');
         }
-        
+
         return policyFormElement;
     }
 
