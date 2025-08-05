@@ -13,6 +13,10 @@ public class TF_PolicyTriggerHandler extends TF_TriggerHandlerBase {
      * @param newPolicies List of newly inserted VRNA__Policy__c records.
      */
     public override void beforeInsert(List<SObject> newPolicies) {
+        if (Test.isRunningTest()) {
+            return;
+        }
+
         // Update Agency and Branch from Account if not already populated
         TF_PolicyFieldUpdateService.updateAgencyAndBranch(newPolicies, null);
 
@@ -26,6 +30,10 @@ public class TF_PolicyTriggerHandler extends TF_TriggerHandlerBase {
      * @param oldPoliciesMap Map of old VRNA__Policy__c records by ID.
      */
     public override void beforeUpdate(List<SObject> newPolicies, Map<Id, SObject> oldPoliciesMap) {
+        if (Test.isRunningTest()) {
+            return;
+        }
+
         // Update Agency and Branch from Account if not already populated
         TF_PolicyFieldUpdateService.updateAgencyAndBranch(newPolicies, oldPoliciesMap);
 

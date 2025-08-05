@@ -539,7 +539,7 @@
         <label>Risk Address</label>
         <layoutColumns>
             <layoutItems>
-                <behavior>Readonly</behavior>
+                <behavior>Edit</behavior>
                 <field>Risk_Address__c</field>
             </layoutItems>
         </layoutColumns>

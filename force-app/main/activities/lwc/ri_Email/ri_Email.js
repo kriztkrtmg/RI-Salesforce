@@ -14,6 +14,7 @@ import Renegade_Email_Template_Header from "@salesforce/resourceUrl/Renegade_Ema
 import getRecentEmailsForRecord from '@salesforce/apex/RI_EmailController.getRecentEmailsForRecord';
 import { getRecordNotifyChange } from 'lightning/uiRecordApi';
 import { refreshApex } from '@salesforce/apex';
+import { convertToParagraphBasedHtml } from 'c/ri_SendEmailUtils';
 
 
 export default class RiEmail extends LightningElement {
@@ -42,6 +43,13 @@ export default class RiEmail extends LightningElement {
     @track selectedFolderLabel;
     @track recentEmails = [];
     @track isEmailLoaded = false;
+
+    // AI Composer variables
+    @track isAIComposerOpen = false; // Flag to control AI popup modal
+    @track showAIContent = false; // Flag to control template display
+    @track aiContent = '';
+    @track userRichTextContent = ''; // Track the actual rich text input
+    @track isImproveMode = false; // Flag to control AI improve mode
 
     // Wire adaptor results for refreshing
     _wiredRecentEmails;
@@ -115,14 +123,41 @@ export default class RiEmail extends LightningElement {
     }
 
     mergeTemplate() {
-        this.emailBody = `
-        <div style="text-align: center;">
-            <img src="${Renegade_Email_Template_Header}" alt="Header" style="width: 100%; max-width: 600px;"/>
-            <br>
-            <div style="text-align: left; margin: 20px;"></div>
-            <br><br><br>
-            <img src="${Renegade_Email_Template_Footer}" alt="Footer" style="width: 100%; max-width: 600px;"/>
-        </div>`;
+        let templateContent = '';
+
+        if (this.showAIContent) {
+            templateContent = `
+            <div style="text-align: left;">
+                <div style="text-align: center;">
+                    <img src="${Renegade_Email_Template_Header}" alt="Header" style="width: 100%; max-width: 600px;"/>
+                </div>
+                <br>
+                <div style="text-align: left; margin: 20px; padding: 20px;">
+                    <p style="text-align: left; margin: 0; padding: 0;">${this.aiContent}</p>
+                </div>
+                <br><br><br>
+                <div style="text-align: center;">
+                    <img src="${Renegade_Email_Template_Footer}" alt="Footer" style="width: 100%; max-width: 600px;"/>
+                </div>
+            </div>`;
+        } else {
+            templateContent = `
+            <div style="text-align: left;">
+                <div style="text-align: center;">
+                    <img src="${Renegade_Email_Template_Header}" alt="Header" style="width: 100%; max-width: 600px;"/>
+                </div>
+                <br>
+                <div style="text-align: left; margin: 20px; padding: 20px;">
+                    <p style="text-align: left; margin: 0; padding: 0;">Your email content here...</p>
+                </div>
+                <br><br><br>
+                <div style="text-align: center;">
+                    <img src="${Renegade_Email_Template_Footer}" alt="Footer" style="width: 100%; max-width: 600px;"/>
+                </div>
+            </div>`;
+        }
+
+        this.emailBody = convertToParagraphBasedHtml(templateContent);
     }
 
     fetchEmailFolders() {
@@ -163,16 +198,16 @@ export default class RiEmail extends LightningElement {
                 this.fromAddress = RENEWALS_EMAIL;
             }
         } else {
-             this.isMortgageContactVisible = false;
-             this.fetchContacts();
+            this.isMortgageContactVisible = false;
+            this.fetchContacts();
 
-             // Optionally remove renewals email if not Mortgage folder
+            // Optionally remove renewals email if not Mortgage folder
             const wasRenewalsSelected = this.fromAddress === RENEWALS_EMAIL;
-             this.fromOptions = this.fromOptions.filter(option => option.value !== RENEWALS_EMAIL);
+            this.fromOptions = this.fromOptions.filter(option => option.value !== RENEWALS_EMAIL);
             if (wasRenewalsSelected && this.fromOptions.length > 0) {
                 this.fromAddress = this.fromOptions[0].value;
             }
-         }
+        }
 
         this.fetchTemplates();
         this.emailTemplateAlert = '';
@@ -192,11 +227,11 @@ export default class RiEmail extends LightningElement {
                 console.error('Error fetching current user email:', error);
             });
 
-            this.fetchContacts();
-            this.fetchEmailFolders();
-            this.emailBodyHtml = 'No preview available.';
-            this.renderEmailBodyPreview();
-            this.mergeTemplate();
+        this.fetchContacts();
+        this.fetchEmailFolders();
+        this.emailBodyHtml = 'No preview available.';
+        this.renderEmailBodyPreview();
+        this.mergeTemplate();
     }
 
     fetchContacts() {
@@ -235,6 +270,11 @@ export default class RiEmail extends LightningElement {
     handleInputChange(event) {
         const field = event.target.dataset.id;
         this[field] = event.target.value;
+
+        // Track the actual rich text input
+        if (field === 'emailBody') {
+            this.userRichTextContent = event.target.value;
+        }
     }
 
     handleTemplateChange(event) {
@@ -257,13 +297,13 @@ export default class RiEmail extends LightningElement {
                             recordId: this.recordId,
                             contactId: this.selectedContactId
                         })
-                        .then(markupContent => {
-                            this.emailBodyHtml = markupContent;
-                            this.renderEmailBodyPreview();
-                        })
-                        .catch(error => {
-                            console.error('Error fetching template content:', error);
-                        });
+                            .then(markupContent => {
+                                this.emailBodyHtml = markupContent;
+                                this.renderEmailBodyPreview();
+                            })
+                            .catch(error => {
+                                console.error('Error fetching template content:', error);
+                            });
                     } else {
                         this.selectedTemplateId = '';
                         this.emailBodyHtml = 'No preview available.';
@@ -279,13 +319,13 @@ export default class RiEmail extends LightningElement {
                         recordId: this.recordId,
                         contactId: this.selectedContactId
                     })
-                    .then(markupContent => {
-                        this.emailBodyHtml = markupContent;
-                        this.renderEmailBodyPreview();
-                    })
-                    .catch(error => {
-                        console.error('Error fetching template content:', error);
-                    });
+                        .then(markupContent => {
+                            this.emailBodyHtml = markupContent;
+                            this.renderEmailBodyPreview();
+                        })
+                        .catch(error => {
+                            console.error('Error fetching template content:', error);
+                        });
                 });
         }
     }
@@ -315,13 +355,13 @@ export default class RiEmail extends LightningElement {
         this.uploadedFileNames = this.uploadedFileNames.filter(file => file.id !== fileIdToRemove);
 
         removeFile({ fileIds: [fileIdToRemove] })
-        .then(() => {
-            this.showToast('Success', 'File removed successfully.', 'success');
-        })
-        .catch(error => {
-            console.error('Error removing file:', error);
-            this.showToast('Error', 'File removal failed.', 'error');
-        });
+            .then(() => {
+                this.showToast('Success', 'File removed successfully.', 'success');
+            })
+            .catch(error => {
+                console.error('Error removing file:', error);
+                this.showToast('Error', 'File removal failed.', 'error');
+            });
     }
 
     _sendEmail() {
@@ -341,35 +381,35 @@ export default class RiEmail extends LightningElement {
 
         this.isLoading = true;
         sendEmail({
-                toAddress: this.toAddress,
-                fromAddress: this.fromAddress,
-                bccAddress: this.bccAddress,
-                ccAddress: this.ccAddress,
-                subject: this.subject,
-                body: this.emailBody,
-                fileIds: this.fileIds,
-                templateId: this.selectedTemplateId,
-                whatId: this.recordId,
-                contactId: this.selectedContactId
+            toAddress: this.toAddress,
+            fromAddress: this.fromAddress,
+            bccAddress: this.bccAddress,
+            ccAddress: this.ccAddress,
+            subject: this.subject,
+            body: this.emailBody,
+            fileIds: this.fileIds,
+            templateId: this.selectedTemplateId,
+            whatId: this.recordId,
+            contactId: this.selectedContactId
         })
-        .then(() => {
-            this.showToast('Success', 'Email sent successfully!', 'success');
-            this.clearForm();
-            getRecordNotifyChange([{ recordId: this.recordId }]);
-            this.dispatchEvent(new CustomEvent('closeparentmodal', { bubbles: true, composed: true }));
-            this.refreshActivities();
-        })
-        .then(() => {
-            refreshApex(this._wiredRecentEmails);
-        })
-        .catch(error => {
-            console.error('Error sending email:', error);
-            this.showToast('Error', error.body.message, 'error');
-        })
-        .finally(() => {
-            this.isLoading = false;
-            this.closeModal();
-        });
+            .then(() => {
+                this.showToast('Success', 'Email sent successfully!', 'success');
+                this.clearForm();
+                getRecordNotifyChange([{ recordId: this.recordId }]);
+                this.dispatchEvent(new CustomEvent('closeparentmodal', { bubbles: true, composed: true }));
+                this.refreshActivities();
+            })
+            .then(() => {
+                refreshApex(this._wiredRecentEmails);
+            })
+            .catch(error => {
+                console.error('Error sending email:', error);
+                this.showToast('Error', error.body.message, 'error');
+            })
+            .finally(() => {
+                this.isLoading = false;
+                this.closeModal();
+            });
     }
 
     clearForm() {
@@ -377,6 +417,7 @@ export default class RiEmail extends LightningElement {
         this.bccAddress = '';
         this.ccAddress = '';
         this.subject = '';
+        this.emailBody = ''; // Clear email body after sending
         this.mergeTemplate();
         this.selectedTemplateId = '';
         this.emailTemplateOptions = [{ label: 'None', value: '' }];
@@ -388,6 +429,11 @@ export default class RiEmail extends LightningElement {
         this.selectedFolderId = '';
         this.emailTemplateAlert = '';
 
+        // Reset AI-related properties
+        this.showAIContent = false;
+        this.aiContent = '';
+        this.userRichTextContent = '';
+        this.isImproveMode = false;
     }
 
     showToast(title, message, variant) {
@@ -407,6 +453,7 @@ export default class RiEmail extends LightningElement {
     // Close modal
     closeModal() {
         this.isModalOpen = false;
+        this.isImproveMode = false;
     }
 
     renderEmailBodyPreview() {
@@ -421,12 +468,60 @@ export default class RiEmail extends LightningElement {
     }
 
     refreshActivities() {
-    // Send message to refresh activities timeline
-    window.postMessage({
-                    source: 'ri_email',
-                    action: 'refreshActivities',
+        // Send message to refresh activities timeline
+        window.postMessage({
+            source: 'ri_email',
+            action: 'refreshActivities',
             recordId: this.recordId,
             timestamp: Date.now()
         }, '*');
+    }
+
+    // AI Email Composer Methods
+    handleAIComposer() {
+        this.isImproveMode = false;
+        this.isAIComposerOpen = true;
+    }
+
+    handleAIImprove() {
+        this.isImproveMode = true;
+        this.isAIComposerOpen = true;
+    }
+
+    handleAIComposerClose(event) {
+        this.isAIComposerOpen = false;
+        this.isImproveMode = false;
+    }
+
+    handleAIGenerate(event) {
+        const { aiContent, subject } = event.detail;
+        this.aiContent = aiContent;
+        this.subject = subject;
+        this.showAIContent = true;
+        this.userRichTextContent = aiContent; // Set the rich text content to AI content
+        this.mergeTemplate();
+        this.isAIComposerOpen = false;
+        this.isImproveMode = false;
+    }
+
+    // Extract user content from email body (removes header and footer)
+    get userEmailContent() {
+        if (this.userRichTextContent) {
+            return this.stripHtmlTags(this.userRichTextContent);
+        }
+
+        // Fallback: if no content found, return empty
+        return '';
+    }
+
+    // Check if there's email content to determine which AI button to show
+    get hasEmailContent() {
+        return this.userEmailContent && this.userEmailContent.trim().length > 0;
+    }
+
+    // Helper method to strip HTML tags
+    stripHtmlTags(htmlContent) {
+        if (!htmlContent) return '';
+        return htmlContent.replace(/<[^>]+>/g, '').trim();
     }
 }

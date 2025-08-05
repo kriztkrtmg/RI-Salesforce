@@ -2,7 +2,7 @@
   @description       : Policy Basic Details
   @author            : Arijeet
   @group             : Policy Management
-  @last modified on  : 07-12-2025
+  @last modified on  : 08-05-2025
   @last modified by  : Arijeet
 -->
 <template>
@@ -25,8 +25,6 @@
                     <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">Yes</div>
                 </template>
                 <template if:false={isHousePolicy}>
-                    <div class="slds-text-title slds-m-bottom_xx-small">House Policy</div>
-                    <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">No</div>
                     <div class="slds-text-title slds-m-bottom_xx-small">Primary Producer</div>
                     <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{getDisplayPrimaryProducer}</div>
                 </template>
@@ -94,14 +92,11 @@
         </div>
         <hr class="slds-m-vertical_x-small">
         <div class="slds-grid slds-wrap">
-            <div class="slds-col slds-size_1-of-2">
-                <div class="slds-text-title slds-m-bottom_xx-small">Address</div>
-                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{getDisplayAddress1}</div>
-                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{getDisplayCity} {getDisplayState} {getDisplayZip}</div>
-            </div>
-            <div class="slds-col slds-size_1-of-2">
-                <div class="slds-text-title slds-m-bottom_xx-small">Risk State</div>
-                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{getDisplayRiskState}</div>
+            <div class="slds-col slds-size_2-of-2">
+                <div class="slds-text-title slds-m-bottom_xx-small">Risk Address</div>
+                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">
+                    {getRiskStreetAndCity}<br>{getRiskStateAndZip}<br>{getRiskAddressCountry}
+                </div>
             </div>
         </div>
     </div>
