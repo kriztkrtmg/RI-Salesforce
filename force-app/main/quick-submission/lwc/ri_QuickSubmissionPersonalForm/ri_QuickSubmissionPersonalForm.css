@@ -8,6 +8,7 @@
     font-weight: var(--lwc-fontWeightBold, 700);
     font-size: 16px;
     color: var(--lwc-colorTextLabel, #16325c);
+    line-height: 100%;
 }
 
 .form-section {
