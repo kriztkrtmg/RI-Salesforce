@@ -2,10 +2,10 @@
  * @description       : Centralized configuration and metadata management for DocuSeal integration
  * @author            : Arijeet
  * @group             : eSign
- * @last modified on  : 06-19-2025
+ * @last modified on  : 08-06-2025
  * @last modified by  : Arijeet
  **/
-public with sharing class RI_DocuSealHelper {
+public without sharing class RI_DocuSealHelper {
     // Endpoint Constants
     public static final String SUBMISSIONS_ENDPOINT = '/submissions';
     public static final String HTML_TEMPLATES_ENDPOINT = '/templates/html';
@@ -163,5 +163,41 @@ public with sharing class RI_DocuSealHelper {
     private static String base64URLEncode(Blob input) {
         String encoded = EncodingUtil.base64Encode(input);
         return encoded.replace('+', '-').replace('/', '_').replaceAll('=+$', '');
+    }
+
+    /**
+     * @description Returns the record ID of the object that the document is linked to
+     * @param submissionId The submission ID
+     * @return List<Map<String, String>> The list of record IDs and recipient emails
+     */
+    public static List<Map<String, String>> getLinkedRecordId(String submissionId) {
+        try{
+            if (!Schema.sObjectType.ESign_Submission__c.isAccessible()) {
+                Logger.debug('Insufficient permissions to access ESign_Submission__c');
+            }
+            List<Map<String, String>> linkedRecordIdList = new List<Map<String, String>>();
+            List<ESign_Submission__c> submissions = Database.query(
+                'SELECT Linked_Account__c, Linked_Policy__c, Recipient_Email__c ' +
+                'FROM ESign_Submission__c ' +
+                'WHERE Submission_ID__c = :submissionId'
+            );
+
+            for (ESign_Submission__c submission : submissions) {
+                Map<String, String> linkedRecordIdMap = new Map<String, String>();
+                String recordId = submission.Linked_Account__c != null ? submission.Linked_Account__c : submission.Linked_Policy__c;
+                String recipientEmail = submission.Recipient_Email__c;
+                linkedRecordIdMap.put('recordId', recordId);
+                linkedRecordIdMap.put('recipientEmail', recipientEmail);
+                linkedRecordIdList.add(linkedRecordIdMap);
+            }
+            return linkedRecordIdList;
+        } catch (Exception e) {
+            Logger.error('Error getting linked record ID: ' + e.getMessage());
+            Logger.saveLog();
+            return new List<Map<String, String>>(); // Return empty list instead of null
+        }
+        finally {
+            Logger.saveLog();
+        }
     }
 }

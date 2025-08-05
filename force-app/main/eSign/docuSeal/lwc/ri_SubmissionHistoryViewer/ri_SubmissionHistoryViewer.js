@@ -22,17 +22,17 @@ export default class RiSubmissionHistoryViewer extends LightningElement {
     async wiredSubmissions(result) {
         this.wiredSubmissionsResult = result;
         const { error, data } = result;
-        
+
         if (data) {
             // First process the basic submission data
             this.submissions = await Promise.all(data.map(async submission => {
                 const lastEventDate = this.determineLastEventDate(submission);
                 let downloadFiles = [];
-                
+
                 if (submission.Status__c === 'Completed') {
                     try {
                         this.documentUrlsMapList = await getDocumentUrls({ submissionId: submission.Submission_ID__c });
-                        downloadFiles = this.getRowActions(this.documentUrlsMapList, submission.Completed_Document_URL__c); 
+                        downloadFiles = this.getRowActions(this.documentUrlsMapList, submission.Completed_Document_URL__c);
                     } catch (error) {
                         console.error('Error fetching document URLs:', error);
                     }
@@ -58,9 +58,9 @@ export default class RiSubmissionHistoryViewer extends LightningElement {
 
             this.allSubmissions = this.submissions;
             // Initial filter (which will show all data if no search term)
-            this.filterData();            
+            this.filterData();
             this.error = undefined;
-            
+
         } else if (error) {
             this.error = error;
             this.submissions = undefined;
@@ -98,35 +98,36 @@ export default class RiSubmissionHistoryViewer extends LightningElement {
     }
 
     determineLastEventDate(submission) {
-        if (submission.Declined_At__c) return submission.Declined_At__c;
-        if (submission.Completed_At__c) return submission.Completed_At__c;
-        if (submission.Opened_At__c) return submission.Opened_At__c;
-        if (submission.Status__c === 'Awaiting') return submission.CreatedDate;
+        if (submission.Declined_At__c) {return submission.Declined_At__c;}
+        if (submission.Completed_At__c) {return submission.Completed_At__c;}
+        if (submission.Opened_At__c) {return submission.Opened_At__c;}
+        if (submission.Status__c === 'Awaiting') {return submission.CreatedDate;}
+        if (submission.Status__c === 'Cancelled') {return submission.Completed_At__c;}
         return submission.Sent_At__c;
     }
 
     formatDate(dateString) {
         if (!dateString) return '';
         const date = new Date(dateString);
-        const options = { 
-            hour: '2-digit', 
-            minute: '2-digit', 
-            day: '2-digit', 
-            month: '2-digit', 
-            year: '2-digit' 
+        const options = {
+            hour: '2-digit',
+            minute: '2-digit',
+            day: '2-digit',
+            month: '2-digit',
+            year: '2-digit'
         };
         return date.toLocaleString('en-GB', options).replace(',', '');
     }
 
     get columns() {
-        const columns = [            
-            { 
-                label: 'Document Type', 
+        const columns = [
+            {
+                label: 'Document Type',
                 fieldName: 'Document_Type__c' ,
                 sortable: true
             },
-            { 
-                label: 'Status', 
+            {
+                label: 'Status',
                 fieldName: 'Status__c' ,
                 sortable: true
             },
@@ -135,16 +136,16 @@ export default class RiSubmissionHistoryViewer extends LightningElement {
                 fieldName: 'Recipient_Email__c',
                 sortable: true
             },
-            { 
-                label: 'Last Event Date', 
+            {
+                label: 'Last Event Date',
                 fieldName: 'lastEventDate' ,
                 sortable: true
             }
         ];
 
         if (this.allSubmissions?.some(sub => sub.Status__c === 'Declined')) {
-            columns.push({ 
-                label: 'Decline Reason', 
+            columns.push({
+                label: 'Decline Reason',
                 fieldName: 'Decline_Reason__c',
                 hideDefaultActions: true,
                 sortable: true
@@ -154,7 +155,7 @@ export default class RiSubmissionHistoryViewer extends LightningElement {
             columns.push(
                 {
                     type: 'action',
-                    typeAttributes: { 
+                    typeAttributes: {
                     rowActions: { fieldName: 'downloadFiles' },
                     menuAlignment: 'auto'
                     }
@@ -179,7 +180,7 @@ export default class RiSubmissionHistoryViewer extends LightningElement {
         cloneData.sort((a, b) => {
             const aValue = this.getSortValue(a[this.sortBy]);
             const bValue = this.getSortValue(b[this.sortBy]);
-            
+
             const isAsc = this.sortDirection === 'asc';
             if (aValue > bValue) {
                 return isAsc ? 1 : -1;
@@ -198,14 +199,14 @@ export default class RiSubmissionHistoryViewer extends LightningElement {
         if (value instanceof Date) return value.getTime();
         return value.toString().toLowerCase();
     }
-    
+
     @api handleRefresh() {
         return refreshApex(this.wiredSubmissionsResult);
     }
 
     handleRowAction(event) {
         const action = event.detail.action;
-        
+
         if (action.name === 'download' && action.value) {
             try {
                 // Open URL in new tab
@@ -227,17 +228,17 @@ export default class RiSubmissionHistoryViewer extends LightningElement {
         this.searchTerm = event.target.value;
         this.filterData();
     }
-    
+
     filterData() {
         if (this.searchTerm) {
-            this.submissions = this.allSubmissions.filter(record => 
+            this.submissions = this.allSubmissions.filter(record =>
                 record.Document_Type__c?.toLowerCase().includes(this.searchTerm.toLowerCase())
             );
         } else {
             // If no search term, show all records
             this.submissions = [...this.allSubmissions];
         }
-    
+
         // If there was a sort applied, maintain it
         if (this.sortBy && this.sortDirection) {
             this.sortData();
