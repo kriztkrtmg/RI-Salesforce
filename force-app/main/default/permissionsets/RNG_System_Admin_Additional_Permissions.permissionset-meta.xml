@@ -5947,6 +5947,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>VRNA__Policy__c.Days_Between_Effective_and_Cancellation__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>VRNA__Policy__c.Days_Effective__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -6008,6 +6013,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.Engagement_Related_Risk__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.Ever_Cancelled__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -6078,6 +6088,16 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>VRNA__Policy__c.Is_Rewrite_Policy__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.Latest_Cancellation_Reason__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>VRNA__Policy__c.Latest_PCH_Type__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

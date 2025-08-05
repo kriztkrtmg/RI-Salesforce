@@ -3,90 +3,62 @@
     <fullName>Cancellation_Tag__c</fullName>
     <description>Categorizes policies in the cancellation pipeline:
 
-1. Notice Received - Pending cancellation with no engagement
-2. Engaging - Pending cancellation with active Call outcome logged as "Connected" Or task status is "In Progress"
-3. Saved - Pending Cancellation/Cancelled/Flat Cancelled with superseding Renewal/New/Pending Cancellation policy
-4. Lost - Pending Cancellation/Cancelled/Flat Cancelled with superseding Not Written/Cancelled/Flat Cancelled policy
-5. Early Cancellation - Cancelled/Flat Cancelled within 30 days of effective date (and today within 30 days)
-6. Cancelled - Recent cancellations (Cancelled/Flat Cancelled) in the last 30 days, not in above categories
+1. Not Started - Save Cancellation Task status is "Not Started"
+2. In Progress - Save Cancellation Task status is "In Progress"  
+3. Saved - Policy status is New/Renewal OR superseding policy status is New/Renewal
+4. Lost - Policy status is Not Written (Not Sold) OR superseding policy status is Not Written (Not Sold)
 
 Evaluates in this order. Returns blank if no match.</description>
     <externalId>false</externalId>
-    <formula>IF(
-    OR(
-        ISPICKVAL(VRNA__Status__c, &quot;Pending Cancellation&quot;),
-        ISPICKVAL(VRNA__Status__c, &quot;Cancelled&quot;),
-        ISPICKVAL(VRNA__Status__c, &quot;Flat Cancelled&quot;)
-    ),
+    <formula>/* Priority 1: Save Cancellation Task Status */
+IF(
+    Cancellation_Task_Status__c = "Not Started",
+    "Not Started",
     IF(
-        NOT(ISBLANK(VRNA__Superseded_By__c)),
-        IF( 
-            AND(
-                OR(
-                    ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, &quot;Renewal&quot;),
-                    ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, &quot;New&quot;),
-                    ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, &quot;Pending Cancellation&quot;)
-                ),
-                NOT(VRNA__Superseded_By__r.CCV_Policy__c)
-            ),
-            &quot;Saved&quot;,
-            IF(
-                OR(
-                    ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, &quot;Not Written (Not Sold)&quot;),
-                    ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, &quot;Cancelled&quot;),
-                    ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, &quot;Flat Cancelled&quot;)
-                ),
-                &quot;Lost&quot;,
-                IF(
-                    ISPICKVAL(VRNA__Status__c, &quot;Pending Cancellation&quot;),
-                    IF(
-                        OR(
-                            ISPICKVAL(Risk_Review_Call_Outcome_Logged__c, &quot;Connected&quot;),
-                            Cancellation_Task_Status__c = &quot;In Progress&quot;
-                        ),
-                        &quot;Engaging&quot;,
-                        &quot;Notice Received&quot;
+        Cancellation_Task_Status__c = "In Progress",
+        "In Progress",
+        
+        /* Priority 2: Saved Logic - Check policy status New/Renewal AND latest PCH is Reinstatement OR superseding policy status */
+        IF(
+            OR(
+                /* Policy itself is New/Renewal AND latest PCH is Reinstatement */
+                AND(
+                    Ever_Cancelled__c = true,
+                    OR(
+                        ISPICKVAL(VRNA__Status__c, "New"),
+                        ISPICKVAL(VRNA__Status__c, "Renewal"),
+                        ISPICKVAL(VRNA__Status__c, "")
                     ),
-                    IF(
-                        AND(
-                            VRNA__Cancellation_Date__c &lt;= (VRNA__Effective_Date__c + 30),
-                            TODAY() &lt;= (VRNA__Effective_Date__c + 30)
-                        ),
-                        &quot;Early Cancellation&quot;,
-                        IF(
-                            VRNA__Cancellation_Date__c &gt;= TODAY() - 30,
-                            &quot;Cancelled&quot;,
-                            &quot;&quot;
-                        )
+                    NOT(ISBLANK(Latest_PCH_Type__c)),
+                    Latest_PCH_Type__c != "Cancellation"
+                ),
+                /* OR superseding policy is New/Renewal */
+                AND(
+                    NOT(ISBLANK(VRNA__Superseded_By__c)),
+                    OR(
+                        ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, "New"),
+                        ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, "Renewal")
                     )
                 )
-            )
-        ),
-        IF(
-            ISPICKVAL(VRNA__Status__c, &quot;Pending Cancellation&quot;),
+            ),
+            "Saved",
+            
+            /* Priority 3: Lost Logic - Check policy status OR superseding policy status */
             IF(
                 OR(
-                    ISPICKVAL(Risk_Review_Call_Outcome_Logged__c, &quot;Connected&quot;),
-                    Cancellation_Task_Status__c = &quot;In Progress&quot;
+                    /* Policy itself is Not Written (Not Sold) */
+                    ISPICKVAL(VRNA__Status__c, "Not Written (Not Sold)"),
+                    /* OR superseding policy is Not Written (Not Sold) */
+                    AND(
+                        NOT(ISBLANK(VRNA__Superseded_By__c)),
+                        ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, "Not Written (Not Sold)")
+                    )
                 ),
-                &quot;Engaging&quot;,
-                &quot;Notice Received&quot;
-            ),
-            IF(
-                AND(
-                    VRNA__Cancellation_Date__c &lt;= (VRNA__Effective_Date__c + 30),
-                    TODAY() &lt;= (VRNA__Effective_Date__c + 30)
-                ),
-                &quot;Early Cancellation&quot;,
-                IF(
-                    VRNA__Cancellation_Date__c &gt;= TODAY() - 30,
-                    &quot;Cancelled&quot;,
-                    &quot;&quot;
-                )
+                "Lost",
+                ""
             )
         )
-    ),
-    &quot;&quot;
+    )
 )</formula>
     <label>Cancellation Tag</label>
     <required>false</required>

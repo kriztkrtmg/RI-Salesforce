@@ -30,5 +30,63 @@
                 </c-ri-_-policy-pipeline-market-access>
             </c-sliding-modal>
         </template>
+
+        <!-- Reinstate Modal -->
+        <c-sliding-modal
+            is-open={modals.reinstate}
+            onclosemodal={handleCloseReinstateModal}
+            size="medium"
+        >
+            <div class="slds-modal__content slds-p-around_large" style="padding: 25px;">
+                <!-- Header Section -->
+                <div class="slds-text-align_center slds-m-bottom_medium">
+                    <h2 class="slds-text-heading_large slds-text-color_default">
+                        Reinstate Policy
+                    </h2>
+                    <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">
+                        Create a reinstatement request for this cancelled policy
+                    </p>
+                </div>
+
+                <!-- Content Section -->
+                <div class="slds-text-align_center slds-m-top_large">
+                    <p class="slds-text-body_regular slds-m-bottom_large">
+                        This will open a new Change Request Endorsement record with the policy pre-filled and type set to "Reinstatement".
+                    </p>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="slds-text-align_center slds-m-top_large">
+                    <lightning-button
+                        variant="neutral"
+                        label="Cancel"
+                        onclick={handleCloseReinstateModal}
+                        class="slds-m-right_small">
+                    </lightning-button>
+                    <lightning-button
+                        variant="brand"
+                        label="Create Reinstatement"
+                        onclick={handleReinstate}>
+                    </lightning-button>
+                </div>
+            </div>
+        </c-sliding-modal>
+
+
+
+        <!-- Mark as Lost Modal -->
+        <c-sliding-modal
+            is-open={modals.markAsLost}
+            onclosemodal={handleCloseMarkAsLostModal}
+            size="xlarge"
+        >
+            <div class="slds-p-around_medium">
+                <c-ri-_-policy-pipeline-mark-as-lost
+                    selected-policies={selectedPolicies}
+                    is-loading={loading}
+                    onmarkaslost={handleMarkAsLost}
+                ></c-ri-_-policy-pipeline-mark-as-lost>
+            </div>
+        </c-sliding-modal>
     </div>
 </template>
