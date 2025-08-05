@@ -102,6 +102,168 @@
     border-radius: 999px;
     background: #e3f0ff;
 }
+
+/* Ownership Filter Pill Colors (When Selected) */
+.pill-ownership-my-queue {
+    background: #a1d2fa !important;
+    color: #0056b3 !important;
+    border: 1.5px solid #0056b3 !important;
+    border-radius: 999px !important;
+    padding: 0.3rem 1.2rem !important;
+    font-size: 0.95rem !important;
+    cursor: pointer !important;
+    margin-bottom: 0.2rem !important;
+    font-family: inherit !important;
+    font-weight: inherit !important;
+    line-height: inherit !important;
+    text-decoration: none !important;
+    outline: none !important;
+}
+
+.pill-ownership-unclaimed {
+    background: #c8f7c5 !important;
+    color: #218c5a !important;
+    border: 1.5px solid #218c5a !important;
+    border-radius: 999px !important;
+    padding: 0.3rem 1.2rem !important;
+    font-size: 0.95rem !important;
+    cursor: pointer !important;
+    margin-bottom: 0.2rem !important;
+    font-family: inherit !important;
+    font-weight: inherit !important;
+    line-height: inherit !important;
+    text-decoration: none !important;
+    outline: none !important;
+}
+
+/* Status Filter Pill Colors (When Selected) */
+.pill-status-submitted {
+    background: #c8f7c5 !important;
+    color: #218c5a !important;
+    border: 1.5px solid #218c5a !important;
+    border-radius: 999px !important;
+    padding: 0.3rem 1.2rem !important;
+    font-size: 0.95rem !important;
+    cursor: pointer !important;
+    margin-bottom: 0.2rem !important;
+    font-family: inherit !important;
+    font-weight: inherit !important;
+    line-height: inherit !important;
+    text-decoration: none !important;
+    outline: none !important;
+}
+
+.pill-status-in-progress {
+    background: #a1d2fa !important;
+    color: #0056b3 !important;
+    border: 1.5px solid #0056b3 !important;
+    border-radius: 999px !important;
+    padding: 0.3rem 1.2rem !important;
+    font-size: 0.95rem !important;
+    cursor: pointer !important;
+    margin-bottom: 0.2rem !important;
+    font-family: inherit !important;
+    font-weight: inherit !important;
+    line-height: inherit !important;
+    text-decoration: none !important;
+    outline: none !important;
+}
+
+.pill-status-needs-info {
+    background: #ffd600 !important;
+    color: #795548 !important;
+    border: 1.5px solid #795548 !important;
+    border-radius: 999px !important;
+    padding: 0.3rem 1.2rem !important;
+    font-size: 0.95rem !important;
+    cursor: pointer !important;
+    margin-bottom: 0.2rem !important;
+    font-family: inherit !important;
+    font-weight: inherit !important;
+    line-height: inherit !important;
+    text-decoration: none !important;
+    outline: none !important;
+}
+
+.pill-status-quoted {
+    background: #a8e8d4 !important;
+    color: #218c5a !important;
+    border: 1.5px solid #218c5a !important;
+    border-radius: 999px !important;
+    padding: 0.3rem 1.2rem !important;
+    font-size: 0.95rem !important;
+    cursor: pointer !important;
+    margin-bottom: 0.2rem !important;
+    font-family: inherit !important;
+    font-weight: inherit !important;
+    line-height: inherit !important;
+    text-decoration: none !important;
+    outline: none !important;
+}
+
+.pill-status-decision-pending {
+    background: #ffe0b2 !important;
+    color: #b26a00 !important;
+    border: 1.5px solid #b26a00 !important;
+    border-radius: 999px !important;
+    padding: 0.3rem 1.2rem !important;
+    font-size: 0.95rem !important;
+    cursor: pointer !important;
+    margin-bottom: 0.2rem !important;
+    font-family: inherit !important;
+    font-weight: inherit !important;
+    line-height: inherit !important;
+    text-decoration: none !important;
+    outline: none !important;
+}
+
+.pill-status-closed {
+    background: #eceff1 !important;
+    color: #263238 !important;
+    border: 1.5px solid #263238 !important;
+    border-radius: 999px !important;
+    padding: 0.3rem 1.2rem !important;
+    font-size: 0.95rem !important;
+    cursor: pointer !important;
+    margin-bottom: 0.2rem !important;
+    font-family: inherit !important;
+    font-weight: inherit !important;
+    line-height: inherit !important;
+    text-decoration: none !important;
+    outline: none !important;
+}
+
+.pill-status-declined {
+    background: #ffcdd2 !important;
+    color: #b71c1c !important;
+    border: 1.5px solid #b71c1c !important;
+    border-radius: 999px !important;
+    padding: 0.3rem 1.2rem !important;
+    font-size: 0.95rem !important;
+    cursor: pointer !important;
+    margin-bottom: 0.2rem !important;
+    font-family: inherit !important;
+    font-weight: inherit !important;
+    line-height: inherit !important;
+    text-decoration: none !important;
+    outline: none !important;
+}
+
+/* Focus styles for all dynamic pill classes */
+.pill-ownership-my-queue:focus-visible,
+.pill-ownership-unclaimed:focus-visible,
+.pill-status-submitted:focus-visible,
+.pill-status-in-progress:focus-visible,
+.pill-status-needs-info:focus-visible,
+.pill-status-quoted:focus-visible,
+.pill-status-decision-pending:focus-visible,
+.pill-status-closed:focus-visible,
+.pill-status-declined:focus-visible {
+    outline: 3px solid #1976d2 !important;
+    outline-offset: 2px !important;
+    border-radius: 999px !important;
+    background: #e3f0ff !important;
+}
 .card {
     background: #f5f7fa;
     border-radius: 10px;
@@ -128,4 +290,6 @@
     max-height: 2000px;
     opacity: 1;
     pointer-events: auto;
-} 
+}
+
+

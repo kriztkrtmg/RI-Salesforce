@@ -55,7 +55,8 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
     get ownershipOptionsWithSelection() {
         return this.ownershipOptions.map(opt => ({
             ...opt,
-            isSelected: opt.value === this.filters.ownership
+            isSelected: opt.value === this.filters.ownership,
+            dynamicClass: this.getOwnershipClass(opt.value, opt.value === this.filters.ownership)
         }));
     }
     get statusOptionsWithSelection() {
@@ -73,7 +74,8 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
         
         return filteredOptions.map(opt => ({
             ...opt,
-            isSelected: this.filters.statuses.includes(opt.value)
+            isSelected: this.filters.statuses.includes(opt.value),
+            dynamicClass: this.getStatusClass(opt.value, this.filters.statuses.includes(opt.value))
         }));
     }
 
@@ -113,11 +115,13 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
             {
                 label: 'Actions',
                 type: 'button',
+                fixedWidth: 120,
                 typeAttributes: {
                     label: { fieldName: 'actionLabel' },
                     name: 'rowAction',
                     variant: 'brand',
-                    disabled: { fieldName: 'actionDisabled' }
+                    disabled: { fieldName: 'actionDisabled' },
+                    class: 'action-button'
                 }
             }
         ];
@@ -167,13 +171,50 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
         }
     }
 
-    getStatusClass(status) {
-        const opt = STATUS_OPTIONS.find(o => o.value === status);
-        return opt ? `custom-status-pill` : '';
+    getStatusClass(status, isSelected) {
+        if (!isSelected) {
+            return 'pill-outline';
+        }
+        
+        // Return dynamic class based on status value
+        switch (status) {
+            case 'Submitted':
+                return 'pill-status-submitted';
+            case 'In Progress':
+                return 'pill-status-in-progress';
+            case 'Needs Info':
+                return 'pill-status-needs-info';
+            case 'Quoted':
+                return 'pill-status-quoted';
+            case 'Decision Pending':
+                return 'pill-status-decision-pending';
+            case 'Closed':
+                return 'pill-status-closed';
+            case 'Declined':
+                return 'pill-status-declined';
+            default:
+                return 'pill';
+        }
+    }
+
+    getOwnershipClass(ownership, isSelected) {
+        if (!isSelected) {
+            return 'pill-outline';
+        }
+        
+        // Return dynamic class based on ownership value
+        switch (ownership) {
+            case 'myQueue':
+                return 'pill-ownership-my-queue';
+            case 'unclaimed':
+                return 'pill-ownership-unclaimed';
+            default:
+                return 'pill';
+        }
     }
 
     getActionLabel(row) {
-        if (row.Status__c === 'Submitted' && !row.Owner_Name__c) return 'Claim';
+        if (row.Status__c === 'Submitted') return 'Claim';
         if (['Bound / Closed', 'No Quote / Closed', 'Rejected'].includes(row.Status__c)) return 'View';
         return 'Resume';
     }
@@ -262,5 +303,18 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
         this.claimRecordId = null;
         this.loadData();
         this.loadCounts();
+    }
+
+    handleClaimSuccess(event) {
+        // Close the modal
+        this.showClaimModal = false;
+        this.claimRecordId = null;
+        
+        // Reload data to show updated information
+        this.loadData();
+        this.loadCounts();
+        
+        // Show success toast
+        this.showToast('Success', 'Submission claimed successfully!', 'success');
     }
 }

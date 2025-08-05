@@ -6,7 +6,11 @@
    -->
 <template>
     <c-popup-modal is-open={showClaimModal} onclosemodal={handleCloseClaimModal} size="small">
-        <c-ri-_-underwriting-claim-handler record-id={claimRecordId} onclosemodal={handleCloseClaimModal}></c-ri-_-underwriting-claim-handler>
+        <c-ri-_-underwriting-claim-handler 
+            record-id={claimRecordId} 
+            onclosemodal={handleCloseClaimModal}
+            onclaimsuccess={handleClaimSuccess}>
+        </c-ri-_-underwriting-claim-handler>
     </c-popup-modal>
     <div class="pipeline-container">
         <!-- Header: Search, Filter Toggle, Pills, Cards -->
@@ -26,24 +30,13 @@
                             <div class="pill-row">
                                 <!-- Ownership Pills -->
                                 <template for:each={ownershipOptionsWithSelection} for:item="opt">
-                                    <template if:true={opt.isSelected}>
-                                        <button key={opt.value}
-                                            type="button"
-                                            class="pill"
-                                            data-value={opt.value}
-                                            onclick={handleOwnershipFilter}>
-                                            {opt.label}
-                                        </button>
-                                    </template>
-                                    <template if:false={opt.isSelected}>
-                                        <button key={opt.value}
-                                            type="button"
-                                            class="pill pill-outline"
-                                            data-value={opt.value}
-                                            onclick={handleOwnershipFilter}>
-                                            {opt.label}
-                                        </button>
-                                    </template>
+                                    <button key={opt.value}
+                                        type="button"
+                                        class={opt.dynamicClass}
+                                        data-value={opt.value}
+                                        onclick={handleOwnershipFilter}>
+                                        {opt.label}
+                                    </button>
                                 </template>
                             </div>
                             <!-- VRNA-7374: Only show status section when status pills are available -->
@@ -52,47 +45,25 @@
                                 <div class="pill-row">
                                     <!-- First 5 Status Pills -->
                                     <template for:each={statusOptionsFirstRow} for:item="opt">
-                                        <template if:true={opt.isSelected}>
-                                            <button key={opt.value}
-                                                type="button"
-                                                class="pill"
-                                                data-value={opt.value}
-                                                onclick={handleStatusFilter}>
-                                                {opt.label}
-                                            </button>
-                                        </template>
-                                        <template if:false={opt.isSelected}>
-                                            <button key={opt.value}
-                                                type="button"
-                                                class="pill pill-outline"
-                                                data-value={opt.value}
-                                                onclick={handleStatusFilter}>
-                                                {opt.label}
-                                            </button>
-                                        </template>
+                                        <button key={opt.value}
+                                            type="button"
+                                            class={opt.dynamicClass}
+                                            data-value={opt.value}
+                                            onclick={handleStatusFilter}>
+                                            {opt.label}
+                                        </button>
                                     </template>
                                 </div>
                                 <div class="pill-row">
                                     <!-- Remaining Status Pills -->
                                     <template for:each={statusOptionsSecondRow} for:item="opt">
-                                        <template if:true={opt.isSelected}>
-                                            <button key={opt.value}
-                                                type="button"
-                                                class="pill"
-                                                data-value={opt.value}
-                                                onclick={handleStatusFilter}>
-                                                {opt.label}
-                                            </button>
-                                        </template>
-                                        <template if:false={opt.isSelected}>
-                                            <button key={opt.value}
-                                                type="button"
-                                                class="pill pill-outline"
-                                                data-value={opt.value}
-                                                onclick={handleStatusFilter}>
-                                                {opt.label}
-                                            </button>
-                                        </template>
+                                        <button key={opt.value}
+                                            type="button"
+                                            class={opt.dynamicClass}
+                                            data-value={opt.value}
+                                            onclick={handleStatusFilter}>
+                                            {opt.label}
+                                        </button>
                                     </template>
                                 </div>
                             </template>
