@@ -36,7 +36,7 @@ export default class RiActivities extends LightningElement {
     }
 
     get showDocumentTab() {
-        return this.isPolicy || this.isAccount || this.isUnderwritingSubmission;
+        return this.isPolicy || this.isAccount;
     }
 
     get showCallTab() {
