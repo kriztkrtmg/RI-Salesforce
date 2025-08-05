@@ -86,7 +86,7 @@
         <label>Update Policy&apos;s Status to Proposal</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
-        <filterLogic>1 AND (2 OR 3 OR 4 OR 5 OR 6) AND 7 AND 8</filterLogic>
+        <filterLogic>1 AND (2 OR 3 OR 4 OR 5 OR 6)</filterLogic>
         <filters>
             <field>Id</field>
             <operator>EqualTo</operator>
@@ -127,20 +127,6 @@
             <operator>EqualTo</operator>
             <value>
                 <stringValue>Submission to Carrier(s)</stringValue>
-            </value>
-        </filters>
-        <filters>
-            <field>VRNA__Issuing_Carrier__c</field>
-            <operator>IsNull</operator>
-            <value>
-                <booleanValue>false</booleanValue>
-            </value>
-        </filters>
-        <filters>
-            <field>VRNA__Initial_Premium_Amount__c</field>
-            <operator>IsNull</operator>
-            <value>
-                <booleanValue>false</booleanValue>
             </value>
         </filters>
         <inputAssignments>
