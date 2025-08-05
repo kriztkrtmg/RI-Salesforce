@@ -5,7 +5,7 @@
  * @last modified on  : 07-16-2025
  * @last modified by  : Ranjan Koirala
  **/
-public with sharing class TF_AccountFieldUpdateService {
+public without sharing class TF_AccountFieldUpdateService {
     /**
      * @description Updates the Account fields based on the specific field changes
      * @param current List of Account records
@@ -95,24 +95,34 @@ public with sharing class TF_AccountFieldUpdateService {
             ownerIds.add(account.OwnerId);
         }
 
-        if (Schema.sObjectType.Account.isAccessible()) {
-            List<Account> employeeAccounts = [
-                SELECT
-                    Id,
-                    VRNA__Account_Manager__c,
-                    CL_Account_Manager__c,
-                    VRNA__Producers_User_Record__c,
-                    Customer_Service_Rep__c
-                FROM Account
-                WHERE Type = 'Employee' AND Id IN :ownerIds
-            ];
-            Map<Id, Account> employeeAccountsMap = new Map<Id, Account>();
-            for (Account employeeAccount : employeeAccounts) {
+        if (!Schema.sObjectType.Account.isAccessible()) {
+            return new Map<Id, Account>();
+        }
+
+        List<Account> employeeAccounts = [
+            SELECT
+                Id,
+                VRNA__Account_Manager__c,
+                CL_Account_Manager__c,
+                VRNA__Producers_User_Record__c,
+                Customer_Service_Rep__c
+            FROM Account
+            WHERE
+                Type = 'Employee'
+                AND VRNA__Producers_User_Record__c IN :ownerIds
+                AND (VRNA__Account_Manager__c != NULL
+                OR CL_Account_Manager__c != NULL
+                OR Customer_Service_Rep__c != NULL)
+            ORDER BY CreatedDate DESC
+        ];
+        Map<Id, Account> employeeAccountsMap = new Map<Id, Account>();
+        for (Account employeeAccount : employeeAccounts) {
+            if (!employeeAccountsMap.containsKey(employeeAccount.VRNA__Producers_User_Record__c)) {
                 employeeAccountsMap.put(employeeAccount.VRNA__Producers_User_Record__c, employeeAccount);
             }
-            return employeeAccountsMap;
         }
-        return new Map<Id, Account>();
+
+        return employeeAccountsMap;
     }
 
     /**
