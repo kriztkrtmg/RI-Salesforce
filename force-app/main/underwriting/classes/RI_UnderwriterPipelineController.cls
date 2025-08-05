@@ -108,7 +108,7 @@ public with sharing class RI_UnderwriterPipelineController {
                 whereClauses.add('Status__c != \'Submitted\'');
             } else if (ownership == 'unclaimed') {
                 // "Unclaimed" - only show unclaimed submissions with "Submitted" status
-                whereClauses.add('OwnerId = null');
+                whereClauses.add('Claimed__c = false');
                 whereClauses.add('Status__c = \'Submitted\'');
             }
             // If ownership is blank/null, don't apply any ownership filters (show all records)
@@ -160,7 +160,7 @@ public with sharing class RI_UnderwriterPipelineController {
         // Separate query for openForClaim - only unclaimed records
         counts.put(
             'openForClaim',
-            [SELECT count() FROM Underwriting_Submission__c WHERE OwnerId = null]
+            [SELECT count() FROM Underwriting_Submission__c WHERE Claimed__c = false]
         );
         return counts;
     }
