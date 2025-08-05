@@ -193,7 +193,6 @@ public without sharing class RI_DocuSealHelper {
             return linkedRecordIdList;
         } catch (Exception e) {
             Logger.error('Error getting linked record ID: ' + e.getMessage());
-            Logger.saveLog();
             return new List<Map<String, String>>(); // Return empty list instead of null
         }
         finally {

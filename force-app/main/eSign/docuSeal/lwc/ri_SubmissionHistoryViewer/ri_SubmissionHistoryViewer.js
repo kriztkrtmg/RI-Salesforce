@@ -9,7 +9,7 @@ export default class RiSubmissionHistoryViewer extends LightningElement {
     @api recordId;
     @track submissions;
     @track error;
-    @track documentUrlsMap = new Map(); // Store URLs for each submission
+    @track documentUrlsMapList = new Map(); // Store URLs for each submission
     @track sortDirection = 'asc'; // Initialize sort direction
     @track sortBy; // Initialize sort by field
     wiredSubmissionsResult;

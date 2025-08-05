@@ -239,7 +239,6 @@ private class RI_DocusealWebhookTriggerHandler_TEST {
     @isTest
     static void testHandleAfterInsertSubmissionArchived() {
         User adminUser = getAdminUser();
-        String policyId = RI_TestUtility.getFakeId(VRNA__Policy__c.SObjectType);
 
         System.runAs(adminUser) {
             // Arrange
@@ -290,7 +289,6 @@ private class RI_DocusealWebhookTriggerHandler_TEST {
     @isTest
     static void testHandleAfterInsertSubmissionArchivedMultipleRecords() {
         User adminUser = getAdminUser();
-        String policyId = RI_TestUtility.getFakeId(VRNA__Policy__c.SObjectType);
 
         System.runAs(adminUser) {
             // Arrange - Test with multiple submissions for the same submission ID
