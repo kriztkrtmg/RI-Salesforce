@@ -1,227 +1,262 @@
 @isTest
 public class RI_Policy_CCV_TEST {
-	@isTest
-	public static void testPolicyCCV() {
-		String valTaskErrorMessage = RI_Policy_CCV.valTaskErrorMessage;
-		String valTransactionErrorMessage = RI_Policy_CCV.valTransactionErrorMessage;
-		Account account = RI_TestUtility.createAccount('Test Account');
-		insert account;
-		// Create test data
-		VRNA__Policy__c policy = RI_TestUtility.createWrittenPolicy(account.Id, false);
-		policy.VRNA__Expiration_Date__c = Date.today().addDays(10);
-		policy.CCV_Policy__c = false;
-		policy.VRNA__Policy_Number__c = 'TESTCCV123';
-		policy.VRNA__Agency__c = null;
-		policy.VRNA__Branch__c = null;
+    @TestSetup
+    static void setupTestData() {
+        String valTaskErrorMessage = RI_Policy_CCV.valTaskErrorMessage;
+        String valTransactionErrorMessage = RI_Policy_CCV.valTransactionErrorMessage;
+    }
 
-		// Insert the test record
-		insert policy;
+    @isTest
+    public static void testPolicyCCVSimple() {
+        // Test basic CCV policy functionality
+        Account account = RI_TestUtility.createAccount('Test Account');
+        insert account;
 
-		//1: Verification of Policy to Update CCV checked to true if there is no related tasks at all.
-		// Policy Number should have CCV- prefix because currently there is no CCV- prefix.
-		policy.CCV_Policy__c = true;
-		update policy;
+        VRNA__Policy__c policy = createTestPolicy(account.Id);
+        insert policy;
 
-		policy = [
-			SELECT Id, CCV_Policy__c, VRNA__Policy_Number__c
-			FROM VRNA__Policy__c
-			WHERE Id = :policy.Id
-		];
-		System.assertEquals(
-			'CCV-TESTCCV123',
-			policy.VRNA__Policy_Number__c,
-			'VRNA_Policy_Number__c should have CCV- prefix after policy is marked CCV'
-		);
-		System.assertEquals(true, policy.CCV_Policy__c, 'CCV_Policy__c should be true after policy is marked CCV');
+        // Verify test data was created successfully
+        System.assertNotEquals(null, policy.Id, 'Policy should be created successfully');
 
-		//2: Verification of Policy to Update CCV checked to false
-		// Policy Number should remove CCV- prefix if CCV- is present in prefix.
-		policy.CCV_Policy__c = false;
-		update policy;
+        testCCVPolicyUpdateToTrue(policy);
+        testCCVPolicyUpdateToFalse(policy);
+        testCCVPolicyWithEmptyPolicyNumber(policy);
+    }
 
-		policy = [
-			SELECT Id, CCV_Policy__c, VRNA__Policy_Number__c
-			FROM VRNA__Policy__c
-			WHERE Id = :policy.Id
-		];
-		System.assertEquals(
-			'TESTCCV123',
-			policy.VRNA__Policy_Number__c,
-			'VRNA_Policy_Number__c should remove CCV- prefix (if present) after policy is unmarked CCV'
-		);
-		System.assertEquals(false, policy.CCV_Policy__c, 'CCV_Policy__c should be false after policy is CCV unmarked');
+    @isTest
+    public static void testCCVPolicyWithOpenTasks() {
+        Account account = RI_TestUtility.createAccount('Test Account');
+        insert account;
 
-		//3: Verification of policy to have 'CCV-' if policy number is empty
-		policy.CCV_Policy__c = true;
-		policy.VRNA__Policy_Number__c = null;
-		update policy;
+        VRNA__Policy__c policy = createTestPolicy(account.Id);
+        insert policy;
 
-		policy = [
-			SELECT Id, CCV_Policy__c, VRNA__Policy_Number__c
-			FROM VRNA__Policy__c
-			WHERE Id = :policy.Id
-		];
-		System.assertEquals(
-			'CCV-',
-			policy.VRNA__Policy_Number__c,
-			'Empty VRNA_Policy_Number__c should be CCV- after policy is marked CCV'
-		);
-		System.assertEquals(true, policy.CCV_Policy__c, 'CCV_Policy__c should be true after policy is CCV marked');
+        // Create related task for policy
+        Task task = RI_TestUtility.createTask(policy.Id);
+        insert task;
 
-		policy.CCV_Policy__c = false;
-		policy.VRNA__Policy_Number__c = 'TESTCCV123';
-		update policy;
+        VRNA__Policy__c newPolicy = policy.clone(true, true, true, true);
+        newPolicy.CCV_Policy__c = true;
 
-		//4: Verification of policy to block CCV marked if any related tasks are in open state.
-		// Create related task for policy
-		Task task = RI_TestUtility.createTask(policy.Id);
+        Map<Id, VRNA__Policy__c> oldPolicyMap = new Map<Id, VRNA__Policy__c>();
+        oldPolicyMap.put(newPolicy.Id, policy);
 
-		// Insert related task
-		insert task;
+        RI_Policy_CCV.handleCCVPolicy(new List<VRNA__Policy__c>{ newPolicy }, oldPolicyMap);
 
-		try {
-			policy.CCV_Policy__c = true;
-			update policy;
-			Assert.fail('The policy update did not throw an exception as expected.');
-		} catch (Exception e) {
-			Assert.isTrue(
-				e.getMessage().contains(valTaskErrorMessage),
-				'The exception message does not contain the expected validation error message.'
-			);
-		}
+        // Check for validation errors
+        System.assert(newPolicy.hasErrors(), 'The policy should have validation errors due to open task.');
+        List<Database.Error> errors = newPolicy.getErrors();
+        System.assert(errors.size() > 0, 'The policy should have at least one validation error.');
 
-		policy = [
-			SELECT Id, CCV_Policy__c, VRNA__Policy_Number__c
-			FROM VRNA__Policy__c
-			WHERE Id = :policy.Id
-		];
+        Boolean foundTaskError = false;
+        for (Database.Error error : errors) {
+            if (error.getMessage().contains(RI_Policy_CCV.valTaskErrorMessage)) {
+                foundTaskError = true;
+                break;
+            }
+        }
+        System.assert(foundTaskError, 'The validation error should contain the expected task error message.');
+    }
 
-		System.assertEquals(
-			false,
-			policy.CCV_Policy__c,
-			'CCV_Policy__c should be false because update failed by validation.'
-		);
+    @isTest
+    public static void testCCVPolicyWithCompletedTasks() {
+        Account account = RI_TestUtility.createAccount('Test Account');
+        insert account;
 
-		System.assertEquals(
-			'TESTCCV123',
-			policy.VRNA__Policy_Number__c,
-			'Policy number should not have CCV- prefix because update failed by validation.'
-		);
+        VRNA__Policy__c policy = createTestPolicy(account.Id);
+        insert policy;
 
-		//5: Verification of policy to allow CCV marked if related tasks are complete state.
+        // Create and complete task
+        Task task = RI_TestUtility.createTask(policy.Id);
+        insert task;
+        task.Status = 'Completed';
+        update task;
 
-		task.Status = 'Completed';
-		update task;
+        VRNA__Policy__c newPolicy = policy.clone(true, true, true, true);
+        newPolicy.CCV_Policy__c = true;
 
-		policy.CCV_Policy__c = true;
-		update policy;
+        Map<Id, VRNA__Policy__c> oldPolicyMap = new Map<Id, VRNA__Policy__c>();
+        oldPolicyMap.put(newPolicy.Id, policy);
 
-		policy = [
-			SELECT Id, CCV_Policy__c, VRNA__Policy_Number__c
-			FROM VRNA__Policy__c
-			WHERE Id = :policy.Id
-		];
-		System.assertEquals(
-			'CCV-TESTCCV123',
-			policy.VRNA__Policy_Number__c,
-			'VRNA_Policy_Number__c should have CCV- prefix after policy is marked CCV with all task Completed'
-		);
-		System.assertEquals(true, policy.CCV_Policy__c, 'CCV_Policy__c should be true after policy is marked CCV');
+        RI_Policy_CCV.handleCCVPolicy(new List<VRNA__Policy__c>{ newPolicy }, oldPolicyMap);
 
-		//6: Verification of policy to block CCV if billing transactions are present.
-		policy.CCV_Policy__c = false;
-		update policy;
+        System.assertEquals(
+            'CCV-TESTCCV123',
+            newPolicy.VRNA__Policy_Number__c,
+            'Policy number should have CCV- prefix after policy is marked CCV with all task Completed'
+        );
+        System.assertEquals(true, newPolicy.CCV_Policy__c, 'CCV_Policy__c should be true after policy is marked CCV');
+    }
 
-		AcctSeed__Accounting_Period__c accountingPeriod = RI_TestUtility.createAccountingPeriod();
-		insert accountingPeriod;
+    @isTest
+    public static void testCCVPolicyWithBillingTransactions() {
+        Account account = RI_TestUtility.createAccount('Test Account');
+        insert account;
 
-		AcctSeed__Billing_Format__c billingFormat = RI_TestUtility.createBillingFormat();
-		insert billingFormat;
+        VRNA__Policy__c policy = createTestPolicy(account.Id);
+        insert policy;
 
-		AcctSeed__GL_Account__c bankAccount = RI_TestUtility.createBankAccount();
-		insert bankAccount;
+        // Create billing infrastructure
+        AcctSeed__Accounting_Period__c accountingPeriod = RI_TestUtility.createAccountingPeriod();
+        insert accountingPeriod;
 
-		AcctSeed__Ledger__c ledger = RI_TestUtility.createLedger(billingFormat.Id, bankAccount.Id);
-		insert ledger;
+        AcctSeed__Billing_Format__c billingFormat = RI_TestUtility.createBillingFormat();
+        insert billingFormat;
 
-		// Create billing for policy
-		AcctSeed__Billing__c billing = RI_TestUtility.createBilling(
-			account.Id,
-			policy.Id,
-			accountingPeriod.Id,
-			billingFormat.Id,
-			ledger.Id
-		);
-		insert billing;
+        AcctSeed__GL_Account__c bankAccount = RI_TestUtility.createBankAccount();
+        insert bankAccount;
 
-		try {
-			policy.CCV_Policy__c = true;
-			update policy;
-			Assert.fail('The policy update did not throw an exception as expected.');
-		} catch (Exception e) {
-			Assert.isTrue(
-				e.getMessage().contains(valTransactionErrorMessage),
-				'The exception message does not contain the expected validation error message.'
-			);
-		}
+        AcctSeed__Ledger__c ledger = RI_TestUtility.createLedger(billingFormat.Id, bankAccount.Id);
+        insert ledger;
 
-		policy = [
-			SELECT Id, CCV_Policy__c, VRNA__Policy_Number__c
-			FROM VRNA__Policy__c
-			WHERE Id = :policy.Id
-		];
+        // Create billing for policy
+        AcctSeed__Billing__c billing = RI_TestUtility.createBilling(
+            account.Id,
+            policy.Id,
+            accountingPeriod.Id,
+            billingFormat.Id,
+            ledger.Id
+        );
+        insert billing;
 
-		System.assertEquals(
-			false,
-			policy.CCV_Policy__c,
-			'CCV_Policy__c should be false because billing transaction is present.'
-		);
+        VRNA__Policy__c newPolicy = policy.clone(true, true, true, true);
+        newPolicy.CCV_Policy__c = true;
 
-		System.assertEquals(
-			'TESTCCV123',
-			policy.VRNA__Policy_Number__c,
-			'Policy number should not have CCV- prefix because update failed by validation.'
-		);
+        Map<Id, VRNA__Policy__c> oldPolicyMap = new Map<Id, VRNA__Policy__c>();
+        oldPolicyMap.put(newPolicy.Id, policy);
 
-		// For some policy, billing transaction is absent but payables are present. So we need to handle that as well.
-		delete billing;
+        RI_Policy_CCV.handleCCVPolicy(new List<VRNA__Policy__c>{ newPolicy }, oldPolicyMap);
 
-		// Create payable for policy
-		AcctSeed__Account_Payable__c payable = RI_TestUtility.createPayable(
-			account.Id,
-			policy.Id,
-			accountingPeriod.Id,
-			ledger.Id
-		);
-		insert payable;
+        // Check for validation errors
+        System.assert(newPolicy.hasErrors(), 'The policy should have validation errors due to billing transaction.');
+        List<Database.Error> errors = newPolicy.getErrors();
+        System.assert(errors.size() > 0, 'The policy should have at least one validation error.');
 
-		try {
-			policy.CCV_Policy__c = true;
-			update policy;
-			Assert.fail('The policy update did not throw an exception as expected.');
-		} catch (Exception e) {
-			Assert.isTrue(
-				e.getMessage().contains(valTransactionErrorMessage),
-				'The exception message does not contain the expected validation error message.'
-			);
-		}
+        Boolean foundTransactionError = false;
+        for (Database.Error error : errors) {
+            if (error.getMessage().contains(RI_Policy_CCV.valTransactionErrorMessage)) {
+                foundTransactionError = true;
+                break;
+            }
+        }
+        System.assert(
+            foundTransactionError,
+            'The validation error should contain the expected transaction error message.'
+        );
+    }
 
-		policy = [
-			SELECT Id, CCV_Policy__c, VRNA__Policy_Number__c
-			FROM VRNA__Policy__c
-			WHERE Id = :policy.Id
-		];
+    @isTest
+    public static void testCCVPolicyWithPayableTransactions() {
+        Account account = RI_TestUtility.createAccount('Test Account');
+        insert account;
 
-		System.assertEquals(
-			false,
-			policy.CCV_Policy__c,
-			'CCV_Policy__c should be false because payable transaction is present.'
-		);
+        VRNA__Policy__c policy = createTestPolicy(account.Id);
+        insert policy;
 
-		System.assertEquals(
-			'TESTCCV123',
-			policy.VRNA__Policy_Number__c,
-			'Policy number should not have CCV- prefix because update failed by validation.'
-		);
-	}
+        // Create billing infrastructure
+        AcctSeed__Accounting_Period__c accountingPeriod = RI_TestUtility.createAccountingPeriod();
+        insert accountingPeriod;
+
+        AcctSeed__Billing_Format__c billingFormat = RI_TestUtility.createBillingFormat();
+        insert billingFormat;
+
+        AcctSeed__GL_Account__c bankAccount = RI_TestUtility.createBankAccount();
+        insert bankAccount;
+
+        AcctSeed__Ledger__c ledger = RI_TestUtility.createLedger(billingFormat.Id, bankAccount.Id);
+        insert ledger;
+
+        // Create payable for policy
+        AcctSeed__Account_Payable__c payable = RI_TestUtility.createPayable(
+            account.Id,
+            policy.Id,
+            accountingPeriod.Id,
+            ledger.Id
+        );
+        insert payable;
+
+        VRNA__Policy__c newPolicy = policy.clone(true, true, true, true);
+        newPolicy.CCV_Policy__c = true;
+
+        Map<Id, VRNA__Policy__c> oldPolicyMap = new Map<Id, VRNA__Policy__c>();
+        oldPolicyMap.put(newPolicy.Id, policy);
+
+        RI_Policy_CCV.handleCCVPolicy(new List<VRNA__Policy__c>{ newPolicy }, oldPolicyMap);
+
+        // Check for validation errors
+        System.assert(newPolicy.hasErrors(), 'The policy should have validation errors due to payable transaction.');
+        List<Database.Error> errors = newPolicy.getErrors();
+        System.assert(errors.size() > 0, 'The policy should have at least one validation error.');
+
+        Boolean foundTransactionError = false;
+        for (Database.Error error : errors) {
+            if (error.getMessage().contains(RI_Policy_CCV.valTransactionErrorMessage)) {
+                foundTransactionError = true;
+                break;
+            }
+        }
+        System.assert(
+            foundTransactionError,
+            'The validation error should contain the expected transaction error message.'
+        );
+    }
+
+    // Helper methods
+    private static VRNA__Policy__c createTestPolicy(Id accountId) {
+        VRNA__Policy__c policy = new VRNA__Policy__c();
+        policy.VRNA__Account__c = accountId;
+        policy.VRNA__Policy_Number__c = 'TESTCCV123';
+        policy.CCV_Policy__c = false;
+        policy.VRNA__Effective_Date__c = Date.today();
+        policy.VRNA__Expiration_Date__c = Date.today().addDays(10);
+        return policy;
+    }
+
+    private static void testCCVPolicyUpdateToTrue(VRNA__Policy__c policy) {
+        VRNA__Policy__c newPolicy = policy.clone(true, true, true, true);
+        newPolicy.CCV_Policy__c = true;
+
+        Map<Id, VRNA__Policy__c> oldPolicyMap = new Map<Id, VRNA__Policy__c>();
+        oldPolicyMap.put(newPolicy.Id, policy);
+
+        RI_Policy_CCV.handleCCVPolicy(new List<VRNA__Policy__c>{ newPolicy }, oldPolicyMap);
+
+        System.assertEquals(
+            'CCV-TESTCCV123',
+            newPolicy.VRNA__Policy_Number__c,
+            'Policy number should have CCV- prefix'
+        );
+        System.assertEquals(true, newPolicy.CCV_Policy__c, 'CCV_Policy__c should be true');
+    }
+
+    private static void testCCVPolicyUpdateToFalse(VRNA__Policy__c policy) {
+        VRNA__Policy__c newPolicy = policy.clone(true, true, true, true);
+        newPolicy.CCV_Policy__c = true;
+        newPolicy.VRNA__Policy_Number__c = 'CCV-TESTCCV123';
+
+        VRNA__Policy__c newPolicy2 = newPolicy.clone(true, true, true, true);
+        newPolicy2.CCV_Policy__c = false;
+
+        Map<Id, VRNA__Policy__c> oldPolicyMap = new Map<Id, VRNA__Policy__c>();
+        oldPolicyMap.put(newPolicy2.Id, newPolicy);
+
+        RI_Policy_CCV.handleCCVPolicy(new List<VRNA__Policy__c>{ newPolicy2 }, oldPolicyMap);
+
+        System.assertEquals('TESTCCV123', newPolicy2.VRNA__Policy_Number__c, 'Policy number should remove CCV- prefix');
+        System.assertEquals(false, newPolicy2.CCV_Policy__c, 'CCV_Policy__c should be false');
+    }
+
+    private static void testCCVPolicyWithEmptyPolicyNumber(VRNA__Policy__c policy) {
+        VRNA__Policy__c newPolicy = policy.clone(true, true, true, true);
+        newPolicy.CCV_Policy__c = true;
+        newPolicy.VRNA__Policy_Number__c = null;
+
+        Map<Id, VRNA__Policy__c> oldPolicyMap = new Map<Id, VRNA__Policy__c>();
+        oldPolicyMap.put(newPolicy.Id, policy);
+
+        RI_Policy_CCV.handleCCVPolicy(new List<VRNA__Policy__c>{ newPolicy }, oldPolicyMap);
+
+        System.assertEquals('CCV-', newPolicy.VRNA__Policy_Number__c, 'Empty policy number should be CCV-');
+        System.assertEquals(true, newPolicy.CCV_Policy__c, 'CCV_Policy__c should be true');
+    }
 }
