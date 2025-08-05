@@ -1,37 +1,6 @@
 <template>
     <div class="quick-submission-container">
-        <!-- <template if:true={showStepIndicator}>
-            <div class="step-indicator">
-                <template for:each={allSteps} for:item="step" for:index="stepIndex">
-                    <div
-                        key={step.id}
-                        class={step.stepClass}
-                        data-step={step.id}
-                        onclick={handleStepClick}
-                    >
-                        <div class="step-number">{stepIndex}</div>
-                        <div class="step-info">
-                            <div class="step-name">{step.name}</div>
-                            <div class="step-description">{step.description}</div>
-                        </div>
-                        <div class="step-status">
-                            <template if:true={step.isCompleted}>
-                                <lightning-icon
-                                    icon-name="utility:check"
-                                    size="x-small"
-                                    class="completed-icon"
-                                ></lightning-icon>
-                            </template>
-                            <template if:true={step.isCurrent}>
-                                <div class="current-indicator"></div>
-                            </template>
-                        </div>
-                    </div>
-                </template>
-            </div>
-        </template> -->
-
-        <!-- Current Step Content -->
+        <!-- Step 1: CAO -->
         <div class="step-content">
             <template if:true={isStepCAO}>
                 <c-ri-_-quick-submission-cao-controller
@@ -52,9 +21,8 @@
             <!-- Step 3: Documents -->
             <template if:true={isStepDocuments}>
                 <c-ri-_-quick-submission-documents
-                    cao-data={caoData}
-                    billing-data={billingData}
-                    lob={lob}
+                    account={account}
+                    policy={policy}
                     ondocumentscomplete={handleDocumentsComplete}
                     onback={handleBackClick}
                 ></c-ri-_-quick-submission-documents>

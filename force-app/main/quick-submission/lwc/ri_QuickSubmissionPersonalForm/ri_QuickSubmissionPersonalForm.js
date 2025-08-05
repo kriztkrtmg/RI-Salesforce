@@ -187,6 +187,16 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
             missingFields.push("Phone Number");
             this.showErrorMessage("homePhone", "At least one phone number is required");
         }
+        if (this.accountData.homePhone && !this.isValidPhone(this.accountData.homePhone)) {
+            invalidFormElementName = 'homePhone';
+            missingFields.push("Home Phone Number");
+            this.showErrorMessage("homePhone", "Please enter a valid home phone number");
+        }
+        if (this.accountData.mobilePhone && !this.isValidPhone(this.accountData.mobilePhone)) {
+            invalidFormElementName = 'mobilePhone';
+            missingFields.push("Mobile Phone Number");
+            this.showErrorMessage("mobilePhone", "Please enter a valid mobile phone number");
+        }
         if (!this.accountData.email) {
             invalidFormElementName = 'email';
             missingFields.push("Email");

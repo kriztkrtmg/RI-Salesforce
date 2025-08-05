@@ -222,6 +222,16 @@ export default class Ri_QuickSubmissionCommercialForm extends LightningElement {
             missingFields.push("Phone Number");
             this.showErrorMessage("businessPhone", "At least one phone number is required");
         }
+        if (this.accountData.businessPhone && !this.isValidPhone(this.accountData.businessPhone)) {
+            invalidFormElementName = 'businessPhone';
+            missingFields.push("Business Phone Number");
+            this.showErrorMessage("businessPhone", "Please enter a valid business phone number");
+        }
+        if (this.accountData.mobilePhone && !this.isValidPhone(this.accountData.mobilePhone)) {
+            invalidFormElementName = 'mobilePhone';
+            missingFields.push("Mobile Phone Number");
+            this.showErrorMessage("mobilePhone", "Please enter a valid mobile phone number");
+        }
         if (!this.accountData.email) {
             invalidFormElementName = 'email';
             missingFields.push("Email");

@@ -20,7 +20,6 @@ public with sharing class RI_SubmissionFieldMapper {
     }
 
     private static void mapCommonAccountFields(Account account, RI_QuickSubmissionCAOPayload caoPayload) {
-        System.debug('caoPayload before common Account Fields: ' + caoPayload);
         RI_QuickSubmissionCAOPayload.AccountDetails accountData = caoPayload.accountDetails;
         account.VRNA__First_Name__c = accountData.firstName;
         account.VRNA__Last_Name__c = accountData.lastName;
@@ -40,16 +39,12 @@ public with sharing class RI_SubmissionFieldMapper {
             account.Home_Phone_Number__c = accountData.homePhone;
         }
 
-        System.debug('accountData before address: ' + accountData);
-
         RI_QuickSubmissionCAOPayload.AddressDetails address = accountData.address;
         if (address == null) {
             return;
         }
 
         mapAddressFields(account, address);
-
-        System.debug('accountData.address: ' + accountData.address);
     }
 
     private static void mapAddressFields(Account account, RI_QuickSubmissionCAOPayload.AddressDetails address) {
@@ -73,7 +68,6 @@ public with sharing class RI_SubmissionFieldMapper {
             account.ShippingCountry = address.country.trim();
             account.BillingCountry = address.country.trim();
         }
-        System.debug('account after address: ' + account);
     }
 
     private static void mapCommercialAccountFields(Account account, RI_QuickSubmissionCAOPayload caoPayload) {
@@ -82,7 +76,7 @@ public with sharing class RI_SubmissionFieldMapper {
         account.RecordTypeId = RI_Constants.BUSINESS_ACCOUNT_SUSPECT_PROSPECT_RT_ID;
         account.Name = accountData.companyName;
         account.Company__c = accountData.companyName;
-        // Add null check for dateBusinessStarted
+
         if (String.isNotBlank(accountData.dateBusinessStarted)) {
             account.VRNA__Date_Business_Started__c = Date.valueOf(accountData.dateBusinessStarted);
         }
@@ -106,11 +100,6 @@ public with sharing class RI_SubmissionFieldMapper {
             }
             account.Business_NAICS_Code__c = naicsCode.Id;
             account.Business_NAICS_Text__c = naicsText.left(255);
-
-            //     account.Business_NAICS_Code__c = accountData.naics.naicsCode;
-            //     account.VRNA__NAICS_Code_Description__c = accountData.naics.description;
-            //     account.Business_NAICS_Text__c = accountData.naics.nationalIndustryTitle;
-            //     account.VRNA__SIC_Code__c = accountData.naics.sicCode;
         }
     }
 
