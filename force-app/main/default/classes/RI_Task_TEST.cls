@@ -486,8 +486,8 @@ private class RI_Task_TEST {
         List<Task> tasks = new List<Task>{ task };
 
         Test.startTest();
-        RI_Task taskHandler = new RI_Task(tasks, null);
-        taskHandler.validateComplianceActionItems(tasks);
+        // Test the validation service directly
+        TFS_TaskValidationService.validateComplianceActionItems(tasks);
         Test.stopTest();
 
         // Assert that an error is added due to overlapping items
@@ -510,8 +510,8 @@ private class RI_Task_TEST {
         List<Task> tasks = new List<Task>{ task };
 
         Test.startTest();
-        RI_Task riTask = new RI_Task(tasks, null);
-        riTask.validateComplianceActionItems(tasks);
+        // Test the validation service directly
+        TFS_TaskValidationService.validateComplianceActionItems(tasks);
         Test.stopTest();
 
         // Assert that no error is added to the task
@@ -529,8 +529,8 @@ private class RI_Task_TEST {
         List<Task> tasks = new List<Task>{ task };
 
         Test.startTest();
-        RI_Task riTask = new RI_Task(tasks, null);
-        riTask.validateComplianceActionItems(tasks);
+        // Test the validation service directly
+        TFS_TaskValidationService.validateComplianceActionItems(tasks);
         Test.stopTest();
 
         // Assert that no error is added to the task
