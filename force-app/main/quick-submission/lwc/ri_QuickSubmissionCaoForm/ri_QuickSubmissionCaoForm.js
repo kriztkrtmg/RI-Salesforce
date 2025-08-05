@@ -30,12 +30,12 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
 
     async handleSubmit(event) {
         event.preventDefault();
-        
+
         if (this.validateForm()) {
             this.isLoading = true;
             try {
                 let formData = null;
-                
+
                 if (this.isPersonal) {
                     const personalForm = this.template.querySelector('c-ri-_-quick-submission-personal-form');
                     if (personalForm) {
@@ -48,7 +48,7 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
                     }
                 }
 
-                if(formData == null) {
+                if (formData == null) {
                     return;
                 }
 
@@ -56,7 +56,7 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
                     accountDetails: {
                         ...formData.accountDetails,
                         companyName: formData.accountDetails.companyName || null,
-                        dateBusinessStarted: formData.accountDetails.dateBusinessStarted || null, 
+                        dateBusinessStarted: formData.accountDetails.dateBusinessStarted || null,
                         businessPhone: formData.accountDetails.businessPhone || null,
                         naics: formData.accountDetails.naics || null
                     },
@@ -73,14 +73,14 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
                     department: this.selectedLOB
                 };
 
-                const result = await submitCAODetails({payload: payload});
+                const result = await submitCAODetails({ payload: payload });
                 this.dispatchEvent(new CustomEvent('caoformcomplete', {
                     detail: {
                         account: result.account,
                         policy: result.policy
                     }
                 }));
-                
+
             } catch (error) {
                 console.error('Error submitting CAO details:', error);
                 this.showToast('Error', 'Failed to submit CAO details: ' + error.body?.message || error.message, 'error');
@@ -96,7 +96,6 @@ export default class RiQuickSubmissionCAOForm extends LightningElement {
             return false;
         }
 
-        // Validate form data using child component validation methods
         if (this.isPersonal) {
             const personalForm = this.template.querySelector('c-ri-_-quick-submission-personal-form');
             if (personalForm) {

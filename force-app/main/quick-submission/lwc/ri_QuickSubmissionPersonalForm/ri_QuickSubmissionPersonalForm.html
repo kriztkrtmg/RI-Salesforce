@@ -25,7 +25,7 @@
                         filter={partnerFilterCriteria}
                         required
                         message-when-value-missing="Referral Partner is required"
-                        ></lightning-record-picker>
+                    ></lightning-record-picker>
                 </template>
                 <template if:true={isSelectedCustomer}>
                     <lightning-record-picker
@@ -120,6 +120,9 @@
             </div>
         </div>
 
-        <c-ri-_-quick-submission-policy-form data-id="policyForm" department="Personal"></c-ri-_-quick-submission-policy-form>
+        <c-ri-_-quick-submission-policy-form
+            data-id="policyForm"
+            department="Personal"
+        ></c-ri-_-quick-submission-policy-form>
     </div>
 </template>

@@ -201,6 +201,7 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
             this.validatePremiumAmounts();
         }
         if (name === 'detailedOperationsDescription' && this.isCommercialOrTrucking) {
+            this.validateDetailedOperationsDescription();
         }
         if (name === 'offered300KPersonalLiabilityLimit') {
             this.clearFieldError('insuredPrefer100KOrCarrierLimit');

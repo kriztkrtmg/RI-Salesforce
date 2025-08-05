@@ -17,7 +17,7 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
         homePhone: '',
         mobilePhone: '',
         leadSource: '',
-        address: {  
+        address: {
             street: '',
             city: '',
             state: '',
@@ -25,7 +25,7 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
             country: 'United States'
         },
         selectedPartnerId: '',
-        selectedCustomerId: ''  
+        selectedCustomerId: ''
     };
 
     @track isSelectedPartner = false;
@@ -50,31 +50,31 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
     };
 
     partnerFilterCriteria = {
-		criteria: [
-			{
-				fieldPath: "Claim_Status__c",
-				operator: "eq",
-				value: "Claimed"
-			}
-		],
-		filterLogic: "1"
-	};
+        criteria: [
+            {
+                fieldPath: "Claim_Status__c",
+                operator: "eq",
+                value: "Claimed"
+            }
+        ],
+        filterLogic: "1"
+    };
 
     customerFilterCriteria = {
-		criteria: [
-			{
-				fieldPath: "Type",
-				operator: "eq",
-				value: "Customer"
-			},
-			{
-				fieldPath: "Type",
-				operator: "eq",
-				value: "Former Customer"
-			}
-		],
-		filterLogic: "1 OR 2"
-	};
+        criteria: [
+            {
+                fieldPath: "Type",
+                operator: "eq",
+                value: "Customer"
+            },
+            {
+                fieldPath: "Type",
+                operator: "eq",
+                value: "Former Customer"
+            }
+        ],
+        filterLogic: "1 OR 2"
+    };
 
     @wire(getObjectInfo, { objectApiName: ACCOUNT_OBJECT })
     objectInfo({ data, error }) {
@@ -104,10 +104,12 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
                 label: item.label,
                 value: item.value
             }));
+        } if (error) {
+            console.error('Error getting lead source options:', error);
         }
     }
 
-    connectedCallback() {        
+    connectedCallback() {
         if (this.defaultValue) {
             this.accountData = { ...this.accountData, ...this.defaultValue.accountData };
         }
@@ -115,12 +117,11 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
 
     getPolicyFormElement() {
         let policyFormElement = this.template.querySelector('c-ri-_-quick-submission-policy-form');
-        
-        // If not found, try alternative selector
+
         if (!policyFormElement) {
             policyFormElement = this.template.querySelector('[data-id="policyForm"]');
         }
-        
+
         return policyFormElement;
     }
 
@@ -135,7 +136,7 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
             } else if (value === "Customer Referral") {
                 this.isSelectedCustomer = true;
                 this.isSelectedPartner = false;
-            } else {    
+            } else {
                 this.isSelectedCustomer = false;
                 this.isSelectedPartner = false;
             }
@@ -211,7 +212,6 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
             missingFields.push("Lead Source");
             this.showErrorMessage("leadSource", "Lead Source is required");
         } else {
-            // Validate conditional partner/customer selection based on leadSource
             if (this.accountData.leadSource === "Referral Partner" && !this.accountData.selectedPartnerId) {
                 invalidFormElementName = 'selectedPartnerId';
                 missingFields.push("Referral Partner");
@@ -261,14 +261,14 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
         if (!this.validateFields()) {
             return null;
         }
-        
+
         const policyFormElement = this.getPolicyFormElement();
         if (!policyFormElement || !policyFormElement.validate()) {
             return null;
         }
-        
+
         const policyData = policyFormElement.getFormData();
-        return  { 
+        return {
             accountDetails: { ...this.accountData },
             policyDetails: { ...policyData },
             department: this.department
@@ -280,7 +280,7 @@ export default class Ri_QuickSubmissionPersonalForm extends LightningElement {
         const isAccountValid = this.validateFields();
         const policyFormElement = this.getPolicyFormElement();
         const isPolicyValid = policyFormElement ? policyFormElement.validate() : false;
-        
+
         return isAccountValid && isPolicyValid;
     }
 

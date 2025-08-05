@@ -60,7 +60,6 @@ export default class Ri_Quick_Submission extends LightningElement {
         this.showToast("Success", "CAO information saved successfully", "success");
     }
     
-    // Handle Billing step completion
     handleBillingComplete(event) {
         const billingData = event.detail;
 
@@ -69,18 +68,15 @@ export default class Ri_Quick_Submission extends LightningElement {
         this.showToast("Success", "Billing information saved successfully", "success");
     }
     
-    // Handle Documents step completion
     handleDocumentsComplete(event) {
         const documentsData = event.detail;
         
         this.isLoading = true;
         
-        // // Simulate final processing
         setTimeout(() => {
             this.isLoading = false;
             this.showToast("Success", "Quick Submission completed successfully!", "success");
             
-            // Close the modal or navigate away
             this.dispatchEvent(new CustomEvent('submissioncomplete', {
                 detail: {
                     account: this.account,
@@ -92,14 +88,12 @@ export default class Ri_Quick_Submission extends LightningElement {
         }, 2000);
     }
     
-    // Handle back button clicks
     handleBackClick() {
         if (this.currentStepIndex > 0) {
             this.currentStepIndex = this.currentStepIndex - 1;
         }
     }
     
-    // Handle file upload
     handleFileUpload(event) {
         const files = event.detail.files;
         this.uploadedFiles = files;
@@ -120,7 +114,6 @@ export default class Ri_Quick_Submission extends LightningElement {
         this.dispatchEvent(event);
     }
     
-    // Get step CSS class based on status
     getStepClass(stepIndex) {
         let baseClass = 'step-item';
         if (stepIndex < this.currentStepIndex) {
@@ -132,7 +125,6 @@ export default class Ri_Quick_Submission extends LightningElement {
         }
     }
     
-    // Get step by ID
     getStepById(stepId) {
         return this.allSteps.find(step => step.id === stepId);
     }

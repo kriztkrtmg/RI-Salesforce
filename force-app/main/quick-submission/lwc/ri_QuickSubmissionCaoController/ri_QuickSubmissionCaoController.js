@@ -39,7 +39,7 @@ export default class RiQuickSubmissionCAOController extends LightningElement {
         this.accountRecord = event.detail.account;
         this.policyRecord = event.detail.policy;
         this.confirmCAOComplete();
-    }   
+    }
 
     confirmCAOComplete() {
         this.dispatchEvent(new CustomEvent('caocomplete', {
@@ -50,5 +50,5 @@ export default class RiQuickSubmissionCAOController extends LightningElement {
         }));
     }
 
-    
+
 } 

@@ -1,7 +1,6 @@
 /**
  * @description Service class that handles the creation and processing of Quick Submissions
  */
-@SuppressWarnings('PMD.ApexCRUDViolation')
 public with sharing class RI_QuickSubmissionService {
     /**
      * @description Get all prospective policies for a given account
@@ -10,6 +9,9 @@ public with sharing class RI_QuickSubmissionService {
      */
     @AuraEnabled(cacheable=true)
     public static List<VRNA__Policy__c> getProspectivePolicies(Id accountId) {
+        if (!Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
+            throw new AuraHandledException('Permission for Policy object is required');
+        }
         return [
             SELECT
                 Id,
@@ -34,7 +36,7 @@ public with sharing class RI_QuickSubmissionService {
     public static CAOSubmissionResult submitCAODetails(RI_QuickSubmissionCAOPayload payload) {
         try {
             if (payload == null) {
-                throw new AuraHandledException('Payload is null');
+                throw new AuraHandledException('Payload cannot be null');
             }
 
             Account newAccount = createAccount(payload);
@@ -57,14 +59,17 @@ public with sharing class RI_QuickSubmissionService {
         Account acc = RI_SubmissionFieldMapper.mapAccountFields(payload);
         acc.Agency__c = user.VRNA__Agency__c;
         acc.Branch__c = user.VRNA__Branch__c;
-        insert acc;
+        if (Schema.sObjectType.Account.isCreateable()) {
+            insert acc;
+        }
         return acc;
     }
 
     /**
      * @description Creates Policy record based on payload data
-     * @param payload - CAOSubmissionPayload containing all form data
-     * @param accountId - Id of the account to create the policy for
+     * @param policyData - PolicyDetails containing all form data
+     * @param account - Account record to create the policy for
+     * @param department - Department of the policy
      * @return Policy record with mapped fields
      */
     private static VRNA__Policy__c createPolicy(
@@ -77,7 +82,30 @@ public with sharing class RI_QuickSubmissionService {
         }
 
         VRNA__Policy__c policy = new VRNA__Policy__c();
+        populatePolicyData(policy, policyData);
 
+        policy.VRNA__Status__c = 'Proposal';
+
+        if (department == 'Commercial') {
+            policy.RecordTypeId = RI_Constants.POLICY_COMMERCIAL_RT_ID;
+        } else {
+            policy.RecordTypeId = RI_Constants.POLICY_PERSONAL_RT_ID;
+        }
+        policy.VRNA__Primary_Producer__c = UserInfo.getUserId();
+
+        if (Schema.sObjectType.VRNA__Policy__c.isCreateable()) {
+            insert policy;
+        }
+
+        createProposedCarrier(policy, policyData);
+
+        return policy;
+    }
+
+    private static void populatePolicyData(
+        VRNA__Policy__c policy,
+        RI_QuickSubmissionCAOPayload.PolicyDetails policyData
+    ) {
         policy.VRNA__Account__c = account.Id;
         policy.VRNA__Policy_Type__c = policyData.policyCoverageType;
         policy.VRNA__Issuing_Carrier__c = policyData.carrier;
@@ -104,21 +132,12 @@ public with sharing class RI_QuickSubmissionService {
         if (String.isNotBlank(account.ShippingStateCode)) {
             policy.VRNA__Policy_Issuing_State_picklist__c = account.ShippingStateCode;
         }
+    }
 
-        policy.VRNA__Status__c = 'Proposal';
-
-        // Set record type based on LOB
-        if (department == 'Commercial') {
-            policy.RecordTypeId = RI_Constants.POLICY_COMMERCIAL_RT_ID;
-        } else {
-            policy.RecordTypeId = RI_Constants.POLICY_PERSONAL_RT_ID;
-        }
-
-        policy.VRNA__Primary_Producer__c = UserInfo.getUserId();
-
-        insert policy;
-
-        // Create Proposed carrier record in Won stage
+    private static void createProposedCarrier(
+        VRNA__Policy__c policy,
+        RI_QuickSubmissionCAOPayload.PolicyDetails policyData
+    ) {
         Proposed_Carrier__c proposedCarrier = new Proposed_Carrier__c();
         proposedCarrier.Policy__c = policy.Id;
         proposedCarrier.Carrier_Name__c = policyData.carrier;
@@ -128,9 +147,9 @@ public with sharing class RI_QuickSubmissionService {
         if (String.isNotBlank(policyData.wonQuoteOtherDetails)) {
             proposedCarrier.Comments__c = policyData.wonQuoteOtherDetails;
         }
-        insert proposedCarrier;
-
-        return policy;
+        if (Schema.sObjectType.Proposed_Carrier__c.isCreateable()) {
+            insert proposedCarrier;
+        }
     }
 
     /**

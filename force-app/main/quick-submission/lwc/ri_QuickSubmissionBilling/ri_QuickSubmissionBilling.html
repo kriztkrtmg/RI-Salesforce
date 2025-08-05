@@ -1,160 +1,282 @@
 <template>
-  <div class="form-container">
-    <h3 class="form-title">Provide The Billing Information</h3>
-    <p class="form-subtitle">Once you create an account, you cannot change the insurance type.</p>
-    <div class="form-section" style="margin-bottom: 0.5rem;">
-      <p class="form-header">Billing Information</p>
+    <div class="form-container">
+        <h3 class="form-title">Provide The Billing Information</h3>
+        <p class="form-subtitle">
+            Once you create an account, you cannot change the insurance type.
+        </p>
+        <div class="form-section" style="margin-bottom: 0.5rem">
+            <p class="form-header">Billing Information</p>
 
-      <div class="form-fields">
-        <lightning-combobox label="Billing Type" name="billingType" value={localFormData.billingType}
-          options={billingTypeOptions} onchange={handleFieldChange} required placeholder="Select Billing Type"
-          message-when-value-missing="Billing Type is required" data-id="billingType"></lightning-combobox>
+            <div class="form-fields">
+                <lightning-combobox
+                    label="Billing Type"
+                    name="billingType"
+                    value={localFormData.billingType}
+                    options={billingTypeOptions}
+                    onchange={handleFieldChange}
+                    required
+                    placeholder="Select Billing Type"
+                    message-when-value-missing="Billing Type is required"
+                    data-id="billingType"
+                ></lightning-combobox>
 
-        <lightning-input label="Initial Premium Amount" name="initialPremiumAmount"
-          value={localFormData.initialPremiumAmount} onchange={handleFieldChange} required type="currency"
-          placeholder="Enter Initial Premium Amount" message-when-value-missing="Initial Premium Amount is required"
-          data-id="initialPremiumAmount"></lightning-input>
+                <lightning-input
+                    label="Initial Premium Amount"
+                    name="initialPremiumAmount"
+                    value={localFormData.initialPremiumAmount}
+                    onchange={handleFieldChange}
+                    required
+                    type="currency"
+                    placeholder="Enter Initial Premium Amount"
+                    message-when-value-missing="Initial Premium Amount is required"
+                    data-id="initialPremiumAmount"
+                ></lightning-input>
 
+                <lightning-combobox
+                    label="Billing Frequency"
+                    name="billingFrequency"
+                    value={localFormData.billingFrequency}
+                    options={billingFrequencyOptions}
+                    onchange={handleFieldChange}
+                    required
+                    placeholder="Select Billing Frequency"
+                    message-when-value-missing="Billing Frequency is required"
+                    data-id="billingFrequency"
+                ></lightning-combobox>
 
-        <lightning-combobox label="Billing Frequency" name="billingFrequency" value={localFormData.billingFrequency}
-          options={billingFrequencyOptions} onchange={handleFieldChange} required placeholder="Select Billing Frequency"
-          message-when-value-missing="Billing Frequency is required" data-id="billingFrequency"></lightning-combobox>
+                <lightning-input
+                    label="Initial Amount Collected"
+                    name="initialAmountCollected"
+                    value={localFormData.initialAmountCollected}
+                    onchange={handleFieldChange}
+                    required
+                    type="currency"
+                    placeholder="Enter Initial Amount Collected"
+                    message-when-value-missing="Initial Amount Collected is required"
+                    data-id="initialAmountCollected"
+                ></lightning-input>
 
-        <lightning-input label="Initial Amount Collected" name="initialAmountCollected"
-          value={localFormData.initialAmountCollected} onchange={handleFieldChange} required type="currency"
-          placeholder="Enter Initial Amount Collected" message-when-value-missing="Initial Amount Collected is required"
-          data-id="initialAmountCollected"></lightning-input>
+                <lightning-input
+                    type="checkbox"
+                    label="Billed via Broker?"
+                    name="billedViaBroker"
+                    checked={localFormData.billedViaBroker}
+                    onchange={handleFieldChange}
+                ></lightning-input>
+                <lightning-helptext
+                    content="Check this box if you're working with a broker/MGA"
+                ></lightning-helptext>
 
-        <lightning-input type="checkbox" label="Billed via Broker?" name="billedViaBroker"
-          checked={localFormData.billedViaBroker} onchange={handleFieldChange}></lightning-input>
-        <lightning-helptext content="Check this box if you're working with a broker/MGA"></lightning-helptext>
+                <lightning-record-picker
+                    label="Billing Company"
+                    placeholder="Account to search"
+                    object-api-name="Account"
+                    filter={billingCompanyFilterCriteria}
+                    name="billingCompanyId"
+                    onchange={handleBillingCompanyChange}
+                    required
+                    value={localFormData.billingCompanyId}
+                    data-id="billingCompanyId"
+                    message-when-value-missing="Billing Company is required"
+                ></lightning-record-picker>
 
-        <lightning-record-picker label="Billing Company" placeholder="Account to search" object-api-name="Account"
-          filter={billingCompanyFilterCriteria} name="billingCompanyId" onchange={handleBillingCompanyChange} required
-          value={localFormData.billingCompanyId} data-id="billingCompanyId"
-          message-when-value-missing="Billing Company is required"></lightning-record-picker>
+                <lightning-input
+                    label="Agency Code"
+                    name="agencyCode"
+                    value={localFormData.agencyCode}
+                    onchange={handleFieldChange}
+                    required
+                    data-id="agencyCode"
+                    placeholder="Enter Agency Code"
+                    message-when-value-missing="Agency Code is required"
+                ></lightning-input>
 
-        <lightning-input label="Agency Code" name="agencyCode" value={localFormData.agencyCode}
-          onchange={handleFieldChange} required data-id="agencyCode" placeholder="Enter Agency Code"
-          message-when-value-missing="Agency Code is required"></lightning-input>
+                <lightning-combobox
+                    label="Payment Method"
+                    name="paymentMethod"
+                    value={localFormData.paymentMethod}
+                    options={paymentMethodOptions}
+                    required
+                    onchange={handleFieldChange}
+                    data-id="paymentMethod"
+                    placeholder="Select Payment Method"
+                    message-when-value-missing="Payment Method is required"
+                ></lightning-combobox>
 
-        <lightning-combobox label="Payment Method" name="paymentMethod" value={localFormData.paymentMethod}
-          options={paymentMethodOptions} required onchange={handleFieldChange} data-id="paymentMethod"
-          placeholder="Select Payment Method"
-          message-when-value-missing="Payment Method is required"></lightning-combobox>
+                <lightning-combobox
+                    label="Policy Term (in months)"
+                    name="policyTerm"
+                    value={localFormData.policyTerm}
+                    options={policyTermOptions}
+                    onchange={handleFieldChange}
+                    data-id="policyTerm"
+                    required={isCommercialOrTrucking}
+                ></lightning-combobox>
 
-        <lightning-combobox label="Policy Term (in months)" name="policyTerm" value={localFormData.policyTerm}
-          options={policyTermOptions} onchange={handleFieldChange} data-id="policyTerm"
-          required={isCommercialOrTrucking}></lightning-combobox>
+                <lightning-combobox
+                    label="Pay Mode"
+                    name="payMode"
+                    value={localFormData.payMode}
+                    options={filteredPayModeOptions}
+                    required
+                    onchange={handleFieldChange}
+                    data-id="payMode"
+                    placeholder="Select Pay Mode"
+                    message-when-value-missing="Pay Mode is required"
+                ></lightning-combobox>
 
-        <lightning-combobox label="Pay Mode" name="payMode" value={localFormData.payMode}
-          options={filteredPayModeOptions} required onchange={handleFieldChange} data-id="payMode"
-          placeholder="Select Pay Mode" message-when-value-missing="Pay Mode is required"></lightning-combobox>
+                <template if:true={isTexasRiskState}>
+                    <div class="form-row">
+                        <div class="form-col">
+                            <lightning-input
+                                label="Agent Fee"
+                                name="agentFee"
+                                value={localFormData.agentFee}
+                                onchange={handleFieldChange}
+                                type="currency"
+                                data-id="agentFee"
+                                placeholder="Enter Agent Fee"
+                                message-when-value-missing="Agent Fee is required"
+                            ></lightning-input>
+                        </div>
+                        <div class="form-col">
+                            <!-- Empty column for layout -->
+                        </div>
+                    </div>
+                </template>
 
-        <template if:true={isTexasRiskState}>
-          <div class="form-row">
-            <div class="form-col">
-              <lightning-input label="Agent Fee" name="agentFee" value={localFormData.agentFee}
-                onchange={handleFieldChange} type="currency" data-id="agentFee" placeholder="Enter Agent Fee"
-                message-when-value-missing="Agent Fee is required"></lightning-input>
+                <template if:true={showPostBindInspectionRequired}>
+                    <div class="form-row">
+                        <div class="form-col">
+                            <lightning-combobox
+                                label="Post-Bind Inspection Required"
+                                name="postBindInspectionRequired"
+                                value={localFormData.postBindInspectionRequired}
+                                options={postBindInspectionRequiredOptions}
+                                required
+                                onchange={handleFieldChange}
+                                data-id="postBindInspectionRequired"
+                            ></lightning-combobox>
+                        </div>
+                        <div class="form-col">
+                            <!-- Empty column for layout -->
+                        </div>
+                    </div>
+                </template>
+
+                <template if:true={show300KPersonalLiability}>
+                    <div class="form-row">
+                        <div class="form-col">
+                            <lightning-combobox
+                                label="Offered $300K Personal Liability limit?"
+                                name="offered300KPersonalLiabilityLimit"
+                                value={localFormData.offered300KPersonalLiabilityLimit}
+                                options={offered300KPersonalLiabilityLimitOptions}
+                                onchange={handleFieldChange}
+                                required
+                                data-id="offered300KPersonalLiabilityLimit"
+                            ></lightning-combobox>
+                        </div>
+                        <div class="form-col">
+                            <!-- Empty column for layout -->
+                        </div>
+                    </div>
+                </template>
+
+                <template if:true={showInsuredPrefer100K}>
+                    <div class="form-row">
+                        <div class="form-col">
+                            <lightning-combobox
+                                label="Insured prefer $100K or carrier limit?"
+                                name="insuredPrefer100KOrCarrierLimit"
+                                value={localFormData.insuredPrefer100KOrCarrierLimit}
+                                options={insuredPrefer100KOrCarrierLimitOptions}
+                                required
+                                onchange={handleFieldChange}
+                                data-id="insuredPrefer100KOrCarrierLimit"
+                            ></lightning-combobox>
+                        </div>
+                        <div class="form-col">
+                            <!-- Empty column for layout -->
+                        </div>
+                    </div>
+                </template>
+
+                <template if:true={showMoreDetail}>
+                    <div class="form-row">
+                        <div class="form-col">
+                            <lightning-textarea
+                                label="Please provide more detail"
+                                name="moreDetail"
+                                value={localFormData.moreDetail}
+                                onchange={handleFieldChange}
+                                required
+                                data-id="moreDetail"
+                            ></lightning-textarea>
+                        </div>
+                        <div class="form-col">
+                            <!-- Empty column for layout -->
+                        </div>
+                    </div>
+                </template>
+
+                <template if:true={isCommercialOrTrucking}>
+                    <div class="form-row">
+                        <div class="form-col">
+                            <lightning-textarea
+                                label="Description of Operations"
+                                name="detailedOperationsDescription"
+                                value={localFormData.detailedOperationsDescription}
+                                onchange={handleFieldChange}
+                                data-id="detailedOperationsDescription"
+                                rows="4"
+                                required
+                            ></lightning-textarea>
+                        </div>
+                        <div class="form-col">
+                            <!-- Empty column for layout -->
+                        </div>
+                    </div>
+                </template>
+
+                <!-- Row 13 - Conditional Auto Pay -->
+                <template if:true={showOfferedAutoPay}>
+                    <div class="form-row">
+                        <div class="form-col">
+                            <lightning-combobox
+                                label="Offered Auto-Pay? Declined by Insured?"
+                                name="offeredAutoPayDeclinedByInsured"
+                                value={localFormData.offeredAutoPayDeclinedByInsured}
+                                options={offeredAutoPayDeclinedByInsuredOptions}
+                                onchange={handleFieldChange}
+                                data-id="offeredAutoPayDeclinedByInsured"
+                                required
+                            ></lightning-combobox>
+                        </div>
+                        <div class="form-col">
+                            <!-- Empty column for layout -->
+                        </div>
+                    </div>
+                </template>
             </div>
-            <div class="form-col">
-              <!-- Empty column for layout -->
-            </div>
-          </div>
-        </template>
-
-        <template if:true={showPostBindInspectionRequired}>
-          <div class="form-row">
-            <div class="form-col">
-              <lightning-combobox label="Post-Bind Inspection Required" name="postBindInspectionRequired"
-                value={localFormData.postBindInspectionRequired} options={postBindInspectionRequiredOptions} required
-                onchange={handleFieldChange} data-id="postBindInspectionRequired"></lightning-combobox>
-            </div>
-            <div class="form-col">
-              <!-- Empty column for layout -->
-            </div>
-          </div>
-        </template>
-
-        <template if:true={show300KPersonalLiability}>
-          <div class="form-row">
-            <div class="form-col">
-              <lightning-combobox label="Offered $300K Personal Liability limit?"
-                name="offered300KPersonalLiabilityLimit" value={localFormData.offered300KPersonalLiabilityLimit}
-                options={offered300KPersonalLiabilityLimitOptions} onchange={handleFieldChange} required
-                data-id="offered300KPersonalLiabilityLimit"></lightning-combobox>
-            </div>
-            <div class="form-col">
-              <!-- Empty column for layout -->
-            </div>
-          </div>
-        </template>
-
-        <template if:true={showInsuredPrefer100K}>
-          <div class="form-row">
-            <div class="form-col">
-              <lightning-combobox label="Insured prefer $100K or carrier limit?" name="insuredPrefer100KOrCarrierLimit"
-                value={localFormData.insuredPrefer100KOrCarrierLimit} options={insuredPrefer100KOrCarrierLimitOptions}
-                required onchange={handleFieldChange} data-id="insuredPrefer100KOrCarrierLimit"></lightning-combobox>
-            </div>
-            <div class="form-col">
-              <!-- Empty column for layout -->
-            </div>
-          </div>
-        </template>
-
-        <template if:true={showMoreDetail}>
-          <div class="form-row">
-            <div class="form-col">
-              <lightning-textarea label="Please provide more detail" name="moreDetail" value={localFormData.moreDetail}
-                onchange={handleFieldChange} required data-id="moreDetail"></lightning-textarea>
-            </div>
-            <div class="form-col">
-              <!-- Empty column for layout -->
-            </div>
-          </div>
-        </template>
-
-        <template if:true={isCommercialOrTrucking}>
-          <div class="form-row">
-            <div class="form-col">
-              <lightning-textarea label="Description of Operations" name="detailedOperationsDescription"
-                value={localFormData.detailedOperationsDescription} onchange={handleFieldChange}
-                data-id="detailedOperationsDescription" rows="4" required></lightning-textarea>
-            </div>
-            <div class="form-col">
-              <!-- Empty column for layout -->
-            </div>
-          </div>
-        </template>
-
-        <!-- Row 13 - Conditional Auto Pay -->
-        <template if:true={showOfferedAutoPay}>
-          <div class="form-row">
-            <div class="form-col">
-              <lightning-combobox label="Offered Auto-Pay? Declined by Insured?" name="offeredAutoPayDeclinedByInsured"
-                value={localFormData.offeredAutoPayDeclinedByInsured} options={offeredAutoPayDeclinedByInsuredOptions}
-                onchange={handleFieldChange} data-id="offeredAutoPayDeclinedByInsured" required></lightning-combobox>
-            </div>
-            <div class="form-col">
-              <!-- Empty column for layout -->
-            </div>
-          </div>
-        </template>
-      </div>
-    </div>
-    <div class="action-buttons">
-      <template if:false={isLoading}>
-        <lightning-button label="Continue" variant="brand" onclick={handleSaveAndContinue} class="save-btn">
-        </lightning-button>
-      </template>
-      <template if:true={isLoading}>
-        <div class="slds-align_absolute-center">
-          <lightning-spinner alternative-text="Saving..." size="small">
-          </lightning-spinner>
         </div>
-      </template>
+        <div class="action-buttons">
+            <template if:false={isLoading}>
+                <lightning-button
+                    label="Continue"
+                    variant="brand"
+                    onclick={handleSaveAndContinue}
+                    class="save-btn"
+                ></lightning-button>
+            </template>
+            <template if:true={isLoading}>
+                <div class="slds-align_absolute-center">
+                    <lightning-spinner
+                        alternative-text="Saving..."
+                        size="small"
+                    ></lightning-spinner>
+                </div>
+            </template>
+        </div>
     </div>
-  </div>
 </template>
