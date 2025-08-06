@@ -2,6 +2,8 @@
  * @description A helper class dedicated to recursively building a nested map structure from a path list.
  * @author Tridev Rai
  * @date 2025-06-24
+ * @lastModifiedBy Tridev Rai
+ * @lastModifiedDate 2025-08-03
  */
 public class RI_NodeTraversalHelper {
     /**
@@ -61,9 +63,29 @@ public class RI_NodeTraversalHelper {
      * @param state The current state of the traversal.
      */
     private static void handleRecursiveStep(TraversalState state) {
-        Object nextNodeObject = state.parent.containsKey(state.currentNodeKey)
-            ? state.parent.get(state.currentNodeKey)
-            : new Map<String, Object>();
+        Object nextNodeObject;
+        
+        if (state.isArrayElement) {
+            // For array elements, we need to get the specific element at the index
+            String currentNodeName = state.nodePath[0];
+            Integer arrayIndex = Integer.valueOf(currentNodeName.substringBetween('[', ']'));
+            
+            if (state.parent.containsKey(state.currentNodeKey) && 
+                state.parent.get(state.currentNodeKey) instanceof List<Object>) {
+                List<Object> arrayList = (List<Object>) state.parent.get(state.currentNodeKey);
+                if (arrayList.size() > arrayIndex) {
+                    nextNodeObject = arrayList[arrayIndex];
+                } else {
+                    nextNodeObject = new Map<String, Object>();
+                }
+            } else {
+                nextNodeObject = new Map<String, Object>();
+            }
+        } else {
+            nextNodeObject = state.parent.containsKey(state.currentNodeKey)
+                ? state.parent.get(state.currentNodeKey)
+                : new Map<String, Object>();
+        }
 
         List<String> nextNodePath = new List<String>(state.nodePath);
         nextNodePath.remove(0);
@@ -82,7 +104,28 @@ public class RI_NodeTraversalHelper {
      */
     private static void updateParentNode(TraversalState state, Map<String, Object> childNode) {
         if (state.isArrayElement) {
-            state.parent.put(state.currentNodeKey, new List<Map<String, Object>>{ childNode });
+            // Extract the array index from the original path
+            String currentNodeName = state.nodePath[0];
+            Integer arrayIndex = Integer.valueOf(currentNodeName.substringBetween('[', ']'));
+            
+            // Get existing array or create new one
+            List<Object> existingArray;
+            if (state.parent.containsKey(state.currentNodeKey) && 
+                state.parent.get(state.currentNodeKey) instanceof List<Object>) {
+                existingArray = (List<Object>) state.parent.get(state.currentNodeKey);
+            } else {
+                existingArray = new List<Object>();
+            }
+            
+            // Ensure array is large enough
+            while (existingArray.size() <= arrayIndex) {
+                existingArray.add(new Map<String, Object>());
+            }
+            
+            // Update the specific index
+            existingArray[arrayIndex] = childNode;
+            
+            state.parent.put(state.currentNodeKey, existingArray);
         } else {
             state.parent.put(state.currentNodeKey, childNode);
         }
