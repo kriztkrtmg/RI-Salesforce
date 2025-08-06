@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Latest_PCH_Type__c</fullName>
+    <description>Stores the type from the most recent Change Request Endorsement record. 
+    Populated by trigger when Change Request Endorsements are created/updated.
+    Used for tracking the latest policy change type.</description>
+    <externalId>false</externalId>
+    <label>Latest PCH Type</label>
+    <length>255</length>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField> 

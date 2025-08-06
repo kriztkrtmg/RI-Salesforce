@@ -7,6 +7,7 @@
 **/
 import LightningDatatable from 'lightning/datatable';
 import cancellationPipelineTagCell from './cancellationPipelineTagCell.html';
+import cancellationPipelineStatusCell from './cancellationPipelineStatusCell.html';
 import quickActionCell from './cancellationPipelineQuickActionCell.html';
 import ri_CancellationPipelineActionCell from './ri_CancellationPipelineActionCell.html';
 
@@ -16,6 +17,11 @@ export default class CancellationPipelineDatatable extends LightningDatatable {
             template: cancellationPipelineTagCell,
             standardCellLayout: true,
             typeAttributes: ['tagValue']
+        },
+        customStatus: {
+            template: cancellationPipelineStatusCell,
+            standardCellLayout: true,
+            typeAttributes: ['statusValue']
         },
         quickActionCell: {
             template: quickActionCell,
