@@ -13,7 +13,7 @@ public without sharing class TFS_TaskPolicyService {
     /**
      * @description Update cancellation task status on policy records
      * @param newTasks List of new Task records
-     * @param oldTasksMap Map of old Task records by Id
+     * @param oldTasksMap Map of old Task records by Id (null for insert scenarios)
      */
     public static void updateCancellationTaskStatus(List<SObject> newTasks, Map<Id, SObject> oldTasksMap) {
         Map<Id, String> policyStatusUpdates = new Map<Id, String>();
@@ -22,7 +22,7 @@ public without sharing class TFS_TaskPolicyService {
             Task newTask = (Task) task;
             Task oldTask = oldTasksMap != null ? (Task) oldTasksMap.get(newTask.Id) : null;
 
-            if (isCancellationStatusChanged(newTask, oldTask)) {
+            if (isCancellationTaskEligible(newTask, oldTask)) {
                 String newCancellationStatus = determineCancellationStatus(newTask.Status);
                 policyStatusUpdates.put(newTask.WhatId, newCancellationStatus);
             }
@@ -54,17 +54,24 @@ public without sharing class TFS_TaskPolicyService {
     }
 
     /**
-     * @description Check if cancellation task status has changed
+     * @description Check if cancellation task is eligible for policy status update
      * @param newTask New Task record
-     * @param oldTask Old Task record
-     * @return Boolean True if cancellation status changed
+     * @param oldTask Old Task record (null for insert scenarios)
+     * @return Boolean True if cancellation task is eligible
      */
-    private static Boolean isCancellationStatusChanged(Task newTask, Task oldTask) {
+    private static Boolean isCancellationTaskEligible(Task newTask, Task oldTask) {
         Boolean isCancellationType = newTask.Type == 'Save Cancellation';
-        Boolean statusChanged = oldTask != null && oldTask.Status != newTask.Status;
         Boolean hasPolicy = newTask.WhatId != null && String.valueOf(newTask.WhatId).startsWith(POLICY_PREFIX);
+        Boolean hasStatus = String.isNotEmpty(newTask.Status);
 
-        return isCancellationType && statusChanged && hasPolicy;
+        // For insert scenarios (oldTask is null), check if it's a cancellation task with status
+        if (oldTask == null) {
+            return isCancellationType && hasPolicy && hasStatus;
+        }
+
+        // For update scenarios, check if status has changed
+        Boolean statusChanged = oldTask.Status != newTask.Status;
+        return isCancellationType && hasPolicy && hasStatus && statusChanged;
     }
 
     /**

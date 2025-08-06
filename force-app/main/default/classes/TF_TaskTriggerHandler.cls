@@ -16,6 +16,7 @@ public class TF_TaskTriggerHandler extends TF_TriggerHandlerBase {
         TFS_TaskValidationService.validateComplianceActionItems(newTasks);
         TFS_TaskSLAService.updateAssigneeChangeDateOnInsert(newTasks);
         TFS_TaskSLAService.updateSLA1ForTask(newTasks, null);
+        TFS_TaskPolicyService.updateCancellationTaskStatus(newTasks, null);
     }
 
     /**
