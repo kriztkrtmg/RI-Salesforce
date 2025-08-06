@@ -1,3 +1,6 @@
+/**
+ * @description Controller for the policy picklist component
+ */
 public with sharing class RI_PolicyPicklistController {
     /**
      * @description Returns filtered Policy Type picklist values based on Department selection
@@ -35,7 +38,7 @@ public with sharing class RI_PolicyPicklistController {
                 }
             }
         } catch (Exception e) {
-            System.debug('Error in getPolicyTypesForDepartment: ' + e.getMessage());
+            Logger.error('Error in getPolicyTypesForDepartment: ' + e.getMessage());
             throw new AuraHandledException('Error retrieving policy types: ' + e.getMessage());
         }
 
@@ -59,7 +62,6 @@ public with sharing class RI_PolicyPicklistController {
 
             // Get field describe information
             Schema.DescribeFieldResult policyTypeField = VRNA__Policy__c.VRNA__Policy_Type__c.getDescribe();
-            Schema.DescribeFieldResult departmentField = VRNA__Policy__c.VRNA__Department__c.getDescribe();
 
             // Check if Policy Type field has a controller (is dependent)
             Schema.sObjectField controllerField = policyTypeField.getController();
@@ -72,7 +74,7 @@ public with sharing class RI_PolicyPicklistController {
                 policyTypes = getPolicyTypesForDepartment(department);
             }
         } catch (Exception e) {
-            System.debug('Error in getPolicyTypesForDepartmentDynamic: ' + e.getMessage());
+            Logger.error('Error in getPolicyTypesForDepartmentDynamic: ' + e.getMessage());
             // Fall back to mapping approach if dynamic approach fails
             policyTypes = getPolicyTypesForDepartment(department);
         }
@@ -87,6 +89,10 @@ public with sharing class RI_PolicyPicklistController {
      */
     private static List<Map<String, String>> getDependentPicklistValues(String department) {
         List<Map<String, String>> policyTypes = new List<Map<String, String>>();
+
+        if (!Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
+            return policyTypes;
+        }
 
         try {
             // Query existing records to understand the dependency pattern
@@ -121,7 +127,7 @@ public with sharing class RI_PolicyPicklistController {
                 policyTypes = getPolicyTypesForDepartment(department);
             }
         } catch (Exception e) {
-            System.debug('Error in getDependentPicklistValues: ' + e.getMessage());
+            Logger.error('Error in getDependentPicklistValues: ' + e.getMessage());
             // Fall back to mapping approach
             policyTypes = getPolicyTypesForDepartment(department);
         }
@@ -182,7 +188,7 @@ public with sharing class RI_PolicyPicklistController {
                 }
             }
         } catch (Exception e) {
-            System.debug('Error in getDepartmentOptions: ' + e.getMessage());
+            Logger.error('Error in getDepartmentOptions: ' + e.getMessage());
             throw new AuraHandledException('Error retrieving department options: ' + e.getMessage());
         }
 
