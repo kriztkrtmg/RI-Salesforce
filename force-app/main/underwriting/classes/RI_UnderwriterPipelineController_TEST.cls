@@ -225,8 +225,9 @@ private class RI_UnderwriterPipelineController_TEST {
     static void testClaimSubmissionInvalidId() {
         Boolean exceptionThrown = false;
         try {
+            Id fakeId = RI_TestUtility.getFakeId(Schema.Underwriting_Submission__c.SObjectType);
             Test.startTest();
-            RI_UnderwriterPipelineController.claimSubmission('001000000000000');
+            RI_UnderwriterPipelineController.claimSubmission(fakeId);
             Test.stopTest();
         } catch (Exception e) {
             exceptionThrown = true;
