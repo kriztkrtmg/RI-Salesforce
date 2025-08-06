@@ -1,7 +1,6 @@
 import { LightningElement, track, wire } from 'lwc';
 import { getRecord } from "lightning/uiRecordApi";
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
-import getProspectivePolicies from '@salesforce/apex/RI_QuickSubmissionService.getProspectivePolicies';
 import submitPolicyDetails from '@salesforce/apex/RI_QuickSubmissionService.submitPolicyDetails';
 
 // Import Account field references
@@ -37,7 +36,6 @@ export default class RiAccountSelectionFlow extends LightningElement {
     @track selectedAccountId = '';
     @track selectedPolicyId = '';
 
-    @track accountPolicies = [];
     @track accountDetails = null;
     @track department = null;
 
@@ -58,15 +56,6 @@ export default class RiAccountSelectionFlow extends LightningElement {
         ],
         filterLogic: '1 OR 2'
     };
-
-    @wire(getProspectivePolicies, { accountId: "$selectedAccountId" })
-    wiredPolicies({ data, error }) {
-        if (data) {
-            this.accountPolicies = data;
-        } else if (error) {
-            console.error('Error fetching policies:', error);
-        }
-    }
 
     @wire(getRecord, { recordId: "$selectedAccountId", fields: COMMON_ACCOUNT_FIELDS })
     wiredAccount({ data, error }) {
