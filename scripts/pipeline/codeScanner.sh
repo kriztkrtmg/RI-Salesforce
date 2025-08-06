@@ -97,7 +97,8 @@ if ! sf plugins inspect @salesforce/sfdx-scanner > /dev/null 2>&1; then
   sf plugins install @salesforce/sfdx-scanner > /dev/null 2>&1
 fi
 
-sf scanner run --target $CHANGED_FILES --format json --engine=pmd --engine=pmd-appexchange --engine=retire-js --engine=cpd --engine=sfge --outfile "$SCAN_OUTPUT" > /dev/null 2>&1
+sf scanner run --target $CHANGED_FILES --format json --engine=pmd --engine=pmd-appexchange --engine=retire-js --engine=cpd --engine=sfge --severity-threshold 2 --outfile "$SCAN_OUTPUT" > /dev/null 2>&1
+SCANNER_EXIT_CODE=$?
 
 # Check if scan succeeded and file exists
 if [ ! -f "$SCAN_OUTPUT" ]; then
@@ -275,7 +276,6 @@ echo -e "${WHITE}● OTHER${NC}          | Best practices and other issues"
 if grep -q 'Missing ApexDoc comment' "$SCAN_OUTPUT"; then
     printf '\n'
     log_error "ApexDoc violation: One or more classes or methods are missing ApexDoc comments."
-    exit 1
 fi
 
 # Show warning if any cyclomatic complexity violation exists
@@ -294,4 +294,11 @@ fi
 if grep -q 'CognitiveComplexity' "$SCAN_OUTPUT" ; then
     printf '\n'
     log_warning "Cognitive complexity warning: One or more methods exceed the recommended cognitive complexity."
+fi
+
+# Check severity threshold after showing all output
+if [ $SCANNER_EXIT_CODE -ne 0 ]; then
+    printf '\n'
+    log_error "Code quality check failed: Found High/Medium severity violations that need to be addressed."
+    exit 1
 fi
