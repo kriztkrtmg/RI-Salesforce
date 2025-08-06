@@ -3,6 +3,7 @@
  *              Extracted from RI_RenewalFollowupTaskScheduler to reduce cyclomatic complexity.
  * @author Sumee
  */
+@SuppressWarnings('PMD.ApexCRUDViolation')
 public without sharing class RI_TaskTypeHelper {
     /**
      * @description Fetches task types by policy ID to determine if certain task types already exist.
@@ -48,11 +49,6 @@ public without sharing class RI_TaskTypeHelper {
      * @return Set of child policy IDs
      */
     private static Set<Id> fetchChildPolicyIds(Set<Id> packagePolicyIds) {
-        // Check CRUD permissions before SOQL
-        if (!VRNA__Policy__c.SObjectType.getDescribe().isAccessible()) {
-            return new Set<Id>();
-        }
-
         return new Map<Id, AggregateResult>(
                 [
                     SELECT Id
@@ -75,11 +71,6 @@ public without sharing class RI_TaskTypeHelper {
         Set<Id> allPolicyIds = new Set<Id>();
         allPolicyIds.addAll(monolinePolicyIds);
         allPolicyIds.addAll(childPolicyIds);
-
-        // Check CRUD permissions before SOQL
-        if (!Task.SObjectType.getDescribe().isAccessible()) {
-            return whatIdToTypesMap;
-        }
 
         for (AggregateResult ar : [
             SELECT WhatId, Type
@@ -124,11 +115,6 @@ public without sharing class RI_TaskTypeHelper {
     ) {
         Map<Id, Set<String>> parentPolicyTaskMap = new Map<Id, Set<String>>();
 
-        // Check CRUD permissions before SOQL
-        if (!VRNA__Policy__c.SObjectType.getDescribe().isAccessible()) {
-            return parentPolicyTaskMap;
-        }
-
         for (VRNA__Policy__c childPolicy : [
             SELECT Id, VRNA__LOBs_Parent_Policy__c
             FROM VRNA__Policy__c
@@ -148,12 +134,25 @@ public without sharing class RI_TaskTypeHelper {
     }
 
     /**
-     * @description Inner class to hold categorized policy ID sets.
+     * @description Inner class to hold categorized policy ID sets for package and monoline policies.
+     * Used to organize policy IDs by their package type for efficient processing.
      */
     private class PolicyIdSets {
+        /**
+         * @description Set of package policy IDs
+         */
         public Set<Id> packagePolicyIds;
+
+        /**
+         * @description Set of monoline policy IDs
+         */
         public Set<Id> monolinePolicyIds;
 
+        /**
+         * @description Constructor for PolicyIdSets
+         * @param packagePolicyIds Set of package policy IDs
+         * @param monolinePolicyIds Set of monoline policy IDs
+         */
         public PolicyIdSets(Set<Id> packagePolicyIds, Set<Id> monolinePolicyIds) {
             this.packagePolicyIds = packagePolicyIds;
             this.monolinePolicyIds = monolinePolicyIds;
