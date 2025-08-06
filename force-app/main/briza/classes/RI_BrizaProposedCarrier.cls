@@ -50,6 +50,9 @@ public with sharing class RI_BrizaProposedCarrier {
     private static List<RI_BrizaDTO.QuoteDTO> filterQuotes(List<RI_BrizaDTO.QuoteDTO> quotes) {
         List<RI_BrizaDTO.QuoteDTO> filteredQuotes = new List<RI_BrizaDTO.QuoteDTO>();
         for (RI_BrizaDTO.QuoteDTO quote : quotes) {
+            if (String.isBlank(quote.policyPremium)) {
+                continue;
+            }
             Decimal premium = Decimal.valueOf(quote.policyPremium);
             if (premium == null || premium == 0) {
                 continue;

@@ -120,23 +120,37 @@ public class RI_BrizaService {
         return responseBody.data;
     }
 
-    /**
-     * @description Creates a new brokerage in Briza and updates the user record with the new ID.
-     *
-     * @param user The user record to create the brokerage for
-     * @return String The brokerage ID for the new brokerage
-     */
-    public static String createBrokerage(User user) {
-        RI_Briza__c settings = RI_BrizaHelper.getCustomSetting();
-        String endpoint = settings.Api_Url__c + '/brokerages';
-        Map<String, String> headers = RI_BrizaConfig.getHeaders(settings.Api_Key__c);
-        Map<String, String> requestBody = new Map<String, String>{ 'name' => user.Name, 'email' => user.Email };
-        HttpResponse response = RI_BrizaCalloutUtility.doPost(endpoint, headers, JSON.serialize(requestBody));
-        Map<String, Object> responseBody = (Map<String, Object>) JSON.deserializeUntyped(response.getBody());
-        String brokerageId = (String) responseBody.get('id');
-        RI_BrizaUserHelper.updateUser(user.Id, new Map<String, Object>{ 'Briza_BrokerageId__c' => brokerageId });
-        return brokerageId;
-    }
+    // /**
+    //  * @description Creates a new brokerage in Briza and updates the user record with the new ID.
+    //  *
+    //  * @param user The user record to create the brokerage for
+    //  * @return String The brokerage ID for the new brokerage
+    //  */
+    // public static String createBrokerage(User user) {
+    //     try {
+    //         Logger.info('RI_BrizaService.createBrokerage Started:');
+    //         String nationalProducerNumber = RI_BrizaUserHelper.getNationalProducerNumber(user);
+    //         RI_Briza__c settings = RI_BrizaHelper.getCustomSetting();
+    //         String endpoint = settings.Api_Url__c + '/brokerages';
+    //         Map<String, String> headers = RI_BrizaConfig.getHeaders(settings.Api_Key__c);
+    //         Map<String, String> requestBody = new Map<String, String>{
+    //             'name' => user.Name,
+    //             'email' => user.Email,
+    //             'number' => nationalProducerNumber
+    //         };
+    //         HttpResponse response = RI_BrizaCalloutUtility.doPost(endpoint, headers, JSON.serialize(requestBody));
+    //         Map<String, Object> responseBody = (Map<String, Object>) JSON.deserializeUntyped(response.getBody());
+    //         String brokerageId = (String) responseBody.get('id');
+    //         RI_BrizaUserHelper.updateUser(user.Id, new Map<String, Object>{ 'Briza_BrokerageId__c' => brokerageId });
+    //         Logger.info('RI_BrizaService.createBrokerage Ended:');
+    //         Logger.saveLog();
+    //         return brokerageId;
+    //     } catch (Exception e) {
+    //         Logger.error('RI_BrizaService.createBrokerage Error: ' + e.getMessage());
+    //         Logger.saveLog();
+    //         throw RI_BrizaCalloutUtility.throwException(e.getMessage());
+    //     }
+    // }
 
     /**
      * @description Updates a credential for a specific brokerage from the Briza API.

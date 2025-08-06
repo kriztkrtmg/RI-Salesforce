@@ -68,13 +68,12 @@ public with sharing class RI_BrizaCredentialController {
     @AuraEnabled
     public static String getBrokerageId() {
         User user = RI_BrizaUserHelper.getUserDetails(UserInfo.getUserId());
-        String brokerageId;
         if (user.Briza_BrokerageId__c == null) {
-            brokerageId = RI_BrizaService.createBrokerage(user);
+            throw RI_BrizaCalloutUtility.throwException('Brokerage ID not found for user: ' + user.Name);
+            // brokerageId = RI_BrizaService.createBrokerage(user);
         } else {
-            brokerageId = user.Briza_BrokerageId__c;
+            return user.Briza_BrokerageId__c;
         }
-        return brokerageId;
     }
 
     /**
@@ -161,7 +160,6 @@ public with sharing class RI_BrizaCredentialController {
     /**
      * @description Creates a new credential for a specific brokerage.
      *
-     * @param brokerageId The ID of the brokerage to create the credential for
      * @param requestBody The request body containing the credentials to create
      * @return Boolean True if the credential was created successfully, false otherwise
      */

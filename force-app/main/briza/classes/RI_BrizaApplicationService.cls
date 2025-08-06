@@ -6,7 +6,7 @@
 public class RI_BrizaApplicationService {
     /**
      * @description Retrieves an application from Briza API by application ID
-     * @param applicationId The unique identifier for the application to retrieve
+     * @param policy The policy record to retrieve the application for
      * @return RI_BrizaDTO.ResponseDTO containing the application data and process type
      */
     @AuraEnabled

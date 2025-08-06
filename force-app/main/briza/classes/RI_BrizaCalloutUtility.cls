@@ -106,7 +106,7 @@ public class RI_BrizaCalloutUtility {
         HttpResponse response = http.send(req);
 
         // Check for successful response (200 status code)
-        if (response.getStatusCode() != 200 && response.getStatusCode() != 201 && response.getStatusCode() != 204) {
+        if (response.getStatusCode() < 200 && response.getStatusCode() > 300) {
             throw throwException(response.getBody());
         }
 
