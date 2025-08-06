@@ -7,17 +7,47 @@
  *              - Cancellation, Payment Status Task (excluding Commercial Lines and Trucking policies)
  * @author Sumee
  */
-@SuppressWarnings('PMD.ApexCRUDViolation')
 public without sharing class RI_RenewalFollowupTaskScheduler implements Schedulable {
-    private static final Group RENEWAL_QUEUE = [
-        SELECT Id
-        FROM Group
-        WHERE Type = 'Queue' AND DeveloperName = 'Renewal_Queue'
-    ];
-
     private static final Id RECORD_TYPE_ID = Schema.SObjectType.Task.getRecordTypeInfosByDeveloperName()
         .get('Renewal_FollowUp_Task')
         .getRecordTypeId();
+
+    /**
+     * Validates CRUD permissions for required objects
+     * @description Checks if the current user has access to required objects
+     * @return Boolean True if user has required permissions, false otherwise
+     */
+    public static Boolean validatePermissions() {
+        if (
+            !Schema.sObjectType.VRNA__Policy__c.isAccessible() ||
+            !Schema.sObjectType.Task.isAccessible() ||
+            !Schema.sObjectType.Task.isCreateable() ||
+            !Schema.sObjectType.Group.isAccessible()
+        ) {
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Gets the renewal queue with proper CRUD checks
+     * @description Retrieves the renewal queue with permission validation
+     * @return Group The renewal queue or null if not accessible
+     */
+    private static Group getRenewalQueue() {
+        if (!Schema.sObjectType.Group.isAccessible()) {
+            return null;
+        }
+
+        List<Group> queues = [
+            SELECT Id
+            FROM Group
+            WHERE Type = 'Queue' AND DeveloperName = 'Renewal_Queue'
+            LIMIT 1
+        ];
+
+        return queues.isEmpty() ? null : queues[0];
+    }
 
     /**
      * @description Main execution method for the schedulable job.
@@ -25,6 +55,11 @@ public without sharing class RI_RenewalFollowupTaskScheduler implements Schedula
      * @param sc The schedulable context
      */
     public void execute(SchedulableContext sc) {
+        // Validate CRUD permissions
+        if (!validatePermissions()) {
+            return;
+        }
+
         Date today = Date.today();
         List<VRNA__Policy__c> policiesToCheck = fetchRelevantPolicies(today);
         Map<Id, Set<String>> whatIdToTypesMap = fetchTaskTypesByPolicyId(policiesToCheck);
@@ -176,7 +211,8 @@ public without sharing class RI_RenewalFollowupTaskScheduler implements Schedula
                         'Save Cancellation',
                         'Payment Status Task',
                         'Billing',
-                        'Finance Audit'
+                        'Finance Audit',
+                        'Premium Audit'
                     }
                 )
             ) {
@@ -229,7 +265,8 @@ public without sharing class RI_RenewalFollowupTaskScheduler implements Schedula
         if (assignmentType == 'CSR') {
             taskOwnerId = policy.Customer_Service_Representative__c;
         } else if (assignmentType == 'Renewal Queue') {
-            taskOwnerId = RENEWAL_QUEUE.Id;
+            Group renewalQueue = getRenewalQueue();
+            taskOwnerId = renewalQueue != null ? renewalQueue.Id : policy.VRNA__Account_Manager__c;
         } else {
             // Default to Account Manager
             taskOwnerId = policy.VRNA__Account_Manager__c;

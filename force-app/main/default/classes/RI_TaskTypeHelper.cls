@@ -3,15 +3,32 @@
  *              Extracted from RI_RenewalFollowupTaskScheduler to reduce cyclomatic complexity.
  * @author Sumee
  */
-@SuppressWarnings('PMD.ApexCRUDViolation')
 public without sharing class RI_TaskTypeHelper {
     /**
-     * @description Fetches task types by policy ID to determine if certain task types already exist.
+     * Validates CRUD permissions for required objects
+     * @description Checks if the current user has access to required objects
+     * @return Boolean True if user has required permissions, false otherwise
+     */
+    public static Boolean validatePermissions() {
+        if (!Schema.sObjectType.VRNA__Policy__c.isAccessible() || !Schema.sObjectType.Task.isAccessible()) {
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Fetches task types by policy ID to determine if certain task types already exist.
      * Includes child policy tasks for package policies.
      * @param policies List of policies to check
      * @return Map of policy ID to set of task types
+     * @description Fetches task types by policy ID to determine if certain task types already exist.
      */
     public static Map<Id, Set<String>> fetchTaskTypesByPolicyId(List<VRNA__Policy__c> policies) {
+        // Validate CRUD permissions
+        if (!validatePermissions()) {
+            return new Map<Id, Set<String>>();
+        }
+
         PolicyIdSets policySets = categorizePolicies(policies);
         Set<Id> childPolicyIds = fetchChildPolicyIds(policySets.packagePolicyIds);
         Map<Id, Set<String>> whatIdToTypesMap = buildTaskTypeMap(policySets.monolinePolicyIds, childPolicyIds);
@@ -86,7 +103,8 @@ public without sharing class RI_TaskTypeHelper {
                     'Save Cancellation',
                     'Payment Status Task',
                     'Billing',
-                    'Finance Audit'
+                    'Finance Audit',
+                    'Premium Audit'
                 )
             GROUP BY WhatId, Type
         ]) {
