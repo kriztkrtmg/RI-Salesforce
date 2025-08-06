@@ -1,0 +1,295 @@
+.pipeline-container {
+    padding: 1.5rem;
+    background: var(--lwc-colorBackgroundAlt);
+}
+.header {
+    margin-bottom: 1.5rem;
+}
+.search-filter-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+.search-bar {
+    flex: 1;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+.toggle-filters {
+    background: none;
+    border: none;
+    color: #0056b3;
+    font-weight: bold;
+    cursor: pointer;
+}
+.toggle-filters:focus-visible {
+    outline: 3px solid #1976d2;
+    outline-offset: 2px;
+    border-radius: 6px;
+    background: #e3f0ff;
+}
+.filter-box {
+    background: #fff;
+    border: 1.5px solid #e0e0e0;
+    border-radius: 20px;
+    padding: 1.5rem 1.5rem 1rem 1.5rem;
+    box-shadow: 0 2px 8px #f0f0f0;
+    margin-bottom: 1rem;
+    max-width: 850px;
+}
+.summary-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(2, auto);
+    gap: 1.5rem;
+    max-width: 600px;
+}
+.filters-section {
+    min-width: 220px;
+    max-width: 850px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    flex-shrink: 0;
+}
+.filter-label {
+    font-weight: 600;
+    margin-bottom: 0.3rem;
+    font-size: 1rem;
+    color: #333;
+}
+.pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+.pill, .pill-outline {
+    display: inline-block;
+    padding: 0.3rem 1.2rem;
+    border-radius: 999px;
+    font-size: 0.95rem;
+    cursor: pointer;
+    margin-bottom: 0.2rem;
+    border: 1.5px solid #b3b3b3;
+    background: #f5f7fa;
+    transition: background 0.2s, color 0.2s;
+    /* Button-specific overrides to maintain visual fidelity */
+    font-family: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+    text-decoration: none;
+    outline: none;
+}
+.pill {
+    background: #e3f0ff;
+    color: #0056b3;
+    border: 1.5px solid #0056b3;
+}
+.pill-outline {
+    background: #fff;
+    color: #0056b3;
+    border: 1.5px solid #b3b3b3;
+}
+
+/* Focus styles for accessibility */
+.pill:focus-visible,
+.pill-outline:focus-visible {
+    outline: 3px solid #1976d2;
+    outline-offset: 2px;
+    border-radius: 999px;
+    background: #e3f0ff;
+}
+
+/* Ownership Filter Pill Colors (When Selected) */
+.pill-ownership-my-queue {
+    background: #a1d2fa !important;
+    color: #0056b3 !important;
+    border: 1.5px solid #0056b3 !important;
+    border-radius: 999px !important;
+    padding: 0.3rem 1.2rem !important;
+    font-size: 0.95rem !important;
+    cursor: pointer !important;
+    margin-bottom: 0.2rem !important;
+    font-family: inherit !important;
+    font-weight: inherit !important;
+    line-height: inherit !important;
+    text-decoration: none !important;
+    outline: none !important;
+}
+
+.pill-ownership-unclaimed {
+    background: #c8f7c5 !important;
+    color: #218c5a !important;
+    border: 1.5px solid #218c5a !important;
+    border-radius: 999px !important;
+    padding: 0.3rem 1.2rem !important;
+    font-size: 0.95rem !important;
+    cursor: pointer !important;
+    margin-bottom: 0.2rem !important;
+    font-family: inherit !important;
+    font-weight: inherit !important;
+    line-height: inherit !important;
+    text-decoration: none !important;
+    outline: none !important;
+}
+
+/* Status Filter Pill Colors (When Selected) */
+.pill-status-submitted {
+    background: #c8f7c5 !important;
+    color: #218c5a !important;
+    border: 1.5px solid #218c5a !important;
+    border-radius: 999px !important;
+    padding: 0.3rem 1.2rem !important;
+    font-size: 0.95rem !important;
+    cursor: pointer !important;
+    margin-bottom: 0.2rem !important;
+    font-family: inherit !important;
+    font-weight: inherit !important;
+    line-height: inherit !important;
+    text-decoration: none !important;
+    outline: none !important;
+}
+
+.pill-status-in-progress {
+    background: #a1d2fa !important;
+    color: #0056b3 !important;
+    border: 1.5px solid #0056b3 !important;
+    border-radius: 999px !important;
+    padding: 0.3rem 1.2rem !important;
+    font-size: 0.95rem !important;
+    cursor: pointer !important;
+    margin-bottom: 0.2rem !important;
+    font-family: inherit !important;
+    font-weight: inherit !important;
+    line-height: inherit !important;
+    text-decoration: none !important;
+    outline: none !important;
+}
+
+.pill-status-needs-info {
+    background: #ffd600 !important;
+    color: #795548 !important;
+    border: 1.5px solid #795548 !important;
+    border-radius: 999px !important;
+    padding: 0.3rem 1.2rem !important;
+    font-size: 0.95rem !important;
+    cursor: pointer !important;
+    margin-bottom: 0.2rem !important;
+    font-family: inherit !important;
+    font-weight: inherit !important;
+    line-height: inherit !important;
+    text-decoration: none !important;
+    outline: none !important;
+}
+
+.pill-status-quoted {
+    background: #a8e8d4 !important;
+    color: #218c5a !important;
+    border: 1.5px solid #218c5a !important;
+    border-radius: 999px !important;
+    padding: 0.3rem 1.2rem !important;
+    font-size: 0.95rem !important;
+    cursor: pointer !important;
+    margin-bottom: 0.2rem !important;
+    font-family: inherit !important;
+    font-weight: inherit !important;
+    line-height: inherit !important;
+    text-decoration: none !important;
+    outline: none !important;
+}
+
+.pill-status-decision-pending {
+    background: #ffe0b2 !important;
+    color: #b26a00 !important;
+    border: 1.5px solid #b26a00 !important;
+    border-radius: 999px !important;
+    padding: 0.3rem 1.2rem !important;
+    font-size: 0.95rem !important;
+    cursor: pointer !important;
+    margin-bottom: 0.2rem !important;
+    font-family: inherit !important;
+    font-weight: inherit !important;
+    line-height: inherit !important;
+    text-decoration: none !important;
+    outline: none !important;
+}
+
+.pill-status-closed {
+    background: #eceff1 !important;
+    color: #263238 !important;
+    border: 1.5px solid #263238 !important;
+    border-radius: 999px !important;
+    padding: 0.3rem 1.2rem !important;
+    font-size: 0.95rem !important;
+    cursor: pointer !important;
+    margin-bottom: 0.2rem !important;
+    font-family: inherit !important;
+    font-weight: inherit !important;
+    line-height: inherit !important;
+    text-decoration: none !important;
+    outline: none !important;
+}
+
+.pill-status-declined {
+    background: #ffcdd2 !important;
+    color: #b71c1c !important;
+    border: 1.5px solid #b71c1c !important;
+    border-radius: 999px !important;
+    padding: 0.3rem 1.2rem !important;
+    font-size: 0.95rem !important;
+    cursor: pointer !important;
+    margin-bottom: 0.2rem !important;
+    font-family: inherit !important;
+    font-weight: inherit !important;
+    line-height: inherit !important;
+    text-decoration: none !important;
+    outline: none !important;
+}
+
+/* Focus styles for all dynamic pill classes */
+.pill-ownership-my-queue:focus-visible,
+.pill-ownership-unclaimed:focus-visible,
+.pill-status-submitted:focus-visible,
+.pill-status-in-progress:focus-visible,
+.pill-status-needs-info:focus-visible,
+.pill-status-quoted:focus-visible,
+.pill-status-decision-pending:focus-visible,
+.pill-status-closed:focus-visible,
+.pill-status-declined:focus-visible {
+    outline: 3px solid #1976d2 !important;
+    outline-offset: 2px !important;
+    border-radius: 999px !important;
+    background: #e3f0ff !important;
+}
+.card {
+    background: #f5f7fa;
+    border-radius: 10px;
+    padding: 1rem 2rem;
+    min-width: 120px;
+    text-align: center;
+    font-weight: bold;
+    font-size: 1rem;
+    box-shadow: 0 2px 8px #e0e0e0;
+}
+.card-value {
+    font-size: 1.5rem;
+    color: #0056b3;
+    margin-top: 0.5rem;
+}
+.collapsible-section {
+    overflow: hidden;
+    transition: max-height 0.4s cubic-bezier(0.4,0,0.2,1), opacity 0.3s;
+    max-height: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+.collapsible-section.open {
+    max-height: 2000px;
+    opacity: 1;
+    pointer-events: auto;
+}
+
+

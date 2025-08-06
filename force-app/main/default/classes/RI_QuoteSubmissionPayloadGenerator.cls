@@ -102,7 +102,7 @@ public class RI_QuoteSubmissionPayloadGenerator {
                         RI_PayloadBuilderHelper.buildQuoteSubmissionFromQuestions(this.questions, policyData)
                     );
                 }
-                // This is building the final note when the quote is being submitted.
+                // This is building the final node when the quote is being submitted.
                 if (this.finalBuildForQuoteSubmission) {
                     policyData.put(
                         STATUS_TRANSACTION_KEY,

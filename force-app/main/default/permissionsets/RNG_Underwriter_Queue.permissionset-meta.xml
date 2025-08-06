@@ -5,6 +5,10 @@
         <application>Clearing_House</application>
         <visible>true</visible>
     </applicationVisibilities>
+    <classAccesses>
+        <apexClass>RI_UnderwriterPipelineController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
     <fieldPermissions>
         <editable>true</editable>
         <field>Underwriting_Submission__c.Accepted_At__c</field>
@@ -1926,6 +1930,10 @@
     </tabSettings>
     <tabSettings>
         <tab>Underwriting_Submission__c</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
+    <tabSettings>
+        <tab>Underwriter_Pipeline</tab>
         <visibility>Visible</visibility>
     </tabSettings>
 </PermissionSet>

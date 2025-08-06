@@ -198,7 +198,7 @@ export default class AiEmailComposer extends LightningElement {
     }
 
     addLineBreakTags(html) {
-        return html.replace(/\n/g, '<br>');
+        return html.replace(/\n/g, '<br><br>');
     }
 
     // ========================================
