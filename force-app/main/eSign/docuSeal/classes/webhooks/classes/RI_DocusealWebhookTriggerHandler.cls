@@ -1,7 +1,7 @@
 /**
  * @description       : Trigger handler for Webhook Events to create/update submissions
  * @author            : Arijeet
- * @last modified on  : 06-26-2025
+ * @last modified on  : 08-06-2025
  **/
 public without sharing class RI_DocusealWebhookTriggerHandler {
     /**
@@ -154,6 +154,10 @@ public without sharing class RI_DocusealWebhookTriggerHandler {
                 submission.Status__c = entry.Status__c;
                 submission.Declined_At__c = entry.Event_At__c;
                 submission.Decline_Reason__c = entry.Comments__c;
+            }
+            when 'submission.archived' {
+                submission.Status__c = entry.Status__c;
+                submission.Completed_At__c = entry.Event_At__c;
             }
         }
         return submission;

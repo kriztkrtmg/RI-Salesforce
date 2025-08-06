@@ -185,24 +185,10 @@ public with sharing class RI_RenewalPipelineQueryService {
     ) {
         Map<String, Object> expiringData = new Map<String, Object>();
 
-        // Get expiring LOBs count - count policies with specific statuses
-        QueryBuilder expiringLobsQueryBuilder = new QueryBuilder();
-        expiringLobsQueryBuilder.selectCount().fromObject('VRNA__Policy__c').addBaseConditions();
+        // Get expiring LOBs count - same as total policies count
+        Integer expiringLobs = getTotalPoliciesCount(params, hasCustomExpirationDateFilter);
 
-        // Add stage filter using specific statuses for record type calculations
-        Map<String, List<String>> hardcodedQuickFilters = new Map<String, List<String>>();
-        hardcodedQuickFilters.put('Stage', RI_RenewalPipelineConstants.EXPIRING_STATUSES);
-        expiringLobsQueryBuilder.addQuickFilters(hardcodedQuickFilters);
-
-        if (params != null) {
-            expiringLobsQueryBuilder.addAllFilters(params);
-        }
-
-        expiringLobsQueryBuilder.addUserAccessFilter();
-        String expiringLobsQuery = expiringLobsQueryBuilder.build();
-        Integer expiringLobs = Database.countQuery(expiringLobsQuery);
-
-        // Get expiring premium - sum of premium from policies with specific statuses
+        // Get expiring premium - sum of premium from total policies
         QueryBuilder expiringPremiumQueryBuilder = new QueryBuilder();
         expiringPremiumQueryBuilder.selectFields(
                 'SUM(VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c) totalPremium'
@@ -210,10 +196,10 @@ public with sharing class RI_RenewalPipelineQueryService {
             .fromObject('VRNA__Policy__c')
             .addBaseConditions();
 
-        // Add stage filter using specific statuses for record type calculations
-        Map<String, List<String>> hardcodedQuickFiltersForPremium = new Map<String, List<String>>();
-        hardcodedQuickFiltersForPremium.put('Stage', RI_RenewalPipelineConstants.EXPIRING_STATUSES);
-        expiringPremiumQueryBuilder.addQuickFilters(hardcodedQuickFiltersForPremium);
+        // Add stage filter using constants for record type calculations
+        Map<String, List<String>> hardcodedQuickFilters = new Map<String, List<String>>();
+        hardcodedQuickFilters.put('Stage', RI_RenewalPipelineConstants.VALID_STATUSES);
+        expiringPremiumQueryBuilder.addQuickFilters(hardcodedQuickFilters);
 
         if (params != null) {
             expiringPremiumQueryBuilder.addAllFilters(params);
