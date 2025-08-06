@@ -41,7 +41,6 @@ export default class Ri_BrizaQuoteTable extends LightningElement {
         if (!this.quotes || !Array.isArray(this.quotes)) {
             return [];
         }
-        console.log('quotes', JSON.stringify(this.quotes));
         return this.quotes.map(quote => ({
             ...quote,
             policyPremium: quote.policyPremium ? quote.policyPremium : 'N/A',
