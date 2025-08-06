@@ -1181,10 +1181,6 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>RI_Task</apexClass>
-        <enabled>true</enabled>
-    </classAccesses>
-    <classAccesses>
         <apexClass>RI_Task_TEST</apexClass>
         <enabled>true</enabled>
     </classAccesses>
