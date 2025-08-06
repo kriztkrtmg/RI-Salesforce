@@ -80,7 +80,6 @@ export default class Ri_BrizaCredentialManager extends LightningElement {
                     credentialFields: credentialFields
                 };
             });
-            console.log('availableCarriers', JSON.stringify(this.availableCarriers));
         } catch (error) {
             console.error('Error getting available carriers:', error);
             throw error;

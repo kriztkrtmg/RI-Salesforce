@@ -9,9 +9,7 @@ export default class Ri_BrizaCredentialInputForm extends LightningElement {
     @track error = null;
 
     connectedCallback() {
-
         this.formValues = { ...this.values };
-        console.log('formValues:', JSON.stringify(this.formValues));
     }
 
     handleFieldChange(event) {
