@@ -64,6 +64,7 @@ public with sharing class RI_BrizaQuoteResponse {
                 ? quote.failures[0].reason
                 : null;
             quoteResponseRecord.carrierName = quote.carrierName;
+            quoteResponseRecord.status = quote.status;
             quoteResponseRecords.add(quoteResponseRecord);
         }
         Logger.info('Map To Quote Response Ended: ' + JSON.serialize(quoteResponseRecords));

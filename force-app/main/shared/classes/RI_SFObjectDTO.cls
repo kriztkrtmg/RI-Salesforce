@@ -126,5 +126,6 @@ public class RI_SFObjectDTO {
         public String failedReason;
         public String carrierName;
         public String carrierCode;
+        public String status;
     }
 }

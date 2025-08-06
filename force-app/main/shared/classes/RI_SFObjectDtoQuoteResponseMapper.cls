@@ -16,7 +16,8 @@ public class RI_SFObjectDtoQuoteResponseMapper {
         'name' => 'Name',
         'failedReason' => 'Failed_Reasons__c',
         'carrierName' => 'Carrier_Name__c',
-        'carrierCode' => 'CarrierCode__c'
+        'carrierCode' => 'CarrierCode__c',
+        'status' => 'Status__c'
     };
 
     /**
