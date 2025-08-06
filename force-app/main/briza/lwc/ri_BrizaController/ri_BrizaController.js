@@ -103,7 +103,6 @@ export default class Ri_BrizaController extends NavigationMixin(LightningElement
     if (this.processType === PROCESS_TYPES.APPLICATION || this.processType === PROCESS_TYPES.PRE_APPLICATION) {
         return Boolean(this.policyId);
     }
-    // Add other process types as needed
     return false;
   }
   // Helper to set error and auto-clear after 3 seconds
@@ -134,9 +133,7 @@ export default class Ri_BrizaController extends NavigationMixin(LightningElement
     try {
           await this.getQuestionnaire();
           if(this.processType === PROCESS_TYPES.PRE_APPLICATION) {
-              await Promise.all([
-                this.getBusinessClasses(),
-              ]);
+              await this.getBusinessClasses();
           }
     this.hasFetchedData = true;
     } catch (error) {
@@ -149,6 +146,8 @@ export default class Ri_BrizaController extends NavigationMixin(LightningElement
       let result;
       if (this.quoteId) 
         {
+        // Incase of coverage, we need to fetch both coverage and acknowledgement questions, 
+        // merge them and display in the same form.
         const [result1, result2] = await Promise.all([
           getCoverages({ quoteId: this.quoteId }),
           getAcknowledgements({ quoteId: this.quoteId })
@@ -431,7 +430,6 @@ export default class Ri_BrizaController extends NavigationMixin(LightningElement
             questions: this.questions,
             layout: this.layout
         };
-        
         // Only add businessClasses if it exists
         if(this.processType === PROCESS_TYPES.PRE_APPLICATION) {
           if (this.businessClasses && this.businessClasses.length > 0) {
@@ -447,7 +445,6 @@ export default class Ri_BrizaController extends NavigationMixin(LightningElement
             };
         }
         }
-        
         iframe.contentWindow.postMessage(
             { type: this.processType, payload: dataToSend },
             '*'

@@ -2,7 +2,7 @@
     @description       : Briza Questionnaire 
     @author            : Sankalpa KC
     @group             : 
-    @last modified on  : 08-04-2025
+    @last modified on  : 08-06-2025
     @last modified by  : Sankalpa KC
 -->
 <apex:page showHeader="false" standardStylesheets="false" sidebar="false">
@@ -161,12 +161,13 @@
                 this.questionnaire = null;
                 this.submitButton = document.getElementById('briza-button');
                 this.debounceTimeout = null;
+                //submit button debounce time
                 this.debounceDelay = 3000;
                 
                 // Configuration constants
                 this.JSZIP_CDN_URL = 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';
                 this.BRIZA_CDN_URL = 'https://cdn.jsdelivr.net/npm/@briza/air@0.1.21/dist/esm/loader.js';
-                this.DATA_STALENESS_THRESHOLD = 2 * 60 * 60 * 1000; // 2 hours
+                this.WORKERS_COMP_DATA_STALENESS_THRESHOLD = 2 * 60 * 60 * 1000; // 2 hours
                 
                 this.init();
             }
@@ -304,7 +305,7 @@
              */
             get workersCompManager() {
                 if (!this._workersCompManager) {
-                    this._workersCompManager = new WorkersCompensationManager(this.JSZIP_CDN_URL);
+                    this._workersCompManager = new WorkersCompensationManager(this.JSZIP_CDN_URL, this.WORKERS_COMP_DATA_STALENESS_THRESHOLD);
                 }
                 return this._workersCompManager;
             }
@@ -315,9 +316,9 @@
          * Handles loading, caching, and retrieval of workers compensation data
          */
         class WorkersCompensationManager {
-            constructor(jszipCdnUrl) {
+            constructor(jszipCdnUrl, dataStalenessThreshold) {
                 this.jszipCdnUrl = jszipCdnUrl;
-                this.DATA_STALENESS_THRESHOLD = 2 * 60 * 60 * 1000; // 2 hours
+                this.DATA_STALENESS_THRESHOLD = dataStalenessThreshold;
             }
 
             /**
@@ -331,9 +332,12 @@
                         return existingData;
                     }
 
-                    // Fetch fresh data from S3 and cache it
+                    // Fetch fresh data from S3 and cache it in background
                     const freshData = await this.fetchFromS3(config.s3Url);
-                    await this.storeInIndexedDB(config, freshData);
+                    // Store in background without waiting
+                    this.storeInIndexedDB(config, freshData).catch(error => {
+                        throw new Error('IndexedDB storage failed:', error);
+                    });
                     return freshData;
                 } catch (error) {
                     console.error('Error loading workers compensation data:', error);
