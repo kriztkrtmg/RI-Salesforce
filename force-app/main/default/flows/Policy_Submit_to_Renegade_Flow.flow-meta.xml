@@ -1,10 +1,10 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
         <name>Send_Welcome_Email_for_New_Customers</name>
         <label>Send Welcome Email for New Customers</label>
-        <locationX>72</locationX>
-        <locationY>1295</locationY>
+        <locationX>50</locationX>
+        <locationY>1511</locationY>
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
         <connector>
@@ -48,17 +48,16 @@
             </value>
         </inputParameters>
         <nameSegment>emailSimple</nameSegment>
-        <versionSegment>1</versionSegment>
     </actionCalls>
     <actionCalls>
         <name>Set_Insured_Url</name>
         <label>Set Insured Url</label>
-        <locationX>72</locationX>
+        <locationX>182</locationX>
         <locationY>1187</locationY>
         <actionName>RI_Account_SetInsuredUrl</actionName>
         <actionType>apex</actionType>
         <connector>
-            <targetReference>Send_Welcome_Email_for_New_Customers</targetReference>
+            <targetReference>Check_for_Eligibility</targetReference>
         </connector>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
         <inputParameters>
@@ -68,15 +67,13 @@
             </value>
         </inputParameters>
         <nameSegment>RI_Account_SetInsuredUrl</nameSegment>
-        <versionSegment>1</versionSegment>
     </actionCalls>
     <apiVersion>58.0</apiVersion>
     <decisions>
-        <description
-		>This decision node will check to see if we need to make any updates to the Policy based on its status</description>
+        <description>This decision node will check to see if we need to make any updates to the Policy based on its status</description>
         <name>Current_Policy_Status</name>
         <label>Current Policy Status</label>
-        <locationX>1092</locationX>
+        <locationX>1238</locationX>
         <locationY>323</locationY>
         <defaultConnectorLabel>Other</defaultConnectorLabel>
         <rules>
@@ -212,7 +209,7 @@
     <decisions>
         <name>Did_we_find_the_prior_policy</name>
         <label>Did we find the prior policy?</label>
-        <locationX>1084</locationX>
+        <locationX>1238</locationX>
         <locationY>539</locationY>
         <defaultConnector>
             <targetReference>Update_rewrite_policy_status_to_New</targetReference>
@@ -222,8 +219,7 @@
             <name>Yes_we_found_prior_policy</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference
-				>$Record.VRNA__Prior_Expired_Policy__r.VRNA__Prior_Expired_Policy__c</leftValueReference>
+                <leftValueReference>$Record.VRNA__Prior_Expired_Policy__r.VRNA__Prior_Expired_Policy__c</leftValueReference>
                 <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
@@ -238,7 +234,7 @@
     <decisions>
         <name>Do_we_have_the_prerequisites_to_send_the_email</name>
         <label>Do we have the prerequisites to send the email?</label>
-        <locationX>204</locationX>
+        <locationX>336</locationX>
         <locationY>1079</locationY>
         <defaultConnector>
             <targetReference>Update_Submitted_date</targetReference>
@@ -278,8 +274,8 @@
         <description>Create Compliance Audit task only if House is unchecked while submitting the policy</description>
         <name>Is_House_field_checked</name>
         <label>Is House field checked?</label>
-        <locationX>1092</locationX>
-        <locationY>2039</locationY>
+        <locationX>1238</locationX>
+        <locationY>2339</locationY>
         <defaultConnectorLabel>Yes</defaultConnectorLabel>
         <rules>
             <name>No</name>
@@ -300,7 +296,7 @@
     <decisions>
         <name>Is_it_a_Platform_Policy</name>
         <label>What is the Department of the Policy?</label>
-        <locationX>281</locationX>
+        <locationX>385</locationX>
         <locationY>539</locationY>
         <defaultConnector>
             <targetReference>Get_Welcome_Task_Record_Type</targetReference>
@@ -326,7 +322,7 @@
         <description>Checking if the policy is owned by Unclaimed Account and is a House Policy</description>
         <name>Is_it_a_Unclaimed_House_Policy</name>
         <label>Is it a Unclaimed House Policy?</label>
-        <locationX>50</locationX>
+        <locationX>105</locationX>
         <locationY>647</locationY>
         <defaultConnector>
             <targetReference>Get_Welcome_Email_Template</targetReference>
@@ -372,7 +368,7 @@
     <decisions>
         <name>Is_it_an_Existing_Customer</name>
         <label>Is it an Existing Customer?</label>
-        <locationX>528</locationX>
+        <locationX>657</locationX>
         <locationY>431</locationY>
         <defaultConnector>
             <targetReference>Update_Submitted_date</targetReference>
@@ -394,8 +390,32 @@
             <label>No</label>
         </rules>
     </decisions>
-    <description
-	>This flow is used to generate tasks and perform automation for approvals when the user selects Submit to Renegade on the Policy.</description>
+    <decisions>
+        <name>Valid_for_Email_send</name>
+        <label>Valid for Email send?</label>
+        <locationX>182</locationX>
+        <locationY>1403</locationY>
+        <defaultConnector>
+            <targetReference>Update_Is_Existing_Customer_on_Account_to_be_true</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Check_for_Eligibility.isReceiverAllowed</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Send_Welcome_Email_for_New_Customers</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <description>This flow is used to generate tasks and perform automation for approvals when the user selects Submit to Renegade on the Policy.</description>
     <environments>Default</environments>
     <formulas>
         <description>Email address of the sender</description>
@@ -446,7 +466,7 @@
         <description>This is used to create the task for &quot;Welcome Email &amp; Call to Insured&quot;</description>
         <name>AM_Welcome_Email_Call_Task</name>
         <label>AM Welcome Email &amp; Call Task</label>
-        <locationX>512</locationX>
+        <locationX>666</locationX>
         <locationY>755</locationY>
         <connector>
             <targetReference>Update_Is_Existing_Customer_on_Account_to_be_true_for_Retail</targetReference>
@@ -524,7 +544,7 @@
         <description>Getting the ID for the associated Contact for the policy</description>
         <name>Get_Contact_from_Parent_Account</name>
         <label>Get Contact from Parent Account</label>
-        <locationX>204</locationX>
+        <locationX>336</locationX>
         <locationY>971</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -547,7 +567,7 @@
     <recordLookups>
         <name>Get_Sender_Email</name>
         <label>Get Sender Email</label>
-        <locationX>204</locationX>
+        <locationX>336</locationX>
         <locationY>863</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -571,7 +591,7 @@
         <description>Get the id of the welcome email template</description>
         <name>Get_Welcome_Email_Template</name>
         <label>Get Welcome Email Template</label>
-        <locationX>204</locationX>
+        <locationX>336</locationX>
         <locationY>755</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -592,11 +612,10 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
-        <description
-		>This will get the Welcome Task Record Type so that we can assign it to the Welcome Task we&apos;re creating.</description>
+        <description>This will get the Welcome Task Record Type so that we can assign it to the Welcome Task we&apos;re creating.</description>
         <name>Get_Welcome_Task_Record_Type</name>
         <label>Get Welcome Task Record Type</label>
-        <locationX>512</locationX>
+        <locationX>666</locationX>
         <locationY>647</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -627,8 +646,8 @@
         <description>Update Is_Existing_Customer on Account to be true</description>
         <name>Update_Is_Existing_Customer_on_Account_to_be_true</name>
         <label>Update Is_Existing_Customer on Account to be true</label>
-        <locationX>72</locationX>
-        <locationY>1403</locationY>
+        <locationX>182</locationX>
+        <locationY>1703</locationY>
         <connector>
             <targetReference>Update_Submitted_date</targetReference>
         </connector>
@@ -652,7 +671,7 @@
         <description>Update Is_Existing_Customer on Account to be true</description>
         <name>Update_Is_Existing_Customer_on_Account_to_be_true_for_Retail</name>
         <label>Update Is_Existing_Customer on Account to be true</label>
-        <locationX>512</locationX>
+        <locationX>666</locationX>
         <locationY>863</locationY>
         <connector>
             <targetReference>Update_Submitted_date</targetReference>
@@ -676,7 +695,7 @@
     <recordUpdates>
         <name>Update_rewrite_policy_ABT_and_CBT</name>
         <label>Update rewrite policy ABT and CBT</label>
-        <locationX>1084</locationX>
+        <locationX>1238</locationX>
         <locationY>431</locationY>
         <connector>
             <targetReference>Did_we_find_the_prior_policy</targetReference>
@@ -698,7 +717,7 @@
     <recordUpdates>
         <name>Update_rewrite_policy_status_to_New</name>
         <label>Update rewrite policy status to New</label>
-        <locationX>1216</locationX>
+        <locationX>1370</locationX>
         <locationY>647</locationY>
         <connector>
             <targetReference>Update_Submitted_date</targetReference>
@@ -714,7 +733,7 @@
     <recordUpdates>
         <name>Update_rewrite_policy_status_to_Renewal</name>
         <label>Update rewrite policy status to Renewal</label>
-        <locationX>952</locationX>
+        <locationX>1106</locationX>
         <locationY>647</locationY>
         <connector>
             <targetReference>Update_Submitted_date</targetReference>
@@ -730,8 +749,8 @@
     <recordUpdates>
         <name>Update_Submitted_date</name>
         <label>Update Submitted date</label>
-        <locationX>1092</locationX>
-        <locationY>1931</locationY>
+        <locationX>1238</locationX>
+        <locationY>2231</locationY>
         <connector>
             <targetReference>Is_House_field_checked</targetReference>
         </connector>
@@ -744,7 +763,7 @@
         <inputReference>$Record</inputReference>
     </recordUpdates>
     <start>
-        <locationX>966</locationX>
+        <locationX>1112</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Current_Policy_Status</targetReference>
@@ -784,10 +803,28 @@
     </start>
     <status>Active</status>
     <subflows>
+        <description>This subflow determines the eligibility criteria for the email to be sent.</description>
+        <name>Check_for_Eligibility</name>
+        <label>Check for Eligibility</label>
+        <locationX>182</locationX>
+        <locationY>1295</locationY>
+        <connector>
+            <targetReference>Valid_for_Email_send</targetReference>
+        </connector>
+        <flowName>Determine_Email_Sender_Receiver</flowName>
+        <inputAssignments>
+            <name>PolicyRecord</name>
+            <value>
+                <elementReference>$Record</elementReference>
+            </value>
+        </inputAssignments>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </subflows>
+    <subflows>
         <name>Policy_Create_Compliance_Audit_Task_Flow</name>
         <label>Policy - Create Compliance Audit Task Flow</label>
-        <locationX>960</locationX>
-        <locationY>2147</locationY>
+        <locationX>1106</locationX>
+        <locationY>2447</locationY>
         <flowName>Create_Compliance_Audit_Task</flowName>
         <inputAssignments>
             <name>PolicyRecord</name>
