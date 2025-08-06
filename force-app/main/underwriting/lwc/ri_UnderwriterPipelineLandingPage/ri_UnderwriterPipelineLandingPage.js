@@ -1,7 +1,14 @@
+/**
+ * @description       : Landing page for underwriter pipeline with quick filters and data table
+ * @author            : Navdisha Batra
+ * @group             : Underwriter Pipeline
+ * @accessibility     : VRNA-7380 - Converted interactive span elements to semantic button elements for better accessibility and keyboard support
+ * @business-logic    : VRNA-7374 - Enhanced ownership filtering logic for status pill visibility
+ */
 import { LightningElement, track } from 'lwc';
-import getUnderwriterPipelineData from '@salesforce/apex/UnderwriterPipelineController.getUnderwriterPipelineData';
-import getUnderwriterPipelineCounts from '@salesforce/apex/UnderwriterPipelineController.getUnderwriterPipelineCounts';
-import claimSubmission from '@salesforce/apex/UnderwriterPipelineController.claimSubmission';
+import getUnderwriterPipelineData from '@salesforce/apex/RI_UnderwriterPipelineController.getUnderwriterPipelineData';
+import getUnderwriterPipelineCounts from '@salesforce/apex/RI_UnderwriterPipelineController.getUnderwriterPipelineCounts';
+import claimSubmission from '@salesforce/apex/RI_UnderwriterPipelineController.claimSubmission';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { NavigationMixin } from 'lightning/navigation';
 import USER_ID from '@salesforce/user/Id';
@@ -22,7 +29,7 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
     @track loading = false;
     @track error = null;
     @track filters = {
-        ownership: 'myQueue', // 'myQueue' or 'unclaimed'
+        ownership: '', // 'myQueue', 'unclaimed', or '' for all records
         statuses: [],
         search: ''
     };
@@ -39,6 +46,7 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
 
     get ownershipOptions() {
         return [
+            { label: 'All', value: '', bg: '#f5f7fa', color: '#333333' },
             { label: 'In My Queue', value: 'myQueue', bg: '#a1d2fa', color: '#0056b3' },
             { label: 'Unclaimed', value: 'unclaimed', bg: '#c8f7c5', color: '#218c5a' }
         ];
@@ -47,21 +55,47 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
     get ownershipOptionsWithSelection() {
         return this.ownershipOptions.map(opt => ({
             ...opt,
-            isSelected: opt.value === this.filters.ownership
+            isSelected: opt.value === this.filters.ownership,
+            dynamicClass: this.getOwnershipClass(opt.value, opt.value === this.filters.ownership)
         }));
     }
     get statusOptionsWithSelection() {
-        return this.statusOptions.map(opt => ({
+        // VRNA-7374: Filter status options based on ownership selection
+        let filteredOptions = this.statusOptions;
+        
+        if (this.filters.ownership === 'myQueue') {
+            // "In My Queue" - hide "Submitted" status (all claimed submissions have status other than "Submitted")
+            filteredOptions = this.statusOptions.filter(opt => opt.value !== 'Submitted');
+        } else if (this.filters.ownership === 'unclaimed') {
+            // "Unclaimed" - show only "Submitted" status (all unclaimed requests are only in "Submitted" state)
+            filteredOptions = this.statusOptions.filter(opt => opt.value === 'Submitted');
+        }
+        // If ownership is blank, show all status options (default behavior)
+        
+        return filteredOptions.map(opt => ({
             ...opt,
-            isSelected: this.filters.statuses.includes(opt.value)
+            isSelected: this.filters.statuses.includes(opt.value),
+            dynamicClass: this.getStatusClass(opt.value, this.filters.statuses.includes(opt.value))
         }));
     }
 
     get statusOptionsFirstRow() {
-        return this.statusOptionsWithSelection.slice(0, 4);
+        const filteredOptions = this.statusOptionsWithSelection;
+        return filteredOptions.slice(0, 4);
     }
+    
     get statusOptionsSecondRow() {
-        return this.statusOptionsWithSelection.slice(4);
+        const filteredOptions = this.statusOptionsWithSelection;
+        return filteredOptions.slice(4);
+    }
+
+    get showStatusSection() {
+        // VRNA-7374: Show status section only when there are status pills to display
+        return this.statusOptionsWithSelection.length > 0;
+    }
+
+    get filtersString() {
+        return JSON.stringify(this.filters, null, 2);
     }
 
     get collapsibleSectionClass() {
@@ -81,11 +115,13 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
             {
                 label: 'Actions',
                 type: 'button',
+                fixedWidth: 120,
                 typeAttributes: {
                     label: { fieldName: 'actionLabel' },
                     name: 'rowAction',
                     variant: 'brand',
-                    disabled: { fieldName: 'actionDisabled' }
+                    disabled: { fieldName: 'actionDisabled' },
+                    class: 'action-button'
                 }
             }
         ];
@@ -104,20 +140,23 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
         this.loading = true;
         this.error = null;
         try {
-            const data = await getUnderwriterPipelineData({
+            const params = {
                 searchTerm: this.filters.search,
                 ownership: this.filters.ownership,
                 statuses: this.filters.statuses
+            };
+            const data = await getUnderwriterPipelineData({ params: params });
+            this.submissions = data.map(row => {
+                return {
+                    ...row,
+                    statusClass: this.getStatusClass(row.Status__c),
+                    actionLabel: this.getActionLabel(row),
+                    actionDisabled: false
+                };
             });
-            this.submissions = data.map(row => ({
-                ...row,
-                statusClass: this.getStatusClass(row.Status__c),
-                actionLabel: this.getActionLabel(row),
-                actionDisabled: false
-            }));
-
         } catch (e) {
             this.error = e.body ? e.body.message : e.message;
+            this.showToast('Error', this.error, 'error');
         } finally {
             this.loading = false;
         }
@@ -132,21 +171,60 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
         }
     }
 
-    getStatusClass(status) {
-        const opt = STATUS_OPTIONS.find(o => o.value === status);
-        return opt ? `custom-status-pill` : '';
+    getStatusClass(status, isSelected) {
+        if (!isSelected) {
+            return 'pill-outline';
+        }
+        
+        // Return dynamic class based on status value
+        switch (status) {
+            case 'Submitted':
+                return 'pill-status-submitted';
+            case 'In Progress':
+                return 'pill-status-in-progress';
+            case 'Needs Info':
+                return 'pill-status-needs-info';
+            case 'Quoted':
+                return 'pill-status-quoted';
+            case 'Decision Pending':
+                return 'pill-status-decision-pending';
+            case 'Closed':
+                return 'pill-status-closed';
+            case 'Declined':
+                return 'pill-status-declined';
+            default:
+                return 'pill';
+        }
+    }
+
+    getOwnershipClass(ownership, isSelected) {
+        if (!isSelected) {
+            return 'pill-outline';
+        }
+        
+        // Return dynamic class based on ownership value
+        switch (ownership) {
+            case 'myQueue':
+                return 'pill-ownership-my-queue';
+            case 'unclaimed':
+                return 'pill-ownership-unclaimed';
+            default:
+                return 'pill';
+        }
     }
 
     getActionLabel(row) {
-        if (row.Status__c === 'Submitted' && !row.Owner_Name__c) return 'Claim';
+        if (row.Status__c === 'Submitted') return 'Claim';
         if (['Bound / Closed', 'No Quote / Closed', 'Rejected'].includes(row.Status__c)) return 'View';
         return 'Resume';
     }
 
     handleOwnershipFilter(event) {
         const value = event.target.dataset.value;
-        if (value && value !== this.filters.ownership) {
+        if (value !== undefined && value !== this.filters.ownership) {
             this.filters.ownership = value;
+            // VRNA-7374: Clear status filters when ownership changes since available status options will change
+            this.filters.statuses = [];
             this.loadData();
             this.loadCounts();
         }
@@ -225,5 +303,18 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
         this.claimRecordId = null;
         this.loadData();
         this.loadCounts();
+    }
+
+    handleClaimSuccess(event) {
+        // Close the modal
+        this.showClaimModal = false;
+        this.claimRecordId = null;
+        
+        // Reload data to show updated information
+        this.loadData();
+        this.loadCounts();
+        
+        // Show success toast
+        this.showToast('Success', 'Submission claimed successfully!', 'success');
     }
 }
