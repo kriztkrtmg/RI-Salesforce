@@ -48,7 +48,7 @@ public with sharing class RI_UnderwriterPipelineController {
     @AuraEnabled(cacheable=true)
     public static List<Map<String, Object>> getUnderwriterPipelineData(UnderwriterPipelineQueryParams params) {
         if (params == null) {
-            throw new AuraHandledException(
+            RI_ExceptionUtils.throwAuraHandledException(
                 'No parameters provided to getUnderwriterPipelineData. Please contact your administrator.'
             );
         }
@@ -164,7 +164,9 @@ public with sharing class RI_UnderwriterPipelineController {
     public static Map<String, Integer> getUnderwriterPipelineCounts() {
         // CRUD check for query
         if (!Schema.sObjectType.Underwriting_Submission__c.isAccessible()) {
-            throw new AuraHandledException('You do not have permission to access Underwriting Submissions.');
+            RI_ExceptionUtils.throwAuraHandledException(
+                'You do not have permission to access Underwriting Submissions.'
+            );
         }
         Id userId = UserInfo.getUserId();
 
@@ -197,13 +199,16 @@ public with sharing class RI_UnderwriterPipelineController {
     private static Integer aggregateStatusCounts(Id userId, Map<String, Integer> counts) {
         // CRUD check for query
         if (!Schema.sObjectType.Underwriting_Submission__c.isAccessible()) {
-            throw new AuraHandledException('You do not have permission to access Underwriting Submissions.');
+            RI_ExceptionUtils.throwAuraHandledException(
+                'You do not have permission to access Underwriting Submissions.'
+            );
         }
 
         // Query for ALL submissions to get total count and status-based counts
         AggregateResult[] allResults = [
             SELECT Status__c, COUNT(Id) cnt
             FROM Underwriting_Submission__c
+            WHERE Id != NULL
             GROUP BY Status__c
         ];
 
@@ -243,34 +248,38 @@ public with sharing class RI_UnderwriterPipelineController {
         RI_UnderwriterPipelineUtil.checkUpdateFLS();
         try {
             Underwriting_Submission__c rec = [
-                SELECT OwnerId
+                SELECT OwnerId, Owner.Name, Claimed__c
                 FROM Underwriting_Submission__c
                 WHERE Id = :submissionId
                 LIMIT 1
             ];
-            if (rec.OwnerId == null) {
+
+            // Get the queue ID
+            Id queueId = [
+                SELECT Id
+                FROM Group
+                WHERE DeveloperName = 'RNG_Underwriters_Queue' AND Type = 'Queue'
+                LIMIT 1
+            ]
+            .Id;
+
+            if (rec.OwnerId == queueId) {
                 if (!Schema.sObjectType.Underwriting_Submission__c.isUpdateable()) {
-                    throw new AuraHandledException('You do not have update access to Underwriting_Submission__c.');
+                    RI_ExceptionUtils.throwAuraHandledException(
+                        'You do not have update access to Underwriting_Submission__c.'
+                    );
                 }
                 //below lines added to fix ownership assignment as a part of VRNA-7373
                 rec.OwnerId = UserInfo.getUserId();
-                System.debug(
-                    'Claiming submission: ' +
-                        submissionId +
-                        ' for user: ' +
-                        UserInfo.getUserId() +
-                        ' (' +
-                        UserInfo.getName() +
-                        ')'
-                );
+                rec.Claimed__c = true;
                 update rec;
             } else {
-                throw new AuraHandledException('Submission already claimed.');
+                RI_ExceptionUtils.throwAuraHandledException('Submission already claimed.');
             }
         } catch (AuraHandledException e) {
             throw e;
         } catch (Exception e) {
-            throw new AuraHandledException(
+            RI_ExceptionUtils.throwAuraHandledException(
                 'An unexpected error occurred while claiming the submission: ' + e.getMessage()
             );
         }
