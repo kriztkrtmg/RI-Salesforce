@@ -58,6 +58,12 @@ export default class Ri_UnderwritingClaimHandler extends LightningElement {
                     variant: 'success'
                 })
             );
+            
+            // Dispatch custom event to notify parent component
+            this.dispatchEvent(new CustomEvent('claimsuccess', {
+                detail: { recordId: this.recordId }
+            }));
+            
             this.dispatchEvent(new CloseActionScreenEvent());
         } catch (error) {
             console.error('@@Error:', JSON.stringify(error));
