@@ -1,6 +1,7 @@
 /**
  * @description Payload structure to create Contact, Account and Policy
  */
+@SuppressWarnings('PMD.ExcessivePublicCount, PMD.TooManyFields')
 public class RI_QuickSubmissionCAOPayload {
     /**
      * @description Account details
