@@ -197,7 +197,7 @@ private class RI_CancellationPipelineQueryService_TEST {
         policies[0].VRNA__Effective_Date__c = Date.today().addDays(-180);
         policies[0].VRNA__Department__c = 'Personal';
         policies[0].Cancellation_Task_Status__c = 'Not Started'; // This triggers "Not Started" tag
-        policies[0].Ever_Cancelled__c = false; // Ensure it doesn't trigger "Saved" logic
+        policies[0].Ever_Cancelled__c = true; // Ensure it doesn't trigger "Saved" logic
         policies[0].Latest_PCH_Type__c = null; // Ensure it doesn't trigger "Saved" logic
         policies[0].VRNA__Superseded_By__c = null; // Ensure no superseding policy
 
@@ -211,7 +211,7 @@ private class RI_CancellationPipelineQueryService_TEST {
         policies[1].VRNA__Effective_Date__c = Date.today().addDays(-120);
         policies[1].VRNA__Department__c = 'Personal';
         policies[1].Cancellation_Task_Status__c = 'In Progress'; // This triggers "In Progress" tag
-        policies[1].Ever_Cancelled__c = false; // Ensure it doesn't trigger "Saved" logic
+        policies[1].Ever_Cancelled__c = true; // Ensure it doesn't trigger "Saved" logic
         policies[1].Latest_PCH_Type__c = null; // Ensure it doesn't trigger "Saved" logic
         policies[1].VRNA__Superseded_By__c = null; // Ensure no superseding policy
 
