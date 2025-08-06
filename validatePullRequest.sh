@@ -19,7 +19,7 @@ authenticate_and_run_tests() {
    local counter="$1"
    local consumerkey=""
    local username=""
-
+   
    if [[ $counter -eq 2 ]]; then
      consumerkey=$CONSUMERKEY_VAL2
      username=$USERNAME_VAL2
@@ -44,15 +44,15 @@ authenticate_and_run_tests() {
     # Decode the server key
     base64 -d <<< $SERVER_KEY > server.key
     # JWT Authentication to Val org
-    sf org login jwt --username $username --jwt-key-file server.key --client-id $consumerkey --alias $targetAliasOrg
+    sfdx force:auth:jwt:grant --client-id $consumerkey --jwt-key-file server.key --username $username --alias $targetAliasOrg
     # Run Unit tests in Val org
     echo "Start Testing in $targetAliasOrg"
     # Run the Salesforce command and capture output
     sf apex run test -c -l RunLocalTests --target-org $targetAliasOrg -r human -w 60 -y > $test_output 2>&1
-    # Check if the command succeeded
+    # Check if the command succeeded  
     if [ $? -eq 0 ]; then
       echo "Test executed successfully"
-
+      
       #region Deploy only when successful
       echo "Start Deploying in $targetAliasOrg"
       sf project deploy start --target-org $targetAliasOrg -d "$FORCE_APP_PATH" -c --dry-run -w 30 > $deploy_output 2>&1

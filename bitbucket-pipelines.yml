@@ -16,7 +16,7 @@ definitions:
                     unzip -q pmd-bin-${PMD_VERSION}.zip > /dev/null 2>&1
                     echo "🔍 Running PMD Scan..."
                     pmd-bin-${PMD_VERSION}/bin/run.sh pmd -minimumpriority $PMD_MINIMUM_PRIORITY -d force-app -R custom-apex-rules.xml -f csv -l apex > pmd_output.csv || true
-
+                    
                     # Calculate the number of violations
                     VIOLATION_COUNT=$(($(wc -l < pmd_output.csv) - 1))
                     echo -e "\nVIOLATION_COUNT: $VIOLATION_COUNT"
@@ -37,6 +37,7 @@ definitions:
                         exit 0
                     fi
 
+                    
         - step: &code-scanner
             name: Code Scanner
             script:
@@ -44,7 +45,7 @@ definitions:
                     set -e
                     echo "🔍 Running Code Scanner..."
                     chmod +x ./scripts/pipeline/codeScanner.sh
-                    ./scripts/pipeline/codeScanner.sh
+                    ./scripts/pipeline/codeScanner.sh   
         - step: &generate-manifest
             name: Generate Manifest
             script:
@@ -59,9 +60,9 @@ definitions:
 pipelines:
     pull-requests:
         "**":
-            # - step: *pmd-check
-            - step: *code-scanner
-            # - step: *generate-manifest
+            - step: *pmd-check
+            - step: *code-scanner      
+            - step: *generate-manifest
             - step:
                   name: Validate Pull Request
                   script:
@@ -73,15 +74,15 @@ pipelines:
                     # Extract server key
                     - *extract-server-key
                     # JWT Authentication to Val org
-                    - sf org login jwt --username $USERNAME_VAL --jwt-key-file server.key --client-id $CONSUMERKEY_VAL --alias PR
+                    - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_VAL --jwt-key-file server.key --username $USERNAME_VAL --alias PR
                     # Run Unit test in Val org and skip without failing the pipeline
                     - command_output=$(sf apex run test -c -l RunLocalTests --target-org PR -r human -w 60 -y 2>&1) || true
                     - echo "$command_output" > test_output1.txt
-                    - |
+                    - | 
                       if grep -iq "This test is already in the execution queue." test_output1.txt; then
                         echo "Validation Failed in Org with userName $USERNAME_VAL with failed reason"
                         cat test_output1.txt
-                        #Pass other val org here.
+                        #Pass other val org here. 
                         ./validatePullRequest.sh $SERVER_KEY $CONSUMERKEY_VAL2 $USERNAME_VAL2 $CONSUMERKEY_VAL3 $USERNAME_VAL3 $CONSUMERKEY_VAL4 $USERNAME_VAL4
                       else
                         if grep -iq "Outcome              Failed" test_output1.txt; then
@@ -94,10 +95,10 @@ pipelines:
                             sf project deploy start --target-org PR -d "force-app/main" -c --dry-run -w 30
                         fi
                       fi
-
+                    
     branches:
         develop:
-            # - step: *pmd-check
+            - step: *pmd-check
             - step: *code-scanner
             - step:
                   name: Deploy Develop to Dev
@@ -106,11 +107,11 @@ pipelines:
                       # Extract server key
                       - *extract-server-key
                       # JWT Authentication to Dev org
-                      - sf org login jwt --username $USERNAME_DEV --jwt-key-file server.key --client-id $CONSUMERKEY_DEV --alias DEVORG
+                      - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_DEV --jwt-key-file server.key --username $USERNAME_DEV --alias DEVORG
                       # Deploy changes in Dev org
                       - sf project deploy start --target-org DEVORG -d "force-app/main" -c -w 60
         qa:
-            # - step: *pmd-check
+            - step: *pmd-check
             - step: *code-scanner
             - step:
                   name: Deploy to QA
@@ -120,14 +121,14 @@ pipelines:
                       # Extract server key
                       - *extract-server-key
                       # JWT Authentication to QA Environment
-                      - sf org login jwt --username $USERNAME_QA --jwt-key-file server.key --client-id $CONSUMERKEY_QA --alias QA
-                      # Disable
+                      - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_QA --jwt-key-file server.key --username $USERNAME_QA --alias QA
+                      # Disable 
                       # Run Unit test QA org
                       # - sf apex run test -c -l RunLocalTests --target-org QA -r human -w 60
                       # Deploy changes in QA org
                       - sf project deploy start --target-org QA -l RunLocalTests --ignore-conflicts  -d "force-app/main" -w 90
         uat:
-            # - step: *pmd-check
+            - step: *pmd-check
             - step: *code-scanner
             - step:
                   name: Deploy to UAT
@@ -137,14 +138,14 @@ pipelines:
                       # Extract server key
                       - *extract-server-key
                       # JWT Authentication to UAT Environment
-                      - sf org login jwt --username $USERNAME_UAT --jwt-key-file server.key --client-id $CONSUMERKEY_UAT --alias UAT
+                      - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_UAT --jwt-key-file server.key --username $USERNAME_UAT --alias UAT
                       # Run Unit test UAT org
                       # - sf apex run test -c -l RunLocalTests --target-org UAT -r human -w 60 -y
                       # Deploy changes in UAT org
                       - sf project deploy start --target-org UAT -l RunLocalTests --ignore-conflicts  -d "force-app/main" -w 90
-
+                      
         master:
-            # - step: *pmd-check
+            - step: *pmd-check
             - step: *code-scanner
             - step:
                   name: Deploy to Production
@@ -154,6 +155,6 @@ pipelines:
                       # Extract server key
                       - *extract-server-key
                       # JWT Authentication to Production Environment
-                      - sf org login jwt --username $USERNAME_PROD --jwt-key-file server.key --client-id $CONSUMERKEY_PROD --alias PROD
+                      - sfdx force:auth:jwt:grant --client-id $CONSUMERKEY_PROD --jwt-key-file server.key --username $USERNAME_PROD --alias PROD
                       # Deploy changes in Prod org
                       - sf start deploy project -o PROD -d "force-app/main" -w 90
