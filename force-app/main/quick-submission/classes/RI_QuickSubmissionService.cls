@@ -3,31 +3,6 @@
  */
 public with sharing class RI_QuickSubmissionService {
     /**
-     * @description Get all prospective policies for a given account
-     * @param accountId - Id of the account to get prospective policies for
-     * @return List of prospective policies
-     */
-    @AuraEnabled(cacheable=true)
-    public static List<VRNA__Policy__c> getProspectivePolicies(Id accountId) {
-        if (!Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
-            throw new AuraHandledException('Permission for Policy object is required');
-        }
-        return [
-            SELECT
-                Id,
-                Name,
-                VRNA__Policy_Type__c,
-                VRNA__Status__c,
-                VRNA__Effective_Date__c,
-                VRNA__Expiration_Date__c,
-                VRNA__Policy_Number__c,
-                VRNA__Department__c
-            FROM VRNA__Policy__c
-            WHERE VRNA__Account__c = :accountId AND RecordType.DeveloperName LIKE '%Prospective%'
-        ];
-    }
-
-    /**
      * @description Creates Account, Contact, Policy, and Opportunity records for Quick Submission flow
      * @param payload - CAOSubmissionPayload containing all form data
      * @return CAOSubmissionResult contains newly created Account and Policy records
@@ -82,8 +57,9 @@ public with sharing class RI_QuickSubmissionService {
         }
 
         VRNA__Policy__c policy = new VRNA__Policy__c();
-        populatePolicyData(policy, policyData);
+        populatePolicyData(policy, policyData, account);
 
+        policy.VRNA__Department__c = department;
         policy.VRNA__Status__c = 'Proposal';
 
         if (department == 'Commercial') {
@@ -104,12 +80,12 @@ public with sharing class RI_QuickSubmissionService {
 
     private static void populatePolicyData(
         VRNA__Policy__c policy,
-        RI_QuickSubmissionCAOPayload.PolicyDetails policyData
+        RI_QuickSubmissionCAOPayload.PolicyDetails policyData,
+        Account account
     ) {
         policy.VRNA__Account__c = account.Id;
         policy.VRNA__Policy_Type__c = policyData.policyCoverageType;
         policy.VRNA__Issuing_Carrier__c = policyData.carrier;
-        policy.VRNA__Department__c = department;
 
         if (String.isNotBlank(policyData.effectiveDate)) {
             policy.VRNA__Effective_Date__c = Date.valueOf(policyData.effectiveDate);
