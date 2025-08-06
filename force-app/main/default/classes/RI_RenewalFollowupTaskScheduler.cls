@@ -87,82 +87,7 @@ public without sharing class RI_RenewalFollowupTaskScheduler implements Schedula
      * @return Map of policy ID to set of task types
      */
     private static Map<Id, Set<String>> fetchTaskTypesByPolicyId(List<VRNA__Policy__c> policies) {
-        Set<Id> packagePolicyIds = new Set<Id>();
-        Set<Id> monolinePolicyIds = new Set<Id>();
-
-        for (VRNA__Policy__c policy : policies) {
-            if (policy.VRNA__Package_Type__c == 'Package Parent') {
-                packagePolicyIds.add(policy.Id);
-            } else if (policy.VRNA__Package_Type__c == 'Monoline') {
-                monolinePolicyIds.add(policy.Id);
-            }
-        }
-
-        // Get child policies for package policies
-        Set<Id> childPolicyIds = new Map<Id, AggregateResult>(
-                [
-                    SELECT Id
-                    FROM VRNA__Policy__c
-                    WHERE VRNA__LOBs_Parent_Policy__c IN :packagePolicyIds
-                    GROUP BY Id
-                ]
-            )
-            .keyset();
-
-        Map<Id, Set<String>> whatIdToTypesMap = new Map<Id, Set<String>>();
-
-        // Check tasks on monoline policies and child policies
-        Set<Id> allPolicyIds = new Set<Id>();
-        allPolicyIds.addAll(monolinePolicyIds);
-        allPolicyIds.addAll(childPolicyIds);
-
-        for (AggregateResult ar : [
-            SELECT WhatId, Type
-            FROM Task
-            WHERE
-                WhatId IN :allPolicyIds
-                AND Status != 'Completed'
-                AND Type IN (
-                    'Renewal',
-                    'Non Renewal',
-                    'Non-Renewal',
-                    'Cancellation',
-                    'Save Cancellation',
-                    'Payment Status Task'
-                )
-            GROUP BY WhatId, Type
-        ]) {
-            Id whatId = (Id) ar.get('WhatId');
-            String type = (String) ar.get('Type');
-
-            if (!whatIdToTypesMap.containsKey(whatId)) {
-                whatIdToTypesMap.put(whatId, new Set<String>());
-            }
-
-            whatIdToTypesMap.get(whatId).add(type);
-        }
-
-        // Map child policy tasks back to parent policies
-        Map<Id, Set<String>> parentPolicyTaskMap = new Map<Id, Set<String>>();
-        for (VRNA__Policy__c childPolicy : [
-            SELECT Id, VRNA__LOBs_Parent_Policy__c
-            FROM VRNA__Policy__c
-            WHERE Id IN :childPolicyIds
-        ]) {
-            Set<String> childTaskTypes = whatIdToTypesMap.get(childPolicy.Id);
-            if (childTaskTypes != null && !childTaskTypes.isEmpty()) {
-                Id parentId = childPolicy.VRNA__LOBs_Parent_Policy__c;
-                if (!parentPolicyTaskMap.containsKey(parentId)) {
-                    parentPolicyTaskMap.put(parentId, new Set<String>());
-                }
-                parentPolicyTaskMap.get(parentId).addAll(childTaskTypes);
-            }
-        }
-
-        // Add parent policy tasks to the main map
-        whatIdToTypesMap.putAll(parentPolicyTaskMap);
-
-        return whatIdToTypesMap;
+        return RI_TaskTypeHelper.fetchTaskTypesByPolicyId(policies);
     }
 
     /**
@@ -246,7 +171,13 @@ public without sharing class RI_RenewalFollowupTaskScheduler implements Schedula
             if (
                 hasConflictingTaskTypes(
                     taskTypes,
-                    new Set<String>{ 'Cancellation', 'Save Cancellation', 'Payment Status Task' }
+                    new Set<String>{
+                        'Cancellation',
+                        'Save Cancellation',
+                        'Payment Status Task',
+                        'Billing',
+                        'Finance Audit'
+                    }
                 )
             ) {
                 return true;

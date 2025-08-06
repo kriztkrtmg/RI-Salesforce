@@ -1,0 +1,162 @@
+/**
+ * @description Helper class to manage task type fetching and mapping logic for renewal follow-up tasks.
+ *              Extracted from RI_RenewalFollowupTaskScheduler to reduce cyclomatic complexity.
+ * @author Sumee
+ */
+public without sharing class RI_TaskTypeHelper {
+    /**
+     * @description Fetches task types by policy ID to determine if certain task types already exist.
+     * Includes child policy tasks for package policies.
+     * @param policies List of policies to check
+     * @return Map of policy ID to set of task types
+     */
+    public static Map<Id, Set<String>> fetchTaskTypesByPolicyId(List<VRNA__Policy__c> policies) {
+        PolicyIdSets policySets = categorizePolicies(policies);
+        Set<Id> childPolicyIds = fetchChildPolicyIds(policySets.packagePolicyIds);
+        Map<Id, Set<String>> whatIdToTypesMap = buildTaskTypeMap(policySets.monolinePolicyIds, childPolicyIds);
+        Map<Id, Set<String>> parentPolicyTaskMap = mapChildTasksToParents(childPolicyIds, whatIdToTypesMap);
+
+        // Add parent policy tasks to the main map
+        whatIdToTypesMap.putAll(parentPolicyTaskMap);
+
+        return whatIdToTypesMap;
+    }
+
+    /**
+     * @description Categorizes policies into package and monoline sets.
+     * @param policies List of policies to categorize
+     * @return PolicyIdSets containing categorized policy IDs
+     */
+    private static PolicyIdSets categorizePolicies(List<VRNA__Policy__c> policies) {
+        Set<Id> packagePolicyIds = new Set<Id>();
+        Set<Id> monolinePolicyIds = new Set<Id>();
+
+        for (VRNA__Policy__c policy : policies) {
+            if (policy.VRNA__Package_Type__c == 'Package Parent') {
+                packagePolicyIds.add(policy.Id);
+            } else if (policy.VRNA__Package_Type__c == 'Monoline') {
+                monolinePolicyIds.add(policy.Id);
+            }
+        }
+
+        return new PolicyIdSets(packagePolicyIds, monolinePolicyIds);
+    }
+
+    /**
+     * @description Fetches child policy IDs for package policies.
+     * @param packagePolicyIds Set of package policy IDs
+     * @return Set of child policy IDs
+     */
+    private static Set<Id> fetchChildPolicyIds(Set<Id> packagePolicyIds) {
+        // Check CRUD permissions before SOQL
+        if (!VRNA__Policy__c.SObjectType.getDescribe().isAccessible()) {
+            return new Set<Id>();
+        }
+
+        return new Map<Id, AggregateResult>(
+                [
+                    SELECT Id
+                    FROM VRNA__Policy__c
+                    WHERE VRNA__LOBs_Parent_Policy__c IN :packagePolicyIds
+                    GROUP BY Id
+                ]
+            )
+            .keyset();
+    }
+
+    /**
+     * @description Builds the task type map for monoline and child policies.
+     * @param monolinePolicyIds Set of monoline policy IDs
+     * @param childPolicyIds Set of child policy IDs
+     * @return Map of policy ID to set of task types
+     */
+    private static Map<Id, Set<String>> buildTaskTypeMap(Set<Id> monolinePolicyIds, Set<Id> childPolicyIds) {
+        Map<Id, Set<String>> whatIdToTypesMap = new Map<Id, Set<String>>();
+        Set<Id> allPolicyIds = new Set<Id>();
+        allPolicyIds.addAll(monolinePolicyIds);
+        allPolicyIds.addAll(childPolicyIds);
+
+        // Check CRUD permissions before SOQL
+        if (!Task.SObjectType.getDescribe().isAccessible()) {
+            return whatIdToTypesMap;
+        }
+
+        for (AggregateResult ar : [
+            SELECT WhatId, Type
+            FROM Task
+            WHERE
+                WhatId IN :allPolicyIds
+                AND Status != 'Completed'
+                AND Type IN (
+                    'Renewal',
+                    'Non Renewal',
+                    'Non-Renewal',
+                    'Cancellation',
+                    'Save Cancellation',
+                    'Payment Status Task',
+                    'Billing',
+                    'Finance Audit'
+                )
+            GROUP BY WhatId, Type
+        ]) {
+            Id whatId = (Id) ar.get('WhatId');
+            String type = (String) ar.get('Type');
+
+            if (!whatIdToTypesMap.containsKey(whatId)) {
+                whatIdToTypesMap.put(whatId, new Set<String>());
+            }
+
+            whatIdToTypesMap.get(whatId).add(type);
+        }
+
+        return whatIdToTypesMap;
+    }
+
+    /**
+     * @description Maps child policy tasks back to parent policies.
+     * @param childPolicyIds Set of child policy IDs
+     * @param whatIdToTypesMap Map of policy ID to task types
+     * @return Map of parent policy ID to set of task types
+     */
+    private static Map<Id, Set<String>> mapChildTasksToParents(
+        Set<Id> childPolicyIds,
+        Map<Id, Set<String>> whatIdToTypesMap
+    ) {
+        Map<Id, Set<String>> parentPolicyTaskMap = new Map<Id, Set<String>>();
+
+        // Check CRUD permissions before SOQL
+        if (!VRNA__Policy__c.SObjectType.getDescribe().isAccessible()) {
+            return parentPolicyTaskMap;
+        }
+
+        for (VRNA__Policy__c childPolicy : [
+            SELECT Id, VRNA__LOBs_Parent_Policy__c
+            FROM VRNA__Policy__c
+            WHERE Id IN :childPolicyIds
+        ]) {
+            Set<String> childTaskTypes = whatIdToTypesMap.get(childPolicy.Id);
+            if (childTaskTypes != null && !childTaskTypes.isEmpty()) {
+                Id parentId = childPolicy.VRNA__LOBs_Parent_Policy__c;
+                if (!parentPolicyTaskMap.containsKey(parentId)) {
+                    parentPolicyTaskMap.put(parentId, new Set<String>());
+                }
+                parentPolicyTaskMap.get(parentId).addAll(childTaskTypes);
+            }
+        }
+
+        return parentPolicyTaskMap;
+    }
+
+    /**
+     * @description Inner class to hold categorized policy ID sets.
+     */
+    private class PolicyIdSets {
+        public Set<Id> packagePolicyIds;
+        public Set<Id> monolinePolicyIds;
+
+        public PolicyIdSets(Set<Id> packagePolicyIds, Set<Id> monolinePolicyIds) {
+            this.packagePolicyIds = packagePolicyIds;
+            this.monolinePolicyIds = monolinePolicyIds;
+        }
+    }
+}

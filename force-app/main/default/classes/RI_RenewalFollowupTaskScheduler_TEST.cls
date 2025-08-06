@@ -2,7 +2,7 @@
  * @description       :
  * @author            : Kishan Ghimire
  * @group             :
- * @last modified on  : 08-04-2025
+ * @last modified on  : 08-06-2025
  * @last modified by  : Sumee
  **/
 @isTest
@@ -79,7 +79,7 @@ private class RI_RenewalFollowupTaskScheduler_TEST {
         Integer month = futureDate.month();
         Integer day = futureDate.day();
         Test.startTest();
-        String jobId = System.schedule(
+        System.schedule(
             'Test RI_RenewalFollowupTaskScheduler Job',
             '0 0 0 ' + day + ' ' + month + ' ? ' + year,
             new RI_RenewalFollowupTaskScheduler()
@@ -108,10 +108,6 @@ private class RI_RenewalFollowupTaskScheduler_TEST {
             LIMIT 1
         ];
 
-        System.debug(
-            'Commercial Policy ID: ' + commercialPolicy.Id + ', Department: ' + commercialPolicy.VRNA__Department__c
-        );
-
         // Create a non-completed Cancellation task for Commercial policy
         // Since it's Commercial, it should still get a renewal task despite the Cancellation task
         Task openTask = new Task(
@@ -124,15 +120,13 @@ private class RI_RenewalFollowupTaskScheduler_TEST {
         );
         insert openTask;
 
-        System.debug('Created Cancellation task for Commercial policy');
-
         // Run the method
         DateTime futureDate = DateTime.now().addDays(1);
         Integer year = futureDate.year();
         Integer month = futureDate.month();
         Integer day = futureDate.day();
         Test.startTest();
-        String jobId = System.schedule(
+        System.schedule(
             'Test RI_RenewalFollowupTaskScheduler Job',
             '0 0 0 ' + day + ' ' + month + ' ? ' + year,
             new RI_RenewalFollowupTaskScheduler()
@@ -144,11 +138,6 @@ private class RI_RenewalFollowupTaskScheduler_TEST {
             FROM Task
             WHERE Subject LIKE 'Renewal Follow-up%'
         ];
-
-        System.debug('Total renewal tasks created: ' + tasks.size());
-        for (Task task : tasks) {
-            System.debug('Task: ' + task.Id + ', WhatId: ' + task.WhatId + ', Subject: ' + task.Subject);
-        }
 
         // Should have 2 tasks: one for Personal policy and one for Benefits policy
         // Commercial policy should also get a task despite having Cancellation task
@@ -192,7 +181,6 @@ private class RI_RenewalFollowupTaskScheduler_TEST {
 
         // If all policies are Commercial/Trucking, skip this test or use a different approach
         if (testPolicy == null) {
-            System.debug('All policies are Commercial/Trucking, skipping this test');
             return;
         }
 
@@ -214,7 +202,7 @@ private class RI_RenewalFollowupTaskScheduler_TEST {
         Integer month = futureDate.month();
         Integer day = futureDate.day();
         Test.startTest();
-        String jobId = System.schedule(
+        System.schedule(
             'Test RI_RenewalFollowupTaskScheduler Job',
             '0 0 0 ' + day + ' ' + month + ' ? ' + year,
             new RI_RenewalFollowupTaskScheduler()
@@ -260,7 +248,7 @@ private class RI_RenewalFollowupTaskScheduler_TEST {
         Integer month = futureDate.month();
         Integer day = futureDate.day();
         Test.startTest();
-        String jobId = System.schedule(
+        System.schedule(
             'Test RI_RenewalFollowupTaskScheduler Job',
             '0 0 0 ' + day + ' ' + month + ' ? ' + year,
             new RI_RenewalFollowupTaskScheduler()
