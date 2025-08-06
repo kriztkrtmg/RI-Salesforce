@@ -1932,4 +1932,8 @@
         <tab>Underwriting_Submission__c</tab>
         <visibility>Visible</visibility>
     </tabSettings>
+    <tabSettings>
+        <tab>Underwriter_Pipeline</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
 </PermissionSet>

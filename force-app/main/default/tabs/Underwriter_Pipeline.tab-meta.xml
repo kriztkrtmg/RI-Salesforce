@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomTab xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Underwriter Pipeline for managing underwriting submissions and claims</description>
+    <label>Underwriter Pipeline</label>
+    <lwcComponent>ri_UnderwriterPipelineLandingPage</lwcComponent>
+    <motif>Custom45: Ticket</motif>
+</CustomTab> 
