@@ -241,6 +241,11 @@
         <label>PROGRESSIVE</label>
     </customValue>
     <customValue>
+        <fullName>ROOTINSURANCE</fullName>
+        <default>false</default>
+        <label>ROOTINSURANCE</label>
+    </customValue>
+    <customValue>
         <fullName>SAFECO</fullName>
         <default>false</default>
         <label>SAFECO</label>
