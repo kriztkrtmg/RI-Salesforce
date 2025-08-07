@@ -37,6 +37,26 @@ export default class CancellationPipelineLandingPage extends LightningElement {
 
     connectedCallback() {
         this.init();
+        // Add scroll event listener for auto-collapse
+        window.addEventListener('scroll', this.handleScroll.bind(this));
+    }
+
+    disconnectedCallback() {
+        // Clean up scroll event listener
+        window.removeEventListener('scroll', this.handleScroll.bind(this));
+    }
+
+    handleScroll() {
+        const scrollTop = document.documentElement.scrollTop;
+        const windowHeight = window.innerHeight;
+        const documentHeight = document.documentElement.scrollHeight;
+        
+        // Check if scrolled to bottom
+        if (scrollTop + windowHeight >= documentHeight) {
+            if (!this.isQuickFiltersCollapsed) {
+                this.isQuickFiltersCollapsed = true;
+            }
+        }
     }
 
 	// Collapsible quick filters getters and methods

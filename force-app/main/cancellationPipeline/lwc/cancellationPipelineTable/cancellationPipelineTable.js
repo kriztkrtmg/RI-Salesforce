@@ -104,6 +104,7 @@ const COLUMNS = [
 export default class PolicyPipelineTable extends NavigationMixin(LightningElement) {
     @api policies
     @api loading
+    @api isQuickFiltersCollapsed
     @track actionRow = null;
     @track selectedPolicies = [];
     @track isExploreMarketsOpen = false;
@@ -118,6 +119,10 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
     };
 
     _selectedRows = [];
+
+    get tableHeightStyle() {
+        return `height: ${this.isQuickFiltersCollapsed ? 'calc(100vh - 320px)' : 'calc(100vh - 550px)'}; position: relative;`;
+    }
 
     @wire(getObjectInfo, { objectApiName: CHANGE_REQUEST_ENDORSEMENT_OBJECT })
     wiredObjectInfo({ error, data }) {
