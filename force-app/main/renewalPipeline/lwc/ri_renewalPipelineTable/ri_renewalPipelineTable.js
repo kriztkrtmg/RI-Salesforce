@@ -20,15 +20,16 @@ export default class RenewalPipelineTable extends LightningElement {
         renew: false,
         markAsLost: false,
         renewalPrep: false,
-        productOfferings: false
+        productOfferings: false,
+        activities: false
     };
     @track actionRow;
     @track selectedPolicies = [];
-    
+
     get tableHeightStyle() {
         return `height: ${this.isQuickFiltersCollapsed ? 'calc(100vh - 320px)' : 'calc(100vh - 550px)'}; position: relative;`;
     }
-    
+
     get actionMap() {
         return {
             'Renewal Prep': [
@@ -158,9 +159,8 @@ export default class RenewalPipelineTable extends LightningElement {
                 }
             },
             {
-                label: 'Quick Action',
-                fieldName: 'quickAction',
-                type: 'quickActionCell',
+                label: 'Activities',
+                type: 'communicationButton',
                 initialWidth: 160,
                 hideDefaultActions: true,
                 typeAttributes: {
@@ -217,6 +217,9 @@ export default class RenewalPipelineTable extends LightningElement {
                 break;
             case 'markaslost':
                 this.handleOpenMarkAsLostModal();
+                break;
+            case 'communication':
+                this.handleOpenActivitiesModal();
                 break;
         }
     }
@@ -279,6 +282,15 @@ export default class RenewalPipelineTable extends LightningElement {
     handleCloseRenewalPrepModal() {
         this.modals.renewalPrep = false;
         this.refreshTable();
+    }
+
+    handleOpenActivitiesModal() {
+        this.modals.activities = true;
+        logInteraction({ actionName: 'Communication Button', apiPath: 'Policy_Pipeline', description: 'Communication button clicked on the policy pipeline table.', policyId: this.rowId });
+    }
+
+    handleCloseActivitiesModal() {
+        this.modals.activities = false;
     }
 
     handleRenewalPrepCompleted(event) {

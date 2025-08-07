@@ -8,8 +8,8 @@
 import LightningDatatable from 'lightning/datatable';
 import cancellationPipelineTagCell from './cancellationPipelineTagCell.html';
 import cancellationPipelineStatusCell from './cancellationPipelineStatusCell.html';
-import quickActionCell from './cancellationPipelineQuickActionCell.html';
 import ri_CancellationPipelineActionCell from './ri_CancellationPipelineActionCell.html';
+import communicationCell from './ri_cancellationPipelineCommunicationCell.html';
 
 export default class CancellationPipelineDatatable extends LightningDatatable {
     static customTypes = {
@@ -23,12 +23,10 @@ export default class CancellationPipelineDatatable extends LightningDatatable {
             standardCellLayout: true,
             typeAttributes: ['statusValue']
         },
-        quickActionCell: {
-            template: quickActionCell,
-            standardCellLayout: true,
-            typeAttributes: [
-                'rowId'
-            ]
+        communicationButton: {
+            template: communicationCell,
+            standardCellLayout: false,
+            typeAttributes: ['rowId']
         },
         customAction: {
             template: ri_CancellationPipelineActionCell,

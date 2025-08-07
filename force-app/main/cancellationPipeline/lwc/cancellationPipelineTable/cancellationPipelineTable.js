@@ -10,6 +10,7 @@ import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { NavigationMixin } from 'lightning/navigation';
 import { encodeDefaultFieldValues } from "lightning/pageReferenceUtils";
 import { getObjectInfo } from 'lightning/uiObjectInfoApi';
+import { logInteraction } from 'c/ri_PolicyPipelineUtils';
 
 // Import the Change Request Endorsement object
 import CHANGE_REQUEST_ENDORSEMENT_OBJECT from '@salesforce/schema/VRNA__Change_Request_Endorsement__c';
@@ -34,9 +35,9 @@ const COLUMNS = [
             target: '_self',
         }
     },
-    { 
-        label: 'Status', 
-        fieldName: 'VRNA__Status__c', 
+    {
+        label: 'Status',
+        fieldName: 'VRNA__Status__c',
         type: 'customStatus',
         initialWidth: 200,
         typeAttributes: {
@@ -45,19 +46,20 @@ const COLUMNS = [
     },
     { label: 'Cancellation Type', fieldName: 'cancellationType', wrapText: true },
     { label: 'Producer', fieldName: 'primaryProducer', type: 'text' },
-    { label: 'Billing Company', fieldName: 'billingCompany', type: 'text'},
+    { label: 'Billing Company', fieldName: 'billingCompany', type: 'text' },
     { label: 'Cancellation Date', fieldName: 'VRNA__Cancellation_Date__c', type: 'text' },
-    { label: 'Remarket Policy',
+    {
+        label: 'Remarket Policy',
         fieldName: 'Superseded_By_Deep_Link__c',
         type: 'url',
         initialWidth: 70,
-        typeAttributes: { label: 'View', target: '_blank' } },
+        typeAttributes: { label: 'View', target: '_blank' }
+    },
     { label: 'Remarket Billing', fieldName: 'remarketBillingCompany', type: 'text' },
     { label: 'Remarket Status', fieldName: 'supersededByStatus' },
     {
-        label: 'Quick Action',
-        fieldName: 'quickAction',
-        type: 'quickActionCell',
+        label: 'Activities',
+        type: 'communicationButton',
         initialWidth: 160,
         hideDefaultActions: true,
         typeAttributes: {
@@ -85,7 +87,8 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
     @track isExploreMarketsOpen = false;
     @track modals = {
         reinstate: false,
-        markAsLost: false
+        markAsLost: false,
+        activities: false
     };
     @track recordTypeIds = {
         pl: null,
@@ -142,13 +145,13 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
 
     get processedPolicies() {
         if (!this.policies) return [];
-        
+
         return this.policies.map(policy => {
             const processedPolicy = { ...policy };
-            
+
             // Add next best actions based on policy status
             processedPolicy.nextBestActions = this.getNextBestActionsForPolicy(policy);
-            
+
             return processedPolicy;
         });
     }
@@ -194,7 +197,7 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
 
     handleActionEvent(event) {
         console.log('Action event received:', event.detail);
-        
+
         // The action cell component sends eventName, not action
         const eventName = event.detail.eventName;
         const rowId = event.detail.rowId;
@@ -216,6 +219,9 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
             case 'exploremarket':
                 this.handleExploreMarket(rowId);
                 break;
+            case 'communication':
+                this.handleOpenActivitiesModal(rowId);
+                break;
             default:
                 console.warn('Unknown eventName:', eventName);
         }
@@ -233,22 +239,22 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
     handleReinstate() {
         // Find the policy to get the department
         const policy = this.processedPolicies.find(policy => policy.Id === this.rowId);
-        
+
         // Determine record type based on department
-        const recordTypeId = policy?.VRNA__Department__c === 'Personal' 
+        const recordTypeId = policy?.VRNA__Department__c === 'Personal'
             ? this.recordTypeIds.pl  // PL record type
             : this.recordTypeIds.cl; // CL record type
-        
+
         if (!recordTypeId) {
             this.showToast('Error', 'Unable to determine record type. Please try again.', 'error');
             return;
         }
-        
+
         const defaultValues = encodeDefaultFieldValues({
             VRNA__Policy__c: this.rowId,
             VRNA__Type__c: 'Reinstatement'
         });
-        
+
         // Navigate to PCH Page with Type = Reinstatement
         this[NavigationMixin.Navigate]({
             type: 'standard__objectPage',
@@ -290,6 +296,16 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
 
     handleCloseExploreMarketsModal() {
         this.isExploreMarketsOpen = false;
+    }
+
+    handleOpenActivitiesModal(rowId) {
+        this.rowId = rowId;
+        this.modals.activities = true;
+        logInteraction({ actionName: 'Communication Button', apiPath: 'Policy_Pipeline', description: 'Communication button clicked on the policy pipeline table.', policyId: rowId });
+    }
+
+    handleCloseActivitiesModal() {
+        this.modals.activities = false;
     }
 
     showToast(title, message, variant) {
