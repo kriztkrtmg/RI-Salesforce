@@ -2,7 +2,7 @@
  * @description       : Constants class for Cancellation Pipeline
  * @author            : Sankalpa KC
  * @group             : Cancellation Pipeline
- * @last modified on  : 07-29-2025
+ * @last modified on  : 08-07-2025
  * @last modified by  : Sumee
  **/
 public class RI_CancellationPipelineConstants {
@@ -103,10 +103,13 @@ public class RI_CancellationPipelineConstants {
         'Id, Name, VRNA__Status__c, VRNA__Effective_Date__c, VRNA__Cancellation_Date__c, VRNA__Policy_Type__c, ' +
         'Lost_Reason__c, Risk_Category__c, VRNA__Initial_Premium_Amount__c, Latest_Cancellation_Reason__c, ' +
         'VRNA__Account__c, VRNA__Account__r.Name, VRNA__Account__r.VRNA__Email__c, VRNA__Account__r.Phone, VRNA__Account__r.Customer_Tier__c, ' +
-        'VRNA__Primary_Producer__r.Name, VRNA__Billing_Company__r.Name, VRNA__Superseded_By__r.VRNA__Billing_Company__r.Name, ' +
+        'VRNA__Primary_Producer__r.Name, VRNA__Billing_Company__r.Name, VRNA__Billing_Company__r.Carrier_Portal_URL__c, ' +
+        'VRNA__Superseded_By__r.VRNA__Billing_Company__r.Name, VRNA__Superseded_By__r.VRNA__Billing_Company__r.Carrier_Portal_URL__c, ' +
+        'VRNA__Superseded_By__r.VRNA__Policy_Number__c, ' +
         'Cancellation_Tag__c, Superseded_By_Deep_Link__c, VRNA__Superseded_By__r.VRNA__Status__c, VRNA__Superseded_By__r.CCV_Policy__c, ' +
         'VRNA__Billing_Type__c, VRNA__Account_Manager__c, VRNA__Superseded_By__r.Id, VRNA__Policy_Issuing_State_picklist__c, ' +
-        'VRNA__Agency_Business_Type__c, Days_Between_Effective_and_Cancellation__c, VRNA__Expiration_Date__c, VRNA__Department__c';
+        'VRNA__Agency_Business_Type__c, Days_Between_Effective_and_Cancellation__c, VRNA__Expiration_Date__c, VRNA__Department__c, ' +
+        'VRNA__Policy_Number__c';
 
     /**
      * @description Mapping from UI Type filters to actual Latest_Cancellation_Reason__c values

@@ -2,8 +2,8 @@
  * @description       : Cancellation Pipeline Table
  * @author            : Sumee
  * @group             : 
- * @last modified on  : 08-05-2025
- * @last modified by  : Kishan
+ * @last modified on  : 08-07-2025
+ * @last modified by  : Sumee
 **/
 import { LightningElement, api, track, wire } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
@@ -45,14 +45,36 @@ const COLUMNS = [
     },
     { label: 'Cancellation Type', fieldName: 'cancellationType', wrapText: true },
     { label: 'Producer', fieldName: 'primaryProducer', type: 'text' },
-    { label: 'Billing Company', fieldName: 'billingCompany', type: 'text'},
+    {
+        label: 'Billing Company',
+        fieldName: 'carrierDisplay',
+        type: 'carrierLink',
+        typeAttributes: {
+            carrierPortalUrl: { fieldName: 'carrierPortalUrl' },
+            carrierDisplay: { fieldName: 'carrierDisplay' },
+            policyNumber: { fieldName: 'policyNumber' }
+        },
+        wrapText: true,
+        initialWidth: 180
+    },
     { label: 'Cancellation Date', fieldName: 'VRNA__Cancellation_Date__c', type: 'text' },
     { label: 'Remarket Policy',
         fieldName: 'Superseded_By_Deep_Link__c',
         type: 'url',
         initialWidth: 70,
         typeAttributes: { label: 'View', target: '_blank' } },
-    { label: 'Remarket Billing', fieldName: 'remarketBillingCompany', type: 'text' },
+    {
+        label: 'Remarket Billing',
+        fieldName: 'remarketCarrierDisplay',
+        type: 'carrierLink',
+        typeAttributes: {
+            carrierPortalUrl: { fieldName: 'remarketCarrierPortalUrl' },
+            carrierDisplay: { fieldName: 'remarketCarrierDisplay' },
+            policyNumber: { fieldName: 'remarketPolicyNumber' }
+        },
+        wrapText: true,
+        initialWidth: 180
+    },
     { label: 'Remarket Status', fieldName: 'supersededByStatus' },
     {
         label: 'Quick Action',
@@ -148,6 +170,32 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
             
             // Add next best actions based on policy status
             processedPolicy.nextBestActions = this.getNextBestActionsForPolicy(policy);
+            
+            // Carrier display logic
+            const billingCompanyName = policy?.VRNA__Billing_Company__r?.Name || '';
+            const policyNumber = policy?.VRNA__Policy_Number__c || '';
+            const billingCarrierPortalUrl = policy?.VRNA__Billing_Company__r?.Carrier_Portal_URL__c || '';
+            const remarketBillingCompanyName = policy?.VRNA__Superseded_By__r?.VRNA__Billing_Company__r?.Name || '';
+            const remarketCarrierPortalUrl = policy?.VRNA__Superseded_By__r?.VRNA__Billing_Company__r?.Carrier_Portal_URL__c || '';
+            const remarketPolicyNumber = policy?.VRNA__Superseded_By__r?.VRNA__Policy_Number__c || '';
+            
+            // Create carrier display with billing company and policy number
+            let carrierDisplay = billingCompanyName && policyNumber ? `${billingCompanyName} - ${policyNumber}` : '';
+            
+            // If no billing company, try remarket billing company
+            if (!carrierDisplay && remarketBillingCompanyName && policyNumber) {
+                carrierDisplay = `${remarketBillingCompanyName} - ${policyNumber}`;
+            }
+            
+            // Create remarket carrier display with remarket policy number
+            let remarketCarrierDisplay = remarketBillingCompanyName && remarketPolicyNumber ? `${remarketBillingCompanyName} - ${remarketPolicyNumber}` : '';
+            
+            processedPolicy.carrierDisplay = carrierDisplay;
+            processedPolicy.carrierPortalUrl = billingCarrierPortalUrl || remarketCarrierPortalUrl;
+            processedPolicy.remarketCarrierDisplay = remarketCarrierDisplay;
+            processedPolicy.remarketCarrierPortalUrl = remarketCarrierPortalUrl;
+            processedPolicy.policyNumber = policyNumber;
+            processedPolicy.remarketPolicyNumber = remarketPolicyNumber;
             
             return processedPolicy;
         });
@@ -295,11 +343,19 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
     showToast(title, message, variant) {
         this.dispatchEvent(
             new ShowToastEvent({
-                title: title,
-                message: message,
-                variant: variant
+                title,
+                message,
+                variant
             })
         );
+    }
+
+    connectedCallback() {
+        this.addEventListener('copypolicynumber', this.handleCopyPolicyNumberToast.bind(this));
+    }
+
+    handleCopyPolicyNumberToast(event) {
+        this.showToast('Success', event.detail.message, 'success');
     }
 }
 
