@@ -21,6 +21,11 @@
                 <default>false</default>
                 <label>QuoteRush</label>
             </value>
+            <value>
+                <fullName>Briza</fullName>
+                <default>false</default>
+                <label>Briza</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>
