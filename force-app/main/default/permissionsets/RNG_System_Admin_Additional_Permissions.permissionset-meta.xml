@@ -3407,6 +3407,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Document_Mapper__c.Corresponding_Field_API_Name__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Document_Mapper__c.Description__c</field>
         <readable>true</readable>
     </fieldPermissions>
