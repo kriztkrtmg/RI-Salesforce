@@ -191,7 +191,7 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
             let remarketCarrierDisplay = remarketBillingCompanyName && remarketPolicyNumber ? `${remarketBillingCompanyName} - ${remarketPolicyNumber}` : '';
             
             processedPolicy.carrierDisplay = carrierDisplay;
-            processedPolicy.carrierPortalUrl = billingCarrierPortalUrl || remarketCarrierPortalUrl;
+            processedPolicy.carrierPortalUrl = billingCarrierPortalUrl;
             processedPolicy.remarketCarrierDisplay = remarketCarrierDisplay;
             processedPolicy.remarketCarrierPortalUrl = remarketCarrierPortalUrl;
             processedPolicy.policyNumber = policyNumber;
