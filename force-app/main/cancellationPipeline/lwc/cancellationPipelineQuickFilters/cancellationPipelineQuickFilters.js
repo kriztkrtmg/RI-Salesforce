@@ -2,8 +2,8 @@
  * @description       : Quick filters component for the Cancellation Pipeline
  * @author            : Kishan
  * @group             : Cancellation Pipeline
- * @last modified on  : 08-05-2025
- * @last modified by  : Kishan
+ * @last modified on  : 08-07-2025
+ * @last modified by  : Sumee
 **/
 import { LightningElement, api, track } from 'lwc';
 import { filterColors } from 'c/cancellationPipelineUtils';
@@ -227,12 +227,12 @@ export default class CancellationPipelineQuickFilters extends LightningElement {
     }
 
     get formattedTotalPremium() {
-        const premium = this.counterData?.totalPremium || 0;
+        const premium = this.counterData?.pendingCancellationPremiumTotal || 0;
         return premium.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
     }
 
     get totalCancellationPolicies() {
-        return this.counterData?.totalPolicies || 0;
+        return this.counterData?.pendingCancellationPolicyCount || 0;
     }
 
     updateFilterStyles() {
