@@ -3,14 +3,23 @@
         <div class="slds-p-around_medium">
             <!-- LOB Selection -->
             <div class="slds-m-bottom_medium">
-                <lightning-combobox
-                    name="lobSelector"
-                    label="Select LOBs"
-                    placeholder="Choose LOBs to add"
-                    options={availableLobOptions}
-                    value=""
-                    onchange={handleLobAdd}>
-                </lightning-combobox>
+                                <div class="slds-form-element">
+                    <label class="slds-form-element__label" for="lobSelector">Select LOBs</label>
+                    <div class="slds-form-element__control">
+                        <div class="slds-select_container">
+                            <select 
+                                id="lobSelector"
+                                name="lobSelector"
+                                class="slds-select"
+                                onchange={handleLobAdd}>
+                                <option value="">Choose LOBs to add</option>
+                                <template for:each={availableLobOptions} for:item="option">
+                                    <option key={option.value} value={option.value}>{option.label}</option>
+                                </template>
+                            </select>
+                        </div>
+                    </div>
+                </div>
                 <div class="slds-m-top_small">
                     <div if:true={selectedLobs.length} class="slds-text-body_small slds-text-color_success">
                         Selected LOBs: {selectedLobs}
@@ -38,14 +47,23 @@
 
             <!-- State Selection -->
             <div class="slds-m-bottom_medium">
-                <lightning-combobox
-                    name="stateSelector"
-                    label="Select states"
-                    placeholder="Choose states to add"
-                    options={availableStateOptions}
-                    value=""
-                    onchange={handleStateAdd}>
-                </lightning-combobox>
+                                <div class="slds-form-element">
+                    <label class="slds-form-element__label" for="stateSelector">Select states</label>
+                    <div class="slds-form-element__control">
+                        <div class="slds-select_container">
+                            <select 
+                                id="stateSelector"
+                                name="stateSelector"
+                                class="slds-select"
+                                onchange={handleStateAdd}>
+                                <option value="">Choose states to add</option>
+                                <template for:each={availableStateOptions} for:item="option">
+                                    <option key={option.value} value={option.value}>{option.label}</option>
+                                </template>
+                            </select>
+                        </div>
+                    </div>
+                </div>
                 <div class="slds-m-top_small">
                     <div if:true={selectedStates.length} class="slds-text-body_small slds-text-color_success">
                         Selected States: {selectedStates}

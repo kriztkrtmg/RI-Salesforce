@@ -8,12 +8,24 @@ export default class LoginEntry extends LightningElement {
     @api selectedCarrier;
     @api agentId;
     
-    @track selectedLobs = [];
+    @track selectedLobs = ['Homeowners', 'Personal Auto'];
     @track selectedStates = [];
     @track username = '';
     @track password = '';
     @track subcode = '';
     @track isEditMode = false; // Track if we're in edit mode
+    @track lobSelectorValue = '';
+    @track stateSelectorValue = '';
+    
+    // Watchers for combobox values
+    get lobSelectorValueWatcher() {
+        return this.lobSelectorValue;
+    }
+    
+    get stateSelectorValueWatcher() {
+        return this.stateSelectorValue;
+    }
+
     
     // Use a setter to watch for editData changes
     _editData = null;
@@ -89,27 +101,30 @@ export default class LoginEntry extends LightningElement {
         if (!this.isEditMode) {
             this.clearForm();
         }
+
+        this.usernameLabel = 'Username';
+        this.passwordLabel = 'Password';
         
         // Only call getLabels if carrierCode is provided
-        if (this.selectedCarrier.carrierCode && this.selectedCarrier.carrierCode.trim() !== '') {
-            console.log('Calling getLabels with carrierCode:', this.selectedCarrier.carrierCode);
-            getLabels({carrierCode: this.selectedCarrier.carrierCode}).then(result => {
-                console.log('getLabels result:', result);
-                if (result && result.length > 0) {
-                    const labels = result[0]; // Get the first element from the array
-                    this.usernameLabel = labels.usernameLabel || 'Username';
-                    this.passwordLabel = labels.passwordLabel || 'Password';
-                    this.subcodeLabel = labels.subcodeLabel || '';
-                    this.usernameHelperText = labels.usernameTooltip || '';
-                    this.passwordHelperText = labels.passwordTooltip || '';
-                    this.subcodeHelperText = labels.subcodeTooltip || '';
-                }
-            }).catch(error => {
-                console.error('Error fetching labels:', error);
-            });
-        } else {
-            console.warn('carrierCode is empty or null, skipping getLabels call');
-        }
+        // if (this.selectedCarrier.carrierCode && this.selectedCarrier.carrierCode.trim() !== '') {
+        //     console.log('Calling getLabels with carrierCode:', this.selectedCarrier.carrierCode);
+        //     getLabels({carrierCode: this.selectedCarrier.carrierCode}).then(result => {
+        //         console.log('getLabels result:', result);
+        //         if (result && result.length > 0) {
+        //             const labels = result[0]; // Get the first element from the array
+        //             this.usernameLabel = labels.usernameLabel || 'Username';
+        //             this.passwordLabel = labels.passwordLabel || 'Password';
+        //             this.subcodeLabel = labels.subcodeLabel || '';
+        //             this.usernameHelperText = labels.usernameTooltip || '';
+        //             this.passwordHelperText = labels.passwordTooltip || '';
+        //             this.subcodeHelperText = labels.subcodeTooltip || '';
+        //         }
+        //     }).catch(error => {
+        //         console.error('Error fetching labels:', error);
+        //     });
+        // } else {
+        //     console.warn('carrierCode is empty or null, skipping getLabels call');
+        // }
     }
 
     disconnectedCallback() {
@@ -187,6 +202,9 @@ export default class LoginEntry extends LightningElement {
             }
             
             console.log('Form prefilled - username:', this.username, 'states:', this.selectedStates, 'lobs:', this.selectedLobs);
+        } else {
+            // Set default LOBs when not in edit mode
+            this.selectedLobs = ['Homeowners', 'Personal Auto'];
         }
     }
 
@@ -198,10 +216,16 @@ export default class LoginEntry extends LightningElement {
 
     // Method to clear the form completely
     clearForm() {
-        this.selectedLobs = [];
+        this.selectedLobs = ['Homeowners', 'Personal Auto'];
         this.selectedStates = [];
         this.username = '';
         this.password = '';
+        this.usernameLabel = 'Username';
+        this.passwordLabel = 'Password';
+        this.subcodeLabel = '';
+        this.usernameHelperText = '';
+        this.passwordHelperText = '';
+        this.subcodeHelperText = '';
         this.subcode = '';
         this.isEditMode = false;
         
@@ -211,30 +235,15 @@ export default class LoginEntry extends LightningElement {
 
     // Method to clear combobox selections
     clearComboboxSelections() {
-        // Use setTimeout to ensure DOM is ready
-        setTimeout(() => {
-            const lobSelector = this.template.querySelector('[name="lobSelector"]');
-            const stateSelector = this.template.querySelector('[name="stateSelector"]');
-            
-            if (lobSelector) {
-                lobSelector.value = '';
-                // Force the combobox to update its internal state
-                lobSelector.dispatchEvent(new Event('change'));
-                // Also try to reset the component's internal state
-                if (lobSelector.reset) {
-                    lobSelector.reset();
-                }
-            }
-            if (stateSelector) {
-                stateSelector.value = '';
-                // Force the combobox to update its internal state
-                stateSelector.dispatchEvent(new Event('change'));
-                // Also try to reset the component's internal state
-                if (stateSelector.reset) {
-                    stateSelector.reset();
-                }
-            }
-        }, 0);
+        const lobSelector = this.template.querySelector('[name="lobSelector"]');
+        const stateSelector = this.template.querySelector('[name="stateSelector"]');
+        
+        if (lobSelector) {
+            lobSelector.value = '';
+        }
+        if (stateSelector) {
+            stateSelector.value = '';
+        }
     }
 
     // Getters for wire service error handling
@@ -258,6 +267,8 @@ export default class LoginEntry extends LightningElement {
         const filtered = this.allLobOptions.filter(option => 
             !this.selectedLobs.includes(option.value)
         );
+        
+        console.log('availableLobOptions - current lobSelectorValue:', this.lobSelectorValue);
         console.log('availableLobOptions - selectedLobs length:', this.selectedLobs.length);
         console.log('availableLobOptions - selectedLobs contents:', JSON.stringify(this.selectedLobs));
         console.log('availableLobOptions - filtered length:', filtered.length);
@@ -268,6 +279,8 @@ export default class LoginEntry extends LightningElement {
         const filtered = this.allStateOptions.filter(option => 
             !this.selectedStates.includes(option.value)
         );
+        
+        console.log('availableStateOptions - current stateSelectorValue:', this.stateSelectorValue);
         console.log('availableStateOptions - selectedStates length:', this.selectedStates.length);
         console.log('availableStateOptions - selectedStates contents:', JSON.stringify(this.selectedStates));
         console.log('availableStateOptions - filtered length:', filtered.length);
@@ -298,18 +311,18 @@ export default class LoginEntry extends LightningElement {
 
     handleLobAdd(event) {
         try {
-            if (!event || !event.detail) {
+            if (!event || !event.target) {
                 console.warn('handleLobAdd: Invalid event object');
                 return;
             }
             
-            const selectedValue = event.detail.value;
+            const selectedValue = event.target.value;
             console.log('handleLobAdd - selectedValue:', selectedValue);
             console.log('handleLobAdd - current selectedLobs length:', this.selectedLobs.length);
             console.log('handleLobAdd - current selectedLobs contents:', JSON.stringify(this.selectedLobs));
             
-            if (selectedValue && !this.selectedLobs.includes(selectedValue)) {
-                // Force reactivity by using a different approach
+            if (selectedValue && selectedValue !== '' && !this.selectedLobs.includes(selectedValue)) {
+                // Force reactivity
                 const currentLobs = [...this.selectedLobs];
                 currentLobs.push(selectedValue);
                 this.selectedLobs = currentLobs;
@@ -321,13 +334,8 @@ export default class LoginEntry extends LightningElement {
                 this.updateLabels();
             }
             
-            // Clear the combobox selection safely
-            setTimeout(() => {
-                const lobSelector = this.template.querySelector('[name="lobSelector"]');
-                if (lobSelector) {
-                    lobSelector.value = '';
-                }
-            }, 0);
+            // Clear the select element
+            event.target.value = '';
         } catch (error) {
             console.error('Error in handleLobAdd:', error);
         }
@@ -335,17 +343,17 @@ export default class LoginEntry extends LightningElement {
 
     handleStateAdd(event) {
         try {
-            if (!event || !event.detail) {
+            if (!event || !event.target) {
                 console.warn('handleStateAdd: Invalid event object');
                 return;
             }
             
-            const selectedValue = event.detail.value;
+            const selectedValue = event.target.value;
             console.log('handleStateAdd - selectedValue:', selectedValue);
             console.log('handleStateAdd - current selectedStates length:', this.selectedStates.length);
             console.log('handleStateAdd - current selectedStates contents:', JSON.stringify(this.selectedStates));
             
-            if (selectedValue && !this.selectedStates.includes(selectedValue)) {
+            if (selectedValue && selectedValue !== '' && !this.selectedStates.includes(selectedValue)) {
                 // Force reactivity by using a different approach
                 const currentStates = [...this.selectedStates];
                 currentStates.push(selectedValue);
@@ -358,13 +366,8 @@ export default class LoginEntry extends LightningElement {
                 this.updateLabels();
             }
             
-            // Clear the combobox selection safely
-            setTimeout(() => {
-                const stateSelector = this.template.querySelector('[name="stateSelector"]');
-                if (stateSelector) {
-                    stateSelector.value = '';
-                }
-            }, 0);
+            // Clear the select element
+            event.target.value = '';
         } catch (error) {
             console.error('Error in handleStateAdd:', error);
         }
@@ -383,12 +386,18 @@ export default class LoginEntry extends LightningElement {
         if (lobToRemove) {
             this.selectedLobs = this.selectedLobs.filter(lob => lob !== lobToRemove);
             this.updateLabels();
+            
+            // Clear the select element
+            const selectElement = this.template.querySelector('[name="lobSelector"]');
+            if (selectElement) {
+                selectElement.value = '';
+            }
         }
     }
 
     handleStateRemove(event) {
         // Get the state name from data-name attribute
-        // Handle clicks on the icon vs the button
+        // Handle clicks on the button
         let stateToRemove = event.target.dataset.name;
         if (!stateToRemove) {
             // If clicking on the icon, get the button's data-name
@@ -399,6 +408,12 @@ export default class LoginEntry extends LightningElement {
         if (stateToRemove) {
             this.selectedStates = this.selectedStates.filter(state => state !== stateToRemove);
             this.updateLabels();
+            
+            // Clear the select element
+            const selectElement = this.template.querySelector('[name="stateSelector"]');
+            if (selectElement) {
+                selectElement.value = '';
+            }
         }
     }
 
@@ -518,13 +533,19 @@ export default class LoginEntry extends LightningElement {
                     // Find the matching label configuration based on selected states and LOBs
                     const matchingLabel = this.findMatchingLabel(result);
                     if (matchingLabel) {
+                        console.log('updateLabels - matchingLabel:', matchingLabel);
                         this.usernameLabel = matchingLabel.usernameLabel || 'Username';
                         this.passwordLabel = matchingLabel.passwordLabel || 'Password';
                         this.subcodeLabel = matchingLabel.subcodeLabel || '';
                         this.usernameHelperText = matchingLabel.usernameTooltip || '';
                         this.passwordHelperText = matchingLabel.passwordTooltip || '';
                         this.subcodeHelperText = matchingLabel.subcodeTooltip || '';
+                    } else {
+                        // If no matching criteria is found, set default values
+                        this.setDefaultLabels();
                     }
+                } else {
+                    this.setDefaultLabels();
                 }
             }).catch(error => {
                 console.error('Error updating labels:', error);
@@ -532,6 +553,15 @@ export default class LoginEntry extends LightningElement {
         } else {
             console.warn('updateLabels - carrierCode is empty or null, skipping getLabels call');
         }
+    }
+
+    setDefaultLabels() {
+        this.usernameLabel = 'Username';
+        this.passwordLabel = 'Password';
+        this.subcodeLabel = '';
+        this.usernameHelperText = '';
+        this.passwordHelperText = '';
+        this.subcodeHelperText = '';
     }
 
     findMatchingLabel(labels) {
@@ -547,7 +577,7 @@ export default class LoginEntry extends LightningElement {
             }
         }
         
-        // Return the first label if no specific match found
-        return labels[0];
+        // Return null if no specific match found
+        return null;
     }
 }
