@@ -108,7 +108,6 @@ export default class Ri_UnderwritingQuoteHandler extends LightningElement {
     }
 
     async handleSubmit() {
-        console.log('@@handleSubmit', JSON.stringify(this));
         if (!this.policyId || !this.issuer || !this.premium || !this.term) {
             this.showToast('Error', 'Please fill all required fields.', 'error');
             return;

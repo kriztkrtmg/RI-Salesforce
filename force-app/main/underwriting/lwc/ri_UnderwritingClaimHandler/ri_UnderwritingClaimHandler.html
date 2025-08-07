@@ -2,8 +2,8 @@
   @description       : Underwriting Submission Claim Handler
   @author            : Arijeet
   @group             : Underwriting Submission
-  @last modified on  : 07-12-2025
-  @last modified by  : Arijeet
+  @last modified on  : 08-07-2025
+  @last modified by  : Sankalpa KC
 -->
 <template>
     <!-- Header -->
@@ -26,7 +26,8 @@
     
     <!-- Footer -->
     <div class="modal-footer">
-        <button
+        <button 
+            disabled={isLoading}
             type="button"
             class="continue-button"
             onclick={handleClaim}>

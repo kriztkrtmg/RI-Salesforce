@@ -45,7 +45,7 @@ public with sharing class RI_UnderwriterPipelineController {
      * @param params Query parameters including search term, ownership, statuses, page size, and page number.
      * @return List of maps representing pipeline records.
      */
-    @AuraEnabled(cacheable=true)
+    @AuraEnabled
     public static List<Map<String, Object>> getUnderwriterPipelineData(UnderwriterPipelineQueryParams params) {
         if (params == null) {
             RI_ExceptionUtils.throwAuraHandledException(
@@ -160,7 +160,7 @@ public with sharing class RI_UnderwriterPipelineController {
      *   Returns a map with keys: total, openForClaim, underReview, workInProgress, closed, notProceeding.
      * @return Map of status counts.
      */
-    @AuraEnabled(cacheable=true)
+    @AuraEnabled
     public static Map<String, Integer> getUnderwriterPipelineCounts() {
         // CRUD check for query
         if (!Schema.sObjectType.Underwriting_Submission__c.isAccessible()) {

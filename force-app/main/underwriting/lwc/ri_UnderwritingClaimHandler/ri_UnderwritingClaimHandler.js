@@ -1,7 +1,8 @@
 import {
     LightningElement,
     api,
-    wire
+    wire,
+    track
 } from 'lwc';
 import {
     getRecord
@@ -10,14 +11,17 @@ import {
     ShowToastEvent
 } from 'lightning/platformShowToastEvent';
 import claimSubmission from '@salesforce/apex/RI_UnderwriterPipelineController.claimSubmission';
-import USER_ID from '@salesforce/user/Id';
-
-// Field imports
 import POLICY_FIELD from '@salesforce/schema/Underwriting_Submission__c.Policy__c';
+import CLAIMED_FIELD from '@salesforce/schema/Underwriting_Submission__c.Claimed__c';
+import OWNER_FIELD from '@salesforce/schema/Underwriting_Submission__c.OwnerId';
+import STATUS_FIELD from '@salesforce/schema/Underwriting_Submission__c.Status__c';
+import USER_ID from '@salesforce/user/Id';
+import { updateRecord } from 'lightning/uiRecordApi';
 
 export default class Ri_UnderwritingClaimHandler extends LightningElement {
     @api recordId;
     policyId;
+    @track isLoading = false;
 
     @wire(getRecord, {
         recordId: '$recordId',
@@ -36,6 +40,7 @@ export default class Ri_UnderwritingClaimHandler extends LightningElement {
     }
 
     async handleClaim() {
+        this.isLoading = true;
         try {
             console.log('handleClaim started for recordId:', this.recordId);
 
@@ -43,6 +48,16 @@ export default class Ri_UnderwritingClaimHandler extends LightningElement {
             await claimSubmission({
                 submissionId: this.recordId
             });
+            console.log('Claim successful, dispatching claimsuccess event');
+
+            const submissionFields = {};
+            submissionFields['Id'] = this.recordId;
+            submissionFields[CLAIMED_FIELD.fieldApiName] = true;
+            submissionFields[OWNER_FIELD.fieldApiName] = USER_ID;
+            submissionFields[STATUS_FIELD.fieldApiName] = 'Accepted';
+
+            await updateRecord({ fields: submissionFields });
+            console.log('Submission updated');
 
             console.log('Claim successful, dispatching claimsuccess event');
 
@@ -50,18 +65,19 @@ export default class Ri_UnderwritingClaimHandler extends LightningElement {
             this.dispatchEvent(new CustomEvent('claimsuccess', {
                 detail: {
                     recordId: this.recordId
-                }
+                },
+                bubbles: true,
+                composed: true
             }));
 
             console.log('claimsuccess event dispatched');
-
-            // Close the modal using custom event
-            this.dispatchEvent(new CustomEvent('closemodal'));
         } catch (error) {
             console.error('@@Error:', JSON.stringify(error));
             this.showError('Error updating the submission: ' + (error.body ? error.body.message : error.message));
             // Close the modal using custom event
             this.dispatchEvent(new CustomEvent('closemodal'));
+        } finally {
+            this.isLoading = false;
         }
     }
 

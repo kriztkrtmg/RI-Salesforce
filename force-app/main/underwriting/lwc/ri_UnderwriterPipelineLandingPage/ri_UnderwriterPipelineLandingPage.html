@@ -12,6 +12,11 @@
             onclaimsuccess={handleClaimSuccess}>
         </c-ri-_-underwriting-claim-handler>
     </c-popup-modal>
+    <template if:true={loading}>
+        <div class="loading-container">
+            <div class="loading-spinner"></div>
+        </div>
+    </template>
     <div class="pipeline-container">
         <!-- Header: Search, Filter Toggle, Pills, Cards -->
         <div class="header">
@@ -19,7 +24,7 @@
                 <button class="toggle-filters" onclick={handleToggleFilters}>
                     {toggleFiltersLabel}
                 </button>
-                <input type="text" class="search-bar" placeholder="Search by name, email, phone, or ID"
+                <input type="text" class="search-bar" placeholder="Search by name"
                     value={filters.search} oninput={handleSearch} />
             </div>
             <div class={collapsibleSectionClass}>
@@ -107,7 +112,7 @@
                 data={submissions}
                 columns={columns}
                 onactionevent={handleCustomActionClick}
-                selected-rows={selectedRows}
+                hide-checkbox-column
                 is-loading={loading}>
             </c-ri-_-underwriter-pipeline-datatable>
         </div>

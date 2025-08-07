@@ -11,7 +11,6 @@ import {
 } from 'lwc';
 import getUnderwriterPipelineData from '@salesforce/apex/RI_UnderwriterPipelineController.getUnderwriterPipelineData';
 import getUnderwriterPipelineCounts from '@salesforce/apex/RI_UnderwriterPipelineController.getUnderwriterPipelineCounts';
-import claimSubmission from '@salesforce/apex/RI_UnderwriterPipelineController.claimSubmission';
 import {
     ShowToastEvent
 } from 'lightning/platformShowToastEvent';
@@ -74,12 +73,11 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
         statuses: [],
         search: ''
     };
-    @track selectedRows = [];
-    currentUserId = USER_ID;
-    showFilters = true;
-    showClaimModal = false;
-    claimRecordId = null;
-    searchDebounceTimeout = null; // Debounce timeout for search
+    @track currentUserId = USER_ID;
+    @track showFilters = true;
+    @track showClaimModal = false;
+    @track claimRecordId = null;
+    @track searchDebounceTimeout = null; // Debounce timeout for search
 
     get statusOptions() {
         return STATUS_OPTIONS;
@@ -233,12 +231,23 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
     }
 
     connectedCallback() {
-        this.loadData();
-        this.loadCounts();
+        this.initData();
+    }
+
+
+    async initData() {
+        this.loading = true;
+        try {
+            await Promise.all([
+                this.loadData(),
+                this.loadCounts()
+            ]);
+        } finally {
+            this.loading = false;
+        }
     }
 
     async loadData() {
-        this.loading = true;
         this.error = null;
         try {
             const params = {
@@ -246,9 +255,11 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
                 ownership: this.filters.ownership,
                 statuses: this.filters.statuses
             };
+            console.log('refetching data', JSON.stringify(params));
             const data = await getUnderwriterPipelineData({
                 params: params
             });
+            console.log('data fetched', JSON.stringify(data));
             this.submissions = data.map(row => {
                 return {
                     ...row,
@@ -260,8 +271,6 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
         } catch (e) {
             this.error = e.body ? e.body.message : e.message;
             this.showToast('Error', this.error, 'error');
-        } finally {
-            this.loading = false;
         }
     }
 
@@ -328,8 +337,7 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
             this.filters.ownership = value;
             // VRNA-7374: Clear status filters when ownership changes since available status options will change
             this.filters.statuses = [];
-            this.loadData();
-            this.loadCounts();
+            this.initData();
         }
     }
 
@@ -340,8 +348,7 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
         } else {
             this.filters.statuses = [...this.filters.statuses, value];
         }
-        this.loadData();
-        this.loadCounts();
+        this.initData();
     }
 
     handleSearch(event) {
@@ -351,8 +358,7 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
             clearTimeout(this.searchDebounceTimeout);
         }
         this.searchDebounceTimeout = setTimeout(() => {
-            this.loadData();
-            this.loadCounts();
+            this.initData();
             this.searchDebounceTimeout = null;
         }, 300);
     }
@@ -370,21 +376,21 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
         }
     }
 
-    async claimSubmission(submissionId) {
-        this.loading = true;
-        try {
-            await claimSubmission({
-                submissionId
-            });
-            this.showToast('Success', 'Submission claimed!', 'success');
-            this.loadData();
-            this.loadCounts();
-        } catch (e) {
-            this.showToast('Error', e.body ? e.body.message : e.message, 'error');
-        } finally {
-            this.loading = false;
-        }
-    }
+    // async claimSubmission(submissionId) {
+    //     this.loading = true;
+    //     try {
+    //         await claimSubmission({
+    //             submissionId
+    //         });
+    //         this.showToast('Success', 'Submission claimed!', 'success');
+    //         this.loadData();
+    //         this.loadCounts();
+    //     } catch (e) {
+    //         this.showToast('Error', e.body ? e.body.message : e.message, 'error');
+    //     } finally {
+    //         this.loading = false;
+    //     }
+    // }
 
     navigateToRecord(recordId) {
         this[NavigationMixin.Navigate]({
@@ -412,11 +418,10 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
     handleCloseClaimModal() {
         this.showClaimModal = false;
         this.claimRecordId = null;
-        this.loadData();
-        this.loadCounts();
     }
 
-    handleClaimSuccess(event) {
+    async handleClaimSuccess(event) {
+        event.preventDefault();
         console.log('handleClaimSuccess called', event.detail);
 
         // Close the modal
@@ -425,9 +430,7 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
 
         // Reload data to show updated information
         console.log('Reloading data...');
-        this.loadData();
-        this.loadCounts();
-
+        await this.initData();
         // Show success toast
         this.showToast('Success', 'Submission claimed successfully!', 'success');
 
