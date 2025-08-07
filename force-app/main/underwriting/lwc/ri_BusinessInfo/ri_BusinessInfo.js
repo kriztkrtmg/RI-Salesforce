@@ -1,11 +1,7 @@
 import { LightningElement, api, wire, track } from 'lwc';
 import getPolicyData from '@salesforce/apex/RI_SubmitToUnderwriterController.getPolicyData';
 import { getRecord } from 'lightning/uiRecordApi';
-
 const SUBMISSION_FIELDS = ['Underwriting_Submission__c.Policy__c'];
-const ACCOUNT_URL_PREFIX = '/lightning/r/Account/';
-const POLICY_URL_PREFIX = '/lightning/r/VRNA__Policy__c/';
-
 export default class BusinessInfo extends LightningElement {
     @api recordId;
     @track account = {};
