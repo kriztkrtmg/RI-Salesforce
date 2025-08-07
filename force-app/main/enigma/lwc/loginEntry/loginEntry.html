@@ -3,8 +3,11 @@
         <div class="slds-p-around_medium">
             <!-- LOB Selection -->
             <div class="slds-m-bottom_medium">
-                                <div class="slds-form-element">
-                    <label class="slds-form-element__label" for="lobSelector">Select LOBs</label>
+                                <div class="slds-form-element" data-field="lob">
+                    <label class="slds-form-element__label" for="lobSelector">
+                        <abbr class="slds-required" title="required">*</abbr>
+                        Select LOBs
+                    </label>
                     <div class="slds-form-element__control">
                         <div class="slds-select_container">
                             <select 
@@ -24,6 +27,7 @@
                     <div if:true={selectedLobs.length} class="slds-text-body_small slds-text-color_success">
                         Selected LOBs: {selectedLobs}
                     </div>
+                    <div class="slds-form-element__help slds-hide" data-error="lob">Please select at least one LOB</div>
                     <div if:true={selectedLobs.length} class="slds-m-top_x-small">
                         <div class="slds-pill_container">
                             <template for:each={selectedLobs} for:item="lob" for:index="index">
@@ -47,8 +51,11 @@
 
             <!-- State Selection -->
             <div class="slds-m-bottom_medium">
-                                <div class="slds-form-element">
-                    <label class="slds-form-element__label" for="stateSelector">Select states</label>
+                                <div class="slds-form-element" data-field="state">
+                    <label class="slds-form-element__label" for="stateSelector">
+                        <abbr class="slds-required" title="required">*</abbr>
+                        Select states
+                    </label>
                     <div class="slds-form-element__control">
                         <div class="slds-select_container">
                             <select 
@@ -68,6 +75,7 @@
                     <div if:true={selectedStates.length} class="slds-text-body_small slds-text-color_success">
                         Selected States: {selectedStates}
                     </div>
+                    <div class="slds-form-element__help slds-hide" data-error="state">Please select at least one state</div>
                     <div if:true={selectedStates.length} class="slds-m-top_x-small">
                         <div class="slds-pill_container">
                             <template for:each={selectedStates} for:item="state" for:index="index">
@@ -90,7 +98,7 @@
             </div>
 
             <div class="slds-m-bottom_medium">
-                <div class="slds-form-element">
+                <div class="slds-form-element" data-field="username">
                     <label class="slds-form-element__label">
                         <span class="slds-grid slds-grid_align-center slds-gutters_small">
                             <span class="slds-col" style="padding-top: 4px; padding-right: 1px">
@@ -110,11 +118,12 @@
                             value={username}
                             onchange={handleUsernameChange}>
                         </lightning-input>
+                        <div class="slds-form-element__help slds-hide" data-error="username">Username is required</div>
                 </div>
             </div>
             
             <div class="slds-m-bottom_medium">
-                <div class="slds-form-element">
+                <div class="slds-form-element" data-field="password">
                     <label class="slds-form-element__label">
                         <span class="slds-grid slds-grid_align-center slds-gutters_small">
                             <span class="slds-col" style="padding-top: 4px; padding-right: 1px">
@@ -136,11 +145,12 @@
                             onchange={handlePasswordChange}>
                         </lightning-input>
                     </div>
+                    <div class="slds-form-element__help slds-hide" data-error="password">Password is required</div>
                 </div>
             </div>
 
             <div class="slds-m-bottom_medium" if:true={shouldShowSubcode}>
-                <div class="slds-form-element">
+                <div class="slds-form-element" data-field="subcode">
                     <label class="slds-form-element__label">
                         <span class="slds-grid slds-grid_align-center slds-gutters_small">
                             <span class="slds-col" style="padding-top: 4px; padding-right: 1px">
@@ -162,6 +172,7 @@
                             onchange={handleSubcodeChange}>
                         </lightning-input>
                     </div>
+                    <div class="slds-form-element__help slds-hide" data-error="subcode">This field is required</div>
                 </div>
             </div>
 

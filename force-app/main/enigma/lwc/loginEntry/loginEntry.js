@@ -231,6 +231,9 @@ export default class LoginEntry extends LightningElement {
         
         // Clear combobox selections
         this.clearComboboxSelections();
+        
+        // Clear any validation errors
+        this.clearValidationErrors();
     }
 
     // Method to clear combobox selections
@@ -468,6 +471,58 @@ export default class LoginEntry extends LightningElement {
         console.log('handleSave - subcode:', this.subcode);
         console.log('handleSave - isEditMode:', this.isEditMode);
 
+        // Clear any existing errors first
+        this.clearValidationErrors();
+
+        // Validate all required fields
+        let hasErrors = false;
+
+        // Validate username
+        if (!this.username || this.username.trim() === '') {
+            this.showValidationError('username', 'Username is required');
+            hasErrors = true;
+        }
+
+        // Validate password
+        if (!this.password || this.password.trim() === '') {
+            this.showValidationError('password', 'Password is required');
+            hasErrors = true;
+        }
+
+        // Validate LOBs
+        if (!this.selectedLobs || this.selectedLobs.length === 0) {
+            this.showValidationError('lob', 'Please select at least one LOB');
+            hasErrors = true;
+        }
+
+        // Validate states
+        if (!this.selectedStates || this.selectedStates.length === 0) {
+            this.showValidationError('state', 'Please select at least one state');
+            hasErrors = true;
+        }
+
+        // Validate subcode if shown
+        if (this.shouldShowSubcode && (!this.subcode || this.subcode.trim() === '')) {
+            this.showValidationError('subcode', 'This field is required');
+            hasErrors = true;
+        }
+
+        // Additional system validations
+        if (!this.selectedCarrier?.carrierCode || !this.agentId) {
+            console.error('Carrier code and agent ID are required');
+            hasErrors = true;
+        }
+
+        if (this.isEditMode && (!this._editData?.recordIds || this._editData.recordIds.length === 0)) {
+            console.error('Record IDs are required for edit mode');
+            hasErrors = true;
+        }
+
+        // Stop if there are validation errors
+        if (hasErrors) {
+            return;
+        }
+
         // Create the payload object matching RI_EnigmaCredentialPayload Apex class structure
         const payload = {
             // Required fields from the Apex class
@@ -483,28 +538,6 @@ export default class LoginEntry extends LightningElement {
         };
 
         console.log('handleSave - payload:', payload);
-
-        // Validate required fields
-        if (!payload.username || !payload.password) {
-            console.error('Username and password are required');
-            return;
-        }
-
-        if (payload.states.length === 0 || payload.policyTypes.length === 0) {
-            console.error('At least one state and one policy type must be selected');
-            return;
-        }
-
-        if (!payload.carrierCode || !payload.agentId) {
-            console.error('Carrier code and agent ID are required');
-            return;
-        }
-
-        // Additional validation for edit mode
-        if (this.isEditMode && (!payload.recordIds || payload.recordIds.length === 0)) {
-            console.error('Record IDs are required for edit mode');
-            return;
-        }
 
         try {
             const savePromise = this.isEditMode ? editCredential({payload: payload}) : saveCredential({payload: payload});
@@ -579,5 +612,60 @@ export default class LoginEntry extends LightningElement {
         
         // Return null if no specific match found
         return null;
+    }
+
+    // Validation error handling methods
+    showValidationError(fieldName, message) {
+        try {
+            // Show error message
+            const errorElement = this.template.querySelector(`[data-error="${fieldName}"]`);
+            if (errorElement) {
+                errorElement.textContent = message;
+                errorElement.classList.remove('slds-hide');
+            }
+
+            // Add error styling to form element
+            const formElement = this.template.querySelector(`[data-field="${fieldName}"]`);
+            if (formElement) {
+                formElement.classList.add('slds-has-error');
+            }
+
+            // For lightning-input components, add error styling
+            const inputElements = this.template.querySelectorAll('lightning-input');
+            inputElements.forEach(input => {
+                const fieldLabel = input.label?.toLowerCase();
+                if ((fieldName === 'username' && (fieldLabel?.includes('username') || input.type === 'text')) ||
+                    (fieldName === 'password' && input.type === 'password') ||
+                    (fieldName === 'subcode' && fieldLabel?.includes('subcode'))) {
+                    input.classList.add('slds-has-error');
+                }
+            });
+        } catch (error) {
+            console.error(`Error showing validation error for ${fieldName}:`, error);
+        }
+    }
+
+    clearValidationErrors() {
+        try {
+            // Hide all error messages
+            const errorElements = this.template.querySelectorAll('[data-error]');
+            errorElements.forEach(element => {
+                element.classList.add('slds-hide');
+            });
+
+            // Remove error styling from form elements
+            const formElements = this.template.querySelectorAll('[data-field]');
+            formElements.forEach(element => {
+                element.classList.remove('slds-has-error');
+            });
+
+            // Remove error styling from lightning-input components
+            const inputElements = this.template.querySelectorAll('lightning-input');
+            inputElements.forEach(input => {
+                input.classList.remove('slds-has-error');
+            });
+        } catch (error) {
+            console.error('Error clearing validation errors:', error);
+        }
     }
 }
