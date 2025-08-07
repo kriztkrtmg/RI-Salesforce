@@ -1,10 +1,14 @@
-import { LightningElement, api, track } from 'lwc';
+import {
+    LightningElement,
+    api,
+    track
+} from 'lwc';
 
 export default class PopupModal extends LightningElement {
     @api isOpen = false;
-    
+
     // Size variants: 'extra-small', 'small', 'medium', 'large', 'xlarge'
-    @api 
+    @api
     get size() {
         return this._size;
     }
@@ -13,7 +17,7 @@ export default class PopupModal extends LightningElement {
         this._size = validSizes.includes(value) ? value : 'small';
     }
     _size = 'small';
-    
+
     @track isClosing = false;
     @track isOpening = false;
     scrollPosition = 0;
@@ -51,21 +55,23 @@ export default class PopupModal extends LightningElement {
     // Method to disable body scrolling
     disableBodyScroll() {
         document.body.style.overflow = 'hidden';
-        document.body.style.position = 'fixed';
-        document.body.style.top = `-${this.scrollPosition}px`;
-        document.body.style.width = '100%';
-        document.body.style.height = '100%';
+        // Remove the position fixed approach that can interfere with button clicks
+        // document.body.style.position = 'fixed';
+        // document.body.style.top = `-${this.scrollPosition}px`;
+        // document.body.style.width = '100%';
+        // document.body.style.height = '100%';
     }
 
     // Method to re-enable body scrolling
     enableBodyScroll() {
         document.body.style.removeProperty('overflow');
-        document.body.style.removeProperty('position');
-        document.body.style.removeProperty('top');
-        document.body.style.removeProperty('width');
-        document.body.style.removeProperty('height');
+        // Remove the position fixed approach that can interfere with button clicks
+        // document.body.style.removeProperty('position');
+        // document.body.style.removeProperty('top');
+        // document.body.style.removeProperty('width');
+        // document.body.style.removeProperty('height');
         // Restore scroll position
-        window.scrollTo(0, this.scrollPosition);
+        // window.scrollTo(0, this.scrollPosition);
     }
 
     handleClose() {

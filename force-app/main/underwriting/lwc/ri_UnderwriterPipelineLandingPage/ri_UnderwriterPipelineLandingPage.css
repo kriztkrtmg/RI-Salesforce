@@ -2,6 +2,27 @@
     padding: 1.5rem;
     background: var(--lwc-colorBackgroundAlt);
 }
+
+/* Dynamic table height for header freezing */
+.table-container.filters-open {
+    height: calc(100vh - 340px);
+    overflow: auto;
+    position: relative;
+}
+
+.table-container.filters-closed {
+    height: calc(100vh - 440px);
+    overflow: auto;
+    position: relative;
+}
+
+/* Ensure datatable header stays visible */
+c-ri-_-underwriter-pipeline-datatable {
+    --lwc-tableColorBackgroundHeader: #f3f2f2;
+    --lwc-tableColorBackgroundHeaderHover: #eef1f6;
+    --lwc-tableColorBackgroundHeaderActive: #eef1f6;
+}
+
 .header {
     margin-bottom: 1.5rem;
 }
@@ -20,7 +41,7 @@
 .toggle-filters {
     background: none;
     border: none;
-    color: #0056b3;
+    color: #4B5070;
     font-weight: bold;
     cursor: pointer;
 }
@@ -85,12 +106,12 @@
 }
 .pill {
     background: #e3f0ff;
-    color: #0056b3;
-    border: 1.5px solid #0056b3;
+    color: #4B5070;
+    border: 1.5px solid #4B5070;
 }
 .pill-outline {
     background: #fff;
-    color: #0056b3;
+    color: #4B5070;
     border: 1.5px solid #b3b3b3;
 }
 

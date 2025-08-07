@@ -101,14 +101,16 @@
                 </div>
             </div>
         </div>
-        <lightning-datatable
-            key-field="Id"
-            data={submissions}
-            columns={columns}
-            onrowaction={handleRowAction}
-            selected-rows={selectedRows}
-            is-loading={loading}
-        ></lightning-datatable>
+        <div class={tableHeightClass}>
+            <c-ri-_-underwriter-pipeline-datatable
+                key-field="Id"
+                data={submissions}
+                columns={columns}
+                onactionevent={handleCustomActionClick}
+                selected-rows={selectedRows}
+                is-loading={loading}>
+            </c-ri-_-underwriter-pipeline-datatable>
+        </div>
         <template if:true={error}>
             <div class="slds-text-color_error">{error}</div>
         </template>

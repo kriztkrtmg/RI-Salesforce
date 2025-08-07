@@ -1,0 +1,61 @@
+/* Modal structure styling */
+.modal-header {
+    border-bottom: 1px solid #dddbda;
+    padding: 1rem 1.5rem;
+    margin: -1.5rem -1.5rem 1rem -1.5rem;
+}
+
+.modal-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #16325c;
+    margin: 0;
+    line-height: 1.25;
+}
+
+.modal-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0;
+}
+
+.modal-footer {
+    border-top: 1px solid #dddbda;
+    padding: 1rem 1.5rem;
+    margin: 1rem -1.5rem -1.5rem -1.5rem;
+    text-align: right;
+    background: #f3f2f2;
+}
+
+/* Native button styling for the Continue button */
+.continue-button {
+    background-color: #4B5070;
+    border: 1px solid #4B5070;
+    color: #ffffff;
+    font-weight: 500;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 0.875rem;
+    line-height: 1.25;
+    min-height: 2.5rem;
+}
+
+.continue-button:hover {
+    background-color: #3A3F5A;
+    border-color: #3A3F5A;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.continue-button:focus {
+    outline: 2px solid #1976d2;
+    outline-offset: 2px;
+}
+
+.continue-button:active {
+    background-color: #3A3F5A;
+    border-color: #3A3F5A;
+    transform: translateY(0);
+} 

@@ -6,8 +6,13 @@
   @last modified by  : Arijeet
 -->
 <template>
-    <lightning-modal-header label="Claim Underwriting Submission"></lightning-modal-header>
-    <lightning-modal-body>
+    <!-- Header -->
+    <div class="modal-header">
+        <h2 class="modal-title">Claim Underwriting Submission</h2>
+    </div>
+    
+    <!-- Body -->
+    <div class="modal-body">
         <div class="slds-p-around_medium">
             <p class="slds-text-heading_small">Are you sure you want to claim this underwriting request?</p>
             <p class="slds-text-title_bold slds-m-top_small slds-text-heading_small">This will:</p>
@@ -17,12 +22,15 @@
                 <li class="slds-text-body_regular slds-text-heading_small">Send a notification to the submitter</li>
             </ul>
         </div>
-    </lightning-modal-body>
-    <lightning-modal-footer>
-        <lightning-button
-            variant="brand"
-            label="Continue"
+    </div>
+    
+    <!-- Footer -->
+    <div class="modal-footer">
+        <button
+            type="button"
+            class="continue-button"
             onclick={handleClaim}>
-        </lightning-button>
-    </lightning-modal-footer>
+            Continue
+        </button>
+    </div>
 </template>

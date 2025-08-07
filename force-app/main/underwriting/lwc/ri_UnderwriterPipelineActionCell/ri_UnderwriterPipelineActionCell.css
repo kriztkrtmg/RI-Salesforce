@@ -1,0 +1,41 @@
+/* Container for action buttons */
+.action-container {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+}
+
+/* Main action button styling - exactly like policy pipeline */
+.action-btn {
+    background-color: #4B5070;
+    color: #ffffff;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+    width: 90px;
+    height: 36px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 0.875rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    box-sizing: border-box;
+}
+
+.action-btn:hover {
+    background-color: #3A3F5A;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.action-btn:focus {
+    outline: 2px solid #1976d2;
+    outline-offset: 2px;
+} 

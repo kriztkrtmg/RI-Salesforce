@@ -5,22 +5,63 @@
  * @accessibility     : VRNA-7380 - Converted interactive span elements to semantic button elements for better accessibility and keyboard support
  * @business-logic    : VRNA-7374 - Enhanced ownership filtering logic for status pill visibility
  */
-import { LightningElement, track } from 'lwc';
+import {
+    LightningElement,
+    track
+} from 'lwc';
 import getUnderwriterPipelineData from '@salesforce/apex/RI_UnderwriterPipelineController.getUnderwriterPipelineData';
 import getUnderwriterPipelineCounts from '@salesforce/apex/RI_UnderwriterPipelineController.getUnderwriterPipelineCounts';
 import claimSubmission from '@salesforce/apex/RI_UnderwriterPipelineController.claimSubmission';
-import { ShowToastEvent } from 'lightning/platformShowToastEvent';
-import { NavigationMixin } from 'lightning/navigation';
+import {
+    ShowToastEvent
+} from 'lightning/platformShowToastEvent';
+import {
+    NavigationMixin
+} from 'lightning/navigation';
 import USER_ID from '@salesforce/user/Id';
 
-const STATUS_OPTIONS = [
-    { label: 'Submitted', value: 'Submitted', bg: '#c8f7c5', color: '#218c5a' },
-    { label: 'Needs Info', value: 'Needs Info', bg: '#ffd600', color: '#795548' },
-    { label: 'Decision Pending', value: 'Decision Pending', bg: '#ffe0b2', color: '#b26a00' },
-    { label: 'Closed', value: 'Closed', bg: '#eceff1', color: '#263238' },
-    { label: 'In Progress', value: 'In Progress', bg: '#a1d2fa', color: '#0056b3' },
-    { label: 'Quoted', value: 'Quoted', bg: '#a8e8d4', color: '#218c5a' },
-    { label: 'Declined', value: 'Declined', bg: '#ffcdd2', color: '#b71c1c' }
+const STATUS_OPTIONS = [{
+        label: 'Submitted',
+        value: 'Submitted',
+        bg: '#c8f7c5',
+        color: '#218c5a'
+    },
+    {
+        label: 'Needs Info',
+        value: 'Needs Info',
+        bg: '#ffd600',
+        color: '#795548'
+    },
+    {
+        label: 'Decision Pending',
+        value: 'Decision Pending',
+        bg: '#ffe0b2',
+        color: '#b26a00'
+    },
+    {
+        label: 'Closed',
+        value: 'Closed',
+        bg: '#eceff1',
+        color: '#263238'
+    },
+    {
+        label: 'In Progress',
+        value: 'In Progress',
+        bg: '#a1d2fa',
+        color: '#0056b3'
+    },
+    {
+        label: 'Quoted',
+        value: 'Quoted',
+        bg: '#a8e8d4',
+        color: '#218c5a'
+    },
+    {
+        label: 'Declined',
+        value: 'Declined',
+        bg: '#ffcdd2',
+        color: '#b71c1c'
+    }
 ];
 
 export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(LightningElement) {
@@ -45,10 +86,24 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
     }
 
     get ownershipOptions() {
-        return [
-            { label: 'All', value: '', bg: '#f5f7fa', color: '#333333' },
-            { label: 'In My Queue', value: 'myQueue', bg: '#a1d2fa', color: '#0056b3' },
-            { label: 'Unclaimed', value: 'unclaimed', bg: '#c8f7c5', color: '#218c5a' }
+        return [{
+                label: 'All',
+                value: '',
+                bg: '#f5f7fa',
+                color: '#333333'
+            },
+            {
+                label: 'In My Queue',
+                value: 'myQueue',
+                bg: '#a1d2fa',
+                color: '#0056b3'
+            },
+            {
+                label: 'Unclaimed',
+                value: 'unclaimed',
+                bg: '#c8f7c5',
+                color: '#218c5a'
+            }
         ];
     }
 
@@ -62,7 +117,7 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
     get statusOptionsWithSelection() {
         // VRNA-7374: Filter status options based on ownership selection
         let filteredOptions = this.statusOptions;
-        
+
         if (this.filters.ownership === 'myQueue') {
             // "In My Queue" - hide "Submitted" status (all claimed submissions have status other than "Submitted")
             filteredOptions = this.statusOptions.filter(opt => opt.value !== 'Submitted');
@@ -71,7 +126,7 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
             filteredOptions = this.statusOptions.filter(opt => opt.value === 'Submitted');
         }
         // If ownership is blank, show all status options (default behavior)
-        
+
         return filteredOptions.map(opt => ({
             ...opt,
             isSelected: this.filters.statuses.includes(opt.value),
@@ -83,7 +138,7 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
         const filteredOptions = this.statusOptionsWithSelection;
         return filteredOptions.slice(0, 4);
     }
-    
+
     get statusOptionsSecondRow() {
         const filteredOptions = this.statusOptionsWithSelection;
         return filteredOptions.slice(4);
@@ -103,25 +158,67 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
     }
 
     get columns() {
-        return [
-            { label: 'Policy Name', fieldName: 'policyName', type: 'text' },
-            { label: 'Status', fieldName: 'Status__c', type: 'text', cellAttributes: { class: { fieldName: 'statusClass' } } },
-            { label: 'Submission Reason', fieldName: 'Reason_for_Submitting_to_Underwriter__c', type: 'text' },
-            { label: 'Estimated Premium', fieldName: 'estimatedPremium', type: 'currency', typeAttributes: { currencyCode: 'USD' } },
-            { label: 'Effective Date', fieldName: 'Effective_Date__c', type: 'date' },
-            { label: 'Expiration Date', fieldName: 'expirationDate', type: 'date' },
-            { label: 'Submitter', fieldName: 'submitterName', type: 'text' },
-            { label: 'Owner Name', fieldName: 'ownerName', type: 'text' },
+        return [{
+                label: 'Policy Name',
+                fieldName: 'policyName',
+                type: 'text'
+            },
+            {
+                label: 'Status',
+                fieldName: 'Status__c',
+                type: 'text',
+                cellAttributes: {
+                    class: {
+                        fieldName: 'statusClass'
+                    }
+                }
+            },
+            {
+                label: 'Submission Reason',
+                fieldName: 'Reason_for_Submitting_to_Underwriter__c',
+                type: 'text'
+            },
+            {
+                label: 'Estimated Premium',
+                fieldName: 'estimatedPremium',
+                type: 'currency',
+                typeAttributes: {
+                    currencyCode: 'USD'
+                },
+                cellAttributes: {
+                    alignment: 'left'
+                }
+            },
+            {
+                label: 'Effective Date',
+                fieldName: 'Effective_Date__c',
+                type: 'date'
+            },
+            {
+                label: 'Expiration Date',
+                fieldName: 'expirationDate',
+                type: 'date'
+            },
+            {
+                label: 'Submitter',
+                fieldName: 'submitterName',
+                type: 'text'
+            },
+            {
+                label: 'Owner Name',
+                fieldName: 'ownerName',
+                type: 'text'
+            },
             {
                 label: 'Actions',
-                type: 'button',
-                fixedWidth: 120,
+                type: 'customAction',
                 typeAttributes: {
-                    label: { fieldName: 'actionLabel' },
-                    name: 'rowAction',
-                    variant: 'brand',
-                    disabled: { fieldName: 'actionDisabled' },
-                    class: 'action-button'
+                    rowId: {
+                        fieldName: 'Id'
+                    },
+                    actionLabel: {
+                        fieldName: 'actionLabel'
+                    }
                 }
             }
         ];
@@ -129,6 +226,10 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
 
     get toggleFiltersLabel() {
         return this.showFilters ? 'Hide Filters' : 'Show Filters';
+    }
+
+    get tableHeightClass() {
+        return `table-container ${this.showFilters ? 'filters-open' : 'filters-closed'}`;
     }
 
     connectedCallback() {
@@ -145,7 +246,9 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
                 ownership: this.filters.ownership,
                 statuses: this.filters.statuses
             };
-            const data = await getUnderwriterPipelineData({ params: params });
+            const data = await getUnderwriterPipelineData({
+                params: params
+            });
             this.submissions = data.map(row => {
                 return {
                     ...row,
@@ -175,7 +278,7 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
         if (!isSelected) {
             return 'pill-outline';
         }
-        
+
         // Return dynamic class based on status value
         switch (status) {
             case 'Submitted':
@@ -201,7 +304,7 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
         if (!isSelected) {
             return 'pill-outline';
         }
-        
+
         // Return dynamic class based on ownership value
         switch (ownership) {
             case 'myQueue':
@@ -254,21 +357,25 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
         }, 300);
     }
 
-    handleRowAction(event) {
-        const row = event.detail.row;
-        const label = row.actionLabel;
+    handleCustomActionClick(event) {
+        const {
+            label,
+            rowId
+        } = event.detail;
         if (label === 'Claim') {
-            this.claimRecordId = row.Id;
+            this.claimRecordId = rowId;
             this.showClaimModal = true;
         } else {
-            this.navigateToRecord(row.Id);
+            this.navigateToRecord(rowId);
         }
     }
 
     async claimSubmission(submissionId) {
         this.loading = true;
         try {
-            await claimSubmission({ submissionId });
+            await claimSubmission({
+                submissionId
+            });
             this.showToast('Success', 'Submission claimed!', 'success');
             this.loadData();
             this.loadCounts();
@@ -291,7 +398,11 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
     }
 
     showToast(title, message, variant) {
-        this.dispatchEvent(new ShowToastEvent({ title, message, variant }));
+        this.dispatchEvent(new ShowToastEvent({
+            title,
+            message,
+            variant
+        }));
     }
 
     handleToggleFilters() {
@@ -306,15 +417,20 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
     }
 
     handleClaimSuccess(event) {
+        console.log('handleClaimSuccess called', event.detail);
+
         // Close the modal
         this.showClaimModal = false;
         this.claimRecordId = null;
-        
+
         // Reload data to show updated information
+        console.log('Reloading data...');
         this.loadData();
         this.loadCounts();
-        
+
         // Show success toast
         this.showToast('Success', 'Submission claimed successfully!', 'success');
+
+        console.log('handleClaimSuccess completed');
     }
 }
