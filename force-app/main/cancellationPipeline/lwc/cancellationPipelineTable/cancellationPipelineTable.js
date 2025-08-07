@@ -53,7 +53,6 @@ const COLUMNS = [
             carrierPortalUrl: { fieldName: 'carrierPortalUrl' },
             carrierDisplay: { fieldName: 'carrierDisplay' },
             policyNumber: { fieldName: 'policyNumber' },
-            isCopyable: { fieldName: 'isCopyable' }
         },
         wrapText: true,
         initialWidth: 180
@@ -72,7 +71,6 @@ const COLUMNS = [
             carrierPortalUrl: { fieldName: 'remarketCarrierPortalUrl' },
             carrierDisplay: { fieldName: 'remarketCarrierDisplay' },
             policyNumber: { fieldName: 'remarketPolicyNumber' },
-            isCopyable: { fieldName: 'isCopyable' }
         },
         wrapText: true,
         initialWidth: 180
@@ -108,7 +106,7 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
     @track actionRow = null;
     @track selectedPolicies = [];
     @track isExploreMarketsOpen = false;
-    @track isCopyable = false;
+    // @track isCopyable = false;
     @track modals = {
         reinstate: false,
         markAsLost: false
@@ -187,9 +185,6 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
                 !policy.VRNA__Superseded_By__r.CCV_Policy__c 
                 ? policy.VRNA__Superseded_By__r.VRNA__Billing_Company__r?.Name || "" 
                 : "";
-            if(remarketBillingCompanyName){
-                this.isCopyable = true;
-            }
             const remarketCarrierPortalUrl = policy?.VRNA__Superseded_By__r?.VRNA__Billing_Company__r?.Carrier_Portal_URL__c || '';
             const remarketPolicyNumber = policy?.VRNA__Superseded_By__r?.VRNA__Policy_Number__c || '';
             

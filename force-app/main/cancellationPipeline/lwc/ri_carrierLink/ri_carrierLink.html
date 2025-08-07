@@ -15,9 +15,7 @@
                 <span>{typeAttributes.carrierDisplay}</span>
             </template>
             <template if:true={typeAttributes.policyNumber}>
-                <template if:true={typeAttributes.isCopyable}>
-                    <lightning-icon icon-name="utility:copy" size="x-small" alternative-text="Copy Policy Number" onclick={handleCopyClick} class="copy-icon"></lightning-icon>
-                </template>
+                <lightning-icon icon-name="utility:copy" size="x-small" alternative-text="Copy Policy Number" onclick={handleCopyClick} class="copy-icon"></lightning-icon>
             </template>
         </span>
     </div>
