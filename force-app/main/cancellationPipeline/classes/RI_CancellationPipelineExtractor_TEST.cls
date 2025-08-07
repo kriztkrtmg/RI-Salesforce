@@ -90,6 +90,7 @@ public class RI_CancellationPipelineExtractor_TEST {
         policies[0].Cancellation_Task_Status__c = 'Not Started'; // This will make it "Not Started"
         policies[0].VRNA__Expiration_Date__c = Date.today().addDays(30);
         policies[0].VRNA__Department__c = 'Personal';
+        policies[0].Ever_Cancelled__c = true;
 
         // In Progress policy
         policies[1].VRNA__Policy_Type__c = 'Flood';
@@ -100,6 +101,7 @@ public class RI_CancellationPipelineExtractor_TEST {
         policies[1].Cancellation_Task_Status__c = 'In Progress'; // This will make it "In Progress"
         policies[1].VRNA__Expiration_Date__c = Date.today().addDays(60);
         policies[1].VRNA__Department__c = 'Personal';
+        policies[1].Ever_Cancelled__c = true;
 
         // Lost policy
         policies[2].VRNA__Policy_Type__c = 'Homeowners';
@@ -109,6 +111,7 @@ public class RI_CancellationPipelineExtractor_TEST {
         policies[2].VRNA__Initial_Premium_Amount__c = 3000;
         policies[2].VRNA__Expiration_Date__c = Date.today().addDays(90);
         policies[2].VRNA__Department__c = 'Personal';
+        policies[2].Ever_Cancelled__c = true;
 
         insert policies;
     }

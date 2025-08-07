@@ -112,7 +112,7 @@ private class RI_CancellationPipelineUtils_TEST {
         policies[0].VRNA__Cancellation_Date__c = Date.today().addDays(15);
         policies[0].VRNA__Expiration_Date__c = System.today().addDays(10);
         policies[0].VRNA__Effective_Date__c = System.today();
-        policies[0].Ever_Cancelled__c = false;
+        policies[0].Ever_Cancelled__c = true;
         policies[0].Latest_PCH_Type__c = null;
 
         policies[1].RecordTypeId = writtenPL;
@@ -121,7 +121,7 @@ private class RI_CancellationPipelineUtils_TEST {
         policies[1].VRNA__Cancellation_Date__c = Date.today().addDays(15);
         policies[1].VRNA__Expiration_Date__c = System.today();
         policies[1].VRNA__Effective_Date__c = System.today().addDays(-10);
-        policies[1].Ever_Cancelled__c = false;
+        policies[1].Ever_Cancelled__c = true;
         policies[1].Latest_PCH_Type__c = null;
 
         policies[2].RecordTypeId = writtenPL;
@@ -130,6 +130,7 @@ private class RI_CancellationPipelineUtils_TEST {
         policies[2].VRNA__Cancellation_Date__c = Date.today().addDays(-15);
         policies[2].VRNA__Expiration_Date__c = System.today().addDays(10);
         policies[2].VRNA__Effective_Date__c = System.today();
+        policies[2].Ever_Cancelled__c = true;
 
         insert policies;
 
@@ -327,7 +328,7 @@ private class RI_CancellationPipelineUtils_TEST {
         policies[0].VRNA__Expiration_Date__c = System.today().addDays(10);
         policies[0].VRNA__Effective_Date__c = System.today();
         policies[0].VRNA__Department__c = 'Personal';
-        policies[0].Ever_Cancelled__c = false;
+        policies[0].Ever_Cancelled__c = true;
         policies[0].Latest_PCH_Type__c = null;
         policies[0].VRNA__Superseded_By__c = null;
 
