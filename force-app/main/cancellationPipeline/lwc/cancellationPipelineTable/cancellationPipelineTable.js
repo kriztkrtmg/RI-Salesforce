@@ -24,16 +24,6 @@ const COLUMNS = [
             tagValue: { fieldName: 'tag' }
         }
     },
-    {
-        label: 'Policy',
-        fieldName: 'policyLink',
-        type: 'url',
-        wrapText: true,
-        typeAttributes: {
-            label: { fieldName: 'Name' },
-            target: '_self',
-        }
-    },
     { 
         label: 'Status', 
         fieldName: 'VRNA__Status__c', 
@@ -43,6 +33,16 @@ const COLUMNS = [
             statusValue: { fieldName: 'VRNA__Status__c' }
         }
     },
+    {
+        label: 'Policy',
+        fieldName: 'policyLink',
+        type: 'url',
+        wrapText: true,
+        typeAttributes: {
+            label: { fieldName: 'Name' },
+            target: '_self',
+        }
+    },   
     { label: 'Cancellation Type', fieldName: 'cancellationType', wrapText: true },
     { label: 'Producer', fieldName: 'primaryProducer', type: 'text' },
     {
@@ -52,7 +52,8 @@ const COLUMNS = [
         typeAttributes: {
             carrierPortalUrl: { fieldName: 'carrierPortalUrl' },
             carrierDisplay: { fieldName: 'carrierDisplay' },
-            policyNumber: { fieldName: 'policyNumber' }
+            policyNumber: { fieldName: 'policyNumber' },
+            isCopyable: { fieldName: 'isCopyable' }
         },
         wrapText: true,
         initialWidth: 180
@@ -70,7 +71,8 @@ const COLUMNS = [
         typeAttributes: {
             carrierPortalUrl: { fieldName: 'remarketCarrierPortalUrl' },
             carrierDisplay: { fieldName: 'remarketCarrierDisplay' },
-            policyNumber: { fieldName: 'remarketPolicyNumber' }
+            policyNumber: { fieldName: 'remarketPolicyNumber' },
+            isCopyable: { fieldName: 'isCopyable' }
         },
         wrapText: true,
         initialWidth: 180
@@ -105,6 +107,7 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
     @track actionRow = null;
     @track selectedPolicies = [];
     @track isExploreMarketsOpen = false;
+    @track isCopyable = false;
     @track modals = {
         reinstate: false,
         markAsLost: false
@@ -175,7 +178,13 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
             const billingCompanyName = policy?.VRNA__Billing_Company__r?.Name || '';
             const policyNumber = policy?.VRNA__Policy_Number__c || '';
             const billingCarrierPortalUrl = policy?.VRNA__Billing_Company__r?.Carrier_Portal_URL__c || '';
-            const remarketBillingCompanyName = policy?.VRNA__Superseded_By__r?.VRNA__Billing_Company__r?.Name || '';
+            const remarketBillingCompanyName = policy?.VRNA__Superseded_By__r && 
+                !policy.VRNA__Superseded_By__r.CCV_Policy__c 
+                ? policy.VRNA__Superseded_By__r.VRNA__Billing_Company__r?.Name || "" 
+                : "";
+            if(remarketBillingCompanyName){
+                this.isCopyable = true;
+            }
             const remarketCarrierPortalUrl = policy?.VRNA__Superseded_By__r?.VRNA__Billing_Company__r?.Carrier_Portal_URL__c || '';
             const remarketPolicyNumber = policy?.VRNA__Superseded_By__r?.VRNA__Policy_Number__c || '';
             

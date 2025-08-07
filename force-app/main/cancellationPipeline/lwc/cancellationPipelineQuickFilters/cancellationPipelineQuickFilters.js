@@ -246,6 +246,7 @@ export default class CancellationPipelineQuickFilters extends LightningElement {
 
         const clickedFilter = this.filters.find(filter => filter.value === selectedValue);
         const isCancellationDate = clickedFilter && clickedFilter.category === 'Cancellation Date';
+        const isTerm = clickedFilter && clickedFilter.category === 'Term';
 
         console.log('Filter clicked:', selectedValue, 'Current filters:', newFilters);
 
@@ -258,6 +259,13 @@ export default class CancellationPipelineQuickFilters extends LightningElement {
                 newFilters = newFilters.filter(filterValue => {
                     const filterObj = this.filters.find(f => f.value === filterValue);
                     return !(filterObj && filterObj.category === 'Cancellation Date');
+                });
+            }
+            if (isTerm) {
+                // Remove any other Term filters (only one at a time)
+                newFilters = newFilters.filter(filterValue => {
+                    const filterObj = this.filters.find(f => f.value === filterValue);
+                    return !(filterObj && filterObj.category === 'Term');
                 });
             }
             newFilters.push(selectedValue);

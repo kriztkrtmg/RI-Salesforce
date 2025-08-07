@@ -188,8 +188,10 @@ export default class CancellationPipelineLandingPage extends LightningElement {
                     cancellationType: policy?.Latest_Cancellation_Reason__c || '',
                     primaryProducer: policy?.VRNA__Primary_Producer__r?.Name || "",
                     billingCompany: policy?.VRNA__Billing_Company__r?.Name || "",
-                    remarketBillingCompany: policy?.VRNA__Superseded_By__r?.VRNA__Billing_Company__r?.Name || ""
-                };
+                    remarketBillingCompany: policy?.VRNA__Superseded_By__r && 
+                        !policy.VRNA__Superseded_By__r.CCV_Policy__c 
+                        ? policy.VRNA__Superseded_By__r.VRNA__Billing_Company__r?.Name || "" 
+                        : ""};
             });
         } catch(err) {
             console.error('Error loading data:', err);
