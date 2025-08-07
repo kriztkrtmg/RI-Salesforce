@@ -9,6 +9,11 @@ export default class CarrierCard extends LightningElement {
     @api productTypes;
     @api stateCount; 
 
+    get carrierUrlFormatted() {
+        if (!this.carrierUrl) return '';
+        return this.carrierUrl.startsWith('http') ? this.carrierUrl : `https://${this.carrierUrl}`;
+    }
+
     get formattedProductTypes() {
         if (Array.isArray(this.productTypes)) {
             return this.productTypes.join(', ');
