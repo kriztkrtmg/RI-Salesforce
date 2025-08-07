@@ -56,13 +56,28 @@ export default class AppPage extends LightningElement {
     }
 
     handleBackToCarriers() {
+        // Store the selected carrier code and login status before clearing the values
+        // This is needed to update the carrier login status in the carrier grid component for the immediate selected carrier
+        const tempSelectedCarrier = this.selectedCarrierCode;
+        const tempSelectedCarrierLoginSet = this.selectedCarrierLoginSet;
+
         this.showLoginContainer = false;
         this.selectedCarrierName = '';
         this.selectedCarrierCode = '';
         this.selectedCarrierLogoUrl = '';
         this.selectedCarrierLoginSet = false;
         this.editData = null; // Clear edit data when going back
+        
+        // Update the carrier login status in the carrier grid component for the immediate selected carrier
+        setTimeout(() => {
+            const carrierGridComponent = this.template.querySelector('c-carrier-grid');
+            if (carrierGridComponent) {
+                carrierGridComponent.updateCarrierLoginStatus(tempSelectedCarrier, tempSelectedCarrierLoginSet);
+            }
+        }, 0);
     }
+    
+
 
     handleSavedLogin(event) {
         console.log('Login saved successfully:', event.detail);
@@ -71,12 +86,21 @@ export default class AppPage extends LightningElement {
         this.editData = null;
         
         // Update the login status to indicate login is now set
-        this.selectedCarrierLoginSet = true;
+        this.updateLoginStatus(true);
         
         // Refresh the saved logins data
         this.refreshSavedLogins();
         
         this.showSuccessMessage('Login Set', 'Login set successfully!');
+    }
+    
+    // Method to update login status reactively
+    updateLoginStatus(isLoginSet) {
+        console.log('Updating login status to:', isLoginSet);
+        console.trace('updateLoginStatus called from:'); // This will show the call stack
+        this.selectedCarrierLoginSet = isLoginSet;
+        // Force reactivity by triggering a re-render
+        this.template.querySelector('.carrier-title')?.classList.toggle('login-set', isLoginSet);
     }
     
     // Method to refresh saved logins
@@ -104,10 +128,13 @@ export default class AppPage extends LightningElement {
     }
 
     handleDeleteLogin(event) {
+        console.log('handleDeleteLogin called with event:', event.detail);
         //show a confirmation dialog
         const confirmDelete = window.confirm('Are you sure you want to delete this login?');
         if (confirmDelete) {
             deleteCredentials({recordIds: event.detail.recordIds}).then(() => {
+                // Update login status to false since login was deleted
+                this.updateLoginStatus(false);
                 // Refresh the saved logins data after successful deletion
                 this.refreshSavedLogins();
                 this.showSuccessMessage('Login Deleted', 'Login deleted successfully!');
@@ -115,6 +142,8 @@ export default class AppPage extends LightningElement {
                 console.error('Error deleting login:', error);
                 this.showErrorMessage('Error', 'Failed to delete login. Please try again.');
             });
+        } else {
+            console.log('User cancelled delete operation');
         }
     }
 

@@ -54,4 +54,33 @@ export default class CarrierGrid extends LightningElement {
             }
         }));
     }
+    
+    // Update specific carrier's login status in memory; used for immediate UI updates
+    @api
+    updateCarrierLoginStatus(carrierCode, isLoginSet) {
+        console.log(`Updating carrier ${carrierCode} login status to: ${isLoginSet}`);
+        
+        // Update carriers array with new object to force reactivity
+        const carrierIndex = this.carriers.findIndex(carrier => carrier.carrierCode === carrierCode);
+        if (carrierIndex !== -1) {
+            this.carriers = [
+                ...this.carriers.slice(0, carrierIndex),
+                { ...this.carriers[carrierIndex], atLeastOneCredentialRecordSaved: isLoginSet },
+                ...this.carriers.slice(carrierIndex + 1)
+            ];
+        }
+        
+        // Update filtered carriers array with new object to force reactivity
+        const filteredIndex = this.filteredCarriers.findIndex(carrier => carrier.carrierCode === carrierCode);
+        if (filteredIndex !== -1) {
+            this.filteredCarriers = [
+                ...this.filteredCarriers.slice(0, filteredIndex),
+                { ...this.filteredCarriers[filteredIndex], atLeastOneCredentialRecordSaved: isLoginSet },
+                ...this.filteredCarriers.slice(filteredIndex + 1)
+            ];
+        }
+        
+        console.log('Carrier arrays updated, should trigger reactivity');
+    }
+
 } 
