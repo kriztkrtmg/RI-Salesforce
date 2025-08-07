@@ -42,13 +42,10 @@ export default class Ri_UnderwritingClaimHandler extends LightningElement {
     async handleClaim() {
         this.isLoading = true;
         try {
-            console.log('handleClaim started for recordId:', this.recordId);
-
             // Use the Apex method to claim the submission
             await claimSubmission({
                 submissionId: this.recordId
             });
-            console.log('Claim successful, dispatching claimsuccess event');
 
             const submissionFields = {};
             submissionFields['Id'] = this.recordId;
@@ -57,9 +54,6 @@ export default class Ri_UnderwritingClaimHandler extends LightningElement {
             submissionFields[STATUS_FIELD.fieldApiName] = 'Accepted';
 
             await updateRecord({ fields: submissionFields });
-            console.log('Submission updated');
-
-            console.log('Claim successful, dispatching claimsuccess event');
 
             // Dispatch custom event to notify parent component
             this.dispatchEvent(new CustomEvent('claimsuccess', {
@@ -69,8 +63,6 @@ export default class Ri_UnderwritingClaimHandler extends LightningElement {
                 bubbles: true,
                 composed: true
             }));
-
-            console.log('claimsuccess event dispatched');
         } catch (error) {
             console.error('@@Error:', JSON.stringify(error));
             this.showError('Error updating the submission: ' + (error.body ? error.body.message : error.message));

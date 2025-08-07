@@ -255,11 +255,11 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
                 ownership: this.filters.ownership,
                 statuses: this.filters.statuses
             };
-            console.log('refetching data', JSON.stringify(params));
+
             const data = await getUnderwriterPipelineData({
                 params: params
             });
-            console.log('data fetched', JSON.stringify(data));
+
             this.submissions = data.map(row => {
                 return {
                     ...row,
@@ -422,18 +422,13 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
 
     async handleClaimSuccess(event) {
         event.preventDefault();
-        console.log('handleClaimSuccess called', event.detail);
-
         // Close the modal
         this.showClaimModal = false;
         this.claimRecordId = null;
 
         // Reload data to show updated information
-        console.log('Reloading data...');
         await this.initData();
         // Show success toast
         this.showToast('Success', 'Submission claimed successfully!', 'success');
-
-        console.log('handleClaimSuccess completed');
     }
 }
