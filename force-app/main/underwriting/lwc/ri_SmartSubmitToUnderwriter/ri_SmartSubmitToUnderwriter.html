@@ -32,13 +32,12 @@
 
     <!-- Required Info Modal -->
     <template if:true={showRequiredInfoModal}>
-        <c-ri-_-required-info-modal
+        <c-required-info-modal
             record-id={submissionData.recordId}
-            policy-id={computedRecordId}
             is-open={showRequiredInfoModal}
             onsubmitrequiredinfo={handleSubmitRequiredInfo}
             onclose={handleCloseRequiredInfoModal}>
-        </c-ri-_-required-info-modal>
+        </c-required-info-modal>
     </template>
 
     <!-- Submit to Underwriter Modal -->

@@ -14,7 +14,6 @@ import getRequiredInformation from '@salesforce/apex/RI_SubmitToUnderwriterContr
  */
 export default class RequiredInfoModal extends LightningElement {
     @api recordId;
-    @api policyId;
     @api isOpen = false;
     
     @track requiredInfo = '';
@@ -30,7 +29,28 @@ export default class RequiredInfoModal extends LightningElement {
      *   Lifecycle hook called when component is inserted into the DOM.
      */
     connectedCallback() {
-        // Component initialization
+        console.log('=== requiredInfoModal connectedCallback ===');
+        console.log('Component initialized');
+        console.log('Initial recordId:', this.recordId);
+        console.log('Initial isOpen:', this.isOpen);
+    }
+
+    /**
+     * @description
+     *   Lifecycle hook called after the component is rendered.
+     */
+    renderedCallback() {
+        console.log('=== requiredInfoModal renderedCallback ===');
+        console.log('Component rendered, requiredInfo:', this.requiredInfo);
+        console.log('showModal:', this.showModal);
+        
+        // Update display if we have data and modal is open
+        if (this.requiredInfo && this.showModal) {
+            // Use setTimeout to ensure DOM is fully ready
+            setTimeout(() => {
+                this.updateRequiredInfoDisplay();
+            }, 100);
+        }
     }
 
     /**
@@ -38,11 +58,18 @@ export default class RequiredInfoModal extends LightningElement {
      *   Computed property to get the record ID from multiple sources.
      */
     get computedRecordId() {
-        return (
+        const computedId = (
             this.recordId ||
             this.pageRef?.state?.recordId ||
             this.pageRef?.state?.c__recordId
         );
+        console.log('=== requiredInfoModal computedRecordId ===');
+        console.log('this.recordId:', this.recordId);
+        console.log('this.pageRef?.state?.recordId:', this.pageRef?.state?.recordId);
+        console.log('this.pageRef?.state?.c__recordId:', this.pageRef?.state?.c__recordId);
+        console.log('Computed ID:', computedId);
+        console.log('PageRef state:', this.pageRef?.state);
+        return computedId;
     }
 
     /**
@@ -51,12 +78,57 @@ export default class RequiredInfoModal extends LightningElement {
      */
     @wire(getRequiredInformation, { recordId: '$computedRecordId' })
     wiredRequiredInfo({ error, data }) {
+        console.log('=== requiredInfoModal wiredRequiredInfo ===');
+        console.log('Record ID being used:', this.computedRecordId);
+        console.log('isOpen:', this.isOpen);
+        console.log('showModal:', this.showModal);
+        
         if (data) {
+            console.log('Data received:', data);
             this.requiredInfo = data || '';
             this.hasError = false;
             this.errorMessage = '';
+            
+            // Use setTimeout to ensure DOM is ready before updating display
+            setTimeout(() => {
+                this.updateRequiredInfoDisplay();
+            }, 100);
         } else if (error) {
+            console.log('Error received:', error);
             this.handleError(error);
+        } else {
+            console.log('No data or error - wire service called but no response yet');
+        }
+    }
+
+    /**
+     * @description
+     *   Updates the required info display with HTML content.
+     */
+    updateRequiredInfoDisplay() {
+        console.log('=== requiredInfoModal updateRequiredInfoDisplay ===');
+        console.log('Required info to display:', this.requiredInfo);
+        console.log('Required info length:', this.requiredInfo ? this.requiredInfo.length : 0);
+        console.log('Required info type:', typeof this.requiredInfo);
+        
+        if (this.requiredInfo) {
+            const outputElement = this.template.querySelector('.slds-rich-text-editor__output');
+            console.log('Output element found:', !!outputElement);
+            console.log('Output element:', outputElement);
+            
+            if (outputElement) {
+                console.log('Setting innerHTML with:', this.requiredInfo);
+                outputElement.innerHTML = this.requiredInfo;
+                console.log('HTML content set successfully');
+                console.log('Element innerHTML after setting:', outputElement.innerHTML);
+            } else {
+                console.log('ERROR: Output element not found!');
+                // Try alternative selector
+                const altElement = this.template.querySelector('[data-field="requiredInfo"]');
+                console.log('Alternative element found:', !!altElement);
+            }
+        } else {
+            console.log('No required info to display');
         }
     }
 
@@ -95,13 +167,7 @@ export default class RequiredInfoModal extends LightningElement {
      *   Dispatches a custom event with the user's response.
      */
     handleSubmit() {
-        console.log('=== handleSubmit Debug Logs ===');
-        console.log('User Response:', this.userResponse);
-        console.log('User Response (trimmed):', this.userResponse?.trim());
-        console.log('Is Response Empty:', !this.userResponse || this.userResponse.trim() === '');
-        
         if (!this.userResponse || this.userResponse.trim() === '') {
-            console.log('Validation failed - empty response');
             this.dispatchEvent(
                 new ShowToastEvent({
                     title: 'Validation Error',
@@ -112,26 +178,15 @@ export default class RequiredInfoModal extends LightningElement {
             return;
         }
 
-        console.log('Validation passed - proceeding with submission');
-        console.log('Computed Record ID:', this.computedRecordId);
-        console.log('Policy ID:', this.policyId);
-        console.log('Required Info:', this.requiredInfo);
-        console.log('Has Error:', this.hasError);
-        console.log('Error Message:', this.errorMessage);
-
         // Dispatch custom event with the user's response
         const submitEvent = new CustomEvent('submitrequiredinfo', {
             detail: {
-                recordId: this.computedRecordId, // This is the submission ID
-                policyId: this.policyId, // This is the policy ID
+                recordId: this.computedRecordId,
                 response: this.userResponse.trim()
             }
         });
         
-        console.log('Dispatching submitrequiredinfo event with detail:', submitEvent.detail);
         this.dispatchEvent(submitEvent);
-        
-        console.log('Event dispatched successfully');
         
         // Show success toast
         this.dispatchEvent(
@@ -141,9 +196,6 @@ export default class RequiredInfoModal extends LightningElement {
                 variant: 'success'
             })
         );
-        
-        console.log('Success toast dispatched');
-        console.log('=== End handleSubmit Debug Logs ===');
     }
 
     /**
@@ -181,6 +233,9 @@ export default class RequiredInfoModal extends LightningElement {
      * @returns {boolean} True if modal should be visible.
      */
     get showModal() {
+        console.log('=== requiredInfoModal showModal getter ===');
+        console.log('isOpen:', this.isOpen);
+        console.log('showModal returning:', this.isOpen);
         return this.isOpen;
     }
 } 

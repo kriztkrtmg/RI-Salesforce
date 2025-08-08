@@ -4,8 +4,6 @@ import { CloseActionScreenEvent } from 'lightning/actions';
 import { getRecordNotifyChange } from 'lightning/uiRecordApi';
 import { CurrentPageReference } from 'lightning/navigation';
 import checkSubmissionStatus from '@salesforce/apex/RI_SubmitToUnderwriterController.checkSubmissionStatus';
-import submitRequiredInformation from '@salesforce/apex/RI_SubmitToUnderwriterController.submitRequiredInformation';
-import updateRequiredInformationResponse from '@salesforce/apex/RI_SubmitToUnderwriterController.updateRequiredInformationResponse';
 
 /**
  * @description
@@ -70,10 +68,9 @@ export default class RI_SmartSubmitToUnderwriter extends LightningElement {
             console.log('Calling Apex method checkSubmissionStatus...');
             const result = await checkSubmissionStatus({ policyId: recordId });
             console.log('Apex method result:', result);
-            console.log('Submission status:', result.submissionStatus);
             
-            if (result.hasSubmission && result.submissionStatus === 'Needs Info') {
-                console.log('Showing required info modal - status is "Needs Info"');
+            if (result.hasSubmission && result.policyStatus !== 'Completed') {
+                console.log('Showing required info modal');
                 // Show required info modal
                 this.submissionData = {
                     recordId: result.submissionId,
@@ -85,9 +82,9 @@ export default class RI_SmartSubmitToUnderwriter extends LightningElement {
                 // Show submit to underwriter modal
                 this.showSubmitToUnderwriterModal = true;
             } else {
-                console.log('Policy has submission but status is not "Needs Info", showing info message');
-                // Policy has submission but status is not "Needs Info", show message
-                this.showToast('Information', 'This policy has already been submitted to underwriters.', 'info');
+                console.log('Policy is completed, showing info message');
+                // Policy is completed, show message
+                this.showToast('Policy Completed', 'This policy has already been completed and cannot be submitted to underwriters.', 'info');
                 this.closeAction();
             }
             
@@ -108,29 +105,17 @@ export default class RI_SmartSubmitToUnderwriter extends LightningElement {
      *   Handles the submitrequiredinfo event from the requiredInfoModal.
      * @param event The custom event with submission details.
      */
-    async handleSubmitRequiredInfo(event) {
-        const { recordId, policyId, response } = event.detail;
+    handleSubmitRequiredInfo(event) {
+        const { recordId, response } = event.detail;
         
-        try {
-            // Call the Apex method to update only the submission status (not the policy status)
-            await updateRequiredInformationResponse({
-                submissionId: recordId,
-                response: response
-            });
-            
-            // Show success message
-            this.showToast('Success', 'Required information has been submitted successfully. Submission status updated to "Reviewing".', 'success');
-            
-            // Close the modal and refresh the page
-            this.closeAction();
-            
-            // Notify record change to refresh the page
-            getRecordNotifyChange([{ recordId: this.computedRecordId }]);
-            
-        } catch (error) {
-            console.error('Error submitting required information:', error);
-            this.showToast('Error', 'Failed to submit required information: ' + (error.body?.message || error.message), 'error');
-        }
+        // Show success message
+        this.showToast('Success', 'Required information has been submitted successfully.', 'success');
+        
+        // Close the modal and refresh the page
+        this.closeAction();
+        
+        // Notify record change to refresh the page
+        getRecordNotifyChange([{ recordId: this.recordId }]);
     }
 
     /**
@@ -153,6 +138,15 @@ export default class RI_SmartSubmitToUnderwriter extends LightningElement {
 
     /**
      * @description
+     *   Handles the close event from the submitToUnderwriterModal.
+     */
+    handleCloseSubmitToUnderwriterModal() {
+        this.showSubmitToUnderwriterModal = false;
+        this.closeAction();
+    }
+
+    /**
+     * @description
      *   Handles the success event from the submitToUnderwriterModal.
      */
     handleSubmitToUnderwriterSuccess() {
@@ -160,7 +154,7 @@ export default class RI_SmartSubmitToUnderwriter extends LightningElement {
         this.closeAction();
         
         // Notify record change to refresh the page
-        getRecordNotifyChange([{ recordId: this.computedRecordId }]);
+        getRecordNotifyChange([{ recordId: this.recordId }]);
     }
 
     /**

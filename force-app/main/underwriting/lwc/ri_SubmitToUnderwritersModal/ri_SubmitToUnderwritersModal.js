@@ -190,49 +190,22 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
       numberOfLocations: this.numberOfLocations ? parseInt(this.numberOfLocations) : null,
       dba              : this.dba,
       federalTaxID     : this.federalTaxID,
-      dateBusinessStarted: this.dateBusinessStarted || null,
     };
 
-    try {
-      // Save the submission and get the submission ID
-      const submissionId = await saveUnderwriterInfo({ data: data });
-      
-      // Store the submission ID for the document uploader
-      this.submissionId = submissionId;
-      
-      // Upload documents if any are selected
-      const documentUploader = this.template.querySelector('c-ri_document-uploader');
-      
-      // Check if there are files to upload
-      const hasFiles = documentUploader && 
-                      documentUploader.selectedFiles && 
-                      documentUploader.selectedFiles.length > 0;
-      
-      if (hasFiles) {
-        try {
-          // Upload the documents (recordId will be automatically updated via the getter)
-          await documentUploader.uploadAllFiles();
-           // Success message for submission with documents uploaded successfully
-        this.showToast('Success', 'Underwriting submission created successfully', 'success');
-         
-        } catch (uploadError) {
-          console.error('Document upload error:', uploadError);
-          // Success message for submission but document upload failed
-          this.showToast('Success', 'Underwriting submission created successfully (document upload failed)', 'success');
-        }
-      } else {
-         // Success message for submission with no documents to upload
-         this.showToast('Success', 'Underwriting submission created successfully', 'success');
-      }
-      
-      this.closeModal();
-      this.refreshPolicyDetail();
-    } catch (err) {
-      this.error = err;
-      this.showToast('Error saving', err.body?.message ?? err.message, 'error');
-    } finally {
-      this.isLoading = false;
-    }
+    saveUnderwriterInfo({ data: data })
+      .then(() => {
+        this.showToast('Success', 'Underwriting info submitted', 'success');
+        // Dispatch success event for parent components
+        this.dispatchEvent(new CustomEvent('success'));
+        this.closeModal();
+        this.refreshPolicyDetail();
+      })
+      .catch(err => {
+        this.error = err;
+        this.showToast('Error saving', err.body?.message ?? err.message, 'error');
+      }).finally(() => {
+        this.isLoading = false;
+      });
   }
 
   validateForm() {
