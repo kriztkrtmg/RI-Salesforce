@@ -86,6 +86,9 @@
 .modal-content {
     padding: 24px;
     background: white;
+    width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
 }
 
 /* Lightning Textarea */
@@ -154,6 +157,9 @@ lightning-textarea {
 /* Generated Content Section */
 .generated-content-section {
     animation: slideDown 0.3s ease-out;
+    width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
 }
 
 .generated-content-section h3 {
@@ -169,6 +175,9 @@ lightning-textarea {
     border: 1px solid #e9ecef;
     border-radius: 8px;
     padding: 16px;
+    width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
 }
 
 .body-section {
@@ -192,7 +201,17 @@ lightning-textarea {
     font-weight: 500;
     color: #1a1a1a;
     line-height: 1.4;
+    white-space: normal;
     word-wrap: break-word;
+    overflow-wrap: break-word;
+    word-break: break-word;
+    -webkit-hyphens: auto;
+    hyphens: auto;
+    max-width: 100%;
+    overflow: hidden;
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
 }
 
 .generated-body {

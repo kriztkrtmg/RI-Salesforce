@@ -1,39 +1,64 @@
+/**
+ * @description       : 
+ * @author            : Sumee
+ * @group             : 
+ * @last modified on  : 08-05-2025
+ * @last modified by  : Sumee
+**/
 import { LightningElement, track } from 'lwc';
 import getCancellationPipelineData from '@salesforce/apex/RI_CancellationPipelineExtractor.getCancellationPipelineData';
 import getCancellationPipelineCount from '@salesforce/apex/RI_CancellationPipelineExtractor.getCancellationPipelineCount';
+import getCancellationPipelineCounterData from '@salesforce/apex/RI_CancellationPipelineExtractor.getCancellationPipelineCounterData';
+
+// Constants
+const DEFAULT_PAGE_SIZE = 25;
+const DEFAULT_FILTERS = {
+    limitSize: null,
+    offsetSize: null,
+    searchTerm: '',
+    quickFilters: {
+        Tag: ["Not Started", "In Progress"]
+    }
+};
 
 export default class CancellationPipelineLandingPage extends LightningElement {
     policies = [];
     error;
     loading = true;
-    pageSize = 25;
+    pageSize = DEFAULT_PAGE_SIZE;
     pageNumber = 1;
     totalRecords = 0;
     totalPages = 0;
     isModalOpen = false;  
     @track activeFilterSections = [];
-    @track filters = {
-        limitSize: null,
-        offsetSize: null,
-        searchTerm: '',
-        tagFilter: [],
-        lobFilter: [],
-        statusFilter: [],
-        addedDateFromFilter: '',
-        addedDateToFilter: '',
-        expirationDateFromFilter: '',
-        expirationDateToFilter: '',
-        effectiveDateFromFilter: '',
-        effectiveDateToFilter: '',
-        initialPremiumMinimumFilter: '',
-        initialPremiumMaximumFilter: '',
-        cancellationDateFromFilter: '',
-        cancellationDateToFilter: ''
-    };
+    @track filters = { ...DEFAULT_FILTERS };
+    @track isQuickFiltersCollapsed = false;
+    @track counterData = {};
 
     connectedCallback() {
         this.init();
     }
+
+	// Collapsible quick filters getters and methods
+	get getQuickFiltersIconName() {
+		return this.isQuickFiltersCollapsed ? 'utility:chevronright' : 'utility:chevrondown';
+	}
+
+	get quickFiltersToggleLabel() {
+		return this.isQuickFiltersCollapsed ? 'Show Filters' : 'Hide Filters';
+	}
+
+	get quickFiltersStyle() {
+		return this.isQuickFiltersCollapsed ? 'flex-direction: row; width: 100%; gap: 1rem; margin-top: -1rem;' : 'flex-direction: column;';
+	}
+
+	get quickFiltersContainerStyle() {
+		return `justify-content: ${this.isQuickFiltersCollapsed ? 'flex-start' : 'space-between'};`;
+	}
+
+	handleToggleQuickFilters() {
+		this.isQuickFiltersCollapsed = !this.isQuickFiltersCollapsed;
+	}
 
     /**
      * @description Handles active sections change event from filter component
@@ -54,7 +79,8 @@ export default class CancellationPipelineLandingPage extends LightningElement {
         try {
             await Promise.all([
                 this.fetchTotalCount(),
-                this.loadData()
+                this.loadData(),
+                this.loadCounterData()
             ]);
         } catch (err) {
             this.error = err;
@@ -64,28 +90,17 @@ export default class CancellationPipelineLandingPage extends LightningElement {
         }
     }
 
+
+
     async fetchTotalCount() {
         try {
-            const countParams = {
-                searchTerm: this.filters.searchTerm,
-                tagFilter: this.filters.tagFilter,
-                lobFilter: this.filters.lobFilter,
-                statusFilter: this.filters.statusFilter,
-                addedDateFromFilter: this.filters.addedDateFromFilter,
-                addedDateToFilter: this.filters.addedDateToFilter,
-                expirationDateFromFilter: this.filters.expirationDateFromFilter,
-                expirationDateToFilter: this.filters.expirationDateToFilter,
-                effectiveDateFromFilter: this.filters.effectiveDateFromFilter,
-                effectiveDateToFilter: this.filters.effectiveDateToFilter,
-                cancellationDateFromFilter: this.filters.cancellationDateFromFilter,
-                cancellationDateToFilter: this.filters.cancellationDateToFilter,
-                initialPremiumMinimumFilter: this.filters.initialPremiumMinimumFilter,
-                initialPremiumMaximumFilter: this.filters.initialPremiumMaximumFilter
-            };
+            const countParams = this.buildApexParams(this.filters);
+            console.log('fetchTotalCount - params being sent to Apex:', JSON.stringify(countParams, null, 2));
             const count = await getCancellationPipelineCount({
                 params: countParams
             });
             this.totalRecords = count;
+            console.log('fetchTotalCount - total records:', this.totalRecords);
             this.totalPages = Math.ceil(count / this.pageSize);
         } catch(err) {
             console.error('Error fetching count:', err);
@@ -93,39 +108,61 @@ export default class CancellationPipelineLandingPage extends LightningElement {
         }
     }
 
+    /**
+     * @description Constructs properly formatted parameters for Apex calls
+     * @param {Object} filters - The filters object
+     * @param {Object} additionalParams - Additional parameters to include
+     * @returns {Object} Properly formatted parameters object
+     */
+    buildApexParams(filters = {}, additionalParams = {}) {
+        // Ensure quickFilters is properly structured for Apex consumption
+        const quickFilters = filters?.quickFilters || {};
+        
+        // Ensure all arrays in quickFilters are properly formatted
+        const formattedQuickFilters = {};
+        for (const [key, value] of Object.entries(quickFilters)) {
+            formattedQuickFilters[key] = Array.isArray(value) ? value : [];
+        }
+        
+        const params = {
+            limitSize: additionalParams?.limitSize || filters?.limitSize || null,
+            offsetSize: additionalParams?.offsetSize || filters?.offsetSize || null,
+            searchTerm: filters?.searchTerm || '',
+            quickFilters: formattedQuickFilters,
+            expirationDateFromFilter: filters?.expirationDateFromFilter || '',
+            expirationDateToFilter: filters?.expirationDateToFilter || '',
+            // Add the missing advanced filter parameters
+            billingCompanyFilter: filters?.billingCompanyFilter || [],
+            houseFilter: filters?.houseFilter || false,
+            lobFilter: filters?.lobFilter || [],
+            primaryProducerFilter: filters?.primaryProducerFilter || [],
+            accountManagerFilter: filters?.accountManagerFilter || [],
+            ...additionalParams
+        };
+        
+        return params;
+    }
+
     async loadData() {
-        const offset = (this.pageNumber - 1) * this.pageSize;
         try {
-            const params = {
+            const params = this.buildApexParams(this.filters, {
                 limitSize: this.pageSize,
-                offsetSize: offset,
-                tagFilter: this.filters.tagFilter,
-                searchTerm: this.filters.searchTerm,
-                lobFilter: this.filters.lobFilter,
-                statusFilter: this.filters.statusFilter,
-                addedDateFromFilter: this.filters.addedDateFromFilter,
-                addedDateToFilter: this.filters.addedDateToFilter,
-                expirationDateFromFilter: this.filters.expirationDateFromFilter,
-                expirationDateToFilter: this.filters.expirationDateToFilter,
-                effectiveDateFromFilter: this.filters.effectiveDateFromFilter,
-                effectiveDateToFilter: this.filters.effectiveDateToFilter,
-                cancellationDateFromFilter: this.filters.cancellationDateFromFilter,
-                cancellationDateToFilter: this.filters.cancellationDateToFilter,
-                initialPremiumMinimumFilter: this.filters.initialPremiumMinimumFilter,
-                initialPremiumMaximumFilter: this.filters.initialPremiumMaximumFilter
-            };
+                offsetSize: (this.pageNumber - 1) * this.pageSize
+            });
+            console.log('loadData - params being sent to Apex:', JSON.stringify(params, null, 2));
             const data = await getCancellationPipelineData({params: params});
             this.policies = data.map(policy => {
                 return {
                     ...policy,
-                    email: policy?.VRNA__Account__r?.VRNA__Email__c || '',
-                    phone: policy?.VRNA__Account__r?.Phone || '',
                     policyLink: policy?.Id ? `/lightning/r/VRNA__Policy__c/${policy.Id}/view` : '',
                     Superseded_By_Deep_Link__c: policy?.VRNA__Superseded_By__r && 
                                                !policy?.VRNA__Superseded_By__r?.CCV_Policy__c &&
-                                               policy?.Superseded_By_Deep_Link__c
-                        ? policy.Superseded_By_Deep_Link__c
-                        : '',
+                                               policy?.VRNA__Superseded_By__r?.VRNA__Status__c !== 'Not Written (Not Sold)' ?
+                                               `/lightning/r/VRNA__Policy__c/${policy.VRNA__Superseded_By__r.Id}/view` : 
+                                               null,
+                    hasSupersededByLink: policy?.VRNA__Superseded_By__r && 
+                                       !policy?.VRNA__Superseded_By__r?.CCV_Policy__c &&
+                                       policy?.VRNA__Superseded_By__r?.VRNA__Status__c !== 'Not Written (Not Sold)',
                     tag: policy?.Cancellation_Tag__c || '',
                     supersededByStatus: policy?.VRNA__Superseded_By__r && 
                                        policy?.VRNA__Superseded_By__r?.VRNA__Status__c && 
@@ -148,74 +185,100 @@ export default class CancellationPipelineLandingPage extends LightningElement {
                             day: '2-digit'
                         })
                         : "",
-                    Risk_Category__c: policy?.Risk_Category__c || '',
-                    Lost_Reason__c: policy?.Lost_Reason__c || '',
-                    cancellationType: policy?.VRNA__Change_Requests_Endorsements__r?.length > 0 
-                        ? policy.VRNA__Change_Requests_Endorsements__r[0].VRNA__Cancellation_Reason__c || ''
-                        : '',
-                    VRNA__Initial_Premium_Amount__c: policy?.VRNA__Initial_Premium_Amount__c || 0,
+                    cancellationType: policy?.Latest_Cancellation_Reason__c || '',
                     primaryProducer: policy?.VRNA__Primary_Producer__r?.Name || "",
                     billingCompany: policy?.VRNA__Billing_Company__r?.Name || "",
-                    tier: policy?.VRNA__Account__r?.Customer_Tier__c || "",
                     remarketBillingCompany: policy?.VRNA__Superseded_By__r?.VRNA__Billing_Company__r?.Name || ""
                 };
             });
-        } catch (err) {
+        } catch(err) {
             console.error('Error loading data:', err);
             throw err;
         }
     }
 
+    /**
+     * @description Loads the counter data for quick filters summary
+     */
+    async loadCounterData() {
+        try {
+            const counterParams = {
+                searchTerm: this.filters.searchTerm,
+                tagFilter: this.filters.tagFilter,
+                lobFilter: this.filters.lobFilter,
+                statusFilter: this.filters.statusFilter,
+                addedDateFromFilter: this.filters.addedDateFromFilter,
+                addedDateToFilter: this.filters.addedDateToFilter,
+                expirationDateFromFilter: this.filters.expirationDateFromFilter,
+                expirationDateToFilter: this.filters.expirationDateToFilter,
+                effectiveDateFromFilter: this.filters.effectiveDateFromFilter,
+                effectiveDateToFilter: this.filters.effectiveDateToFilter,
+                cancellationDateFromFilter: this.filters.cancellationDateFromFilter,
+                cancellationDateToFilter: this.filters.cancellationDateToFilter,
+                initialPremiumMinimumFilter: this.filters.initialPremiumMinimumFilter,
+                initialPremiumMaximumFilter: this.filters.initialPremiumMaximumFilter
+            };
+            const counterData = await getCancellationPipelineCounterData({
+                params: counterParams
+            });
+            this.counterData = counterData;
+        } catch(err) {
+            console.error('Error loading counter data:', err);
+            this.counterData = {};
+        }
+    }
+
+
+
+    /**
+     * @description Handles quick filter changes (e.g., tag filters)
+     * @param {Event} event - The event object containing filter details
+     */
     async handleQuickFilterChange(event) {
-        // Update the tagFilter with the array of filters from the quick filter component
-        this.filters.tagFilter = event.detail.filter || [];
-        this.pageNumber = 1; // Reset to first page when filter changes
-        await this.init(); // Reload data with new filter
+        console.log("handleQuickFilterChange filters:", event.detail.filters);
+
+        // Create a completely new filters object to trigger reactivity
+        this.filters = {
+            ...this.filters,
+            quickFilters: { ...event.detail.filters } // Create a new object reference
+        };
+
+        const quickFiltersComponent = this.template.querySelector('c-cancellation-pipeline-quick-filters');
+        if (quickFiltersComponent) {
+            quickFiltersComponent.selectedQuickFilter = this.filters.quickFilters;
+        }
+
+        this.pageNumber = 1;
+        await this.init();
     }
 
     async handleFilterChange(event) {
         // Update filters object with new filter values from event
         const filterChanges = event.detail;
-        Object.keys(filterChanges).forEach(key => {
-            this.filters[key] = filterChanges[key];
-        });
+        
+        // Create a new filters object to trigger reactivity
+        this.filters = {
+            ...this.filters,
+            ...filterChanges
+        };
+        
         this.pageNumber = 1; // Reset to first page when filter changes
         await this.init(); // Reload data with new filter
     }
 
     async handleResetFilters() {
-        this.filters = {
-            limitSize: null,
-            offsetSize: null,
-            searchTerm: '',
-            tagFilter: [],
-            lobFilter: [],
-            statusFilter: [],
-            addedDateFromFilter: '',
-            addedDateToFilter: '',
-            expirationDateFromFilter: '',
-            expirationDateToFilter: '',
-            effectiveDateFromFilter: '',
-            effectiveDateToFilter: '',
-            initialPremiumMinimumFilter: '',
-            initialPremiumMaximumFilter: '',
-            cancellationDateFromFilter: '',
-            cancellationDateToFilter: ''
-        };
-                
+        this.filters = { ...DEFAULT_FILTERS };
         this.pageNumber = 1; // Reset to first page when filter changes
         await this.init(); // Reload data with new filter
     }
-    
 
-    /**
-     * @description Handles search event from search bar component
-     * @param {CustomEvent} event - Search event with searchTerm
-     */
     async handleSearch(event) {
-        this.filters.searchTerm = event.detail.searchTerm;
-        this.pageNumber = 1; // Reset to first page when search changes
-        await this.init(); // Reload data with new filter
+        this.filters = {
+            ...this.filters,
+            searchTerm: event.detail.searchTerm
+        };
+        this.pageNumber = 1;
+        await this.init();
     }
 
     handleOpenModal() {
@@ -226,43 +289,32 @@ export default class CancellationPipelineLandingPage extends LightningElement {
         this.isModalOpen = false;
     }
 
-    get isPreviousPageDisabled() {
-        return this.pageNumber <= 1 || this.loading;
-    }
-
-    get isNextPageDisabled() {
-        return this.pageNumber >= this.totalPages || this.loading;
-    }
-
     async handlePreviousPage() {
-        if (!this.isPreviousPageDisabled) {
-            this.loading = true;
-            this.error = null;
-            try {
-                this.pageNumber--;
-                await this.loadData();
-            } catch (err) {
-                this.error = err;
-                this.policies = [];
-            } finally {
-                this.loading = false;
-            }
+        if (this.pageNumber > 1) {
+            this.pageNumber--;
+            await this.init();
         }
     }
 
     async handleNextPage() {
-        if (!this.isNextPageDisabled) {
-            this.loading = true;
-            this.error = null;
-            try {
-                this.pageNumber++;
-                await this.loadData();
-            } catch (err) {
-                this.error = err;
-                this.policies = [];
-            } finally {
-                this.loading = false;
-            }
+        if (this.pageNumber < this.totalPages) {
+            this.pageNumber++;
+            await this.init();
         }
+    }
+
+    get isPreviousPageDisabled() {
+        return this.pageNumber <= 1;
+    }
+
+    get isNextPageDisabled() {
+        return this.pageNumber >= this.totalPages;
+    }
+
+    /**
+     * @description Handles refresh data event from table component
+     */
+    async handleRefreshData() {
+        await this.init();
     }
 }

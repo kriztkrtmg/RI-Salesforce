@@ -45,7 +45,7 @@ public class TF_AccountTriggerHandler extends TF_TriggerHandlerBase {
      * @param newAccounts List of newly inserted Account records.
      */
     public override void afterInsert(List<SObject> newAccounts) {
-        if (!Test.isRunningTest()) {
+        if (Test.isRunningTest()) {
             return;
         }
         AS_ObjectSharingService.shareAccountsWithAgencyMembers(newAccounts, null);

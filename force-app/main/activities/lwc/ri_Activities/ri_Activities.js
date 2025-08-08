@@ -20,11 +20,15 @@ export default class RiActivities extends LightningElement {
         return this.objectApiName === 'VRNA__Policy__c';
     }
 
+    get isContact() {
+        return this.objectApiName === 'Contact';
+    }
+
     get activeDocumentSections() {
         return this.isAccount || this.isTask ? ['uploadDocuments'] : [];
     }
     get hideDocumentSections() {
-        return this.isAccount || this.isTask;
+        return !this.isPolicy ;
     }
 
     get showSMSTab() {
@@ -32,19 +36,19 @@ export default class RiActivities extends LightningElement {
     }
 
     get showDocumentTab() {
-        return !this.isTask && !this.isUnderwritingSubmission;
+        return this.isPolicy || this.isAccount;
     }
 
     get showCallTab() {
-        return !this.isUnderwritingSubmission;
+        return this.isAccount || this.isPolicy || this.isTask;
     }
 
     get showTaskTab() {
-        return !this.isTask;
+        return this.isPolicy || this.isAccount || this.isUnderwritingSubmission;
     }
 
     get showEmailTab() {
-        return !this.isUnderwritingSubmission;
+        return this.isAccount || this.isPolicy;
     }
 
     get showNotesTab() {

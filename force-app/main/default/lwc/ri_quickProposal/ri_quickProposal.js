@@ -1478,7 +1478,7 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 				};
 				createQuote({ quoteData: createQuoteData })
 					.then((result) => {
-
+						refreshApex(this.wiredProposal);
 						this.handleFileUpload(result);
 						if (this.coverageDetail) {
 								createOrUpdateCoverages({
@@ -1489,9 +1489,10 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 								console.debug("coverageResult:", coverageResult);
 							});
 						}
-						refreshApex(this.wiredProposal);
 						this.showToast("Success", `Quote created for carrier: ${this.carrierName}`, "success");
 						this.resetQuoteDetailsForm(); // Resets the form after processing
+						this.refreshPolicyDetail(this.proposalStatus);
+
 					})
 					.catch((error) => {
 						this.showToast("Error", error.body.message, "error");
@@ -2248,10 +2249,10 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 				);
 
 				this.showToast("Success", "Proposal updated successfully", "success");
-				this.isLoading = false;
-				this.closeEditModal();
-				this.refreshPolicyDetail(this.proposalEditStatus);
 				refreshApex(this.wiredProposal);
+				this.refreshPolicyDetail(this.proposalEditStatus);
+				this.closeEditModal();
+				this.isLoading = false;
 			})
 			.catch((error) => {
 				this.isLoading = false;
@@ -2284,7 +2285,12 @@ export default class QuickProposal extends NavigationMixin(LightningElement) {
 	 * - Any error encountered during navigation is logged and displayed via a toast notification.
 	 */
 	refreshPolicyDetail(status) {
-		if (this.recordId && status === "Won" && !this.isNewBusinessFlow) {
+		if (this.recordId && (status === "Won" 
+			|| status === "Received from Carrier" 
+			|| status === "Denied by Carrier" 
+			|| status === "Proposed to Insured" 
+			|| status === "Rejected by Insured" 
+			) && !this.isNewBusinessFlow) {
 			window.location.reload();
 		}
 	}
