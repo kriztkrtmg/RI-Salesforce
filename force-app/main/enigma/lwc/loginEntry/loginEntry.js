@@ -5,7 +5,8 @@ import saveCredential from '@salesforce/apex/RI_EnigmaController.saveCredential'
 import editCredential from '@salesforce/apex/RI_EnigmaController.editCredential';
 
 export default class LoginEntry extends LightningElement {
-    @api selectedCarrier;
+    _selectedCarrier = null;
+    @api parent; // to determine if we are in quotingTool or enigma flow
     @api agentId;
     
     @track selectedLobs = ['Homeowners', 'Personal Auto'];
@@ -26,7 +27,22 @@ export default class LoginEntry extends LightningElement {
         return this.stateSelectorValue;
     }
 
+    @api
+    get selectedCarrier() {
+        return this._selectedCarrier;
+    }
     
+    set selectedCarrier(value) {
+        console.log('selectedCarrier setter called with:', value);
+        console.log('parent:', this.parent);
+        this._selectedCarrier = value;
+        
+        // Prefill states and policy types from selectedCarrier if not in edit mode
+        if (value && !this.isEditMode && this.parent === 'quotingTool') {
+            this.prefillFromSelectedCarrier();
+        }
+    }
+
     // Use a setter to watch for editData changes
     _editData = null;
     
@@ -95,7 +111,8 @@ export default class LoginEntry extends LightningElement {
     policyTypePicklistValues;
 
     connectedCallback() {
-        console.log('LoginEntry connectedCallback - carrierCode:', this.selectedCarrier.carrierCode);
+        console.log('LoginEntry connectedCallback - carrierCode:', this._selectedCarrier?.carrierCode);
+        console.log('LoginEntry connectedCallback - parent:', this.parent);
         
         // Only clear form if we're not in edit mode
         if (!this.isEditMode) {
@@ -104,27 +121,6 @@ export default class LoginEntry extends LightningElement {
 
         this.usernameLabel = 'Username';
         this.passwordLabel = 'Password';
-        
-        // Only call getLabels if carrierCode is provided
-        // if (this.selectedCarrier.carrierCode && this.selectedCarrier.carrierCode.trim() !== '') {
-        //     console.log('Calling getLabels with carrierCode:', this.selectedCarrier.carrierCode);
-        //     getLabels({carrierCode: this.selectedCarrier.carrierCode}).then(result => {
-        //         console.log('getLabels result:', result);
-        //         if (result && result.length > 0) {
-        //             const labels = result[0]; // Get the first element from the array
-        //             this.usernameLabel = labels.usernameLabel || 'Username';
-        //             this.passwordLabel = labels.passwordLabel || 'Password';
-        //             this.subcodeLabel = labels.subcodeLabel || '';
-        //             this.usernameHelperText = labels.usernameTooltip || '';
-        //             this.passwordHelperText = labels.passwordTooltip || '';
-        //             this.subcodeHelperText = labels.subcodeTooltip || '';
-        //         }
-        //     }).catch(error => {
-        //         console.error('Error fetching labels:', error);
-        //     });
-        // } else {
-        //     console.warn('carrierCode is empty or null, skipping getLabels call');
-        // }
     }
 
     disconnectedCallback() {
@@ -175,6 +171,29 @@ export default class LoginEntry extends LightningElement {
         }
     }
 
+    // Method to prefill form with selectedCarrier data
+    prefillFromSelectedCarrier() {
+        console.log('Prefilling form from selectedCarrier:', this._selectedCarrier);
+        console.log('Parent context:', this.parent);
+        
+        if (this._selectedCarrier && this.parent === 'quotingTool') {
+            // Prefill policy types if available
+            if (this._selectedCarrier.policyTypes && this._selectedCarrier.policyTypes.length > 0) {
+                this.selectedLobs = [...this._selectedCarrier.policyTypes];
+                console.log('Prefilled LOBs from selectedCarrier for quotingTool:', this.selectedLobs);
+            }
+            
+            // Prefill states if available
+            if (this._selectedCarrier.states && this._selectedCarrier.states.length > 0) {
+                this.selectedStates = [...this._selectedCarrier.states];
+                console.log('Prefilled states from selectedCarrier for quotingTool:', this.selectedStates);
+            }
+            
+            // Update labels based on the prefilled data
+            this.updateLabels();
+        }
+    }
+
     // Method to prefill form with edit data
     prefillFormWithEditData() {
         console.log('Prefilling form with edit data:', this._editData);
@@ -205,6 +224,7 @@ export default class LoginEntry extends LightningElement {
         } else {
             // Set default LOBs when not in edit mode
             this.selectedLobs = ['Homeowners', 'Personal Auto'];
+            this.selectedStates = [];
         }
     }
 
@@ -216,8 +236,7 @@ export default class LoginEntry extends LightningElement {
 
     // Method to clear the form completely
     clearForm() {
-        this.selectedLobs = ['Homeowners', 'Personal Auto'];
-        this.selectedStates = [];
+        // Clear basic form fields
         this.username = '';
         this.password = '';
         this.usernameLabel = 'Username';
@@ -228,6 +247,26 @@ export default class LoginEntry extends LightningElement {
         this.subcodeHelperText = '';
         this.subcode = '';
         this.isEditMode = false;
+        
+        // Reset LOBs and states based on parent context
+        if (this.parent === 'quotingTool' && this._selectedCarrier) {
+            // For quoting tool, prefill from selectedCarrier
+            if (this._selectedCarrier.policyTypes && this._selectedCarrier.policyTypes.length > 0) {
+                this.selectedLobs = [...this._selectedCarrier.policyTypes];
+            } else {
+                this.selectedLobs = [];
+            }
+            
+            if (this._selectedCarrier.states && this._selectedCarrier.states.length > 0) {
+                this.selectedStates = [...this._selectedCarrier.states];
+            } else {
+                this.selectedStates = [];
+            }
+        } else {
+            // For Enigma flow, use default values
+            this.selectedLobs = ['Homeowners', 'Personal Auto'];
+            this.selectedStates = [];
+        }
         
         // Clear combobox selections
         this.clearComboboxSelections();
@@ -462,7 +501,7 @@ export default class LoginEntry extends LightningElement {
     }
 
     handleSave() {
-        console.log('handleSave - selectedCarrier:', this.selectedCarrier);
+        console.log('handleSave - selectedCarrier:', this._selectedCarrier);
         console.log('handleSave - agentId:', this.agentId);
         console.log('handleSave - selectedLobs:', this.selectedLobs);
         console.log('handleSave - selectedStates:', this.selectedStates);
@@ -508,7 +547,7 @@ export default class LoginEntry extends LightningElement {
         }
 
         // Additional system validations
-        if (!this.selectedCarrier?.carrierCode || !this.agentId) {
+        if (!this._selectedCarrier?.carrierCode || !this.agentId) {
             console.error('Carrier code and agent ID are required');
             hasErrors = true;
         }
@@ -533,8 +572,8 @@ export default class LoginEntry extends LightningElement {
             subcode: this.subcode || '',
             recordIds: this.isEditMode ? (this._editData.recordIds || []) : [], // Use recordIds for edit mode
             agentId: this.agentId || '',
-            carrierCode: this.selectedCarrier?.carrierCode || '',
-            carrierName: this.selectedCarrier?.carrierName || ''
+            carrierCode: this._selectedCarrier?.carrierCode || '',
+            carrierName: this._selectedCarrier?.carrierName || ''
         };
 
         console.log('handleSave - payload:', payload);
@@ -557,10 +596,10 @@ export default class LoginEntry extends LightningElement {
 
     updateLabels() {
         // Only call getLabels if carrierCode is provided
-        if (this.selectedCarrier.carrierCode && this.selectedCarrier.carrierCode.trim() !== '') {
-            console.log('updateLabels - Calling getLabels with carrierCode:', this.selectedCarrier.carrierCode);
+        if (this._selectedCarrier?.carrierCode && this._selectedCarrier.carrierCode.trim() !== '') {
+            console.log('updateLabels - Calling getLabels with carrierCode:', this._selectedCarrier.carrierCode);
             // Call getLabels with current carrier code and selected states/products
-            getLabels({carrierCode: this.selectedCarrier.carrierCode}).then(result => {
+            getLabels({carrierCode: this._selectedCarrier.carrierCode}).then(result => {
                 console.log('updateLabels - getLabels result:', result);
                 if (result && result.length > 0) {
                     // Find the matching label configuration based on selected states and LOBs

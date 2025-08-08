@@ -259,7 +259,9 @@ export default class QuotingCarrierSelectionController extends LightningElement 
             const carrier = this.providerData[carrierIndex];
             this.selectedCarrier = {
                 carrierCode: carrier.carrierCode,
-                carrierName: carrier.carrierName
+                carrierName: carrier.carrierName,
+                policyTypes: [this.policyType],
+                states: [this.quotingState]
             };
         }
     }
