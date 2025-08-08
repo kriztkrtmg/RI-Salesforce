@@ -958,10 +958,6 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>RI_Task</apexClass>
-        <enabled>true</enabled>
-    </classAccesses>
-    <classAccesses>
         <apexClass>RI_TaskSelector</apexClass>
         <enabled>true</enabled>
     </classAccesses>

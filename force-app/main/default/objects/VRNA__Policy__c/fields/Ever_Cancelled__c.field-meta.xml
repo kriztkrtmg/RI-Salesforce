@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Ever_Cancelled__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Indicates whether this policy has ever had a Cancellation-type Change Request Endorsement created, regardless of the cancellation reason being populated or not.</description>
+    <externalId>false</externalId>
+    <label>Ever Cancelled</label>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField> 
