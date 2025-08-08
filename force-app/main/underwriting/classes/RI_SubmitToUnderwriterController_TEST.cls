@@ -406,4 +406,302 @@ private class RI_SubmitToUnderwriterController_TEST {
             );
         }
     }
+
+    // ============================================================================
+    // Tests for getRequiredInformation method
+    // ============================================================================
+
+    /**
+     * @description Test successful retrieval of required information
+     */
+    @IsTest
+    static void testGetRequiredInformation_Success() {
+        User user1 = [SELECT Id FROM User WHERE Username = 'test.user.one@yopmail.com' LIMIT 1];
+        System.runAs(user1) {
+            // Create test underwriting submission
+            VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+            Underwriting_Submission__c testSubmission = new Underwriting_Submission__c(
+                Policy__c = policy.Id,
+                Account__c = testAccount.Id,
+                Status__c = 'Needs Info',
+                Required_Information__c = '<p>This is test required information with <strong>HTML formatting</strong>.</p>'
+            );
+            insert testSubmission;
+
+            // When
+            Test.startTest();
+            String result = RI_SubmitToUnderwriterController.getRequiredInformation(testSubmission.Id);
+            Test.stopTest();
+
+            // Then
+            System.assertEquals(testSubmission.Required_Information__c, result, 
+                'Should return the correct required information');
+        }
+    }
+
+    /**
+     * @description Test retrieval when Required_Information__c is null
+     */
+    @IsTest
+    static void testGetRequiredInformation_NullValue() {
+        User user1 = [SELECT Id FROM User WHERE Username = 'test.user.one@yopmail.com' LIMIT 1];
+        System.runAs(user1) {
+            // Create test underwriting submission with null required info
+            VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+            Underwriting_Submission__c testSubmission = new Underwriting_Submission__c(
+                Policy__c = policy.Id,
+                Account__c = testAccount.Id,
+                Status__c = 'Needs Info',
+                Required_Information__c = null
+            );
+            insert testSubmission;
+
+            // When
+            Test.startTest();
+            String result = RI_SubmitToUnderwriterController.getRequiredInformation(testSubmission.Id);
+            Test.stopTest();
+
+            // Then
+            System.assertEquals(null, result, 
+                'Should return null when Required_Information__c is null');
+        }
+    }
+
+    /**
+     * @description Test retrieval when Required_Information__c is empty string
+     */
+    @IsTest
+    static void testGetRequiredInformation_EmptyString() {
+        User user1 = [SELECT Id FROM User WHERE Username = 'test.user.one@yopmail.com' LIMIT 1];
+        System.runAs(user1) {
+            // Create test underwriting submission with empty required info
+            VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+            Underwriting_Submission__c testSubmission = new Underwriting_Submission__c(
+                Policy__c = policy.Id,
+                Account__c = testAccount.Id,
+                Status__c = 'Needs Info',
+                Required_Information__c = ''
+            );
+            insert testSubmission;
+
+            // When
+            Test.startTest();
+            String result = RI_SubmitToUnderwriterController.getRequiredInformation(testSubmission.Id);
+            Test.stopTest();
+
+            // Then
+            System.assertEquals('', result, 
+                'Should return empty string when Required_Information__c is empty');
+        }
+    }
+
+    /**
+     * @description Test error handling when record ID is null
+     */
+    @IsTest
+    static void testGetRequiredInformation_NullRecordId() {
+        User user1 = [SELECT Id FROM User WHERE Username = 'test.user.one@yopmail.com' LIMIT 1];
+        System.runAs(user1) {
+            // When & Then
+            Test.startTest();
+            try {
+                RI_SubmitToUnderwriterController.getRequiredInformation(null);
+                System.assert(false, 'Should have thrown an exception');
+            } catch (RI_SubmitToUnderwriterController.RI_SubmitToUnderwriterException e) {
+                System.assertEquals('Record ID is required.', e.getMessage(), 
+                    'Should throw correct error message for null record ID');
+            }
+            Test.stopTest();
+        }
+    }
+
+    /**
+     * @description Test error handling when record ID is invalid
+     */
+    @IsTest
+    static void testGetRequiredInformation_InvalidRecordId() {
+        User user1 = [SELECT Id FROM User WHERE Username = 'test.user.one@yopmail.com' LIMIT 1];
+        System.runAs(user1) {
+            String invalidId = RI_TestUtility.getFakeId(Underwriting_Submission__c.SObjectType);
+
+            // When & Then
+            Test.startTest();
+            try {
+                RI_SubmitToUnderwriterController.getRequiredInformation(invalidId);
+                System.assert(false, 'Should have thrown an exception');
+            } catch (RI_SubmitToUnderwriterController.RI_SubmitToUnderwriterException e) {
+                System.assert(e.getMessage().contains('Record not found'), 
+                    'Should throw error message containing "Record not found"');
+            }
+            Test.stopTest();
+        }
+    }
+
+    /**
+     * @description Test bulk retrieval of required information
+     */
+    @IsTest
+    static void testGetRequiredInformation_Bulk() {
+        User user1 = [SELECT Id FROM User WHERE Username = 'test.user.one@yopmail.com' LIMIT 1];
+        System.runAs(user1) {
+            // Create multiple test submissions
+            VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+            List<Underwriting_Submission__c> submissions = new List<Underwriting_Submission__c>();
+            
+            for (Integer i = 0; i < 3; i++) {
+                submissions.add(new Underwriting_Submission__c(
+                    Policy__c = policy.Id,
+                    Account__c = testAccount.Id,
+                    Status__c = 'Needs Info',
+                    Required_Information__c = 'Test required info ' + i
+                ));
+            }
+            insert submissions;
+
+            // When
+            Test.startTest();
+            for (Underwriting_Submission__c submission : submissions) {
+                String result = RI_SubmitToUnderwriterController.getRequiredInformation(submission.Id);
+                System.assertNotEquals(null, result, 
+                    'Should return a result for each submission');
+            }
+            Test.stopTest();
+        }
+    }
+
+    // ============================================================================
+    // Tests for checkSubmissionStatus method
+    // ============================================================================
+
+    /**
+     * @description Test successful check of submission status when no submission exists
+     */
+    @IsTest
+    static void testCheckSubmissionStatus_NoSubmission() {
+        User user1 = [SELECT Id FROM User WHERE Username = 'test.user.one@yopmail.com' LIMIT 1];
+        System.runAs(user1) {
+            // Given
+            VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+
+            // When
+            Test.startTest();
+            Map<String, Object> result = RI_SubmitToUnderwriterController.checkSubmissionStatus(policy.Id);
+            Test.stopTest();
+
+            // Then
+            System.assertEquals('Pre-Qualification', result.get('policyStatus'), 
+                'Should return correct policy status');
+            System.assertEquals(false, result.get('hasSubmission'), 
+                'Should indicate no submission exists');
+            System.assertEquals(null, result.get('submissionId'), 
+                'Should not have submission ID');
+        }
+    }
+
+    /**
+     * @description Test successful check of submission status when submission exists
+     */
+    @IsTest
+    static void testCheckSubmissionStatus_WithSubmission() {
+        User user1 = [SELECT Id FROM User WHERE Username = 'test.user.one@yopmail.com' LIMIT 1];
+        System.runAs(user1) {
+            // Given
+            VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+            Underwriting_Submission__c submission = new Underwriting_Submission__c(
+                Policy__c = policy.Id,
+                Account__c = testAccount.Id,
+                Status__c = 'Needs Info'
+            );
+            insert submission;
+
+            // When
+            Test.startTest();
+            Map<String, Object> result = RI_SubmitToUnderwriterController.checkSubmissionStatus(policy.Id);
+            Test.stopTest();
+
+            // Then
+            System.assertEquals('Pre-Qualification', result.get('policyStatus'), 
+                'Should return correct policy status');
+            System.assertEquals(true, result.get('hasSubmission'), 
+                'Should indicate submission exists');
+            System.assertEquals(submission.Id, result.get('submissionId'), 
+                'Should return correct submission ID');
+            System.assertEquals('Needs Info', result.get('submissionStatus'), 
+                'Should return correct submission status');
+        }
+    }
+
+    /**
+     * @description Test check submission status with completed policy
+     */
+    @IsTest
+    static void testCheckSubmissionStatus_CompletedPolicy() {
+        User user1 = [SELECT Id FROM User WHERE Username = 'test.user.one@yopmail.com' LIMIT 1];
+        System.runAs(user1) {
+            // Given
+            VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+            policy.VRNA__Status__c = 'Completed';
+            update policy;
+
+            Underwriting_Submission__c submission = new Underwriting_Submission__c(
+                Policy__c = policy.Id,
+                Account__c = testAccount.Id,
+                Status__c = 'Closed'
+            );
+            insert submission;
+
+            // When
+            Test.startTest();
+            Map<String, Object> result = RI_SubmitToUnderwriterController.checkSubmissionStatus(policy.Id);
+            Test.stopTest();
+
+            // Then
+            System.assertEquals('Completed', result.get('policyStatus'), 
+                'Should return completed policy status');
+            System.assertEquals(true, result.get('hasSubmission'), 
+                'Should indicate submission exists');
+        }
+    }
+
+    /**
+     * @description Test error handling when policy ID is null
+     */
+    @IsTest
+    static void testCheckSubmissionStatus_NullPolicyId() {
+        User user1 = [SELECT Id FROM User WHERE Username = 'test.user.one@yopmail.com' LIMIT 1];
+        System.runAs(user1) {
+            // When & Then
+            Test.startTest();
+            try {
+                RI_SubmitToUnderwriterController.checkSubmissionStatus(null);
+                System.assert(false, 'Should have thrown an exception');
+            } catch (RI_SubmitToUnderwriterController.RI_SubmitToUnderwriterException e) {
+                System.assertEquals('Policy ID is required.', e.getMessage(), 
+                    'Should throw correct error message for null policy ID');
+            }
+            Test.stopTest();
+        }
+    }
+
+    /**
+     * @description Test error handling when policy ID is invalid
+     */
+    @IsTest
+    static void testCheckSubmissionStatus_InvalidPolicyId() {
+        User user1 = [SELECT Id FROM User WHERE Username = 'test.user.one@yopmail.com' LIMIT 1];
+        System.runAs(user1) {
+            String invalidId = RI_TestUtility.getFakeId(VRNA__Policy__c.SObjectType);
+
+            // When & Then
+            Test.startTest();
+            try {
+                RI_SubmitToUnderwriterController.checkSubmissionStatus(invalidId);
+                System.assert(false, 'Should have thrown an exception');
+            } catch (RI_SubmitToUnderwriterController.RI_SubmitToUnderwriterException e) {
+                System.assert(e.getMessage().contains('Policy not found'), 
+                    'Should throw error message containing "Policy not found"');
+            }
+            Test.stopTest();
+        }
+    }
 }

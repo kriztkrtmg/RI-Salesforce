@@ -1,0 +1,51 @@
+<!--
+  @description       : Smart component that determines which modal to open based on policy submission status
+  @author            : Navdisha Batra
+  @group             : Underwriting
+  @last modified on  : 08-08-2025
+  @last modified by  : Navdisha Batra
+-->
+<template>
+    <!-- Loading State -->
+    <template if:true={isLoading}>
+        <div class="slds-is-relative slds-p-around_medium">
+            <lightning-spinner alternative-text="Loading..." size="medium"></lightning-spinner>
+            <div class="slds-text-align_center slds-p-top_medium">
+                <p>Checking submission status...</p>
+            </div>
+        </div>
+    </template>
+
+    <!-- Error State -->
+    <template if:true={hasError}>
+        <div class="slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_error" role="alert">
+            <span class="slds-assistive-text">error</span>
+            <lightning-icon 
+                icon-name="utility:error" 
+                alternative-text="Error" 
+                size="x-small" 
+                class="slds-m-right_x-small">
+            </lightning-icon>
+            <h2>{errorMessage}</h2>
+        </div>
+    </template>
+
+    <!-- Required Info Modal -->
+    <template if:true={showRequiredInfoModal}>
+        <c-required-info-modal
+            record-id={submissionData.recordId}
+            is-open={showRequiredInfoModal}
+            onsubmitrequiredinfo={handleSubmitRequiredInfo}
+            onclose={handleCloseRequiredInfoModal}>
+        </c-required-info-modal>
+    </template>
+
+    <!-- Submit to Underwriter Modal -->
+    <template if:true={showSubmitToUnderwriterModal}>
+        <c-ri-_-submit-to-underwriters-modal
+            record-id={recordId}
+            onclose={handleCloseSubmitToUnderwriterModal}
+            onsuccess={handleSubmitToUnderwriterSuccess}>
+        </c-ri-_-submit-to-underwriters-modal>
+    </template>
+</template> 

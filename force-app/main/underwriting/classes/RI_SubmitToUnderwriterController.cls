@@ -158,7 +158,6 @@ public with sharing class RI_SubmitToUnderwriterController {
         String federalTaxID = (String) data.get('federalTaxID');
 
         if (Schema.sObjectType.Account.isUpdateable()) {
-            TF_TriggerHandlerBase.bypass('TF_AccountTriggerHandler');
             try {
                 Account account = new Account(
                     Id = accountId,
@@ -174,11 +173,152 @@ public with sharing class RI_SubmitToUnderwriterController {
                 update account;
             } catch (Exception e) {
                 throw new RI_SubmitToUnderwriterException(e.getMessage());
-            } finally {
-                TF_TriggerHandlerBase.clearBypass('TF_AccountTriggerHandler');
             }
         } else {
             throw new RI_SubmitToUnderwriterException('Insufficient access to update Account');
+        }
+    }
+
+    /**
+     * @description
+     *   Checks the submission status for a given policy and returns information about existing submissions.
+     *   Performs FLS/CRUD checks and returns submission status information.
+     * @param policyId The Id of the VRNA__Policy__c record.
+     * @return Map containing submission status information.
+     * @throws RI_SubmitToUnderwriterException if policy is not found or user lacks access.
+     */
+    @AuraEnabled(cacheable=true)
+    public static Map<String, Object> checkSubmissionStatus(Id policyId) {
+        System.debug('=== checkSubmissionStatus START ===');
+        System.debug('Policy ID received: ' + policyId);
+        System.debug('Current user: ' + UserInfo.getUserId());
+        
+        if (policyId == null) {
+            System.debug('ERROR: Policy ID is null');
+            throw new RI_SubmitToUnderwriterException('Policy ID is required.');
+        }
+        
+        // Check object-level access
+        System.debug('Checking VRNA__Policy__c accessibility...');
+        if (!Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
+            System.debug('ERROR: User does not have access to VRNA__Policy__c');
+            throw new RI_SubmitToUnderwriterException('You do not have access to Policy records.');
+        }
+        System.debug('VRNA__Policy__c is accessible');
+        
+        System.debug('Checking Underwriting_Submission__c accessibility...');
+        if (!Schema.sObjectType.Underwriting_Submission__c.isAccessible()) {
+            System.debug('ERROR: User does not have access to Underwriting_Submission__c');
+            throw new RI_SubmitToUnderwriterException('You do not have access to Underwriting Submission records.');
+        }
+        System.debug('Underwriting_Submission__c is accessible');
+        
+        try {
+            System.debug('Querying policy record...');
+            // Get policy status
+            VRNA__Policy__c policy = [
+                SELECT Id, VRNA__Status__c
+                FROM VRNA__Policy__c
+                WHERE Id = :policyId
+                LIMIT 1
+            ];
+            System.debug('Policy found: ' + policy.Id + ', Status: ' + policy.VRNA__Status__c);
+            
+            System.debug('Querying existing submissions...');
+            // Check for existing submissions
+            List<Underwriting_Submission__c> submissions = [
+                SELECT Id, Status__c
+                FROM Underwriting_Submission__c
+                WHERE Policy__c = :policyId
+                ORDER BY CreatedDate DESC
+                LIMIT 1
+            ];
+            System.debug('Submissions found: ' + submissions.size());
+            
+            Map<String, Object> result = new Map<String, Object>();
+            result.put('policyStatus', policy.VRNA__Status__c);
+            result.put('hasSubmission', !submissions.isEmpty());
+            
+            if (!submissions.isEmpty()) {
+                result.put('submissionId', submissions[0].Id);
+                result.put('submissionStatus', submissions[0].Status__c);
+                System.debug('Submission ID: ' + submissions[0].Id + ', Status: ' + submissions[0].Status__c);
+            } else {
+                System.debug('No submissions found for this policy');
+            }
+            
+            System.debug('Result map: ' + result);
+            System.debug('=== checkSubmissionStatus END ===');
+            return result;
+            
+        } catch (QueryException e) {
+            System.debug('QueryException caught: ' + e.getMessage());
+            System.debug('Stack trace: ' + e.getStackTraceString());
+            throw new RI_SubmitToUnderwriterException('Policy not found or you do not have access to it.');
+        } catch (Exception e) {
+            System.debug('Exception caught: ' + e.getMessage());
+            System.debug('Stack trace: ' + e.getStackTraceString());
+            throw new RI_SubmitToUnderwriterException('An error occurred while checking submission status: ' + e.getMessage());
+        }
+    }
+
+    /**
+     * @description
+     *   Retrieves the Required_Information__c field from a given Underwriting_Submission__c record.
+     *   Performs FLS/CRUD checks and returns the required information as a string.
+     * @param recordId The Id of the Underwriting_Submission__c record.
+     * @return String containing the Required_Information__c field value.
+     * @throws RI_SubmitToUnderwriterException if record is not found or user lacks access.
+     */
+    @AuraEnabled(cacheable=true)
+    public static String getRequiredInformation(Id recordId) {
+        System.debug('=== getRequiredInformation START ===');
+        System.debug('Record ID received: ' + recordId);
+        System.debug('Current user: ' + UserInfo.getUserId());
+        
+        if (recordId == null) {
+            System.debug('ERROR: Record ID is null');
+            throw new RI_SubmitToUnderwriterException('Record ID is required.');
+        }
+        
+        // Check object-level access
+        System.debug('Checking Underwriting_Submission__c accessibility...');
+        if (!Schema.sObjectType.Underwriting_Submission__c.isAccessible()) {
+            System.debug('ERROR: User does not have access to Underwriting_Submission__c');
+            throw new RI_SubmitToUnderwriterException('You do not have access to Underwriting Submission records.');
+        }
+        System.debug('Underwriting_Submission__c is accessible');
+        
+        // Check field-level access
+        System.debug('Checking Required_Information__c field accessibility...');
+        if (!Schema.sObjectType.Underwriting_Submission__c.fields.Required_Information__c.isAccessible()) {
+            System.debug('ERROR: User does not have access to Required_Information__c field');
+            throw new RI_SubmitToUnderwriterException('You do not have access to the Required Information field.');
+        }
+        System.debug('Required_Information__c field is accessible');
+        
+        try {
+            System.debug('Querying submission record...');
+            Underwriting_Submission__c submission = [
+                SELECT Id, Required_Information__c
+                FROM Underwriting_Submission__c
+                WHERE Id = :recordId
+                LIMIT 1
+            ];
+            System.debug('Submission found: ' + submission.Id);
+            System.debug('Required Information length: ' + (submission.Required_Information__c != null ? String.valueOf(submission.Required_Information__c.length()) : 'null'));
+            
+            System.debug('=== getRequiredInformation END ===');
+            return submission.Required_Information__c;
+            
+        } catch (QueryException e) {
+            System.debug('QueryException caught: ' + e.getMessage());
+            System.debug('Stack trace: ' + e.getStackTraceString());
+            throw new RI_SubmitToUnderwriterException('Record not found or you do not have access to it.');
+        } catch (Exception e) {
+            System.debug('Exception caught: ' + e.getMessage());
+            System.debug('Stack trace: ' + e.getStackTraceString());
+            throw new RI_SubmitToUnderwriterException('An error occurred while retrieving the required information: ' + e.getMessage());
         }
     }
 

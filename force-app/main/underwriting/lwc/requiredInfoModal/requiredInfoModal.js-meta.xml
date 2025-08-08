@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>59.0</apiVersion>
+    <description>Modal component for displaying required information from Underwriting_Submission__c records and collecting user responses.</description>
+    <isExposed>true</isExposed>
+    <masterLabel>Required Info Modal</masterLabel>
+    <targets>
+        <target>lightning__AppPage</target>
+        <target>lightning__RecordPage</target>
+        <target>lightning__HomePage</target>
+        <target>lightningCommunity__Page</target>
+        <target>lightningCommunity__Default</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__RecordPage,lightning__AppPage,lightning__HomePage">
+            <property name="recordId" type="String" label="Record ID" description="The ID of the Underwriting_Submission__c record" required="true"/>
+            <property name="isOpen" type="Boolean" label="Is Modal Open" description="Controls whether the modal is visible" default="false"/>
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle> 

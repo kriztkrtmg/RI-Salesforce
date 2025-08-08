@@ -153,6 +153,8 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
     saveUnderwriterInfo({ data: data })
       .then(() => {
         this.showToast('Success', 'Underwriting info submitted', 'success');
+        // Dispatch success event for parent components
+        this.dispatchEvent(new CustomEvent('success'));
         this.closeModal();
         this.refreshPolicyDetail();
       })
