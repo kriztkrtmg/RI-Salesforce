@@ -179,25 +179,44 @@ export default class RiOnboardingSequence extends LightningElement {
     handleToggleAutomation(event) {
         const automationId = event.target.dataset.id;
         const isEnabled = event.target.checked;
-        
+
+        // Find automation name for friendlier confirmation
+        const automation =
+            (this.recentAutomations && this.recentAutomations.find(a => a.id === automationId)) ||
+            (this.upcomingAutomations && this.upcomingAutomations.find(a => a.id === automationId)) ||
+            (this.automations && this.automations.find(a => a.id === automationId));
+        const automationName = automation ? (automation.name || automation.Name || 'this automation') : 'this automation';
+
+        // Ask for confirmation before enabling/disabling
+        const actionLabel = isEnabled ? 'enable' : 'disable';
+        const confirmed = confirm(`Are you sure you want to ${actionLabel} "${automationName}"?`);
+        if (!confirmed) {
+            // Revert UI toggle if cancelled
+            event.target.checked = !isEnabled;
+            return;
+        }
+
         this.loading = true;
-        
-        toggleAutomationForRecord({ 
-            automationId: automationId, 
-            recordId: this.recordId, 
-            isEnabled: isEnabled 
+
+        toggleAutomationForRecord({
+            automationId: automationId,
+            recordId: this.recordId,
+            isEnabled: isEnabled
         })
             .then(() => {
                 this.showToast('Success', `Automation ${isEnabled ? 'enabled' : 'disabled'} successfully`, 'success');
-                
+
                 // Update the local automation data
                 this.updateAutomationStatus(automationId, isEnabled);
                 this.loading = false;
             })
             .catch(error => {
                 this.showToast('Error', error.body?.message || 'Error updating automation', 'error');
+                // Revert the toggle on error
+                event.target.checked = !isEnabled;
                 this.loading = false;
-            }).finally(() => {
+            })
+            .finally(() => {
                 this.loading = false;
             });
     }

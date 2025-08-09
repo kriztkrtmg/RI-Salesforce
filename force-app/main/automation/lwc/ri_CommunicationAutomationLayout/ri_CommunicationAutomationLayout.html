@@ -236,6 +236,22 @@
                                                 <div class="detail-value never">Never</div>
                                             </template>
                                         </div>
+
+                                    <!-- Record Count -->
+                                    <div class="detail-column">
+                                        <div class="detail-label">Record Count</div>
+                                        <template if:true={automation.Is_Active__c}>
+                                            <div class="detail-value">
+                                                {automation.recordCount}
+                                            </div>
+                                            <div class="detail-value target-object">
+                                                {automation.targetObjectLabel}
+                                            </div>
+                                        </template>
+                                        <template if:false={automation.Is_Active__c}>
+                                            <div class="detail-value not-scheduled">-</div>
+                                        </template>
+                                    </div>
                                     </div>
 
                                     <!-- Delete Button - Only for Inactive Automations -->

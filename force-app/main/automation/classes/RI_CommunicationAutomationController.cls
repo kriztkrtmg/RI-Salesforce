@@ -905,4 +905,108 @@ public with sharing class RI_CommunicationAutomationController {
             throw new AuraHandledException('Error deleting automation: ' + e.getMessage());
         }
     }
+
+    /**
+     * @description Gets record counts for all automations based on their where clauses
+     * @return List<RecordCountWrapper> List of automation record counts
+     */
+    @AuraEnabled(cacheable=true)
+    public static List<RecordCountWrapper> getAutomationRecordCounts() {
+        try {
+            List<RecordCountWrapper> automationCounts = new List<RecordCountWrapper>();
+
+            // Get all active automations with their where clauses
+            List<Communication_Automation__c> automations = [
+                SELECT Id, Name, Target_Object__c, Where_Clause__c, Is_Active__c
+                FROM Communication_Automation__c
+                WHERE Is_Active__c = TRUE
+            ];
+
+            for (Communication_Automation__c automation : automations) {
+                try {
+                    Integer recordCount = getRecordCountForAutomation(automation);
+                    automationCounts.add(new RecordCountWrapper(automation.Id, recordCount));
+                } catch (Exception e) {
+                    System.debug('Error getting count for automation ' + automation.Name + ': ' + e.getMessage());
+                    automationCounts.add(new RecordCountWrapper(automation.Id, -1)); // -1 indicates error
+                }
+            }
+
+            return automationCounts;
+        } catch (Exception e) {
+            System.debug('Error getting automation record counts: ' + e.getMessage());
+            throw new AuraHandledException('Error getting record counts: ' + e.getMessage());
+        }
+    }
+
+    /**
+     * @description Wrapper class for automation record counts
+     */
+    public class RecordCountWrapper {
+        @AuraEnabled
+        public String automationId;
+        @AuraEnabled
+        public Integer recordCount;
+
+        public RecordCountWrapper(String automationId, Integer recordCount) {
+            this.automationId = automationId;
+            this.recordCount = recordCount;
+        }
+    }
+
+    /**
+     * @description Gets the record count for a specific automation based on its where clause
+     * @param automation The automation record
+     * @return Integer The number of records that match the automation criteria
+     */
+    private static Integer getRecordCountForAutomation(Communication_Automation__c automation) {
+        try {
+            String targetObject = automation.Target_Object__c;
+            String whereClause = automation.Where_Clause__c;
+
+            // Process dynamic date replacements
+            whereClause = processDynamicDates(whereClause);
+
+            // Build the count query
+            String countQuery = 'SELECT COUNT() FROM ' + targetObject;
+
+            if (String.isNotBlank(whereClause)) {
+                countQuery += ' WHERE ' + whereClause;
+            }
+
+            System.debug('Executing count query for automation ' + automation.Name + ': ' + countQuery);
+
+            Integer recordCount = Database.countQuery(countQuery);
+            System.debug('Record count for automation ' + automation.Name + ': ' + recordCount);
+
+            return recordCount;
+        } catch (Exception e) {
+            System.debug('Error executing count query for automation ' + automation.Name + ': ' + e.getMessage());
+            throw e;
+        }
+    }
+
+    /**
+     * @description Processes dynamic date expressions in where clauses
+     * @param whereClause The original where clause
+     * @return String The processed where clause with dynamic dates
+     */
+    private static String processDynamicDates(String whereClause) {
+        if (String.isBlank(whereClause)) {
+            return whereClause;
+        }
+
+        // Replace TODAY + N with actual date calculations
+        Pattern pattern = Pattern.compile('TODAY\\s*\\+\\s*(\\d+)');
+        Matcher matcher = pattern.matcher(whereClause);
+
+        while (matcher.find()) {
+            Integer days = Integer.valueOf(matcher.group(1));
+            Date calculatedDate = Date.today().addDays(days);
+            String dateString = calculatedDate.format();
+            whereClause = whereClause.replace(matcher.group(0), dateString);
+        }
+
+        return whereClause;
+    }
 }

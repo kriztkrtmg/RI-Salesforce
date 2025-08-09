@@ -9,6 +9,7 @@ import getSingleAutomation from '@salesforce/apex/RI_CommunicationAutomationCont
 import startAutomation from '@salesforce/apex/RI_CommunicationAutomationController.startAutomation';
 import stopAutomation from '@salesforce/apex/RI_CommunicationAutomationController.stopAutomation';
 import deleteAutomation from '@salesforce/apex/RI_CommunicationAutomationController.deleteAutomation';
+import getAutomationRecordCounts from '@salesforce/apex/RI_CommunicationAutomationController.getAutomationRecordCounts';
 
 export default class RI_CommunicationAutomationLayout extends LightningElement {
     @api recordId;
@@ -63,6 +64,7 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
     @track isEditing = false;
     @track searchTerm = '';
     @track selectedFilter = 'all';
+    @track automationRecordCounts = new Map();
     
     // Loading states
     @track isLoadingAutomations = false;
@@ -573,28 +575,25 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
             return '';
         }
 
-        try {
-            // Convert to Date object if it's a string
-            const date = typeof dateTimeValue === 'string' ? new Date(dateTimeValue) : dateTimeValue;
-            
-            if (isNaN(date.getTime())) {
-                return '';
+        if (dateTimeValue) {
+            dateTimeValue = new Date(dateTimeValue);
+            // Check if the date is valid
+            if (!isNaN(dateTimeValue.getTime())) {
+                // Format to show both date and time (e.g., "Dec 15, 2024, 2:30 PM")
+                const dateStr = dateTimeValue.toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric'
+                });
+                const timeStr = dateTimeValue.toLocaleTimeString('en-US', {
+                    hour: 'numeric',
+                    minute: '2-digit',
+                    hour12: true
+                });
+                dateTimeValue = `${dateStr}, ${timeStr}`;
             }
-
-            // Format as MM/DD/YYYY HH:MM AM/PM
-            const month = (date.getMonth() + 1).toString().padStart(2, '0');
-            const day = date.getDate().toString().padStart(2, '0');
-            const year = date.getFullYear();
-            const hours = date.getHours();
-            const minutes = date.getMinutes().toString().padStart(2, '0');
-            const ampm = hours >= 12 ? 'PM' : 'AM';
-            const displayHours = hours % 12 || 12;
-
-            return `${month}/${day}/${year} ${displayHours}:${minutes} ${ampm}`;
-        } catch (error) {
-            console.error('Error formatting date time:', error);
-            return '';
         }
+        return dateTimeValue;
     }
 
     // Extract all channels from automation
@@ -633,12 +632,18 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
                 const automationIndex = this.allAutomations.findIndex(automation => automation.Id === automationId);
                 
                 if (automationIndex !== -1) {
-                    // Create updated automation object with formatted dates
+                    // Create updated automation object with all computed properties
                     const formattedAutomation = {
                         ...updatedAutomation,
                         isLoading: false,
                         formattedNextExecution: this.formatDateTime(updatedAutomation.Next_Execution_Time__c),
-                        formattedLastExecution: this.formatDateTime(updatedAutomation.Last_Execution_Time__c)
+                        formattedLastExecution: this.formatDateTime(updatedAutomation.Last_Execution_Time__c),
+                        hasEmail: updatedAutomation.Email_Automations__r && updatedAutomation.Email_Automations__r.length > 0,
+                        hasSMS: updatedAutomation.SMS_Automations__r && updatedAutomation.SMS_Automations__r.length > 0,
+                        hasTask: updatedAutomation.Task_Automations__r && updatedAutomation.Task_Automations__r.length > 0,
+                        channels: this.extractChannels(updatedAutomation),
+                        recordCount: this.automationRecordCounts.get(automationId) || 0,
+                        targetObjectLabel: this.getTargetObjectLabel(updatedAutomation.Target_Object__c)
                     };
                     
                     // Update the automation in both arrays
@@ -673,6 +678,9 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
             this.allAutomations = await getAllAutomations();
             console.log('Raw automations from server:', this.allAutomations);
             
+            // Load record counts for active automations
+            await this.loadRecordCounts();
+            
             // Add isLoading property and format dates for each automation
             this.allAutomations = this.allAutomations.map(automation => ({
                 ...automation,
@@ -682,7 +690,9 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
                 hasEmail: automation.Email_Automations__r && automation.Email_Automations__r.length > 0,
                 hasSMS: automation.SMS_Automations__r && automation.SMS_Automations__r.length > 0,
                 hasTask: automation.Task_Automations__r && automation.Task_Automations__r.length > 0,
-                channels: this.extractChannels(automation)
+                channels: this.extractChannels(automation),
+                recordCount: this.automationRecordCounts.get(automation.Id) || 0,
+                targetObjectLabel: this.getTargetObjectLabel(automation.Target_Object__c)
             }));
             this.filteredAutomations = [...this.allAutomations];
             
@@ -696,6 +706,47 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
                 this.isLoadingAutomations = false;
             }
         }
+    }
+
+    // Load record counts for active automations
+    async loadRecordCounts() {
+        try {
+            const recordCountsData = await getAutomationRecordCounts();
+            this.automationRecordCounts = new Map();
+            
+            // Convert the list to a map for easier lookup
+            if (recordCountsData && recordCountsData.length > 0) {
+                recordCountsData.forEach(item => {
+                    this.automationRecordCounts.set(item.automationId, item.recordCount);
+                });
+            }
+            
+            console.log('Record counts loaded:', this.automationRecordCounts);
+        } catch (countError) {
+            console.error('Error loading record counts:', countError);
+            this.automationRecordCounts = new Map();
+        }
+    }
+
+    // Refresh record counts and update automation objects
+    async refreshRecordCounts() {
+        await this.loadRecordCounts();
+        
+        // Update record counts in existing automation objects
+        this.allAutomations = this.allAutomations.map(automation => ({
+            ...automation,
+            recordCount: this.automationRecordCounts.get(automation.Id) || 0,
+            targetObjectLabel: this.getTargetObjectLabel(automation.Target_Object__c)
+        }));
+        
+        // Update filtered automations as well
+        this.filteredAutomations = [...this.allAutomations];
+    }
+
+    // Get target object label from value
+    getTargetObjectLabel(targetObjectValue) {
+        const option = this.targetObjectOptions.find(opt => opt.value === targetObjectValue);
+        return option ? option.label : targetObjectValue;
     }
 
 
@@ -793,15 +844,28 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
     // Handle toggle automation
     async handleToggleAutomation(event) {
         const automationId = event.target.dataset.id;
-        const isActive = event.target.checked;
-        
-        console.log('Toggling automation:', automationId, 'to:', isActive);
-        
+        const newIsActiveState = event.target.checked;
+
+        // Find automation for friendly name in confirmation prompt
+        const automation = this.allAutomations.find(a => a.Id === automationId);
+        const automationName = automation ? automation.Name : 'this automation';
+
+        // Ask for confirmation before proceeding
+        const actionLabel = newIsActiveState ? 'activate' : 'deactivate';
+        const confirmed = confirm(`Are you sure you want to ${actionLabel} "${automationName}"?`);
+        if (!confirmed) {
+            // Revert UI toggle if user cancels
+            event.target.checked = !newIsActiveState;
+            return;
+        }
+
+        console.log('Toggling automation:', automationId, 'to:', newIsActiveState);
+
         // Set loading state
         this.loadingAutomationId = automationId;
-        
+
         try {
-            if (isActive) {
+            if (newIsActiveState) {
                 const result = await startAutomation({ automationId: automationId });
                 console.log('Start automation result:', result);
                 this.showToast('Success', result, 'success');
@@ -810,18 +874,21 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
                 console.log('Stop automation result:', result);
                 this.showToast('Success', result, 'success');
             }
-            
+
             // Add a small delay to ensure server-side changes are committed
             await new Promise(resolve => setTimeout(resolve, 500));
-            
+
             // Update only the specific automation
             await this.updateSingleAutomation(automationId);
-            
+
+            // Refresh record counts after toggle
+            await this.refreshRecordCounts();
+
         } catch (error) {
             console.error('Error toggling automation:', error);
-            this.showToast('Error', error.body.message, 'error');
+            this.showToast('Error', error.body?.message || error.message || 'Error toggling automation', 'error');
             // Revert the toggle state on error
-            event.target.checked = !isActive;
+            event.target.checked = !newIsActiveState;
         } finally {
             // Clear loading state
             this.loadingAutomationId = null;
