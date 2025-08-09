@@ -406,6 +406,27 @@
     color: #ffffff;
 }
 
+/* Colored variants for different filter tags */
+.filter-tag.tag-all.active {
+    background-color: #5e5e5e; /* gray */
+    border-color: #5e5e5e;
+}
+.filter-tag.tag-today.active {
+    background-color: #fff2e6; /* light orange bg */
+    border-color: #ff9a3c;     /* orange border */
+    color: #8a4b00;            /* dark orange text */
+}
+.filter-tag.tag-active.active {
+    background-color: #c8e6c9; /* match status-badge.active */
+    border-color: #c8e6c9;
+    color: #1b5e20;
+}
+.filter-tag.tag-inactive.active {
+    background-color: #f0baba; /* match status-badge.inactive */
+    border-color: #f0baba;
+    color: #571118;
+}
+
 .search-container {
     display: flex;
     justify-content: flex-end;

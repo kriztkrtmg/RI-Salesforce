@@ -209,6 +209,8 @@ export default class RiOnboardingSequence extends LightningElement {
                 // Update the local automation data
                 this.updateAutomationStatus(automationId, isEnabled);
                 this.loading = false;
+                // Immediately reload automations to refresh counts/timing
+                this.loadAutomations();
             })
             .catch(error => {
                 this.showToast('Error', error.body?.message || 'Error updating automation', 'error');

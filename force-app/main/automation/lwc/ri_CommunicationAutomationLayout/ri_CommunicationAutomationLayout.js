@@ -10,6 +10,7 @@ import startAutomation from '@salesforce/apex/RI_CommunicationAutomationControll
 import stopAutomation from '@salesforce/apex/RI_CommunicationAutomationController.stopAutomation';
 import deleteAutomation from '@salesforce/apex/RI_CommunicationAutomationController.deleteAutomation';
 import getAutomationRecordCounts from '@salesforce/apex/RI_CommunicationAutomationController.getAutomationRecordCounts';
+import getAutomationRecords from '@salesforce/apex/RI_CommunicationAutomationController.getAutomationRecords';
 
 export default class RI_CommunicationAutomationLayout extends LightningElement {
     @api recordId;
@@ -63,8 +64,15 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
     @track showAutomationForm = false;
     @track isEditing = false;
     @track searchTerm = '';
-    @track selectedFilter = 'all';
+    @track selectedFilters = [];
     @track automationRecordCounts = new Map();
+    
+    // Records modal state
+    @track showRecordsModal = false;
+    @track recordsModalAutomationId = null;
+    @track recordsModalAutomationName = '';
+    @track recordsList = [];
+    @track isLoadingRecords = false;
     
     // Loading states
     @track isLoadingAutomations = false;
@@ -80,6 +88,35 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
             { label: 'Call Log', value: 'Call_Log__c' },
             { label: 'Quote', value: 'Quote__c' }
         ];
+    }
+
+    // Open modal with records for an automation
+    async handleOpenRecordsModal(event) {
+        const automationId = event.currentTarget.dataset.id;
+        const automationName = event.currentTarget.dataset.name || '';
+
+        this.recordsModalAutomationId = automationId;
+        this.recordsModalAutomationName = automationName;
+        this.showRecordsModal = true;
+        this.isLoadingRecords = true;
+        this.recordsList = [];
+
+        try {
+            const records = await getAutomationRecords({ automationId: automationId, maxRecords: 200 });
+            this.recordsList = Array.isArray(records) ? records : [];
+        } catch (error) {
+            this.showToast('Error', error.body?.message || 'Failed to load records', 'error');
+            this.recordsList = [];
+        } finally {
+            this.isLoadingRecords = false;
+        }
+    }
+
+    handleCloseRecordsModal() {
+        this.showRecordsModal = false;
+        this.recordsModalAutomationId = null;
+        this.recordsModalAutomationName = '';
+        this.recordsList = [];
     }
     
     get lifecycleStageOptions() {
@@ -757,9 +794,20 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
         this.filterAutomations();
     }
 
-    // Handle filter change
+    // Handle filter change (multi-select OR filter)
     handleFilterChange(event) {
-        this.selectedFilter = event.target.dataset.filter;
+        const filter = event.target.dataset.filter;
+        if (filter === 'all') {
+            this.selectedFilters = [];
+        } else {
+            const current = new Set(this.selectedFilters);
+            if (current.has(filter)) {
+                current.delete(filter);
+            } else {
+                current.add(filter);
+            }
+            this.selectedFilters = Array.from(current);
+        }
         this.filterAutomations();
     }
 
@@ -772,56 +820,32 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
 
         let filtered = this.allAutomations;
 
-        // Apply filter tags
-        if (this.selectedFilter && this.selectedFilter !== 'all') {
-            switch (this.selectedFilter) {
-                case 'triggering-today':
-                    const today = new Date();
-                    const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-                    const todayEnd = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
-                    filtered = filtered.filter(automation => {
-                        if (!automation.Next_Execution_Time__c) return false;
-                        const nextExec = new Date(automation.Next_Execution_Time__c);
-                        return nextExec >= todayStart && nextExec < todayEnd;
-                    });
-                    break;
-                case 'one-time':
-                    filtered = filtered.filter(automation => 
-                        automation.Schedule_Frequency__c === 'Once'
-                    );
-                    break;
-                case 'daily':
-                    filtered = filtered.filter(automation => 
-                        automation.Schedule_Frequency__c === 'Daily'
-                    );
-                    break;
-                case 'weekly':
-                    filtered = filtered.filter(automation => 
-                        automation.Schedule_Frequency__c === 'Weekly'
-                    );
-                    break;
-                case 'monthly':
-                    filtered = filtered.filter(automation => 
-                        automation.Schedule_Frequency__c === 'Monthly'
-                    );
-                    break;
-                case 'custom':
-                    filtered = filtered.filter(automation => 
-                        automation.Schedule_Frequency__c === 'On Demand'
-                    );
-                    break;
-                case 'active':
-                    filtered = filtered.filter(automation => 
-                        automation.Is_Active__c === true
-                    );
-                    break;
-                case 'inactive':
-                    filtered = filtered.filter(automation => 
-                        automation.Is_Active__c === false
-                    );
-                    break;
-            }
+        // Apply filter tags (OR logic)
+        if (this.selectedFilters && this.selectedFilters.length > 0) {
+            const today = new Date();
+            const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+            const todayEnd = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
+
+            filtered = filtered.filter(automation => {
+                for (const tag of this.selectedFilters) {
+                    if (tag === 'triggering-today') {
+                        if (automation.Next_Execution_Time__c) {
+                            const nextExec = new Date(automation.Next_Execution_Time__c);
+                            if (nextExec >= todayStart && nextExec < todayEnd) return true;
+                        }
+                    } else if (tag === 'active') {
+                        if (automation.Is_Active__c === true) return true;
+                    } else if (tag === 'inactive') {
+                        if (automation.Is_Active__c === false) return true;
+                    } else if (tag === 'custom') {
+                        if (automation.Schedule_Frequency__c === 'On Demand') return true;
+                    }
+                }
+                return false;
+            });
         }
+
+        // Update filter button active classes via getters
 
         // Apply search filter
         if (this.searchTerm) {
@@ -833,6 +857,24 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
         }
 
         this.filteredAutomations = filtered;
+    }
+
+    // Filter pill active class getters
+    get filterAllButtonClass() {
+        const isActive = !this.selectedFilters || this.selectedFilters.length === 0;
+        return `filter-tag tag-all${isActive ? ' active' : ''}`;
+    }
+    get filterTodayButtonClass() {
+        const isActive = this.selectedFilters && this.selectedFilters.includes('triggering-today');
+        return `filter-tag tag-today${isActive ? ' active' : ''}`;
+    }
+    get filterActiveButtonClass() {
+        const isActive = this.selectedFilters && this.selectedFilters.includes('active');
+        return `filter-tag tag-active${isActive ? ' active' : ''}`;
+    }
+    get filterInactiveButtonClass() {
+        const isActive = this.selectedFilters && this.selectedFilters.includes('inactive');
+        return `filter-tag tag-inactive${isActive ? ' active' : ''}`;
     }
 
     // Handle automation selection
@@ -878,11 +920,8 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
             // Add a small delay to ensure server-side changes are committed
             await new Promise(resolve => setTimeout(resolve, 500));
 
-            // Update only the specific automation
-            await this.updateSingleAutomation(automationId);
-
-            // Refresh record counts after toggle
-            await this.refreshRecordCounts();
+            // Reload all automations and counts to reflect immediate changes in header and cards
+            await this.loadAllAutomations(false);
 
         } catch (error) {
             console.error('Error toggling automation:', error);

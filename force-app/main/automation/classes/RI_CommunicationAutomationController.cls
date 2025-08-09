@@ -910,7 +910,7 @@ public with sharing class RI_CommunicationAutomationController {
      * @description Gets record counts for all automations based on their where clauses
      * @return List<RecordCountWrapper> List of automation record counts
      */
-    @AuraEnabled(cacheable=true)
+    @AuraEnabled
     public static List<RecordCountWrapper> getAutomationRecordCounts() {
         try {
             List<RecordCountWrapper> automationCounts = new List<RecordCountWrapper>();
@@ -951,6 +951,114 @@ public with sharing class RI_CommunicationAutomationController {
         public RecordCountWrapper(String automationId, Integer recordCount) {
             this.automationId = automationId;
             this.recordCount = recordCount;
+        }
+    }
+
+    /**
+     * @description Wrapper for listing records that will be triggered by an automation
+     */
+    public class AutomationListRecord {
+        @AuraEnabled
+        public String id;
+        @AuraEnabled
+        public String name;
+        @AuraEnabled
+        public String url;
+        @AuraEnabled
+        public String objectApiName;
+
+        public AutomationListRecord(String id, String name, String url, String objectApiName) {
+            this.id = id;
+            this.name = name;
+            this.url = url;
+            this.objectApiName = objectApiName;
+        }
+    }
+
+    /**
+     * @description Returns up to maxRecords records for the given automation using its target object and where clause
+     * @param automationId The automation ID
+     * @param maxRecords Optional max number of records to return (defaults to 200)
+     */
+    @AuraEnabled
+    public static List<AutomationListRecord> getAutomationRecords(String automationId, Integer maxRecords) {
+        try {
+            if (String.isBlank(automationId)) {
+                throw new AuraHandledException('Automation ID is required.');
+            }
+
+            Integer limitSize = (maxRecords == null || maxRecords <= 0 || maxRecords > 1000) ? 200 : maxRecords;
+
+            Communication_Automation__c automation = [
+                SELECT Id, Name, Target_Object__c, Where_Clause__c
+                FROM Communication_Automation__c
+                WHERE Id = :automationId
+                LIMIT 1
+            ];
+
+            String targetObject = automation.Target_Object__c;
+            String whereClause = automation.Where_Clause__c;
+
+            if (String.isBlank(targetObject)) {
+                return new List<AutomationListRecord>();
+            }
+
+            // Build field list dynamically based on object schema
+            Schema.SObjectType sObjectType = Schema.getGlobalDescribe().get(targetObject);
+            if (sObjectType == null) {
+                throw new AuraHandledException('Unknown target object: ' + targetObject);
+            }
+            Schema.DescribeSObjectResult describe = sObjectType.getDescribe();
+            Map<String, Schema.SObjectField> fieldsMap = describe.fields.getMap();
+
+            Boolean hasName = fieldsMap.containsKey('Name');
+            Boolean hasSubject = fieldsMap.containsKey('Subject');
+
+            // Always select Id; add the most appropriate name field
+            List<String> fieldTokens = new List<String>{ 'Id' };
+            if (hasName) {
+                fieldTokens.add('Name');
+            } else if (hasSubject) {
+                fieldTokens.add('Subject');
+            }
+
+            String selectFields = String.join(fieldTokens, ', ');
+
+            // Process dynamic date tokens in the where clause
+            if (String.isNotBlank(whereClause)) {
+                whereClause = processDynamicDates(whereClause);
+            }
+
+            String soql = 'SELECT ' + selectFields + ' FROM ' + targetObject;
+            if (String.isNotBlank(whereClause)) {
+                soql += ' WHERE ' + whereClause;
+            }
+            soql += ' LIMIT ' + String.valueOf(limitSize);
+
+            List<SObject> results = Database.query(soql);
+
+            List<AutomationListRecord> records = new List<AutomationListRecord>();
+            for (SObject row : results) {
+                String recId = (String) row.get('Id');
+                String displayName = null;
+                if (hasName) {
+                    displayName = (String) row.get('Name');
+                } else if (hasSubject) {
+                    displayName = (String) row.get('Subject');
+                }
+                if (String.isBlank(displayName)) {
+                    displayName = recId;
+                }
+                // Lightning record view URL
+                String url = '/lightning/r/' + targetObject + '/' + recId + '/view';
+                records.add(new AutomationListRecord(recId, displayName, url, targetObject));
+            }
+
+            return records;
+        } catch (Exception e) {
+            System.debug('Error getting automation records: ' + e.getMessage());
+            System.debug('Exception: ' + e.getStackTraceString());
+            throw new AuraHandledException('Error getting automation records: ' + e.getMessage());
         }
     }
 

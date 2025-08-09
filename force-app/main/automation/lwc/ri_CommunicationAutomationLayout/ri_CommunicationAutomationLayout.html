@@ -68,56 +68,29 @@
                         <div class="slds-col slds-size_2-of-3">
                             <div class="filter-tags">
                                 <button
-                                    class="filter-tag {selectedFilter === 'all' ? 'active' : ''}"
+                                    class={filterAllButtonClass}
                                     data-filter="all"
                                     onclick={handleFilterChange}
                                 >
                                     All
                                 </button>
                                 <button
-                                    class="filter-tag {selectedFilter === 'triggering-today' ? 'active' : ''}"
+                                    class={filterTodayButtonClass}
                                     data-filter="triggering-today"
                                     onclick={handleFilterChange}
                                 >
                                     Triggering Today
                                 </button>
+                                
                                 <button
-                                    class="filter-tag {selectedFilter === 'one-time' ? 'active' : ''}"
-                                    data-filter="one-time"
-                                    onclick={handleFilterChange}
-                                >
-                                    One Time
-                                </button>
-                                <button
-                                    class="filter-tag {selectedFilter === 'daily' ? 'active' : ''}"
-                                    data-filter="daily"
-                                    onclick={handleFilterChange}
-                                >
-                                    Daily
-                                </button>
-                                <button
-                                    class="filter-tag {selectedFilter === 'weekly' ? 'active' : ''}"
-                                    data-filter="weekly"
-                                    onclick={handleFilterChange}
-                                >
-                                    Weekly
-                                </button>
-                                <button
-                                    class="filter-tag {selectedFilter === 'monthly' ? 'active' : ''}"
-                                    data-filter="monthly"
-                                    onclick={handleFilterChange}
-                                >
-                                    Monthly
-                                </button>
-                                <button
-                                    class="filter-tag {selectedFilter === 'active' ? 'active' : ''}"
+                                    class={filterActiveButtonClass}
                                     data-filter="active"
                                     onclick={handleFilterChange}
                                 >
                                     Active
                                 </button>
                                 <button
-                                    class="filter-tag {selectedFilter === 'inactive' ? 'active' : ''}"
+                                    class={filterInactiveButtonClass}
                                     data-filter="inactive"
                                     onclick={handleFilterChange}
                                 >
@@ -241,11 +214,9 @@
                                     <div class="detail-column">
                                         <div class="detail-label">Record Count</div>
                                         <template if:true={automation.Is_Active__c}>
-                                            <div class="detail-value">
-                                                {automation.recordCount}
-                                            </div>
-                                            <div class="detail-value target-object">
-                                                {automation.targetObjectLabel}
+                                            <div class="record-count-column" data-id={automation.Id} data-name={automation.Name} onclick={handleOpenRecordsModal}>
+                                                <div class="detail-value slds-text-link">{automation.recordCount}</div>
+                                                <div class="detail-value target-object slds-text-link">{automation.targetObjectLabel}</div>
                                             </div>
                                         </template>
                                         <template if:false={automation.Is_Active__c}>
@@ -506,6 +477,59 @@
                         onclick={handleSave}
                         disabled={isSaving}
                     ></lightning-button>
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
+
+    <!-- Records Modal -->
+    <template if:true={showRecordsModal}>
+        <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open slds-modal_large">
+            <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <h2 class="slds-text-heading_medium">Records for {recordsModalAutomationName}</h2>
+                    <button class="slds-button slds-button_icon slds-modal__close" onclick={handleCloseRecordsModal}>
+                        <lightning-icon icon-name="utility:close" size="small"></lightning-icon>
+                    </button>
+                </header>
+
+                <div class="slds-modal__content slds-p-around_medium">
+                    <template if:true={isLoadingRecords}>
+                        <lightning-spinner alternative-text="Loading records..." size="medium"></lightning-spinner>
+                    </template>
+
+                    <template if:false={isLoadingRecords}>
+                        <template if:true={recordsList.length}>
+                            <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_striped">
+                                <thead>
+                                    <tr class="slds-line-height_reset">
+                                        <th scope="col"><div class="slds-truncate">Name</div></th>
+                                        <th scope="col"><div class="slds-truncate">Object</div></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template for:each={recordsList} for:item="rec">
+                                        <tr key={rec.id} class="slds-hint-parent">
+                                            <td data-label="Name">
+                                                <a href={rec.url} target="_blank" class="slds-truncate slds-text-link">{rec.name}</a>
+                                            </td>
+                                            <td data-label="Object">
+                                                <div class="slds-truncate">{rec.objectApiName}</div>
+                                            </td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </template>
+                        <template if:false={recordsList.length}>
+                            <div class="slds-text-body_regular slds-text-color_weak">No records found.</div>
+                        </template>
+                    </template>
+                </div>
+
+                <footer class="slds-modal__footer">
+                    <lightning-button label="Close" onclick={handleCloseRecordsModal}></lightning-button>
                 </footer>
             </div>
         </section>
