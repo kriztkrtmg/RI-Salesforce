@@ -1,0 +1,97 @@
+<template>
+    <div class="document-management-container">
+        <div class="header">
+            <h1 class="page-title">Upload / Request Documents</h1>
+            <p class="page-description">
+                Select all the documents applicable for the policy. All required fields are marked
+                as (*)
+            </p>
+        </div>
+        <div class="main-content">
+            <div class="document-table-container">
+                <table class="document-table">
+                    <thead>
+                        <tr>
+                            <th>Document name</th>
+                            <th>Status</th>
+                            <th>Uploaded/Requested date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template for:each={allDocumentTypes} for:item="document" for:index="index">
+                            <tr key={document.name} class="document-row">
+                                <td class="document-name">
+                                    {document.name}
+                                    <template if:true={document.isRequired}>
+                                        <span class="required-indicator">*</span>
+                                    </template>
+                                </td>
+                                <td class="document-status">
+                                    <template if:true={document.status}>
+                                        <span class={document.statusClass}>
+                                            {document.statusText}
+                                        </span>
+                                    </template>
+                                    <template if:false={document.status}>
+                                        <span class="status-pending">-</span>
+                                    </template>
+                                </td>
+                                <td class="document-date">{document.date}</td>
+                                <td>
+                                    <div class="document-actions">
+                                        <template if:false={document.isUnavailable}>
+                                            <template if:true={document.isUploaded}>
+                                                <button
+                                                    class="action-button"
+                                                    data-id={document._tempId}
+                                                    onclick={handleViewDocument}
+                                                >View</button>
+                                                <lightning-button-icon
+                                                    icon-name="utility:delete"
+                                                    variant="bare"
+                                                    alternative-text="Delete"
+                                                    data-id={document._tempId}
+                                                    onclick={handleDeleteDocument}
+                                                    class="delete-button"
+                                                ></lightning-button-icon>
+                                            </template>
+
+                                            <template if:true={document.isPending}>
+                                                <label>
+                                                    <input
+                                                        type="file"
+                                                        hidden
+                                                        accept={fileAccept}
+                                                        onchange={handleFileChange}
+                                                        multiple={isMultiple}
+                                                        required={document.isRequired}
+                                                        data-id={document._tempId}
+                                                    ></input>
+                                                    <div class="action-button">Upload</div>
+                                                </label>
+                                            </template>
+                                        </template>
+                                    </div>
+                                </td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </div>
+            <div class="sidebar">
+                <div class="action-buttons">
+                    <button class="secondary-button" onclick={handleRequestDocumentsFromInsured}>
+                        Request Documents From Insured
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="bottom-navigation">
+            <button class="next-button" onclick={handleNext}>Next</button>
+        </div>
+
+
+    </div>
+</template>

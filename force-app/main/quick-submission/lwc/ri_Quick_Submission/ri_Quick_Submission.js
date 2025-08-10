@@ -7,18 +7,10 @@ export default class Ri_Quick_Submission extends LightningElement {
     @track currentStepIndex = 0;
     @track isLoading = false;
     
-    @track billingData = null;
     @track account = null;
     @track policy = null;
-    @track lob = null;
-    @track caoData = null;
+    @track billingData = null;
 
-    @track uploadedFiles = [];
-    
-    get acceptedFormats() {
-        return ['.pdf', '.docx', '.png', '.jpg', '.jpeg'];
-    }
-    
     get currentStep() {
         return this.allSteps[this.currentStepIndex];
     }
@@ -50,16 +42,14 @@ export default class Ri_Quick_Submission extends LightningElement {
     get isStepDocuments() {
         return this.currentStepIndex === 2;
     }
-    
-    // Handle CAO step completion
+
     handleCAOComplete(event) {
         this.account = event.detail.account;
         this.policy = event.detail.policy;
         
         this.currentStepIndex = 1; // Move to Billing step
-        this.showToast("Success", "CAO information saved successfully", "success");
     }
-    
+
     handleBillingComplete(event) {
         const billingData = event.detail;
 
@@ -87,7 +77,7 @@ export default class Ri_Quick_Submission extends LightningElement {
             }));
         }, 2000);
     }
-    
+
     handleBackClick() {
         if (this.currentStepIndex > 0) {
             this.currentStepIndex = this.currentStepIndex - 1;
