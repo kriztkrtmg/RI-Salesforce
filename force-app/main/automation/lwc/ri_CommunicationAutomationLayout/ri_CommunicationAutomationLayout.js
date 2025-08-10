@@ -3,6 +3,7 @@ import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import saveAutomation from '@salesforce/apex/RI_CommunicationAutomationController.saveAutomation';
 import loadAutomation from '@salesforce/apex/RI_CommunicationAutomationController.loadAutomation';
 import getEmailTemplates from '@salesforce/apex/RI_CommunicationAutomationController.getEmailTemplates';
+import getPolicyFieldOptions from '@salesforce/apex/RI_CommunicationAutomationController.getPolicyFieldOptions';
 import triggerAutomation from '@salesforce/apex/RI_CommunicationAutomationController.triggerAutomation';
 import getAllAutomations from '@salesforce/apex/RI_CommunicationAutomationController.getAllAutomations';
 import getSingleAutomation from '@salesforce/apex/RI_CommunicationAutomationController.getSingleAutomation';
@@ -11,19 +12,28 @@ import stopAutomation from '@salesforce/apex/RI_CommunicationAutomationControlle
 import deleteAutomation from '@salesforce/apex/RI_CommunicationAutomationController.deleteAutomation';
 import getAutomationRecordCounts from '@salesforce/apex/RI_CommunicationAutomationController.getAutomationRecordCounts';
 import getAutomationRecords from '@salesforce/apex/RI_CommunicationAutomationController.getAutomationRecords';
+import validateCondition from '@salesforce/apex/RI_CommunicationAutomationController.validateCondition';
 
 export default class RI_CommunicationAutomationLayout extends LightningElement {
     @api recordId;
     
     // Main automation fields
     @track automationName = '';
-    @track targetObject = '';
+    @track targetObject = 'VRNA__Policy__c';
     @track lifecycleStage = '';
     @track scheduleFrequency = 'Daily';
     @track executionTime = '';
     @track isActive = true;
     @track description = '';
     @track whereClause = '';
+    @track conditionValidationMessage = '';
+    @track conditionValidationVariant = '';
+    @track isValidatingCondition = false;
+    @track policyFieldOptions = [];
+    @track showConditionBuilderModal = false;
+    @track conditionRows = [
+        { id: Date.now(), field: '', dataType: 'String', inputType: 'text', operator: '=', value: '', isBoolean: false, isPicklist: false, picklistValues: [] }
+    ];
     
     // Communication type toggles
     @track enableEmail = false;
@@ -81,12 +91,7 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
     // Options for picklists
     get targetObjectOptions() {
         return [
-            { label: 'Policy', value: 'VRNA__Policy__c' },
-            { label: 'Account', value: 'Account' },
-            { label: 'Contact', value: 'Contact' },
-            { label: 'Task', value: 'Task' },
-            { label: 'Call Log', value: 'Call_Log__c' },
-            { label: 'Quote', value: 'Quote__c' }
+            { label: 'Policy', value: 'VRNA__Policy__c' }
         ];
     }
 
@@ -137,11 +142,8 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
     
     get scheduleFrequencyOptions() {
         return [
-            { label: 'Once', value: 'Once' },
             { label: 'Daily', value: 'Daily' },
-            { label: 'Weekly', value: 'Weekly' },
-            { label: 'Monthly', value: 'Monthly' },
-            { label: 'On Demand', value: 'On Demand' }
+            { label: 'Once', value: 'Once' }
         ];
     }
     
@@ -270,10 +272,12 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
     
     handleTargetObjectChange(event) {
         this.targetObject = event.target.value;
+        this.automationName = this.computeAutomationName();
     }
     
     handleLifecycleStageChange(event) {
         this.lifecycleStage = event.target.value;
+        this.automationName = this.computeAutomationName();
     }
     
     handleScheduleFrequencyChange(event) {
@@ -300,11 +304,75 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
     
     handleWhereClauseChange(event) {
         this.whereClause = event.target.value;
+        this.conditionValidationMessage = '';
+        this.conditionValidationVariant = '';
+    }
+
+    handleOpenConditionBuilder() {
+        this.showConditionBuilderModal = true;
+        // Add animation class after a brief delay to trigger slide-in
+        setTimeout(() => {
+            const slider = this.template.querySelector('.condition-builder-slider');
+            const backdrop = this.template.querySelector('.slider-backdrop');
+            if (slider) slider.classList.add('show');
+            if (backdrop) backdrop.classList.add('show');
+        }, 10);
+    }
+
+    handleCloseConditionBuilder() {
+        // Remove animation classes first
+        const slider = this.template.querySelector('.condition-builder-slider');
+        const backdrop = this.template.querySelector('.slider-backdrop');
+        if (slider) slider.classList.remove('show');
+        if (backdrop) backdrop.classList.remove('show');
+        
+        // Hide modal after animation completes
+        setTimeout(() => {
+            this.showConditionBuilderModal = false;
+        }, 300);
+    }
+
+    handleApplyCondition() {
+        this.syncConditionFromRows();
+        this.handleCloseConditionBuilder();
     }
     
     // Event handlers for communication type toggles
     handleEmailToggle(event) {
         this.enableEmail = event.target.checked;
+    }
+
+    // Validate condition button
+    async handleValidateCondition() {
+        this.conditionValidationMessage = '';
+        this.conditionValidationVariant = '';
+        this.isValidatingCondition = true;
+        try {
+            const result = await validateCondition({ targetObject: this.targetObject, whereClause: this.whereClause });
+            if (result && result.success) {
+                this.conditionValidationVariant = 'success';
+                const count = typeof result.recordCount === 'number' ? result.recordCount : 0;
+                this.conditionValidationMessage = `Condition is valid. ${count} record(s) found.`;
+            } else {
+                this.conditionValidationVariant = 'error';
+                this.conditionValidationMessage = result && result.message ? result.message : 'Invalid condition.';
+            }
+        } catch (e) {
+            this.conditionValidationVariant = 'error';
+            this.conditionValidationMessage = e.body?.message || e.message || 'Invalid condition.';
+        } finally {
+            this.isValidatingCondition = false;
+        }
+    }
+
+    // Computed class for validation message color
+    get conditionValidationClass() {
+        if (!this.conditionValidationMessage) {
+            return '';
+        }
+        return this.conditionValidationVariant === 'success'
+            ? 'slds-text-color_success'
+            : 'slds-text-color_error';
     }
     
     handleSMSToggle(event) {
@@ -377,7 +445,6 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
     // Validation
     validateForm() {
         const requiredFields = [
-            { field: this.automationName, label: 'Automation Name' },
             { field: this.targetObject, label: 'Target Object' },
             { field: this.lifecycleStage, label: 'Lifecycle Stage' },
             { field: this.executionTime, label: 'Execution Time' }
@@ -420,6 +487,22 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
         
         return true;
     }
+
+    // Compute default automation name from lifecycle and target object
+    computeAutomationName() {
+        const lifecycle = this.lifecycleStage ? this.lifecycleStage : '';
+        const objectLabel = this.targetObject ? this.getTargetObjectLabel(this.targetObject) : '';
+        if (lifecycle && objectLabel) {
+            return `${lifecycle} - ${objectLabel}`;
+        }
+        if (lifecycle) {
+            return lifecycle;
+        }
+        if (objectLabel) {
+            return objectLabel;
+        }
+        return '';
+    }
     
     // Save automation
     async handleSave() {
@@ -430,6 +513,11 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
             return;
         }
         
+        // Ensure automation name is set based on lifecycle and target object
+        if (!this.automationName) {
+            this.automationName = this.computeAutomationName();
+        }
+
         this.isSaving = true;
         
         try {
@@ -1071,6 +1159,8 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
         
         // Load email templates
         await this.loadEmailTemplates();
+        // Load policy fields for condition builder
+        await this.loadPolicyFields();
         
         // Load all automations
         await this.loadAllAutomations();
@@ -1079,6 +1169,165 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
         if (this.recordId) {
             await this.loadExistingAutomation();
         }
+    }
+
+    async loadPolicyFields() {
+        try {
+            this.policyFieldOptions = await getPolicyFieldOptions();
+        } catch (e) {
+            this.policyFieldOptions = [];
+        }
+    }
+
+    // Condition builder handlers
+    addConditionRow() {
+        const newRow = { 
+            id: Date.now() + Math.floor(Math.random() * 1000), 
+            field: '', 
+            dataType: 'String', 
+            inputType: 'text', 
+            operator: '=', 
+            value: '', 
+            isBoolean: false, 
+            isPicklist: false, 
+            picklistValues: [] 
+        };
+        this.conditionRows = [...this.conditionRows, newRow];
+    }
+
+    removeConditionRow(event) {
+        const rowId = event.currentTarget.dataset.id;
+        const copy = this.conditionRows.filter(r => String(r.id) !== String(rowId));
+        this.conditionRows = copy.length > 0 ? copy : [{ 
+            id: Date.now(), 
+            field: '', 
+            dataType: 'String', 
+            inputType: 'text', 
+            operator: '=', 
+            value: '', 
+            isBoolean: false, 
+            isPicklist: false, 
+            picklistValues: [] 
+        }];
+        this.syncConditionFromRows();
+    }
+
+    handleConditionFieldChange(event) {
+        const rowId = event.currentTarget.dataset.id;
+        const copy = [...this.conditionRows];
+        const idx = copy.findIndex(r => String(r.id) === String(rowId));
+        if (idx !== -1) {
+            const selected = event.detail.value;
+            copy[idx].field = selected;
+            const fieldMeta = this.policyFieldOptions.find(f => f.value === selected);
+            if (fieldMeta) {
+                copy[idx].dataType = fieldMeta.dataType;
+                copy[idx].inputType = fieldMeta.inputType;
+                copy[idx].picklistValues = fieldMeta.picklistValues || [];
+                copy[idx].isBoolean = fieldMeta.dataType === 'Boolean';
+                copy[idx].isPicklist = fieldMeta.dataType === 'Picklist';
+                // Reset value when field changes
+                copy[idx].value = '';
+            } else {
+                copy[idx].dataType = 'String';
+                copy[idx].inputType = 'text';
+                copy[idx].picklistValues = [];
+                copy[idx].isBoolean = false;
+                copy[idx].isPicklist = false;
+                copy[idx].value = '';
+            }
+        }
+        this.conditionRows = copy;
+        this.syncConditionFromRows();
+    }
+
+    handleConditionOperatorChange(event) {
+        const rowId = event.currentTarget.dataset.id;
+        const copy = [...this.conditionRows];
+        const idx = copy.findIndex(r => String(r.id) === String(rowId));
+        if (idx !== -1) {
+            copy[idx].operator = event.detail.value;
+        }
+        this.conditionRows = copy;
+        this.syncConditionFromRows();
+    }
+
+    handleConditionValueChange(event) {
+        const rowId = event.currentTarget.dataset.id;
+        const copy = [...this.conditionRows];
+        const idx = copy.findIndex(r => String(r.id) === String(rowId));
+        if (idx !== -1) {
+            // Handle checkbox values differently
+            if (copy[idx].isBoolean) {
+                copy[idx].value = event.detail.checked;
+            } else {
+                copy[idx].value = event.detail.value;
+            }
+        }
+        this.conditionRows = copy;
+        this.syncConditionFromRows();
+    }
+
+    get operatorOptions() {
+        return [
+            { label: '=', value: '=' },
+            { label: '!=', value: '!=' },
+            { label: 'LIKE', value: 'LIKE' },
+            { label: 'NOT LIKE', value: 'NOT LIKE' },
+            { label: '>', value: '>' },
+            { label: '<', value: '<' },
+            { label: '>=', value: '>=' },
+            { label: '<=', value: '<=' }
+        ];
+    }
+
+    // Build the whereClause from rows with AND between rows
+    syncConditionFromRows() {
+        const parts = [];
+        for (const row of this.conditionRows) {
+            if (!row.field || !row.operator) continue;
+            const op = row.operator;
+            let rawVal = (row.value ?? '').toString().trim();
+            // Quote string-like values for SOQL
+            const selectedField = this.policyFieldOptions.find(f => f.value === row.field);
+            const typeLabel = row.dataType || (selectedField ? selectedField.dataType : 'String');
+            const needsQuotes = (typeLabel === 'String' || typeLabel === 'Picklist' || typeLabel === 'Email' || typeLabel === 'Phone');
+
+            let valForSoql = rawVal;
+            if (op === 'LIKE' || op === 'NOT LIKE') {
+                if (needsQuotes) {
+                    if (!valForSoql.includes('%')) {
+                        valForSoql = `%${valForSoql}%`;
+                    }
+                    valForSoql = `'${valForSoql}'`;
+                }
+            } else if (typeLabel === 'DateTime') {
+                // Expect input as YYYY-MM-DDTHH:mm; append seconds and Z
+                if (valForSoql && /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(valForSoql)) {
+                    valForSoql = `${valForSoql}:00Z`;
+                }
+            } else if (typeLabel === 'Date') {
+                // Expect input as YYYY-MM-DD; keep as-is (no quotes for SOQL Date)
+                // If datetime provided by mistake, strip time
+                if (valForSoql && /\d{4}-\d{2}-\d{2}T/.test(valForSoql)) {
+                    valForSoql = valForSoql.split('T')[0];
+                }
+            } else if (typeLabel === 'Boolean') {
+                // Normalize to true/false lowercase, no quotes
+                const low = rawVal.toLowerCase();
+                if (low === 'true' || low === 'false') {
+                    valForSoql = low;
+                }
+            } else if (needsQuotes) {
+                valForSoql = `'${valForSoql}'`;
+            }
+
+            parts.push(`${row.field} ${op} ${valForSoql}`);
+        }
+        this.whereClause = parts.join(' AND ');
+        // clear prior validation
+        this.conditionValidationMessage = '';
+        this.conditionValidationVariant = '';
     }
     
     async loadExistingAutomation() {

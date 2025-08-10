@@ -1117,4 +1117,173 @@ public with sharing class RI_CommunicationAutomationController {
 
         return whereClause;
     }
+
+    /**
+     * @description Result wrapper for validating a where condition
+     */
+    public class ConditionValidationResult {
+        @AuraEnabled
+        public Boolean success;
+        @AuraEnabled
+        public String message;
+        @AuraEnabled
+        public Integer recordCount;
+
+        public ConditionValidationResult(Boolean success, String message, Integer recordCount) {
+            this.success = success;
+            this.message = message;
+            this.recordCount = recordCount;
+        }
+    }
+
+    /**
+     * @description Validates a condition (where clause) against a target object and returns record count
+     * @param targetObject API name of the SObject (e.g., Account)
+     * @param whereClause The condition to validate (without the WHERE keyword)
+     */
+    @AuraEnabled
+    public static ConditionValidationResult validateCondition(String targetObject, String whereClause) {
+        try {
+            if (String.isBlank(targetObject)) {
+                return new ConditionValidationResult(false, 'Please select a Target Object first.', null);
+            }
+
+            // Validate object exists
+            Schema.SObjectType sObjectType = Schema.getGlobalDescribe().get(targetObject);
+            if (sObjectType == null) {
+                return new ConditionValidationResult(false, 'Unknown target object: ' + targetObject, null);
+            }
+
+            // Process dynamic date expressions
+            if (String.isNotBlank(whereClause)) {
+                whereClause = processDynamicDates(whereClause);
+            }
+
+            String countQuery = 'SELECT COUNT() FROM ' + targetObject;
+            if (String.isNotBlank(whereClause)) {
+                countQuery += ' WHERE ' + whereClause;
+            }
+
+            Integer recordCount = Database.countQuery(countQuery);
+            return new ConditionValidationResult(true, 'Condition is valid.', recordCount);
+        } catch (Exception e) {
+            return new ConditionValidationResult(false, 'Invalid condition: ' + e.getMessage(), null);
+        }
+    }
+
+    /**
+     * @description Returns a curated list of fields for Policy object for building conditions
+     */
+    @AuraEnabled(cacheable=true)
+    public static List<Map<String, Object>> getPolicyFieldOptions() {
+        List<Map<String, Object>> results = new List<Map<String, Object>>();
+        try {
+            Schema.SObjectType sObjType = Schema.getGlobalDescribe().get('VRNA__Policy__c');
+            if (sObjType == null) {
+                return results;
+            }
+            Schema.DescribeSObjectResult d = sObjType.getDescribe();
+            Map<String, Schema.SObjectField> fields = d.fields.getMap();
+
+            // Allowed types for condition builder
+            Set<Schema.DisplayType> allowed = new Set<Schema.DisplayType>{
+                Schema.DisplayType.String,
+                Schema.DisplayType.TextArea,
+                Schema.DisplayType.Email,
+                Schema.DisplayType.Phone,
+                Schema.DisplayType.Picklist,
+                Schema.DisplayType.MultiPicklist,
+                Schema.DisplayType.Id,
+                Schema.DisplayType.Currency,
+                Schema.DisplayType.Double,
+                Schema.DisplayType.Integer,
+                Schema.DisplayType.Percent,
+                Schema.DisplayType.Date,
+                Schema.DisplayType.Datetime,
+                Schema.DisplayType.Boolean
+            };
+
+            // Create a list to sort by label
+            List<Map<String, Object>> fieldList = new List<Map<String, Object>>();
+
+            for (String apiName : fields.keySet()) {
+                Schema.DescribeFieldResult fd = fields.get(apiName).getDescribe();
+                if (!allowed.contains(fd.getType())) {
+                    continue;
+                }
+
+                String typeLabel = 'String';
+                String inputType = 'text';
+                List<Map<String, String>> picklistValues = new List<Map<String, String>>();
+
+                Schema.DisplayType dt = fd.getType();
+                if (dt == Schema.DisplayType.Boolean) {
+                    typeLabel = 'Boolean';
+                    inputType = 'checkbox';
+                    picklistValues.add(new Map<String, String>{ 'label' => 'True', 'value' => 'true' });
+                    picklistValues.add(new Map<String, String>{ 'label' => 'False', 'value' => 'false' });
+                } else if (dt == Schema.DisplayType.Date) {
+                    typeLabel = 'Date';
+                    inputType = 'date';
+                } else if (dt == Schema.DisplayType.Datetime) {
+                    typeLabel = 'DateTime';
+                    inputType = 'datetime-local';
+                } else if (dt == Schema.DisplayType.Currency) {
+                    typeLabel = 'Currency';
+                    inputType = 'number';
+                } else if (
+                    dt == Schema.DisplayType.Double ||
+                    dt == Schema.DisplayType.Integer ||
+                    dt == Schema.DisplayType.Percent
+                ) {
+                    typeLabel = 'Number';
+                    inputType = 'number';
+                } else if (dt == Schema.DisplayType.Picklist || dt == Schema.DisplayType.MultiPicklist) {
+                    typeLabel = 'Picklist';
+                    inputType = 'picklist';
+                    // Get picklist values
+                    List<Schema.PicklistEntry> entries = fd.getPicklistValues();
+                    for (Schema.PicklistEntry entry : entries) {
+                        if (entry.isActive()) {
+                            picklistValues.add(
+                                new Map<String, String>{ 'label' => entry.getLabel(), 'value' => entry.getValue() }
+                            );
+                        }
+                    }
+                }
+
+                Map<String, Object> fieldInfo = new Map<String, Object>{
+                    'label' => fd.getLabel(),
+                    'value' => apiName,
+                    'dataType' => typeLabel,
+                    'inputType' => inputType,
+                    'picklistValues' => picklistValues
+                };
+
+                fieldList.add(fieldInfo);
+            }
+
+            // Sort by label alphabetically
+            fieldList.sort(new FieldLabelComparator());
+            results.addAll(fieldList);
+            return results;
+        } catch (Exception e) {
+            return results;
+        }
+    }
+
+    /**
+     * @description Comparator class to sort fields by label alphabetically
+     */
+    public class FieldLabelComparator implements Comparator<Map<String, Object>> {
+        public Integer compare(Map<String, Object> field1, Map<String, Object> field2) {
+            String label1 = (String) field1.get('label');
+            String label2 = (String) field2.get('label');
+            if (label1 == null)
+                label1 = '';
+            if (label2 == null)
+                label2 = '';
+            return label1.compareTo(label2);
+        }
+    }
 }
