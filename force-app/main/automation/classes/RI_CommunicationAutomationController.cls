@@ -78,7 +78,6 @@ public with sharing class RI_CommunicationAutomationController {
             System.debug('Automation Name: ' + automationData.automationName);
             System.debug('Schedule Frequency: ' + automationData.scheduleFrequency);
             System.debug('Is Active (from data): ' + automationData.isActive);
-            System.debug('Execution Time: ' + automationData.executionTime);
 
             // Validate input
             if (automationData == null) {
@@ -89,6 +88,19 @@ public with sharing class RI_CommunicationAutomationController {
             // Note: Is_Active__c field is not available in the org, so we'll skip it for now
             // TODO: Deploy the Is_Active__c field to the org when possible
 
+            // Validate execution time for Daily frequency
+            if (automationData.scheduleFrequency == 'Daily' && String.isBlank(automationData.executionTime)) {
+                throw new AuraHandledException('Execution Time is required for Daily frequency automations.');
+            }
+
+            // Parse execution time if needed
+            DateTime parsedExecutionTime = null;
+            if (automationData.scheduleFrequency == 'Daily') {
+                parsedExecutionTime = parseDateTime(automationData.executionTime);
+            } else {
+                parsedExecutionTime = DateTime.now();
+            }
+
             // Create the main automation record
             // Note: Execution_Time__c is stored in the user's timezone for consistency
             Communication_Automation__c automation = new Communication_Automation__c(
@@ -96,7 +108,7 @@ public with sharing class RI_CommunicationAutomationController {
                 Target_Object__c = automationData.targetObject,
                 Lifecycle_Stage__c = automationData.lifecycleStage,
                 Schedule_Frequency__c = automationData.scheduleFrequency,
-                Execution_Time__c = parseDateTime(automationData.executionTime),
+                Execution_Time__c = parsedExecutionTime,
                 Is_Active__c = automationData.isActive,
                 Description__c = automationData.description,
                 Where_Clause__c = automationData.whereClause
@@ -379,12 +391,19 @@ public with sharing class RI_CommunicationAutomationController {
                 LIMIT 1
             ];
 
+            // Validate execution time for Daily frequency
+            if (automationData.scheduleFrequency == 'Daily' && String.isBlank(automationData.executionTime)) {
+                throw new AuraHandledException('Execution Time is required for Daily frequency automations.');
+            }
+
             // Update the automation
             existingAutomation.Name = automationData.automationName;
             existingAutomation.Target_Object__c = automationData.targetObject;
             existingAutomation.Lifecycle_Stage__c = automationData.lifecycleStage;
             existingAutomation.Schedule_Frequency__c = automationData.scheduleFrequency;
-            existingAutomation.Execution_Time__c = parseDateTime(automationData.executionTime);
+            existingAutomation.Execution_Time__c = automationData.scheduleFrequency == 'Daily'
+                ? parseDateTime(automationData.executionTime)
+                : existingAutomation.Execution_Time__c;
             existingAutomation.Is_Active__c = automationData.isActive;
             existingAutomation.Description__c = automationData.description;
             existingAutomation.Where_Clause__c = automationData.whereClause;
@@ -541,8 +560,8 @@ public with sharing class RI_CommunicationAutomationController {
             // The LWC sends datetime-local format: "yyyy-MM-ddTHH:mm" in user's local timezone
             // Parse the date and time components separately
             String[] parts = dateTimeString.split('T');
+
             if (parts.size() != 2) {
-                System.debug('Invalid datetime format: ' + dateTimeString);
                 return null;
             }
 
@@ -552,7 +571,6 @@ public with sharing class RI_CommunicationAutomationController {
             // Parse date (yyyy-MM-dd)
             String[] dateComponents = datePart.split('-');
             if (dateComponents.size() != 3) {
-                System.debug('Invalid date format: ' + datePart);
                 return null;
             }
 
@@ -560,10 +578,19 @@ public with sharing class RI_CommunicationAutomationController {
             Integer month = Integer.valueOf(dateComponents[1]);
             Integer day = Integer.valueOf(dateComponents[2]);
 
-            // Parse time (HH:mm)
-            String[] timeComponents = timePart.split(':');
-            if (timeComponents.size() != 2) {
-                System.debug('Invalid time format: ' + timePart);
+            // Parse time (HH:mm:ss.SSSZ or HH:mm)
+            // Handle both formats: "05:32:00.000Z" and "05:32"
+            String timeOnly = timePart;
+            if (timePart.contains('.')) {
+                // Remove milliseconds and timezone: "05:32:00.000Z" -> "05:32:00"
+                timeOnly = timePart.substring(0, timePart.indexOf('.'));
+            } else if (timePart.endsWith('Z')) {
+                // Remove timezone: "05:32:00Z" -> "05:32:00"
+                timeOnly = timePart.substring(0, timePart.length() - 1);
+            }
+
+            String[] timeComponents = timeOnly.split(':');
+            if (timeComponents.size() < 2) {
                 return null;
             }
 
@@ -574,7 +601,6 @@ public with sharing class RI_CommunicationAutomationController {
             // Note: DateTime.newInstance creates the datetime in the user's timezone
             return DateTime.newInstance(year, month, day, hour, minute, 0);
         } catch (Exception e) {
-            System.debug('Error parsing datetime: ' + e.getMessage());
             return null;
         }
     }
@@ -940,6 +966,60 @@ public with sharing class RI_CommunicationAutomationController {
     }
 
     /**
+     * @description Gets summary counts for automation dashboard
+     * @return Map<String, Integer> Summary counts for active, inactive, daily, and today
+     */
+    @AuraEnabled
+    public static Map<String, Integer> getAutomationSummaryCounts() {
+        try {
+            Map<String, Integer> summaryCounts = new Map<String, Integer>();
+
+            // Get all automations
+            List<Communication_Automation__c> automations = [
+                SELECT Id, Is_Active__c, Schedule_Frequency__c, Execution_Time__c, Next_Execution_Time__c
+                FROM Communication_Automation__c
+            ];
+
+            Integer activeCount = 0;
+            Integer inactiveCount = 0;
+            Integer dailyCount = 0;
+            Integer todayCount = 0;
+
+            Date today = Date.today();
+
+            for (Communication_Automation__c automation : automations) {
+                if (automation.Is_Active__c == true) {
+                    activeCount++;
+                } else {
+                    inactiveCount++;
+                }
+
+                if (automation.Schedule_Frequency__c == 'Daily') {
+                    dailyCount++;
+                }
+
+                // Check if automation is triggering today based on Next_Execution_Time__c
+                if (automation.Is_Active__c == true && automation.Next_Execution_Time__c != null) {
+                    Date nextExecutionDate = automation.Next_Execution_Time__c.date();
+                    if (nextExecutionDate == today) {
+                        todayCount++;
+                    }
+                }
+            }
+
+            summaryCounts.put('active', activeCount);
+            summaryCounts.put('inactive', inactiveCount);
+            summaryCounts.put('daily', dailyCount);
+            summaryCounts.put('today', todayCount);
+
+            return summaryCounts;
+        } catch (Exception e) {
+            System.debug('Error getting automation summary counts: ' + e.getMessage());
+            throw new AuraHandledException('Error getting summary counts: ' + e.getMessage());
+        }
+    }
+
+    /**
      * @description Wrapper class for automation record counts
      */
     public class RecordCountWrapper {
@@ -1099,23 +1179,78 @@ public with sharing class RI_CommunicationAutomationController {
      * @param whereClause The original where clause
      * @return String The processed where clause with dynamic dates
      */
-    private static String processDynamicDates(String whereClause) {
+    public static String processDynamicDates(String whereClause) {
         if (String.isBlank(whereClause)) {
             return whereClause;
         }
 
-        // Replace TODAY + N with actual date calculations
-        Pattern pattern = Pattern.compile('TODAY\\s*\\+\\s*(\\d+)');
-        Matcher matcher = pattern.matcher(whereClause);
+        // Replace TODAY_PLUS_N with actual date calculations (new format)
+        if (whereClause.contains('TODAY_PLUS_')) {
+            String[] parts = whereClause.split('TODAY_PLUS_');
+            for (Integer i = 1; i < parts.size(); i++) {
+                String part = parts[i];
+                // Find the number after TODAY_PLUS_
+                String numberStr = '';
+                for (Integer j = 0; j < part.length(); j++) {
+                    if (part.substring(j, j + 1).isNumeric()) {
+                        numberStr += part.substring(j, j + 1);
+                    } else {
+                        break;
+                    }
+                }
 
-        while (matcher.find()) {
-            Integer days = Integer.valueOf(matcher.group(1));
-            Date calculatedDate = Date.today().addDays(days);
-            String dateString = calculatedDate.format();
-            whereClause = whereClause.replace(matcher.group(0), dateString);
+                if (String.isNotBlank(numberStr)) {
+                    Integer days = Integer.valueOf(numberStr);
+                    Date calculatedDate = Date.today().addDays(days);
+                    String dateString = formatDateForSOQL(calculatedDate);
+                    whereClause = whereClause.replace('TODAY_PLUS_' + numberStr, dateString);
+                }
+            }
+        }
+
+        // Replace TODAY + N with actual date calculations (old format)
+        if (whereClause.contains('TODAY +')) {
+            String[] parts = whereClause.split('TODAY \\+');
+            for (Integer i = 1; i < parts.size(); i++) {
+                String part = parts[i];
+                // Find the number after TODAY +
+                String numberStr = '';
+                for (Integer j = 0; j < part.length(); j++) {
+                    if (part.substring(j, j + 1).isNumeric()) {
+                        numberStr += part.substring(j, j + 1);
+                    } else {
+                        break;
+                    }
+                }
+
+                if (String.isNotBlank(numberStr)) {
+                    Integer days = Integer.valueOf(numberStr);
+                    Date calculatedDate = Date.today().addDays(days);
+                    String dateString = formatDateForSOQL(calculatedDate);
+                    whereClause = whereClause.replace('TODAY +' + numberStr, dateString);
+                }
+            }
         }
 
         return whereClause;
+    }
+
+    /**
+     * @description Formats a Date object for SOQL queries (YYYY-MM-DD format)
+     * @param dateToFormat The date to format
+     * @return String The formatted date string
+     */
+    private static String formatDateForSOQL(Date dateToFormat) {
+        if (dateToFormat == null) {
+            return '';
+        }
+
+        // Format as YYYY-MM-DD for SOQL compatibility
+        String year = String.valueOf(dateToFormat.year());
+        String month = String.valueOf(dateToFormat.month()).leftPad(2, '0');
+        String day = String.valueOf(dateToFormat.day()).leftPad(2, '0');
+
+        return year + '-' + month + '-' + day;
     }
 
     /**
@@ -1284,6 +1419,45 @@ public with sharing class RI_CommunicationAutomationController {
             if (label2 == null)
                 label2 = '';
             return label1.compareTo(label2);
+        }
+    }
+
+    /**
+     * @description Gets email template preview data
+     * @param templateId The ID of the email template
+     * @return Map<String, Object> Template preview data
+     */
+    @AuraEnabled
+    public static Map<String, Object> getEmailTemplatePreview(String templateId) {
+        try {
+            if (String.isBlank(templateId)) {
+                throw new AuraHandledException('Template ID is required.');
+            }
+
+            List<EmailTemplate> templates = [
+                SELECT Id, Name, Subject, Body, HtmlValue, TemplateType
+                FROM EmailTemplate
+                WHERE Id = :templateId AND IsActive = TRUE
+                LIMIT 1
+            ];
+
+            if (templates.isEmpty()) {
+                throw new AuraHandledException('Template not found or inactive.');
+            }
+
+            EmailTemplate template = templates[0];
+
+            Map<String, Object> result = new Map<String, Object>{
+                'name' => template.Name,
+                'subject' => template.Subject,
+                'body' => String.isNotBlank(template.HtmlValue) ? template.HtmlValue : template.Body,
+                'templateType' => template.TemplateType
+            };
+
+            return result;
+        } catch (Exception e) {
+            System.debug('Error getting email template preview: ' + e.getMessage());
+            throw new AuraHandledException('Error getting email template preview: ' + e.getMessage());
         }
     }
 }

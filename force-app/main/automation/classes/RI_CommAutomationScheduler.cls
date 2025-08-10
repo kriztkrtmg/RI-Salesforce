@@ -386,6 +386,11 @@ public with sharing class RI_CommAutomationScheduler implements Schedulable, Dat
         String targetObject = this.automation.Target_Object__c;
         String whereClause = this.automation.Where_Clause__c;
 
+        // Process dynamic date expressions at runtime
+        if (String.isNotBlank(whereClause)) {
+            whereClause = RI_CommunicationAutomationController.processDynamicDates(whereClause);
+        }
+
         // Build the base query with common fields
         String baseQuery = 'SELECT Id, Name';
 

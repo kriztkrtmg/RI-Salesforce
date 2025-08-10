@@ -126,6 +126,7 @@
                                         data-id={automation.Id}
                                         variant="label-hidden"
                                         class="automation-toggle"
+                                        disabled={isAutomationLoading}
                                     ></lightning-input>
                                     <div class="toggle-separator"></div>
                                 </div>
@@ -568,99 +569,14 @@
         </div>
     </template>
 
-    <!-- Condition Builder Slider -->
-    <template if:true={showConditionBuilderModal}>
-        <div class="condition-builder-slider">
-            <div class="slider-content">
-                <header class="slider-header">
-                    <h2 class="slds-text-heading_medium">Condition Builder</h2>
-                    <button class="slds-button slds-button_icon slider-close" onclick={handleCloseConditionBuilder}>
-                        <lightning-icon icon-name="utility:close" size="small"></lightning-icon>
-                    </button>
-                </header>
-                <div class="slider-body">
-                    <template for:each={conditionRows} for:item="row" for:index="index">
-                        <div key={row.id} class="condition-row">
-                            <div class="field-selector">
-                                <lightning-combobox
-                                    data-id={row.id}
-                                    value={row.field}
-                                    options={policyFieldOptions}
-                                    placeholder="Select field"
-                                    onchange={handleConditionFieldChange}
-                                ></lightning-combobox>
-                            </div>
-                            <div class="operator-selector">
-                                <lightning-combobox
-                                    data-id={row.id}
-                                    value={row.operator}
-                                    options={operatorOptions}
-                                    placeholder="Op"
-                                    onchange={handleConditionOperatorChange}
-                                ></lightning-combobox>
-                            </div>
-                            <div class="value-input">
-                                <!-- Boolean field - show checkbox -->
-                                <template if:true={row.isBoolean}>
-                                    <lightning-input
-                                        type="checkbox"
-                                        data-id={row.id}
-                                        checked={row.value}
-                                        onchange={handleConditionValueChange}
-                                        label="Value"
-                                    ></lightning-input>
-                                </template>
-                                
-                                <!-- Picklist field - show combobox -->
-                                <template if:true={row.isPicklist}>
-                                    <lightning-combobox
-                                        data-id={row.id}
-                                        value={row.value}
-                                        options={row.picklistValues}
-                                        placeholder="Select value"
-                                        onchange={handleConditionValueChange}
-                                    ></lightning-combobox>
-                                </template>
-                                
-                                <!-- Regular input fields -->
-                                <template if:false={row.isBoolean}>
-                                    <template if:false={row.isPicklist}>
-                                        <lightning-input
-                                            type={row.inputType}
-                                            data-id={row.id}
-                                            value={row.value}
-                                            onchange={handleConditionValueChange}
-                                            placeholder="Value"
-                                        ></lightning-input>
-                                    </template>
-                                </template>
-                            </div>
-                            <div class="remove-button">
-                                <lightning-button-icon
-                                    icon-name="utility:close"
-                                    data-id={row.id}
-                                    onclick={removeConditionRow}
-                                    alternative-text="Remove"
-                                ></lightning-button-icon>
-                            </div>
-                        </div>
-                    </template>
-                    <div class="add-condition-section">
-                        <lightning-button
-                            variant="neutral"
-                            label="Add Condition"
-                            onclick={addConditionRow}
-                        ></lightning-button>
-                    </div>
-                </div>
-                <footer class="slider-footer">
-                    <lightning-button label="Cancel" onclick={handleCloseConditionBuilder}></lightning-button>
-                    <lightning-button variant="brand" label="Apply" onclick={handleApplyCondition}></lightning-button>
-                </footer>
-            </div>
-        </div>
-        <div class="slider-backdrop" onclick={handleCloseConditionBuilder}></div>
-    </template>
+
+
+    <!-- Add Automation Modal -->
+    <c-ri-_-add-automation-modal
+        show-modal={showAddAutomationModal}
+        onclose={handleCloseAddAutomationModal}
+        onautomationcreated={handleAutomationCreated}
+    ></c-ri-_-add-automation-modal>
 
     <!-- Error Toast -->
     <template if:true={showError}>
