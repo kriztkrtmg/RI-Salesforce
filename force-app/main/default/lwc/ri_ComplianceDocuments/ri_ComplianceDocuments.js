@@ -7,74 +7,6 @@ import getSynergyToken from '@salesforce/apex/RI_DocumentUploadController.getSyn
 import getUploadUrl from '@salesforce/apex/RI_DocumentUploadController.getUploadUrl';
 import prepareUploadRequest from '@salesforce/apex/RI_DocumentUploadController.prepareUploadRequest';
 import deleteDocument from '@salesforce/apex/RI_VDocAPIService.deleteDocument';
-
-// Schema field imports
-import SIGNED_APPLICATION_PROVIDED_FIELD from '@salesforce/schema/VRNA__Policy__c.Signed_Application_provided__c';
-import PROOF_OF_PRIOR_FIELD from '@salesforce/schema/VRNA__Policy__c.Proof_of_Prior__c';
-import ANY_EXCLUDED_DRIVERS_FIELD from '@salesforce/schema/VRNA__Policy__c.Any_excluded_drivers__c';
-import UM_LIMITS_LESS_THAN_BI_FIELD from '@salesforce/schema/VRNA__Policy__c.UM_UIM_is_rejected_lower_limit_than_BI__c';
-import PIP_REJECTED_FIELD from '@salesforce/schema/VRNA__Policy__c.PIP_Rejected__c';
-import DEFENSIVE_DRIVING_DISCOUNT_APPLIED_FIELD from '@salesforce/schema/VRNA__Policy__c.Defensive_Driving_Discount_Applied__c';
-import GOOD_STUDENT_DISCOUNT_APPLIED_FIELD from '@salesforce/schema/VRNA__Policy__c.Good_Student_Discount_Applied__c';
-import PROOF_OF_HOMEOWNERSHIP_DISCOUNT_APPLIED_FIELD from '@salesforce/schema/VRNA__Policy__c.Proof_of_Homeownership_Discount_Applied__c';
-import ADDRESS_DISCREPANCIES_FIELD from '@salesforce/schema/VRNA__Policy__c.Address_Discrepancies__c';
-import CENTRAL_ALARM_DISCOUNT_APPLIED_FIELD from '@salesforce/schema/VRNA__Policy__c.Central_Alarm_Discount_Applied__c';
-import WIND_MITIGATION_DISCOUNT_APPLIED_FIELD from '@salesforce/schema/VRNA__Policy__c.Wind_Mitigation_discount__c';
-import FOUR_POINT_INSPECTION_FIELD from '@salesforce/schema/VRNA__Policy__c.Have_4_point_inspections_done__c';
-import FLOOD_POLICY_REJECTION_ACCEPTANCE_FORM_FIELD from '@salesforce/schema/VRNA__Policy__c.Flood_Policy_Rejection_Acceptance_Form__c';
-import PROOF_OF_PRIOR_OR_NEW_PURCHASE_FIELD from '@salesforce/schema/VRNA__Policy__c.Proof_of_Prior_New_Purchase_Provided__c';
-import NFIP_POLICY_SUBMITTED_FIELD from '@salesforce/schema/VRNA__Policy__c.NFIP_Policy_Submitted__c';
-import CARRIER_REQUESTED_PHOTOS_FIELD from '@salesforce/schema/VRNA__Policy__c.Carrier_Requested_Photos__c';
-import DIFFERENT_CARRIERS_FOR_UNDERLYING_POLICIES_FIELD from '@salesforce/schema/VRNA__Policy__c.Different_carriers_for_base_policies__c';
-import BENEFICIARY_FORMS_SUBMITTED_FIELD from '@salesforce/schema/VRNA__Policy__c.Beneficiary_Forms_Submitted__c';
-import BENEFICIARY_AND_TAX_FORMS_SUBMITTED_FIELD from '@salesforce/schema/VRNA__Policy__c.Beneficiary_and_Tax_Forms_Submitted__c';
-import LOSS_RUNS_PROVIDED_WITH_THE_QUOTE_FIELD from '@salesforce/schema/VRNA__Policy__c.Loss_Runs_Provided_with_the_Quote__c';
-import TERRORISM_FORM_SIGNED_IF_REJECTED_FIELD from '@salesforce/schema/VRNA__Policy__c.Terrorism_Form_Signed_if_Rejected__c';
-import QUOTE_PROPOSAL_SIGNED_FIELD from '@salesforce/schema/VRNA__Policy__c.Quote_Proposal_Signed__c';
-import SUPPLEMENTAL_APPLICATIONS_SUBMITTED_FIELD from '@salesforce/schema/VRNA__Policy__c.Supplemental_Applications_Submitted__c';
-import DILIGENT_EFFORT_FORMS_SUBMITTED_FIELD from '@salesforce/schema/VRNA__Policy__c.Diligent_Effort_Forms_Submitted__c';
-import UM_UIM_IS_REJECTED_FIELD from '@salesforce/schema/VRNA__Policy__c.UM_UIM_is_Rejected__c';
-import TERRORISM_FORM_SUBMITTED_FIELD from '@salesforce/schema/VRNA__Policy__c.Terrorism_Form_Submitted__c';
-import POLICY_BINDER_SUBMITTED_FIELD from '@salesforce/schema/VRNA__Policy__c.Policy_Binder_Submitted__c';
-import MVR_PROVIDED_WITH_QUOTE_FIELD from '@salesforce/schema/VRNA__Policy__c.MVRs_Provided_with_Quote_if_Applicable__c';
-import IFTA_REPORTS_PROVIDED_WITH_QUOTE_FIELD from '@salesforce/schema/VRNA__Policy__c.IFTA_reports_provided_with_the_quote__c';
-import FEIN_MC_DOT_NUMBERS_PROVIDED_FIELD from '@salesforce/schema/VRNA__Policy__c.FEIN_MC_DOT_numbers_provided__c';
-import QUOTE_PROPOSAL_SUBMITTED_FIELD from '@salesforce/schema/VRNA__Policy__c.Quote_Proposal_Submitted__c';
-
-const COMPLIANCE_FIELD_MAP = {
-  'signedApplication': SIGNED_APPLICATION_PROVIDED_FIELD.fieldApiName,
-  'proofOfPrior': PROOF_OF_PRIOR_FIELD.fieldApiName,
-  'excludedDrivers': ANY_EXCLUDED_DRIVERS_FIELD.fieldApiName,
-  'umUimRejection': UM_LIMITS_LESS_THAN_BI_FIELD.fieldApiName,
-  'defensiveDriving': DEFENSIVE_DRIVING_DISCOUNT_APPLIED_FIELD.fieldApiName,
-  'goodStudent': GOOD_STUDENT_DISCOUNT_APPLIED_FIELD.fieldApiName,
-  'homeownershipProof': PROOF_OF_HOMEOWNERSHIP_DISCOUNT_APPLIED_FIELD.fieldApiName,
-  'pipRejection': PIP_REJECTED_FIELD.fieldApiName,
-  'addressDiscrepancy': ADDRESS_DISCREPANCIES_FIELD.fieldApiName,
-  'centralAlarm': CENTRAL_ALARM_DISCOUNT_APPLIED_FIELD.fieldApiName,
-  'windMitigation': WIND_MITIGATION_DISCOUNT_APPLIED_FIELD.fieldApiName,
-  'fourPointInspection': FOUR_POINT_INSPECTION_FIELD.fieldApiName,
-  'floodWaiverForm': FLOOD_POLICY_REJECTION_ACCEPTANCE_FORM_FIELD.fieldApiName,
-  'proofOfPriorOrPurchase': PROOF_OF_PRIOR_OR_NEW_PURCHASE_FIELD.fieldApiName,
-  'nfipPolicy': NFIP_POLICY_SUBMITTED_FIELD.fieldApiName,
-  'carrierPhotos': CARRIER_REQUESTED_PHOTOS_FIELD.fieldApiName,
-  'differentCarriers': DIFFERENT_CARRIERS_FOR_UNDERLYING_POLICIES_FIELD.fieldApiName,
-  'beneficiaryForms': BENEFICIARY_FORMS_SUBMITTED_FIELD.fieldApiName,
-  'beneficiaryAndTaxForms': BENEFICIARY_AND_TAX_FORMS_SUBMITTED_FIELD.fieldApiName,
-  'lossRuns': LOSS_RUNS_PROVIDED_WITH_THE_QUOTE_FIELD.fieldApiName,
-  'terrorismForm': TERRORISM_FORM_SIGNED_IF_REJECTED_FIELD.fieldApiName,
-  'quoteProposal': QUOTE_PROPOSAL_SIGNED_FIELD.fieldApiName,
-  'supplementalApplications': SUPPLEMENTAL_APPLICATIONS_SUBMITTED_FIELD.fieldApiName,
-  'diligentEffortForms': DILIGENT_EFFORT_FORMS_SUBMITTED_FIELD.fieldApiName,
-  'umUimRejected': UM_UIM_IS_REJECTED_FIELD.fieldApiName,
-  'terrorismFormSubmitted': TERRORISM_FORM_SUBMITTED_FIELD.fieldApiName,
-  'policyBinder': POLICY_BINDER_SUBMITTED_FIELD.fieldApiName,
-  'mvrs': MVR_PROVIDED_WITH_QUOTE_FIELD.fieldApiName,
-  'iftaReports': IFTA_REPORTS_PROVIDED_WITH_QUOTE_FIELD.fieldApiName,
-  'identificationNumbers': FEIN_MC_DOT_NUMBERS_PROVIDED_FIELD.fieldApiName,
-  'quoteProposalSubmitted': QUOTE_PROPOSAL_SUBMITTED_FIELD.fieldApiName
-};
-
 export default class Ri_ComplianceDocuments extends LightningElement {
   @api account;
   @api policy;
@@ -85,7 +17,6 @@ export default class Ri_ComplianceDocuments extends LightningElement {
   //   genCode: string,      // VDocs_GenCode__c
   //   description: string,  // Description__c
   //   isRequired: boolean,  // Whether document is required
-  //   fieldName: string,    // Mapped field name for compliance
   //   complianceField: string, // Corresponding_Field_API_Name__c from Apex
   //   _tempId: string       // Unique UUID for tracking in UI
   // }>
@@ -114,7 +45,6 @@ export default class Ri_ComplianceDocuments extends LightningElement {
   @track error;
   @track showUploadModal = false;
   @track currentDocumentForUpload = null;
-  @track showAddDocumentSection = false;
 
   @track fileAccept = '.pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg';
   @track isMultiple = false;
@@ -146,7 +76,6 @@ export default class Ri_ComplianceDocuments extends LightningElement {
           genCode: docMapper.VDocs_GenCode__c, // VDocs document type code
           description: docMapper.Description__c,
           isRequired: this.isRequiredDocument(docMapper.Document_Label__c),
-          fieldName: this.getFieldNameForDocument(docMapper.Document_Label__c),
           complianceField: docMapper.Corresponding_Field_API_Name__c,
           // Using a random UUID to avoid duplicate IDs in individual rows
           _tempId: crypto.randomUUID()
@@ -175,7 +104,7 @@ export default class Ri_ComplianceDocuments extends LightningElement {
 
   // Main aggregator - combines all state sources
   // Returns: Array<{
-  //   // All properties from documentRequirements (name, genCode, description, isRequired, fieldName, complianceField, _tempId)
+  //   // All properties from documentRequirements
   //   status: string,        // Current status: 'pending', 'uploading', 'uploaded', 'requested', 'received'
   //   statusClass: string,   // CSS class for styling: 'status-pending', 'status-uploading', etc.
   //   statusText: string,    // Human readable status: 'Pending', 'Uploading...', 'Uploaded', etc.
@@ -265,7 +194,6 @@ export default class Ri_ComplianceDocuments extends LightningElement {
   }
 
   getRequestedDateForDocument(doc) {
-    // Since we're now using _tempId arrays, we can't easily get the request date
     // This would need to be implemented differently if date tracking is needed
     return null;
   }
@@ -464,20 +392,19 @@ export default class Ri_ComplianceDocuments extends LightningElement {
   }
 
   handleNext() {
-    const hasRequiredDocuments = this.allDocumentTypes.some(doc => 
-      doc.isRequired && (doc.isUploaded || doc.isRequested)
-    );
+    const validation = this.validateRequiredDocuments();
     
-    if (hasRequiredDocuments) {
+    if (validation.isValid) {
       this.dispatchEvent(new CustomEvent('documentscomplete', {
         detail: {
           documents: this.allDocumentTypes,
           uploadedDocuments: this.uploadedDocuments,
-          requestedDocuments: Array.from(this.requestedDocuments)
+          requestedDocuments: Array.from(this.requestedDocuments),
+          validation: validation
         }
       }));
     } else {
-      this.showToast('Warning', 'Please upload or request all required documents before proceeding', 'warning');
+      this.showToast('Error', validation.message, 'error');
     }
   }
 
@@ -497,17 +424,49 @@ export default class Ri_ComplianceDocuments extends LightningElement {
     return requiredDocuments.includes(documentName);
   }
 
-  getFieldNameForDocument(documentName) {
-    // Map document names to field names
-    const fieldMap = {
-      'Signed Application': 'signedApplication',
-      'Proof of Prior': 'proofOfPrior',
-      'Driver Exclusion': 'excludedDrivers',
-      'Defensive Driving Discount': 'defensiveDriving',
-      'Good Student Discount': 'goodStudent',
-      'Proof of Homeownership': 'homeownershipProof'
+  validateRequiredDocuments() {
+    if (!this.documentRequirements || this.documentRequirements.length === 0) {
+      return { isValid: false, missingDocuments: [], message: 'No document requirements found' };
+    }
+
+    const requiredDocs = this.documentRequirements.filter(doc => doc.isRequired);
+    
+    if (requiredDocs.length === 0) {
+      return { isValid: true, missingDocuments: [], message: 'No required documents for this policy type' };
+    }
+
+    const missingDocuments = [];
+    
+    for (const doc of requiredDocs) {
+      const status = this.determineDocumentStatus(doc);
+      
+      if (status !== this.STATUS.UPLOADED && 
+          status !== this.STATUS.REQUESTED) {
+        missingDocuments.push({
+          name: doc.name,
+          genCode: doc.genCode,
+          description: doc.description
+        });
+      }
+    }
+
+    const isValid = missingDocuments.length === 0;
+    let message = '';
+    
+    if (isValid) {
+      message = 'All required documents are present';
+    } else if (missingDocuments.length === 1) {
+      message = `Missing required document: ${missingDocuments[0].name}`;
+    } else {
+      const docNames = missingDocuments.map(doc => doc.name).join(', ');
+      message = `Missing ${missingDocuments.length} required documents: ${docNames}`;
+    }
+
+    return {
+      isValid,
+      missingDocuments,
+      message
     };
-    return fieldMap[documentName];
   }
 
   // Show toast message
