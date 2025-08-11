@@ -66,26 +66,40 @@
 
         /* Step 5: Cancellation flow */
         IF(
-          AND(
+    /* Skip if superseding policy is in a cancellation status */
+    AND(
+        NOT(ISBLANK(VRNA__Superseded_By__c)),
+        OR(
+            ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, "Pending Cancellation"),
+            ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, "Cancelled"),
+            ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, "Flat Cancelled")
+        )
+    ),
+    "",
+
+    /* Else process cancellation logic */
+    IF(
+        AND(
             OR(
-              ISPICKVAL(VRNA__Status__c, "Cancelled"),
-              ISPICKVAL(VRNA__Status__c, "Flat Cancelled"),
-              ISPICKVAL(VRNA__Status__c, "Pending Cancellation")
+                ISPICKVAL(VRNA__Status__c, "Cancelled"),
+                ISPICKVAL(VRNA__Status__c, "Flat Cancelled"),
+                ISPICKVAL(VRNA__Status__c, "Pending Cancellation")
             ),
             NOT(ISBLANK(VRNA__Cancellation_Date__c))
-          ),
-          /* Inside grace period (inclusive ≤ 15 days) */
-          IF(
+        ),
+        /* Inside grace period (inclusive ≤ 15 days) */
+        IF(
             VRNA__Cancellation_Date__c >= (TODAY() - 15),
             IF(
-              Cancellation_Task_Status__c = "In Progress",
-              "In Progress",
-              "Not Started"
+                Cancellation_Task_Status__c = "In Progress",
+                "In Progress",
+                "Not Started"
             ),
             "Lost"
-          ),
-          ""
-        )
+        ),
+        ""
+    )
+)
       )
     )
   ),
