@@ -7,11 +7,11 @@
 **/
 import LightningDatatable from 'lightning/datatable';
 import renewalPipelineTag from './ri_renewalPipelineTag.html';
+import quickActionCell from './ri_quickActionCell.html';
 import policySummaryCell from './ri_renewalPipelinePolicySummaryCell.html';
 import nextActionCell from './ri_nextActionCell.html';
 import customStage from './ri_customStage.html';
 import carrierLink from './ri_carrierLink.html';
-import communicationCell from './ri_renewalPipelineCommunicationCell.html';
 
 export default class RI_RenewalPipelineDatatable extends LightningDatatable {
     static get customTypes() {
@@ -23,10 +23,12 @@ export default class RI_RenewalPipelineDatatable extends LightningDatatable {
                     'tagValue'
                 ]
             },
-            communicationButton: {
-                template: communicationCell,
-                standardCellLayout: false,
-                typeAttributes: ['rowId']
+            quickActionCell: {
+                template: quickActionCell,
+                standardCellLayout: true,
+                typeAttributes: [
+                    'rowId'
+                ]
             },
             policySummaryCell: {
                 template: policySummaryCell,
