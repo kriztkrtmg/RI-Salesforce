@@ -82,7 +82,11 @@ public without sharing class TFS_TaskPolicyService {
     private static String determineCancellationStatus(String taskStatus) {
         if (taskStatus == 'Not Started') {
             return 'Not Started';
-        } else if (taskStatus == 'In Progress' || taskStatus == 'Waiting on someone else') {
+        } else if (
+            taskStatus == 'In Progress' ||
+            taskStatus == 'Waiting on someone else' ||
+            taskStatus == 'Completed'
+        ) {
             return 'In Progress';
         } else {
             return null; // Empty for any other status
