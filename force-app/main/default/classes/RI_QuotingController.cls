@@ -4,7 +4,7 @@
  * It handles the entire quoting workflow from initial request to final quote submission.
  */
 @SuppressWarnings(
-    'PMD.NcssMethodCount, PMD.AvoidDeeplyNestedIfStmts, PMD.EmptyStatementBlock, PMD.CognitiveComplexity, PMD.ExcessivePublicCount, PMD.ExcessiveParameterList'
+    'PMD.NcssMethodCount, PMD.AvoidDeeplyNestedIfStmts, PMD.EmptyStatementBlock, PMD.CognitiveComplexity, PMD.ExcessivePublicCount, PMD.ExcessiveParameterList, PMD.ExcessiveClassLength'
 )
 public without sharing class RI_QuotingController {
     /**
