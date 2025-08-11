@@ -5,6 +5,8 @@ import getEmailTemplates from '@salesforce/apex/RI_CommunicationAutomationContro
 import getPolicyFieldOptions from '@salesforce/apex/RI_CommunicationAutomationController.getPolicyFieldOptions';
 import validateCondition from '@salesforce/apex/RI_CommunicationAutomationController.validateCondition';
 import getEmailTemplatePreview from '@salesforce/apex/RI_CommunicationAutomationController.getEmailTemplatePreview';
+import checkDuplicateAutomation from '@salesforce/apex/RI_CommunicationAutomationController.checkDuplicateAutomation';
+import getRecordName from '@salesforce/apex/RI_CommunicationAutomationController.getRecordName';
 
 export default class RI_AddAutomationModal extends LightningElement {
     @api showModal = false;
@@ -58,6 +60,9 @@ export default class RI_AddAutomationModal extends LightningElement {
     // UI state
     @track isSaving = false;
     @track emailTemplates = [];
+    @track isCheckingDuplicates = false;
+    @track duplicateCheckResult = null;
+    @track recordName = '';
     
     // Field-level error tracking
     @track fieldErrors = {
@@ -82,7 +87,9 @@ export default class RI_AddAutomationModal extends LightningElement {
             { label: 'Renewal', value: 'Renewal' },
             { label: 'Cancellation', value: 'Cancellation' },
             { label: 'Endorsement', value: 'Endorsement' },
-            { label: 'Claim', value: 'Claim' }
+            { label: 'Claim', value: 'Claim' },
+            { label: 'Policy Change', value: 'Policy Change' },
+            { label: 'Custom', value: 'Custom' }
         ];
     }
 
@@ -315,6 +322,39 @@ export default class RI_AddAutomationModal extends LightningElement {
         }
     }
 
+    // Auto-validate condition without updating UI (for save process)
+    async autoValidateCondition() {
+        try {
+            // Build the final whereClause with record ID if available (same logic as save)
+            let finalWhereClause = this.whereClause;
+            if (this.recordId) {
+                if (finalWhereClause && finalWhereClause.trim() !== '') {
+                    finalWhereClause = `Id = '${this.recordId}' AND ${finalWhereClause}`;
+                } else {
+                    finalWhereClause = `Id = '${this.recordId}'`;
+                }
+            }
+
+            const result = await validateCondition({ targetObject: this.targetObject, whereClause: finalWhereClause });
+            
+            // Update the validation message and variant for consistency
+            if (result && result.success) {
+                this.conditionValidationVariant = 'success';
+                const count = typeof result.recordCount === 'number' ? result.recordCount : 0;
+                this.conditionValidationMessage = `Condition is valid. ${count} record(s) found.`;
+                return { isValid: true, message: this.conditionValidationMessage };
+            } else {
+                this.conditionValidationVariant = 'error';
+                this.conditionValidationMessage = result && result.message ? result.message : 'Invalid condition.';
+                return { isValid: false, message: this.conditionValidationMessage };
+            }
+        } catch (e) {
+            this.conditionValidationVariant = 'error';
+            this.conditionValidationMessage = e.body?.message || e.message || 'Invalid condition.';
+            return { isValid: false, message: this.conditionValidationMessage };
+        }
+    }
+
     // Computed class for validation message color
     get conditionValidationClass() {
         if (!this.conditionValidationMessage) {
@@ -525,10 +565,17 @@ export default class RI_AddAutomationModal extends LightningElement {
     }
 
     // Auto-generate automation name
-    computeAutomationName() {
+    async computeAutomationName() {
         if (this.lifecycleStage && this.targetObject) {
             const objectLabel = this.targetObjectOptions.find(opt => opt.value === this.targetObject)?.label || 'Policy';
-            this.automationName = `${this.lifecycleStage} ${objectLabel} Communication`;
+            let baseName = `${this.lifecycleStage} ${objectLabel} Communication`;
+            
+            // Add record name if we have a record ID
+            if (this.recordId && this.recordName) {
+                this.automationName = `${baseName} - ${this.recordName}`;
+            } else {
+                this.automationName = baseName;
+            }
         }
     }
 
@@ -564,10 +611,10 @@ export default class RI_AddAutomationModal extends LightningElement {
         
         if (this.recordId) {
             // If we have a specific policy record, set condition to check expiration date = execution date
-            this.whereClause = `Id = '${this.recordId}' AND Expiration_Date__c = TODAY`;
+            this.whereClause = `Id = '${this.recordId}' AND VRNA__Expiration_Date__c = TODAY`;
         } else {
             // If no specific record, set condition to check expiration date = today
-            this.whereClause = 'Expiration_Date__c = TODAY';
+            this.whereClause = 'VRNA__Expiration_Date__c = TODAY';
         }
     }
 
@@ -576,9 +623,9 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.scheduleFrequency = 'Daily';
         
         if (this.recordId) {
-            this.whereClause = `Id = '${this.recordId}' AND Status__c = 'Active'`;
+            this.whereClause = `Id = '${this.recordId}' AND VRNA__Status__c = 'Active'`;
         } else {
-            this.whereClause = "Status__c = 'Active'";
+            this.whereClause = "VRNA__Status__c = 'Active'";
         }
     }
 
@@ -587,9 +634,9 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.scheduleFrequency = 'Once';
         
         if (this.recordId) {
-            this.whereClause = `Id = '${this.recordId}' AND Status__c = 'Cancelled'`;
+            this.whereClause = `Id = '${this.recordId}' AND VRNA__Status__c = 'Cancelled'`;
         } else {
-            this.whereClause = "Status__c = 'Cancelled'";
+            this.whereClause = "VRNA__Status__c = 'Cancelled'";
         }
     }
 
@@ -623,17 +670,138 @@ export default class RI_AddAutomationModal extends LightningElement {
             return;
         }
 
-        // Check if condition validation is required and successful
+        // Auto-validate condition if it exists and hasn't been validated yet
         if (this.whereClause && this.whereClause.trim() !== '') {
             if (!this.conditionValidationMessage || this.conditionValidationVariant !== 'success') {
-                this.showToast('Validation Error', 'Please validate the condition first and ensure it is successful before saving.', 'error');
-                return;
+                // Auto-validate the condition
+                const validationResult = await this.autoValidateCondition();
+                if (!validationResult.isValid) {
+                    this.showToast('Validation Error', 'The condition is invalid. Please fix the condition before saving.', 'error');
+                    return;
+                }
             }
         }
 
         // Ensure automation name is set
         this.computeAutomationName();
 
+        // Check for duplicates before saving
+        if (this.whereClause && this.whereClause.trim() !== '') {
+            const duplicateCheck = await this.checkForDuplicates();
+            if (duplicateCheck.hasDuplicates) {
+                this.duplicateCheckResult = duplicateCheck;
+                this.showDuplicateWarning(duplicateCheck);
+                return;
+            }
+        }
+
+        this.isSaving = true;
+        try {
+            // Build the final whereClause with record ID if available
+            let finalWhereClause = this.whereClause;
+            if (this.recordId) {
+                if (finalWhereClause && finalWhereClause.trim() !== '') {
+                    finalWhereClause = `Id = '${this.recordId}' AND ${finalWhereClause}`;
+                } else {
+                    finalWhereClause = `Id = '${this.recordId}'`;
+                }
+            }
+
+            const automationData = {
+                automationName: this.automationName,
+                targetObject: this.targetObject,
+                lifecycleStage: this.lifecycleStage,
+                scheduleFrequency: this.scheduleFrequency,
+                executionTime: this.executionTime,
+                isActive: this.isActive,
+                description: this.description,
+                whereClause: finalWhereClause,
+                enableEmail: this.enableEmail,
+                emailTemplateId: this.emailTemplateId,
+                emailSenderType: this.emailSenderType,
+                emailRecipientType: this.emailRecipientType,
+                emailContactField: this.emailContactField,
+                enableSMS: this.enableSMS,
+                smsTemplate: this.smsTemplate,
+                smsRecipientType: this.smsRecipientType,
+                smsPhoneField: this.smsPhoneField,
+                smsCustomMessage: this.smsCustomMessage,
+                enableTask: this.enableTask,
+                taskSubject: this.taskSubject,
+                taskType: this.taskType,
+                taskPriority: this.taskPriority,
+                taskAssigneeType: this.taskAssigneeType,
+                taskAssigneeField: this.taskAssigneeField,
+                taskDescription: this.taskDescription
+            };
+
+            const automationId = await saveAutomation({ automationData });
+            this.showToast('Success', 'Automation created successfully!', 'success');
+            this.dispatchEvent(new CustomEvent('automationcreated', { detail: { automationId } }));
+            this.handleCancel();
+        } catch (error) {
+            this.showToast('Error', error.body?.message || error.message || 'Failed to create automation.', 'error');
+        } finally {
+            this.isSaving = false;
+        }
+    }
+
+    // Check for duplicate automations
+    async checkForDuplicates() {
+        this.isCheckingDuplicates = true;
+        try {
+            const result = await checkDuplicateAutomation({
+                targetObject: this.targetObject,
+                whereClause: this.whereClause,
+                lifecycleStage: this.lifecycleStage,
+                enableEmail: this.enableEmail,
+                enableSMS: this.enableSMS,
+                enableTask: this.enableTask
+            });
+            return result;
+        } catch (error) {
+            console.error('Error checking for duplicates:', error);
+            this.showToast('Error', 'Failed to check for duplicate automations.', 'error');
+            return { hasDuplicates: false, duplicates: [], duplicateCount: 0 };
+        } finally {
+            this.isCheckingDuplicates = false;
+        }
+    }
+
+    // Show duplicate warning with details
+    showDuplicateWarning(duplicateCheck) {
+        const duplicateCount = duplicateCheck.duplicateCount;
+        const duplicates = duplicateCheck.duplicates;
+        
+        let message = `Found ${duplicateCount} existing automation${duplicateCount > 1 ? 's' : ''} with the same condition and communication types:\n\n`;
+        
+        duplicates.forEach((duplicate, index) => {
+            message += `${index + 1}. ${duplicate.name} (${duplicate.lifecycleStage})\n`;
+            message += `   Status: ${duplicate.isActive ? 'Active' : 'Inactive'}\n`;
+            message += `   Communication Types: ${this.getCommunicationTypesText(duplicate)}\n`;
+            message += `   Created: ${new Date(duplicate.createdDate).toLocaleDateString()}\n\n`;
+        });
+        
+        message += 'Do you want to proceed with creating this automation anyway?';
+        
+        // Show confirmation dialog
+        if (confirm(message)) {
+            // User confirmed, proceed with saving
+            this.proceedWithSave();
+        }
+    }
+
+    // Helper method to get communication types text
+    getCommunicationTypesText(duplicate) {
+        const types = [];
+        if (duplicate.hasEmail) types.push('Email');
+        if (duplicate.hasSMS) types.push('SMS');
+        if (duplicate.hasTask) types.push('Task');
+        return types.length > 0 ? types.join(', ') : 'None';
+    }
+
+    // Proceed with saving after user confirms
+    async proceedWithSave() {
         this.isSaving = true;
         try {
             // Build the final whereClause with record ID if available
@@ -710,6 +878,8 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.whereClause = '';
         this.conditionValidationMessage = '';
         this.conditionValidationVariant = '';
+        this.duplicateCheckResult = null;
+        this.recordName = '';
         this.enableEmail = false;
         this.enableSMS = false;
         this.enableTask = false;
@@ -755,6 +925,24 @@ export default class RI_AddAutomationModal extends LightningElement {
             this.policyFieldOptions = await getPolicyFieldOptions();
         } catch (error) {
             console.error('Error loading policy fields:', error);
+        }
+    }
+
+    // Load record name
+    async loadRecordName() {
+        try {
+            if (this.recordId && this.targetObject) {
+                this.recordName = await getRecordName({
+                    recordId: this.recordId,
+                    targetObject: this.targetObject
+                });
+                
+                // Update automation name with record name
+                await this.computeAutomationName();
+            }
+        } catch (error) {
+            console.error('Error loading record name:', error);
+            this.recordName = '';
         }
     }
 
@@ -1073,12 +1261,23 @@ export default class RI_AddAutomationModal extends LightningElement {
             this.loadEmailTemplates(),
             this.loadPolicyFields()
         ]);
+        
+        // Load record name if recordId is provided
+        if (this.recordId) {
+            await this.loadRecordName();
+        }
     }
 
     // Watch for modal visibility changes
     renderedCallback() {
         if (this.showModal) {
-            this.computeAutomationName();
+            // Load record name if we have a recordId
+            if (this.recordId && !this.recordName) {
+                this.loadRecordName();
+            } else {
+                this.computeAutomationName();
+            }
+            
             // Configure lifecycle settings if lifecycle stage is already set
             if (this.lifecycleStage) {
                 this.configureLifecycleSettings();

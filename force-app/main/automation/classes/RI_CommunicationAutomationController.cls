@@ -1460,4 +1460,172 @@ public with sharing class RI_CommunicationAutomationController {
             throw new AuraHandledException('Error getting email template preview: ' + e.getMessage());
         }
     }
+
+    /**
+     * @description Checks if an automation with the same condition and communication types already exists
+     * @param targetObject The target object for the automation
+     * @param whereClause The condition to check for duplicates
+     * @param lifecycleStage The lifecycle stage (optional, for additional filtering)
+     * @param enableEmail Whether email communication is enabled
+     * @param enableSMS Whether SMS communication is enabled
+     * @param enableTask Whether task communication is enabled
+     * @return Map<String, Object> Contains duplicate info and existing automation details
+     */
+    @AuraEnabled
+    public static Map<String, Object> checkDuplicateAutomation(
+        String targetObject,
+        String whereClause,
+        String lifecycleStage,
+        Boolean enableEmail,
+        Boolean enableSMS,
+        Boolean enableTask
+    ) {
+        try {
+            System.debug('=== CHECKING FOR DUPLICATE AUTOMATION ===');
+            System.debug('Target Object: ' + targetObject);
+            System.debug('Where Clause: ' + whereClause);
+            System.debug('Lifecycle Stage: ' + lifecycleStage);
+            System.debug('Enable Email: ' + enableEmail);
+            System.debug('Enable SMS: ' + enableSMS);
+            System.debug('Enable Task: ' + enableTask);
+
+            if (String.isBlank(targetObject) || String.isBlank(whereClause)) {
+                throw new AuraHandledException('Target Object and Where Clause are required for duplicate checking');
+            }
+
+            // Normalize the where clause for comparison
+            String normalizedWhereClause = normalizeWhereClause(whereClause);
+            System.debug('Normalized Where Clause: ' + normalizedWhereClause);
+
+            // Build the query to find existing automations with their communication types
+            String query =
+                'SELECT Id, Name, Target_Object__c, Lifecycle_Stage__c, Where_Clause__c, Is_Active__c, CreatedDate, ' +
+                '(SELECT Id FROM Email_Automations__r), ' +
+                '(SELECT Id FROM SMS_Automations__r), ' +
+                '(SELECT Id FROM Task_Automations__r) ' +
+                'FROM Communication_Automation__c ' +
+                'WHERE Target_Object__c = :targetObject';
+
+            // Add lifecycle stage filter if provided
+            if (String.isNotBlank(lifecycleStage)) {
+                query += ' AND Lifecycle_Stage__c = :lifecycleStage';
+            }
+
+            query += ' ORDER BY CreatedDate DESC';
+
+            List<Communication_Automation__c> existingAutomations = Database.query(query);
+            System.debug('Found ' + existingAutomations.size() + ' existing automations to check');
+
+            List<Map<String, Object>> duplicates = new List<Map<String, Object>>();
+
+            for (Communication_Automation__c automation : existingAutomations) {
+                if (String.isNotBlank(automation.Where_Clause__c)) {
+                    String existingNormalized = normalizeWhereClause(automation.Where_Clause__c);
+                    System.debug('Comparing with existing: ' + existingNormalized);
+
+                    if (existingNormalized.equalsIgnoreCase(normalizedWhereClause)) {
+                        // Check if communication types match
+                        Boolean hasEmail = !automation.Email_Automations__r.isEmpty();
+                        Boolean hasSMS = !automation.SMS_Automations__r.isEmpty();
+                        Boolean hasTask = !automation.Task_Automations__r.isEmpty();
+
+                        // Only consider it a duplicate if ALL communication types match
+                        Boolean isDuplicate =
+                            (hasEmail == enableEmail) &&
+                            (hasSMS == enableSMS) &&
+                            (hasTask == enableTask);
+
+                        if (isDuplicate) {
+                            Map<String, Object> duplicateInfo = new Map<String, Object>();
+                            duplicateInfo.put('id', automation.Id);
+                            duplicateInfo.put('name', automation.Name);
+                            duplicateInfo.put('lifecycleStage', automation.Lifecycle_Stage__c);
+                            duplicateInfo.put('isActive', automation.Is_Active__c);
+                            duplicateInfo.put('createdDate', automation.CreatedDate);
+                            duplicateInfo.put('whereClause', automation.Where_Clause__c);
+                            duplicateInfo.put('hasEmail', hasEmail);
+                            duplicateInfo.put('hasSMS', hasSMS);
+                            duplicateInfo.put('hasTask', hasTask);
+                            duplicates.add(duplicateInfo);
+                        }
+                    }
+                }
+            }
+
+            Map<String, Object> result = new Map<String, Object>();
+            result.put('hasDuplicates', !duplicates.isEmpty());
+            result.put('duplicates', duplicates);
+            result.put('duplicateCount', duplicates.size());
+
+            System.debug('Duplicate check result: ' + result);
+            return result;
+        } catch (Exception e) {
+            System.debug('Error checking for duplicate automation: ' + e.getMessage());
+            System.debug('Exception: ' + e.getStackTraceString());
+            throw new AuraHandledException('Error checking for duplicate automation: ' + e.getMessage());
+        }
+    }
+
+    /**
+     * @description Gets the name of a record by its ID
+     * @param recordId The ID of the record
+     * @param targetObject The target object type
+     * @return String The name of the record
+     */
+    @AuraEnabled
+    public static String getRecordName(String recordId, String targetObject) {
+        try {
+            if (String.isBlank(recordId) || String.isBlank(targetObject)) {
+                return '';
+            }
+
+            // Query the record to get its name
+            String query = 'SELECT Name FROM ' + targetObject + ' WHERE Id = :recordId LIMIT 1';
+            List<SObject> records = Database.query(query);
+
+            if (!records.isEmpty()) {
+                return (String) records[0].get('Name');
+            }
+
+            return '';
+        } catch (Exception e) {
+            System.debug('Error getting record name: ' + e.getMessage());
+            return '';
+        }
+    }
+
+    /**
+     * @description Normalizes a where clause for comparison by removing extra spaces and standardizing formatting
+     * @param whereClause The where clause to normalize
+     * @return String The normalized where clause
+     */
+    private static String normalizeWhereClause(String whereClause) {
+        if (String.isBlank(whereClause)) {
+            return '';
+        }
+
+        // Remove extra whitespace and standardize
+        String normalized = whereClause.trim();
+
+        // Replace multiple spaces with single space
+        normalized = normalized.replaceAll('\\s+', ' ');
+
+        // Remove spaces around operators for consistent comparison
+        normalized = normalized.replaceAll('\\s*=\\s*', ' = ');
+        normalized = normalized.replaceAll('\\s*!=\\s*', ' != ');
+        normalized = normalized.replaceAll('\\s*>\\s*', ' > ');
+        normalized = normalized.replaceAll('\\s*<\\s*', ' < ');
+        normalized = normalized.replaceAll('\\s*>=\\s*', ' >= ');
+        normalized = normalized.replaceAll('\\s*<=\\s*', ' <= ');
+        normalized = normalized.replaceAll('\\s+LIKE\\s+', ' LIKE ');
+        normalized = normalized.replaceAll('\\s+NOT\\s+LIKE\\s+', ' NOT LIKE ');
+        normalized = normalized.replaceAll('\\s+AND\\s+', ' AND ');
+        normalized = normalized.replaceAll('\\s+OR\\s+', ' OR ');
+
+        // Remove spaces around parentheses
+        normalized = normalized.replaceAll('\\s*\\(\\s*', '(');
+        normalized = normalized.replaceAll('\\s*\\)\\s*', ')');
+
+        return normalized;
+    }
 }

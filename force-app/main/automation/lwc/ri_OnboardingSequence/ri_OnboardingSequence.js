@@ -15,13 +15,8 @@ export default class RiOnboardingSequence extends LightningElement {
     @track selectedAutomation = null;
     @track showAddAutomationModal = false;
 
-    // Section expansion states
-    @track recentSectionExpanded = true;
-    @track upcomingSectionExpanded = false;
-
-    // Group automations by status
-    @track recentAutomations = [];
-    @track upcomingAutomations = [];
+    // All automations in a single list
+    @track allAutomations = [];
 
     connectedCallback() {
         this.loadAutomations();
@@ -73,7 +68,7 @@ export default class RiOnboardingSequence extends LightningElement {
                 }
                 this.automations = result || [];
                 console.log('Set automations to:', this.automations);
-                this.groupAutomations();
+                this.processAutomations();
                 this.loading = false;
             })
             .catch(error => {
@@ -86,12 +81,8 @@ export default class RiOnboardingSequence extends LightningElement {
             });
     }
 
-    groupAutomations() {
-        const now = new Date();
-        const threeDaysFromNow = new Date(now.getTime() + (3 * 24 * 60 * 60 * 1000));
-
-        this.recentAutomations = [];
-        this.upcomingAutomations = [];
+    processAutomations() {
+        this.allAutomations = [];
 
         if (!this.automations || !Array.isArray(this.automations)) {
             console.warn('No automations data available');
@@ -140,42 +131,31 @@ export default class RiOnboardingSequence extends LightningElement {
                 const enhancedAutomation = {
                     ...automation,
                     isEnabled: automation.isActive, // For backward compatibility
-                    formattedExecutionDateTime: formattedExecutionDateTime
+                    formattedExecutionDateTime: formattedExecutionDateTime,
+                    executionDate: executionDate, // Store for sorting
+                    displayDescription: automation.description || automation.appliesTo || 'No description'
                 };
                 
                 console.log('Enhanced automation:', enhancedAutomation);
-                
-                if (executionDate && executionDate <= threeDaysFromNow) {
-                    console.log('Adding to recent automations');
-                    this.recentAutomations.push(enhancedAutomation);
-                } else {
-                    console.log('Adding to upcoming automations');
-                    this.upcomingAutomations.push(enhancedAutomation);
-                }
+                this.allAutomations.push(enhancedAutomation);
             } catch (error) {
                 console.error('Error processing automation:', automation, error);
-                // Add to upcoming as fallback
+                // Add as fallback
                 const enhancedAutomation = {
                     ...automation,
                     isEnabled: automation.isActive,
-                    formattedExecutionDateTime: automation.formattedExecutionDate || ''
+                    formattedExecutionDateTime: automation.formattedExecutionDate || '',
+                    executionDate: null,
+                    displayDescription: automation.description || automation.appliesTo || 'No description'
                 };
-                this.upcomingAutomations.push(enhancedAutomation);
+                this.allAutomations.push(enhancedAutomation);
             }
         });
         
-        console.log('Recent automations:', this.recentAutomations);
-        console.log('Upcoming automations:', this.upcomingAutomations);
+        console.log('All automations:', this.allAutomations);
     }
 
-    // Section toggle methods
-    toggleRecentSection() {
-        this.recentSectionExpanded = !this.recentSectionExpanded;
-    }
 
-    toggleUpcomingSection() {
-        this.upcomingSectionExpanded = !this.upcomingSectionExpanded;
-    }
 
     handleToggleAutomation(event) {
         const automationId = event.target.dataset.id;
@@ -183,8 +163,7 @@ export default class RiOnboardingSequence extends LightningElement {
 
         // Find automation name for friendlier confirmation
         const automation =
-            (this.recentAutomations && this.recentAutomations.find(a => a.id === automationId)) ||
-            (this.upcomingAutomations && this.upcomingAutomations.find(a => a.id === automationId)) ||
+            (this.allAutomations && this.allAutomations.find(a => a.id === automationId)) ||
             (this.automations && this.automations.find(a => a.id === automationId));
         const automationName = automation ? (automation.name || automation.Name || 'this automation') : 'this automation';
 
@@ -234,8 +213,8 @@ export default class RiOnboardingSequence extends LightningElement {
             }
         };
 
-        updateArray(this.recentAutomations);
-        updateArray(this.upcomingAutomations);
+        updateArray(this.allAutomations);
+        updateArray(this.automations);
     }
 
     handlePreviewEmail(event) {
@@ -320,12 +299,27 @@ export default class RiOnboardingSequence extends LightningElement {
         );
     }
 
-    get hasRecentAutomations() {
-        return this.recentAutomations.length > 0;
+    get hasAutomations() {
+        return this.allAutomations.length > 0;
     }
 
-    get hasUpcomingAutomations() {
-        return this.upcomingAutomations.length > 0;
+    get sortedAutomations() {
+        // Sort automations by execution date (triggering soon first)
+        return [...this.allAutomations].sort((a, b) => {
+            // If both have execution dates, sort by date
+            if (a.executionDate && b.executionDate) {
+                return a.executionDate.getTime() - b.executionDate.getTime();
+            }
+            // If only one has execution date, prioritize the one with date
+            if (a.executionDate && !b.executionDate) {
+                return -1;
+            }
+            if (!a.executionDate && b.executionDate) {
+                return 1;
+            }
+            // If neither has execution date, sort by name
+            return (a.name || '').localeCompare(b.name || '');
+        });
     }
 
     get isLoading() {
@@ -337,13 +331,7 @@ export default class RiOnboardingSequence extends LightningElement {
     }
 
     // Icon name getters for dynamic icons
-    get recentSectionIconName() {
-        return this.recentSectionExpanded ? 'utility:chevrondown' : 'utility:chevronright';
-    }
 
-    get upcomingSectionIconName() {
-        return this.upcomingSectionExpanded ? 'utility:chevrondown' : 'utility:chevronright';
-    }
 
     // Add Automation Modal handlers
     handleAddAutomation() {
