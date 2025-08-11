@@ -1062,29 +1062,6 @@ public class RI_TestUtility {
     }
 
     /**
-     * @description Creates a quote LOB mapper record for testing
-     * @param policyType The type of policy
-     * @return Quote_Lob_Mapper__mdt The created quote LOB mapper record
-     */
-    @TestVisible
-    public static Quote_Lob_Mapper__mdt createQuoteLobMapper(String policyType) {
-        Quote_Lob_Mapper__mdt record = new Quote_Lob_Mapper__mdt();
-        Map<String, String> lobMapper = new Map<String, String>{
-            'Homeowners' => 'HOME',
-            'Personal Auto' => 'AUTO',
-            'Flood' => 'FLOOD'
-        };
-        record.DeveloperName = 'TEST_MAPPER';
-        record.MasterLabel = 'Test Mapper';
-        record.Policy_Type__c = policyType;
-
-        if (lobMapper.containsKey(policyType)) {
-            record.Line_of_Business__c = lobMapper.get(policyType);
-        }
-        return record;
-    }
-
-    /**
      * @description Creates a question display screen record for testing
      * @param lob The line of business
      * @return Question_Display_Screen__mdt The created question display screen record
