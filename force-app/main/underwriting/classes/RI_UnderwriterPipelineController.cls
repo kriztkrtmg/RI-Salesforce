@@ -10,10 +10,12 @@
 @SuppressWarnings('PMD.ApexSOQLInjection')
 public with sharing class RI_UnderwriterPipelineController {
     // Status constants for easier maintenance
-    private static final List<String> STATUS_UNDER_REVIEW = new List<String>{ 'In Progress', 'Needs Info' };
-    private static final List<String> STATUS_WORK_IN_PROGRESS = new List<String>{ 'Quoted', 'Decision Pending' };
-    private static final String STATUS_CLOSED = 'Closed';
-    private static final String STATUS_NOT_PROCEEDING = 'Declined';
+    private static final List<String> STATUS_UNDER_REVIEW = new List<String>{ 'Reviewing' };
+    private static final List<String> STATUS_PRESENTED = new List<String>{ 'Presented' };
+    private static final List<String> STATUS_NEEDS_INFO = new List<String>{ 'Needs Info' };
+    private static final List<String> STATUS_QUOTING = new List<String>{ 'Quoting' };
+    private static final String STATUS_WON = 'Won';
+    private static final String STATUS_LOST = 'Lost';
 
     /**
      * @description
@@ -128,11 +130,11 @@ public with sharing class RI_UnderwriterPipelineController {
             if (ownership == 'myQueue') {
                 // "In My Queue" - only show user's claimed submissions (excluding "Submitted" status)
                 whereClauses.add('OwnerId = \'' + UserInfo.getUserId() + '\'');
-                whereClauses.add('Status__c != \'Submitted\'');
+                whereClauses.add('Status__c != \'Unclaimed\'');
             } else if (ownership == 'unclaimed') {
                 // "Unclaimed" - only show unclaimed submissions with "Submitted" status
                 whereClauses.add('Claimed__c = false');
-                whereClauses.add('Status__c = \'Submitted\'');
+                whereClauses.add('Status__c = \'Unclaimed\'');
             }
             // If ownership is blank/null, don't apply any ownership filters (show all records)
         }
@@ -174,9 +176,11 @@ public with sharing class RI_UnderwriterPipelineController {
             'total' => 0,
             'openForClaim' => 0,
             'underReview' => 0,
-            'workInProgress' => 0,
-            'closed' => 0,
-            'notProceeding' => 0
+            'quoting' => 0,
+            'won' => 0,
+            'lost' => 0,
+            'presented' => 0,
+            'needsInfo' => 0
         };
 
         Integer total = aggregateStatusCounts(userId, counts);
@@ -222,14 +226,20 @@ public with sharing class RI_UnderwriterPipelineController {
             if (STATUS_UNDER_REVIEW.contains(status)) {
                 counts.put('underReview', counts.get('underReview') + cnt);
             }
-            if (STATUS_WORK_IN_PROGRESS.contains(status)) {
-                counts.put('workInProgress', counts.get('workInProgress') + cnt);
+            if (STATUS_QUOTING.contains(status)) {
+                counts.put('quoting', counts.get('quoting') + cnt);
             }
-            if (status == STATUS_CLOSED) {
-                counts.put('closed', counts.get('closed') + cnt);
+            if (status == STATUS_WON) {
+                counts.put('won', counts.get('won') + cnt);
             }
-            if (status == STATUS_NOT_PROCEEDING) {
-                counts.put('notProceeding', counts.get('notProceeding') + cnt);
+            if (status == STATUS_LOST) {
+                counts.put('lost', counts.get('lost') + cnt);
+            }
+            if (STATUS_PRESENTED.contains(status)) {
+                counts.put('presented', counts.get('presented') + cnt);
+            }
+            if (STATUS_NEEDS_INFO.contains(status)) {
+                counts.put('needsInfo', counts.get('needsInfo') + cnt);
             }
         }
         return total;
@@ -248,7 +258,7 @@ public with sharing class RI_UnderwriterPipelineController {
         RI_UnderwriterPipelineUtil.checkUpdateFLS();
         try {
             Underwriting_Submission__c rec = [
-                SELECT OwnerId, Owner.Name, Claimed__c
+                SELECT OwnerId, Owner.Name, Claimed__c, Status__c
                 FROM Underwriting_Submission__c
                 WHERE Id = :submissionId
                 LIMIT 1
@@ -263,7 +273,7 @@ public with sharing class RI_UnderwriterPipelineController {
             ]
             .Id;
 
-            if (rec.OwnerId == queueId) {
+            if (rec.OwnerId == queueId && rec.Status__c == 'Unclaimed') {
                 if (!Schema.sObjectType.Underwriting_Submission__c.isUpdateable()) {
                     RI_ExceptionUtils.throwAuraHandledException(
                         'You do not have update access to Underwriting_Submission__c.'
@@ -272,9 +282,12 @@ public with sharing class RI_UnderwriterPipelineController {
                 //below lines added to fix ownership assignment as a part of VRNA-7373
                 rec.OwnerId = UserInfo.getUserId();
                 rec.Claimed__c = true;
+                rec.Status__c = 'Reviewing';
                 update rec;
             } else {
-                RI_ExceptionUtils.throwAuraHandledException('Submission already claimed.');
+                RI_ExceptionUtils.throwAuraHandledException(
+                    'Submission already claimed or not available for claiming.'
+                );
             }
         } catch (AuraHandledException e) {
             throw e;

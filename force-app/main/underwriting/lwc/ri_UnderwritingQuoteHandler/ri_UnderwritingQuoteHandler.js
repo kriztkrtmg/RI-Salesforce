@@ -154,6 +154,7 @@ export default class Ri_UnderwritingQuoteHandler extends LightningElement {
             const fields = {};
             fields['Id'] = this.recordId;
             fields['Quote_added_to_Policy__c'] = true;
+            fields['Status__c'] = 'Quoting';
             await updateRecord({ fields });
 
             this.quoteAddedToPolicy = true; // Update local state so UI updates immediately

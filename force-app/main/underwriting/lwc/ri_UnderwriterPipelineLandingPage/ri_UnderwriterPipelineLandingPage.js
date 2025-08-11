@@ -14,13 +14,12 @@ import { NavigationMixin } from 'lightning/navigation';
 import USER_ID from '@salesforce/user/Id';
 
 const STATUS_OPTIONS = [
-    { label: 'Submitted', value: 'Submitted', bg: '#c8f7c5', color: '#218c5a' },
+    { label: 'Reviewing', value: 'Reviewing', bg: '#c8f7c5', color: '#218c5a' },
     { label: 'Needs Info', value: 'Needs Info', bg: '#ffd600', color: '#795548' },
-    { label: 'Decision Pending', value: 'Decision Pending', bg: '#ffe0b2', color: '#b26a00' },
-    { label: 'Closed', value: 'Closed', bg: '#eceff1', color: '#263238' },
-    { label: 'In Progress', value: 'In Progress', bg: '#a1d2fa', color: '#0056b3' },
-    { label: 'Quoted', value: 'Quoted', bg: '#a8e8d4', color: '#218c5a' },
-    { label: 'Declined', value: 'Declined', bg: '#ffcdd2', color: '#b71c1c' }
+    { label: 'Quoting', value: 'Quoting', bg: '#a8e8d4', color: '#218c5a' },
+    { label: 'Presented', value: 'Presented', bg: '#ffe0b2', color: '#b26a00' },
+    { label: 'Won', value: 'Won', bg: '#eceff1', color: '#263238' },
+    { label: 'Lost', value: 'Lost', bg: '#a1d2fa', color: '#0056b3' },
 ];
 
 export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(LightningElement) {
@@ -46,7 +45,6 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
 
     get ownershipOptions() {
         return [
-            { label: 'All', value: '', bg: '#f5f7fa', color: '#333333' },
             { label: 'In My Queue', value: 'myQueue', bg: '#a1d2fa', color: '#0056b3' },
             { label: 'Unclaimed', value: 'unclaimed', bg: '#c8f7c5', color: '#218c5a' }
         ];
@@ -64,11 +62,11 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
         let filteredOptions = this.statusOptions;
         
         if (this.filters.ownership === 'myQueue') {
-            // "In My Queue" - hide "Submitted" status (all claimed submissions have status other than "Submitted")
-            filteredOptions = this.statusOptions.filter(opt => opt.value !== 'Submitted');
+            // "In My Queue" - hide "Unclaimed" status (all claimed submissions have status other than "Unclaimed")
+            filteredOptions = this.statusOptions.filter(opt => opt.value !== 'Unclaimed');
         } else if (this.filters.ownership === 'unclaimed') {
-            // "Unclaimed" - show only "Submitted" status (all unclaimed requests are only in "Submitted" state)
-            filteredOptions = this.statusOptions.filter(opt => opt.value === 'Submitted');
+            // "Unclaimed" - show only "Unclaimed" status (all unclaimed requests are only in "Unclaimed" state)
+            filteredOptions = this.statusOptions.filter(opt => opt.value === 'Unclaimed');
         }
         // If ownership is blank, show all status options (default behavior)
         
@@ -178,20 +176,18 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
         
         // Return dynamic class based on status value
         switch (status) {
-            case 'Submitted':
-                return 'pill-status-submitted';
-            case 'In Progress':
-                return 'pill-status-in-progress';
+            case 'Presented':
+                return 'pill-status-presented';
+            case 'Reviewing':
+                return 'pill-status-reviewing';
             case 'Needs Info':
                 return 'pill-status-needs-info';
-            case 'Quoted':
-                return 'pill-status-quoted';
-            case 'Decision Pending':
-                return 'pill-status-decision-pending';
-            case 'Closed':
-                return 'pill-status-closed';
-            case 'Declined':
-                return 'pill-status-declined';
+            case 'Quoting':
+                return 'pill-status-quoting';
+            case 'Won':
+                return 'pill-status-won';
+            case 'Lost':
+                return 'pill-status-lost';
             default:
                 return 'pill';
         }
@@ -214,8 +210,8 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
     }
 
     getActionLabel(row) {
-        if (row.Status__c === 'Submitted') return 'Claim';
-        if (['Bound / Closed', 'No Quote / Closed', 'Rejected'].includes(row.Status__c)) return 'View';
+        if (row.Status__c === 'Unclaimed') return 'Claim';
+        if (['Won', 'Lost'].includes(row.Status__c)) return 'View';
         return 'Resume';
     }
 
@@ -270,8 +266,12 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
         try {
             await claimSubmission({ submissionId });
             this.showToast('Success', 'Submission claimed!', 'success');
-            this.loadData();
-            this.loadCounts();
+            
+            // Add a small delay to ensure server processes the changes
+            setTimeout(() => {
+                this.loadData();
+                this.loadCounts();
+            }, 500);
         } catch (e) {
             this.showToast('Error', e.body ? e.body.message : e.message, 'error');
         } finally {
@@ -310,9 +310,12 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
         this.showClaimModal = false;
         this.claimRecordId = null;
         
-        // Reload data to show updated information
-        this.loadData();
-        this.loadCounts();
+        // Add a small delay to ensure server processes the changes
+        setTimeout(() => {
+            // Reload data to show updated information
+            this.loadData();
+            this.loadCounts();
+        }, 500);
         
         // Show success toast
         this.showToast('Success', 'Submission claimed successfully!', 'success');

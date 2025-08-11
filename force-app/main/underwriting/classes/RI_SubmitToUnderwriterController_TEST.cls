@@ -248,7 +248,7 @@ private class RI_SubmitToUnderwriterController_TEST {
                     'Coverage limits should match'
                 );
                 System.assertEquals(policy.VRNA__Account__c, submission.Account__c, 'Account should match');
-                System.assertEquals('Submitted', submission.Status__c, 'Status should be Submitted');
+                System.assertEquals('Unclaimed', submission.Status__c, 'Status should be Unclaimed');
             }
         }
     }

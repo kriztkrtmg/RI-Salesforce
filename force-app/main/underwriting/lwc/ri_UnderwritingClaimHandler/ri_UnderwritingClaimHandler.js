@@ -47,7 +47,7 @@ export default class Ri_UnderwritingClaimHandler extends LightningElement {
             submissionFields['Id'] = this.recordId;
             submissionFields[CLAIMED_FIELD.fieldApiName] = true;
             submissionFields[OWNER_FIELD.fieldApiName] = USER_ID;
-            submissionFields[STATUS_FIELD.fieldApiName] = 'Accepted';
+            submissionFields[STATUS_FIELD.fieldApiName] = 'Reviewing';
 
             await updateRecord({ fields: submissionFields });
 

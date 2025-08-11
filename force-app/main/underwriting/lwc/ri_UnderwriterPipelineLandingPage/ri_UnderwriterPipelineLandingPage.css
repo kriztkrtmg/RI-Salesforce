@@ -137,7 +137,7 @@
 }
 
 /* Status Filter Pill Colors (When Selected) */
-.pill-status-submitted {
+.pill-status-reviewing {
     background: #c8f7c5 !important;
     color: #218c5a !important;
     border: 1.5px solid #218c5a !important;
@@ -153,7 +153,7 @@
     outline: none !important;
 }
 
-.pill-status-in-progress {
+.pill-status-quoting {
     background: #a1d2fa !important;
     color: #0056b3 !important;
     border: 1.5px solid #0056b3 !important;
@@ -169,7 +169,7 @@
     outline: none !important;
 }
 
-.pill-status-needs-info {
+.pill-status-presented {
     background: #ffd600 !important;
     color: #795548 !important;
     border: 1.5px solid #795548 !important;
@@ -185,7 +185,7 @@
     outline: none !important;
 }
 
-.pill-status-quoted {
+.pill-status-won {
     background: #a8e8d4 !important;
     color: #218c5a !important;
     border: 1.5px solid #218c5a !important;
@@ -201,7 +201,7 @@
     outline: none !important;
 }
 
-.pill-status-decision-pending {
+.pill-status-lost {
     background: #ffe0b2 !important;
     color: #b26a00 !important;
     border: 1.5px solid #b26a00 !important;
@@ -217,7 +217,7 @@
     outline: none !important;
 }
 
-.pill-status-closed {
+.pill-status-needs-info {
     background: #eceff1 !important;
     color: #263238 !important;
     border: 1.5px solid #263238 !important;
@@ -233,7 +233,7 @@
     outline: none !important;
 }
 
-.pill-status-declined {
+.pill-status-quoting {
     background: #ffcdd2 !important;
     color: #b71c1c !important;
     border: 1.5px solid #b71c1c !important;
@@ -252,13 +252,13 @@
 /* Focus styles for all dynamic pill classes */
 .pill-ownership-my-queue:focus-visible,
 .pill-ownership-unclaimed:focus-visible,
-.pill-status-submitted:focus-visible,
-.pill-status-in-progress:focus-visible,
+.pill-status-reviewing:focus-visible,
+.pill-status-quoting:focus-visible,
+.pill-status-presented:focus-visible,
+.pill-status-won:focus-visible,
+.pill-status-lost:focus-visible,
 .pill-status-needs-info:focus-visible,
-.pill-status-quoted:focus-visible,
-.pill-status-decision-pending:focus-visible,
-.pill-status-closed:focus-visible,
-.pill-status-declined:focus-visible {
+.pill-status-quoting:focus-visible {
     outline: 3px solid #1976d2 !important;
     outline-offset: 2px !important;
     border-radius: 999px !important;

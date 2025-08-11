@@ -125,10 +125,10 @@ public with sharing class RI_SubmitToUnderwriterController {
                 // Create a new Underwriting_Submission__c record
                 Underwriting_Submission__c underwriterSubmission = new Underwriting_Submission__c(
                     Policy__c = policy.Id,
-                    Reason_For_Submitting_to_Underwriter__c = submissionReason,
+                    Reason_for_Submitting_to_Underwriter__c = submissionReason,
                     Coverage_and_Limits_Details__c = coverageLimits,
                     Account__c = policy.VRNA__Account__c,
-                    Status__c = 'Submitted',
+                    Status__c = 'Unclaimed',
                     Submitted_By__c = user.Id,
                     Email__c = user.Email,
                     Phone__c = user.Phone,

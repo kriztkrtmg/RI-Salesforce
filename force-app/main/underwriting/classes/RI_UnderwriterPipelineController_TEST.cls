@@ -15,7 +15,7 @@ private class RI_UnderwriterPipelineController_TEST {
         // Create Account and Policy
         Account acc = RI_TestUtility.createAccount('Test Account');
         insert acc;
-        VRNA__Policy__c policy = RI_TestUtility.createPolicy(acc.Id, 'Submitted', false);
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(acc.Id, 'Unclaimed', false);
         insert policy;
 
         // Get the RNG Underwriters Queue
@@ -30,12 +30,12 @@ private class RI_UnderwriterPipelineController_TEST {
         List<Underwriting_Submission__c> submissions = new List<Underwriting_Submission__c>{
             new Underwriting_Submission__c(
                 Policy__c = policy.Id,
-                Status__c = 'Submitted',
+                Status__c = 'Unclaimed',
                 OwnerId = queueGroup.Id,
                 Claimed__c = false
             ),
             new Underwriting_Submission__c(Policy__c = policy.Id, Status__c = 'Needs Info'),
-            new Underwriting_Submission__c(Policy__c = policy.Id, Status__c = 'Closed')
+            new Underwriting_Submission__c(Policy__c = policy.Id, Status__c = 'Won')
         };
         insert submissions;
     }
@@ -57,13 +57,13 @@ private class RI_UnderwriterPipelineController_TEST {
         // Create test data manually
         Account acc = RI_TestUtility.createAccount('Test Account');
         insert acc;
-        VRNA__Policy__c policy = RI_TestUtility.createPolicy(acc.Id, 'Submitted', false);
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(acc.Id, 'Unclaimed', false);
         insert policy;
 
         // Create submission owned by queue
         Underwriting_Submission__c submission = new Underwriting_Submission__c(
             Policy__c = policy.Id,
-            Status__c = 'Submitted',
+            Status__c = 'Unclaimed',
             OwnerId = queueGroup.Id,
             Claimed__c = false
         );
@@ -94,7 +94,7 @@ private class RI_UnderwriterPipelineController_TEST {
         Test.startTest();
         RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams params = new RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams();
         params.searchTerm = 'Test';
-        params.statuses = new List<String>{ 'Submitted', 'Needs Info' };
+        params.statuses = new List<String>{ 'Unclaimed', 'Needs Info' };
         params.pageSize = 10;
         params.pageNumber = 1;
         List<Map<String, Object>> result = RI_UnderwriterPipelineController.getUnderwriterPipelineData(params);
@@ -233,5 +233,52 @@ private class RI_UnderwriterPipelineController_TEST {
             exceptionThrown = true;
         }
         System.assert(exceptionThrown, 'Exception should be thrown for invalid submission ID');
+    }
+
+    /**
+     * @description
+     *   Test that claiming a submission changes status from Unclaimed to Reviewing.
+     */
+    @IsTest
+    static void testClaimSubmissionStatusChange() {
+        // Get the queue
+        Group queueGroup = [
+            SELECT Id, Name
+            FROM Group
+            WHERE DeveloperName = 'RNG_Underwriters_Queue' AND Type = 'Queue'
+            LIMIT 1
+        ];
+
+        // Create test data manually
+        Account acc = RI_TestUtility.createAccount('Test Account');
+        insert acc;
+        VRNA__Policy__c policy = RI_TestUtility.createPolicy(acc.Id, 'Unclaimed', false);
+        insert policy;
+
+        // Create submission owned by queue with Unclaimed status
+        Underwriting_Submission__c submission = new Underwriting_Submission__c(
+            Policy__c = policy.Id,
+            Status__c = 'Unclaimed',
+            OwnerId = queueGroup.Id,
+            Claimed__c = false
+        );
+        insert submission;
+
+        // Verify the submission is owned by the queue and has Unclaimed status
+        System.assertEquals(queueGroup.Id, submission.OwnerId, 'Submission should be owned by queue');
+        System.assertEquals('Unclaimed', submission.Status__c, 'Submission should have Unclaimed status');
+
+        Test.startTest();
+        RI_UnderwriterPipelineController.claimSubmission(submission.Id);
+        Test.stopTest();
+
+        Underwriting_Submission__c updated = [
+            SELECT OwnerId, Claimed__c, Status__c
+            FROM Underwriting_Submission__c
+            WHERE Id = :submission.Id
+        ];
+        System.assertEquals(UserInfo.getUserId(), updated.OwnerId, 'Submission should be claimed by current user');
+        System.assertEquals(true, updated.Claimed__c, 'Submission should be marked as claimed');
+        System.assertEquals('Reviewing', updated.Status__c, 'Status should be changed to Reviewing');
     }
 }

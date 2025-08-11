@@ -78,14 +78,14 @@ private class RI_UWSubmissionTriggerHandler_TEST {
             List<Underwriting_Submission__c> submissions = new List<Underwriting_Submission__c>();
             Underwriting_Submission__c submission1 = new Underwriting_Submission__c(
                 Policy__c = policy1.Id,
-                Status__c = 'Submitted',
+                Status__c = 'Unclaimed',
                 Submitted_By__c = submitter.Id,
                 OwnerId = underwriter.Id
             );
             submissions.add(submission1);
             Underwriting_Submission__c submission2 = new Underwriting_Submission__c(
                 Policy__c = policy2.Id,
-                Status__c = 'Submitted',
+                Status__c = 'Unclaimed',
                 Submitted_By__c = submitter.Id,
                 OwnerId = underwriter.Id
             );
@@ -155,40 +155,8 @@ private class RI_UWSubmissionTriggerHandler_TEST {
     }
 
     /**
-     * @description Test accepted status date update
+     * @description Test reviewing status date update
      */
-    @isTest
-    static void testAcceptedStatusDateUpdate() {
-        User underwriter = [SELECT Id FROM User WHERE Username = 'test.user.two@yopmail.com' LIMIT 1];
-        System.runAs(underwriter) {
-            // Create a new submission for this test to avoid conflicts
-            Underwriting_Submission__c createdSubmission = [
-                SELECT Id, Status__c, Accepted_At__c
-                FROM Underwriting_Submission__c
-                WHERE Policy__r.VRNA__Account__r.Name = 'Account for Submission Status Events'
-                LIMIT 1
-            ];
-
-            System.assertEquals(null, createdSubmission.Accepted_At__c, 'Accepted_At__c should be null');
-            Test.startTest();
-            createdSubmission.Status__c = 'Accepted';
-            createdSubmission.Claimed__c = true;
-            update createdSubmission;
-            Test.stopTest();
-            Underwriting_Submission__c updatedSubmission = [
-                SELECT Id, Status__c, Accepted_At__c
-                FROM Underwriting_Submission__c
-                WHERE Id = :createdSubmission.Id
-            ];
-            System.assertEquals('Accepted', updatedSubmission.Status__c, 'Status should be Accepted');
-            System.assertNotEquals(null, updatedSubmission.Accepted_At__c, 'Accepted_At__c should be updated');
-            System.assertEquals(
-                System.today(),
-                updatedSubmission.Accepted_At__c.date(),
-                'Accepted_At__c should be today'
-            );
-        }
-    }
 
     /**
      * @description Test reviewing status date update
@@ -301,49 +269,10 @@ private class RI_UWSubmissionTriggerHandler_TEST {
     }
 
     /**
-     * @description Test quotes received status date update
+     * @description Test won status date update
      */
     @isTest
-    static void testQuotesReceivedStatusDateUpdate() {
-        User underwriter = [SELECT Id FROM User WHERE Username = 'test.user.two@yopmail.com' LIMIT 1];
-        System.runAs(underwriter) {
-            Underwriting_Submission__c createdSubmission = [
-                SELECT Id, Status__c, Quote_Received_At__c
-                FROM Underwriting_Submission__c
-                WHERE Policy__r.VRNA__Account__r.Name = 'Account for Submission Status Events'
-                LIMIT 1
-            ];
-            System.assertEquals(null, createdSubmission.Quote_Received_At__c, 'Quote_Received_At__c should be null');
-            Test.startTest();
-            createdSubmission.Status__c = 'Quotes Received';
-            createdSubmission.Quote_added_to_Policy__c = true;
-            createdSubmission.Claimed__c = true;
-            update createdSubmission;
-            Test.stopTest();
-            Underwriting_Submission__c updatedSubmission = [
-                SELECT Id, Status__c, Quote_Received_At__c
-                FROM Underwriting_Submission__c
-                WHERE Id = :createdSubmission.Id
-            ];
-            System.assertEquals('Quotes Received', updatedSubmission.Status__c, 'Status should be Quotes Received');
-            System.assertNotEquals(
-                null,
-                updatedSubmission.Quote_Received_At__c,
-                'Quote_Received_At__c should be updated'
-            );
-            System.assertEquals(
-                System.today(),
-                updatedSubmission.Quote_Received_At__c.date(),
-                'Quote_Received_At__c should be today'
-            );
-        }
-    }
-
-    /**
-     * @description Test closed status date update
-     */
-    @isTest
-    static void testClosedStatusDateUpdate() {
+    static void testWonStatusDateUpdate() {
         User underwriter = [SELECT Id FROM User WHERE Username = 'test.user.two@yopmail.com' LIMIT 1];
         System.runAs(underwriter) {
             Underwriting_Submission__c createdSubmission = [
@@ -354,7 +283,7 @@ private class RI_UWSubmissionTriggerHandler_TEST {
             ];
             System.assertEquals(null, createdSubmission.Closed_At__c, 'Closed_At__c should be null');
             Test.startTest();
-            createdSubmission.Status__c = 'Closed';
+            createdSubmission.Status__c = 'Won';
             createdSubmission.Claimed__c = true;
             update createdSubmission;
             Test.stopTest();
@@ -363,55 +292,39 @@ private class RI_UWSubmissionTriggerHandler_TEST {
                 FROM Underwriting_Submission__c
                 WHERE Id = :createdSubmission.Id
             ];
-            System.assertEquals('Closed', updatedSubmission.Status__c, 'Status should be Closed');
+            System.assertEquals('Won', updatedSubmission.Status__c, 'Status should be Won');
             System.assertNotEquals(null, updatedSubmission.Closed_At__c, 'Closed_At__c should be updated');
             System.assertEquals(System.today(), updatedSubmission.Closed_At__c.date(), 'Closed_At__c should be today');
         }
     }
 
     /**
-     * @description Test rejected no quote status date update
+     * @description Test lost status date update
      */
     @isTest
-    static void testRejectedNoQuoteStatusDateUpdate() {
+    static void testLostStatusDateUpdate() {
         User underwriter = [SELECT Id FROM User WHERE Username = 'test.user.two@yopmail.com' LIMIT 1];
         System.runAs(underwriter) {
             Underwriting_Submission__c createdSubmission = [
-                SELECT Id, Status__c, Rejected_No_Quote_At__c
+                SELECT Id, Status__c, Closed_At__c
                 FROM Underwriting_Submission__c
                 WHERE Policy__r.VRNA__Account__r.Name = 'Account for Submission Status Events'
                 LIMIT 1
             ];
-            System.assertEquals(
-                null,
-                createdSubmission.Rejected_No_Quote_At__c,
-                'Rejected_No_Quote_At__c should be null'
-            );
+            System.assertEquals(null, createdSubmission.Closed_At__c, 'Closed_At__c should be null');
             Test.startTest();
-            createdSubmission.Status__c = 'Closed - No Quotes';
+            createdSubmission.Status__c = 'Lost';
             createdSubmission.Claimed__c = true;
             update createdSubmission;
             Test.stopTest();
             Underwriting_Submission__c updatedSubmission = [
-                SELECT Id, Status__c, Rejected_No_Quote_At__c
+                SELECT Id, Status__c, Closed_At__c
                 FROM Underwriting_Submission__c
                 WHERE Id = :createdSubmission.Id
             ];
-            System.assertEquals(
-                'Closed - No Quotes',
-                updatedSubmission.Status__c,
-                'Status should be Closed - No Quotes'
-            );
-            System.assertNotEquals(
-                null,
-                updatedSubmission.Rejected_No_Quote_At__c,
-                'Rejected_No_Quote_At__c should be updated'
-            );
-            System.assertEquals(
-                System.today(),
-                updatedSubmission.Rejected_No_Quote_At__c.date(),
-                'Rejected_No_Quote_At__c should be today'
-            );
+            System.assertEquals('Lost', updatedSubmission.Status__c, 'Status should be Lost');
+            System.assertNotEquals(null, updatedSubmission.Closed_At__c, 'Closed_At__c should be updated');
+            System.assertEquals(System.today(), updatedSubmission.Closed_At__c.date(), 'Closed_At__c should be today');
         }
     }
 }
