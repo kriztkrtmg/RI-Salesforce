@@ -13,6 +13,7 @@ export default class RiOnboardingSequence extends LightningElement {
     @track previewEmailContent = '';
     @track previewEmailSubject = '';
     @track selectedAutomation = null;
+    @track showAddAutomationModal = false;
 
     // Section expansion states
     @track recentSectionExpanded = true;
@@ -342,5 +343,26 @@ export default class RiOnboardingSequence extends LightningElement {
 
     get upcomingSectionIconName() {
         return this.upcomingSectionExpanded ? 'utility:chevrondown' : 'utility:chevronright';
+    }
+
+    // Add Automation Modal handlers
+    handleAddAutomation() {
+        this.showAddAutomationModal = true;
+    }
+
+    handleCloseAddAutomationModal() {
+        this.showAddAutomationModal = false;
+    }
+
+    handleAutomationCreated(event) {
+        this.showAddAutomationModal = false;
+        this.showToast('Success', 'Automation created successfully!', 'success');
+        
+        // Set loading state and reload automations
+        this.loading = true;
+        this.error = null;
+        
+        // Reload the automations list
+        this.loadAutomations();
     }
 }

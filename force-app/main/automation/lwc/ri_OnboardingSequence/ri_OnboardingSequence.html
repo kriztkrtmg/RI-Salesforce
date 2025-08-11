@@ -1,5 +1,16 @@
 <template>
     <div class="slds-p-around_medium">
+        <!-- Header with Add Automation Button -->
+        <div class="slds-grid slds-grid_align-spread slds-m-bottom_medium">
+            <h2 class="slds-text-heading_medium">Onboarding Sequence</h2>
+            <lightning-button
+                variant="brand"
+                label="Add Automation"
+                icon-name="utility:add"
+                onclick={handleAddAutomation}
+            ></lightning-button>
+        </div>
+
         <!-- Loading Spinner -->
         <template if:true={isLoading}>
             <lightning-spinner alternative-text="Loading automations..." size="medium"></lightning-spinner>
@@ -231,4 +242,12 @@
         </section>
         <div class="slds-backdrop slds-backdrop_open" onclick={handleBackdropClick}></div>
     </template>
+
+    <!-- Add Automation Modal -->
+    <c-ri-_-add-automation-modal
+        show-modal={showAddAutomationModal}
+        record-id={recordId}
+        onclose={handleCloseAddAutomationModal}
+        onautomationcreated={handleAutomationCreated}
+    ></c-ri-_-add-automation-modal>
 </template>

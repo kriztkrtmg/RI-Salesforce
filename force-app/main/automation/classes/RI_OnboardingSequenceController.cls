@@ -11,7 +11,7 @@ public with sharing class RI_OnboardingSequenceController {
      * @param recordId The ID of the record (Policy, Account, etc.)
      * @return List of automation data for the record
      */
-    @AuraEnabled(cacheable=true)
+    @AuraEnabled
     public static List<AutomationData> getRecordAutomations(String recordId) {
         try {
             System.debug('getRecordAutomations called with recordId: ' + recordId);

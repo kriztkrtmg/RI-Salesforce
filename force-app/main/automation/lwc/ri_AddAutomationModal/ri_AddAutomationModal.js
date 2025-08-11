@@ -8,6 +8,7 @@ import getEmailTemplatePreview from '@salesforce/apex/RI_CommunicationAutomation
 
 export default class RI_AddAutomationModal extends LightningElement {
     @api showModal = false;
+    @api recordId;
     
     // Main automation fields
     @track automationName = '';
@@ -26,7 +27,7 @@ export default class RI_AddAutomationModal extends LightningElement {
     @track showTemplatePreviewModal = false;
     @track selectedTemplatePreview = null;
     @track conditionRows = [
-        { id: Date.now(), field: '', dataType: 'String', inputType: 'text', operator: '=', value: '', isBoolean: false, isPicklist: false, picklistValues: [], isDate: false, dynamicDays: '', showDynamicDays: false }
+        { id: Date.now(), field: '', dataType: 'String', inputType: 'text', operator: '=', value: '', isBoolean: false, isPicklist: false, picklistValues: [], isDate: false, dynamicDays: '', showDynamicDays: false, logicalOperator: 'AND' }
     ];
     
     // Communication type toggles
@@ -57,6 +58,16 @@ export default class RI_AddAutomationModal extends LightningElement {
     // UI state
     @track isSaving = false;
     @track emailTemplates = [];
+    
+    // Field-level error tracking
+    @track fieldErrors = {
+        lifecycleStage: '',
+        executionTime: '',
+        communicationTypes: '',
+        emailTemplate: '',
+        smsTemplate: '',
+        taskSubject: ''
+    };
 
     // Options for picklists
     get targetObjectOptions() {
@@ -165,6 +176,31 @@ export default class RI_AddAutomationModal extends LightningElement {
         return this.scheduleFrequency === 'Daily';
     }
 
+    // Error state getters
+    get lifecycleStageError() {
+        return this.fieldErrors.lifecycleStage;
+    }
+
+    get executionTimeError() {
+        return this.fieldErrors.executionTime;
+    }
+
+    get communicationTypesError() {
+        return this.fieldErrors.communicationTypes;
+    }
+
+    get emailTemplateError() {
+        return this.fieldErrors.emailTemplate;
+    }
+
+    get smsTemplateError() {
+        return this.fieldErrors.smsTemplate;
+    }
+
+    get taskSubjectError() {
+        return this.fieldErrors.taskSubject;
+    }
+
     // Event handlers for form fields
     handleTargetObjectChange(event) {
         this.targetObject = event.detail.value;
@@ -174,6 +210,13 @@ export default class RI_AddAutomationModal extends LightningElement {
     handleLifecycleStageChange(event) {
         this.lifecycleStage = event.detail.value;
         this.computeAutomationName();
+        // Clear error when field is changed
+        if (this.fieldErrors.lifecycleStage) {
+            this.fieldErrors.lifecycleStage = '';
+        }
+        
+        // Auto-configure based on lifecycle stage
+        this.configureLifecycleSettings();
     }
 
     handleScheduleFrequencyChange(event) {
@@ -182,6 +225,10 @@ export default class RI_AddAutomationModal extends LightningElement {
 
     handleExecutionTimeChange(event) {
         this.executionTime = event.detail.value;
+        // Clear error when field is changed
+        if (this.fieldErrors.executionTime) {
+            this.fieldErrors.executionTime = '';
+        }
     }
 
     handleIsActiveChange(event) {
@@ -201,6 +248,10 @@ export default class RI_AddAutomationModal extends LightningElement {
     // Condition builder handlers
     handleOpenConditionBuilder() {
         this.showConditionBuilderModal = true;
+        
+        // Add attribute to prevent body scroll and trigger animations
+        this.template.host.setAttribute('data-modal-open', 'true');
+        
         // Add animation class after a brief delay to trigger slide-in
         setTimeout(() => {
             const slider = this.template.querySelector('.condition-builder-slider');
@@ -220,6 +271,9 @@ export default class RI_AddAutomationModal extends LightningElement {
         // Hide modal after animation completes
         setTimeout(() => {
             this.showConditionBuilderModal = false;
+            
+            // Remove attribute to restore body scroll
+            this.template.host.removeAttribute('data-modal-open');
         }, 300);
     }
 
@@ -234,7 +288,17 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.conditionValidationVariant = '';
         this.isValidatingCondition = true;
         try {
-            const result = await validateCondition({ targetObject: this.targetObject, whereClause: this.whereClause });
+            // Build the final whereClause with record ID if available (same logic as save)
+            let finalWhereClause = this.whereClause;
+            if (this.recordId) {
+                if (finalWhereClause && finalWhereClause.trim() !== '') {
+                    finalWhereClause = `Id = '${this.recordId}' AND ${finalWhereClause}`;
+                } else {
+                    finalWhereClause = `Id = '${this.recordId}'`;
+                }
+            }
+
+            const result = await validateCondition({ targetObject: this.targetObject, whereClause: finalWhereClause });
             if (result && result.success) {
                 this.conditionValidationVariant = 'success';
                 const count = typeof result.recordCount === 'number' ? result.recordCount : 0;
@@ -264,19 +328,35 @@ export default class RI_AddAutomationModal extends LightningElement {
     // Event handlers for communication type toggles
     handleEmailToggle(event) {
         this.enableEmail = !this.enableEmail;
+        // Clear communication types error when any type is toggled
+        if (this.fieldErrors.communicationTypes) {
+            this.fieldErrors.communicationTypes = '';
+        }
     }
 
     handleSMSToggle(event) {
         this.enableSMS = !this.enableSMS;
+        // Clear communication types error when any type is toggled
+        if (this.fieldErrors.communicationTypes) {
+            this.fieldErrors.communicationTypes = '';
+        }
     }
 
     handleTaskToggle(event) {
         this.enableTask = !this.enableTask;
+        // Clear communication types error when any type is toggled
+        if (this.fieldErrors.communicationTypes) {
+            this.fieldErrors.communicationTypes = '';
+        }
     }
 
     // Event handlers for email configuration
     handleEmailTemplateChange(event) {
         this.emailTemplateId = event.detail.value;
+        // Clear error when field is changed
+        if (this.fieldErrors.emailTemplate) {
+            this.fieldErrors.emailTemplate = '';
+        }
     }
 
     async handlePreviewTemplate() {
@@ -286,42 +366,30 @@ export default class RI_AddAutomationModal extends LightningElement {
         }
 
         try {
-            console.log('Loading template preview for ID:', this.emailTemplateId);
             this.selectedTemplatePreview = await getEmailTemplatePreview({ templateId: this.emailTemplateId });
-            console.log('Template preview data:', this.selectedTemplatePreview);
-            
             this.showTemplatePreviewModal = true;
-            console.log('Modal visibility set to:', this.showTemplatePreviewModal);
             
-            // Add animation class after a brief delay to trigger slide-in
+            // Add attribute to prevent body scroll and trigger animations
+            this.template.host.setAttribute('data-modal-open', 'true');
+            
+            // Force a reflow to ensure animations work
             setTimeout(() => {
                 const slider = this.template.querySelector('.template-preview-slider');
                 const backdrop = this.template.querySelector('.template-preview-backdrop');
-                console.log('Found slider element:', !!slider);
-                console.log('Found backdrop element:', !!backdrop);
                 
                 if (slider) {
                     slider.classList.add('show');
-                    console.log('Added show class to slider');
                 }
                 if (backdrop) {
                     backdrop.classList.add('show');
-                    console.log('Added show class to backdrop');
                 }
                 
                 // Set the email content HTML
                 if (this.selectedTemplatePreview && this.selectedTemplatePreview.body) {
                     const emailContent = this.template.querySelector('.email-content');
                     if (emailContent) {
-                        console.log('Setting email content:', this.selectedTemplatePreview.body);
                         emailContent.innerHTML = this.selectedTemplatePreview.body;
-                        console.log('Email content element after setting:', emailContent.innerHTML);
-                    } else {
-                        console.error('Email content element not found');
                     }
-                } else {
-                    console.error('No template preview data or body content');
-                    console.log('selectedTemplatePreview:', this.selectedTemplatePreview);
                 }
             }, 10);
         } catch (error) {
@@ -341,6 +409,9 @@ export default class RI_AddAutomationModal extends LightningElement {
         setTimeout(() => {
             this.showTemplatePreviewModal = false;
             this.selectedTemplatePreview = null;
+            
+            // Remove attribute to restore body scroll
+            this.template.host.removeAttribute('data-modal-open');
         }, 300);
     }
 
@@ -359,6 +430,10 @@ export default class RI_AddAutomationModal extends LightningElement {
     // Event handlers for SMS configuration
     handleSMSTemplateChange(event) {
         this.smsTemplate = event.detail.value;
+        // Clear error when field is changed
+        if (this.fieldErrors.smsTemplate) {
+            this.fieldErrors.smsTemplate = '';
+        }
     }
 
     handleSMSRecipientTypeChange(event) {
@@ -376,6 +451,10 @@ export default class RI_AddAutomationModal extends LightningElement {
     // Event handlers for task configuration
     handleTaskSubjectChange(event) {
         this.taskSubject = event.detail.value;
+        // Clear error when field is changed
+        if (this.fieldErrors.taskSubject) {
+            this.fieldErrors.taskSubject = '';
+        }
     }
 
     handleTaskTypeChange(event) {
@@ -400,41 +479,49 @@ export default class RI_AddAutomationModal extends LightningElement {
 
     // Form validation
     validateForm() {
-        const errors = [];
+        // Clear previous errors
+        this.fieldErrors = {
+            lifecycleStage: '',
+            executionTime: '',
+            communicationTypes: '',
+            emailTemplate: '',
+            smsTemplate: '',
+            taskSubject: ''
+        };
+
+        let hasErrors = false;
 
         if (!this.lifecycleStage) {
-            errors.push('Lifecycle Stage is required.');
-        }
-
-        if (!this.scheduleFrequency) {
-            errors.push('Schedule Frequency is required.');
+            this.fieldErrors.lifecycleStage = 'Lifecycle Stage is required.';
+            hasErrors = true;
         }
 
         if (this.scheduleFrequency === 'Daily' && !this.executionTime) {
-            errors.push('Execution Time is required for Daily frequency.');
-        }
-
-        if (!this.description) {
-            errors.push('Description is required.');
+            this.fieldErrors.executionTime = 'Execution Time is required for Daily frequency.';
+            hasErrors = true;
         }
 
         if (!this.enableEmail && !this.enableSMS && !this.enableTask) {
-            errors.push('At least one communication type must be enabled.');
+            this.fieldErrors.communicationTypes = 'At least one communication type must be enabled.';
+            hasErrors = true;
         }
 
         if (this.enableEmail && !this.emailTemplateId) {
-            errors.push('Email Template is required when Email is enabled.');
+            this.fieldErrors.emailTemplate = 'Email Template is required when Email is enabled.';
+            hasErrors = true;
         }
 
         if (this.enableSMS && !this.smsTemplate) {
-            errors.push('SMS Template is required when SMS is enabled.');
+            this.fieldErrors.smsTemplate = 'SMS Template is required when SMS is enabled.';
+            hasErrors = true;
         }
 
         if (this.enableTask && !this.taskSubject) {
-            errors.push('Task Subject is required when Task is enabled.');
+            this.fieldErrors.taskSubject = 'Task Subject is required when Task is enabled.';
+            hasErrors = true;
         }
 
-        return errors;
+        return hasErrors;
     }
 
     // Auto-generate automation name
@@ -445,11 +532,94 @@ export default class RI_AddAutomationModal extends LightningElement {
         }
     }
 
+    // Configure settings based on lifecycle stage
+    configureLifecycleSettings() {
+        switch (this.lifecycleStage) {
+            case 'Renewal':
+                this.configureRenewalSettings();
+                break;
+            case 'New Business':
+                this.configureNewBusinessSettings();
+                break;
+            case 'Cancellation':
+                this.configureCancellationSettings();
+                break;
+            case 'Endorsement':
+                this.configureEndorsementSettings();
+                break;
+            case 'Claim':
+                this.configureClaimSettings();
+                break;
+            default:
+                // Reset to defaults
+                this.scheduleFrequency = 'Daily';
+                this.whereClause = '';
+                break;
+        }
+    }
+
+    // Configure Renewal settings
+    configureRenewalSettings() {
+        this.scheduleFrequency = 'Once';
+        
+        if (this.recordId) {
+            // If we have a specific policy record, set condition to check expiration date = execution date
+            this.whereClause = `Id = '${this.recordId}' AND Expiration_Date__c = TODAY`;
+        } else {
+            // If no specific record, set condition to check expiration date = today
+            this.whereClause = 'Expiration_Date__c = TODAY';
+        }
+    }
+
+    // Configure New Business settings
+    configureNewBusinessSettings() {
+        this.scheduleFrequency = 'Daily';
+        
+        if (this.recordId) {
+            this.whereClause = `Id = '${this.recordId}' AND Status__c = 'Active'`;
+        } else {
+            this.whereClause = "Status__c = 'Active'";
+        }
+    }
+
+    // Configure Cancellation settings
+    configureCancellationSettings() {
+        this.scheduleFrequency = 'Once';
+        
+        if (this.recordId) {
+            this.whereClause = `Id = '${this.recordId}' AND Status__c = 'Cancelled'`;
+        } else {
+            this.whereClause = "Status__c = 'Cancelled'";
+        }
+    }
+
+    // Configure Endorsement settings
+    configureEndorsementSettings() {
+        this.scheduleFrequency = 'Daily';
+        
+        if (this.recordId) {
+            this.whereClause = `Id = '${this.recordId}' AND Has_Endorsements__c = true`;
+        } else {
+            this.whereClause = 'Has_Endorsements__c = true';
+        }
+    }
+
+    // Configure Claim settings
+    configureClaimSettings() {
+        this.scheduleFrequency = 'Once';
+        
+        if (this.recordId) {
+            this.whereClause = `Id = '${this.recordId}' AND Has_Claims__c = true`;
+        } else {
+            this.whereClause = 'Has_Claims__c = true';
+        }
+    }
+
     // Save automation
     async handleSave() {
-        const errors = this.validateForm();
-        if (errors.length > 0) {
-            this.showToast('Validation Error', errors.join(' '), 'error');
+        const hasErrors = this.validateForm();
+        if (hasErrors) {
+            // Don't show toast, errors are now displayed inline
             return;
         }
 
@@ -466,6 +636,16 @@ export default class RI_AddAutomationModal extends LightningElement {
 
         this.isSaving = true;
         try {
+            // Build the final whereClause with record ID if available
+            let finalWhereClause = this.whereClause;
+            if (this.recordId) {
+                if (finalWhereClause && finalWhereClause.trim() !== '') {
+                    finalWhereClause = `Id = '${this.recordId}' AND ${finalWhereClause}`;
+                } else {
+                    finalWhereClause = `Id = '${this.recordId}'`;
+                }
+            }
+
             const automationData = {
                 automationName: this.automationName,
                 targetObject: this.targetObject,
@@ -474,7 +654,7 @@ export default class RI_AddAutomationModal extends LightningElement {
                 executionTime: this.executionTime,
                 isActive: this.isActive,
                 description: this.description,
-                whereClause: this.whereClause,
+                whereClause: finalWhereClause,
                 enableEmail: this.enableEmail,
                 emailTemplateId: this.emailTemplateId,
                 emailSenderType: this.emailSenderType,
@@ -506,8 +686,17 @@ export default class RI_AddAutomationModal extends LightningElement {
     }
 
     handleCancel() {
-        this.resetForm();
-        this.dispatchEvent(new CustomEvent('close'));
+        // Start closing animation
+        const modal = this.template.querySelector('.slds-modal');
+        if (modal) {
+            modal.classList.remove('slds-fade-in-open');
+        }
+        
+        // Wait for animation to complete before closing
+        setTimeout(() => {
+            this.resetForm();
+            this.dispatchEvent(new CustomEvent('close'));
+        }, 300); // Match the CSS transition duration
     }
 
     resetForm() {
@@ -539,7 +728,7 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.taskAssigneeField = '';
         this.taskDescription = '';
         this.conditionRows = [
-            { id: Date.now(), field: '', dataType: 'String', inputType: 'text', operator: '=', value: '', isBoolean: false, isPicklist: false, picklistValues: [] }
+            { id: Date.now(), field: '', dataType: 'String', inputType: 'text', operator: '=', value: '', isBoolean: false, isPicklist: false, picklistValues: [], isDate: false, dynamicDays: '', showDynamicDays: false, logicalOperator: 'AND' }
         ];
     }
 
@@ -583,7 +772,8 @@ export default class RI_AddAutomationModal extends LightningElement {
             picklistValues: [],
             isDate: false,
             dynamicDays: '',
-            showDynamicDays: false
+            showDynamicDays: false,
+            logicalOperator: 'AND'
         };
         this.conditionRows = [...this.conditionRows, newRow];
     }
@@ -603,7 +793,8 @@ export default class RI_AddAutomationModal extends LightningElement {
             picklistValues: [],
             isDate: false,
             dynamicDays: '',
-            showDynamicDays: false
+            showDynamicDays: false,
+            logicalOperator: 'AND'
         }];
         this.syncConditionFromRows();
     }
@@ -712,6 +903,19 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.syncConditionFromRows();
     }
 
+    handleLogicalOperatorChange(event) {
+        const rowId = event.currentTarget.dataset.id;
+        const value = event.detail.value;
+        const copy = [...this.conditionRows];
+        const rowIndex = copy.findIndex(r => String(r.id) === String(rowId));
+        
+        if (rowIndex !== -1) {
+            copy[rowIndex].logicalOperator = value;
+            this.conditionRows = copy;
+            this.syncConditionFromRows();
+        }
+    }
+
 
 
     get operatorOptions() {
@@ -767,6 +971,13 @@ export default class RI_AddAutomationModal extends LightningElement {
         ];
     }
 
+    get logicalOperatorOptions() {
+        return [
+            { label: 'AND', value: 'AND' },
+            { label: 'OR', value: 'OR' }
+        ];
+    }
+
     isDateLiteral(value) {
         if (!value) return false;
         
@@ -796,11 +1007,14 @@ export default class RI_AddAutomationModal extends LightningElement {
         return patterns.some(pattern => pattern.test(value));
     }
 
-    // Build the whereClause from rows with AND between rows
+    // Build the whereClause from rows with logical operators between rows
     syncConditionFromRows() {
         const parts = [];
-        for (const row of this.conditionRows) {
+        
+        for (let i = 0; i < this.conditionRows.length; i++) {
+            const row = this.conditionRows[i];
             if (!row.field || !row.operator) continue;
+            
             const op = row.operator;
             let rawVal = (row.value ?? '').toString().trim();
             // Quote string-like values for SOQL
@@ -841,8 +1055,16 @@ export default class RI_AddAutomationModal extends LightningElement {
             // Number fields don't need quotes
 
             parts.push(`${row.field} ${op} ${valForSoql}`);
+            
+            // Add logical operator if there's a next row and current row has a logical operator
+            if (i < this.conditionRows.length - 1 && row.logicalOperator) {
+                const nextRow = this.conditionRows[i + 1];
+                if (nextRow.field && nextRow.operator) {
+                    parts.push(row.logicalOperator);
+                }
+            }
         }
-        this.whereClause = parts.join(' AND ');
+        this.whereClause = parts.join(' ');
     }
 
     // Lifecycle methods
@@ -857,6 +1079,24 @@ export default class RI_AddAutomationModal extends LightningElement {
     renderedCallback() {
         if (this.showModal) {
             this.computeAutomationName();
+            // Configure lifecycle settings if lifecycle stage is already set
+            if (this.lifecycleStage) {
+                this.configureLifecycleSettings();
+            }
+            
+            // Add attribute to prevent body scroll and trigger animations
+            this.template.host.setAttribute('data-modal-open', 'true');
+            
+            // Force a reflow to ensure animations work
+            setTimeout(() => {
+                const modal = this.template.querySelector('.slds-modal');
+                if (modal) {
+                    modal.classList.add('slds-fade-in-open');
+                }
+            }, 10);
+        } else {
+            // Remove attribute to restore body scroll
+            this.template.host.removeAttribute('data-modal-open');
         }
     }
 

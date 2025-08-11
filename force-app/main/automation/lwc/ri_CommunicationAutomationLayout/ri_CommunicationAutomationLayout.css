@@ -445,3 +445,106 @@
     --sds-c-input-spacing-horizontal: 1rem;
 } 
 
+/* Smooth Modal Animations for Add Automation Modal */
+.slds-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 9000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease-in-out;
+}
+
+.slds-modal.slds-fade-in-open {
+    opacity: 1;
+    visibility: visible;
+}
+
+.slds-modal__container {
+    transform: scale(0.7) translateY(-20px);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    max-width: 90vw;
+    max-height: 90vh;
+    width: 800px;
+    margin: 0 auto;
+}
+
+.slds-modal.slds-fade-in-open .slds-modal__container {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+}
+
+/* Backdrop Animation */
+.slds-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 8999;
+    background-color: rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease-in-out;
+}
+
+.slds-backdrop.slds-backdrop_open {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Modal Content Animation */
+.slds-modal__header,
+.slds-modal__content,
+.slds-modal__footer {
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.3s ease-in-out;
+    transition-delay: 0.1s;
+}
+
+.slds-modal.slds-fade-in-open .slds-modal__header,
+.slds-modal.slds-fade-in-open .slds-modal__content,
+.slds-modal.slds-fade-in-open .slds-modal__footer {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Staggered animation for modal elements */
+.slds-modal.slds-fade-in-open .slds-modal__content {
+    transition-delay: 0.15s;
+}
+
+.slds-modal.slds-fade-in-open .slds-modal__footer {
+    transition-delay: 0.2s;
+}
+
+/* Hover effects for modal buttons */
+.slds-modal__footer lightning-button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    transition: all 0.2s ease-in-out;
+}
+
+/* Close button animation */
+.slds-modal__close {
+    transition: all 0.2s ease-in-out;
+}
+
+.slds-modal__close:hover {
+    transform: scale(1.1);
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Prevent body scroll when modal is open */
+:host([data-modal-open="true"]) {
+    overflow: hidden;
+}
+
