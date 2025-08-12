@@ -76,6 +76,21 @@ public class RI_BrizaController {
     }
 
     /**
+     * @description Tracks the start of a quote request for a specific policy.
+     * This method updates the policy record with the user who requested the quote and the start time.
+     *
+     * @param policyId The Salesforce ID of the policy record to track the start of a quote request for
+     */
+    @AuraEnabled
+    public static void startQuoteTracking(String policyId) {
+        Map<String, Object> fieldsToUpdate = new Map<String, Object>{
+            'Quote_Requestor__c' => UserInfo.getUserId(),
+            'Quote_Start_Time__c' => System.now()
+        };
+        RI_BrizaHelper.updatePolicy(policyId, fieldsToUpdate);
+    }
+
+    /**
      * @description Retrieves the business classes from Briza API for a specific product type.
      * This method fetches the business classes from the Briza API based on the provided product type slug.
      *
@@ -149,5 +164,22 @@ public class RI_BrizaController {
     @AuraEnabled
     public static Boolean restartQuote(String policyId) {
         return RI_BrizaHelper.restartQuote(policyId);
+    }
+
+    /**
+     * @description Retrieves a map of policy types to their corresponding Briza slugs.
+     * This method creates a map of policy types to their corresponding Briza slugs,
+     * which is used to map policy types to Briza product types.
+     *
+     * @return Map<String, String> A map of policy types to their corresponding Briza slugs
+     */
+    @AuraEnabled(cacheable=true)
+    public static Map<String, String> getSlugToPolicyTypeMap() {
+        Map<String, String> policyTypeMap = new Map<String, String>();
+        for (String policyType : RI_BrizaConfig.POLICY_TYPE_MAPPING.keySet()) {
+            String slug = RI_BrizaConfig.POLICY_TYPE_MAPPING.get(policyType);
+            policyTypeMap.put(slug, policyType);
+        }
+        return policyTypeMap;
     }
 }

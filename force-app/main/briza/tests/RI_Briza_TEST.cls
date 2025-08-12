@@ -78,9 +78,38 @@ public class RI_Briza_TEST {
             policy.VRNA__City__c = 'test';
             policy.VRNA__Postal_Code__c = '12345';
             policy.VRNA__State_txt__c = 'GA';
+            policy.Number_of_Requote__c = 1;
             insert policy;
         }
     }
+
+    /**
+     * @description Tests the retrieval of a map of policy types to their corresponding Briza slugs.
+     *              Verifies that the map is correctly populated with the expected policy types.
+     */
+    @isTest
+    static void getSlugToPolicyTypeMapTest() {
+        Map<String, String> policyTypeMap = RI_BrizaController.getSlugToPolicyTypeMap();
+        System.assertEquals('General Liability', policyTypeMap.get('gl'), 'Expecting General Liability as policy type.');
+    }
+
+    /**
+     * @description Tests the tracking of the start of a quote request for a specific policy.
+     *              Verifies that the quote requestor and start time are correctly set.
+     */
+    @isTest
+    static void startQuoteTrackingTest() {
+        User producerUser = [SELECT Id FROM User WHERE Username = 'produceruser@renegadeinsurance.com' LIMIT 1];
+        System.runAs(producerUser) {
+            Test.startTest();
+            VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c WHERE VRNA__Policy_Type__c = 'General Liability' LIMIT 1];
+            RI_BrizaController.startQuoteTracking(policy.Id);
+            Test.stopTest();
+            VRNA__Policy__c updatedPolicy = [SELECT Id, Quote_Requestor__c, Quote_Start_Time__c FROM VRNA__Policy__c WHERE Id = :policy.Id LIMIT 1];
+            System.assertEquals(producerUser.Id, updatedPolicy.Quote_Requestor__c, 'Expecting producer user as quote requestor.');
+            System.assertNotEquals(null, updatedPolicy.Quote_Start_Time__c, 'Expecting quote start time to be set.');
+        }
+    }w
 
     /**
      * @description Tests the creation of a pre-application in Briza.

@@ -26,10 +26,12 @@ public class RI_BrizaQuoteService {
             RI_BrizaCalloutUtility.doPost(endpoint, headers, JSON.serialize(requestBody));
             // Make the getQuote callout BEFORE the DML operation
             RI_BrizaDTO.ResponseDTO quoteResponse = getQuote(policyId, applicationId);
+            Decimal numberOfRequotes = calculateNumberOfRequotes(policyId);
             // Now perform the DML operation after all callouts are complete
             Map<String, Object> fieldsToUpdate = new Map<String, Object>{
                 'Briza_IsQuoteCreated__c' => true,
-                'Briza_IsApplicationPatched__c' => true
+                'Briza_IsApplicationPatched__c' => true,
+                'Number_of_Requote__c' => numberOfRequotes + 1
             };
             RI_BrizaHelper.updatePolicy(policyId, fieldsToUpdate);
             Logger.info('RI_BrizaQuoteService.createQuote Ended:');
@@ -40,6 +42,20 @@ public class RI_BrizaQuoteService {
             Logger.saveLog();
             throw RI_BrizaCalloutUtility.throwException(e.getMessage());
         }
+    }
+
+    /**
+     * @description Calculates the number of requotes for a specific policy.
+     * @param policyId The Salesforce ID of the policy record to calculate the number of requotes for
+     * @return Integer The number of requotes for the policy
+     */
+    private static Decimal calculateNumberOfRequotes(String policyId) {
+        Decimal numberOfRequotes = 0;
+        VRNA__Policy__c policy = RI_BrizaHelper.getPolicy(policyId);
+        if (policy.Number_of_Requote__c != null && policy.Number_of_Requote__c > 0) {
+            numberOfRequotes = policy.Number_of_Requote__c;
+        }
+        return numberOfRequotes;
     }
 
     /**

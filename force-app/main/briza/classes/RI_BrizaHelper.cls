@@ -48,7 +48,8 @@ public with sharing class RI_BrizaHelper {
             'VRNA__Policy_Issuing_State_picklist__c',
             'VRNA__Effective_Date__c',
             'VRNA__Policy_Type__c',
-            'VRNA__Account__c'
+            'VRNA__Account__c',
+            'Number_of_Requote__c'
         };
 
         for (String fieldName : policyFields) {
@@ -88,6 +89,7 @@ public with sharing class RI_BrizaHelper {
                 VRNA__Policy_Issuing_State_picklist__c,
                 VRNA__Policy_Type__c,
                 VRNA__Effective_Date__c,
+                Number_of_Requote__c,
                 VRNA__Account__c,
                 VRNA__Account__r.Name,
                 VRNA__Account__r.ShippingStreet,
@@ -221,7 +223,11 @@ public with sharing class RI_BrizaHelper {
      * @return Boolean True if the operation was successful, false otherwise
      */
     public static Boolean requote(String policyId) {
-        Map<String, Object> fieldsToUpdate = new Map<String, Object>{ 'Briza_IsQuoteCreated__c' => false };
+        Map<String, Object> fieldsToUpdate = new Map<String, Object>{
+            'Briza_IsQuoteCreated__c' => false,
+            'Quote_Requestor__c' => UserInfo.getUserId(),
+            'Quote_Start_Time__c' => System.now()
+        };
         try {
             updatePolicy(policyId, fieldsToUpdate);
             return true;
@@ -243,7 +249,9 @@ public with sharing class RI_BrizaHelper {
             'Briza_IsQuoteCreated__c' => false,
             'Briza_IsApplicationPatched__c' => false,
             'Briza_ApplicationId__c' => null,
-            'Briza_PreApplicationId__c' => null
+            'Briza_PreApplicationId__c' => null,
+            'Quote_Requestor__c' => null,
+            'Quote_Start_Time__c' => null
         };
         try {
             updatePolicy(policyId, fieldsToUpdate);
