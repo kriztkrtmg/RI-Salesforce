@@ -28,7 +28,7 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
     @track loading = false;
     @track error = null;
     @track filters = {
-        ownership: '', // 'myQueue', 'unclaimed', or '' for no ownership filter
+        ownership: '', // Default to empty - backend will default to 'myQueue' behavior
         statuses: [],
         search: ''
     };
@@ -101,8 +101,9 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
             { label: 'Policy Name', fieldName: 'policyName', type: 'text', sortable: true },
             { label: 'Status', fieldName: 'Status__c', type: 'text', sortable: true, cellAttributes: { class: { fieldName: 'statusClass' } } },
             { label: 'LOB', fieldName: 'lob', type: 'text', sortable: true },
+            { label: 'Industry', fieldName: 'industry', type: 'text', sortable: true },
             { label: 'Risk State', fieldName: 'riskState', type: 'text', sortable: true },
-            { label: 'Target Premium', fieldName: 'targetPremium', type: 'currency', sortable: true, typeAttributes: { currencyCode: 'USD' }, cellAttributes: { class: 'target-premium-cell' } },
+            { label: 'Target Premium', fieldName: 'targetPremium', type: 'currency', sortable: true, typeAttributes: { currencyCode: 'USD' }, cellAttributes: { alignment: 'left', class: 'target-premium-cell' } },
             { label: 'Effective Date', fieldName: 'Effective_Date__c', type: 'date', sortable: true },
             { label: 'Submitter', fieldName: 'submitterName', type: 'text', sortable: true },
             { label: 'Owner Name', fieldName: 'ownerName', type: 'text', sortable: true },

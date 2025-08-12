@@ -140,7 +140,12 @@ public class RI_UnderwriterPipelineUtil {
             'Effective_Date__c' => rec.Policy__r != null ? rec.Policy__r.VRNA__Effective_Date__c : null,
             'expirationDate' => rec.Policy__r != null ? rec.Policy__r.VRNA__Expiration_Date__c : null,
             'submitterName' => rec.Submitted_By__r != null ? rec.Submitted_By__r.Name : '',
-            'ownerName' => rec.Owner != null ? rec.Owner.Name : ''
+            'ownerName' => rec.Owner != null ? rec.Owner.Name : '',
+            'industry' => rec.Policy__r != null &&
+                rec.Policy__r.VRNA__Account__r != null &&
+                rec.Policy__r.VRNA__Account__r.Business_NAICS_Code__r != null
+                ? rec.Policy__r.VRNA__Account__r.Business_NAICS_Code__r.Industry_Title__c
+                : ''
         };
     }
 

@@ -95,7 +95,8 @@ public with sharing class RI_UnderwriterPipelineController {
             ' Policy__c, Policy__r.Name, Policy__r.VRNA__Target_Premium__c, Policy__r.VRNA__Expiration_Date__c,' +
             ' Policy__r.VRNA__Policy_Type__c, Policy__r.VRNA__Policy_Issuing_State_picklist__c,' +
             ' Status__c, Reason_for_Submitting_to_Underwriter__c, Policy__r.VRNA__Effective_Date__c,' +
-            ' Submitted_By__c, Submitted_By__r.Name, OwnerId, Owner.Name' +
+            ' Submitted_By__c, Submitted_By__r.Name, OwnerId, Owner.Name,' +
+            ' Policy__r.VRNA__Account__c, Policy__r.VRNA__Account__r.Business_NAICS_Code__c, Policy__r.VRNA__Account__r.Business_NAICS_Code__r.Industry_Title__c' +
             ' FROM Underwriting_Submission__c';
 
         if (!whereResult.clauses.isEmpty()) {
@@ -125,23 +126,30 @@ public with sharing class RI_UnderwriterPipelineController {
         List<String> statuses
     ) {
         List<String> whereClauses = new List<String>();
+        Id userId = UserInfo.getUserId();
+
+        // Get the RNG_Underwriters_Queue ID
+        Id underwritersQueueId = getUnderwritersQueueId();
 
         // Handle ownership-based filtering
         if (String.isNotBlank(ownership)) {
             if (ownership == 'myQueue') {
-                // "In My Queue" - only show user's claimed submissions (excluding "Submitted" status)
-                whereClauses.add('OwnerId = \'' + UserInfo.getUserId() + '\'');
+                // "In My Queue" - only show user's claimed submissions (excluding "Unclaimed" status)
+                whereClauses.add('OwnerId = \'' + userId + '\'');
                 whereClauses.add('Status__c != \'Unclaimed\'');
             } else if (ownership == 'unclaimed') {
-                // "Unclaimed" - only show unclaimed submissions with "Submitted" status
+                // "Unclaimed" - only show unclaimed submissions with "Unclaimed" status
                 whereClauses.add('Claimed__c = false');
                 whereClauses.add('Status__c = \'Unclaimed\'');
             }
-            // If ownership is blank/null, don't apply any ownership filters (show all records)
+        } else {
+            // Default to "myQueue" when no ownership filter is selected
+            whereClauses.add('OwnerId = \'' + userId + '\'');
+            whereClauses.add('Status__c != \'Unclaimed\'');
         }
 
-        // Handle status filtering (only apply if ownership is not specified or for additional filtering)
-        if (statuses != null && !statuses.isEmpty() && String.isBlank(ownership)) {
+        // Handle status filtering
+        if (statuses != null && !statuses.isEmpty()) {
             List<String> quotedStatuses = RI_UnderwriterPipelineUtil.quoteStatuses(statuses);
             whereClauses.add('Status__c IN (' + String.join(quotedStatuses, ',') + ')');
         }
@@ -185,11 +193,16 @@ public with sharing class RI_UnderwriterPipelineController {
             'needsInfo' => 0
         };
 
-        Integer total = aggregateStatusCounts(userId, counts);
+        Id underwritersQueueId = getUnderwritersQueueId();
+
+        Integer total = aggregateStatusCounts(userId, counts, underwritersQueueId);
         counts.put('total', total);
 
-        // Query for "In My Queue" - submissions owned by current user
-        counts.put('myQueue', [SELECT COUNT() FROM Underwriting_Submission__c WHERE OwnerId = :userId]);
+        // Query for "In My Queue" - submissions owned by current user (excluding Unclaimed)
+        counts.put(
+            'myQueue',
+            [SELECT COUNT() FROM Underwriting_Submission__c WHERE OwnerId = :userId AND Status__c != 'Unclaimed']
+        );
 
         // Query for "Unclaimed" - submissions with status "Unclaimed" and Claimed__c = false
         counts.put(
@@ -202,6 +215,28 @@ public with sharing class RI_UnderwriterPipelineController {
 
     /**
      * @description
+     *   Gets the ID of the RNG_Underwriters_Queue group.
+     *   @return The ID of the RNG_Underwriters_Queue group.
+     */
+    private static Id getUnderwritersQueueId() {
+        if (!Schema.sObjectType.Group.isAccessible()) {
+            return null;
+        }
+        List<Group> underwritersQueue = [
+            SELECT Id
+            FROM Group
+            WHERE Name = 'RNG_Underwriters_Queue' AND Type = 'Queue'
+            LIMIT 1
+        ];
+        if (!underwritersQueue.isEmpty()) {
+            return underwritersQueue[0].Id;
+        }
+        // If queue not found, return null (this will cause the query to fail gracefully)
+        return null;
+    }
+
+    /**
+     * @description
      *   Helper to aggregate status counts for getUnderwriterPipelineCounts.
      *   VRNA-7374: Updated to align with business requirements - status counts are independent of ownership.
      *   Total includes all records (claimed + unclaimed), status counts include all records with those statuses.
@@ -209,7 +244,7 @@ public with sharing class RI_UnderwriterPipelineController {
      * @param counts The map to update with status counts.
      * @return The total count of records.
      */
-    private static Integer aggregateStatusCounts(Id userId, Map<String, Integer> counts) {
+    private static Integer aggregateStatusCounts(Id userId, Map<String, Integer> counts, Id underwritersQueueId) {
         // CRUD check for query
         if (!Schema.sObjectType.Underwriting_Submission__c.isAccessible()) {
             RI_ExceptionUtils.throwAuraHandledException(
@@ -217,11 +252,11 @@ public with sharing class RI_UnderwriterPipelineController {
             );
         }
 
-        // Query for ALL submissions to get total count and status-based counts
+        // Query for submissions owned by current user OR RNG_Underwriters_Queue
         AggregateResult[] allResults = [
             SELECT Status__c, COUNT(Id) cnt
             FROM Underwriting_Submission__c
-            WHERE Id != NULL
+            WHERE OwnerId = :userId OR OwnerId = :underwritersQueueId
             GROUP BY Status__c
         ];
 
