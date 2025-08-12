@@ -1,0 +1,73 @@
+.slide-in {
+    animation: slideIn 0.4s ease forwards;
+}
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(40px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+.ai-loader-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 999;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(255, 255, 255, 0.9);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding-top: 15%;
+}
+
+.ai-loader-card {
+    width: 400px;
+    text-align: center;
+    border-radius: 12px;
+    padding: 2rem;
+    max-width: 400px;
+    width: 90%;
+}
+
+.lottie-wrapper {
+    width: 220px;
+    height: 220px;
+    margin: 0 auto;
+}
+.launch-ai-button {
+    background: linear-gradient(
+        90deg,
+        #7f00ff,
+        #e100ff,
+        #00c3ff,
+        #00ffc3,
+        #ff9900,
+        #ff007f
+    );
+    background-size: 300% 300%;
+    animation: gradientShift 4s ease infinite;
+    color: white;
+    font-weight: bold;
+    border: none;
+    padding: 0.75rem 2rem;
+    border-radius: 0.5rem;
+    font-size: 1rem;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    transition: transform 0.2s ease;
+}
+
+.launch-ai-button:hover {
+    transform: scale(1.05);
+}
+
+@keyframes gradientShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}

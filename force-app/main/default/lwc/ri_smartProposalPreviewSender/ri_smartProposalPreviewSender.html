@@ -1,0 +1,62 @@
+<template>
+    <template if:true = {showPreviewSenderScreen}>
+    <lightning-card title="Proposal Actions">
+            <div class="slds-card__header slds-text-heading_medium slds-p-around_medium">
+                 <h1 class="slds-text-heading_large slds-text-align_center">
+                     🎉 Congratulations, Your proposal is created!
+                    </h1>
+            </div>
+        <div class="slds-p-around_medium">
+            <template if:true={selectedPolicies}>
+                <template for:each={selectedPolicies} for:item="policy">
+                    <div key={policy.Id} class="slds-box slds-m-bottom_small">
+                        <p class="slds-text-heading_small"><strong>{policy.Name}</strong></p>
+
+                        <lightning-button
+                            label="Preview Proposal PDF"
+                            onclick={handlePreview}
+                            data-id={policy.Id}
+                            class="slds-m-right_small">
+                        </lightning-button>
+
+                        <lightning-button
+                            label="Send Proposal via Email"
+                            variant="brand"
+                            onclick={handleSend}
+                            data-id={policy.Id}>
+                        </lightning-button>
+
+                        <!-- <template if:true={isSendingMap[policy.Id]}>
+                            <p class="slds-m-top_x-small">Sending proposal…</p>
+                        </template>
+
+                        <template if:true={successMessageMap[policy.Id]}>
+                            <p class="slds-text-color_success slds-m-top_x-small">{successMessageMap[policy.Id]}</p>
+                        </template>
+
+                        <template if:true={errorMessageMap[policy.Id]}>
+                            <p class="slds-text-color_error slds-m-top_x-small">{errorMessageMap[policy.Id]}</p>
+                        </template> -->
+
+                        <div class="slds-grid slds-grid_align-spread slds-m-top_large">
+                            
+                            <lightning-button label="Home" variant="brand" onclick={handleHome}></lightning-button>
+                        </div>
+                    </div>
+                </template>
+            </template>
+        </div>
+    </lightning-card>
+</template>
+
+<!--move back to the quote uploader screen-->
+<template if:true = {showQuoteUploaderScreen}>
+                    <c-ri-_-smart-proposal-quote-uploader></c-ri-_-smart-proposal-quote-uploader>
+</template>
+
+<!--move back to home account search screen-->
+<template if:true={showAccountSearchScreen}>
+                    <c-ri-_-smart-proposal-account-search></c-ri-_-smart-proposal-account-search>
+</template>
+
+</template>
