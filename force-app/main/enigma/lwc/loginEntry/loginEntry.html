@@ -51,13 +51,19 @@
 
             <!-- State Selection -->
             <div class="slds-m-bottom_medium">
-                                <div class="slds-form-element" data-field="state">
+                <div class="slds-form-element" data-field="state">
                     <label class="slds-form-element__label" for="stateSelector">
                         <abbr class="slds-required" title="required">*</abbr>
                         Select states
                     </label>
                     <div class="slds-form-element__control">
-                        <div class="slds-select_container">
+                        <div if:true={isDataLoading} class="slds-spinner_container">
+                            <lightning-spinner alternative-text="Loading states..." size="small"></lightning-spinner>
+                        </div>
+                        <div if:true={shouldShowNoStatesMessage} class="slds-text-body_small slds-text-color_weak">
+                            No states available for this carrier.
+                        </div>
+                        <div if:false={isDataLoading} class="slds-select_container">
                             <select 
                                 id="stateSelector"
                                 name="stateSelector"

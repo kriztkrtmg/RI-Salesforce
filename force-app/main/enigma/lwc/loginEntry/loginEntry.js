@@ -83,12 +83,7 @@ export default class LoginEntry extends LightningElement {
         { label: 'Homeowners', value: 'Homeowners' },
         { label: 'Personal Auto', value: 'Personal Auto' }
     ];
-    @track allStateOptions = [
-        { label: 'AL', value: 'AL' },
-        { label: 'GA', value: 'GA' },
-        { label: 'FL', value: 'FL' },
-        { label: 'TX', value: 'TX' }
-    ];
+    @track allStateOptions = []; // Starting with empty, will be populated from wire service
     
     // Internal properties to store picklist data
     @track _lobOptionsFromPicklist = [];
@@ -110,6 +105,15 @@ export default class LoginEntry extends LightningElement {
     @wire(getPicklistValues, { recordTypeId: '$objectInfo.data.defaultRecordTypeId', fieldApiName: 'Agent_Carrier_Credential__c.Policy_Type__c' })
     policyTypePicklistValues;
 
+    // Wire service change handlers
+    get statePicklistValuesChanged() {
+        return this.statePicklistValues;
+    }
+
+    get policyTypePicklistValuesChanged() {
+        return this.policyTypePicklistValues;
+    }
+
     connectedCallback() {
         console.log('LoginEntry connectedCallback - carrierCode:', this._selectedCarrier?.carrierCode);
         console.log('LoginEntry connectedCallback - parent:', this.parent);
@@ -129,6 +133,22 @@ export default class LoginEntry extends LightningElement {
         this.clearEditMode();
     }
 
+    // Method to manually refresh state options from picklist data
+    refreshStateOptions() {
+        if (this.statePicklistValues.data && this.statePicklistValues.data.values) {
+            console.log('Manually refreshing state options from picklist data');
+            this._stateOptionsFromPicklist = this.statePicklistValues.data.values.map(item => ({
+                label: item.label,
+                value: item.value
+            }));
+            this.allStateOptions = [...this._stateOptionsFromPicklist];
+            console.log('Refreshed allStateOptions:', this.allStateOptions);
+            console.log('Refreshed allStateOptions length:', this.allStateOptions.length);
+        } else {
+            console.warn('Cannot refresh state options - picklist data not available');
+        }
+    }
+
     // Wire service change handlers
     renderedCallback() {
         // Update tracked properties when picklist data becomes available
@@ -140,6 +160,7 @@ export default class LoginEntry extends LightningElement {
             }));
             this.allStateOptions = [...this._stateOptionsFromPicklist];
             console.log('Updated allStateOptions:', this.allStateOptions);
+            console.log('allStateOptions length:', this.allStateOptions.length);
             this.__statePicklistLogged = true;
         }
         
@@ -168,6 +189,12 @@ export default class LoginEntry extends LightningElement {
         // Ensure comboboxes are cleared when in edit mode and form is rendered
         if (this.isEditMode) {
             this.clearComboboxSelections();
+        }
+        
+        // Log current state for debugging
+        if (this.allStateOptions && this.allStateOptions.length > 0) {
+            console.log('renderedCallback - Current allStateOptions:', this.allStateOptions);
+            console.log('renderedCallback - Current availableStateOptions:', this.availableStateOptions);
         }
     }
 
@@ -305,6 +332,18 @@ export default class LoginEntry extends LightningElement {
         return this.policyTypePicklistValues.error;
     }
 
+    get isDataLoading() {
+        return this.isStatePicklistLoading || this.isPolicyTypePicklistLoading;
+    }
+
+    get hasStateData() {
+        return this.allStateOptions && this.allStateOptions.length > 0;
+    }
+
+    get shouldShowNoStatesMessage() {
+        return !this.isDataLoading && !this.hasStateData;
+    }
+
     get availableLobOptions() {
         const filtered = this.allLobOptions.filter(option => 
             !this.selectedLobs.includes(option.value)
@@ -325,7 +364,10 @@ export default class LoginEntry extends LightningElement {
         console.log('availableStateOptions - current stateSelectorValue:', this.stateSelectorValue);
         console.log('availableStateOptions - selectedStates length:', this.selectedStates.length);
         console.log('availableStateOptions - selectedStates contents:', JSON.stringify(this.selectedStates));
+        console.log('availableStateOptions - allStateOptions length:', this.allStateOptions.length);
+        console.log('availableStateOptions - allStateOptions contents:', JSON.stringify(this.allStateOptions));
         console.log('availableStateOptions - filtered length:', filtered.length);
+        console.log('availableStateOptions - filtered contents:', JSON.stringify(filtered));
         return filtered;
     }
 
@@ -637,6 +679,11 @@ export default class LoginEntry extends LightningElement {
     }
 
     findMatchingLabel(labels) {
+        // If no states or LOBs are selected, return null to use default labels
+        if (this.selectedStates.length === 0 || this.selectedLobs.length === 0) {
+            return null;
+        }
+        
         // Find the label configuration that matches the selected states and LOBs
         for (const label of labels) {
             const hasMatchingStates = this.selectedStates.length === 0 || 
