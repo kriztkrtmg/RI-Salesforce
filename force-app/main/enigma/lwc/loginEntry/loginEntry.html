@@ -35,7 +35,7 @@
                                     <a href="#" class="slds-pill__action" title={lob}>
                                         <span class="slds-pill__label">{lob}</span>
                                     </a>
-                                    <button class="slds-button slds-button_icon slds-button_icon slds-pill__remove" 
+                                    <button class="slds-button slds-button_icon slds-pill__remove" 
                                             title="Remove"
                                             data-name={lob}
                                             onclick={handleLobRemove}>
@@ -89,7 +89,7 @@
                                     <a href="#" class="slds-pill__action" title={state}>
                                         <span class="slds-pill__label">{state}</span>
                                     </a>
-                                    <button class="slds-button slds-button_icon slds-button_icon slds-pill__remove" 
+                                    <button class="slds-button slds-button_icon slds-pill__remove" 
                                             title="Remove"
                                             data-name={state}
                                             onclick={handleStateRemove}>
@@ -102,85 +102,72 @@
                     </div>
                 </div>
             </div>
+            
+            <!-- Dynamic form fields grouped by label configuration -->
+            <template if:true={formFieldsByState.length}>
+                <template for:each={formFieldsByState} for:item="labelGroup">
+                    <div key={labelGroup.key} class="slds-m-bottom_large">
+                        <div class="slds-card custom-border-card">
+                            <div class="slds-card__header">
+                                <h3 class="slds-card__header-title">
+                                    <span class="slds-text-heading_small">{labelGroup.statesDisplay}</span>
+                                </h3>
+                            </div>
+                            <div class="slds-card__body slds-card__body_inner slds-p-around_medium">
+                                <template for:each={labelGroup.fields} for:item="field">
+                                    <div key={field.key} class="slds-form-element slds-m-bottom_medium" data-field={field.key}>
+                                        <label class="slds-form-element__label">
+                                            <span class="slds-grid slds-grid_align-center slds-gutters_small">
+                                                <span class="slds-col" style="padding-top: 4px; padding-right: 1px">
+                                                    <abbr class="slds-required" title="required">*</abbr>
+                                                    {field.label}
+                                                </span>
+                                                <span if:true={field.hasHelperText} style="padding: 0px; padding-left: 1px">
+                                                    <lightning-helptext 
+                                                        content={field.helperText}
+                                                        icon-name="utility:info_alt">
+                                                    </lightning-helptext>
+                                                </span>
+                                            </span>
+                                        </label>
+                                        <div class="slds-form-element__control">
+                                            <lightning-input
+                                                type={field.type}
+                                                value={field.value}
+                                                onchange={field.onChange}>
+                                            </lightning-input>
+                                        </div>
+                                        <div class="slds-form-element__help slds-hide" data-error={field.key}>{field.errorMessage}</div>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </template>
+            
+            <!-- Message when no form fields are available -->
+            <div if:false={formFieldsByState.length} class="slds-m-bottom_medium">
+                <div class="slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_info" role="alert">
+                    <span class="slds-assistive-text">info</span>
+                    <h2>
+                        <lightning-icon icon-name="utility:info" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                        No credential fields available for the selected states and LOBs. Please select different states or LOBs.
+                    </h2>
+                </div>
+            </div>
 
-            <div class="slds-m-bottom_medium">
-                <div class="slds-form-element" data-field="username">
-                    <label class="slds-form-element__label">
-                        <span class="slds-grid slds-grid_align-center slds-gutters_small">
-                            <span class="slds-col" style="padding-top: 4px; padding-right: 1px">
-                                <abbr class="slds-required" title="required">*</abbr>
-                                {usernameLabel}
-                            </span>
-                            <span if:true={hasUsernameHelpText} style="padding: 0px; padding-left: 1px">
-                                <lightning-helptext 
-                                    content={usernameHelperText}
-                                    icon-name="utility:info_alt">
-                                </lightning-helptext>
-                            </span>
-                        </span>
-                    </label>
-                        <lightning-input
-                            type="text"
-                            value={username}
-                            onchange={handleUsernameChange}>
-                        </lightning-input>
-                        <div class="slds-form-element__help slds-hide" data-error="username">Username is required</div>
+            <!-- General validation error message -->
+            <div if:true={hasGeneralError} class="slds-m-bottom_medium">
+                <div class="slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_error" role="alert">
+                    <span class="slds-assistive-text">error</span>
+                    <h2>
+                        <lightning-icon icon-name="utility:error" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                        {generalErrorMessage}
+                    </h2>
                 </div>
             </div>
             
-            <div class="slds-m-bottom_medium">
-                <div class="slds-form-element" data-field="password">
-                    <label class="slds-form-element__label">
-                        <span class="slds-grid slds-grid_align-center slds-gutters_small">
-                            <span class="slds-col" style="padding-top: 4px; padding-right: 1px">
-                                <abbr class="slds-required" title="required">*</abbr>
-                                {passwordLabel}
-                            </span>
-                            <span if:true={hasPasswordHelpText} style="padding: 0px; padding-left: 1px">
-                                <lightning-helptext 
-                                    content={passwordHelperText}
-                                    icon-name="utility:info_alt">
-                                </lightning-helptext>
-                            </span>
-                        </span>
-                    </label>
-                    <div class="slds-form-element__control">
-                        <lightning-input
-                            type="password"
-                            value={password}
-                            onchange={handlePasswordChange}>
-                        </lightning-input>
-                    </div>
-                    <div class="slds-form-element__help slds-hide" data-error="password">Password is required</div>
-                </div>
-            </div>
-
-            <div class="slds-m-bottom_medium" if:true={shouldShowSubcode}>
-                <div class="slds-form-element" data-field="subcode">
-                    <label class="slds-form-element__label">
-                        <span class="slds-grid slds-grid_align-center slds-gutters_small">
-                            <span class="slds-col" style="padding-top: 4px; padding-right: 1px">
-                                <abbr class="slds-required" title="required">*</abbr>
-                                {subcodeLabel}
-                            </span>
-                            <span if:true={hasSubcodeHelpText} style="padding: 0px; padding-left: 1px">
-                                <lightning-helptext 
-                                    content={subcodeHelperText}
-                                    icon-name="utility:info_alt">
-                                </lightning-helptext>
-                            </span>
-                        </span>
-                    </label>
-                    <div class="slds-form-element__control">
-                        <lightning-input
-                            type="text"
-                            value={subcode}
-                            onchange={handleSubcodeChange}>
-                        </lightning-input>
-                    </div>
-                    <div class="slds-form-element__help slds-hide" data-error="subcode">This field is required</div>
-                </div>
-            </div>
 
             <div class="slds-m-top_medium">
                 <lightning-button label="Cancel" onclick={handleCancel} class="slds-m-right_small"></lightning-button>

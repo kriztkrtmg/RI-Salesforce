@@ -1,8 +1,8 @@
 import { LightningElement, track, api, wire } from 'lwc';
 import { getPicklistValues, getObjectInfo } from 'lightning/uiObjectInfoApi';
 import getLabels from '@salesforce/apex/RI_EnigmaController.getLabels';
-import saveCredential from '@salesforce/apex/RI_EnigmaController.saveCredential';
-import editCredential from '@salesforce/apex/RI_EnigmaController.editCredential';
+import saveMultiCredentials from '@salesforce/apex/RI_EnigmaController.saveMultiCredentials';
+import editMultiCredentials from '@salesforce/apex/RI_EnigmaController.editMultiCredentials';
 
 export default class LoginEntry extends LightningElement {
     _selectedCarrier = null;
@@ -70,12 +70,25 @@ export default class LoginEntry extends LightningElement {
     }
 
     // Dynamic labels from API
-    usernameLabel = 'Username';
-    passwordLabel = 'Password';
-    subcodeLabel = '';
-    usernameHelperText = '';
-    passwordHelperText = '';
-    subcodeHelperText = '';
+    @track usernameLabel = 'Username';
+    @track passwordLabel = 'Password';
+    @track subcodeLabel = '';
+    @track usernameHelperText = '';
+    @track passwordHelperText = '';
+    @track subcodeHelperText = '';
+    
+    // Reactive property to force template updates when labels change
+    @track _labelUpdateTrigger = 0;
+    
+    // Track form field values for each group
+    _fieldValues = new Map();
+    
+    // General error handling properties
+    @track hasGeneralError = false;
+    @track generalErrorMessage = '';
+    
+    // New property to store all matching labels for display
+    @track allMatchingLabels = [];
     
     // Dynamic options for LOB and states
     @track allLobOptions = [
@@ -121,10 +134,13 @@ export default class LoginEntry extends LightningElement {
         // Only clear form if we're not in edit mode
         if (!this.isEditMode) {
             this.clearForm();
+        } else {
+            // If in edit mode, still ensure default labels are set
+            this.setDefaultLabels();
         }
-
-        this.usernameLabel = 'Username';
-        this.passwordLabel = 'Password';
+        
+        // Force template update
+        this._labelUpdateTrigger++;
     }
 
     disconnectedCallback() {
@@ -233,6 +249,13 @@ export default class LoginEntry extends LightningElement {
             this.password = this._editData.originalPassword || this._editData.password || '';
             this.subcode = this._editData.subcode || '';
             
+            // Initialize field values map with edit data
+            this._fieldValues.set('username_0', this.username);
+            this._fieldValues.set('password_0', this.password);
+            if (this.subcode) {
+                this._fieldValues.set('subcode_0', this.subcode);
+            }
+            
             // Prefill states (convert comma-separated string to array)
             if (this._editData.state) {
                 this.selectedStates = this._editData.state.split(',').map(s => s.trim()).filter(s => s);
@@ -248,10 +271,16 @@ export default class LoginEntry extends LightningElement {
             }
             
             console.log('Form prefilled - username:', this.username, 'states:', this.selectedStates, 'lobs:', this.selectedLobs);
+            
+            // Update labels and form fields after prefilling
+            this.updateLabels();
         } else {
             // Set default LOBs when not in edit mode
             this.selectedLobs = ['Homeowners', 'Personal Auto'];
             this.selectedStates = [];
+            
+            // Ensure default labels are set
+            this.setDefaultLabels();
         }
     }
 
@@ -266,14 +295,11 @@ export default class LoginEntry extends LightningElement {
         // Clear basic form fields
         this.username = '';
         this.password = '';
-        this.usernameLabel = 'Username';
-        this.passwordLabel = 'Password';
-        this.subcodeLabel = '';
-        this.usernameHelperText = '';
-        this.passwordHelperText = '';
-        this.subcodeHelperText = '';
         this.subcode = '';
         this.isEditMode = false;
+        
+        // Clear stored field values
+        this._fieldValues.clear();
         
         // Reset LOBs and states based on parent context
         if (this.parent === 'quotingTool' && this._selectedCarrier) {
@@ -300,6 +326,9 @@ export default class LoginEntry extends LightningElement {
         
         // Clear any validation errors
         this.clearValidationErrors();
+        
+        // Set default labels (this will also clear allMatchingLabels and force template update)
+        this.setDefaultLabels();
     }
 
     // Method to clear combobox selections
@@ -388,9 +417,164 @@ export default class LoginEntry extends LightningElement {
         return this.subcodeHelperText && this.subcodeHelperText.trim() !== '';
     }
 
+    // Getter to check if we have matching labels to display
+    get hasMatchingLabels() {
+        return this.allMatchingLabels && this.allMatchingLabels.length > 0;
+    }
+
     // Getter to check if subcode field should be shown
     get shouldShowSubcode() {
         return this.subcodeLabel && this.subcodeLabel.trim() !== '';
+    }
+
+    // Getter that returns form fields grouped by label configuration
+    get formFieldsByState() {
+        // Access the trigger to ensure reactivity
+        const trigger = this._labelUpdateTrigger;
+        console.log('formFieldsByState getter called - trigger:', trigger);
+        
+        // If no states or LOBs are selected, return empty array
+        if (!this.selectedStates || this.selectedStates.length === 0 || !this.selectedLobs || this.selectedLobs.length === 0) {
+            return [];
+        }
+        
+        const labelGroups = [];
+        const statesWithLabels = new Set();
+        
+        // First, create groups for states with specific labels
+        if (this.allMatchingLabels && this.allMatchingLabels.length > 0) {
+            this.allMatchingLabels.forEach((label, index) => {
+                if (label.states && Array.isArray(label.states)) {
+                    // Filter states to only show those that are actually selected by the user
+                    const selectedStatesForThisLabel = label.states.filter(state => 
+                        this.selectedStates.includes(state)
+                    );
+                    
+                    // Only create a group if there are selected states for this label
+                    if (selectedStatesForThisLabel.length > 0) {
+                        // Track which states have labels
+                        selectedStatesForThisLabel.forEach(state => statesWithLabels.add(state));
+                        
+                        const group = {
+                            key: `label_${index}`,
+                            states: selectedStatesForThisLabel,
+                            statesDisplay: selectedStatesForThisLabel.length > 1 
+                                ? `States: ${selectedStatesForThisLabel.join(', ')}` 
+                                : `State: ${selectedStatesForThisLabel[0]}`,
+                            fields: []
+                        };
+                    
+                        // Add username field if it exists
+                        if (label.usernameLabel) {
+                            group.fields.push({
+                                key: `username_${index}`,
+                                type: 'text',
+                                label: label.usernameLabel,
+                                value: this._fieldValues.get(`username_${index}`) || '',
+                                helperText: label.usernameTooltip || '',
+                                hasHelperText: !!(label.usernameTooltip && label.usernameTooltip.trim()),
+                                required: true,
+                                errorMessage: `${label.usernameLabel} is required`,
+                                onChange: (event) => this.handleFieldChange(event, `username_${index}`)
+                            });
+                        }
+                        
+                        // Add password field if it exists
+                        if (label.passwordLabel) {
+                            group.fields.push({
+                                key: `password_${index}`,
+                                type: 'password',
+                                label: label.passwordLabel,
+                                value: this._fieldValues.get(`password_${index}`) || '',
+                                helperText: label.passwordTooltip || '',
+                                hasHelperText: !!(label.passwordTooltip && label.passwordTooltip.trim()),
+                                required: true,
+                                errorMessage: `${label.passwordLabel} is required`,
+                                onChange: (event) => this.handleFieldChange(event, `password_${index}`)
+                            });
+                        }
+                        
+                        // Add subcode field if it exists
+                        if (label.subcodeLabel && label.subcodeLabel.trim()) {
+                            group.fields.push({
+                                key: `subcode_${index}`,
+                                type: 'text',
+                                label: label.subcodeLabel,
+                                value: this._fieldValues.get(`subcode_${index}`) || '',
+                                helperText: label.subcodeTooltip || '',
+                                hasHelperText: !!(label.subcodeTooltip && label.subcodeTooltip.trim()),
+                                required: true,
+                                errorMessage: `${label.subcodeLabel} is required`,
+                                onChange: (event) => this.handleFieldChange(event, `subcode_${index}`)
+                            });
+                        }
+                        
+                        labelGroups.push(group);
+                    }
+                }
+            });
+        }
+        
+        // Now create a default group for states without labels
+        const statesWithoutLabels = this.selectedStates.filter(state => !statesWithLabels.has(state));
+        if (statesWithoutLabels.length > 0) {
+            const defaultGroup = {
+                key: 'default_labels',
+                states: statesWithoutLabels,
+                statesDisplay: statesWithoutLabels.length > 1 
+                    ? `States: ${statesWithoutLabels.join(', ')}` 
+                    : `State: ${statesWithoutLabels[0]}`,
+                fields: []
+            };
+            
+            // Add default username field
+            defaultGroup.fields.push({
+                key: 'username_default',
+                type: 'text',
+                label: this.usernameLabel || 'Username',
+                value: this._fieldValues.get('username_default') || '',
+                helperText: this.usernameHelperText || '',
+                hasHelperText: !!(this.usernameHelperText && this.usernameHelperText.trim()),
+                required: true,
+                errorMessage: `${this.usernameLabel || 'Username'} is required`,
+                onChange: (event) => this.handleFieldChange(event, 'username_default')
+            });
+            
+            // Add default password field
+            defaultGroup.fields.push({
+                key: 'password_default',
+                type: 'password',
+                label: this.passwordLabel || 'Password',
+                value: this._fieldValues.get('password_default') || '',
+                helperText: this.passwordHelperText || '',
+                hasHelperText: !!(this.passwordHelperText && this.passwordHelperText.trim()),
+                required: true,
+                errorMessage: `${this.passwordLabel || 'Password'} is required`,
+                onChange: (event) => this.handleFieldChange(event, 'password_default')
+            });
+            
+            // Add default subcode field if it exists
+            if (this.subcodeLabel && this.subcodeLabel.trim()) {
+                defaultGroup.fields.push({
+                    key: 'subcode_default',
+                    type: 'text',
+                    label: this.subcodeLabel,
+                    value: this._fieldValues.get('subcode_default') || '',
+                    helperText: this.subcodeHelperText || '',
+                    hasHelperText: !!(this.subcodeHelperText && this.subcodeHelperText.trim()),
+                    required: true,
+                    errorMessage: `${this.subcodeLabel} is required`,
+                    onChange: (event) => this.handleFieldChange(event, 'subcode_default')
+                });
+            }
+            
+            labelGroups.push(defaultGroup);
+        }
+        
+        // Sort by states for consistent ordering
+        const result = labelGroups.sort((a, b) => a.states[0].localeCompare(b.states[0]));
+        console.log('formFieldsByState returning:', result);
+        return result;
     }
 
     handleLobAdd(event) {
@@ -501,8 +685,31 @@ export default class LoginEntry extends LightningElement {
         }
     }
 
+    handleFieldChange(event, fieldKey) {
+        try {
+            const value = (event && event.detail && event.detail.value) || '';
+            
+            // Store the value in the field values map
+            this._fieldValues.set(fieldKey, value);
+            
+            // Update the corresponding component property for backward compatibility
+            if (fieldKey.startsWith('username_')) {
+                this.username = value;
+            } else if (fieldKey.startsWith('password_')) {
+                this.password = value;
+            } else if (fieldKey.startsWith('subcode_')) {
+                this.subcode = value;
+            }
+            
+            console.log(`Field ${fieldKey} updated to:`, value);
+        } catch (error) {
+            console.error(`Error in handleFieldChange for ${fieldKey}:`, error);
+        }
+    }
+
+    // Keep old methods for backward compatibility
     handleUsernameChange(event) {
-    try {
+        try {
             this.username = (event && event.detail && event.detail.value) || '';
         } catch (error) {
             console.error('Error in handleUsernameChange:', error);
@@ -547,9 +754,6 @@ export default class LoginEntry extends LightningElement {
         console.log('handleSave - agentId:', this.agentId);
         console.log('handleSave - selectedLobs:', this.selectedLobs);
         console.log('handleSave - selectedStates:', this.selectedStates);
-        console.log('handleSave - username:', this.username);
-        console.log('handleSave - password:', this.password);
-        console.log('handleSave - subcode:', this.subcode);
         console.log('handleSave - isEditMode:', this.isEditMode);
 
         // Clear any existing errors first
@@ -558,17 +762,44 @@ export default class LoginEntry extends LightningElement {
         // Validate all required fields
         let hasErrors = false;
 
-        // Validate username
-        if (!this.username || this.username.trim() === '') {
-            this.showValidationError('username', 'Username is required');
+        // Get all form fields to validate
+        const allFormFields = this.formFieldsByState.flatMap(group => group.fields);
+        console.log('handleSave - allFormFields:', allFormFields);
+
+        // Validate that we have at least one set of credentials
+        const usernameFields = allFormFields.filter(field => field.key.startsWith('username_'));
+        const passwordFields = allFormFields.filter(field => field.key.startsWith('password_'));
+        const subcodeFields = allFormFields.filter(field => field.key.startsWith('subcode_'));
+
+        // Check if we have any form fields to validate
+        if (allFormFields.length === 0) {
+            this.showValidationError('general', 'No credential fields available. Please select states and LOBs.');
             hasErrors = true;
         }
 
-        // Validate password
-        if (!this.password || this.password.trim() === '') {
-            this.showValidationError('password', 'Password is required');
-            hasErrors = true;
-        }
+        // Validate username fields
+        usernameFields.forEach(field => {
+            if (!field.value || field.value.trim() === '') {
+                this.showValidationError(field.key, `${field.label} is required`);
+                hasErrors = true;
+            }
+        });
+
+        // Validate password fields
+        passwordFields.forEach(field => {
+            if (!field.value || field.value.trim() === '') {
+                this.showValidationError(field.key, `${field.label} is required`);
+                hasErrors = true;
+            }
+        });
+
+        // Validate subcode fields
+        subcodeFields.forEach(field => {
+            if (!field.value || field.value.trim() === '') {
+                this.showValidationError(field.key, `${field.label} is required`);
+                hasErrors = true;
+            }
+        });
 
         // Validate LOBs
         if (!this.selectedLobs || this.selectedLobs.length === 0) {
@@ -579,12 +810,6 @@ export default class LoginEntry extends LightningElement {
         // Validate states
         if (!this.selectedStates || this.selectedStates.length === 0) {
             this.showValidationError('state', 'Please select at least one state');
-            hasErrors = true;
-        }
-
-        // Validate subcode if shown
-        if (this.shouldShowSubcode && (!this.subcode || this.subcode.trim() === '')) {
-            this.showValidationError('subcode', 'This field is required');
             hasErrors = true;
         }
 
@@ -604,24 +829,45 @@ export default class LoginEntry extends LightningElement {
             return;
         }
 
-        // Create the payload object matching RI_EnigmaCredentialPayload Apex class structure
-        const payload = {
-            // Required fields from the Apex class
-            username: this.username || '',
-            password: this.password || '',
-            states: this.selectedStates || [],
-            policyTypes: this.selectedLobs || [],
-            subcode: this.subcode || '',
-            recordIds: this.isEditMode ? (this._editData.recordIds || []) : [], // Use recordIds for edit mode
-            agentId: this.agentId || '',
-            carrierCode: this._selectedCarrier?.carrierCode || '',
-            carrierName: this._selectedCarrier?.carrierName || ''
-        };
+        // Create a list of credential payloads, one for each label group
+        const credentialPayloads = [];
 
-        console.log('handleSave - payload:', payload);
+        // Group fields by their label configuration
+        const labelGroups = this.formFieldsByState;
+        for (const labelGroup of labelGroups) {
+            const usernameField = labelGroup.fields.find(f => f.key.startsWith('username_'));
+            const passwordField = labelGroup.fields.find(f => f.key.startsWith('password_'));
+            const subcodeField = labelGroup.fields.find(f => f.key.startsWith('subcode_'));
+
+            if (usernameField && passwordField) {
+                // Create a standard RI_EnigmaCredentialPayload for this group
+                const payload = {
+                    username: usernameField.value || '',
+                    password: passwordField.value || '',
+                    subcode: subcodeField ? subcodeField.value || '' : '',
+                    states: labelGroup.states,
+                    policyTypes: this.selectedLobs || [],
+                    recordIds: this.isEditMode ? (this._editData.recordIds || []) : [],
+                    agentId: this.agentId || '',
+                    carrierCode: this._selectedCarrier?.carrierCode || '',
+                    carrierName: this._selectedCarrier?.carrierName || ''
+                };
+
+                credentialPayloads.push(payload);
+            }
+        }
+
+        // Log all field values for debugging
+        console.log('handleSave - usernameFields values:', usernameFields.map(f => ({ key: f.key, value: f.value, label: f.label })));
+        console.log('handleSave - passwordFields values:', passwordFields.map(f => ({ key: f.key, value: f.value, label: f.label })));
+        console.log('handleSave - subcodeFields values:', subcodeFields.map(f => ({ key: f.key, value: f.value, label: f.label })));
+
+        console.log('handleSave - credentialPayloads:', credentialPayloads);
 
         try {
-            const savePromise = this.isEditMode ? editCredential({payload: payload}) : saveCredential({payload: payload});
+            const savePromise = this.isEditMode 
+                ? editMultiCredentials({payloads: credentialPayloads}) 
+                : saveMultiCredentials({payloads: credentialPayloads});
             
             savePromise.then(() => { 
                 this.dispatchEvent(new CustomEvent('loginsaved', { detail: true }));
@@ -637,6 +883,9 @@ export default class LoginEntry extends LightningElement {
     }
 
     updateLabels() {
+        // Always ensure default labels are set first
+        this.setDefaultLabels();
+        
         // Only call getLabels if carrierCode is provided
         if (this._selectedCarrier?.carrierCode && this._selectedCarrier.carrierCode.trim() !== '') {
             console.log('updateLabels - Calling getLabels with carrierCode:', this._selectedCarrier.carrierCode);
@@ -645,64 +894,89 @@ export default class LoginEntry extends LightningElement {
                 console.log('updateLabels - getLabels result:', result);
                 if (result && result.length > 0) {
                     // Find the matching label configuration based on selected states and LOBs
-                    const matchingLabel = this.findMatchingLabel(result);
-                    if (matchingLabel) {
-                        console.log('updateLabels - matchingLabel:', matchingLabel);
-                        this.usernameLabel = matchingLabel.usernameLabel || 'Username';
-                        this.passwordLabel = matchingLabel.passwordLabel || 'Password';
-                        this.subcodeLabel = matchingLabel.subcodeLabel || '';
-                        this.usernameHelperText = matchingLabel.usernameTooltip || '';
-                        this.passwordHelperText = matchingLabel.passwordTooltip || '';
-                        this.subcodeHelperText = matchingLabel.subcodeTooltip || '';
-                    } else {
-                        // If no matching criteria is found, set default values
-                        this.setDefaultLabels();
+                    this.allMatchingLabels = this.findMatchingLabel(result);
+                    if (this.allMatchingLabels.length > 0) {
+                        console.log('updateLabels - matchingLabel:', this.allMatchingLabels);
+                        console.log('updateLabels - Before setting labels - usernameLabel:', this.usernameLabel, 'passwordLabel:', this.passwordLabel, 'subcodeLabel:', this.subcodeLabel);
+                        
+                        // Force template update
+                        this._labelUpdateTrigger++;
                     }
-                } else {
-                    this.setDefaultLabels();
+                    // Note: We don't call setDefaultLabels() here anymore since defaults are already set
                 }
+                // Note: We don't call setDefaultLabels() here anymore since defaults are already set
             }).catch(error => {
                 console.error('Error updating labels:', error);
+                // Keep the default labels that were already set
             });
         } else {
-            console.warn('updateLabels - carrierCode is empty or null, skipping getLabels call');
+            console.warn('updateLabels - carrierCode is empty or null, using default labels');
+            // Default labels are already set above
         }
     }
 
     setDefaultLabels() {
+        console.log('setDefaultLabels called - setting default values');
         this.usernameLabel = 'Username';
         this.passwordLabel = 'Password';
         this.subcodeLabel = '';
         this.usernameHelperText = '';
         this.passwordHelperText = '';
         this.subcodeHelperText = '';
+        this.allMatchingLabels = []; // Clear specific labels when setting defaults
+        console.log('setDefaultLabels - After setting defaults - usernameLabel:', this.usernameLabel, 'passwordLabel:', this.passwordLabel, 'subcodeLabel:', this.subcodeLabel);
+        
+        // Force template update
+        this._labelUpdateTrigger++;
     }
 
     findMatchingLabel(labels) {
-        // If no states or LOBs are selected, return null to use default labels
+        // If no states or LOBs are selected, return empty array
         if (this.selectedStates.length === 0 || this.selectedLobs.length === 0) {
-            return null;
+            return [];
         }
         
         // Find the label configuration that matches the selected states and LOBs
+        const matchingLabels = [];
         for (const label of labels) {
-            const hasMatchingStates = this.selectedStates.length === 0 || 
-                this.selectedStates.some(state => label.states && label.states.includes(state));
-            const hasMatchingLobs = this.selectedLobs.length === 0 || 
+            const hasMatchingStates =
+            this.selectedStates.some(state => label.states && label.states.includes(state));
+            const hasMatchingLobs = 
                 this.selectedLobs.some(lob => label.policyTypes && label.policyTypes.includes(lob));
             
             if (hasMatchingStates && hasMatchingLobs) {
-                return label;
+                // Check if this label configuration is already in the array to prevent duplicates
+                const isDuplicate = matchingLabels.some(existingLabel => 
+                    existingLabel.usernameLabel === label.usernameLabel &&
+                    existingLabel.passwordLabel === label.passwordLabel &&
+                    existingLabel.subcodeLabel === label.subcodeLabel &&
+                    existingLabel.usernameTooltip === label.usernameTooltip &&
+                    existingLabel.passwordTooltip === label.passwordTooltip &&
+                    existingLabel.subcodeTooltip === label.subcodeTooltip &&
+                    JSON.stringify(existingLabel.states?.sort()) === JSON.stringify(label.states?.sort()) &&
+                    JSON.stringify(existingLabel.policyTypes?.sort()) === JSON.stringify(label.policyTypes?.sort())
+                );
+                
+                if (!isDuplicate) {
+                    matchingLabels.push(label);
+                }
             }
         }
         
-        // Return null if no specific match found
-        return null;
+        // Return all matching labels
+        return matchingLabels;
     }
 
     // Validation error handling methods
     showValidationError(fieldName, message) {
         try {
+            // Handle general errors
+            if (fieldName === 'general') {
+                this.hasGeneralError = true;
+                this.generalErrorMessage = message;
+                return;
+            }
+
             // Show error message
             const errorElement = this.template.querySelector(`[data-error="${fieldName}"]`);
             if (errorElement) {
@@ -719,10 +993,9 @@ export default class LoginEntry extends LightningElement {
             // For lightning-input components, add error styling
             const inputElements = this.template.querySelectorAll('lightning-input');
             inputElements.forEach(input => {
-                const fieldLabel = input.label?.toLowerCase();
-                if ((fieldName === 'username' && (fieldLabel?.includes('username') || input.type === 'text')) ||
-                    (fieldName === 'password' && input.type === 'password') ||
-                    (fieldName === 'subcode' && fieldLabel?.includes('subcode'))) {
+                // Find the parent form element to check the data-field attribute
+                const parentFormElement = input.closest('[data-field]');
+                if (parentFormElement && parentFormElement.getAttribute('data-field') === fieldName) {
                     input.classList.add('slds-has-error');
                 }
             });
@@ -731,8 +1004,17 @@ export default class LoginEntry extends LightningElement {
         }
     }
 
+    showGeneralError(message) {
+        this.hasGeneralError = true;
+        this.generalErrorMessage = message;
+    }
+
     clearValidationErrors() {
         try {
+            // Clear general errors
+            this.hasGeneralError = false;
+            this.generalErrorMessage = '';
+
             // Hide all error messages
             const errorElements = this.template.querySelectorAll('[data-error]');
             errorElements.forEach(element => {
