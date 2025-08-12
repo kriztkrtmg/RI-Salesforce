@@ -27,7 +27,12 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
   isLoading = false;
 
   @track isModalOpen = true;
-  activeSections = ['business','address','priorCarrier','additional'];
+  activeSections = ['business','naics','address','priorCarrier','additional'];
+  
+  // NAICS LWC properties
+  @track selectedNaicsCode = '';
+  @track selectedNaicsDescription = '';
+  @track isNaicsValid = false;
 
   submissionReason = '';
   coverageLimits   = '';
@@ -93,6 +98,11 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
         this.dba = data.VRNA__Account__r?.VRNA__D_B_A__c;
         this.federalTaxID = data.VRNA__Account__r?.VRNA__Federal_TaxID__c;
         this.dateBusinessStarted = this.formatDateForInput(data.VRNA__Account__r?.VRNA__Date_Business_Started__c);
+        
+        // Initialize NAICS data from policy
+        this.selectedNaicsCode = data.VRNA__Account__r?.Business_NAICS_Code__r?.NAICS_Code__c ?? '';
+        this.selectedNaicsDescription = data.VRNA__Account__r?.Business_NAICS_Code__r?.NAICS_Description__c ?? '';
+        this.isNaicsValid = !!this.selectedNaicsCode;
       })
       .catch(err => {
         this.error = err;
@@ -261,6 +271,25 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
     this.dispatchEvent(new ShowToastEvent({ title, message, variant }));
   }
 
+  /**
+   * Handles successful NAICS code selection
+   * @param {Event} event - The event containing NAICS code data
+   */
+  handleNaicsSuccess(event) {
+    this.selectedNaicsCode = event.detail.code;
+    this.selectedNaicsDescription = event.detail.description;
+    this.isNaicsValid = true;
+  }
+
+  /**
+   * Handles NAICS code selection error
+   * @param {Event} event - The event containing error information
+   */
+  handleNaicsError(event) {
+    this.isNaicsValid = false;
+    this.showToast('Error', 'Failed to update NAICS code: ' + (event.detail?.message || 'Unknown error'), 'error');
+  }
+
   get firstNamedInsured() {
     return this.policy?.VRNA__First_Named_Insured__c ?? '';
   }
@@ -271,10 +300,10 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
     return this.dateBusinessStarted || '';
   }
   get naicsCode() {
-    return this.policy?.VRNA__Account__r?.Business_NAICS_Code__r?.NAICS_Code__c ?? '';
+    return this.selectedNaicsCode || (this.policy?.VRNA__Account__r?.Business_NAICS_Code__r?.NAICS_Code__c ?? '');
   }
   get naicsDescription() {
-    return this.policy?.VRNA__Account__r?.Business_NAICS_Code__r?.NAICS_Description__c ?? '';
+    return this.selectedNaicsDescription || (this.policy?.VRNA__Account__r?.Business_NAICS_Code__r?.NAICS_Description__c ?? '');
   }
   get industry() {
     return this.policy?.VRNA__Account__r?.Business_NAICS_Code__r?.Industry_Title__c ?? '';
@@ -297,6 +326,11 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
   }
   get expiringPremium() {
     return this.policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Initial_Premium_Amount__c ?? '';
+  }
+
+  get accountId() {
+    console.log('accountId', this.policy?.VRNA__Account__c);
+    return this.policy?.VRNA__Account__c ?? '';
   }
   // Field error getters
   get submissionReasonError() {
