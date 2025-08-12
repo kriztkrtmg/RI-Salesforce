@@ -415,7 +415,7 @@ private class RI_SubmitToUnderwriterController_TEST {
      * @description Test successful retrieval of required information
      */
     @IsTest
-    static void testgetRequiredInformation_Success() {
+    static void testGetRequiredInformationSuccess() {
         User user1 = [SELECT Id FROM User WHERE Username = 'test.user.one@yopmail.com' LIMIT 1];
         System.runAs(user1) {
             // Create test underwriting submission
@@ -443,7 +443,7 @@ private class RI_SubmitToUnderwriterController_TEST {
      * @description Test retrieval when Required_Information__c is null
      */
     @IsTest
-    static void testgetRequiredInformation_NullValue() {
+    static void testGetRequiredInformationNullValue() {
         User user1 = [SELECT Id FROM User WHERE Username = 'test.user.one@yopmail.com' LIMIT 1];
         System.runAs(user1) {
             // Create test underwriting submission with null required info
@@ -471,7 +471,7 @@ private class RI_SubmitToUnderwriterController_TEST {
      * @description Test retrieval when Required_Information__c is empty string
      */
     @IsTest
-    static void testgetRequiredInformation_EmptyString() {
+    static void testGetRequiredInformationEmptyString() {
         User user1 = [SELECT Id FROM User WHERE Username = 'test.user.one@yopmail.com' LIMIT 1];
         System.runAs(user1) {
             // Create test underwriting submission with empty required info
@@ -499,7 +499,7 @@ private class RI_SubmitToUnderwriterController_TEST {
      * @description Test error handling when record ID is null
      */
     @IsTest
-    static void testgetRequiredInformation_NullRecordId() {
+    static void testGetRequiredInformationNullRecordId() {
         User user1 = [SELECT Id FROM User WHERE Username = 'test.user.one@yopmail.com' LIMIT 1];
         System.runAs(user1) {
             // When & Then
@@ -519,7 +519,7 @@ private class RI_SubmitToUnderwriterController_TEST {
      * @description Test error handling when record ID is invalid
      */
     @IsTest
-    static void testgetRequiredInformation_InvalidRecordId() {
+    static void testGetRequiredInformationInvalidRecordId() {
         User user1 = [SELECT Id FROM User WHERE Username = 'test.user.one@yopmail.com' LIMIT 1];
         System.runAs(user1) {
             String invalidId = RI_TestUtility.getFakeId(Underwriting_Submission__c.SObjectType);
@@ -541,7 +541,7 @@ private class RI_SubmitToUnderwriterController_TEST {
      * @description Test bulk retrieval of required information
      */
     @IsTest
-    static void testgetRequiredInformation_Bulk() {
+    static void testGetRequiredInformationBulk() {
         User user1 = [SELECT Id FROM User WHERE Username = 'test.user.one@yopmail.com' LIMIT 1];
         System.runAs(user1) {
             // Create multiple test submissions
@@ -577,7 +577,7 @@ private class RI_SubmitToUnderwriterController_TEST {
      * @description Test successful check of submission status when no submission exists
      */
     @IsTest
-    static void testcheckSubmissionStatus_NoSubmission() {
+    static void testCheckSubmissionStatusNoSubmission() {
         User user1 = [SELECT Id FROM User WHERE Username = 'test.user.one@yopmail.com' LIMIT 1];
         System.runAs(user1) {
             // Given
@@ -602,7 +602,7 @@ private class RI_SubmitToUnderwriterController_TEST {
      * @description Test successful check of submission status when submission exists
      */
     @IsTest
-    static void testcheckSubmissionStatus_WithSubmission() {
+    static void testCheckSubmissionStatusWithSubmission() {
         User user1 = [SELECT Id FROM User WHERE Username = 'test.user.one@yopmail.com' LIMIT 1];
         System.runAs(user1) {
             // Given
@@ -635,7 +635,7 @@ private class RI_SubmitToUnderwriterController_TEST {
      * @description Test check submission status with completed policy
      */
     @IsTest
-    static void testcheckSubmissionStatus_CompletedPolicy() {
+    static void testCheckSubmissionStatusCompletedPolicy() {
         User user1 = [SELECT Id FROM User WHERE Username = 'test.user.one@yopmail.com' LIMIT 1];
         System.runAs(user1) {
             // Given
@@ -667,7 +667,7 @@ private class RI_SubmitToUnderwriterController_TEST {
      * @description Test error handling when policy ID is null
      */
     @IsTest
-    static void testcheckSubmissionStatus_NullPolicyId() {
+    static void testCheckSubmissionStatusNullPolicyId() {
         User user1 = [SELECT Id FROM User WHERE Username = 'test.user.one@yopmail.com' LIMIT 1];
         System.runAs(user1) {
             // When & Then
@@ -687,7 +687,7 @@ private class RI_SubmitToUnderwriterController_TEST {
      * @description Test error handling when policy ID is invalid
      */
     @IsTest
-    static void testcheckSubmissionStatus_InvalidPolicyId() {
+    static void testCheckSubmissionStatusInvalidPolicyId() {
         User user1 = [SELECT Id FROM User WHERE Username = 'test.user.one@yopmail.com' LIMIT 1];
         System.runAs(user1) {
             String invalidId = RI_TestUtility.getFakeId(VRNA__Policy__c.SObjectType);
