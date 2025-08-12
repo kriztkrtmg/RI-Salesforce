@@ -52,7 +52,10 @@
                                 <div class="slds-box slds-box_xx-small slds-theme_shade slds-p-around_small">
                                     <div class="required-info-content" data-field="requiredInfo">
                                         <template if:true={requiredInfo}>
-                                            <div class="slds-rich-text-editor__output" lwc:dom="manual"></div>
+                                            <lightning-formatted-rich-text 
+                                                value={requiredInfo}
+                                                class="slds-rich-text-editor__output">
+                                            </lightning-formatted-rich-text>
                                         </template>
                                         <template if:false={requiredInfo}>
                                             <p class="slds-text-color_weak">No required information available.</p>

@@ -34,20 +34,6 @@ export default class RequiredInfoModal extends LightningElement {
 
     /**
      * @description
-     *   Lifecycle hook called after the component is rendered.
-     */
-    renderedCallback() {
-        // Update display if we have data and modal is open
-        if (this.requiredInfo && this.showModal) {
-            // Use setTimeout to ensure DOM is fully ready
-            setTimeout(() => {
-                this.updateRequiredInfoDisplay();
-            }, 100);
-        }
-    }
-
-    /**
-     * @description
      *   Computed property to get the record ID from multiple sources.
      */
     get computedRecordId() {
@@ -68,27 +54,8 @@ export default class RequiredInfoModal extends LightningElement {
             this.requiredInfo = data || '';
             this.hasError = false;
             this.errorMessage = '';
-            
-            // Use setTimeout to ensure DOM is ready before updating display
-            setTimeout(() => {
-                this.updateRequiredInfoDisplay();
-            }, 100);
         } else if (error) {
             this.handleError(error);
-        }
-    }
-
-    /**
-     * @description
-     *   Updates the required info display with HTML content.
-     */
-    updateRequiredInfoDisplay() {
-        if (this.requiredInfo) {
-            const outputElement = this.template.querySelector('.slds-rich-text-editor__output');
-            
-            if (outputElement) {
-                outputElement.innerHTML = this.requiredInfo;
-            }
         }
     }
 

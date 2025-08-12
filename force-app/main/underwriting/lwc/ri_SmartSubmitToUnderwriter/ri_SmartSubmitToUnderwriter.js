@@ -115,7 +115,7 @@ export default class RI_SmartSubmitToUnderwriter extends LightningElement {
         this.closeAction();
         
         // Notify record change to refresh the page
-        getRecordNotifyChange([{ recordId: this.recordId }]);
+        getRecordNotifyChange([{ recordId: this.computedRecordId }]);
     }
 
     /**
@@ -138,15 +138,6 @@ export default class RI_SmartSubmitToUnderwriter extends LightningElement {
 
     /**
      * @description
-     *   Handles the close event from the submitToUnderwriterModal.
-     */
-    handleCloseSubmitToUnderwriterModal() {
-        this.showSubmitToUnderwriterModal = false;
-        this.closeAction();
-    }
-
-    /**
-     * @description
      *   Handles the success event from the submitToUnderwriterModal.
      */
     handleSubmitToUnderwriterSuccess() {
@@ -154,7 +145,7 @@ export default class RI_SmartSubmitToUnderwriter extends LightningElement {
         this.closeAction();
         
         // Notify record change to refresh the page
-        getRecordNotifyChange([{ recordId: this.recordId }]);
+        getRecordNotifyChange([{ recordId: this.computedRecordId }]);
     }
 
     /**
