@@ -28,7 +28,7 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
     @track loading = false;
     @track error = null;
     @track filters = {
-        ownership: '', // Default to empty - backend will default to 'myQueue' behavior
+        ownership: 'myQueue', // Default to 'myQueue' to show only records assigned to current user
         statuses: [],
         search: ''
     };
@@ -72,8 +72,10 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
             // "Unclaimed" - show only "Unclaimed" status (since these are unclaimed submissions)
             const unclaimedOption = this.statusOptions.find(opt => opt.value === 'Unclaimed');
             filteredOptions = unclaimedOption ? [unclaimedOption] : [];
+        } else {
+            // If ownership is blank, default to 'myQueue' behavior
+            filteredOptions = this.statusOptions.filter(opt => opt.value !== 'Unclaimed');
         }
-        // If ownership is blank, show all status options (no ownership filter applied)
         
         return filteredOptions.map(opt => ({
             ...opt,

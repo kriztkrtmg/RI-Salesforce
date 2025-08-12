@@ -143,7 +143,7 @@ public with sharing class RI_UnderwriterPipelineController {
                 whereClauses.add('Status__c = \'Unclaimed\'');
             }
         } else {
-            // Default to "myQueue" when no ownership filter is selected
+            // Default to "myQueue" when no ownership filter is selected - only show user's claimed submissions
             whereClauses.add('OwnerId = \'' + userId + '\'');
             whereClauses.add('Status__c != \'Unclaimed\'');
         }
@@ -252,11 +252,15 @@ public with sharing class RI_UnderwriterPipelineController {
             );
         }
 
-        // Query for submissions owned by current user OR RNG_Underwriters_Queue
+        // Query for submissions owned by current user (claimed) OR unclaimed submissions in queue
         AggregateResult[] allResults = [
             SELECT Status__c, COUNT(Id) cnt
             FROM Underwriting_Submission__c
-            WHERE OwnerId = :userId OR OwnerId = :underwritersQueueId
+            WHERE
+                (OwnerId = :userId
+                AND Status__c != 'Unclaimed')
+                OR (OwnerId = :underwritersQueueId
+                AND Status__c = 'Unclaimed')
             GROUP BY Status__c
         ];
 
