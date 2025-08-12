@@ -7,73 +7,19 @@
     <required>false</required>
     <trackHistory>false</trackHistory>
     <type>Picklist</type>
+    <restricted>false</restricted>
     <valueSet>
         <valueSetDefinition>
-            <sorted>false</sorted>
+            <sorted>true</sorted>
             <value>
-                <fullName>Referral Partner</fullName>
+                <fullName>Affiliate Member</fullName>
                 <default>false</default>
-                <label>Referral Partner</label>
+                <label>Affiliate Member</label>
             </value>
             <value>
-                <fullName>Inbound Lead Form</fullName>
+                <fullName>Agency Acquisitions</fullName>
                 <default>false</default>
-                <label>Inbound Lead Form</label>
-            </value>
-            <value>
-                <fullName>Customer Referral</fullName>
-                <default>false</default>
-                <label>Customer Referral</label>
-            </value>
-            <value>
-                <fullName>Others</fullName>
-                <default>false</default>
-                <label>Other</label>
-            </value>
-            <value>
-                <fullName>Purchased List</fullName>
-                <default>false</default>
-                <label>Purchased List</label>
-            </value>
-            <value>
-                <fullName>Walk-in</fullName>
-                <default>false</default>
-                <label>Walk-In</label>
-            </value>
-            <value>
-                <fullName>Events</fullName>
-                <default>false</default>
-                <label>Events</label>
-            </value>
-            <value>
-                <fullName>Inbound Call</fullName>
-                <default>false</default>
-                <label>Inbound Call</label>
-            </value>
-            <value>
-                <fullName>Google My Business (GMB)</fullName>
-                <default>false</default>
-                <label>Google My Business (GMB)</label>
-            </value>
-            <value>
-                <fullName>Facebook</fullName>
-                <default>false</default>
-                <label>Facebook</label>
-            </value>
-            <value>
-                <fullName>Instagram</fullName>
-                <default>false</default>
-                <label>Instagram</label>
-            </value>
-            <value>
-                <fullName>LinkedIn</fullName>
-                <default>false</default>
-                <label>LinkedIn</label>
-            </value>
-            <value>
-                <fullName>Yelp</fullName>
-                <default>false</default>
-                <label>Yelp</label>
+                <label>Agency Acquisitions</label>
             </value>
             <value>
                 <fullName>Agency Website</fullName>
@@ -81,14 +27,304 @@
                 <label>Agency Website</label>
             </value>
             <value>
-                <fullName>Renegade Website</fullName>
+                <fullName>Billboard</fullName>
                 <default>false</default>
-                <label>Renegade Website</label>
+                <label>Billboard</label>
+            </value>
+            <value>
+                <fullName>Carrier Referral</fullName>
+                <default>false</default>
+                <label>Carrier Referral</label>
+            </value>
+            <value>
+                <fullName>Chatbot Leads</fullName>
+                <default>false</default>
+                <label>Chatbot Leads</label>
+            </value>
+            <value>
+                <fullName>Cold Call</fullName>
+                <default>false</default>
+                <label>Cold Call</label>
+            </value>
+            <value>
+                <fullName>Community Associations (HOA, Condo, Neighborhood Board, Chamber of Commerce, etc)</fullName>
+                <default>false</default>
+                <label>Community Associations (HOA, Condo, Neighborhood Board, Chamber of Commerce, etc)</label>
+            </value>
+            <value>
+                <fullName>Community Events</fullName>
+                <default>false</default>
+                <label>Community Events</label>
+            </value>
+            <value>
+                <fullName>Cross-Sell</fullName>
+                <default>false</default>
+                <label>Cross-Sell</label>
+            </value>
+            <value>
+                <fullName>Customer Referral</fullName>
+                <default>false</default>
+                <label>Customer Referral</label>
+            </value>
+            <value>
+                <fullName>Direct Mail Marketing</fullName>
+                <default>false</default>
+                <label>Direct Mail Marketing</label>
+            </value>
+            <value>
+                <fullName>Drive By</fullName>
+                <default>false</default>
+                <label>Drive By</label>
+            </value>
+            <value>
+                <fullName>Email Marketing (Cold)</fullName>
+                <default>false</default>
+                <label>Email Marketing (Cold)</label>
+            </value>
+            <value>
+                <fullName>Email Marketing (Nurture)</fullName>
+                <default>false</default>
+                <label>Email Marketing (Nurture)</label>
+            </value>
+            <value>
+                <fullName>Employee Referral</fullName>
+                <default>false</default>
+                <label>Employee Referral</label>
+            </value>
+            <value>
+                <fullName>Events</fullName>
+                <default>false</default>
+                <label>Events</label>
+            </value>
+            <value>
+                <fullName>Existing Customer</fullName>
+                <default>false</default>
+                <label>Existing Customer</label>
+            </value>
+            <value>
+                <fullName>Facebook</fullName>
+                <default>false</default>
+                <label>Facebook</label>
+            </value>
+            <value>
+                <fullName>Field Marketing</fullName>
+                <default>false</default>
+                <label>Field Marketing</label>
+            </value>
+            <value>
+                <fullName>Friends/Family Referral</fullName>
+                <default>false</default>
+                <label>Friends/Family Referral</label>
+            </value>
+            <value>
+                <fullName>Google My Business (GMB)</fullName>
+                <default>false</default>
+                <label>Google My Business (GMB)</label>
+            </value>
+            <value>
+                <fullName>Inbound Call</fullName>
+                <default>false</default>
+                <label>Inbound Call</label>
+            </value>
+            <value>
+                <fullName>Inbound Email</fullName>
+                <default>false</default>
+                <label>Inbound Email</label>
+            </value>
+            <value>
+                <fullName>Inbound Lead Form</fullName>
+                <default>false</default>
+                <label>Inbound Lead Form</label>
+            </value>
+            <value>
+                <fullName>Industry Events</fullName>
+                <default>false</default>
+                <label>Industry Events</label>
+            </value>
+            <value>
+                <fullName>Instagram</fullName>
+                <default>false</default>
+                <label>Instagram</label>
+            </value>
+            <value>
+                <fullName>Insured Campaign</fullName>
+                <default>false</default>
+                <label>Insured Campaign</label>
+            </value>
+            <value>
+                <fullName>Lead Generator</fullName>
+                <default>false</default>
+                <label>Lead Generator</label>
+            </value>
+            <value>
+                <fullName>LinkedIn</fullName>
+                <default>false</default>
+                <label>LinkedIn</label>
+            </value>
+            <value>
+                <fullName>Neighbor</fullName>
+                <default>false</default>
+                <label>Neighbor</label>
+            </value>
+            <value>
+                <fullName>Networking Groups (BNI, Rotary, Toastmasters, etc.)</fullName>
+                <default>false</default>
+                <label>Networking Groups (BNI, Rotary, Toastmasters, etc.)</label>
             </value>
             <value>
                 <fullName>Nextdoor</fullName>
                 <default>false</default>
                 <label>Nextdoor</label>
+            </value>
+            <value>
+                <fullName>Online Search (Google, Bing)</fullName>
+                <default>false</default>
+                <label>Online Search (Google, Bing)</label>
+            </value>
+            <value>
+                <fullName>Others</fullName>
+                <default>false</default>
+                <label>Others</label>
+            </value>
+            <value>
+                <fullName>Outreach Campaign</fullName>
+                <default>false</default>
+                <label>Outreach Campaign</label>
+            </value>
+            <value>
+                <fullName>Paid Social Ads (Facebook Ad, Google Ad, etc)</fullName>
+                <default>false</default>
+                <label>Paid Social Ads (Facebook Ad, Google Ad, etc)</label>
+            </value>
+            <value>
+                <fullName>Personal Network</fullName>
+                <default>false</default>
+                <label>Personal Network</label>
+            </value>
+            <value>
+                <fullName>Podcast</fullName>
+                <default>false</default>
+                <label>Podcast</label>
+            </value>
+            <value>
+                <fullName>Post Cards</fullName>
+                <default>false</default>
+                <label>Post Cards</label>
+            </value>
+            <value>
+                <fullName>Print Ads (newspapers, magazines)</fullName>
+                <default>false</default>
+                <label>Print Ads (newspapers, magazines)</label>
+            </value>
+            <value>
+                <fullName>Prior Customer</fullName>
+                <default>false</default>
+                <label>Prior Customer</label>
+            </value>
+            <value>
+                <fullName>Professional Associations</fullName>
+                <default>false</default>
+                <label>Professional Associations</label>
+            </value>
+            <value>
+                <fullName>Public Relations</fullName>
+                <default>false</default>
+                <label>Public Relations</label>
+            </value>
+            <value>
+                <fullName>Purchased List</fullName>
+                <default>false</default>
+                <label>Purchased List</label>
+            </value>
+            <value>
+                <fullName>Quora/Reddit</fullName>
+                <default>false</default>
+                <label>Quora/Reddit</label>
+            </value>
+            <value>
+                <fullName>Realtors</fullName>
+                <default>false</default>
+                <label>Realtors</label>
+            </value>
+            <value>
+                <fullName>Referral - Agent</fullName>
+                <default>false</default>
+                <label>Referral - Agent</label>
+            </value>
+            <value>
+                <fullName>Referral Partner</fullName>
+                <default>false</default>
+                <label>Referral Partner</label>
+            </value>
+            <value>
+                <fullName>Renegade Customer Portal</fullName>
+                <default>false</default>
+                <label>Renegade Customer Portal</label>
+            </value>
+            <value>
+                <fullName>Renegade Website</fullName>
+                <default>false</default>
+                <label>Renegade Website</label>
+            </value>
+            <value>
+                <fullName>Retargeting Ads</fullName>
+                <default>false</default>
+                <label>Retargeting Ads</label>
+            </value>
+            <value>
+                <fullName>Search Engine Optimization (SEO)</fullName>
+                <default>false</default>
+                <label>Search Engine Optimization (SEO)</label>
+            </value>
+            <value>
+                <fullName>SMS Marketing</fullName>
+                <default>false</default>
+                <label>SMS Marketing</label>
+            </value>
+            <value>
+                <fullName>Television &amp; Radio Ads</fullName>
+                <default>false</default>
+                <label>Television &amp; Radio Ads</label>
+            </value>
+            <value>
+                <fullName>Tiktok</fullName>
+                <default>false</default>
+                <label>Tiktok</label>
+            </value>
+            <value>
+                <fullName>Trade Shows</fullName>
+                <default>false</default>
+                <label>Trade Shows</label>
+            </value>
+            <value>
+                <fullName>Walk-in</fullName>
+                <default>false</default>
+                <label>Walk-in</label>
+            </value>
+            <value>
+                <fullName>Webinars</fullName>
+                <default>false</default>
+                <label>Webinars</label>
+            </value>
+            <value>
+                <fullName>Whatsapp</fullName>
+                <default>false</default>
+                <label>Whatsapp</label>
+            </value>
+            <value>
+                <fullName>Word of Mouth</fullName>
+                <default>false</default>
+                <label>Word of Mouth</label>
+            </value>
+            <value>
+                <fullName>Yelp</fullName>
+                <default>false</default>
+                <label>Yelp</label>
+            </value>
+            <value>
+                <fullName>Youtube</fullName>
+                <default>false</default>
+                <label>Youtube</label>
             </value>
         </valueSetDefinition>
     </valueSet>

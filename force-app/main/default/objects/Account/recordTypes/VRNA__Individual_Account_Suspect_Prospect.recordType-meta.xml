@@ -1018,7 +1018,43 @@
     <picklistValues>
         <picklist>VRNA__Referral_Source__c</picklist>
         <values>
+            <fullName>Affiliate Member</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Agency Acquisitions</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Agency Website</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Billboard</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Carrier Referral</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Chatbot Leads</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Cold Call</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Community Associations (HOA, Condo, Neighborhood Board, Chamber of Commerce, etc)</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Community Events</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Cross-Sell</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1026,7 +1062,31 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Direct Mail Marketing</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Drive By</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Email Marketing (Cold)</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Email Marketing (Nurture)</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Employee Referral</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Events</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Existing Customer</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1034,7 +1094,15 @@
             <default>false</default>
         </values>
         <values>
-            <fullName>Google My Business %28GMB%29</fullName>
+            <fullName>Field Marketing</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Friends/Family Referral</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Google My Business (GMB)</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1042,7 +1110,15 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Inbound Email</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Inbound Lead Form</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Industry Events</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1050,23 +1126,23 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Insured Campaign</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Lead Generator</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>LinkedIn</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Others</fullName>
+            <fullName>Neighbor</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Purchased List</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Referral Partner</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Renegade Website</fullName>
+            <fullName>Networking Groups (BNI, Rotary, Toastmasters, etc.)</fullName>
             <default>false</default>
         </values>
         <values>
@@ -1074,11 +1150,123 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Online Search (Google, Bing)</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Others</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Outreach Campaign</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Paid Social Ads (Facebook Ad, Google Ad, etc)</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Personal Network</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Podcast</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Post Cards</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Print Ads (newspapers, magazines)</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Prior Customer</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Professional Associations</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Public Relations</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Purchased List</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Quora/Reddit</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Realtors</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Referral - Agent</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Referral Partner</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Renegade Customer Portal</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Renegade Website</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Retargeting Ads</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Search Engine Optimization (SEO)</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>SMS Marketing</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Television &amp; Radio Ads</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Tiktok</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Trade Shows</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Walk-in</fullName>
             <default>false</default>
         </values>
         <values>
+            <fullName>Webinars</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Whatsapp</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Word of Mouth</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Yelp</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Youtube</fullName>
             <default>false</default>
         </values>
     </picklistValues>
