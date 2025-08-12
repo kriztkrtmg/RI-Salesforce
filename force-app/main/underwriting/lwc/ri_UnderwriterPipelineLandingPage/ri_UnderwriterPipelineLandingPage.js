@@ -38,6 +38,8 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
     showClaimModal = false;
     claimRecordId = null;
     searchDebounceTimeout = null; // Debounce timeout for search
+    sortBy;
+    sortDirection;
 
     get statusOptions() {
         return STATUS_OPTIONS;
@@ -96,18 +98,19 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
 
     get columns() {
         return [
-            { label: 'Policy Name', fieldName: 'policyName', type: 'text' },
-            { label: 'Status', fieldName: 'Status__c', type: 'text', cellAttributes: { class: { fieldName: 'statusClass' } } },
-            { label: 'LOB', fieldName: 'lob', type: 'text' },
-            { label: 'Risk State', fieldName: 'riskState', type: 'text' },
-            { label: 'Target Premium', fieldName: 'targetPremium', type: 'currency', typeAttributes: { currencyCode: 'USD' }, cellAttributes: { class: 'target-premium-cell' } },
-            { label: 'Effective Date', fieldName: 'Effective_Date__c', type: 'date' },
-            { label: 'Submitter', fieldName: 'submitterName', type: 'text' },
-            { label: 'Owner Name', fieldName: 'ownerName', type: 'text' },
+            { label: 'Policy Name', fieldName: 'policyName', type: 'text', sortable: true },
+            { label: 'Status', fieldName: 'Status__c', type: 'text', sortable: true, cellAttributes: { class: { fieldName: 'statusClass' } } },
+            { label: 'LOB', fieldName: 'lob', type: 'text', sortable: true },
+            { label: 'Risk State', fieldName: 'riskState', type: 'text', sortable: true },
+            { label: 'Target Premium', fieldName: 'targetPremium', type: 'currency', sortable: true, typeAttributes: { currencyCode: 'USD' }, cellAttributes: { class: 'target-premium-cell' } },
+            { label: 'Effective Date', fieldName: 'Effective_Date__c', type: 'date', sortable: true },
+            { label: 'Submitter', fieldName: 'submitterName', type: 'text', sortable: true },
+            { label: 'Owner Name', fieldName: 'ownerName', type: 'text', sortable: true },
             {
                 label: 'Actions',
                 type: 'customAction',
                 fixedWidth: 100,
+                sortable: false,
                 typeAttributes: {
                     rowId: { fieldName: 'Id' },
                     actionButtons: { fieldName: 'actionButtons' }
@@ -183,6 +186,56 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
                 // Unknown action - no logging needed
                 break;
         }
+    }
+
+    handleSort(event) {
+        const { fieldName, sortDirection } = event.detail;
+        this.sortBy = fieldName;
+        this.sortDirection = sortDirection;
+        this.sortData(fieldName, sortDirection);
+    }
+
+    sortData(fieldName, direction) {
+        // Clone the data to avoid mutating the original
+        const data = [...this.submissions];
+        
+        // Sort the data
+        data.sort((a, b) => {
+            let aValue = a[fieldName];
+            let bValue = b[fieldName];
+            
+            // Handle null/undefined values
+            if (aValue === null || aValue === undefined) aValue = '';
+            if (bValue === null || bValue === undefined) bValue = '';
+            
+            // Handle currency values (remove $ and commas)
+            if (typeof aValue === 'string' && aValue.includes('$')) {
+                aValue = parseFloat(aValue.replace(/[$,]/g, '')) || 0;
+                bValue = parseFloat(bValue.replace(/[$,]/g, '')) || 0;
+            }
+            
+            // Handle date values
+            if (aValue instanceof Date) {
+                aValue = aValue.getTime();
+                bValue = bValue instanceof Date ? bValue.getTime() : 0;
+            }
+            
+            // Handle string comparison
+            if (typeof aValue === 'string') {
+                aValue = aValue.toLowerCase();
+                bValue = bValue.toLowerCase();
+            }
+            
+            // Compare values
+            if (aValue < bValue) {
+                return direction === 'asc' ? -1 : 1;
+            } else if (aValue > bValue) {
+                return direction === 'asc' ? 1 : -1;
+            }
+            return 0;
+        });
+        
+        this.submissions = data;
     }
 
 
@@ -315,22 +368,9 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
 
 
 
-    async claimSubmission(submissionId) {
-        this.loading = true;
-        try {
-            await claimSubmission({ submissionId });
-            this.showToast('Success', 'Submission claimed!', 'success');
-            
-            // Add a small delay to ensure server processes the changes
-            setTimeout(() => {
-                this.loadData();
-                this.loadCounts();
-            }, 500);
-        } catch (e) {
-            this.showToast('Error', e.body ? e.body.message : e.message, 'error');
-        } finally {
-            this.loading = false;
-        }
+    claimSubmission(submissionId) {
+        this.claimRecordId = submissionId;
+        this.showClaimModal = true;
     }
 
     navigateToRecord(recordId) {
@@ -364,15 +404,13 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
         this.showClaimModal = false;
         this.claimRecordId = null;
         
-        // Add a small delay to ensure server processes the changes
+        
+        // Add a small delay to ensure server processes the changes, then refresh data
         setTimeout(() => {
-            // Reload data to show updated information
+            // Reload data to show updated information (loadData handles loading state)
             this.loadData();
             this.loadCounts();
         }, 500);
-        
-        // Show success toast
-        this.showToast('Success', 'Submission claimed successfully!', 'success');
     }
 
     getOwnershipCount(ownership) {

@@ -69,7 +69,10 @@
             columns={columns}
             selected-rows={selectedRows}
             is-loading={loading}
-            onactionevent={handleActionEvent}>
+            onactionevent={handleActionEvent}
+            onsort={handleSort}
+            sorted-by={sortBy}
+            sorted-direction={sortDirection}>
         </c-ri-_-underwriter-pipeline-datatable>
         <template if:true={error}>
             <div class="slds-text-color_error">{error}</div>
