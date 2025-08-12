@@ -44,5 +44,6 @@
 .manage-credentials-button {
     background-color: #fff;
     color: #232A40;
+    border: 1px solid gray;
 }
 

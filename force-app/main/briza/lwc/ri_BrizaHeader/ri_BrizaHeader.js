@@ -1,18 +1,22 @@
-import { LightningElement, api } from 'lwc';
-
-const POLICY_TYPE = {
-    "gl": "General Liability",
-    "wc": "Worker's Compensation",
-    "bop": "Business Owners",
-    "eo": "Miscellaneous Professional Liability",
-    "cyber": "Commercial Cyber and Privacy Liability"
-  };
-
+import { LightningElement, api, track, wire } from 'lwc';
+import getSlugToPolicyTypeMap from '@salesforce/apex/Ri_BrizaController.getSlugToPolicyTypeMap';
 export default class Ri_BrizaHeader extends LightningElement {
     @api headerData;
+    @track POLICY_TYPE;
+
+    @wire(getSlugToPolicyTypeMap)
+    wireSlugToPolicyTypeMap(result) {
+        try {
+            this.POLICY_TYPE = result.data;
+            console.log('POLICY_TYPE', JSON.stringify(this.POLICY_TYPE));
+        } catch (error) {
+            console.error('Error fetching slug to policy type map:', error);
+        }
+    }
+
     
     get getBusinessName() {
-        return this.headerData.BusinessName + ' - (' + POLICY_TYPE[this.headerData.RequestedTypesOfInsurance[0]] + ')';
+        return this.headerData.BusinessName + ' - (' + this.POLICY_TYPE[this.headerData.RequestedTypesOfInsurance[0]] + ')';
     }
     get getAddress() {
         const address = this.headerData.Location1Address;
