@@ -158,7 +158,7 @@ public with sharing class RI_BrizaProposedCarrier {
                 proposedCarrier.status = 'Received from Carrier';
 
                 // Convert Integer monthsOfCoverage to String for concatenation
-                proposedCarrier.policyTerm = String.valueOf(quote.monthsOfCoverage) + ' Month';
+                proposedCarrier.policyTerm = String.valueOf(quote.monthsOfCoverage);
 
                 proposedCarriers.add(proposedCarrier);
             }

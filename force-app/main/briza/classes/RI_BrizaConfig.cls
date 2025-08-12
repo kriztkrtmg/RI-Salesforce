@@ -98,7 +98,7 @@ public class RI_BrizaConfig {
                 'Description' => 'Agent first name.'
             },
             new Map<String, String>{
-                'Agent Last Name' => 'agentLasttName',
+                'Agent Last Name' => 'agentLastName',
                 'Required' => 'false',
                 'Description' => 'Agent last name.'
             }
