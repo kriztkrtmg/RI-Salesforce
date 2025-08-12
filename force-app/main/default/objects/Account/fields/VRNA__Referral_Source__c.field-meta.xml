@@ -7,7 +7,6 @@
     <required>false</required>
     <trackHistory>false</trackHistory>
     <type>Picklist</type>
-    <restricted>false</restricted>
     <valueSet>
         <valueSetDefinition>
             <sorted>true</sorted>
