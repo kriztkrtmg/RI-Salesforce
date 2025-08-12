@@ -351,6 +351,16 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
+                <fieldItem>Record.Quote_Specialist__c</fieldItem>
+                <identifier>RecordQuote_Specialist_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
                 <fieldItem>Record.Remarketing_Specialist__c</fieldItem>
                 <identifier>RecordRemarketing_Specialist_cField</identifier>
             </fieldInstance>
