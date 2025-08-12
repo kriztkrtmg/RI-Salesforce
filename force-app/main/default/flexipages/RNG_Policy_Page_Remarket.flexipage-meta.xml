@@ -270,7 +270,7 @@
                             </visibilityRule>
                         </valueListItems>
                         <valueListItems>
-                            <value>VRNA__Policy__c.Remarket</value>
+                            <value>VRNA__Policy__c.Quote_Assist</value>
                             <visibilityRule>
                                 <booleanFilter>1 AND (NOT 2) AND 3 AND 4 AND 5 AND 6</booleanFilter>
                                 <criteria>
