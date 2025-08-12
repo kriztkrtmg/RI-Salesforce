@@ -23,80 +23,37 @@
                     value={filters.search} oninput={handleSearch} />
             </div>
             <div class={collapsibleSectionClass}>
-                <div class="slds-grid slds-grid_align-spread slds-gutters slds-p-bottom_medium">
-                    <div class="slds-col slds-size_1-of-1 slds-large-size_4-of-12">
-                        <div class="filter-box filters-section">
-                            <div class="filter-label">Ownership:</div>
+                <div class="filter-container">
+                    <div class="filter-box filters-section">
+                        <div class="filter-label">Ownership:</div>
+                        <div class="pill-row">
+                            <!-- Ownership Pills -->
+                            <template for:each={ownershipOptionsWithSelection} for:item="opt">
+                                <button key={opt.value}
+                                    type="button"
+                                    class={opt.dynamicClass}
+                                    data-value={opt.value}
+                                    onclick={handleOwnershipFilter}>
+                                    {opt.label} <span class="pill-count">({opt.count})</span>
+                                </button>
+                            </template>
+                        </div>
+                        <!-- VRNA-7374: Only show status section when status pills are available -->
+                        <template if:true={showStatusSection}>
+                            <div class="filter-label" style="margin-top:1rem;">Status:</div>
                             <div class="pill-row">
-                                <!-- Ownership Pills -->
-                                <template for:each={ownershipOptionsWithSelection} for:item="opt">
+                                <!-- All Status Pills -->
+                                <template for:each={statusOptionsWithSelection} for:item="opt">
                                     <button key={opt.value}
                                         type="button"
                                         class={opt.dynamicClass}
                                         data-value={opt.value}
-                                        onclick={handleOwnershipFilter}>
-                                        {opt.label}
+                                        onclick={handleStatusFilter}>
+                                        {opt.label} <span class="pill-count">({opt.count})</span>
                                     </button>
                                 </template>
                             </div>
-                            <!-- VRNA-7374: Only show status section when status pills are available -->
-                            <template if:true={showStatusSection}>
-                                <div class="filter-label" style="margin-top:1rem;">Status:</div>
-                                <div class="pill-row">
-                                    <!-- First 5 Status Pills -->
-                                    <template for:each={statusOptionsFirstRow} for:item="opt">
-                                        <button key={opt.value}
-                                            type="button"
-                                            class={opt.dynamicClass}
-                                            data-value={opt.value}
-                                            onclick={handleStatusFilter}>
-                                            {opt.label}
-                                        </button>
-                                    </template>
-                                </div>
-                                <div class="pill-row">
-                                    <!-- Remaining Status Pills -->
-                                    <template for:each={statusOptionsSecondRow} for:item="opt">
-                                        <button key={opt.value}
-                                            type="button"
-                                            class={opt.dynamicClass}
-                                            data-value={opt.value}
-                                            onclick={handleStatusFilter}>
-                                            {opt.label}
-                                        </button>
-                                    </template>
-                                </div>
-                            </template>
-                        </div>
-                    </div>
-                    <div class="slds-col slds-size_1-of-1 slds-large-size_8-of-12">
-                        <div class="summary-cards slds-m-left_xx-large">
-                            <!-- Row 1 -->
-                            <div class="slds-grid slds-gutters slds-wrap">
-                                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
-                                    <div class="card">Total Submission <div class="card-value">{summary.total}</div></div>
-                                </div>
-                                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
-                                    <div class="card">Open for Claim <div class="card-value">{summary.openForClaim}</div></div>
-                                </div>
-                                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
-                                    <div class="card">Under Review <div class="card-value">{summary.underReview}</div></div>
-                                </div>
-                            </div>
-                            
-                            <!-- Row 2 -->
-                            <div class="slds-grid slds-gutters slds-wrap slds-m-top_small">
-                                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
-                                    <div class="card">Work in Progress <div class="card-value">{summary.workInProgress}</div></div>
-                                </div>
-                                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
-                                    <div class="card">Closed <div class="card-value">{summary.closed}</div></div>
-                                </div>
-                                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
-                                    <div class="card">Not Proceeding <div class="card-value">{summary.notProceeding}</div></div>
-                                </div>
-                            </div>
-                        </div>
+                        </template>
                     </div>
                 </div>
             </div>

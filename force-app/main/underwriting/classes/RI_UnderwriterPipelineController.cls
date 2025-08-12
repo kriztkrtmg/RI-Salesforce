@@ -175,6 +175,7 @@ public with sharing class RI_UnderwriterPipelineController {
         Map<String, Integer> counts = new Map<String, Integer>{
             'total' => 0,
             'openForClaim' => 0,
+            'myQueue' => 0,
             'underReview' => 0,
             'quoting' => 0,
             'won' => 0,
@@ -186,8 +187,15 @@ public with sharing class RI_UnderwriterPipelineController {
         Integer total = aggregateStatusCounts(userId, counts);
         counts.put('total', total);
 
-        // Separate query for openForClaim - only unclaimed records
-        counts.put('openForClaim', [SELECT COUNT() FROM Underwriting_Submission__c WHERE Claimed__c = FALSE]);
+        // Query for "In My Queue" - submissions owned by current user
+        counts.put('myQueue', [SELECT COUNT() FROM Underwriting_Submission__c WHERE OwnerId = :userId]);
+
+        // Query for "Unclaimed" - submissions with status "Unclaimed" and Claimed__c = false
+        counts.put(
+            'openForClaim',
+            [SELECT COUNT() FROM Underwriting_Submission__c WHERE Status__c = 'Unclaimed' AND Claimed__c = FALSE]
+        );
+
         return counts;
     }
 

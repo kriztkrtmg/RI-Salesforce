@@ -28,7 +28,7 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
     @track loading = false;
     @track error = null;
     @track filters = {
-        ownership: '', // 'myQueue', 'unclaimed', or '' for all records
+        ownership: '', // 'myQueue', 'unclaimed', or '' for no ownership filter
         statuses: [],
         search: ''
     };
@@ -54,37 +54,31 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
         return this.ownershipOptions.map(opt => ({
             ...opt,
             isSelected: opt.value === this.filters.ownership,
-            dynamicClass: this.getOwnershipClass(opt.value, opt.value === this.filters.ownership)
+            dynamicClass: this.getOwnershipClass(opt.value, opt.value === this.filters.ownership),
+            count: this.getOwnershipCount(opt.value)
         }));
     }
+    
     get statusOptionsWithSelection() {
         // VRNA-7374: Filter status options based on ownership selection
         let filteredOptions = this.statusOptions;
         
         if (this.filters.ownership === 'myQueue') {
-            // "In My Queue" - hide "Unclaimed" status (all claimed submissions have status other than "Unclaimed")
+            // "In My Queue" - show all statuses except "Unclaimed" (since these are owned by current user)
             filteredOptions = this.statusOptions.filter(opt => opt.value !== 'Unclaimed');
         } else if (this.filters.ownership === 'unclaimed') {
-            // "Unclaimed" - show only "Unclaimed" status (all unclaimed requests are only in "Unclaimed" state)
-            filteredOptions = this.statusOptions.filter(opt => opt.value === 'Unclaimed');
+            // "Unclaimed" - show only "Unclaimed" status (since these are unclaimed submissions)
+            const unclaimedOption = this.statusOptions.find(opt => opt.value === 'Unclaimed');
+            filteredOptions = unclaimedOption ? [unclaimedOption] : [];
         }
-        // If ownership is blank, show all status options (default behavior)
+        // If ownership is blank, show all status options (no ownership filter applied)
         
         return filteredOptions.map(opt => ({
             ...opt,
             isSelected: this.filters.statuses.includes(opt.value),
-            dynamicClass: this.getStatusClass(opt.value, this.filters.statuses.includes(opt.value))
+            dynamicClass: this.getStatusClass(opt.value, this.filters.statuses.includes(opt.value)),
+            count: this.getStatusCount(opt.value)
         }));
-    }
-
-    get statusOptionsFirstRow() {
-        const filteredOptions = this.statusOptionsWithSelection;
-        return filteredOptions.slice(0, 4);
-    }
-    
-    get statusOptionsSecondRow() {
-        const filteredOptions = this.statusOptionsWithSelection;
-        return filteredOptions.slice(4);
     }
 
     get showStatusSection() {
@@ -217,8 +211,13 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
 
     handleOwnershipFilter(event) {
         const value = event.target.dataset.value;
-        if (value !== undefined && value !== this.filters.ownership) {
-            this.filters.ownership = value;
+        if (value !== undefined) {
+            // Toggle the ownership filter - if it's already selected, clear it
+            if (this.filters.ownership === value) {
+                this.filters.ownership = '';
+            } else {
+                this.filters.ownership = value;
+            }
             // VRNA-7374: Clear status filters when ownership changes since available status options will change
             this.filters.statuses = [];
             this.loadData();
@@ -228,13 +227,16 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
 
     handleStatusFilter(event) {
         const value = event.target.dataset.value;
-        if (this.filters.statuses.includes(value)) {
-            this.filters.statuses = this.filters.statuses.filter(s => s !== value);
-        } else {
-            this.filters.statuses = [...this.filters.statuses, value];
+        if (value !== undefined) {
+            // Toggle the status filter - if it's already selected, remove it
+            if (this.filters.statuses.includes(value)) {
+                this.filters.statuses = this.filters.statuses.filter(s => s !== value);
+            } else {
+                this.filters.statuses = [...this.filters.statuses, value];
+            }
+            this.loadData();
+            this.loadCounts();
         }
-        this.loadData();
-        this.loadCounts();
     }
 
     handleSearch(event) {
@@ -319,5 +321,41 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
         
         // Show success toast
         this.showToast('Success', 'Submission claimed successfully!', 'success');
+    }
+
+    getOwnershipCount(ownership) {
+        if (!this.summary) return 0;
+        
+        switch (ownership) {
+            case 'myQueue':
+                // Count submissions owned by current user
+                return this.summary.myQueue || 0;
+            case 'unclaimed':
+                // Count submissions with status "Unclaimed" and Claimed__c = false
+                return this.summary.openForClaim || 0;
+            default:
+                return this.summary.total || 0;
+        }
+    }
+    
+    getStatusCount(status) {
+        if (!this.summary) return 0;
+        
+        switch (status) {
+            case 'Reviewing':
+                return this.summary.underReview || 0;
+            case 'Needs Info':
+                return this.summary.needsInfo || 0;
+            case 'Quoting':
+                return this.summary.quoting || 0;
+            case 'Presented':
+                return this.summary.presented || 0;
+            case 'Won':
+                return this.summary.won || 0;
+            case 'Lost':
+                return this.summary.lost || 0;
+            default:
+                return 0;
+        }
     }
 }
