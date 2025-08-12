@@ -22,65 +22,89 @@
     </description>
     <externalId>false</externalId>
     <formula>
-        IF(
-            Ever_Cancelled__c = true,
-            IF(
-                Cancellation_Task_Status__c = "Not Started",
-                "Not Started",
-        
-                IF(
-                    OR(
-                        Cancellation_Task_Status__c = "In Progress",
-                        AND(
-                            NOT(ISBLANK(VRNA__Superseded_By__c)),
-                            NOT(
-                                OR(
-                                    ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, "Not Written (Not Sold)"),
-                                    ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, "Renewal"),
-                                    ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, "Non-Renewed")
-                                )
-                            )
-                        )
-                    ),
-                    "In Progress",
-        
-                    IF(
-                        OR(
-                            AND(
-                                OR(
-                                    ISPICKVAL(VRNA__Status__c, "New"),
-                                    ISPICKVAL(VRNA__Status__c, "Renewal"),
-                                    ISPICKVAL(VRNA__Status__c, "")
-                                ),
-                                NOT(ISBLANK(Latest_PCH_Type__c)),
-                                Latest_PCH_Type__c != "Cancellation"
-                            ),
-                            AND(
-                                NOT(ISBLANK(VRNA__Superseded_By__c)),
-                                OR(
-                                    ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, "New"),
-                                    ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, "Renewal")
-                                )
-                            )
-                        ),
-                        "Saved",
-        
-                        IF(
-                            OR(
-                                ISPICKVAL(VRNA__Status__c, "Not Written (Not Sold)"),
-                                AND(
-                                    NOT(ISBLANK(VRNA__Superseded_By__c)),
-                                    ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, "Not Written (Not Sold)")
-                                )
-                            ),
-                            "Lost",
-                            ""
-                        )
-                    )
-                )
-            ),
-            ""
+      IF(
+  /* Step 1: Only tag if Ever_Cancelled = true and CCV_Policy = false */
+  AND(Ever_Cancelled__c, NOT(CCV_Policy__c)),
+
+  /* Step 2: Skip tagging if policy or superseding policy is Expired */
+  IF(
+    OR(
+      ISPICKVAL(VRNA__Status__c, "Expired"),
+      AND(
+        NOT(ISBLANK(VRNA__Superseded_By__c)),
+        ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, "Expired")
+      )
+    ),
+    "",
+
+    /* Step 3: Priority 1: New/Renewal anywhere => Saved */
+    IF(
+      OR(
+        ISPICKVAL(VRNA__Status__c, "New"),
+        ISPICKVAL(VRNA__Status__c, "Renewal"),
+        AND(
+          NOT(ISBLANK(VRNA__Superseded_By__c)),
+          NOT(VRNA__Superseded_By__r.CCV_Policy__c),
+          OR(
+            ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, "New"),
+            ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, "Renewal")
+          )
         )
+      ),
+      "Saved",
+
+      /* Step 4: Priority 2: Not Written (Not Sold) anywhere => Lost */
+      IF(
+        OR(
+          ISPICKVAL(VRNA__Status__c, "Not Written (Not Sold)"),
+          AND(
+            NOT(ISBLANK(VRNA__Superseded_By__c)),
+            ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, "Not Written (Not Sold)")
+          )
+        ),
+        "Lost",
+
+        /* Step 5: Cancellation flow */
+        IF(
+    /* Skip if superseding policy is in a cancellation status */
+    AND(
+        NOT(ISBLANK(VRNA__Superseded_By__c)),
+        OR(
+            ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, "Pending Cancellation"),
+            ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, "Cancelled"),
+            ISPICKVAL(VRNA__Superseded_By__r.VRNA__Status__c, "Flat Cancelled")
+        )
+    ),
+    "",
+
+    /* Else process cancellation logic */
+    IF(
+        AND(
+            OR(
+                ISPICKVAL(VRNA__Status__c, "Cancelled"),
+                ISPICKVAL(VRNA__Status__c, "Flat Cancelled"),
+                ISPICKVAL(VRNA__Status__c, "Pending Cancellation")
+            ),
+            NOT(ISBLANK(VRNA__Cancellation_Date__c))
+        ),
+        /* Inside grace period (inclusive ≤ 15 days) */
+        IF(
+            VRNA__Cancellation_Date__c >= (TODAY() - 15),
+            IF(
+                Cancellation_Task_Status__c = "In Progress",
+                "In Progress",
+                "Not Started"
+            ),
+            "Lost"
+        ),
+        ""
+    )
+)
+      )
+    )
+  ),
+  "" /* Else: Not Ever_Cancelled or CCV_Policy = true → no tag */
+)
     </formula>
     <label>Cancellation Tag</label>
     <required>false</required>

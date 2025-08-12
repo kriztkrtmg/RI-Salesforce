@@ -13,15 +13,17 @@
             </div>
         </template>
 
-        <c-cancellation-pipeline-datatable
-            key-field="Id"
-            data={processedPolicies}
-            columns={columns}
-            show-row-number-column
-            onrowaction={handleRowAction}
-            onactionevent={handleActionEvent}
-            class="slds-p-around_medium"
-        ></c-cancellation-pipeline-datatable>
+        <div style={tableHeightStyle} class="datatable-wrapper">
+            <c-cancellation-pipeline-datatable
+                key-field="Id"
+                data={processedPolicies}
+                columns={columns}
+                show-row-number-column
+                onrowaction={handleRowAction}
+                onactionevent={handleActionEvent}
+                class="slds-p-around_medium"
+            ></c-cancellation-pipeline-datatable>
+        </div>
 
         <!-- Explore Markets Modal -->
         <template if:true={actionRow}>
