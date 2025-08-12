@@ -100,20 +100,17 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
             { label: 'Status', fieldName: 'Status__c', type: 'text', cellAttributes: { class: { fieldName: 'statusClass' } } },
             { label: 'LOB', fieldName: 'lob', type: 'text' },
             { label: 'Risk State', fieldName: 'riskState', type: 'text' },
-            { label: 'Target Premium', fieldName: 'targetPremium', type: 'currency', typeAttributes: { currencyCode: 'USD' } },
+            { label: 'Target Premium', fieldName: 'targetPremium', type: 'currency', typeAttributes: { currencyCode: 'USD' }, cellAttributes: { class: 'target-premium-cell' } },
             { label: 'Effective Date', fieldName: 'Effective_Date__c', type: 'date' },
             { label: 'Submitter', fieldName: 'submitterName', type: 'text' },
             { label: 'Owner Name', fieldName: 'ownerName', type: 'text' },
             {
                 label: 'Actions',
-                type: 'button',
+                type: 'customAction',
                 fixedWidth: 100,
                 typeAttributes: {
-                    label: { fieldName: 'actionLabel' },
-                    name: 'rowAction',
-                    variant: 'brand',
-                    disabled: { fieldName: 'actionDisabled' },
-                    class: 'action-button'
+                    rowId: { fieldName: 'Id' },
+                    actionButtons: { fieldName: 'actionButtons' }
                 }
             }
         ];
@@ -123,10 +120,72 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
         return this.showFilters ? 'Hide Filters' : 'Show Filters';
     }
 
+    get toggleFiltersIconName() {
+        return this.showFilters ? 'utility:chevronup' : 'utility:chevrondown';
+    }
+
+    get actionMap() {
+        return {
+            'Unclaimed': [
+                { label: 'Claim', eventName: 'claim' }
+            ],
+            'Reviewing': [
+                { label: 'Resume', eventName: 'resume' }
+            ],
+            'Needs Info': [
+                { label: 'Resume', eventName: 'resume' }
+            ],
+            'Quoting': [
+                { label: 'Resume', eventName: 'resume' }
+            ],
+            'Presented': [
+                { label: 'Resume', eventName: 'resume' }
+            ],
+            'Won': [
+                { label: 'View', eventName: 'view' }
+            ],
+            'Lost': [
+                { label: 'View', eventName: 'view' }
+            ]
+        };
+    }
+
+    get defaultActions() {
+        return [
+            { label: 'Resume', eventName: 'resume' }
+        ];
+    }
+
+    getActionButtons(status) {
+        return this.actionMap[status] || this.defaultActions;
+    }
+
     connectedCallback() {
         this.loadData();
         this.loadCounts();
     }
+
+    handleActionEvent(event) {
+        event.stopPropagation();
+        const { rowId, eventName } = event.detail;
+        
+        switch (eventName) {
+            case 'claim':
+                this.claimSubmission(rowId);
+                break;
+            case 'resume':
+                this.navigateToRecord(rowId);
+                break;
+            case 'view':
+                this.navigateToRecord(rowId);
+                break;
+            default:
+                // Unknown action - no logging needed
+                break;
+        }
+    }
+
+
 
     async loadData() {
         this.loading = true;
@@ -142,7 +201,7 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
                 return {
                     ...row,
                     statusClass: this.getStatusClass(row.Status__c),
-                    actionLabel: this.getActionLabel(row),
+                    actionButtons: this.getActionButtons(row.Status__c),
                     actionDisabled: false
                 };
             });
@@ -203,11 +262,13 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
         }
     }
 
-    getActionLabel(row) {
-        if (row.Status__c === 'Unclaimed') return 'Claim';
-        if (['Won', 'Lost'].includes(row.Status__c)) return 'View';
-        return 'Resume';
-    }
+
+
+
+
+
+
+
 
     handleOwnershipFilter(event) {
         const value = event.target.dataset.value;
@@ -252,16 +313,7 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
         }, 300);
     }
 
-    handleRowAction(event) {
-        const row = event.detail.row;
-        const label = row.actionLabel;
-        if (label === 'Claim') {
-            this.claimRecordId = row.Id;
-            this.showClaimModal = true;
-        } else {
-            this.navigateToRecord(row.Id);
-        }
-    }
+
 
     async claimSubmission(submissionId) {
         this.loading = true;

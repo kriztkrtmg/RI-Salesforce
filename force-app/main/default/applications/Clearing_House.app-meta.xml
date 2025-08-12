@@ -12,7 +12,6 @@
     <isNavTabPersistenceDisabled>false</isNavTabPersistenceDisabled>
     <label>Clearing House</label>
     <navType>Standard</navType>
-    <tabs>Underwriting_Submission__c</tabs>
     <tabs>Underwriter_Pipeline</tabs>
     <uiType>Lightning</uiType>
     <utilityBar>Clearing_House_UtilityBar</utilityBar>

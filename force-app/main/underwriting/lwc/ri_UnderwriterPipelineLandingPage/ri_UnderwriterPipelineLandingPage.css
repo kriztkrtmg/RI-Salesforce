@@ -7,27 +7,63 @@
 }
 .search-filter-row {
     display: flex;
+    justify-content: space-between;
     align-items: center;
-    gap: 1rem;
     margin-bottom: 1rem;
+    width: 100%;
 }
+
+.search-filter-left-container {
+    display: flex;
+    gap: 1rem;
+}
+
+.search-filter-right-container {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+}
+
 .search-bar {
-    flex: 1;
+    width: 300px;
     padding: 0.5rem 1rem;
     border-radius: 6px;
     border: 1px solid #ccc;
+    font-size: 0.9rem;
 }
+
 .toggle-filters {
-    background: none;
-    border: none;
-    color: #0056b3;
-    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 12px 24px;
+    background-color: transparent;
     cursor: pointer;
+    font-size: 14px;
+    color: #706e6b;
+    border: 1px dashed #706e6b;
+    border-radius: 18px;
+    transition: color 0.2s ease;
+    font-weight: 500;
 }
+
+.toggle-filters:hover {
+    color: #0070d2;
+}
+
+.toggle-label {
+    font-weight: 500;
+    font-size: 0.9rem;
+}
+
+.toggle-icon {
+    flex-shrink: 0;
+}
+
 .toggle-filters:focus-visible {
     outline: 3px solid #1976d2;
     outline-offset: 2px;
-    border-radius: 6px;
+    border-radius: 18px;
     background: #e3f0ff;
 }
 .filter-container {
@@ -304,35 +340,23 @@
     pointer-events: auto;
 }
 
-/* Action Button Styles */
-.action-button {
-    min-width: 80px !important;
-    width: 80px !important;
-    height: 32px !important;
-    font-size: 0.875rem !important;
-    padding: 0.25rem 0.5rem !important;
-    white-space: nowrap !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
+
+
+
+
+
+
+
+
+/* Table Column Alignment */
+.target-premium-cell {
+    text-align: right !important;
 }
 
-/* Override lightning-button default styles for consistent sizing */
-.action-button lightning-button {
-    width: 100% !important;
-    height: 100% !important;
-}
-
-/* Ensure button text is centered and consistent */
-.action-button .slds-button {
-    width: 100% !important;
-    height: 100% !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    font-size: 0.875rem !important;
-    padding: 0.25rem 0.5rem !important;
-    min-width: 80px !important;
-    max-width: 80px !important;
+/* Ensure currency values are right-aligned */
+.target-premium-cell lightning-formatted-number {
+    text-align: right !important;
+    display: block !important;
 }
 
 

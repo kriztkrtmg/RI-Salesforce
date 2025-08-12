@@ -53,10 +53,22 @@
                     </div>
                     <div class="slds-col slds-size_1-of-2">
                         <lightning-input
+                            type="date"
                             label="Date Business Started"
-                            value={dateBusinessStarted}
-                            disabled
+                            value={dateBusinessStartedDisplay}
+                            name="dateBusinessStarted"
+                            onchange={handleFieldChange}
+                            required
+                            message-when-value-missing={dateBusinessStartedError}
+                            variant={dateBusinessStartedHasError}
                         ></lightning-input>
+                        <template if:true={dateBusinessStartedHasError}>
+                            <div
+                                class="slds-text-color_error slds-text-body_small slds-m-top_xx-small"
+                            >
+                                {dateBusinessStartedError}
+                            </div>
+                        </template>
                     </div>
                     <div class="slds-col slds-size_1-of-2">
                         <lightning-input

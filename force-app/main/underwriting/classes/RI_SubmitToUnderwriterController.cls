@@ -155,6 +155,23 @@ public with sharing class RI_SubmitToUnderwriterController {
         String yearsOfExperience = (String) data.get('yearsOfExperience');
         Decimal numberOfLocations = (Decimal) data.get('numberOfLocations');
         String dba = (String) data.get('dba');
+        Object dateBusinessStartedObj = data.get('dateBusinessStarted');
+        Date dateBusinessStarted = null;
+        if (dateBusinessStartedObj != null && dateBusinessStartedObj != '') {
+            if (dateBusinessStartedObj instanceof Date) {
+                dateBusinessStarted = (Date) dateBusinessStartedObj;
+            } else if (dateBusinessStartedObj instanceof String) {
+                String dateStr = (String) dateBusinessStartedObj;
+                if (dateStr != null && dateStr.trim() != '') {
+                    try {
+                        dateBusinessStarted = Date.valueOf(dateStr);
+                    } catch (Exception e) {
+                        // If date parsing fails, set to null
+                        dateBusinessStarted = null;
+                    }
+                }
+            }
+        }
         String federalTaxID = (String) data.get('federalTaxID');
 
         if (Schema.sObjectType.Account.isUpdateable()) {
@@ -168,7 +185,8 @@ public with sharing class RI_SubmitToUnderwriterController {
                     Experience__c = yearsOfExperience,
                     VRNA__D_B_A__c = dba,
                     VRNA__Federal_TaxID__c = federalTaxID,
-                    VRNA__NumberofLocations__c = numberOfLocations == null ? null : numberOfLocations.intValue()
+                    VRNA__NumberofLocations__c = numberOfLocations == null ? null : numberOfLocations.intValue(),
+                    VRNA__Date_Business_Started__c = dateBusinessStarted
                 );
 
                 update account;

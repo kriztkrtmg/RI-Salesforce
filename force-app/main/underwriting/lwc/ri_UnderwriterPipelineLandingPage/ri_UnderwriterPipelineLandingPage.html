@@ -16,11 +16,16 @@
         <!-- Header: Search, Filter Toggle, Pills, Cards -->
         <div class="header">
             <div class="search-filter-row">
-                <button class="toggle-filters" onclick={handleToggleFilters}>
-                    {toggleFiltersLabel}
-                </button>
-                <input type="text" class="search-bar" placeholder="Search by name, email, phone, or ID"
-                    value={filters.search} oninput={handleSearch} />
+                <div class="search-filter-left-container">
+                    <button class="toggle-filters" onclick={handleToggleFilters}>
+                        <span class="toggle-label">{toggleFiltersLabel}</span>
+                        <lightning-icon icon-name={toggleFiltersIconName} size="x-small" class="toggle-icon"></lightning-icon>
+                    </button>
+                </div>
+                <div class="search-filter-right-container">
+                    <input type="text" class="search-bar" placeholder="Search by name, email, phone, or ID"
+                        value={filters.search} oninput={handleSearch} />
+                </div>
             </div>
             <div class={collapsibleSectionClass}>
                 <div class="filter-container">
@@ -58,14 +63,14 @@
                 </div>
             </div>
         </div>
-        <lightning-datatable
+        <c-ri-_-underwriter-pipeline-datatable
             key-field="Id"
             data={submissions}
             columns={columns}
-            onrowaction={handleRowAction}
             selected-rows={selectedRows}
             is-loading={loading}
-        ></lightning-datatable>
+            onactionevent={handleActionEvent}>
+        </c-ri-_-underwriter-pipeline-datatable>
         <template if:true={error}>
             <div class="slds-text-color_error">{error}</div>
         </template>

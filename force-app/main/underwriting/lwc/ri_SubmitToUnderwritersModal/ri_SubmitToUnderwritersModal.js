@@ -21,7 +21,8 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
     yearsOfExperience: '',
     numberOfLocations: '',
     dba: '',
-    federalTaxID: ''
+    federalTaxID: '',
+    dateBusinessStarted: ''
   };
   isLoading = false;
 
@@ -38,6 +39,7 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
   numberOfLocations = '';
   dba = '';
   federalTaxID = '';
+  dateBusinessStarted = '';
   @wire(CurrentPageReference) pageRef; // what’s in the URL/state
 
   get computedRecordId() {
@@ -67,6 +69,13 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
    this.loadPolicy(this.computedRecordId);
   }
 
+  // Helper method to format date for HTML date input
+  formatDateForInput(dateValue) {
+    if (!dateValue) return '';
+    const date = new Date(dateValue);
+    return date.toISOString().split('T')[0];
+  }
+
   loadPolicy(pid) {
     if (!pid) {
         return;
@@ -83,6 +92,7 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
         this.numberOfLocations = data.VRNA__Account__r?.VRNA__NumberofLocations__c;
         this.dba = data.VRNA__Account__r?.VRNA__D_B_A__c;
         this.federalTaxID = data.VRNA__Account__r?.VRNA__Federal_TaxID__c;
+        this.dateBusinessStarted = this.formatDateForInput(data.VRNA__Account__r?.VRNA__Date_Business_Started__c);
       })
       .catch(err => {
         this.error = err;
@@ -128,6 +138,9 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
     } else if (name === 'federalTaxID') {
       this.federalTaxID = value;
       this.fieldErrors.federalTaxID = '';
+    } else if (name === 'dateBusinessStarted') {
+      this.dateBusinessStarted = value;
+      this.fieldErrors.dateBusinessStarted = '';
     }
   }
 
@@ -148,6 +161,7 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
       numberOfLocations: this.numberOfLocations ? parseInt(this.numberOfLocations) : null,
       dba              : this.dba,
       federalTaxID     : this.federalTaxID,
+      dateBusinessStarted: this.dateBusinessStarted || null,
     };
 
     saveUnderwriterInfo({ data: data })
@@ -176,7 +190,8 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
       yearsOfExperience: '',
       numberOfLocations: '',
       dba: '',
-      federalTaxID: ''
+      federalTaxID: '',
+      dateBusinessStarted: ''
     };
     
     let hasErrors = false;
@@ -231,6 +246,11 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
       this.errors.push('Federal Tax ID is required');
       hasErrors = true;
     }
+    if (!this.dateBusinessStarted) {
+      this.fieldErrors.dateBusinessStarted = 'Date Business Started is required';
+      this.errors.push('Date Business Started is required');
+      hasErrors = true;
+    }
     if (hasErrors) {
       return false;
     }
@@ -247,8 +267,8 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
   get coverageType() {
     return this.policy?.VRNA__Policy_Type__c ?? '';
   }
-  get dateBusinessStarted() {
-    return this.policy?.VRNA__Account__r?.VRNA__Date_Business_Started__c ?? '';
+  get dateBusinessStartedDisplay() {
+    return this.dateBusinessStarted || '';
   }
   get naicsCode() {
     return this.policy?.VRNA__Account__r?.Business_NAICS_Code__r?.NAICS_Code__c ?? '';
@@ -303,6 +323,9 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
   get federalTaxIDError() {
     return this.fieldErrors.federalTaxID;
   }
+  get dateBusinessStartedError() {
+    return this.fieldErrors.dateBusinessStarted;
+  }
   get yearsOfExperienceError() {
     return this.fieldErrors.yearsOfExperience;
   }
@@ -340,6 +363,9 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
   }
   get federalTaxIDHasError() {
     return !!this.fieldErrors.federalTaxID;
+  }
+  get dateBusinessStartedHasError() {
+    return !!this.fieldErrors.dateBusinessStarted;
   }
 
   refreshPolicyDetail() {
