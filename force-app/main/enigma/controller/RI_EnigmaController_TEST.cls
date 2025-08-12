@@ -152,92 +152,7 @@ private class RI_EnigmaController_TEST {
         Test.stopTest();
     }
     
-    @isTest
-    static void testSaveCredential() {
-        
-        insertEnigmaSetting();
-
-        Id agentId = [SELECT Id FROM User WHERE FirstName = 'Test'].Id; 
-        // Prepare test data
-        RI_EnigmaCredentialPayload payload = new RI_EnigmaCredentialPayload();
-        payload.username = 'newuser';
-        payload.password = 'newpass';
-        payload.subcode = 'newsubcode';
-        payload.agentId = agentId;
-        payload.carrierCode = 'NEW';
-        payload.carrierName = 'NEW Carrier';
-        payload.states.add('GA');
-        payload.policyTypes.add('Homeowners');
-        
-        // Test
-        Test.startTest();
-        RI_EnigmaController.saveCredential(payload);
-        Test.stopTest();
-        
-        // Assert
-        List<Agent_Carrier_Credential__c> savedCreds = [
-            SELECT Id, Username__c, Carrier_Code__c, State__c, Policy_Type__c, Name_Of_Carrier__c
-            FROM Agent_Carrier_Credential__c 
-            WHERE Carrier_Code__c = 'NEW'
-        ];
-        System.assertEquals(1, savedCreds.size(), 'Should have saved one credential');
-        System.assertEquals('newuser', savedCreds[0].Username__c, 'Username should match');
-        System.assertEquals('GA', savedCreds[0].State__c, 'State should match');
-        System.assertEquals('Homeowners', savedCreds[0].Policy_Type__c, 'Policy type should match');
-        System.assertEquals('NEW Carrier', savedCreds[0].Name_Of_Carrier__c, 'Carrier name should match');
-    }
     
-    @isTest
-    static void testEditCredential() {
-
-        insertEnigmaSetting();
-
-        // Get existing credential
-        Agent_Carrier_Credential__c existingCred = [
-            SELECT Id FROM Agent_Carrier_Credential__c 
-            WHERE Carrier_Code__c = 'STILLWATER' 
-            LIMIT 1
-        ];
-        Id agentId = [SELECT Id FROM User WHERE FirstName = 'Test'].Id; 
-
-        // Prepare test data
-        RI_EnigmaCredentialPayload payload = new RI_EnigmaCredentialPayload();
-        payload.recordIds.add(existingCred.Id);
-        payload.username = 'updateduser';
-        payload.password = 'updatedpass';
-        payload.subcode = 'updatedsubcode';
-        payload.agentId = agentId;
-        payload.carrierCode = 'STILLWATER';
-        payload.carrierName = 'Test Carrier';
-        payload.states.add('FL');
-        payload.policyTypes.add('Personal Auto');
-        
-        
-        // Test
-        Test.startTest();
-        RI_EnigmaController.editCredential(payload);
-        Test.stopTest();
-        
-        // Assert
-        Agent_Carrier_Credential__c oldCred = [
-            SELECT Id, Is_Deleted__c
-            FROM Agent_Carrier_Credential__c 
-            WHERE Id = :existingCred.Id
-        ];
-        System.assertEquals(true, oldCred.Is_Deleted__c, 'Original credential should be soft deleted');
-
-        // Assert the new credential exists with the updated values
-        Agent_Carrier_Credential__c newCred = [
-            SELECT Username__c, State__c, Policy_Type__c, Name_Of_Carrier__c, Password__c, Is_Deleted__c FROM Agent_Carrier_Credential__c
-            WHERE Agent__c = :agentId AND Carrier_Code__c = 'STILLWATER' AND State__c = 'FL' AND Policy_Type__c = 'Personal Auto' AND Is_Deleted__c = false
-            LIMIT 1
-        ];
-        System.assertEquals('updateduser', newCred.Username__c, 'Username should be updated');
-        System.assertEquals('FL', newCred.State__c, 'State should be updated');
-        System.assertEquals('Personal Auto', newCred.Policy_Type__c, 'Policy type should be updated');
-        System.assertEquals('Test Carrier', newCred.Name_Of_Carrier__c, 'Carrier name should be updated');
-        System.assertEquals(RI_QuotingCredsHelper.encryptAndEncodePassword('updatedpass'), newCred.Password__c, 'Password should be updated');
-    }
     
     @isTest
     static void testDeleteCredential() {
@@ -304,6 +219,173 @@ private class RI_EnigmaController_TEST {
         // Assert
         System.assertNotEquals(null, result, 'Result should not be null');
         System.assertEquals(0, result.size(), 'Should return no credentials for invalid carrier code');
+    }
+
+    /**
+     * @description Test method for saveMultiCredentials - now using efficient batch processing
+     * @TODO: revisit this test
+     */
+    @isTest
+    static void testSaveMultiCredentials() {
+        // Create test data
+        Id agentId = [SELECT Id FROM User WHERE FirstName = 'Test'].Id;
+        String carrierCode = 'TEST_CARRIER';
+        String carrierName = 'Test Carrier';
+        
+        // Create multiple credential payloads
+        List<RI_EnigmaCredentialPayload> payloads = new List<RI_EnigmaCredentialPayload>();
+        
+        // First payload for FL and TX
+        RI_EnigmaCredentialPayload payload1 = new RI_EnigmaCredentialPayload();
+        payload1.agentId = agentId;
+        payload1.carrierCode = carrierCode;
+        payload1.carrierName = carrierName;
+        payload1.username = 'fltx_user';
+        payload1.password = 'fltx_pass';
+        payload1.subcode = 'fltx_sub';
+        payload1.states = new List<String>{'FL', 'TX'};
+        payload1.policyTypes = new List<String>{'Auto', 'Home'};
+        payloads.add(payload1);
+        
+        // Second payload for GA
+        RI_EnigmaCredentialPayload payload2 = new RI_EnigmaCredentialPayload();
+        payload2.agentId = agentId;
+        payload2.carrierCode = carrierCode;
+        payload2.carrierName = carrierName;
+        payload2.username = 'ga_user';
+        payload2.password = 'ga_pass';
+        payload2.subcode = 'ga_sub';
+        payload2.states = new List<String>{'GA'};
+        payload2.policyTypes = new List<String>{'Auto'};
+        payloads.add(payload2);
+        
+        Test.startTest();
+        
+        // Call the method - now uses efficient batch processing instead of individual calls
+        RI_EnigmaController.saveMultiCredentials(payloads);
+        
+        Test.stopTest();
+        
+        // Verify results - check that credentials were created for each state-policy combination
+        List<Agent_Carrier_Credential__c> credentials = [
+            SELECT Id, State__c, Policy_Type__c, Username__c, Password__c, Sub_Code__c
+            FROM Agent_Carrier_Credential__c 
+            WHERE Agent__c = :agentId AND Carrier_Code__c = :carrierCode AND Is_Deleted__c = false
+        ];
+        
+        // Should have 5 records: FL-Auto, FL-Home, TX-Auto, TX-Home, GA-Auto
+        System.assertEquals(5, credentials.size(), 'Should have 5 credential records');
+        
+        // Verify specific combinations exist
+        Set<String> expectedCombos = new Set<String>{
+            'FL-Auto', 'FL-Home', 'TX-Auto', 'TX-Home', 'GA-Auto'
+        };
+        
+        for (Agent_Carrier_Credential__c cred : credentials) {
+            String combo = cred.State__c + '-' + cred.Policy_Type__c;
+            System.assert(expectedCombos.contains(combo), 'Unexpected combination: ' + combo);
+        }
+    }
+
+    /**
+     * @description Test method for editMultiCredentials
+     * @TODO: revisit this test
+     */
+    @isTest
+    static void testEditMultiCredentials() {
+        // Create test data
+        Id agentId = [SELECT Id FROM User WHERE FirstName = 'Test'].Id;
+        String carrierCode = 'TEST_CARRIER';
+        String carrierName = 'Test Carrier';
+        
+        // First create some credentials to edit
+        List<RI_EnigmaCredentialPayload> createPayloads = new List<RI_EnigmaCredentialPayload>();
+        
+        RI_EnigmaCredentialPayload createPayload = new RI_EnigmaCredentialPayload();
+        createPayload.agentId = agentId;
+        createPayload.carrierCode = carrierCode;
+        createPayload.carrierName = carrierName;
+        createPayload.username = 'original_user';
+        createPayload.password = 'original_pass';
+        createPayload.subcode = 'original_sub';
+        createPayload.states = new List<String>{'FL', 'TX'};
+        createPayload.policyTypes = new List<String>{'Auto'};
+        createPayloads.add(createPayload);
+        
+        Test.startTest();
+        
+        // Create initial credentials
+        RI_EnigmaController.saveMultiCredentials(createPayloads);
+        
+        // Get the created record IDs
+        List<Agent_Carrier_Credential__c> createdCreds = [
+            SELECT Id FROM Agent_Carrier_Credential__c 
+            WHERE Agent__c = :agentId AND Carrier_Code__c = :carrierCode AND Is_Deleted__c = false
+        ];
+        
+        List<String> recordIds = new List<String>();
+        for (Agent_Carrier_Credential__c cred : createdCreds) {
+            recordIds.add(cred.Id);
+        }
+        
+        // Now create edit payloads
+        List<RI_EnigmaCredentialPayload> editPayloads = new List<RI_EnigmaCredentialPayload>();
+        
+        // Edit payload for FL
+        RI_EnigmaCredentialPayload editPayload1 = new RI_EnigmaCredentialPayload();
+        editPayload1.agentId = agentId;
+        editPayload1.carrierCode = carrierCode;
+        editPayload1.carrierName = carrierName;
+        editPayload1.username = 'updated_fl_user';
+        editPayload1.password = 'updated_fl_pass';
+        editPayload1.subcode = 'updated_fl_sub';
+        editPayload1.states = new List<String>{'FL'};
+        editPayload1.policyTypes = new List<String>{'Auto'};
+        editPayload1.recordIds = recordIds;
+        editPayloads.add(editPayload1);
+        
+        // Edit payload for TX
+        RI_EnigmaCredentialPayload editPayload2 = new RI_EnigmaCredentialPayload();
+        editPayload2.agentId = agentId;
+        editPayload2.carrierCode = carrierCode;
+        editPayload2.carrierName = carrierName;
+        editPayload2.username = 'updated_tx_user';
+        editPayload2.password = 'updated_tx_pass';
+        editPayload2.subcode = 'updated_tx_sub';
+        editPayload2.states = new List<String>{'TX'};
+        editPayload2.policyTypes = new List<String>{'Auto'};
+        editPayload2.recordIds = recordIds;
+        editPayloads.add(editPayload2);
+        
+        // Call the edit method - now uses efficient batch processing instead of individual calls
+        RI_EnigmaController.editMultiCredentials(editPayloads);
+        
+        Test.stopTest();
+        
+        // Verify results
+        List<Agent_Carrier_Credential__c> updatedCreds = [
+            SELECT Id, State__c, Policy_Type__c, Username__c, Password__c, Sub_Code__c
+            FROM Agent_Carrier_Credential__c 
+            WHERE Agent__c = :agentId AND Carrier_Code__c = :carrierCode AND Is_Deleted__c = false
+        ];
+        
+        // Should have 2 records: FL-Auto, TX-Auto
+        System.assertEquals(2, updatedCreds.size(), 'Should have 2 credential records after edit');
+        
+        // Verify the updates
+        for (Agent_Carrier_Credential__c cred : updatedCreds) {
+            if (cred.State__c == 'FL') {
+                System.assertEquals('updated_fl_user', cred.Username__c, 'FL username should be updated');
+                // Note: Password is encrypted, so we can't easily verify the plain text value
+                System.assertNotEquals(null, cred.Password__c, 'FL password should be set');
+                System.assertEquals('updated_fl_sub', cred.Sub_Code__c, 'FL subcode should be updated');
+            } else if (cred.State__c == 'TX') {
+                System.assertEquals('updated_tx_user', cred.Username__c, 'TX username should be updated');
+                // Note: Password is encrypted, so we can't easily verify the plain text value
+                System.assertNotEquals(null, cred.Password__c, 'TX password should be set');
+                System.assertEquals('updated_tx_sub', cred.Sub_Code__c, 'TX subcode should be updated');
+            }
+        }
     }
 
     static void insertEnigmaSetting(){

@@ -225,5 +225,142 @@ public with sharing class RI_EnigmaServiceHelper {
         }
         return toInsert;
     }
+
+    /**
+     * @description Prepares credential records for save operation by determining what to insert and soft delete.
+     * @param payload The credential payload to save.
+     * @return Map<String, List<Agent_Carrier_Credential__c>> with keys 'toInsert' and 'toSoftDelete'.
+     */
+    public static Map<String, List<Agent_Carrier_Credential__c>> prepareCredentialSave(RI_EnigmaCredentialPayload payload) {
+        List<Agent_Carrier_Credential__c> toInsert = new List<Agent_Carrier_Credential__c>();
+        List<Agent_Carrier_Credential__c> toSoftDelete = new List<Agent_Carrier_Credential__c>();
+
+        Map<String, Agent_Carrier_Credential__c> existingMap = buildStateProductMap(
+            RI_AgentCarrierCredentialRepo.getCredentialsByAgentAndCarrier(payload.agentId, payload.carrierCode)
+        );
+
+        for (String state : payload.states) {
+            for (String product : payload.policyTypes) {
+                String key = buildStateProductKey(state, product);
+                if (existingMap.containsKey(key)) {
+                    Agent_Carrier_Credential__c cred = existingMap.get(key);
+                    cred.Is_Deleted__c = true;
+                    toSoftDelete.add(cred);
+                }
+                toInsert.add(RI_EnigmaCredentialPayload.toAgentCarrierCredential(payload, state, product));
+            }
+        }
+
+        Map<String, List<Agent_Carrier_Credential__c>> result = new Map<String, List<Agent_Carrier_Credential__c>>();
+        result.put('toInsert', toInsert);
+        result.put('toSoftDelete', toSoftDelete);
+        
+        return result;
+    }
+
+    /**
+     * @description Prepares credential records for multi-save operation by reusing prepareCredentialSave for each payload.
+     * @param payloads List of credential payloads to save.
+     * @return Map<String, List<Agent_Carrier_Credential__c>> with keys 'toInsert' and 'toSoftDelete'.
+     */
+    public static Map<String, List<Agent_Carrier_Credential__c>> prepareMultiCredentialSave(List<RI_EnigmaCredentialPayload> payloads) {
+        List<Agent_Carrier_Credential__c> allToInsert = new List<Agent_Carrier_Credential__c>();
+        List<Agent_Carrier_Credential__c> allToSoftDelete = new List<Agent_Carrier_Credential__c>();
+
+        // Reuse existing prepareCredentialSave method for each payload
+        for (RI_EnigmaCredentialPayload payload : payloads) {
+            Map<String, List<Agent_Carrier_Credential__c>> preparedRecords = prepareCredentialSave(payload);
+            allToInsert.addAll(preparedRecords.get('toInsert'));
+            allToSoftDelete.addAll(preparedRecords.get('toSoftDelete'));
+        }
+
+        Map<String, List<Agent_Carrier_Credential__c>> result = new Map<String, List<Agent_Carrier_Credential__c>>();
+        result.put('toInsert', allToInsert);
+        result.put('toSoftDelete', allToSoftDelete);
+        
+        return result;
+    }
+
+    /**
+     * @description Prepares credential records for edit operation by determining what to insert, update, and soft delete.
+     * @param payload The credential payload to edit.
+     * @return Map<String, List<Agent_Carrier_Credential__c>> with keys 'toInsert', 'toUpdate', and 'toSoftDelete'.
+     */
+    public static Map<String, List<Agent_Carrier_Credential__c>> prepareCredentialEdit(RI_EnigmaCredentialPayload payload) {
+        List<Agent_Carrier_Credential__c> toInsert = new List<Agent_Carrier_Credential__c>();
+        List<Agent_Carrier_Credential__c> toUpdate = new List<Agent_Carrier_Credential__c>();
+        List<Agent_Carrier_Credential__c> toSoftDelete = new List<Agent_Carrier_Credential__c>();
+
+        List<Agent_Carrier_Credential__c> existingRecords = RI_AgentCarrierCredentialRepo.getCredentialsByIds(payload.recordIds);
+        Set<String> newCombos = buildComboSet(payload.states, payload.policyTypes);
+        Set<String> existingCombos = getComboSetFromRecords(existingRecords);
+        
+        toUpdate = getCredentialsToUpdate(existingRecords, newCombos, payload);
+        toSoftDelete = getCredentialsToSoftDelete(existingRecords, newCombos);
+        toInsert = getCredentialsToInsert(newCombos, existingCombos, payload);
+
+        Map<String, List<Agent_Carrier_Credential__c>> result = new Map<String, List<Agent_Carrier_Credential__c>>();
+        result.put('toInsert', toInsert);
+        result.put('toUpdate', toUpdate);
+        result.put('toSoftDelete', toSoftDelete);
+        
+        return result;
+    }
+
+    /**
+     * @description Prepares credential records for multi-edit operation by reusing prepareCredentialEdit for each payload.
+     * @param payloads List of credential payloads to edit.
+     * @return Map<String, List<Agent_Carrier_Credential__c>> with keys 'toInsert', 'toUpdate', and 'toSoftDelete'.
+     */
+    public static Map<String, List<Agent_Carrier_Credential__c>> prepareMultiCredentialEdit(List<RI_EnigmaCredentialPayload> payloads) {
+        List<Agent_Carrier_Credential__c> allToInsert = new List<Agent_Carrier_Credential__c>();
+        List<Agent_Carrier_Credential__c> allToUpdate = new List<Agent_Carrier_Credential__c>();
+        List<Agent_Carrier_Credential__c> allToSoftDelete = new List<Agent_Carrier_Credential__c>();
+
+        // Reuse existing prepareCredentialEdit method for each payload
+        for (RI_EnigmaCredentialPayload payload : payloads) {
+            Map<String, List<Agent_Carrier_Credential__c>> preparedRecords = prepareCredentialEdit(payload);
+            allToInsert.addAll(preparedRecords.get('toInsert'));
+            allToUpdate.addAll(preparedRecords.get('toUpdate'));
+            allToSoftDelete.addAll(preparedRecords.get('toSoftDelete'));
+        }
+
+        Map<String, List<Agent_Carrier_Credential__c>> result = new Map<String, List<Agent_Carrier_Credential__c>>();
+        result.put('toInsert', allToInsert);
+        result.put('toUpdate', allToUpdate);
+        result.put('toSoftDelete', allToSoftDelete);
+        
+        return result;
+    }
+
+    /**
+     * @description Executes DML operations for credential records.
+     * @param toInsert List of records to insert.
+     * @param toSoftDelete List of records to soft delete (update).
+     * @param toUpdate List of records to update.
+     */
+    public static void executeCredentialDml(List<Agent_Carrier_Credential__c> toInsert, 
+                                           List<Agent_Carrier_Credential__c> toSoftDelete, 
+                                           List<Agent_Carrier_Credential__c> toUpdate) {
+        
+        List<Agent_Carrier_Credential__c> allUpdates = new List<Agent_Carrier_Credential__c>();
+        
+        if (toUpdate != null && !toUpdate.isEmpty()) {
+            allUpdates.addAll(toUpdate);
+        }
+        
+        if (toSoftDelete != null && !toSoftDelete.isEmpty()) {
+            allUpdates.addAll(toSoftDelete);
+        }
+        
+        // Execute DML operations
+        if (!allUpdates.isEmpty()) {
+            update allUpdates;
+        }
+        
+        if (toInsert != null && !toInsert.isEmpty()) {
+            insert toInsert;
+        }
+    }
     
 } 

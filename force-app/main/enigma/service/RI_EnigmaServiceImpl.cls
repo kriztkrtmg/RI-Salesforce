@@ -108,33 +108,56 @@ public with sharing class RI_EnigmaServiceImpl implements RI_EnigmaService{
     public void saveCredential(RI_EnigmaCredentialPayload payload) {
         RI_EnigmaServiceHelper.validateCredentialPayload(payload);
 
-        List<Agent_Carrier_Credential__c> toInsert = new List<Agent_Carrier_Credential__c>();
-        List<Agent_Carrier_Credential__c> toSoftDelete = new List<Agent_Carrier_Credential__c>();
-
-        Map<String, Agent_Carrier_Credential__c> existingMap = RI_EnigmaServiceHelper.buildStateProductMap(
-            RI_AgentCarrierCredentialRepo.getCredentialsByAgentAndCarrier(payload.agentId, payload.carrierCode)
-        );
-
-        for (String state : payload.states) {
-            for (String product : payload.policyTypes) {
-                String key = RI_EnigmaServiceHelper.buildStateProductKey(state, product);
-                if (existingMap.containsKey(key)) {
-                    Agent_Carrier_Credential__c cred = existingMap.get(key);
-                    cred.Is_Deleted__c = true;
-                    toSoftDelete.add(cred);
-                }
-                toInsert.add(RI_EnigmaCredentialPayload.toAgentCarrierCredential(payload, state, product));
-            }
-        }
+        // Prepare records for save operation
+        Map<String, List<Agent_Carrier_Credential__c>> preparedRecords = 
+            RI_EnigmaServiceHelper.prepareCredentialSave(payload);
 
         checkCredentialDmlPermissions();
 
-        if (!toSoftDelete.isEmpty()) {
-            update toSoftDelete;
+        // Execute DML operations
+        RI_EnigmaServiceHelper.executeCredentialDml(
+            preparedRecords.get('toInsert'),
+            preparedRecords.get('toSoftDelete'),
+            null // No updates for save operation
+        );
+    }
+
+    /**
+     * @description Saves multiple credential payloads efficiently by preparing all records first, then executing DML operations.
+     * @param payloads List of credential payloads to save.
+     * @throws AuraHandledException if any payload is invalid or permissions are insufficient.
+     */
+    public void saveMultiCredentials(List<RI_EnigmaCredentialPayload> payloads) {
+        // Validate the payloads list
+        if (payloads == null || payloads.isEmpty()) {
+            Logger.error('RI_EnigmaServiceImpl.saveMultiCredentials: Payloads list cannot be null or empty.');
+            Logger.saveLog();
+            throw new AuraHandledException('Credential payloads list cannot be null or empty.');
         }
-        if (!toInsert.isEmpty()) {
-            insert toInsert;
+
+        // Validate each payload individually
+        for (RI_EnigmaCredentialPayload payload : payloads) {
+            if (payload == null) {
+                Logger.error('RI_EnigmaServiceImpl.saveMultiCredentials: Individual payload cannot be null.');
+                Logger.saveLog();
+                throw new AuraHandledException('Individual credential payload cannot be null.');
+            }
+            // Validate each payload structure
+            RI_EnigmaServiceHelper.validateCredentialPayload(payload);
         }
+
+        // Prepare all records for save operation (efficiently)
+        Map<String, List<Agent_Carrier_Credential__c>> preparedRecords = 
+            RI_EnigmaServiceHelper.prepareMultiCredentialSave(payloads);
+
+        checkCredentialDmlPermissions();
+
+        // Execute DML operations in batch
+        RI_EnigmaServiceHelper.executeCredentialDml(
+            preparedRecords.get('toInsert'),
+            preparedRecords.get('toSoftDelete'),
+            null // No updates for save operation
+        );
     }
 
 
@@ -151,22 +174,62 @@ public with sharing class RI_EnigmaServiceImpl implements RI_EnigmaService{
             Logger.saveLog();
             throw new AuraHandledException('Record IDs cannot be null or empty.');
         }
-        List<Agent_Carrier_Credential__c> existingRecords = RI_AgentCarrierCredentialRepo.getCredentialsByIds(payload.recordIds);
-        Set<String> newCombos = RI_EnigmaServiceHelper.buildComboSet(payload.states, payload.policyTypes);
-        Set<String> existingCombos = RI_EnigmaServiceHelper.getComboSetFromRecords(existingRecords);
-        List<Agent_Carrier_Credential__c> toUpdate = RI_EnigmaServiceHelper.getCredentialsToUpdate(existingRecords, newCombos, payload);
-        List<Agent_Carrier_Credential__c> toSoftDelete = RI_EnigmaServiceHelper.getCredentialsToSoftDelete(existingRecords, newCombos);
-        List<Agent_Carrier_Credential__c> toInsert = RI_EnigmaServiceHelper.getCredentialsToInsert(newCombos, existingCombos, payload);
+
+        // Prepare records for edit operation
+        Map<String, List<Agent_Carrier_Credential__c>> preparedRecords = 
+            RI_EnigmaServiceHelper.prepareCredentialEdit(payload);
+
         checkCredentialDmlPermissions();
-        List<Agent_Carrier_Credential__c> allUpdates = new List<Agent_Carrier_Credential__c>();
-        allUpdates.addAll(toUpdate);
-        allUpdates.addAll(toSoftDelete);
-        if (!allUpdates.isEmpty()) {
-            update allUpdates;
+
+        // Execute DML operations using helper
+        RI_EnigmaServiceHelper.executeCredentialDml(
+            preparedRecords.get('toInsert'),
+            preparedRecords.get('toSoftDelete'),
+            preparedRecords.get('toUpdate')
+        );
+    }
+
+    /**
+     * @description Edits multiple credential payloads efficiently by preparing all records first, then executing DML operations.
+     * @param payloads List of credential payloads to edit.
+     * @throws AuraHandledException if any payload is invalid or permissions are insufficient.
+     */
+    public void editMultiCredentials(List<RI_EnigmaCredentialPayload> payloads) {
+        // Validate the payloads list
+        if (payloads == null || payloads.isEmpty()) {
+            Logger.error('RI_EnigmaServiceImpl.editMultiCredentials: Payloads list cannot be null or empty.');
+            Logger.saveLog();
+            throw new AuraHandledException('Credential payloads list cannot be null or empty.');
         }
-        if (!toInsert.isEmpty()) {
-            insert toInsert;
+
+        // Validate each payload individually
+        for (RI_EnigmaCredentialPayload payload : payloads) {
+            if (payload == null) {
+                Logger.error('RI_EnigmaServiceImpl.editMultiCredentials: Individual payload cannot be null.');
+                Logger.saveLog();
+                throw new AuraHandledException('Individual credential payload cannot be null.');
+            }
+            // Validate each payload structure
+            RI_EnigmaServiceHelper.validateCredentialPayload(payload);
+            if (payload.recordIds == null || payload.recordIds.isEmpty()) {
+                Logger.error('RI_EnigmaServiceImpl.editMultiCredentials: Record IDs cannot be null or empty for payload.');
+                Logger.saveLog();
+                throw new AuraHandledException('Record IDs cannot be null or empty for payload.');
+            }
         }
+
+        // Prepare all records for edit operation (efficiently)
+        Map<String, List<Agent_Carrier_Credential__c>> preparedRecords = 
+            RI_EnigmaServiceHelper.prepareMultiCredentialEdit(payloads);
+
+        checkCredentialDmlPermissions();
+
+        // Execute DML operations in batch
+        RI_EnigmaServiceHelper.executeCredentialDml(
+            preparedRecords.get('toInsert'),
+            preparedRecords.get('toSoftDelete'),
+            preparedRecords.get('toUpdate')
+        );
     }
 
     /**

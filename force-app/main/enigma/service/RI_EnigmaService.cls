@@ -43,10 +43,22 @@ public interface RI_EnigmaService {
     void saveCredential(RI_EnigmaCredentialPayload payload);
 
     /**
+     * @description Saves multiple credential payloads.
+     * @param payloads List of credential payloads to save.
+     */
+    void saveMultiCredentials(List<RI_EnigmaCredentialPayload> payloads);
+
+    /**
      * @description Edits a credential payload.
      * @param payload The credential payload to edit.
      */
     void editCredential(RI_EnigmaCredentialPayload payload);
+
+    /**
+     * @description Edits multiple credential payloads.
+     * @param payloads List of credential payloads to edit.
+     */
+    void editMultiCredentials(List<RI_EnigmaCredentialPayload> payloads);
 
     /**
      * @description Deletes credentials by payload.

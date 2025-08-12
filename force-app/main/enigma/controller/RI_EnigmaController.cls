@@ -57,34 +57,33 @@ public with sharing class RI_EnigmaController {
             throw new AuraHandledException('Error retrieving labels: ' + e.getMessage());
         }
     }
-    
     /**
-     * @description Saves a credential payload.
-     * @param payload The credential payload to save.
+     * @description Saves multiple credential payloads.
+     * @param payloads List of credential payloads to save.
      */
     @AuraEnabled
-    public static void saveCredential(RI_EnigmaCredentialPayload payload) {
+    public static void saveMultiCredentials(List<RI_EnigmaCredentialPayload> payloads) {
         try {
-            ENIGMA_SERVICE.saveCredential(payload);
+            ENIGMA_SERVICE.saveMultiCredentials(payloads);
         } catch (Exception e) {
-            Logger.error('RI_EnigmaController.saveCredential: Error saving credential: ' + e.getMessage());
+            Logger.error('RI_EnigmaController.saveMultiCredentials: Error saving multi-credentials: ' + e.getMessage());
             Logger.saveLog();
-            throw new AuraHandledException('Error saving credential: ' + e.getMessage());
+            throw new AuraHandledException('Error saving multi-credentials: ' + e.getMessage());
         }
     }
-    
+
     /**
-     * @description Edits a credential payload.
-     * @param payload The credential payload to edit.
+     * @description Edits multiple credential payloads.
+     * @param payloads List of credential payloads to edit.
      */
     @AuraEnabled
-    public static void editCredential(RI_EnigmaCredentialPayload payload) {
+    public static void editMultiCredentials(List<RI_EnigmaCredentialPayload> payloads) {
         try {
-            ENIGMA_SERVICE.editCredential(payload);
+            ENIGMA_SERVICE.editMultiCredentials(payloads);
         } catch (Exception e) {
-            Logger.error('RI_EnigmaController.editCredential: Error editing credential: ' + e.getMessage());
+            Logger.error('RI_EnigmaController.editMultiCredentials: Error editing multi-credentials: ' + e.getMessage());
             Logger.saveLog();
-            throw new AuraHandledException('Error editing credential: ' + e.getMessage());
+            throw new AuraHandledException('Error editing multi-credentials: ' + e.getMessage());
         }
     }
     
