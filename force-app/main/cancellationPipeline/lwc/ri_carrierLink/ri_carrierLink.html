@@ -2,12 +2,12 @@
   @description       : Policy Carrier Link Component
   @author            : Sumee
   @group             : 
-  @last modified on  : 08-07-2025
+  @last modified on  : 08-08-2025
   @last modified by  : Sumee
 -->
 <template>
     <div class="carrier-link-cell">
-        <span style="display: flex; align-items: center; gap: 0.5rem; justify-content: space-between;">
+        <div style="display: flex; align-items: center; gap: 0.5rem; justify-content: space-between;">
             <template if:true={typeAttributes.carrierPortalUrl}>
                 <a href={formattedCarrierPortalUrl} target="_blank" rel="noopener noreferrer">{typeAttributes.carrierDisplay}</a>
             </template>
@@ -15,8 +15,8 @@
                 <span>{typeAttributes.carrierDisplay}</span>
             </template>
             <template if:true={typeAttributes.policyNumber}>
-                    <lightning-icon icon-name="utility:copy" size="x-small" alternative-text="Copy Policy Number" onclick={handleCopyClick} class="copy-icon"></lightning-icon>
+                <lightning-icon icon-name="utility:copy" size="x-small" alternative-text="Copy Policy Number" onclick={handleCopyClick} class="copy-icon"></lightning-icon>
             </template>
-        </span>
+        </div>
     </div>
 </template> 
