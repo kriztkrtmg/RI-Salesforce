@@ -3,7 +3,7 @@
         <div class="header">
             <img src={logoUrl} alt={carrierName} class="logo"/>
             <span class="name">{carrierName}</span>
-            <a href={carrierUrlFormatted} target="_blank" class="external-link">
+            <a href={externalLinkHref} target="_blank" class="external-link" class:disabled={isExternalLinkDisabled} onclick={handleExternalLinkClick}>
                 <lightning-icon icon-name="utility:new_window" size="x-small"></lightning-icon>
             </a>
         </div>
