@@ -29,10 +29,7 @@ export default class RequiredInfoModal extends LightningElement {
      *   Lifecycle hook called when component is inserted into the DOM.
      */
     connectedCallback() {
-        console.log('=== requiredInfoModal connectedCallback ===');
-        console.log('Component initialized');
-        console.log('Initial recordId:', this.recordId);
-        console.log('Initial isOpen:', this.isOpen);
+        // Component initialization
     }
 
     /**
@@ -40,10 +37,6 @@ export default class RequiredInfoModal extends LightningElement {
      *   Lifecycle hook called after the component is rendered.
      */
     renderedCallback() {
-        console.log('=== requiredInfoModal renderedCallback ===');
-        console.log('Component rendered, requiredInfo:', this.requiredInfo);
-        console.log('showModal:', this.showModal);
-        
         // Update display if we have data and modal is open
         if (this.requiredInfo && this.showModal) {
             // Use setTimeout to ensure DOM is fully ready
@@ -58,18 +51,11 @@ export default class RequiredInfoModal extends LightningElement {
      *   Computed property to get the record ID from multiple sources.
      */
     get computedRecordId() {
-        const computedId = (
+        return (
             this.recordId ||
             this.pageRef?.state?.recordId ||
             this.pageRef?.state?.c__recordId
         );
-        console.log('=== requiredInfoModal computedRecordId ===');
-        console.log('this.recordId:', this.recordId);
-        console.log('this.pageRef?.state?.recordId:', this.pageRef?.state?.recordId);
-        console.log('this.pageRef?.state?.c__recordId:', this.pageRef?.state?.c__recordId);
-        console.log('Computed ID:', computedId);
-        console.log('PageRef state:', this.pageRef?.state);
-        return computedId;
     }
 
     /**
@@ -78,13 +64,7 @@ export default class RequiredInfoModal extends LightningElement {
      */
     @wire(getRequiredInformation, { recordId: '$computedRecordId' })
     wiredRequiredInfo({ error, data }) {
-        console.log('=== requiredInfoModal wiredRequiredInfo ===');
-        console.log('Record ID being used:', this.computedRecordId);
-        console.log('isOpen:', this.isOpen);
-        console.log('showModal:', this.showModal);
-        
         if (data) {
-            console.log('Data received:', data);
             this.requiredInfo = data || '';
             this.hasError = false;
             this.errorMessage = '';
@@ -94,10 +74,7 @@ export default class RequiredInfoModal extends LightningElement {
                 this.updateRequiredInfoDisplay();
             }, 100);
         } else if (error) {
-            console.log('Error received:', error);
             this.handleError(error);
-        } else {
-            console.log('No data or error - wire service called but no response yet');
         }
     }
 
@@ -106,29 +83,12 @@ export default class RequiredInfoModal extends LightningElement {
      *   Updates the required info display with HTML content.
      */
     updateRequiredInfoDisplay() {
-        console.log('=== requiredInfoModal updateRequiredInfoDisplay ===');
-        console.log('Required info to display:', this.requiredInfo);
-        console.log('Required info length:', this.requiredInfo ? this.requiredInfo.length : 0);
-        console.log('Required info type:', typeof this.requiredInfo);
-        
         if (this.requiredInfo) {
             const outputElement = this.template.querySelector('.slds-rich-text-editor__output');
-            console.log('Output element found:', !!outputElement);
-            console.log('Output element:', outputElement);
             
             if (outputElement) {
-                console.log('Setting innerHTML with:', this.requiredInfo);
                 outputElement.innerHTML = this.requiredInfo;
-                console.log('HTML content set successfully');
-                console.log('Element innerHTML after setting:', outputElement.innerHTML);
-            } else {
-                console.log('ERROR: Output element not found!');
-                // Try alternative selector
-                const altElement = this.template.querySelector('[data-field="requiredInfo"]');
-                console.log('Alternative element found:', !!altElement);
             }
-        } else {
-            console.log('No required info to display');
         }
     }
 
@@ -233,9 +193,6 @@ export default class RequiredInfoModal extends LightningElement {
      * @returns {boolean} True if modal should be visible.
      */
     get showModal() {
-        console.log('=== requiredInfoModal showModal getter ===');
-        console.log('isOpen:', this.isOpen);
-        console.log('showModal returning:', this.isOpen);
         return this.isOpen;
     }
 } 
