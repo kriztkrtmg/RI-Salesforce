@@ -1,6 +1,7 @@
 .carrier-link-cell {
     display: flex;
     align-items: center;
+    margin-right: 32px;
 }
 
 .copy-icon {
@@ -8,6 +9,8 @@
     border: none;
     background-color: transparent;
     cursor: pointer;
+    position: absolute;
+    right: 16px;
 
 }
 
