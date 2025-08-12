@@ -43,7 +43,9 @@ public class RI_UnderwriterPipelineUtil {
                 'Name',
                 'VRNA__Target_Premium__c',
                 'VRNA__Effective_Date__c',
-                'VRNA__Expiration_Date__c'
+                'VRNA__Expiration_Date__c',
+                'VRNA__Policy_Type__c',
+                'VRNA__Policy_Issuing_State_picklist__c'
             }
         ) {
             Schema.SObjectField field = policyFieldMap.get(fieldName);
@@ -132,8 +134,9 @@ public class RI_UnderwriterPipelineUtil {
             'Name' => rec.Name,
             'policyName' => rec.Policy__r != null ? rec.Policy__r.Name : '',
             'Status__c' => rec.Status__c,
-            'Reason_for_Submitting_to_Underwriter__c' => rec.Reason_for_Submitting_to_Underwriter__c,
-            'estimatedPremium' => rec.Policy__r != null ? rec.Policy__r.VRNA__Target_Premium__c : null,
+            'lob' => rec.Policy__r != null ? rec.Policy__r.VRNA__Policy_Type__c : '',
+            'riskState' => rec.Policy__r != null ? rec.Policy__r.VRNA__Policy_Issuing_State_picklist__c : '',
+            'targetPremium' => rec.Policy__r != null ? rec.Policy__r.VRNA__Target_Premium__c : null,
             'Effective_Date__c' => rec.Policy__r != null ? rec.Policy__r.VRNA__Effective_Date__c : null,
             'expirationDate' => rec.Policy__r != null ? rec.Policy__r.VRNA__Expiration_Date__c : null,
             'submitterName' => rec.Submitted_By__r != null ? rec.Submitted_By__r.Name : '',

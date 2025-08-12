@@ -14,12 +14,12 @@ import { NavigationMixin } from 'lightning/navigation';
 import USER_ID from '@salesforce/user/Id';
 
 const STATUS_OPTIONS = [
-    { label: 'Reviewing', value: 'Reviewing', bg: '#c8f7c5', color: '#218c5a' },
-    { label: 'Needs Info', value: 'Needs Info', bg: '#ffd600', color: '#795548' },
-    { label: 'Quoting', value: 'Quoting', bg: '#a8e8d4', color: '#218c5a' },
-    { label: 'Presented', value: 'Presented', bg: '#ffe0b2', color: '#b26a00' },
-    { label: 'Won', value: 'Won', bg: '#eceff1', color: '#263238' },
-    { label: 'Lost', value: 'Lost', bg: '#a1d2fa', color: '#0056b3' },
+    { label: 'Reviewing', value: 'Reviewing', bg: '#bbdefb', color: '#0d47a1' },
+    { label: 'Needs Info', value: 'Needs Info', bg: '#e1bee7', color: '#4a148c' },
+    { label: 'Quoting', value: 'Quoting', bg: '#fff3c4', color: '#856404' },
+    { label: 'Presented', value: 'Presented', bg: '#f8bbd0', color: '#880e4f' },
+    { label: 'Won', value: 'Won', bg: '#c8e6c9', color: '#1b5e20' },
+    { label: 'Lost', value: 'Lost', bg: '#f0baba', color: '#571118' },
 ];
 
 export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(LightningElement) {
@@ -45,8 +45,8 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
 
     get ownershipOptions() {
         return [
-            { label: 'In My Queue', value: 'myQueue', bg: '#a1d2fa', color: '#0056b3' },
-            { label: 'Unclaimed', value: 'unclaimed', bg: '#c8f7c5', color: '#218c5a' }
+            { label: 'Claimed', value: 'myQueue', bg: '#c8e6c9', color: '#1b5e20' },
+            { label: 'Unclaimed', value: 'unclaimed', bg: '#e1bee7', color: '#4a148c' }
         ];
     }
 
@@ -98,16 +98,16 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
         return [
             { label: 'Policy Name', fieldName: 'policyName', type: 'text' },
             { label: 'Status', fieldName: 'Status__c', type: 'text', cellAttributes: { class: { fieldName: 'statusClass' } } },
-            { label: 'Submission Reason', fieldName: 'Reason_for_Submitting_to_Underwriter__c', type: 'text' },
-            { label: 'Estimated Premium', fieldName: 'estimatedPremium', type: 'currency', typeAttributes: { currencyCode: 'USD' } },
+            { label: 'LOB', fieldName: 'lob', type: 'text' },
+            { label: 'Risk State', fieldName: 'riskState', type: 'text' },
+            { label: 'Target Premium', fieldName: 'targetPremium', type: 'currency', typeAttributes: { currencyCode: 'USD' } },
             { label: 'Effective Date', fieldName: 'Effective_Date__c', type: 'date' },
-            { label: 'Expiration Date', fieldName: 'expirationDate', type: 'date' },
             { label: 'Submitter', fieldName: 'submitterName', type: 'text' },
             { label: 'Owner Name', fieldName: 'ownerName', type: 'text' },
             {
                 label: 'Actions',
                 type: 'button',
-                fixedWidth: 120,
+                fixedWidth: 100,
                 typeAttributes: {
                     label: { fieldName: 'actionLabel' },
                     name: 'rowAction',
