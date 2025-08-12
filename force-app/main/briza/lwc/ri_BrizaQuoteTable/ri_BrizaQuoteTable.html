@@ -33,14 +33,18 @@
         <lightning-icon icon-name="utility:refresh" size="small" class="refresh-quote-button"
           onclick={handleRefreshQuote} title="Refresh"></lightning-icon>
       </div>
-      <c-ri-_-briza-datatable data={quoteData} columns={columns} key-field="id" onrowselection={handleRowSelection}
-        onrowaction={handleRowAction}></c-ri-_-briza-datatable>
+      <template if:true={hasQuotes}>
+        <c-ri-_-briza-datatable data={quoteData} columns={columns} key-field="id" onrowselection={handleRowSelection}
+          onrowaction={handleRowAction}></c-ri-_-briza-datatable>
+      </template>
     </div>
     <div class="quote-table-bottom">
       <button class="save-quote-button secondary" onclick={handleRestartQuoteModalOpen}>Start Fresh</button>
       <button class="save-quote-button secondary" onclick={handleRequoteModalOpen}>Requote</button>
-      <button class="save-quote-button primary" onclick={handleSaveQuote} disabled={hasInvalidQuotesSelected}>Save
-        Quote</button>
+      <template if:true={hasQuotes}>
+        <button class="save-quote-button primary" onclick={handleSaveQuote} disabled={hasInvalidQuotesSelected}>Save
+          Quote</button>
+      </template>
 
     </div>
   </div>

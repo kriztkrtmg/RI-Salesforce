@@ -185,7 +185,7 @@ export default class Ri_BrizaController extends NavigationMixin(LightningElement
           break;
       }
     } catch (error) {
-      throw new Error('Error fetching data: ' + error.message || error.body || error.stackTrace);
+    throw error;
     }
   }
 
@@ -237,7 +237,7 @@ export default class Ri_BrizaController extends NavigationMixin(LightningElement
       const result = await getBusinessClasses({productTypeSlug: this.answers.RequestedTypesOfInsurance[0]});
       this.businessClasses = result.data;
     } catch (error) {
-      throw new Error('Error fetching business classes: ' + error.message || error.body || error.stackTrace);
+      throw error;
     }
   }
  
@@ -260,10 +260,8 @@ export default class Ri_BrizaController extends NavigationMixin(LightningElement
   async submitApplication(answers) {
     try {
       this.showLoader = true;
-      await Promise.all([
-        patchApplication({applicationId: this.applicationId, requestBody: answers, policyId: this.policyId}),
-        patchApplicationFlag({policyId: this.policyId}),
-      ])
+      await patchApplication({applicationId: this.applicationId, requestBody: answers, policyId: this.policyId});
+      await patchApplicationFlag({policyId: this.policyId});
       await this.init();
     } catch (error) {
       this.handleError(error);
@@ -363,11 +361,12 @@ export default class Ri_BrizaController extends NavigationMixin(LightningElement
     this.showToast('Error', errorMessage, 'error');
   }
 
-  handleCriticalError(error, message='There was an error loading the questionnaire. Please check the policy type and try again later.') {
+  handleCriticalError(error) {
     this.showLoader = false;
     this.hasFetchedData = false;
-    console.error('Critical Error: ', formatErrorMessage(error));
-    this.criticalError = message;
+    const formattedErrorMessage = formatErrorMessage(error);
+    console.error('Critical Error: ', formattedErrorMessage);
+    this.criticalError = 'Error: ' + formattedErrorMessage || 'There was an error loading the questionnaire. Please check the policy type and try again later.';
   }
   
 /**

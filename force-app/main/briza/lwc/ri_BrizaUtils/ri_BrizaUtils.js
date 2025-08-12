@@ -51,17 +51,45 @@ export function formatErrorMessage(error) {
     // Prefer error.body.message, then error.message
     const rawMessage = error.body?.message || error.message;
 
+
+    if (typeof rawMessage === 'object' && rawMessage !== null) {
+        let msg = '';
+        if (rawMessage.message) {
+            msg += rawMessage.message;
+            return msg.trim();
+        }
+        if (rawMessage.code) {
+            msg += `[${rawMessage.code}] `;
+        }
+        if (rawMessage.meta) {
+            msg += '\nDetails: ';
+            if (typeof rawMessage.meta === 'string') {
+                msg += rawMessage.meta;
+            } else if (Array.isArray(rawMessage.meta)) {
+                msg += rawMessage.meta.join(', ');
+            } else if (typeof rawMessage.meta === 'object') {
+                msg += Object.entries(rawMessage.meta)
+                    .map(([k, v]) => `${k}: ${v}`)
+                    .join(', ');
+            }
+        }
+        return msg.trim();
+    }
+
     // Try to parse JSON error messages
     if (typeof rawMessage === 'string') {
         try {
             const parsed = JSON.parse(rawMessage);
             let msg = '';
-            if (parsed.code) {
+
+            if (parsed.message && parsed.message.length > 0) {
+                msg += parsed.message;
+                return msg.trim();
+            }
+            if (parsed.code && parsed.code.length > 0) {
                 msg += `[${parsed.code}] `;
             }
-            if (parsed.message) {
-                msg += parsed.message;
-            }
+        
             if (parsed.meta) {
                 msg += '\nDetails: ';
                 if (typeof parsed.meta === 'string') {
@@ -80,30 +108,6 @@ export function formatErrorMessage(error) {
             // Not JSON, just return the string
             return rawMessage;
         }
-    }
-
-    // If error.message is an object with meta
-    if (typeof rawMessage === 'object' && rawMessage !== null) {
-        let msg = '';
-        if (rawMessage.code) {
-            msg += `[${rawMessage.code}] `;
-        }
-        if (rawMessage.message) {
-            msg += rawMessage.message;
-        }
-        if (rawMessage.meta) {
-            msg += '\nDetails: ';
-            if (typeof rawMessage.meta === 'string') {
-                msg += rawMessage.meta;
-            } else if (Array.isArray(rawMessage.meta)) {
-                msg += rawMessage.meta.join(', ');
-            } else if (typeof rawMessage.meta === 'object') {
-                msg += Object.entries(rawMessage.meta)
-                    .map(([k, v]) => `${k}: ${v}`)
-                    .join(', ');
-            }
-        }
-        return msg.trim();
     }
 
     // Fallback: JSON stringify
