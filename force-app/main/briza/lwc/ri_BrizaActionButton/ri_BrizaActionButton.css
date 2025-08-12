@@ -20,18 +20,15 @@
 
 .button-container {
     width: 12rem;
-    flex-shrink: 0;
+    gap: 0.5rem;
     display: flex;
     flex-direction: column;
-    background: linear-gradient(to right, #232A40 50%, white 50%);
-    box-shadow: 0 8px 12px rgba(0, 0, 0, 0.1);
-    border-radius: 12px;
-  }
-  
+}
+
 .button {
-    padding: 10px 24px;
-    font-size: 12px;
-    border-radius: 24px;
+    padding: 8px;
+    font-size: 13px;
+    border-radius: 4px;
     border: none;
     cursor: pointer;
     transition: all 0.3s ease;
@@ -39,20 +36,13 @@
     flex-shrink: 0;
     text-wrap: nowrap;
 }
-.button:hover {
-    font-weight: 600;
-}
-
 .quote-button {
-    background-color: #232A40;
+    background-color: rgb(83, 91, 121);
     color: #fff;
-    border-top-right-radius: 0;
-
 }
 
 .manage-credentials-button {
     background-color: #fff;
     color: #232A40;
-    border-bottom-left-radius: 0; 
 }
 

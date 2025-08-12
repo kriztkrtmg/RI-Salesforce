@@ -2,7 +2,7 @@
   @description       : 
   @author            : Sankalpa KC
   @group             : 
-  @last modified on  : 08-04-2025
+  @last modified on  : 08-12-2025
   @last modified by  : Sankalpa KC
 -->
 <template>
@@ -10,16 +10,23 @@
     <div class="quote-table-top">
       <div class="quote-table-header">
         <div class="quote-table-header-text">
-          <h1>Quote Received</h1>
+          <h1>Quote Results</h1>
           <template if:true={hasQueuedQuote}>
             <div class="queued-quote-countdown">
-              <h2>Auto-refetching quotes in {countdown} seconds...</h2>
+              <h2>Refetching quotes in {countdown} seconds...</h2>
             </div>
           </template>
           <template if:false={hasQueuedQuote}>
-            <div class="quote-table-subheader">
-              <h2>Please answer the coverage questions for better quotes.</h2>
-            </div>
+            <template if:true={hasQuotes}>
+              <div class="quote-table-subheader">
+                <h2>Please review the coverage questions for revised quotes.</h2>
+              </div>
+            </template>
+            <template if:false={hasQuotes}>
+              <div class="quote-table-subheader">
+                <h2>No quotes available. Please requote or start fresh.</h2>
+              </div>
+            </template>
           </template>
         </div>
 
@@ -30,7 +37,7 @@
         onrowaction={handleRowAction}></c-ri-_-briza-datatable>
     </div>
     <div class="quote-table-bottom">
-      <button class="save-quote-button secondary" onclick={handleRestartQuoteModalOpen}>Restart Quote</button>
+      <button class="save-quote-button secondary" onclick={handleRestartQuoteModalOpen}>Start Fresh</button>
       <button class="save-quote-button secondary" onclick={handleRequoteModalOpen}>Requote</button>
       <button class="save-quote-button primary" onclick={handleSaveQuote} disabled={hasInvalidQuotesSelected}>Save
         Quote</button>
@@ -54,7 +61,7 @@
     <div class="confirmation-modal-container">
       <div class="confirmation-modal-content">
         <h2>Are you sure you want to requote?</h2>
-        <p>This will clear all the existing quotes and start a new requote process.</p>
+        <p>This will clear all the existing quotes and start a new requote process. The answered questions will be preserved.</p>
       </div>
       <div class="confirmation-modal-footer">
         <button class="save-quote-button yes" onclick={handleRequote}>Yes</button>
@@ -67,8 +74,8 @@
   <c-popup-modal is-open={modals.restartQuoteModal} onclosemodal={handleRestartQuoteModalClose} size="small">
     <div class="confirmation-modal-container">
       <div class="confirmation-modal-content">
-        <h2>Are you sure you want to restart?</h2>
-        <p>This will clear all the existing quotes and start a new quote process from the beginning.</p>
+        <h2>Are you sure you want to start fresh?</h2>
+        <p>This will clear all the existing quotes and start a new quote process from the beginning. The answered questions will be cleared.</p>
       </div>
       <div class="confirmation-modal-footer">
         <button class="save-quote-button yes" onclick={handleRestartQuote}>Yes</button>

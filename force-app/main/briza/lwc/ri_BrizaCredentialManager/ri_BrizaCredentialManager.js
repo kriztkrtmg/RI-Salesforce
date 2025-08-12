@@ -13,8 +13,7 @@ export default class Ri_BrizaCredentialManager extends LightningElement {
     @track isLoading = false;
     @track error = null;
     @track columns = [     
-        { label: 'Carrier Logo', type: 'carrierIcon', typeAttributes: { carrierSlug: { fieldName: 'carrierSlug' } } },
-        { label: 'Carrier Name', fieldName: 'carrierName', type: 'text' },
+        { label: 'Carrier', type: 'carrierIcon', typeAttributes: { carrierSlug: { fieldName: 'carrierSlug' } } },
         { label: 'Actions', fieldName: 'actions', type: 'crudAction', typeAttributes: {
             carrierId: { fieldName: 'carrierId' },
             credentialId: { fieldName: 'credentialId' },

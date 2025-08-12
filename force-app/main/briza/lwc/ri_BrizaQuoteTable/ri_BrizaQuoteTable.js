@@ -43,11 +43,29 @@ export default class Ri_BrizaQuoteTable extends LightningElement {
         }
         return this.quotes.map(quote => ({
             ...quote,
-            policyPremium: quote.policyPremium ? quote.policyPremium : 'N/A',
+            policyPremium: this.formatPremium(quote.policyPremium),
             monthsOfCoverage: quote.monthsOfCoverage ? quote.monthsOfCoverage : 'N/A',
             failureReason: this.formatFailuresByProperty(quote.failures, 'reason'),
             failureResponsible: this.formatFailuresByProperty(quote.failures, 'responsible')
         }));
+    }
+
+    get hasQuotes() {
+        return Array.isArray(this.quotes) && this.quotes.length > 0;
+    }
+
+    formatPremium(premium) {
+        if (!premium || premium === null || premium === undefined) {
+            return 'N/A';
+        }
+        
+        const numericPremium = parseFloat(premium);
+        if (isNaN(numericPremium)) {
+            return 'N/A';
+        }
+        
+        // Format to max 2 decimal places, removing trailing zeros
+        return '$' + parseFloat(numericPremium.toFixed(2)).toString();
     }
 
     formatFailuresByProperty(failures, property) {
@@ -91,14 +109,14 @@ export default class Ri_BrizaQuoteTable extends LightningElement {
 
     get columns() {
         return [
-            { label: 'Carrier Logo', type: 'carrierIcon', typeAttributes: { carrierSlug: { fieldName: 'carrierName' } } },
-            { label: 'Carrier Name', fieldName: 'carrierName', wrapText: true, initialWidth: 140 },
-            { label: 'Premium', fieldName: 'policyPremium', wrapText: true, initialWidth: 80 },
-            { label: 'Term (In Months)', fieldName: 'monthsOfCoverage', wrapText: true, initialWidth: 100 },
+            { label: 'Carrier', type: 'carrierIcon', typeAttributes: { carrierSlug: { fieldName: 'carrierName' } }, initialWidth: 180 },
+            // { label: 'Carrier Name', fieldName: 'carrierName', wrapText: true, initialWidth: 130 },
+            { label: 'Premium', fieldName: 'policyPremium', wrapText: true, initialWidth: 110 },
+            { label: 'Term (In Months)', fieldName: 'monthsOfCoverage', wrapText: true, initialWidth: 140 },
             { label: 'Status', fieldName: 'status', wrapText: true, initialWidth: 100 },
-            { label: 'Failure Reason', fieldName: 'failureReason', wrapText: true },
+            { label: 'Remarks', fieldName: 'failureReason', wrapText: true },
             { label: 'Bridge', fieldName: 'externalQuoteUrl', type: 'url', wrapText: true,  typeAttributes: { label: 'Link', target: '_blank' }, initialWidth: 100 },
-            { label: 'Coverage Questions', fieldName: 'coverage', type: 'button', wrapText: true, typeAttributes: { label: 'Answer', name: 'coverage', variant: 'base' } }
+            { label: 'Coverages', fieldName: 'coverage', type: 'button', wrapText: true, typeAttributes: { label: 'Answer', name: 'coverage', variant: 'base' } }
         ];
     }
 

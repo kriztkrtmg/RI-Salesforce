@@ -2,7 +2,7 @@
     @description       : Briza Questionnaire 
     @author            : Sankalpa KC
     @group             : 
-    @last modified on  : 08-06-2025
+    @last modified on  : 08-12-2025
     @last modified by  : Sankalpa KC
 -->
 <apex:page showHeader="false" standardStylesheets="false" sidebar="false">
@@ -14,11 +14,16 @@
         :root{
             --air-color-eclipse: #232A40;
         }
+        #briza-button {
+            display: inline-block;
+            min-width: 576px;
+        }
+         
+        
     </style>
     
     <div id="briza-container">
         <air-questionnaire id="briza-questionnaire"></air-questionnaire>
-        <air-button id="briza-button">Submit</air-button>
     </div>
 
     <script>
@@ -159,7 +164,7 @@
                 this.currentType = null;
                 this.isReady = false;
                 this.questionnaire = null;
-                this.submitButton = document.getElementById('briza-button');
+                this.submitButton = null;
                 this.debounceTimeout = null;
                 //submit button debounce time
                 this.debounceDelay = 3000;
@@ -195,8 +200,10 @@
                     await defineCustomElements();
                     
                     this.questionnaire = document.getElementById('briza-questionnaire');
-                    this.submitButton = document.getElementById('briza-button');
                     this.isReady = true;
+
+                    // Create and attach the Submit button only after successful init
+                    this.addSubmitButton();
                     
                     BrizaUtils.sendMessageToParent({ type: 'briza-iframe-ready' });
                 } catch (error) {
@@ -217,14 +224,6 @@
                     if (this.isReady && BrizaUtils.isValidParentMessage(event, this.questionnaire)) {
                         this.handleParentMessage(event.data);
                     }
-                });
-
-                this.submitButton.addEventListener('click', () => {
-                    if (this.debounceTimeout) return;
-                    this.handleSubmit();
-                    this.debounceTimeout = setTimeout(() => {
-                        this.debounceTimeout = null;
-                    }, this.debounceDelay);
                 });
             }
 
@@ -298,6 +297,31 @@
                     type: this.currentType,
                     answers: this.questionnaire.answers
                 });
+            }
+
+            /**
+             * Create and attach the Submit button after components are initialized
+             */
+            addSubmitButton() {
+                if (this.submitButton) return;
+                const container = document.getElementById('briza-container');
+                if (!container) return;
+
+                const button = document.createElement('air-button');
+                button.id = 'briza-button';
+                button.textContent = 'Submit';
+                // Ensure host width is 576px so internal shadow `.button{width:100%}` resolves to 576px
+                button.style.width = '576px';
+                button.addEventListener('click', () => {
+                    if (this.debounceTimeout) return;
+                    this.handleSubmit();
+                    this.debounceTimeout = setTimeout(() => {
+                        this.debounceTimeout = null;
+                    }, this.debounceDelay);
+                });
+
+                container.appendChild(button);
+                this.submitButton = button;
             }
 
             /**
