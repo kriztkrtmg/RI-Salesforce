@@ -348,6 +348,12 @@
                 <identifier>RecordPolicy_rVRNA_Account_rBillingAddressField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldItem>Record.Policy__r.Risk_Address__c</fieldItem>
+                <identifier>RecordPolicy_rRisk_Address_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-0a7efda6-c38d-4335-8527-1c9b117afea3</name>
         <type>Facet</type>
     </flexiPageRegions>

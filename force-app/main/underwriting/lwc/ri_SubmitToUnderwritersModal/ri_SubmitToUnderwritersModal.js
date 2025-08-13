@@ -315,10 +315,9 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
       ? `${addr.street}, ${addr.city}, ${addr.state}, ${addr.postalCode}`
       : '';
   }
-  get shippingAddress() {
-    const addr = this.policy?.VRNA__Account__r?.ShippingAddress;
-    return addr
-      ? `${addr.street}, ${addr.city}, ${addr.state}, ${addr.postalCode}`
+  get riskAddress() {
+    return this.policy?.Risk_Address__Street__s
+      ? `${this.policy?.Risk_Address__Street__s}, ${this.policy?.Risk_Address__City__s}, ${this.policy?.Risk_Address__StateCode__s}, ${this.policy?.Risk_Address__PostalCode__s}`
       : '';
   }
   get priorAgencyCarrier() {

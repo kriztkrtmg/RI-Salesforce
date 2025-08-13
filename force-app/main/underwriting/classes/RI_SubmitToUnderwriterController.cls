@@ -72,7 +72,13 @@ public with sharing class RI_SubmitToUnderwriterController {
                 VRNA__Prior_Expired_Policy__r.VRNA__Issuing_Carrier__c,
                 VRNA__Prior_Expired_Policy__r.VRNA__Issuing_Carrier__r.Name,
                 VRNA__Account__r.BillingAddress,
-                VRNA__Account__r.ShippingAddress
+                VRNA__Account__r.ShippingAddress,
+                Risk_Address__c,
+                Risk_Address__Street__s,
+                Risk_Address__City__s,
+                Risk_Address__StateCode__s,
+                Risk_Address__PostalCode__s,
+                Risk_Address__CountryCode__s
             FROM VRNA__Policy__c
             WHERE Id = :policyId
             LIMIT 1
