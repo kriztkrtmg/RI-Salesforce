@@ -12808,6 +12808,10 @@
         <viewAllRecords>false</viewAllRecords>
     </objectPermissions>
     <pageAccesses>
+        <apexPage>Briza_Questionnaire</apexPage>
+        <enabled>true</enabled>
+    </pageAccesses>
+    <pageAccesses>
         <apexPage>Proposal_Page</apexPage>
         <enabled>true</enabled>
     </pageAccesses>

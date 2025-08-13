@@ -266,8 +266,6 @@ export default class Ri_BrizaController extends NavigationMixin(LightningElement
       await patchApplicationFlag({policyId: this.policyId});
       await this.init();
     } catch (error) {
-      console.log('error', error);
-      console.log('error', JSON.stringify(error));
       this.handleError(error);
     } finally{
       this.showLoader = false;
