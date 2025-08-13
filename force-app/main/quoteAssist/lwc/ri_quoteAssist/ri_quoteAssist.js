@@ -2,7 +2,7 @@ import { LightningElement, api, track, wire } from "lwc";
 import { CloseActionScreenEvent } from "lightning/actions";
 import { getRecord } from "lightning/uiRecordApi";
 import { CurrentPageReference } from "lightning/navigation";
-import createQuoteAssistTask from "@salesforce/apex/RI_QuoteAssistController.createQuoteAssistTask";
+import processQuoteAssist from "@salesforce/apex/RI_QuoteAssistController.processQuoteAssist";
 import NAME_FIELD from '@salesforce/schema/Account.Name';
 
 export default class QuoteAssist extends LightningElement {
@@ -228,7 +228,7 @@ export default class QuoteAssist extends LightningElement {
 			? JSON.stringify(this.uploadedFiles.map(file => file.documentId))
 			: '';
 
-		createQuoteAssistTask({
+		processQuoteAssist({
 			policyId: this.recordId,
 			quoteSpecialistId: this.selectedQuoteSpecialist,
 			supportType: this.selectedSupportType,
@@ -244,10 +244,10 @@ export default class QuoteAssist extends LightningElement {
 					composed: true
 				}));
 
-				// Close modal after showing success message
+				// Close modal after showing success message for longer duration
 				setTimeout(() => {
 					this.closeModal();
-				}, 1500);
+				}, 3000);
 			})
 			.catch((error) => {
 				this.handleSaveError(error);
@@ -357,12 +357,6 @@ export default class QuoteAssist extends LightningElement {
 		this.showSuccess = true;
 		this.showError = false;
 		this.errorMessage = '';
-
-		setTimeout(() => {
-			if (this.showSuccess) {
-				this.clearSuccess();
-			}
-		}, 5000);
 	}
 
 	clearError() {
