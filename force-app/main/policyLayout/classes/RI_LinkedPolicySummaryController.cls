@@ -8,6 +8,7 @@
  * @last modified on  : 06-21-2025
  * @last modified by  : Arijeet
  **/
+@SuppressWarnings('PMD.ExcessivePublicCount')
 public with sharing class RI_LinkedPolicySummaryController {
     /**
      * @description : Retrieves all policies for the given account, ordered by
