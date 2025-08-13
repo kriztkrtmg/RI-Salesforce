@@ -1,22 +1,28 @@
-import { LightningElement, api, track, wire } from 'lwc';
+import { LightningElement, api, track } from 'lwc';
 import getSlugToPolicyTypeMap from '@salesforce/apex/Ri_BrizaController.getSlugToPolicyTypeMap';
 export default class Ri_BrizaHeader extends LightningElement {
     @api headerData;
     @track POLICY_TYPE;
 
-    @wire(getSlugToPolicyTypeMap)
-    wireSlugToPolicyTypeMap(result) {
+    connectedCallback() {
+        this.getPolicyMap();
+    }
+
+    async getPolicyMap() {
         try {
-            this.POLICY_TYPE = result.data;
-            console.log('POLICY_TYPE', JSON.stringify(this.POLICY_TYPE));
+            this.POLICY_TYPE = await getSlugToPolicyTypeMap();
         } catch (error) {
             console.error('Error fetching slug to policy type map:', error);
         }
     }
 
-    
     get getBusinessName() {
-        return this.headerData.BusinessName + ' - (' + this.POLICY_TYPE[this.headerData.RequestedTypesOfInsurance[0]] + ')';
+        if (!this.headerData?.BusinessName) return '';
+        if (!this.POLICY_TYPE || Object.keys(this.POLICY_TYPE).length === 0) {
+            return this.headerData.BusinessName;
+        }
+        const policyType = this.POLICY_TYPE[this.headerData.RequestedTypesOfInsurance?.[0]];
+        return this.headerData.BusinessName + (policyType ? ` - (${policyType})` : '');
     }
     get getAddress() {
         const address = this.headerData.Location1Address;

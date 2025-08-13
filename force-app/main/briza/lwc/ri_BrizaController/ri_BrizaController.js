@@ -5,6 +5,7 @@ import getBusinessClasses from "@salesforce/apex/RI_BrizaController.getBusinessC
 import getCoverages from "@salesforce/apex/RI_BrizaCoverageService.getCoverages";
 import getAcknowledgements from "@salesforce/apex/RI_BrizaCoverageService.getAcknowledgements";
 import patchPreApplication from "@salesforce/apex/RI_BrizaController.patchPreApplication";
+import startQuoteTracking from "@salesforce/apex/RI_BrizaController.startQuoteTracking";
 import patchApplication from "@salesforce/apex/RI_BrizaController.patchApplication";
 import patchApplicationFlag from "@salesforce/apex/RI_BrizaController.patchApplicationFlag";
 import createProposedCarriers from "@salesforce/apex/RI_BrizaController.createProposedCarriers";
@@ -194,6 +195,7 @@ export default class Ri_BrizaController extends NavigationMixin(LightningElement
     this.preApplicationId = result.application.id;
     this.extractQuestionnaireData(result.application);
     this.extractHeaderData(result.application.answers);
+    startQuoteTracking({policyId: this.policyId});
   }
 
   // Load the application data
@@ -264,6 +266,8 @@ export default class Ri_BrizaController extends NavigationMixin(LightningElement
       await patchApplicationFlag({policyId: this.policyId});
       await this.init();
     } catch (error) {
+      console.log('error', error);
+      console.log('error', JSON.stringify(error));
       this.handleError(error);
     } finally{
       this.showLoader = false;

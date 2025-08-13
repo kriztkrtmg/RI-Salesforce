@@ -115,6 +115,15 @@
     padding: 2rem;
 }
 
+.whole-page-error p {
+    max-width: 80%;
+    text-wrap: balance;
+    font-size: 1.2rem;
+    font-weight: 500;
+    color: #bf3333;
+    text-align: center;
+}
+
 .whole-page-error-button {
     padding: 0.85rem 1.5rem;
     width: 10rem;

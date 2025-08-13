@@ -56,10 +56,6 @@ export function formatErrorMessage(error) {
         let msg = '';
         if (rawMessage.message) {
             msg += rawMessage.message;
-            return msg.trim();
-        }
-        if (rawMessage.code) {
-            msg += `[${rawMessage.code}] `;
         }
         if (rawMessage.meta) {
             msg += '\nDetails: ';
@@ -84,12 +80,7 @@ export function formatErrorMessage(error) {
 
             if (parsed.message && parsed.message.length > 0) {
                 msg += parsed.message;
-                return msg.trim();
             }
-            if (parsed.code && parsed.code.length > 0) {
-                msg += `[${parsed.code}] `;
-            }
-        
             if (parsed.meta) {
                 msg += '\nDetails: ';
                 if (typeof parsed.meta === 'string') {
