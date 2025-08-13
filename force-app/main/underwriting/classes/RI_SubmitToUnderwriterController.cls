@@ -144,34 +144,18 @@ public with sharing class RI_SubmitToUnderwriterController {
     }
 
     /**
-     * @description Updates the Account record with the underwriter’s inputs.
+     * @description Updates the Account record with the underwriter's inputs.
      * @param data              the data to persist
      * @param accountId         the Id of the Account record to update
      */
     public static void updateAccount(Map<String, Object> data, Id accountId) {
-        Decimal numberOfEmployees = (Decimal) data.get('numberOfEmployees');
-        Decimal annualRevenue = (Decimal) data.get('annualRevenue');
-        Decimal estimatedPayroll = (Decimal) data.get('estimatedPayroll');
+        Decimal numberOfEmployees = parseDecimal(data.get('numberOfEmployees'));
+        Decimal annualRevenue = parseDecimal(data.get('annualRevenue'));
+        Decimal estimatedPayroll = parseDecimal(data.get('estimatedPayroll'));
         String yearsOfExperience = (String) data.get('yearsOfExperience');
-        Decimal numberOfLocations = (Decimal) data.get('numberOfLocations');
+        Decimal numberOfLocations = parseDecimal(data.get('numberOfLocations'));
         String dba = (String) data.get('dba');
-        Object dateBusinessStartedObj = data.get('dateBusinessStarted');
-        Date dateBusinessStarted = null;
-        if (dateBusinessStartedObj != null && dateBusinessStartedObj != '') {
-            if (dateBusinessStartedObj instanceof Date) {
-                dateBusinessStarted = (Date) dateBusinessStartedObj;
-            } else if (dateBusinessStartedObj instanceof String) {
-                String dateStr = (String) dateBusinessStartedObj;
-                if (dateStr != null && dateStr.trim() != '') {
-                    try {
-                        dateBusinessStarted = Date.valueOf(dateStr);
-                    } catch (Exception e) {
-                        // If date parsing fails, set to null
-                        dateBusinessStarted = null;
-                    }
-                }
-            }
-        }
+        Date dateBusinessStarted = parseDateBusinessStarted(data.get('dateBusinessStarted'));
         String federalTaxID = (String) data.get('federalTaxID');
 
         if (Schema.sObjectType.Account.isUpdateable()) {
@@ -198,6 +182,68 @@ public with sharing class RI_SubmitToUnderwriterController {
         } else {
             throw new RI_SubmitToUnderwriterException('Insufficient access to update Account');
         }
+    }
+
+    /**
+     * @description Parses the date business started from the data object.
+     * @param dateBusinessStartedObj the date object to parse
+     * @return the parsed Date or null if parsing fails
+     */
+    private static Date parseDateBusinessStarted(Object dateBusinessStartedObj) {
+        if (dateBusinessStartedObj == null || dateBusinessStartedObj == '') {
+            return null;
+        }
+
+        if (dateBusinessStartedObj instanceof Date) {
+            return (Date) dateBusinessStartedObj;
+        }
+
+        if (dateBusinessStartedObj instanceof String) {
+            String dateStr = (String) dateBusinessStartedObj;
+            if (dateStr != null && dateStr.trim() != '') {
+                try {
+                    return Date.valueOf(dateStr);
+                } catch (Exception e) {
+                    // If date parsing fails, return null
+                    return null;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @description Parses a value to Decimal, handling both String and numeric inputs.
+     * @param value the value to parse
+     * @return the parsed Decimal or null if parsing fails
+     */
+    private static Decimal parseDecimal(Object value) {
+        if (value == null) {
+            return null;
+        }
+
+        if (value instanceof Decimal) {
+            return (Decimal) value;
+        }
+
+        if (value instanceof Integer) {
+            return (Decimal) value;
+        }
+
+        if (value instanceof String) {
+            String strValue = (String) value;
+            if (strValue.trim() == '') {
+                return null;
+            }
+            try {
+                return Decimal.valueOf(strValue);
+            } catch (Exception e) {
+                return null;
+            }
+        }
+
+        return null;
     }
 
     /**

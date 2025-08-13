@@ -171,7 +171,7 @@ public with sharing class RI_UnderwriterPipelineController {
      *   Returns a map with keys: total, openForClaim, underReview, workInProgress, closed, notProceeding.
      * @return Map of status counts.
      */
-    @AuraEnabled(cacheable=true)
+    @AuraEnabled
     public static Map<String, Integer> getUnderwriterPipelineCounts() {
         // CRUD check for query
         if (!Schema.sObjectType.Underwriting_Submission__c.isAccessible()) {
