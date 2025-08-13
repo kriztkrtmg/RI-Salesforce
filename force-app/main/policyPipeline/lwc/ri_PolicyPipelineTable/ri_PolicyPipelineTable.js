@@ -153,7 +153,7 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
     }
 
     getNextBestActions(stage) {
-        // return this.actionMap[stage] || this.defaultActions;
+        console.log('stage', stage);
         return this.allActions;
     }
 

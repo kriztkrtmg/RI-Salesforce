@@ -247,7 +247,7 @@ public with sharing class RI_LinkedPolicySummaryController {
         /**
          * @description : Constructor for the PolicyStatusCount class.
          * @param policyId The ID of the policy.
-         * @param quoteCount The number of quotes for the policy.
+         * @param receivedQuoteCounts The number of received quotes for the policy.
          * @param proposalCount The number of proposals for the policy.
          * @param documentRequestNewCount The number of new document requests for the policy.
          * @param documentRequestSentCount The number of sent document requests for the policy.
@@ -290,13 +290,17 @@ public with sharing class RI_LinkedPolicySummaryController {
             return null;
         }
 
-        Map<Id, Integer> receivedQuoteCounts = RI_LinkedPolicySummaryHelper.getReceivedQuoteCounts(
-            new Set<Id>{ policyId }
+        Map<Id, Integer> receivedQuoteCounts = RI_LinkedPolicySummaryHelper.getProposalCounts(
+            new Set<Id>{ policyId },
+            'Received from Carrier'
         );
         Map<Id, Map<String, Integer>> documentRequestCountsByStatus = RI_LinkedPolicySummaryHelper.getDocumentRequestCountsByStatus(
             new Set<Id>{ policyId }
         );
-        Map<Id, Integer> proposalCounts = RI_LinkedPolicySummaryHelper.getProposalCounts(new Set<Id>{ policyId });
+        Map<Id, Integer> proposalCounts = RI_LinkedPolicySummaryHelper.getProposalCounts(
+            new Set<Id>{ policyId },
+            'Proposed to Insured'
+        );
         Map<Id, Integer> openTasksCounts = getOpenTasksCounts(new Set<Id>{ policyId });
 
         Map<String, Integer> statusCounts = documentRequestCountsByStatus.get(policyId);
