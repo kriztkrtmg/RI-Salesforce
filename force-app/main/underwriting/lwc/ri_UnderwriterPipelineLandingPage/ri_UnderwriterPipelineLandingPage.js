@@ -418,6 +418,8 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
 
     handleClaimSuccess(event) {
         console.log('handleClaimSuccess', event);
+        const { recordId } = event.detail;
+        
         // Close the modal
         this.showClaimModal = false;
         this.claimRecordId = null;
@@ -429,6 +431,7 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
             this.loadData();
             this.loadCounts();
         }, 500);
+        this.navigateToRecord(recordId);
     }
 
     getOwnershipCount(ownership) {
