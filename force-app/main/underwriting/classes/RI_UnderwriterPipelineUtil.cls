@@ -12,64 +12,100 @@ public class RI_UnderwriterPipelineUtil {
      *   to prevent runtime exceptions when users lack access to these fields.
      */
     public static void checkFLS() {
+        checkUnderwritingSubmissionFLS();
+        checkPolicyFLS();
+        checkAccountFLS();
+        checkUserFLS();
+    }
+
+    /**
+     * @description
+     *   Checks FLS for Underwriting_Submission__c object and its fields.
+     */
+    private static void checkUnderwritingSubmissionFLS() {
         if (!Schema.sObjectType.Underwriting_Submission__c.isAccessible()) {
             throw new AuraHandledException('You do not have access to Underwriting_Submission__c.');
         }
-        Map<String, Schema.SObjectField> fieldMap = Schema.SObjectType.Underwriting_Submission__c.fields.getMap();
-        for (
-            String fieldName : new List<String>{
-                'Id',
-                'Name',
-                'Policy__c',
-                'Status__c',
-                'Reason_for_Submitting_to_Underwriter__c',
-                'Submitted_By__c',
-                'OwnerId'
-            }
-        ) {
-            Schema.SObjectField field = fieldMap.get(fieldName);
-            if (field == null || !field.getDescribe().isAccessible()) {
-                throw new AuraHandledException('You do not have access to field: ' + fieldName);
-            }
-        }
 
-        // Check related object fields - Policy
-        if (!Schema.SObjectType.VRNA__Policy__c.isAccessible()) {
+        List<String> requiredFields = new List<String>{
+            'Id',
+            'Name',
+            'Policy__c',
+            'Status__c',
+            'Reason_for_Submitting_to_Underwriter__c',
+            'Submitted_By__c',
+            'OwnerId'
+        };
+
+        checkFieldAccess('Underwriting_Submission__c', requiredFields);
+    }
+
+    /**
+     * @description
+     *   Checks FLS for Policy object and its fields.
+     */
+    private static void checkPolicyFLS() {
+        if (!Schema.sObjectType.VRNA__Policy__c.isAccessible()) {
             throw new AuraHandledException('You do not have access to Policy object.');
         }
-        Map<String, Schema.SObjectField> policyFieldMap = Schema.SObjectType.VRNA__Policy__c.fields.getMap();
-        for (
-            String fieldName : new List<String>{
-                'Name',
-                'Id',
-                'VRNA__Target_Premium__c',
-                'VRNA__Effective_Date__c',
-                'VRNA__Expiration_Date__c',
-                'VRNA__Policy_Type__c',
-                'VRNA__Policy_Issuing_State_picklist__c',
-                'VRNA__Account__c'
-            }
-        ) {
-            Schema.SObjectField field = policyFieldMap.get(fieldName);
-            if (field == null || !field.getDescribe().isAccessible()) {
-                throw new AuraHandledException('You do not have access to Policy field: ' + fieldName);
-            }
-        }
 
-        // Check Account object access
+        List<String> requiredFields = new List<String>{
+            'Name',
+            'Id',
+            'VRNA__Target_Premium__c',
+            'VRNA__Effective_Date__c',
+            'VRNA__Expiration_Date__c',
+            'VRNA__Policy_Type__c',
+            'VRNA__Policy_Issuing_State_picklist__c',
+            'VRNA__Account__c'
+        };
+
+        checkFieldAccess('VRNA__Policy__c', requiredFields);
+    }
+
+    /**
+     * @description
+     *   Checks FLS for Account object and its fields.
+     */
+    private static void checkAccountFLS() {
         if (!Schema.SObjectType.Account.isAccessible()) {
             throw new AuraHandledException('You do not have access to Account object.');
         }
         if (!Schema.SObjectType.Account.fields.Name.isAccessible()) {
             throw new AuraHandledException('You do not have access to Account.Name field.');
         }
+    }
 
-        // Check User object access for Name field
+    /**
+     * @description
+     *   Checks FLS for User object and its fields.
+     */
+    private static void checkUserFLS() {
         if (!Schema.SObjectType.User.isAccessible()) {
             throw new AuraHandledException('You do not have access to User object.');
         }
         if (!Schema.SObjectType.User.fields.Name.isAccessible()) {
             throw new AuraHandledException('You do not have access to User.Name field.');
+        }
+    }
+
+    /**
+     * @description
+     *   Helper method to check field access for a given object.
+     *   @param objectName The API name of the object.
+     *   @param fieldNames List of field names to check.
+     */
+    private static void checkFieldAccess(String objectName, List<String> fieldNames) {
+        Map<String, Schema.SObjectField> fieldMap = Schema.getGlobalDescribe()
+            .get(objectName)
+            .getDescribe()
+            .fields.getMap();
+
+        for (String fieldName : fieldNames) {
+            Schema.SObjectField field = fieldMap.get(fieldName);
+            if (field == null || !field.getDescribe().isAccessible()) {
+                throw new AuraHandledException('You do not have access to ' + objectName + ' field: ' + fieldName);
+            }
         }
     }
 
@@ -120,51 +156,7 @@ public class RI_UnderwriterPipelineUtil {
      * @return List of maps representing pipeline records.
      */
     public static List<Map<String, Object>> mapResults(List<Underwriting_Submission__c> records) {
-        if (records == null) {
-            return new List<Map<String, Object>>();
-        }
-
-        List<Map<String, Object>> result = new List<Map<String, Object>>();
-        for (Underwriting_Submission__c rec : records) {
-            result.add(mapSingleRecord(rec));
-        }
-        return result;
-    }
-
-    /**
-     * @description
-     *   Maps a single Underwriting_Submission__c record to a map for LWC consumption.
-     *   Extracted for better maintainability and reusability.
-     * @param rec The Underwriting_Submission__c record to map.
-     * @return Map representing the pipeline record.
-     */
-    private static Map<String, Object> mapSingleRecord(Underwriting_Submission__c rec) {
-        return new Map<String, Object>{
-            'Id' => rec.Id,
-            'Name' => rec.Name,
-            'policyName' => rec.Policy__r != null ? rec.Policy__r.Name : '',
-            'accountName' => rec.Policy__r != null &&
-                rec.Policy__r.VRNA__Account__r != null
-                ? rec.Policy__r.VRNA__Account__r.Name
-                : '',
-            'accountId' => rec.Policy__r != null &&
-                rec.Policy__r.VRNA__Account__r != null
-                ? rec.Policy__r.VRNA__Account__r.Id
-                : '',
-            'Status__c' => rec.Status__c,
-            'lob' => rec.Policy__r != null ? rec.Policy__r.VRNA__Policy_Type__c : '',
-            'riskState' => rec.Policy__r != null ? rec.Policy__r.VRNA__Policy_Issuing_State_picklist__c : '',
-            'targetPremium' => rec.Policy__r != null ? rec.Policy__r.VRNA__Target_Premium__c : null,
-            'Effective_Date__c' => rec.Policy__r != null ? rec.Policy__r.VRNA__Effective_Date__c : null,
-            'expirationDate' => rec.Policy__r != null ? rec.Policy__r.VRNA__Expiration_Date__c : null,
-            'submitterName' => rec.Submitted_By__r != null ? rec.Submitted_By__r.Name : '',
-            'ownerName' => rec.Owner != null ? rec.Owner.Name : '',
-            'industry' => rec.Policy__r != null &&
-                rec.Policy__r.VRNA__Account__r != null &&
-                rec.Policy__r.VRNA__Account__r.Business_NAICS_Code__r != null
-                ? rec.Policy__r.VRNA__Account__r.Business_NAICS_Code__r.Industry_Title__c
-                : ''
-        };
+        return RI_UnderwriterPipelineMapper.mapResults(records);
     }
 
     /**

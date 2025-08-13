@@ -174,6 +174,8 @@ private class RI_UnderwriterPipelineUtil_TEST {
                 Policy__r.VRNA__Expiration_Date__c,
                 Policy__r.VRNA__Policy_Type__c,
                 Policy__r.VRNA__Policy_Issuing_State_picklist__c,
+                Policy__r.VRNA__Account__r.Name,
+                Policy__r.VRNA__Account__r.Id,
                 Policy__r.VRNA__Account__r.Business_NAICS_Code__r.Industry_Title__c,
                 Submitted_By__r.Name,
                 Owner.Name
@@ -269,6 +271,8 @@ private class RI_UnderwriterPipelineUtil_TEST {
                 Policy__r.VRNA__Expiration_Date__c,
                 Policy__r.VRNA__Policy_Type__c,
                 Policy__r.VRNA__Policy_Issuing_State_picklist__c,
+                Policy__r.VRNA__Account__r.Name,
+                Policy__r.VRNA__Account__r.Id,
                 Policy__r.VRNA__Account__r.Business_NAICS_Code__r.Industry_Title__c,
                 Submitted_By__r.Name,
                 Owner.Name
@@ -404,6 +408,8 @@ private class RI_UnderwriterPipelineUtil_TEST {
                 Policy__r.VRNA__Expiration_Date__c,
                 Policy__r.VRNA__Policy_Type__c,
                 Policy__r.VRNA__Policy_Issuing_State_picklist__c,
+                Policy__r.VRNA__Account__r.Name,
+                Policy__r.VRNA__Account__r.Id,
                 Policy__r.VRNA__Account__r.Business_NAICS_Code__r.Industry_Title__c,
                 Submitted_By__r.Name,
                 Owner.Name

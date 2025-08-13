@@ -128,9 +128,6 @@ public with sharing class RI_UnderwriterPipelineController {
         List<String> whereClauses = new List<String>();
         Id userId = UserInfo.getUserId();
 
-        // Get the RNG_Underwriters_Queue ID
-        Id underwritersQueueId = getUnderwritersQueueId();
-
         // Handle ownership-based filtering
         if (String.isNotBlank(ownership)) {
             if (ownership == 'myQueue') {
@@ -237,11 +234,11 @@ public with sharing class RI_UnderwriterPipelineController {
 
     /**
      * @description
-     *   Helper to aggregate status counts for getUnderwriterPipelineCounts.
-     *   VRNA-7374: Updated to align with business requirements - status counts are independent of ownership.
-     *   Total includes all records (claimed + unclaimed), status counts include all records with those statuses.
+     *   Aggregates status counts for the current user's pipeline.
+     *   Counts submissions owned by the user and unclaimed submissions in the queue.
      * @param userId The current user's Id.
      * @param counts The map to update with status counts.
+     * @param underwritersQueueId The ID of the underwriters queue.
      * @return The total count of records.
      */
     private static Integer aggregateStatusCounts(Id userId, Map<String, Integer> counts, Id underwritersQueueId) {

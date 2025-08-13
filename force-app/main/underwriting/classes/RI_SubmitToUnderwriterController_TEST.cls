@@ -408,25 +408,25 @@ private class RI_SubmitToUnderwriterController_TEST {
     }
 
     @IsTest
-    static void testUpdateAccountWithAllFields() {
+    static void testUpdateAccountWithValidData() {
         User user1 = [SELECT Id FROM User WHERE Username = 'test.user.one@yopmail.com' LIMIT 1];
         System.runAs(user1) {
             // Given
             Account testAccount = [SELECT Id FROM Account LIMIT 1];
             Map<String, Object> data = new Map<String, Object>{
-                'numberOfEmployees' => 50,
-                'annualRevenue' => 1000000,
-                'estimatedPayroll' => 500000,
-                'yearsOfExperience' => '1', // Use valid picklist value
-                'numberOfLocations' => 3,
-                'dba' => 'Test DBA',
-                'dateBusinessStarted' => Date.today().addYears(-5),
-                'federalTaxID' => '12-3456789'
+                'numberOfEmployees' => 25,
+                'annualRevenue' => 500000,
+                'estimatedPayroll' => 250000,
+                'yearsOfExperience' => '1',
+                'numberOfLocations' => 1,
+                'dba' => 'Test Business',
+                'dateBusinessStarted' => '2020-01-01',
+                'federalTaxID' => '98-7654321'
             };
 
             // When
             Test.startTest();
-            RI_SubmitToUnderwriterController.updateAccount(data, testAccount.Id);
+            RI_SubmissionService.updateAccount(data, testAccount.Id);
             Test.stopTest();
 
             // Then
@@ -446,28 +446,28 @@ private class RI_SubmitToUnderwriterController_TEST {
             ];
 
             System.assertEquals(
-                50,
+                25,
                 updatedAccount.VRNA__Number_of_Employees__c,
                 'Number of employees should be updated'
             );
-            System.assertEquals(1000000, updatedAccount.AnnualRevenue, 'Annual revenue should be updated');
+            System.assertEquals(500000, updatedAccount.AnnualRevenue, 'Annual revenue should be updated');
             System.assertEquals(
-                500000,
+                250000,
                 updatedAccount.VRNA__Estimated_Payroll__c,
                 'Estimated payroll should be updated'
             );
             System.assertEquals('1', updatedAccount.Experience__c, 'Experience should be updated');
-            System.assertEquals(3, updatedAccount.VRNA__NumberofLocations__c, 'Number of locations should be updated');
-            System.assertEquals('Test DBA', updatedAccount.VRNA__D_B_A__c, 'DBA should be updated');
+            System.assertEquals(1, updatedAccount.VRNA__NumberofLocations__c, 'Number of locations should be updated');
+            System.assertEquals('Test Business', updatedAccount.VRNA__D_B_A__c, 'DBA should be updated');
             System.assertEquals(
-                '12-3456789',
+                '98-7654321',
                 updatedAccount.VRNA__Federal_TaxID__c,
                 'Federal Tax ID should be updated'
             );
             System.assertEquals(
-                Date.today().addYears(-5),
+                Date.valueOf('2020-01-01'),
                 updatedAccount.VRNA__Date_Business_Started__c,
-                'Business start date should be updated'
+                'Date business started should be updated'
             );
         }
     }
@@ -491,7 +491,7 @@ private class RI_SubmitToUnderwriterController_TEST {
 
             // When
             Test.startTest();
-            RI_SubmitToUnderwriterController.updateAccount(data, testAccount.Id);
+            RI_SubmissionService.updateAccount(data, testAccount.Id);
             Test.stopTest();
 
             // Then
@@ -539,7 +539,7 @@ private class RI_SubmitToUnderwriterController_TEST {
 
             // When
             Test.startTest();
-            RI_SubmitToUnderwriterController.updateAccount(data, testAccount.Id);
+            RI_SubmissionService.updateAccount(data, testAccount.Id);
             Test.stopTest();
 
             // Then
@@ -566,7 +566,7 @@ private class RI_SubmitToUnderwriterController_TEST {
 
             // When
             Test.startTest();
-            RI_SubmitToUnderwriterController.updateAccount(data, testAccount.Id);
+            RI_SubmissionService.updateAccount(data, testAccount.Id);
             Test.stopTest();
 
             // Then
@@ -593,7 +593,7 @@ private class RI_SubmitToUnderwriterController_TEST {
 
             // When
             Test.startTest();
-            RI_SubmitToUnderwriterController.updateAccount(data, testAccount.Id);
+            RI_SubmissionService.updateAccount(data, testAccount.Id);
             Test.stopTest();
 
             // Then
@@ -620,7 +620,7 @@ private class RI_SubmitToUnderwriterController_TEST {
 
             // When
             Test.startTest();
-            RI_SubmitToUnderwriterController.updateAccount(data, testAccount.Id);
+            RI_SubmissionService.updateAccount(data, testAccount.Id);
             Test.stopTest();
 
             // Then
@@ -648,7 +648,7 @@ private class RI_SubmitToUnderwriterController_TEST {
 
             // When
             Test.startTest();
-            RI_SubmitToUnderwriterController.updateAccount(data, testAccount.Id);
+            RI_SubmissionService.updateAccount(data, testAccount.Id);
             Test.stopTest();
 
             // Then
@@ -679,7 +679,7 @@ private class RI_SubmitToUnderwriterController_TEST {
             for (String dateStr : validDateStrings) {
                 // When
                 Map<String, Object> data = new Map<String, Object>{ 'dateBusinessStarted' => dateStr };
-                RI_SubmitToUnderwriterController.updateAccount(data, testAccount.Id);
+                RI_SubmissionService.updateAccount(data, testAccount.Id);
             }
             Test.stopTest();
 
@@ -723,7 +723,7 @@ private class RI_SubmitToUnderwriterController_TEST {
             for (String dateStr : invalidDateStrings) {
                 // When
                 Map<String, Object> data = new Map<String, Object>{ 'dateBusinessStarted' => dateStr };
-                RI_SubmitToUnderwriterController.updateAccount(data, testAccount.Id);
+                RI_SubmissionService.updateAccount(data, testAccount.Id);
             }
             Test.stopTest();
 
@@ -762,7 +762,7 @@ private class RI_SubmitToUnderwriterController_TEST {
 
             // When
             Test.startTest();
-            RI_SubmitToUnderwriterController.updateAccount(data, testAccount.Id);
+            RI_SubmissionService.updateAccount(data, testAccount.Id);
             Test.stopTest();
 
             // Then
@@ -823,7 +823,7 @@ private class RI_SubmitToUnderwriterController_TEST {
 
             // When
             Test.startTest();
-            RI_SubmitToUnderwriterController.updateAccount(data, testAccount.Id);
+            RI_SubmissionService.updateAccount(data, testAccount.Id);
             Test.stopTest();
 
             // Then
@@ -933,7 +933,7 @@ private class RI_SubmitToUnderwriterController_TEST {
 
             // When
             Test.startTest();
-            RI_SubmitToUnderwriterController.updateAccount(data, testAccount.Id);
+            RI_SubmissionService.updateAccount(data, testAccount.Id);
             Test.stopTest();
 
             // Then

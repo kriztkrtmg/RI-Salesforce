@@ -8,7 +8,6 @@
 import { LightningElement, track } from 'lwc';
 import getUnderwriterPipelineData from '@salesforce/apex/RI_UnderwriterPipelineController.getUnderwriterPipelineData';
 import getUnderwriterPipelineCounts from '@salesforce/apex/RI_UnderwriterPipelineController.getUnderwriterPipelineCounts';
-import claimSubmission from '@salesforce/apex/RI_UnderwriterPipelineController.claimSubmission';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { NavigationMixin } from 'lightning/navigation';
 import USER_ID from '@salesforce/user/Id';
@@ -418,6 +417,7 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
     }
 
     handleClaimSuccess(event) {
+        console.log('handleClaimSuccess', event);
         // Close the modal
         this.showClaimModal = false;
         this.claimRecordId = null;
