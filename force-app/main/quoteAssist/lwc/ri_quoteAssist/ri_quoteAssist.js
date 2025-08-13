@@ -162,7 +162,7 @@ export default class QuoteAssist extends LightningElement {
 	}
 
 	handleSpecialistChange(event) {
-		this.selectedQuoteSpecialist = event.target.value;
+		this.selectedQuoteSpecialist = event.detail?.value || event.target?.value || '';
 		this.clearFieldValidation('quoteSpecialist');
 	}
 
@@ -204,8 +204,19 @@ export default class QuoteAssist extends LightningElement {
 		this.isLoading = true;
 	}
 
-	handleFormLoad() {
+	handleFormLoad(event) {
 		this.isLoading = false;
+		try {
+			const records = event?.detail?.records;
+			const recordData = records ? records[this.recordId] : null;
+			const quoteSpecialist = recordData?.fields?.Quote_Specialist__c?.value;
+			if (quoteSpecialist) {
+				this.selectedQuoteSpecialist = quoteSpecialist;
+				this.clearFieldValidation('quoteSpecialist');
+			}
+		} catch (e) {
+			// no-op
+		}
 	}
 
 	handleFormSuccess(event) {
