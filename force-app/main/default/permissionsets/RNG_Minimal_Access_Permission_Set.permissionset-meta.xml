@@ -1472,10 +1472,6 @@
         <enabled>true</enabled>
         <name>Quote_Field_Definition__mdt</name>
     </customMetadataTypeAccesses>
-    <customMetadataTypeAccesses>
-        <enabled>true</enabled>
-        <name>Quote_Lob_Mapper__mdt</name>
-    </customMetadataTypeAccesses>
     <customPermissions>
         <enabled>true</enabled>
         <name>RNG_Insert_Billing_Permission</name>
@@ -2100,6 +2096,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.Is_Self_Service_Producer__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.Is_Test_Employee__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

@@ -2,7 +2,7 @@
  * @description       : Service class for cancellation pipeline query operations
  * @author            : Sankalpa KC
  * @group             : Cancellation Pipeline
- * @last modified on  : 08-05-2025
+ * @last modified on  : 08-07-2025
  * @last modified by  : Sumee
  **/
 public with sharing class RI_CancellationPipelineQueryService {
@@ -92,6 +92,7 @@ public with sharing class RI_CancellationPipelineQueryService {
             counterData.put('savedPolicyCount', savedPolicies);
             counterData.put('savedPremiumTotal', premiumData.get('savedPremiumTotal'));
             counterData.put('pendingCancellationPolicyCount', pendingCancellationPolicies);
+            counterData.put('pendingCancellationPremiumTotal', premiumData.get('pendingCancellationPremiumTotal'));
             counterData.put('lostPolicyCount', lostPolicies);
             counterData.put('lostPremiumTotal', premiumData.get('lostPremiumTotal'));
         } catch (Exception e) {
@@ -203,64 +204,109 @@ public with sharing class RI_CancellationPipelineQueryService {
     private static Map<String, Object> getPremiumData(RI_CancellationPipelineExtractorDto params) {
         Map<String, Object> premiumData = new Map<String, Object>();
 
-        // Query for saved premium total
-        QueryBuilder savedQueryBuilder = new QueryBuilder();
-        savedQueryBuilder.selectFields('SUM(VRNA__Initial_Premium_Amount__c) totalPremium')
-            .fromObject('VRNA__Policy__c')
-            .addBaseConditions()
-            .addSearchFilter(params?.searchTerm);
-
-        // Add quick filters if present
-        if (params?.quickFilters != null && !params.quickFilters.isEmpty()) {
-            savedQueryBuilder.addQuickFilters(params.quickFilters);
-        }
-
-        // Add all other filters
-        savedQueryBuilder.addAllFilters(params);
-
-        savedQueryBuilder.addUserAccessFilter();
-
-        // Add saved tag and non-null premium filters
-        savedQueryBuilder.conditions.add('Cancellation_Tag__c = \'Saved\'');
-        savedQueryBuilder.conditions.add('VRNA__Initial_Premium_Amount__c != null');
-
-        String savedQuery = savedQueryBuilder.build();
-        AggregateResult savedResult = Database.query(savedQuery);
-        Decimal savedPremiumTotal = (Decimal) savedResult.get('totalPremium') != null
-            ? (Decimal) savedResult.get('totalPremium')
-            : 0;
-
-        // Query for lost premium total
-        QueryBuilder lostQueryBuilder = new QueryBuilder();
-        lostQueryBuilder.selectFields('SUM(VRNA__Initial_Premium_Amount__c) totalPremium')
-            .fromObject('VRNA__Policy__c')
-            .addBaseConditions()
-            .addSearchFilter(params?.searchTerm);
-
-        // Add quick filters if present
-        if (params?.quickFilters != null && !params.quickFilters.isEmpty()) {
-            lostQueryBuilder.addQuickFilters(params.quickFilters);
-        }
-
-        // Add all other filters
-        lostQueryBuilder.addAllFilters(params);
-
-        lostQueryBuilder.addUserAccessFilter();
-
-        // Add lost tag and non-null premium filters
-        lostQueryBuilder.conditions.add('Cancellation_Tag__c = \'Lost\'');
-        lostQueryBuilder.conditions.add('VRNA__Initial_Premium_Amount__c != null');
-
-        String lostQuery = lostQueryBuilder.build();
-        AggregateResult lostResult = Database.query(lostQuery);
-        Decimal lostPremiumTotal = (Decimal) lostResult.get('totalPremium') != null
-            ? (Decimal) lostResult.get('totalPremium')
-            : 0;
+        // Get premium totals for each category
+        Decimal savedPremiumTotal = getSavedPremiumTotal(params);
+        Decimal lostPremiumTotal = getLostPremiumTotal(params);
+        Decimal pendingPremiumTotal = getPendingCancellationPremiumTotal(params);
 
         premiumData.put('savedPremiumTotal', savedPremiumTotal);
         premiumData.put('lostPremiumTotal', lostPremiumTotal);
+        premiumData.put('pendingCancellationPremiumTotal', pendingPremiumTotal);
 
         return premiumData;
+    }
+
+    /**
+     * @description Gets saved premium total
+     * @param params RI_CancellationPipelineExtractorDto Parameters for filtering
+     * @return Decimal Saved premium total
+     */
+    private static Decimal getSavedPremiumTotal(RI_CancellationPipelineExtractorDto params) {
+        QueryBuilder queryBuilder = new QueryBuilder();
+        queryBuilder.selectFields('SUM(VRNA__Initial_Premium_Amount__c) totalPremium')
+            .fromObject('VRNA__Policy__c')
+            .addBaseConditions()
+            .addSearchFilter(params?.searchTerm);
+
+        // Add quick filters if present
+        if (params?.quickFilters != null && !params.quickFilters.isEmpty()) {
+            queryBuilder.addQuickFilters(params.quickFilters);
+        }
+
+        // Add all other filters
+        queryBuilder.addAllFilters(params);
+
+        queryBuilder.addUserAccessFilter();
+
+        // Add saved tag and non-null premium filters
+        queryBuilder.conditions.add('Cancellation_Tag__c = \'Saved\'');
+        queryBuilder.conditions.add('VRNA__Initial_Premium_Amount__c != null');
+
+        String query = queryBuilder.build();
+        AggregateResult result = Database.query(query);
+        return (Decimal) result.get('totalPremium') != null ? (Decimal) result.get('totalPremium') : 0;
+    }
+
+    /**
+     * @description Gets lost premium total
+     * @param params RI_CancellationPipelineExtractorDto Parameters for filtering
+     * @return Decimal Lost premium total
+     */
+    private static Decimal getLostPremiumTotal(RI_CancellationPipelineExtractorDto params) {
+        QueryBuilder queryBuilder = new QueryBuilder();
+        queryBuilder.selectFields('SUM(VRNA__Initial_Premium_Amount__c) totalPremium')
+            .fromObject('VRNA__Policy__c')
+            .addBaseConditions()
+            .addSearchFilter(params?.searchTerm);
+
+        // Add quick filters if present
+        if (params?.quickFilters != null && !params.quickFilters.isEmpty()) {
+            queryBuilder.addQuickFilters(params.quickFilters);
+        }
+
+        // Add all other filters
+        queryBuilder.addAllFilters(params);
+
+        queryBuilder.addUserAccessFilter();
+
+        // Add lost tag and non-null premium filters
+        queryBuilder.conditions.add('Cancellation_Tag__c = \'Lost\'');
+        queryBuilder.conditions.add('VRNA__Initial_Premium_Amount__c != null');
+
+        String query = queryBuilder.build();
+        AggregateResult result = Database.query(query);
+        return (Decimal) result.get('totalPremium') != null ? (Decimal) result.get('totalPremium') : 0;
+    }
+
+    /**
+     * @description Gets pending cancellation premium total
+     * @param params RI_CancellationPipelineExtractorDto Parameters for filtering
+     * @return Decimal Pending cancellation premium total
+     */
+    private static Decimal getPendingCancellationPremiumTotal(RI_CancellationPipelineExtractorDto params) {
+        QueryBuilder queryBuilder = new QueryBuilder();
+        queryBuilder.selectFields('SUM(VRNA__Initial_Premium_Amount__c) totalPremium')
+            .fromObject('VRNA__Policy__c')
+            .addBaseConditions()
+            .addSearchFilter(params?.searchTerm);
+
+        // Add quick filters if present
+        if (params?.quickFilters != null && !params.quickFilters.isEmpty()) {
+            queryBuilder.addQuickFilters(params.quickFilters);
+        }
+
+        // Add all other filters
+        queryBuilder.addAllFilters(params);
+
+        queryBuilder.addUserAccessFilter();
+
+        // Add pending cancellation status and non-null premium filters
+        queryBuilder.conditions.add('VRNA__Status__c = \'Pending Cancellation\'');
+        queryBuilder.conditions.add('VRNA__Initial_Premium_Amount__c != null');
+
+        String query = queryBuilder.build();
+        AggregateResult result = Database.query(query);
+        return (Decimal) result.get('totalPremium') != null ? (Decimal) result.get('totalPremium') : 0;
     }
 
     /**
@@ -273,6 +319,7 @@ public with sharing class RI_CancellationPipelineQueryService {
         defaultData.put('savedPolicyCount', 0);
         defaultData.put('savedPremiumTotal', 0);
         defaultData.put('pendingCancellationPolicyCount', 0);
+        defaultData.put('pendingCancellationPremiumTotal', 0);
         defaultData.put('lostPolicyCount', 0);
         defaultData.put('lostPremiumTotal', 0);
         return defaultData;
@@ -361,7 +408,15 @@ public with sharing class RI_CancellationPipelineQueryService {
                             RI_CancellationPipelineQueryFilters.addTagFilters(filterValues, conditions);
                         }
                         when 'client tier' {
-                            RI_CancellationPipelineQueryFilters.addClientTierFilters(filterValues, conditions);
+                            if (
+                                filterValues.contains('Direct') ||
+                                filterValues.contains('Agency Billed') ||
+                                filterValues.contains('Broker')
+                            ) {
+                                RI_CancellationPipelineQueryFilters.addBillingTypeFilters(filterValues, conditions);
+                            } else {
+                                RI_CancellationPipelineQueryFilters.addClientTierFilters(filterValues, conditions);
+                            }
                         }
                         when 'billing type' {
                             RI_CancellationPipelineQueryFilters.addBillingTypeFilters(filterValues, conditions);

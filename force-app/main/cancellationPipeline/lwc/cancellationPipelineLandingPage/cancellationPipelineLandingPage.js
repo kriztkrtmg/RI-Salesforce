@@ -37,6 +37,26 @@ export default class CancellationPipelineLandingPage extends LightningElement {
 
     connectedCallback() {
         this.init();
+        // Add scroll event listener for auto-collapse
+        window.addEventListener('scroll', this.handleScroll.bind(this));
+    }
+
+    disconnectedCallback() {
+        // Clean up scroll event listener
+        window.removeEventListener('scroll', this.handleScroll.bind(this));
+    }
+
+    handleScroll() {
+        const scrollTop = document.documentElement.scrollTop;
+        const windowHeight = window.innerHeight;
+        const documentHeight = document.documentElement.scrollHeight;
+        
+        // Check if scrolled to bottom
+        if (scrollTop + windowHeight >= documentHeight) {
+            if (!this.isQuickFiltersCollapsed) {
+                this.isQuickFiltersCollapsed = true;
+            }
+        }
     }
 
 	// Collapsible quick filters getters and methods
@@ -156,8 +176,7 @@ export default class CancellationPipelineLandingPage extends LightningElement {
                     ...policy,
                     policyLink: policy?.Id ? `/lightning/r/VRNA__Policy__c/${policy.Id}/view` : '',
                     Superseded_By_Deep_Link__c: policy?.VRNA__Superseded_By__r && 
-                                               !policy?.VRNA__Superseded_By__r?.CCV_Policy__c &&
-                                               policy?.VRNA__Superseded_By__r?.VRNA__Status__c !== 'Not Written (Not Sold)' ?
+                                               !policy?.VRNA__Superseded_By__r?.CCV_Policy__c  ?
                                                `/lightning/r/VRNA__Policy__c/${policy.VRNA__Superseded_By__r.Id}/view` : 
                                                null,
                     hasSupersededByLink: policy?.VRNA__Superseded_By__r && 
@@ -188,8 +207,10 @@ export default class CancellationPipelineLandingPage extends LightningElement {
                     cancellationType: policy?.Latest_Cancellation_Reason__c || '',
                     primaryProducer: policy?.VRNA__Primary_Producer__r?.Name || "",
                     billingCompany: policy?.VRNA__Billing_Company__r?.Name || "",
-                    remarketBillingCompany: policy?.VRNA__Superseded_By__r?.VRNA__Billing_Company__r?.Name || ""
-                };
+                    remarketBillingCompany: policy?.VRNA__Superseded_By__r && 
+                        !policy.VRNA__Superseded_By__r.CCV_Policy__c 
+                        ? policy.VRNA__Superseded_By__r.VRNA__Billing_Company__r?.Name || "" 
+                        : ""};
             });
         } catch(err) {
             console.error('Error loading data:', err);

@@ -2,8 +2,8 @@
  * @description       : Cancellation Pipeline Table
  * @author            : Sumee
  * @group             : 
- * @last modified on  : 08-05-2025
- * @last modified by  : Kishan
+ * @last modified on  : 08-07-2025
+ * @last modified by  : Sumee
 **/
 import { LightningElement, api, track, wire } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
@@ -13,6 +13,10 @@ import { getObjectInfo } from 'lightning/uiObjectInfoApi';
 
 // Import the Change Request Endorsement object
 import CHANGE_REQUEST_ENDORSEMENT_OBJECT from '@salesforce/schema/VRNA__Change_Request_Endorsement__c';
+
+// Import Apex methods
+import createRemarketingShell from '@salesforce/apex/RI_RemarketController.createRemarketingShell';
+import markAsLost from '@salesforce/apex/RI_PolicyPipelineExtractor.markAsLost';
 
 const COLUMNS = [
     {
@@ -24,16 +28,6 @@ const COLUMNS = [
             tagValue: { fieldName: 'tag' }
         }
     },
-    {
-        label: 'Policy',
-        fieldName: 'policyLink',
-        type: 'url',
-        wrapText: true,
-        typeAttributes: {
-            label: { fieldName: 'Name' },
-            target: '_self',
-        }
-    },
     { 
         label: 'Status', 
         fieldName: 'VRNA__Status__c', 
@@ -43,16 +37,48 @@ const COLUMNS = [
             statusValue: { fieldName: 'VRNA__Status__c' }
         }
     },
+    {
+        label: 'Policy',
+        fieldName: 'policyLink',
+        type: 'url',
+        wrapText: true,
+        typeAttributes: {
+            label: { fieldName: 'Name' },
+            target: '_self',
+        }
+    },   
     { label: 'Cancellation Type', fieldName: 'cancellationType', wrapText: true },
     { label: 'Producer', fieldName: 'primaryProducer', type: 'text' },
-    { label: 'Billing Company', fieldName: 'billingCompany', type: 'text'},
+    {
+        label: 'Billing Company',
+        fieldName: 'carrierDisplay',
+        type: 'carrierLink',
+        typeAttributes: {
+            carrierPortalUrl: { fieldName: 'carrierPortalUrl' },
+            carrierDisplay: { fieldName: 'carrierDisplay' },
+            policyNumber: { fieldName: 'policyNumber' },
+        },
+        wrapText: true,
+        initialWidth: 180
+    },
     { label: 'Cancellation Date', fieldName: 'VRNA__Cancellation_Date__c', type: 'text' },
     { label: 'Remarket Policy',
         fieldName: 'Superseded_By_Deep_Link__c',
         type: 'url',
         initialWidth: 70,
         typeAttributes: { label: 'View', target: '_blank' } },
-    { label: 'Remarket Billing', fieldName: 'remarketBillingCompany', type: 'text' },
+    {
+        label: 'Remarket Billing',
+        fieldName: 'remarketCarrierDisplay',
+        type: 'carrierLink',
+        typeAttributes: {
+            carrierPortalUrl: { fieldName: 'remarketCarrierPortalUrl' },
+            carrierDisplay: { fieldName: 'remarketCarrierDisplay' },
+            policyNumber: { fieldName: 'remarketPolicyNumber' },
+        },
+        wrapText: true,
+        initialWidth: 180
+    },
     { label: 'Remarket Status', fieldName: 'supersededByStatus' },
     {
         label: 'Quick Action',
@@ -80,19 +106,28 @@ const COLUMNS = [
 export default class PolicyPipelineTable extends NavigationMixin(LightningElement) {
     @api policies
     @api loading
+    @api isQuickFiltersCollapsed
     @track actionRow = null;
     @track selectedPolicies = [];
     @track isExploreMarketsOpen = false;
+    // @track isCopyable = false;
     @track modals = {
         reinstate: false,
-        markAsLost: false
+        markAsLost: false,
+        rewrite: false,
+        submitRewrite: false
     };
     @track recordTypeIds = {
         pl: null,
         cl: null
     };
+    @track isCreatingRewriteShell = false;
 
     _selectedRows = [];
+
+    get tableHeightStyle() {
+        return `height: ${this.isQuickFiltersCollapsed ? 'calc(100vh - 320px)' : 'calc(100vh - 550px)'}; position: relative;`;
+    }
 
     @wire(getObjectInfo, { objectApiName: CHANGE_REQUEST_ENDORSEMENT_OBJECT })
     wiredObjectInfo({ error, data }) {
@@ -122,6 +157,11 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
         return this.actionRow ? this.actionRow.Id : null;
     }
 
+    get selectedPolicyId() {
+        // Return the ID of the first selected policy, used for submit rewrite modal
+        return this.selectedPolicies && this.selectedPolicies.length > 0 ? this.selectedPolicies[0].Id : null;
+    }
+
     shouldShowExploreMarkets(policy) {
         // Check if superseding shell exists
         if (!policy.VRNA__Superseded_By__r) {
@@ -149,25 +189,60 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
             // Add next best actions based on policy status
             processedPolicy.nextBestActions = this.getNextBestActionsForPolicy(policy);
             
+            // Carrier display logic
+            const billingCompanyName = policy?.VRNA__Billing_Company__r?.Name || '';
+            const policyNumber = policy?.VRNA__Policy_Number__c || '';
+            const billingCarrierPortalUrl = policy?.VRNA__Billing_Company__r?.Carrier_Portal_URL__c || '';
+            const remarketBillingCompanyName = policy?.VRNA__Superseded_By__r && 
+                !policy.VRNA__Superseded_By__r.CCV_Policy__c 
+                ? policy.VRNA__Superseded_By__r.VRNA__Billing_Company__r?.Name || "" 
+                : "";
+            const remarketCarrierPortalUrl = policy?.VRNA__Superseded_By__r?.VRNA__Billing_Company__r?.Carrier_Portal_URL__c || '';
+            const remarketPolicyNumber = policy?.VRNA__Superseded_By__r?.VRNA__Policy_Number__c || '';
+            
+            // Create carrier display with billing company and policy number
+            let carrierDisplay = billingCompanyName && policyNumber ? `${billingCompanyName} - ${policyNumber}` : '';
+            
+            // If no billing company, try remarket billing company
+            if (!carrierDisplay && remarketBillingCompanyName && policyNumber) {
+                carrierDisplay = `${remarketBillingCompanyName} - ${policyNumber}`;
+            }
+            
+            // Create remarket carrier display with remarket policy number
+            let remarketCarrierDisplay = remarketBillingCompanyName && remarketPolicyNumber ? `${remarketBillingCompanyName} - ${remarketPolicyNumber}` : '';
+            
+            processedPolicy.carrierDisplay = carrierDisplay;
+            processedPolicy.carrierPortalUrl = billingCarrierPortalUrl;
+            processedPolicy.remarketCarrierDisplay = remarketCarrierDisplay;
+            processedPolicy.remarketCarrierPortalUrl = remarketCarrierPortalUrl;
+            processedPolicy.policyNumber = policyNumber;
+            processedPolicy.remarketPolicyNumber = remarketPolicyNumber;
+            
             return processedPolicy;
         });
     }
 
     get actionMap() {
         return {
-            'Pending Cancellation': [
-                { label: 'Reinstate', eventName: 'reinstate' },
-                { label: 'Mark as Lost', eventName: 'markaslost' },
+            'Saved': [
                 { label: 'Explore Markets', eventName: 'exploremarket' }
             ],
-            'Cancelled': [
-                { label: 'Reinstate', eventName: 'reinstate' },
-                { label: 'Mark as Lost', eventName: 'markaslost' },
+            'Lost': [
                 { label: 'Explore Markets', eventName: 'exploremarket' }
             ],
-            'Flat Cancelled': [
-                { label: 'Mark as Lost', eventName: 'markaslost' },
-                { label: 'Explore Markets', eventName: 'exploremarket' }
+            'In Progress': [
+                { label: 'Reinstate', eventName: 'reinstate' },
+                { label: 'Rewrite', eventName: 'rewrite' },
+                { label: 'Submit Rewrite', eventName: 'submitrewrite' },
+                { label: 'Explore Markets', eventName: 'exploremarket' },
+                { label: 'Mark as Lost', eventName: 'markaslost' }
+            ],
+            'Not Started': [
+                { label: 'Reinstate', eventName: 'reinstate' },
+                { label: 'Rewrite', eventName: 'rewrite' },
+                { label: 'Submit Rewrite', eventName: 'submitrewrite' },
+                { label: 'Explore Markets', eventName: 'exploremarket' },
+                { label: 'Mark as Lost', eventName: 'markaslost' }
             ]
         };
     }
@@ -179,8 +254,29 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
     }
 
     getNextBestActionsForPolicy(policy) {
-        const status = policy.VRNA__Status__c;
-        return this.actionMap[status] || this.defaultActions;
+        const cancellationTag = policy.Cancellation_Tag__c;
+        const hasSupersedingShell = policy.VRNA__Superseded_By__r?.Id;
+        const isSupersedingCCV = policy.VRNA__Superseded_By__r?.CCV_Policy__c;
+    
+        let actions = this.actionMap[cancellationTag] || this.defaultActions;
+    
+        // Helper for checking tag eligibility
+        const isEligibleTag = cancellationTag === 'In Progress' || cancellationTag === 'Not Started';
+    
+        // Centralized rules for showing each action
+        const actionVisibility = {
+            submitrewrite: () => isEligibleTag && hasSupersedingShell && !isSupersedingCCV,
+            rewrite:       () => isEligibleTag && !hasSupersedingShell,
+            markaslost:    () => isEligibleTag && hasSupersedingShell && !isSupersedingCCV
+        };
+    
+        // Apply filter based on visibility rules
+        actions = actions.filter(action => {
+            const rule = actionVisibility[action.eventName];
+            return rule ? rule() : true; // Default to showing if no rule exists
+        });
+    
+        return actions;
     }
 
     getCarrierAvailabilityActionsForPolicy(policy) {
@@ -212,6 +308,12 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
                 break;
             case 'markaslost':
                 this.handleOpenMarkAsLostModal(rowId);
+                break;
+            case 'rewrite':
+                this.handleOpenRewriteModal(rowId);
+                break;
+            case 'submitrewrite':
+                this.handleOpenSubmitRewriteModal(rowId);
                 break;
             case 'exploremarket':
                 this.handleExploreMarket(rowId);
@@ -269,7 +371,14 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
     handleOpenMarkAsLostModal(rowId) {
         // Find the policy from processedPolicies to ensure all fields are available
         const policy = this.processedPolicies.find(policy => policy.Id === rowId);
-        this.selectedPolicies = policy ? [policy] : [];
+        
+        // "Mark as Lost" is only available when superseding shell exists, so always use superseding shell ID
+        // Use the superseding policy data directly from the relationship
+        const supersedingPolicy = policy.VRNA__Superseded_By__r;
+        console.log('Superseding policy:', supersedingPolicy);
+        
+        // Since we now have all required fields from the Apex query, we can use the superseding policy directly
+        this.selectedPolicies = [supersedingPolicy];
         this.modals.markAsLost = true;
     }
 
@@ -278,9 +387,31 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
         this.selectedPolicies = []; // Clear selected policies
     }
 
-    handleMarkAsLost() {
-        this.showToast('Success', 'Policy marked as lost successfully.', 'success');
-        this.handleCloseMarkAsLostModal();
+    async handleMarkAsLost(event) {
+        this.loading = true;
+        const policies = event.detail.lostPoliciesData;
+        try {
+            await markAsLost({
+                requestDto: policies,
+            });
+
+            this.showToast(
+                'Success',
+                'Policy marked as lost successfully',
+                'success'
+            );
+            this.handleCloseMarkAsLostModal();
+            this.refreshTable();
+        } catch (error) {
+            this.showToast(
+                'Error',
+                'Error marking policy as lost: ' +
+                (error?.message || error?.body?.message || 'unknown error'),
+                'error'
+            );
+        } finally {
+            this.loading = false;
+        }
     }
 
     handleExploreMarket(rowId) {
@@ -290,16 +421,98 @@ export default class PolicyPipelineTable extends NavigationMixin(LightningElemen
 
     handleCloseExploreMarketsModal() {
         this.isExploreMarketsOpen = false;
+        
+        // Refresh the table data in case changes were made in the explore markets modal
+        this.refreshTable();
+    }
+
+    handleOpenRewriteModal(rowId) {
+        this.rowId = rowId;
+        this.modals.rewrite = true;
+    }
+
+    handleCloseRewriteModal() {
+        this.modals.rewrite = false;
+    }
+
+    handleRewrite() {
+        this.isCreatingRewriteShell = true;
+        
+        // Call the Apex method to create the remarketing shell
+        createRemarketingShell({ policyId: this.rowId })
+            .then(result => {
+                this.handleCloseRewriteModal();
+                this.showToast('Success', 'Rewrite shell created successfully.', 'success');
+
+                // Refresh the table data to show the new superseding shell
+                this.refreshTable();
+            })
+            .catch(error => {
+                this.showToast('Error', 'Failed to create rewrite shell: ' + error.body?.message || error.message, 'error');
+            })
+            .finally(() => {
+                this.isCreatingRewriteShell = false;
+            });
+    }
+
+    handleOpenSubmitRewriteModal(rowId) {
+        // Find the policy from processedPolicies to ensure all fields are available
+        const policy = this.processedPolicies.find(policy => policy.Id === rowId);
+        
+        // Use the superseding policy data directly from the relationship
+        const supersedingPolicy = policy.VRNA__Superseded_By__r;
+        
+        if (!supersedingPolicy || !supersedingPolicy.Id) {
+            this.showToast('Error', 'No superseding shell found for this policy.', 'error');
+            return;
+        }
+        
+        this.selectedPolicies = [supersedingPolicy];
+        this.modals.submitRewrite = true;
+    }
+
+    handleCloseSubmitRewriteModal() {
+        this.modals.submitRewrite = false;
+        this.selectedPolicies = []; // Clear selected policies
+        
+        // Refresh the table data in case changes were made in the submit rewrite modal
+        this.refreshTable();
+    }
+
+    refreshTable() {
+        // Dispatch a custom event to notify parent component to refresh data
+        this.dispatchEvent(new CustomEvent('refreshdata', {
+            bubbles: true,
+            composed: true
+        }));
+    }
+
+    handlePolicyRenewed(event) {
+        const message = event.detail?.message || 'Policy renewed successfully';
+        this.showToast(
+            'Success',
+            message,
+            'success'
+        );
+        this.handleCloseSubmitRewriteModal();
     }
 
     showToast(title, message, variant) {
         this.dispatchEvent(
             new ShowToastEvent({
-                title: title,
-                message: message,
-                variant: variant
+                title,
+                message,
+                variant
             })
         );
+    }
+
+    connectedCallback() {
+        this.addEventListener('copypolicynumber', this.handleCopyPolicyNumberToast.bind(this));
+    }
+
+    handleCopyPolicyNumberToast(event) {
+        this.showToast('Success', event.detail.message, 'success');
     }
 }
 
