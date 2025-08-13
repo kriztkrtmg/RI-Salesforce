@@ -32,6 +32,7 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
   // NAICS LWC properties
   @track selectedNaicsCode = '';
   @track selectedNaicsDescription = '';
+  @track selectedNaicsIndustry = '';
   @track isNaicsValid = false;
 
   submissionReason = '';
@@ -103,6 +104,7 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
         this.selectedNaicsCode = data.VRNA__Account__r?.Business_NAICS_Code__r?.NAICS_Code__c ?? '';
         this.selectedNaicsDescription = data.VRNA__Account__r?.Business_NAICS_Code__r?.NAICS_Description__c ?? '';
         this.isNaicsValid = !!this.selectedNaicsCode;
+        this.selectedNaicsIndustry = data.VRNA__Account__r?.Business_NAICS_Code__r?.Industry_Title__c ?? '';
       })
       .catch(err => {
         this.error = err;
@@ -278,6 +280,7 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
   handleNaicsSuccess(event) {
     this.selectedNaicsCode = event.detail.code;
     this.selectedNaicsDescription = event.detail.description;
+    this.selectedNaicsIndustry = event.detail.industry;
     this.isNaicsValid = true;
   }
 
@@ -306,7 +309,7 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
     return this.selectedNaicsDescription || (this.policy?.VRNA__Account__r?.Business_NAICS_Code__r?.NAICS_Description__c ?? '');
   }
   get industry() {
-    return this.policy?.VRNA__Account__r?.Business_NAICS_Code__r?.Industry_Title__c ?? '';
+    return this.selectedNaicsIndustry || (this.policy?.VRNA__Account__r?.Business_NAICS_Code__r?.Industry_Title__c ?? '');
   }
 
   get billingAddress() {
