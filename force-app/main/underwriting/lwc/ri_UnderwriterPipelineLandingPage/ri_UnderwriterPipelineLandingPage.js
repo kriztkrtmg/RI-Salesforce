@@ -8,19 +8,17 @@
 import { LightningElement, track } from 'lwc';
 import getUnderwriterPipelineData from '@salesforce/apex/RI_UnderwriterPipelineController.getUnderwriterPipelineData';
 import getUnderwriterPipelineCounts from '@salesforce/apex/RI_UnderwriterPipelineController.getUnderwriterPipelineCounts';
-import claimSubmission from '@salesforce/apex/RI_UnderwriterPipelineController.claimSubmission';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { NavigationMixin } from 'lightning/navigation';
 import USER_ID from '@salesforce/user/Id';
 
 const STATUS_OPTIONS = [
-    { label: 'Submitted', value: 'Submitted', bg: '#c8f7c5', color: '#218c5a' },
-    { label: 'Needs Info', value: 'Needs Info', bg: '#ffd600', color: '#795548' },
-    { label: 'Decision Pending', value: 'Decision Pending', bg: '#ffe0b2', color: '#b26a00' },
-    { label: 'Closed', value: 'Closed', bg: '#eceff1', color: '#263238' },
-    { label: 'In Progress', value: 'In Progress', bg: '#a1d2fa', color: '#0056b3' },
-    { label: 'Quoted', value: 'Quoted', bg: '#a8e8d4', color: '#218c5a' },
-    { label: 'Declined', value: 'Declined', bg: '#ffcdd2', color: '#b71c1c' }
+    { label: 'Reviewing', value: 'Reviewing', bg: '#bbdefb', color: '#0d47a1' },
+    { label: 'Needs Info', value: 'Needs Info', bg: '#e1bee7', color: '#4a148c' },
+    { label: 'Quoting', value: 'Quoting', bg: '#fff3c4', color: '#856404' },
+    { label: 'Presented', value: 'Presented', bg: '#f8bbd0', color: '#880e4f' },
+    { label: 'Won', value: 'Won', bg: '#c8e6c9', color: '#1b5e20' },
+    { label: 'Lost', value: 'Lost', bg: '#f0baba', color: '#571118' },
 ];
 
 export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(LightningElement) {
@@ -29,7 +27,7 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
     @track loading = false;
     @track error = null;
     @track filters = {
-        ownership: '', // 'myQueue', 'unclaimed', or '' for all records
+        ownership: 'myQueue', // Default to 'myQueue' to show only records assigned to current user
         statuses: [],
         search: ''
     };
@@ -39,16 +37,17 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
     showClaimModal = false;
     claimRecordId = null;
     searchDebounceTimeout = null; // Debounce timeout for search
-
+    sortBy;
+    sortDirection;
+    
     get statusOptions() {
         return STATUS_OPTIONS;
     }
 
     get ownershipOptions() {
         return [
-            { label: 'All', value: '', bg: '#f5f7fa', color: '#333333' },
-            { label: 'In My Queue', value: 'myQueue', bg: '#a1d2fa', color: '#0056b3' },
-            { label: 'Unclaimed', value: 'unclaimed', bg: '#c8f7c5', color: '#218c5a' }
+            { label: 'Claimed', value: 'myQueue', bg: '#c8e6c9', color: '#1b5e20' },
+            { label: 'Unclaimed', value: 'unclaimed', bg: '#e1bee7', color: '#4a148c' }
         ];
     }
 
@@ -56,37 +55,33 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
         return this.ownershipOptions.map(opt => ({
             ...opt,
             isSelected: opt.value === this.filters.ownership,
-            dynamicClass: this.getOwnershipClass(opt.value, opt.value === this.filters.ownership)
+            dynamicClass: this.getOwnershipClass(opt.value, opt.value === this.filters.ownership),
+            count: this.getOwnershipCount(opt.value)
         }));
     }
+    
     get statusOptionsWithSelection() {
         // VRNA-7374: Filter status options based on ownership selection
         let filteredOptions = this.statusOptions;
         
         if (this.filters.ownership === 'myQueue') {
-            // "In My Queue" - hide "Submitted" status (all claimed submissions have status other than "Submitted")
-            filteredOptions = this.statusOptions.filter(opt => opt.value !== 'Submitted');
+            // "In My Queue" - show all statuses except "Unclaimed" (since these are owned by current user)
+            filteredOptions = this.statusOptions.filter(opt => opt.value !== 'Unclaimed');
         } else if (this.filters.ownership === 'unclaimed') {
-            // "Unclaimed" - show only "Submitted" status (all unclaimed requests are only in "Submitted" state)
-            filteredOptions = this.statusOptions.filter(opt => opt.value === 'Submitted');
+            // "Unclaimed" - show only "Unclaimed" status (since these are unclaimed submissions)
+            const unclaimedOption = this.statusOptions.find(opt => opt.value === 'Unclaimed');
+            filteredOptions = unclaimedOption ? [unclaimedOption] : [];
+        } else {
+            // If ownership is blank, default to 'myQueue' behavior
+            filteredOptions = this.statusOptions.filter(opt => opt.value !== 'Unclaimed');
         }
-        // If ownership is blank, show all status options (default behavior)
         
         return filteredOptions.map(opt => ({
             ...opt,
             isSelected: this.filters.statuses.includes(opt.value),
-            dynamicClass: this.getStatusClass(opt.value, this.filters.statuses.includes(opt.value))
+            dynamicClass: this.getStatusClass(opt.value, this.filters.statuses.includes(opt.value)),
+            count: this.getStatusCount(opt.value)
         }));
-    }
-
-    get statusOptionsFirstRow() {
-        const filteredOptions = this.statusOptionsWithSelection;
-        return filteredOptions.slice(0, 4);
-    }
-    
-    get statusOptionsSecondRow() {
-        const filteredOptions = this.statusOptionsWithSelection;
-        return filteredOptions.slice(4);
     }
 
     get showStatusSection() {
@@ -102,26 +97,30 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
         return 'collapsible-section' + (this.showFilters ? ' open' : '');
     }
 
+    get tableHeightClass() {
+        return `table-container ${this.showFilters ? 'filters-open' : 'filters-closed'}`;
+    }
+
     get columns() {
         return [
-            { label: 'Policy Name', fieldName: 'policyName', type: 'text' },
-            { label: 'Status', fieldName: 'Status__c', type: 'text', cellAttributes: { class: { fieldName: 'statusClass' } } },
-            { label: 'Submission Reason', fieldName: 'Reason_for_Submitting_to_Underwriter__c', type: 'text' },
-            { label: 'Estimated Premium', fieldName: 'estimatedPremium', type: 'currency', typeAttributes: { currencyCode: 'USD' } },
-            { label: 'Effective Date', fieldName: 'Effective_Date__c', type: 'date' },
-            { label: 'Expiration Date', fieldName: 'expirationDate', type: 'date' },
-            { label: 'Submitter', fieldName: 'submitterName', type: 'text' },
-            { label: 'Owner Name', fieldName: 'ownerName', type: 'text' },
+            { label: 'Account', fieldName: 'accountName', type: 'text', sortable: true },
+            { label: 'Policy', fieldName: 'policyName', type: 'text', sortable: true },
+            { label: 'Status', fieldName: 'Status__c', type: 'text', sortable: true, cellAttributes: { class: { fieldName: 'statusClass' } } },
+            { label: 'LOB', fieldName: 'lob', type: 'text', sortable: true },
+            { label: 'Industry', fieldName: 'industry', type: 'text', sortable: true },
+            { label: 'Risk State', fieldName: 'riskState', type: 'text', sortable: true },
+            { label: 'Target Premium', fieldName: 'targetPremium', type: 'currency', sortable: true, typeAttributes: { currencyCode: 'USD' }, cellAttributes: { alignment: 'left', class: 'target-premium-cell' } },
+            { label: 'Effective Date', fieldName: 'Effective_Date__c', type: 'date', sortable: true },
+            { label: 'Submitter', fieldName: 'submitterName', type: 'text', sortable: true },
+            { label: 'Owner Name', fieldName: 'ownerName', type: 'text', sortable: true },
             {
                 label: 'Actions',
-                type: 'button',
-                fixedWidth: 120,
+                type: 'customAction',
+                fixedWidth: 100,
+                sortable: false,
                 typeAttributes: {
-                    label: { fieldName: 'actionLabel' },
-                    name: 'rowAction',
-                    variant: 'brand',
-                    disabled: { fieldName: 'actionDisabled' },
-                    class: 'action-button'
+                    rowId: { fieldName: 'Id' },
+                    actionButtons: { fieldName: 'actionButtons' }
                 }
             }
         ];
@@ -131,10 +130,130 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
         return this.showFilters ? 'Hide Filters' : 'Show Filters';
     }
 
+    get toggleFiltersIconName() {
+        return this.showFilters ? 'utility:chevronup' : 'utility:chevrondown';
+    }
+
+    get actionMap() {
+        return {
+            'Unclaimed': [
+                { label: 'Claim', eventName: 'claim' }
+            ],
+            'Reviewing': [
+                { label: 'Resume', eventName: 'resume' }
+            ],
+            'Needs Info': [
+                { label: 'Resume', eventName: 'resume' }
+            ],
+            'Quoting': [
+                { label: 'Resume', eventName: 'resume' }
+            ],
+            'Presented': [
+                { label: 'Resume', eventName: 'resume' }
+            ],
+            'Won': [
+                { label: 'View', eventName: 'view' }
+            ],
+            'Lost': [
+                { label: 'View', eventName: 'view' }
+            ]
+        };
+    }
+
+    get defaultActions() {
+        return [
+            { label: 'Resume', eventName: 'resume' }
+        ];
+    }
+
+    getActionButtons(status) {
+        return this.actionMap[status] || this.defaultActions;
+    }
+
     connectedCallback() {
         this.loadData();
         this.loadCounts();
     }
+
+    disconnectedCallback() {
+        // No scroll handler to remove
+    }
+
+    handleScroll() {
+        // No scroll handler logic
+    }
+
+    handleActionEvent(event) {
+        event.stopPropagation();
+        const { rowId, eventName } = event.detail;
+        
+        switch (eventName) {
+            case 'claim':
+                this.claimSubmission(rowId);
+                break;
+            case 'resume':
+                this.navigateToRecord(rowId);
+                break;
+            case 'view':
+                this.navigateToRecord(rowId);
+                break;
+            default:
+                // Unknown action - no logging needed
+                break;
+        }
+    }
+
+    handleSort(event) {
+        const { fieldName, sortDirection } = event.detail;
+        this.sortBy = fieldName;
+        this.sortDirection = sortDirection;
+        this.sortData(fieldName, sortDirection);
+    }
+
+    sortData(fieldName, direction) {
+        // Clone the data to avoid mutating the original
+        const data = [...this.submissions];
+        
+        // Sort the data
+        data.sort((a, b) => {
+            let aValue = a[fieldName];
+            let bValue = b[fieldName];
+            
+            // Handle null/undefined values
+            if (aValue === null || aValue === undefined) aValue = '';
+            if (bValue === null || bValue === undefined) bValue = '';
+            
+            // Handle currency values (remove $ and commas)
+            if (typeof aValue === 'string' && aValue.includes('$')) {
+                aValue = parseFloat(aValue.replace(/[$,]/g, '')) || 0;
+                bValue = parseFloat(bValue.replace(/[$,]/g, '')) || 0;
+            }
+            
+            // Handle date values
+            if (aValue instanceof Date) {
+                aValue = aValue.getTime();
+                bValue = bValue instanceof Date ? bValue.getTime() : 0;
+            }
+            
+            // Handle string comparison
+            if (typeof aValue === 'string') {
+                aValue = aValue.toLowerCase();
+                bValue = bValue.toLowerCase();
+            }
+            
+            // Compare values
+            if (aValue < bValue) {
+                return direction === 'asc' ? -1 : 1;
+            } else if (aValue > bValue) {
+                return direction === 'asc' ? 1 : -1;
+            }
+            return 0;
+        });
+        
+        this.submissions = data;
+    }
+
+
 
     async loadData() {
         this.loading = true;
@@ -150,7 +269,7 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
                 return {
                     ...row,
                     statusClass: this.getStatusClass(row.Status__c),
-                    actionLabel: this.getActionLabel(row),
+                    actionButtons: this.getActionButtons(row.Status__c),
                     actionDisabled: false
                 };
             });
@@ -178,20 +297,18 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
         
         // Return dynamic class based on status value
         switch (status) {
-            case 'Submitted':
-                return 'pill-status-submitted';
-            case 'In Progress':
-                return 'pill-status-in-progress';
+            case 'Presented':
+                return 'pill-status-presented';
+            case 'Reviewing':
+                return 'pill-status-reviewing';
             case 'Needs Info':
                 return 'pill-status-needs-info';
-            case 'Quoted':
-                return 'pill-status-quoted';
-            case 'Decision Pending':
-                return 'pill-status-decision-pending';
-            case 'Closed':
-                return 'pill-status-closed';
-            case 'Declined':
-                return 'pill-status-declined';
+            case 'Quoting':
+                return 'pill-status-quoting';
+            case 'Won':
+                return 'pill-status-won';
+            case 'Lost':
+                return 'pill-status-lost';
             default:
                 return 'pill';
         }
@@ -213,16 +330,24 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
         }
     }
 
-    getActionLabel(row) {
-        if (row.Status__c === 'Submitted') return 'Claim';
-        if (['Bound / Closed', 'No Quote / Closed', 'Rejected'].includes(row.Status__c)) return 'View';
-        return 'Resume';
-    }
+
+
+
+
+
+
+
 
     handleOwnershipFilter(event) {
-        const value = event.target.dataset.value;
-        if (value !== undefined && value !== this.filters.ownership) {
-            this.filters.ownership = value;
+        // Get the value from the clicked element or its parent button
+        const value = event.target.dataset.value || event.target.closest('button')?.dataset.value;
+        if (value !== undefined) {
+            // Toggle the ownership filter - if it's already selected, clear it
+            if (this.filters.ownership === value) {
+                this.filters.ownership = '';
+            } else {
+                this.filters.ownership = value;
+            }
             // VRNA-7374: Clear status filters when ownership changes since available status options will change
             this.filters.statuses = [];
             this.loadData();
@@ -231,14 +356,18 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
     }
 
     handleStatusFilter(event) {
-        const value = event.target.dataset.value;
-        if (this.filters.statuses.includes(value)) {
-            this.filters.statuses = this.filters.statuses.filter(s => s !== value);
-        } else {
-            this.filters.statuses = [...this.filters.statuses, value];
+        // Get the value from the clicked element or its parent button
+        const value = event.target.dataset.value || event.target.closest('button')?.dataset.value;
+        if (value !== undefined) {
+            // Toggle the status filter - if it's already selected, remove it
+            if (this.filters.statuses.includes(value)) {
+                this.filters.statuses = this.filters.statuses.filter(s => s !== value);
+            } else {
+                this.filters.statuses = [...this.filters.statuses, value];
+            }
+            this.loadData();
+            this.loadCounts();
         }
-        this.loadData();
-        this.loadCounts();
     }
 
     handleSearch(event) {
@@ -254,29 +383,11 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
         }, 300);
     }
 
-    handleRowAction(event) {
-        const row = event.detail.row;
-        const label = row.actionLabel;
-        if (label === 'Claim') {
-            this.claimRecordId = row.Id;
-            this.showClaimModal = true;
-        } else {
-            this.navigateToRecord(row.Id);
-        }
-    }
 
-    async claimSubmission(submissionId) {
-        this.loading = true;
-        try {
-            await claimSubmission({ submissionId });
-            this.showToast('Success', 'Submission claimed!', 'success');
-            this.loadData();
-            this.loadCounts();
-        } catch (e) {
-            this.showToast('Error', e.body ? e.body.message : e.message, 'error');
-        } finally {
-            this.loading = false;
-        }
+
+    claimSubmission(submissionId) {
+        this.claimRecordId = submissionId;
+        this.showClaimModal = true;
     }
 
     navigateToRecord(recordId) {
@@ -306,15 +417,56 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
     }
 
     handleClaimSuccess(event) {
+        console.log('handleClaimSuccess', event);
+        const { recordId } = event.detail;
+        
         // Close the modal
         this.showClaimModal = false;
         this.claimRecordId = null;
         
-        // Reload data to show updated information
-        this.loadData();
-        this.loadCounts();
         
-        // Show success toast
-        this.showToast('Success', 'Submission claimed successfully!', 'success');
+        // Add a small delay to ensure server processes the changes, then refresh data
+        setTimeout(() => {
+            // Reload data to show updated information (loadData handles loading state)
+            this.loadData();
+            this.loadCounts();
+        }, 500);
+        this.navigateToRecord(recordId);
+    }
+
+    getOwnershipCount(ownership) {
+        if (!this.summary) return 0;
+        
+        switch (ownership) {
+            case 'myQueue':
+                // Count submissions owned by current user
+                return this.summary.myQueue || 0;
+            case 'unclaimed':
+                // Count submissions with status "Unclaimed" and Claimed__c = false
+                return this.summary.openForClaim || 0;
+            default:
+                return this.summary.total || 0;
+        }
+    }
+    
+    getStatusCount(status) {
+        if (!this.summary) return 0;
+        
+        switch (status) {
+            case 'Reviewing':
+                return this.summary.underReview || 0;
+            case 'Needs Info':
+                return this.summary.needsInfo || 0;
+            case 'Quoting':
+                return this.summary.quoting || 0;
+            case 'Presented':
+                return this.summary.presented || 0;
+            case 'Won':
+                return this.summary.won || 0;
+            case 'Lost':
+                return this.summary.lost || 0;
+            default:
+                return 0;
+        }
     }
 }

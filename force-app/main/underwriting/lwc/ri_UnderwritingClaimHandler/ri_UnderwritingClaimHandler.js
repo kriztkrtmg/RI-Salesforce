@@ -14,6 +14,11 @@ import POLICY_FIELD from '@salesforce/schema/Underwriting_Submission__c.Policy__
 export default class Ri_UnderwritingClaimHandler extends LightningElement {
     @api recordId;
     policyId;
+    loading = false;
+
+    get continueButtonLabel() {
+        return this.loading ? 'Processing...' : 'Continue';
+    }
 
     @wire(getRecord, { recordId: '$recordId', fields: [POLICY_FIELD] })
     wiredSubmission({ error, data }) {
@@ -26,8 +31,9 @@ export default class Ri_UnderwritingClaimHandler extends LightningElement {
     }
 
     async handleClaim() {
+        this.loading = true;
+        
         try {
-
             // TODO Update Policy once we know the field
             // if (this.policyId) {
             //     try {
@@ -47,7 +53,7 @@ export default class Ri_UnderwritingClaimHandler extends LightningElement {
             submissionFields['Id'] = this.recordId;
             submissionFields[CLAIMED_FIELD.fieldApiName] = true;
             submissionFields[OWNER_FIELD.fieldApiName] = USER_ID;
-            submissionFields[STATUS_FIELD.fieldApiName] = 'Accepted';
+            submissionFields[STATUS_FIELD.fieldApiName] = 'Reviewing';
 
             await updateRecord({ fields: submissionFields });
 
@@ -65,10 +71,13 @@ export default class Ri_UnderwritingClaimHandler extends LightningElement {
             }));
             
             this.dispatchEvent(new CloseActionScreenEvent());
+            
         } catch (error) {
             console.error('@@Error:', JSON.stringify(error));
             this.showError('Error updating the submission: ' + (error.body ? error.body.message : error.message));
             this.dispatchEvent(new CloseActionScreenEvent());
+        } finally {
+            this.loading = false;
         }
     }
 

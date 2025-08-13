@@ -8,7 +8,7 @@ import { fileUpload as sharedFileUpload } from 'c/ri_FileUploadHelper';
 const SUBMISSION_POLICY_FIELD = 'Policy__c';
 const QUOTE_UPLOADED_CHECK = 'Quote_added_to_Policy__c';
 const SUBMISSION_OBJECT = 'Underwriting_Submission__c';
-const QUOTE_STATUS = 'Received from Underwriters';
+const QUOTE_STATUS = 'Received from Carrier';
 const DOCUMENT_TYPE = 'QUOTE';
 
 export default class Ri_UnderwritingQuoteHandler extends LightningElement {
@@ -18,7 +18,7 @@ export default class Ri_UnderwritingQuoteHandler extends LightningElement {
     @track issuer = '';
     @track premium = '';
     @track term = '';
-    @track status = 'Received from Underwriters';
+    @track status = 'Received from Carrier';
     @track comments = '';
     @track fileData;
     @track fileName = '';
@@ -120,7 +120,8 @@ export default class Ri_UnderwritingQuoteHandler extends LightningElement {
             Policy_Term__c: this.term,
             Status__c: QUOTE_STATUS,
             Comments__c: this.comments,
-            Policy__c: this.policyId
+            Policy__c: this.policyId,
+            Source__c: 'Underwriting'
         };
         try {
             const quoteId = await createQuote({ quoteData });
@@ -154,6 +155,7 @@ export default class Ri_UnderwritingQuoteHandler extends LightningElement {
             const fields = {};
             fields['Id'] = this.recordId;
             fields['Quote_added_to_Policy__c'] = true;
+            fields['Status__c'] = 'Quoting';
             await updateRecord({ fields });
 
             this.quoteAddedToPolicy = true; // Update local state so UI updates immediately
