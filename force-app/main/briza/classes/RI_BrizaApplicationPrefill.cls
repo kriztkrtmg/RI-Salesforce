@@ -81,13 +81,13 @@ public with sharing class RI_BrizaApplicationPrefill {
         prefill.put(
             'MailingAddress',
             new Map<String, String>{
-                'street' => getStringValue(policy.VRNA__Account__r.BillingStreet),
+                'street' => getStringValue(policy.VRNA__Account__r.Risk_Address__Street__s),
                 'secondary' => '',
-                'city' => getStringValue(policy.VRNA__Account__r.BillingCity),
-                'region' => getStringValue(policy.VRNA__Account__r.BillingStateCode),
-                'postalCode' => getStringValue(policy.VRNA__Account__r.BillingPostalCode),
-                'county' => '',
-                'country' => getStringValue(policy.VRNA__Account__r.BillingCountry)
+                'city' => getStringValue(policy.VRNA__Account__r.Risk_Address__City__s),
+                'region' => getStringValue(policy.VRNA__Account__r.Risk_Address__StateCode__s),
+                'postalCode' => getStringValue(policy.VRNA__Account__r.Risk_Address__PostalCode__s),
+                'county' => getStringValue(policy.VRNA__Account__r.Mailing_County__c),
+                'country' => getStringValue(policy.VRNA__Account__r.Risk_Address__CountryCode__s)
             }
         );
     }
