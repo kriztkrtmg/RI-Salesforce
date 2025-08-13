@@ -41,17 +41,27 @@ public class RI_UnderwriterPipelineUtil {
         for (
             String fieldName : new List<String>{
                 'Name',
+                'Id',
                 'VRNA__Target_Premium__c',
                 'VRNA__Effective_Date__c',
                 'VRNA__Expiration_Date__c',
                 'VRNA__Policy_Type__c',
-                'VRNA__Policy_Issuing_State_picklist__c'
+                'VRNA__Policy_Issuing_State_picklist__c',
+                'VRNA__Account__c'
             }
         ) {
             Schema.SObjectField field = policyFieldMap.get(fieldName);
             if (field == null || !field.getDescribe().isAccessible()) {
                 throw new AuraHandledException('You do not have access to Policy field: ' + fieldName);
             }
+        }
+
+        // Check Account object access
+        if (!Schema.SObjectType.Account.isAccessible()) {
+            throw new AuraHandledException('You do not have access to Account object.');
+        }
+        if (!Schema.SObjectType.Account.fields.Name.isAccessible()) {
+            throw new AuraHandledException('You do not have access to Account.Name field.');
         }
 
         // Check User object access for Name field
@@ -133,6 +143,14 @@ public class RI_UnderwriterPipelineUtil {
             'Id' => rec.Id,
             'Name' => rec.Name,
             'policyName' => rec.Policy__r != null ? rec.Policy__r.Name : '',
+            'accountName' => rec.Policy__r != null &&
+                rec.Policy__r.VRNA__Account__r != null
+                ? rec.Policy__r.VRNA__Account__r.Name
+                : '',
+            'accountId' => rec.Policy__r != null &&
+                rec.Policy__r.VRNA__Account__r != null
+                ? rec.Policy__r.VRNA__Account__r.Id
+                : '',
             'Status__c' => rec.Status__c,
             'lob' => rec.Policy__r != null ? rec.Policy__r.VRNA__Policy_Type__c : '',
             'riskState' => rec.Policy__r != null ? rec.Policy__r.VRNA__Policy_Issuing_State_picklist__c : '',

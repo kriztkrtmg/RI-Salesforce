@@ -96,7 +96,7 @@ public with sharing class RI_UnderwriterPipelineController {
             ' Policy__r.VRNA__Policy_Type__c, Policy__r.VRNA__Policy_Issuing_State_picklist__c,' +
             ' Status__c, Reason_for_Submitting_to_Underwriter__c, Policy__r.VRNA__Effective_Date__c,' +
             ' Submitted_By__c, Submitted_By__r.Name, OwnerId, Owner.Name,' +
-            ' Policy__r.VRNA__Account__c, Policy__r.VRNA__Account__r.Business_NAICS_Code__c, Policy__r.VRNA__Account__r.Business_NAICS_Code__r.Industry_Title__c' +
+            ' Policy__r.VRNA__Account__c, Policy__r.VRNA__Account__r.Name, Policy__r.VRNA__Account__r.Business_NAICS_Code__c, Policy__r.VRNA__Account__r.Business_NAICS_Code__r.Industry_Title__c' +
             ' FROM Underwriting_Submission__c';
 
         if (!whereResult.clauses.isEmpty()) {

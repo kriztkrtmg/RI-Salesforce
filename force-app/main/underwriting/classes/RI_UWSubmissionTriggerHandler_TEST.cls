@@ -166,28 +166,28 @@ private class RI_UWSubmissionTriggerHandler_TEST {
         User underwriter = [SELECT Id FROM User WHERE Username = 'test.user.two@yopmail.com' LIMIT 1];
         System.runAs(underwriter) {
             Underwriting_Submission__c createdSubmission = [
-                SELECT Id, Status__c, In_Progress_At__c
+                SELECT Id, Status__c, Reviewing_At__c
                 FROM Underwriting_Submission__c
                 WHERE Policy__r.VRNA__Account__r.Name = 'Account for Submission Status Events'
                 LIMIT 1
             ];
-            System.assertEquals(null, createdSubmission.In_Progress_At__c, 'In_Progress_At__c should be null');
+            System.assertEquals(null, createdSubmission.Reviewing_At__c, 'Reviewing_At__c should be null');
             Test.startTest();
             createdSubmission.Status__c = 'Reviewing';
             createdSubmission.Claimed__c = true;
             update createdSubmission;
             Test.stopTest();
             Underwriting_Submission__c updatedSubmission = [
-                SELECT Id, Status__c, In_Progress_At__c
+                SELECT Id, Status__c, Reviewing_At__c
                 FROM Underwriting_Submission__c
                 WHERE Id = :createdSubmission.Id
             ];
             System.assertEquals('Reviewing', updatedSubmission.Status__c, 'Status should be Reviewing');
-            System.assertNotEquals(null, updatedSubmission.In_Progress_At__c, 'In_Progress_At__c should be updated');
+            System.assertNotEquals(null, updatedSubmission.Reviewing_At__c, 'Reviewing_At__c should be updated');
             System.assertEquals(
                 System.today(),
-                updatedSubmission.In_Progress_At__c.date(),
-                'In_Progress_At__c should be today'
+                updatedSubmission.Reviewing_At__c.date(),
+                'Reviewing_At__c should be today'
             );
         }
     }
@@ -276,25 +276,25 @@ private class RI_UWSubmissionTriggerHandler_TEST {
         User underwriter = [SELECT Id FROM User WHERE Username = 'test.user.two@yopmail.com' LIMIT 1];
         System.runAs(underwriter) {
             Underwriting_Submission__c createdSubmission = [
-                SELECT Id, Status__c, Closed_At__c
+                SELECT Id, Status__c, Lost_At__c
                 FROM Underwriting_Submission__c
                 WHERE Policy__r.VRNA__Account__r.Name = 'Account for Submission Status Events'
                 LIMIT 1
             ];
-            System.assertEquals(null, createdSubmission.Closed_At__c, 'Closed_At__c should be null');
+            System.assertEquals(null, createdSubmission.Lost_At__c, 'Lost_At__c should be null');
             Test.startTest();
             createdSubmission.Status__c = 'Won';
             createdSubmission.Claimed__c = true;
             update createdSubmission;
             Test.stopTest();
             Underwriting_Submission__c updatedSubmission = [
-                SELECT Id, Status__c, Closed_At__c
+                SELECT Id, Status__c, Lost_At__c
                 FROM Underwriting_Submission__c
                 WHERE Id = :createdSubmission.Id
             ];
             System.assertEquals('Won', updatedSubmission.Status__c, 'Status should be Won');
-            System.assertNotEquals(null, updatedSubmission.Closed_At__c, 'Closed_At__c should be updated');
-            System.assertEquals(System.today(), updatedSubmission.Closed_At__c.date(), 'Closed_At__c should be today');
+            System.assertNotEquals(null, updatedSubmission.Lost_At__c, 'Lost_At__c should be updated');
+            System.assertEquals(System.today(), updatedSubmission.Lost_At__c.date(), 'Lost_At__c should be today');
         }
     }
 
@@ -306,25 +306,25 @@ private class RI_UWSubmissionTriggerHandler_TEST {
         User underwriter = [SELECT Id FROM User WHERE Username = 'test.user.two@yopmail.com' LIMIT 1];
         System.runAs(underwriter) {
             Underwriting_Submission__c createdSubmission = [
-                SELECT Id, Status__c, Closed_At__c
+                SELECT Id, Status__c, Lost_At__c
                 FROM Underwriting_Submission__c
                 WHERE Policy__r.VRNA__Account__r.Name = 'Account for Submission Status Events'
                 LIMIT 1
             ];
-            System.assertEquals(null, createdSubmission.Closed_At__c, 'Closed_At__c should be null');
+            System.assertEquals(null, createdSubmission.Lost_At__c, 'Lost_At__c should be null');
             Test.startTest();
             createdSubmission.Status__c = 'Lost';
             createdSubmission.Claimed__c = true;
             update createdSubmission;
             Test.stopTest();
             Underwriting_Submission__c updatedSubmission = [
-                SELECT Id, Status__c, Closed_At__c
+                SELECT Id, Status__c, Lost_At__c
                 FROM Underwriting_Submission__c
                 WHERE Id = :createdSubmission.Id
             ];
             System.assertEquals('Lost', updatedSubmission.Status__c, 'Status should be Lost');
-            System.assertNotEquals(null, updatedSubmission.Closed_At__c, 'Closed_At__c should be updated');
-            System.assertEquals(System.today(), updatedSubmission.Closed_At__c.date(), 'Closed_At__c should be today');
+            System.assertNotEquals(null, updatedSubmission.Lost_At__c, 'Lost_At__c should be updated');
+            System.assertEquals(System.today(), updatedSubmission.Lost_At__c.date(), 'Lost_At__c should be today');
         }
     }
 }

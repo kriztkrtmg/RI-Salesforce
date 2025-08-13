@@ -100,7 +100,8 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
 
     get columns() {
         return [
-            { label: 'Policy Name', fieldName: 'policyName', type: 'text', sortable: true },
+            { label: 'Account', fieldName: 'accountName', type: 'text', sortable: true },
+            { label: 'Policy', fieldName: 'policyName', type: 'text', sortable: true },
             { label: 'Status', fieldName: 'Status__c', type: 'text', sortable: true, cellAttributes: { class: { fieldName: 'statusClass' } } },
             { label: 'LOB', fieldName: 'lob', type: 'text', sortable: true },
             { label: 'Industry', fieldName: 'industry', type: 'text', sortable: true },

@@ -192,8 +192,12 @@ public with sharing class RI_UnderwritingSubmissionTriggerHandler {
                 Logger.debug('Unclaimed status - no date field to update for submission: ' + submission.Id);
             }
             when 'Reviewing' {
-                submission.In_Progress_At__c = System.now();
-                Logger.debug('In_Progress_At__c to be updated for submission: ' + submission.Id);
+                submission.Reviewing_At__c = System.now();
+                Logger.debug('Reviewing_At__c to be updated for submission: ' + submission.Id);
+            }
+            when 'Presented' {
+                submission.Presented_At__c = System.now();
+                Logger.debug('Presented_At__c to be updated for submission: ' + submission.Id);
             }
             when 'Needs Info' {
                 submission.Rejected_Missing_Information_At__c = System.now();
@@ -204,12 +208,12 @@ public with sharing class RI_UnderwritingSubmissionTriggerHandler {
                 Logger.debug('Quoting_At__c to be updated for submission: ' + submission.Id);
             }
             when 'Won' {
-                submission.Closed_At__c = System.now();
-                Logger.debug('Closed_At__c to be updated for submission: ' + submission.Id);
+                submission.Won_At__c = System.now();
+                Logger.debug('Won_At__c to be updated for submission: ' + submission.Id);
             }
             when 'Lost' {
-                submission.Closed_At__c = System.now();
-                Logger.debug('Closed_At__c to be updated for submission: ' + submission.Id);
+                submission.Lost_At__c = System.now();
+                Logger.debug('Lost_At__c to be updated for submission: ' + submission.Id);
             }
         }
         Logger.saveLog();
