@@ -1,0 +1,374 @@
+<!--
+  @description       : Quote Assist Modal
+  @author            : Ranjan Koirala
+  @group             : Quote Management
+  @last modified on  : 08-13-2025
+  @last modified by  : Ranjan Koirala
+-->
+<template>
+    <!-- Quick Action Render -->
+    <template if:true={isQuickAction}>
+        <template if:true={isVisible}>
+            <div class="form-container">
+                <h2 class="modal-title">Quote Assist Request</h2>
+                <!-- Form Header -->
+                <div class="form-header">
+                    <lightning-icon
+                        icon-name="standard:quotes"
+                        size="small"
+                        class="header-icon"
+                    ></lightning-icon>
+                    <p class="form-description">
+                        Request quote assistance for policy:
+                        <strong> {policyName}</strong>
+                    </p>
+                </div>
+
+                <!-- Status Messages -->
+                <template if:true={showSuccess}>
+                    <div class="status-message success">
+                        <lightning-icon
+                            icon-name="utility:success"
+                            size="x-small"
+                            class="status-icon"
+                        ></lightning-icon>
+                        <span class="status-text">{successMessage}</span>
+                    </div>
+                </template>
+
+                <template if:true={showError}>
+                    <div class="status-message error">
+                        <lightning-icon
+                            icon-name="utility:error"
+                            size="x-small"
+                            class="status-icon"
+                        ></lightning-icon>
+                        <span class="status-text">{errorMessage}</span>
+                    </div>
+                </template>
+
+                <!-- Form Content -->
+                <div class="form-content">
+                    <!-- Quote Specialist Selection -->
+                    <div class="form-section">
+                        <lightning-record-edit-form
+                            record-id={recordId}
+                            object-api-name="VRNA__Policy__c"
+                            onsubmit={handleFormSubmit}
+                            onsuccess={handleFormSuccess}
+                            onload={handleFormLoad}
+                        >
+                            <lightning-input-field
+                                data-id="quoteSpecialistField"
+                                field-name="Quote_Specialist__c"
+                                onchange={handleSpecialistChange}
+                                class={quoteSpecialistFieldClass}
+                                required
+                            ></lightning-input-field>
+                        </lightning-record-edit-form>
+                        <template if:true={hasQuoteSpecialistError}>
+                            <div class="field-error">{quoteSpecialistError}</div>
+                        </template>
+                    </div>
+
+                    <!-- Support Type Selection -->
+                    <div class="form-section">
+                        <lightning-radio-group
+                            name="supportType"
+                            label="Support Type"
+                            options={supportTypeOptions}
+                            value={selectedSupportType}
+                            onchange={handleSupportTypeChange}
+                            required
+                        ></lightning-radio-group>
+                        <template if:true={hasSupportTypeError}>
+                            <div class="field-error">{supportTypeError}</div>
+                        </template>
+                    </div>
+
+                    <!-- Issuing Carriers Selection -->
+                    <div class="form-section">
+                        <lightning-record-picker
+                            name="issuingCarrierFilter"
+                            label="Issuing Carriers"
+                            placeholder="Search and select carriers..."
+                            object-api-name="Account"
+                            onchange={handleIssuingCarrierChange}
+                            filter={issuingCarrierFilter}
+                            multiple
+                        ></lightning-record-picker>
+
+                        <template if:true={selectedIssuingCarriers.length}>
+                            <div class="carrier-pills">
+                                <lightning-pill-container
+                                    items={selectedIssuingCarriers}
+                                    onitemremove={handleRemoveIssuingCarrier}
+                                ></lightning-pill-container>
+                            </div>
+                        </template>
+                    </div>
+
+                    <!-- Additional Information -->
+                    <div class="form-section">
+                        <lightning-textarea
+                            name="additionalInfo"
+                            label="Additional Information"
+                            value={additionalInfo}
+                            onchange={handleAdditionalInfoChange}
+                            placeholder="Enter any additional information or special requirements..."
+                            rows="3"
+                        ></lightning-textarea>
+                    </div>
+
+                    <!-- Document Upload Section -->
+                    <div class="form-section">
+                        <lightning-file-upload
+                            name="documentUpload"
+                            label="Upload Documents"
+                            accept={acceptedFormats}
+                            record-id={recordId}
+                            onuploadfinished={handleUploadFinished}
+                            multiple
+                        ></lightning-file-upload>
+
+                        <!-- Uploaded Files Display -->
+                        <template if:true={uploadedFiles.length}>
+                            <div class="uploaded-files-section">
+                                <label>Uploaded Documents</label>
+                                <div class="uploaded-files-list">
+                                    <template
+                                        for:each={uploadedFiles}
+                                        for:item="file"
+                                        for:index="index"
+                                    >
+                                        <div key={file.documentId} class="uploaded-file-item">
+                                            <div class="file-info">
+                                                <lightning-icon
+                                                    icon-name={file.iconName}
+                                                    size="x-small"
+                                                ></lightning-icon>
+                                                <span class="file-name">{file.name}</span>
+                                            </div>
+                                            <lightning-button-icon
+                                                icon-name="utility:delete"
+                                                variant="bare"
+                                                size="small"
+                                                onclick={handleRemoveFile}
+                                                data-file-index={index}
+                                                title="Remove file"
+                                            ></lightning-button-icon>
+                                        </div>
+                                    </template>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="form-actions">
+                    <lightning-button
+                        variant="neutral"
+                        label="Cancel"
+                        onclick={closeModal}
+                    ></lightning-button>
+                    <lightning-button
+                        variant="brand"
+                        label="Send Request"
+                        onclick={handleSave}
+                        disabled={isSaving}
+                        class="submit-button"
+                    ></lightning-button>
+                </div>
+            </div>
+        </template>
+    </template>
+
+    <!-- Pipeline Component -->
+    <template if:false={isQuickAction}>
+        <template if:true={isModalOpen}>
+            <lightning-card
+                title="Quote Assist Request"
+                icon-name="standard:quotes"
+                class="card-container"
+            >
+                <template if:true={isVisible}>
+                    <div class="form-container">
+                        <!-- Form Header -->
+                        <div class="form-header">
+                            <lightning-icon
+                                icon-name="standard:quotes"
+                                size="small"
+                                class="header-icon"
+                            ></lightning-icon>
+                            <p class="form-description">
+                                Request quote assistance for policy:
+                                <strong>{policyName}</strong>
+                            </p>
+                        </div>
+
+                        <!-- Status Messages -->
+                        <template if:true={showSuccess}>
+                            <div class="status-message success">
+                                <lightning-icon
+                                    icon-name="utility:success"
+                                    size="x-small"
+                                    class="status-icon"
+                                ></lightning-icon>
+                                <span class="status-text">{successMessage}</span>
+                            </div>
+                        </template>
+
+                        <template if:true={showError}>
+                            <div class="status-message error">
+                                <lightning-icon
+                                    icon-name="utility:error"
+                                    size="x-small"
+                                    class="status-icon"
+                                ></lightning-icon>
+                                <span class="status-text">{errorMessage}</span>
+                            </div>
+                        </template>
+
+                        <!-- Form Content -->
+                        <div class="form-content">
+                            <!-- Quote Specialist Selection -->
+                            <div class="form-section">
+                                <lightning-record-edit-form
+                                    record-id={recordId}
+                                    object-api-name="VRNA__Policy__c"
+                                    onsubmit={handleFormSubmit}
+                                    onsuccess={handleFormSuccess}
+                                    onload={handleFormLoad}
+                                >
+                                    <lightning-input-field
+                                        data-id="quoteSpecialistField"
+                                        field-name="Quote_Specialist__c"
+                                        onchange={handleSpecialistChange}
+                                        class={quoteSpecialistFieldClass}
+                                        required
+                                    ></lightning-input-field>
+                                </lightning-record-edit-form>
+                                <template if:true={hasQuoteSpecialistError}>
+                                    <div class="field-error">{quoteSpecialistError}</div>
+                                </template>
+                            </div>
+
+                            <!-- Support Type Selection -->
+                            <div class="form-section">
+                                <lightning-radio-group
+                                    name="supportType"
+                                    label="Support Type"
+                                    options={supportTypeOptions}
+                                    value={selectedSupportType}
+                                    onchange={handleSupportTypeChange}
+                                    required
+                                ></lightning-radio-group>
+                                <template if:true={hasSupportTypeError}>
+                                    <div class="field-error">{supportTypeError}</div>
+                                </template>
+                            </div>
+
+                            <!-- Issuing Carriers Selection -->
+                            <div class="form-section">
+                                <lightning-record-picker
+                                    name="issuingCarrierFilter"
+                                    label="Issuing Carriers"
+                                    placeholder="Search and select carriers..."
+                                    object-api-name="Account"
+                                    onchange={handleIssuingCarrierChange}
+                                    filter={issuingCarrierFilter}
+                                    multiple
+                                ></lightning-record-picker>
+
+                                <template if:true={selectedIssuingCarriers.length}>
+                                    <div class="carrier-pills">
+                                        <lightning-pill-container
+                                            items={selectedIssuingCarriers}
+                                            onitemremove={handleRemoveIssuingCarrier}
+                                        ></lightning-pill-container>
+                                    </div>
+                                </template>
+                            </div>
+
+                            <!-- Additional Information -->
+                            <div class="form-section">
+                                <lightning-textarea
+                                    name="additionalInfo"
+                                    label="Additional Information"
+                                    value={additionalInfo}
+                                    onchange={handleAdditionalInfoChange}
+                                    placeholder="Enter any additional information or special requirements..."
+                                    rows="3"
+                                ></lightning-textarea>
+                            </div>
+
+                            <!-- Document Upload Section -->
+                            <div class="form-section">
+                                <lightning-file-upload
+                                    name="documentUpload"
+                                    label="Upload Documents"
+                                    accept={acceptedFormats}
+                                    record-id={recordId}
+                                    onuploadfinished={handleUploadFinished}
+                                    multiple
+                                ></lightning-file-upload>
+
+                                <!-- Uploaded Files Display -->
+                                <template if:true={uploadedFiles.length}>
+                                    <div class="uploaded-files-section">
+                                        <label>Uploaded Documents</label>
+                                        <div class="uploaded-files-list">
+                                            <template
+                                                for:each={uploadedFiles}
+                                                for:item="file"
+                                                for:index="index"
+                                            >
+                                                <div
+                                                    key={file.documentId}
+                                                    class="uploaded-file-item"
+                                                >
+                                                    <div class="file-info">
+                                                        <lightning-icon
+                                                            icon-name={file.iconName}
+                                                            size="x-small"
+                                                        ></lightning-icon>
+                                                        <span class="file-name">{file.name}</span>
+                                                    </div>
+                                                    <lightning-button-icon
+                                                        icon-name="utility:delete"
+                                                        variant="bare"
+                                                        size="small"
+                                                        onclick={handleRemoveFile}
+                                                        data-file-index={index}
+                                                        title="Remove file"
+                                                    ></lightning-button-icon>
+                                                </div>
+                                            </template>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="form-actions">
+                            <lightning-button
+                                variant="neutral"
+                                label="Cancel"
+                                onclick={closeModal}
+                            ></lightning-button>
+                            <lightning-button
+                                variant="brand"
+                                label="Send Request"
+                                onclick={handleSave}
+                                disabled={isSaving}
+                                class="submit-button"
+                            ></lightning-button>
+                        </div>
+                    </div>
+                </template>
+            </lightning-card>
+        </template>
+    </template>
+</template>
