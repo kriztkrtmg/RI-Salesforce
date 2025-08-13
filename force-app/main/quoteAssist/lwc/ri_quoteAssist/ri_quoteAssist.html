@@ -165,6 +165,16 @@
                     </div>
                 </div>
 
+                <!-- Loading Overlay -->
+                <template if:true={showOverlay}>
+                    <div class="overlay">
+                        <div class="overlay-content">
+                            <lightning-spinner alternative-text="Creating Quote Assist Request..." size="medium"></lightning-spinner>
+                            <p class="overlay-text">Creating Quote Assist Request...</p>
+                        </div>
+                    </div>
+                </template>
+
                 <!-- Form Actions -->
                 <div class="form-actions">
                     <lightning-button
@@ -350,6 +360,16 @@
                                 </template>
                             </div>
                         </div>
+
+                        <!-- Loading Overlay -->
+                        <template if:true={showOverlay}>
+                            <div class="overlay">
+                                <div class="overlay-content">
+                                    <lightning-spinner alternative-text="Creating Quote Assist Request..." size="medium"></lightning-spinner>
+                                    <p class="overlay-text">Creating Quote Assist Request...</p>
+                                </div>
+                            </div>
+                        </template>
 
                         <!-- Form Actions -->
                         <div class="form-actions">

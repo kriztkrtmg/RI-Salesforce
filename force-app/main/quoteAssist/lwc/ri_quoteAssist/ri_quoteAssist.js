@@ -35,6 +35,9 @@ export default class QuoteAssist extends LightningElement {
 	@track errorMessage = "";
 	@track successMessage = "";
 
+	// Overlay
+	@track showOverlay = false;
+
 	// Validation
 	@track validationErrors = {};
 
@@ -162,7 +165,13 @@ export default class QuoteAssist extends LightningElement {
 	}
 
 	handleSpecialistChange(event) {
-		this.selectedQuoteSpecialist = event.detail?.value || event.target?.value || '';
+		// Handle both array and single value cases
+		const value = event.detail.value;
+		if (Array.isArray(value)) {
+			this.selectedQuoteSpecialist = value.length > 0 ? value[0] : '';
+		} else {
+			this.selectedQuoteSpecialist = value;
+		}
 		this.clearFieldValidation('quoteSpecialist');
 	}
 
@@ -200,7 +209,9 @@ export default class QuoteAssist extends LightningElement {
 		this.uploadedFiles = this.uploadedFiles.filter((_, index) => index !== fileIndex);
 	}
 
-	handleFormSubmit() {
+	handleFormSubmit(event) {
+		// Prevent the default form submission since we handle it manually
+		event.preventDefault();
 		this.isLoading = true;
 	}
 
@@ -230,6 +241,7 @@ export default class QuoteAssist extends LightningElement {
 		}
 
 		this.isSaving = true;
+		this.showOverlay = true;
 		this.clearMessages();
 
 		const carriersRequested = this.selectedIssuingCarriers.map(carrier => carrier.label).join('\n');
@@ -239,9 +251,14 @@ export default class QuoteAssist extends LightningElement {
 			? JSON.stringify(this.uploadedFiles.map(file => file.documentId))
 			: '';
 
+		// Get the correct quote specialist value
+		const quoteSpecialistId = Array.isArray(this.selectedQuoteSpecialist)
+			? (this.selectedQuoteSpecialist.length > 0 ? this.selectedQuoteSpecialist[0] : '')
+			: this.selectedQuoteSpecialist;
+
 		processQuoteAssist({
 			policyId: this.recordId,
-			quoteSpecialistId: this.selectedQuoteSpecialist,
+			quoteSpecialistId: quoteSpecialistId,
 			supportType: this.selectedSupportType,
 			carriersRequested: carriersRequested,
 			additionalInfo: this.additionalInfo,
@@ -258,13 +275,14 @@ export default class QuoteAssist extends LightningElement {
 				// Close modal after showing success message for longer duration
 				setTimeout(() => {
 					this.closeModal();
-				}, 3000);
+				}, 1500);
 			})
 			.catch((error) => {
 				this.handleSaveError(error);
 			})
 			.finally(() => {
 				this.isSaving = false;
+				this.showOverlay = false;
 			});
 	}
 
@@ -277,7 +295,12 @@ export default class QuoteAssist extends LightningElement {
 
 		const errors = {};
 
-		if (!this.selectedQuoteSpecialist?.trim()) {
+		// Handle case where selectedQuoteSpecialist might be an array
+		const quoteSpecialistValue = Array.isArray(this.selectedQuoteSpecialist)
+			? (this.selectedQuoteSpecialist.length > 0 ? this.selectedQuoteSpecialist[0] : '')
+			: this.selectedQuoteSpecialist;
+
+		if (!quoteSpecialistValue?.trim()) {
 			errors.quoteSpecialist = 'Quote Specialist is required.';
 		}
 
@@ -325,8 +348,6 @@ export default class QuoteAssist extends LightningElement {
 			});
 		}, 0);
 	}
-
-
 
 	getFileIcon(fileName) {
 		const extension = fileName.split('.').pop().toLowerCase();

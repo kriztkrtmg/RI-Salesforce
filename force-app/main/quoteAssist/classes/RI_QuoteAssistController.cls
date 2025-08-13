@@ -171,13 +171,13 @@ public with sharing class RI_QuoteAssistController {
                     WhatId IN :recordIdsToCheck
                     AND (Subject LIKE 'Quote Assist Request%'
                     OR Subject LIKE 'Remarket Request%')
-                    AND Status NOT IN ('Completed', 'Completed - Won', 'Completed - Lost', 'Completed - Back to Agent')
+                    AND Status NOT IN ('Completed - Won', 'Completed - Lost', 'Completed - Back to Agent')
             ];
 
             if (!existingTasks.isEmpty()) {
                 // Update status to completed instead of deleting to preserve history
                 for (Task task : existingTasks) {
-                    task.Status = 'Completed';
+                    task.Status = 'Completed - Back to Agent';
                 }
                 update existingTasks;
             }
