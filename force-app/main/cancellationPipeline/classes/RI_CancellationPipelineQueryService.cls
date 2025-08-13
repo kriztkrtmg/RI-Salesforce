@@ -408,7 +408,15 @@ public with sharing class RI_CancellationPipelineQueryService {
                             RI_CancellationPipelineQueryFilters.addTagFilters(filterValues, conditions);
                         }
                         when 'client tier' {
-                            RI_CancellationPipelineQueryFilters.addClientTierFilters(filterValues, conditions);
+                            if (
+                                filterValues.contains('Direct') ||
+                                filterValues.contains('Agency Billed') ||
+                                filterValues.contains('Broker')
+                            ) {
+                                RI_CancellationPipelineQueryFilters.addBillingTypeFilters(filterValues, conditions);
+                            } else {
+                                RI_CancellationPipelineQueryFilters.addClientTierFilters(filterValues, conditions);
+                            }
                         }
                         when 'billing type' {
                             RI_CancellationPipelineQueryFilters.addBillingTypeFilters(filterValues, conditions);
