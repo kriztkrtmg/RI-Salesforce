@@ -51,7 +51,11 @@ public with sharing class TFS_TaskSLAService {
         'Renewal Query',
         'ID Cards / Proof of Insurance',
         'New Policy Inquiry',
-        'General Inquiry'
+        'General Inquiry',
+        'Change Request',
+        'Renewals Related',
+        'Add / Remove Vehicles',
+        'Add / Remove Drivers'
     };
 
     /**
@@ -132,6 +136,21 @@ public with sharing class TFS_TaskSLAService {
         } else if (oldTasksMap != null && ((Task) oldTasksMap.get(task.Id)).SLA_1__c != null) {
             task.SLA_1__c = null;
         }
+
+        // Set Activity Date for specified service request types based on 3PM cutoff logic
+        if (SERVICE_5PM_TASKS.contains(srType)) {
+            // Use creation time for Activity Date calculation with working hours adjustment
+            DateTime creationTime = task.CreatedDate != null ? task.CreatedDate : 
+                                  (oldTasksMap != null && oldTasksMap.get(task.Id) != null ? 
+                                   ((Task) oldTasksMap.get(task.Id)).CreatedDate : System.now());
+            
+            // Apply working hours adjustment
+            DateTime adjustedCreationTime = adjustToWorkingHours(creationTime);
+            Date activityDate = calculateActivityDate(adjustedCreationTime);
+            if (activityDate != null) {
+                task.ActivityDate = activityDate;
+            }
+        }
     }
 
     /**
@@ -145,7 +164,10 @@ public with sharing class TFS_TaskSLAService {
             return task.CreatedDate;
         }
         if (oldTasksMap != null && oldTasksMap.get(task.Id) != null) {
-            return ((Task) oldTasksMap.get(task.Id)).CreatedDate;
+            Task oldTask = (Task) oldTasksMap.get(task.Id);
+            if (oldTask.CreatedDate != null) {
+                return oldTask.CreatedDate;
+            }
         }
         return System.now();
     }
@@ -259,14 +281,31 @@ public with sharing class TFS_TaskSLAService {
     }
 
     /**
+     * @description Calculate Activity Date for 5PM tasks based on 3PM cutoff
+     * @param startTime Start time for calculation (already adjusted to working hours)
+     * @return Date Activity Date for 5PM tasks
+     */
+    private static Date calculateActivityDate(DateTime startTime) {
+        DateTime threePM = DateTime.newInstance(startTime.date(), Time.newInstance(15, 0, 0, 0));
+
+        if (startTime < threePM) {
+            return startTime.date();
+        }
+
+        Date nextWorkingDay = RI_Utils.getNextWorkingDay(startTime.date()).date();
+        return nextWorkingDay;
+    }
+
+    /**
      * @description Batch update SLA1 for tasks (legacy method for backward compatibility)
      * @param taskToIterate List of Task records to update
      */
-    public static void batchUpdateSLA1ForTask(List<Task> taskToIterate) {
+    /*public static void batchUpdateSLA1ForTask(List<Task> taskToIterate) {
         for (Task task : taskToIterate) {
             if (shouldUpdateSLA(task, null)) {
                 updateTaskSLA(task, null);
             }
         }
     }
+*/
 }
