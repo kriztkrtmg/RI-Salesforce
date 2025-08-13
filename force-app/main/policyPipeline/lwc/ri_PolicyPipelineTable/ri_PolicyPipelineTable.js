@@ -70,6 +70,16 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
             { label: 'Log a Cross-Sell', eventName: 'productofferings' }
         ];
     }
+    
+    get allActions() {
+        return [
+            { label: 'Explore Markets', eventName: 'exploremarkets' },
+                { label: 'Create Proposal', eventName: 'addquote' },
+                { label: 'Submit Policy', eventName: 'submitpolicy' },
+                { label: 'Mark as Lost', eventName: 'markaslost' },
+                { label: 'Log a Cross-Sell', eventName: 'productofferings' }
+        ]
+    }
 
     get columns() {
         return [
@@ -109,16 +119,16 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
             { label: 'Effective Date', fieldName: 'VRNA__Effective_Date__c', type: 'text' },
             { label: 'Premium', fieldName: 'VRNA__Initial_Premium_Amount__c', type: 'currency', cellAttributes: { alignment: 'left' } },
             {
-                label: 'Communication',
+                label: 'Activities',
                 type: 'communicationButton',
-                initialWidth: 160,
+                initialWidth: 102,
                 hideDefaultActions: true,
                 typeAttributes: {
                     rowId: { fieldName: 'Id' }
                 }
             },
             {
-                label: "Next Actions",
+                label: "Actions",
                 type: "customAction",
                 wrapText: true,
                 initialWidth: 200,
@@ -143,7 +153,8 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
     }
 
     getNextBestActions(stage) {
-        return this.actionMap[stage] || this.defaultActions;
+        // return this.actionMap[stage] || this.defaultActions;
+        return this.allActions;
     }
 
     /**
