@@ -2,7 +2,7 @@
     @description       : Briza Questionnaire 
     @author            : Sankalpa KC
     @group             : 
-    @last modified on  : 08-12-2025
+    @last modified on  : 08-13-2025
     @last modified by  : Sankalpa KC
 -->
 <apex:page showHeader="false" standardStylesheets="false" sidebar="false">
@@ -16,7 +16,7 @@
         }
         #briza-button {
             display: inline-block;
-            min-width: 576px;
+            min-width: 580px;
         }
          
         
@@ -310,8 +310,6 @@
                 const button = document.createElement('air-button');
                 button.id = 'briza-button';
                 button.textContent = 'Submit';
-                // Ensure host width is 576px so internal shadow `.button{width:100%}` resolves to 576px
-                button.style.width = '576px';
                 button.addEventListener('click', () => {
                     if (this.debounceTimeout) return;
                     this.handleSubmit();
