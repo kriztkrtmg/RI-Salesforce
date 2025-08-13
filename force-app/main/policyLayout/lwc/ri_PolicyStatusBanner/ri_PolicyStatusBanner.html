@@ -38,6 +38,7 @@
             </template>
         </div>
         <c-ri-_-policy-layout-next-actions record-id={recordId}></c-ri-_-policy-layout-next-actions>
+        <c-ri-_-policy-status-component record-id={recordId}></c-ri-_-policy-status-component>
     </div>
     <template if:true={accountStickyNote}>
         <ul class="slds-p-left_medium slds-p-top_xx-small slds-list_dotted">
@@ -46,7 +47,6 @@
             </li>
         </ul>
     </template>
-    <c-ri-_-policy-status-component record-id={recordId}></c-ri-_-policy-status-component>
     <template if:true={hasHighlightedNotes}>
         <ul class="slds-p-left_medium slds-p-top_xx-small slds-list_dotted">
             <template for:each={highlightedNotes} for:item="note">
