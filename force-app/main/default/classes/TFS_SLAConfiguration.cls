@@ -1,7 +1,7 @@
 /**
  * @description       : Configuration class for Task SLA settings and mappings.
  * @author            : Prakash
- * @group             : Task Trigger Services
+ * @group             : SLA Configuration
  * @last modified on  : 13-08-2025
  * @last modified by  : Prakash
  **/

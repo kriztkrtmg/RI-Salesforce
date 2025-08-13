@@ -1,9 +1,9 @@
 /**
  * @description       : Calculator class for Task SLA calculations.
- * @author            : Kishan
- * @group             : Task Trigger Services
- * @last modified on  : 08-05-2025
- * @last modified by  : Kishan
+ * @author            : Prakash 
+ * @group             : SLA Calculator
+ * @last modified on  : 13-08-2025
+ * @last modified by  : Prakash
  **/
 
 public with sharing class TFS_SLACalculator {

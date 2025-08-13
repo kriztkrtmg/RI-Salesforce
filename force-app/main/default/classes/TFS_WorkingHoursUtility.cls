@@ -1,7 +1,7 @@
 /**
  * @description       : Utility class for working hours adjustments and time calculations.
  * @author            : Prakash
- * @group             : Task Trigger Services
+ * @group             : SLA  Working Hours Utility
  * @last modified on  : 13-08-2025
  * @last modified by  : Prakash
  **/
