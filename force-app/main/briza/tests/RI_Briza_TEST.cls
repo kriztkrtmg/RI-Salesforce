@@ -90,7 +90,11 @@ public class RI_Briza_TEST {
     @isTest
     static void getSlugToPolicyTypeMapTest() {
         Map<String, String> policyTypeMap = RI_BrizaController.getSlugToPolicyTypeMap();
-        System.assertEquals('General Liability', policyTypeMap.get('gl'), 'Expecting General Liability as policy type.');
+        System.assertEquals(
+            'General Liability',
+            policyTypeMap.get('gl'),
+            'Expecting General Liability as policy type.'
+        );
     }
 
     /**
@@ -102,14 +106,28 @@ public class RI_Briza_TEST {
         User producerUser = [SELECT Id FROM User WHERE Username = 'produceruser@renegadeinsurance.com' LIMIT 1];
         System.runAs(producerUser) {
             Test.startTest();
-            VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c WHERE VRNA__Policy_Type__c = 'General Liability' LIMIT 1];
+            VRNA__Policy__c policy = [
+                SELECT Id
+                FROM VRNA__Policy__c
+                WHERE VRNA__Policy_Type__c = 'General Liability'
+                LIMIT 1
+            ];
             RI_BrizaController.startQuoteTracking(policy.Id);
             Test.stopTest();
-            VRNA__Policy__c updatedPolicy = [SELECT Id, Quote_Requestor__c, Quote_Start_Time__c FROM VRNA__Policy__c WHERE Id = :policy.Id LIMIT 1];
-            System.assertEquals(producerUser.Id, updatedPolicy.Quote_Requestor__c, 'Expecting producer user as quote requestor.');
+            VRNA__Policy__c updatedPolicy = [
+                SELECT Id, Quote_Requestor__c, Quote_Start_Time__c
+                FROM VRNA__Policy__c
+                WHERE Id = :policy.Id
+                LIMIT 1
+            ];
+            System.assertEquals(
+                producerUser.Id,
+                updatedPolicy.Quote_Requestor__c,
+                'Expecting producer user as quote requestor.'
+            );
             System.assertNotEquals(null, updatedPolicy.Quote_Start_Time__c, 'Expecting quote start time to be set.');
         }
-    }w
+    }
 
     /**
      * @description Tests the creation of a pre-application in Briza.
