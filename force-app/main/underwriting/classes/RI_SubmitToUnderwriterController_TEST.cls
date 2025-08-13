@@ -406,4 +406,248 @@ private class RI_SubmitToUnderwriterController_TEST {
             );
         }
     }
+
+    @IsTest
+    static void testUpdateAccountWithAllFields() {
+        User user1 = [SELECT Id FROM User WHERE Username = 'test.user.one@yopmail.com' LIMIT 1];
+        System.runAs(user1) {
+            // Given
+            Account testAccount = [SELECT Id FROM Account LIMIT 1];
+            Map<String, Object> data = new Map<String, Object>{
+                'numberOfEmployees' => 50,
+                'annualRevenue' => 1000000,
+                'estimatedPayroll' => 500000,
+                'yearsOfExperience' => '5-10 years', // Use valid picklist value
+                'numberOfLocations' => 3,
+                'dba' => 'Test DBA',
+                'dateBusinessStarted' => Date.today().addYears(-5),
+                'federalTaxID' => '12-3456789'
+            };
+
+            // When
+            Test.startTest();
+            RI_SubmitToUnderwriterController.updateAccount(data, testAccount.Id);
+            Test.stopTest();
+
+            // Then
+            Account updatedAccount = [
+                SELECT
+                    Id,
+                    VRNA__Number_of_Employees__c,
+                    AnnualRevenue,
+                    VRNA__Estimated_Payroll__c,
+                    Experience__c,
+                    VRNA__D_B_A__c,
+                    VRNA__Federal_TaxID__c,
+                    VRNA__NumberofLocations__c,
+                    VRNA__Date_Business_Started__c
+                FROM Account
+                WHERE Id = :testAccount.Id
+            ];
+
+            System.assertEquals(
+                50,
+                updatedAccount.VRNA__Number_of_Employees__c,
+                'Number of employees should be updated'
+            );
+            System.assertEquals(1000000, updatedAccount.AnnualRevenue, 'Annual revenue should be updated');
+            System.assertEquals(
+                500000,
+                updatedAccount.VRNA__Estimated_Payroll__c,
+                'Estimated payroll should be updated'
+            );
+            System.assertEquals('5-10 years', updatedAccount.Experience__c, 'Experience should be updated');
+            System.assertEquals(3, updatedAccount.VRNA__NumberofLocations__c, 'Number of locations should be updated');
+            System.assertEquals('Test DBA', updatedAccount.VRNA__D_B_A__c, 'DBA should be updated');
+            System.assertEquals(
+                '12-3456789',
+                updatedAccount.VRNA__Federal_TaxID__c,
+                'Federal Tax ID should be updated'
+            );
+            System.assertEquals(
+                Date.today().addYears(-5),
+                updatedAccount.VRNA__Date_Business_Started__c,
+                'Business start date should be updated'
+            );
+        }
+    }
+
+    @IsTest
+    static void testUpdateAccountWithNullValues() {
+        User user1 = [SELECT Id FROM User WHERE Username = 'test.user.one@yopmail.com' LIMIT 1];
+        System.runAs(user1) {
+            // Given
+            Account testAccount = [SELECT Id FROM Account LIMIT 1];
+            Map<String, Object> data = new Map<String, Object>{
+                'numberOfEmployees' => null,
+                'annualRevenue' => null,
+                'estimatedPayroll' => null,
+                'yearsOfExperience' => null,
+                'numberOfLocations' => null,
+                'dba' => null,
+                'dateBusinessStarted' => null,
+                'federalTaxID' => null
+            };
+
+            // When
+            Test.startTest();
+            RI_SubmitToUnderwriterController.updateAccount(data, testAccount.Id);
+            Test.stopTest();
+
+            // Then
+            Account updatedAccount = [
+                SELECT
+                    Id,
+                    VRNA__Number_of_Employees__c,
+                    AnnualRevenue,
+                    VRNA__Estimated_Payroll__c,
+                    Experience__c,
+                    VRNA__D_B_A__c,
+                    VRNA__Federal_TaxID__c,
+                    VRNA__NumberofLocations__c,
+                    VRNA__Date_Business_Started__c
+                FROM Account
+                WHERE Id = :testAccount.Id
+            ];
+
+            System.assertEquals(
+                null,
+                updatedAccount.VRNA__Number_of_Employees__c,
+                'Number of employees should be null'
+            );
+            System.assertEquals(null, updatedAccount.AnnualRevenue, 'Annual revenue should be null');
+            System.assertEquals(null, updatedAccount.VRNA__Estimated_Payroll__c, 'Estimated payroll should be null');
+            System.assertEquals(null, updatedAccount.Experience__c, 'Experience should be null');
+            System.assertEquals(null, updatedAccount.VRNA__NumberofLocations__c, 'Number of locations should be null');
+            System.assertEquals(null, updatedAccount.VRNA__D_B_A__c, 'DBA should be null');
+            System.assertEquals(null, updatedAccount.VRNA__Federal_TaxID__c, 'Federal Tax ID should be null');
+            System.assertEquals(
+                null,
+                updatedAccount.VRNA__Date_Business_Started__c,
+                'Business start date should be null'
+            );
+        }
+    }
+
+    @IsTest
+    static void testUpdateAccountWithStringDate() {
+        User user1 = [SELECT Id FROM User WHERE Username = 'test.user.one@yopmail.com' LIMIT 1];
+        System.runAs(user1) {
+            // Given
+            Account testAccount = [SELECT Id FROM Account LIMIT 1];
+            Map<String, Object> data = new Map<String, Object>{ 'dateBusinessStarted' => '2020-01-15' };
+
+            // When
+            Test.startTest();
+            RI_SubmitToUnderwriterController.updateAccount(data, testAccount.Id);
+            Test.stopTest();
+
+            // Then
+            Account updatedAccount = [
+                SELECT Id, VRNA__Date_Business_Started__c
+                FROM Account
+                WHERE Id = :testAccount.Id
+            ];
+            System.assertEquals(
+                Date.valueOf('2020-01-15'),
+                updatedAccount.VRNA__Date_Business_Started__c,
+                'Date should be parsed correctly from string'
+            );
+        }
+    }
+
+    @IsTest
+    static void testUpdateAccountWithInvalidDateString() {
+        User user1 = [SELECT Id FROM User WHERE Username = 'test.user.one@yopmail.com' LIMIT 1];
+        System.runAs(user1) {
+            // Given
+            Account testAccount = [SELECT Id FROM Account LIMIT 1];
+            Map<String, Object> data = new Map<String, Object>{ 'dateBusinessStarted' => 'invalid-date' };
+
+            // When
+            Test.startTest();
+            RI_SubmitToUnderwriterController.updateAccount(data, testAccount.Id);
+            Test.stopTest();
+
+            // Then
+            Account updatedAccount = [
+                SELECT Id, VRNA__Date_Business_Started__c
+                FROM Account
+                WHERE Id = :testAccount.Id
+            ];
+            System.assertEquals(
+                null,
+                updatedAccount.VRNA__Date_Business_Started__c,
+                'Invalid date should result in null'
+            );
+        }
+    }
+
+    @IsTest
+    static void testUpdateAccountWithEmptyDateString() {
+        User user1 = [SELECT Id FROM User WHERE Username = 'test.user.one@yopmail.com' LIMIT 1];
+        System.runAs(user1) {
+            // Given
+            Account testAccount = [SELECT Id FROM Account LIMIT 1];
+            Map<String, Object> data = new Map<String, Object>{ 'dateBusinessStarted' => '' };
+
+            // When
+            Test.startTest();
+            RI_SubmitToUnderwriterController.updateAccount(data, testAccount.Id);
+            Test.stopTest();
+
+            // Then
+            Account updatedAccount = [
+                SELECT Id, VRNA__Date_Business_Started__c
+                FROM Account
+                WHERE Id = :testAccount.Id
+            ];
+            System.assertEquals(
+                null,
+                updatedAccount.VRNA__Date_Business_Started__c,
+                'Empty date string should result in null'
+            );
+        }
+    }
+
+    @IsTest
+    static void testSaveUnderwriterInfoWithLargeValues() {
+        User user1 = [SELECT Id FROM User WHERE Username = 'test.user.one@yopmail.com' LIMIT 1];
+        System.runAs(user1) {
+            // Given
+            VRNA__Policy__c policy = [SELECT Id FROM VRNA__Policy__c LIMIT 1];
+            Map<String, Object> data = new Map<String, Object>{
+                'policyId' => policy.Id,
+                'submissionReason' => 'A'.repeat(250), // Use field limit
+                'coverageLimits' => 'B'.repeat(250), // Use field limit
+                'targetPremium' => 999999999.99, // Large number
+                'numberOfEmployees' => 999999,
+                'annualRevenue' => 999999999999.99,
+                'estimatedPayroll' => 999999999999.99
+            };
+
+            // When
+            Test.startTest();
+            RI_SubmitToUnderwriterController.saveUnderwriterInfo(data);
+            Test.stopTest();
+
+            // Then
+            List<Underwriting_Submission__c> submissions = [
+                SELECT Id, Reason_for_Submitting_to_Underwriter__c, Coverage_and_Limits_Details__c
+                FROM Underwriting_Submission__c
+                WHERE Policy__c = :policy.Id
+            ];
+            System.assertEquals(1, submissions.size(), 'Should create submission with large values');
+            System.assertEquals(
+                'A'.repeat(250),
+                submissions[0].Reason_for_Submitting_to_Underwriter__c,
+                'Large submission reason should be saved'
+            );
+            System.assertEquals(
+                'B'.repeat(250),
+                submissions[0].Coverage_and_Limits_Details__c,
+                'Large coverage limits should be saved'
+            );
+        }
+    }
 }

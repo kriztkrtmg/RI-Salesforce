@@ -85,6 +85,33 @@ private class RI_UnderwriterPipelineController_TEST {
         System.assertEquals(true, updated.Claimed__c, 'Submission should be marked as claimed');
     }
 
+    @IsTest
+    static void testGetUnderwriterPipelineDataWithPagination() {
+        // Test pagination
+        Test.startTest();
+        RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams params = new RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams();
+        params.pageSize = 5;
+        params.pageNumber = 2;
+        List<Map<String, Object>> result = RI_UnderwriterPipelineController.getUnderwriterPipelineData(params);
+        Test.stopTest();
+
+        System.assertNotEquals(null, result, 'Should return non-null result with pagination');
+    }
+
+    @IsTest
+    static void testGetUnderwriterPipelineDataWithSpecialCharactersInSearch() {
+        // Test search with special characters
+        Test.startTest();
+        RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams params = new RI_UnderwriterPipelineController.UnderwriterPipelineQueryParams();
+        params.searchTerm = 'Test\'s "Special" Characters';
+        params.pageSize = 10;
+        params.pageNumber = 1;
+        List<Map<String, Object>> result = RI_UnderwriterPipelineController.getUnderwriterPipelineData(params);
+        Test.stopTest();
+
+        System.assertNotEquals(null, result, 'Should return non-null result with special characters');
+    }
+
     /**
      * @description
      *   Tests the getUnderwriterPipelineData method to ensure it returns non-null results and at least one record.
@@ -148,10 +175,13 @@ private class RI_UnderwriterPipelineController_TEST {
         System.assertNotEquals(null, counts, 'Counts should not be null');
         System.assert(counts.containsKey('total'), 'Counts should contain total');
         System.assert(counts.containsKey('openForClaim'), 'Counts should contain openForClaim');
+        System.assert(counts.containsKey('myQueue'), 'Counts should contain myQueue');
         System.assert(counts.containsKey('underReview'), 'Counts should contain underReview');
-        System.assert(counts.containsKey('workInProgress'), 'Counts should contain workInProgress');
-        System.assert(counts.containsKey('closed'), 'Counts should contain closed');
-        System.assert(counts.containsKey('notProceeding'), 'Counts should contain notProceeding');
+        System.assert(counts.containsKey('quoting'), 'Counts should contain quoting');
+        System.assert(counts.containsKey('won'), 'Counts should contain won');
+        System.assert(counts.containsKey('lost'), 'Counts should contain lost');
+        System.assert(counts.containsKey('presented'), 'Counts should contain presented');
+        System.assert(counts.containsKey('needsInfo'), 'Counts should contain needsInfo');
     }
 
     /**

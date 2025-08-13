@@ -10,7 +10,7 @@ public with sharing class RI_SubmitToUnderwriterController {
      * @return the Policy record (with nested Account data) or null if not found
      * @throws RI_SubmitToUnderwriterException if policyId is null or user lacks read access to Policy
      */
-    @AuraEnabled(cacheable=true)
+    @AuraEnabled
     public static VRNA__Policy__c getPolicyData(Id policyId) {
         if (policyId == null) {
             throw new RI_SubmitToUnderwriterException('Policy Id must be provided');
