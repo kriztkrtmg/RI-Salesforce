@@ -40,7 +40,7 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
     searchDebounceTimeout = null; // Debounce timeout for search
     sortBy;
     sortDirection;
-
+    
     get statusOptions() {
         return STATUS_OPTIONS;
     }
@@ -96,6 +96,10 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
 
     get collapsibleSectionClass() {
         return 'collapsible-section' + (this.showFilters ? ' open' : '');
+    }
+
+    get tableHeightClass() {
+        return `table-container ${this.showFilters ? 'filters-open' : 'filters-closed'}`;
     }
 
     get columns() {
@@ -170,6 +174,14 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
     connectedCallback() {
         this.loadData();
         this.loadCounts();
+    }
+
+    disconnectedCallback() {
+        // No scroll handler to remove
+    }
+
+    handleScroll() {
+        // No scroll handler logic
     }
 
     handleActionEvent(event) {
@@ -328,7 +340,8 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
 
 
     handleOwnershipFilter(event) {
-        const value = event.target.dataset.value;
+        // Get the value from the clicked element or its parent button
+        const value = event.target.dataset.value || event.target.closest('button')?.dataset.value;
         if (value !== undefined) {
             // Toggle the ownership filter - if it's already selected, clear it
             if (this.filters.ownership === value) {
@@ -344,7 +357,8 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
     }
 
     handleStatusFilter(event) {
-        const value = event.target.dataset.value;
+        // Get the value from the clicked element or its parent button
+        const value = event.target.dataset.value || event.target.closest('button')?.dataset.value;
         if (value !== undefined) {
             // Toggle the status filter - if it's already selected, remove it
             if (this.filters.statuses.includes(value)) {

@@ -63,17 +63,19 @@
                 </div>
             </div>
         </div>
-        <c-ri-_-underwriter-pipeline-datatable
-            key-field="Id"
-            data={submissions}
-            columns={columns}
-            selected-rows={selectedRows}
-            is-loading={loading}
-            onactionevent={handleActionEvent}
-            onsort={handleSort}
-            sorted-by={sortBy}
-            sorted-direction={sortDirection}>
-        </c-ri-_-underwriter-pipeline-datatable>
+        <div class={tableHeightClass}>
+            <c-ri-_-underwriter-pipeline-datatable
+                key-field="Id"
+                data={submissions}
+                columns={columns}
+                selected-rows={selectedRows}
+                is-loading={loading}
+                onactionevent={handleActionEvent}
+                onsort={handleSort}
+                sorted-by={sortBy}
+                sorted-direction={sortDirection}>
+            </c-ri-_-underwriter-pipeline-datatable>
+        </div>
         <template if:true={error}>
             <div class="slds-text-color_error">{error}</div>
         </template>
