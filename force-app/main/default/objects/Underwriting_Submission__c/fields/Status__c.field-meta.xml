@@ -9,7 +9,12 @@
     <type>Picklist</type>
     <valueSet>
         <valueSetDefinition>
-            <sorted>false</sorted>            
+            <sorted>false</sorted>
+            <value>
+                <fullName>Reviewing</fullName>
+                <default>false</default>
+                <label>Reviewing</label>
+            </value>
             <value>
                 <fullName>Needs Info</fullName>
                 <default>false</default>

@@ -22,7 +22,10 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
     numberOfLocations: '',
     dba: '',
     federalTaxID: '',
-    dateBusinessStarted: ''
+    dateBusinessStarted: '',
+    naicsCode: '',
+    naicsDescription: '',
+    industry: ''
   };
   isLoading = false;
 
@@ -192,19 +195,7 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
 
   validateForm() {
     this.errors = [];
-    this.fieldErrors = {
-      submissionReason: '',
-      coverageLimits: '',
-      targetPremium: '',
-      numberOfEmployees: '',
-      annualRevenue: '',
-      estimatedPayroll: '',
-      yearsOfExperience: '',
-      numberOfLocations: '',
-      dba: '',
-      federalTaxID: '',
-      dateBusinessStarted: ''
-    };
+    this.resetFieldErrors();
     
     let hasErrors = false;
     
@@ -263,6 +254,21 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
       this.errors.push('Date Business Started is required');
       hasErrors = true;
     }
+    if (!this.selectedNaicsCode) {
+      this.fieldErrors.naicsCode = 'NAICS Code is required';
+      this.errors.push('NAICS Code is required');
+      hasErrors = true;
+    }
+    if (!this.selectedNaicsDescription) { 
+      this.fieldErrors.naicsDescription = 'NAICS Description is required';
+      this.errors.push('NAICS Description is required');
+      hasErrors = true;
+    }
+    if (!this.selectedNaicsIndustry) {
+      this.fieldErrors.industry = 'Industry is required';
+      this.errors.push('Industry is required');
+      hasErrors = true;
+    }
     if (hasErrors) {
       return false;
     }
@@ -271,6 +277,25 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
 
   showToast(title, message, variant) {
     this.dispatchEvent(new ShowToastEvent({ title, message, variant }));
+  }
+
+  resetFieldErrors() {
+    this.fieldErrors = {
+      submissionReason: '',
+      coverageLimits: '',
+      targetPremium: '',
+      numberOfEmployees: '',
+      annualRevenue: '',
+      estimatedPayroll: '',
+      yearsOfExperience: '',
+      numberOfLocations: '',
+      dba: '',
+      federalTaxID: '',
+      dateBusinessStarted: '',
+      naicsCode: '',
+      naicsDescription: '',
+      industry: ''
+    };
   }
 
   /**
@@ -282,6 +307,7 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
     this.selectedNaicsDescription = event.detail.description;
     this.selectedNaicsIndustry = event.detail.industry;
     this.isNaicsValid = true;
+    this.validateForm();
   }
 
   /**
@@ -368,6 +394,15 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
   get numberOfLocationsError() {
     return this.fieldErrors.numberOfLocations;
   }
+  get naicsCodeError() {
+    return this.fieldErrors.naicsCode;
+  }
+  get naicsDescriptionError() {
+    return this.fieldErrors.naicsDescription;
+  }
+  get industryError() {
+    return this.fieldErrors.industry;
+  }
 
   // Field error state getters
   get submissionReasonHasError() {
@@ -402,6 +437,15 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
   }
   get dateBusinessStartedHasError() {
     return !!this.fieldErrors.dateBusinessStarted;
+  }
+  get naicsCodeHasError() {
+    return !!this.fieldErrors.naicsCode;
+  }
+  get naicsDescriptionHasError() {
+    return !!this.fieldErrors.naicsDescription;
+  }
+  get industryHasError() {
+    return !!this.fieldErrors.industry;
   }
 
   refreshPolicyDetail() {
