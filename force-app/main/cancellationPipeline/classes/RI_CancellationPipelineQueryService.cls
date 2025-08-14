@@ -79,10 +79,10 @@ public with sharing class RI_CancellationPipelineQueryService {
             Integer savedPolicies = getSavedPoliciesCount(params);
             Integer pendingCancellationPolicies = getPendingCancellationPoliciesCount(params);
             Integer lostPolicies = getLostPoliciesCount(params);
-            Integer totalPolicies = savedPolicies + pendingCancellationPolicies + lostPolicies;
+            Integer totalPoliciesInPipeline = getTotalPoliciesInPipelineCount(params);
 
-            // Calculate saved percentage
-            Decimal savedPercentage = totalPolicies > 0 ? (savedPolicies * 100.0 / totalPolicies).setScale(1) : 0;
+            // Calculate saved percentage using total policies in pipeline
+            Decimal savedPercentage = totalPoliciesInPipeline > 0 ? (savedPolicies * 100.0 / totalPoliciesInPipeline).setScale(1) : 0;
 
             // Get premium totals
             Map<String, Object> premiumData = getPremiumData(params);
@@ -191,6 +191,35 @@ public with sharing class RI_CancellationPipelineQueryService {
 
         // Add lost tag filter
         queryBuilder.conditions.add('Cancellation_Tag__c = \'Lost\'');
+
+        String query = queryBuilder.build();
+        return Database.countQuery(query);
+    }
+
+    /**
+     * @description Gets total policies count in the cancellation pipeline (all policies that meet base conditions)
+     * @param params RI_CancellationPipelineExtractorDto Parameters for filtering
+     * @return Integer Total policies count in pipeline
+     */
+    private static Integer getTotalPoliciesInPipelineCount(RI_CancellationPipelineExtractorDto params) {
+        QueryBuilder queryBuilder = new QueryBuilder();
+
+        // Build count query for all policies in pipeline
+        queryBuilder.selectCount()
+            .fromObject('VRNA__Policy__c')
+            .addBaseConditions()
+            .addSearchFilter(params?.searchTerm);
+
+        // Add quick filters if present
+        if (params?.quickFilters != null && !params.quickFilters.isEmpty()) {
+            queryBuilder.addQuickFilters(params.quickFilters);
+        }
+
+        // Add all other filters
+        queryBuilder.addAllFilters(params);
+        queryBuilder.addUserAccessFilter();
+        queryBuilder.conditions.add('Cancellation_Tag__c IN (\'Not Started\', \'In Progress\', \'Saved\', \'Lost\')');
+
 
         String query = queryBuilder.build();
         return Database.countQuery(query);
