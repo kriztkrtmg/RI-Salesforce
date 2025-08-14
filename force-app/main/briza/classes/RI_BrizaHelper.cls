@@ -49,7 +49,12 @@ public with sharing class RI_BrizaHelper {
             'VRNA__Effective_Date__c',
             'VRNA__Policy_Type__c',
             'VRNA__Account__c',
-            'Number_of_Requote__c'
+            'Number_of_Requote__c',
+            'Risk_Address__Street__s',
+            'Risk_Address__City__s',
+            'Risk_Address__StateCode__s',
+            'Risk_Address__PostalCode__s',
+            'Risk_Address__CountryCode__s'
         };
 
         for (String fieldName : policyFields) {
@@ -65,14 +70,8 @@ public with sharing class RI_BrizaHelper {
             'ShippingStateCode',
             'ShippingPostalCode',
             'ShippingCountry',
-            'Risk_Address__Street__s',
-            'Risk_Address__City__s',
-            'Risk_Address__StateCode__s',
-            'Risk_Address__PostalCode__s',
-            'Risk_Address__CountryCode__s',
             'VRNA__Number_of_Employees__c',
-            'VRNA__Date_Business_Started__c',
-            'Mailing_County__c'
+            'VRNA__Date_Business_Started__c'
         };
         for (String fieldName : accountFields) {
             if (!Schema.sObjectType.Account.fields.getMap().get(fieldName).getDescribe().isAccessible()) {
@@ -90,21 +89,15 @@ public with sharing class RI_BrizaHelper {
                 VRNA__Policy_Type__c,
                 VRNA__Effective_Date__c,
                 Number_of_Requote__c,
+                Risk_Address__Street__s,
+                Risk_Address__City__s,
+                Risk_Address__StateCode__s,
+                Risk_Address__PostalCode__s,
+                Risk_Address__CountryCode__s,
                 VRNA__Account__c,
                 VRNA__Account__r.Name,
-                VRNA__Account__r.Risk_Address__Street__s,
-                VRNA__Account__r.Risk_Address__City__s,
-                VRNA__Account__r.Risk_Address__StateCode__s,
-                VRNA__Account__r.Risk_Address__PostalCode__s,
-                VRNA__Account__r.Risk_Address__CountryCode__s,
-                VRNA__Account__r.Mailing_County__c,
                 VRNA__Account__r.VRNA__Number_of_Employees__c,
-                VRNA__Account__r.VRNA__Date_Business_Started__c,
-                VRNA__Account__r.BillingStreet,
-                VRNA__Account__r.BillingCity,
-                VRNA__Account__r.BillingStateCode,
-                VRNA__Account__r.BillingPostalCode,
-                VRNA__Account__r.BillingCountry
+                VRNA__Account__r.VRNA__Date_Business_Started__c
             FROM VRNA__Policy__c
             WHERE Id = :policyId
             LIMIT 1
