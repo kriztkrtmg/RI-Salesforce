@@ -6608,6 +6608,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Proposed_Carrier__c.Policy_Term__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Proposed_Carrier__c.Premium__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -6617,7 +6622,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>Proposed_Carrier__c.Quoting_Carrier_Code__c</field>
         <readable>true</readable>
     </fieldPermissions>
