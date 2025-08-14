@@ -143,7 +143,6 @@ export default class Ri_BrizaController extends NavigationMixin(LightningElement
   }
   // get the questionnaire data from the server
   async getQuestionnaire() {
-    try {
       let result;
       if (this.quoteId) 
         {
@@ -185,9 +184,6 @@ export default class Ri_BrizaController extends NavigationMixin(LightningElement
           this.handleLoadCoverage(result);
           break;
       }
-    } catch (error) {
-    throw error;
-    }
   }
 
   // Load the pre-application data
@@ -235,12 +231,8 @@ export default class Ri_BrizaController extends NavigationMixin(LightningElement
 
   // Get the business classes from the server for pre-application 
   async getBusinessClasses() {
-    try {
       const result = await getBusinessClasses({productTypeSlug: this.answers.RequestedTypesOfInsurance[0]});
       this.businessClasses = result.data;
-    } catch (error) {
-      throw error;
-    }
   }
  
   // Submit the pre-application data to the server
