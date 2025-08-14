@@ -53,15 +53,12 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
             'Pending': [
                 { label: 'Submit Policy', eventName: 'submitpolicy' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
-            ],
-            'Not Written (Not Sold)': [
             ]
         };
     }
 
     get defaultActions() {
-        return [
-        ];
+        return [{ label: 'No Actions Available', eventName: 'noaction', disabled: true }];
     }
 
     get columns() {

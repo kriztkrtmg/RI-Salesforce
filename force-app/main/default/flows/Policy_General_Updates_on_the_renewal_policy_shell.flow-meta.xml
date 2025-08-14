@@ -101,6 +101,9 @@
         <assignmentItems>
             <assignToReference>$Record.Ever_Cancelled__c</assignToReference>
             <operator>Assign</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
         </assignmentItems>
         <assignmentItems>
             <assignToReference>$Record.Latest_Cancellation_Reason__c</assignToReference>

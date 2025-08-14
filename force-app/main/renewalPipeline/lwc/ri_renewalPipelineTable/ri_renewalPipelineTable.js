@@ -54,15 +54,12 @@ export default class RenewalPipelineTable extends LightningElement {
             'Pending': [
                 { label: 'Mark as Renewed', eventName: 'renew' },
                 { label: 'Mark as Lost', eventName: 'markaslost' }
-            ],
-            'Renewal': [
             ]
         };
     }
 
     get defaultActions() {
-        return [
-        ];
+        return [{ label: 'No Actions Available', eventName: 'noaction', disabled: true }];
     }
 
     get columns() {
