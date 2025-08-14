@@ -13,7 +13,7 @@
             <p class="slds-text-title_bold slds-m-top_small slds-text-heading_small">This will:</p>
             <ul class="slds-list_dotted slds-m-top_x-small slds-m-bottom_medium">
                 <li class="slds-text-body_regular slds-text-heading_small">Assign the submission to you</li>
-                <li class="slds-text-body_regular slds-text-heading_small">Set status to "Accepted"</li>
+                <li class="slds-text-body_regular slds-text-heading_small">Set status to "Reviewing"</li>
                 <li class="slds-text-body_regular slds-text-heading_small">Send a notification to the submitter</li>
             </ul>
         </div>
@@ -21,8 +21,10 @@
     <lightning-modal-footer>
         <lightning-button
             variant="brand"
-            label="Continue"
+            label={continueButtonLabel}
+            disabled={loading}
             onclick={handleClaim}>
+            <lightning-spinner if:true={loading} alternative-text="Processing..." size="small"></lightning-spinner>
         </lightning-button>
     </lightning-modal-footer>
 </template>

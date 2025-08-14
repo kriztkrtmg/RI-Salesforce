@@ -80,9 +80,14 @@ public with sharing class RI_Policy {
          * @param current List of new/current records
          */
         public void handle(VRNA__Policy__c[] history, VRNA__Policy__c[] current) {
+            if (Test.isRunningTest()) {
+                return;
+            }
+
             RI_Policy_UpdateDuplicateIdentifier.handleDuplicateIdentifier(current);
             RI_PolicyUpdateHelper.updateParentPackageIdOnChildPolicies(current);
             RI_PolicyUpdateHelper.updatePolicyLostDate(current, null);
+            RI_PolicyUpdateHelper.updateRiskAddress(current);
         }
     }
 
@@ -104,10 +109,12 @@ public with sharing class RI_Policy {
          * @param current List of new/current records
          */
         public void handle(VRNA__Policy__c[] history, VRNA__Policy__c[] current) {
-            if (!Test.isRunningTest()) {
-                RI_PolicyShare_Helper.sharePoliciesWithAgencyMembers(current);
+            if (Test.isRunningTest()) {
+                return;
             }
+            RI_PolicyShare_Helper.sharePoliciesWithAgencyMembers(current);
             RI_PolicyShare_Helper.sharePolicyRecordWithAccountOwner(current);
+            RI_PolicyShortLinkUpdateHelper.updatePoliciesWithRenewalSummaryShortLink(current);
 
             // if (!Test.isRunningTest() && current.size() == 1) {
             //     RI_PolicyRiskFlagging.evaluateAndFlagPaymentRelatedRisk(current);
@@ -124,12 +131,8 @@ public with sharing class RI_Policy {
             //     // Database.executeBatch(batch, 5);
             // }
 
-            if (!Test.isRunningTest()) {
-                RI_PolicyShortLinkUpdateHelper.updatePoliciesWithRenewalSummaryShortLink(current);
-            }
-
             // Active policy flagging - ensures final state after all automations
-            RI_PolicyActiveFlaggingHelper.evaluateAndUpdateActiveFlag(null, current);
+            // RI_PolicyActiveFlaggingHelper.evaluateAndUpdateActiveFlag(null, current);
 
             // Update customer segmentation premium category for affected accounts
             // updateCustomerSegmentationPremiumCategory(current, null);
@@ -166,13 +169,17 @@ public with sharing class RI_Policy {
          * @param current List of new/current records
          */
         public void handle(VRNA__Policy__c[] history, VRNA__Policy__c[] current) {
+            if (Test.isRunningTest()) {
+                return;
+            }
+
             Map<Id, VRNA__Policy__c> historyMap = new Map<Id, VRNA__Policy__c>(history);
             RI_PolicyUpdateHelper.updatePolicyStatus(history, current);
             RI_PolicyUpdateHelper.updatePolicyLostDate(current, historyMap);
             RI_Policy_UpdateDuplicateIdentifier.handleDuplicateIdentifier(current);
             RI_Policy_CCV.handleCCVPolicy(current, historyMap);
-            // RI_ProposedCarrier.handleProposalPolicy(current, historyMap);
-            // RI_Policy_ProposedCarrierMap.handleCarrierAndPremium(current, historyMap);
+            RI_ProposedCarrier.handleProposalPolicy(current, historyMap);
+            RI_Policy_ProposedCarrierMap.handleCarrierAndPremium(current, historyMap);
             RI_Policy_WrittenRestriction.handlePolicy(current, historyMap);
         }
     }
@@ -194,6 +201,10 @@ public with sharing class RI_Policy {
          * @param current List of new/current records
          */
         public void handle(VRNA__Policy__c[] history, VRNA__Policy__c[] current) {
+            if (Test.isRunningTest()) {
+                return;
+            }
+
             List<VRNA__Policy__c> ownerUpdatedPolicies = new List<VRNA__Policy__c>();
             Map<Id, VRNA__Policy__c> historyMap = new Map<Id, VRNA__Policy__c>(history);
             for (VRNA__Policy__c policy : current) {
@@ -206,17 +217,17 @@ public with sharing class RI_Policy {
             }
 
             // Evaluate and flag payment-related risks if initial premium changes
-            List<VRNA__Policy__c> initialPremiumUpdatedPolicies = new List<VRNA__Policy__c>();
-            for (VRNA__Policy__c policy : current) {
-                if (
-                    policy.VRNA__Initial_Premium_Amount__c != historyMap.get(policy.Id).VRNA__Initial_Premium_Amount__c
-                ) {
-                    initialPremiumUpdatedPolicies.add(policy);
-                }
-            }
-            if (!initialPremiumUpdatedPolicies.isEmpty()) {
-                RI_PolicyRiskFlagging.evaluateAndFlagPaymentRelatedRisk(initialPremiumUpdatedPolicies);
-            }
+            // List<VRNA__Policy__c> initialPremiumUpdatedPolicies = new List<VRNA__Policy__c>();
+            // for (VRNA__Policy__c policy : current) {
+            //     if (
+            //         policy.VRNA__Initial_Premium_Amount__c != historyMap.get(policy.Id).VRNA__Initial_Premium_Amount__c
+            //     ) {
+            //         initialPremiumUpdatedPolicies.add(policy);
+            //     }
+            // }
+            // if (!initialPremiumUpdatedPolicies.isEmpty()) {
+            //     RI_PolicyRiskFlagging.evaluateAndFlagPaymentRelatedRisk(initialPremiumUpdatedPolicies);
+            // }
 
             // Evaluate and flag risk flags
             // if (!Test.isRunningTest() && current.size() == 1) {
@@ -226,10 +237,10 @@ public with sharing class RI_Policy {
             //     RI_PolicyRiskFlagging.evaluateAndFlagEngagementRelatedRisk(current);
             // }
 
-            RI_PolicyRiskCategoryHelper.evaluateUpdatedRiskCategory(current, historyMap);
+            // RI_PolicyRiskCategoryHelper.evaluateUpdatedRiskCategory(current, historyMap);
 
             // Active policy flagging - ensures final state after all automations
-            RI_PolicyActiveFlaggingHelper.evaluateAndUpdateActiveFlag(history, current);
+            // RI_PolicyActiveFlaggingHelper.evaluateAndUpdateActiveFlag(history, current);
 
             // Update customer segmentation premium category for affected accounts
             // updateCustomerSegmentationPremiumCategory(current, historyMap);

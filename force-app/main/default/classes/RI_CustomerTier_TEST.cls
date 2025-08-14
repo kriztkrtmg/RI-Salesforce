@@ -137,6 +137,10 @@ private class RI_CustomerTier_TEST {
 
         Test.startTest();
         insert testAcc;
+
+        RI_AccountCustomerTierHandler.processRecords(new List<Account>{ testAcc }, null);
+        update testAcc;
+
         Test.stopTest();
 
         Account result = [SELECT Customer_Tier__c FROM Account WHERE Id = :testAcc.Id];
@@ -158,6 +162,7 @@ private class RI_CustomerTier_TEST {
 
         Test.startTest();
         testAcc.Customer_Segmentation_Premium_Category__c = 'High';
+        RI_AccountCustomerTierHandler.processRecords(new List<Account>{ testAcc }, null);
         update testAcc;
         Test.stopTest();
 

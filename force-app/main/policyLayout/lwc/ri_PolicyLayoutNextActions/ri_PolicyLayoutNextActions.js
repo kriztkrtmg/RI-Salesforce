@@ -6,9 +6,13 @@ import STATUS_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Status__c';
 import RECORD_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.RecordType.Name';
 import RISK_STATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Policy_Issuing_State_picklist__c';
 import DEPARTMENT_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Department__c';
+import NAME_FIELD from '@salesforce/schema/VRNA__Policy__c.Name';
+import EXPIRATION_DATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Expiration_Date__c';
 import { logInteraction } from 'c/ri_PolicyPipelineUtils';
+import markAsLost from '@salesforce/apex/RI_PolicyPipelineExtractor.markAsLost';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 
-const FIELDS = [STATUS_FIELD, RISK_STATE_FIELD, DEPARTMENT_FIELD, RECORD_TYPE_FIELD];
+const FIELDS = [STATUS_FIELD, RISK_STATE_FIELD, DEPARTMENT_FIELD, RECORD_TYPE_FIELD, NAME_FIELD, EXPIRATION_DATE_FIELD];
 const RENEWAL_STATUSES = ['Remarket CL', 'Remarket PL','Remarket Benefits','Remarket PL LOB','Remarket CL LOB'];
 export default class RiPolicyLayoutNextActions extends LightningElement {
     @api recordId;
@@ -17,8 +21,9 @@ export default class RiPolicyLayoutNextActions extends LightningElement {
     riskState;
     department;
     _yesCount = 0;
-
-
+    name;
+    expirationDate;
+    @track isLoading = false;
 
     @track modals = {
         renewalPrep: false,
@@ -36,6 +41,8 @@ export default class RiPolicyLayoutNextActions extends LightningElement {
             this.riskState = getFieldValue(data, RISK_STATE_FIELD);
             this.department = getFieldValue(data, DEPARTMENT_FIELD);
             this.recordType = getFieldValue(data, RECORD_TYPE_FIELD);
+            this.name = getFieldValue(data, NAME_FIELD);
+            this.expirationDate = getFieldValue(data, EXPIRATION_DATE_FIELD);
         } else if (error) {
             this.status = undefined;
             this.riskState = undefined;
@@ -72,7 +79,6 @@ export default class RiPolicyLayoutNextActions extends LightningElement {
 
         // Filter out renew/renewalpreparation if not a renewal record
         let filteredActions = allActions;
-        console.log('recordType', this.recordType);
         // Add "Mark as Lost" button if record type contains "Written"
         if (this.recordType && !this.recordType.includes('Written')) {
             filteredActions.push({ label: 'Mark as Lost', eventName: 'markaslost' });
@@ -165,7 +171,41 @@ export default class RiPolicyLayoutNextActions extends LightningElement {
     }
 
     get selectedPolicies() {
-        return [this.recordId];
+        const policiesData = {
+                Id: this.recordId,
+                Name: this.name,
+                VRNA__Expiration_Date__c: this.expirationDate
+            };
+        return [policiesData];
+    }
+
+
+    async handleMarkAsLost(event) {
+        const policies = event.detail.lostPoliciesData;
+        this.isLoading = true;
+    
+        await markAsLost({
+            requestDto: policies,
+        }).then(() => {
+            this.isLoading = false;
+            this.handleCloseMarkAsLostModal();
+            this.showToast(
+                'Success',
+                'Policies marked as lost successfully',
+                'success'
+            );
+            window.location.reload();
+        }).catch((error) => {
+            this.showToast(
+                'Error',
+                'Error marking policies as lost: ' +
+                    (error?.message || error?.body?.message || 'unknown error'),
+                'error'
+            );
+        })
+        .finally(() => {
+            this.isLoading = false;
+        });
     }
 
     get isRiskStateAvailable() {
@@ -184,4 +224,14 @@ export default class RiPolicyLayoutNextActions extends LightningElement {
         event.stopPropagation();
         this._yesCount = event.detail.yesCount;
     }
+
+    showToast(title, message, variant) {
+		this.dispatchEvent(
+			new ShowToastEvent({
+				title,
+				message,
+				variant
+			})
+		);
+	}
 }

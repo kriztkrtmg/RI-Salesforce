@@ -142,28 +142,6 @@ public class RI_TestUtility {
     }
 
     /**
-     * @description Creates a UserMap__c record for testing
-     * @return UserMap__c The created user map record
-     */
-    @TestVisible
-    static UserMap__c createUserMap() {
-        UserMap__c usrMap = new UserMap__c();
-        //usr_map.Id = getFakeId(User.SObjectType);
-        //usrMap.New_UserId__c = '005Hn00000IFXBMIA5';
-        usrMap.New_Name__c = 'Test Updated User';
-        usrMap.Email__c = 'testupdateduser@renegadetest.com';
-        usrMap.New_Username__c = 'Test Updated User';
-        usrMap.New_IsActive__c = true;
-        //usrMap.Old_UserId__c = '0053t00000AbkZJAAZ';
-        usrMap.Old_Name__c = 'Test User';
-        usrMap.Old_Username__c = 'testupdateduser@renegadetest.com';
-        usrMap.Old_IsActive__c = true;
-        usrMap.Old_Environment__c = 'SF_PROD';
-        usrMap.New_Environment__c = 'VERUNA_QA';
-        return usrMap;
-    }
-
-    /**
      * @description Creates a test user with specified parameters
      * @param firstName The first name of the user
      * @param lastName The last name of the user
@@ -1081,29 +1059,6 @@ public class RI_TestUtility {
             VRNA__State__c = 'TX',
             VRNA__Zip_Code__c = '73301'
         );
-    }
-
-    /**
-     * @description Creates a quote LOB mapper record for testing
-     * @param policyType The type of policy
-     * @return Quote_Lob_Mapper__mdt The created quote LOB mapper record
-     */
-    @TestVisible
-    public static Quote_Lob_Mapper__mdt createQuoteLobMapper(String policyType) {
-        Quote_Lob_Mapper__mdt record = new Quote_Lob_Mapper__mdt();
-        Map<String, String> lobMapper = new Map<String, String>{
-            'Homeowners' => 'HOME',
-            'Personal Auto' => 'AUTO',
-            'Flood' => 'FLOOD'
-        };
-        record.DeveloperName = 'TEST_MAPPER';
-        record.MasterLabel = 'Test Mapper';
-        record.Policy_Type__c = policyType;
-
-        if (lobMapper.containsKey(policyType)) {
-            record.Line_of_Business__c = lobMapper.get(policyType);
-        }
-        return record;
     }
 
     /**

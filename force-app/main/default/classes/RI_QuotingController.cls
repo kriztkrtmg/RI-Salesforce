@@ -3,28 +3,30 @@
  * This class provides methods for managing quote requests, policy data, and carrier interactions.
  * It handles the entire quoting workflow from initial request to final quote submission.
  */
-@SuppressWarnings( 'PMD.NcssMethodCount, PMD.AvoidDeeplyNestedIfStmts, PMD.EmptyStatementBlock, PMD.CognitiveComplexity, PMD.ExcessivePublicCount, PMD.ExcessiveParameterList' )
+@SuppressWarnings(
+    'PMD.NcssMethodCount, PMD.AvoidDeeplyNestedIfStmts, PMD.EmptyStatementBlock, PMD.CognitiveComplexity, PMD.ExcessivePublicCount, PMD.ExcessiveParameterList, PMD.ExcessiveClassLength'
+)
 public without sharing class RI_QuotingController {
     /**
      * @description Key for policy data in JSON payload
      */
     public static final String POLICY_DATA_KEY = 'policyData';
-    
+
     /**
      * @description Key for status of transaction in JSON payload
      */
     static final String STATUS_OF_TRANSACTION_KEY = 'statusOfTransaction';
-    
+
     /**
      * @description Key for carriers in JSON payload
      */
     static final String CARRIER_KEY = 'carriers';
-    
+
     /**
      * @description Standard error message for system errors
      */
     public static final String ERROR_MESSAGE = 'An error has occured. Please contact the Renegade SalesforceTeam. Please include this Log#: ';
-    
+
     /**
      * @description Error message when no account is associated with opportunity
      */
@@ -36,9 +38,9 @@ public without sharing class RI_QuotingController {
      * @return List<QuoteRequestWrapper> List of quote request wrappers containing quote request details
      */
     @AuraEnabled
-    public static List<QuoteRequestWrapper> getQuoteRequests(Id opportunityId){
+    public static List<QuoteRequestWrapper> getQuoteRequests(Id opportunityId) {
         List<QuoteRequestWrapper> requests = new List<QuoteRequestWrapper>();
-        for(Quote_Request__c qr : RI_QuoteRequestSelector.getRequestsForPolicy(opportunityId)){
+        for (Quote_Request__c qr : RI_QuoteRequestSelector.getRequestsForPolicy(opportunityId)) {
             requests.add(new QuoteRequestWrapper(qr));
         }
         return requests;
@@ -55,8 +57,12 @@ public without sharing class RI_QuotingController {
         if (!VRNA__Policy__c.SObjectType.getDescribe().isAccessible()) {
             throw new AuraHandledException('Insufficient permissions to access policy information.');
         }
-        VRNA__Policy__c policy = [SELECT Id, VRNA__Account__c, VRNA__Account__r.Name FROM VRNA__Policy__c WHERE Id =: policyId];
-        if( String.isBlank(policy.VRNA__Account__r.Name) ) {
+        VRNA__Policy__c policy = [
+            SELECT Id, VRNA__Account__c, VRNA__Account__r.Name
+            FROM VRNA__Policy__c
+            WHERE Id = :policyId
+        ];
+        if (String.isBlank(policy.VRNA__Account__r.Name)) {
             throw new AuraHandledException(NO_ACCOUNT_ERROR);
         }
         OnloadWrapper returnWrapper = new OnloadWrapper();
@@ -71,14 +77,14 @@ public without sharing class RI_QuotingController {
      * @throws AuraHandledException if the update fails or user lacks permissions
      */
     @AuraEnabled
-    public static void savePolicyEffectiveDate(Id policyId, Date effectiveDate){
+    public static void savePolicyEffectiveDate(Id policyId, Date effectiveDate) {
         if (!VRNA__Policy__c.SObjectType.getDescribe().isUpdateable()) {
             throw new AuraHandledException('Insufficient permissions to update policy.');
         }
         VRNA__Policy__c updatePolicy = new VRNA__Policy__c(Id = policyId, VRNA__Effective_Date__c = effectiveDate);
-        try{
+        try {
             update updatePolicy;
-        } catch( Exception e ) {
+        } catch (Exception e) {
             Logger.error(e.getMessage(), e);
             Logger.saveLog();
             throw new AuraHandledException(e.getMessage());
@@ -93,12 +99,14 @@ public without sharing class RI_QuotingController {
      * @throws AuraHandledException if the save operation fails or user lacks permissions
      */
     @AuraEnabled
-    public static void saveAddressForOpportunity(Id quoteRequestId, String lobType, AddressPayload dataPayload){
+    public static void saveAddressForOpportunity(Id quoteRequestId, String lobType, AddressPayload dataPayload) {
         try {
-            if (!Quote_Request__c.SObjectType.getDescribe().isUpdateable() || 
+            if (
+                !Quote_Request__c.SObjectType.getDescribe().isUpdateable() ||
                 !Property__c.SObjectType.getDescribe().isCreateable() ||
                 !Property__c.SObjectType.getDescribe().isUpdateable() ||
-                !Account.SObjectType.getDescribe().isUpdateable()) {
+                !Account.SObjectType.getDescribe().isUpdateable()
+            ) {
                 throw new AuraHandledException('Insufficient permissions to perform this operation.');
             }
 
@@ -106,45 +114,58 @@ public without sharing class RI_QuotingController {
             Id policyId = quoteRequest.Policy__c;
             Property__c useThisProperty;
             //No existing property, create a new one
-            if(String.isBlank(dataPayload.addressData.get('propertyId'))){
-                if(lobType == RI_LineOfBusinessType.HOME.name()){
-                    String propertyKey = dataPayload.addressData.get('street') + 
-                                         dataPayload.addressData.get('postalCode') +
-                                         dataPayload.addressData.get('stateCode');
+            if (String.isBlank(dataPayload.addressData.get('propertyId'))) {
+                if (lobType == RI_LineOfBusinessType.HOME.name()) {
+                    String propertyKey =
+                        dataPayload.addressData.get('street') +
+                        dataPayload.addressData.get('postalCode') +
+                        dataPayload.addressData.get('stateCode');
                     propertyKey = propertyKey.replace(' ', '');
                     //Query for duplicate properties for that account
-                    List<Property__c> matchingProperties = RI_PropertySelector.getPropertiesForUniqueKey(propertyKey, quoteRequest.Policy__r.VRNA__Account__c);
-                    if(!matchingProperties.isEmpty()){
+                    List<Property__c> matchingProperties = RI_PropertySelector.getPropertiesForUniqueKey(
+                        propertyKey,
+                        quoteRequest.Policy__r.VRNA__Account__c
+                    );
+                    if (!matchingProperties.isEmpty()) {
                         //Duplicate Properties found, use the latest updated
                         useThisProperty = matchingProperties[0];
-                        populateAddressFieldsOnProp(useThisProperty,  dataPayload.addressData);
+                        populateAddressFieldsOnProp(useThisProperty, dataPayload.addressData);
                         update useThisProperty; // Update property in case more detail is included in payload
-                    }else{
+                    } else {
                         useThisProperty = new Property__c();
-                        populateAddressFieldsOnProp(useThisProperty,  dataPayload.addressData);
+                        populateAddressFieldsOnProp(useThisProperty, dataPayload.addressData);
                         useThisProperty.Account__c = quoteRequest.Policy__r.VRNA__Account__c;
                         useThisProperty = RI_PropertyHelper.populatePropertyFromHomeLookup(useThisProperty);
                         insert useThisProperty;
                     }
-                    
+
                     quoteRequest.Property__c = useThisProperty.Id;
                     update quoteRequest;
                 }
-            } else{
-                List<Property__c> properties = RI_PropertySelector.getPropertyByIds(new List<Id>{dataPayload.addressData.get('propertyId')});
-                if(!properties.isEmpty()){
+            } else {
+                List<Property__c> properties = RI_PropertySelector.getPropertyByIds(
+                    new List<Id>{ dataPayload.addressData.get('propertyId') }
+                );
+                if (!properties.isEmpty()) {
                     useThisProperty = properties.get(0);
                 }
                 //use the existing property id and update the QR
-                RI_QuoteRequestHelper.updateQuoteRequestWithPropertyId(quoteRequest.Id, dataPayload.addressData.get('propertyId')); 
+                RI_QuoteRequestHelper.updateQuoteRequestWithPropertyId(
+                    quoteRequest.Id,
+                    dataPayload.addressData.get('propertyId')
+                );
             }
-            
-            if(useThisProperty != null){
-                RI_SyncScheduleQueueable scheduleQueue = new RI_SyncScheduleQueueable(policyId, RI_SyncScheduleQueueable.ASSETS_TYPE_PROPERTY, new List<SObject>{useThisProperty});
+
+            if (useThisProperty != null) {
+                RI_SyncScheduleQueueable scheduleQueue = new RI_SyncScheduleQueueable(
+                    policyId,
+                    RI_SyncScheduleQueueable.ASSETS_TYPE_PROPERTY,
+                    new List<SObject>{ useThisProperty }
+                );
                 System.enqueueJob(scheduleQueue);
             }
-            
-            if(dataPayload.updatePrimary){
+
+            if (dataPayload.updatePrimary) {
                 Account accountRecord = new Account(Id = quoteRequest.Policy__r.VRNA__Account__c);
                 accountRecord.ShippingStreet = dataPayload.addressData.get('street');
                 accountRecord.ShippingCity = dataPayload.addressData.get('city');
@@ -154,7 +175,7 @@ public without sharing class RI_QuotingController {
                 accountRecord.Mailing_County__c = dataPayload.addressData.get('county');
                 update accountRecord;
             }
-        }catch( DMLException dmle ){
+        } catch (DMLException dmle) {
             Logger.error(dmle.getMessage(), dmle);
             Logger.saveLog();
             throw new AuraHandledException(ERROR_MESSAGE + Logger.getTransactionId());
@@ -169,7 +190,11 @@ public without sharing class RI_QuotingController {
      * @throws AuraHandledException if the creation fails
      */
     @AuraEnabled
-    public static void createAssetsOnAccount(Id quoteRequestId, String questionCategory, Map<String, List<RI_QuestionWrapper>> formEntries) {
+    public static void createAssetsOnAccount(
+        Id quoteRequestId,
+        String questionCategory,
+        Map<String, List<RI_QuestionWrapper>> formEntries
+    ) {
         try {
             Quote_Request__c quoteRequest = RI_QuoteRequestSelector.getRequestById(quoteRequestId)[0];
             if (formEntries == null || formEntries.isEmpty()) {
@@ -182,7 +207,7 @@ public without sharing class RI_QuotingController {
                 // Create Drivers
                 RI_QuotingHelper.saveDriversForOpportunity(quoteRequest, formEntries);
             }
-        } catch( DMLException dmle ){
+        } catch (DMLException dmle) {
             Logger.error(dmle.getMessage(), dmle);
             Logger.saveLog();
             throw new AuraHandledException(ERROR_MESSAGE + Logger.getTransactionId());
@@ -195,20 +220,24 @@ public without sharing class RI_QuotingController {
      * @return Map<String, List<QuestionScreenWrapper>> Map of line of business type to list of question screen wrappers
      */
     @AuraEnabled
-    public static Map<String, List<QuestionScreenWrapper>> getQuestionScreensList(Quote_Request__c quoteRequest){
-        List<Question_Display_Screen__mdt> questionDisplays = RI_QuestionDisplayScreenSelector.getAllQuestionScreens(quoteRequest);
+    public static Map<String, List<QuestionScreenWrapper>> getQuestionScreensList(Quote_Request__c quoteRequest) {
+        List<Question_Display_Screen__mdt> questionDisplays = RI_QuestionDisplayScreenSelector.getAllQuestionScreens(
+            quoteRequest
+        );
         Map<String, List<QuestionScreenWrapper>> lobTypeToDisplayCategories = new Map<String, List<QuestionScreenWrapper>>();
-        for(Question_Display_Screen__mdt displaySection : questionDisplays){
-            if(lobTypeToDisplayCategories.containsKey(displaySection.Lob__c)){
-                lobTypeToDisplayCategories.get(displaySection.Lob__c).add( new QuestionScreenWrapper(displaySection) ) ;
-            }else{
-                List<QuestionScreenWrapper>  wrapperList = new List<QuestionScreenWrapper>{ new QuestionScreenWrapper(displaySection) };
+        for (Question_Display_Screen__mdt displaySection : questionDisplays) {
+            if (lobTypeToDisplayCategories.containsKey(displaySection.Lob__c)) {
+                lobTypeToDisplayCategories.get(displaySection.Lob__c).add(new QuestionScreenWrapper(displaySection));
+            } else {
+                List<QuestionScreenWrapper> wrapperList = new List<QuestionScreenWrapper>{
+                    new QuestionScreenWrapper(displaySection)
+                };
                 lobTypeToDisplayCategories.put(displaySection.Lob__c, wrapperList);
             }
         }
         return lobTypeToDisplayCategories;
     }
-    
+
     /**
      * @description Creates a new quote request for a given opportunity and line of business type.
      * @param lobType The line of business type
@@ -217,7 +246,7 @@ public without sharing class RI_QuotingController {
      * @throws AuraHandledException if the creation fails or user lacks permissions
      */
     @AuraEnabled
-    public static Id createQuoteRequest(String lobType, Id opportunityId){
+    public static Id createQuoteRequest(String lobType, Id opportunityId) {
         if (!Quote_Request__c.SObjectType.getDescribe().isCreateable()) {
             throw new AuraHandledException('Insufficient permissions to create quote request.');
         }
@@ -225,9 +254,9 @@ public without sharing class RI_QuotingController {
         newQuoteRequest.Line_of_Business_Type__c = lobType;
         newQuoteRequest.Status__c = 'Beginning Quoting';
         newQuoteRequest.Policy__c = opportunityId;
-        try{
+        try {
             insert newQuoteRequest;
-        }catch( DMLException dmle ){
+        } catch (DMLException dmle) {
             Logger.error(dmle.getMessage(), dmle);
             Logger.saveLog();
             throw new AuraHandledException(ERROR_MESSAGE + Logger.getTransactionId());
@@ -242,20 +271,22 @@ public without sharing class RI_QuotingController {
      * @throws AuraHandledException if the operation fails or user lacks permissions
      */
     @AuraEnabled
-    public static Id createOrUpdateQuoteRequest(String quoteRequestId, Quote_Request__c quoteRequest){
-        if (!Quote_Request__c.SObjectType.getDescribe().isCreateable() ||
-            !Quote_Request__c.SObjectType.getDescribe().isUpdateable()) {
+    public static Id createOrUpdateQuoteRequest(String quoteRequestId, Quote_Request__c quoteRequest) {
+        if (
+            !Quote_Request__c.SObjectType.getDescribe().isCreateable() ||
+            !Quote_Request__c.SObjectType.getDescribe().isUpdateable()
+        ) {
             throw new AuraHandledException('Insufficient permissions to create or update quote request.');
         }
 
-        try{
-            if(String.isNotBlank(quoteRequestId)){
+        try {
+            if (String.isNotBlank(quoteRequestId)) {
                 quoteRequest.Id = quoteRequestId;
                 update quoteRequest;
-            }else{
+            } else {
                 insert quoteRequest;
             }
-        }catch( DMLException dmle ){
+        } catch (DMLException dmle) {
             Logger.error(dmle.getMessage(), dmle);
             Logger.saveLog();
             throw new AuraHandledException(ERROR_MESSAGE + Logger.getTransactionId());
@@ -270,8 +301,8 @@ public without sharing class RI_QuotingController {
      * @throws AuraHandledException if the cloning fails or user lacks permissions
      */
     @AuraEnabled
-    public static Id cloneQuoteRequest(Id requestId){
-        if(String.isBlank(requestId)){
+    public static Id cloneQuoteRequest(Id requestId) {
+        if (String.isBlank(requestId)) {
             return null;
         }
         if (!Quote_Request__c.SObjectType.getDescribe().isCreateable()) {
@@ -286,15 +317,15 @@ public without sharing class RI_QuotingController {
             clonedQR.Current_Asset__c = '';
             clonedQR.Is_Cloned__c = true;
             clonedQR.Carrier_Codes__c = ''; // Removed until pickable html works
-            
-            if(String.isNotBlank(clonedQR.JSON_Payload__c)){
-                Map<String, Object> payload = (Map<String, Object>)JSON.deserializeUntyped(clonedQR.JSON_Payload__c);
+
+            if (String.isNotBlank(clonedQR.JSON_Payload__c)) {
+                Map<String, Object> payload = (Map<String, Object>) JSON.deserializeUntyped(clonedQR.JSON_Payload__c);
                 //Remove the status of transaction portion and carriers portion
-                if(payload.containsKey(CARRIER_KEY)) {
+                if (payload.containsKey(CARRIER_KEY)) {
                     payload.remove(CARRIER_KEY);
                 }
-                if(payload.containsKey(POLICY_DATA_KEY)){
-                    Map<String, object> policyData = (Map<String, Object>)payload.get(POLICY_DATA_KEY);
+                if (payload.containsKey(POLICY_DATA_KEY)) {
+                    Map<String, object> policyData = (Map<String, Object>) payload.get(POLICY_DATA_KEY);
                     policyData.remove(STATUS_OF_TRANSACTION_KEY);
                     payload.put(POLICY_DATA_KEY, policyData);
                     clonedQR.JSON_Payload__c = JSON.serialize(payload);
@@ -302,7 +333,7 @@ public without sharing class RI_QuotingController {
             }
             insert clonedQR;
             return clonedQR.Id;
-        }catch(DMLException dmle){
+        } catch (DMLException dmle) {
             Logger.error(dmle.getMessage(), dmle);
             Logger.saveLog();
             throw new AuraHandledException(ERROR_MESSAGE + Logger.getTransactionId());
@@ -318,19 +349,23 @@ public without sharing class RI_QuotingController {
      * @throws AuraHandledException if the save operation fails or user lacks permissions
      */
     @AuraEnabled
-    public static OnloadWrapper saveCarriersForQuoteRequest(Id quoteRequestId, List<String> carriers, Boolean quickQuote){
+    public static OnloadWrapper saveCarriersForQuoteRequest(
+        Id quoteRequestId,
+        List<String> carriers,
+        Boolean quickQuote
+    ) {
         if (!Quote_Request__c.SObjectType.getDescribe().isUpdateable()) {
             throw new AuraHandledException('Insufficient permissions to update quote request.');
         }
         try {
             update new Quote_Request__c(
-                Id = quoteRequestId, 
+                Id = quoteRequestId,
                 Carrier_Codes__c = String.join(carriers, ','),
                 Quick_Quote__c = quickQuote
             );
 
             return RI_QuotingControllerHelper.fetchCategory(quoteRequestId);
-        }catch( DMLException dmle ){
+        } catch (DMLException dmle) {
             Logger.error(dmle.getMessage(), dmle);
             Logger.saveLog();
             throw new AuraHandledException(ERROR_MESSAGE + Logger.getTransactionId());
@@ -344,7 +379,7 @@ public without sharing class RI_QuotingController {
      * @throws AuraHandledException if the retrieval fails
      */
     @AuraEnabled
-    public static OnloadWrapper getCategoryForQuoteRequest(Id quoteRequestId){
+    public static OnloadWrapper getCategoryForQuoteRequest(Id quoteRequestId) {
         try {
             return RI_QuotingControllerHelper.fetchCategory(quoteRequestId);
         } catch (Exception e) {
@@ -364,9 +399,9 @@ public without sharing class RI_QuotingController {
         Id quoteRequestId,
         String category,
         List<RI_QuestionWrapper> questions
-    ){
-        for(RI_QuestionWrapper questionWrapper: questions){
-            if(questionWrapper.hasFormQuestions && questionWrapper.formEntryMap != null){
+    ) {
+        for (RI_QuestionWrapper questionWrapper : questions) {
+            if (questionWrapper.hasFormQuestions && questionWrapper.formEntryMap != null) {
                 questionWrapper.formEntryMap = null;
                 continue;
             }
@@ -374,10 +409,10 @@ public without sharing class RI_QuotingController {
         Quote_Request__c quoteRequest = RI_QuoteRequestSelector.getRequestById(quoteRequestId)[0];
         List<RI_QuestionWrapper> finalQuestionList = new List<RI_QuestionWrapper>();
         String submissionPayload = new RI_QuoteSubmissionPayloadGenerator()
-                .setQuestions(questions)
-                .setQuoteRequest(quoteRequest)
-                .setUseExistingPolicyData(true)
-                .build();
+            .setQuestions(questions)
+            .setQuoteRequest(quoteRequest)
+            .setUseExistingPolicyData(true)
+            .build();
         quoteRequest.JSON_Payload__c = submissionPayload;
         //Get our questions
         RI_QuestionApiResponse apiResponse = RI_QuestionCalloutService.getQuestionsByCategory(quoteRequest, category);
@@ -386,36 +421,46 @@ public without sharing class RI_QuotingController {
             RI_LineOfBusinessType.valueOf(quoteRequest.Line_of_Business_Type__c),
             RI_QuestionCategoryType.valueOf(category)
         );
-        if(!apiResponse.hasErrored()){  
+        if (!apiResponse.hasErrored()) {
             //Answer the questions before any nesting/filtering
-            List<RI_QuestionWrapper> combinedQuestions = RI_QuotingQuestionHelper.addSalesforceQuestions(quoteRequest, apiResponse.questions, fieldDefinitions);
+            List<RI_QuestionWrapper> combinedQuestions = RI_QuotingQuestionHelper.addSalesforceQuestions(
+                quoteRequest,
+                apiResponse.questions,
+                fieldDefinitions
+            );
             //@TODO: Check for Clone issue here
-            questionsFromApi = RI_QuotingHelper.prepopulateQuestionWrappers(quoteRequest, category, combinedQuestions, null, new List<RI_QuestionWrapper>());
+            questionsFromApi = RI_QuotingHelper.prepopulateQuestionWrappers(
+                quoteRequest,
+                category,
+                combinedQuestions,
+                null,
+                new List<RI_QuestionWrapper>()
+            );
 
             //Sort the questions
             //Filter follow up questions out of the main list and attach them to controlling question
             Map<String, List<RI_QuestionWrapper>> controllingToFollowUpQ = new Map<String, List<RI_QuestionWrapper>>();
             List<RI_QuestionWrapper> filteredQuestions = new List<RI_QuestionWrapper>();
             Map<String, RI_QuestionWrapper> allFollowUps = new Map<String, RI_QuestionWrapper>();
-            for(RI_QuestionWrapper question : questionsFromApi){
-                if(question.controllingQuestions != null && !question.controllingQuestions.isEmpty()){
+            for (RI_QuestionWrapper question : questionsFromApi) {
+                if (question.controllingQuestions != null && !question.controllingQuestions.isEmpty()) {
                     //This question is a follow up and needs to be nested with the controlling question
-                    for(String parentID : question.controllingQuestions){
+                    for (String parentID : question.controllingQuestions) {
                         //Handle follow up of follow ups first
-                        if(allFollowUps.containsKey(parentID)){
+                        if (allFollowUps.containsKey(parentID)) {
                             //nested follow up
                             RI_QuestionWrapper parentFollowUp = allFollowUps.get(parentID);
-                            if(parentFollowUp.followUps != null){
+                            if (parentFollowUp.followUps != null) {
                                 parentFollowUp.followUps.add(question);
-                            }else{
-                                parentFollowUp.followUps = new List<RI_QuestionWrapper>{question};
+                            } else {
+                                parentFollowUp.followUps = new List<RI_QuestionWrapper>{ question };
                             }
-                        }else{
+                        } else {
                             //Collect data on normal follow ups
-                            if(controllingToFollowUpQ.containsKey(parentID)){
+                            if (controllingToFollowUpQ.containsKey(parentID)) {
                                 controllingToFollowUpQ.get(parentID).add(question);
-                            }else{
-                                controllingToFollowUpQ.put(parentID, new List<RI_QuestionWrapper>{question});
+                            } else {
+                                controllingToFollowUpQ.put(parentID, new List<RI_QuestionWrapper>{ question });
                             }
                         }
                     }
@@ -424,10 +469,10 @@ public without sharing class RI_QuotingController {
                 }
                 filteredQuestions.add(question);
             }
-            if(!controllingToFollowUpQ.isEmpty()){
-                for(String parentID : controllingToFollowUpQ.keySet()){
-                    for(RI_QuestionWrapper possibleParent : filteredQuestions){
-                        if(possibleParent.questionId.equalsIgnoreCase(parentID)){
+            if (!controllingToFollowUpQ.isEmpty()) {
+                for (String parentID : controllingToFollowUpQ.keySet()) {
+                    for (RI_QuestionWrapper possibleParent : filteredQuestions) {
+                        if (possibleParent.questionId.equalsIgnoreCase(parentID)) {
                             possibleParent.followUps = controllingToFollowUpQ.get(parentID);
                             continue;
                         }
@@ -436,9 +481,15 @@ public without sharing class RI_QuotingController {
             }
             finalQuestionList = filteredQuestions;
         }
-        if(questions != null && !questions.isEmpty()){
+        if (questions != null && !questions.isEmpty()) {
             // Future update call to avoid mixed DML.
-            RI_QuoteRequestHelper.updateQuoteRequest(quoteRequest.Id, quoteRequest.JSON_Payload__c, null, null, 'Answering Questions');
+            RI_QuoteRequestHelper.updateQuoteRequest(
+                quoteRequest.Id,
+                quoteRequest.JSON_Payload__c,
+                null,
+                null,
+                'Answering Questions'
+            );
         }
         return finalQuestionList;
     }
@@ -455,18 +506,21 @@ public without sharing class RI_QuotingController {
         Id quoteRequestId,
         String category,
         List<RI_QuestionWrapper> questionsWithAnswer
-    ){
+    ) {
         Quote_Request__c quoteRequest = RI_QuoteRequestSelector.getRequestById(quoteRequestId)[0];
-        
+
         String submissionPayload = new RI_QuoteSubmissionPayloadGenerator()
-                .setQuestions(questionsWithAnswer)
-                .setQuoteRequest(quoteRequest)
-                .setUseExistingPolicyData(true)
-                .build();
+            .setQuestions(questionsWithAnswer)
+            .setQuoteRequest(quoteRequest)
+            .setUseExistingPolicyData(true)
+            .build();
 
         quoteRequest.JSON_Payload__c = submissionPayload;
 
-        List<RI_ValidationFailedMessage> validationFailedMessages =  RI_QuestionCalloutService.validateAnswers(quoteRequest, category);
+        List<RI_ValidationFailedMessage> validationFailedMessages = RI_QuestionCalloutService.validateAnswers(
+            quoteRequest,
+            category
+        );
 
         Logger.info('RI_QuotingController validateAnswers responses :' + JSON.serialize(validationFailedMessages));
         Logger.saveLog();
@@ -481,7 +535,9 @@ public without sharing class RI_QuotingController {
             validationMessageMap.put(msg.questionId, msg.errorMessage);
         }
 
-        List<RI_QuestionWrapper> filteredQuestions = RI_QuotingControllerHelper.filterQuestionWrapper(questionsWithAnswer);
+        List<RI_QuestionWrapper> filteredQuestions = RI_QuotingControllerHelper.filterQuestionWrapper(
+            questionsWithAnswer
+        );
 
         // Recursive method to set validation messages for questions
         RI_QuotingControllerHelper.processQuestionValidation(filteredQuestions, validationMessageMap);
@@ -497,29 +553,28 @@ public without sharing class RI_QuotingController {
      * @param source List of question wrappers to filter
      * @return List<RI_QuestionWrapper> Filtered list of unique question wrappers
      */
-    public static List<RI_QuestionWrapper> filterQuestionWrapper(List<RI_QuestionWrapper> source){
-        Map<String,RI_QuestionWrapper> questionMap = new Map<String,RI_QuestionWrapper>();
+    public static List<RI_QuestionWrapper> filterQuestionWrapper(List<RI_QuestionWrapper> source) {
+        Map<String, RI_QuestionWrapper> questionMap = new Map<String, RI_QuestionWrapper>();
 
-        for(RI_QuestionWrapper questionDto: source){
-
+        for (RI_QuestionWrapper questionDto : source) {
             //case for the parent question for follow up questions...
-            if(questionDto.hasFollowUp && questionDto.followUps != null && questionDto.followUps.size()>0){
-                if(questionMap.containsKey(questionDto.questionId)){
+            if (questionDto.hasFollowUp && questionDto.followUps != null && questionDto.followUps.size() > 0) {
+                if (questionMap.containsKey(questionDto.questionId)) {
                     continue;
-                }else{
-                    questionMap.put(questionDto.questionId,questionDto);
+                } else {
+                    questionMap.put(questionDto.questionId, questionDto);
                 }
             }
             // case for the follow up questions...
-            else if(questionDto.controllingQuestions != null && questionDto.controllingQuestions.size()>0){
-                if(!questionMap.containsKey(questionDto.controllingQuestions[0])){
-                    questionMap.put(questionDto.questionId,questionDto);
+            else if (questionDto.controllingQuestions != null && questionDto.controllingQuestions.size() > 0) {
+                if (!questionMap.containsKey(questionDto.controllingQuestions[0])) {
+                    questionMap.put(questionDto.questionId, questionDto);
                 }
             }
             // for other case.
-            else{
-                if(!questionMap.containsKey(questionDto.questionId)){
-                    questionMap.put(questionDto.questionId,questionDto);
+            else {
+                if (!questionMap.containsKey(questionDto.questionId)) {
+                    questionMap.put(questionDto.questionId, questionDto);
                 }
             }
         }
@@ -534,18 +589,24 @@ public without sharing class RI_QuotingController {
      * @return String The transaction ID from the API
      */
     @AuraEnabled
-    public static String submitQuote(Id quoteRequestId, List<RI_QuestionWrapper> questions){
+    public static String submitQuote(Id quoteRequestId, List<RI_QuestionWrapper> questions) {
         Quote_Request__c quoteRequest = RI_QuoteRequestSelector.getRequestById(quoteRequestId)[0];
         String submissionPayload = new RI_QuoteSubmissionPayloadGenerator()
-                                    .setQuestions(questions)
-                                    .setQuoteRequest(quoteRequest)
-                                    .setUseExistingPolicyData(true)
-                                    .setBuildForQuoteSubmission(true)
-                                    .build();
+            .setQuestions(questions)
+            .setQuoteRequest(quoteRequest)
+            .setUseExistingPolicyData(true)
+            .setBuildForQuoteSubmission(true)
+            .build();
         quoteRequest.JSON_Payload__c = submissionPayload;
 
         String transactionId = RI_QuoteSubmissionCalloutService.submitQuote(quoteRequest);
-        RI_QuoteRequestHelper.updateQuoteRequest(quoteRequest.Id, submissionPayload, transactionId, null, 'Quote Submitted');
+        RI_QuoteRequestHelper.updateQuoteRequest(
+            quoteRequest.Id,
+            submissionPayload,
+            transactionId,
+            null,
+            'Quote Submitted'
+        );
         //checking and updating effective date here to resolve error - "You have uncommitted work pending. Please commit or rollback before calling out"
         RI_PolicyHelper.checkIfEffectiveDateIsPastThenUpdateToNow(quoteRequest.Policy__c);
         return transactionId;
@@ -557,14 +618,18 @@ public without sharing class RI_QuotingController {
      * @return List<RI_QuoteSubmissionCalloutService.QuoteStatusResponse> List of quote status responses
      */
     @AuraEnabled
-    public static List<RI_QuoteSubmissionCalloutService.QuoteStatusResponse> checkQuoteRequestStatus(Id quoteRequestId){
+    public static List<RI_QuoteSubmissionCalloutService.QuoteStatusResponse> checkQuoteRequestStatus(
+        Id quoteRequestId
+    ) {
         Quote_Request__c quoteRequest = RI_QuoteRequestSelector.getRequestById(quoteRequestId)[0];
         // Checking if the TransactionId is populated on the Quote Request. If it's not, return an empty list, and
         // the quotingWizard.js will try again.
         if (String.isBlank(quoteRequest.Transaction_Id__c)) {
             return new List<RI_QuoteSubmissionCalloutService.QuoteStatusResponse>();
         }
-        List<RI_QuoteSubmissionCalloutService.QuoteStatusResponse> quoteStatusResponses = RI_QuoteSubmissionCalloutService.getQuoteStatusResults(quoteRequest);
+        List<RI_QuoteSubmissionCalloutService.QuoteStatusResponse> quoteStatusResponses = RI_QuoteSubmissionCalloutService.getQuoteStatusResults(
+            quoteRequest
+        );
 
         return quoteStatusResponses;
     }
@@ -577,19 +642,30 @@ public without sharing class RI_QuotingController {
      * @return List<RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse> List of quote results
      */
     @AuraEnabled
-    public static List<RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse> getQuoteResultsForTransactionId(Id quoteRequestId, boolean makeCallout, boolean isFinished){
+    public static List<RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse> getQuoteResultsForTransactionId(
+        Id quoteRequestId,
+        boolean makeCallout,
+        boolean isFinished
+    ) {
         Quote_Request__c quoteRequest = RI_QuoteRequestSelector.getRequestById(quoteRequestId)[0];
-        if(!makeCallout){
-            return (List<RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse>) 
-                JSON.deserialize(
-                    quoteRequest.Rating_Response__c, 
-                    List<RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse>.class
-                );
+        if (!makeCallout) {
+            return (List<RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse>) JSON.deserialize(
+                quoteRequest.Rating_Response__c,
+                List<RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse>.class
+            );
         }
-        List<RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse> flattenedResponses = RI_QuoteSubmissionCalloutService.getQuoteResult(quoteRequest);
+        List<RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse> flattenedResponses = RI_QuoteSubmissionCalloutService.getQuoteResult(
+            quoteRequest
+        );
         // Calling future method for setting the Rating_Response__c field
-        if(isFinished){
-            RI_QuoteRequestHelper.updateQuoteRequest(quoteRequest.Id, null, null, JSON.serialize(flattenedResponses), 'Quote Results Received');
+        if (isFinished) {
+            RI_QuoteRequestHelper.updateQuoteRequest(
+                quoteRequest.Id,
+                null,
+                null,
+                JSON.serialize(flattenedResponses),
+                'Quote Results Received'
+            );
         }
         return flattenedResponses;
     }
@@ -602,9 +678,11 @@ public without sharing class RI_QuotingController {
      */
     @AuraEnabled
     public static void saveQuotes(Id quoteRequestId, List<String> selectedCarriers) {
-        if (!Proposed_Carrier__c.SObjectType.getDescribe().isCreateable() ||
+        if (
+            !Proposed_Carrier__c.SObjectType.getDescribe().isCreateable() ||
             !VRNA__Policy__c.SObjectType.getDescribe().isAccessible() ||
-            !Carrier_Attribute__c.SObjectType.getDescribe().isAccessible()) {
+            !Carrier_Attribute__c.SObjectType.getDescribe().isAccessible()
+        ) {
             throw new AuraHandledException('Insufficient permissions to perform this operation.');
         }
         try {
@@ -623,31 +701,35 @@ public without sharing class RI_QuotingController {
             List<Carrier_Attribute__c> carrierAttributes = [
                 SELECT Id, Carrier__c, Quoting_Carrier_Code__c
                 FROM Carrier_Attribute__c
-                WHERE Appointed_LOBs__c = :policy.VRNA__Policy_Type__c
-                AND State__c = :quotingStateCode
-                AND Rater_Available__c = true
-                AND Additional_Qualifier_c__c LIKE :('%' + policy.VRNA__Department__c + '%')
-                AND Quoting_Carrier_Code__c IN :carriersSet
+                WHERE
+                    Appointed_LOBs__c = :policy.VRNA__Policy_Type__c
+                    AND State__c = :quotingStateCode
+                    AND Rater_Available__c = TRUE
+                    AND Additional_Qualifier_c__c LIKE :('%' + policy.VRNA__Department__c + '%')
+                    AND Quoting_Carrier_Code__c IN :carriersSet
             ];
 
-            if(!carrierAttributes.isEmpty()) {
+            if (!carrierAttributes.isEmpty()) {
                 for (Carrier_Attribute__c ca : carrierAttributes) {
                     quotingCarrierCodeToCarrierAccountMap.put(ca.Quoting_Carrier_Code__c, ca.Carrier__c);
                 }
             }
 
-            List<RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse> quoteResultResponses =
-                (List<RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse>) JSON.deserialize(
-                    quoteRequest.Rating_Response__c,
-                    List<RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse>.class
-                );
+            List<RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse> quoteResultResponses = (List<RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse>) JSON.deserialize(
+                quoteRequest.Rating_Response__c,
+                List<RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse>.class
+            );
 
             List<Proposed_Carrier__c> proposedCarrierToInsert = new List<Proposed_Carrier__c>();
-            for (RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse quoteResultResponse : quoteResultResponses) {
-                if (carriersSet.contains(quoteResultResponse.carrierCode) &&
-                    quoteResultResponse.carrierCode != null
-                ) {
-                    Proposed_Carrier__c proposedCarrier = RI_QuotingHelper.createProposedCarrier(quoteRequest, quoteResultResponse, quotingCarrierCodeToCarrierAccountMap);
+            for (
+                RI_QuoteSubmissionCalloutService.QuoteResultFlattenedResponse quoteResultResponse : quoteResultResponses
+            ) {
+                if (carriersSet.contains(quoteResultResponse.carrierCode) && quoteResultResponse.carrierCode != null) {
+                    Proposed_Carrier__c proposedCarrier = RI_QuotingHelper.createProposedCarrier(
+                        quoteRequest,
+                        quoteResultResponse,
+                        quotingCarrierCodeToCarrierAccountMap
+                    );
                     proposedCarrierToInsert.add(proposedCarrier);
                 }
             }
@@ -655,7 +737,6 @@ public without sharing class RI_QuotingController {
             if (!proposedCarrierToInsert.isEmpty()) {
                 insert proposedCarrierToInsert;
             }
-
         } catch (Exception e) {
             Logger.error(e.getMessage(), e);
             Logger.saveLog();
@@ -670,13 +751,13 @@ public without sharing class RI_QuotingController {
      * @throws AuraHandledException if user lacks permissions
      */
     @AuraEnabled
-    public static Date getPolicyEffectiveDate(Id policyId){
+    public static Date getPolicyEffectiveDate(Id policyId) {
         if (!VRNA__Policy__c.SObjectType.getDescribe().isAccessible()) {
             throw new AuraHandledException('Insufficient permissions to access policy information.');
         }
         Date returnDate = Date.today();
-        VRNA__Policy__c policy = [SELECT Id, VRNA__Effective_Date__c FROM VRNA__Policy__c WHERE Id=:policyId];
-        if(policy != null && policy.VRNA__Effective_Date__c != null){
+        VRNA__Policy__c policy = [SELECT Id, VRNA__Effective_Date__c FROM VRNA__Policy__c WHERE Id = :policyId];
+        if (policy != null && policy.VRNA__Effective_Date__c != null) {
             returnDate = policy.VRNA__Effective_Date__c;
         }
         return returnDate;
@@ -703,15 +784,20 @@ public without sharing class RI_QuotingController {
             return policyInfo;
         }
 
-        VRNA__Policy__c policy = [SELECT VRNA__Effective_Date__c, VRNA__Policy_Type__c FROM VRNA__Policy__c WHERE Id=:policyId LIMIT 1];
+        VRNA__Policy__c policy = [
+            SELECT VRNA__Effective_Date__c, VRNA__Policy_Type__c
+            FROM VRNA__Policy__c
+            WHERE Id = :policyId
+            LIMIT 1
+        ];
 
         if (policy != null) {
             if (policy.VRNA__Effective_Date__c != null) {
                 policyInfo.put('effectiveDate', policy.VRNA__Effective_Date__c);
             }
-            
-            String lob = RI_QuotingControllerHelper.getLineOfBusiness(policy.VRNA__Policy_Type__c);
-            if(lob != null) {
+
+            String lob = RI_RNQ_Config.POLICY_TYPE_LOB_MAPPING.get(policy.VRNA__Policy_Type__c);
+            if (lob != null) {
                 policyInfo.put('lobType', lob);
                 policyInfo.put('isEligibleForQuoting', true);
             }
@@ -725,23 +811,22 @@ public without sharing class RI_QuotingController {
      * @param prop The property schedule object to populate
      * @param addressData Map containing address data
      */
-    static void populateAddressFieldsOnProp(VRNA__PL_Schedule__c prop, Map<String, String> addressData){
-        if(String.isBlank(prop.VRNA__Location_PhysicalAddress_CityName__c)){
+    static void populateAddressFieldsOnProp(VRNA__PL_Schedule__c prop, Map<String, String> addressData) {
+        if (String.isBlank(prop.VRNA__Location_PhysicalAddress_CityName__c)) {
             prop.VRNA__Location_PhysicalAddress_CityName__c = addressData.get('city');
         }
-        if(String.isBlank(prop.VRNA__Location_PhysicalAddress_LineOne__c)){
+        if (String.isBlank(prop.VRNA__Location_PhysicalAddress_LineOne__c)) {
             prop.VRNA__Location_PhysicalAddress_LineOne__c = addressData.get('street');
         }
-        if(String.isBlank(prop.VRNA__Location_PhysicalAddress_StateOrProvince__c)){
+        if (String.isBlank(prop.VRNA__Location_PhysicalAddress_StateOrProvince__c)) {
             prop.VRNA__Location_PhysicalAddress_StateOrProvince__c = addressData.get('stateCode');
         }
-        if(String.isBlank(prop.VRNA__Location_PhysicalAddress_PostalCode__c)){
+        if (String.isBlank(prop.VRNA__Location_PhysicalAddress_PostalCode__c)) {
             prop.VRNA__Location_PhysicalAddress_PostalCode__c = addressData.get('postalCode');
         }
-        if(String.isBlank(prop.VRNA__Location_PhysicalAddress_CountyName__c)){
+        if (String.isBlank(prop.VRNA__Location_PhysicalAddress_CountyName__c)) {
             prop.VRNA__Location_PhysicalAddress_CountyName__c = addressData.get('county');
         }
-        
     }
     /**
      * @description Populates address fields on a property object.
@@ -750,26 +835,26 @@ public without sharing class RI_QuotingController {
      * @param addressData Map containing address data
      * @deprecated This method is deprecated and will be removed in a future release. Use populateAddressFieldsOnProp(VRNA__PL_Schedule__c, Map<String, String>) instead.
      */
-    static void populateAddressFieldsOnProp(Property__c prop, Map<String, String> addressData){
-        if(String.isBlank(prop.Property_Street__c)){
+    static void populateAddressFieldsOnProp(Property__c prop, Map<String, String> addressData) {
+        if (String.isBlank(prop.Property_Street__c)) {
             prop.Property_Street__c = addressData.get('street');
         }
-        if(String.isBlank(prop.Property_City__c)){
+        if (String.isBlank(prop.Property_City__c)) {
             prop.Property_City__c = addressData.get('city');
         }
-        if(String.isBlank(prop.Property_State__c)){
+        if (String.isBlank(prop.Property_State__c)) {
             prop.Property_State__c = addressData.get('stateCode');
         }
-        if(String.isBlank(prop.Property_Country__c)){
+        if (String.isBlank(prop.Property_Country__c)) {
             prop.Property_Country__c = addressData.get('country');
         }
-        if(String.isBlank(prop.Property_Postal_Code__c)){
+        if (String.isBlank(prop.Property_Postal_Code__c)) {
             prop.Property_Postal_Code__c = addressData.get('postalCode');
         }
-        if(String.isBlank(prop.Property_County__c)){
+        if (String.isBlank(prop.Property_County__c)) {
             prop.Property_County__c = addressData.get('county');
         }
-        if(prop.Latitude_Longitude__c != null) {
+        if (prop.Latitude_Longitude__c != null) {
             Decimal latitude = Decimal.valueOf(addressData.get('latitude'));
             prop.Latitude_Longitude__Latitude__s = latitude;
             Decimal longitude = Decimal.valueOf(addressData.get('longitude'));
@@ -780,52 +865,59 @@ public without sharing class RI_QuotingController {
     /**
      * @description Wrapper class for initial load values.
      */
-    public class OnloadWrapper{
+    public class OnloadWrapper {
         /**
          * @description Account name for the policy
          */
-        @AuraEnabled public String accName { get; set; }
-        
+        @AuraEnabled
+        public String accName { get; set; }
+
         /**
          * @description List of auto insurance categories
          */
-        @AuraEnabled public List<QuestionScreenWrapper> autoCategories { get; set; }
-        
+        @AuraEnabled
+        public List<QuestionScreenWrapper> autoCategories { get; set; }
+
         /**
          * @description List of home insurance categories
          */
-        @AuraEnabled public List<QuestionScreenWrapper> homeCategories { get; set; }
-        
+        @AuraEnabled
+        public List<QuestionScreenWrapper> homeCategories { get; set; }
+
         /**
          * @description List of flood insurance categories
          */
-        @AuraEnabled public List<QuestionScreenWrapper> floodCategories { get; set; }
+        @AuraEnabled
+        public List<QuestionScreenWrapper> floodCategories { get; set; }
     }
 
     /**
      * @description Wrapper class for question screen display information.
      */
-    public class QuestionScreenWrapper{
+    public class QuestionScreenWrapper {
         /**
          * @description API name to pass to saveAndGetQuestionsForCategory
          */
-        @AuraEnabled public String apiName{ get; set; }
-        
+        @AuraEnabled
+        public String apiName { get; set; }
+
         /**
          * @description Display label for the screen
          */
-        @AuraEnabled public String label{ get; set; }
-        
+        @AuraEnabled
+        public String label { get; set; }
+
         /**
          * @description Order priority of the screen
          */
-        @AuraEnabled public Integer priority{ get; set; }
+        @AuraEnabled
+        public Integer priority { get; set; }
 
         /**
          * @description Constructor for QuestionScreenWrapper
          * @param displayScreen The metadata record containing screen information
          */
-        public QuestionScreenWrapper(Question_Display_Screen__mdt displayScreen){
+        public QuestionScreenWrapper(Question_Display_Screen__mdt displayScreen) {
             this.apiName = displayScreen.API_Name__c;
             this.label = displayScreen.MasterLabel;
             this.priority = Integer.valueOf(displayScreen.Priority__c);
@@ -835,73 +927,82 @@ public without sharing class RI_QuotingController {
     /**
      * @description Wrapper class for address data payload.
      */
-    public class AddressPayload{
+    public class AddressPayload {
         /**
          * @description Map containing address field data
          */
-        @AuraEnabled public Map<String, String> addressData { get; set; }
-        
+        @AuraEnabled
+        public Map<String, String> addressData { get; set; }
+
         /**
          * @description Flag indicating if primary address should be updated
          */
-        @AuraEnabled public Boolean updatePrimary { get; set; }
+        @AuraEnabled
+        public Boolean updatePrimary { get; set; }
     }
 
     /**
      * @description Wrapper class for quote request information.
      */
-    public class QuoteRequestWrapper{
+    public class QuoteRequestWrapper {
         /**
          * @description Quote request ID
          */
-        @AuraEnabled public String qrId { get; set; }
-        
+        @AuraEnabled
+        public String qrId { get; set; }
+
         /**
          * @description Line of business type
          */
-        @AuraEnabled public String lobType { get; set; }
-        
+        @AuraEnabled
+        public String lobType { get; set; }
+
         /**
          * @description Last stage of the quote request
          */
-        @AuraEnabled public String lastStage { get; set; }
-        
+        @AuraEnabled
+        public String lastStage { get; set; }
+
         /**
          * @description Name of the associated asset
          */
-        @AuraEnabled public String assetName { get; set; }
-        
+        @AuraEnabled
+        public String assetName { get; set; }
+
         /**
          * @description Last modification date
          */
-        @AuraEnabled public DateTime lastModDate { get; set; }
-        
+        @AuraEnabled
+        public DateTime lastModDate { get; set; }
+
         /**
          * @description Results status
          */
-        @AuraEnabled public String results { get; set; }
-        
+        @AuraEnabled
+        public String results { get; set; }
+
         /**
          * @description CSS class for results display
          */
-        @AuraEnabled public String resultsClass { get; set; }
+        @AuraEnabled
+        public String resultsClass { get; set; }
 
         /**
          * @description Constructor for QuoteRequestWrapper
          * @param qr The quote request record to wrap
          */
-        public QuoteRequestWrapper(Quote_Request__c qr){
+        public QuoteRequestWrapper(Quote_Request__c qr) {
             this.qrId = qr.Id;
             this.lobType = qr.Line_of_Business_Type__c;
             this.lastStage = qr.Last_Stage__c;
             this.lastModDate = qr.LastModifiedDate;
             this.results = qr.Status__c;
-            if(String.isBlank(qr.Rating_Response__c)){
+            if (String.isBlank(qr.Rating_Response__c)) {
                 this.resultsClass = 'slds-hidden';
             }
-            if(this.lobType.equalsIgnorecase('HOME')){
+            if (this.lobType.equalsIgnorecase('HOME')) {
                 this.assetName = qr?.Property__r?.Property_Street__c;
-            }else if(String.isNotBlank(qr.JSON_Payload__c)){
+            } else if (String.isNotBlank(qr.JSON_Payload__c)) {
                 this.assetName = RI_QuotingControllerHelper.getAssetName(qr.JSON_Payload__c);
             }
         }

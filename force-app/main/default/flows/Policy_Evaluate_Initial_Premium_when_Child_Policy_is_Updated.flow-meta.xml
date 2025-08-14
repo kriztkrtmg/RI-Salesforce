@@ -4,7 +4,7 @@
     <assignments>
         <name>Add_Sibling_Initial_Premium_Amounts</name>
         <label>Add Sibling Initial Premium Amounts</label>
-        <locationX>264</locationX>
+        <locationX>270</locationX>
         <locationY>539</locationY>
         <assignmentItems>
             <assignToReference>Initial_Premium_Amount_Sum</assignToReference>
@@ -17,13 +17,43 @@
             <targetReference>All_Sibling_Policies</targetReference>
         </connector>
     </assignments>
+    <decisions>
+        <name>Is_initial_premium_amount_greater_than_0</name>
+        <label>Is initial premium amount greater than 0?</label>
+        <locationX>182</locationX>
+        <locationY>731</locationY>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Initial_Premium_Amount_Sum</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Initial_Premium_Amount_Sum</leftValueReference>
+                <operator>GreaterThan</operator>
+                <rightValue>
+                    <numberValue>0.0</numberValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Update_Parent_Policy</targetReference>
+            </connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <description>Should run for Child Policies and only if Initial Premium Amount changed</description>
     <environments>Default</environments>
     <interviewLabel>Policy - Evaluate Initial Premium of Package Policy {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Policy - Evaluate Initial Premium when Child Policy is Updated</label>
     <loops>
         <name>All_Sibling_Policies</name>
         <label>All Sibling Policies</label>
-        <locationX>176</locationX>
+        <locationX>182</locationX>
         <locationY>431</locationY>
         <collectionReference>Get_All_Sibling_Policies</collectionReference>
         <iterationOrder>Asc</iterationOrder>
@@ -31,7 +61,7 @@
             <targetReference>Add_Sibling_Initial_Premium_Amounts</targetReference>
         </nextValueConnector>
         <noMoreValuesConnector>
-            <targetReference>Update_Parent_Policy</targetReference>
+            <targetReference>Is_initial_premium_amount_greater_than_0</targetReference>
         </noMoreValuesConnector>
     </loops>
     <processMetadataValues>
@@ -56,7 +86,7 @@
     <recordLookups>
         <name>Get_All_Sibling_Policies</name>
         <label>Get All Sibling Policies</label>
-        <locationX>176</locationX>
+        <locationX>182</locationX>
         <locationY>323</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
@@ -86,8 +116,8 @@
     <recordUpdates>
         <name>Update_Parent_Policy</name>
         <label>Update Parent Policy</label>
-        <locationX>176</locationX>
-        <locationY>731</locationY>
+        <locationX>50</locationX>
+        <locationY>839</locationY>
         <filterLogic>and</filterLogic>
         <filters>
             <field>Id</field>
@@ -105,7 +135,7 @@
         <object>VRNA__Policy__c</object>
     </recordUpdates>
     <start>
-        <locationX>50</locationX>
+        <locationX>56</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Get_All_Sibling_Policies</targetReference>
@@ -116,6 +146,13 @@
             <operator>IsNull</operator>
             <value>
                 <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>VRNA__Initial_Premium_Amount__c</field>
+            <operator>IsChanged</operator>
+            <value>
+                <booleanValue>true</booleanValue>
             </value>
         </filters>
         <object>VRNA__Policy__c</object>

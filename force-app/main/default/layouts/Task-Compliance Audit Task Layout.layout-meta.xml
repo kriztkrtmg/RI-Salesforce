@@ -40,6 +40,10 @@
                 <behavior>Readonly</behavior>
                 <field>SLA_Bucket__c</field>
             </layoutItems>
+            <layoutItems>
+                <behavior>Readonly</behavior>
+                <field>Approval_Status__c</field>
+            </layoutItems>
         </layoutColumns>
         <layoutColumns>
             <layoutItems>

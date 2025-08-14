@@ -645,7 +645,7 @@
         <recordTriggerType>CreateAndUpdate</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>
     </start>
-    <status>Active</status>
+    <status>Draft</status>
     <textTemplates>
         <name>LateSubmissionExemptEmailBody</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>

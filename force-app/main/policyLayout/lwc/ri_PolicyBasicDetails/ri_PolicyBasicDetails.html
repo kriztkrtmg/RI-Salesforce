@@ -2,7 +2,7 @@
   @description       : Policy Basic Details
   @author            : Arijeet
   @group             : Policy Management
-  @last modified on  : 07-12-2025
+  @last modified on  : 08-05-2025
   @last modified by  : Arijeet
 -->
 <template>
@@ -26,38 +26,43 @@
                 </template>
                 <template if:false={isHousePolicy}>
                     <div class="slds-text-title slds-m-bottom_xx-small">Primary Producer</div>
-                    <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{primaryProducer}</div>
+                    <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{getDisplayPrimaryProducer}</div>
                 </template>
                 <div class="slds-text-title slds-m-bottom_xx-small">Account Manager</div>
-                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{accountManager}</div>
+                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{getDisplayAccountManager}</div>
                 <div class="slds-text-title slds-m-bottom_xx-small">Customer Service Representative</div>
-                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{csr}</div>
-                <div class="slds-text-title slds-m-bottom_xx-small">Department - Branch</div>
-                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{department} - {branch}</div>
+                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{getDisplayCsr}</div>
+                <div class="slds-text-title slds-m-bottom_xx-small">Department / Branch</div>
+                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{getDisplayDepartment} / {getDisplayBranch}</div>
                 <template if:true={showOldProducer}>
                     <div class="slds-text-title slds-m-bottom_xx-small">Old Producer</div>
-                    <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{oldProducer}</div>
+                    <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{getDisplayOldProducer}</div>
                 </template>
             </div>
             <div class="slds-col slds-size_1-of-2">
                 <div class="slds-text-title slds-m-bottom_xx-small">Policy Number</div>
-                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{policyNumber}</div>
+                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{getDisplayPolicyNumber}</div>
 
                 <div class="slds-text-title slds-m-bottom_xx-small">Current Premium</div>
                 <div class="slds-text-title slds-m-bottom_x-small">
-                    <lightning-formatted-number
-                        value={currentAnnualPremium}
-                        format-style="currency"
-                        currency-code="USD"
-                        class="slds-text-heading_small slds-text-title_bold">
-                    </lightning-formatted-number>
+                    <template if:true={hasCurrentAnnualPremium}>
+                        <lightning-formatted-number
+                            value={currentAnnualPremium}
+                            format-style="currency"
+                            currency-code="USD"
+                            class="slds-text-heading_small slds-text-title_bold">
+                        </lightning-formatted-number>
+                    </template>
+                    <template if:false={hasCurrentAnnualPremium}>
+                        <div class="slds-text-heading_small slds-text-title_bold">--</div>
+                    </template>
                 </div>
                 <div class="slds-text-title slds-m-bottom_xx-small">Expiration Date</div>
-                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{expiry}</div>
+                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{getDisplayExpiry}</div>
                 <div class="slds-text-title slds-m-bottom_xx-small">Record Type</div>
-                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{recordType}</div>
+                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{getDisplayRecordType}</div>
                 <div class="slds-text-title slds-m-bottom_xx-small">Status</div>
-                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{status}</div>
+                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{getDisplayStatus}</div>
             </div>
         </div>
         <hr class="slds-m-vertical_x-small">
@@ -66,7 +71,7 @@
                 <small class="slds-text-body_x-small slds-text-color_weak">Prior Policy</small>
                 <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">
                     <template if:true={priorPolicyUrl}>
-                        <a href={priorPolicyUrl} target="_blank">{priorPolicyName}</a>
+                        <a href={priorPolicyUrl} target="_blank">{getDisplayPriorPolicyName}</a>
                     </template>
                     <template if:false={priorPolicyUrl}>
                         &mdash;
@@ -77,7 +82,7 @@
                 <small class="slds-text-body_x-small slds-text-color_weak">Superseded By</small>
                 <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">
                 <template if:true={supersededPolicyUrl}>
-                    <a href={supersededPolicyUrl} target="_blank">{supersededPolicyName}</a>
+                    <a href={supersededPolicyUrl} target="_blank">{getDisplaySupersededPolicyName}</a>
                     </template>
                     <template if:false={supersededPolicyUrl}>
                         &mdash;
@@ -87,14 +92,11 @@
         </div>
         <hr class="slds-m-vertical_x-small">
         <div class="slds-grid slds-wrap">
-            <div class="slds-col slds-size_1-of-2">
-                <div class="slds-text-title slds-m-bottom_xx-small">Address</div>
-                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{address1} {address2}</div>
-                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{city} {state} {zip}</div>
-            </div>
-            <div class="slds-col slds-size_1-of-2">
-                <div class="slds-text-title slds-m-bottom_xx-small">Risk State</div>
-                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">{riskState}</div>
+            <div class="slds-col slds-size_2-of-2">
+                <div class="slds-text-title slds-m-bottom_xx-small">Risk Address</div>
+                <div class="slds-text-heading_small slds-text-title_bold slds-m-bottom_x-small">
+                    {getRiskStreetAndCity}<br>{getRiskStateAndZip}<br>{getRiskAddressCountry}
+                </div>
             </div>
         </div>
     </div>

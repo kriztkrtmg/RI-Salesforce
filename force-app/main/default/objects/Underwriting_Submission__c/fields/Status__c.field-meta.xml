@@ -9,36 +9,11 @@
     <type>Picklist</type>
     <valueSet>
         <valueSetDefinition>
-            <sorted>false</sorted>
-            <value>
-                <fullName>Submitted</fullName>
-                <default>true</default>
-                <label>Submitted</label>
-            </value>
-            <value>
-                <fullName>Accepted</fullName>
-                <default>false</default>
-                <label>Accepted</label>
-            </value>
-            <value>
-                <fullName>Reviewing</fullName>
-                <default>false</default>
-                <label>Reviewing</label>
-            </value>
+            <sorted>false</sorted>            
             <value>
                 <fullName>Needs Info</fullName>
                 <default>false</default>
                 <label>Needs Info</label>
-            </value>
-            <value>
-                <fullName>Rejected</fullName>
-                <default>false</default>
-                <label>Rejected</label>
-            </value>
-            <value>
-                <fullName>Ready to Quote</fullName>
-                <default>false</default>
-                <label>Ready to Quote</label>
             </value>
             <value>
                 <fullName>Quoting</fullName>
@@ -46,24 +21,19 @@
                 <label>Quoting</label>
             </value>
             <value>
-                <fullName>Quotes Received</fullName>
+                <fullName>Presented</fullName>
                 <default>false</default>
-                <label>Quotes Received</label>
+                <label>Presented</label>
             </value>
             <value>
-                <fullName>Decision Pending</fullName>
+                <fullName>Won</fullName>
                 <default>false</default>
-                <label>Decision Pending</label>
+                <label>Won</label>
             </value>
             <value>
-                <fullName>Closed</fullName>
+                <fullName>Lost</fullName>
                 <default>false</default>
-                <label>Closed</label>
-            </value>
-            <value>
-                <fullName>Closed - No Quotes</fullName>
-                <default>false</default>
-                <label>Closed - No Quotes</label>
+                <label>Lost</label>
             </value>
         </valueSetDefinition>
     </valueSet>

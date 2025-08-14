@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Days_Between_Effective_and_Cancellation__c</fullName>
+    <description>Calculates the number of days between the effective date and cancellation date. Used for Term filters in Cancellation Pipeline.</description>
+    <externalId>false</externalId>
+    <formula>IF(
+  AND(
+    NOT(ISBLANK(VRNA__Effective_Date__c)),
+    NOT(ISBLANK(VRNA__Cancellation_Date__c))
+  ),
+  VRNA__Cancellation_Date__c - VRNA__Effective_Date__c,
+				null
+)</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <inlineHelpText>Number of days between the policy effective date and cancellation date. Positive values indicate cancellation occurred after effective date.</inlineHelpText>
+    <label>Days Between Effective and Cancellation</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

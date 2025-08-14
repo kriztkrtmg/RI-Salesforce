@@ -2518,6 +2518,12 @@
             <field>lob__c</field>
             <table>Account.VRNA__Policies1__r</table>
         </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <displayNameOverride>Producer: DBA</displayNameOverride>
+            <field>VRNA__Primary_Producer__c.CompanyName</field>
+            <table>Account.VRNA__Policies1__r</table>
+        </columns>
         <masterLabel>Policies</masterLabel>
     </sections>
 </ReportType>

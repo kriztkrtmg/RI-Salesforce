@@ -90,7 +90,7 @@
                 <emptySpace>true</emptySpace>
             </layoutItems>
             <layoutItems>
-                <behavior>Required</behavior>
+                <behavior>Readonly</behavior>
                 <field>VRNA__Policy_Issuing_State_picklist__c</field>
             </layoutItems>
             <layoutItems>
@@ -525,30 +525,14 @@
         <style>TwoColumnsTopToBottom</style>
     </layoutSections>
     <layoutSections>
-        <customLabel>false</customLabel>
+        <customLabel>true</customLabel>
         <detailHeading>true</detailHeading>
         <editHeading>true</editHeading>
         <label>Risk Address</label>
         <layoutColumns>
             <layoutItems>
                 <behavior>Edit</behavior>
-                <field>VRNA__Address_1__c</field>
-            </layoutItems>
-            <layoutItems>
-                <behavior>Edit</behavior>
-                <field>VRNA__Address_2__c</field>
-            </layoutItems>
-            <layoutItems>
-                <behavior>Edit</behavior>
-                <field>VRNA__City__c</field>
-            </layoutItems>
-            <layoutItems>
-                <behavior>Edit</behavior>
-                <field>VRNA__State_txt__c</field>
-            </layoutItems>
-            <layoutItems>
-                <behavior>Edit</behavior>
-                <field>VRNA__Postal_Code__c</field>
+                <field>Risk_Address__c</field>
             </layoutItems>
         </layoutColumns>
         <style>OneColumn</style>

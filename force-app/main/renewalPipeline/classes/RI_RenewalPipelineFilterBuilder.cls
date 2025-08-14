@@ -2,8 +2,8 @@
  * @description       : Utility class for building filter conditions for Renewal Pipeline queries
  * @author            : Kishan
  * @group             : Renewal Pipeline
- * @last modified on  : 06-17-2025
- * @last modified by  : Kishan
+ * @last modified on  : 07-21-2025
+ * @last modified by  : Sumee
  **/
 public class RI_RenewalPipelineFilterBuilder {
     /**
@@ -32,9 +32,6 @@ public class RI_RenewalPipelineFilterBuilder {
         // Add LOB filter
         addLobCondition(params.lobFilter, conditions);
 
-        // Add premium range filters
-        addPremiumRangeConditions(params.initialPremiumMinimumFilter, params.initialPremiumMaximumFilter, conditions);
-
         return conditions;
     }
 
@@ -58,23 +55,41 @@ public class RI_RenewalPipelineFilterBuilder {
 
     /**
      * @description Adds primary producer filter condition
-     * @param primaryProducerId Selected primary producer ID
+     * @param primaryProducers List of selected primary producers
      * @param conditions List to add the condition to
      */
-    private static void addPrimaryProducerCondition(String primaryProducerId, List<String> conditions) {
-        if (String.isNotBlank(primaryProducerId)) {
-            conditions.add('VRNA__Prior_Expired_Policy__r.VRNA__Primary_Producer__c = \'' + primaryProducerId + '\'');
+    private static void addPrimaryProducerCondition(
+        List<RI_RenewalPipelineExtractorDto.PrimaryProducerFilter> primaryProducers,
+        List<String> conditions
+    ) {
+        if (primaryProducers != null && !primaryProducers.isEmpty()) {
+            List<String> quotedIds = new List<String>();
+            for (RI_RenewalPipelineExtractorDto.PrimaryProducerFilter producer : primaryProducers) {
+                quotedIds.add('\'' + producer.id + '\'');
+            }
+            conditions.add(
+                'VRNA__Prior_Expired_Policy__r.VRNA__Primary_Producer__c IN (' + String.join(quotedIds, ',') + ')'
+            );
         }
     }
 
     /**
      * @description Adds account manager filter condition
-     * @param accountManagerId Selected account manager ID
+     * @param accountManagers List of selected account managers
      * @param conditions List to add the condition to
      */
-    private static void addAccountManagerCondition(String accountManagerId, List<String> conditions) {
-        if (String.isNotBlank(accountManagerId)) {
-            conditions.add('VRNA__Prior_Expired_Policy__r.VRNA__Account_Manager__c = \'' + accountManagerId + '\'');
+    private static void addAccountManagerCondition(
+        List<RI_RenewalPipelineExtractorDto.AccountManagerFilter> accountManagers,
+        List<String> conditions
+    ) {
+        if (accountManagers != null && !accountManagers.isEmpty()) {
+            List<String> quotedIds = new List<String>();
+            for (RI_RenewalPipelineExtractorDto.AccountManagerFilter manager : accountManagers) {
+                quotedIds.add('\'' + manager.id + '\'');
+            }
+            conditions.add(
+                'VRNA__Prior_Expired_Policy__r.VRNA__Account_Manager__c IN (' + String.join(quotedIds, ',') + ')'
+            );
         }
     }
 
@@ -118,21 +133,6 @@ public class RI_RenewalPipelineFilterBuilder {
                 quotedLobs.add('\'' + escapedLob + '\'');
             }
             conditions.add('VRNA__Policy_Type__c IN (' + String.join(quotedLobs, ',') + ')');
-        }
-    }
-
-    /**
-     * @description Adds premium range filter conditions
-     * @param minPremium Minimum premium value
-     * @param maxPremium Maximum premium value
-     * @param conditions List to add the condition to
-     */
-    private static void addPremiumRangeConditions(String minPremium, String maxPremium, List<String> conditions) {
-        if (String.isNotBlank(minPremium)) {
-            conditions.add('VRNA__Initial_Premium_Amount__c >= ' + minPremium);
-        }
-        if (String.isNotBlank(maxPremium)) {
-            conditions.add('VRNA__Initial_Premium_Amount__c <= ' + maxPremium);
         }
     }
 }

@@ -3,7 +3,7 @@
     <fullName>Submitted_By__c</fullName>
     <deleteConstraint>SetNull</deleteConstraint>
     <externalId>false</externalId>
-    <label>Submitted By</label>
+    <label>Name</label>
     <referenceTo>User</referenceTo>
     <relationshipLabel>Underwriting Submissions Submitted By</relationshipLabel>
     <relationshipName>Underwriting_Submissions_Submitted_By</relationshipName>

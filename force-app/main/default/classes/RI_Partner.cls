@@ -100,6 +100,7 @@ public with sharing class RI_Partner {
             for (Partner__c partner : current) {
                 if (partner.Partner_Bank__c) {
                     partner.Claim_Status__c = 'Unclaimed';
+                    partner.Creation_Source__c = 'Partner Bank';
                 } else {
                     partner.Claim_Status__c = 'Claimed';
                 }

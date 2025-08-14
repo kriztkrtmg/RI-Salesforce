@@ -1,18 +1,34 @@
-import { LightningElement, api } from 'lwc';
+/**
+ * @description       : Quick Action Cell component for the Renewal Pipeline
+ * @author            : Sumee
+ * @group             : 
+ * @last modified on  : 07-22-2025
+ * @last modified by  : Sumee
+**/
+import { LightningElement, api, track } from 'lwc';
 
 export default class QuickActionCell extends LightningElement {
     @api typeAttributes;
     showDocumentModal = false;
     showNotesModal = false;
-    showEmailModal = false;
-    showCallModal = false;
+    showContactModal = false;
+    showTaskModal = false;
+    disableSMS = true;
+    
+    @track activeTab = 'call';
 
-    handleCallClick() {       
-        this.showCallModal = true;
+    handleContactClick() {
+        this.showContactModal = true;
+        this.activeTab = 'call'; // Default to call tab
     }
 
-    handleEmailClick() {
-        this.showEmailModal = true;
+    handleTabClick(event) {
+        const tabName = event.currentTarget.dataset.tab;
+        this.activeTab = tabName;
+    }
+
+    handleTaskClick() {
+        this.showTaskModal = true;
     }
 
     handleNoteClick() {
@@ -23,12 +39,12 @@ export default class QuickActionCell extends LightningElement {
         this.showDocumentModal = true;
     }
 
-    closeCallModal() {
-        this.showCallModal = false;
+    closeContactModal() {
+        this.showContactModal = false;
     }
 
-    closeEmailModal() {
-        this.showEmailModal = false;
+    closeTaskModal() {
+        this.showTaskModal = false;
     }
 
     closeNotesModal() {
@@ -37,5 +53,31 @@ export default class QuickActionCell extends LightningElement {
 
     closeDocumentModal() {
         this.showDocumentModal = false;
+    }
+
+    // Computed properties for tab styling
+    get contactActiveTab() {
+        return this.activeTab === 'call' ? 'active' : '';
+    }
+
+    get emailActiveTab() {
+        return this.activeTab === 'email' ? 'active' : '';
+    }
+
+    get smsActiveTab() {
+        return this.activeTab === 'sms' ? 'active' : '';
+    }
+
+    // Computed properties for tab content visibility
+    get isCallTab() {
+        return this.activeTab === 'call';
+    }
+
+    get isEmailTab() {
+        return this.activeTab === 'email';
+    }
+
+    get isSMSTab() {
+        return this.activeTab === 'sms';
     }
 }

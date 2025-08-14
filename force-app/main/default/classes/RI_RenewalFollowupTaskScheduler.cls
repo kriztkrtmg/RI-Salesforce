@@ -2,19 +2,52 @@
  * @description Schedulable class that creates renewal follow-up tasks for policies approaching expiration.
  *              Checks for policies that are 30, 45, or 60 days from expiration based on their record type
  *              and creates tasks assigned to appropriate users based on branch assignment types.
+ *              Only blocks task creation if specific conflicting task types exist:
+ *              - Renewal, Non-Renewal, Non Renewal (all policies)
+ *              - Cancellation, Payment Status Task (excluding Commercial Lines and Trucking policies)
  * @author Sumee
  */
-@SuppressWarnings('PMD.ApexCRUDViolation')
 public without sharing class RI_RenewalFollowupTaskScheduler implements Schedulable {
-    private static final Group RENEWAL_QUEUE = [
-        SELECT Id
-        FROM Group
-        WHERE Type = 'Queue' AND DeveloperName = 'Renewal_Queue'
-    ];
-
     private static final Id RECORD_TYPE_ID = Schema.SObjectType.Task.getRecordTypeInfosByDeveloperName()
         .get('Renewal_FollowUp_Task')
         .getRecordTypeId();
+
+    /**
+     * Validates CRUD permissions for required objects
+     * @description Checks if the current user has access to required objects
+     * @return Boolean True if user has required permissions, false otherwise
+     */
+    public static Boolean validatePermissions() {
+        if (
+            !Schema.sObjectType.VRNA__Policy__c.isAccessible() ||
+            !Schema.sObjectType.Task.isAccessible() ||
+            !Schema.sObjectType.Task.isCreateable() ||
+            !Schema.sObjectType.Group.isAccessible()
+        ) {
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Gets the renewal queue with proper CRUD checks
+     * @description Retrieves the renewal queue with permission validation
+     * @return Group The renewal queue or null if not accessible
+     */
+    private static Group getRenewalQueue() {
+        if (!Schema.sObjectType.Group.isAccessible()) {
+            return null;
+        }
+
+        List<Group> queues = [
+            SELECT Id
+            FROM Group
+            WHERE Type = 'Queue' AND DeveloperName = 'Renewal_Queue'
+            LIMIT 1
+        ];
+
+        return queues.isEmpty() ? null : queues[0];
+    }
 
     /**
      * @description Main execution method for the schedulable job.
@@ -22,14 +55,18 @@ public without sharing class RI_RenewalFollowupTaskScheduler implements Schedula
      * @param sc The schedulable context
      */
     public void execute(SchedulableContext sc) {
+        // Validate CRUD permissions
+        if (!validatePermissions()) {
+            return;
+        }
+
         Date today = Date.today();
         List<VRNA__Policy__c> policiesToCheck = fetchRelevantPolicies(today);
-        Set<Id> policiesWithOpenTasks = fetchPoliciesWithOpenTasks(policiesToCheck);
         Map<Id, Set<String>> whatIdToTypesMap = fetchTaskTypesByPolicyId(policiesToCheck);
         List<Task> tasksToCreate = new List<Task>();
 
         for (VRNA__Policy__c policy : policiesToCheck) {
-            if (policiesWithOpenTasks.contains(policy.Id) || shouldSkipTaskCreation(policy, whatIdToTypesMap, today)) {
+            if (shouldSkipTaskCreation(policy, whatIdToTypesMap, today)) {
                 continue;
             }
             Date dueDate = getDueDate(today);
@@ -79,109 +116,13 @@ public without sharing class RI_RenewalFollowupTaskScheduler implements Schedula
     }
 
     /**
-     * @description Fetches policies that have open tasks to avoid creating duplicate tasks.
-     * @param policies List of policies to check
-     * @return Set of policy IDs that have open tasks
-     */
-    private static Set<Id> fetchPoliciesWithOpenTasks(List<VRNA__Policy__c> policies) {
-        Set<Id> packagePolicyIds = new Set<Id>();
-        Set<Id> monolinePolicyIds = new Set<Id>();
-
-        for (VRNA__Policy__c policy : policies) {
-            if (policy.VRNA__Package_Type__c == 'Package Parent') {
-                packagePolicyIds.add(policy.Id);
-            } else if (policy.VRNA__Package_Type__c == 'Monoline') {
-                monolinePolicyIds.add(policy.Id);
-            }
-        }
-
-        Set<Id> childPolicyIds = new Map<Id, AggregateResult>(
-                [
-                    SELECT Id
-                    FROM VRNA__Policy__c
-                    WHERE VRNA__LOBs_Parent_Policy__c IN :packagePolicyIds
-                    GROUP BY Id
-                ]
-            )
-            .keyset();
-
-        Set<Id> childPoliciesWithOpenTasks = new Map<Id, AggregateResult>(
-                [
-                    SELECT WhatId Id
-                    FROM Task
-                    WHERE WhatId IN :childPolicyIds AND Status != 'Completed'
-                    GROUP BY WhatId
-                ]
-            )
-            .keySet();
-
-        Set<Id> packagePoliciesWithOpenTasks = new Map<Id, AggregateResult>(
-                [
-                    SELECT WhatId Id
-                    FROM Task
-                    WHERE WhatId IN :packagePolicyIds AND Status != 'Completed'
-                    GROUP BY WhatId
-                ]
-            )
-            .keySet();
-
-        Set<Id> parentPoliciesWithChildTasks = new Set<Id>();
-        for (VRNA__Policy__c policy : [
-            SELECT VRNA__LOBs_Parent_Policy__c
-            FROM VRNA__Policy__c
-            WHERE Id IN :childPoliciesWithOpenTasks
-        ]) {
-            parentPoliciesWithChildTasks.add(policy.VRNA__LOBs_Parent_Policy__c);
-        }
-
-        Set<Id> monolinePoliciesWithOpenTasks = new Map<Id, AggregateResult>(
-                [
-                    SELECT WhatId Id
-                    FROM Task
-                    WHERE WhatId IN :monolinePolicyIds AND Status != 'Completed'
-                    GROUP BY WhatId
-                ]
-            )
-            .keySet();
-
-        Set<Id> policiesWithOpenTasks = new Set<Id>();
-        policiesWithOpenTasks.addAll(monolinePoliciesWithOpenTasks);
-        policiesWithOpenTasks.addAll(parentPoliciesWithChildTasks);
-        policiesWithOpenTasks.addAll(packagePoliciesWithOpenTasks);
-
-        return policiesWithOpenTasks;
-    }
-
-    /**
      * @description Fetches task types by policy ID to determine if certain task types already exist.
+     * Includes child policy tasks for package policies.
      * @param policies List of policies to check
      * @return Map of policy ID to set of task types
      */
     private static Map<Id, Set<String>> fetchTaskTypesByPolicyId(List<VRNA__Policy__c> policies) {
-        Set<Id> policyIds = new Set<Id>();
-        for (VRNA__Policy__c policy : policies) {
-            policyIds.add(policy.Id);
-        }
-
-        Map<Id, Set<String>> whatIdToTypesMap = new Map<Id, Set<String>>();
-
-        for (AggregateResult ar : [
-            SELECT WhatId, Type
-            FROM Task
-            WHERE WhatId IN :policyIds AND Type IN ('Non Renewal', 'Renewal', 'Cancellation', 'Save Cancellation')
-            GROUP BY WhatId, Type
-        ]) {
-            Id whatId = (Id) ar.get('WhatId');
-            String type = (String) ar.get('Type');
-
-            if (!whatIdToTypesMap.containsKey(whatId)) {
-                whatIdToTypesMap.put(whatId, new Set<String>());
-            }
-
-            whatIdToTypesMap.get(whatId).add(type);
-        }
-
-        return whatIdToTypesMap;
+        return RI_TaskTypeHelper.fetchTaskTypesByPolicyId(policies);
     }
 
     /**
@@ -250,19 +191,33 @@ public without sharing class RI_RenewalFollowupTaskScheduler implements Schedula
             return false;
         }
 
-        String recordTypeName = policy.RecordType.Name;
-
-        // Written CL policies skip if Non Renewal or Renewal tasks exist
-        if (recordTypeName == 'Written CL') {
-            return hasConflictingTaskTypes(taskTypes, new Set<String>{ 'Non Renewal', 'Renewal' });
+        // Always skip if Renewal or Non-Renewal tasks exist
+        if (hasConflictingTaskTypes(taskTypes, new Set<String>{ 'Renewal', 'Non Renewal', 'Non-Renewal' })) {
+            return true;
         }
 
-        // Written PL and Written Benefits policies skip if certain task types exist
-        if (recordTypeName == 'Written PL' || recordTypeName == 'Written Benefits') {
-            return hasConflictingTaskTypes(
-                taskTypes,
-                new Set<String>{ 'Non Renewal', 'Renewal', 'Cancellation', 'Save Cancellation' }
-            );
+        // For Cancellation and Payment Status Task, exclude Commercial Lines and Trucking
+        Boolean isCommercialOrTrucking =
+            policy.VRNA__Department__c == 'Commercial' ||
+            policy.VRNA__Department__c == 'Trucking';
+
+        if (!isCommercialOrTrucking) {
+            // For non-Commercial/non-Trucking policies, skip if Cancellation or Payment Status Task exist
+            if (
+                hasConflictingTaskTypes(
+                    taskTypes,
+                    new Set<String>{
+                        'Cancellation',
+                        'Save Cancellation',
+                        'Payment Status Task',
+                        'Billing',
+                        'Finance Audit',
+                        'Premium Audit'
+                    }
+                )
+            ) {
+                return true;
+            }
         }
 
         return false;
@@ -310,7 +265,8 @@ public without sharing class RI_RenewalFollowupTaskScheduler implements Schedula
         if (assignmentType == 'CSR') {
             taskOwnerId = policy.Customer_Service_Representative__c;
         } else if (assignmentType == 'Renewal Queue') {
-            taskOwnerId = RENEWAL_QUEUE.Id;
+            Group renewalQueue = getRenewalQueue();
+            taskOwnerId = renewalQueue != null ? renewalQueue.Id : policy.VRNA__Account_Manager__c;
         } else {
             // Default to Account Manager
             taskOwnerId = policy.VRNA__Account_Manager__c;

@@ -1,3 +1,10 @@
+/**
+ * @description       : Table component for the Renewal Pipeline
+ * @author            : Sumee
+ * @group             : 
+ * @last modified on  : 07-23-2025
+ * @last modified by  : Sumee
+**/
 import { LightningElement, api, track } from 'lwc';
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
 import markAsLost from '@salesforce/apex/RI_PolicyPipelineExtractor.markAsLost';
@@ -125,6 +132,18 @@ export default class RenewalPipelineTable extends LightningElement {
                 type: 'text',
                 wrapText: true,
                 initialWidth: 250
+            },
+            {
+                label: 'Carrier',
+                fieldName: 'carrierDisplay',
+                type: 'carrierLink', // custom type for hyperlink logic
+                typeAttributes: {
+                    carrierPortalUrl: { fieldName: 'carrierPortalUrl' },
+                    carrierDisplay: { fieldName: 'carrierDisplay' },
+                    policyNumber: { fieldName: 'policyNumber' } // Pass policy number
+                },
+                wrapText: true,
+                initialWidth: 180
             },
             {
                 label: 'Summary',
@@ -327,5 +346,23 @@ export default class RenewalPipelineTable extends LightningElement {
             bubbles: true,
             composed: true
         }));
+    }
+
+    connectedCallback() {
+        this.addEventListener('copypolicynumber', this.handleCopyPolicyNumberToast.bind(this));
+    }
+
+    handleCopyPolicyNumberToast(event) {
+        this.showToast('Success', event.detail.message, 'success');
+    }
+
+    showToast(title, message, variant) {
+        this.dispatchEvent(
+            new ShowToastEvent({
+                title,
+                message,
+                variant
+            })
+        );
     }
 }

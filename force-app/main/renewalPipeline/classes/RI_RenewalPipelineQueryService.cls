@@ -2,8 +2,8 @@
  * @description       : Service class for renewal pipeline query operations
  * @author            : Kishan
  * @group             :
- * @last modified on  : 06-17-2025
- * @last modified by  : Kishan
+ * @last modified on  : 07-23-2025
+ * @last modified by  : Sumee
  **/
 public with sharing class RI_RenewalPipelineQueryService {
     private static final Date TODAY = Date.today();
@@ -25,7 +25,7 @@ public with sharing class RI_RenewalPipelineQueryService {
         // Build base query
         queryBuilder.selectFields(RI_RenewalPipelineConstants.POLICY_QUERY_FIELDS)
             .fromObject('VRNA__Policy__c')
-            .addBaseConditions(!hasCustomExpirationDateFilter)
+            .addBaseConditions()
             .addSearchFilter(params.searchTerm);
 
         // Add quick filters if present
@@ -59,10 +59,7 @@ public with sharing class RI_RenewalPipelineQueryService {
             String.isNotBlank(params.expirationDateFromFilter) || String.isNotBlank(params.expirationDateToFilter);
 
         // Build count query
-        queryBuilder.selectCount()
-            .fromObject('VRNA__Policy__c')
-            .addBaseConditions(!hasCustomExpirationDateFilter)
-            .addSearchFilter(params.searchTerm);
+        queryBuilder.selectCount().fromObject('VRNA__Policy__c').addBaseConditions().addSearchFilter(params.searchTerm);
 
         // Add quick filters if present
         if (params.quickFilters != null && !params.quickFilters.isEmpty()) {
@@ -137,7 +134,7 @@ public with sharing class RI_RenewalPipelineQueryService {
         Boolean hasCustomExpirationDateFilter
     ) {
         QueryBuilder totalQueryBuilder = new QueryBuilder();
-        totalQueryBuilder.selectCount().fromObject('VRNA__Policy__c').addBaseConditions(!hasCustomExpirationDateFilter);
+        totalQueryBuilder.selectCount().fromObject('VRNA__Policy__c').addBaseConditions();
 
         // Add stage filter using constants for record type calculations
         Map<String, List<String>> hardcodedQuickFilters = new Map<String, List<String>>();
@@ -164,9 +161,7 @@ public with sharing class RI_RenewalPipelineQueryService {
         Boolean hasCustomExpirationDateFilter
     ) {
         QueryBuilder renewedQueryBuilder = new QueryBuilder();
-        renewedQueryBuilder.selectCount()
-            .fromObject('VRNA__Policy__c')
-            .addBaseConditions(!hasCustomExpirationDateFilter);
+        renewedQueryBuilder.selectCount().fromObject('VRNA__Policy__c').addBaseConditions();
 
         if (params != null) {
             renewedQueryBuilder.addAllFilters(params);
@@ -199,7 +194,7 @@ public with sharing class RI_RenewalPipelineQueryService {
                 'SUM(VRNA__Prior_Expired_Policy__r.VRNA__Initial_Premium_Amount__c) totalPremium'
             )
             .fromObject('VRNA__Policy__c')
-            .addBaseConditions(!hasCustomExpirationDateFilter);
+            .addBaseConditions();
 
         // Add stage filter using constants for record type calculations
         Map<String, List<String>> hardcodedQuickFilters = new Map<String, List<String>>();
@@ -233,36 +228,39 @@ public with sharing class RI_RenewalPipelineQueryService {
     ) {
         Map<String, Integer> stageCounts = new Map<String, Integer>();
 
-        QueryBuilder stageQueryBuilder = new QueryBuilder();
-        stageQueryBuilder.selectFields('Id, Renewal_Stage__c, VRNA__Status__c')
-            .fromObject('VRNA__Policy__c')
-            .addBaseConditions(!hasCustomExpirationDateFilter);
+        // Get Needs Attention count
+        QueryBuilder needsAttentionQueryBuilder = new QueryBuilder();
+        needsAttentionQueryBuilder.selectCount().fromObject('VRNA__Policy__c').addBaseConditions();
 
         if (params?.quickFilters != null && !params.quickFilters.isEmpty()) {
-            stageQueryBuilder.addQuickFilters(params.quickFilters);
+            needsAttentionQueryBuilder.addQuickFilters(params.quickFilters);
         }
 
         if (params != null) {
-            stageQueryBuilder.addAllFilters(params);
+            needsAttentionQueryBuilder.addAllFilters(params);
         }
 
-        stageQueryBuilder.addUserAccessFilter();
-        String stageQuery = stageQueryBuilder.build();
-        List<VRNA__Policy__c> policies = Database.query(stageQuery);
+        needsAttentionQueryBuilder.addUserAccessFilter().addCustomCondition('Renewal_Stage__c = \'Needs Attention\'');
 
-        // Count by Renewal_Stage__c
-        Integer needsAttention = 0;
-        Integer late = 0;
+        String needsAttentionQuery = needsAttentionQueryBuilder.build();
+        Integer needsAttention = Database.countQuery(needsAttentionQuery);
 
-        for (VRNA__Policy__c policy : policies) {
-            String stage = policy.Renewal_Stage__c;
+        // Get Late count
+        QueryBuilder lateQueryBuilder = new QueryBuilder();
+        lateQueryBuilder.selectCount().fromObject('VRNA__Policy__c').addBaseConditions();
 
-            if (stage == 'Needs Attention') {
-                needsAttention++;
-            } else if (stage == 'Late') {
-                late++;
-            }
+        if (params?.quickFilters != null && !params.quickFilters.isEmpty()) {
+            lateQueryBuilder.addQuickFilters(params.quickFilters);
         }
+
+        if (params != null) {
+            lateQueryBuilder.addAllFilters(params);
+        }
+
+        lateQueryBuilder.addUserAccessFilter().addCustomCondition('Renewal_Stage__c = \'Late\'');
+
+        String lateQuery = lateQueryBuilder.build();
+        Integer late = Database.countQuery(lateQuery);
 
         stageCounts.put('needsAttention', needsAttention);
         stageCounts.put('late', late);
@@ -284,9 +282,7 @@ public with sharing class RI_RenewalPipelineQueryService {
 
         // Get static Renewed count
         QueryBuilder staticRenewedQueryBuilder = new QueryBuilder();
-        staticRenewedQueryBuilder.selectCount()
-            .fromObject('VRNA__Policy__c')
-            .addBaseConditions(!hasCustomExpirationDateFilter);
+        staticRenewedQueryBuilder.selectCount().fromObject('VRNA__Policy__c').addBaseConditions();
 
         if (params != null) {
             staticRenewedQueryBuilder.addAllFilters(params);
@@ -299,9 +295,7 @@ public with sharing class RI_RenewalPipelineQueryService {
 
         // Get static Lost count
         QueryBuilder staticLostQueryBuilder = new QueryBuilder();
-        staticLostQueryBuilder.selectCount()
-            .fromObject('VRNA__Policy__c')
-            .addBaseConditions(!hasCustomExpirationDateFilter);
+        staticLostQueryBuilder.selectCount().fromObject('VRNA__Policy__c').addBaseConditions();
 
         if (params != null) {
             staticLostQueryBuilder.addAllFilters(params);
@@ -381,22 +375,12 @@ public with sharing class RI_RenewalPipelineQueryService {
 
         /**
          * @description Adds base conditions to the SOQL query
-         * @param includeExpirationDateConditions Whether to include the default expiration date range conditions
          * @return QueryBuilder for chaining
          */
-        public QueryBuilder addBaseConditions(Boolean includeExpirationDateConditions) {
+        public QueryBuilder addBaseConditions() {
             conditions.add('CCV_Policy__c = false');
-            if (includeExpirationDateConditions) {
-                conditions.add(
-                    '(' +
-                        '(VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c >= THIS_MONTH ' +
-                        'AND VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c <= THIS_MONTH)' +
-                        ' OR ' +
-                        '(VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c > TODAY ' +
-                        'AND VRNA__Prior_Expired_Policy__r.VRNA__Expiration_Date__c <= NEXT_N_DAYS:120)' +
-                        ')'
-                );
-            }
+            conditions.add('VRNA__Prior_Expired_Policy__c != null');
+            conditions.add('VRNA__Superseded_By__c = null');
             return this;
         }
 
@@ -424,7 +408,7 @@ public with sharing class RI_RenewalPipelineQueryService {
             RI_RenewalPipelineQueryFilters.addTagFilters(quickFilters.get('Tag'), conditions);
             RI_RenewalPipelineQueryFilters.addTierFilters(quickFilters.get('Tier'), conditions);
             RI_RenewalPipelineQueryFilters.addRiskFlagFilters(quickFilters.get('Risk Flag'), conditions);
-            RI_RenewalPipelineQueryFilters.addRiskCategoryFilters(quickFilters.get('Risk Category'), conditions);
+            RI_RenewalPipelineQueryFilters.addExpirationDateFilters(quickFilters.get('Expiration Date'), conditions);
             return this;
         }
 
@@ -433,11 +417,7 @@ public with sharing class RI_RenewalPipelineQueryService {
          * @return QueryBuilder for chaining
          */
         public QueryBuilder addUserAccessFilter() {
-            if (
-                USER_PROFILE_NAME != 'System Administrator' &&
-                USER_PROFILE_NAME != 'Veruna Power User' &&
-                USER_PROFILE_NAME != 'RNG Account Manager'
-            ) {
+            if (!hasAllDataAccess()) {
                 conditions.add(
                     '(OwnerId = \'' +
                         USER_ID +
@@ -451,6 +431,18 @@ public with sharing class RI_RenewalPipelineQueryService {
                 );
             }
             return this;
+        }
+
+        /**
+         * @description Checks if the current user has all data access via custom permission or admin profiles
+         * @return Boolean true if user has unrestricted access, false otherwise
+         */
+        private Boolean hasAllDataAccess() {
+            // Check for custom permission first (this is safe for all users)
+            if (FeatureManagement.checkPermission('RNG_Pipeline_All_Data_Access')) {
+                return true;
+            }
+            return false;
         }
 
         /**

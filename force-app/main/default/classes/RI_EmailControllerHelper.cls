@@ -3,8 +3,8 @@
  *                      address handling, attachments, and template merging.
  * @author            : Arijeet
  * @group             : Email Management
- * @last modified on  : 06-25-2025
- * @last modified by  : Arijeet
+ * @last modified on  : 07-30-2025
+ * @last modified by  : Ranjan Koirala
  **/
 @SuppressWarnings('PMD.CognitiveComplexity')
 public with sharing class RI_EmailControllerHelper {
@@ -175,7 +175,7 @@ public with sharing class RI_EmailControllerHelper {
                 FROM EmailTemplate
                 WHERE DeveloperName = 'Renegade_Email_Template'
             ];
-            Boolean hasImages = Pattern.matches('.*<img[^>]*>.*', body);
+            Boolean hasImages = Pattern.compile('<img[^>]*>').matcher(body).find();
             if (defaultTemplate != null && hasImages) {
                 String htmlValueWithoutImages = body.replaceAll('<img[^>]*>', '');
                 return defaultTemplate.HtmlValue.replace('body-here', htmlValueWithoutImages)
