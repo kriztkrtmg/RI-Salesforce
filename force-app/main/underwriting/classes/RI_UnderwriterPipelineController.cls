@@ -141,8 +141,7 @@ public with sharing class RI_UnderwriterPipelineController {
             }
         } else {
             // Default to "myQueue" when no ownership filter is selected - only show user's claimed submissions
-            whereClauses.add('OwnerId = \'' + userId + '\'');
-            whereClauses.add('Status__c != \'Unclaimed\'');
+            whereClauses.add('(OwnerId = \'' + userId + '\' OR Status__c = \'Unclaimed\')');
         }
 
         // Handle status filtering

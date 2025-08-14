@@ -34,51 +34,31 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
                 { label: 'Explore Markets', eventName: 'exploremarkets' },
                 { label: 'Create Proposal', eventName: 'addquote' },
                 { label: 'Submit Policy', eventName: 'submitpolicy' },
-                { label: 'Mark as Lost', eventName: 'markaslost' },
-                { label: 'Log a Cross-Sell', eventName: 'productofferings' }
+                { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Quoting': [
                 { label: 'Create Proposal', eventName: 'addquote' },
                 { label: 'Submit Policy', eventName: 'submitpolicy' },
-                { label: 'Mark as Lost', eventName: 'markaslost' },
-                { label: 'Log a Cross-Sell', eventName: 'productofferings' }
+                { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Submission to Carrier(s)': [
                 { label: 'Create Proposal', eventName: 'addquote' },
                 { label: 'Submit Policy', eventName: 'submitpolicy' },
-                { label: 'Mark as Lost', eventName: 'markaslost' },
-                { label: 'Log a Cross-Sell', eventName: 'productofferings' }
+                { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Proposal': [
                 { label: 'Submit Policy', eventName: 'submitpolicy' },
-                { label: 'Mark as Lost', eventName: 'markaslost' },
-                { label: 'Log a Cross-Sell', eventName: 'productofferings' }
+                { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Pending': [
                 { label: 'Submit Policy', eventName: 'submitpolicy' },
-                { label: 'Mark as Lost', eventName: 'markaslost' },
-                { label: 'Log a Cross-Sell', eventName: 'productofferings' }
-            ],
-            'Not Written (Not Sold)': [
-                { label: 'Log a Cross-Sell', eventName: 'productofferings' }
+                { label: 'Mark as Lost', eventName: 'markaslost' }
             ]
         };
     }
 
     get defaultActions() {
-        return [
-            { label: 'Log a Cross-Sell', eventName: 'productofferings' }
-        ];
-    }
-    
-    get allActions() {
-        return [
-            { label: 'Explore Markets', eventName: 'exploremarkets' },
-                { label: 'Create Proposal', eventName: 'addquote' },
-                { label: 'Submit Policy', eventName: 'submitpolicy' },
-                { label: 'Mark as Lost', eventName: 'markaslost' },
-                { label: 'Log a Cross-Sell', eventName: 'productofferings' }
-        ]
+        return [{ label: 'No Actions Available', eventName: 'noaction', disabled: true }];
     }
 
     get columns() {
@@ -102,13 +82,7 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
                 }
             },
             {
-                label: 'Account',
-                fieldName: 'accountLink',
-                type: 'url',
-                typeAttributes: { label: { fieldName: 'accountName' }, target: '_blank' }
-            },
-            {
-                label: 'Policy Name',
+                label: 'Policy',
                 fieldName: 'policyLink',
                 type: 'url',
                 initialWidth: 320,
@@ -119,6 +93,13 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
             { label: 'Effective Date', fieldName: 'VRNA__Effective_Date__c', type: 'text' },
             { label: 'Premium', fieldName: 'VRNA__Initial_Premium_Amount__c', type: 'currency', cellAttributes: { alignment: 'left' } },
             {
+                label: 'Source',
+                fieldName: 'ReferralSource',
+                type: 'text',
+                initialWidth: 160,
+                wrapText: true
+            },
+            {
                 label: 'Activities',
                 type: 'communicationButton',
                 initialWidth: 102,
@@ -128,7 +109,7 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
                 }
             },
             {
-                label: "Actions",
+                label: "Next Actions",
                 type: "customAction",
                 wrapText: true,
                 initialWidth: 200,
@@ -153,8 +134,7 @@ export default class Ri_PolicyPipelineTable extends LightningElement {
     }
 
     getNextBestActions(stage) {
-        console.log('stage', stage);
-        return this.allActions;
+        return this.actionMap[stage] || this.defaultActions;
     }
 
     /**

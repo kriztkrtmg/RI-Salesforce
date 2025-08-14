@@ -31,7 +31,7 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
         statuses: [],
         search: ''
     };
-    @track selectedRows = [];
+
     currentUserId = USER_ID;
     showFilters = true;
     showClaimModal = false;
@@ -329,14 +329,6 @@ export default class Ri_UnderwriterPipelineLandingPage extends NavigationMixin(L
                 return 'pill';
         }
     }
-
-
-
-
-
-
-
-
 
     handleOwnershipFilter(event) {
         // Get the value from the clicked element or its parent button

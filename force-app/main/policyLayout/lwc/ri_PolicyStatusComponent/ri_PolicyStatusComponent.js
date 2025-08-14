@@ -15,7 +15,9 @@ export default class Ri_PolicyStatusComponent extends LightningElement {
         if (data) {
             this.receivedQuoteCount = data.receivedQuoteCounts;
             this.proposalsCount = data.proposalCount;
-            this.documentsSentCount = data.documentRequestSentCount;
+            // Total Document Requested = count of all records in the Document_Request__c for that particular PolicyId
+            this.documentsSentCount = data.documentRequestSentCount + data.documentRequestNewCount + data.documentRequestErrorCount + data.documentRequestCompletedCount;
+            // Record count for Document_Request__c.Status__c = Completed
             this.documentsCompletedCount = data.documentRequestCompletedCount;
             this.openTasksCount = data.openTasksCount;
         } else if (error) {
