@@ -28,6 +28,9 @@ private class RI_LinkedPolicySummaryController_TEST {
 
         // Insert both users in a single DML operation
         insert testUsers;
+        Id permSetId = [SELECT Id FROM PermissionSet WHERE Name = 'RNG_Minimal_Access_Permission_Set' LIMIT 1].Id;
+        PermissionSetAssignment psa = RI_TestUtility.createPermissionSetAssignment(user.Id, permSetId);
+        insert psa;
 
         System.runAs(user) {
             // Create test Account
@@ -41,6 +44,95 @@ private class RI_LinkedPolicySummaryController_TEST {
             policies.add(RI_TestUtility.createWrittenPolicyWithType(acc.Id, 'Flood', 'MonoLine', false));
 
             insert policies;
+
+            Account carrierAccount = RI_TestUtility.createCarrierAccount('Carrier Account');
+            insert carrierAccount;
+
+            // Get the first policy to create related test data
+            VRNA__Policy__c testPolicy = policies[0];
+
+            // Create test data for quotes (Proposed_Carrier__c) using RI_TestUtility
+            List<Proposed_Carrier__c> quotes = new List<Proposed_Carrier__c>();
+            Proposed_Carrier__c quote1 = RI_TestUtility.createProposedCarrier(
+                testPolicy.VRNA__Account__c,
+                testPolicy.Id
+            );
+            quote1.Status__c = 'Received from Carrier';
+            quote1.Carrier_Name__c = carrierAccount.Id;
+            quotes.add(quote1);
+
+            Proposed_Carrier__c quote2 = RI_TestUtility.createProposedCarrier(
+                testPolicy.VRNA__Account__c,
+                testPolicy.Id
+            );
+            quote2.Status__c = 'Won';
+            quote2.Carrier_Name__c = carrierAccount.Id;
+            quotes.add(quote2);
+
+            Proposed_Carrier__c proposal = RI_TestUtility.createProposedCarrier(
+                testPolicy.VRNA__Account__c,
+                testPolicy.Id
+            );
+            proposal.Status__c = 'Proposed to Insured';
+            proposal.Carrier_Name__c = carrierAccount.Id;
+            quotes.add(proposal);
+
+            insert quotes;
+
+            // Create test data for document requests with various statuses using RI_TestUtility
+            List<Document_Request__c> docRequests = new List<Document_Request__c>();
+
+            Document_Request__c docReq1 = RI_TestUtility.createDocumentRequest();
+            docReq1.Policy__c = testPolicy.Id;
+            docReq1.Status__c = 'New';
+            docRequests.add(docReq1);
+
+            Document_Request__c docReq2 = RI_TestUtility.createDocumentRequest();
+            docReq2.Policy__c = testPolicy.Id;
+            docReq2.Status__c = 'New';
+            docRequests.add(docReq2);
+
+            Document_Request__c docReq3 = RI_TestUtility.createDocumentRequest();
+            docReq3.Policy__c = testPolicy.Id;
+            docReq3.Status__c = 'Sent';
+            docRequests.add(docReq3);
+
+            Document_Request__c docReq4 = RI_TestUtility.createDocumentRequest();
+            docReq4.Policy__c = testPolicy.Id;
+            docReq4.Status__c = 'Error';
+            docRequests.add(docReq4);
+
+            Document_Request__c docReq5 = RI_TestUtility.createDocumentRequest();
+            docReq5.Policy__c = testPolicy.Id;
+            docReq5.Status__c = 'Completed';
+            docRequests.add(docReq5);
+
+            Document_Request__c docReq6 = RI_TestUtility.createDocumentRequest();
+            docReq6.Policy__c = testPolicy.Id;
+            docReq6.Status__c = 'Completed';
+            docRequests.add(docReq6);
+
+            insert docRequests;
+
+            // Create test data for open tasks using RI_TestUtility
+            List<Task> tasks = new List<Task>();
+
+            Task task1 = RI_TestUtility.createTask(testPolicy.Id);
+            task1.Subject = 'Test Task 1';
+            task1.Status = 'Not Started';
+            tasks.add(task1);
+
+            Task task2 = RI_TestUtility.createTask(testPolicy.Id);
+            task2.Subject = 'Test Task 2';
+            task2.Status = 'In Progress';
+            tasks.add(task2);
+
+            Task task3 = RI_TestUtility.createTask(testPolicy.Id);
+            task3.Subject = 'Test Task 3';
+            task3.Status = 'Completed'; // This won't count as open
+            tasks.add(task3);
+
+            insert tasks;
         }
     }
 
@@ -129,6 +221,103 @@ private class RI_LinkedPolicySummaryController_TEST {
             );
             Test.stopTest();
             System.assertEquals(0, result.size(), 'Should return empty list for invalid accountId');
+        }
+    }
+
+    @isTest
+    static void testGetPolicyStatusCountsReturnsValidCounts() {
+        Account acc = getTestAccount();
+        User testUser = getTestUser();
+        System.runAs(testUser) {
+            // Get the first policy from the test setup (which has the mock data)
+            VRNA__Policy__c policy = [
+                SELECT Id
+                FROM VRNA__Policy__c
+                WHERE VRNA__Policy_Type__c = 'Personal Auto' AND VRNA__Account__c = :acc.Id
+                LIMIT 1
+            ];
+
+            Test.startTest();
+            RI_LinkedPolicySummaryController.PolicyStatusCount result = RI_LinkedPolicySummaryController.getPolicyStatusCounts(
+                policy.Id
+            );
+            Test.stopTest();
+
+            // Verify the result is not null and has the correct policy ID
+            System.assertNotEquals(null, result, 'PolicyStatusCount should not be null');
+            System.assertEquals(policy.Id, result.id, 'Policy ID should match');
+
+            // Verify exact counts based on test data created in setup
+            System.assertEquals(
+                3,
+                result.receivedQuoteCounts,
+                'Should have 3 quotes (all records for policy in Proposed Carrier)'
+            );
+            System.assertEquals(
+                2,
+                result.proposalCount,
+                'Should have 2 proposal (Status = Proposed to Insured + Won + Rejected by Insured)'
+            );
+            System.assertEquals(2, result.documentRequestNewCount, 'Should have 2 New document requests');
+            System.assertEquals(1, result.documentRequestSentCount, 'Should have 1 Sent document request');
+            System.assertEquals(1, result.documentRequestErrorCount, 'Should have 1 Error document request');
+            System.assertEquals(2, result.documentRequestCompletedCount, 'Should have 2 Completed document requests');
+            System.assertEquals(2, result.openTasksCount, 'Should have 2 open tasks (not Completed)');
+        }
+    }
+
+    @isTest
+    static void testGetPolicyStatusCountsNullPolicyId() {
+        User testUser = getTestUser();
+        System.runAs(testUser) {
+            Test.startTest();
+            RI_LinkedPolicySummaryController.PolicyStatusCount result = RI_LinkedPolicySummaryController.getPolicyStatusCounts(
+                null
+            );
+            Test.stopTest();
+            System.assertEquals(null, result, 'Should return null for null policyId');
+        }
+    }
+
+    @isTest
+    static void testGetPolicyStatusCountsInvalidPolicyId() {
+        User testUser = getTestUser();
+        System.runAs(testUser) {
+            String fakeId = RI_TestUtility.getFakeId(VRNA__Policy__c.SObjectType);
+            Test.startTest();
+            RI_LinkedPolicySummaryController.PolicyStatusCount result = RI_LinkedPolicySummaryController.getPolicyStatusCounts(
+                fakeId
+            );
+            Test.stopTest();
+
+            // Should return a valid PolicyStatusCount object with zero counts for invalid policy ID
+            System.assertNotEquals(null, result, 'PolicyStatusCount should not be null even for invalid policy ID');
+            System.assertEquals(fakeId, result.id, 'Policy ID should match the provided fake ID');
+
+            // All counts should be 0 since no related records exist for fake policy ID
+            System.assertEquals(0, result.receivedQuoteCounts, 'receivedQuoteCounts should be 0 for invalid policy ID');
+            System.assertEquals(0, result.proposalCount, 'proposalCount should be 0 for invalid policy ID');
+            System.assertEquals(
+                0,
+                result.documentRequestNewCount,
+                'documentRequestNewCount should be 0 for invalid policy ID'
+            );
+            System.assertEquals(
+                0,
+                result.documentRequestSentCount,
+                'documentRequestSentCount should be 0 for invalid policy ID'
+            );
+            System.assertEquals(
+                0,
+                result.documentRequestErrorCount,
+                'documentRequestErrorCount should be 0 for invalid policy ID'
+            );
+            System.assertEquals(
+                0,
+                result.documentRequestCompletedCount,
+                'documentRequestCompletedCount should be 0 for invalid policy ID'
+            );
+            System.assertEquals(0, result.openTasksCount, 'openTasksCount should be 0 for invalid policy ID');
         }
     }
 }
