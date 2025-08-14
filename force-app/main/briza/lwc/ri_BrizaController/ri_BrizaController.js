@@ -448,6 +448,8 @@ export default class Ri_BrizaController extends NavigationMixin(LightningElement
   // Refresh the data for quote
   handleRefreshApplication() {
     this.hasFetchedData = false;
+    this.error = null;
+    this.criticalError = null;
     this.showLoader = true;
     this.init();
   }
