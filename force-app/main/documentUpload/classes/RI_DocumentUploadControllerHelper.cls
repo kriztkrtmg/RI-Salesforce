@@ -67,6 +67,7 @@ public with sharing class RI_DocumentUploadControllerHelper {
         requestBody.attachmentType = request.fileExtension;
         requestBody.documentTypeCode = request.documentType;
         requestBody.documentTypeLabel = request.customDocumentTypeName;
+        requestBody.notes = request.notes;
         return requestBody;
     }
 

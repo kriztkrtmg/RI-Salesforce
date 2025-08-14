@@ -128,7 +128,8 @@ export default class RINaicsLookupHandler extends LightningElement {
                 this.dispatchEvent(new CustomEvent('success', { 
                     detail: { 
                         code: this.selectedResult.code,
-                        description: this.selectedResult.description
+                        description: this.selectedResult.description,
+                        industry: this.selectedResult.industry
                     }
                 }));
                 getRecordNotifyChange([{recordId: this.recordId}]);

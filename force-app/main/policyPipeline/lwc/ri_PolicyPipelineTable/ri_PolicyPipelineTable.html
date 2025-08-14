@@ -14,7 +14,7 @@
         </template>
         <!-- The calculated height is subtracted with the total height of viewport - the height of the header (LWC and salesforce header) -->
         <!-- This is to ensure that the table header is always visible when the table is scrolled -->
-        <div style={tableHeightStyle} class="datatable-wrapper">
+        <div style={tableHeightStyle} class="slds-is-relative">
             <c-ri-_-policy-pipeline-datatable key-field="Id" data={processedPolicies} columns={columns} show-row-number-column
                 enable-infinite-loading onloadmore={handleLoadMore} onrowselection={handleRowSelection}
                 onactionevent={handleActionEvent}></c-ri-_-policy-pipeline-datatable>
@@ -49,7 +49,7 @@
 
         <!-- Submit Policy Modal -->
         <c-sliding-modal is-open={modals.submitPolicy} onclosemodal={handleCloseSubmitPolicyModal} size="large">
-            <div class="slds-p-around_medium slds-p-x_large">
+            <div class="slds-p-around_medium slds-p-horizontal_large">
                 <c-ri-_-submission-handler record-id={rowId} parent-action-row={actionRow}
                     onsubmissioncompleted={handleCloseSubmitPolicyModal}>
                 </c-ri-_-submission-handler>
@@ -106,6 +106,23 @@
                     <c-ri-_-show-product-offerings record-id={rowId}
                         onclose={handleCloseProductOfferingsModal}></c-ri-_-show-product-offerings>
                 </div>
+            </div>
+        </c-sliding-modal>
+
+        <c-sliding-modal is-open={modals.activities} onclosemodal={handleCloseActivitiesModal} size="large">
+            <div class="slds-modal__content slds-p-around_large"
+                style="padding: 25px; max-height: 80vh; overflow-y: auto">
+                <!-- Header Section -->
+                <div class="slds-text-align_center slds-m-bottom_medium">
+                    <h2 class="slds-text-heading_large slds-text-color_default">
+                        Communication Activities
+                    </h2>
+                    <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">
+                        Manage all communication activities for this policy
+                    </p>
+                </div>
+                <c-ri-_-policy-status-component record-id={rowId}></c-ri-_-policy-status-component>
+                <c-ri-_-activities record-id={rowId} object-api-name="VRNA__Policy__c"></c-ri-_-activities>
             </div>
         </c-sliding-modal>
     </div>
