@@ -97,7 +97,12 @@ public with sharing class RI_BrizaHelper {
                 VRNA__Account__c,
                 VRNA__Account__r.Name,
                 VRNA__Account__r.VRNA__Number_of_Employees__c,
-                VRNA__Account__r.VRNA__Date_Business_Started__c
+                VRNA__Account__r.VRNA__Date_Business_Started__c,
+                VRNA__Account__r.ShippingStreet,
+                VRNA__Account__r.ShippingCity,
+                VRNA__Account__r.ShippingStateCode,
+                VRNA__Account__r.ShippingPostalCode,
+                VRNA__Account__r.ShippingCountry
             FROM VRNA__Policy__c
             WHERE Id = :policyId
             LIMIT 1
