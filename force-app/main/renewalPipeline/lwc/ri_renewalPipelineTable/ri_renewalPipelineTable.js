@@ -35,40 +35,33 @@ export default class RenewalPipelineTable extends LightningElement {
                 { label: 'Review Renewal', eventName: 'renewalpreparation' },
                 { label: 'Add a Quote', eventName: 'addquote' },
                 { label: 'Mark as Renewed', eventName: 'renew' },
-                { label: 'Mark as Lost', eventName: 'markaslost' },
-                { label: 'Log a Cross-Sell', eventName: 'productofferings' }
+                { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Policy Review': [
                 { label: 'Add a Quote', eventName: 'addquote' },
                 { label: 'Mark as Renewed', eventName: 'renew' },
-                { label: 'Mark as Lost', eventName: 'markaslost' },
-                { label: 'Log a Cross-Sell', eventName: 'productofferings' }
+                { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Quoting': [
                 { label: 'Add a Proposal', eventName: 'addquote' },
                 { label: 'Mark as Renewed', eventName: 'renew' },
-                { label: 'Mark as Lost', eventName: 'markaslost' },
-                { label: 'Log a Cross-Sell', eventName: 'productofferings' }
+                { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Proposal': [
                 { label: 'Mark as Renewed', eventName: 'renew' },
-                { label: 'Mark as Lost', eventName: 'markaslost' },
-                { label: 'Log a Cross-Sell', eventName: 'productofferings' }
+                { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Pending': [
                 { label: 'Mark as Renewed', eventName: 'renew' },
-                { label: 'Mark as Lost', eventName: 'markaslost' },
-                { label: 'Log a Cross-Sell', eventName: 'productofferings' }
+                { label: 'Mark as Lost', eventName: 'markaslost' }
             ],
             'Renewal': [
-                { label: 'Log a Cross-Sell', eventName: 'productofferings' }
             ]
         };
     }
 
     get defaultActions() {
         return [
-            { label: 'Log a Cross-Sell', eventName: 'productofferings' }
         ];
     }
 
