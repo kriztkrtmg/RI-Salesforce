@@ -314,9 +314,7 @@ global without sharing class RI_DocusealWebhookHandler {
             webhookEntry.Payload__c = req.requestBody.toString();
             webhookEntry.Event_At__c = payload.data.archived_at;
 
-            List<Map<String, String>> linkedRecordIdList = RI_DocuSealHelper.getLinkedRecordId(
-                webhookEntry.Submission_ID__c
-            );
+            List<Map<String, String>> linkedRecordIdList = RI_DocuSealHelper.getLinkedRecordId(webhookEntry.Submission_ID__c);
             Logger.debug('@@handleSubmissionArchived linkedRecordIdList: ' + JSON.serialize(linkedRecordIdList));
 
             // Create a webhook entry for each linked record

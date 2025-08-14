@@ -171,22 +171,20 @@ public without sharing class RI_DocuSealHelper {
      * @return List<Map<String, String>> The list of record IDs and recipient emails
      */
     public static List<Map<String, String>> getLinkedRecordId(String submissionId) {
-        try {
+        try{
             if (!Schema.sObjectType.ESign_Submission__c.isAccessible()) {
                 Logger.debug('Insufficient permissions to access ESign_Submission__c');
             }
             List<Map<String, String>> linkedRecordIdList = new List<Map<String, String>>();
             List<ESign_Submission__c> submissions = Database.query(
                 'SELECT Linked_Account__c, Linked_Policy__c, Recipient_Email__c ' +
-                    'FROM ESign_Submission__c ' +
-                    'WHERE Submission_ID__c = :submissionId'
+                'FROM ESign_Submission__c ' +
+                'WHERE Submission_ID__c = :submissionId'
             );
 
             for (ESign_Submission__c submission : submissions) {
                 Map<String, String> linkedRecordIdMap = new Map<String, String>();
-                String recordId = submission.Linked_Account__c != null
-                    ? submission.Linked_Account__c
-                    : submission.Linked_Policy__c;
+                String recordId = submission.Linked_Account__c != null ? submission.Linked_Account__c : submission.Linked_Policy__c;
                 String recipientEmail = submission.Recipient_Email__c;
                 linkedRecordIdMap.put('recordId', recordId);
                 linkedRecordIdMap.put('recipientEmail', recipientEmail);
@@ -196,7 +194,8 @@ public without sharing class RI_DocuSealHelper {
         } catch (Exception e) {
             Logger.error('Error getting linked record ID: ' + e.getMessage());
             return new List<Map<String, String>>(); // Return empty list instead of null
-        } finally {
+        }
+        finally {
             Logger.saveLog();
         }
     }

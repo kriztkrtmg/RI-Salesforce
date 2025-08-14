@@ -167,12 +167,10 @@ private class RI_DocusealWebhookHandler_TEST {
             System.assertEquals('Sent', submissions[0].Status__c, 'Status should match');
 
             // Verify no webhook entries are created for submission.created
-            List<Docuseal_Webhook_Entry__c> webhookEntries = [SELECT Id FROM Docuseal_Webhook_Entry__c];
-            System.assertEquals(
-                0,
-                webhookEntries.size(),
-                'No webhook entries should be created for submission.created event'
-            );
+            List<Docuseal_Webhook_Entry__c> webhookEntries = [
+                SELECT Id FROM Docuseal_Webhook_Entry__c
+            ];
+            System.assertEquals(0, webhookEntries.size(), 'No webhook entries should be created for submission.created event');
         }
     }
 
@@ -212,31 +210,15 @@ private class RI_DocusealWebhookHandler_TEST {
             // Assertions
             System.assertEquals(200, res.statusCode, 'Response status code should be 200');
             List<Docuseal_Webhook_Entry__c> webhookEntries = [
-                SELECT
-                    Id,
-                    Event_Type__c,
-                    Status__c,
-                    Submission_ID__c,
-                    Event_At__c,
-                    Payload__c,
-                    External_ID__c,
-                    Recipient_Email__c
+                SELECT Id, Event_Type__c, Status__c, Submission_ID__c, Event_At__c, Payload__c, External_ID__c, Recipient_Email__c
                 FROM Docuseal_Webhook_Entry__c
             ];
             System.assertEquals(1, webhookEntries.size(), 'One webhook entry should be created');
             System.assertEquals('submission.archived', webhookEntries[0].Event_Type__c, 'Event type should match');
             System.assertEquals('Cancelled', webhookEntries[0].Status__c, 'Status should be Cancelled');
             System.assertEquals('2792407', webhookEntries[0].Submission_ID__c, 'Submission ID should match');
-            System.assertEquals(
-                testAccount.Id,
-                webhookEntries[0].External_ID__c,
-                'External ID should match the linked account'
-            );
-            System.assertEquals(
-                'test@example.com',
-                webhookEntries[0].Recipient_Email__c,
-                'Recipient email should match'
-            );
+            System.assertEquals(testAccount.Id, webhookEntries[0].External_ID__c, 'External ID should match the linked account');
+            System.assertEquals('test@example.com', webhookEntries[0].Recipient_Email__c, 'Recipient email should match');
             System.assertNotEquals(null, webhookEntries[0].Event_At__c, 'Event At should not be null');
             System.assertNotEquals(null, webhookEntries[0].Payload__c, 'Payload should be captured');
         }
@@ -317,9 +299,7 @@ private class RI_DocusealWebhookHandler_TEST {
             '"email":"test@test.com",' +
             '"phone":"+19998887776",' +
             '"submission_id":"1194337",' +
-            '"external_id":"' +
-            testAccount.Id +
-            '",' +
+            '"external_id":"' + testAccount.Id + '",' +
             '"sent_at":"2025-02-12T11:07:04.994Z",' +
             '"created_at":"2025-02-12T11:07:05.000Z",' +
             '"status":"sent",' +

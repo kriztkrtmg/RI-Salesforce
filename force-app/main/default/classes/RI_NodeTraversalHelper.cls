@@ -64,16 +64,14 @@ public class RI_NodeTraversalHelper {
      */
     private static void handleRecursiveStep(TraversalState state) {
         Object nextNodeObject;
-
+        
         if (state.isArrayElement) {
             // For array elements, we need to get the specific element at the index
             String currentNodeName = state.nodePath[0];
             Integer arrayIndex = Integer.valueOf(currentNodeName.substringBetween('[', ']'));
-
-            if (
-                state.parent.containsKey(state.currentNodeKey) &&
-                state.parent.get(state.currentNodeKey) instanceof List<Object>
-            ) {
+            
+            if (state.parent.containsKey(state.currentNodeKey) && 
+                state.parent.get(state.currentNodeKey) instanceof List<Object>) {
                 List<Object> arrayList = (List<Object>) state.parent.get(state.currentNodeKey);
                 if (arrayList.size() > arrayIndex) {
                     nextNodeObject = arrayList[arrayIndex];
@@ -109,26 +107,24 @@ public class RI_NodeTraversalHelper {
             // Extract the array index from the original path
             String currentNodeName = state.nodePath[0];
             Integer arrayIndex = Integer.valueOf(currentNodeName.substringBetween('[', ']'));
-
+            
             // Get existing array or create new one
             List<Object> existingArray;
-            if (
-                state.parent.containsKey(state.currentNodeKey) &&
-                state.parent.get(state.currentNodeKey) instanceof List<Object>
-            ) {
+            if (state.parent.containsKey(state.currentNodeKey) && 
+                state.parent.get(state.currentNodeKey) instanceof List<Object>) {
                 existingArray = (List<Object>) state.parent.get(state.currentNodeKey);
             } else {
                 existingArray = new List<Object>();
             }
-
+            
             // Ensure array is large enough
             while (existingArray.size() <= arrayIndex) {
                 existingArray.add(new Map<String, Object>());
             }
-
+            
             // Update the specific index
             existingArray[arrayIndex] = childNode;
-
+            
             state.parent.put(state.currentNodeKey, existingArray);
         } else {
             state.parent.put(state.currentNodeKey, childNode);
