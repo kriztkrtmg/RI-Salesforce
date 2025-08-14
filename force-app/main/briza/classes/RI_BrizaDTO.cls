@@ -6,6 +6,7 @@
  * It includes request/response objects for various Briza operations including quotes,
  * applications, products, business classes, and address handling.
  */
+@SuppressWarnings('PMD.ExcessivePublicCount')
 public class RI_BrizaDTO {
     /**
      * @description Main response DTO from Briza API containing application and quote data
