@@ -319,16 +319,6 @@ export default class RenewalPipelineTable extends LightningElement {
         }
     }
 
-    showToast(title, message, variant) {
-        this.dispatchEvent(
-            new ShowToastEvent({
-                title,
-                message,
-                variant
-            })
-        );
-    }
-
     refreshTable() {
         // Dispatch a custom event to notify parent component to refresh data
         this.dispatchEvent(new CustomEvent('refreshdata', {
