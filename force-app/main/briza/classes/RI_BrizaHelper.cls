@@ -160,7 +160,7 @@ public with sharing class RI_BrizaHelper {
                 'region' => policy.VRNA__Account__r.ShippingStateCode,
                 'postalCode' => policy.VRNA__Account__r.ShippingPostalCode,
                 'country' => policy.VRNA__Account__r.ShippingCountry,
-                'county' => policy.VRNA__Account__r.Mailing_County__c
+                'county' => ''
             }
         );
         return answerSet;
