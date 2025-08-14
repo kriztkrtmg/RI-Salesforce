@@ -228,3 +228,8 @@ Check IndexedDB for existing data
          Future requests load instantly from cache
 ```
 - The 2 hr clearing is for if ever the workers compensation class gets changed in the source (S3), cache revalidates after 2 hrs.
+
+
+### Tracking Parameters
+
+ - Tracking Parameters are implemented, from the LWC part, startQuoteTracking method is invoked, everytime pre-application is created.
