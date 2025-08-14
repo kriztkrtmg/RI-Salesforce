@@ -222,29 +222,65 @@ public with sharing class RI_CancellationPipelineQueryService {
      * @return Decimal Saved premium total
      */
     private static Decimal getSavedPremiumTotal(RI_CancellationPipelineExtractorDto params) {
-        QueryBuilder queryBuilder = new QueryBuilder();
-        queryBuilder.selectFields('SUM(VRNA__Initial_Premium_Amount__c) totalPremium')
+        Decimal totalSavedPremium = 0;
+        
+        // Query 1: Sum premiums for policies with superseding policies (New/Renewal status)
+        QueryBuilder supersedingQueryBuilder = new QueryBuilder();
+        supersedingQueryBuilder.selectFields('SUM(VRNA__Superseded_By__r.VRNA__Initial_Premium_Amount__c) totalPremium')
             .fromObject('VRNA__Policy__c')
             .addBaseConditions()
             .addSearchFilter(params?.searchTerm);
 
         // Add quick filters if present
         if (params?.quickFilters != null && !params.quickFilters.isEmpty()) {
-            queryBuilder.addQuickFilters(params.quickFilters);
+            supersedingQueryBuilder.addQuickFilters(params.quickFilters);
         }
 
         // Add all other filters
-        queryBuilder.addAllFilters(params);
+        supersedingQueryBuilder.addAllFilters(params);
 
-        queryBuilder.addUserAccessFilter();
+        supersedingQueryBuilder.addUserAccessFilter();
 
-        // Add saved tag and non-null premium filters
-        queryBuilder.conditions.add('Cancellation_Tag__c = \'Saved\'');
-        queryBuilder.conditions.add('VRNA__Initial_Premium_Amount__c != null');
+        // Add saved tag filter and superseding policy conditions
+        supersedingQueryBuilder.conditions.add('Cancellation_Tag__c = \'Saved\'');
+        supersedingQueryBuilder.conditions.add('VRNA__Superseded_By__c != null');
+        supersedingQueryBuilder.conditions.add('(VRNA__Superseded_By__r.VRNA__Status__c = \'New\' OR VRNA__Superseded_By__r.VRNA__Status__c = \'Renewal\')');
+        supersedingQueryBuilder.conditions.add('VRNA__Superseded_By__r.VRNA__Initial_Premium_Amount__c != null');
 
-        String query = queryBuilder.build();
-        AggregateResult result = Database.query(query);
-        return (Decimal) result.get('totalPremium') != null ? (Decimal) result.get('totalPremium') : 0;
+        String supersedingQuery = supersedingQueryBuilder.build();
+        AggregateResult supersedingResult = Database.query(supersedingQuery);
+        Decimal supersedingPremium = (Decimal) supersedingResult.get('totalPremium') ?? 0;
+        
+        // Query 2: Sum premiums for policies without superseding policies (Reinstatement)
+        QueryBuilder reinstatementQueryBuilder = new QueryBuilder();
+        reinstatementQueryBuilder.selectFields('SUM(VRNA__Initial_Premium_Amount__c) totalPremium')
+            .fromObject('VRNA__Policy__c')
+            .addBaseConditions()
+            .addSearchFilter(params?.searchTerm);
+
+        // Add quick filters if present
+        if (params?.quickFilters != null && !params.quickFilters.isEmpty()) {
+            reinstatementQueryBuilder.addQuickFilters(params.quickFilters);
+        }
+
+        // Add all other filters
+        reinstatementQueryBuilder.addAllFilters(params);
+
+        reinstatementQueryBuilder.addUserAccessFilter();
+
+        // Add saved tag filter and reinstatement conditions
+        reinstatementQueryBuilder.conditions.add('Cancellation_Tag__c = \'Saved\'');
+        reinstatementQueryBuilder.conditions.add('(VRNA__Superseded_By__c = null OR VRNA__Superseded_By__r.VRNA__Status__c NOT IN (\'New\', \'Renewal\'))');
+        reinstatementQueryBuilder.conditions.add('VRNA__Initial_Premium_Amount__c != null');
+
+        String reinstatementQuery = reinstatementQueryBuilder.build();
+        AggregateResult reinstatementResult = Database.query(reinstatementQuery);
+        Decimal reinstatementPremium = (Decimal) reinstatementResult.get('totalPremium') ?? 0;
+        
+        // Combine both premiums
+        totalSavedPremium = supersedingPremium + reinstatementPremium;
+        
+        return totalSavedPremium;
     }
 
     /**
