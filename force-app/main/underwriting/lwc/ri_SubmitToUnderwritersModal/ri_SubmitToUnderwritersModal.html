@@ -190,18 +190,48 @@
                         <lightning-input
                             label="NAICS Code"
                             value={naicsCode}
+                            required
+                            message-when-value-missing={naicsCodeError}
+                            variant={naicsCodeHasError}
                             disabled
                         ></lightning-input>
+                        <template if:true={naicsCodeHasError}>
+                            <div
+                                class="slds-text-color_error slds-text-body_small slds-m-top_xx-small"
+                            >
+                                {naicsCodeError}
+                            </div>
+                        </template>
                         <lightning-input
                             label="NAICS Description"
                             value={naicsDescription}
+                            required
+                            message-when-value-missing={naicsDescriptionError}
+                            variant={naicsDescriptionHasError}
                             disabled
                         ></lightning-input>
+                        <template if:true={naicsDescriptionHasError}>
+                            <div
+                                class="slds-text-color_error slds-text-body_small slds-m-top_xx-small"
+                            >
+                                {naicsDescriptionError}
+                            </div>
+                        </template>
                         <lightning-input
                             label="Industry"
                             value={industry}
+                            required
+                            message-when-value-missing={industryError}
+                            variant={industryHasError}
                             disabled
                         ></lightning-input>
+                        <template if:true={industryHasError}>
+                            <div
+                                class="slds-text-color_error slds-text-body_small slds-m-top_xx-small"
+                            >
+                                {industryError}
+                            </div>
+                        </template>
                     </div>
                     <div class="slds-col slds-size_1-of-2">
                         <c-ri_-n-a-i-c-s-lookup-handler

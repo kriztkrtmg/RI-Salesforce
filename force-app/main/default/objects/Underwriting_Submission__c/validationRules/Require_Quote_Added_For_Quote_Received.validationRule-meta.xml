@@ -5,5 +5,5 @@
     <description>Restricting the update of status to Quoting without uploading a Quote.</description>
     <errorConditionFormula>AND(ISPICKVAL(Status__c, &quot;Presented&quot;), NOT(Quote_added_to_Policy__c))</errorConditionFormula>
     <errorDisplayField>Status__c</errorDisplayField>
-    <errorMessage>You need to add a quote via the &quot;Add Quote to the Policy&quot; utility before you can update the status to &quot;Quoting.&quot;</errorMessage>
+    <errorMessage>You need to add a quote via the &quot;Quote Management&quot; before updating the status to &quot;Presented.&quot;</errorMessage>
 </ValidationRule>
