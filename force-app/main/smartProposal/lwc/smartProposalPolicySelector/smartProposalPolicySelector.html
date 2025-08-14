@@ -1,0 +1,128 @@
+<template>
+    <template if:true={showPolicySelector}>
+        <lightning-card>
+            <div class="slide-in slds-p-around_medium">
+
+                <!-- Header Section -->
+                <h1 class="slds-text-heading_large slds-m-bottom_x-small">Select Policies</h1>
+                <p class="slds-text-body_small slds-m-bottom_medium">
+                    Select policies for which you want to add quotes.
+                </p>
+
+                <!-- Selected Account Pill -->
+                <!-- <div class="slds-m-bottom_medium">
+                    <p class="slds-text-title_bold slds-m-bottom_x-small">
+                        Your Account:
+                    </p>
+                    <lightning-pill 
+                    label={accountName} 
+                    onremove={handleClearSelection} 
+                    icon-name="standard:account">
+                    </lightning-pill>
+                </div> -->
+                    <!-- Custom pill with icon -->
+                    <div class="slds-pill_container">
+                    <span class="slds-pill" style="padding-right: 0.5rem;">
+                    <span class="slds-icon_container slds-icon-standard-account slds-pill__icon_container">
+                    <lightning-icon 
+                        icon-name="standard:account" 
+                        size="x-small" 
+                        alternative-text="Account"
+                        class="slds-icon slds-icon_x-small">
+                    </lightning-icon>
+                    </span>
+                    <span class="slds-pill__label">{accountName}</span>
+                    <button class="slds-button slds-button_icon slds-pill__remove" onclick={handleClearSelection} title="Remove">
+                    <lightning-icon icon-name="utility:close" size="xx-small" alternative-text="Remove"></lightning-icon>
+                    </button>
+                    </span>
+                    </div>
+
+
+                <!-- Policy Selection -->
+                <div class="slds-m-bottom_medium">
+                    <p class="slds-text-title_bold slds-m-bottom_x-small">Select Policy:</p>
+
+                    <template for:each={visiblePolicies} for:item="policy">
+                        <div key={policy.Id} class="slds-box slds-box_x-small slds-m-vertical_x-small slds-theme_alert-texture slds-box_shadow">
+                            
+                            <div class="slds-form-element">
+                                <div class="slds-checkbox">
+                                    <label class="slds-checkbox__label" style="display: flex; align-items: center; gap: 0.75rem;">
+                                        <!-- Checkbox input -->
+                                        <input
+                                            type="checkbox"
+                                            id={policy.Id}
+                                            data-id={policy.Id}
+                                            checked={policy.selected}
+                                            onchange={handlePolicyToggle} />
+                                        <span class="slds-checkbox_faux"></span>
+                    
+                                        <!-- Icon + Policy Name -->
+                                        <span style="display: flex; align-items: center; gap: 0.5rem;">
+                                            <lightning-icon 
+                                                icon-name="standard:drafts" 
+                                                size="x-small" 
+                                                alternative-text="Policy">
+                                            </lightning-icon>
+                                            <span class="slds-form-element__label">{policy.Name}</span>
+                                        </span>
+                                    </label>
+                                </div>
+                            </div>
+                    
+                            <!-- Description below -->
+                            <div class="slds-text-body_small slds-m-top_x-small">
+                                {policy.Description}
+                            </div>
+                        </div>
+                    </template>
+                    
+
+                    <!-- Show More / Collapse toggle -->
+                    <template if:true={hasMorePolicies}>
+                        <div class="slds-grid slds-grid_align-center slds-grid_vertical-align-center slds-m-top_small slds-gutter_small">
+                    
+                            <!-- Show More / Show Less Link -->
+                            <div>
+                                <a class="slds-text-link" onclick={toggleShowAll}>
+                                    {toggleLabel}
+                                </a>
+                            </div>
+                    
+                            <!-- Add New Button -->
+                            <div class="slds-m-left_small">
+                                <lightning-button
+                                    variant="base"
+                                    label="+ Add New Policy"
+                                    onclick={handleAddNewPolicy}>
+                                </lightning-button>
+                            </div>
+                    
+                        </div>
+                    </template>
+                    
+                </div>
+
+                <!-- Navigation Buttons -->
+                <div class="slds-grid slds-grid_align-spread slds-m-top_large">
+                    <lightning-button label="Back" onclick={handlePrev}></lightning-button>
+                    <lightning-button label="Next" variant="brand" onclick={handleNext}></lightning-button>
+                </div>
+
+            </div>
+        </lightning-card>
+    </template>
+
+    <template if:true={showPrevStep}>
+        <c-smart-proposal-account-search></c-smart-proposal-account-search>
+    </template>
+
+    <template if:true={showQuoteUploader}>
+        <c-smart-proposal-quote-uploader
+            selected-policies={selectedPoliciesFull}
+            account-name={accountName}
+            account-id = {accountId}>
+        </c-smart-proposal-quote-uploader>
+    </template>
+</template>

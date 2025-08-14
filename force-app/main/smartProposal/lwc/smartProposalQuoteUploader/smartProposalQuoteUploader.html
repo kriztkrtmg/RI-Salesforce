@@ -1,0 +1,92 @@
+<template>
+    <div class="smart-proposal-container">
+        <template if:true={showQuoteUploaderScreen}>
+            <div class="slds-box slds-p-around_medium slds-theme_default slds-box_shadow slide-in">
+
+            <!-- Heading -->
+            <h1 class="slds-text-heading_large slds-m-bottom_x-small">Upload Quotes</h1>
+            <p class="slds-text-body_small slds-m-bottom_large">
+                Upload quotes. AI generates professional PDF comparisons with summary, coverage, premiums, and more.
+            </p>
+
+            <!-- Upload section per selected policy -->
+            <template for:each={policiesWithFiles} for:item="policy">
+                <div key={policy.Id} class="slds-m-bottom_large">
+                    <span style="display: flex; align-items: center; gap: 0.5rem;">
+                        <lightning-icon 
+                            icon-name="standard:drafts" 
+                            size="x-small" 
+                            alternative-text="Policy">
+                        </lightning-icon>
+                        <span class="slds-form-element__label">
+                    <h3 class="slds-text-title_bold">{policy.Name}</h3>
+                </span>
+                    </span>
+                    <!-- Uploaded Files List -->
+                    <template if:true={policy.uploadedFiles}>
+                        <template for:each={policy.uploadedFiles} for:item="file">
+                            <div key={file.name} class="slds-box slds-box_xx-small slds-theme_shade slds-m-vertical_x-small slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
+                                <span>{file.name}</span>
+                                    <lightning-button-icon 
+                                        icon-name="utility:close"
+                                        alternative-text="Remove"
+                                        title="Remove"
+                                        variant="bare"
+                                        size="medium"
+                                        data-policy-id={policy.Id}
+                                        data-file-index={index}
+                                        onclick={handleRemoveFile}
+                                        class="slds-m-left_small">
+                                    </lightning-button-icon>
+                            </div>
+                        </template>
+                    </template>
+
+                    <!-- Upload Input -->
+                    <lightning-input 
+                        type="file"
+                        accept=".pdf"
+                        multiple
+                        data-id={policy.Id}
+                        onchange={handleFileUpload}>
+                    </lightning-input>
+                </div>
+            </template>
+
+            <!-- Navigation Buttons -->
+            <div class="slds-grid slds-grid_align-spread slds-m-top_large">
+                <lightning-button label="Back" onclick={handlePrev}></lightning-button>
+                <button class="launch-ai-button" onclick={handleNext}>Launch Ai!</button>
+            </div>
+        </div>
+    </template>
+
+    <!-- Back to Policy Selector -->
+    <template if:true={showPolicySelectorScreen}>
+        <c-smart-proposal-policy-selector
+            account-name={accountName}
+            account-id={accountId}>
+        </c-smart-proposal-policy-selector>
+    </template>
+
+    <!-- AI Loader Animation Overlay -->
+    <template if:true={isLoading}>
+        <div class="ai-loader-overlay">
+            <div class="ai-loader-card slds-box slds-theme_default">
+                <div class="lottie-wrapper" lwc:dom="manual"></div>
+                <h2 class="slds-text-heading_medium slds-m-top_medium">Parsing your information…</h2>
+                <p class="slds-text-body_regular slds-m-top_x-small">
+                    Please wait while the AI parses your documents
+                </p>
+            </div>
+        </div>
+    </template>
+    <template if:true={showSmartProposalPreviewSender}>
+        <c-smart-proposal-preview-sender
+        selected-policies = {selectedPolicies}
+        record-id={accountId}
+        comparison-summary-html={comparisonSummaryHtml} >
+        </c-smart-proposal-preview-sender>
+    </template>
+    </div>
+</template>
