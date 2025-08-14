@@ -19,23 +19,6 @@ public class RI_BrizaConfig {
      * @description Maps Briza credential keys to their corresponding parameters
      * Used to determine which parameters are required for each credential type to create / update a credential in Briza
      */
-    // public static final Map<String, List<String>> CREDENTIAL_KEYS = new Map<String, List<String>>{
-    //     'amtrust' => new List<String>{ 'username', 'password', 'agentContactId', 'agentContactName' },
-    //     'chubb' => new List<String>{ 'appId', 'appKey', 'producerCode', 'contractNumber' },
-    //     'cna' => new List<String>{ 'contractNumber', 'branchCode', 'agentFirstName', 'agentLasttName' },
-    //     'coterie' => new List<String>{ 'agencyExternalId', 'publishableKey', 'secretKey' },
-    //     'hiscox' => new List<String>{ 'producerClient' },
-    //     'liberty-mutual' => new List<String>{ 'agencyCode', 'partnerId', 'agentFirstName', 'agentLastName', 'niprId', 'clientAppName' },
-    //     'employers' => new List<String>{ 'agencyCode', 'customerNumber' },
-    //     'markel' => new List<String>{ 'portalUsername', 'agencyId', 'apiKey'},
-    //     'coalition' => new List<String>{ 'username', 'password' },
-    //     'btis' => new List<String>{ 'clientId', 'clientSecret' },
-    //     'travelers' => new List<String>{ 'producerCode' },
-    //     'next' => new List<String>{ 'agentEmailAddress', 'appKey' },
-    //     'pie' => new List<String>{ 'apiKey', 'agencyCode' },
-    //     'guard' => new List<String>{ 'customerLoginId', 'authPassword', 'contractNumber', 'producerSubCode' }
-    // };
-
     public static final Map<String, List<Map<String, String>>> CREDENTIAL_KEYS = new Map<String, List<Map<String, String>>>{
         'amtrust' => new List<Map<String, String>>{
             new Map<String, String>{
