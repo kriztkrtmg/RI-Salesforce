@@ -267,6 +267,7 @@ export default class Ri_BrizaController extends NavigationMixin(LightningElement
   // Submit the quote data to the server
   async submitQuote(event) {
     try {
+
       this.showLoader = true;
       const payload = {
         data : [...event.detail.quotes],
@@ -277,7 +278,7 @@ export default class Ri_BrizaController extends NavigationMixin(LightningElement
         window.open(`${CONSTANTS.BASE_URL}/lightning/r/VRNA__Policy__c/${this.policyId}/view`, '_self');
       }
       else {
-        throw new Error('Error creating proposed carriers', response);
+        throw new Error('Error saving quotes');
       }
     } catch (error) {
       this.handleError(error);
@@ -304,7 +305,7 @@ export default class Ri_BrizaController extends NavigationMixin(LightningElement
         this.dispatchEvent(new CustomEvent('coveragesubmitted'));
       }
       else {
-        throw new Error('Error submitting coverage', response);
+        throw new Error('Error submitting coverage answers');
       }
     } catch (error) {
       this.handleError(error);
@@ -321,7 +322,7 @@ export default class Ri_BrizaController extends NavigationMixin(LightningElement
         this.handleRefreshApplication();
       }
       else {
-        throw new Error('Error requoting', response);
+        throw new Error('Error during requote');
       }
     } catch (error) {
       this.handleError(error);
@@ -338,7 +339,7 @@ export default class Ri_BrizaController extends NavigationMixin(LightningElement
         this.handleRefreshApplication();
       }
       else {
-        throw new Error('Error restarting quote', response);
+        throw new Error('Error restarting quote process.');
       }
     } catch (error) {
       this.handleError(error);
