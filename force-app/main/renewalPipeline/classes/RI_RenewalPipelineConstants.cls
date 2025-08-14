@@ -2,7 +2,7 @@
  * @description       : Constants class for Renewal Pipeline
  * @author            : Sumee
  * @group             :
- * @last modified on  : 05-12-2025
+ * @last modified on  : 07-21-2025
  * @last modified by  : Sumee
  **/
 public class RI_RenewalPipelineConstants {
@@ -16,6 +16,18 @@ public class RI_RenewalPipelineConstants {
         'Proposal',
         'Pending',
         'Renewed',
+        'Lost'
+    };
+
+    /**
+     * @description List of statuses for expiring data calculations
+     */
+    public static final List<String> EXPIRING_STATUSES = new List<String>{
+        'Renewal Prep',
+        'Policy Review',
+        'Quoting',
+        'Proposal',
+        'Pending',
         'Lost'
     };
 
@@ -61,7 +73,8 @@ public class RI_RenewalPipelineConstants {
         'VRNA__House__c, VRNA__Prior_Expired_Policy__r.VRNA__Primary_Producer__r.Name, ' +
         'VRNA__Prior_Expired_Policy__r.VRNA__Primary_Producer__c, VRNA__Primary_Producer__r.Name, ' +
         'VRNA__Prior_Expired_Policy__r.VRNA__Account_Manager__c, ' +
-        'VRNA__Prior_Expired_Policy__r.Policy_Summary__c, Comparison_Summary__c, Renewal_Summary_Received__c';
+        'VRNA__Prior_Expired_Policy__r.Policy_Summary__c, Comparison_Summary__c, Renewal_Summary_Received__c, ' +
+        'VRNA__Billing_Company__r.Name, VRNA__Billing_Company__r.Carrier_Portal_URL__c';
 
     /**
      * @description Mapping from UI Stage to actual Status value(s) for SOQL

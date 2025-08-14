@@ -37,6 +37,8 @@ private class RI_PremiumCategoryScheduler_TEST {
             List<Account> testAccounts = new List<Account>();
             for (Integer i = 0; i < 5; i++) {
                 Account testAccount = RI_TestUtility.createAccount('Test Account ' + i);
+                testAccount.VRNA__Email__c = 'test' + i + 2341 + '@' + i + 3312 + 'test' + i + 1321 + '.com';
+                testAccount.Phone = '12' + i + 2341 + '5' + 2 + i;
                 testAccount.Customer_Segmentation_Premium_Category__c = null;
                 testAccounts.add(testAccount);
             }
@@ -153,6 +155,12 @@ private class RI_PremiumCategoryScheduler_TEST {
         policy.VRNA__City__c = 'Test City';
         policy.VRNA__Postal_Code__c = '12345';
         policy.VRNA__State_txt__c = 'GA';
+
+        // Risk Address fields - using correct field names for validation rule
+        policy.Risk_Address__Street__s = '123 Test St';
+        policy.Risk_Address__City__s = 'Test City';
+        policy.Risk_Address__PostalCode__s = '12345';
+        policy.Risk_Address__StateCode__s = 'GA';
 
         // Policy configuration
         policy.CCV_Policy__c = false; // Not a CCV policy

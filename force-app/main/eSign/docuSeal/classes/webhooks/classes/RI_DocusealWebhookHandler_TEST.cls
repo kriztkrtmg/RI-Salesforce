@@ -2,7 +2,7 @@
  * @description       : Test for RI_DocusealWebhookHandler
  * @author            : Arijeet
  * @group             : eSign
- * @last modified on  : 06-19-2025
+ * @last modified on  : 08-06-2025
  * @last modified by  : Arijeet
  **/
 @isTest
@@ -17,21 +17,32 @@ private class RI_DocusealWebhookHandler_TEST {
      */
     @testSetup
     static void setupTestData() {
-        // Create test Account
-        Account testAccount = new Account(
-            Name = 'Test Account',
-            Phone = '1234567890',
-            VRNA__Email__c = 'test@test.com',
-            RecordTypeId = LEAD_AGENT_SUSPECT
-        );
-        insert testAccount;
+        User adminUser = RI_TestUtility.createAdminUser();
+        System.runAs(adminUser) {
+            // Create test Account
+            Account testAccount = new Account(
+                Name = 'Test Account',
+                Phone = '1234567890',
+                VRNA__Email__c = 'test@test.com',
+                RecordTypeId = LEAD_AGENT_SUSPECT
+            );
+            insert testAccount;
 
-        RI_DocuSeal_Creds__c testCred = new RI_DocuSeal_Creds__c(
-            webhook_key__c = 'testWebhookKey1',
-            key__c = 'adminKey1',
-            adminEmail__c = 'admin1@renegadeinsurance.com'
-        );
-        insert testCred;
+            RI_DocuSeal_Creds__c testCred = new RI_DocuSeal_Creds__c(
+                webhook_key__c = 'testWebhookKey1',
+                key__c = 'adminKey1',
+                adminEmail__c = 'admin1@renegadeinsurance.com'
+            );
+            insert testCred;
+        }
+    }
+
+    /**
+     * @description Get the admin user
+     * @return User The admin user
+     */
+    static User getAdminUser() {
+        return [SELECT Id FROM User WHERE email = 'unitTestUser@renegadeinsurance.com' LIMIT 1];
     }
 
     /**
@@ -39,25 +50,28 @@ private class RI_DocusealWebhookHandler_TEST {
      */
     @isTest
     static void testHandleWebhookFormViewed() {
-        // Prepare test request
-        RestRequest req = prepareRestRequest('form.viewed');
-        RestResponse res = new RestResponse();
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            // Prepare test request
+            RestRequest req = prepareRestRequest('form.viewed');
+            RestResponse res = new RestResponse();
 
-        Test.startTest();
-        RestContext.request = req;
-        RestContext.response = res;
+            Test.startTest();
+            RestContext.request = req;
+            RestContext.response = res;
 
-        RI_DocusealWebhookHandler.handleWebhook();
-        Test.stopTest();
+            RI_DocusealWebhookHandler.handleWebhook();
+            Test.stopTest();
 
-        // Assertions
-        System.assertEquals(200, res.statusCode, 'Response status code should be 200');
-        List<Docuseal_Webhook_Entry__c> webhookEntries = [
-            SELECT Id, Event_Type__c, Status__c
-            FROM Docuseal_Webhook_Entry__c
-        ];
-        System.assertEquals(1, webhookEntries.size(), 'One webhook entry should be created');
-        System.assertEquals('form.viewed', webhookEntries[0].Event_Type__c, 'Event type should match');
+            // Assertions
+            System.assertEquals(200, res.statusCode, 'Response status code should be 200');
+            List<Docuseal_Webhook_Entry__c> webhookEntries = [
+                SELECT Id, Event_Type__c, Status__c
+                FROM Docuseal_Webhook_Entry__c
+            ];
+            System.assertEquals(1, webhookEntries.size(), 'One webhook entry should be created');
+            System.assertEquals('form.viewed', webhookEntries[0].Event_Type__c, 'Event type should match');
+        }
     }
 
     /**
@@ -65,26 +79,29 @@ private class RI_DocusealWebhookHandler_TEST {
      */
     @isTest
     static void testHandleWebhookFormDeclined() {
-        // Prepare test request
-        RestRequest req = prepareRestRequest('form.declined');
-        RestResponse res = new RestResponse();
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            // Prepare test request
+            RestRequest req = prepareRestRequest('form.declined');
+            RestResponse res = new RestResponse();
 
-        Test.startTest();
-        RestContext.request = req;
-        RestContext.response = res;
+            Test.startTest();
+            RestContext.request = req;
+            RestContext.response = res;
 
-        RI_DocusealWebhookHandler.handleWebhook();
-        Test.stopTest();
+            RI_DocusealWebhookHandler.handleWebhook();
+            Test.stopTest();
 
-        // Assertions
-        System.assertEquals(200, res.statusCode, 'Response status code should be 200');
-        List<Docuseal_Webhook_Entry__c> webhookEntries = [
-            SELECT Id, Event_Type__c, Status__c, Comments__c
-            FROM Docuseal_Webhook_Entry__c
-        ];
-        System.assertEquals(1, webhookEntries.size(), 'One webhook entry should be created');
-        System.assertEquals('form.declined', webhookEntries[0].Event_Type__c, 'Event type should match');
-        System.assertNotEquals(null, webhookEntries[0].Comments__c, 'Decline reason should be captured');
+            // Assertions
+            System.assertEquals(200, res.statusCode, 'Response status code should be 200');
+            List<Docuseal_Webhook_Entry__c> webhookEntries = [
+                SELECT Id, Event_Type__c, Status__c, Comments__c
+                FROM Docuseal_Webhook_Entry__c
+            ];
+            System.assertEquals(1, webhookEntries.size(), 'One webhook entry should be created');
+            System.assertEquals('form.declined', webhookEntries[0].Event_Type__c, 'Event type should match');
+            System.assertNotEquals(null, webhookEntries[0].Comments__c, 'Decline reason should be captured');
+        }
     }
 
     /**
@@ -92,52 +109,137 @@ private class RI_DocusealWebhookHandler_TEST {
      */
     @isTest
     static void testHandleWebhookFormCompleted() {
-        // Prepare test request
-        RestRequest req = prepareRestRequest('form.completed');
-        RestResponse res = new RestResponse();
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            // Prepare test request
+            RestRequest req = prepareRestRequest('form.completed');
+            RestResponse res = new RestResponse();
 
-        Test.startTest();
-        RestContext.request = req;
-        RestContext.response = res;
+            Test.startTest();
+            RestContext.request = req;
+            RestContext.response = res;
 
-        RI_DocusealWebhookHandler.handleWebhook();
-        Test.stopTest();
+            RI_DocusealWebhookHandler.handleWebhook();
+            Test.stopTest();
 
-        // Assertions
-        System.assertEquals(200, res.statusCode, 'Response status code should be 200');
-        List<Docuseal_Webhook_Entry__c> webhookEntries = [
-            SELECT Id, Event_Type__c, Status__c, Document_Type__c, Document_URL__c
-            FROM Docuseal_Webhook_Entry__c
-        ];
-        System.assertEquals(19, webhookEntries.size(), '19 webhook entries should be created');
-        System.assertEquals('form.completed', webhookEntries[0].Event_Type__c, 'Event type should match');
-        System.assertNotEquals(null, webhookEntries[0].Document_Type__c, 'Document type should be captured');
+            // Assertions
+            System.assertEquals(200, res.statusCode, 'Response status code should be 200');
+            List<Docuseal_Webhook_Entry__c> webhookEntries = [
+                SELECT Id, Event_Type__c, Status__c, Document_Type__c, Document_URL__c
+                FROM Docuseal_Webhook_Entry__c
+            ];
+            System.assertEquals(19, webhookEntries.size(), '19 webhook entries should be created');
+            System.assertEquals('form.completed', webhookEntries[0].Event_Type__c, 'Event type should match');
+            System.assertNotEquals(null, webhookEntries[0].Document_Type__c, 'Document type should be captured');
+        }
     }
 
     /**
-     * @description Test successful webhook processing for form completed event
+     * @description Test successful webhook processing for submission created event
      */
     @isTest
     static void testHandleWebhookSubmissionCreated() {
-        // Prepare test request
-        RestRequest req = prepareRestRequest('submission.created');
-        RestResponse res = new RestResponse();
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            // Prepare test request
+            RestRequest req = prepareRestRequest('submission.created');
+            RestResponse res = new RestResponse();
 
-        Test.startTest();
-        RestContext.request = req;
-        RestContext.response = res;
+            Test.startTest();
+            RestContext.request = req;
+            RestContext.response = res;
 
-        RI_DocusealWebhookHandler.handleWebhook();
-        Test.stopTest();
+            RI_DocusealWebhookHandler.handleWebhook();
+            Test.stopTest();
 
-        // Assertions
-        System.assertEquals(200, res.statusCode, 'Response status code should be 200');
-        List<Docuseal_Webhook_Entry__c> webhookEntries = [
-            SELECT Id, Event_Type__c, Status__c, Document_Type__c, Document_URL__c, External_Id__c
-            FROM Docuseal_Webhook_Entry__c
-        ];
-        // System.assertEquals(1, webhookEntries.size(), 'One webhook entries should be created');
-        // System.assertEquals('submission.created', webhookEntries[0].Event_Type__c, 'Event type should match');
+            // Assertions
+            System.assertEquals(200, res.statusCode, 'Response status code should be 200');
+
+            // submission.created event creates ESign_Submission__c records, not webhook entries
+            List<ESign_Submission__c> submissions = [
+                SELECT Id, Submission_ID__c, Recipient_Email__c, Document_Type__c, Status__c, Linked_Account__c
+                FROM ESign_Submission__c
+            ];
+            System.assertEquals(1, submissions.size(), 'One ESign_Submission__c record should be created');
+            System.assertEquals('test-submission-id', submissions[0].Submission_ID__c, 'Submission ID should match');
+            System.assertEquals('test@test.com', submissions[0].Recipient_Email__c, 'Recipient email should match');
+            System.assertEquals('FDD', submissions[0].Document_Type__c, 'Document type should match template name');
+            System.assertEquals('Sent', submissions[0].Status__c, 'Status should match');
+
+            // Verify no webhook entries are created for submission.created
+            List<Docuseal_Webhook_Entry__c> webhookEntries = [SELECT Id FROM Docuseal_Webhook_Entry__c];
+            System.assertEquals(
+                0,
+                webhookEntries.size(),
+                'No webhook entries should be created for submission.created event'
+            );
+        }
+    }
+
+    /**
+     * @description Test successful webhook processing for submission archived event
+     */
+    @isTest
+    static void testHandleWebhookSubmissionArchived() {
+        User adminUser = getAdminUser();
+        System.runAs(adminUser) {
+            // Create test ESign_Submission__c record first
+            Account testAccount = [SELECT Id FROM Account WHERE Name = 'Test Account' LIMIT 1];
+
+            ESign_Submission__c testSubmission = new ESign_Submission__c(
+                Submission_ID__c = '2792407',
+                Status__c = 'Sent',
+                Recipient_Email__c = 'test@example.com',
+                Role__c = 'Submitter',
+                Submission_URL__c = 'http://xyz.com',
+                Template_Name__c = 'Test Template',
+                Document_Type__c = 'Signed Application',
+                Linked_Account__c = testAccount.Id
+            );
+            insert testSubmission;
+
+            // Prepare test request
+            RestRequest req = prepareRestRequest('submission.archived');
+            RestResponse res = new RestResponse();
+
+            Test.startTest();
+            RestContext.request = req;
+            RestContext.response = res;
+
+            RI_DocusealWebhookHandler.handleWebhook();
+            Test.stopTest();
+
+            // Assertions
+            System.assertEquals(200, res.statusCode, 'Response status code should be 200');
+            List<Docuseal_Webhook_Entry__c> webhookEntries = [
+                SELECT
+                    Id,
+                    Event_Type__c,
+                    Status__c,
+                    Submission_ID__c,
+                    Event_At__c,
+                    Payload__c,
+                    External_ID__c,
+                    Recipient_Email__c
+                FROM Docuseal_Webhook_Entry__c
+            ];
+            System.assertEquals(1, webhookEntries.size(), 'One webhook entry should be created');
+            System.assertEquals('submission.archived', webhookEntries[0].Event_Type__c, 'Event type should match');
+            System.assertEquals('Cancelled', webhookEntries[0].Status__c, 'Status should be Cancelled');
+            System.assertEquals('2792407', webhookEntries[0].Submission_ID__c, 'Submission ID should match');
+            System.assertEquals(
+                testAccount.Id,
+                webhookEntries[0].External_ID__c,
+                'External ID should match the linked account'
+            );
+            System.assertEquals(
+                'test@example.com',
+                webhookEntries[0].Recipient_Email__c,
+                'Recipient email should match'
+            );
+            System.assertNotEquals(null, webhookEntries[0].Event_At__c, 'Event At should not be null');
+            System.assertNotEquals(null, webhookEntries[0].Payload__c, 'Payload should be captured');
+        }
     }
 
     /**
@@ -175,6 +277,18 @@ private class RI_DocusealWebhookHandler_TEST {
             WHERE Name = 'Test Account'
         ];
 
+        // Handle submission.archived event with different payload structure
+        if (eventType == 'submission.archived') {
+            return '{' +
+                '"event_type": "submission.archived",' +
+                '"timestamp": "2025-08-05T19:08:44.882Z",' +
+                '"data": {' +
+                '"id": 2792407,' +
+                '"archived_at": "2025-08-05T19:08:44.873Z"' +
+                '}' +
+                '}';
+        }
+
         String mockPayload =
             '{' +
             '"event_type": "' +
@@ -184,6 +298,7 @@ private class RI_DocusealWebhookHandler_TEST {
             '"data": {' +
             '"email": "test@test.com",' +
             '"submission_id": "test-submission-id",' +
+            '"id": "test-submission-id",' +
             '"status": "completed",' +
             '"template": {' +
             '"external_id": "' +
@@ -202,6 +317,9 @@ private class RI_DocusealWebhookHandler_TEST {
             '"email":"test@test.com",' +
             '"phone":"+19998887776",' +
             '"submission_id":"1194337",' +
+            '"external_id":"' +
+            testAccount.Id +
+            '",' +
             '"sent_at":"2025-02-12T11:07:04.994Z",' +
             '"created_at":"2025-02-12T11:07:05.000Z",' +
             '"status":"sent",' +

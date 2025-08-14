@@ -19,11 +19,6 @@ import PRIOR_POLICY_NUMBER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__
 import SUPERSEDED_POLICY_NUMBER_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Superseded_By__c';
 import PRIOR_POLICY_NAME_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Prior_Expired_Policy__r.Name';
 import SUPERSEDED_POLICY_NAME_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Superseded_By__r.Name';
-import ADDRESS_1_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Address_1__c';
-import ADDRESS_2_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Address_2__c';
-import CITY_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__City__c';
-import STATE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__State_txt__c';
-import ZIP_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Postal_Code__c';
 import HOUSE_CHECK_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__House__c';
 
 export default class RiPolicyBasicDetails extends LightningElement {
@@ -47,11 +42,11 @@ export default class RiPolicyBasicDetails extends LightningElement {
     priorPolicyName;
     supersededPolicyId;
     supersededPolicyName;
-    address1;
-    address2;
-    city;
-    state;
-    zip;
+    riskAddressStreet;
+    riskAddressCity;
+    riskAddressState;
+    riskAddressPostalCode;
+    riskAddressCountry;
     isHousePolicy;
 
     @wire(getRecord, { recordId: '$recordId', fields: [
@@ -73,11 +68,11 @@ export default class RiPolicyBasicDetails extends LightningElement {
         PRIOR_POLICY_NAME_FIELD,
         SUPERSEDED_POLICY_NUMBER_FIELD,
         SUPERSEDED_POLICY_NAME_FIELD,
-        ADDRESS_1_FIELD,
-        ADDRESS_2_FIELD,
-        CITY_FIELD,
-        STATE_FIELD,
-        ZIP_FIELD,
+        'VRNA__Policy__c.Risk_Address__Street__s',
+        'VRNA__Policy__c.Risk_Address__City__s',
+        'VRNA__Policy__c.Risk_Address__StateCode__s',
+        'VRNA__Policy__c.Risk_Address__PostalCode__s',
+        'VRNA__Policy__c.Risk_Address__CountryCode__s',
         HOUSE_CHECK_FIELD
     ] })
     wiredPolicy({ error, data }) {
@@ -100,11 +95,11 @@ export default class RiPolicyBasicDetails extends LightningElement {
             this.priorPolicyName = getFieldValue(data, PRIOR_POLICY_NAME_FIELD);
             this.supersededPolicyId = getFieldValue(data, SUPERSEDED_POLICY_NUMBER_FIELD);
             this.supersededPolicyName = getFieldValue(data, SUPERSEDED_POLICY_NAME_FIELD);
-            this.address1 = getFieldValue(data, ADDRESS_1_FIELD);
-            this.address2 = getFieldValue(data, ADDRESS_2_FIELD);
-            this.city = getFieldValue(data, CITY_FIELD);
-            this.state = getFieldValue(data, STATE_FIELD);
-            this.zip = getFieldValue(data, ZIP_FIELD);
+            this.riskAddressStreet = getFieldValue(data, 'VRNA__Policy__c.Risk_Address__Street__s');
+            this.riskAddressCity = getFieldValue(data, 'VRNA__Policy__c.Risk_Address__City__s');
+            this.riskAddressState = getFieldValue(data, 'VRNA__Policy__c.Risk_Address__StateCode__s');
+            this.riskAddressPostalCode = getFieldValue(data, 'VRNA__Policy__c.Risk_Address__PostalCode__s');
+            this.riskAddressCountry = getFieldValue(data, 'VRNA__Policy__c.Risk_Address__CountryCode__s');
             this.isHousePolicy = getFieldValue(data, HOUSE_CHECK_FIELD);
         } else if (error) {
             this.name = 'Error';
@@ -124,11 +119,11 @@ export default class RiPolicyBasicDetails extends LightningElement {
             this.priorPolicyName = '';
             this.supersededPolicyId = '';
             this.supersededPolicyName = '';
-            this.address1 = '';
-            this.address2 = '';
-            this.city = '';
-            this.state = '';
-            this.zip = '';
+            this.riskAddressStreet = '';
+            this.riskAddressCity = '';
+            this.riskAddressState = '';
+            this.riskAddressPostalCode = '';
+            this.riskAddressCountry = '';
             this.isHousePolicy = false;
         }
     }
@@ -189,7 +184,7 @@ export default class RiPolicyBasicDetails extends LightningElement {
     get getDisplayStatus() {
         return this.status || '--';
     }
-    
+
     get getDisplayPriorPolicyName() {
         return this.priorPolicyName || '--';
     }
@@ -198,24 +193,22 @@ export default class RiPolicyBasicDetails extends LightningElement {
         return this.supersededPolicyName || '--';
     }
 
-    get getDisplayAddress1() {
-        return this.address1 || '--';
+    get getRiskStreetAndCity(){
+        const street = this.riskAddressStreet || '';
+        const city = this.riskAddressCity || '';
+        const combined = [street, city].filter(part => part).join(', ');
+        return combined || '--';
     }
 
-    get getDisplayAddress2() {
-        return this.address2 || '--';
+    get getRiskStateAndZip() {
+        const state = this.riskAddressState || '';
+        const zip = this.riskAddressPostalCode || '';
+        const combined = [state, zip].filter(part => part).join(' - ');
+        return combined || '--';
     }
 
-    get getDisplayCity() {
-        return this.city || '--';
-    }
-
-    get getDisplayState() {
-        return this.state || '--';
-    }
-    
-    get getDisplayZip() {
-        return this.zip || '--';
+    get getRiskAddressCountry() {
+        return this.riskAddressCountry || '--';
     }
 
     get getDisplayRiskState() {

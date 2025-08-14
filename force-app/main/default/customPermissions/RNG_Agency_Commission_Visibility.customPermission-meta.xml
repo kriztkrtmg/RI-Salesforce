@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomPermission xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Controls the visibility of components for a permission set. Must be assigned with RNG Agency Commission permission set.</description>
+    <isLicensed>false</isLicensed>
+    <label>RNG Agency Commission Visibility</label>
+</CustomPermission>

@@ -2,8 +2,8 @@
  * @description       : Handler class for Account Customer Tier trigger
  * @author            : Sumee
  * @group             :
- * @last modified on  : 06-19-2025
- * @last modified by  : Sumee
+ * @last modified on  : 07-16-2025
+ * @last modified by  : Ranjan Koirala
  **/
 public with sharing class RI_AccountCustomerTierHandler {
     private static final String PREMIUM_FIELD = 'Customer_Segmentation_Premium_Category__c';
@@ -16,12 +16,12 @@ public with sharing class RI_AccountCustomerTierHandler {
      * @param newList List of new Account records
      * @param oldList List of old Account records
      */
-    public static void processRecords(List<Account> newList, List<Account> oldList) {
+    public static void processRecords(List<Account> newList, Map<Id, Account> oldMap) {
         // Fail fast if no records or no permissions
         if (newList == null || newList.isEmpty() || !validateUpdatePermissions()) {
             return;
         }
-        List<Account> accountsWithChangedFields = getAccountsWithChangedFields(newList, oldList);
+        List<Account> accountsWithChangedFields = getAccountsWithChangedFields(newList, oldMap);
         if (accountsWithChangedFields.isEmpty()) {
             return;
         }
@@ -87,16 +87,16 @@ public with sharing class RI_AccountCustomerTierHandler {
     /**
      * @description Gets accounts with changed fields
      * @param newList List of new Account records
-     * @param oldList List of old Account records
+     * @param oldMap Map of old Account records by ID
      * @return List<Account> List of accounts with changed fields
      */
-    private static List<Account> getAccountsWithChangedFields(List<Account> newList, List<Account> oldList) {
-        if (oldList == null || oldList.isEmpty()) {
+    private static List<Account> getAccountsWithChangedFields(List<Account> newList, Map<Id, Account> oldMap) {
+        if (oldMap == null || oldMap.isEmpty()) {
             return newList;
         }
         List<Account> accountsWithChangedFields = new List<Account>();
         for (Account acc : newList) {
-            Account oldAcc = oldList.get(newList.indexOf(acc));
+            Account oldAcc = oldMap.get(acc.Id);
             if (
                 acc.get(PREMIUM_FIELD) != oldAcc.get(PREMIUM_FIELD) ||
                 acc.get(POLICY_DENSITY_FIELD) != oldAcc.get(POLICY_DENSITY_FIELD) ||

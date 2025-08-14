@@ -21,12 +21,19 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
     yearsOfExperience: '',
     numberOfLocations: '',
     dba: '',
-    federalTaxID: ''
+    federalTaxID: '',
+    dateBusinessStarted: ''
   };
   isLoading = false;
 
   @track isModalOpen = true;
-  activeSections = ['business','address','priorCarrier','additional'];
+  activeSections = ['business','naics','address','priorCarrier','additional'];
+  
+  // NAICS LWC properties
+  @track selectedNaicsCode = '';
+  @track selectedNaicsDescription = '';
+  @track selectedNaicsIndustry = '';
+  @track isNaicsValid = false;
 
   submissionReason = '';
   coverageLimits   = '';
@@ -38,6 +45,7 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
   numberOfLocations = '';
   dba = '';
   federalTaxID = '';
+  dateBusinessStarted = '';
   @wire(CurrentPageReference) pageRef; // what’s in the URL/state
 
   get computedRecordId() {
@@ -67,6 +75,13 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
    this.loadPolicy(this.computedRecordId);
   }
 
+  // Helper method to format date for HTML date input
+  formatDateForInput(dateValue) {
+    if (!dateValue) return '';
+    const date = new Date(dateValue);
+    return date.toISOString().split('T')[0];
+  }
+
   loadPolicy(pid) {
     if (!pid) {
         return;
@@ -83,6 +98,13 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
         this.numberOfLocations = data.VRNA__Account__r?.VRNA__NumberofLocations__c;
         this.dba = data.VRNA__Account__r?.VRNA__D_B_A__c;
         this.federalTaxID = data.VRNA__Account__r?.VRNA__Federal_TaxID__c;
+        this.dateBusinessStarted = this.formatDateForInput(data.VRNA__Account__r?.VRNA__Date_Business_Started__c);
+        
+        // Initialize NAICS data from policy
+        this.selectedNaicsCode = data.VRNA__Account__r?.Business_NAICS_Code__r?.NAICS_Code__c ?? '';
+        this.selectedNaicsDescription = data.VRNA__Account__r?.Business_NAICS_Code__r?.NAICS_Description__c ?? '';
+        this.isNaicsValid = !!this.selectedNaicsCode;
+        this.selectedNaicsIndustry = data.VRNA__Account__r?.Business_NAICS_Code__r?.Industry_Title__c ?? '';
       })
       .catch(err => {
         this.error = err;
@@ -128,6 +150,9 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
     } else if (name === 'federalTaxID') {
       this.federalTaxID = value;
       this.fieldErrors.federalTaxID = '';
+    } else if (name === 'dateBusinessStarted') {
+      this.dateBusinessStarted = value;
+      this.fieldErrors.dateBusinessStarted = '';
     }
   }
 
@@ -148,6 +173,7 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
       numberOfLocations: this.numberOfLocations ? parseInt(this.numberOfLocations) : null,
       dba              : this.dba,
       federalTaxID     : this.federalTaxID,
+      dateBusinessStarted: this.dateBusinessStarted || null,
     };
 
     saveUnderwriterInfo({ data: data })
@@ -176,7 +202,8 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
       yearsOfExperience: '',
       numberOfLocations: '',
       dba: '',
-      federalTaxID: ''
+      federalTaxID: '',
+      dateBusinessStarted: ''
     };
     
     let hasErrors = false;
@@ -231,6 +258,11 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
       this.errors.push('Federal Tax ID is required');
       hasErrors = true;
     }
+    if (!this.dateBusinessStarted) {
+      this.fieldErrors.dateBusinessStarted = 'Date Business Started is required';
+      this.errors.push('Date Business Started is required');
+      hasErrors = true;
+    }
     if (hasErrors) {
       return false;
     }
@@ -241,23 +273,43 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
     this.dispatchEvent(new ShowToastEvent({ title, message, variant }));
   }
 
+  /**
+   * Handles successful NAICS code selection
+   * @param {Event} event - The event containing NAICS code data
+   */
+  handleNaicsSuccess(event) {
+    this.selectedNaicsCode = event.detail.code;
+    this.selectedNaicsDescription = event.detail.description;
+    this.selectedNaicsIndustry = event.detail.industry;
+    this.isNaicsValid = true;
+  }
+
+  /**
+   * Handles NAICS code selection error
+   * @param {Event} event - The event containing error information
+   */
+  handleNaicsError(event) {
+    this.isNaicsValid = false;
+    this.showToast('Error', 'Failed to update NAICS code: ' + (event.detail?.message || 'Unknown error'), 'error');
+  }
+
   get firstNamedInsured() {
     return this.policy?.VRNA__First_Named_Insured__c ?? '';
   }
   get coverageType() {
     return this.policy?.VRNA__Policy_Type__c ?? '';
   }
-  get dateBusinessStarted() {
-    return this.policy?.VRNA__Account__r?.VRNA__Date_Business_Started__c ?? '';
+  get dateBusinessStartedDisplay() {
+    return this.dateBusinessStarted || '';
   }
   get naicsCode() {
-    return this.policy?.VRNA__Account__r?.Business_NAICS_Code__r?.NAICS_Code__c ?? '';
+    return this.selectedNaicsCode || (this.policy?.VRNA__Account__r?.Business_NAICS_Code__r?.NAICS_Code__c ?? '');
   }
   get naicsDescription() {
-    return this.policy?.VRNA__Account__r?.Business_NAICS_Code__r?.NAICS_Description__c ?? '';
+    return this.selectedNaicsDescription || (this.policy?.VRNA__Account__r?.Business_NAICS_Code__r?.NAICS_Description__c ?? '');
   }
   get industry() {
-    return this.policy?.VRNA__Account__r?.Business_NAICS_Code__r?.Industry_Title__c ?? '';
+    return this.selectedNaicsIndustry || (this.policy?.VRNA__Account__r?.Business_NAICS_Code__r?.Industry_Title__c ?? '');
   }
 
   get billingAddress() {
@@ -266,10 +318,9 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
       ? `${addr.street}, ${addr.city}, ${addr.state}, ${addr.postalCode}`
       : '';
   }
-  get shippingAddress() {
-    const addr = this.policy?.VRNA__Account__r?.ShippingAddress;
-    return addr
-      ? `${addr.street}, ${addr.city}, ${addr.state}, ${addr.postalCode}`
+  get riskAddress() {
+    return this.policy?.Risk_Address__Street__s
+      ? `${this.policy?.Risk_Address__Street__s}, ${this.policy?.Risk_Address__City__s}, ${this.policy?.Risk_Address__StateCode__s}, ${this.policy?.Risk_Address__PostalCode__s}`
       : '';
   }
   get priorAgencyCarrier() {
@@ -277,6 +328,11 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
   }
   get expiringPremium() {
     return this.policy?.VRNA__Prior_Expired_Policy__r?.VRNA__Initial_Premium_Amount__c ?? '';
+  }
+
+  get accountId() {
+    console.log('accountId', this.policy?.VRNA__Account__c);
+    return this.policy?.VRNA__Account__c ?? '';
   }
   // Field error getters
   get submissionReasonError() {
@@ -302,6 +358,9 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
   }
   get federalTaxIDError() {
     return this.fieldErrors.federalTaxID;
+  }
+  get dateBusinessStartedError() {
+    return this.fieldErrors.dateBusinessStarted;
   }
   get yearsOfExperienceError() {
     return this.fieldErrors.yearsOfExperience;
@@ -340,6 +399,9 @@ export default class RI_SubmitToUnderwritersModal extends LightningElement {
   }
   get federalTaxIDHasError() {
     return !!this.fieldErrors.federalTaxID;
+  }
+  get dateBusinessStartedHasError() {
+    return !!this.fieldErrors.dateBusinessStarted;
   }
 
   refreshPolicyDetail() {

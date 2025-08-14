@@ -1,7 +1,7 @@
 /**
  * @description       : Handler to accept the webhook calls from docusel
  * @author            : Arijeet
- * @last modified on  : 06-26-2025
+ * @last modified on  : 08-06-2025
  **/
 @SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
 @RestResource(urlMapping='/api/webhooks/docuseal')
@@ -68,6 +68,7 @@ global without sharing class RI_DocusealWebhookHandler {
         global DateTime opened_at;
         global DateTime completed_at;
         global DateTime declined_at;
+        global DateTime archived_at;
         global String name;
         global String phone;
         global String role;
@@ -177,7 +178,6 @@ global without sharing class RI_DocusealWebhookHandler {
                 if (payload == null) {
                     return;
                 }
-                setupWebhookEntry();
                 processWebhookEvent();
                 sendSuccessResponse();
             } catch (Exception e) {
@@ -209,28 +209,22 @@ global without sharing class RI_DocusealWebhookHandler {
             payload = (WebhookPayload) JSON.deserialize(payloadBody, WebhookPayload.class);
         }
 
-        private void setupWebhookEntry() {
+        private void setupWebhookEntryNonSubmissionEvents() {
             webhookEntry.Event_Type__c = payload.event_type;
             webhookEntry.Status__c = payload.data.status;
             webhookEntry.Payload__c = req.requestBody.toString();
-
-            if (payload.event_type != 'submission.created') {
-                webhookEntry.Submission_ID__c = payload.data.submission_id;
-                webhookEntry.Recipient_Email__c = payload.data.email;
-                if (
-                    payload.data.template.name != 'FDD' &&
-                    payload.data.template.name != 'NDA' &&
-                    payload.data.template.external_id != null
-                ) {
-                    webhookEntry.External_ID__c = payload.data.template.external_id.split(
-                        RI_DocuSealHelper.TEMPLATE_NAME_DELIMITER
-                    )[0];
-                } else {
-                    webhookEntry.External_ID__c = payload.data.external_id;
-                }
+            webhookEntry.Submission_ID__c = payload.data.submission_id;
+            webhookEntry.Recipient_Email__c = payload.data.email;
+            if (
+                payload.data.template.name != 'FDD' &&
+                payload.data.template.name != 'NDA' &&
+                payload.data.template.external_id != null
+            ) {
+                webhookEntry.External_ID__c = payload.data.template.external_id.split(
+                    RI_DocuSealHelper.TEMPLATE_NAME_DELIMITER
+                )[0];
             } else {
-                webhookEntry.Submission_ID__c = payload.data.id;
-                webhookEntry.External_ID__c = payload.data.submitters[0].external_id;
+                webhookEntry.External_ID__c = payload.data.external_id;
             }
         }
 
@@ -239,13 +233,19 @@ global without sharing class RI_DocusealWebhookHandler {
                 when 'submission.created' {
                     handleSubmissionCreated();
                 }
+                when 'submission.archived' {
+                    handleSubmissionArchived();
+                }
                 when 'form.viewed' {
+                    setupWebhookEntryNonSubmissionEvents();
                     handleFormViewed();
                 }
                 when 'form.declined' {
+                    setupWebhookEntryNonSubmissionEvents();
                     handleFormDeclined();
                 }
                 when 'form.completed' {
+                    setupWebhookEntryNonSubmissionEvents();
                     handleFormCompleted();
                 }
             }
@@ -256,6 +256,13 @@ global without sharing class RI_DocusealWebhookHandler {
                 if (!isApiSubmission()) {
                     return;
                 }
+                //Webhook event setup for submission.created
+                webhookEntry.Event_Type__c = payload.event_type;
+                webhookEntry.Status__c = payload.data.status;
+                webhookEntry.Payload__c = req.requestBody.toString();
+                webhookEntry.Submission_ID__c = payload.data.id;
+                webhookEntry.External_ID__c = payload.data.submitters[0].external_id;
+
                 for (SubmissionDetails recipient : payload.data.submitters) {
                     //Overriding the value as this is the crrect value to be used later
                     recipient.id = webhookEntry.Submission_ID__c;
@@ -298,6 +305,27 @@ global without sharing class RI_DocusealWebhookHandler {
                 processCompletedDocument(document);
             }
             checkSignatureField();
+        }
+
+        private void handleSubmissionArchived() {
+            webhookEntry.Event_Type__c = payload.event_type;
+            webhookEntry.Status__c = 'Cancelled';
+            webhookEntry.Submission_ID__c = payload.data.id;
+            webhookEntry.Payload__c = req.requestBody.toString();
+            webhookEntry.Event_At__c = payload.data.archived_at;
+
+            List<Map<String, String>> linkedRecordIdList = RI_DocuSealHelper.getLinkedRecordId(
+                webhookEntry.Submission_ID__c
+            );
+            Logger.debug('@@handleSubmissionArchived linkedRecordIdList: ' + JSON.serialize(linkedRecordIdList));
+
+            // Create a webhook entry for each linked record
+            for (Map<String, String> linkedRecordIdMap : linkedRecordIdList) {
+                Docuseal_Webhook_Entry__c entry = webhookEntry.clone();
+                entry.External_ID__c = linkedRecordIdMap.get('recordId');
+                entry.Recipient_Email__c = linkedRecordIdMap.get('recipientEmail');
+                insertWebhookEntry(entry);
+            }
         }
 
         private void processCompletedDocument(DocumentDetails document) {

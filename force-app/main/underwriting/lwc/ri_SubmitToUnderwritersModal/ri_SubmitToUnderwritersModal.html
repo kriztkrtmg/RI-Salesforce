@@ -23,13 +23,7 @@
                             disabled
                         ></lightning-input>
                     </div>
-                    <div class="slds-col slds-size_1-of-2">
-                        <lightning-input
-                            label="NAICS Code"
-                            value={naicsCode}
-                            disabled
-                        ></lightning-input>
-                    </div>
+
                     <div class="slds-col slds-size_1-of-2">
                         <lightning-input
                             label="Coverage Type"
@@ -37,26 +31,25 @@
                             disabled
                         ></lightning-input>
                     </div>
+
                     <div class="slds-col slds-size_1-of-2">
                         <lightning-input
-                            label="NAICS Description"
-                            value={naicsDescription}
-                            disabled
-                        ></lightning-input>
-                    </div>
-                    <div class="slds-col slds-size_1-of-2">
-                        <lightning-input
-                            label="Industry"
-                            value={industry}
-                            disabled
-                        ></lightning-input>
-                    </div>
-                    <div class="slds-col slds-size_1-of-2">
-                        <lightning-input
+                            type="date"
                             label="Date Business Started"
-                            value={dateBusinessStarted}
-                            disabled
+                            value={dateBusinessStartedDisplay}
+                            name="dateBusinessStarted"
+                            onchange={handleFieldChange}
+                            required
+                            message-when-value-missing={dateBusinessStartedError}
+                            variant={dateBusinessStartedHasError}
                         ></lightning-input>
+                        <template if:true={dateBusinessStartedHasError}>
+                            <div
+                                class="slds-text-color_error slds-text-body_small slds-m-top_xx-small"
+                            >
+                                {dateBusinessStartedError}
+                            </div>
+                        </template>
                     </div>
                     <div class="slds-col slds-size_1-of-2">
                         <lightning-input
@@ -191,22 +184,48 @@
                 </div>
             </lightning-accordion-section>
 
+            <lightning-accordion-section name="naics" label="NAICS Information">
+                <div class="slds-grid slds-wrap slds-gutters">
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-input
+                            label="NAICS Code"
+                            value={naicsCode}
+                            disabled
+                        ></lightning-input>
+                        <lightning-input
+                            label="NAICS Description"
+                            value={naicsDescription}
+                            disabled
+                        ></lightning-input>
+                        <lightning-input
+                            label="Industry"
+                            value={industry}
+                            disabled
+                        ></lightning-input>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2">
+                        <c-ri_-n-a-i-c-s-lookup-handler
+                            record-id={accountId}
+                            onsuccess={handleNaicsSuccess}
+                            onerror={handleNaicsError}
+                        ></c-ri_-n-a-i-c-s-lookup-handler>
+                    </div>
+                </div>
+            </lightning-accordion-section>
             <!-- ADDRESS INFO -->
             <lightning-accordion-section name="address" label="Address Information">
-                <div class="slds-grid slds-wrap">
-                    <div class="slds-col slds-size_1-of-2 slds-p-around_small">
-                        <h3 class="slds-text-heading_small">Billing Address</h3>
+                <div class="slds-grid slds-wrap slds-gutters">
+                    <div class="slds-col slds-size_1-of-2">
                         <lightning-input
                             label="Billing Address"
                             value={billingAddress}
                             disabled
                         ></lightning-input>
                     </div>
-                    <div class="slds-col slds-size_1-of-2 slds-p-around_small">
-                        <h3 class="slds-text-heading_small">Physical Address</h3>
+                    <div class="slds-col slds-size_1-of-2">
                         <lightning-input
-                            label="Physical Address"
-                            value={shippingAddress}
+                            label="Risk Address"
+                            value={riskAddress}
                             disabled
                         ></lightning-input>
                     </div>
@@ -301,7 +320,12 @@
 
     <!-- FOOTER -->
     <footer class="slds-modal__footer">
-        <lightning-button variant="neutral" label="Cancel" onclick={closeModal} class="slds-m-right_small"></lightning-button>
+        <lightning-button
+            variant="neutral"
+            label="Cancel"
+            onclick={closeModal}
+            class="slds-m-right_small"
+        ></lightning-button>
         <lightning-button variant="brand" label="Save" onclick={submitForm}></lightning-button>
     </footer>
 </template>

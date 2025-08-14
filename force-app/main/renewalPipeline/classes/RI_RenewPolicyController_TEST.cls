@@ -72,7 +72,8 @@ private class RI_RenewPolicyController_TEST {
             testPolicy.VRNA__Postal_Code__c = '30655';
             testPolicy.VRNA__State_txt__c = 'GA';
             testPolicy.VRNA__Policy_Issuing_State_picklist__c = 'GA';
-            testPolicy.Initial_Amount_Collected__c = 600;
+            testPolicy.VRNA__Initial_Premium_Amount__c = 600;
+            testPolicy.VRNA__Issuing_Carrier__c = billingCompanyAccount.Id;
             update testPolicy;
 
             VRNA.customClone.cloneRemarketPolicy(testPolicy.Id);
@@ -105,8 +106,7 @@ private class RI_RenewPolicyController_TEST {
             System.assertEquals(policy.Id, result.Id, 'Policy ID should match');
             System.assertEquals('New', result.VRNA__Status__c, 'Policy should be New');
             System.assertEquals('POL_TEST_12345', result.VRNA__Policy_Number__c, 'Policy number should match');
-            System.assertEquals(1200, result.VRNA__Initial_Premium_Amount__c, 'Initial premium should match');
-            System.assertEquals(600, result.Initial_Amount_Collected__c, 'Initial amount collected should match');
+            System.assertEquals(600, result.VRNA__Initial_Premium_Amount__c, 'Initial premium should match');
         }
     }
 
@@ -252,11 +252,6 @@ private class RI_RenewPolicyController_TEST {
                 'Initial premium should be updated'
             );
             System.assertEquals(
-                600,
-                renewalPolicyUpdated.Initial_Amount_Collected__c,
-                'Initial amount collected should be updated'
-            );
-            System.assertEquals(
                 '3 Pay',
                 renewalPolicyUpdated.VRNA__Billing_Frequency__c,
                 'Billing frequency should be updated'
@@ -384,7 +379,6 @@ private class RI_RenewPolicyController_TEST {
             );
             System.assertEquals('POL123', result.VRNA__Policy_Number__c, 'Policy number should be updated');
             System.assertEquals(1234.56, result.VRNA__Initial_Premium_Amount__c, 'Initial premium should be updated');
-            System.assertEquals(500, result.Initial_Amount_Collected__c, 'Initial amount collected should be updated');
         }
     }
 

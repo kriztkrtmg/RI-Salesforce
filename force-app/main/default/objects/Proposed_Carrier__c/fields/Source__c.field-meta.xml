@@ -22,6 +22,11 @@
                 <label>QuoteRush</label>
             </value>
             <value>
+                <fullName>Underwriting</fullName>
+                <default>false</default>
+                <label>Underwriting</label>
+            </value>
+            <value>
                 <fullName>Briza</fullName>
                 <default>false</default>
                 <label>Briza</label>
