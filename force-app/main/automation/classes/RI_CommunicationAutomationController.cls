@@ -434,6 +434,12 @@ public with sharing class RI_CommunicationAutomationController {
             existingAutomation.Description__c = automationData.description;
             existingAutomation.Where_Clause__c = automationData.whereClause;
 
+            // Update agent and agency filters
+            existingAutomation.Included_Agents__c = automationData.includedAgents;
+            existingAutomation.Excluded_Agents__c = automationData.excludedAgents;
+            existingAutomation.Included_Agencies__c = automationData.includedAgencies;
+            existingAutomation.Excluded_Agencies__c = automationData.excludedAgencies;
+
             update existingAutomation;
 
             // Handle scheduling changes
@@ -1927,7 +1933,8 @@ public with sharing class RI_CommunicationAutomationController {
         String lifecycleStage,
         Boolean enableEmail,
         Boolean enableSMS,
-        Boolean enableTask
+        Boolean enableTask,
+        String excludeAutomationId
     ) {
         try {
             System.debug('=== CHECKING FOR DUPLICATE AUTOMATION ===');
@@ -1958,6 +1965,12 @@ public with sharing class RI_CommunicationAutomationController {
             // Add lifecycle stage filter if provided
             if (String.isNotBlank(lifecycleStage)) {
                 query += ' AND Lifecycle_Stage__c = :lifecycleStage';
+            }
+
+            // Exclude the current automation being edited
+            if (String.isNotBlank(excludeAutomationId)) {
+                query += ' AND Id != :excludeAutomationId';
+                System.debug('Excluding automation ID: ' + excludeAutomationId);
             }
 
             query += ' ORDER BY CreatedDate DESC';
@@ -2025,20 +2038,56 @@ public with sharing class RI_CommunicationAutomationController {
     public static String getRecordName(String recordId, String targetObject) {
         try {
             if (String.isBlank(recordId) || String.isBlank(targetObject)) {
+                System.debug('getRecordName: recordId or targetObject is blank');
                 return '';
             }
 
-            // Query the record to get its name
-            String query = 'SELECT Name FROM ' + targetObject + ' WHERE Id = :recordId LIMIT 1';
-            List<SObject> records = Database.query(query);
+            System.debug('getRecordName: Getting name for recordId: ' + recordId + ', targetObject: ' + targetObject);
 
-            if (!records.isEmpty()) {
-                return (String) records[0].get('Name');
+            // Special handling for User object
+            if (targetObject == 'User') {
+                String query = 'SELECT Id, Name, FirstName, LastName, Username FROM User WHERE Id = :recordId LIMIT 1';
+                List<User> users = Database.query(query);
+
+                if (!users.isEmpty()) {
+                    User user = users[0];
+                    String userName = '';
+
+                    // Try to get the full name
+                    if (String.isNotBlank(user.Name)) {
+                        userName = user.Name;
+                    } else if (String.isNotBlank(user.FirstName) || String.isNotBlank(user.LastName)) {
+                        // Construct name from first and last name
+                        userName =
+                            (user.FirstName != null ? user.FirstName : '') +
+                            ' ' +
+                            (user.LastName != null ? user.LastName : '');
+                        userName = userName.trim();
+                    } else if (String.isNotBlank(user.Username)) {
+                        // Fallback to username
+                        userName = user.Username;
+                    }
+
+                    System.debug('getRecordName: User name resolved to: ' + userName);
+                    return userName;
+                }
+            } else {
+                // Generic handling for other objects
+                String query = 'SELECT Name FROM ' + targetObject + ' WHERE Id = :recordId LIMIT 1';
+                List<SObject> records = Database.query(query);
+
+                if (!records.isEmpty()) {
+                    String name = (String) records[0].get('Name');
+                    System.debug('getRecordName: Generic name resolved to: ' + name);
+                    return name;
+                }
             }
 
+            System.debug('getRecordName: No record found for ID: ' + recordId);
             return '';
         } catch (Exception e) {
             System.debug('Error getting record name: ' + e.getMessage());
+            System.debug('Stack trace: ' + e.getStackTraceString());
             return '';
         }
     }

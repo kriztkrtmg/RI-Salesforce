@@ -26,6 +26,7 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
     @track selectedAutomation = null;
     @track showAddAutomationModal = false;
     @track isEditing = false;
+    @track editingAutomationId = null;
     @track searchTerm = '';
     @track selectedFilters = [];
     @track automationRecordCounts = new Map();
@@ -304,17 +305,55 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
 
     // New automation handlers
     handleNewAutomation() {
+        this.isEditing = false;
+        this.editingAutomationId = null;
         this.showAddAutomationModal = true;
     }
 
     handleCloseAddAutomationModal() {
         this.showAddAutomationModal = false;
+        this.isEditing = false;
+        this.editingAutomationId = null;
     }
 
     handleAutomationCreated(event) {
         const { automationId } = event.detail;
-        this.showToast('Success', 'Automation created successfully!', 'success');
+        const message = this.isEditing ? 'Automation updated successfully!' : 'Automation created successfully!';
+        this.showToast('Success', message, 'success');
         this.loadAllAutomations(false);
+        this.isEditing = false;
+    }
+
+    // Edit automation handler
+    async handleEditAutomation(event) {
+        const automationId = event.currentTarget.dataset.id;
+        
+        try {
+            // Get the automation to check if it's active
+            const automation = this.allAutomations.find(a => a.Id === automationId);
+            
+            if (automation && automation.Is_Active__c) {
+                // Show warning that automation needs to be deactivated first
+                this.showToast('Warning', 'Please deactivate the automation before editing. Active automations cannot be modified.', 'warning');
+                return;
+            }
+            
+            // Set editing mode and show modal
+            this.isEditing = true;
+            this.editingAutomationId = automationId;
+            this.showAddAutomationModal = true;
+            
+            // Wait for the modal to be rendered, then load the data
+            setTimeout(() => {
+                const modal = this.template.querySelector('c-ri-_-add-automation-modal');
+                if (modal && modal.loadAutomationData) {
+                    modal.loadAutomationData();
+                }
+            }, 200);
+            
+        } catch (error) {
+            this.showToast('Error', error.body?.message || 'Failed to load automation for editing', 'error');
+        }
     }
 
     // Success/Error toast handlers

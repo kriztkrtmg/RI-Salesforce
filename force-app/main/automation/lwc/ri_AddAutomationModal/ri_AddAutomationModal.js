@@ -1,6 +1,8 @@
 import { LightningElement, track, api } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import saveAutomation from '@salesforce/apex/RI_CommunicationAutomationController.saveAutomation';
+import updateAutomation from '@salesforce/apex/RI_CommunicationAutomationController.updateAutomation';
+import loadAutomation from '@salesforce/apex/RI_CommunicationAutomationController.loadAutomation';
 import getEmailTemplates from '@salesforce/apex/RI_CommunicationAutomationController.getEmailTemplates';
 import getPolicyFieldOptions from '@salesforce/apex/RI_CommunicationAutomationController.getPolicyFieldOptions';
 import validateCondition from '@salesforce/apex/RI_CommunicationAutomationController.validateCondition';
@@ -13,6 +15,8 @@ import getAgencyOptions from '@salesforce/apex/RI_CommunicationAutomationControl
 export default class RI_AddAutomationModal extends LightningElement {
     @api showModal = false;
     @api recordId;
+    @api isEditing = false;
+    @api editingAutomationId = null;
     
     // Main automation fields
     @track automationName = '';
@@ -78,6 +82,11 @@ export default class RI_AddAutomationModal extends LightningElement {
     @track selectedIncludedAgency = '';
     @track selectedExcludedAgency = '';
 
+    // Modal title based on mode
+    get modalTitle() {
+        return this.isEditing ? 'Edit Automation' : 'Add New Automation';
+    }
+
     // User record picker configuration
     get userFilters() {
         return [
@@ -88,6 +97,312 @@ export default class RI_AddAutomationModal extends LightningElement {
             }
         ];
     }
+
+    // Watcher for edit mode - use a more reliable approach
+    renderedCallback() {
+        // Check if we need to load automation data for editing
+        if (this.showModal && this.isEditing && this.editingAutomationId && !this._hasLoadedForEditing) {
+            console.log('Rendered callback - loading automation for editing:', this.editingAutomationId);
+            this._hasLoadedForEditing = true;
+            // Use setTimeout to ensure the modal is fully rendered
+            setTimeout(() => {
+                this.loadAutomationForEditing();
+            }, 100);
+        }
+    }
+
+    // Alternative approach: Add a method that can be called from parent
+    @api
+    loadAutomationData() {
+        if (this.isEditing && this.editingAutomationId) {
+            console.log('loadAutomationData called - loading automation for editing:', this.editingAutomationId);
+            this.loadAutomationForEditing();
+        }
+    }
+
+
+
+    // Load automation data for editing
+    async loadAutomationForEditing() {
+        try {
+            console.log('Loading automation data for ID:', this.editingAutomationId);
+            const automationData = await loadAutomation({ automationId: this.editingAutomationId });
+            console.log('Loaded automation data:', automationData);
+            await this.populateFormWithAutomationData(automationData);
+        } catch (error) {
+            console.error('Error loading automation data:', error);
+            this.showToast('Error', error.body?.message || 'Failed to load automation data', 'error');
+        }
+    }
+
+    // Populate form with automation data
+    async populateFormWithAutomationData(automationData) {
+        console.log('Populating form with data:', automationData);
+        
+        // Basic automation fields
+        this.automationName = automationData.automationName || '';
+        this.targetObject = automationData.targetObject || 'VRNA__Policy__c';
+        this.lifecycleStage = automationData.lifecycleStage || '';
+        this.scheduleFrequency = automationData.scheduleFrequency || 'Daily';
+        this.executionTime = automationData.executionTime || '';
+        this.isActive = automationData.isActive || false;
+        this.description = automationData.description || '';
+        this.whereClause = automationData.whereClause || '';
+
+        // Parse whereClause into condition rows for the condition builder
+        this.parseWhereClauseToConditionRows(automationData.whereClause);
+        
+        // Sync the whereClause display after parsing
+        this.syncConditionFromRows();
+
+        // Communication type toggles
+        this.enableEmail = automationData.enableEmail || false;
+        this.enableSMS = automationData.enableSMS || false;
+        this.enableTask = automationData.enableTask || false;
+
+        // Email configuration
+        this.emailTemplateId = automationData.emailTemplateId || '';
+        this.emailSenderType = automationData.emailSenderType || 'NoReply';
+        this.emailRecipientType = automationData.emailRecipientType || 'Primary Contact';
+        this.emailContactField = automationData.emailContactField || '';
+
+        // SMS configuration
+        this.smsTemplate = automationData.smsTemplate || '';
+        this.smsRecipientType = automationData.smsRecipientType || 'Primary Contact Mobile';
+        this.smsPhoneField = automationData.smsPhoneField || '';
+        this.smsCustomMessage = automationData.smsCustomMessage || '';
+
+        // Task configuration
+        this.taskSubject = automationData.taskSubject || '';
+        this.taskType = automationData.taskType || 'Call';
+        this.taskPriority = automationData.taskPriority || 'Normal';
+        this.taskAssigneeType = automationData.taskAssigneeType || 'Record Owner';
+        this.taskAssigneeField = automationData.taskAssigneeField || '';
+        this.taskDescription = automationData.taskDescription || '';
+
+        // Agent and Agency filtering
+        await this.populateAgentAgencyFilters(automationData);
+        
+        console.log('Form populated. Current values:', {
+            automationName: this.automationName,
+            lifecycleStage: this.lifecycleStage,
+            enableEmail: this.enableEmail,
+            enableSMS: this.enableSMS,
+            enableTask: this.enableTask,
+            whereClause: this.whereClause
+        });
+    }
+
+    // Parse whereClause into condition rows for the condition builder
+    parseWhereClauseToConditionRows(whereClause) {
+        if (!whereClause || whereClause.trim() === '') {
+            // Reset to default condition row
+            this.conditionRows = [
+                { id: Date.now(), field: '', dataType: 'String', inputType: 'text', operator: '=', value: '', isBoolean: false, isPicklist: false, picklistValues: [], isDate: false, dynamicDays: '', showDynamicDays: false, logicalOperator: 'AND' }
+            ];
+            return;
+        }
+
+        console.log('Parsing whereClause:', whereClause);
+        
+        // Enhanced parsing for common patterns
+        const conditions = [];
+        const parts = whereClause.split(' AND ');
+        
+        parts.forEach((part, index) => {
+            // Skip if it's just an ID condition (for record-specific automations)
+            if (part.includes("Id = '") && part.includes("'")) {
+                return;
+            }
+            
+            // Handle different patterns
+            let match = null;
+            let field = '';
+            let operator = '=';
+            let value = '';
+            let dataType = 'String';
+            let inputType = 'text';
+            let isBoolean = false;
+            let isDate = false;
+            
+            // Pattern 1: field__c = 'value'
+            match = part.match(/(\w+__c)\s*([=<>!]+)\s*['"]?([^'"]*)['"]?/);
+            if (match) {
+                [, field, operator, value] = match;
+                
+                // Determine data type based on field name or value
+                if (field.toLowerCase().includes('date') || field.toLowerCase().includes('time')) {
+                    dataType = 'Date';
+                    inputType = 'date';
+                    isDate = true;
+                } else if (value.toLowerCase() === 'true' || value.toLowerCase() === 'false') {
+                    dataType = 'Boolean';
+                    inputType = 'checkbox';
+                    isBoolean = true;
+                } else if (value === 'null') {
+                    dataType = 'String';
+                    inputType = 'text';
+                }
+            }
+            
+            // Pattern 2: field__c != null
+            if (!match) {
+                match = part.match(/(\w+__c)\s*!=\s*null/);
+                if (match) {
+                    [, field] = match;
+                    operator = '!=';
+                    value = 'null';
+                }
+            }
+            
+            // Pattern 3: field__c = null
+            if (!match) {
+                match = part.match(/(\w+__c)\s*=\s*null/);
+                if (match) {
+                    [, field] = match;
+                    operator = '=';
+                    value = 'null';
+                }
+            }
+            
+            if (field) {
+                conditions.push({
+                    id: Date.now() + index,
+                    field: field,
+                    dataType: dataType,
+                    inputType: inputType,
+                    operator: operator,
+                    value: value,
+                    isBoolean: isBoolean,
+                    isPicklist: false,
+                    picklistValues: [],
+                    isDate: isDate,
+                    dynamicDays: '',
+                    showDynamicDays: false,
+                    logicalOperator: index === 0 ? 'AND' : 'AND'
+                });
+            }
+        });
+        
+        if (conditions.length > 0) {
+            this.conditionRows = conditions;
+        } else {
+            // Fallback to default
+            this.conditionRows = [
+                { id: Date.now(), field: '', dataType: 'String', inputType: 'text', operator: '=', value: '', isBoolean: false, isPicklist: false, picklistValues: [], isDate: false, dynamicDays: '', showDynamicDays: false, logicalOperator: 'AND' }
+            ];
+        }
+        
+        console.log('Parsed condition rows:', this.conditionRows);
+    }
+
+    // Populate agent and agency filters
+    async populateAgentAgencyFilters(automationData) {
+        console.log('Populating agent/agency filters with data:', {
+            includedAgents: automationData.includedAgents,
+            excludedAgents: automationData.excludedAgents,
+            includedAgencies: automationData.includedAgencies,
+            excludedAgencies: automationData.excludedAgencies
+        });
+        
+        // Parse included agents and fetch names
+        if (automationData.includedAgents) {
+            // Parse comma-separated values, handling single quotes
+            const agentIds = automationData.includedAgents
+                .split(',')
+                .map(agent => agent.trim().replace(/^'|'$/g, '')) // Remove leading/trailing single quotes
+                .filter(agent => agent && agent.length > 0);
+            
+            console.log('Parsed included agent IDs:', agentIds);
+            
+            this.includedAgentPills = agentIds.map(agentId => ({
+                id: agentId,
+                name: `Loading...` // Show loading state initially
+            }));
+            // Fetch agent names immediately and wait for completion
+            await this.fetchAgentNames(agentIds, 'included');
+            // Small delay to ensure UI updates
+            await new Promise(resolve => setTimeout(resolve, 100));
+        }
+
+        // Parse excluded agents and fetch names
+        if (automationData.excludedAgents) {
+            // Parse comma-separated values, handling single quotes
+            const agentIds = automationData.excludedAgents
+                .split(',')
+                .map(agent => agent.trim().replace(/^'|'$/g, '')) // Remove leading/trailing single quotes
+                .filter(agent => agent && agent.length > 0);
+            
+            console.log('Parsed excluded agent IDs:', agentIds);
+            
+            this.excludedAgentPills = agentIds.map(agentId => ({
+                id: agentId,
+                name: `Loading...` // Show loading state initially
+            }));
+            // Fetch agent names immediately and wait for completion
+            await this.fetchAgentNames(agentIds, 'excluded');
+            // Small delay to ensure UI updates
+            await new Promise(resolve => setTimeout(resolve, 100));
+        }
+
+        // Parse included agencies (stored as names, not IDs)
+        if (automationData.includedAgencies) {
+            const agencyNames = automationData.includedAgencies
+                .split(',')
+                .map(agency => agency.trim().replace(/^'|'$/g, '')) // Remove leading/trailing single quotes
+                .filter(agency => agency && agency.length > 0);
+            
+            console.log('Parsed included agency names:', agencyNames);
+            
+            this.includedAgencyPills = agencyNames.map((agencyName, index) => ({
+                id: `agency_${Date.now()}_${index}`,
+                name: agencyName
+            }));
+        }
+
+        // Parse excluded agencies (stored as names, not IDs)
+        if (automationData.excludedAgencies) {
+            const agencyNames = automationData.excludedAgencies
+                .split(',')
+                .map(agency => agency.trim().replace(/^'|'$/g, '')) // Remove leading/trailing single quotes
+                .filter(agency => agency && agency.length > 0);
+            
+            console.log('Parsed excluded agency names:', agencyNames);
+            
+            this.excludedAgencyPills = agencyNames.map((agencyName, index) => ({
+                id: `agency_${Date.now()}_${index}`,
+                name: agencyName
+            }));
+        }
+        
+        console.log('Agent/Agency filters populated:', {
+            includedAgentPills: this.includedAgentPills,
+            excludedAgentPills: this.excludedAgentPills,
+            includedAgencyPills: this.includedAgencyPills,
+            excludedAgencyPills: this.excludedAgencyPills
+        });
+    }
+
+    // Fetch agent names using existing method
+    async fetchAgentNames(agentIds, type) {
+        console.log(`Fetching agent names for ${type} agents:`, agentIds);
+        
+        // Use the existing fetchUserName method for each agent ID
+        for (const agentId of agentIds) {
+            console.log(`About to fetch userName for ${agentId} in ${type}`);
+            try {
+                await this.fetchUserName(agentId, type);
+                console.log(`Successfully fetched userName for ${agentId}`);
+            } catch (error) {
+                console.error(`Error fetching userName for ${agentId}:`, error);
+            }
+        }
+        
+        console.log(`Completed fetching names for ${type} agents`);
+        console.log(`Final ${type} pills:`, type === 'included' ? this.includedAgentPills : this.excludedAgentPills);
+    }
+
+
     
     // Field-level error tracking
     @track fieldErrors = {
@@ -277,6 +592,9 @@ export default class RI_AddAutomationModal extends LightningElement {
     // Condition builder handlers
     handleOpenConditionBuilder() {
         this.showConditionBuilderModal = true;
+        
+        // Sync the whereClause from condition rows to ensure it's properly displayed
+        this.syncConditionFromRows();
         
         // Add attribute to prevent body scroll and trigger animations
         this.template.host.setAttribute('data-modal-open', 'true');
@@ -783,30 +1101,77 @@ export default class RI_AddAutomationModal extends LightningElement {
         try {
             console.log(`Fetching user name for ${userId}, type: ${type}`);
             
+            // Check if getRecordName is available
+            if (typeof getRecordName !== 'function') {
+                console.error('getRecordName is not available');
+                return;
+            }
+            
+            // Test with a simple call first
+            console.log('About to call getRecordName with:', { recordId: userId, targetObject: 'User' });
+            
             // Use the existing getRecordName method
             const userName = await getRecordName({ recordId: userId, targetObject: 'User' });
             console.log('Fetched userName:', userName);
             
-            if (userName) {
+            if (userName && userName.trim() !== '') {
                 // Update the pill with the actual name
                 if (type === 'included') {
                     const pillIndex = this.includedAgentPills.findIndex(pill => pill.id === userId);
+                    console.log(`Looking for pill with id ${userId} in included pills:`, this.includedAgentPills);
                     if (pillIndex !== -1) {
                         this.includedAgentPills[pillIndex].name = userName;
                         this.includedAgentPills = [...this.includedAgentPills]; // Force re-render
                         console.log('Updated included pill name:', this.includedAgentPills[pillIndex]);
+                    } else {
+                        console.error(`Pill not found for userId ${userId} in included pills`);
                     }
                 } else if (type === 'excluded') {
                     const pillIndex = this.excludedAgentPills.findIndex(pill => pill.id === userId);
+                    console.log(`Looking for pill with id ${userId} in excluded pills:`, this.excludedAgentPills);
                     if (pillIndex !== -1) {
                         this.excludedAgentPills[pillIndex].name = userName;
                         this.excludedAgentPills = [...this.excludedAgentPills]; // Force re-render
                         console.log('Updated excluded pill name:', this.excludedAgentPills[pillIndex]);
+                    } else {
+                        console.error(`Pill not found for userId ${userId} in excluded pills`);
+                    }
+                }
+            } else {
+                console.log(`No userName returned for userId ${userId} - setting fallback name`);
+                // Set a fallback name if no name is returned
+                const fallbackName = `User (${userId.substring(0, 8)}...)`;
+                if (type === 'included') {
+                    const pillIndex = this.includedAgentPills.findIndex(pill => pill.id === userId);
+                    if (pillIndex !== -1) {
+                        this.includedAgentPills[pillIndex].name = fallbackName;
+                        this.includedAgentPills = [...this.includedAgentPills];
+                    }
+                } else if (type === 'excluded') {
+                    const pillIndex = this.excludedAgentPills.findIndex(pill => pill.id === userId);
+                    if (pillIndex !== -1) {
+                        this.excludedAgentPills[pillIndex].name = fallbackName;
+                        this.excludedAgentPills = [...this.excludedAgentPills];
                     }
                 }
             }
         } catch (error) {
             console.error('Error fetching user name:', error);
+            // Set a fallback name on error
+            const fallbackName = `Error (${userId.substring(0, 8)}...)`;
+            if (type === 'included') {
+                const pillIndex = this.includedAgentPills.findIndex(pill => pill.id === userId);
+                if (pillIndex !== -1) {
+                    this.includedAgentPills[pillIndex].name = fallbackName;
+                    this.includedAgentPills = [...this.includedAgentPills];
+                }
+            } else if (type === 'excluded') {
+                const pillIndex = this.excludedAgentPills.findIndex(pill => pill.id === userId);
+                if (pillIndex !== -1) {
+                    this.excludedAgentPills[pillIndex].name = fallbackName;
+                    this.excludedAgentPills = [...this.excludedAgentPills];
+                }
+            }
         }
     }
 
@@ -898,17 +1263,32 @@ export default class RI_AddAutomationModal extends LightningElement {
         // Ensure automation name is set
         this.computeAutomationName();
 
-        // Check for duplicates before saving
-        if (this.whereClause && this.whereClause.trim() !== '') {
-            const duplicateCheck = await this.checkForDuplicates();
-            if (duplicateCheck.hasDuplicates) {
-                this.duplicateCheckResult = duplicateCheck;
-                this.showDuplicateWarning(duplicateCheck);
-                return;
+        // Set saving state early for better UX
+        this.isSaving = true;
+        this.showToast('Info', 'Saving automation...', 'info');
+
+        // Check for duplicates before saving (skip for edit mode to speed up)
+        if (this.whereClause && this.whereClause.trim() !== '' && !this.isEditing) {
+            try {
+                // Add timeout to prevent long delays
+                const duplicateCheckPromise = this.checkForDuplicates();
+                const timeoutPromise = new Promise((_, reject) => 
+                    setTimeout(() => reject(new Error('Duplicate check timeout')), 3000)
+                );
+                
+                const duplicateCheck = await Promise.race([duplicateCheckPromise, timeoutPromise]);
+                
+                if (duplicateCheck.hasDuplicates) {
+                    this.isSaving = false;
+                    this.duplicateCheckResult = duplicateCheck;
+                    this.showDuplicateWarning(duplicateCheck);
+                    return;
+                }
+            } catch (error) {
+                console.warn('Duplicate check failed or timed out, proceeding with save:', error);
+                // Continue with save even if duplicate check fails
             }
         }
-
-        this.isSaving = true;
         try {
             // Build the final whereClause with record ID if available
             let finalWhereClause = this.whereClause;
@@ -953,8 +1333,20 @@ export default class RI_AddAutomationModal extends LightningElement {
                 taskDescription: this.taskDescription
             };
 
-            const automationId = await saveAutomation({ automationData });
-            this.showToast('Success', 'Automation created successfully!', 'success');
+            let automationId;
+            if (this.isEditing && this.editingAutomationId) {
+                // Update existing automation
+                automationId = await updateAutomation({ 
+                    automationId: this.editingAutomationId, 
+                    automationData: automationData 
+                });
+                this.showToast('Success', 'Automation updated successfully!', 'success');
+            } else {
+                // Create new automation
+                automationId = await saveAutomation({ automationData });
+                this.showToast('Success', 'Automation created successfully!', 'success');
+            }
+            
             this.dispatchEvent(new CustomEvent('automationcreated', { detail: { automationId } }));
             this.handleCancel();
         } catch (error) {
@@ -968,14 +1360,17 @@ export default class RI_AddAutomationModal extends LightningElement {
     async checkForDuplicates() {
         this.isCheckingDuplicates = true;
         try {
+            console.log('Checking for duplicates...');
             const result = await checkDuplicateAutomation({
                 targetObject: this.targetObject,
                 whereClause: this.whereClause,
                 lifecycleStage: this.lifecycleStage,
                 enableEmail: this.enableEmail,
                 enableSMS: this.enableSMS,
-                enableTask: this.enableTask
+                enableTask: this.enableTask,
+                excludeAutomationId: this.isEditing ? this.editingAutomationId : null
             });
+            console.log('Duplicate check completed:', result);
             return result;
         } catch (error) {
             console.error('Error checking for duplicates:', error);
@@ -1086,6 +1481,7 @@ export default class RI_AddAutomationModal extends LightningElement {
         // Wait for animation to complete before closing
         setTimeout(() => {
             this.resetForm();
+            this._hasLoadedForEditing = false; // Reset editing flag
             this.dispatchEvent(new CustomEvent('close'));
         }, 300); // Match the CSS transition duration
     }
@@ -1131,6 +1527,9 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.conditionRows = [
             { id: Date.now(), field: '', dataType: 'String', inputType: 'text', operator: '=', value: '', isBoolean: false, isPicklist: false, picklistValues: [], isDate: false, dynamicDays: '', showDynamicDays: false, logicalOperator: 'AND' }
         ];
+        
+        // Reset editing flag
+        this._hasLoadedForEditing = false;
     }
 
     showToast(title, message, variant) {
