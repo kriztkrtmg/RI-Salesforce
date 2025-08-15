@@ -33,15 +33,15 @@ public with sharing class RI_ServiceCopilot {
     /**
      * @description Generates AI assistance based on user intent and Salesforce context
      * @param userIntent The user's intent for the assistance (mandatory)
+     * @param triggeredFrom The type of record where the copilot was triggered from
      * @param recordId The ID of the current record (Account, Policy, or Task)
-     * @param recordType The type of record (Account, Policy, or Task)
      * @return ServiceCopilotResponse The generated AI summary and next best action
      */
     @AuraEnabled
-    public static ServiceCopilotResponse generateAssistance(String userIntent, String recordId, String recordType) {
+    public static ServiceCopilotResponse generateAssistance(String userIntent, String triggeredFrom, String recordId) {
         ServiceCopilotResponse response = null;
         try {
-            RI_ServiceCopilotPayload payload = buildPayload(userIntent, recordId, recordType);
+            RI_ServiceCopilotPayload payload = buildPayload(userIntent, triggeredFrom, recordId);
             RI_ServiceCopilotResponseWrapper responseWrapper = sendRequest(payload);
             response = createResponse(responseWrapper);
         } catch (RI_ServiceCopilotAdapter.ServiceCopilotException e) {
@@ -88,15 +88,15 @@ public with sharing class RI_ServiceCopilot {
     /**
      * @description Builds the payload for the Service Copilot service
      * @param userIntent The user's intent for the assistance
+     * @param triggeredFrom The type of record where the copilot was triggered from
      * @param recordId The ID of the current record
-     * @param recordType The type of record
      * @return RI_ServiceCopilotPayload The built payload
      */
-    private static RI_ServiceCopilotPayload buildPayload(String userIntent, String recordId, String recordType) {
+    private static RI_ServiceCopilotPayload buildPayload(String userIntent, String triggeredFrom, String recordId) {
         RI_ServiceCopilotPayloadBuilder payloadBuilder = new RI_ServiceCopilotPayloadBuilder(
             userIntent,
-            recordId,
-            recordType
+            triggeredFrom,
+            recordId
         );
         return payloadBuilder.build();
     }

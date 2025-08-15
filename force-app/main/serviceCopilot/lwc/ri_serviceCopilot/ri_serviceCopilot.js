@@ -133,8 +133,8 @@ export default class ServiceCopilot extends LightningElement {
     callGenerateAssistance() {
         generateAssistance({
             userIntent: this.selectedIntent,
-            recordId: this.recordId,
-            recordType: this.recordType
+            triggeredFrom: this.recordType,
+            recordId: this.recordId
         })
             .then(this.handleSuccess.bind(this))
             .catch(this.handleError.bind(this))
