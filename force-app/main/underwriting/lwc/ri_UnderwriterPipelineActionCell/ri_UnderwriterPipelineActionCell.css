@@ -1,0 +1,39 @@
+.action-container {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.action-btn {
+    min-width: 80px !important;
+    width: 80px !important;
+    height: 32px !important;
+    font-size: 0.875rem !important;
+    padding: 0.25rem 0.5rem !important;
+    background-color: #bee6fb !important;
+    color: #333 !important;
+    border: none !important;
+    border-radius: 4px !important;
+    cursor: pointer !important;
+    font-weight: 500 !important;
+    transition: background-color 0.2s ease !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    display: inline-block !important;
+    text-align: center !important;
+    line-height: 1.2 !important;
+}
+
+.action-btn:hover {
+    background-color: #a8d9f0 !important;
+}
+
+.action-btn:focus {
+    outline: 2px solid #1976d2 !important;
+    outline-offset: 2px !important;
+}
+
+.action-btn:active {
+    background-color: #92cce7 !important;
+}

@@ -176,8 +176,7 @@ export default class CancellationPipelineLandingPage extends LightningElement {
                     ...policy,
                     policyLink: policy?.Id ? `/lightning/r/VRNA__Policy__c/${policy.Id}/view` : '',
                     Superseded_By_Deep_Link__c: policy?.VRNA__Superseded_By__r && 
-                                               !policy?.VRNA__Superseded_By__r?.CCV_Policy__c &&
-                                               policy?.VRNA__Superseded_By__r?.VRNA__Status__c !== 'Not Written (Not Sold)' ?
+                                               !policy?.VRNA__Superseded_By__r?.CCV_Policy__c  ?
                                                `/lightning/r/VRNA__Policy__c/${policy.VRNA__Superseded_By__r.Id}/view` : 
                                                null,
                     hasSupersededByLink: policy?.VRNA__Superseded_By__r && 

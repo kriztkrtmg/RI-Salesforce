@@ -4,9 +4,8 @@
  * @group             : Underwriting Submission
  * @last modified on  : 07-11-2025
  * @last modified by  : Arijeet
-**/
+ **/
 public with sharing class RI_UnderwritingSubmissionTriggerHandler {
-
     /**
      * @description Main trigger handler method
      * @param newList List of Underwriting Submission records
@@ -21,7 +20,8 @@ public with sharing class RI_UnderwritingSubmissionTriggerHandler {
         Map<Id, Underwriting_Submission__c> oldMap,
         Boolean isBefore,
         Boolean isAfter,
-        Boolean isUpdate) {
+        Boolean isUpdate
+    ) {
         if (isBefore && isUpdate) {
             handleBeforeUpdate(newList, oldMap);
         }
@@ -38,7 +38,8 @@ public with sharing class RI_UnderwritingSubmissionTriggerHandler {
      */
     private static void handleBeforeUpdate(
         List<Underwriting_Submission__c> newList,
-        Map<Id, Underwriting_Submission__c> oldMap) {
+        Map<Id, Underwriting_Submission__c> oldMap
+    ) {
         for (Underwriting_Submission__c us : newList) {
             Underwriting_Submission__c oldUs = oldMap.get(us.Id);
 
@@ -56,18 +57,14 @@ public with sharing class RI_UnderwritingSubmissionTriggerHandler {
      */
     private static void handleAfterUpdate(
         List<Underwriting_Submission__c> newList,
-        Map<Id, Underwriting_Submission__c> oldMap)
-    {
+        Map<Id, Underwriting_Submission__c> oldMap
+    ) {
         // Statuses that require a note to be created
-        Set<String> noteRequiredStatuses = new Set<String>{
-            'Needs Info',
-            'Quotes Received',
-            'Closed - No Quotes'
-        };
+        Set<String> noteRequiredStatuses = new Set<String>{ 'Needs Info' };
         for (Underwriting_Submission__c submission : newList) {
             Underwriting_Submission__c oldSubmission = oldMap.get(submission.Id);
 
-            // 1. Create note if status is 'Needs Info' or 'Closed' and Required_Information__c is not blank
+            // 1. Create note if status is 'Needs Info' or 'Presented' and Required_Information__c is not blank
             if (
                 noteRequiredStatuses.contains(submission.Status__c) &&
                 String.isNotBlank(submission.Required_Information__c)
@@ -76,9 +73,11 @@ public with sharing class RI_UnderwritingSubmissionTriggerHandler {
             }
 
             // 2. Send notification for any status change (or add more conditions if needed)
-            if (submission.Status__c != oldSubmission.Status__c
-                && submission.Submitted_By__c != null
-                && submission.Status__c != 'Submitted') {
+            if (
+                submission.Status__c != oldSubmission.Status__c &&
+                submission.Submitted_By__c != null &&
+                submission.Status__c != 'Unclaimed'
+            ) {
                 sendCustomNotification(submission);
             }
         }
@@ -105,13 +104,12 @@ public with sharing class RI_UnderwritingSubmissionTriggerHandler {
             'content' => us.Required_Information__c,
             'priority' => 'High'
         };
-        try{
+        try {
             RI_NotesController.saveNoteRecord(paramsForOwner);
             Logger.debug('Underwriting Submission Note created for submission: ' + us.Id);
         } catch (Exception e) {
             Logger.error('Failed to create note for submission: ' + us.Id + ' - ' + e.getMessage());
-        }
-        finally {
+        } finally {
             Logger.saveLog();
         }
     }
@@ -130,20 +128,36 @@ public with sharing class RI_UnderwritingSubmissionTriggerHandler {
 
         String notifTypeName;
         String body;
-        if (us.Status__c == 'Closed') {
+        if (us.Status__c == 'Won' || us.Status__c == 'Lost') {
             notifTypeName = 'UnderWritingSubmissionClosed';
-            body = 'Your submission for policy - \'' + policyName + '\' has been closed with a note.';
+            body =
+                'Your submission for policy - \'' +
+                policyName +
+                '\' has been closed with status \'' +
+                us.Status__c +
+                '\'.';
         } else if (us.Status__c == 'Needs Info') {
             notifTypeName = 'UnderwritingSubmissionUpdate';
-            body = 'A note has been added to your submission for policy - \'' + policyName + '\' requesting additional information.';
+            body =
+                'A note has been added to your submission for policy - \'' +
+                policyName +
+                '\' requesting additional information.';
         } else {
             notifTypeName = 'UnderwritingSubmissionUpdate';
-            body = 'The status of your submission for policy - \'' + policyName + '\' has changed to \'' + us.Status__c + '\'.';
+            body =
+                'The status of your submission for policy - \'' +
+                policyName +
+                '\' has changed to \'' +
+                us.Status__c +
+                '\'.';
         }
 
         //Supressed ApexCRUDViolation as this is not accessible to the users in salesforce
         List<CustomNotificationType> notifTypes = [
-            SELECT Id FROM CustomNotificationType WHERE DeveloperName = :notifTypeName LIMIT 1
+            SELECT Id
+            FROM CustomNotificationType
+            WHERE DeveloperName = :notifTypeName
+            LIMIT 1
         ];
         if (notifTypes.isEmpty()) {
             Logger.error('CustomNotificationType not found: ' + notifTypeName);
@@ -158,12 +172,11 @@ public with sharing class RI_UnderwritingSubmissionTriggerHandler {
         notif.setNotificationTypeId(notifType.Id);
         notif.setTargetId(us.Policy__c);
         try {
-            notif.send(new Set<String>{us.Submitted_By__c});
+            notif.send(new Set<String>{ us.Submitted_By__c });
             Logger.debug('Underwriting Submission Notification sent to user: ' + us.Submitted_By__c);
         } catch (Exception e) {
             Logger.error('Failed to send notification: ' + e.getMessage());
-        }
-        finally {
+        } finally {
             Logger.saveLog();
         }
     }
@@ -174,13 +187,17 @@ public with sharing class RI_UnderwritingSubmissionTriggerHandler {
      */
     private static void updateStatusDates(Underwriting_Submission__c submission) {
         switch on submission.Status__c {
-            when 'Accepted' {
-                submission.Accepted_At__c = System.now();
-                Logger.debug('Accepted_At__c to be updated for submission: ' + submission.Id);
+            when 'Unclaimed' {
+                // No specific date field for Unclaimed status
+                Logger.debug('Unclaimed status - no date field to update for submission: ' + submission.Id);
             }
             when 'Reviewing' {
-                submission.In_Progress_At__c = System.now();
-                Logger.debug('In_Progress_At__c to be updated for submission: ' + submission.Id);
+                submission.Reviewing_At__c = System.now();
+                Logger.debug('Reviewing_At__c to be updated for submission: ' + submission.Id);
+            }
+            when 'Presented' {
+                submission.Presented_At__c = System.now();
+                Logger.debug('Presented_At__c to be updated for submission: ' + submission.Id);
             }
             when 'Needs Info' {
                 submission.Rejected_Missing_Information_At__c = System.now();
@@ -190,17 +207,13 @@ public with sharing class RI_UnderwritingSubmissionTriggerHandler {
                 submission.Quoting_At__c = System.now();
                 Logger.debug('Quoting_At__c to be updated for submission: ' + submission.Id);
             }
-            when 'Quotes Received' {
-                submission.Quote_Received_At__c = System.now();
-                Logger.debug('Quote_Received_At__c to be updated for submission: ' + submission.Id);
+            when 'Won' {
+                submission.Won_At__c = System.now();
+                Logger.debug('Won_At__c to be updated for submission: ' + submission.Id);
             }
-            when 'Closed' {
-                submission.Closed_At__c = System.now();
-                Logger.debug('Closed_At__c to be updated for submission: ' + submission.Id);
-            }
-            when 'Closed - No Quotes' {
-                submission.Rejected_No_Quote_At__c = System.now();
-                Logger.debug('Rejected_No_Quote_At__c to be updated for submission: ' + submission.Id);
+            when 'Lost' {
+                submission.Lost_At__c = System.now();
+                Logger.debug('Lost_At__c to be updated for submission: ' + submission.Id);
             }
         }
         Logger.saveLog();

@@ -441,7 +441,7 @@ TEXT({!$Record.Policy__r.VRNA__Effective_Date__c})</expression>
             <targetReference>Get_UW_Queue</targetReference>
         </connector>
         <filterFormula>AND(
-  TEXT({!$Record.Status__c}) = &apos;Submitted&apos;,
+  TEXT({!$Record.Status__c}) = &apos;Unclaimed&apos;,
   NOT(ISBLANK({!$Record.Policy__c})),
   TEXT({!$Record.Policy__r.VRNA__Status__c}) = &apos;Submission to Underwriters&apos;
 )</filterFormula>
