@@ -229,8 +229,7 @@ export default class ServiceCopilot extends LightningElement {
         return {
             intent: this.selectedIntent,
             feedback: feedbackType,
-            recordId: this.recordId,
-            timestamp: new Date().toISOString()
+            recordId: this.recordId
         };
     }
 
