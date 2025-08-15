@@ -7,6 +7,7 @@ import getSynergyToken from '@salesforce/apex/RI_DocumentUploadController.getSyn
 import getUploadUrl from '@salesforce/apex/RI_DocumentUploadController.getUploadUrl';
 import prepareUploadRequest from '@salesforce/apex/RI_DocumentUploadController.prepareUploadRequest';
 import deleteDocument from '@salesforce/apex/RI_VDocAPIService.deleteDocument';
+
 export default class Ri_ComplianceDocuments extends LightningElement {
   @api account;
   @api policy;
@@ -36,15 +37,24 @@ export default class Ri_ComplianceDocuments extends LightningElement {
   // Type: Array<string> - each string is a _tempId from documentRequirements
   @track uploadingDocuments = [];
   
-  // Array of _tempIds that have been requested from client
+  // Documents requested via Document_Request__c
   // Type: Array<string> - each string is a _tempId from documentRequirements
   @track requestedDocuments = [];
+
+  // Additional documents requested (not from document requirements)
+  // Type: Array<{
+  //   name: string,         // Document name entered by user
+  //   _tempId: string,      // Unique UUID for tracking in UI
+  //   requestDate: string   // Date when requested
+  // }>
+  @track additionalRequestedDocuments = [];
   
   // UI state
   @track isLoading = false;
   @track error;
   @track showUploadModal = false;
   @track currentDocumentForUpload = null;
+  @track showDocumentRequestModal = false;
 
   @track fileAccept = '.pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg';
   @track isMultiple = false;
@@ -107,7 +117,7 @@ export default class Ri_ComplianceDocuments extends LightningElement {
   //   // All properties from documentRequirements
   //   status: string,        // Current status: 'pending', 'uploading', 'uploaded', 'requested', 'received'
   //   statusClass: string,   // CSS class for styling: 'status-pending', 'status-uploading', etc.
-  //   statusText: string,    // Human readable status: 'Pending', 'Uploading...', 'Uploaded', etc.
+  //   statusText: string,    // Status text such as 'Pending', 'Uploading...', 'Uploaded', etc.
   //   
   //   // State flags for easy template usage
   //   isUnavailable: boolean,
@@ -127,7 +137,8 @@ export default class Ri_ComplianceDocuments extends LightningElement {
       return [];
     }
 
-    return this.documentRequirements.map(doc => {
+    // Start with document requirements
+    const documentTypes = this.documentRequirements.map(doc => {
       // Determine current status based on all state sources
       const status = this.determineDocumentStatus(doc);
       
@@ -150,6 +161,46 @@ export default class Ri_ComplianceDocuments extends LightningElement {
         requestedDate: this.getRequestedDateForDocument(doc),
         date: this.getUploadDateForDocument(doc)
       };
+    });
+
+    // Add additional requested documents
+    const additionalDocs = this.additionalRequestedDocuments.map(doc => ({
+      name: doc.name,
+      genCode: null, // No genCode for additional documents
+      description: 'Additional document requested',
+      isRequired: false,
+      complianceField: null,
+      _tempId: doc._tempId,
+      status: this.STATUS.REQUESTED,
+      statusClass: this.getStatusClass(this.STATUS.REQUESTED),
+      statusText: this.getStatusText(this.STATUS.REQUESTED),
+      
+      // State flags
+      isUnavailable: false,
+      isPending: false,
+      isUploading: false,
+      isUploaded: false,
+      isRequested: true,
+      isReceived: false,
+      
+      // Additional metadata
+      uploadedFile: null,
+      requestedDate: doc.requestDate,
+      date: doc.requestDate
+    }));
+
+    return [...documentTypes, ...additionalDocs];
+  }
+
+  // Get available documents for the modal
+  get availableDocuments() {
+    if (!this.documentRequirements || this.documentRequirements.length === 0) {
+      return [];
+    }
+    
+    return this.documentRequirements.filter(doc => {
+      const status = this.determineDocumentStatus(doc);
+      return status === this.STATUS.PENDING;
     });
   }
 
@@ -225,7 +276,7 @@ export default class Ri_ComplianceDocuments extends LightningElement {
         return 'status-received';
       case this.STATUS.UPLOADING:
         return 'status-uploading';
-      default:
+    default:
         return 'status-pending';
     }
   }
@@ -387,8 +438,21 @@ export default class Ri_ComplianceDocuments extends LightningElement {
     }
   }
 
+  handleDocumentsRequested(event) {
+    const { requestedDocuments, additionalDocuments } = event.detail;
+    
+    // Mark pending documents as requested
+    requestedDocuments.forEach(doc => {
+      if (!this.requestedDocuments.includes(doc._tempId)) {
+        this.requestedDocuments.push(doc._tempId);
+      }
+    });
+
+    this.additionalRequestedDocuments = additionalDocuments;
+  }
+
   handleRequestDocumentsFromInsured() {
-    // Implementation for bulk document requests
+    this.showDocumentRequestModal = true;
   }
 
   handleNext() {
@@ -420,6 +484,8 @@ export default class Ri_ComplianceDocuments extends LightningElement {
   }
 
   isRequiredDocument(documentName) {
+    // This will be expanded based on policy/coverage type requirements
+    // This method can be enhanced later to check specific policy types
     const requiredDocuments = ['Signed Application'];
     return requiredDocuments.includes(documentName);
   }
