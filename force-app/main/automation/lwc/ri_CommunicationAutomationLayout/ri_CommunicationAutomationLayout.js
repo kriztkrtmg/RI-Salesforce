@@ -313,13 +313,12 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
     handleCloseAddAutomationModal() {
         this.showAddAutomationModal = false;
         this.isEditing = false;
-        this.editingAutomationId = null;
+        this.editingAutomationId = null; // This resets both editing and cloning state
     }
 
     handleAutomationCreated(event) {
         const { automationId } = event.detail;
-        const message = this.isEditing ? 'Automation updated successfully!' : 'Automation created successfully!';
-        this.showToast('Success', message, 'success');
+        // Don't show duplicate toast - the modal already shows the appropriate message
         this.loadAllAutomations(false);
         this.isEditing = false;
     }
@@ -353,6 +352,29 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
             
         } catch (error) {
             this.showToast('Error', error.body?.message || 'Failed to load automation for editing', 'error');
+        }
+    }
+
+    // Clone automation handler
+    async handleCloneAutomation(event) {
+        const automationId = event.currentTarget.dataset.id;
+        
+        try {
+            // Set cloning mode and show modal
+            this.isEditing = false; // Not editing, creating a clone
+            this.editingAutomationId = automationId; // Use this to load the data to clone
+            this.showAddAutomationModal = true;
+            
+            // Wait for the modal to be rendered, then load the data for cloning
+            setTimeout(() => {
+                const modal = this.template.querySelector('c-ri-_-add-automation-modal');
+                if (modal && modal.loadAutomationDataForCloning) {
+                    modal.loadAutomationDataForCloning();
+                }
+            }, 200);
+            
+        } catch (error) {
+            this.showToast('Error', error.body?.message || 'Failed to load automation for cloning', 'error');
         }
     }
 

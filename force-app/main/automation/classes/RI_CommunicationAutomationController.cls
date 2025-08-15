@@ -1934,7 +1934,11 @@ public with sharing class RI_CommunicationAutomationController {
         Boolean enableEmail,
         Boolean enableSMS,
         Boolean enableTask,
-        String excludeAutomationId
+        String excludeAutomationId,
+        String includedAgents,
+        String excludedAgents,
+        String includedAgencies,
+        String excludedAgencies
     ) {
         try {
             System.debug('=== CHECKING FOR DUPLICATE AUTOMATION ===');
@@ -1944,6 +1948,10 @@ public with sharing class RI_CommunicationAutomationController {
             System.debug('Enable Email: ' + enableEmail);
             System.debug('Enable SMS: ' + enableSMS);
             System.debug('Enable Task: ' + enableTask);
+            System.debug('Included Agents: ' + includedAgents);
+            System.debug('Excluded Agents: ' + excludedAgents);
+            System.debug('Included Agencies: ' + includedAgencies);
+            System.debug('Excluded Agencies: ' + excludedAgencies);
 
             if (String.isBlank(targetObject) || String.isBlank(whereClause)) {
                 throw new AuraHandledException('Target Object and Where Clause are required for duplicate checking');
@@ -1953,9 +1961,10 @@ public with sharing class RI_CommunicationAutomationController {
             String normalizedWhereClause = normalizeWhereClause(whereClause);
             System.debug('Normalized Where Clause: ' + normalizedWhereClause);
 
-            // Build the query to find existing automations with their communication types
+            // Build the query to find existing automations with their communication types and agent/agency filters
             String query =
                 'SELECT Id, Name, Target_Object__c, Lifecycle_Stage__c, Where_Clause__c, Is_Active__c, CreatedDate, ' +
+                'Included_Agents__c, Excluded_Agents__c, Included_Agencies__c, Excluded_Agencies__c, ' +
                 '(SELECT Id FROM Email_Automations__r), ' +
                 '(SELECT Id FROM SMS_Automations__r), ' +
                 '(SELECT Id FROM Task_Automations__r) ' +
@@ -1991,11 +2000,24 @@ public with sharing class RI_CommunicationAutomationController {
                         Boolean hasSMS = !automation.SMS_Automations__r.isEmpty();
                         Boolean hasTask = !automation.Task_Automations__r.isEmpty();
 
-                        // Only consider it a duplicate if ALL communication types match
+                        // Check if agent and agency filters match
+                        Boolean agentsMatch = compareAgentAgencyFilters(
+                            automation.Included_Agents__c,
+                            automation.Excluded_Agents__c,
+                            automation.Included_Agencies__c,
+                            automation.Excluded_Agencies__c,
+                            includedAgents,
+                            excludedAgents,
+                            includedAgencies,
+                            excludedAgencies
+                        );
+
+                        // Only consider it a duplicate if ALL communication types AND agent/agency filters match
                         Boolean isDuplicate =
                             (hasEmail == enableEmail) &&
                             (hasSMS == enableSMS) &&
-                            (hasTask == enableTask);
+                            (hasTask == enableTask) &&
+                            agentsMatch;
 
                         if (isDuplicate) {
                             Map<String, Object> duplicateInfo = new Map<String, Object>();
@@ -2090,6 +2112,94 @@ public with sharing class RI_CommunicationAutomationController {
             System.debug('Stack trace: ' + e.getStackTraceString());
             return '';
         }
+    }
+
+    /**
+     * @description Compares agent and agency filters for duplicate checking
+     * @param existingIncludedAgents The existing included agents
+     * @param existingExcludedAgents The existing excluded agents
+     * @param existingIncludedAgencies The existing included agencies
+     * @param existingExcludedAgencies The existing excluded agencies
+     * @param newIncludedAgents The new included agents
+     * @param newExcludedAgents The new excluded agents
+     * @param newIncludedAgencies The new included agencies
+     * @param newExcludedAgencies The new excluded agencies
+     * @return Boolean True if the filters match, false otherwise
+     */
+    private static Boolean compareAgentAgencyFilters(
+        String existingIncludedAgents,
+        String existingExcludedAgents,
+        String existingIncludedAgencies,
+        String existingExcludedAgencies,
+        String newIncludedAgents,
+        String newExcludedAgents,
+        String newIncludedAgencies,
+        String newExcludedAgencies
+    ) {
+        try {
+            // Normalize the agent and agency strings for comparison
+            String normalizedExistingIncludedAgents = normalizeAgentAgencyString(existingIncludedAgents);
+            String normalizedExistingExcludedAgents = normalizeAgentAgencyString(existingExcludedAgents);
+            String normalizedExistingIncludedAgencies = normalizeAgentAgencyString(existingIncludedAgencies);
+            String normalizedExistingExcludedAgencies = normalizeAgentAgencyString(existingExcludedAgencies);
+
+            String normalizedNewIncludedAgents = normalizeAgentAgencyString(newIncludedAgents);
+            String normalizedNewExcludedAgents = normalizeAgentAgencyString(newExcludedAgents);
+            String normalizedNewIncludedAgencies = normalizeAgentAgencyString(newIncludedAgencies);
+            String normalizedNewExcludedAgencies = normalizeAgentAgencyString(newExcludedAgencies);
+
+            // Compare all filters
+            Boolean agentsMatch =
+                normalizedExistingIncludedAgents.equalsIgnoreCase(normalizedNewIncludedAgents) &&
+                normalizedExistingExcludedAgents.equalsIgnoreCase(normalizedNewExcludedAgents);
+
+            Boolean agenciesMatch =
+                normalizedExistingIncludedAgencies.equalsIgnoreCase(normalizedNewIncludedAgencies) &&
+                normalizedExistingExcludedAgencies.equalsIgnoreCase(normalizedNewExcludedAgencies);
+
+            System.debug(
+                'Agent comparison - Existing: ' +
+                    normalizedExistingIncludedAgents +
+                    ' vs New: ' +
+                    normalizedNewIncludedAgents
+            );
+            System.debug(
+                'Agency comparison - Existing: ' +
+                    normalizedExistingIncludedAgencies +
+                    ' vs New: ' +
+                    normalizedNewIncludedAgencies
+            );
+            System.debug('Agents match: ' + agentsMatch + ', Agencies match: ' + agenciesMatch);
+
+            return agentsMatch && agenciesMatch;
+        } catch (Exception e) {
+            System.debug('Error comparing agent/agency filters: ' + e.getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * @description Normalizes agent/agency strings for comparison by sorting and removing duplicates
+     * @param agentAgencyString The agent/agency string to normalize
+     * @return String The normalized string
+     */
+    private static String normalizeAgentAgencyString(String agentAgencyString) {
+        if (String.isBlank(agentAgencyString)) {
+            return '';
+        }
+
+        // Split by comma, trim each item, and filter out empty strings
+        List<String> items = new List<String>();
+        for (String item : agentAgencyString.split(',')) {
+            String trimmed = item.trim().replaceAll('^[\'"]|[\'"]$', ''); // Remove quotes
+            if (String.isNotBlank(trimmed)) {
+                items.add(trimmed);
+            }
+        }
+
+        // Sort and join back
+        items.sort();
+        return String.join(items, ',');
     }
 
     /**

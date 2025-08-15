@@ -84,7 +84,13 @@ export default class RI_AddAutomationModal extends LightningElement {
 
     // Modal title based on mode
     get modalTitle() {
-        return this.isEditing ? 'Edit Automation' : 'Add New Automation';
+        if (this.isEditing) {
+            return 'Edit Automation';
+        } else if (this.editingAutomationId) {
+            return 'Clone Automation';
+        } else {
+            return 'Add New Automation';
+        }
     }
 
     // User record picker configuration
@@ -120,6 +126,15 @@ export default class RI_AddAutomationModal extends LightningElement {
         }
     }
 
+    // Load automation data for cloning (similar to editing but modifies the data)
+    @api
+    loadAutomationDataForCloning() {
+        if (this.editingAutomationId) {
+            console.log('loadAutomationDataForCloning called - loading automation for cloning:', this.editingAutomationId);
+            this.loadAutomationForCloning();
+        }
+    }
+
 
 
     // Load automation data for editing
@@ -133,6 +148,57 @@ export default class RI_AddAutomationModal extends LightningElement {
             console.error('Error loading automation data:', error);
             this.showToast('Error', error.body?.message || 'Failed to load automation data', 'error');
         }
+    }
+
+    // Load automation data for cloning
+    async loadAutomationForCloning() {
+        try {
+            console.log('Loading automation data for cloning ID:', this.editingAutomationId);
+            const automationData = await loadAutomation({ automationId: this.editingAutomationId });
+            console.log('Loaded automation data for cloning:', automationData);
+            
+            // Modify the data for cloning
+            const clonedData = {
+                ...automationData,
+                automationName: automationData.automationName ? `${automationData.automationName} (Copy)` : 'New Automation (Copy)',
+                isActive: false, // Start as inactive
+                whereClause: this.removeRecordIdFromWhereClause(automationData.whereClause) // Remove record-specific conditions
+            };
+            
+            console.log('Modified data for cloning:', clonedData);
+            await this.populateFormWithAutomationData(clonedData);
+        } catch (error) {
+            console.error('Error loading automation data for cloning:', error);
+            this.showToast('Error', error.body?.message || 'Failed to load automation data for cloning', 'error');
+        }
+    }
+
+    // Remove record ID from where clause for cloning
+    removeRecordIdFromWhereClause(whereClause) {
+        if (!whereClause || whereClause.trim() === '') {
+            return '';
+        }
+        
+        console.log('Original where clause:', whereClause);
+        
+        // Remove "Id = 'recordId'" patterns
+        let cleanedClause = whereClause.replace(/Id\s*=\s*'[^']*'/gi, '');
+        
+        // Remove "AND Id = 'recordId'" patterns
+        cleanedClause = cleanedClause.replace(/\s+AND\s+Id\s*=\s*'[^']*'/gi, '');
+        
+        // Remove "Id = 'recordId' AND" patterns
+        cleanedClause = cleanedClause.replace(/Id\s*=\s*'[^']*'\s+AND\s+/gi, '');
+        
+        // Clean up extra AND/OR operators
+        cleanedClause = cleanedClause.replace(/^\s*(AND|OR)\s+/i, ''); // Remove leading AND/OR
+        cleanedClause = cleanedClause.replace(/\s+(AND|OR)\s*$/i, ''); // Remove trailing AND/OR
+        
+        // Clean up extra whitespace
+        cleanedClause = cleanedClause.trim();
+        
+        console.log('Cleaned where clause for cloning:', cleanedClause);
+        return cleanedClause;
     }
 
     // Populate form with automation data
@@ -1265,7 +1331,6 @@ export default class RI_AddAutomationModal extends LightningElement {
 
         // Set saving state early for better UX
         this.isSaving = true;
-        this.showToast('Info', 'Saving automation...', 'info');
 
         // Check for duplicates before saving (skip for edit mode to speed up)
         if (this.whereClause && this.whereClause.trim() !== '' && !this.isEditing) {
@@ -1342,9 +1407,20 @@ export default class RI_AddAutomationModal extends LightningElement {
                 });
                 this.showToast('Success', 'Automation updated successfully!', 'success');
             } else {
-                // Create new automation
+                // Create new automation (either new or cloned)
                 automationId = await saveAutomation({ automationData });
-                this.showToast('Success', 'Automation created successfully!', 'success');
+                
+                // Determine the appropriate message based on context
+                let message;
+                if (this.editingAutomationId && !this.isEditing) {
+                    // This is a clone operation
+                    message = 'Automation cloned successfully!';
+                } else {
+                    // This is a new automation
+                    message = 'Automation created successfully!';
+                }
+                
+                this.showToast('Success', message, 'success');
             }
             
             this.dispatchEvent(new CustomEvent('automationcreated', { detail: { automationId } }));
@@ -1368,7 +1444,11 @@ export default class RI_AddAutomationModal extends LightningElement {
                 enableEmail: this.enableEmail,
                 enableSMS: this.enableSMS,
                 enableTask: this.enableTask,
-                excludeAutomationId: this.isEditing ? this.editingAutomationId : null
+                excludeAutomationId: this.isEditing ? this.editingAutomationId : null,
+                includedAgents: this.getFormattedIncludedAgents(),
+                excludedAgents: this.getFormattedExcludedAgents(),
+                includedAgencies: this.getFormattedIncludedAgencies(),
+                excludedAgencies: this.getFormattedExcludedAgencies()
             });
             console.log('Duplicate check completed:', result);
             return result;
@@ -1386,7 +1466,7 @@ export default class RI_AddAutomationModal extends LightningElement {
         const duplicateCount = duplicateCheck.duplicateCount;
         const duplicates = duplicateCheck.duplicates;
         
-        let message = `Found ${duplicateCount} existing automation${duplicateCount > 1 ? 's' : ''} with the same condition and communication types:\n\n`;
+        let message = `Found ${duplicateCount} existing automation${duplicateCount > 1 ? 's' : ''} with the same condition, communication types, and agent/agency filters:\n\n`;
         
         duplicates.forEach((duplicate, index) => {
             message += `${index + 1}. ${duplicate.name} (${duplicate.lifecycleStage})\n`;

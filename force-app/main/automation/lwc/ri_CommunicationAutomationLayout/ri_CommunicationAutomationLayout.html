@@ -234,6 +234,16 @@
                                             class="edit-button"
                                         ></lightning-button-icon>
                                         
+                                        <!-- Clone Button - Always visible -->
+                                        <lightning-button-icon
+                                            icon-name="utility:copy"
+                                            variant="bare"
+                                            alternative-text="Clone Automation"
+                                            onclick={handleCloneAutomation}
+                                            data-id={automation.Id}
+                                            class="clone-button"
+                                        ></lightning-button-icon>
+                                        
                                         <!-- Delete Button - Only for Inactive Automations -->
                                         <template if:false={automation.Is_Active__c}>
                                             <lightning-button-icon
