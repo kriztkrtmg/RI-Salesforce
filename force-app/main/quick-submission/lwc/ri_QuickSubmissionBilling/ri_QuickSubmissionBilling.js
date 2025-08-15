@@ -1,5 +1,5 @@
 import { LightningElement, track, api, wire } from 'lwc';
-import { getObjectInfo, getPicklistValues } from 'lightning/uiObjectInfoApi';
+import { getObjectInfo, getPicklistValues } from 'lightning/uiObjectApi';
 import { updateRecord } from 'lightning/uiRecordApi';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import POLICY_OBJECT from '@salesforce/schema/VRNA__Policy__c';
@@ -7,7 +7,6 @@ import BILLING_TYPE_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Billing
 import BILLING_FREQUENCY_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__Billing_Frequency__c';
 import POST_BIND_INSPECTION_REQUIRED_FIELD from '@salesforce/schema/VRNA__Policy__c.Post_Bind_Inspection_Required__c';
 import PAY_MODE_FIELD from '@salesforce/schema/VRNA__Policy__c.Pay_Mode__c';
-import POLICY_TERM_FIELD from '@salesforce/schema/VRNA__Policy__c.Policy_Term__c';
 import PAYMENT_METHOD_FIELD from '@salesforce/schema/VRNA__Policy__c.Payment_Type__c';
 import OFFERED_300K_PERSONAL_LIABILITY_LIMIT_FIELD from '@salesforce/schema/VRNA__Policy__c.Offered_300K_Personal_Liability_Limit__c';
 import INSURED_PREFER_100K_OR_CARRIER_LIMIT_FIELD from '@salesforce/schema/VRNA__Policy__c.Insured_Prefer_100K_or_Carrier_Limit__c';
@@ -21,7 +20,6 @@ import VRNA__CUSTOM_FEE_2_FIELD from '@salesforce/schema/VRNA__Policy__c.VRNA__C
 import BILLED_VIA_BROKER_FIELD from '@salesforce/schema/VRNA__Policy__c.Billed_Via_Broker__c';
 import DETAILED_OPERATION_DESCRIPTIONS_FIELD from '@salesforce/schema/VRNA__Policy__c.Detailed_Operation_Descriptions__c';
 import PLEASE_PROVIDE_MORE_DETAIL_FIELD from '@salesforce/schema/VRNA__Policy__c.Please_provide_more_detail__c';
-
 
 export default class RI_QuickSubmissionBilling extends LightningElement {
     @api account;
@@ -45,7 +43,6 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
         postBindInspectionRequired: '',
         paymentMethod: '',
         payMode: '',
-        policyTerm: '',
         initialAmountCollected: '',
         offered300KPersonalLiabilityLimit: '',
         insuredPrefer100KOrCarrierLimit: '',
@@ -61,43 +58,46 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
     @track postBindInspectionRequiredOptions = [];
     @track paymentMethodOptions = [];
     @track payModeOptions = [];
-    @track policyTermOptions = [];
     @track offered300KPersonalLiabilityLimitOptions = [];
     @track insuredPrefer100KOrCarrierLimitOptions = [];
     @track offeredAutoPayDeclinedByInsuredOptions = [];
     @track recordTypeId;
 
-    carrierAccountFilterCriteria = {
-        criteria: [
-            {
-                fieldPath: "RecordType.DeveloperName",
-                operator: "eq",
-                value: "Carrier_Broker_Billing_Company"
-            },
-            {
-                fieldPath: "VRNA__Issuing_Carrier__c",
-                operator: "eq",
-                value: true
-            }
-        ],
-        filterLogic: "1 AND 2"
+    get carrierAccountFilterCriteria() {
+        return {
+            criteria: [
+                {
+                    fieldPath: "RecordType.DeveloperName",
+                    operator: "eq",
+                    value: "Carrier_Broker_Billing_Company"
+                },
+                {
+                    fieldPath: "VRNA__Issuing_Carrier__c",
+                    operator: "eq",
+                    value: true
+                }
+            ],
+            filterLogic: "1 AND 2"
+        }
     };
 
-    billingCompanyFilterCriteria = {
-        criteria: [
-            {
-                fieldPath: "RecordType.DeveloperName",
-                operator: "eq",
-                value: "Carrier_Broker_Billing_Company"
-            },
-            {
-                fieldPath: "VRNA__Billing_Company__c",
-                operator: "eq",
-                value: true
-            }
-        ],
-        filterLogic: "1 AND 2"
-    };
+    get billingCompanyFilterCriteria() {
+        return {
+            criteria: [
+                {
+                    fieldPath: "RecordType.DeveloperName",
+                    operator: "eq",
+                    value: "Carrier_Broker_Billing_Company"
+                },
+                {
+                    fieldPath: "VRNA__Billing_Company__c",
+                    operator: "eq",
+                    value: true
+                }
+            ],
+            filterLogic: "1 AND 2"
+        };
+    }
 
     get showPostBindInspectionRequired() {
         const excludedCarriers = ['Orion180 Insurance Co', 'Orion180 Select Ins Co'];
@@ -172,7 +172,6 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
                 postBindInspectionRequired: this.policy.Post_Bind_Inspection_Required__c || '',
                 paymentMethod: this.policy.Payment_Type__c || '',
                 payMode: this.policy.Pay_Mode__c || '',
-                policyTerm: this.policy.Policy_Term__c || '',
                 initialAmountCollected: this.policy.Initial_Amount_Collected__c || '',
                 detailedOperationsDescription: this.policy.Detailed_Operation_Descriptions__c || '',
                 offered300KPersonalLiabilityLimit: this.policy.Offered_300K_Personal_Liability_Limit__c || '',
@@ -303,7 +302,6 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
                     [INITIAL_AMOUNT_COLLECTED_FIELD.fieldApiName]: this.localFormData.initialAmountCollected,
                     [PAYMENT_METHOD_FIELD.fieldApiName]: this.localFormData.paymentMethod,
                     [PAY_MODE_FIELD.fieldApiName]: this.localFormData.payMode,
-                    [POLICY_TERM_FIELD.fieldApiName]: this.localFormData.policyTerm,
                     [DETAILED_OPERATION_DESCRIPTIONS_FIELD.fieldApiName]: this.localFormData.detailedOperationsDescription,
                     [PLEASE_PROVIDE_MORE_DETAIL_FIELD.fieldApiName]: this.localFormData.moreDetail
                 };
@@ -530,19 +528,6 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
     wiredPayModePicklistValues({ data }) {
         if (data) {
             this.payModeOptions = data.values.map((item) => ({
-                label: item.label,
-                value: item.value,
-            }));
-        }
-    }
-
-    @wire(getPicklistValues, {
-        recordTypeId: '$recordTypeId',
-        fieldApiName: POLICY_TERM_FIELD,
-    })
-    wiredPolicyTermPicklistValues({ data }) {
-        if (data) {
-            this.policyTermOptions = data.values.map((item) => ({
                 label: item.label,
                 value: item.value,
             }));
