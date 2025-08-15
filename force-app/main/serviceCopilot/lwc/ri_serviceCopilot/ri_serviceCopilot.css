@@ -334,8 +334,8 @@ lightning-combobox .slds-dropdown {
 
 .feedback-label {
     font-size: 14px;
-    color: #666;
-    font-weight: 500;
+    color: rgb(116 116 116);
+    font-weight: 480;
 }
 
 .feedback-buttons {
