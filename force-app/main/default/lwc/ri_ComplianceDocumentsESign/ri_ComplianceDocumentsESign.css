@@ -1,0 +1,55 @@
+/* E-Sign Component Styles */
+
+/* Container for button and spinner overlay */
+.esign-button-container {
+    position: relative;
+}
+
+/* Secondary Button Styling to match parent component */
+.secondary-button {
+    background-color: transparent;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    border: 1px solid #232A40;
+    outline: none;
+    font-weight: 600;
+    font-size: 12px;
+    color: #232A40;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.secondary-button:hover {
+    background-color: #f8f9fa;
+    border-color: #0070d2;
+}
+
+/* Spinner Overlay */
+.spinner-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(255, 255, 255, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5rem;
+    z-index: 10;
+}
+
+/* Builder Container */
+.builder-container {
+    min-height: 400px;
+    border: 1px solid #d8dde6;
+    border-radius: 0.25rem;
+    background-color: #f8f9fa;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .esign-button-container {
+        width: 100%;
+    }
+}

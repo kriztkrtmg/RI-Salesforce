@@ -38,9 +38,19 @@ export default class Ri_ComplianceDocuments extends LightningElement {
   @track uploadingDocuments = [];
   
   // Documents requested via Document_Request__c
-  // Type: Array<string> - each string is a _tempId from documentRequirements
+  // Type: Array<{
+  //   _tempId: string,      // _tempId from documentRequirements
+  //   requestDate: string   // Date when requested (YYYY-MM-DD format)
+  // }>
   @track requestedDocuments = [];
 
+  // Documents requested via E-Sign
+  // Type: Array<{
+  //   _tempId: string,      // _tempId from documentRequirements
+  //   requestDate: string   // Date when requested (YYYY-MM-DD format)
+  // }>
+  @track eSignRequestedDocuments = [];
+  
   // Additional documents requested (not from document requirements)
   // Type: Array<{
   //   name: string,         // Document name entered by user
@@ -50,10 +60,7 @@ export default class Ri_ComplianceDocuments extends LightningElement {
   @track additionalRequestedDocuments = [];
   
   // UI state
-  @track isLoading = false;
-  @track error;
   @track showUploadModal = false;
-  @track currentDocumentForUpload = null;
   @track showDocumentRequestModal = false;
 
   @track fileAccept = '.pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg';
@@ -62,11 +69,10 @@ export default class Ri_ComplianceDocuments extends LightningElement {
   get STATUS() {
     return {
       PENDING: 'pending',
-      UNAVAILABLE: 'unavailable',
       UPLOADING: 'uploading',
       UPLOADED: 'uploaded',
       REQUESTED: 'requested',
-      RECEIVED: 'received'
+      ESIGN_REQUESTED: 'esign_requested'
     };
   }
 
@@ -115,22 +121,21 @@ export default class Ri_ComplianceDocuments extends LightningElement {
   // Main aggregator - combines all state sources
   // Returns: Array<{
   //   // All properties from documentRequirements
-  //   status: string,        // Current status: 'pending', 'uploading', 'uploaded', 'requested', 'received'
+  //   status: string,        // Current status: 'pending', 'uploading', 'uploaded', 'requested', 'esign_requested'
   //   statusClass: string,   // CSS class for styling: 'status-pending', 'status-uploading', etc.
   //   statusText: string,    // Status text such as 'Pending', 'Uploading...', 'Uploaded', etc.
   //   
   //   // State flags for easy template usage
-  //   isUnavailable: boolean,
   //   isPending: boolean,
   //   isUploading: boolean,
   //   isUploaded: boolean,
   //   isRequested: boolean,
-  //   isReceived: boolean,
+  //   isESignRequested: boolean,
   //   
   //   // Additional metadata
   //   uploadedFile: {docId: string, genCode: string, documentName: string, fileName: string, uploadDate: string} | null,
-  //   requestedDate: string | null,  // Currently always null
-  //   date: string | null            // Formatted upload date or null
+  //   date: string | null
+  //   requestedDate: string | null
   // }>
   get allDocumentTypes() {
     if (!this.documentRequirements || this.documentRequirements.length === 0) {
@@ -149,12 +154,11 @@ export default class Ri_ComplianceDocuments extends LightningElement {
         statusText: this.getStatusText(status),
         
         // State flags for easy template usage
-        isUnavailable: status === this.STATUS.UNAVAILABLE,
         isPending: status === this.STATUS.PENDING,
         isUploading: status === this.STATUS.UPLOADING,
         isUploaded: status === this.STATUS.UPLOADED,
         isRequested: status === this.STATUS.REQUESTED,
-        isReceived: status === this.STATUS.RECEIVED,
+        isESignRequested: status === this.STATUS.ESIGN_REQUESTED,
         
         // Additional metadata
         uploadedFile: this.getUploadedFileForDocument(doc),
@@ -166,7 +170,7 @@ export default class Ri_ComplianceDocuments extends LightningElement {
     // Add additional requested documents
     const additionalDocs = this.additionalRequestedDocuments.map(doc => ({
       name: doc.name,
-      genCode: null, // No genCode for additional documents
+      genCode: null,
       description: 'Additional document requested',
       isRequired: false,
       complianceField: null,
@@ -176,17 +180,15 @@ export default class Ri_ComplianceDocuments extends LightningElement {
       statusText: this.getStatusText(this.STATUS.REQUESTED),
       
       // State flags
-      isUnavailable: false,
       isPending: false,
       isUploading: false,
       isUploaded: false,
       isRequested: true,
-      isReceived: false,
+      isESignRequested: false,
       
       // Additional metadata
       uploadedFile: null,
       requestedDate: doc.requestDate,
-      date: doc.requestDate
     }));
 
     return [...documentTypes, ...additionalDocs];
@@ -204,20 +206,90 @@ export default class Ri_ComplianceDocuments extends LightningElement {
     });
   }
 
-  // Determine document status based on all state sources
-  // Parameters: doc - object from documentRequirements array
+  @api
+  validateDocuments() {
+    const validation = this.validateRequiredDocuments();
+    return {
+      isValid: validation.isValid,
+      missingDocuments: validation.missingDocuments,
+      message: validation.message,
+    };
+  }
+
+  async handlePendingComplianceQuestions() {
+    try {
+      if (!this.documentRequirements || this.documentRequirements.length === 0) {
+        return { success: false, message: 'No document requirements found' };
+      }
+
+      const pendingDocs = this.documentRequirements.filter(doc => {
+        const status = this.determineDocumentStatus(doc);
+        return status === this.STATUS.PENDING && doc.complianceField;
+      });
+
+      if (pendingDocs.length === 0) {
+        return { success: true, message: 'No pending compliance questions to handle' };
+      }
+
+      const errors = [];
+
+      if (pendingDocs.length > 0) {
+        try {
+          const fields = { Id: this.policy.Id };
+          
+          pendingDocs.forEach(doc => {
+            if (doc.complianceField) {
+              fields[doc.complianceField] = 'No';
+            }
+          });
+
+          await updateRecord({ fields });
+          
+        } catch (error) {
+          console.error('Failed to batch update compliance fields:', error);
+          errors.push(`Batch update failed: ${error.message}`);
+        }
+      }
+
+      if (errors.length > 0) {
+        return { 
+          success: false, 
+          message: `Failed to update compliance questions: ${errors.join('; ')}`,
+          errors
+        };
+      }
+
+      return { 
+        success: true, 
+        message: `Updated compliance questions to 'No'`,
+        updatedDocuments: pendingDocs.map(doc => ({
+          name: doc.name,
+          complianceField: doc.complianceField,
+        }))
+      };
+
+    } catch (error) {
+      console.error('Error handling compliance questions:', error);
+      return { 
+        success: false, 
+        message: `Failed to handle compliance questions: ${error.message}` 
+      };
+    }
+  }
+
   determineDocumentStatus(doc) {
-    // Check if currently uploading
     if (this.uploadingDocuments.includes(doc._tempId)) {
       return this.STATUS.UPLOADING;
     }
     
-    // Check if requested
-    if (this.requestedDocuments.includes(doc._tempId)) {
+    if (this.requestedDocuments.some(reqDoc => reqDoc._tempId === doc._tempId)) {
       return this.STATUS.REQUESTED;
     }
     
-    // Check if uploaded (from wire service)
+    if (this.eSignRequestedDocuments.some(esignDoc => esignDoc._tempId === doc._tempId)) {
+      return this.STATUS.ESIGN_REQUESTED;
+    }
+    
     if (this.uploadedDocuments && this.uploadedDocuments.length > 0) {
       const uploadedDoc = this.uploadedDocuments.find(uploadedDoc => 
         uploadedDoc.genCode === doc.genCode || uploadedDoc.documentName === doc.name
@@ -228,7 +300,6 @@ export default class Ri_ComplianceDocuments extends LightningElement {
       }
     }
     
-    // Default to pending if no other state applies
     return this.STATUS.PENDING;
   }
 
@@ -245,7 +316,17 @@ export default class Ri_ComplianceDocuments extends LightningElement {
   }
 
   getRequestedDateForDocument(doc) {
-    // This would need to be implemented differently if date tracking is needed
+    // Check if document was requested via document request
+    const requestedDoc = this.requestedDocuments.find(reqDoc => reqDoc._tempId === doc._tempId);
+    if (requestedDoc) {
+      return requestedDoc.requestDate;
+    }
+    
+    // Check if document was requested via e-sign
+    const esignDoc = this.eSignRequestedDocuments.find(esignDoc => esignDoc._tempId === doc._tempId);
+    if (esignDoc) {
+      return esignDoc.requestDate;
+    }
     return null;
   }
 
@@ -272,11 +353,11 @@ export default class Ri_ComplianceDocuments extends LightningElement {
         return 'status-uploaded';
       case this.STATUS.REQUESTED:
         return 'status-requested';
-      case this.STATUS.RECEIVED:
-        return 'status-received';
+      case this.STATUS.ESIGN_REQUESTED:
+        return 'status-esign-requested';
       case this.STATUS.UPLOADING:
         return 'status-uploading';
-    default:
+      default:
         return 'status-pending';
     }
   }
@@ -287,36 +368,29 @@ export default class Ri_ComplianceDocuments extends LightningElement {
         return 'Uploaded';
       case this.STATUS.REQUESTED:
         return 'Requested';
-      case this.STATUS.RECEIVED:
-        return 'Received';
+      case this.STATUS.ESIGN_REQUESTED:
+        return 'E-Sign Requested';
       case this.STATUS.UPLOADING:
         return 'Uploading...';
       default:
-        return '-';
+        return '';
     }
   }
 
-  findDocument(tempId) {
-    return this.documentRequirements.find(doc => doc._tempId === tempId);
-  }
-
-  handleFileChange(event) {
-    const files = event.target.files;
+  async handleFileChange(event) {
+    const file = event.target.files[0];
     const tempId = event.target.dataset.id;
     
-    if (files && files.length > 0) {
-      const file = files[0];
-      this.uploadDocument(tempId, file);
+    if (!file) return;
+
+    const documentData = this.documentRequirements.find(doc => doc._tempId === tempId);
+    if (!documentData) {
+      this.showToast('Error', 'Document not found', 'error');
+      return;
     }
-  }
-
-  async uploadDocument(tempId, file) {
-    const documentData = this.findDocument(tempId);
-    if (!documentData) return;
-
-    // Add to uploading array using _tempId
-    this.uploadingDocuments = [...this.uploadingDocuments, documentData._tempId];
-
+    
+    this.uploadingDocuments = [...this.uploadingDocuments, tempId];
+    
     try {
       const documentUploadRequest = {
         fileName: file.name,
@@ -325,112 +399,87 @@ export default class Ri_ComplianceDocuments extends LightningElement {
         documentType: documentData.genCode,
         notes: '',
       };
-
-      const uploadFileRequestMeta = await prepareUploadRequest({ documentUploadRequest });
-
-      // Get token and URL
+      
+      const uploadRequest = await prepareUploadRequest({ documentUploadRequest });
+      
       const [token, url] = await Promise.all([
         getSynergyToken(),
         getUploadUrl()
       ]);
 
-      // Upload file
-      const headers = new Headers();
-      headers.append('Authorization', `Bearer ${token}`);
-
       const formData = new FormData();
       formData.append('file', file);
-      formData.append('uploadFileRequestMeta', uploadFileRequestMeta);
-
+      formData.append('uploadFileRequestMeta', uploadRequest);
+      
       const response = await fetch(url, {
         method: 'POST',
-        headers: headers,
+        headers: {
+          'Authorization': `Bearer ${token}`
+        },
         body: formData
       });
-
+      
       if (!response.ok) {
-        throw new Error(`Upload failed: ${response.status}`);
+        throw new Error(`Upload failed: ${response.statusText}`);
       }
-
-      const result = await response.json();
-      if (!Object.values(result).includes('Successfully linked file')) {
-        throw new Error('Upload failed: Invalid response');
+      
+      const uploadResult = await response.json();
+      
+      if (!uploadResult || !Object.values(uploadResult).includes('Successfully linked file')) {
+        throw new Error('Upload failed: Invalid response from server');
       }
-
-      // Remove from uploading array
-      this.uploadingDocuments = this.uploadingDocuments.filter(tempId => tempId !== documentData._tempId);
-
-      // Update compliance field if mapping exists
-      const complianceField = documentData.complianceField;
-      if (complianceField && this.policy.Id) {
-        await this.updateComplianceField(complianceField, 'Yes');
+      
+      if (documentData.complianceField) {
+        await this.updateComplianceField(documentData.complianceField, 'Yes');
       }
-
-      // Manually add to uploaded documents array
+      
       const uploadedDoc = {
-        docId: result.docId,
-        genCode: result.genCode,
+        docId: uploadResult.docId,
+        genCode: uploadResult.genCode,
         documentName: documentData.name,
         fileName: file.name,
         uploadDate: new Date().toISOString()
       };
       this.uploadedDocuments = [...(this.uploadedDocuments || []), uploadedDoc];
-
-      this.showToast('Success', `${file.name} uploaded successfully`, 'success');
-
+      this.uploadingDocuments = this.uploadingDocuments.filter(id => id !== tempId);
+      
     } catch (error) {
       console.error('Upload error:', error);
+      this.showToast('Error', `Upload failed: ${error.message}`, 'error');
       
-      // Remove from uploading array on error
-      this.uploadingDocuments = this.uploadingDocuments.filter(tempId => tempId !== this.documentRequirements[docIndex]._tempId);
-      
-      this.showToast('Error', `Failed to upload ${file.name}: ${error.message}`, 'error');
+      this.uploadingDocuments = this.uploadingDocuments.filter(id => id !== tempId);
     }
   }
 
-  handleSendDocumentRequest(event) {
-    const tempId = event.currentTarget.dataset.id;
-    const documentData = this.findDocument(tempId);
+  async handleDeleteDocument(event) {
+    const documentId = event.currentTarget.dataset.id;
     
+    const documentData = this.documentRequirements.find(doc => doc._tempId === documentId);
     if (!documentData) {
       this.showToast('Error', 'Document not found', 'error');
       return;
     }
-    
-    // Add to requested array using _tempId
-    this.requestedDocuments = [...this.requestedDocuments, documentData._tempId];
-    
-    this.showToast('Success', `Document request sent for ${documentData.name}`, 'success');
-  }
 
-  async handleDeleteDocument(event) {
-    const tempId = event.currentTarget.dataset.id;
-    const documentData = this.findDocument(tempId);
+    const uploadedFile = this.uploadedDocuments.find(uploadedDoc => 
+      uploadedDoc.genCode === documentData.genCode || uploadedDoc.documentName === documentData.name
+    );
     
-    if (!documentData) {
-      this.showToast('Error', 'Document not found', 'error');
+    if (!uploadedFile) {
+      this.showToast('Error', 'Uploaded file not found', 'error');
       return;
     }
     
     try {
-      const uploadedFile = this.getUploadedFileForDocument(documentData);
-      
-      if (uploadedFile) {
-        const response = await deleteDocument({ docId: uploadedFile.docId });
-        
-        this.uploadedDocuments = this.uploadedDocuments.filter(doc => 
-          doc.docId !== uploadedFile.docId
-        );
-        
-        // Update compliance field if mapping exists
-        if (documentData.complianceField && this.policy.Id) {
-          await this.updateComplianceField(documentData.complianceField, 'No');
-        }
-      } else if (this.requestedDocuments.includes(documentData._tempId)) {
-        // Document was requested but not uploaded, remove from requested array
-        this.requestedDocuments = this.requestedDocuments.filter(id => id !== documentData._tempId);
-        this.showToast('Success', 'Document request removed', 'success');
+      await deleteDocument({ doctId: uploadedFile.docId });
+      this.uploadedDocuments = this.uploadedDocuments.filter(doc => 
+        doc.docId !== uploadedFile.docId
+      );
+
+      if (documentData.complianceField) {
+        await this.updateComplianceField(documentData.complianceField, 'No');
       }
+
+      this.showToast('Success', 'Document deleted successfully', 'success');
       
     } catch (error) {
       console.error('Error deleting document:', error);
@@ -439,26 +488,38 @@ export default class Ri_ComplianceDocuments extends LightningElement {
   }
 
   handleDocumentsRequested(event) {
-    const { requestedDocuments, additionalDocuments } = event.detail;
-    
-    // Mark pending documents as requested
-    requestedDocuments.forEach(doc => {
-      if (!this.requestedDocuments.includes(doc._tempId)) {
-        this.requestedDocuments.push(doc._tempId);
-      }
-    });
+    const { documents, additionalDocuments } = event.detail;
+    const requestDate = new Date().toISOString().split('T')[0];
 
-    this.additionalRequestedDocuments = additionalDocuments;
+    const selectedDocumentObjects = documents.map(doc => ({
+      _tempId: doc._tempId,
+      requestDate: requestDate
+    }));
+    this.requestedDocuments = [...this.requestedDocuments, ...selectedDocumentObjects];
+    
+    const additionalDocsWithMetadata = additionalDocuments.map(docName => ({
+      name: docName,
+      _tempId: crypto.randomUUID(),
+      requestDate: requestDate
+    }));
+    
+    this.additionalRequestedDocuments = [...this.additionalRequestedDocuments, ...additionalDocsWithMetadata];
   }
 
   handleRequestDocumentsFromInsured() {
     this.showDocumentRequestModal = true;
   }
 
-  handleNext() {
+  handleCloseDocumentRequestModal() {
+    this.showDocumentRequestModal = false;
+  }
+
+  async handleNext() {
     const validation = this.validateRequiredDocuments();
     
     if (validation.isValid) {
+      await this.handlePendingComplianceQuestions();
+
       this.dispatchEvent(new CustomEvent('documentscomplete', {
         detail: {
           documents: this.allDocumentTypes,
@@ -502,12 +563,13 @@ export default class Ri_ComplianceDocuments extends LightningElement {
     }
 
     const missingDocuments = [];
-    
+
     for (const doc of requiredDocs) {
       const status = this.determineDocumentStatus(doc);
       
-      if (status !== this.STATUS.UPLOADED && 
-          status !== this.STATUS.REQUESTED) {
+      if (status !== this.STATUS.UPLOADED
+        && status !== this.STATUS.REQUESTED
+        && status !== this.STATUS.ESIGN_REQUESTED) {
         missingDocuments.push({
           name: doc.name,
           genCode: doc.genCode,
@@ -535,7 +597,6 @@ export default class Ri_ComplianceDocuments extends LightningElement {
     };
   }
 
-  // Show toast message
   showToast(title, message, variant) {
     const event = new ShowToastEvent({
       title: title,
@@ -543,5 +604,37 @@ export default class Ri_ComplianceDocuments extends LightningElement {
       variant: variant
     });
     this.dispatchEvent(event);
+  }
+
+  handleESignRequested(event) {
+      const { success, documentType, error } = event.detail;
+      
+      if (success) {
+          this.updateDocumentStatusToESignRequested(documentType);
+          
+          this.showToast('Success', 
+              `E-sign request sent successfully`, 'success');
+      } else {
+          this.showToast('Error', `E-sign request failed: ${error}`, 'error');
+      }
+  }
+
+  // Update document status to "E-Sign Requested"
+  updateDocumentStatusToESignRequested(documentType) {
+      const signedAppDoc = this.documentRequirements.find(doc => 
+          doc.name === 'Signed Application' || doc.name === documentType
+      );
+      
+      if (signedAppDoc) {
+          const requestDate = new Date().toISOString().split('T')[0];
+          this.eSignRequestedDocuments = [{
+              _tempId: signedAppDoc._tempId,
+              requestDate: requestDate
+          }];
+
+          // if (signedAppDoc.complianceField) {
+            // this.updateComplianceField(signedAppDoc.complianceField, 'Yes');
+          // }
+      }
   }
 }
