@@ -1301,8 +1301,23 @@ public with sharing class RI_CommunicationAutomationController {
 
             List<SObject> results = Database.query(soql);
 
+            // Filter out records that should be skipped based on Skipped_Automation__c records
+            Date currentExecutionDate = Date.today();
+            List<SObject> filteredResults = RI_SkippedAutomationHandler.filterAlreadySkippedRecords(
+                automationId,
+                results,
+                currentExecutionDate
+            );
+
+            System.debug(
+                'getAutomationRecords - Original records: ' +
+                    results.size() +
+                    ', After filtering skipped records: ' +
+                    filteredResults.size()
+            );
+
             List<AutomationListRecord> records = new List<AutomationListRecord>();
-            for (SObject row : results) {
+            for (SObject row : filteredResults) {
                 String recId = (String) row.get('Id');
                 String displayName = null;
                 if (hasName) {
@@ -1374,8 +1389,27 @@ public with sharing class RI_CommunicationAutomationController {
             System.debug('Number of conditions: ' + conditions.size());
             System.debug('Conditions: ' + conditions);
 
-            Integer recordCount = Database.countQuery(countQuery);
-            System.debug('Record count for automation ' + automation.Name + ': ' + recordCount);
+            // Get the actual records to filter out skipped ones
+            String recordsQuery = countQuery.replace('SELECT COUNT()', 'SELECT Id');
+            recordsQuery += ' LIMIT 10000'; // Reasonable limit for counting
+
+            System.debug('Records query for filtering: ' + recordsQuery);
+
+            List<SObject> allRecords = Database.query(recordsQuery);
+            System.debug('Total records found for automation ' + automation.Name + ': ' + allRecords.size());
+
+            // Filter out records that should be skipped based on Skipped_Automation__c records
+            Date currentExecutionDate = Date.today();
+            List<SObject> filteredRecords = RI_SkippedAutomationHandler.filterAlreadySkippedRecords(
+                automation.Id,
+                allRecords,
+                currentExecutionDate
+            );
+
+            Integer recordCount = filteredRecords.size();
+            System.debug(
+                'Record count after filtering skipped records for automation ' + automation.Name + ': ' + recordCount
+            );
 
             return recordCount;
         } catch (Exception e) {
