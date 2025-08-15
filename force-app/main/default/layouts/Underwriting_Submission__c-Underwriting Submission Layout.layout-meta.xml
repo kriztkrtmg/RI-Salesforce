@@ -14,7 +14,7 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
-                <field>Closed_At__c</field>
+                <field>Lost_At__c</field>
             </layoutItems>
         </layoutColumns>
         <layoutColumns>
