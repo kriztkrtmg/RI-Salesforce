@@ -14,6 +14,7 @@ import getRequiredInformation from '@salesforce/apex/RI_SubmitToUnderwriterContr
  */
 export default class RequiredInfoModal extends LightningElement {
     @api recordId;
+    @api policyId;
     @api isOpen = false;
     
     @track requiredInfo = '';
@@ -167,7 +168,13 @@ export default class RequiredInfoModal extends LightningElement {
      *   Dispatches a custom event with the user's response.
      */
     handleSubmit() {
+        console.log('=== handleSubmit Debug Logs ===');
+        console.log('User Response:', this.userResponse);
+        console.log('User Response (trimmed):', this.userResponse?.trim());
+        console.log('Is Response Empty:', !this.userResponse || this.userResponse.trim() === '');
+        
         if (!this.userResponse || this.userResponse.trim() === '') {
+            console.log('Validation failed - empty response');
             this.dispatchEvent(
                 new ShowToastEvent({
                     title: 'Validation Error',
@@ -178,15 +185,26 @@ export default class RequiredInfoModal extends LightningElement {
             return;
         }
 
+        console.log('Validation passed - proceeding with submission');
+        console.log('Computed Record ID:', this.computedRecordId);
+        console.log('Policy ID:', this.policyId);
+        console.log('Required Info:', this.requiredInfo);
+        console.log('Has Error:', this.hasError);
+        console.log('Error Message:', this.errorMessage);
+
         // Dispatch custom event with the user's response
         const submitEvent = new CustomEvent('submitrequiredinfo', {
             detail: {
-                recordId: this.computedRecordId,
+                recordId: this.computedRecordId, // This is the submission ID
+                policyId: this.policyId, // This is the policy ID
                 response: this.userResponse.trim()
             }
         });
         
+        console.log('Dispatching submitrequiredinfo event with detail:', submitEvent.detail);
         this.dispatchEvent(submitEvent);
+        
+        console.log('Event dispatched successfully');
         
         // Show success toast
         this.dispatchEvent(
@@ -196,6 +214,9 @@ export default class RequiredInfoModal extends LightningElement {
                 variant: 'success'
             })
         );
+        
+        console.log('Success toast dispatched');
+        console.log('=== End handleSubmit Debug Logs ===');
     }
 
     /**
