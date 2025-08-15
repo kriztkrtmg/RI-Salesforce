@@ -10,8 +10,7 @@ public class RI_ServiceCopilotAdapter {
     /**
      * @description The endpoint path for the Service Copilot assistance.
      */
-    private static final String ENDPOINT_PATH = '/webhook/<endpoint>'; //TODO: Replace with the actual endpoint path
-
+    private static final String ENDPOINT_PATH = '/webhook/157f96d9-37b6-4f7f-8318-476e8ac08fa7';
     /**
      * @description Sends a webhook request to the Service Copilot assistance service.
      * @param payload The payload to send.

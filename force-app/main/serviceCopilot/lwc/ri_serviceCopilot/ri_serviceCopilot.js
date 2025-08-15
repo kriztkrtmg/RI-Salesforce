@@ -44,26 +44,23 @@ export default class ServiceCopilot extends LightningElement {
             'Account': [
                 { label: 'Summarize this account', value: 'Summarize this account' },
                 { label: 'What are the key action items for this customer?', value: 'What are the key action items for this customer?' },
+                { label: 'What follow-ups are needed for this customer?', value: 'What follow-ups are needed for this customer?' },
                 { label: 'What are the coverage needs for this customer?', value: 'What are the coverage needs for this customer?' },
-                { label: 'Prepare talking points for presenting a quote for this customer.', value: 'Prepare talking points for presenting a quote for this customer.' },
-                { label: 'How can I retain this customer?', value: 'How can I retain this customer?' },
-                { label: 'What is the customer\'s risk profile?', value: 'What is the customer\'s risk profile?' }
+                { label: 'Prepare talking points for presenting a quote to this customer.', value: 'Prepare talking points for presenting a quote to this customer.' },
+                { label: 'How can I retain this customer?', value: 'How can I retain this customer?' }
             ],
             'Policy': [
                 { label: 'Summarize this policy', value: 'Summarize this policy' },
-                { label: 'What are the key coverage details?', value: 'What are the key coverage details?' },
-                { label: 'What are the policy terms and conditions?', value: 'What are the policy terms and conditions?' },
-                { label: 'What endorsements are included?', value: 'What endorsements are included?' },
-                { label: 'What are the premium breakdown details?', value: 'What are the premium breakdown details?' },
-                { label: 'What are the renewal considerations?', value: 'What are the renewal considerations?' }
+                { label: 'What are the key action items for this policy?', value: 'What are the key action items for this policy?' },
+                { label: 'What follow-ups are needed for this policy?', value: 'What follow-ups are needed for this policy?' },
+                { label: 'Prepare talking points for presenting a remarket quote for this policy.', value: 'Prepare talking points for presenting a remarket quote for this policy.' },
+                { label: 'How can I retain this policy?', value: 'How can I retain this policy?' }
             ],
             'Task': [
                 { label: 'Summarize this task', value: 'Summarize this task' },
                 { label: 'What follow-ups are needed for this task?', value: 'What follow-ups are needed for this task?' },
                 { label: 'What are the next steps for this task?', value: 'What are the next steps for this task?' },
-                { label: 'What resources are needed to complete this task?', value: 'What resources are needed to complete this task?' },
-                { label: 'What is the priority level and timeline?', value: 'What is the priority level and timeline?' },
-                { label: 'What are the potential blockers or risks?', value: 'What are the potential blockers or risks?' }
+                { label: 'What resources are needed to complete this task?', value: 'What resources are needed to complete this task?' }
             ]
         };
 
