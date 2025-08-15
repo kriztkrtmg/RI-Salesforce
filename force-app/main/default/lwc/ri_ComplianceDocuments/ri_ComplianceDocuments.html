@@ -40,32 +40,30 @@
                                 <td class="document-date">{document.date}</td>
                                 <td>
                                     <div class="document-actions">
-                                        <template if:false={document.isUnavailable}>
-                                            <template if:true={document.isUploaded}>
-                                                <lightning-button-icon
-                                                    icon-name="utility:delete"
-                                                    variant="bare"
-                                                    alternative-text="Delete"
-                                                    data-id={document._tempId}
-                                                    onclick={handleDeleteDocument}
-                                                    class="delete-button"
-                                                ></lightning-button-icon>
-                                            </template>
+                                        <template if:true={document.isUploaded}>
+                                            <lightning-button-icon
+                                                icon-name="utility:delete"
+                                                variant="bare"
+                                                alternative-text="Delete"
+                                                data-id={document._tempId}
+                                                onclick={handleDeleteDocument}
+                                                class="delete-button"
+                                            ></lightning-button-icon>
+                                        </template>
 
-                                            <template if:true={document.isPending}>
-                                                <label>
-                                                    <input
-                                                        type="file"
-                                                        hidden
-                                                        accept={fileAccept}
-                                                        onchange={handleFileChange}
-                                                        multiple={isMultiple}
-                                                        required={document.isRequired}
-                                                        data-id={document._tempId}
-                                                    ></input>
-                                                    <div class="action-button">Upload</div>
-                                                </label>
-                                            </template>
+                                        <template if:true={document.isPending}>
+                                            <label>
+                                                <input
+                                                    type="file"
+                                                    hidden
+                                                    accept={fileAccept}
+                                                    onchange={handleFileChange}
+                                                    multiple={isMultiple}
+                                                    required={document.isRequired}
+                                                    data-id={document._tempId}
+                                                ></input>
+                                                <div class="action-button">Upload</div>
+                                            </label>
                                         </template>
                                     </div>
                                 </td>
@@ -79,12 +77,16 @@
                     <button class="primary-button" onclick={handleRequestDocumentsFromInsured}>
                         Request Documents From Insured
                     </button>
-                    <button class="secondary-button">
-                        Send E-Sign Request
-                    </button>
-                    <button class="secondary-button">
-                        Send Waiver Form
-                    </button>
+                    
+                    <c-ri-_-compliance-documents-e-sign 
+                        record-id={policy.Id} 
+                        object-api-name="VRNA__Policy__c"
+                        onesignrequested={handleESignRequested}
+                    >
+                        <button class="secondary-button esign-request-button">
+                            Send E-Sign Request
+                        </button>
+                    </c-ri-_-compliance-documents-e-sign>
                 </div>
             </div>
         </div>
