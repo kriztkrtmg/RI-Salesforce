@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Onboarding_Automation_Enabled__c</fullName>
+    <defaultValue>true</defaultValue>
+    <description>Controls whether onboarding communication automations are enabled for this account</description>
+    <externalId>false</externalId>
+    <label>Onboarding Automation Enabled</label>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>
+

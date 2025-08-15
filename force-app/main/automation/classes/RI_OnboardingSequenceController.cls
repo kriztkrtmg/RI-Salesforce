@@ -271,6 +271,21 @@ public with sharing class RI_OnboardingSequenceController {
             }
         }
 
+        // Get the current onboarding status for this automation and record
+        try {
+            System.debug(
+                '=== Getting onboarding status for automation: ' + automation.Id + ', record: ' + record.Id + ' ==='
+            );
+            data.isOnboardingEnabled = RI_OnboardingAutomationController.getOnboardingStatus(automation.Id, record.Id);
+            System.debug(
+                'Onboarding status result: ' + data.isOnboardingEnabled + ' for automation: ' + automation.Name
+            );
+        } catch (Exception e) {
+            System.debug('Error getting onboarding status: ' + e.getMessage());
+            System.debug('Stack trace: ' + e.getStackTraceString());
+            data.isOnboardingEnabled = true; // Default to enabled if there's an error
+        }
+
         // Determine status class for styling
         if (data.isCompleted) {
             data.statusClass = 'status-completed';
@@ -316,24 +331,44 @@ public with sharing class RI_OnboardingSequenceController {
      * @param isEnabled Whether to enable or disable the automation
      */
     @AuraEnabled
-    public static void toggleAutomationForRecord(String automationId, String recordId, Boolean isEnabled) {
+    public static Boolean toggleAutomationForRecord(String automationId, String recordId, Boolean isEnabled) {
         try {
             if (String.isBlank(automationId) || String.isBlank(recordId)) {
                 throw new AuraHandledException('Automation ID and Record ID are required');
             }
 
-            // This is a placeholder for the actual implementation
-            // In a real implementation, you might:
-            // 1. Create/update a junction object to track record-specific automation settings
-            // 2. Update automation execution records
-            // 3. Modify the automation engine to respect record-specific settings
+            // Determine object type from record ID
+            String objectType = getObjectTypeFromId(recordId);
 
-            System.debug('Toggle automation ' + automationId + ' for record ' + recordId + ' to ' + isEnabled);
+            System.debug(
+                'Toggle automation ' +
+                    automationId +
+                    ' for record ' +
+                    recordId +
+                    ' (type: ' +
+                    objectType +
+                    ') to ' +
+                    isEnabled
+            );
 
-            // For now, we'll just log the action
-            // TODO: Implement actual record-specific automation control
+            // Use the RI_OnboardingAutomationController to handle the toggle
+            Boolean success = RI_OnboardingAutomationController.handleOnboardingToggle(
+                automationId,
+                recordId,
+                objectType,
+                isEnabled
+            );
+
+            if (success) {
+                System.debug('Successfully toggled automation for record');
+            } else {
+                System.debug('Failed to toggle automation for record');
+            }
+
+            return success;
         } catch (Exception e) {
             System.debug('Error toggling automation: ' + e.getMessage());
+            System.debug('Stack trace: ' + e.getStackTraceString());
             throw new AuraHandledException('Error updating automation: ' + e.getMessage());
         }
     }
@@ -424,6 +459,8 @@ public with sharing class RI_OnboardingSequenceController {
         public String recipientType;
         @AuraEnabled
         public String statusClass;
+        @AuraEnabled
+        public Boolean isOnboardingEnabled;
     }
 
     /**

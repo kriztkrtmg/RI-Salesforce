@@ -130,7 +130,7 @@ export default class RiOnboardingSequence extends LightningElement {
                 // Create a new object with computed properties
                 const enhancedAutomation = {
                     ...automation,
-                    isEnabled: automation.isActive, // For backward compatibility
+                    isEnabled: automation.isOnboardingEnabled, // Use the onboarding status
                     formattedExecutionDateTime: formattedExecutionDateTime,
                     executionDate: executionDate, // Store for sorting
                     displayDescription: automation.description || automation.appliesTo || 'No description'
@@ -143,7 +143,7 @@ export default class RiOnboardingSequence extends LightningElement {
                 // Add as fallback
                 const enhancedAutomation = {
                     ...automation,
-                    isEnabled: automation.isActive,
+                    isEnabled: automation.isOnboardingEnabled || true, // Default to true if not set
                     formattedExecutionDateTime: automation.formattedExecutionDate || '',
                     executionDate: null,
                     displayDescription: automation.description || automation.appliesTo || 'No description'
@@ -203,13 +203,13 @@ export default class RiOnboardingSequence extends LightningElement {
             });
     }
 
-    updateAutomationStatus(automationId, isActive) {
+    updateAutomationStatus(automationId, isEnabled) {
         // Update in all arrays
         const updateArray = (array) => {
             const automation = array.find(a => a.id === automationId);
             if (automation) {
-                automation.isActive = isActive;
-                automation.isEnabled = isActive;
+                automation.isOnboardingEnabled = isEnabled;
+                automation.isEnabled = isEnabled;
             }
         };
 

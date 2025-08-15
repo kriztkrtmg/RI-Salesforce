@@ -79,11 +79,32 @@ public with sharing class RI_CommAutomationScheduler implements Schedulable, Dat
             System.debug('=== BATCH EXECUTE ===');
             System.debug('Processing ' + scope.size() + ' target records');
 
+            // Check onboarding automation toggle and filter records
+            Date executionDate = Date.today();
+            List<sObject> recordsToProcess = RI_SkippedAutomationHandler.processAutomationWithOnboardingCheck(
+                this.automation,
+                scope,
+                executionDate
+            );
+
+            System.debug(
+                'After onboarding check: ' +
+                    recordsToProcess.size() +
+                    ' records to process out of ' +
+                    scope.size() +
+                    ' total records'
+            );
+
+            if (recordsToProcess.isEmpty()) {
+                System.debug('No records to process after onboarding check');
+                return;
+            }
+
             // Pre-collect all IDs and data needed for the entire scope
-            Map<String, Object> bulkData = collectBulkData(scope);
+            Map<String, Object> bulkData = collectBulkData(recordsToProcess);
 
             // Process each target record with pre-collected data
-            for (sObject targetRecord : scope) {
+            for (sObject targetRecord : recordsToProcess) {
                 try {
                     processTargetRecord(targetRecord, bulkData);
                     this.recordsProcessed++;

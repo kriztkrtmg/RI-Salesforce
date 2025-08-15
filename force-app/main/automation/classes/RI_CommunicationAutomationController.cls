@@ -1115,6 +1115,84 @@ public with sharing class RI_CommunicationAutomationController {
     }
 
     /**
+     * @description Gets skipped automation records for a specific automation
+     * @param automationId The ID of the communication automation
+     * @param startDate Start date for filtering (optional)
+     * @param endDate End date for filtering (optional)
+     * @return List<SkippedAutomationWrapper> List of skipped automation records
+     */
+    @AuraEnabled
+    public static List<SkippedAutomationWrapper> getSkippedAutomationRecords(
+        String automationId,
+        String startDateStr,
+        String endDateStr
+    ) {
+        try {
+            Date startDate = null;
+            Date endDate = null;
+
+            if (String.isNotBlank(startDateStr)) {
+                startDate = Date.valueOf(startDateStr);
+            }
+
+            if (String.isNotBlank(endDateStr)) {
+                endDate = Date.valueOf(endDateStr);
+            }
+
+            List<Skipped_Automation__c> skippedRecords = RI_SkippedAutomationHandler.getSkippedAutomations(
+                automationId,
+                startDate,
+                endDate
+            );
+
+            List<SkippedAutomationWrapper> wrappers = new List<SkippedAutomationWrapper>();
+            for (Skipped_Automation__c record : skippedRecords) {
+                wrappers.add(new SkippedAutomationWrapper(record));
+            }
+
+            return wrappers;
+        } catch (Exception e) {
+            System.debug('Error getting skipped automation records: ' + e.getMessage());
+            throw new AuraHandledException('Error getting skipped automation records: ' + e.getMessage());
+        }
+    }
+
+    /**
+     * @description Wrapper class for skipped automation records
+     */
+    public class SkippedAutomationWrapper {
+        @AuraEnabled
+        public String id;
+        @AuraEnabled
+        public String name;
+        @AuraEnabled
+        public String targetRecordId;
+        @AuraEnabled
+        public String targetRecordType;
+        @AuraEnabled
+        public Date skippedDate;
+        @AuraEnabled
+        public DateTime createdDate;
+        @AuraEnabled
+        public String recordUrl;
+
+        public SkippedAutomationWrapper(Skipped_Automation__c record) {
+            this.id = record.Id;
+            this.name = record.Name;
+            this.targetRecordId = record.Target_Record_ID__c;
+            this.targetRecordType = record.Target_Record_Type__c;
+            this.skippedDate = record.Skipped_Date__c;
+            this.createdDate = record.CreatedDate;
+            this.recordUrl =
+                '/lightning/r/' +
+                record.Target_Record_Type__c +
+                '/' +
+                record.Target_Record_ID__c +
+                '/view';
+        }
+    }
+
+    /**
      * @description Wrapper for listing records that will be triggered by an automation
      */
     public class AutomationListRecord {
