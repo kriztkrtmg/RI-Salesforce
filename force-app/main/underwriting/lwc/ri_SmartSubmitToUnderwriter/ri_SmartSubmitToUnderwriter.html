@@ -34,6 +34,7 @@
     <template if:true={showRequiredInfoModal}>
         <c-required-info-modal
             record-id={submissionData.recordId}
+            policy-id={computedRecordId}
             is-open={showRequiredInfoModal}
             onsubmitrequiredinfo={handleSubmitRequiredInfo}
             onclose={handleCloseRequiredInfoModal}>

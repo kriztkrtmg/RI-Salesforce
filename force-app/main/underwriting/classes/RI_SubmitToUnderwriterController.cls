@@ -256,6 +256,233 @@ public with sharing class RI_SubmitToUnderwriterController {
     }
 
     /**
+     * @description
+     *   Updates the policy status to "Submission to Underwriters" and the underwriting submission status to "Resubmitted"
+     *   when required information is submitted.
+     * @param policyId The Id of the VRNA__Policy__c record.
+     * @param submissionId The Id of the Underwriting_Submission__c record.
+     * @param response The user's response to the required information.
+     * @throws RI_SubmitToUnderwriterException if records are not found or user lacks access.
+     */
+    @AuraEnabled
+    public static void submitRequiredInformation(Id policyId, Id submissionId, String response) {
+        System.debug('=== submitRequiredInformation START ===');
+        System.debug('Policy ID: ' + policyId);
+        System.debug('Submission ID: ' + submissionId);
+        System.debug('Response length: ' + (response != null ? String.valueOf(response.length()) : 'null'));
+        
+        if (policyId == null) {
+            throw new RI_SubmitToUnderwriterException('Policy ID is required.');
+        }
+        
+        if (submissionId == null) {
+            throw new RI_SubmitToUnderwriterException('Submission ID is required.');
+        }
+        
+        if (String.isBlank(response)) {
+            throw new RI_SubmitToUnderwriterException('Response is required.');
+        }
+        
+        // Check object-level access
+        if (!Schema.sObjectType.VRNA__Policy__c.isUpdateable()) {
+            throw new RI_SubmitToUnderwriterException('You do not have permission to update Policy records.');
+        }
+        
+        if (!Schema.sObjectType.Underwriting_Submission__c.isUpdateable()) {
+            throw new RI_SubmitToUnderwriterException('You do not have permission to update Underwriting Submission records.');
+        }
+        
+        try {
+            // Update the policy status
+            VRNA__Policy__c policy = [
+                SELECT Id, VRNA__Status__c
+                FROM VRNA__Policy__c
+                WHERE Id = :policyId
+                LIMIT 1
+            ];
+            
+            policy.VRNA__Status__c = 'Submission to Underwriters';
+            update policy;
+            
+            System.debug('Policy status updated to: ' + policy.VRNA__Status__c);
+            
+            // Update the underwriting submission status and add the response
+            Underwriting_Submission__c submission = [
+                SELECT Id, Status__c, Required_Information__c
+                FROM Underwriting_Submission__c
+                WHERE Id = :submissionId
+                LIMIT 1
+            ];
+            
+            submission.Status__c = 'Resubmitted';
+            // Append the response to existing required information if any
+            if (String.isNotBlank(submission.Required_Information__c)) {
+                submission.Required_Information__c += '\n\n--- Response ---\n' + response;
+            } else {
+                submission.Required_Information__c = response;
+            }
+            
+            update submission;
+            
+            System.debug('Submission status updated to: ' + submission.Status__c);
+            System.debug('=== submitRequiredInformation END ===');
+            
+        } catch (QueryException e) {
+            System.debug('QueryException caught: ' + e.getMessage());
+            throw new RI_SubmitToUnderwriterException('Record not found or you do not have access to it.');
+        } catch (DmlException e) {
+            System.debug('DmlException caught: ' + e.getMessage());
+            throw new RI_SubmitToUnderwriterException('Failed to update records: ' + e.getMessage());
+        } catch (Exception e) {
+            System.debug('Exception caught: ' + e.getMessage());
+            throw new RI_SubmitToUnderwriterException('An error occurred while submitting required information: ' + e.getMessage());
+        }
+    }
+
+    /**
+     * @description
+     *   Updates only the underwriting submission status to "Resubmitted" and adds the user's response
+     *   when required information is submitted. This method does NOT update the policy status.
+     * @param submissionId The Id of the Underwriting_Submission__c record.
+     * @param response The user's response to the required information.
+     * @throws RI_SubmitToUnderwriterException if record is not found or user lacks access.
+     */
+    @AuraEnabled
+    public static void updateRequiredInformationResponse(Id submissionId, String response) {
+        System.debug('=== updateRequiredInformationResponse START ===');
+        System.debug('Submission ID: ' + submissionId);
+        System.debug('Response length: ' + (response != null ? String.valueOf(response.length()) : 'null'));
+        System.debug('Response content: ' + response);
+        
+        if (submissionId == null) {
+            throw new RI_SubmitToUnderwriterException('Submission ID is required.');
+        }
+        
+        if (String.isBlank(response)) {
+            throw new RI_SubmitToUnderwriterException('Response is required.');
+        }
+        
+        // Check object-level access
+        if (!Schema.sObjectType.Underwriting_Submission__c.isUpdateable()) {
+            throw new RI_SubmitToUnderwriterException('You do not have permission to update Underwriting Submission records.');
+        }
+        
+        try {
+            // Get the underwriting submission record
+            Underwriting_Submission__c submission = [
+                SELECT Id, Name, Status__c, Required_Information__c, OwnerId, Policy__c
+                FROM Underwriting_Submission__c
+                WHERE Id = :submissionId
+                LIMIT 1
+            ];
+            
+            System.debug('Current submission status: ' + submission.Status__c);
+            System.debug('Submission Name: ' + submission.Name);
+            System.debug('Submission Owner: ' + submission.OwnerId);
+            System.debug('Policy ID: ' + submission.Policy__c);
+            
+            // Update submission status to Resubmitted
+            submission.Status__c = 'Resubmitted';
+            update submission;
+            
+            System.debug('Submission status updated to: ' + submission.Status__c);
+            
+            // Check CRUD permissions for RI_Notes__c
+            if (!Schema.sObjectType.RI_Notes__c.isCreateable()) {
+                throw new RI_SubmitToUnderwriterException('You do not have permission to create RI Notes records.');
+            }
+            
+            // Create a new RI_Notes__c record with the response
+            RI_Notes__c responseNote = new RI_Notes__c();
+            responseNote.Name = 'Required Information Response - ' + submission.Name;
+            responseNote.Content__c = response;
+            responseNote.Underwriting_Submission__c = submission.Id;
+            responseNote.Policy__c = submission.Policy__c;
+            responseNote.OwnerId = submission.OwnerId; // Assign to the same owner as the submission
+            responseNote.Priority__c = 'High'; // Set priority to High for required information responses
+            
+            insert responseNote;
+            
+            System.debug('RI_Notes__c record created with ID: ' + responseNote.Id);
+            System.debug('Note assigned to owner: ' + responseNote.OwnerId);
+            
+            // Send notification to the owner of the submission
+            sendNotificationToOwner(submission.Name, submission.OwnerId, submission.Id);
+            
+            System.debug('=== updateRequiredInformationResponse END ===');
+            
+        } catch (QueryException e) {
+            System.debug('QueryException caught: ' + e.getMessage());
+            System.debug('Stack trace: ' + e.getStackTraceString());
+            throw new RI_SubmitToUnderwriterException('Record not found or you do not have access to it.');
+        } catch (DmlException e) {
+            System.debug('DmlException caught: ' + e.getMessage());
+            System.debug('Stack trace: ' + e.getStackTraceString());
+            throw new RI_SubmitToUnderwriterException('Failed to update submission record: ' + e.getMessage());
+        } catch (Exception e) {
+            System.debug('Exception caught: ' + e.getMessage());
+            System.debug('Stack trace: ' + e.getStackTraceString());
+            throw new RI_SubmitToUnderwriterException('An error occurred while updating required information response: ' + e.getMessage());
+        }
+    }
+
+    /**
+     * @description
+     *   Sends a custom notification to the owner of the underwriting submission
+     *   when required information has been submitted.
+     * @param requestName The name of the underwriting submission request.
+     * @param ownerId The Id of the owner to send the notification to.
+     * @param submissionId The Id of the underwriting submission record.
+     */
+    private static void sendNotificationToOwner(String requestName, Id ownerId, Id submissionId) {
+        System.debug('=== sendNotificationToOwner START ===');
+        System.debug('Request Name: ' + requestName);
+        System.debug('Owner ID: ' + ownerId);
+        System.debug('Submission ID: ' + submissionId);
+        
+        try {
+            // Check CRUD permissions for CustomNotificationType
+            if (!Schema.sObjectType.CustomNotificationType.isAccessible()) {
+                System.debug('ERROR: User does not have access to CustomNotificationType');
+                return;
+            }
+            
+            // Get the custom notification type
+            List<CustomNotificationType> notifTypes = [
+                SELECT Id
+                FROM CustomNotificationType
+                WHERE DeveloperName = 'UnderwritingResubmissionUpdate'
+                LIMIT 1
+            ];
+            
+            if (notifTypes.isEmpty()) {
+                System.debug('ERROR: CustomNotificationType not found: UnderwritingResubmissionUpdate');
+                return;
+            }
+            
+            CustomNotificationType notifType = notifTypes[0];
+            
+            // Create and send the notification
+            Messaging.CustomNotification notif = new Messaging.CustomNotification();
+            notif.setTitle('Required Information Submitted');
+            notif.setBody(requestName + '\n\nThe agent has submitted the requested information. Please review and proceed with the next steps.');
+            notif.setNotificationTypeId(notifType.Id);
+            notif.setTargetId(submissionId); // Set the target record to open when notification is clicked
+            
+            // Send to the owner
+            notif.send(new Set<String>{ ownerId });
+            
+            System.debug('Notification sent successfully to owner: ' + ownerId + ' with target record: ' + submissionId);
+            
+        } catch (Exception e) {
+            System.debug('ERROR sending notification: ' + e.getMessage());
+            System.debug('Stack trace: ' + e.getStackTraceString());
+        }
+        
+        System.debug('=== sendNotificationToOwner END ===');
+    }
+
+    /**
      * @description Exception class for Submit to Underwriter
      */
     public class RI_SubmitToUnderwriterException extends Exception {
