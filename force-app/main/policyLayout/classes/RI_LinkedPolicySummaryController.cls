@@ -292,27 +292,27 @@ public with sharing class RI_LinkedPolicySummaryController {
 
         Map<Id, Integer> receivedQuoteCounts = RI_LinkedPolicySummaryHelper.getProposalCounts(
             new Set<Id>{ policyId },
-            'Received from Carrier'
+            new Set<String>()
         );
         Map<Id, Map<String, Integer>> documentRequestCountsByStatus = RI_LinkedPolicySummaryHelper.getDocumentRequestCountsByStatus(
             new Set<Id>{ policyId }
         );
         Map<Id, Integer> proposalCounts = RI_LinkedPolicySummaryHelper.getProposalCounts(
             new Set<Id>{ policyId },
-            'Proposed to Insured'
+            new Set<String>{ 'Proposed to Insured', 'Won', 'Rejected by Insured' }
         );
         Map<Id, Integer> openTasksCounts = getOpenTasksCounts(new Set<Id>{ policyId });
 
-        Map<String, Integer> statusCounts = documentRequestCountsByStatus.get(policyId);
+        Map<String, Integer> documentRequestStatusCounts = documentRequestCountsByStatus.get(policyId);
 
         return new PolicyStatusCount(
             policyId,
             receivedQuoteCounts.get(policyId),
             proposalCounts.get(policyId),
-            getStatusCount(statusCounts, 'New'),
-            getStatusCount(statusCounts, 'Sent'),
-            getStatusCount(statusCounts, 'Error'),
-            getStatusCount(statusCounts, 'Completed'),
+            getStatusCount(documentRequestStatusCounts, 'New'),
+            getStatusCount(documentRequestStatusCounts, 'Sent'),
+            getStatusCount(documentRequestStatusCounts, 'Error'),
+            getStatusCount(documentRequestStatusCounts, 'Completed'),
             openTasksCounts.get(policyId)
         );
     }

@@ -168,6 +168,12 @@ export default class Ri_UnderwritingQuoteHandler extends LightningElement {
         }
     }
 
+    handleRemoveFile() {
+        this.fileData = null;
+        this.fileName = '';
+        this.fileExtension = '';
+    }
+
     resetForm() {
         this.issuer = '';
         this.premium = '';
