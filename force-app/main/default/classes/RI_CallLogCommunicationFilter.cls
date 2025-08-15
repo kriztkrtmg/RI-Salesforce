@@ -6,9 +6,6 @@
  * @author Kishan
  */
 public with sharing class RI_CallLogCommunicationFilter {
-    // Constants
-    private static final String RENEGADE_INSURANCE_AGENCY = 'Renegade Insurance';
-
     /**
      * @description Filters account-to-contact mapping based on communication eligibility criteria
      * @param accountToContactMap Original account to contact mapping
@@ -43,7 +40,7 @@ public with sharing class RI_CallLogCommunicationFilter {
             [
                 SELECT Id, Automated_Insured_Communication__c, VRNA__Primary_Producer__c
                 FROM Account
-                WHERE Id IN :accountIds AND Agency__c != :RENEGADE_INSURANCE_AGENCY
+                WHERE Id IN :accountIds
             ]
         );
 

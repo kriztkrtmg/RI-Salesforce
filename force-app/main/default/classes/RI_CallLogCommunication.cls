@@ -137,7 +137,10 @@ public with sharing class RI_CallLogCommunication {
             for (Contact contact : [
                 SELECT Id, AccountId, Email
                 FROM Contact
-                WHERE AccountId IN :callLogToAccountMap.values() AND Email != NULL
+                WHERE
+                    AccountId IN :callLogToAccountMap.values()
+                    AND Email != NULL
+                    AND Account.Agency__c != 'Renegade Insurance'
             ]) {
                 if (!accountToContactMap.containsKey(contact.AccountId)) {
                     accountToContactMap.put(contact.AccountId, contact.Id);
