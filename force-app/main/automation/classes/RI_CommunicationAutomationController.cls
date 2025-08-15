@@ -1150,7 +1150,15 @@ public with sharing class RI_CommunicationAutomationController {
             Integer limitSize = (maxRecords == null || maxRecords <= 0 || maxRecords > 1000) ? 200 : maxRecords;
 
             Communication_Automation__c automation = [
-                SELECT Id, Name, Target_Object__c, Where_Clause__c
+                SELECT
+                    Id,
+                    Name,
+                    Target_Object__c,
+                    Where_Clause__c,
+                    Included_Agents__c,
+                    Excluded_Agents__c,
+                    Included_Agencies__c,
+                    Excluded_Agencies__c
                 FROM Communication_Automation__c
                 WHERE Id = :automationId
                 LIMIT 1
@@ -1189,10 +1197,28 @@ public with sharing class RI_CommunicationAutomationController {
                 whereClause = processDynamicDates(whereClause);
             }
 
+            // Build agent and agency filter
+            String agentAgencyFilter = buildAgentAgencyFilterForCount(automation);
+
             String soql = 'SELECT ' + selectFields + ' FROM ' + targetObject;
+
+            List<String> conditions = new List<String>();
+
+            // Add the main where clause if it exists
             if (String.isNotBlank(whereClause)) {
-                soql += ' WHERE ' + whereClause;
+                conditions.add('(' + whereClause + ')');
             }
+
+            // Add agent and agency filter if it exists
+            if (String.isNotBlank(agentAgencyFilter)) {
+                conditions.add('(' + agentAgencyFilter + ')');
+            }
+
+            // Combine all conditions
+            if (!conditions.isEmpty()) {
+                soql += ' WHERE ' + String.join(conditions, ' AND ');
+            }
+
             soql += ' LIMIT ' + String.valueOf(limitSize);
 
             List<SObject> results = Database.query(soql);
