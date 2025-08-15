@@ -276,6 +276,10 @@ public with sharing class RI_CommAutomationScheduler implements Schedulable, Dat
                     Where_Clause__c,
                     Last_Execution_Time__c,
                     Next_Execution_Time__c,
+                    Included_Agents__c,
+                    Excluded_Agents__c,
+                    Included_Agencies__c,
+                    Excluded_Agencies__c,
                     (
                         SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
                         FROM Email_Automations__r
@@ -303,6 +307,10 @@ public with sharing class RI_CommAutomationScheduler implements Schedulable, Dat
             if (!automations.isEmpty()) {
                 this.automation = automations[0];
                 System.debug('Loaded automation: ' + this.automation.Name);
+                System.debug('Included Agents: ' + this.automation.Included_Agents__c);
+                System.debug('Excluded Agents: ' + this.automation.Excluded_Agents__c);
+                System.debug('Included Agencies: ' + this.automation.Included_Agencies__c);
+                System.debug('Excluded Agencies: ' + this.automation.Excluded_Agencies__c);
             } else {
                 System.debug('No active automation found for ID: ' + this.automationId);
             }
@@ -400,7 +408,7 @@ public with sharing class RI_CommAutomationScheduler implements Schedulable, Dat
         } else if (targetObject == 'Contact') {
             baseQuery += ', Email, Phone, AccountId, Account.Name, Account.Phone, Account.OwnerId';
         } else if (targetObject == 'VRNA__Policy__c') {
-            baseQuery += ', VRNA__Policy_Number__c, VRNA__Account__c, VRNA__Account__r.Name, VRNA__Account_Manager__c, VRNA__Primary_Producer__c, OwnerId';
+            baseQuery += ', VRNA__Policy_Number__c, VRNA__Account__c, VRNA__Account__r.Name, VRNA__Account_Manager__c, VRNA__Primary_Producer__c, VRNA__Agency__c, OwnerId';
         } else if (targetObject == 'Task') {
             baseQuery += ', Subject, Description, WhatId, WhoId, Status, Priority, OwnerId';
         } else if (targetObject == 'Call_Log__c') {
@@ -411,13 +419,59 @@ public with sharing class RI_CommAutomationScheduler implements Schedulable, Dat
 
         baseQuery += ' FROM ' + targetObject;
 
-        // Add where clause if provided
+        // Build the WHERE clause with agent and agency filtering
+        List<String> whereConditions = new List<String>();
+
+        // Add the original where clause if provided
         if (String.isNotBlank(whereClause)) {
-            baseQuery += ' WHERE ' + whereClause;
+            whereConditions.add('(' + whereClause + ')');
+        }
+
+        // Add agent and agency filtering for Policy objects
+        if (targetObject == 'VRNA__Policy__c') {
+            String agentAgencyFilter = buildAgentAgencyFilter();
+            if (String.isNotBlank(agentAgencyFilter)) {
+                whereConditions.add('(' + agentAgencyFilter + ')');
+            }
+        }
+
+        // Combine all conditions
+        if (!whereConditions.isEmpty()) {
+            baseQuery += ' WHERE ' + String.join(whereConditions, ' AND ');
         }
 
         System.debug('Built target query: ' + baseQuery);
         return baseQuery;
+    }
+
+    /**
+     * @description Builds the agent and agency filtering conditions
+     * @return String The SOQL filter conditions for agents and agencies
+     */
+    private String buildAgentAgencyFilter() {
+        List<String> conditions = new List<String>();
+
+        // Handle included agents (already formatted with quotes from JS)
+        if (String.isNotBlank(this.automation.Included_Agents__c)) {
+            conditions.add('VRNA__Primary_Producer__c IN (' + this.automation.Included_Agents__c + ')');
+        }
+
+        // Handle excluded agents (already formatted with quotes from JS)
+        if (String.isNotBlank(this.automation.Excluded_Agents__c)) {
+            conditions.add('VRNA__Primary_Producer__c NOT IN (' + this.automation.Excluded_Agents__c + ')');
+        }
+
+        // Handle included agencies (already formatted with quotes from JS)
+        if (String.isNotBlank(this.automation.Included_Agencies__c)) {
+            conditions.add('VRNA__Agency__c IN (' + this.automation.Included_Agencies__c + ')');
+        }
+
+        // Handle excluded agencies (already formatted with quotes from JS)
+        if (String.isNotBlank(this.automation.Excluded_Agencies__c)) {
+            conditions.add('VRNA__Agency__c NOT IN (' + this.automation.Excluded_Agencies__c + ')');
+        }
+
+        return String.join(conditions, ' AND ');
     }
 
     /**

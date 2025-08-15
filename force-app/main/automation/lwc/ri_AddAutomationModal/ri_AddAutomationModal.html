@@ -12,6 +12,7 @@
                 
                 <div class="slds-modal__content slds-p-around_medium">
                     <!-- Basic Configuration -->
+                    <h3 class="slds-text-heading_small">Basic Information</h3>
                     <div class="slds-grid slds-gutters">
                         <div class="slds-col slds-size_1-of-2">
                             <lightning-combobox
@@ -201,16 +202,10 @@
                         </div>
                     </div>
 
-                    <!-- Condition Builder Button -->
-                    <div class="slds-m-top_medium">
-                        <lightning-button
-                            label="Open Condition Builder"
-                            onclick={handleOpenConditionBuilder}
-                        ></lightning-button>
-                    </div>
+
 
                     <!-- Communication Type Toggles -->
-                    <div class="slds-m-top_medium">
+                    <div class="slds-m-top_medium slds-border_top slds-p-top_medium">
                         <h3 class="slds-text-heading_small">Communication Types</h3>
                         <div class="communication-type-buttons">
                             <button 
@@ -245,164 +240,329 @@
                                 </div>
                             </div>
                         </template>
-                    </div>
 
-                    <!-- Email Configuration -->
-                    <template if:true={enableEmail}>
-                        <div class="slds-m-top_medium slds-border_top slds-p-top_medium">
-                            <h3 class="slds-text-heading_small">Email Configuration</h3>
-                            <div class="slds-grid slds-gutters">
-                                <div class="slds-col slds-size_1-of-2">
-                                    <div class="template-selection-container">
-                                        <div class="template-field-row">
-                                            <lightning-combobox
-                                                label="Email Template"
-                                                value={emailTemplateId}
-                                                options={emailTemplateOptions}
-                                                onchange={handleEmailTemplateChange}
-                                                required={enableEmail}
-                                                class="template-combobox"
-                                                message-when-value-missing={emailTemplateError}
-                                            ></lightning-combobox>
-                                            <template if:true={isTemplateSelected}>
-                                                <lightning-button-icon
-                                                    icon-name="utility:preview"
-                                                    variant="bare"
-                                                    onclick={handlePreviewTemplate}
-                                                    class="preview-icon-button"
-                                                    alternative-text="Preview Template"
-                                                ></lightning-button-icon>
+                        <!-- Email Configuration -->
+                        <template if:true={enableEmail}>
+                            <div class="slds-m-top_medium">
+                                <h4 class="slds-text-heading_small">Email Configuration</h4>
+                                <div class="slds-grid slds-gutters">
+                                    <div class="slds-col slds-size_1-of-2">
+                                        <div class="template-selection-container">
+                                            <div class="template-field-row">
+                                                <lightning-combobox
+                                                    label="Email Template"
+                                                    value={emailTemplateId}
+                                                    options={emailTemplateOptions}
+                                                    onchange={handleEmailTemplateChange}
+                                                    required={enableEmail}
+                                                    class="template-combobox"
+                                                    message-when-value-missing={emailTemplateError}
+                                                ></lightning-combobox>
+                                                <template if:true={isTemplateSelected}>
+                                                    <lightning-button-icon
+                                                        icon-name="utility:preview"
+                                                        variant="bare"
+                                                        onclick={handlePreviewTemplate}
+                                                        class="preview-icon-button"
+                                                        alternative-text="Preview Template"
+                                                    ></lightning-button-icon>
+                                                </template>
+                                            </div>
+                                            <template if:true={emailTemplateError}>
+                                                <div class="slds-m-top_x-small">
+                                                    <div class="slds-text-body_small slds-text-color_error">
+                                                        {emailTemplateError}
+                                                    </div>
+                                                </div>
                                             </template>
                                         </div>
-                                        <template if:true={emailTemplateError}>
+                                        <lightning-combobox
+                                            label="Sender Type"
+                                            value={emailSenderType}
+                                            options={emailSenderTypeOptions}
+                                            onchange={handleEmailSenderTypeChange}
+                                        ></lightning-combobox>
+                                    </div>
+                                    <div class="slds-col slds-size_1-of-2">
+                                        <lightning-combobox
+                                            label="Recipient Type"
+                                            value={emailRecipientType}
+                                            options={emailRecipientTypeOptions}
+                                            onchange={handleEmailRecipientTypeChange}
+                                        ></lightning-combobox>
+                                        <lightning-input
+                                            label="Contact Field"
+                                            value={emailContactField}
+                                            onchange={handleEmailContactFieldChange}
+                                        ></lightning-input>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+
+                        <!-- SMS Configuration -->
+                        <template if:true={enableSMS}>
+                            <div class="slds-m-top_medium">
+                                <h4 class="slds-text-heading_small">SMS Configuration</h4>
+                                <div class="slds-grid slds-gutters">
+                                    <div class="slds-col slds-size_1-of-2">
+                                        <lightning-input
+                                            label="SMS Template"
+                                            value={smsTemplate}
+                                            onchange={handleSMSTemplateChange}
+                                            required={enableSMS}
+                                            message-when-value-missing={smsTemplateError}
+                                        ></lightning-input>
+                                        <template if:true={smsTemplateError}>
                                             <div class="slds-m-top_x-small">
                                                 <div class="slds-text-body_small slds-text-color_error">
-                                                    {emailTemplateError}
+                                                    {smsTemplateError}
                                                 </div>
                                             </div>
                                         </template>
+                                        <lightning-combobox
+                                            label="Recipient Type"
+                                            value={smsRecipientType}
+                                            options={smsRecipientTypeOptions}
+                                            onchange={handleSMSRecipientTypeChange}
+                                        ></lightning-combobox>
                                     </div>
-                                    <lightning-combobox
-                                        label="Sender Type"
-                                        value={emailSenderType}
-                                        options={emailSenderTypeOptions}
-                                        onchange={handleEmailSenderTypeChange}
-                                    ></lightning-combobox>
-                                </div>
-                                <div class="slds-col slds-size_1-of-2">
-                                    <lightning-combobox
-                                        label="Recipient Type"
-                                        value={emailRecipientType}
-                                        options={emailRecipientTypeOptions}
-                                        onchange={handleEmailRecipientTypeChange}
-                                    ></lightning-combobox>
-                                    <lightning-input
-                                        label="Contact Field"
-                                        value={emailContactField}
-                                        onchange={handleEmailContactFieldChange}
-                                    ></lightning-input>
+                                    <div class="slds-col slds-size_1-of-2">
+                                        <lightning-input
+                                            label="Phone Field"
+                                            value={smsPhoneField}
+                                            onchange={handleSMSPhoneFieldChange}
+                                        ></lightning-input>
+                                        <lightning-textarea
+                                            label="Custom Message"
+                                            value={smsCustomMessage}
+                                            onchange={handleSMSCustomMessageChange}
+                                        ></lightning-textarea>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                    </template>
+                        </template>
 
-                    <!-- SMS Configuration -->
-                    <template if:true={enableSMS}>
-                        <div class="slds-m-top_medium slds-border_top slds-p-top_medium">
-                            <h3 class="slds-text-heading_small">SMS Configuration</h3>
-                            <div class="slds-grid slds-gutters">
-                                <div class="slds-col slds-size_1-of-2">
-                                    <lightning-input
-                                        label="SMS Template"
-                                        value={smsTemplate}
-                                        onchange={handleSMSTemplateChange}
-                                        required={enableSMS}
-                                        message-when-value-missing={smsTemplateError}
-                                    ></lightning-input>
-                                    <template if:true={smsTemplateError}>
-                                        <div class="slds-m-top_x-small">
-                                            <div class="slds-text-body_small slds-text-color_error">
-                                                {smsTemplateError}
+                        <!-- Task Configuration -->
+                        <template if:true={enableTask}>
+                            <div class="slds-m-top_medium">
+                                <h4 class="slds-text-heading_small">Task Configuration</h4>
+                                <div class="slds-grid slds-gutters">
+                                    <div class="slds-col slds-size_1-of-2">
+                                        <lightning-input
+                                            label="Task Subject"
+                                            value={taskSubject}
+                                            onchange={handleTaskSubjectChange}
+                                            required={enableTask}
+                                            message-when-value-missing={taskSubjectError}
+                                        ></lightning-input>
+                                        <template if:true={taskSubjectError}>
+                                            <div class="slds-m-top_x-small">
+                                                <div class="slds-text-body_small slds-text-color_error">
+                                                    {taskSubjectError}
+                                                </div>
                                             </div>
+                                        </template>
+                                        <lightning-combobox
+                                            label="Task Type"
+                                            value={taskType}
+                                            options={taskTypeOptions}
+                                            onchange={handleTaskTypeChange}
+                                        ></lightning-combobox>
+                                        <lightning-combobox
+                                            label="Priority"
+                                            value={taskPriority}
+                                            options={taskPriorityOptions}
+                                            onchange={handleTaskPriorityChange}
+                                        ></lightning-combobox>
+                                    </div>
+                                    <div class="slds-col slds-size_1-of-2">
+                                        <lightning-combobox
+                                            label="Assignee Type"
+                                            value={taskAssigneeType}
+                                            options={taskAssigneeTypeOptions}
+                                            onchange={handleTaskAssigneeTypeChange}
+                                        ></lightning-combobox>
+                                        <lightning-input
+                                            label="Assignee Field"
+                                            value={taskAssigneeField}
+                                            onchange={handleTaskAssigneeFieldChange}
+                                        ></lightning-input>
+                                        <lightning-textarea
+                                            label="Task Description"
+                                            value={taskDescription}
+                                            onchange={handleTaskDescriptionChange}
+                                        ></lightning-textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+
+
+
+                    <!-- Condition Builder -->
+                    <div class="slds-m-top_medium slds-border_top slds-p-top_medium">
+                        <h3 class="slds-text-heading_small">Build Conditions</h3>
+                        <template for:each={conditionRows} for:item="row" for:index="index">
+                            <div key={row.id} class="condition-row">
+                                <div class="field-selector">
+                                    <lightning-combobox
+                                        label="Field"
+                                        data-id={row.id}
+                                        value={row.field}
+                                        options={policyFieldOptions}
+                                        placeholder="Select field"
+                                        onchange={handleConditionFieldChange}
+                                    ></lightning-combobox>
+                                </div>
+                                <div class="operator-selector">
+                                    <lightning-combobox
+                                        label="Operator"
+                                        data-id={row.id}
+                                        value={row.operator}
+                                        options={operatorOptions}
+                                        placeholder="Op"
+                                        onchange={handleConditionOperatorChange}
+                                    ></lightning-combobox>
+                                </div>
+                                <div class="value-input">
+                                    <!-- Boolean field - show checkbox -->
+                                    <template if:true={row.isBoolean}>
+                                        <lightning-input
+                                            type="checkbox"
+                                            data-id={row.id}
+                                            checked={row.value}
+                                            onchange={handleConditionValueChange}
+                                            label="Value"
+                                        ></lightning-input>
+                                    </template>
+                                    
+                                    <!-- Picklist field - show combobox -->
+                                    <template if:true={row.isPicklist}>
+                                        <lightning-combobox
+                                            label="Value"
+                                            data-id={row.id}
+                                            value={row.value}
+                                            options={row.picklistValues}
+                                            placeholder="Select value"
+                                            onchange={handleConditionValueChange}
+                                        ></lightning-combobox>
+                                    </template>
+                                    
+                                    <!-- Date field - show date input with dynamic options -->
+                                    <template if:true={row.isDate}>
+                                        <div class="date-input-container">
+                                            <lightning-input
+                                                type="date"
+                                                data-id={row.id}
+                                                value={row.value}
+                                                onchange={handleConditionValueChange}
+                                                placeholder="YYYY-MM-DD"
+                                            ></lightning-input>
+                                            <lightning-combobox
+                                                data-id={row.id}
+                                                value={row.value}
+                                                options={dateLiteralOptions}
+                                                placeholder="Or select a date literal"
+                                                onchange={handleDateLiteralChange}
+                                            ></lightning-combobox>
+                                            <!-- Show days input only when TODAY is selected -->
+                                            <template if:true={row.showDynamicDays}>
+                                                <div class="dynamic-date-input">
+                                                    <lightning-input
+                                                        type="number"
+                                                        data-id={row.id}
+                                                        value={row.dynamicDays}
+                                                        onchange={handleDynamicDaysChange}
+                                                        placeholder="Days to add"
+                                                        min="1"
+                                                        max="3650"
+                                                        step="1"
+                                                    ></lightning-input>
+                                                </div>
+                                            </template>
                                         </div>
                                     </template>
-                                    <lightning-combobox
-                                        label="Recipient Type"
-                                        value={smsRecipientType}
-                                        options={smsRecipientTypeOptions}
-                                        onchange={handleSMSRecipientTypeChange}
-                                    ></lightning-combobox>
-                                </div>
-                                <div class="slds-col slds-size_1-of-2">
-                                    <lightning-input
-                                        label="Phone Field"
-                                        value={smsPhoneField}
-                                        onchange={handleSMSPhoneFieldChange}
-                                    ></lightning-input>
-                                    <lightning-textarea
-                                        label="Custom Message"
-                                        value={smsCustomMessage}
-                                        onchange={handleSMSCustomMessageChange}
-                                    ></lightning-textarea>
-                                </div>
-                            </div>
-                        </div>
-                    </template>
-
-                    <!-- Task Configuration -->
-                    <template if:true={enableTask}>
-                        <div class="slds-m-top_medium slds-border_top slds-p-top_medium">
-                            <h3 class="slds-text-heading_small">Task Configuration</h3>
-                            <div class="slds-grid slds-gutters">
-                                <div class="slds-col slds-size_1-of-2">
-                                    <lightning-input
-                                        label="Task Subject"
-                                        value={taskSubject}
-                                        onchange={handleTaskSubjectChange}
-                                        required={enableTask}
-                                        message-when-value-missing={taskSubjectError}
-                                    ></lightning-input>
-                                    <template if:true={taskSubjectError}>
-                                        <div class="slds-m-top_x-small">
-                                            <div class="slds-text-body_small slds-text-color_error">
-                                                {taskSubjectError}
-                                            </div>
-                                        </div>
+                                    
+                                    <!-- Regular input fields -->
+                                    <template if:false={row.isBoolean}>
+                                        <template if:false={row.isPicklist}>
+                                            <template if:false={row.isDate}>
+                                                <lightning-input
+                                                    label="Value"
+                                                    type={row.inputType}
+                                                    data-id={row.id}
+                                                    value={row.value}
+                                                    onchange={handleConditionValueChange}
+                                                    placeholder="Value"
+                                                ></lightning-input>
+                                            </template>
+                                        </template>
                                     </template>
-                                    <lightning-combobox
-                                        label="Task Type"
-                                        value={taskType}
-                                        options={taskTypeOptions}
-                                        onchange={handleTaskTypeChange}
-                                    ></lightning-combobox>
-                                    <lightning-combobox
-                                        label="Priority"
-                                        value={taskPriority}
-                                        options={taskPriorityOptions}
-                                        onchange={handleTaskPriorityChange}
-                                    ></lightning-combobox>
                                 </div>
-                                <div class="slds-col slds-size_1-of-2">
-                                    <lightning-combobox
-                                        label="Assignee Type"
-                                        value={taskAssigneeType}
-                                        options={taskAssigneeTypeOptions}
-                                        onchange={handleTaskAssigneeTypeChange}
-                                    ></lightning-combobox>
-                                    <lightning-input
-                                        label="Assignee Field"
-                                        value={taskAssigneeField}
-                                        onchange={handleTaskAssigneeFieldChange}
-                                    ></lightning-input>
-                                    <lightning-textarea
-                                        label="Task Description"
-                                        value={taskDescription}
-                                        onchange={handleTaskDescriptionChange}
-                                    ></lightning-textarea>
+                                <!-- Logical Operator - only show if not the last row -->
+                                <template if:true={row.logicalOperator}>
+                                    <div class="logical-operator-selector">
+                                        <lightning-combobox
+                                            label="Then"
+                                            data-id={row.id}
+                                            value={row.logicalOperator}
+                                            options={logicalOperatorOptions}
+                                            placeholder="AND/OR"
+                                            onchange={handleLogicalOperatorChange}
+                                        ></lightning-combobox>
+                                    </div>
+                                </template>
+                                <div class="remove-button">
+                                    <lightning-button-icon
+                                        icon-name="utility:close"
+                                        data-id={row.id}
+                                        onclick={removeConditionRow}
+                                        alternative-text="Remove"
+                                    ></lightning-button-icon>
                                 </div>
                             </div>
+                        </template>
+                        <div class="add-condition-section">
+                            <lightning-button
+                                variant="neutral"
+                                label="Add Condition"
+                                onclick={addConditionRow}
+                            ></lightning-button>
                         </div>
-                    </template>
+                        
+                        <!-- Condition Field and Validation (Read-only) -->
+                        <div class="slds-m-top_medium">
+                            <div class="condition-field-section">
+                                <lightning-textarea
+                                    label="Generated Condition"
+                                    value={whereClause}
+                                    readonly
+                                    placeholder="Conditions will be generated here as you build them..."
+                                ></lightning-textarea>
+                                <div class="slds-m-top_small inline-actions">
+                                    <lightning-button
+                                        label="Validate Condition"
+                                        onclick={handleValidateCondition}
+                                        variant="neutral"
+                                        disabled={isValidatingCondition}
+                                    ></lightning-button>
+                                </div>
+                                <template if:true={conditionValidationMessage}>
+                                    <div class="slds-m-top_x-small">
+                                        <div class="slds-text-body_small {conditionValidationClass}">
+                                            {conditionValidationMessage}
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+
+
+
+
                 </div>
 
                 <footer class="slds-modal__footer">
@@ -419,181 +579,7 @@
         <div class="slds-backdrop slds-backdrop_open" onclick={handleCancel}></div>
     </template>
 
-    <!-- Condition Builder Slider -->
-    <template if:true={showConditionBuilderModal}>
-        <div class="condition-builder-slider">
-            <div class="slider-content">
-                <header class="slider-header">
-                    <h2 class="slds-text-heading_medium">Condition Builder</h2>
-                    <button class="slds-button slds-button_icon slider-close" onclick={handleCloseConditionBuilder}>
-                        <lightning-icon icon-name="utility:close" size="small"></lightning-icon>
-                    </button>
-                </header>
-                <div class="slider-body">
-                    <!-- Condition Field and Validation -->
-                    <div class="condition-field-section">
-                        <lightning-textarea
-                            label="Condition"
-                            value={whereClause}
-                            onchange={handleWhereClauseChange}
-                            placeholder="e.g., Status__c = 'Active'"
-                        ></lightning-textarea>
-                        <div class="slds-m-top_small inline-actions">
-                            <lightning-button
-                                label="Validate Condition"
-                                onclick={handleValidateCondition}
-                                variant="neutral"
-                                disabled={isValidatingCondition}
-                            ></lightning-button>
-                        </div>
-                        <template if:true={conditionValidationMessage}>
-                            <div class="slds-m-top_x-small">
-                                <div class="slds-text-body_small {conditionValidationClass}">
-                                    {conditionValidationMessage}
-                                </div>
-                            </div>
-                        </template>
-                    </div>
-                    
-                                        <div class="slds-m-top_medium slds-border_top slds-p-top_medium">
-                        <h3 class="slds-text-heading_small">Build Conditions</h3>
-                    </div>
-                    <template for:each={conditionRows} for:item="row" for:index="index">
-                        <div key={row.id} class="condition-row">
-                            <div class="field-selector">
-                                <lightning-combobox
-                                    label="Field"
-                                    data-id={row.id}
-                                    value={row.field}
-                                    options={policyFieldOptions}
-                                    placeholder="Select field"
-                                    onchange={handleConditionFieldChange}
-                                ></lightning-combobox>
-                            </div>
-                            <div class="operator-selector">
-                                <lightning-combobox
-                                    label="Operator"
-                                    data-id={row.id}
-                                    value={row.operator}
-                                    options={operatorOptions}
-                                    placeholder="Op"
-                                    onchange={handleConditionOperatorChange}
-                                ></lightning-combobox>
-                            </div>
-                            <div class="value-input">
-                                <!-- Boolean field - show checkbox -->
-                                <template if:true={row.isBoolean}>
-                                    <lightning-input
-                                        type="checkbox"
-                                        data-id={row.id}
-                                        checked={row.value}
-                                        onchange={handleConditionValueChange}
-                                        label="Value"
-                                    ></lightning-input>
-                                </template>
-                                
-                                <!-- Picklist field - show combobox -->
-                                <template if:true={row.isPicklist}>
-                                    <lightning-combobox
-                                        label="Value"
-                                        data-id={row.id}
-                                        value={row.value}
-                                        options={row.picklistValues}
-                                        placeholder="Select value"
-                                        onchange={handleConditionValueChange}
-                                    ></lightning-combobox>
-                                </template>
-                                
-                                <!-- Date field - show date input with dynamic options -->
-                                <template if:true={row.isDate}>
-                                    <div class="date-input-container">
-                                        <lightning-input
-                                            type="date"
-                                            data-id={row.id}
-                                            value={row.value}
-                                            onchange={handleConditionValueChange}
-                                            placeholder="YYYY-MM-DD"
-                                        ></lightning-input>
-                                        <lightning-combobox
-                                            data-id={row.id}
-                                            value={row.value}
-                                            options={dateLiteralOptions}
-                                            placeholder="Or select a date literal"
-                                            onchange={handleDateLiteralChange}
-                                        ></lightning-combobox>
-                                        <!-- Show days input only when TODAY is selected -->
-                                        <template if:true={row.showDynamicDays}>
-                                            <div class="dynamic-date-input">
-                                                <lightning-input
-                                                    type="number"
-                                                    data-id={row.id}
-                                                    value={row.dynamicDays}
-                                                    onchange={handleDynamicDaysChange}
-                                                    placeholder="Days to add"
-                                                    min="1"
-                                                    max="3650"
-                                                    step="1"
-                                                ></lightning-input>
-                                            </div>
-                                        </template>
-                                    </div>
-                                </template>
-                                
-                                <!-- Regular input fields -->
-                                <template if:false={row.isBoolean}>
-                                    <template if:false={row.isPicklist}>
-                                        <template if:false={row.isDate}>
-                                            <lightning-input
-                                                label="Value"
-                                                type={row.inputType}
-                                                data-id={row.id}
-                                                value={row.value}
-                                                onchange={handleConditionValueChange}
-                                                placeholder="Value"
-                                            ></lightning-input>
-                                        </template>
-                                    </template>
-                                </template>
-                            </div>
-                            <!-- Logical Operator - only show if not the last row -->
-                            <template if:true={row.logicalOperator}>
-                                <div class="logical-operator-selector">
-                                    <lightning-combobox
-                                        label="Then"
-                                        data-id={row.id}
-                                        value={row.logicalOperator}
-                                        options={logicalOperatorOptions}
-                                        placeholder="AND/OR"
-                                        onchange={handleLogicalOperatorChange}
-                                    ></lightning-combobox>
-                                </div>
-                            </template>
-                            <div class="remove-button">
-                                <lightning-button-icon
-                                    icon-name="utility:close"
-                                    data-id={row.id}
-                                    onclick={removeConditionRow}
-                                    alternative-text="Remove"
-                                ></lightning-button-icon>
-                            </div>
-                        </div>
-                    </template>
-                    <div class="add-condition-section">
-                        <lightning-button
-                            variant="neutral"
-                            label="Add Condition"
-                            onclick={addConditionRow}
-                        ></lightning-button>
-                    </div>
-                </div>
-                <footer class="slider-footer">
-                    <lightning-button label="Cancel" onclick={handleCloseConditionBuilder}></lightning-button>
-                    <lightning-button variant="brand" label="Apply" onclick={handleApplyCondition}></lightning-button>
-                </footer>
-            </div>
-        </div>
-        <div class="slider-backdrop" onclick={handleCloseConditionBuilder}></div>
-    </template>
+
 
     <!-- Template Preview Modal -->
     <template if:true={showTemplatePreviewModal}>

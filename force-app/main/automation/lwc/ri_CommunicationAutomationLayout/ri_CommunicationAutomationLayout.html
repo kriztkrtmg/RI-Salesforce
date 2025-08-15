@@ -48,8 +48,15 @@
                         </div>
                     </div>
                     <br />
-                    <!-- Right Side: Add Button -->
+                    <!-- Right Side: Add Button and Refresh -->
                     <div class="slds-col slds-size_1-of-3 slds-text-align_right">
+                        <lightning-button
+                            label="Refresh Counts"
+                            variant="neutral"
+                            icon-name="utility:refresh"
+                            onclick={refreshRecordCounts}
+                            class="slds-m-right_small"
+                        ></lightning-button>
                         <lightning-button
                             label="Add new automation"
                             variant="brand"

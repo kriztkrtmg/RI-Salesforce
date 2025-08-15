@@ -205,7 +205,7 @@ export default class RI_AddAutomationModal extends LightningElement {
     }
 
     get showExecutionTime() {
-        return this.scheduleFrequency === 'Daily' && this.lifecycleStage;
+        return true;
     }
 
     // Error state getters
@@ -327,7 +327,21 @@ export default class RI_AddAutomationModal extends LightningElement {
                 }
             }
 
-            const result = await validateCondition({ targetObject: this.targetObject, whereClause: finalWhereClause });
+            // Get the formatted agent and agency strings (already formatted with quotes)
+            const includedAgents = this.getFormattedIncludedAgents();
+            const excludedAgents = this.getFormattedExcludedAgents();
+            const includedAgencies = this.getFormattedIncludedAgencies();
+            const excludedAgencies = this.getFormattedExcludedAgencies();
+
+            const result = await validateCondition({ 
+                targetObject: this.targetObject, 
+                whereClause: finalWhereClause,
+                includedAgents: includedAgents,
+                excludedAgents: excludedAgents,
+                includedAgencies: includedAgencies,
+                excludedAgencies: excludedAgencies
+            });
+            
             if (result && result.success) {
                 this.conditionValidationVariant = 'success';
                 const count = typeof result.recordCount === 'number' ? result.recordCount : 0;
@@ -357,7 +371,20 @@ export default class RI_AddAutomationModal extends LightningElement {
                 }
             }
 
-            const result = await validateCondition({ targetObject: this.targetObject, whereClause: finalWhereClause });
+            // Get the formatted agent and agency strings (already formatted with quotes)
+            const includedAgents = this.getFormattedIncludedAgents();
+            const excludedAgents = this.getFormattedExcludedAgents();
+            const includedAgencies = this.getFormattedIncludedAgencies();
+            const excludedAgencies = this.getFormattedExcludedAgencies();
+
+            const result = await validateCondition({ 
+                targetObject: this.targetObject, 
+                whereClause: finalWhereClause,
+                includedAgents: includedAgents,
+                excludedAgents: excludedAgents,
+                includedAgencies: includedAgencies,
+                excludedAgencies: excludedAgencies
+            });
             
             // Update the validation message and variant for consistency
             if (result && result.success) {
@@ -375,6 +402,23 @@ export default class RI_AddAutomationModal extends LightningElement {
             this.conditionValidationMessage = e.body?.message || e.message || 'Invalid condition.';
             return { isValid: false, message: this.conditionValidationMessage };
         }
+    }
+
+    // Helper methods to get formatted agent and agency strings
+    getFormattedIncludedAgents() {
+        return this.includedAgentPills.map(pill => `'${pill.id}'`).join(',');
+    }
+
+    getFormattedExcludedAgents() {
+        return this.excludedAgentPills.map(pill => `'${pill.id}'`).join(',');
+    }
+
+    getFormattedIncludedAgencies() {
+        return this.includedAgencyPills.map(pill => `'${pill.name}'`).join(',');
+    }
+
+    getFormattedExcludedAgencies() {
+        return this.excludedAgencyPills.map(pill => `'${pill.name}'`).join(',');
     }
 
     // Computed class for validation message color
@@ -602,7 +646,10 @@ export default class RI_AddAutomationModal extends LightningElement {
 
     handleRemoveIncludedAgent(event) {
         const agentId = event.currentTarget.dataset.id;
+        console.log('Removing included agent with ID:', agentId);
+        console.log('Current included agent pills:', this.includedAgentPills);
         this.includedAgentPills = this.includedAgentPills.filter(pill => pill.id !== agentId);
+        console.log('After removal:', this.includedAgentPills);
     }
 
     handleAddExcludedAgent(event) {
@@ -667,14 +714,17 @@ export default class RI_AddAutomationModal extends LightningElement {
 
     handleRemoveExcludedAgent(event) {
         const agentId = event.currentTarget.dataset.id;
+        console.log('Removing excluded agent with ID:', agentId);
+        console.log('Current excluded agent pills:', this.excludedAgentPills);
         this.excludedAgentPills = this.excludedAgentPills.filter(pill => pill.id !== agentId);
+        console.log('After removal:', this.excludedAgentPills);
     }
 
     handleAddIncludedAgency(event) {
         const selectedAgency = event.detail.value;
         if (selectedAgency && !this.includedAgencyPills.find(pill => pill.name === selectedAgency)) {
             this.includedAgencyPills = [...this.includedAgencyPills, {
-                id: Date.now() + Math.random(),
+                id: `agency_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
                 name: selectedAgency
             }];
         }
@@ -693,14 +743,17 @@ export default class RI_AddAutomationModal extends LightningElement {
 
     handleRemoveIncludedAgency(event) {
         const agencyId = event.currentTarget.dataset.id;
+        console.log('Removing included agency with ID:', agencyId);
+        console.log('Current included agency pills:', this.includedAgencyPills);
         this.includedAgencyPills = this.includedAgencyPills.filter(pill => pill.id !== agencyId);
+        console.log('After removal:', this.includedAgencyPills);
     }
 
     handleAddExcludedAgency(event) {
         const selectedAgency = event.detail.value;
         if (selectedAgency && !this.excludedAgencyPills.find(pill => pill.name === selectedAgency)) {
             this.excludedAgencyPills = [...this.excludedAgencyPills, {
-                id: Date.now() + Math.random(),
+                id: `agency_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
                 name: selectedAgency
             }];
         }
@@ -719,7 +772,10 @@ export default class RI_AddAutomationModal extends LightningElement {
 
     handleRemoveExcludedAgency(event) {
         const agencyId = event.currentTarget.dataset.id;
+        console.log('Removing excluded agency with ID:', agencyId);
+        console.log('Current excluded agency pills:', this.excludedAgencyPills);
         this.excludedAgencyPills = this.excludedAgencyPills.filter(pill => pill.id !== agencyId);
+        console.log('After removal:', this.excludedAgencyPills);
     }
 
     // Fetch user name from User object
@@ -816,88 +872,8 @@ export default class RI_AddAutomationModal extends LightningElement {
         }
     }
 
-    // Configure settings based on lifecycle stage
-    configureLifecycleSettings() {
-        switch (this.lifecycleStage) {
-            case 'Renewal':
-                this.configureRenewalSettings();
-                break;
-            case 'New Business':
-                this.configureNewBusinessSettings();
-                break;
-            case 'Cancellation':
-                this.configureCancellationSettings();
-                break;
-            case 'Endorsement':
-                this.configureEndorsementSettings();
-                break;
-            case 'Claim':
-                this.configureClaimSettings();
-                break;
-            default:
-                // Reset to defaults
-                this.scheduleFrequency = 'Daily';
-                this.whereClause = '';
-                break;
-        }
-    }
-
-    // Configure Renewal settings
-    configureRenewalSettings() {
-        this.scheduleFrequency = 'Once';
-        
-        if (this.recordId) {
-            // If we have a specific policy record, set condition to check expiration date = execution date
-            this.whereClause = `Id = '${this.recordId}' AND VRNA__Expiration_Date__c = TODAY`;
-        } else {
-            // If no specific record, set condition to check expiration date = today
-            this.whereClause = 'VRNA__Expiration_Date__c = TODAY';
-        }
-    }
-
-    // Configure New Business settings
-    configureNewBusinessSettings() {
-        this.scheduleFrequency = 'Daily';
-        
-        if (this.recordId) {
-            this.whereClause = `Id = '${this.recordId}' AND VRNA__Status__c = 'Active'`;
-        } else {
-            this.whereClause = "VRNA__Status__c = 'Active'";
-        }
-    }
-
-    // Configure Cancellation settings
-    configureCancellationSettings() {
-        this.scheduleFrequency = 'Once';
-        
-        if (this.recordId) {
-            this.whereClause = `Id = '${this.recordId}' AND VRNA__Status__c = 'Cancelled'`;
-        } else {
-            this.whereClause = "VRNA__Status__c = 'Cancelled'";
-        }
-    }
-
-    // Configure Endorsement settings
-    configureEndorsementSettings() {
-        this.scheduleFrequency = 'Daily';
-        
-        if (this.recordId) {
-            this.whereClause = `Id = '${this.recordId}' AND Has_Endorsements__c = true`;
-        } else {
-            this.whereClause = 'Has_Endorsements__c = true';
-        }
-    }
-
-    // Configure Claim settings
-    configureClaimSettings() {
-        this.scheduleFrequency = 'Once';
-        
-        if (this.recordId) {
-            this.whereClause = `Id = '${this.recordId}' AND Has_Claims__c = true`;
-        } else {
-            this.whereClause = 'Has_Claims__c = true';
-        }
-    }
+    // Removed automatic lifecycle-based condition prefilling
+    // Users now manually build conditions using the condition builder
 
     // Save automation
     async handleSave() {
@@ -953,6 +929,11 @@ export default class RI_AddAutomationModal extends LightningElement {
                 isActive: this.isActive,
                 description: this.description,
                 whereClause: finalWhereClause,
+                // Agent and Agency filters
+                includedAgents: this.getFormattedIncludedAgents(),
+                excludedAgents: this.getFormattedExcludedAgents(),
+                includedAgencies: this.getFormattedIncludedAgencies(),
+                excludedAgencies: this.getFormattedExcludedAgencies(),
                 enableEmail: this.enableEmail,
                 emailTemplateId: this.emailTemplateId,
                 emailSenderType: this.emailSenderType,
@@ -1060,6 +1041,11 @@ export default class RI_AddAutomationModal extends LightningElement {
                 isActive: this.isActive,
                 description: this.description,
                 whereClause: finalWhereClause,
+                // Agent and Agency filters
+                includedAgents: this.getFormattedIncludedAgents(),
+                excludedAgents: this.getFormattedExcludedAgents(),
+                includedAgencies: this.getFormattedIncludedAgencies(),
+                excludedAgencies: this.getFormattedExcludedAgencies(),
                 enableEmail: this.enableEmail,
                 emailTemplateId: this.emailTemplateId,
                 emailSenderType: this.emailSenderType,
@@ -1265,10 +1251,10 @@ export default class RI_AddAutomationModal extends LightningElement {
                 copy[idx].inputType = fieldMeta.inputType;
                 copy[idx].picklistValues = fieldMeta.picklistValues || [];
                 copy[idx].isBoolean = fieldMeta.dataType === 'Boolean';
-                copy[idx].isPicklist = fieldMeta.dataType === 'Picklist';
+                copy[idx].isPicklist = fieldMeta.dataType === 'Picklist' || fieldMeta.dataType === 'Record Type';
                 copy[idx].isDate = fieldMeta.dataType === 'Date';
                 // Reset value when field changes
-                copy[idx].value = '';
+                copy[idx].value = fieldMeta.dataType === 'Boolean' ? false : '';
                 copy[idx].dynamicDays = '';
                 copy[idx].showDynamicDays = false;
             } else {
@@ -1306,6 +1292,7 @@ export default class RI_AddAutomationModal extends LightningElement {
             // Handle checkbox values differently
             if (copy[idx].isBoolean) {
                 copy[idx].value = event.detail.checked;
+                console.log('Boolean field changed:', copy[idx].field, 'Value:', copy[idx].value, 'Type:', typeof copy[idx].value);
             } else {
                 copy[idx].value = event.detail.value;
             }
@@ -1473,7 +1460,7 @@ export default class RI_AddAutomationModal extends LightningElement {
             // Quote string-like values for SOQL
             const selectedField = this.policyFieldOptions.find(f => f.value === row.field);
             const typeLabel = row.dataType || (selectedField ? selectedField.dataType : 'String');
-            const needsQuotes = (typeLabel === 'String' || typeLabel === 'Picklist' || typeLabel === 'Email' || typeLabel === 'Phone');
+            const needsQuotes = (typeLabel === 'String' || typeLabel === 'Picklist' || typeLabel === 'Record Type' || typeLabel === 'Email' || typeLabel === 'Phone');
 
             let valForSoql = rawVal;
             if (op === 'LIKE' || op === 'NOT LIKE') {
@@ -1502,8 +1489,10 @@ export default class RI_AddAutomationModal extends LightningElement {
             } else if (needsQuotes) {
                 valForSoql = `'${valForSoql}'`;
             } else if (typeLabel === 'Boolean') {
-                // Normalize boolean values
-                valForSoql = valForSoql.toLowerCase() === 'true' ? 'true' : 'false';
+                // Handle boolean values properly
+                // Convert to string and normalize
+                const boolValue = String(valForSoql).toLowerCase();
+                valForSoql = (boolValue === 'true' || boolValue === '1' || boolValue === 'yes') ? 'true' : 'false';
             }
             // Number fields don't need quotes
 
@@ -1546,9 +1535,10 @@ export default class RI_AddAutomationModal extends LightningElement {
             }
             
             // Configure lifecycle settings if lifecycle stage is already set
-            if (this.lifecycleStage) {
-                this.configureLifecycleSettings();
-            }
+            // Removed automatic condition prefilling based on lifecycle stage
+            // if (this.lifecycleStage) {
+            //     this.configureLifecycleSettings();
+            // }
             
             // Add attribute to prevent body scroll and trigger animations
             this.template.host.setAttribute('data-modal-open', 'true');

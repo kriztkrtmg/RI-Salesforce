@@ -967,9 +967,18 @@ public with sharing class RI_CommunicationAutomationController {
         try {
             List<RecordCountWrapper> automationCounts = new List<RecordCountWrapper>();
 
-            // Get all active automations with their where clauses
+            // Get all active automations with their where clauses and agent/agency filters
             List<Communication_Automation__c> automations = [
-                SELECT Id, Name, Target_Object__c, Where_Clause__c, Is_Active__c
+                SELECT
+                    Id,
+                    Name,
+                    Target_Object__c,
+                    Where_Clause__c,
+                    Is_Active__c,
+                    Included_Agents__c,
+                    Excluded_Agents__c,
+                    Included_Agencies__c,
+                    Excluded_Agencies__c
                 FROM Communication_Automation__c
                 WHERE Is_Active__c = TRUE
             ];
@@ -1042,6 +1051,51 @@ public with sharing class RI_CommunicationAutomationController {
         } catch (Exception e) {
             System.debug('Error getting automation summary counts: ' + e.getMessage());
             throw new AuraHandledException('Error getting summary counts: ' + e.getMessage());
+        }
+    }
+
+    /**
+     * @description Test method to verify agent/agency filter logic
+     * @param automationId The automation ID to test
+     * @return String Debug information about the filter
+     */
+    @AuraEnabled
+    public static String testAgentAgencyFilter(String automationId) {
+        try {
+            Communication_Automation__c automation = [
+                SELECT
+                    Id,
+                    Name,
+                    Target_Object__c,
+                    Where_Clause__c,
+                    Is_Active__c,
+                    Included_Agents__c,
+                    Excluded_Agents__c,
+                    Included_Agencies__c,
+                    Excluded_Agencies__c
+                FROM Communication_Automation__c
+                WHERE Id = :automationId
+            ];
+
+            String agentAgencyFilter = buildAgentAgencyFilterForCount(automation);
+            Integer recordCount = getRecordCountForAutomation(automation);
+
+            return 'Automation: ' +
+                automation.Name +
+                '\nIncluded Agents: ' +
+                automation.Included_Agents__c +
+                '\nExcluded Agents: ' +
+                automation.Excluded_Agents__c +
+                '\nIncluded Agencies: ' +
+                automation.Included_Agencies__c +
+                '\nExcluded Agencies: ' +
+                automation.Excluded_Agencies__c +
+                '\nAgent/Agency Filter: ' +
+                agentAgencyFilter +
+                '\nRecord Count: ' +
+                recordCount;
+        } catch (Exception e) {
+            return 'Error: ' + e.getMessage();
         }
     }
 
@@ -1175,20 +1229,46 @@ public with sharing class RI_CommunicationAutomationController {
      */
     private static Integer getRecordCountForAutomation(Communication_Automation__c automation) {
         try {
+            System.debug('=== getRecordCountForAutomation called for: ' + automation.Name + ' ===');
+
             String targetObject = automation.Target_Object__c;
             String whereClause = automation.Where_Clause__c;
 
+            System.debug('Target Object: ' + targetObject);
+            System.debug('Original Where Clause: ' + whereClause);
+
             // Process dynamic date replacements
             whereClause = processDynamicDates(whereClause);
+            System.debug('Processed Where Clause: ' + whereClause);
+
+            // Build agent and agency filter
+            String agentAgencyFilter = buildAgentAgencyFilterForCount(automation);
 
             // Build the count query
             String countQuery = 'SELECT COUNT() FROM ' + targetObject;
 
+            List<String> conditions = new List<String>();
+
+            // Add the main where clause if it exists
             if (String.isNotBlank(whereClause)) {
-                countQuery += ' WHERE ' + whereClause;
+                conditions.add('(' + whereClause + ')');
+                System.debug('Added main where clause: ' + whereClause);
             }
 
-            System.debug('Executing count query for automation ' + automation.Name + ': ' + countQuery);
+            // Add agent and agency filter if it exists
+            if (String.isNotBlank(agentAgencyFilter)) {
+                conditions.add('(' + agentAgencyFilter + ')');
+                System.debug('Added agent/agency filter: ' + agentAgencyFilter);
+            }
+
+            // Combine all conditions
+            if (!conditions.isEmpty()) {
+                countQuery += ' WHERE ' + String.join(conditions, ' AND ');
+            }
+
+            System.debug('Final count query for automation ' + automation.Name + ': ' + countQuery);
+            System.debug('Number of conditions: ' + conditions.size());
+            System.debug('Conditions: ' + conditions);
 
             Integer recordCount = Database.countQuery(countQuery);
             System.debug('Record count for automation ' + automation.Name + ': ' + recordCount);
@@ -1198,6 +1278,45 @@ public with sharing class RI_CommunicationAutomationController {
             System.debug('Error executing count query for automation ' + automation.Name + ': ' + e.getMessage());
             throw e;
         }
+    }
+
+    /**
+     * @description Builds agent and agency filter for record count queries
+     * @param automation The automation record with agent/agency filter fields
+     * @return String The agent and agency filter condition
+     */
+    private static String buildAgentAgencyFilterForCount(Communication_Automation__c automation) {
+        List<String> conditions = new List<String>();
+
+        System.debug('Building agent/agency filter for automation: ' + automation.Name);
+        System.debug('Included_Agents__c: ' + automation.Included_Agents__c);
+        System.debug('Excluded_Agents__c: ' + automation.Excluded_Agents__c);
+        System.debug('Included_Agencies__c: ' + automation.Included_Agencies__c);
+        System.debug('Excluded_Agencies__c: ' + automation.Excluded_Agencies__c);
+
+        // Handle included agents (already formatted with quotes from JS)
+        if (String.isNotBlank(automation.Included_Agents__c)) {
+            conditions.add('VRNA__Primary_Producer__c IN (' + automation.Included_Agents__c + ')');
+        }
+
+        // Handle excluded agents (already formatted with quotes from JS)
+        if (String.isNotBlank(automation.Excluded_Agents__c)) {
+            conditions.add('VRNA__Primary_Producer__c NOT IN (' + automation.Excluded_Agents__c + ')');
+        }
+
+        // Handle included agencies (already formatted with quotes from JS)
+        if (String.isNotBlank(automation.Included_Agencies__c)) {
+            conditions.add('VRNA__Agency__c IN (' + automation.Included_Agencies__c + ')');
+        }
+
+        // Handle excluded agencies (already formatted with quotes from JS)
+        if (String.isNotBlank(automation.Excluded_Agencies__c)) {
+            conditions.add('VRNA__Agency__c NOT IN (' + automation.Excluded_Agencies__c + ')');
+        }
+
+        String result = String.join(conditions, ' AND ');
+        System.debug('Generated agent/agency filter: ' + result);
+        return result;
     }
 
     /**
@@ -1301,9 +1420,20 @@ public with sharing class RI_CommunicationAutomationController {
      * @description Validates a condition (where clause) against a target object and returns record count
      * @param targetObject API name of the SObject (e.g., Account)
      * @param whereClause The condition to validate (without the WHERE keyword)
+     * @param includedAgents Comma-separated list of included agents
+     * @param excludedAgents Comma-separated list of excluded agents
+     * @param includedAgencies Comma-separated list of included agencies
+     * @param excludedAgencies Comma-separated list of excluded agencies
      */
     @AuraEnabled
-    public static ConditionValidationResult validateCondition(String targetObject, String whereClause) {
+    public static ConditionValidationResult validateCondition(
+        String targetObject,
+        String whereClause,
+        String includedAgents,
+        String excludedAgents,
+        String includedAgencies,
+        String excludedAgencies
+    ) {
         try {
             if (String.isBlank(targetObject)) {
                 return new ConditionValidationResult(false, 'Please select a Target Object first.', null);
@@ -1321,8 +1451,29 @@ public with sharing class RI_CommunicationAutomationController {
             }
 
             String countQuery = 'SELECT COUNT() FROM ' + targetObject;
+            List<String> whereConditions = new List<String>();
+
+            // Add the original where clause if provided
             if (String.isNotBlank(whereClause)) {
-                countQuery += ' WHERE ' + whereClause;
+                whereConditions.add('(' + whereClause + ')');
+            }
+
+            // Add agent and agency filtering for Policy objects
+            if (targetObject == 'VRNA__Policy__c') {
+                String agentAgencyFilter = buildAgentAgencyFilterForValidation(
+                    includedAgents,
+                    excludedAgents,
+                    includedAgencies,
+                    excludedAgencies
+                );
+                if (String.isNotBlank(agentAgencyFilter)) {
+                    whereConditions.add('(' + agentAgencyFilter + ')');
+                }
+            }
+
+            // Combine all conditions
+            if (!whereConditions.isEmpty()) {
+                countQuery += ' WHERE ' + String.join(whereConditions, ' AND ');
             }
 
             Integer recordCount = Database.countQuery(countQuery);
@@ -1330,6 +1481,45 @@ public with sharing class RI_CommunicationAutomationController {
         } catch (Exception e) {
             return new ConditionValidationResult(false, 'Invalid condition: ' + e.getMessage(), null);
         }
+    }
+
+    /**
+     * @description Builds the agent and agency filtering conditions for validation
+     * @param includedAgents Comma-separated list of included agents (already formatted with quotes)
+     * @param excludedAgents Comma-separated list of excluded agents (already formatted with quotes)
+     * @param includedAgencies Comma-separated list of included agencies (already formatted with quotes)
+     * @param excludedAgencies Comma-separated list of excluded agencies (already formatted with quotes)
+     * @return String The SOQL filter conditions for agents and agencies
+     */
+    private static String buildAgentAgencyFilterForValidation(
+        String includedAgents,
+        String excludedAgents,
+        String includedAgencies,
+        String excludedAgencies
+    ) {
+        List<String> conditions = new List<String>();
+
+        // Handle included agents (already formatted with quotes from JS)
+        if (String.isNotBlank(includedAgents)) {
+            conditions.add('VRNA__Primary_Producer__c IN (' + includedAgents + ')');
+        }
+
+        // Handle excluded agents (already formatted with quotes from JS)
+        if (String.isNotBlank(excludedAgents)) {
+            conditions.add('VRNA__Primary_Producer__c NOT IN (' + excludedAgents + ')');
+        }
+
+        // Handle included agencies (already formatted with quotes from JS)
+        if (String.isNotBlank(includedAgencies)) {
+            conditions.add('VRNA__Agency__c IN (' + includedAgencies + ')');
+        }
+
+        // Handle excluded agencies (already formatted with quotes from JS)
+        if (String.isNotBlank(excludedAgencies)) {
+            conditions.add('VRNA__Agency__c NOT IN (' + excludedAgencies + ')');
+        }
+
+        return String.join(conditions, ' AND ');
     }
 
     /**
@@ -1350,7 +1540,7 @@ public with sharing class RI_CommunicationAutomationController {
             List<String> fieldNames = new List<String>{
                 'VRNA__Status__c',
                 'VRNA__House__c',
-                'VRNA__CCV__c',
+                'CCV_Policy__c',
                 'VRNA__Effective_Date__c',
                 'VRNA__Expiration_Date__c',
                 'VRNA__Primary_Producer__c',
@@ -1359,23 +1549,12 @@ public with sharing class RI_CommunicationAutomationController {
                 'VRNA__Department__c',
                 'VRNA__Branch__c',
                 'RecordTypeId',
-                'VRNA__Risk_State__c',
-                'VRNA__Agency__c',
-                'Risk_Category__c',
-                'Limit_Category__c',
-                'Policy_Term__c',
-                'Risk_Reason__c',
-                'Approval_Status__c',
-                'Agent_of_Record__c',
-                'Proof_of_Prior__c',
-                'Lost_Reason__c',
-                'VRNA__Carrier_Business_Type__c',
                 'VRNA__Policy_Issuing_State_picklist__c',
-                'VRNA__Current_Annual_Premium__c',
-                'VRNA__Policy_Number__c',
+                'VRNA__Cancellation_Date__c',
                 'VRNA__Account__c',
-                'VRNA__Account_Manager__c',
-                'Customer_Service_Representative__c'
+                'Account_Tier__c',
+                'VRNA__Target_Premium__c',
+                'VRNA__Initial_Premium_Amount__c'
             };
 
             // Allowed types for condition builder
@@ -1387,6 +1566,7 @@ public with sharing class RI_CommunicationAutomationController {
                 Schema.DisplayType.Picklist,
                 Schema.DisplayType.MultiPicklist,
                 Schema.DisplayType.Id,
+                Schema.DisplayType.Reference,
                 Schema.DisplayType.Currency,
                 Schema.DisplayType.Double,
                 Schema.DisplayType.Integer,
@@ -1450,6 +1630,19 @@ public with sharing class RI_CommunicationAutomationController {
                                 new Map<String, String>{ 'label' => entry.getLabel(), 'value' => entry.getValue() }
                             );
                         }
+                    }
+                } else if (fieldName == 'RecordTypeId') {
+                    typeLabel = 'Record Type';
+                    inputType = 'picklist';
+                    // Get record type values for VRNA__Policy__c
+                    List<RecordType> recordTypes = [
+                        SELECT Id, Name, DeveloperName
+                        FROM RecordType
+                        WHERE SObjectType = 'VRNA__Policy__c' AND IsActive = TRUE
+                        ORDER BY Name
+                    ];
+                    for (RecordType rt : recordTypes) {
+                        picklistValues.add(new Map<String, String>{ 'label' => rt.Name, 'value' => rt.Id });
                     }
                 }
 

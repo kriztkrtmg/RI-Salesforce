@@ -302,36 +302,36 @@
 }
 
 .email-button.active {
-    border-color: #c8e6c9;
-    background: #c8e6c9;
-    color: #1b5e20;
+    border-color: #bee6fb;
+    background: #bee6fb;
+    color: #16325c;
 }
 
 .email-button.active:hover {
-    background: #a5d6a7;
-    border-color: #a5d6a7;
+    background: #a8d9f0;
+    border-color: #a8d9f0;
 }
 
 .sms-button.active {
-    border-color: #fff2e6;
-    background: #fff2e6;
-    color: #8a4b00;
+    border-color: #bee6fb;
+    background: #bee6fb;
+    color: #16325c;
 }
 
 .sms-button.active:hover {
-    background: #ffe0b2;
-    border-color: #ffe0b2;
+    background: #a8d9f0;
+    border-color: #a8d9f0;
 }
 
 .task-button.active {
-    border-color: #f0baba;
-    background: #f0baba;
-    color: #571118;
+    border-color: #bee6fb;
+    background: #bee6fb;
+    color: #16325c;
 }
 
 .task-button.active:hover {
-    background: #e57373;
-    border-color: #e57373;
+    background: #a8d9f0;
+    border-color: #a8d9f0;
 }
 
 /* Date Input Container */
