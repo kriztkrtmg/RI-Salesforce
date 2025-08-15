@@ -42,11 +42,6 @@
                                     <div class="document-actions">
                                         <template if:false={document.isUnavailable}>
                                             <template if:true={document.isUploaded}>
-                                                <button
-                                                    class="action-button"
-                                                    data-id={document._tempId}
-                                                    onclick={handleViewDocument}
-                                                >View</button>
                                                 <lightning-button-icon
                                                     icon-name="utility:delete"
                                                     variant="bare"
@@ -81,8 +76,14 @@
             </div>
             <div class="sidebar">
                 <div class="action-buttons">
-                    <button class="secondary-button" onclick={handleRequestDocumentsFromInsured}>
+                    <button class="primary-button" onclick={handleRequestDocumentsFromInsured}>
                         Request Documents From Insured
+                    </button>
+                    <button class="secondary-button">
+                        Send E-Sign Request
+                    </button>
+                    <button class="secondary-button">
+                        Send Waiver Form
                     </button>
                 </div>
             </div>
@@ -91,7 +92,20 @@
         <div class="bottom-navigation">
             <button class="next-button" onclick={handleNext}>Next</button>
         </div>
-
-
     </div>
+
+    <template if:true={showDocumentRequestModal}>
+        <c-popup-modal
+            size="medium"
+            is-open={showDocumentRequestModal}
+            onclose={handleCloseDocumentRequestModal}
+        >
+            <c-ri-_-document-request-section
+                documents={availableDocuments}
+                policy-id={policy.Id}
+                ondocumentsrequested={handleDocumentsRequested}
+                onclose={handleCloseDocumentRequestModal}
+            ></c-ri-_-document-request-section>
+        </c-popup-modal>
+    </template>
 </template>
