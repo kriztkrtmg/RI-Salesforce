@@ -4,7 +4,7 @@
     <description>The type of feature this feedback is relevant to</description>
     <externalId>false</externalId>
     <label>Feature Type</label>
-    <required>true</required>
+    <required>false</required>
     <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>
     <type>Picklist</type>

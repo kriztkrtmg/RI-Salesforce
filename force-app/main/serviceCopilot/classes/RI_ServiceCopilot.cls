@@ -62,7 +62,7 @@ public with sharing class RI_ServiceCopilot {
     public static void logFeedback(Map<String, String> content, String feedbackType, String recordId) {
         try {
             // Create the feedback record
-            String recordType = recordId.getSobjectType().getDescribe().getName();
+            String recordType = ((Id) recordId).getSobjectType().getDescribe().getName();
 
             Feedback__c feedbackRecord = new Feedback__c(
                 Feature_Type__c = 'Service Copilot',
