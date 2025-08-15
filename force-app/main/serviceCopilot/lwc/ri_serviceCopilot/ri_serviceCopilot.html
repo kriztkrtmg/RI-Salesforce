@@ -43,7 +43,7 @@
                             <lightning-icon
                                 icon-name="utility:robot"
                                 size="small"
-                                class="slds-m-right_x-small"
+                                class="slds-m-right_x-small copilot-icon"
                             ></lightning-icon>
                             <h2 class="slds-text-heading_medium" id="modal-title">Reneé Copilot</h2>
                         </div>
@@ -117,13 +117,17 @@
                     <template if:true={showGeneratedContent}>
                         <div class="generated-content-section">
                             <div class="content-title">
-                                AI Generated Insights
+                                <lightning-icon icon-name="utility:prompt" size="x-small" class="prompt-icon"></lightning-icon>
+                                {selectedIntent}
                             </div>
 
                             <!-- Summary Section -->
                             <div class="summary-section">
                                 <div class="section-header">
-                                    <label class="slds-form-element__label">Summary</label>
+                                    <div class="section-title">
+                                        <lightning-icon icon-name="utility:summary" size="x-small" class="summary-icon"></lightning-icon>
+                                        <label class="slds-form-element__label section-label">Summary</label>
+                                    </div>
                                     <lightning-button-icon
                                         icon-name="utility:copy"
                                         variant="bare"
@@ -138,7 +142,10 @@
                             <!-- Next Best Action Section -->
                             <div class="action-section">
                                 <div class="section-header">
-                                    <label class="slds-form-element__label">Next Best Action</label>
+                                    <div class="section-title">
+                                        <lightning-icon icon-name="utility:task" size="x-small" class="task-icon"></lightning-icon>
+                                        <label class="slds-form-element__label section-label">Next Best Action</label>
+                                    </div>
                                     <lightning-button-icon
                                         icon-name="utility:copy"
                                         variant="bare"
@@ -176,23 +183,34 @@
                 <!-- Accept/Ignore Footer -->
                 <template if:true={showGeneratedContent}>
                     <footer class="slds-modal__footer">
-                        <div class="feedback-section">
-                            <span class="feedback-label">Was this helpful?</span>
-                            <div class="feedback-buttons">
-                                <lightning-button-icon
-                                    icon-name="utility:like"
-                                    variant="bare"
-                                    onclick={handlePositiveFeedback}
-                                    title="Thumbs up"
-                                    class="feedback-button"
-                                ></lightning-button-icon>
-                                <lightning-button-icon
-                                    icon-name="utility:dislike"
-                                    variant="bare"
-                                    onclick={handleNegativeFeedback}
-                                    title="Thumbs down"
-                                    class="feedback-button"
-                                ></lightning-button-icon>
+                        <div class="slds-grid slds-grid_align-spread">
+                            <div class="feedback-section">
+                                <span class="feedback-label">Was this helpful?</span>
+                                <div class="feedback-buttons">
+                                    <lightning-button-icon
+                                        icon-name="utility:like"
+                                        variant="bare"
+                                        onclick={handlePositiveFeedback}
+                                        title="Thumbs up"
+                                        class="feedback-button"
+                                    ></lightning-button-icon>
+                                    <lightning-button-icon
+                                        icon-name="utility:dislike"
+                                        variant="bare"
+                                        onclick={handleNegativeFeedback}
+                                        title="Thumbs down"
+                                        class="feedback-button"
+                                    ></lightning-button-icon>
+                                </div>
+                            </div>
+                            <div class="request-again-section">
+                                <lightning-button
+                                    label="Ask AI Again"
+                                    variant="neutral"
+                                    onclick={handleRequestAgain}
+                                    icon-name="utility:refresh"
+                                    title="Start a new AI assistance request"
+                                ></lightning-button>
                             </div>
                         </div>
                     </footer>

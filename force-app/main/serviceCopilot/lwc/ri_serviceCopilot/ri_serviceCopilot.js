@@ -223,9 +223,18 @@ export default class ServiceCopilot extends LightningElement {
     }
 
     buildFeedbackData(feedbackType) {
-        return {
+        // Combine summary and next best action for the response
+        const responseContent = `Summary: \n${this.summary}\n\nNext Best Action: \n${this.nextBestAction}`;
+
+        const content = {
             intent: this.selectedIntent,
-            feedback: feedbackType,
+            response: responseContent,
+            additionalComments: ''
+        };
+
+        return {
+            content: content,
+            feedbackType: feedbackType,
             recordId: this.recordId
         };
     }
@@ -241,6 +250,11 @@ export default class ServiceCopilot extends LightningElement {
         setTimeout(() => {
             this.handleClose();
         }, 1500);
+    }
+
+    handleRequestAgain() {
+        this.resetForm();
+        this.showGeneratedContent = false;
     }
 
     // ========================================

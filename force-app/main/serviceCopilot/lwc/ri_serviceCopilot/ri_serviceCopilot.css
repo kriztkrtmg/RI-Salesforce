@@ -268,6 +268,9 @@ lightning-combobox .slds-dropdown {
     margin: 0 0 16px 0;
     border-bottom: 2px solid #0070d2;
     padding: 0 0 8px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
 .summary-section,
@@ -275,13 +278,40 @@ lightning-combobox .slds-dropdown {
     background: #f8f9fa;
     border: 1px solid #e9ecef;
     border-radius: 8px;
-    padding: 16px;
+    padding: 8px 16px;
     margin-bottom: 12px;
     position: relative;
 }
 
 .section-header {
     margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.section-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin: 0;
+}
+
+.prompt-icon {
+    --slds-c-icon-color-foreground-default: #1a1a1a;
+    --slds-c-icon-sizing: 16px;
+}
+
+.summary-icon,
+.task-icon {
+    --slds-c-icon-color-foreground-default: #1a1a1a;
+    --slds-c-icon-sizing: 14px;
 }
 
 .copy-button {
@@ -302,6 +332,7 @@ lightning-combobox .slds-dropdown {
     display: block;
     font-weight: 600;
     color: #1a1a1a;
+    margin-top: 4px;
     margin-bottom: 8px;
     font-size: 14px;
 }
@@ -318,11 +349,12 @@ lightning-combobox .slds-dropdown {
     background: #f8f9fa;
     border-top: 1px solid #e9ecef;
     padding: 20px 24px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
     flex-shrink: 0;
+}
+
+.slds-modal__footer .slds-grid {
+    width: 100%;
+    align-items: center;
 }
 
 /* Feedback Section */
@@ -351,6 +383,13 @@ lightning-combobox .slds-dropdown {
 .feedback-button:hover {
     background: #f5f5f5;
     transform: scale(1.05);
+}
+
+/* Request Again Section */
+.request-again-section {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
 }
 
 /* ===== LOADING STYLES ===== */

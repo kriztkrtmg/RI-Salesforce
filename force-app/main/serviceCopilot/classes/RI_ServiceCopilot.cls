@@ -54,14 +54,35 @@ public with sharing class RI_ServiceCopilot {
 
     /**
      * @description Logs user feedback for the Service Copilot
-     * @param intent The user intent that was used
-     * @param feedback The feedback type (positive or negative)
+     * @param content The content of the feedback
+     * @param feedbackType The feedback type (positive or negative)
      * @param recordId The record ID where the assistance was used
      */
     @AuraEnabled
-    public static void logFeedback(String intent, String feedback, String recordId) {
-        //TODO: Implement feedback logging
-        System.debug('logFeedback: ' + intent + ' ' + feedback + ' ' + recordId);
+    public static void logFeedback(Map<String, String> content, String feedbackType, String recordId) {
+        try {
+            // Create the feedback record
+            String recordType = recordId.getSobjectType().getDescribe().getName();
+
+            Feedback__c feedbackRecord = new Feedback__c(
+                Feature_Type__c = 'Service Copilot',
+                User_Intent__c = content.get('intent'),
+                Response_Content__c = content.get('response'),
+                Feedback_Type__c = feedbackType,
+                Record_ID__c = recordId,
+                Record_Type__c = recordType,
+                Additional_Comments__c = content.get('additionalComments')
+            );
+
+            // Insert the record
+            if (Schema.sObjectType.Feedback__c.isCreateable()) {
+                insert feedbackRecord;
+            } else {
+                RI_ExceptionUtils.throwAuraHandledException('You do not have permission to create Feedback records.');
+            }
+        } catch (Exception e) {
+            RI_ExceptionUtils.throwAuraHandledException('Error logging feedback: ' + e.getMessage());
+        }
     }
 
     /**
