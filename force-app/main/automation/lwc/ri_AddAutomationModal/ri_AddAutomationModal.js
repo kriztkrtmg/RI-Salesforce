@@ -7,6 +7,8 @@ import validateCondition from '@salesforce/apex/RI_CommunicationAutomationContro
 import getEmailTemplatePreview from '@salesforce/apex/RI_CommunicationAutomationController.getEmailTemplatePreview';
 import checkDuplicateAutomation from '@salesforce/apex/RI_CommunicationAutomationController.checkDuplicateAutomation';
 import getRecordName from '@salesforce/apex/RI_CommunicationAutomationController.getRecordName';
+import getAgentOptions from '@salesforce/apex/RI_CommunicationAutomationController.getAgentOptions';
+import getAgencyOptions from '@salesforce/apex/RI_CommunicationAutomationController.getAgencyOptions';
 
 export default class RI_AddAutomationModal extends LightningElement {
     @api showModal = false;
@@ -63,6 +65,29 @@ export default class RI_AddAutomationModal extends LightningElement {
     @track isCheckingDuplicates = false;
     @track duplicateCheckResult = null;
     @track recordName = '';
+
+    // Agent and Agency filtering
+    @track includedAgentPills = [];
+    @track excludedAgentPills = [];
+    @track includedAgencyPills = [];
+    @track excludedAgencyPills = [];
+    @track agentOptions = [];
+    @track agencyOptions = [];
+    @track selectedIncludedAgents = [];
+    @track selectedExcludedAgents = [];
+    @track selectedIncludedAgency = '';
+    @track selectedExcludedAgency = '';
+
+    // User record picker configuration
+    get userFilters() {
+        return [
+            {
+                fieldPath: 'IsActive',
+                operator: 'eq',
+                value: true
+            }
+        ];
+    }
     
     // Field-level error tracking
     @track fieldErrors = {
@@ -180,7 +205,7 @@ export default class RI_AddAutomationModal extends LightningElement {
     }
 
     get showExecutionTime() {
-        return this.scheduleFrequency === 'Daily';
+        return this.scheduleFrequency === 'Daily' && this.lifecycleStage;
     }
 
     // Error state getters
@@ -221,9 +246,6 @@ export default class RI_AddAutomationModal extends LightningElement {
         if (this.fieldErrors.lifecycleStage) {
             this.fieldErrors.lifecycleStage = '';
         }
-        
-        // Auto-configure based on lifecycle stage
-        this.configureLifecycleSettings();
     }
 
     handleScheduleFrequencyChange(event) {
@@ -515,6 +537,221 @@ export default class RI_AddAutomationModal extends LightningElement {
 
     handleTaskDescriptionChange(event) {
         this.taskDescription = event.detail.value;
+    }
+
+    // Agent and Agency handling methods
+    handleAddIncludedAgent(event) {
+        console.log('handleAddIncludedAgent event:', event.detail);
+        
+        // Handle the recordId structure
+        if (event.detail.recordId) {
+            const userId = event.detail.recordId;
+            console.log('Selected userId:', userId);
+            
+            // Check if user is already added
+            if (!this.includedAgentPills.find(pill => pill.id === userId)) {
+                // Add the pill immediately with temporary name
+                const newPill = {
+                    id: userId,
+                    name: `User ${userId.substring(0, 8)}...`
+                };
+                
+                this.includedAgentPills = [...this.includedAgentPills, newPill];
+                console.log('Added to includedAgentPills:', this.includedAgentPills);
+                
+                // Fetch the actual user name
+                this.fetchUserName(userId, 'included');
+            }
+        }
+        
+        // Also handle the value array if it exists
+        const selectedRecords = event.detail.value || [];
+        console.log('selectedRecords:', selectedRecords);
+        
+        if (selectedRecords.length > 0) {
+            selectedRecords.forEach(user => {
+                console.log('Processing user:', user);
+                
+                // Try different ways to get the user name and ID
+                const userName = user.fields?.Name?.value || user.Name || user.label || user.displayValue || 'Unknown User';
+                const userId = user.Id || user.value || user.recordId;
+                
+                console.log('userName:', userName, 'userId:', userId);
+                
+                if (userId && !this.includedAgentPills.find(pill => pill.id === userId)) {
+                    this.includedAgentPills = [...this.includedAgentPills, {
+                        id: userId,
+                        name: userName
+                    }];
+                    console.log('Added to includedAgentPills:', this.includedAgentPills);
+                }
+            });
+        }
+        
+        // Clear the record picker selection
+        this.selectedIncludedAgents = [];
+        
+        // Force clear the record picker component after a brief delay to ensure DOM update
+        setTimeout(() => {
+            const picker = this.template.querySelector('lightning-record-picker[data-id="includedAgentPicker"]');
+            if (picker) {
+                picker.clearSelection();
+            }
+        }, 100);
+    }
+
+    handleRemoveIncludedAgent(event) {
+        const agentId = event.currentTarget.dataset.id;
+        this.includedAgentPills = this.includedAgentPills.filter(pill => pill.id !== agentId);
+    }
+
+    handleAddExcludedAgent(event) {
+        console.log('handleAddExcludedAgent event:', event.detail);
+        
+        // Handle the recordId structure
+        if (event.detail.recordId) {
+            const userId = event.detail.recordId;
+            console.log('Selected userId:', userId);
+            
+            // Check if user is already added
+            if (!this.excludedAgentPills.find(pill => pill.id === userId)) {
+                // Add the pill immediately with temporary name
+                const newPill = {
+                    id: userId,
+                    name: `User ${userId.substring(0, 8)}...`
+                };
+                
+                this.excludedAgentPills = [...this.excludedAgentPills, newPill];
+                console.log('Added to excludedAgentPills:', this.excludedAgentPills);
+                
+                // Fetch the actual user name
+                this.fetchUserName(userId, 'excluded');
+            }
+        }
+        
+        // Also handle the value array if it exists
+        const selectedRecords = event.detail.value || [];
+        console.log('selectedRecords:', selectedRecords);
+        
+        if (selectedRecords.length > 0) {
+            selectedRecords.forEach(user => {
+                console.log('Processing user:', user);
+                
+                // Try different ways to get the user name and ID
+                const userName = user.fields?.Name?.value || user.Name || user.label || user.displayValue || 'Unknown User';
+                const userId = user.Id || user.value || user.recordId;
+                
+                console.log('userName:', userName, 'userId:', userId);
+                
+                if (userId && !this.excludedAgentPills.find(pill => pill.id === userId)) {
+                    this.excludedAgentPills = [...this.excludedAgentPills, {
+                        id: userId,
+                        name: userName
+                    }];
+                    console.log('Added to excludedAgentPills:', this.excludedAgentPills);
+                }
+            });
+        }
+        
+        // Clear the record picker selection
+        this.selectedExcludedAgents = [];
+        
+        // Force clear the record picker component after a brief delay to ensure DOM update
+        setTimeout(() => {
+            const picker = this.template.querySelector('lightning-record-picker[data-id="excludedAgentPicker"]');
+            if (picker) {
+                picker.clearSelection();
+            }
+        }, 100);
+    }
+
+    handleRemoveExcludedAgent(event) {
+        const agentId = event.currentTarget.dataset.id;
+        this.excludedAgentPills = this.excludedAgentPills.filter(pill => pill.id !== agentId);
+    }
+
+    handleAddIncludedAgency(event) {
+        const selectedAgency = event.detail.value;
+        if (selectedAgency && !this.includedAgencyPills.find(pill => pill.name === selectedAgency)) {
+            this.includedAgencyPills = [...this.includedAgencyPills, {
+                id: Date.now() + Math.random(),
+                name: selectedAgency
+            }];
+        }
+        
+        // Clear the picklist field
+        this.selectedIncludedAgency = '';
+        
+        // Force clear the combobox component after a brief delay to ensure DOM update
+        setTimeout(() => {
+            const combobox = this.template.querySelector('lightning-combobox[data-id="includedAgencyCombobox"]');
+            if (combobox) {
+                combobox.value = '';
+            }
+        }, 100);
+    }
+
+    handleRemoveIncludedAgency(event) {
+        const agencyId = event.currentTarget.dataset.id;
+        this.includedAgencyPills = this.includedAgencyPills.filter(pill => pill.id !== agencyId);
+    }
+
+    handleAddExcludedAgency(event) {
+        const selectedAgency = event.detail.value;
+        if (selectedAgency && !this.excludedAgencyPills.find(pill => pill.name === selectedAgency)) {
+            this.excludedAgencyPills = [...this.excludedAgencyPills, {
+                id: Date.now() + Math.random(),
+                name: selectedAgency
+            }];
+        }
+        
+        // Clear the picklist field
+        this.selectedExcludedAgency = '';
+        
+        // Force clear the combobox component after a brief delay to ensure DOM update
+        setTimeout(() => {
+            const combobox = this.template.querySelector('lightning-combobox[data-id="excludedAgencyCombobox"]');
+            if (combobox) {
+                combobox.value = '';
+            }
+        }, 100);
+    }
+
+    handleRemoveExcludedAgency(event) {
+        const agencyId = event.currentTarget.dataset.id;
+        this.excludedAgencyPills = this.excludedAgencyPills.filter(pill => pill.id !== agencyId);
+    }
+
+    // Fetch user name from User object
+    async fetchUserName(userId, type) {
+        try {
+            console.log(`Fetching user name for ${userId}, type: ${type}`);
+            
+            // Use the existing getRecordName method
+            const userName = await getRecordName({ recordId: userId, targetObject: 'User' });
+            console.log('Fetched userName:', userName);
+            
+            if (userName) {
+                // Update the pill with the actual name
+                if (type === 'included') {
+                    const pillIndex = this.includedAgentPills.findIndex(pill => pill.id === userId);
+                    if (pillIndex !== -1) {
+                        this.includedAgentPills[pillIndex].name = userName;
+                        this.includedAgentPills = [...this.includedAgentPills]; // Force re-render
+                        console.log('Updated included pill name:', this.includedAgentPills[pillIndex]);
+                    }
+                } else if (type === 'excluded') {
+                    const pillIndex = this.excludedAgentPills.findIndex(pill => pill.id === userId);
+                    if (pillIndex !== -1) {
+                        this.excludedAgentPills[pillIndex].name = userName;
+                        this.excludedAgentPills = [...this.excludedAgentPills]; // Force re-render
+                        console.log('Updated excluded pill name:', this.excludedAgentPills[pillIndex]);
+                    }
+                }
+            }
+        } catch (error) {
+            console.error('Error fetching user name:', error);
+        }
     }
 
     // Form validation
@@ -897,6 +1134,14 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.taskAssigneeType = 'Record Owner';
         this.taskAssigneeField = '';
         this.taskDescription = '';
+        this.includedAgentPills = [];
+        this.excludedAgentPills = [];
+        this.includedAgencyPills = [];
+        this.excludedAgencyPills = [];
+        this.selectedIncludedAgents = [];
+        this.selectedExcludedAgents = [];
+        this.selectedIncludedAgency = '';
+        this.selectedExcludedAgency = '';
         this.conditionRows = [
             { id: Date.now(), field: '', dataType: 'String', inputType: 'text', operator: '=', value: '', isBoolean: false, isPicklist: false, picklistValues: [], isDate: false, dynamicDays: '', showDynamicDays: false, logicalOperator: 'AND' }
         ];
@@ -943,6 +1188,26 @@ export default class RI_AddAutomationModal extends LightningElement {
         } catch (error) {
             console.error('Error loading record name:', error);
             this.recordName = '';
+        }
+    }
+
+    // Load agent options
+    async loadAgentOptions() {
+        try {
+            const agents = await getAgentOptions();
+            this.agentOptions = agents;
+        } catch (error) {
+            console.error('Error loading agent options:', error);
+        }
+    }
+
+    // Load agency options
+    async loadAgencyOptions() {
+        try {
+            const agencies = await getAgencyOptions();
+            this.agencyOptions = agencies;
+        } catch (error) {
+            console.error('Error loading agency options:', error);
         }
     }
 
@@ -1259,7 +1524,9 @@ export default class RI_AddAutomationModal extends LightningElement {
     async connectedCallback() {
         await Promise.all([
             this.loadEmailTemplates(),
-            this.loadPolicyFields()
+            this.loadPolicyFields(),
+            this.loadAgentOptions(),
+            this.loadAgencyOptions()
         ]);
         
         // Load record name if recordId is provided

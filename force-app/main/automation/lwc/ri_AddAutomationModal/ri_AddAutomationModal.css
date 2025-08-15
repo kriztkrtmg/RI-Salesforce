@@ -5,6 +5,55 @@
     align-items: center;
 }
 
+/* Agent and Agency Pills */
+.agent-pills-container,
+.agency-pills-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+    min-height: 2rem;
+    padding: 0.5rem;
+    border: 1px solid #dddbda;
+    border-radius: 0.25rem;
+    background: #f8f9fa;
+}
+
+.agent-pills-container .slds-pill,
+.agency-pills-container .slds-pill {
+    background: #bee6fb;
+    color: #16325c;
+    border: none;
+    font-size: 0.75rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.agent-pills-container .slds-pill .slds-pill__label,
+.agency-pills-container .slds-pill .slds-pill__label {
+    color: #16325c;
+    font-weight: 500;
+}
+
+.agent-pills-container .slds-pill .slds-pill__remove,
+.agency-pills-container .slds-pill .slds-pill__remove {
+    background: transparent;
+    border: none;
+    color: #16325c;
+    cursor: pointer;
+    padding: 0;
+    margin-left: 0.25rem;
+}
+
+.agent-pills-container .slds-pill .slds-pill__remove:hover,
+.agency-pills-container .slds-pill .slds-pill__remove:hover {
+    background: rgba(22, 50, 92, 0.1);
+    border-radius: 0.125rem;
+}
+
 /* Condition Builder Slider */
 .condition-builder-slider {
     position: fixed;

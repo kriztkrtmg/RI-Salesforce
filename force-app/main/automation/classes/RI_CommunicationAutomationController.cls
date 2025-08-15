@@ -64,6 +64,16 @@ public with sharing class RI_CommunicationAutomationController {
         public String taskAssigneeField { get; set; }
         @AuraEnabled
         public String taskDescription { get; set; }
+
+        // Agent and Agency filtering
+        @AuraEnabled
+        public String includedAgents { get; set; }
+        @AuraEnabled
+        public String excludedAgents { get; set; }
+        @AuraEnabled
+        public String includedAgencies { get; set; }
+        @AuraEnabled
+        public String excludedAgencies { get; set; }
     }
 
     /**
@@ -111,7 +121,11 @@ public with sharing class RI_CommunicationAutomationController {
                 Execution_Time__c = parsedExecutionTime,
                 Is_Active__c = automationData.isActive,
                 Description__c = automationData.description,
-                Where_Clause__c = automationData.whereClause
+                Where_Clause__c = automationData.whereClause,
+                Included_Agents__c = automationData.includedAgents,
+                Excluded_Agents__c = automationData.excludedAgents,
+                Included_Agencies__c = automationData.includedAgencies,
+                Excluded_Agencies__c = automationData.excludedAgencies
             );
 
             System.debug('Automation record before insert - Is_Active__c: ' + automation.Is_Active__c);
@@ -230,6 +244,10 @@ public with sharing class RI_CommunicationAutomationController {
                     Is_Active__c,
                     Description__c,
                     Where_Clause__c,
+                    Included_Agents__c,
+                    Excluded_Agents__c,
+                    Included_Agencies__c,
+                    Excluded_Agencies__c,
                     (
                         SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
                         FROM Email_Automations__r
@@ -283,6 +301,10 @@ public with sharing class RI_CommunicationAutomationController {
             data.taskPriority = '';
             data.taskAssigneeType = '';
             data.taskAssigneeField = '';
+            data.includedAgents = '';
+            data.excludedAgents = '';
+            data.includedAgencies = '';
+            data.excludedAgencies = '';
 
             // If automation is found, populate the data
             if (!automations.isEmpty()) {
@@ -298,6 +320,10 @@ public with sharing class RI_CommunicationAutomationController {
                 data.isActive = automation.Is_Active__c;
                 data.description = automation.Description__c;
                 data.whereClause = automation.Where_Clause__c;
+                data.includedAgents = automation.Included_Agents__c;
+                data.excludedAgents = automation.Excluded_Agents__c;
+                data.includedAgencies = automation.Included_Agencies__c;
+                data.excludedAgencies = automation.Excluded_Agencies__c;
 
                 // Email configuration
                 if (!automation.Email_Automations__r.isEmpty()) {
@@ -1320,6 +1346,38 @@ public with sharing class RI_CommunicationAutomationController {
             Schema.DescribeSObjectResult d = sObjType.getDescribe();
             Map<String, Schema.SObjectField> fields = d.fields.getMap();
 
+            // Only allow specific fields for condition builder
+            List<String> fieldNames = new List<String>{
+                'VRNA__Status__c',
+                'VRNA__House__c',
+                'VRNA__CCV__c',
+                'VRNA__Effective_Date__c',
+                'VRNA__Expiration_Date__c',
+                'VRNA__Primary_Producer__c',
+                'VRNA__AM__c',
+                'VRNA__Policy_Type__c',
+                'VRNA__Department__c',
+                'VRNA__Branch__c',
+                'RecordTypeId',
+                'VRNA__Risk_State__c',
+                'VRNA__Agency__c',
+                'Risk_Category__c',
+                'Limit_Category__c',
+                'Policy_Term__c',
+                'Risk_Reason__c',
+                'Approval_Status__c',
+                'Agent_of_Record__c',
+                'Proof_of_Prior__c',
+                'Lost_Reason__c',
+                'VRNA__Carrier_Business_Type__c',
+                'VRNA__Policy_Issuing_State_picklist__c',
+                'VRNA__Current_Annual_Premium__c',
+                'VRNA__Policy_Number__c',
+                'VRNA__Account__c',
+                'VRNA__Account_Manager__c',
+                'Customer_Service_Representative__c'
+            };
+
             // Allowed types for condition builder
             Set<Schema.DisplayType> allowed = new Set<Schema.DisplayType>{
                 Schema.DisplayType.String,
@@ -1341,8 +1399,16 @@ public with sharing class RI_CommunicationAutomationController {
             // Create a list to sort by label
             List<Map<String, Object>> fieldList = new List<Map<String, Object>>();
 
-            for (String apiName : fields.keySet()) {
-                Schema.DescribeFieldResult fd = fields.get(apiName).getDescribe();
+            // Loop through allowed fields instead of all schema fields
+            for (String fieldName : fieldNames) {
+                // Check if the field exists in the schema
+                if (!fields.containsKey(fieldName)) {
+                    continue;
+                }
+
+                Schema.DescribeFieldResult fd = fields.get(fieldName).getDescribe();
+
+                // Check if the field type is allowed
                 if (!allowed.contains(fd.getType())) {
                     continue;
                 }
@@ -1389,7 +1455,7 @@ public with sharing class RI_CommunicationAutomationController {
 
                 Map<String, Object> fieldInfo = new Map<String, Object>{
                     'label' => fd.getLabel(),
-                    'value' => apiName,
+                    'value' => fieldName,
                     'dataType' => typeLabel,
                     'inputType' => inputType,
                     'picklistValues' => picklistValues
@@ -1405,6 +1471,58 @@ public with sharing class RI_CommunicationAutomationController {
         } catch (Exception e) {
             return results;
         }
+    }
+
+    /**
+     * @description Returns a list of agents for selection
+     */
+    @AuraEnabled(cacheable=true)
+    public static List<Map<String, String>> getAgentOptions() {
+        List<Map<String, String>> results = new List<Map<String, String>>();
+        try {
+            // Query for unique agent names from Policy records
+            List<AggregateResult> agents = [
+                SELECT VRNA__Primary_Producer__c
+                FROM VRNA__Policy__c
+                WHERE VRNA__Primary_Producer__c != NULL
+                GROUP BY VRNA__Primary_Producer__c
+                ORDER BY VRNA__Primary_Producer__c
+            ];
+
+            for (AggregateResult agent : agents) {
+                String agentName = (String) agent.get('VRNA__Primary_Producer__c');
+                results.add(new Map<String, String>{ 'label' => agentName, 'value' => agentName });
+            }
+        } catch (Exception e) {
+            System.debug('Error getting agent options: ' + e.getMessage());
+        }
+        return results;
+    }
+
+    /**
+     * @description Returns a list of agencies for selection
+     */
+    @AuraEnabled(cacheable=true)
+    public static List<Map<String, String>> getAgencyOptions() {
+        List<Map<String, String>> results = new List<Map<String, String>>();
+        try {
+            // Query for unique agency names from Policy records
+            List<AggregateResult> agencies = [
+                SELECT VRNA__Agency__c
+                FROM VRNA__Policy__c
+                WHERE VRNA__Agency__c != NULL
+                GROUP BY VRNA__Agency__c
+                ORDER BY VRNA__Agency__c
+            ];
+
+            for (AggregateResult agency : agencies) {
+                String agencyName = (String) agency.get('VRNA__Agency__c');
+                results.add(new Map<String, String>{ 'label' => agencyName, 'value' => agencyName });
+            }
+        } catch (Exception e) {
+            System.debug('Error getting agency options: ' + e.getMessage());
+        }
+        return results;
     }
 
     /**
