@@ -121,6 +121,42 @@
     align-items: center;
     gap: 0.75rem;
     flex-shrink: 0;
+    position: relative;
+}
+
+/* Dropdown styles */
+.dropdown-trigger {
+    cursor: pointer;
+}
+
+.dropdown-menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    background: white;
+    border: 1px solid #dddbda;
+    border-radius: 0.25rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    z-index: 1000;
+    min-width: 200px;
+    margin-top: 0.25rem;
+}
+
+.dropdown-item {
+    padding: 0.75rem 1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid #f3f2f2;
+    transition: background-color 0.2s ease;
+}
+
+.dropdown-item:last-child {
+    border-bottom: none;
+}
+
+.dropdown-item:hover {
+    background-color: #f3f2f2;
 }
 
 .automation-toggle {
@@ -373,4 +409,91 @@ lightning-button-icon[type="button"] {
         align-items: flex-start;
         gap: 0.25rem;
     }
+}
+
+/* Reschedule Modal Styles */
+.reschedule-modal .slds-modal__container {
+    max-width: 700px;
+}
+
+.reschedule-modal .slds-modal__header {
+    border-bottom: 1px solid #dddbda;
+    padding: 1rem 1.5rem;
+}
+
+.reschedule-modal .slds-modal__content {
+    padding: 1.5rem;
+}
+
+.reschedule-modal .slds-modal__footer {
+    border-top: 1px solid #dddbda;
+    padding: 1rem 1.5rem;
+}
+
+.current-automation-info .slds-box {
+    background-color: #f8f9fa;
+    border: 1px solid #e5e5e5;
+}
+
+.datetime-input-container {
+    position: relative;
+}
+
+.datetime-input {
+    width: 100%;
+}
+
+.datetime-hint {
+    display: flex;
+    align-items: center;
+    margin-top: 0.5rem;
+    font-size: 0.75rem;
+    color: #706e6b;
+    background-color: #f8f9fa;
+    padding: 0.5rem;
+    border-radius: 0.25rem;
+    border-left: 3px solid #0070d2;
+}
+
+.what-will-happen .slds-box {
+    background-color: #f0f8f0;
+    border: 1px solid #c3e6c3;
+}
+
+.what-will-happen .slds-list_dotted li {
+    margin-bottom: 0.25rem;
+    color: #2e844a;
+}
+
+.what-will-happen .slds-list_dotted li:last-child {
+    margin-bottom: 0;
+}
+
+/* Trigger Modal Styles */
+.trigger-modal .slds-modal__container {
+    max-width: 600px;
+}
+
+.trigger-modal .slds-modal__header {
+    border-bottom: 1px solid #dddbda;
+    padding: 1rem 1.5rem;
+}
+
+.trigger-modal .slds-modal__content {
+    padding: 1.5rem;
+}
+
+.trigger-modal .slds-modal__footer {
+    border-top: 1px solid #dddbda;
+    padding: 1rem 1.5rem;
+}
+
+.confirmation-message .slds-box {
+    background-color: #fff3cd;
+    border: 1px solid #ffeaa7;
+}
+
+.confirmation-message .slds-text-body_regular {
+    color: #856404;
+    margin: 0;
 }

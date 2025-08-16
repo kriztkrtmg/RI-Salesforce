@@ -2,6 +2,8 @@ import { LightningElement, api, wire, track } from 'lwc';
 import getRecordAutomations from '@salesforce/apex/RI_OnboardingSequenceController.getRecordAutomations';
 import toggleAutomationForRecord from '@salesforce/apex/RI_OnboardingSequenceController.toggleAutomationForRecord';
 import getEmailTemplatePreview from '@salesforce/apex/RI_OnboardingSequenceController.getEmailTemplatePreview';
+import rescheduleAutomation from '@salesforce/apex/RI_OnboardingSequenceController.rescheduleAutomation';
+import triggerAutomationImmediately from '@salesforce/apex/RI_OnboardingSequenceController.triggerAutomationImmediately';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 
 export default class RiOnboardingSequence extends LightningElement {
@@ -14,6 +16,13 @@ export default class RiOnboardingSequence extends LightningElement {
     @track previewEmailSubject = '';
     @track selectedAutomation = null;
     @track showAddAutomationModal = false;
+    @track showRescheduleModal = false;
+    @track newExecutionDateTime = '';
+    @track isRescheduling = false;
+    @track selectedAutomationForReschedule = null;
+    @track showTriggerModal = false;
+    @track isTriggering = false;
+    @track selectedAutomationForTrigger = null;
 
     // All automations in a single list
     @track allAutomations = [];
@@ -285,8 +294,126 @@ export default class RiOnboardingSequence extends LightningElement {
 
     toggleAutomationDetails(event) {
         const automationId = event.target.dataset.id;
-        // Toggle details for specific automation
-        console.log('Toggle details for automation:', automationId);
+        
+        // Close all other dropdowns first
+        this.allAutomations.forEach(automation => {
+            if (automation.id !== automationId) {
+                automation.showDropdown = false;
+            }
+        });
+        
+        // Toggle the clicked automation's dropdown
+        const automation = this.allAutomations.find(a => a.id === automationId);
+        if (automation) {
+            automation.showDropdown = !automation.showDropdown;
+        }
+        
+        // Force re-render
+        this.allAutomations = [...this.allAutomations];
+    }
+
+    handleRescheduleAutomation(event) {
+        const automationId = event.currentTarget.dataset.id;
+        const automation = this.allAutomations.find(a => a.id === automationId);
+        
+        if (automation) {
+            this.selectedAutomationForReschedule = automation;
+            this.showRescheduleModal = true;
+            
+            // Close the dropdown
+            automation.showDropdown = false;
+            this.allAutomations = [...this.allAutomations];
+        }
+    }
+
+    handleTriggerNow(event) {
+        const automationId = event.currentTarget.dataset.id;
+        const automation = this.allAutomations.find(a => a.id === automationId);
+        
+        if (automation) {
+            this.selectedAutomationForTrigger = automation;
+            this.showTriggerModal = true;
+            
+            // Close the dropdown
+            automation.showDropdown = false;
+            this.allAutomations = [...this.allAutomations];
+        }
+    }
+
+    handleExecutionDateTimeChange(event) {
+        this.newExecutionDateTime = event.target.value;
+    }
+
+    handleCloseRescheduleModal() {
+        this.showRescheduleModal = false;
+        this.newExecutionDateTime = '';
+        this.selectedAutomationForReschedule = null;
+    }
+
+    async handleConfirmReschedule() {
+        if (!this.newExecutionDateTime) {
+            this.showToast('Error', 'Please select a new execution date and time', 'error');
+            return;
+        }
+
+        this.isRescheduling = true;
+        
+        try {
+            // Call Apex method to reschedule automation
+            await rescheduleAutomation({
+                automationId: this.selectedAutomationForReschedule.id,
+                recordId: this.recordId,
+                newExecutionDateTime: this.newExecutionDateTime
+            });
+            this.showToast('Success', 'Automation rescheduled successfully!', 'success');
+            this.handleCloseRescheduleModal();
+            this.loadAutomations(); // Reload to show updated data
+        } catch (error) {
+            console.error('Error rescheduling automation:', error);
+            this.showToast('Error', error.body?.message || 'Failed to reschedule automation', 'error');
+        } finally {
+            this.isRescheduling = false;
+        }
+    }
+
+    handleCloseTriggerModal() {
+        this.showTriggerModal = false;
+        this.selectedAutomationForTrigger = null;
+    }
+
+    async handleConfirmTrigger() {
+        this.isTriggering = true;
+        
+        try {
+            // Call Apex method to trigger automation immediately
+            await triggerAutomationImmediately({
+                automationId: this.selectedAutomationForTrigger.id,
+                recordId: this.recordId
+            });
+            this.showToast('Success', 'Automation triggered successfully!', 'success');
+            this.handleCloseTriggerModal();
+            this.loadAutomations(); // Reload to show updated data
+        } catch (error) {
+            console.error('Error triggering automation:', error);
+            this.showToast('Error', error.body?.message || 'Failed to trigger automation', 'error');
+        } finally {
+            this.isTriggering = false;
+        }
+    }
+
+    async triggerAutomationNow(automation) {
+        try {
+            // Call Apex method to trigger automation immediately
+            await triggerAutomationImmediately({
+                automationId: automation.id,
+                recordId: this.recordId
+            });
+            this.showToast('Success', 'Automation triggered successfully!', 'success');
+            this.loadAutomations(); // Reload to show updated data
+        } catch (error) {
+            console.error('Error triggering automation:', error);
+            this.showToast('Error', error.body?.message || 'Failed to trigger automation', 'error');
+        }
     }
 
     showToast(title, message, variant) {
@@ -328,6 +455,14 @@ export default class RiOnboardingSequence extends LightningElement {
 
     get hasError() {
         return this.error;
+    }
+
+    get rescheduleButtonLabel() {
+        return this.isRescheduling ? 'Rescheduling...' : 'Reschedule';
+    }
+
+    get triggerButtonLabel() {
+        return this.isTriggering ? 'Triggering...' : 'Trigger';
     }
 
     // Icon name getters for dynamic icons

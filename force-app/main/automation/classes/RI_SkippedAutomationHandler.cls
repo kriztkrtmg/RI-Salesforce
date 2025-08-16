@@ -261,12 +261,31 @@ public with sharing class RI_SkippedAutomationHandler {
      */
     public static Date getNextExecutionDate(String automationId) {
         try {
-            // For now, we'll use today's date as the next execution date
-            // This can be enhanced later to calculate the actual next execution date
-            // based on the automation's schedule configuration
-            Date today = Date.today();
-            System.debug('getNextExecutionDate returning: ' + today);
-            return today;
+            // Get the automation to find its next execution date
+            Communication_Automation__c automation = [
+                SELECT Id, Next_Execution_Time__c, Execution_Time__c
+                FROM Communication_Automation__c
+                WHERE Id = :automationId
+                LIMIT 1
+            ];
+
+            // Use Next_Execution_Time__c if available, otherwise use Execution_Time__c
+            if (automation.Next_Execution_Time__c != null) {
+                System.debug(
+                    'getNextExecutionDate returning Next_Execution_Time__c: ' + automation.Next_Execution_Time__c.date()
+                );
+                return automation.Next_Execution_Time__c.date();
+            } else if (automation.Execution_Time__c != null) {
+                System.debug(
+                    'getNextExecutionDate returning Execution_Time__c: ' + automation.Execution_Time__c.date()
+                );
+                return automation.Execution_Time__c.date();
+            } else {
+                // Fallback to today's date
+                Date today = Date.today();
+                System.debug('getNextExecutionDate returning fallback: ' + today);
+                return today;
+            }
         } catch (Exception e) {
             System.debug('Error getting next execution date: ' + e.getMessage());
             // Return today's date as fallback

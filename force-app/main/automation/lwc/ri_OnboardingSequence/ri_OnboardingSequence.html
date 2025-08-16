@@ -86,8 +86,22 @@
                                             variant="bare"
                                             data-id={automation.id}
                                             onclick={toggleAutomationDetails}
-                                            class="slds-m-left_x-small"
+                                            class="slds-m-left_x-small dropdown-trigger"
                                         ></lightning-button-icon>
+                                        
+                                        <!-- Dropdown Menu -->
+                                        <template if:true={automation.showDropdown}>
+                                            <div class="dropdown-menu">
+                                                <div class="dropdown-item" onclick={handleRescheduleAutomation} data-id={automation.id}>
+                                                    <lightning-icon icon-name="utility:clock" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                                                    Reschedule Automation
+                                                </div>
+                                                <div class="dropdown-item" onclick={handleTriggerNow} data-id={automation.id}>
+                                                    <lightning-icon icon-name="utility:play" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                                                    Trigger Right Now
+                                                </div>
+                                            </div>
+                                        </template>
                                     </div>
                                 </div>
                             </div>
@@ -154,4 +168,210 @@
         onclose={handleCloseAddAutomationModal}
         onautomationcreated={handleAutomationCreated}
     ></c-ri-_-add-automation-modal>
+
+    <!-- Reschedule Automation Modal -->
+    <template if:true={showRescheduleModal}>
+        <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open reschedule-modal">
+            <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <div class="slds-media slds-media_center slds-has-flexi-truncate">
+                        <div class="slds-media__figure">
+                            <lightning-icon icon-name="utility:clock" size="medium" class="slds-icon-text-default"></lightning-icon>
+                        </div>
+                        <div class="slds-media__body">
+                            <h2 class="slds-text-heading_medium slds-hyphenate">Reschedule Automation</h2>
+                            <p class="slds-text-body_small slds-text-color_weak slds-m-top_xx-small">
+                                Create a new record-specific automation with custom timing
+                            </p>
+                        </div>
+                    </div>
+                    <button class="slds-button slds-button_icon slds-modal__close" onclick={handleCloseRescheduleModal}>
+                        <lightning-icon icon-name="utility:close" size="small"></lightning-icon>
+                    </button>
+                </header>
+
+                <div class="slds-modal__content slds-p-around_large">
+                    <div class="reschedule-content">
+                        <!-- Current Automation Info -->
+                        <div class="current-automation-info slds-m-bottom_large">
+                            <div class="slds-text-heading_small slds-m-bottom_small">
+                                <lightning-icon icon-name="utility:info" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                                Current Automation
+                            </div>
+                            <div class="slds-box slds-box_xx-small slds-theme_shade">
+                                <div class="slds-grid slds-grid_vertical">
+                                    <div class="slds-col">
+                                        <span class="slds-text-title_caps slds-text-color_weak">Template:</span>
+                                        <span class="slds-m-left_x-small">{selectedAutomationForReschedule.emailTemplateName}</span>
+                                    </div>
+                                    <div class="slds-col slds-m-top_xx-small">
+                                        <span class="slds-text-title_caps slds-text-color_weak">Current Schedule:</span>
+                                        <span class="slds-m-left_x-small">{selectedAutomationForReschedule.formattedExecutionDateTime}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- New Schedule Form -->
+                        <div class="slds-form">
+                            <div class="slds-form-element slds-m-bottom_medium">
+                                <label class="slds-form-element__label">
+                                    <abbr class="slds-required" title="required">*</abbr>
+                                    New Execution Date & Time
+                                </label>
+                                <div class="slds-form-element__control">
+                                    <div class="datetime-input-container">
+                                        <lightning-input
+                                            type="datetime-local"
+                                            value={newExecutionDateTime}
+                                            onchange={handleExecutionDateTimeChange}
+                                            required
+                                            class="datetime-input"
+                                        ></lightning-input>
+                                        <div class="datetime-hint">
+                                            <lightning-icon icon-name="utility:info" size="x-small" class="slds-m-right_xx-small"></lightning-icon>
+                                            Select a future date and time for the new automation
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- What Will Happen -->
+                        <div class="what-will-happen slds-m-top_large">
+                            <div class="slds-text-heading_small slds-m-bottom_small">
+                                <lightning-icon icon-name="utility:success" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                                What Will Happen
+                            </div>
+                            <div class="slds-box slds-box_xx-small slds-theme_success">
+                                <ul class="slds-list_dotted slds-m-left_medium">
+                                    <li>A new record-specific automation will be created</li>
+                                    <li>The original automation will be skipped for this record</li>
+                                    <li>The new automation will run once at the specified time</li>
+                                    <li>No agent or agency filters will be applied to the new automation</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <footer class="slds-modal__footer">
+                    <lightning-button
+                        variant="neutral"
+                        label="Cancel"
+                        onclick={handleCloseRescheduleModal}
+                        disabled={isRescheduling}
+                    ></lightning-button>
+                    <lightning-button
+                        variant="brand"
+                        label={rescheduleButtonLabel}
+                        onclick={handleConfirmReschedule}
+                        disabled={isRescheduling}
+                        class="slds-m-left_x-small"
+                    ></lightning-button>
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
+
+    <!-- Trigger Now Modal -->
+    <template if:true={showTriggerModal}>
+        <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open trigger-modal">
+            <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <div class="slds-media slds-media_center slds-has-flexi-truncate">
+                        <div class="slds-media__figure">
+                            <lightning-icon icon-name="utility:play" size="medium" class="slds-icon-text-default"></lightning-icon>
+                        </div>
+                        <div class="slds-media__body">
+                            <h2 class="slds-text-heading_medium slds-hyphenate">Trigger Automation Now</h2>
+                            <p class="slds-text-body_small slds-text-color_weak slds-m-top_xx-small">
+                                Execute this automation immediately for this record
+                            </p>
+                        </div>
+                    </div>
+                    <button class="slds-button slds-button_icon slds-modal__close" onclick={handleCloseTriggerModal}>
+                        <lightning-icon icon-name="utility:close" size="small"></lightning-icon>
+                    </button>
+                </header>
+
+                <div class="slds-modal__content slds-p-around_large">
+                    <div class="trigger-content">
+                        <!-- Current Automation Info -->
+                        <div class="current-automation-info slds-m-bottom_large">
+                            <div class="slds-text-heading_small slds-m-bottom_small">
+                                <lightning-icon icon-name="utility:info" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                                Automation Details
+                            </div>
+                            <div class="slds-box slds-box_xx-small slds-theme_shade">
+                                <div class="slds-grid slds-grid_vertical">
+                                    <div class="slds-col">
+                                        <span class="slds-text-title_caps slds-text-color_weak">Template:</span>
+                                        <span class="slds-m-left_x-small">{selectedAutomationForTrigger.emailTemplateName}</span>
+                                    </div>
+                                    <div class="slds-col slds-m-top_xx-small">
+                                        <span class="slds-text-title_caps slds-text-color_weak">Target Record:</span>
+                                        <span class="slds-m-left_x-small">This specific record only</span>
+                                    </div>
+                                    <div class="slds-col slds-m-top_xx-small">
+                                        <span class="slds-text-title_caps slds-text-color_weak">Execution Time:</span>
+                                        <span class="slds-m-left_x-small">Immediately</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Confirmation Message -->
+                        <div class="confirmation-message slds-m-top_large">
+                            <div class="slds-text-heading_small slds-m-bottom_small">
+                                <lightning-icon icon-name="utility:warning" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                                Confirmation Required
+                            </div>
+                            <div class="slds-box slds-box_xx-small slds-theme_warning">
+                                <p class="slds-text-body_regular">
+                                    This action will create a temporary automation that executes immediately for this specific record. 
+                                    The automation will be deactivated after execution.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- What Will Happen -->
+                        <div class="what-will-happen slds-m-top_large">
+                            <div class="slds-text-heading_small slds-m-bottom_small">
+                                <lightning-icon icon-name="utility:success" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                                What Will Happen
+                            </div>
+                            <div class="slds-box slds-box_xx-small slds-theme_success">
+                                <ul class="slds-list_dotted slds-m-left_medium">
+                                    <li>A temporary automation will be created for this record only</li>
+                                    <li>The automation will execute immediately</li>
+                                    <li>All email, SMS, and task actions will be triggered</li>
+                                    <li>The temporary automation will be deactivated after execution</li>
+                                    <li>No agent or agency filters will be applied</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <footer class="slds-modal__footer">
+                    <lightning-button
+                        variant="neutral"
+                        label="Cancel"
+                        onclick={handleCloseTriggerModal}
+                        disabled={isTriggering}
+                    ></lightning-button>
+                    <lightning-button
+                        variant="brand"
+                        label={triggerButtonLabel}
+                        onclick={handleConfirmTrigger}
+                        disabled={isTriggering}
+                        class="slds-m-left_x-small"
+                    ></lightning-button>
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
 </template>
