@@ -1,16 +1,13 @@
 import { LightningElement, track, api, wire } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
-import loadAutomation from '@salesforce/apex/RI_CommunicationAutomationController.loadAutomation';
-import triggerAutomation from '@salesforce/apex/RI_CommunicationAutomationController.triggerAutomation';
 import getAllAutomations from '@salesforce/apex/RI_CommunicationAutomationController.getAllAutomations';
-import getSingleAutomation from '@salesforce/apex/RI_CommunicationAutomationController.getSingleAutomation';
 import startAutomation from '@salesforce/apex/RI_CommunicationAutomationController.startAutomation';
 import stopAutomation from '@salesforce/apex/RI_CommunicationAutomationController.stopAutomation';
 import deleteAutomation from '@salesforce/apex/RI_CommunicationAutomationController.deleteAutomation';
-import getAutomationRecordCounts from '@salesforce/apex/RI_CommunicationAutomationController.getAutomationRecordCounts';
-import getAutomationSummaryCounts from '@salesforce/apex/RI_CommunicationAutomationController.getAutomationSummaryCounts';
 import getAutomationRecords from '@salesforce/apex/RI_CommunicationAutomationController.getAutomationRecords';
 import testAgentAgencyFilter from '@salesforce/apex/RI_CommunicationAutomationController.testAgentAgencyFilter';
+import getAutomationRecordCounts from '@salesforce/apex/RI_CommunicationAutomationController.getAutomationRecordCounts';
+import getAutomationSummaryCounts from '@salesforce/apex/RI_CommunicationAutomationController.getAutomationSummaryCounts';
 
 export default class RI_CommunicationAutomationLayout extends LightningElement {
     @api recordId;
@@ -451,8 +448,8 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
     }
 
     // Refresh record counts
-    async refreshRecordCounts() {
-        await this.loadRecordCounts();
+    async refreshRecord() {
+        await this.loadAllAutomations();
     }
 
     // Test agent/agency filter for debugging

@@ -638,78 +638,6 @@ public with sharing class RI_CommunicationAutomationController {
     }
 
     /**
-     * @description Manually triggers an automation for testing purposes
-     * @param automationId The ID of the automation to trigger
-     * @return String Success message
-     */
-    @AuraEnabled
-    public static String triggerAutomation(String automationId) {
-        try {
-            if (String.isBlank(automationId)) {
-                throw new AuraHandledException('Automation ID is required.');
-            }
-
-            // Get the automation
-            List<Communication_Automation__c> automations = [
-                SELECT
-                    Id,
-                    Name,
-                    Target_Object__c,
-                    Lifecycle_Stage__c,
-                    Schedule_Frequency__c,
-                    Execution_Time__c,
-                    Is_Active__c,
-                    Description__c,
-                    Where_Clause__c,
-                    Last_Execution_Time__c,
-                    (
-                        SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
-                        FROM Email_Automations__r
-                    ),
-                    (
-                        SELECT Id, SMS_Template__c, Recipient_Type__c, Phone_Field__c, Custom_Message__c
-                        FROM SMS_Automations__r
-                    ),
-                    (
-                        SELECT
-                            Id,
-                            Task_Subject__c,
-                            Task_Description__c,
-                            Task_Type__c,
-                            Task_Priority__c,
-                            Assignee_Type__c,
-                            Assignee_Field__c
-                        FROM Task_Automations__r
-                    )
-                FROM Communication_Automation__c
-                WHERE Id = :automationId
-                LIMIT 1
-            ];
-
-            if (automations.isEmpty()) {
-                throw new AuraHandledException('Automation not found.');
-            }
-
-            Communication_Automation__c automation = automations[0];
-
-            if (!automation.Is_Active__c) {
-                throw new AuraHandledException('Automation is not active.');
-            }
-
-            // Process the automation
-            RI_CommunicationAutomationEngine.processAutomation(automation);
-
-            return 'Automation "' + automation.Name + '" triggered successfully.';
-        } catch (AuraHandledException e) {
-            throw e;
-        } catch (Exception e) {
-            System.debug('Error triggering automation: ' + e.getMessage());
-            System.debug('Exception: ' + e.getStackTraceString());
-            throw new AuraHandledException('Error triggering automation: ' + e.getMessage());
-        }
-    }
-
-    /**
      * @description Retrieves all communication automations ordered by creation date
      * @return List<Communication_Automation__c> List of all automations
      */
@@ -764,74 +692,6 @@ public with sharing class RI_CommunicationAutomationController {
             System.debug('Error retrieving automations: ' + e.getMessage());
             System.debug('Exception: ' + e.getStackTraceString());
             throw new AuraHandledException('Error retrieving automations: ' + e.getMessage());
-        }
-    }
-
-    /**
-     * @description Gets a single automation by ID for updating
-     * @param automationId The ID of the automation to retrieve
-     * @return Communication_Automation__c The automation record
-     */
-    @AuraEnabled
-    public static Communication_Automation__c getSingleAutomation(String automationId) {
-        try {
-            System.debug('=== GETTING SINGLE AUTOMATION ===');
-            System.debug('Automation ID: ' + automationId);
-
-            if (String.isBlank(automationId)) {
-                throw new AuraHandledException('Automation ID is required');
-            }
-
-            List<Communication_Automation__c> automations = [
-                SELECT
-                    Id,
-                    Name,
-                    Target_Object__c,
-                    Lifecycle_Stage__c,
-                    Schedule_Frequency__c,
-                    Execution_Time__c,
-                    Is_Active__c,
-                    Description__c,
-                    Where_Clause__c,
-                    Last_Execution_Time__c,
-                    Next_Execution_Time__c,
-                    (
-                        SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
-                        FROM Email_Automations__r
-                    ),
-                    (
-                        SELECT Id, SMS_Template__c, Recipient_Type__c, Phone_Field__c, Custom_Message__c
-                        FROM SMS_Automations__r
-                    ),
-                    (
-                        SELECT
-                            Id,
-                            Task_Subject__c,
-                            Task_Description__c,
-                            Task_Type__c,
-                            Task_Priority__c,
-                            Assignee_Type__c,
-                            Assignee_Field__c
-                        FROM Task_Automations__r
-                    )
-                FROM Communication_Automation__c
-                WHERE Id = :automationId
-                LIMIT 1
-            ];
-
-            if (automations.isEmpty()) {
-                System.debug('No automation found for ID: ' + automationId);
-                return null;
-            }
-
-            Communication_Automation__c automation = automations[0];
-            System.debug('Found automation: ' + automation.Name + ' - Is_Active__c: ' + automation.Is_Active__c);
-
-            return automation;
-        } catch (Exception e) {
-            System.debug('Error retrieving single automation: ' + e.getMessage());
-            System.debug('Exception: ' + e.getStackTraceString());
-            throw new AuraHandledException('Error retrieving automation: ' + e.getMessage());
         }
     }
 
@@ -951,6 +811,23 @@ public with sharing class RI_CommunicationAutomationController {
 
             for (CronTrigger cronTrigger : cronTriggers) {
                 System.abortJob(cronTrigger.Id);
+            }
+
+            // Delete related Skipped_Automation__c records first to avoid foreign key constraint
+            List<Skipped_Automation__c> skippedAutomations = [
+                SELECT Id, Name
+                FROM Skipped_Automation__c
+                WHERE Communication_Automation__c = :automationId
+            ];
+
+            if (!skippedAutomations.isEmpty()) {
+                System.debug(
+                    'Deleting ' +
+                        skippedAutomations.size() +
+                        ' skipped automation records for automation: ' +
+                        automation.Name
+                );
+                delete skippedAutomations;
             }
 
             // Delete the automation (this will cascade delete related records)
