@@ -104,6 +104,89 @@
                                     Inactive
                                 </button>
                             </div>
+                            <!-- Lifecycle Stage Filters -->
+                            <div class="lifecycle-filters slds-m-top_small">
+                                <div class="slds-text-body_small slds-text-color_weak slds-m-bottom_x-small">Lifecycle Stages:</div>
+                                <div class="filter-tags">
+                                    <button
+                                        class={filterProspectiveButtonClass}
+                                        data-filter="lifecycle-prospective"
+                                        onclick={handleFilterChange}
+                                    >
+                                        Prospective
+                                    </button>
+                                    <button
+                                        class={filterOnboardingButtonClass}
+                                        data-filter="lifecycle-onboarding"
+                                        onclick={handleFilterChange}
+                                    >
+                                        Onboarding
+                                    </button>
+                                    <button
+                                        class={filterCarrierNoticesButtonClass}
+                                        data-filter="lifecycle-carrier-notices"
+                                        onclick={handleFilterChange}
+                                    >
+                                        Carrier Notices
+                                    </button>
+                                    <button
+                                        class={filterCancellationButtonClass}
+                                        data-filter="lifecycle-cancellation"
+                                        onclick={handleFilterChange}
+                                    >
+                                        Cancellation
+                                    </button>
+                                    <button
+                                        class={filterRenewalButtonClass}
+                                        data-filter="lifecycle-renewal"
+                                        onclick={handleFilterChange}
+                                    >
+                                        Renewal
+                                    </button>
+                                    <button
+                                        class={filterCrossSellButtonClass}
+                                        data-filter="lifecycle-cross-sell"
+                                        onclick={handleFilterChange}
+                                    >
+                                        Cross-Sell
+                                    </button>
+                                    <button
+                                        class={filterNonRenewalButtonClass}
+                                        data-filter="lifecycle-non-renewal"
+                                        onclick={handleFilterChange}
+                                    >
+                                        Non-Renewal
+                                    </button>
+                                    <button
+                                        class={filterRewriteButtonClass}
+                                        data-filter="lifecycle-rewrite"
+                                        onclick={handleFilterChange}
+                                    >
+                                        Rewrite/Remarket
+                                    </button>
+                                    <button
+                                        class={filterLostButtonClass}
+                                        data-filter="lifecycle-lost"
+                                        onclick={handleFilterChange}
+                                    >
+                                        Lost
+                                    </button>
+                                    <button
+                                        class={filterWinbackButtonClass}
+                                        data-filter="lifecycle-winback"
+                                        onclick={handleFilterChange}
+                                    >
+                                        Winback
+                                    </button>
+                                    <button
+                                        class={filterCustomButtonClass}
+                                        data-filter="lifecycle-custom"
+                                        onclick={handleFilterChange}
+                                    >
+                                        Custom
+                                    </button>
+                                </div>
+                            </div>
                         </div>
                         <!-- Search Bar -->
                         <div class="slds-col slds-size_1-of-3">

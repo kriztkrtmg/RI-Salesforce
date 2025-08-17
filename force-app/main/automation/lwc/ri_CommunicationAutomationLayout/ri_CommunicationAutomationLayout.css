@@ -453,6 +453,68 @@
     border-color: #f0baba;
     color: #571118;
 }
+/* Lifecycle stage filter styles */
+.filter-tag.tag-prospective.active {
+    background-color: #e8f5e8; /* light green bg */
+    border-color: #4caf50;     /* green border */
+    color: #1b5e20;            /* dark green text */
+}
+.filter-tag.tag-onboarding.active {
+    background-color: #fff3e0; /* light orange bg */
+    border-color: #ff9800;     /* orange border */
+    color: #e65100;            /* dark orange text */
+}
+.filter-tag.tag-carrier-notices.active {
+    background-color: #e1f5fe; /* light blue bg */
+    border-color: #03a9f4;     /* blue border */
+    color: #01579b;            /* dark blue text */
+}
+.filter-tag.tag-cancellation.active {
+    background-color: #ffebee; /* light red bg */
+    border-color: #f44336;     /* red border */
+    color: #b71c1c;            /* dark red text */
+}
+.filter-tag.tag-renewal.active {
+    background-color: #e8f5e8; /* light green bg */
+    border-color: #4caf50;     /* green border */
+    color: #1b5e20;            /* dark green text */
+}
+.filter-tag.tag-cross-sell.active {
+    background-color: #f3e5f5; /* light purple bg */
+    border-color: #9c27b0;     /* purple border */
+    color: #4a148c;            /* dark purple text */
+}
+.filter-tag.tag-non-renewal.active {
+    background-color: #fff8e1; /* light yellow bg */
+    border-color: #ffc107;     /* yellow border */
+    color: #f57f17;            /* dark yellow text */
+}
+.filter-tag.tag-rewrite.active {
+    background-color: #e0f2f1; /* light teal bg */
+    border-color: #009688;     /* teal border */
+    color: #004d40;            /* dark teal text */
+}
+.filter-tag.tag-lost.active {
+    background-color: #fce4ec; /* light pink bg */
+    border-color: #e91e63;     /* pink border */
+    color: #880e4f;            /* dark pink text */
+}
+.filter-tag.tag-winback.active {
+    background-color: #e8f5e8; /* light green bg */
+    border-color: #4caf50;     /* green border */
+    color: #1b5e20;            /* dark green text */
+}
+.filter-tag.tag-custom.active {
+    background-color: #f5f5f5; /* light gray bg */
+    border-color: #9e9e9e;     /* gray border */
+    color: #424242;            /* dark gray text */
+}
+
+/* Lifecycle filters section styling */
+.lifecycle-filters {
+    border-top: 1px solid #dddbda;
+    padding-top: 0.75rem;
+}
 
 .search-container {
     display: flex;

@@ -160,6 +160,28 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
                                 return nextExecutionDate === today;
                             }
                             return false;
+                        case 'lifecycle-prospective':
+                            return automation.Lifecycle_Stage__c === 'Prospective';
+                        case 'lifecycle-onboarding':
+                            return automation.Lifecycle_Stage__c === 'Onboarding';
+                        case 'lifecycle-carrier-notices':
+                            return automation.Lifecycle_Stage__c === 'Carrier Notices';
+                        case 'lifecycle-cancellation':
+                            return automation.Lifecycle_Stage__c === 'Cancellation';
+                        case 'lifecycle-renewal':
+                            return automation.Lifecycle_Stage__c === 'Renewal';
+                        case 'lifecycle-cross-sell':
+                            return automation.Lifecycle_Stage__c === 'Cross-Sell';
+                        case 'lifecycle-non-renewal':
+                            return automation.Lifecycle_Stage__c === 'Non-Renewal';
+                        case 'lifecycle-rewrite':
+                            return automation.Lifecycle_Stage__c === 'Rewrite/Remarket';
+                        case 'lifecycle-lost':
+                            return automation.Lifecycle_Stage__c === 'Lost';
+                        case 'lifecycle-winback':
+                            return automation.Lifecycle_Stage__c === 'Winback';
+                        case 'lifecycle-custom':
+                            return automation.Lifecycle_Stage__c === 'Custom';
                         default:
                             return true;
                     }
@@ -184,6 +206,51 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
 
     get filterInactiveButtonClass() {
         return this.selectedFilters.includes('inactive') ? 'filter-tag tag-inactive active' : 'filter-tag tag-inactive';
+    }
+
+    // Lifecycle stage filter button classes
+    get filterProspectiveButtonClass() {
+        return this.selectedFilters.includes('lifecycle-prospective') ? 'filter-tag tag-prospective active' : 'filter-tag tag-prospective';
+    }
+
+    get filterOnboardingButtonClass() {
+        return this.selectedFilters.includes('lifecycle-onboarding') ? 'filter-tag tag-onboarding active' : 'filter-tag tag-onboarding';
+    }
+
+    get filterCarrierNoticesButtonClass() {
+        return this.selectedFilters.includes('lifecycle-carrier-notices') ? 'filter-tag tag-carrier-notices active' : 'filter-tag tag-carrier-notices';
+    }
+
+    get filterCancellationButtonClass() {
+        return this.selectedFilters.includes('lifecycle-cancellation') ? 'filter-tag tag-cancellation active' : 'filter-tag tag-cancellation';
+    }
+
+    get filterRenewalButtonClass() {
+        return this.selectedFilters.includes('lifecycle-renewal') ? 'filter-tag tag-renewal active' : 'filter-tag tag-renewal';
+    }
+
+    get filterCrossSellButtonClass() {
+        return this.selectedFilters.includes('lifecycle-cross-sell') ? 'filter-tag tag-cross-sell active' : 'filter-tag tag-cross-sell';
+    }
+
+    get filterNonRenewalButtonClass() {
+        return this.selectedFilters.includes('lifecycle-non-renewal') ? 'filter-tag tag-non-renewal active' : 'filter-tag tag-non-renewal';
+    }
+
+    get filterRewriteButtonClass() {
+        return this.selectedFilters.includes('lifecycle-rewrite') ? 'filter-tag tag-rewrite active' : 'filter-tag tag-rewrite';
+    }
+
+    get filterLostButtonClass() {
+        return this.selectedFilters.includes('lifecycle-lost') ? 'filter-tag tag-lost active' : 'filter-tag tag-lost';
+    }
+
+    get filterWinbackButtonClass() {
+        return this.selectedFilters.includes('lifecycle-winback') ? 'filter-tag tag-winback active' : 'filter-tag tag-winback';
+    }
+
+    get filterCustomButtonClass() {
+        return this.selectedFilters.includes('lifecycle-custom') ? 'filter-tag tag-custom active' : 'filter-tag tag-custom';
     }
 
     handleAutomationSelect(event) {
