@@ -1,5 +1,6 @@
-import { LightningElement, track, api } from 'lwc';
+import { LightningElement, track, api, wire } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import { getPicklistValues, getObjectInfo } from 'lightning/uiObjectInfoApi';
 import saveAutomation from '@salesforce/apex/RI_CommunicationAutomationController.saveAutomation';
 import updateAutomation from '@salesforce/apex/RI_CommunicationAutomationController.updateAutomation';
 import loadAutomation from '@salesforce/apex/RI_CommunicationAutomationController.loadAutomation';
@@ -11,6 +12,11 @@ import checkDuplicateAutomation from '@salesforce/apex/RI_CommunicationAutomatio
 import getRecordName from '@salesforce/apex/RI_CommunicationAutomationController.getRecordName';
 import getAgentOptions from '@salesforce/apex/RI_CommunicationAutomationController.getAgentOptions';
 import getAgencyOptions from '@salesforce/apex/RI_CommunicationAutomationController.getAgencyOptions';
+
+// Import field references
+import LIFECYCLE_STAGE_FIELD from '@salesforce/schema/Communication_Automation__c.Lifecycle_Stage__c';
+import SENDER_TYPE_FIELD from '@salesforce/schema/Email_Automation__c.Sender_Type__c';
+import RECIPIENT_TYPE_FIELD from '@salesforce/schema/Email_Automation__c.Recipient_Type__c';
 
 export default class RI_AddAutomationModal extends LightningElement {
     @api showModal = false;
@@ -81,6 +87,8 @@ export default class RI_AddAutomationModal extends LightningElement {
     @track selectedExcludedAgents = [];
     @track selectedIncludedAgency = '';
     @track selectedExcludedAgency = '';
+    
+
 
     // Modal title based on mode
     get modalTitle() {
@@ -116,6 +124,16 @@ export default class RI_AddAutomationModal extends LightningElement {
             }, 100);
         }
     }
+
+    // Wire services for picklist values
+    @wire(getPicklistValues, { recordTypeId: '012000000000000AAA', fieldApiName: LIFECYCLE_STAGE_FIELD })
+    lifecycleStagePicklistValues;
+
+    @wire(getPicklistValues, { recordTypeId: '012000000000000AAA', fieldApiName: SENDER_TYPE_FIELD })
+    senderTypePicklistValues;
+
+    @wire(getPicklistValues, { recordTypeId: '012000000000000AAA', fieldApiName: RECIPIENT_TYPE_FIELD })
+    recipientTypePicklistValues;
 
     // Alternative approach: Add a method that can be called from parent
     @api
@@ -205,6 +223,11 @@ export default class RI_AddAutomationModal extends LightningElement {
     async populateFormWithAutomationData(automationData) {
         console.log('Populating form with data:', automationData);
         
+        // Load field options first to ensure picklist values are available
+        await this.loadPolicyFields();
+        await this.loadAgentOptions();
+        await this.loadAgencyOptions();
+        
         // Basic automation fields
         this.automationName = automationData.automationName || '';
         this.targetObject = automationData.targetObject || 'VRNA__Policy__c';
@@ -217,6 +240,9 @@ export default class RI_AddAutomationModal extends LightningElement {
 
         // Parse whereClause into condition rows for the condition builder
         this.parseWhereClauseToConditionRows(automationData.whereClause);
+        
+        // Update condition rows with proper field metadata (picklist values, etc.)
+        this.updateConditionRowsWithFieldMetadata();
         
         // Sync the whereClause display after parsing
         this.syncConditionFromRows();
@@ -257,6 +283,33 @@ export default class RI_AddAutomationModal extends LightningElement {
             enableTask: this.enableTask,
             whereClause: this.whereClause
         });
+    }
+
+    // Update condition rows with proper field metadata (picklist values, etc.)
+    updateConditionRowsWithFieldMetadata() {
+        if (!this.conditionRows || this.conditionRows.length === 0) {
+            return;
+        }
+        
+        this.conditionRows = this.conditionRows.map(row => {
+            if (row.field && this.policyFieldOptions && this.policyFieldOptions.length > 0) {
+                const fieldMeta = this.policyFieldOptions.find(f => f.value === row.field);
+                if (fieldMeta) {
+                    return {
+                        ...row,
+                        dataType: fieldMeta.dataType,
+                        inputType: fieldMeta.inputType,
+                        isBoolean: fieldMeta.dataType === 'Boolean',
+                        isPicklist: fieldMeta.dataType === 'Picklist',
+                        picklistValues: fieldMeta.picklistValues || [],
+                        isDate: fieldMeta.dataType === 'Date' || fieldMeta.dataType === 'DateTime'
+                    };
+                }
+            }
+            return row;
+        });
+        
+        console.log('Updated condition rows with field metadata:', this.conditionRows);
     }
 
     // Parse whereClause into condition rows for the condition builder
@@ -488,15 +541,18 @@ export default class RI_AddAutomationModal extends LightningElement {
     }
 
     get lifecycleStageOptions() {
-        return [
-            { label: 'New Business', value: 'New Business' },
-            { label: 'Renewal', value: 'Renewal' },
-            { label: 'Cancellation', value: 'Cancellation' },
-            { label: 'Endorsement', value: 'Endorsement' },
-            { label: 'Claim', value: 'Claim' },
-            { label: 'Policy Change', value: 'Policy Change' },
-            { label: 'Custom', value: 'Custom' }
-        ];
+        const options = [{ label: 'Select Lifecycle Stage', value: '' }];
+        
+        if (this.lifecycleStagePicklistValues.data) {
+            this.lifecycleStagePicklistValues.data.values.forEach(option => {
+                options.push({
+                    label: option.label,
+                    value: option.value
+                });
+            });
+        }
+        
+        return options;
     }
 
     get scheduleFrequencyOptions() {
@@ -507,19 +563,45 @@ export default class RI_AddAutomationModal extends LightningElement {
     }
 
     get emailSenderTypeOptions() {
-        return [
-            { label: 'No Reply', value: 'NoReply' },
-            { label: 'System', value: 'System' },
-            { label: 'User', value: 'User' }
-        ];
+        const options = [];
+        
+        if (this.senderTypePicklistValues.data) {
+            this.senderTypePicklistValues.data.values.forEach(option => {
+                options.push({
+                    label: option.label,
+                    value: option.value
+                });
+            });
+        }
+        
+        if (this.targetObject === 'VRNA__Policy__c') {
+            return options;
+        } else {
+            // Filter to only show DoNotReply for non-Policy objects
+            return options.filter(option => option.value === 'DoNotReply');
+        }
     }
 
     get emailRecipientTypeOptions() {
-        return [
-            { label: 'Primary Contact', value: 'Primary Contact' },
-            { label: 'Secondary Contact', value: 'Secondary Contact' },
-            { label: 'Account Owner', value: 'Account Owner' }
-        ];
+        const options = [];
+        
+        if (this.recipientTypePicklistValues.data) {
+            this.recipientTypePicklistValues.data.values.forEach(option => {
+                options.push({
+                    label: option.label,
+                    value: option.value
+                });
+            });
+        }
+        
+        if (this.targetObject === 'VRNA__Policy__c') {
+            return options;
+        } else {
+            // Filter to only show Primary Contact for non-Policy objects
+            return options.filter(option => 
+                option.value === 'Primary Contact'
+            );
+        }
     }
 
     get smsRecipientTypeOptions() {
@@ -587,6 +669,10 @@ export default class RI_AddAutomationModal extends LightningElement {
 
     get showExecutionTime() {
         return true;
+    }
+
+    get showContactField() {
+        return this.emailRecipientType === 'Custom Field';
     }
 
     // Error state getters

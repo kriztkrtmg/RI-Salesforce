@@ -57,8 +57,8 @@ private class RI_CommunicationAutomationEngine_TEST {
         Email_Automation__c emailAuto = new Email_Automation__c(
             Communication_Automation__c = automation.Id,
             Email_Template__c = emailTemplate.Id,
-            Sender_Type__c = 'NoReply',
-            Recipient_Type__c = 'Account Owner'
+            Sender_Type__c = 'DoNotReply',
+            Recipient_Type__c = 'Primary Contact'
             // Remove Contact_Field__c to avoid query issues
         );
         insert emailAuto;
@@ -67,8 +67,8 @@ private class RI_CommunicationAutomationEngine_TEST {
         Email_Automation__c onceEmailAuto = new Email_Automation__c(
             Communication_Automation__c = onceAutomation.Id,
             Email_Template__c = emailTemplate.Id,
-            Sender_Type__c = 'NoReply',
-            Recipient_Type__c = 'Account Owner'
+            Sender_Type__c = 'DoNotReply',
+            Recipient_Type__c = 'Primary Contact'
             // Remove Contact_Field__c to avoid query issues
         );
         insert onceEmailAuto;

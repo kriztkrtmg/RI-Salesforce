@@ -74,7 +74,7 @@ private class RI_CommunicationAutoController_TEST {
         // Email configuration
         data.enableEmail = true;
         data.emailTemplateId = templates[0].Id;
-        data.emailSenderType = 'NoReply';
+        data.emailSenderType = 'DoNotReply';
         data.emailRecipientType = 'Primary Contact';
         data.emailContactField = 'VRNA__Primary_Contact__c';
 
@@ -137,7 +137,7 @@ private class RI_CommunicationAutoController_TEST {
 
         System.assertEquals(1, emailAutomations.size());
         System.assertEquals(data.emailTemplateId, emailAutomations[0].Email_Template__c);
-        System.assertEquals('NoReply', emailAutomations[0].Sender_Type__c);
+        System.assertEquals('DoNotReply', emailAutomations[0].Sender_Type__c);
         System.assertEquals('Primary Contact', emailAutomations[0].Recipient_Type__c);
         System.assertEquals('VRNA__Primary_Contact__c', emailAutomations[0].Contact_Field__c);
     }
@@ -427,7 +427,7 @@ private class RI_CommunicationAutoController_TEST {
         Email_Automation__c emailAuto = new Email_Automation__c(
             Communication_Automation__c = automation.Id,
             Email_Template__c = templates[0].Id,
-            Sender_Type__c = 'NoReply',
+            Sender_Type__c = 'DoNotReply',
             Recipient_Type__c = 'Primary Contact',
             Contact_Field__c = 'VRNA__Primary_Contact__c'
         );
@@ -473,7 +473,7 @@ private class RI_CommunicationAutoController_TEST {
             // Verify email configuration
             System.assertEquals(true, loadedData.enableEmail);
             System.assertEquals(emailAuto.Email_Template__c, loadedData.emailTemplateId);
-            System.assertEquals('NoReply', loadedData.emailSenderType);
+            System.assertEquals('DoNotReply', loadedData.emailSenderType);
             System.assertEquals('Primary Contact', loadedData.emailRecipientType);
             System.assertEquals('VRNA__Primary_Contact__c', loadedData.emailContactField);
         } catch (Exception e) {

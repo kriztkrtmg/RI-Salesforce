@@ -13,25 +13,26 @@
         <valueSetDefinition>
             <sorted>false</sorted>
             <value>
-                <fullName>CSR</fullName>
-                <default>false</default>
-                <label>CSR</label>
-            </value>
-            <value>
-                <fullName>Producer</fullName>
-                <default>false</default>
-                <label>Producer</label>
-            </value>
-            <value>
-                <fullName>Account Manager</fullName>
-                <default>false</default>
-                <label>Account Manager</label>
-            </value>
-            <value>
-                <fullName>NoReply</fullName>
+                <fullName>DoNotReply</fullName>
                 <default>true</default>
-                <label>NoReply</label>
+                <label>Do Not Reply</label>
             </value>
+            <value>
+                <fullName>PrimaryProducer</fullName>
+                <default>false</default>
+                <label>Primary Producer</label>
+            </value>
+            <value>
+                <fullName>AccountManager</fullName>
+                <default>false</default>
+                <label>Account Manager (Sender)</label>
+            </value>
+            <value>
+                <fullName>Owner</fullName>
+                <default>false</default>
+                <label>Owner</label>
+            </value>
+
         </valueSetDefinition>
     </valueSet>
 </CustomField> 

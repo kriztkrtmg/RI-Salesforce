@@ -290,11 +290,15 @@
                                             options={emailRecipientTypeOptions}
                                             onchange={handleEmailRecipientTypeChange}
                                         ></lightning-combobox>
-                                        <lightning-input
-                                            label="Contact Field"
-                                            value={emailContactField}
-                                            onchange={handleEmailContactFieldChange}
-                                        ></lightning-input>
+                                        <template if:true={showContactField}>
+                                            <lightning-input
+                                                label="Contact Field"
+                                                value={emailContactField}
+                                                onchange={handleEmailContactFieldChange}
+                                                placeholder="Enter field API name or email address"
+                                                required={showContactField}
+                                            ></lightning-input>
+                                        </template>
                                     </div>
                                 </div>
                             </div>

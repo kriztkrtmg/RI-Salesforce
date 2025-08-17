@@ -13,15 +13,26 @@
         <valueSetDefinition>
             <sorted>false</sorted>
             <value>
-                <fullName>Account Owner</fullName>
-                <default>false</default>
-                <label>Account Owner</label>
-            </value>
-            <value>
                 <fullName>Primary Contact</fullName>
                 <default>true</default>
                 <label>Primary Contact</label>
             </value>
+            <value>
+                <fullName>Primary Producer</fullName>
+                <default>false</default>
+                <label>Primary Producer</label>
+            </value>
+            <value>
+                <fullName>Account Manager</fullName>
+                <default>false</default>
+                <label>Account Manager (Recipient)</label>
+            </value>
+            <value>
+                <fullName>Owner</fullName>
+                <default>false</default>
+                <label>Owner</label>
+            </value>
+
             <value>
                 <fullName>Custom Field</fullName>
                 <default>false</default>

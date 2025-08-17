@@ -643,7 +643,23 @@ public with sharing class RI_CommAutomationScheduler implements Schedulable, Dat
                         }
                     }
                 }
-            } else if (recipientType == 'Account Owner') {
+            } else if (recipientType == 'Primary Producer') {
+                // Get primary producer from policy
+                if (targetObject == 'VRNA__Policy__c') {
+                    Id producerId = (Id) targetRecord.get('VRNA__Primary_Producer__c');
+                    if (producerId != null) {
+                        return producerId; // Return User ID
+                    }
+                }
+            } else if (recipientType == 'Account Manager') {
+                // Get account manager from policy
+                if (targetObject == 'VRNA__Policy__c') {
+                    Id accountManagerId = (Id) targetRecord.get('VRNA__Account_Manager__c');
+                    if (accountManagerId != null) {
+                        return accountManagerId; // Return User ID
+                    }
+                }
+            } else if (recipientType == 'Owner') {
                 return (Id) targetRecord.get('OwnerId');
             } else if (recipientType == 'Custom Field' && String.isNotBlank(emailAuto.Contact_Field__c)) {
                 // Handle custom field - could be a direct contact ID or a relationship field
@@ -682,9 +698,59 @@ public with sharing class RI_CommAutomationScheduler implements Schedulable, Dat
             String senderType = emailAuto.Sender_Type__c;
             String targetObject = this.automation.Target_Object__c;
 
-            if (senderType == 'NoReply') {
+            if (senderType == 'DoNotReply') {
                 // Use donotreply@renegadeinsurance.com org-wide email
                 return orgWideEmailMap.get('donotreply@renegadeinsurance.com');
+            } else if (senderType == 'PrimaryProducer') {
+                // Get producer email from target record and use as org-wide email
+                if (targetObject == 'VRNA__Policy__c') {
+                    Id producerId = (Id) targetRecord.get('VRNA__Primary_Producer__c');
+                    if (producerId != null && producerUserMap.containsKey(producerId)) {
+                        User producer = producerUserMap.get(producerId);
+                        return orgWideEmailMap.get(producer.Email);
+                    }
+                } else if (targetObject == 'Account') {
+                    // For Account, get producer from related policies
+                    if (targetRecord.getSObjects('VRNA__Policies__r') != null) {
+                        for (sObject policy : targetRecord.getSObjects('VRNA__Policies__r')) {
+                            Id producerId = (Id) policy.get('VRNA__Primary_Producer__c');
+                            if (producerId != null && producerUserMap.containsKey(producerId)) {
+                                User producer = producerUserMap.get(producerId);
+                                return orgWideEmailMap.get(producer.Email);
+                            }
+                        }
+                    }
+                }
+            } else if (senderType == 'AccountManager') {
+                // Get account manager email from target record and use as org-wide email
+                if (targetObject == 'VRNA__Policy__c') {
+                    Id accountManagerId = (Id) targetRecord.get('VRNA__Account_Manager__c');
+                    if (accountManagerId != null && accountManagerUserMap.containsKey(accountManagerId)) {
+                        User accountManager = accountManagerUserMap.get(accountManagerId);
+                        return orgWideEmailMap.get(accountManager.Email);
+                    }
+                } else if (targetObject == 'Account') {
+                    // For Account, get account manager from related policies
+                    if (targetRecord.getSObjects('VRNA__Policies__r') != null) {
+                        for (sObject policy : targetRecord.getSObjects('VRNA__Policies__r')) {
+                            Id accountManagerId = (Id) policy.get('VRNA__Account_Manager__c');
+                            if (accountManagerId != null && accountManagerUserMap.containsKey(accountManagerId)) {
+                                User accountManager = accountManagerUserMap.get(accountManagerId);
+                                return orgWideEmailMap.get(accountManager.Email);
+                            }
+                        }
+                    }
+                }
+            } else if (senderType == 'Owner') {
+                // Get owner email from target record and use as org-wide email
+                Id ownerId = (Id) targetRecord.get('OwnerId');
+                if (ownerId != null) {
+                    // Get the owner user
+                    User owner = [SELECT Id, Email FROM User WHERE Id = :ownerId LIMIT 1];
+                    if (owner != null && String.isNotBlank(owner.Email)) {
+                        return orgWideEmailMap.get(owner.Email);
+                    }
+                }
             } else if (senderType == 'Producer') {
                 // Get producer email from target record
                 if (targetObject == 'VRNA__Policy__c') {
