@@ -49,13 +49,11 @@ export default class Ri_BrizaActionButton extends LightningElement {
         this.isCredentialsModalOpen = false;
     }
     handleButtonClick(label) {
-        console.log('Child: Button clicked, dispatching event:', label);
         const event = new CustomEvent(label, { 
             bubbles: true, 
             composed: true,
             detail: { action: label, timestamp: new Date().toISOString() }
         });
-        console.log('Child: Dispatching event:', event);
         this.dispatchEvent(event);
     }
 }
