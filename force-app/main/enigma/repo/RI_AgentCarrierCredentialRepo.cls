@@ -77,4 +77,39 @@ public with sharing class RI_AgentCarrierCredentialRepo {
         
         return Database.query(query);
     }
+
+    /**
+     * @description Saves a credential.
+     * @param credential The credential to save.
+     */
+    public static Agent_Carrier_Credential__c saveCredential(Agent_Carrier_Credential__c credential) {
+        Schema.DescribeSObjectResult describeResult = Agent_Carrier_Credential__c.SObjectType.getDescribe();
+        if (!describeResult.isAccessible() || !describeResult.isCreateable()) {
+            throw new AuraHandledException('You don\'t have permission to access Agent Carrier Credential records.');
+        }
+        insert credential;
+        return credential;
+    }
+
+    /**
+     * @description Gets a credential by id.
+     * @param credentialId The credential id.
+     * @return Agent_Carrier_Credential__c The credential.
+     */
+    public static Agent_Carrier_Credential__c getCredentialById(Id credentialId) {
+        return getCredentialsByIds(new List<String>{credentialId})[0];
+    }
+
+    /**
+     * @description Soft deletes a credential.
+     * @param credential The credential to soft delete.
+     */
+    public static void softDeleteCredential(Agent_Carrier_Credential__c credential) {
+        Schema.DescribeSObjectResult describeResult = Agent_Carrier_Credential__c.SObjectType.getDescribe();
+        if (!describeResult.isAccessible() || !describeResult.isUpdateable()) {
+            throw new AuraHandledException('You don\'t have permission to access Agent Carrier Credential records.');
+        }
+        credential.Is_Deleted__c = true;
+        update credential;
+    }
 }

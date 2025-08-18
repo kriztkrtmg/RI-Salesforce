@@ -1,7 +1,7 @@
 import { LightningElement, track, api } from 'lwc';
 import USER_ID from '@salesforce/user/Id';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
-import deleteCredentials from '@salesforce/apex/RI_EnigmaController.deleteCredentials';
+import deleteCredential from '@salesforce/apex/RI_EnigmaController.deleteCredential';
 
 
 export default class AppPage extends LightningElement {
@@ -132,7 +132,7 @@ export default class AppPage extends LightningElement {
         //show a confirmation dialog
         const confirmDelete = window.confirm('Are you sure you want to delete this login?');
         if (confirmDelete) {
-            deleteCredentials({recordIds: event.detail.recordIds}).then(() => {
+            deleteCredential({recordId: event.detail.recordIds[0]}).then(() => {
                 // Update login status to false since login was deleted
                 this.updateLoginStatus(false);
                 // Refresh the saved logins data after successful deletion

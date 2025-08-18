@@ -41,8 +41,8 @@ export default class SavedLogins extends LightningElement {
                     username: credential.username || '',
                     password: credential.password ? 'xxxxxxxxxx' : '', // Mask password for display
                     originalPassword: credential.password || '', // Store original password for editing
-                    state: credential.states ? credential.states.join(', ') : '',
-                    lobs: credential.policyTypes ? credential.policyTypes.join(', ') : '',
+                    state: credential.states ? credential.states.join(', ') : 'All',
+                    lobs: credential.policyTypes ? credential.policyTypes.join(', ') : 'All',
                     // Store additional fields for edit/delete operations
                     recordIds: credential.recordIds || [],
                     agentId: credential.agentId || '',

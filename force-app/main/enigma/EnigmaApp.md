@@ -9,6 +9,7 @@ This document outlines the design for managing agent carrier credentials with st
 - **One record per (Agent, Carrier, State, Product) combination**
 - Each credential record is atomic and unique
 - Soft delete approach for data preservation
+- has one record as default for all products and all states.
 
 ### Record Structure
 ```apex
@@ -22,29 +23,27 @@ Agent_Carrier_Credential__c {
     Password__c,        // Encrypted password
     Sub_Code__c,        // Subcode if applicable
     Is_Deleted__c       // Soft delete flag
+    Is_Default          // signify Default
 }
 ```
 
 ## Operations
 
 ### 1. Save Operation
-**Purpose:** Create new credentials for selected state/product combinations
+**Purpose:** Create new credential for selected state/product combination
 
 **Process:**
-1. For each (state, product) combination in user selection:
+1. For no state, product save it as default credential.
+2. For a (state, product) combination in user selection:
    - Check if existing active record exists
    - If exists: Soft delete the existing record
    - Create new record with provided credentials
-2. Use bulk DML for efficiency
 
 **Example:**
 ```
-User Input: States [CA, NY], Products [Auto, Home], Username: "user1"
-Creates: 4 records
-- (CA, Auto, user1)
-- (CA, Home, user1) 
+User Input: State NY, Product Auto, Username: "user1"
+Creates: 1 record
 - (NY, Auto, user1)
-- (NY, Home, user1)
 ```
 
 ### 2. Get Operation
@@ -52,15 +51,18 @@ Creates: 4 records
 
 **Process:**
 1. Query all active records for agent/carrier
-2. Group by (Username, Password, SubCode)
-3. Consolidate states and products for each group
-4. Return summarized list
 
 **Example Output:**
 ```
+-- Default--
 Username: user1@domain.com
-States: CA, NY, TX
-Products: Auto, Home
+States: Default
+Products: Default
+Actions: Edit | Delete
+--State Specific--
+Username: user1@domain.com
+States: CA
+Products: Auto
 Actions: Edit | Delete
 ```
 
@@ -84,11 +86,10 @@ Result: (CA, Auto), (TX, Auto), (CA, Home)
 ```
 
 ### 4. Delete Operation
-**Purpose:** Remove credentials for selected state/product combinations
+**Purpose:** Remove credentials for selected state/product combination
 
 **Process:**
-1. Soft delete all records matching selected combinations
-2. Bulk operation for efficiency
+1. Soft delete particular record
 
 ## Edge Cases & Validation
 
@@ -101,7 +102,6 @@ Result: (CA, Auto), (TX, Auto), (CA, Home)
 ### Business Rules
 - **Uniqueness:** Only one active credential per (Agent, Carrier, State, Product)
 - **Soft Delete:** Preserve history, enable recovery if needed
-- **Bulk Operations:** Support multiple state/product combinations in single operation
 
 ## API Methods
 
@@ -128,12 +128,12 @@ public class RI_EnigmaCredentialPayload {
     public String agentId;
     public String carrierName;
     public String carrierCode;
-    public List<String> states;
-    public List<String> policyTypes;
+    public String state;
+    public String policyType;
     public String username;
     public String password;
     public String subcode;
-    public List<String> recordIds;
+    public String recordId;
 }
 ```
 
@@ -141,15 +141,15 @@ public class RI_EnigmaCredentialPayload {
 
 ### Add New Credentials
 1. User selects carrier
-2. User selects multiple states and products
-3. User enters username, password, subcode
-4. System creates records for all combinations
-5. Table refreshes with consolidated view
+2. User enters username, password. [All option will be selected for product and State will be disable if there are no records in Agent_Carrier_Credential__c]
+3. User will be able to select State and Product Now
+4. System creates Default and State and Product specific record.
+5. Table refreshes
 
 ### Edit Credentials
-1. User clicks "Edit" on summary row
+1. User clicks "Edit" on unique row
 2. Form populates with current values
-3. User modifies states, products, or credentials
+3. User modifies state, product, or credentials
 4. System handles additions/removals appropriately
 5. Table refreshes with updated view
 
@@ -167,57 +167,43 @@ public class RI_EnigmaCredentialPayload {
 - **Easy Testing:** Clear test scenarios for each operation
 
 ### For Users
-- **Intuitive Interface:** Bulk operations for multiple states/products
-- **Clear Feedback:** Consolidated view shows what's covered
-- **Flexible Editing:** Add/remove states/products as needed
+- **Intuitive Interface:** Default and unique state and product credential.
 - **Safe Operations:** Soft delete prevents accidental data loss
 
 ### For System
 - **Data Integrity:** No duplicate or conflicting records
 - **Performance:** Efficient bulk operations
-- **Scalability:** Handles large numbers of state/product combinations
 - **Audit Trail:** Soft delete preserves history
 
-## Implementation Notes
 
-### Database Considerations
-- Add indexes on (Agent__c, Carrier_Code__c, State__c, Policy_Type__c)
-- Consider field-level security for sensitive data
-- Implement proper encryption for password fields
+1. Default column to add in carrier credentials login management.
+    1. use this for the 1st time
+    2. use state when state is in applicable
+    3. otherwise use default if no applicable state or product is available.
+2. 1st show ALL ⁠in Product and default username and password
+3. after one record then show all product and states create record
+4. allState checkbox
+5. allProduct checkbox
 
-### Testing Strategy
-- Unit tests for each operation
-- Integration tests for bulk operations
-- Edge case testing for state/product combinations
-- Performance testing for large datasets
+Add All choice option from the frontend.
 
-### Migration Considerations
-- Plan for existing data migration if needed
-- Consider data cleanup for any existing duplicates
-- Validate business rules with stakeholders
 
-## Why This Design Works & How It Removes Complexity
+Credentials
 
-### Simplicity and Predictability
-- **Atomic Records:** By enforcing one record per (Agent, Carrier, State, Product) combination, every credential is atomic and unambiguous. There is never a need to merge, split, or patch records based on overlapping states or products.
-- **No Overlaps or Duplicates:** The uniqueness constraint ensures that each combination is represented only once, eliminating the risk of partial overlaps, duplicate credentials, or ambiguous matches.
-- **Clear Operations:** All CRUD operations (create, read, update, delete) are straightforward and operate on well-defined, non-overlapping records.
+- default - > for all states and products
+- selected state/ product -> unique credential
 
-### User Experience
-- **Bulk Actions, Simple Data:** Users can select multiple states and products in the UI, but the backend transparently expands these into individual records. This allows for efficient bulk management without introducing backend complexity.
-- **Consolidated View:** The system groups credentials by username/password/subcode for display, providing a clear, summarized view while maintaining atomicity in storage.
-- **Intuitive Editing:** Editing, adding, or removing states/products is always a matter of creating or soft-deleting specific records, with no risk of unintended side effects on other combinations.
+- if adding same (state/product) give error.
+- create new API for this.
 
-### Developer and System Benefits
-- **No Complex Logic:** There is no need for backend logic to handle partial overlaps, merging, or splitting of state/product lists. Each operation is a simple insert, update, or soft delete.
-- **Efficient Queries:** Direct lookups and bulk operations are possible without complex joins or filtering logic.
-- **Easy Testing and Maintenance:** The atomic model makes it easy to write unit and integration tests, and to reason about the effects of any operation.
-- **Auditability:** Soft deletes preserve history and support audit requirements without complicating active data management.
 
-### Comparison to Alternative Approaches
-- **Previous/Alternative Models:** Allowing multiple states/products per record or permitting overlapping combinations introduces ambiguity, requires complex patching/merging logic, and makes both UI and backend code harder to maintain and test.
-- **This Model:** Eliminates all such ambiguity and complexity, providing a robust, scalable, and maintainable solution that is easy for both users and developers to understand and operate.
 
----
+- if delete default, give Error.
 
-**In summary, this design works because it enforces atomicity, clarity, and predictability at every level, while still supporting efficient bulk operations and a user-friendly interface.**
+- if delete selected, delete only that credential.
+
+- if edit default, edit only that credential, also warn that this will is a default one.
+
+
+- if edit selected, edit only that credential.
+- soft delete older Id and save new one.

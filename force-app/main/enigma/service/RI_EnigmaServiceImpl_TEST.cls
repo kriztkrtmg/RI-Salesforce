@@ -190,14 +190,14 @@ private class RI_EnigmaServiceImpl_TEST {
         System.assertEquals('Personal Auto', newCred.Policy_Type__c, 'Policy type should be updated');
     }
 
-    @isTest static void deleteCredentialsByIdsShouldSoftDelete() {
+    @isTest static void deleteCredentialShouldSoftDelete() {
         insertEnigmaSetting();
         Agent_Carrier_Credential__c existingCred = [
             SELECT Id FROM Agent_Carrier_Credential__c WHERE Carrier_Code__c = 'TODELETE' LIMIT 1
         ];
         RI_EnigmaServiceImpl service = new RI_EnigmaServiceImpl();
         Test.startTest();
-        service.deleteCredentials(new List<String>{existingCred.Id});
+        service.deleteCredential(existingCred.Id);
         Test.stopTest();
         List<Agent_Carrier_Credential__c> remainingCreds = [
             SELECT Id, Is_Deleted__c FROM Agent_Carrier_Credential__c WHERE Id = :existingCred.Id
@@ -219,7 +219,7 @@ private class RI_EnigmaServiceImpl_TEST {
         payload.password = 'testpass';
         payload.subcode = 'testsubcode';
         Test.startTest();
-        service.deleteCredentials(payload);
+        service.deleteCredential(payload.recordIds[0]);
         Test.stopTest();
         List<Agent_Carrier_Credential__c> deletedCreds = [
             SELECT Id, Is_Deleted__c FROM Agent_Carrier_Credential__c WHERE Agent__c = :agentId AND Carrier_Code__c = 'STILLWATER' AND State__c = 'GA' AND Policy_Type__c = 'Homeowners'

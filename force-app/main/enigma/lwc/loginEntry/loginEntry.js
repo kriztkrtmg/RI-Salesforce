@@ -1,8 +1,8 @@
 import { LightningElement, track, api, wire } from 'lwc';
 import { getPicklistValues, getObjectInfo } from 'lightning/uiObjectInfoApi';
 import getLabels from '@salesforce/apex/RI_EnigmaController.getLabels';
-import saveMultiCredentials from '@salesforce/apex/RI_EnigmaController.saveMultiCredentials';
-import editMultiCredentials from '@salesforce/apex/RI_EnigmaController.editMultiCredentials';
+import saveCredential from '@salesforce/apex/RI_EnigmaController.saveCredential';
+import editCredential from '@salesforce/apex/RI_EnigmaController.editCredential';
 
 export default class LoginEntry extends LightningElement {
     _selectedCarrier = null;
@@ -13,7 +13,7 @@ export default class LoginEntry extends LightningElement {
     @api
     get isLoginSet() {
         return this._isLoginSet;
-    }
+    }   
     
     set isLoginSet(value) {
         this._isLoginSet = value;
@@ -500,8 +500,8 @@ export default class LoginEntry extends LightningElement {
 
         try {
             const savePromise = this.isEditMode 
-                ? editMultiCredentials({payloads: [payload]}) 
-                : saveMultiCredentials({payloads: [payload]});
+                ? editCredential({payload: payload}) 
+                : saveCredential({payload: payload});
             
             savePromise.then(() => { 
                 this.dispatchEvent(new CustomEvent('loginsaved', { detail: true }));
@@ -509,7 +509,6 @@ export default class LoginEntry extends LightningElement {
                 this.clearEditMode(); // Clear edit mode after successful save
             }).catch((error) => {
                 console.error('Error saving login:', error);
-                // Don't reset form on error
             });
         } catch (error) {
             console.error('Error in handleSave:', error);

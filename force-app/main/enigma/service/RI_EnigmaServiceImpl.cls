@@ -39,16 +39,18 @@ public with sharing class RI_EnigmaServiceImpl implements RI_EnigmaService{
     }
 
     /**
-     * @description Gets consolidated credentials for an agent and carrier code.
-     *              Groups by username, password, and subcode, and aggregates states and products.
+     * @description Gets list of credentials for an agent and carrier code.
      * @param agentId The agent ID.
      * @param carrierCode The carrier code.
-     * @return List<RI_EnigmaCredentialPayload> List of grouped credential payloads.
+     * @return List<RI_EnigmaCredentialPayload> List of credential payloads.
      */
     public List<RI_EnigmaCredentialPayload> getCredentials(Id agentId, String carrierCode) {
         List<Agent_Carrier_Credential__c> credentials = RI_AgentCarrierCredentialRepo.getCredentialsByAgentAndCarrier(agentId, carrierCode);
-        Map<String, RI_EnigmaCredentialPayload> grouped = RI_EnigmaServiceHelper.groupCredentials(credentials);
-        return new List<RI_EnigmaCredentialPayload>(grouped.values());
+        List<RI_EnigmaCredentialPayload> result = new List<RI_EnigmaCredentialPayload>();
+        for (Agent_Carrier_Credential__c credential : credentials) {
+            result.add(RI_EnigmaServiceHelper.buildCredentialPayload(credential));
+        }
+        return result; 
     }
 
     /**
@@ -109,154 +111,62 @@ public with sharing class RI_EnigmaServiceImpl implements RI_EnigmaService{
     public void saveCredential(RI_EnigmaCredentialPayload payload) {
         RI_EnigmaServiceHelper.validateCredentialPayload(payload);
 
-        // Prepare records for save operation
-        Map<String, List<Agent_Carrier_Credential__c>> preparedRecords = 
-            RI_EnigmaServiceHelper.prepareCredentialSave(payload);
+        // Convert payload to credential record 
+        Agent_Carrier_Credential__c credential = RI_EnigmaCredentialPayload.toAgentCarrierCredential(payload);
 
-        checkCredentialDmlPermissions();
-
-        // Execute DML operations
-        RI_EnigmaServiceHelper.executeCredentialDml(
-            preparedRecords.get('toInsert'),
-            preparedRecords.get('toSoftDelete'),
-            null // No updates for save operation
-        );
+        // Save credential
+        RI_AgentCarrierCredentialRepo.saveCredential(credential);
     }
 
     /**
-     * @description Saves multiple credential payloads efficiently by preparing all records first, then executing DML operations.
-     * @param payloads List of credential payloads to save.
-     * @throws AuraHandledException if any payload is invalid or permissions are insufficient.
-     */
-    public void saveMultiCredentials(List<RI_EnigmaCredentialPayload> payloads) {
-        // Validate the payloads list
-        if (payloads == null || payloads.isEmpty()) {
-            Logger.error('RI_EnigmaServiceImpl.saveMultiCredentials: Payloads list cannot be null or empty.');
-            Logger.saveLog();
-            throw new AuraHandledException('Credential payloads list cannot be null or empty.');
-        }
-
-        // Validate each payload individually
-        for (RI_EnigmaCredentialPayload payload : payloads) {
-            if (payload == null) {
-                Logger.error('RI_EnigmaServiceImpl.saveMultiCredentials: Individual payload cannot be null.');
-                Logger.saveLog();
-                throw new AuraHandledException('Individual credential payload cannot be null.');
-            }
-            // Validate each payload structure
-            RI_EnigmaServiceHelper.validateCredentialPayload(payload);
-        }
-
-        // Prepare all records for save operation (efficiently)
-        Map<String, List<Agent_Carrier_Credential__c>> preparedRecords = 
-            RI_EnigmaServiceHelper.prepareMultiCredentialSave(payloads);
-
-        checkCredentialDmlPermissions();
-
-        // Execute DML operations in batch
-        RI_EnigmaServiceHelper.executeCredentialDml(
-            preparedRecords.get('toInsert'),
-            preparedRecords.get('toSoftDelete'),
-            null // No updates for save operation
-        );
-    }
-
-
-
-    /**
-     * @description Edits a credential payload. Updates, inserts, or soft deletes records as needed for each (state, product) combination.
+     * @description Edits a credential payload. Soft deletes old credential and saves new one.
      * @param payload The credential payload to edit.
      * @throws AuraHandledException if required fields are missing or permissions are insufficient.
      */
     public void editCredential(RI_EnigmaCredentialPayload payload) {
         RI_EnigmaServiceHelper.validateCredentialPayload(payload);
-        if (payload.recordIds == null || payload.recordIds.isEmpty()) {
-            Logger.error('RI_EnigmaServiceImpl.editCredential: Record IDs cannot be null or empty.');
-            Logger.saveLog();
-            throw new AuraHandledException('Record IDs cannot be null or empty.');
-        }
 
-        // Prepare records for edit operation
-        Map<String, List<Agent_Carrier_Credential__c>> preparedRecords = 
-            RI_EnigmaServiceHelper.prepareCredentialEdit(payload);
-
-        checkCredentialDmlPermissions();
-
-        // Execute DML operations using helper
-        RI_EnigmaServiceHelper.executeCredentialDml(
-            preparedRecords.get('toInsert'),
-            preparedRecords.get('toSoftDelete'),
-            preparedRecords.get('toUpdate')
-        );
-    }
-
-    /**
-     * @description Edits multiple credential payloads efficiently by preparing all records first, then executing DML operations.
-     * @param payloads List of credential payloads to edit.
-     * @throws AuraHandledException if any payload is invalid or permissions are insufficient.
-     */
-    public void editMultiCredentials(List<RI_EnigmaCredentialPayload> payloads) {
-        // Validate the payloads list
-        if (payloads == null || payloads.isEmpty()) {
-            Logger.error('RI_EnigmaServiceImpl.editMultiCredentials: Payloads list cannot be null or empty.');
-            Logger.saveLog();
-            throw new AuraHandledException('Credential payloads list cannot be null or empty.');
-        }
-
-        // Validate each payload individually
-        for (RI_EnigmaCredentialPayload payload : payloads) {
-            if (payload == null) {
-                Logger.error('RI_EnigmaServiceImpl.editMultiCredentials: Individual payload cannot be null.');
-                Logger.saveLog();
-                throw new AuraHandledException('Individual credential payload cannot be null.');
-            }
-            // Validate each payload structure
-            RI_EnigmaServiceHelper.validateCredentialPayload(payload);
-            if (payload.recordIds == null || payload.recordIds.isEmpty()) {
-                Logger.error('RI_EnigmaServiceImpl.editMultiCredentials: Record IDs cannot be null or empty for payload.');
-                Logger.saveLog();
-                throw new AuraHandledException('Record IDs cannot be null or empty for payload.');
-            }
-        }
-
-        // Prepare all records for edit operation (efficiently)
-        Map<String, List<Agent_Carrier_Credential__c>> preparedRecords = 
-            RI_EnigmaServiceHelper.prepareMultiCredentialEdit(payloads);
-
-        checkCredentialDmlPermissions();
-
-        // Execute DML operations in batch
-        RI_EnigmaServiceHelper.executeCredentialDml(
-            preparedRecords.get('toInsert'),
-            preparedRecords.get('toSoftDelete'),
-            preparedRecords.get('toUpdate')
-        );
-    }
-
-    /**
-     * @description Deletes multiple credentials by record IDs (soft delete).
-     * @param recordIds List of record IDs to soft delete.
-     * @throws AuraHandledException if recordIds is null/empty or permissions are insufficient.
-     */
-    public void deleteCredentials(List<String> recordIds) {
-        if (recordIds == null || recordIds.isEmpty()) {
-            Logger.error('RI_EnigmaServiceImpl.deleteCredentials: Record IDs cannot be null or empty.');
-            Logger.saveLog();
-            throw new AuraHandledException('Record IDs cannot be null or empty.');
-        }
-        checkCredentialDmlPermissions();
-        List<Agent_Carrier_Credential__c> recordsToDelete = RI_AgentCarrierCredentialRepo.getCredentialsByIds(recordIds);
+        // Convert payload to credential record
+        Agent_Carrier_Credential__c credential = RI_EnigmaCredentialPayload.toAgentCarrierCredential(payload);
         
-        for (Agent_Carrier_Credential__c record : recordsToDelete) {
-            record.Is_Deleted__c = true;
-        }
-        if (!recordsToDelete.isEmpty()) {
-            update recordsToDelete;
-        }
+        // Save new credential
+        credential = RI_AgentCarrierCredentialRepo.saveCredential(credential);
+
+        // Soft delete old credential
+        Agent_Carrier_Credential__c oldCredential = RI_AgentCarrierCredentialRepo.getCredentialById(payload.recordIds[0]);
+        RI_AgentCarrierCredentialRepo.softDeleteCredential(oldCredential);
     }
 
     /**
-     * @description Deletes credentials for specific criteria using RI_EnigmaRequestPayload.
+     * @description Deletes a credential by record ID (soft delete).
+     * @param recordId The record ID to soft delete.
+     * @throws AuraHandledException if recordId is null/empty or permissions are insufficient.
+     * @throws AuraHandledException if the credential is default.
+     */
+    public void deleteCredential(String recordId) {
+        if (String.isBlank(recordId)) {
+            Logger.error('RI_EnigmaServiceImpl.deleteCredential: Record ID cannot be null or empty.');
+            Logger.saveLog();
+            throw new AuraHandledException('Record ID cannot be null or empty.');
+        }
+
+        // Check if user has permission to access Agent Carrier Credential records
+        checkCredentialDmlPermissions();
+
+        // Get credential to check if it is default
+        Agent_Carrier_Credential__c credential = RI_AgentCarrierCredentialRepo.getCredentialById(recordId);
+        
+        // If default, throw error
+        if (credential.Is_Default__c) {
+            throw new AuraHandledException('You cannot delete a default credential.');
+        }
+        
+        // Soft delete credential
+        RI_AgentCarrierCredentialRepo.softDeleteCredential(credential);
+    }
+
+    /**
+     * @description Deletes credentials for specific criteria using RI_EnigmaCredentialPayload.
      * @param payload The request payload containing filter criteria.
      * @throws AuraHandledException if required fields are missing or permissions are insufficient.
      */

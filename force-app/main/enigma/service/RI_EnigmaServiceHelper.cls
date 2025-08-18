@@ -79,9 +79,10 @@ public with sharing class RI_EnigmaServiceHelper {
         payload.agentId = cred.Agent__c;
         payload.carrierCode = cred.Carrier_Code__c;
         payload.carrierName = cred.Name_Of_Carrier__c;
-        payload.states = new List<String>();
-        payload.policyTypes = new List<String>();
-        payload.recordIds = new List<String>();
+        payload.states = cred.Is_Default__c ? new List<String>{'All'} : new List<String>{cred.State__c};
+        payload.policyTypes = cred.Is_Default__c ? new List<String>{'All'} : new List<String>{cred.Policy_Type__c};
+        payload.recordIds = new List<String>{cred.Id};
+        payload.isDefault = cred.Is_Default__c;
         return payload;
     }
 

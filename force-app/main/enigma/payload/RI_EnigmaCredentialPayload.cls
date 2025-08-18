@@ -95,5 +95,17 @@ public with sharing class RI_EnigmaCredentialPayload {
                 newCred.Is_Default__c = payload.isDefault;
         return newCred;
     }
-    
+
+    /**
+     * @description Converts a credential payload to an Agent_Carrier_Credential__c record
+     * @param payload The credential payload containing agent and carrier information
+     * @return Agent_Carrier_Credential__c The converted credential record
+     */
+    public static Agent_Carrier_Credential__c toAgentCarrierCredential(RI_EnigmaCredentialPayload payload) {
+        if(payload.isDefault){
+            return toAgentCarrierCredential(payload, null, null);
+        }else{
+            return toAgentCarrierCredential(payload, payload.states[0], payload.policyTypes[0]);
+        }
+    }
 } 

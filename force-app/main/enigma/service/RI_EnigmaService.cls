@@ -43,35 +43,19 @@ public interface RI_EnigmaService {
     void saveCredential(RI_EnigmaCredentialPayload payload);
 
     /**
-     * @description Saves multiple credential payloads.
-     * @param payloads List of credential payloads to save.
-     */
-    void saveMultiCredentials(List<RI_EnigmaCredentialPayload> payloads);
-
-    /**
      * @description Edits a credential payload.
      * @param payload The credential payload to edit.
      */
     void editCredential(RI_EnigmaCredentialPayload payload);
 
     /**
-     * @description Edits multiple credential payloads.
-     * @param payloads List of credential payloads to edit.
+     * @description Deletes a credential by record ID.
+     * @param recordId The record ID to delete.
+     * @throws AuraHandledException if the credential is default.
+     * @throws AuraHandledException if the record ID is null/empty.
      */
-    void editMultiCredentials(List<RI_EnigmaCredentialPayload> payloads);
-
-    /**
-     * @description Deletes credentials by payload.
-     * @param payload The credential payload to delete.
-     */
-    void deleteCredentials(RI_EnigmaCredentialPayload payload);
-
-    /**
-     * @description Deletes credentials by record ID.
-     * @param recordIds The record IDs to delete.
-     */
-    void deleteCredentials(List<String> recordIds);
-
+    void deleteCredential(String recordId);
+    
     /**
      * @description Gets credentials for third party integration.
      * @param requestPayload The request payload containing filter criteria.

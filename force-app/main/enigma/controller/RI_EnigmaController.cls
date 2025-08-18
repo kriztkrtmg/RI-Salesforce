@@ -57,48 +57,50 @@ public with sharing class RI_EnigmaController {
             throw new AuraHandledException('Error retrieving labels: ' + e.getMessage());
         }
     }
+
     /**
-     * @description Saves multiple credential payloads.
-     * @param payloads List of credential payloads to save.
+     * @description Saves a credential payload.
+     * @param payload The credential payload to save.
      */
     @AuraEnabled
-    public static void saveMultiCredentials(List<RI_EnigmaCredentialPayload> payloads) {
+    public static void saveCredential(RI_EnigmaCredentialPayload payload) {
         try {
-            ENIGMA_SERVICE.saveMultiCredentials(payloads);
+            ENIGMA_SERVICE.saveCredential(payload);
         } catch (Exception e) {
-            Logger.error('RI_EnigmaController.saveMultiCredentials: Error saving multi-credentials: ' + e.getMessage());
+            Logger.error('RI_EnigmaController.saveCredential: Error saving credential: ' + e.getMessage());
             Logger.saveLog();
-            throw new AuraHandledException('Error saving multi-credentials: ' + e.getMessage());
+            throw new AuraHandledException('Error saving credential: ' + e.getMessage());
         }
     }
 
+
     /**
-     * @description Edits multiple credential payloads.
-     * @param payloads List of credential payloads to edit.
+     * @description Edits a credential payload.
+     * @param payload The credential payload to edit.
      */
     @AuraEnabled
-    public static void editMultiCredentials(List<RI_EnigmaCredentialPayload> payloads) {
+    public static void editCredential(RI_EnigmaCredentialPayload payload) {
         try {
-            ENIGMA_SERVICE.editMultiCredentials(payloads);
+            ENIGMA_SERVICE.editCredential(payload);
         } catch (Exception e) {
-            Logger.error('RI_EnigmaController.editMultiCredentials: Error editing multi-credentials: ' + e.getMessage());
+            Logger.error('RI_EnigmaController.editCredential: Error editing credential: ' + e.getMessage());
             Logger.saveLog();
-            throw new AuraHandledException('Error editing multi-credentials: ' + e.getMessage());
+            throw new AuraHandledException('Error editing credential: ' + e.getMessage());
         }
     }
     
     /**
-     * @description Deletes credentials by record ID.
-     * @param recordIds The record IDs to delete.
+     * @description Deletes a credential by record ID.
+     * @param recordId The record ID to delete.
      */
     @AuraEnabled
-    public static void deleteCredentials(List<String> recordIds) {
+    public static void deleteCredential(String recordId) {
         try {
-            ENIGMA_SERVICE.deleteCredentials(recordIds);
+            ENIGMA_SERVICE.deleteCredential(recordId);
         } catch (Exception e) {
-            Logger.error('RI_EnigmaController.deleteCredentials: Error deleting credentials: ' + e.getMessage());
+            Logger.error('RI_EnigmaController.deleteCredential: Error deleting credential: ' + e.getMessage());
             Logger.saveLog();
-            throw new AuraHandledException('Error deleting credentials: ' + e.getMessage());
+            throw new AuraHandledException('Error deleting credential: ' + e.getMessage());
         }
     }
 }
