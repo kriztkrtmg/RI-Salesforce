@@ -119,7 +119,7 @@ export default class RI_SmartSubmitToUnderwriter extends LightningElement {
             });
             
             // Show success message
-            this.showToast('Success', 'Required information has been submitted successfully. Submission status updated to "Resubmitted".', 'success');
+            this.showToast('Success', 'Required information has been submitted successfully. Submission status updated to "Reviewing".', 'success');
             
             // Close the modal and refresh the page
             this.closeAction();

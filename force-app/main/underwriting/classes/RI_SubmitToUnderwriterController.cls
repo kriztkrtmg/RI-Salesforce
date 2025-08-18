@@ -257,7 +257,7 @@ public with sharing class RI_SubmitToUnderwriterController {
 
     /**
      * @description
-     *   Updates the policy status to "Submission to Underwriters" and the underwriting submission status to "Resubmitted"
+     *   Updates the policy status to "Submission to Underwriters" and the underwriting submission status to "Reviewing"
      *   when required information is submitted.
      * @param policyId The Id of the VRNA__Policy__c record.
      * @param submissionId The Id of the Underwriting_Submission__c record.
@@ -314,7 +314,7 @@ public with sharing class RI_SubmitToUnderwriterController {
                 LIMIT 1
             ];
             
-            submission.Status__c = 'Resubmitted';
+            submission.Status__c = 'Reviewing';
             // Append the response to existing required information if any
             if (String.isNotBlank(submission.Required_Information__c)) {
                 submission.Required_Information__c += '\n\n--- Response ---\n' + response;
@@ -341,7 +341,7 @@ public with sharing class RI_SubmitToUnderwriterController {
 
     /**
      * @description
-     *   Updates only the underwriting submission status to "Resubmitted" and adds the user's response
+     *   Updates only the underwriting submission status to "Reviewing" and adds the user's response
      *   when required information is submitted. This method does NOT update the policy status.
      * @param submissionId The Id of the Underwriting_Submission__c record.
      * @param response The user's response to the required information.
@@ -381,8 +381,8 @@ public with sharing class RI_SubmitToUnderwriterController {
             System.debug('Submission Owner: ' + submission.OwnerId);
             System.debug('Policy ID: ' + submission.Policy__c);
             
-            // Update submission status to Resubmitted
-            submission.Status__c = 'Resubmitted';
+            // Update submission status to Reviewing
+            submission.Status__c = 'Reviewing';
             update submission;
             
             System.debug('Submission status updated to: ' + submission.Status__c);
