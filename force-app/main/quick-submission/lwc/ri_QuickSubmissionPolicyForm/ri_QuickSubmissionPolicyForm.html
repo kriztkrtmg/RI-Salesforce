@@ -61,16 +61,7 @@
                 min="0"
                 message-when-value-missing="Premium is required"
             ></lightning-input>
-            <lightning-combobox
-                data-id="policyTerm"
-                label="Policy Term"
-                name="policyTerm"
-                value={policyData.policyTerm}
-                options={policyTermOptions}
-                onchange={handleFieldChange}
-                required
-                message-when-value-missing="Policy Term is required"
-            ></lightning-combobox>
+            
             <lightning-record-picker
                 label="Carrier"
                 placeholder="Search Carrier .."

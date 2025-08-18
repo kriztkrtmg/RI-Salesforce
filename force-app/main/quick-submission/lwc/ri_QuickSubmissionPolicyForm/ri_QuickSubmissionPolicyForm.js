@@ -1,7 +1,4 @@
-import { LightningElement, api, track, wire } from 'lwc';
-import POLICY_OBJECT from '@salesforce/schema/VRNA__Policy__c';
-import { getPicklistValues, getObjectInfo } from 'lightning/uiObjectInfoApi';
-import POLICY_TERM_FIELD from "@salesforce/schema/VRNA__Policy__c.Policy_Term__c";
+import { LightningElement, api, track } from 'lwc';
 
 export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
     @api department;
@@ -13,11 +10,9 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
         expirationDate: '',
         policyBoundDate: '',
         premium: '',
-        wonQuoteOtherDetails: '',
-        policyTerm: ''
+        wonQuoteOtherDetails: ''
     };
 
-    @track policyTermOptions = [];
     @track isLoading = false;
 
     @track carrierFilter = {
@@ -42,24 +37,12 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
         }
 
         const formData = { ...this.policyData };
+              
         return formData;
     }
 
     setFormData(data) {
         this.policyData = { ...data };
-    }
-
-
-    @wire(getObjectInfo, { objectApiName: POLICY_OBJECT })
-    objectInfo;
-
-    @wire(getPicklistValues, { recordTypeId: '$objectInfo.data.defaultRecordTypeId', fieldApiName: POLICY_TERM_FIELD })
-    picklistValues({ data, error }) {
-        if (data) {
-            this.policyTermOptions = data.values.map(opt => ({ label: opt.label, value: opt.value }));
-        } if (error) {
-            console.error('Error getting picklist values:', error);
-        }
     }
 
     // todo : use the api instead of hardcoding the values
@@ -192,21 +175,14 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
     }
 
     handleCarrierSelectChange(event) {
-
-
         // lightning-record-picker returns recordId in event.detail.recordId
         const carrierId = event.detail.recordId || event.detail.value || event.detail;
-
-
         this.policyData.carrier = carrierId;
-
     }
 
     handleFieldChange(event) {
         const { name, value } = event.target;
-
         this.policyData[name] = value;
-
     }
 
     validateFields() {
@@ -244,12 +220,6 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
             missingFields.push("Carrier");
             this.showErrorMessage("carrier", "Carrier is required");
         }
-        if (!this.policyData.policyTerm) {
-            isValid = false;
-            missingFields.push("Policy Term");
-            this.showErrorMessage("policyTerm", "Policy Term is required");
-        }
-
         if (!isValid) {
             console.error('Policy form validation failed. Missing fields:', missingFields);
         }
@@ -259,9 +229,7 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
 
     @api
     validate() {
-
         const result = this.validateFields();
-
         return result;
     }
 
