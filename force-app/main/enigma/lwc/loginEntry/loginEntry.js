@@ -134,7 +134,11 @@ export default class LoginEntry extends LightningElement {
                 label: item.label,
                 value: item.value
             }));
-            this.allStateOptions = [ {label: 'All', value: 'All'}, ...this._stateOptionsFromPicklist];
+            if(this.isLoginSet){
+                this.allStateOptions = this._stateOptionsFromPicklist;
+            } else {
+                this.allStateOptions = [ {label: 'All', value: 'All'}, ...this._stateOptionsFromPicklist];
+            }
             console.log('Updated allStateOptions:', JSON.stringify(this.allStateOptions));
             console.log('allStateOptions length:', this.allStateOptions.length);
             this.__statePicklistLogged = true;
@@ -146,7 +150,11 @@ export default class LoginEntry extends LightningElement {
                 label: item.label,
                 value: item.value
             }));
-            this.allLobOptions = [ {label: 'All', value: 'All'}, ...this._lobOptionsFromPicklist];
+            if(this.isLoginSet){
+                this.allLobOptions = this._lobOptionsFromPicklist;
+            } else {
+                this.allLobOptions = [ {label: 'All', value: 'All'}, ...this._lobOptionsFromPicklist];
+            }
             console.log('Updated allLobOptions:', JSON.stringify(this.allLobOptions));
             this.__policyTypePicklistLogged = true;
         }

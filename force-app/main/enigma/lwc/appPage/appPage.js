@@ -2,8 +2,7 @@ import { LightningElement, track, api } from 'lwc';
 import USER_ID from '@salesforce/user/Id';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import deleteCredential from '@salesforce/apex/RI_EnigmaController.deleteCredential';
-
-
+import getCredentials from '@salesforce/apex/RI_EnigmaController.getCredentials';
 export default class AppPage extends LightningElement {
     @track activeTab = 'savedLogins';
     @track showLoginContainer = false;
@@ -85,8 +84,9 @@ export default class AppPage extends LightningElement {
         // Clear edit data after successful save
         this.editData = null;
         
-        // Update the login status to indicate login is now set
-        this.updateLoginStatus(true);
+        // Update the login status
+        let newCredentialIsSaved = true;
+        this.updateLoginStatus(newCredentialIsSaved);
         
         // Refresh the saved logins data
         this.refreshSavedLogins();
@@ -95,12 +95,24 @@ export default class AppPage extends LightningElement {
     }
     
     // Method to update login status reactively
-    updateLoginStatus(isLoginSet) {
-        console.log('Updating login status to:', isLoginSet);
+    async updateLoginStatus(newCredentialIsSaved) {
+        let status = false;
+
+        if (newCredentialIsSaved) {
+            status = true;
+        } else {
+
+            const result = await getCredentials({ agentId: this.agentId, carrierCode: this.selectedCarrierCode });
+            if (result.length > 0) {
+                status = true;
+            } 
+        }
+        
+        console.log('Updating login status to:', status);
         console.trace('updateLoginStatus called from:'); // This will show the call stack
-        this.selectedCarrierLoginSet = isLoginSet;
+        this.selectedCarrierLoginSet = status;
         // Force reactivity by triggering a re-render
-        this.template.querySelector('.carrier-title')?.classList.toggle('login-set', isLoginSet);
+        this.template.querySelector('.carrier-title')?.classList.toggle('login-set', status);
     }
     
     // Method to refresh saved logins
@@ -133,7 +145,7 @@ export default class AppPage extends LightningElement {
         const confirmDelete = window.confirm('Are you sure you want to delete this login?');
         if (confirmDelete) {
             deleteCredential({recordId: event.detail.recordIds[0]}).then(() => {
-                // Update login status to false since login was deleted
+                // Update login status
                 this.updateLoginStatus(false);
                 // Refresh the saved logins data after successful deletion
                 this.refreshSavedLogins();
