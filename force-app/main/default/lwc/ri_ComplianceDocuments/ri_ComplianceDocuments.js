@@ -59,12 +59,22 @@ export default class Ri_ComplianceDocuments extends LightningElement {
   // }>
   @track additionalRequestedDocuments = [];
   
+  // Manual uploads (not from document requirements)
+  // Type: Array<{
+  //   docId: string,        // VDocs document ID
+  //   genCode: string,      // Document type code
+  //   documentName: string, // Document name/label
+  //   fileName: string,     // Original uploaded filename
+  //   uploadDate: string,   // Document upload date
+  //   _tempId: string       // Unique UUID for tracking in UI
+  // }>
+  @track manualUploadedDocuments = [];
+  
   // UI state
   @track showUploadModal = false;
   @track showDocumentRequestModal = false;
 
-  @track fileAccept = '.pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg';
-  @track isMultiple = false;
+  falseValue = false;
 
   get STATUS() {
     return {
@@ -135,7 +145,6 @@ export default class Ri_ComplianceDocuments extends LightningElement {
   //   // Additional metadata
   //   uploadedFile: {docId: string, genCode: string, documentName: string, fileName: string, uploadDate: string} | null,
   //   date: string | null
-  //   requestedDate: string | null
   // }>
   get allDocumentTypes() {
     if (!this.documentRequirements || this.documentRequirements.length === 0) {
@@ -162,8 +171,7 @@ export default class Ri_ComplianceDocuments extends LightningElement {
         
         // Additional metadata
         uploadedFile: this.getUploadedFileForDocument(doc),
-        requestedDate: this.getRequestedDateForDocument(doc),
-        date: this.getUploadDateForDocument(doc)
+        date: this.getDateForDocument(doc)
       };
     });
 
@@ -188,13 +196,39 @@ export default class Ri_ComplianceDocuments extends LightningElement {
       
       // Additional metadata
       uploadedFile: null,
-      requestedDate: doc.requestDate,
+      date: doc.requestDate
     }));
 
-    return [...documentTypes, ...additionalDocs];
+    const manualDocs = this.manualUploadedDocuments.map(doc => ({
+      name: doc.documentName,
+      genCode: doc.genCode,
+      description: 'Manually uploaded document',
+      isRequired: false,
+      complianceField: null,
+      _tempId: doc._tempId,
+      status: this.STATUS.UPLOADED,
+      statusClass: this.getStatusClass(this.STATUS.UPLOADED),
+      statusText: this.getStatusText(this.STATUS.UPLOADED),
+      
+      // State flags
+      isPending: false,
+      isUploading: false,
+      isUploaded: true,
+      isRequested: false,
+      isESignRequested: false,
+      
+      // Additional metadata
+      uploadedFile: doc,
+      date: new Date(doc.uploadDate).toLocaleDateString('en-US', { 
+        day: '2-digit', 
+        month: 'short', 
+        year: 'numeric' 
+      })
+    }));
+
+    return [...documentTypes, ...additionalDocs, ...manualDocs];
   }
 
-  // Get available documents for the modal
   get availableDocuments() {
     if (!this.documentRequirements || this.documentRequirements.length === 0) {
       return [];
@@ -224,7 +258,7 @@ export default class Ri_ComplianceDocuments extends LightningElement {
 
       const pendingDocs = this.documentRequirements.filter(doc => {
         const status = this.determineDocumentStatus(doc);
-        return status === this.STATUS.PENDING && doc.complianceField;
+        return status !== this.STATUS.UPLOADED && doc.complianceField;
       });
 
       if (pendingDocs.length === 0) {
@@ -315,7 +349,21 @@ export default class Ri_ComplianceDocuments extends LightningElement {
     return null;
   }
 
-  getRequestedDateForDocument(doc) {
+  getDateForDocument(doc) {
+    if (this.uploadedDocuments && this.uploadedDocuments.length > 0) {
+      const uploadedDoc = this.uploadedDocuments.find(uploadedDoc => 
+        uploadedDoc.genCode === doc.genCode || uploadedDoc.documentName === doc.name
+      );
+      
+      if (uploadedDoc && uploadedDoc.uploadDate) {
+        return new Date(uploadedDoc.uploadDate).toLocaleDateString('en-US', { 
+          day: '2-digit', 
+          month: 'short', 
+          year: 'numeric' 
+        });
+      }
+    }
+    
     // Check if document was requested via document request
     const requestedDoc = this.requestedDocuments.find(reqDoc => reqDoc._tempId === doc._tempId);
     if (requestedDoc) {
@@ -327,23 +375,7 @@ export default class Ri_ComplianceDocuments extends LightningElement {
     if (esignDoc) {
       return esignDoc.requestDate;
     }
-    return null;
-  }
-
-  getUploadDateForDocument(doc) {
-    if (this.uploadedDocuments && this.uploadedDocuments.length > 0) {
-      const uploadedDoc = this.uploadedDocuments.find(uploadedDoc => 
-        uploadedDoc.docId === doc.genCode || uploadedDoc.documentName === doc.name
-      );
-      
-      if (uploadedDoc && uploadedDoc.uploadDate) {
-        return new Date(uploadedDoc.uploadDate).toLocaleDateString('en-US', { 
-          day: '2-digit', 
-          month: 'short', 
-          year: 'numeric' 
-        });
-      }
-    }
+    
     return null;
   }
 
@@ -455,35 +487,67 @@ export default class Ri_ComplianceDocuments extends LightningElement {
     const documentId = event.currentTarget.dataset.id;
     
     const documentData = this.documentRequirements.find(doc => doc._tempId === documentId);
-    if (!documentData) {
-      this.showToast('Error', 'Document not found', 'error');
-      return;
-    }
 
-    const uploadedFile = this.uploadedDocuments.find(uploadedDoc => 
-      uploadedDoc.genCode === documentData.genCode || uploadedDoc.documentName === documentData.name
-    );
-    
-    if (!uploadedFile) {
-      this.showToast('Error', 'Uploaded file not found', 'error');
-      return;
-    }
-    
-    try {
-      await deleteDocument({ doctId: uploadedFile.docId });
-      this.uploadedDocuments = this.uploadedDocuments.filter(doc => 
-        doc.docId !== uploadedFile.docId
+    if (documentData) {
+      // Handle deletion of document requirement documents
+      const uploadedFile = this.uploadedDocuments.find(uploadedDoc => 
+        uploadedDoc.genCode === documentData.genCode || uploadedDoc.documentName === documentData.name
       );
-
-      if (documentData.complianceField) {
-        await this.updateComplianceField(documentData.complianceField, 'No');
-      }
-
-      this.showToast('Success', 'Document deleted successfully', 'success');
       
-    } catch (error) {
-      console.error('Error deleting document:', error);
-      this.showToast('Error', `Failed to delete document: ${error.message}`, 'error');
+      if (!uploadedFile) {
+        this.showToast('Error', 'Uploaded file not found', 'error');
+        return;
+      }
+      
+      try {
+        await deleteDocument({ doctId: uploadedFile.docId });
+        this.uploadedDocuments = this.uploadedDocuments.filter(doc => 
+          doc.docId !== uploadedFile.docId
+        );
+
+        if (documentData.complianceField) {
+          await this.updateComplianceField(documentData.complianceField, 'No');
+        }
+
+        this.showToast('Success', 'Document deleted successfully', 'success');
+        
+      } catch (error) {
+        console.error('Error deleting document:', error);
+        this.showToast('Error', `Failed to delete document: ${error.message}`, 'error');
+      }
+    } else {
+      // Handle deletion of manual uploaded documents
+      const manualDoc = this.manualUploadedDocuments.find(doc => doc._tempId === documentId);
+      if (!manualDoc) {
+        this.showToast('Error', 'Document not found', 'error');
+        return;
+      }
+      
+      try {
+        // For manual documents, we might not have a real docId, so just remove from the list
+        if (manualDoc.docId && manualDoc.docId.startsWith('temp_')) {
+          // This is a temporary document, just remove from list
+          this.manualUploadedDocuments = this.manualUploadedDocuments.filter(doc => 
+            doc._tempId !== documentId
+          );
+        } else {
+          // This has a real document ID, try to delete from server
+          await deleteDocument({ doctId: manualDoc.docId });
+          this.manualUploadedDocuments = this.manualUploadedDocuments.filter(doc => 
+            doc._tempId !== documentId
+          );
+        }
+
+        this.showToast('Success', 'Document deleted successfully', 'success');
+        
+      } catch (error) {
+        console.error('Error deleting manual document:', error);
+        // Even if server deletion fails, remove from local list
+        this.manualUploadedDocuments = this.manualUploadedDocuments.filter(doc => 
+          doc._tempId !== documentId
+        );
+        this.showToast('Success', 'Document removed from list', 'success');
+      }
     }
   }
 
@@ -631,10 +695,40 @@ export default class Ri_ComplianceDocuments extends LightningElement {
               _tempId: signedAppDoc._tempId,
               requestDate: requestDate
           }];
-
-          // if (signedAppDoc.complianceField) {
-            // this.updateComplianceField(signedAppDoc.complianceField, 'Yes');
-          // }
       }
+  }
+
+  handleOpenUploadModal() {
+    this.showUploadModal = true;
+  }
+
+  handleCloseUploadModal() {
+    this.showUploadModal = false;
+  }
+
+  // Handle upload success from ri-document-uploader
+  handleUploadSuccess(event) {
+    const { documentId, documentName, documentType, fileName, complianceData } = event.detail;
+    
+    const existingDoc = this.manualUploadedDocuments.find(doc => doc.docId === documentId);
+    if (existingDoc) {
+      return;
+    }
+    
+    // Handle custom document types that aren't in requirements
+    const manualDoc = {
+      docId: documentId,
+      genCode: documentType,
+      documentName: documentName,
+      fileName: fileName,
+      uploadDate: new Date().toISOString(),
+      _tempId: crypto.randomUUID() // Generate unique ID for tracking
+    };
+    
+    // Add to manual uploaded documents array
+    this.manualUploadedDocuments = [...this.manualUploadedDocuments, manualDoc];
+  
+    // Close the modal after successful upload
+    this.handleCloseUploadModal();
   }
 }

@@ -85,6 +85,21 @@
   align-items: center;
 }
 
+.upload-cta {
+  margin-top: 0.75rem;
+  padding: 1rem;
+  border: 2px dashed #D1D6E5;
+  border-radius: 6px;
+  text-align: center;
+  color: #232A40;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.upload-cta:hover {
+  background-color: #F5F7FC;
+}
+
 .action-button {
   border-radius: 4px;
   color: #232A40;
@@ -219,5 +234,20 @@
   outline: none;
   font-weight: 600;
   font-size: 12px;
+  color: #232A40;
+}
+
+/* Upload modal styles */
+.upload-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 500px;
+}
+
+.modal-title {
+  margin: 0 0 0.5rem 0;
+  font-size: 18px;
+  font-weight: 700;
   color: #232A40;
 }
