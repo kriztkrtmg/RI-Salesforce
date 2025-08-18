@@ -205,4 +205,83 @@ private class RI_AgentCarrierCredentialRepo_TEST {
         System.assertNotEquals(null, credentials, 'Should return empty list, not null');
         System.assertEquals(0, credentials.size(), 'Should return no credentials for user with none');
     }
+
+    @isTest
+    static void testGetThirdPartyCredentialsWithDefaultLogic() {
+        User testUser = [SELECT Id FROM User WHERE FirstName = 'Test' AND LastName = 'User' LIMIT 1];
+        
+        // Create a default credential for the test user
+        Agent_Carrier_Credential__c defaultCredential = RI_TestUtility.createAgentCarrierCredential(
+            testUser.Id,
+            'DEFAULTCARRIER',
+            'Default Carrier',
+            'CA',
+            'Commercial Auto',
+            'DefaultSubcode'
+        );
+        defaultCredential.Is_Default__c = true;
+        insert defaultCredential;
+        
+        // Test with only carrier codes (should return default credential)
+        RI_EnigmaRequestPayload requestPayload = new RI_EnigmaRequestPayload();
+        requestPayload.agentId = testUser.Id;
+        requestPayload.carrierCodes = new List<String>{'DEFAULTCARRIER'};
+        // No states or policy types specified
+        
+        Test.startTest();
+        List<Agent_Carrier_Credential__c> credentials = RI_AgentCarrierCredentialRepo.getThirdPartyCredentials(requestPayload);
+        Test.stopTest();
+        
+        System.assertNotEquals(null, credentials, 'Should return credentials list');
+        System.assertEquals(1, credentials.size(), 'Should return default credential when no state/product specified');
+        System.assertEquals(true, credentials[0].Is_Default__c, 'Returned credential should be default');
+        System.assertEquals('DEFAULTCARRIER', credentials[0].Carrier_Code__c, 'Carrier code should match');
+    }
+
+    @isTest
+    static void testGetThirdPartyCredentialsWithStateProductOrDefault() {
+        User testUser = [SELECT Id FROM User WHERE FirstName = 'Test' AND LastName = 'User' LIMIT 1];
+        
+        // Create a default credential for the test user
+        Agent_Carrier_Credential__c defaultCredential = RI_TestUtility.createAgentCarrierCredential(
+            testUser.Id,
+            'DEFAULTCARRIER2',
+            'Default Carrier 2',
+            'NY',
+            'Workers Comp',
+            'DefaultSubcode2'
+        );
+        defaultCredential.Is_Default__c = true;
+        insert defaultCredential;
+        
+        // Test with specific state/product AND default credential
+        RI_EnigmaRequestPayload requestPayload = new RI_EnigmaRequestPayload();
+        requestPayload.agentId = testUser.Id;
+        requestPayload.carrierCodes = new List<String>{'TESTCARRIER', 'DEFAULTCARRIER2'};
+        requestPayload.states = new List<String>{'GA'};
+        requestPayload.policyTypes = new List<String>{'Homeowners'};
+        
+        Test.startTest();
+        List<Agent_Carrier_Credential__c> credentials = RI_AgentCarrierCredentialRepo.getThirdPartyCredentials(requestPayload);
+        Test.stopTest();
+        
+        System.assertNotEquals(null, credentials, 'Should return credentials list');
+        System.assert(credentials.size() >= 2, 'Should return both specific match and default credentials');
+        
+        // Should return both the specific match (GA Homeowners) and the default credential
+        Boolean foundSpecificMatch = false;
+        Boolean foundDefault = false;
+        
+        for (Agent_Carrier_Credential__c cred : credentials) {
+            if (cred.State__c == 'GA' && cred.Policy_Type__c == 'Homeowners') {
+                foundSpecificMatch = true;
+            }
+            if (cred.Is_Default__c == true) {
+                foundDefault = true;
+            }
+        }
+        
+        System.assert(foundSpecificMatch, 'Should find credential matching specific state/product criteria');
+        System.assert(foundDefault, 'Should find default credential');
+    }
 } 

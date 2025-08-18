@@ -43,9 +43,10 @@
                 <!-- Modal Content -->
                 <div class="slds-modal__content slds-p-around_medium">
                     <c-login-entry
+                        parent="quotingTool"
+                        is-login-set="true"
                         selected-carrier={selectedCarrier}
                         agent-id={agentId}
-                        parent="quotingTool"
                         onloginsaved={handleLoginSaved}>
                     </c-login-entry>
                 </div>

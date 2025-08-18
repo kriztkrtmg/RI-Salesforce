@@ -78,9 +78,14 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
         
         List<String> conditions = new List<String>();
         
-        addStateConditions(requestPayload.states, conditions);
-        addPolicyTypeConditions(requestPayload.policyTypes, conditions);
+        // Add carrier code conditions (always required)
         addCarrierCodeConditions(requestPayload.carrierCodes, conditions);
+        
+        // Build the OR condition for state/product OR default
+        String orCondition = buildStateProductOrDefaultCondition(requestPayload.states, requestPayload.policyTypes);
+        if (String.isNotBlank(orCondition)) {
+            conditions.add('(' + orCondition + ')');
+        }
         
         return buildFinalQuery(query, conditions);
     }
@@ -119,6 +124,31 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
             String escapedCarrierCodes = buildEscapedList(carrierCodes);
             conditions.add('Carrier_Code__c IN (' + escapedCarrierCodes + ')');
         }
+    }
+
+    /**
+     * @description Builds the OR condition for state/product OR default.
+     * @param states List of states to filter by.
+     * @param policyTypes List of policy types to filter by.
+     * @return String The OR condition string.
+     */
+    public static String buildStateProductOrDefaultCondition(List<String> states, List<String> policyTypes) {
+        List<String> orConditions = new List<String>();
+        
+        // Add default condition
+        orConditions.add('Is_Default__c = true');
+        
+        // Add state and policy type conditions if provided
+        if (states != null && !states.isEmpty() && policyTypes != null && !policyTypes.isEmpty()) {
+            String stateCondition = buildEscapedList(states);
+            String policyTypeCondition = buildEscapedList(policyTypes);
+            
+            if (String.isNotBlank(stateCondition) && String.isNotBlank(policyTypeCondition)) {
+                orConditions.add('(State__c IN (' + stateCondition + ') AND Policy_Type__c IN (' + policyTypeCondition + '))');
+            }
+        }
+        
+        return String.join(orConditions, ' OR ');
     }
 
     /**

@@ -7,9 +7,27 @@ import editCredential from '@salesforce/apex/RI_EnigmaController.editCredential'
 import credentialExistsForStateAndLob from '@salesforce/apex/RI_EnigmaController.credentialExistsForStateAndLob';
 
 export default class LoginEntry extends LightningElement {
+    @api parent;
     _selectedCarrier = null;
-    @api parent; // to determine if we are in quotingTool or enigma flow
+    
+    @api
+    get selectedCarrier() {
+        return this._selectedCarrier;
+    }
+    
+    set selectedCarrier(value) {
+        console.log('selectedCarrier setter called with:', value);
+        console.log('parent:', this.parent);
+        this._selectedCarrier = value;
+        
+        // Prefill states and policy types from selectedCarrier if not in edit mode
+        if (value && !this.isEditMode && this.parent === 'quotingTool'){
+            this.prefillFromSelectedCarrier();
+        }
+    }
+
     @api agentId;
+
     _isLoginSet = false;
 
     @api
@@ -44,7 +62,7 @@ export default class LoginEntry extends LightningElement {
     }
 
     get renderLobAndStateSelector() {
-        return !this.isDefaultCredentialEditMode && this.isLoginSet;
+        return !this.isDefaultCredentialEditMode && this.isLoginSet && this.parent != 'quotingTool';
     }
 
     // Watchers for combobox values
@@ -54,22 +72,6 @@ export default class LoginEntry extends LightningElement {
     
     get stateSelectorValueWatcher() {
         return this.selectedState;
-    }
-
-    @api
-    get selectedCarrier() {
-        return this._selectedCarrier;
-    }
-    
-    set selectedCarrier(value) {
-        console.log('selectedCarrier setter called with:', value);
-        console.log('parent:', this.parent);
-        this._selectedCarrier = value;
-        
-        // Prefill states and policy types from selectedCarrier if not in edit mode
-        if (value && !this.isEditMode && this.parent === 'quotingTool') {
-            this.prefillFromSelectedCarrier();
-        }
     }
 
     _editData = null;

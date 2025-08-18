@@ -207,3 +207,17 @@ Credentials
 
 - if edit selected, edit only that credential.
 - soft delete older Id and save new one.
+
+
+- When there is at least one remove the ALL.
+- otherwise keep ALL.
+- save garrna vhanda akk choti validate if state/product combo is already available.
+- Login Set make an API.
+- 1st Add Default login, remove the Select LOB also.
+
+quoting login cred update after saved.
+maybe call the carrier API?
+
+delete garrda record uddxa from the list which I don't want to.
+
+highlight during edit.

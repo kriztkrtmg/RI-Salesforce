@@ -251,7 +251,7 @@ public with sharing class RI_QuotingCredsController {
                 carrierCodes.add(carrier.carrierCode);
             }
 
-            RI_EnigmaRequestPayload requestPayload = createEnigmaRequestPayload(lobCode, stateCode, carrierCodes);
+            RI_EnigmaRequestPayload requestPayload = createEnigmaRequestPayload(lobType, stateCode, carrierCodes);
 
             Set<String> carrierCodesThatHaveCredentials = enigmaService.getCarrierCodesThatHaveCredentials(requestPayload);
 
