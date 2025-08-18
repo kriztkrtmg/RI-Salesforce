@@ -79,6 +79,7 @@ public with sharing class RI_EnigmaServiceImpl implements RI_EnigmaService{
                 label.usernameTooltip = metadata.Username_Tooltip__c;
                 label.passwordLabel = metadata.Password_Label__c;
                 label.passwordTooltip = metadata.Password_Tooltip__c;
+                label.isDefault = metadata.Is_Default__c;
                 
                 // Safely split states and policy types, handling null values
                 if (String.isNotBlank(metadata.Applicable_States__c)) {

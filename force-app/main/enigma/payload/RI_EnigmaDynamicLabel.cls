@@ -53,6 +53,12 @@ public with sharing class RI_EnigmaDynamicLabel {
      */
     @AuraEnabled
     public List<String> policyTypes { get; set; }
+
+    /**
+     * @description Is default
+     */
+    @AuraEnabled
+    public Boolean isDefault { get; set; }
     
     /**
      * @description Default constructor
