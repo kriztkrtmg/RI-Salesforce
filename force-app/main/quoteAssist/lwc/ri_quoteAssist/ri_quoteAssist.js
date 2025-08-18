@@ -29,6 +29,14 @@ export default class QuoteAssist extends LightningElement {
 	@track carrierRecordId = null;
 	@track taskRecordId = null; // For file uploads
 
+	// Document uploader properties
+	@track showUploadButton = false;
+	@track showDocumentType = true;
+	@track isMultiple = true;
+	@track isUploadRequired = false;
+	@track showUploadedDocuments = false;
+	@track taskId = '';
+
 	// Message handling
 	@track showError = false;
 	@track showSuccess = false;
@@ -195,20 +203,6 @@ export default class QuoteAssist extends LightningElement {
 		this.additionalInfo = event.target.value;
 	}
 
-	handleUploadFinished(event) {
-		const uploadedFiles = event.detail.files.map(file => ({
-			...file,
-			iconName: this.getFileIcon(file.name)
-		}));
-
-		this.uploadedFiles = [...this.uploadedFiles, ...uploadedFiles];
-	}
-
-	handleRemoveFile(event) {
-		const fileIndex = parseInt(event.currentTarget.dataset.fileIndex, 10);
-		this.uploadedFiles = this.uploadedFiles.filter((_, index) => index !== fileIndex);
-	}
-
 	handleFormSubmit(event) {
 		// Prevent the default form submission since we handle it manually
 		event.preventDefault();
@@ -235,7 +229,7 @@ export default class QuoteAssist extends LightningElement {
 		this.isLoading = false;
 	}
 
-	handleSave() {
+	async handleSave() {
 		if (!this.validateForm()) {
 			return;
 		}
@@ -244,46 +238,51 @@ export default class QuoteAssist extends LightningElement {
 		this.showOverlay = true;
 		this.clearMessages();
 
-		const carriersRequested = this.selectedIssuingCarriers.map(carrier => carrier.label).join('\n');
+		try {
 
-		// Prepare file data for Apex
-		const fileDataJson = this.uploadedFiles.length > 0
-			? JSON.stringify(this.uploadedFiles.map(file => file.documentId))
-			: '';
+			const carriersRequested = this.selectedIssuingCarriers.map(carrier => carrier.label).join('\n');
 
-		// Get the correct quote specialist value
-		const quoteSpecialistId = Array.isArray(this.selectedQuoteSpecialist)
-			? (this.selectedQuoteSpecialist.length > 0 ? this.selectedQuoteSpecialist[0] : '')
-			: this.selectedQuoteSpecialist;
+			// Prepare file data for Apex - the document uploader handles the file data
+			const fileDataJson = '';
 
-		processQuoteAssist({
-			policyId: this.recordId,
-			quoteSpecialistId: quoteSpecialistId,
-			supportType: this.selectedSupportType,
-			carriersRequested: carriersRequested,
-			additionalInfo: this.additionalInfo,
-			fileDataJson: fileDataJson
-		})
-			.then((taskId) => {
-				this.displaySuccess("Quote Assist request created successfully!");
-				this.dispatchEvent(new CustomEvent('quoteassistcompleted', {
-					detail: { recordId: this.recordId, taskId: taskId },
-					bubbles: true,
-					composed: true
-				}));
+			// Get the correct quote specialist value
+			const quoteSpecialistId = Array.isArray(this.selectedQuoteSpecialist)
+				? (this.selectedQuoteSpecialist.length > 0 ? this.selectedQuoteSpecialist[0] : '')
+				: this.selectedQuoteSpecialist;
 
-				// Close modal after showing success message for longer duration
-				setTimeout(() => {
-					this.closeModal();
-				}, 1500);
-			})
-			.catch((error) => {
-				this.handleSaveError(error);
-			})
-			.finally(() => {
-				this.isSaving = false;
-				this.showOverlay = false;
+			this.taskId = await processQuoteAssist({
+				policyId: this.recordId,
+				quoteSpecialistId: quoteSpecialistId,
+				supportType: this.selectedSupportType,
+				carriersRequested: carriersRequested,
+				additionalInfo: this.additionalInfo,
+				fileDataJson: fileDataJson
 			});
+
+			// Upload documents using the child component first
+			const documentUploader = this.template.querySelector('c-ri_document-uploader');
+			if (documentUploader) {
+				await documentUploader.uploadAllFiles();
+			}
+
+			this.displaySuccess("Quote Assist request created successfully!");
+			this.dispatchEvent(new CustomEvent('quoteassistcompleted', {
+				detail: { recordId: this.recordId, taskId: this.taskId },
+				bubbles: true,
+				composed: true
+			}));
+
+			// Close modal after showing success message for longer duration
+			setTimeout(() => {
+				this.closeModal();
+			}, 1500);
+
+		} catch (error) {
+			this.handleSaveError(error);
+		} finally {
+			this.isSaving = false;
+			this.showOverlay = false;
+		}
 	}
 
 	// ========================================
@@ -347,20 +346,6 @@ export default class QuoteAssist extends LightningElement {
 				}
 			});
 		}, 0);
-	}
-
-	getFileIcon(fileName) {
-		const extension = fileName.split('.').pop().toLowerCase();
-		const iconMap = {
-			'pdf': 'doctype:pdf',
-			'doc': 'doctype:word',
-			'docx': 'doctype:word',
-			'jpg': 'doctype:image',
-			'jpeg': 'doctype:image',
-			'png': 'doctype:image'
-		};
-
-		return iconMap[extension] || 'doctype:unknown';
 	}
 
 	clearForm() {

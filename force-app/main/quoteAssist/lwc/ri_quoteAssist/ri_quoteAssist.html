@@ -122,46 +122,18 @@
 
                     <!-- Document Upload Section -->
                     <div class="form-section">
-                        <lightning-file-upload
-                            name="documentUpload"
-                            label="Upload Documents"
-                            accept={acceptedFormats}
-                            record-id={recordId}
-                            onuploadfinished={handleUploadFinished}
-                            multiple
-                        ></lightning-file-upload>
-
-                        <!-- Uploaded Files Display -->
-                        <template if:true={uploadedFiles.length}>
-                            <div class="uploaded-files-section">
-                                <label>Uploaded Documents</label>
-                                <div class="uploaded-files-list">
-                                    <template
-                                        for:each={uploadedFiles}
-                                        for:item="file"
-                                        for:index="index"
-                                    >
-                                        <div key={file.documentId} class="uploaded-file-item">
-                                            <div class="file-info">
-                                                <lightning-icon
-                                                    icon-name={file.iconName}
-                                                    size="x-small"
-                                                ></lightning-icon>
-                                                <span class="file-name">{file.name}</span>
-                                            </div>
-                                            <lightning-button-icon
-                                                icon-name="utility:delete"
-                                                variant="bare"
-                                                size="small"
-                                                onclick={handleRemoveFile}
-                                                data-file-index={index}
-                                                title="Remove file"
-                                            ></lightning-button-icon>
-                                        </div>
-                                    </template>
-                                </div>
-                            </div>
-                        </template>
+                        <c-ri_document-uploader
+                            record-id={taskId}
+                            document-type=""
+                            comments={additionalInfo}
+                            custom-document-type-name="Quote Assist"
+                            show-upload-button={showUploadButton}
+                            show-document-type={showDocumentType}
+                            is-multiple={isMultiple}
+                            is-upload-required={isUploadRequired}
+                            show-uploaded-documents={showUploadedDocuments}
+                            ref="documentUploader"
+                        ></c-ri_document-uploader>
                     </div>
                 </div>
 
@@ -315,49 +287,18 @@
 
                             <!-- Document Upload Section -->
                             <div class="form-section">
-                                <lightning-file-upload
-                                    name="documentUpload"
-                                    label="Upload Documents"
-                                    accept={acceptedFormats}
+                                <c-ri_document-uploader
                                     record-id={recordId}
-                                    onuploadfinished={handleUploadFinished}
-                                    multiple
-                                ></lightning-file-upload>
-
-                                <!-- Uploaded Files Display -->
-                                <template if:true={uploadedFiles.length}>
-                                    <div class="uploaded-files-section">
-                                        <label>Uploaded Documents</label>
-                                        <div class="uploaded-files-list">
-                                            <template
-                                                for:each={uploadedFiles}
-                                                for:item="file"
-                                                for:index="index"
-                                            >
-                                                <div
-                                                    key={file.documentId}
-                                                    class="uploaded-file-item"
-                                                >
-                                                    <div class="file-info">
-                                                        <lightning-icon
-                                                            icon-name={file.iconName}
-                                                            size="x-small"
-                                                        ></lightning-icon>
-                                                        <span class="file-name">{file.name}</span>
-                                                    </div>
-                                                    <lightning-button-icon
-                                                        icon-name="utility:delete"
-                                                        variant="bare"
-                                                        size="small"
-                                                        onclick={handleRemoveFile}
-                                                        data-file-index={index}
-                                                        title="Remove file"
-                                                    ></lightning-button-icon>
-                                                </div>
-                                            </template>
-                                        </div>
-                                    </div>
-                                </template>
+                                    document-type=""
+                                    comments={additionalInfo}
+                                    custom-document-type-name="Quote Assist"
+                                    show-upload-button={showUploadButton}
+                                    show-document-type={showDocumentType}
+                                    is-multiple={isMultiple}
+                                    is-upload-required={isUploadRequired}
+                                    show-uploaded-documents={showUploadedDocuments}
+                                    ref="documentUploader"
+                                ></c-ri_document-uploader>
                             </div>
                         </div>
 
