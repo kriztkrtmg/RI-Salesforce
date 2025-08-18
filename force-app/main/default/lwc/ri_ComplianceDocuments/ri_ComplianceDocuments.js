@@ -219,11 +219,7 @@ export default class Ri_ComplianceDocuments extends LightningElement {
       
       // Additional metadata
       uploadedFile: doc,
-      date: new Date(doc.uploadDate).toLocaleDateString('en-US', { 
-        day: '2-digit', 
-        month: 'short', 
-        year: 'numeric' 
-      })
+      date: this.formatDateForDisplay(doc.uploadDate)
     }));
 
     return [...documentTypes, ...additionalDocs, ...manualDocs];
@@ -350,30 +346,30 @@ export default class Ri_ComplianceDocuments extends LightningElement {
   }
 
   getDateForDocument(doc) {
+    if (this.uploadingDocuments.includes(doc._tempId)) {
+      return null;
+    }
+
     if (this.uploadedDocuments && this.uploadedDocuments.length > 0) {
       const uploadedDoc = this.uploadedDocuments.find(uploadedDoc => 
         uploadedDoc.genCode === doc.genCode || uploadedDoc.documentName === doc.name
       );
       
       if (uploadedDoc && uploadedDoc.uploadDate) {
-        return new Date(uploadedDoc.uploadDate).toLocaleDateString('en-US', { 
-          day: '2-digit', 
-          month: 'short', 
-          year: 'numeric' 
-        });
+        return this.formatDateForDisplay(uploadedDoc.uploadDate);
       }
     }
     
     // Check if document was requested via document request
     const requestedDoc = this.requestedDocuments.find(reqDoc => reqDoc._tempId === doc._tempId);
     if (requestedDoc) {
-      return requestedDoc.requestDate;
+      return this.formatDateForDisplay(requestedDoc.requestDate);
     }
     
     // Check if document was requested via e-sign
     const esignDoc = this.eSignRequestedDocuments.find(esignDoc => esignDoc._tempId === doc._tempId);
     if (esignDoc) {
-      return esignDoc.requestDate;
+      return this.formatDateForDisplay(esignDoc.requestDate);
     }
     
     return null;
@@ -407,6 +403,22 @@ export default class Ri_ComplianceDocuments extends LightningElement {
       default:
         return '';
     }
+  }
+
+  /**
+   * Formats a date string consistently for display
+   * @param {string} dateString - Date string to format
+   * @returns {string} Formatted date string
+   */
+  formatDateForDisplay(dateString) {
+    if (!dateString) return '';
+    
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric'
+    });
   }
 
   async handleFileChange(event) {
