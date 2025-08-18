@@ -47,3 +47,13 @@
     border: 1px solid gray;
 }
 
+.pipeline-button-container {
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+}
+.pipeline-button{
+    width: 12rem;
+    font-size: 1rem;
+}
