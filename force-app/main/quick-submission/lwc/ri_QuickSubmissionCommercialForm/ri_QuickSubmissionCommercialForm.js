@@ -14,6 +14,7 @@ export default class Ri_QuickSubmissionCommercialForm extends LightningElement {
     @track recordTypeId;
     @track accountData = {
         companyName: '',
+        dbaName: '',
         dateBusinessStarted: '',
         firstName: '',
         lastName: '',

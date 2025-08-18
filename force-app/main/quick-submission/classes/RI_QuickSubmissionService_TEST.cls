@@ -96,6 +96,7 @@ private class RI_QuickSubmissionService_TEST {
                 VRNA__Email__c,
                 Phone,
                 Company__c,
+                VRNA__D_B_A__c,
                 VRNA__Date_Business_Started__c,
                 VRNA__Referral_Source__c,
                 ShippingStreet,
@@ -108,6 +109,7 @@ private class RI_QuickSubmissionService_TEST {
         ];
         System.assertEquals(1, accounts.size(), 'One account should be created');
         System.assertEquals('Test Company Inc', accounts[0].Name, 'Account name should match');
+        System.assertEquals('Test DBA Inc', accounts[0].VRNA__D_B_A__c, 'DBA name should match');
         System.assertEquals('5551112222', accounts[0].Phone, 'Business phone should be set');
         System.assertEquals('jane.smith@testcompany.com', accounts[0].VRNA__Email__c, 'Email should be set');
         System.assertEquals('Events', accounts[0].VRNA__Referral_Source__c, 'Lead source should be set');
@@ -267,6 +269,7 @@ private class RI_QuickSubmissionService_TEST {
         accountDetails.mobilePhone = '5553334444';
         accountDetails.leadSource = 'Events';
         accountDetails.companyName = 'Test Company Inc';
+        accountDetails.dbaName = 'Test DBA Inc';
         accountDetails.dateBusinessStarted = '2020-01-01';
 
         RI_QuickSubmissionCAOPayload.AddressDetails address = new RI_QuickSubmissionCAOPayload.AddressDetails();
