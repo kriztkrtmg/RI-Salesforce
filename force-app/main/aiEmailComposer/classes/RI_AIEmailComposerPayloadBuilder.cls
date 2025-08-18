@@ -1,7 +1,6 @@
 /**
  * @description Builder class for creating payloads for AI email composition.
  */
-@SuppressWarnings('PMD.ApexCRUDViolation')
 public without sharing class RI_AIEmailComposerPayloadBuilder {
     private String userIntent;
     private String currentEmailDraft;
