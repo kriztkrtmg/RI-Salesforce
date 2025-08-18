@@ -1,5 +1,6 @@
 import { LightningElement, track, api, wire } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import { getPicklistValues } from 'lightning/uiObjectInfoApi';
 import getAllAutomations from '@salesforce/apex/RI_CommunicationAutomationController.getAllAutomations';
 import startAutomation from '@salesforce/apex/RI_CommunicationAutomationController.startAutomation';
 import stopAutomation from '@salesforce/apex/RI_CommunicationAutomationController.stopAutomation';
@@ -8,6 +9,9 @@ import getAutomationRecords from '@salesforce/apex/RI_CommunicationAutomationCon
 import testAgentAgencyFilter from '@salesforce/apex/RI_CommunicationAutomationController.testAgentAgencyFilter';
 import getAutomationRecordCounts from '@salesforce/apex/RI_CommunicationAutomationController.getAutomationRecordCounts';
 import getAutomationSummaryCounts from '@salesforce/apex/RI_CommunicationAutomationController.getAutomationSummaryCounts';
+
+// Import field reference
+import LIFECYCLE_STAGE_FIELD from '@salesforce/schema/Communication_Automation__c.Lifecycle_Stage__c';
 
 export default class RI_CommunicationAutomationLayout extends LightningElement {
     @api recordId;
@@ -38,6 +42,13 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
     // Loading states
     @track isLoadingAutomations = false;
     @track loadingAutomationId = null; // Track which automation is being started/stopped
+
+    // Wire service for lifecycle stage picklist values
+    @wire(getPicklistValues, { recordTypeId: '012000000000000AAA', fieldApiName: LIFECYCLE_STAGE_FIELD })
+    lifecycleStagePicklistValues;
+
+    // User timezone
+    @track userTimezone = '';
 
     // Open modal with records for an automation
     async handleOpenRecordsModal(event) {
@@ -160,28 +171,6 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
                                 return nextExecutionDate === today;
                             }
                             return false;
-                        case 'lifecycle-prospective':
-                            return automation.Lifecycle_Stage__c === 'Prospective';
-                        case 'lifecycle-onboarding':
-                            return automation.Lifecycle_Stage__c === 'Onboarding';
-                        case 'lifecycle-carrier-notices':
-                            return automation.Lifecycle_Stage__c === 'Carrier Notices';
-                        case 'lifecycle-cancellation':
-                            return automation.Lifecycle_Stage__c === 'Cancellation';
-                        case 'lifecycle-renewal':
-                            return automation.Lifecycle_Stage__c === 'Renewal';
-                        case 'lifecycle-cross-sell':
-                            return automation.Lifecycle_Stage__c === 'Cross-Sell';
-                        case 'lifecycle-non-renewal':
-                            return automation.Lifecycle_Stage__c === 'Non-Renewal';
-                        case 'lifecycle-rewrite':
-                            return automation.Lifecycle_Stage__c === 'Rewrite/Remarket';
-                        case 'lifecycle-lost':
-                            return automation.Lifecycle_Stage__c === 'Lost';
-                        case 'lifecycle-winback':
-                            return automation.Lifecycle_Stage__c === 'Winback';
-                        case 'lifecycle-custom':
-                            return automation.Lifecycle_Stage__c === 'Custom';
                         default:
                             return true;
                     }
@@ -208,49 +197,64 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
         return this.selectedFilters.includes('inactive') ? 'filter-tag tag-inactive active' : 'filter-tag tag-inactive';
     }
 
-    // Lifecycle stage filter button classes
-    get filterProspectiveButtonClass() {
-        return this.selectedFilters.includes('lifecycle-prospective') ? 'filter-tag tag-prospective active' : 'filter-tag tag-prospective';
+    // Group automations by lifecycle stage
+    get groupedAutomations() {
+        const groups = {};
+        
+        // Get lifecycle stages from picklist values
+        const lifecycleOrder = this.getLifecycleStagesFromPicklist();
+        
+        // Initialize all lifecycle groups with empty arrays
+        lifecycleOrder.forEach(lifecycle => {
+            groups[lifecycle] = {
+                lifecycle: lifecycle,
+                label: `${lifecycle} (${this.getAutomationsByLifecycle(lifecycle).length})`,
+                automations: []
+            };
+        });
+        
+        // Add automations to their respective groups
+        this.filteredAutomations.forEach(automation => {
+            const lifecycle = automation.Lifecycle_Stage__c || 'Other';
+            if (groups[lifecycle]) {
+                groups[lifecycle].automations.push(automation);
+                // Update the label with the new count
+                groups[lifecycle].label = `${lifecycle} (${groups[lifecycle].automations.length})`;
+            }
+        });
+        
+        // Return only groups that have automations or when no filters are applied
+        const hasActiveFilters = this.searchTerm || this.selectedFilters.length > 0;
+        
+        if (hasActiveFilters) {
+            // When filters are applied, only show lifecycle sections that have automations
+            return lifecycleOrder
+                .map(lifecycle => groups[lifecycle])
+                .filter(group => group.automations.length > 0);
+        } else {
+            // When no filters are applied, show all lifecycle sections (even empty ones)
+            return lifecycleOrder.map(lifecycle => groups[lifecycle]);
+        }
     }
 
-    get filterOnboardingButtonClass() {
-        return this.selectedFilters.includes('lifecycle-onboarding') ? 'filter-tag tag-onboarding active' : 'filter-tag tag-onboarding';
+    // Get lifecycle stages from picklist values
+    getLifecycleStagesFromPicklist() {
+        const lifecycleStages = ['Other']; // Default fallback
+        
+        if (this.lifecycleStagePicklistValues && this.lifecycleStagePicklistValues.data) {
+            lifecycleStages.length = 0; // Clear the array
+            this.lifecycleStagePicklistValues.data.values.forEach(option => {
+                lifecycleStages.push(option.value);
+            });
+        }
+        
+        return lifecycleStages;
     }
 
-    get filterCarrierNoticesButtonClass() {
-        return this.selectedFilters.includes('lifecycle-carrier-notices') ? 'filter-tag tag-carrier-notices active' : 'filter-tag tag-carrier-notices';
-    }
-
-    get filterCancellationButtonClass() {
-        return this.selectedFilters.includes('lifecycle-cancellation') ? 'filter-tag tag-cancellation active' : 'filter-tag tag-cancellation';
-    }
-
-    get filterRenewalButtonClass() {
-        return this.selectedFilters.includes('lifecycle-renewal') ? 'filter-tag tag-renewal active' : 'filter-tag tag-renewal';
-    }
-
-    get filterCrossSellButtonClass() {
-        return this.selectedFilters.includes('lifecycle-cross-sell') ? 'filter-tag tag-cross-sell active' : 'filter-tag tag-cross-sell';
-    }
-
-    get filterNonRenewalButtonClass() {
-        return this.selectedFilters.includes('lifecycle-non-renewal') ? 'filter-tag tag-non-renewal active' : 'filter-tag tag-non-renewal';
-    }
-
-    get filterRewriteButtonClass() {
-        return this.selectedFilters.includes('lifecycle-rewrite') ? 'filter-tag tag-rewrite active' : 'filter-tag tag-rewrite';
-    }
-
-    get filterLostButtonClass() {
-        return this.selectedFilters.includes('lifecycle-lost') ? 'filter-tag tag-lost active' : 'filter-tag tag-lost';
-    }
-
-    get filterWinbackButtonClass() {
-        return this.selectedFilters.includes('lifecycle-winback') ? 'filter-tag tag-winback active' : 'filter-tag tag-winback';
-    }
-
-    get filterCustomButtonClass() {
-        return this.selectedFilters.includes('lifecycle-custom') ? 'filter-tag tag-custom active' : 'filter-tag tag-custom';
+    getAutomationsByLifecycle(lifecycle) {
+        return this.filteredAutomations.filter(automation => 
+            automation.Lifecycle_Stage__c === lifecycle
+        );
     }
 
     handleAutomationSelect(event) {
@@ -453,6 +457,7 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
 
     // Lifecycle methods
     async connectedCallback() {
+        this.userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
         await this.loadAllAutomations();
     }
 

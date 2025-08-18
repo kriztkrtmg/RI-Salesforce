@@ -78,6 +78,9 @@ export default class RI_AddAutomationModal extends LightningElement {
 
     // Agent and Agency filtering
     @track includedAgentPills = [];
+    
+    // User timezone
+    @track userTimezone = '';
     @track excludedAgentPills = [];
     @track includedAgencyPills = [];
     @track excludedAgencyPills = [];
@@ -2076,6 +2079,8 @@ export default class RI_AddAutomationModal extends LightningElement {
 
     // Lifecycle methods
     async connectedCallback() {
+        this.userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        
         await Promise.all([
             this.loadEmailTemplates(),
             this.loadPolicyFields(),

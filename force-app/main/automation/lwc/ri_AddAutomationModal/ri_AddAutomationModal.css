@@ -499,3 +499,32 @@
     text-align: center;
     padding: 2rem;
 }
+
+/* Execution Time Container Styles */
+.execution-time-container {
+    position: relative;
+}
+
+.execution-time-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.execution-time-input {
+    flex: 1;
+}
+
+.timezone-info {
+    display: flex;
+    align-items: center;
+    min-width: 180px;
+    padding-top: 1.5rem;
+}
+
+.timezone-info .slds-text-body_small {
+    font-size: 0.75rem;
+    color: #706e6b;
+    font-style: italic;
+    white-space: nowrap;
+}

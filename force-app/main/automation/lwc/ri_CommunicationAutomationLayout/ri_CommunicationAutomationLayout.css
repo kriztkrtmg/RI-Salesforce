@@ -637,3 +637,161 @@
     overflow: hidden;
 }
 
+/* Lifecycle Accordion Styles */
+.lifecycle-accordion-section {
+    margin-bottom: 0.5rem;
+}
+
+.lifecycle-accordion-section .slds-accordion__section {
+    border: 1px solid #dddbda;
+    border-radius: 0.25rem;
+    margin-bottom: 0.5rem;
+}
+
+.lifecycle-accordion-section .slds-accordion__summary {
+    background-color: #f8f9fa;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid #dddbda;
+}
+
+.lifecycle-accordion-section .slds-accordion__summary-heading {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #3e3e3c;
+}
+
+.lifecycle-accordion-section .slds-accordion__content {
+    padding: 0;
+    background-color: #ffffff;
+}
+
+.lifecycle-accordion-section .automation-card {
+    border: none;
+    border-radius: 0;
+    margin-bottom: 0;
+    box-shadow: none;
+    border-bottom: 1px solid #f3f2f2;
+}
+
+.lifecycle-accordion-section .automation-card:last-child {
+    border-bottom: none;
+}
+
+.lifecycle-accordion-section .automation-card:hover {
+    background-color: #f8f9fa;
+    box-shadow: none;
+}
+
+/* Accordion section colors based on lifecycle */
+.lifecycle-accordion-section[data-lifecycle="Prospective"] .slds-accordion__summary {
+    background-color: #e8f5e8;
+    border-left: 4px solid #4caf50;
+}
+
+.lifecycle-accordion-section[data-lifecycle="Onboarding"] .slds-accordion__summary {
+    background-color: #fff3e0;
+    border-left: 4px solid #ff9800;
+}
+
+.lifecycle-accordion-section[data-lifecycle="Carrier Notices"] .slds-accordion__summary {
+    background-color: #e1f5fe;
+    border-left: 4px solid #03a9f4;
+}
+
+.lifecycle-accordion-section[data-lifecycle="Cancellation"] .slds-accordion__summary {
+    background-color: #ffebee;
+    border-left: 4px solid #f44336;
+}
+
+.lifecycle-accordion-section[data-lifecycle="Renewal"] .slds-accordion__summary {
+    background-color: #e8f5e8;
+    border-left: 4px solid #4caf50;
+}
+
+.lifecycle-accordion-section[data-lifecycle="Cross-Sell"] .slds-accordion__summary {
+    background-color: #f3e5f5;
+    border-left: 4px solid #9c27b0;
+}
+
+.lifecycle-accordion-section[data-lifecycle="Non-Renewal"] .slds-accordion__summary {
+    background-color: #fff8e1;
+    border-left: 4px solid #ffc107;
+}
+
+.lifecycle-accordion-section[data-lifecycle="Rewrite/Remarket"] .slds-accordion__summary {
+    background-color: #e0f2f1;
+    border-left: 4px solid #009688;
+}
+
+.lifecycle-accordion-section[data-lifecycle="Lost"] .slds-accordion__summary {
+    background-color: #fce4ec;
+    border-left: 4px solid #e91e63;
+}
+
+.lifecycle-accordion-section[data-lifecycle="Winback"] .slds-accordion__summary {
+    background-color: #e8f5e8;
+    border-left: 4px solid #4caf50;
+}
+
+.lifecycle-accordion-section[data-lifecycle="Custom"] .slds-accordion__summary {
+    background-color: #f5f5f5;
+    border-left: 4px solid #9e9e9e;
+}
+
+.lifecycle-accordion-section[data-lifecycle="Other"] .slds-accordion__summary {
+    background-color: #f8f9fa;
+    border-left: 4px solid #6c757d;
+}
+
+/* No Automations Message Styles */
+.no-automations-message {
+    background-color: #f8f9fa;
+    border: 1px dashed #dddbda;
+    border-radius: 0.25rem;
+    margin: 0.5rem;
+}
+
+.no-automations-message lightning-icon {
+    --sds-c-icon-color-foreground-default: #706e6b;
+    --sds-c-icon-color-foreground-inverse: #706e6b;
+}
+
+.no-automations-message .slds-text-heading_small {
+    font-weight: 600;
+    color: #706e6b;
+}
+
+.no-automations-message .slds-text-body_small {
+    color: #706e6b;
+    font-style: italic;
+}
+
+/* Execution Time Container Styles */
+.execution-time-container {
+    position: relative;
+}
+
+.execution-time-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.execution-time-input {
+    flex: 1;
+}
+
+.timezone-info {
+    display: flex;
+    align-items: center;
+    min-width: 180px;
+    padding-top: 1.5rem;
+}
+
+.timezone-info .slds-text-body_small {
+    font-size: 0.75rem;
+    color: #706e6b;
+    font-style: italic;
+    white-space: nowrap;
+}
+

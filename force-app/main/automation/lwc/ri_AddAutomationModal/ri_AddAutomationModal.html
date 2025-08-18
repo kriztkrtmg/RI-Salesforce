@@ -57,14 +57,24 @@
                             ></lightning-input>
                             
                             <template if:true={showExecutionTime}>
-                                <lightning-input
-                                    type="datetime-local"
-                                    label="Execution Time"
-                                    value={executionTime}
-                                    onchange={handleExecutionTimeChange}
-                                    required={showExecutionTime}
-                                    message-when-value-missing={executionTimeError}
-                                ></lightning-input>
+                                <div class="execution-time-container">
+                                    <div class="execution-time-row">
+                                        <lightning-input
+                                            type="datetime-local"
+                                            label="Execution Time"
+                                            value={executionTime}
+                                            onchange={handleExecutionTimeChange}
+                                            required={showExecutionTime}
+                                            message-when-value-missing={executionTimeError}
+                                            class="execution-time-input"
+                                        ></lightning-input>
+                                        <div class="timezone-info">
+                                            <span class="slds-text-body_small slds-text-color_weak">
+                                                Timezone: {userTimezone}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
                                 <template if:true={executionTimeError}>
                                     <div class="slds-m-top_x-small">
                                         <div class="slds-text-body_small slds-text-color_error">
