@@ -39,7 +39,7 @@ export default class SavedLogins extends LightningElement {
                 this.logins = result.map(credential => ({
                     id: credential.recordIds ? credential.recordIds.join(', ') : '',
                     username: credential.username || '',
-                    password: credential.password ? credential.password : '',
+                    password: credential.password ? 'xxxxxxxxxx' : '',
                     originalPassword: credential.password || '', // Store original password for editing
                     state: credential.states ? credential.states.join(', ') : '',
                     lobs: credential.policyTypes ? credential.policyTypes.join(', ') : '',
@@ -51,7 +51,7 @@ export default class SavedLogins extends LightningElement {
                     subcode: credential.subcode || '',
                     isDefault: credential.isDefault || false
                 }));
-                console.log('logins refreshed:', JSON.stringify(this.logins));
+                console.log('logins refreshed:');
             })
             .catch(error => {
                 console.error('Error fetching credentials:', error);
@@ -63,11 +63,6 @@ export default class SavedLogins extends LightningElement {
     }
 
     handleEdit(event) {
-        console.log('handleEdit called', event);
-        console.log('Current logins array:', this.logins);
-        console.log('Event target:', event.target);
-        console.log('Event target dataset:', event.target.dataset);
-        
         // Get the data-id from the clicked element or its closest parent
         let rowId = event.target.dataset.id;
         
@@ -75,37 +70,22 @@ export default class SavedLogins extends LightningElement {
         if (!rowId) {
             const parentWithId = event.target.closest('[data-id]');
             rowId = parentWithId ? parentWithId.dataset.id : null;
-            console.log('Found rowId from parent:', rowId);
         }
-        
-        console.log('rowId found:', rowId);
-        console.log('rowId type:', typeof rowId);
-        console.log('rowId length:', rowId ? rowId.length : 'N/A');
         
         if (!rowId) {
             console.error('No rowId found in event');
-            console.log('Event target element:', event.target);
-            console.log('Event target outerHTML:', event.target.outerHTML);
             return;
         }
         
         // Find the row by matching the id field
         const row = this.logins.find(login => {
-            console.log('Comparing login.id:', login.id, 'with rowId:', rowId);
-            console.log('login.id type:', typeof login.id, 'length:', login.id ? login.id.length : 'N/A');
             return login.id === rowId;
         });
-        
-        console.log('Found row:', row);
         
         if (row) {
             // Dispatch the edit event with the row data
             this.dispatchEvent(new CustomEvent('editlogin', { detail: row }));
             console.log('Edit event dispatched successfully');
-        } else {
-            console.error('Row not found for id:', rowId);
-            console.log('Available logins:', this.logins.map(l => ({ id: l.id, username: l.username })));
-            console.log('All login IDs:', this.logins.map(l => l.id));
         }
     }
 

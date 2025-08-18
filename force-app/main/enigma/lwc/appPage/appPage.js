@@ -18,16 +18,6 @@ export default class AppPage extends LightningElement {
     
     handleTabChange(event) {
         this.activeTab = event.target.value;
-        console.log('Tab changed to:', this.activeTab);
-        
-        // Debug selectedCarrier when carrierDetails tab is active
-        if (this.activeTab === 'carrierDetails') {
-            console.log('CarrierDetails tab activated, selectedCarrier value:', JSON.stringify(this.selectedCarrier));
-            console.log('selectedCarrier type:', typeof this.selectedCarrier);
-            console.log('selectedCarrier === null:', this.selectedCarrier === null);
-            console.log('selectedCarrier === undefined:', this.selectedCarrier === undefined);
-        }
-        
         // If we have a pending refresh and the saved logins tab is now active, refresh the data
         if (this.pendingRefresh && this.activeTab === 'savedLogins') {
             console.log('Tab changed to savedLogins, executing pending refresh...');
@@ -41,16 +31,12 @@ export default class AppPage extends LightningElement {
 
     handleShowLoginContainer(event) {
         const { selectedCarrier, isLoginSet, agentId } = event.detail;
-        console.log('handleShowLoginContainer called with selectedCarrier:', JSON.stringify(selectedCarrier));
-        console.log('handleShowLoginContainer called with selectedCarrier.stateToPolicyTypes:', JSON.stringify(selectedCarrier?.stateToPolicyTypes));
-        
         this.agentId = agentId;
         this.selectedCarrierName = selectedCarrier.carrierName;
         this.selectedCarrierCode = selectedCarrier.carrierCode;
         this.selectedCarrierLogoUrl = selectedCarrier.carrierLogoUrl;
         this.selectedCarrierLoginSet = isLoginSet;
         this.selectedCarrier = selectedCarrier;
-        console.log('selectedCarrier set in appPage:', JSON.stringify(this.selectedCarrier));
         this.showLoginContainer = true;
     }
 
@@ -108,8 +94,6 @@ export default class AppPage extends LightningElement {
             } 
         }
         
-        console.log('Updating login status to:', status);
-        console.trace('updateLoginStatus called from:'); // This will show the call stack
         this.selectedCarrierLoginSet = status;
         // Force reactivity by triggering a re-render
         this.template.querySelector('.carrier-title')?.classList.toggle('login-set', status);

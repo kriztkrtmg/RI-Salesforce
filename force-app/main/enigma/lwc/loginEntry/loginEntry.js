@@ -156,25 +156,20 @@ export default class LoginEntry extends LightningElement {
     renderedCallback() {
         // Update tracked properties when picklist data becomes available
         if (this.statePicklistValues.data && !this.__statePicklistLogged) {
-            console.log('State picklist values loaded:', this.statePicklistValues.data.values);
             this._stateOptionsFromPicklist = this.statePicklistValues.data.values.map(item => ({
                 label: item.label,
                 value: item.value
             }));
             this.allStateOptions = this._stateOptionsFromPicklist;
-            console.log('Updated allStateOptions:', JSON.stringify(this.allStateOptions));
-            console.log('allStateOptions length:', this.allStateOptions.length);
             this.__statePicklistLogged = true;
         }
         
         if (this.policyTypePicklistValues.data && !this.__policyTypePicklistLogged) {
-            console.log('Policy Type picklist values loaded:', this.policyTypePicklistValues.data.values);
             this._lobOptionsFromPicklist = this.policyTypePicklistValues.data.values.map(item => ({
                 label: item.label,
                 value: item.value
             }));
             this.allLobOptions = this._lobOptionsFromPicklist;
-            console.log('Updated allLobOptions:', JSON.stringify(this.allLobOptions));
             this.__policyTypePicklistLogged = true;
         }
         
@@ -188,11 +183,6 @@ export default class LoginEntry extends LightningElement {
             console.error('Policy Type picklist values error:', this.policyTypePicklistValues.error);
             this.__policyTypePicklistErrorLogged = true;
         }
-        
-        if (this.allStateOptions && this.allStateOptions.length > 0) {
-            console.log('renderedCallback - Current allStateOptions:', this.allStateOptions);
-            console.log('renderedCallback - Current availableStateOptions:', this.availableStateOptions);
-        }
     }
 
     // Method to prefill form with selectedCarrier data
@@ -204,13 +194,11 @@ export default class LoginEntry extends LightningElement {
             // Prefill policy type if available (take first one)
             if (this._selectedCarrier.policyTypes && this._selectedCarrier.policyTypes.length > 0) {
                 this.selectedLob = this._selectedCarrier.policyTypes[0];
-                console.log('Prefilled LOB from selectedCarrier for quotingTool:', this.selectedLob);
             }
             
             // Prefill state if available (take first one)
             if (this._selectedCarrier.states && this._selectedCarrier.states.length > 0) {
                 this.selectedState = this._selectedCarrier.states[0];
-                console.log('Prefilled state from selectedCarrier for quotingTool:', this.selectedState);
             }
             
             // Update labels based on the prefilled data
@@ -220,7 +208,7 @@ export default class LoginEntry extends LightningElement {
 
     // Method to prefill form with edit data
     prefillFormWithEditData() {
-        console.log('Prefilling form with edit data:', this._editData);
+        console.log('Prefilling form with edit data:');
         
         if (this._editData) {
             // Reset form state before prefilling
@@ -256,14 +244,9 @@ export default class LoginEntry extends LightningElement {
                 this.selectedLob = '';
             }
             
-            console.log('Form prefilled - username:', this.username, 'state:', this.selectedState, 'lob:', this.selectedLob);
-            console.log('About to call updateLabels - selectedState:', this.selectedState, 'selectedLob:', this.selectedLob);
-            
             // Update labels and form fields after prefilling
             // Use a small delay to ensure reactive properties are fully updated
             setTimeout(() => {
-                console.log('setTimeout callback - calling updateLabels');
-                console.log('setTimeout callback - selectedState:', this.selectedState, 'selectedLob:', this.selectedLob);
                 this.updateLabels();
             }, 0);
         } else {
@@ -462,11 +445,6 @@ export default class LoginEntry extends LightningElement {
     }
 
     async handleSave() {
-        console.log('handleSave - selectedCarrier:', this._selectedCarrier);
-        console.log('handleSave - agentId:', this.agentId);
-        console.log('handleSave - selectedLob:', this.selectedLob);
-        console.log('handleSave - selectedState:', this.selectedState);
-        console.log('handleSave - isEditMode:', this.isEditMode);
 
         // Clear any existing errors first
         this.clearValidationErrors();
@@ -564,18 +542,10 @@ export default class LoginEntry extends LightningElement {
             console.log('updateLabels - Calling getLabels with carrierCode:', this._selectedCarrier.carrierCode);
             // Call getLabels with current carrier code and selected state/product
             getLabels({carrierCode: this._selectedCarrier.carrierCode}).then(result => {
-                console.log('updateLabels - getLabels result:', result);
                 if (result && result.length > 0) {
                     // Find the matching label configuration based on selected state and LOB
                     const matchingLabel = this.findMatchingLabel(result);
-                    console.log('updateLabels - Found matching label:', matchingLabel);
-                    console.log('updateLabels - Current selectedState:', this.selectedState);
-                    console.log('updateLabels - Current selectedLob:', this.selectedLob);
-                    
                     if (matchingLabel) {
-                        console.log('updateLabels - matchingLabel:', matchingLabel);
-                        console.log('updateLabels - Before setting labels - usernameLabel:', this.usernameLabel, 'passwordLabel:', this.passwordLabel, 'subcodeLabel:', this.subcodeLabel);
-                        
                         // Update the labels with the matching configuration
                         this.usernameLabel = matchingLabel.usernameLabel || 'Username';
                         this.passwordLabel = matchingLabel.passwordLabel || 'Password';
