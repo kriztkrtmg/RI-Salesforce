@@ -46,6 +46,10 @@ export default class LoginEntry extends LightningElement {
     @track password = '';
     @track subcode = '';
     @track isEditMode = false; // Track if we're in edit mode
+
+    get highlightClass() {
+        return this.isEditMode ? 'edit-mode-highlight' : '';
+    }
     
     get title() {
         if(this.isLoginSet){
@@ -347,10 +351,6 @@ export default class LoginEntry extends LightningElement {
 
     get saveButtonLabel() {
         return this.isEditMode ? 'Update' : 'Save';
-    }
-
-    get containerClass() {
-        return this.isEditMode ? 'slds-p-around_medium edit-mode-highlight' : 'slds-p-around_medium';
     }
 
     // Getters to check if help text is available

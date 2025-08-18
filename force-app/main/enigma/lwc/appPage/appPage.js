@@ -141,6 +141,11 @@ export default class AppPage extends LightningElement {
 
     handleDeleteLogin(event) {
         console.log('handleDeleteLogin called with event:', event.detail);
+        const isDefault = event.detail.isDefault;
+        if(isDefault){
+            this.showErrorMessage('Error', 'You can\'t remove the default login. Try editing it instead.');
+            return;
+        }
         //show a confirmation dialog
         const confirmDelete = window.confirm('Are you sure you want to delete this login?');
         if (confirmDelete) {

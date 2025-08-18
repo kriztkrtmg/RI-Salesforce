@@ -112,7 +112,6 @@ export default class SavedLogins extends LightningElement {
     handleDelete(event) {
         const rowId = event.target.dataset.id;
         const row = this.logins.find(login => login.id === rowId);
-        this.logins = this.logins.filter(login => login.id !== rowId);
         this.dispatchEvent(new CustomEvent('deletelogin', { detail: row }));
     }
 }
