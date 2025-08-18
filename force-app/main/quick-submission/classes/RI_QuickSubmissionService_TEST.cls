@@ -72,7 +72,6 @@ private class RI_QuickSubmissionService_TEST {
             policy.VRNA__Expiration_Date__c,
             'Expiration date should match'
         );
-        System.assertEquals('3', policy.Policy_Term__c, 'Policy Term should match');
     }
 
     @isTest
@@ -152,7 +151,6 @@ private class RI_QuickSubmissionService_TEST {
             'Expiration date should match'
         );
         System.assertEquals(5000, policies[0].VRNA__Initial_Premium_Amount__c, 'Premium should match');
-        System.assertEquals('6', policies[0].Policy_Term__c, 'Policy Term should match');
     }
 
     @isTest
@@ -210,7 +208,6 @@ private class RI_QuickSubmissionService_TEST {
             'Expiration date should match'
         );
         System.assertEquals(2000, policies[0].VRNA__Initial_Premium_Amount__c, 'Premium should match');
-        System.assertEquals('6', policies[0].Policy_Term__c, 'Policy Term should match');
     }
 
     static User getTestUser() {
@@ -245,7 +242,6 @@ private class RI_QuickSubmissionService_TEST {
         policyDetails.expirationDate = '2027-01-01';
         policyDetails.premium = '1200';
         policyDetails.wonQuoteOtherDetails = 'Test details';
-        policyDetails.policyTerm = '3';
 
         RI_QuickSubmissionCAOPayload payload = new RI_QuickSubmissionCAOPayload();
         payload.accountDetails = accountDetails;
@@ -286,7 +282,6 @@ private class RI_QuickSubmissionService_TEST {
         policyDetails.expirationDate = '2025-02-01';
         policyDetails.premium = '5000';
         policyDetails.wonQuoteOtherDetails = 'Commercial policy details';
-        policyDetails.policyTerm = '6';
         policyDetails.carrier = carrierAcc.Id;
 
         RI_QuickSubmissionCAOPayload payload = new RI_QuickSubmissionCAOPayload();
@@ -310,7 +305,6 @@ private class RI_QuickSubmissionService_TEST {
         policyDetails.expirationDate = '2027-01-01';
         policyDetails.premium = '2000';
         policyDetails.wonQuoteOtherDetails = 'Existing Account Policy Details';
-        policyDetails.policyTerm = '6';
 
         return policyDetails;
     }

@@ -99,14 +99,52 @@ public with sharing class RI_QuickSubmissionService {
         if (String.isNotBlank(policyData.wonQuoteOtherDetails)) {
             policy.Please_provide_more_detail__c = policyData.wonQuoteOtherDetails;
         }
-        if (String.isNotBlank(policyData.policyTerm)) {
-            policy.Policy_Term__c = policyData.policyTerm;
+
+        if (policy.VRNA__Effective_Date__c != null && policy.VRNA__Expiration_Date__c != null) {
+            policy.Policy_Term__c = calculatePolicyTerm(
+                policy.VRNA__Effective_Date__c,
+                policy.VRNA__Expiration_Date__c
+            );
         }
+
         if (String.isNotBlank(account.VRNA__Account_Manager__c)) {
             policy.VRNA__Account_Manager__c = account.VRNA__Account_Manager__c;
         }
         if (String.isNotBlank(account.ShippingStateCode)) {
             policy.VRNA__Policy_Issuing_State_picklist__c = account.ShippingStateCode;
+        }
+    }
+
+    /**
+     * Calculate policy term in months from effective and expiration dates
+     * Maps to valid picklist values: 3, 6, 9, 12, Other
+     * @param effectiveDate - Effective date of the policy
+     * @param expirationDate - Expiration date of the policy
+     * @return String representation of policy term picklist value
+     */
+    private static String calculatePolicyTerm(Date effectiveDate, Date expirationDate) {
+        if (effectiveDate == null || expirationDate == null || effectiveDate >= expirationDate) {
+            return null;
+        }
+
+        Integer months = effectiveDate.monthsBetween(expirationDate);
+
+        // Adjust for day differences
+        if (expirationDate.day() < effectiveDate.day()) {
+            months--;
+        }
+
+        // Map to valid picklist values
+        if (months <= 3) {
+            return '3';
+        } else if (months <= 6) {
+            return '6';
+        } else if (months <= 9) {
+            return '9';
+        } else if (months <= 12) {
+            return '12';
+        } else {
+            return 'Other';
         }
     }
 
@@ -119,7 +157,7 @@ public with sharing class RI_QuickSubmissionService {
         proposedCarrier.Carrier_Name__c = policyData.carrier;
         proposedCarrier.Status__c = 'Won';
         proposedCarrier.Premium__c = Decimal.valueOf(policyData.premium);
-        proposedCarrier.Policy_Term__c = policyData.policyTerm;
+        proposedCarrier.Policy_Term__c = policy.Policy_Term__c;
         if (String.isNotBlank(policyData.wonQuoteOtherDetails)) {
             proposedCarrier.Comments__c = policyData.wonQuoteOtherDetails;
         }
