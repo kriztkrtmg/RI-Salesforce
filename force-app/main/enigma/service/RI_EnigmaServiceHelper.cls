@@ -111,8 +111,8 @@ public with sharing class RI_EnigmaServiceHelper {
         if (String.isBlank(payload.carrierCode) || String.isBlank(payload.username) || String.isBlank(payload.password)) {
             return false;
         }
-        
-        if (payload.states == null || payload.states.isEmpty() || payload.policyTypes == null || payload.policyTypes.isEmpty()) {
+
+        if (!payload.isDefault && (payload.states == null || payload.states.isEmpty() || payload.policyTypes == null || payload.policyTypes.isEmpty())) {
             return false;
         }
         

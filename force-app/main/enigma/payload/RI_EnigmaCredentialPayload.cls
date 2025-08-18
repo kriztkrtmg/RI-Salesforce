@@ -59,6 +59,12 @@ public with sharing class RI_EnigmaCredentialPayload {
      */
     @AuraEnabled
     public String carrierName { get; set; }
+
+    /**
+     * @description Is default
+     */
+    @AuraEnabled
+    public Boolean isDefault { get; set; }
     
     /**
      * @description Default constructor
@@ -86,6 +92,7 @@ public with sharing class RI_EnigmaCredentialPayload {
                 newCred.State__c = state;
                 newCred.Policy_Type__c = policyType;
                 newCred.Is_Deleted__c = false;
+                newCred.Is_Default__c = payload.isDefault;
         return newCred;
     }
     

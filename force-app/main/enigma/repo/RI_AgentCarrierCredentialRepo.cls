@@ -41,7 +41,7 @@ public with sharing class RI_AgentCarrierCredentialRepo {
 
         return [
             SELECT Id, Username__c, Password__c, State__c, Policy_Type__c, Sub_Code__c, 
-            Agent__c, Carrier_Code__c, Name_Of_Carrier__c, Is_Deleted__c
+            Agent__c, Carrier_Code__c, Name_Of_Carrier__c, Is_Deleted__c, Is_Default__c
             FROM Agent_Carrier_Credential__c 
             WHERE Agent__c = :agentId AND Carrier_Code__c = :carrierCode AND Is_Deleted__c = false
         ];
@@ -59,7 +59,7 @@ public with sharing class RI_AgentCarrierCredentialRepo {
         }
 
         return [
-            SELECT Id, Username__c, Password__c, Sub_Code__c, Agent__c, Carrier_Code__c, Name_Of_Carrier__c, Is_Deleted__c, State__c, Policy_Type__c
+            SELECT Id, Username__c, Password__c, Sub_Code__c, Agent__c, Carrier_Code__c, Name_Of_Carrier__c, Is_Deleted__c, State__c, Policy_Type__c, Is_Default__c
             FROM Agent_Carrier_Credential__c 
             WHERE Id IN :recordIds AND Is_Deleted__c = false
         ];

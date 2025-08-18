@@ -439,6 +439,9 @@ export default class LoginEntry extends LightningElement {
         // Validate all required fields
         let hasErrors = false;
 
+        // Check if we are in default mode
+        const isDefault = this.selectedLob === 'All' || this.selectedState === 'All';
+
         // Validate basic fields
         if (!this.username || this.username.trim() === '') {
             this.showValidationError('username', 'Username is required');
@@ -451,13 +454,13 @@ export default class LoginEntry extends LightningElement {
         }
 
         // Validate LOB
-        if (!this.selectedLob || this.selectedLob === '') {
+        if ((!this.selectedLob || this.selectedLob === '') && !isDefault) {
             this.showValidationError('lob', 'Please select a LOB');
             hasErrors = true;
         }
 
         // Validate state
-        if (!this.selectedState || this.selectedState === '') {
+        if ((!this.selectedState || this.selectedState === '') && !isDefault) {
             this.showValidationError('state', 'Please select a state');
             hasErrors = true;
         }
@@ -479,16 +482,18 @@ export default class LoginEntry extends LightningElement {
         }
 
         // Create a single credential payload
+
         const payload = {
             username: this.username || '',
             password: this.password || '',
             subcode: this.subcode || '',
-            states: [this.selectedState],
-            policyTypes: [this.selectedLob],
+            states: isDefault ? [] : [this.selectedState],
+            policyTypes: isDefault ? [] : [this.selectedLob],
             recordIds: this.isEditMode ? (this._editData.recordIds || []) : [],
             agentId: this.agentId || '',
             carrierCode: this._selectedCarrier?.carrierCode || '',
-            carrierName: this._selectedCarrier?.carrierName || ''
+            carrierName: this._selectedCarrier?.carrierName || '',
+            isDefault: isDefault
         };
 
         console.log('handleSave - payload:', payload);
@@ -596,28 +601,43 @@ export default class LoginEntry extends LightningElement {
                 return;
             }
 
-            // Show error message
-            const errorElement = this.template.querySelector(`[data-error="${fieldName}"]`);
-            if (errorElement) {
-                errorElement.textContent = message;
-                errorElement.classList.remove('slds-hide');
-            }
-
-            // Add error styling to form element
-            const formElement = this.template.querySelector(`[data-field="${fieldName}"]`);
-            if (formElement) {
-                formElement.classList.add('slds-has-error');
-            }
-
-            // For lightning-input components, add error styling
-            const inputElements = this.template.querySelectorAll('lightning-input');
-            inputElements.forEach(input => {
-                // Find the parent form element to check the data-field attribute
-                const parentFormElement = input.closest('[data-field]');
-                if (parentFormElement && parentFormElement.getAttribute('data-field') === fieldName) {
-                    input.classList.add('slds-has-error');
+            // Use a small delay to ensure DOM is ready
+            setTimeout(() => {
+                console.log(`Showing validation error for ${fieldName}: ${message}`);
+                
+                // Show error message
+                const errorElement = this.template.querySelector(`[data-error="${fieldName}"]`);
+                console.log(`Error element found for ${fieldName}:`, errorElement);
+                if (errorElement) {
+                    errorElement.textContent = message;
+                    errorElement.classList.remove('slds-hide');
+                    console.log(`Error message displayed for ${fieldName}`);
+                } else {
+                    console.warn(`No error element found for ${fieldName}`);
                 }
-            });
+
+                // Add error styling to form element
+                const formElement = this.template.querySelector(`[data-field="${fieldName}"]`);
+                console.log(`Form element found for ${fieldName}:`, formElement);
+                if (formElement) {
+                    formElement.classList.add('slds-has-error');
+                    console.log(`Error styling added to form element for ${fieldName}`);
+                } else {
+                    console.warn(`No form element found for ${fieldName}`);
+                }
+
+                // For lightning-input components, add error styling
+                const inputElements = this.template.querySelectorAll('lightning-input');
+                console.log(`Found ${inputElements.length} lightning-input elements`);
+                inputElements.forEach(input => {
+                    // Find the parent form element to check the data-field attribute
+                    const parentFormElement = input.closest('[data-field]');
+                    if (parentFormElement && parentFormElement.getAttribute('data-field') === fieldName) {
+                        input.classList.add('slds-has-error');
+                        console.log(`Error styling added to lightning-input for ${fieldName}`);
+                    }
+                });
+            }, 0);
         } catch (error) {
             console.error(`Error showing validation error for ${fieldName}:`, error);
         }
@@ -649,7 +669,7 @@ export default class LoginEntry extends LightningElement {
             // Remove error styling from lightning-input components
             const inputElements = this.template.querySelectorAll('lightning-input');
             inputElements.forEach(input => {
-                input.classList.remove('slds-hide');
+                input.classList.remove('slds-has-error');
             });
         } catch (error) {
             console.error('Error clearing validation errors:', error);

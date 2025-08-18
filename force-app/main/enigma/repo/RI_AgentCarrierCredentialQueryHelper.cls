@@ -63,7 +63,7 @@ public with sharing class RI_AgentCarrierCredentialQueryHelper {
         validateInputSecurity(agentId, 'Agent ID');
         
         return 'SELECT Id, Username__c, Password__c, State__c, Policy_Type__c, Sub_Code__c, ' +
-               'Agent__c, Carrier_Code__c, Name_Of_Carrier__c ' +
+               'Agent__c, Carrier_Code__c, Name_Of_Carrier__c, Is_Default__c ' +
                'FROM Agent_Carrier_Credential__c ' +
                'WHERE Is_Deleted__c = false AND Agent__c = \'' + String.escapeSingleQuotes(agentId) + '\'';
     }

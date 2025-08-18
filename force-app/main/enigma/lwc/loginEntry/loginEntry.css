@@ -8,3 +8,30 @@
     background-color: var(--lwc-colorBackgroundRowSelected, #f3f2f2);
     border-bottom: 1px solid #dddbda;
 }
+
+/* Error styling for form elements */
+.slds-has-error .slds-form-element__control {
+    border-color: #c23934;
+}
+
+.slds-has-error lightning-input {
+    --slds-c-input-color-border: #c23934;
+    --slds-c-input-color-border-focus: #c23934;
+}
+
+.slds-has-error lightning-combobox {
+    --slds-c-input-color-border: #c23934;
+    --slds-c-input-color-border-focus: #c23934;
+}
+
+/* Error message styling */
+[data-error] {
+    color: #c23934;
+    font-size: 0.75rem;
+    margin-top: 0.25rem;
+}
+
+/* Show error messages */
+[data-error]:not(.slds-hide) {
+    display: block;
+}
