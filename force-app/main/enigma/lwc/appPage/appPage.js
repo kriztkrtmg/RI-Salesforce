@@ -159,6 +159,13 @@ export default class AppPage extends LightningElement {
         }
     }
 
+    handleEditCancelled(event) {
+        console.log('Edit cancelled event received');
+        // Clear the edit data when edit is cancelled
+        this.editData = null;
+        console.log('editData cleared after cancel');
+    }
+
     showSuccessMessage(title, message) {
         const toast = new ShowToastEvent({
             title: title,

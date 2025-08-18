@@ -35,3 +35,17 @@
 [data-error]:not(.slds-hide) {
     display: block;
 }
+
+/* Edit mode highlighting */
+.edit-mode-highlight {
+    background-color: #f8f9fa;
+    border: 2px solid #232a40 ;
+    border-radius: 0.5rem;
+    box-shadow: 0 4px 8px rgba(0, 112, 210, 0.2);
+    transition: all 0.3s ease;
+}
+
+.edit-mode-highlight:hover {
+    box-shadow: 0 6px 12px rgba(0, 112, 210, 0.3);
+    border-color: #232a40 ;
+}

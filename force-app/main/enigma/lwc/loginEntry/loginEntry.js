@@ -349,6 +349,10 @@ export default class LoginEntry extends LightningElement {
         return this.isEditMode ? 'Update' : 'Save';
     }
 
+    get containerClass() {
+        return this.isEditMode ? 'slds-p-around_medium edit-mode-highlight' : 'slds-p-around_medium';
+    }
+
     // Getters to check if help text is available
     get hasUsernameHelpText() {
         return this.usernameHelperText && this.usernameHelperText.trim() !== '';
@@ -442,6 +446,10 @@ export default class LoginEntry extends LightningElement {
         try {
             this.clearForm();
             this.clearEditMode();
+            
+            // Dispatch a cancel event to notify the parent component
+            this.dispatchEvent(new CustomEvent('editcancelled', { detail: null }));
+            console.log('Edit cancelled event dispatched');
 
         } catch (error) {
             console.error('Error in handleCancel:', error);
