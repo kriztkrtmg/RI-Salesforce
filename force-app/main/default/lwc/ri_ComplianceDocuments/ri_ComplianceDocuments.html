@@ -71,6 +71,9 @@
                         </template>
                     </tbody>
                 </table>
+                <div class="upload-cta" onclick={handleOpenUploadModal}>
+                    <span>Upload New Document</span>
+                </div>
             </div>
             <div class="sidebar">
                 <div class="action-buttons">
@@ -100,7 +103,7 @@
         <c-popup-modal
             size="medium"
             is-open={showDocumentRequestModal}
-            onclose={handleCloseDocumentRequestModal}
+            onclosemodal={handleCloseDocumentRequestModal}
         >
             <c-ri-_-document-request-section
                 documents={availableDocuments}
@@ -108,6 +111,29 @@
                 ondocumentsrequested={handleDocumentsRequested}
                 onclose={handleCloseDocumentRequestModal}
             ></c-ri-_-document-request-section>
+        </c-popup-modal>
+    </template>
+
+    <template if:true={showUploadModal}>
+        <c-popup-modal
+            size="small"
+            is-open={showUploadModal}
+            onclosemodal={handleCloseUploadModal}
+        >
+            <div class="upload-modal">
+                <h2 class="modal-title">Upload New Document</h2>
+                <c-ri_document-uploader
+                    record-id={policy.Id}
+                    show-document-type="true"
+                    show-upload-button="true"
+                    show-uploaded-documents={falseValue}
+                    show-error-and-ommission-toggle={falseValue}
+                    is-upload-required="true"
+                    onuploadsuccess={handleUploadSuccess}
+                    oncloseparentmodal={handleCloseUploadModal}
+                >
+                </c-ri_document-uploader>
+            </div>
         </c-popup-modal>
     </template>
 </template>
