@@ -90,5 +90,76 @@
                 ></c-ri-_-policy-pipeline-mark-as-lost>
             </div>
         </c-sliding-modal>
+
+        <!-- Rewrite Modal -->
+        <c-sliding-modal
+            is-open={modals.rewrite}
+            onclosemodal={handleCloseRewriteModal}
+            size="medium"
+        >
+            <div class="slds-modal__content slds-p-around_large" style="padding: 25px;">
+                <!-- Header Section -->
+                <div class="slds-text-align_center slds-m-bottom_medium">
+                    <h2 class="slds-text-heading_large slds-text-color_default">
+                        Create Rewrite Shell
+                    </h2>
+                    <p class="slds-text-body_regular slds-text-color_weak slds-m-top_x-small">
+                        Create a superseding shell for this cancelled policy
+                    </p>
+                </div>
+
+                <!-- Content Section -->
+                <div class="slds-text-align_center slds-m-top_large">
+                    <template if:false={isCreatingRewriteShell}>
+                        <p class="slds-text-body_regular slds-m-bottom_large">
+                            This will create a new rewrite shell (superseding policy) for this cancelled policy.
+                        </p>
+                    </template>
+                    <template if:true={isCreatingRewriteShell}>
+                        <div class="slds-m-bottom_large">
+                            <lightning-spinner size="medium" alternative-text="Creating rewrite shell..."></lightning-spinner>
+                            <p class="slds-text-body_regular slds-m-top_medium">
+                                Creating rewrite shell... Please wait.
+                            </p>
+                        </div>
+                    </template>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="slds-text-align_center slds-m-top_large">
+                    <lightning-button
+                        variant="neutral"
+                        label="Cancel"
+                        onclick={handleCloseRewriteModal}
+                        class="slds-m-right_small"
+                        disabled={isCreatingRewriteShell}>
+                    </lightning-button>
+                    <lightning-button
+                        variant="brand"
+                        label="Create Rewrite Shell"
+                        onclick={handleRewrite}
+                        disabled={isCreatingRewriteShell}>
+                        <template if:true={isCreatingRewriteShell}>
+                            <lightning-spinner size="x-small" alternative-text="Creating rewrite shell..."></lightning-spinner>
+                        </template>
+                    </lightning-button>
+                </div>
+            </div>
+        </c-sliding-modal>
+
+        <!-- Submit Rewrite Modal -->
+        <c-sliding-modal
+            is-open={modals.submitRewrite}
+            onclosemodal={handleCloseSubmitRewriteModal}
+            size="xlarge"
+        >
+            <div class="slds-p-around_medium">
+                <c-ri-_renew-policy
+                    row-id={selectedPolicyId}
+                    onclose={handleCloseSubmitRewriteModal}
+                    onpolicyrenewed={handlePolicyRenewed}
+                ></c-ri-_renew-policy>
+            </div>
+        </c-sliding-modal>
     </div>
 </template>

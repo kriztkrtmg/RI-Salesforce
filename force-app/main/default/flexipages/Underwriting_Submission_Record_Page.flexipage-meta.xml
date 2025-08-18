@@ -348,6 +348,12 @@
                 <identifier>RecordPolicy_rVRNA_Account_rBillingAddressField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldItem>Record.Policy__r.Risk_Address__c</fieldItem>
+                <identifier>RecordPolicy_rRisk_Address_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-0a7efda6-c38d-4335-8527-1c9b117afea3</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -452,13 +458,13 @@
                     <name>uiBehavior</name>
                     <value>readonly</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Accepted_At__c</fieldItem>
-                <identifier>RecordAccepted_At_cField2</identifier>
+                <fieldItem>Record.Won_At__c</fieldItem>
+                <identifier>RecordWon_At_cField2</identifier>
                 <visibilityRule>
                     <criteria>
                         <leftValue>{!Record.Status__c}</leftValue>
                         <operator>NE</operator>
-                        <rightValue>Submitted</rightValue>
+                        <rightValue>Needs Info</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -469,8 +475,8 @@
                     <name>uiBehavior</name>
                     <value>readonly</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.In_Progress_At__c</fieldItem>
-                <identifier>RecordIn_Progress_At_cField2</identifier>
+                <fieldItem>Record.Reviewing_At__c</fieldItem>
+                <identifier>RecordReviewing_At__cField2</identifier>
                 <visibilityRule>
                     <criteria>
                         <leftValue>{!Record.Status__c}</leftValue>
@@ -518,15 +524,15 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>readonly</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Quote_Received_At__c</fieldItem>
-                <identifier>RecordQuote_Received_At_cField3</identifier>
+                <fieldItem>Record.Presented_At__c</fieldItem>
+                <identifier>RecordPresented_At_cField</identifier>
                 <visibilityRule>
                     <criteria>
                         <leftValue>{!Record.Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Quotes Received</rightValue>
+                        <rightValue>Presented</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -537,30 +543,13 @@
                     <name>uiBehavior</name>
                     <value>readonly</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Rejected_No_Quote_At__c</fieldItem>
-                <identifier>RecordRejected_No_Quote_At_cField2</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Closed - No Quotes</rightValue>
-                    </criteria>
-                </visibilityRule>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>readonly</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Closed_At__c</fieldItem>
+                <fieldItem>Record.Lost_At__c</fieldItem>
                 <identifier>RecordClosed_At_cField2</identifier>
                 <visibilityRule>
                     <criteria>
                         <leftValue>{!Record.Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Closed</rightValue>
+                        <rightValue>Lost</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
