@@ -333,35 +333,5 @@ public with sharing class RI_EnigmaServiceHelper {
         
         return result;
     }
-
-    /**
-     * @description Executes DML operations for credential records.
-     * @param toInsert List of records to insert.
-     * @param toSoftDelete List of records to soft delete (update).
-     * @param toUpdate List of records to update.
-     */
-    public static void executeCredentialDml(List<Agent_Carrier_Credential__c> toInsert, 
-                                           List<Agent_Carrier_Credential__c> toSoftDelete, 
-                                           List<Agent_Carrier_Credential__c> toUpdate) {
-        
-        List<Agent_Carrier_Credential__c> allUpdates = new List<Agent_Carrier_Credential__c>();
-        
-        if (toUpdate != null && !toUpdate.isEmpty()) {
-            allUpdates.addAll(toUpdate);
-        }
-        
-        if (toSoftDelete != null && !toSoftDelete.isEmpty()) {
-            allUpdates.addAll(toSoftDelete);
-        }
-        
-        // Execute DML operations
-        if (!allUpdates.isEmpty()) {
-            update allUpdates;
-        }
-        
-        if (toInsert != null && !toInsert.isEmpty()) {
-            insert toInsert;
-        }
-    }
     
 } 
