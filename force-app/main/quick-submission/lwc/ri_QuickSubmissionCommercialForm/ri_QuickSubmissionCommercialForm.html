@@ -1,7 +1,7 @@
 <template>
     <div class="form-container">
         <div class="form-section">
-            <h3 class="form-header">Lead Information</h3>
+            <h3 class="form-header">Source Information</h3>
 
             <div class="form-fields">
                 <lightning-combobox
@@ -39,28 +39,6 @@
                         message-when-value-missing="Customer Name is required"
                     ></lightning-record-picker>
                 </template>
-                <lightning-input
-                    data-id="email"
-                    label="Email"
-                    name="email"
-                    value={accountData.email}
-                    onchange={handleAccountFieldChange}
-                    type="email"
-                    required
-                    placeholder="Enter your email address..."
-                    message-when-value-missing="Email is required"
-                ></lightning-input>
-
-                <lightning-input
-                    data-id="mobilePhone"
-                    label="Phone Number"
-                    name="mobilePhone"
-                    value={accountData.mobilePhone}
-                    onchange={handleAccountFieldChange}
-                    type="tel"
-                    placeholder="Enter your phone number..."
-                    message-when-value-missing="Phone Number is required"
-                ></lightning-input>
             </div>
         </div>
 
@@ -107,6 +85,16 @@
                     type="tel"
                 ></lightning-input>
 
+                <lightning-input
+                    data-id="mobilePhone"
+                    label="Mobile Phone"
+                    name="mobilePhone"
+                    value={accountData.mobilePhone}
+                    onchange={handleAccountFieldChange}
+                    type="tel"
+                    message-when-value-missing="Mobile Phone Number is required"
+                ></lightning-input>
+
                 <div class="field-full-width">
                     <c-ri-_-naics-input
                         name="naics"
@@ -143,6 +131,18 @@
                     onchange={handleAccountFieldChange}
                     required
                     message-when-value-missing="Last Name is required"
+                ></lightning-input>
+
+                <lightning-input
+                    data-id="email"
+                    label="Email"
+                    name="email"
+                    value={accountData.email}
+                    onchange={handleAccountFieldChange}
+                    type="email"
+                    required
+                    placeholder="Enter your email address..."
+                    message-when-value-missing="Email is required"
                 ></lightning-input>
 
                 <div class="field-full-width">

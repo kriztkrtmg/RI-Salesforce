@@ -1,8 +1,7 @@
 <template>
     <div class="form-container">
         <div class="form-section">
-            <h3 class="form-header">Lead Information</h3>
-
+            <h3 class="form-header">Source Information</h3>
             <div class="form-fields">
                 <lightning-combobox
                     data-id="leadSource"
@@ -39,33 +38,11 @@
                         message-when-value-missing="Customer Name is required"
                     ></lightning-record-picker>
                 </template>
-                <lightning-input
-                    data-id="email"
-                    label="Email"
-                    name="email"
-                    value={accountData.email}
-                    onchange={handleAccountFieldChange}
-                    type="email"
-                    required
-                    message-when-value-missing="Email is required"
-                    placeholder="Enter your email address..."
-                ></lightning-input>
-
-                <lightning-input
-                    data-id="mobilePhone"
-                    label="Phone Number"
-                    name="mobilePhone"
-                    value={accountData.mobilePhone}
-                    onchange={handleAccountFieldChange}
-                    type="tel"
-                    placeholder="Enter your phone number..."
-                ></lightning-input>
             </div>
         </div>
 
         <div class="form-section">
             <h3 class="form-header">Contact Information</h3>
-
             <div class="form-fields">
                 <lightning-input
                     data-id="firstName"
@@ -89,13 +66,35 @@
 
                 <lightning-input
                     data-id="homePhone"
-                    label="Home Phone"
+                    label="Phone"
                     name="homePhone"
                     value={accountData.homePhone}
                     onchange={handleAccountFieldChange}
                     type="tel"
-                    placeholder="Enter your home phone number..."
                 ></lightning-input>
+                
+                <lightning-input
+                    data-id="mobilePhone"
+                    label="Mobile Phone"
+                    name="mobilePhone"
+                    value={accountData.mobilePhone}
+                    onchange={handleAccountFieldChange}
+                    type="tel"
+                ></lightning-input>
+
+
+                <lightning-input
+                    data-id="email"
+                    label="Email"
+                    name="email"
+                    value={accountData.email}
+                    onchange={handleAccountFieldChange}
+                    type="email"
+                    required
+                    message-when-value-missing="Email is required"
+                    placeholder="Enter your email address..."
+                ></lightning-input>
+
                 <div class="field-full-width">
                     <lightning-input-address
                         label="Address"

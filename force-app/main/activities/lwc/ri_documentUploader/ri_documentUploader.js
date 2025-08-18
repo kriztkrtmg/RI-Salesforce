@@ -144,6 +144,7 @@ export default class RiDocumentUploader extends LightningElement {
             if (result && result.length > 0) {
                 this.dispatchEvent(new CustomEvent('uploadsuccess', {
                     detail: {
+                        documentId: result[0].docId,
                         documentName: this.documentName,
                         documentType: this.documentType,
                         fileName: result[0].fileName,
@@ -296,6 +297,7 @@ export default class RiDocumentUploader extends LightningElement {
             // Dispatch event for successful upload
             this.dispatchEvent(new CustomEvent('uploadsuccess', {
                 detail: {
+                    documentId: result.docId,
                     documentName: this.documentName,
                     documentType: fileData.documentType, // Use the documentType from the fileData
                     fileName: fileData.name,
