@@ -74,7 +74,6 @@ public with sharing class RI_AgentCarrierCredentialRepo {
         RI_AgentCarrierCredentialQueryHelper.validateAccess();
         
         String query = RI_AgentCarrierCredentialQueryHelper.buildCompleteQuery(requestPayload);
-        System.debug('query: ' + query);
 
         return Database.query(query);
     }
@@ -126,7 +125,7 @@ public with sharing class RI_AgentCarrierCredentialRepo {
             WHERE Agent__c = :payload.agentId 
             AND Carrier_Code__c = :payload.carrierCode 
             AND Is_Deleted__c = false
-            AND (Is_Default__c = true OR (State__c IN :payload.states AND Policy_Type__c IN :payload.policyTypes))
+            AND State__c IN :payload.states AND Policy_Type__c IN :payload.policyTypes
         ] > 0;
     }
 }

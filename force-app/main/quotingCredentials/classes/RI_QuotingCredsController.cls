@@ -335,6 +335,11 @@ public with sharing class RI_QuotingCredsController {
         return requestPayload;
     }
 
+    @AuraEnabled
+    public static String viewPassword(String password) {
+        return RI_QuotingCredsHelper.decryptAndDecodePassword(password);
+    }
+
     /**
      * @description Wrapper class for quoting credential details.
      */

@@ -5,6 +5,7 @@ import getLabels from '@salesforce/apex/RI_EnigmaController.getLabels';
 import saveCredential from '@salesforce/apex/RI_EnigmaController.saveCredential';
 import editCredential from '@salesforce/apex/RI_EnigmaController.editCredential';
 import credentialExistsForStateAndLob from '@salesforce/apex/RI_EnigmaController.credentialExistsForStateAndLob';
+import viewPassword from '@salesforce/apex/RI_QuotingCredsController.viewPassword';
 
 export default class LoginEntry extends LightningElement {
     @api parent;
@@ -231,8 +232,12 @@ export default class LoginEntry extends LightningElement {
             this.selectedLob = '';
             
             // Prefill basic fields
+            viewPassword({password: this._editData.originalPassword}).then(result => {
+                this.password = result;
+            }).catch(error => {
+                console.error('Error in viewPassword:', error);
+            });
             this.username = this._editData.username || '';
-            this.password = this._editData.originalPassword || this._editData.password || '';
             this.subcode = this._editData.subcode || '';
             
             // Prefill state (take first one if comma-separated)
@@ -528,12 +533,13 @@ export default class LoginEntry extends LightningElement {
         console.log('handleSave - payload:', payload);
 
         try {
-            const credentialExists = await credentialExistsForStateAndLob({payload: payload});
-            if(credentialExists){
-                this.showErrorMessage('Error', 'Credential already exists for this state and LOB');
-                return;
+            if(!this.isEditMode){
+                const credentialExists = await credentialExistsForStateAndLob({payload: payload});
+                if(credentialExists){
+                    this.showErrorMessage('Error', 'Credential already exists for this state and LOB');
+                    return;
+                }
             }
-
             const savePromise = this.isEditMode 
                 ? editCredential({payload: payload}) 
                 : saveCredential({payload: payload});
