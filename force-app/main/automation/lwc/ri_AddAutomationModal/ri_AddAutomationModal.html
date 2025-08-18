@@ -11,90 +11,101 @@
                 </header>
                 
                 <div class="slds-modal__content slds-p-around_medium">
-                    <!-- Basic Configuration -->
-                    <h3 class="slds-text-heading_small">Basic Information</h3>
-                    <div class="slds-grid slds-gutters">
-                        <div class="slds-col slds-size_1-of-2">
-                            <lightning-combobox
-                                label="Target Object"
-                                value={targetObject}
-                                options={targetObjectOptions}
-                                onchange={handleTargetObjectChange}
-                                required
-                            ></lightning-combobox>
-                            
-                            <lightning-combobox
-                                label="Lifecycle Stage"
-                                value={lifecycleStage}
-                                options={lifecycleStageOptions}
-                                onchange={handleLifecycleStageChange}
-                                required
-                                message-when-value-missing={lifecycleStageError}
-                            ></lightning-combobox>
-                            <template if:true={lifecycleStageError}>
-                                <div class="slds-m-top_x-small">
-                                    <div class="slds-text-body_small slds-text-color_error">
-                                        {lifecycleStageError}
-                                    </div>
-                                </div>
-                            </template>
-                            
-                            <lightning-combobox
-                                label="Schedule Frequency"
-                                value={scheduleFrequency}
-                                options={scheduleFrequencyOptions}
-                                onchange={handleScheduleFrequencyChange}
-                                required
-                            ></lightning-combobox>
+                    <!-- Basic Configuration Box -->
+                    <div class="modal-section-box">
+                        <div class="section-header">
+                            <lightning-icon icon-name="utility:settings" size="small" class="section-icon"></lightning-icon>
+                            <h3 class="slds-text-heading_small">Basic Information</h3>
                         </div>
-                        
-                        <div class="slds-col slds-size_1-of-2">
-                            <lightning-input
-                                type="checkbox"
-                                label="Active"
-                                checked={isActive}
-                                onchange={handleIsActiveChange}
-                            ></lightning-input>
-                            
-                            <template if:true={showExecutionTime}>
-                                <div class="execution-time-container">
-                                    <div class="execution-time-row">
-                                        <lightning-input
-                                            type="datetime-local"
-                                            label="Execution Time"
-                                            value={executionTime}
-                                            onchange={handleExecutionTimeChange}
-                                            required={showExecutionTime}
-                                            message-when-value-missing={executionTimeError}
-                                            class="execution-time-input"
-                                        ></lightning-input>
-                                        <div class="timezone-info">
-                                            <span class="slds-text-body_small slds-text-color_weak">
-                                                Timezone: {userTimezone}
-                                            </span>
+                        <div class="section-content">
+                            <div class="slds-grid slds-gutters">
+                                <div class="slds-col slds-size_1-of-2">
+                                    <lightning-combobox
+                                        label="Target Object"
+                                        value={targetObject}
+                                        options={targetObjectOptions}
+                                        onchange={handleTargetObjectChange}
+                                        required
+                                    ></lightning-combobox>
+                                    
+                                    <lightning-combobox
+                                        label="Lifecycle Stage"
+                                        value={lifecycleStage}
+                                        options={lifecycleStageOptions}
+                                        onchange={handleLifecycleStageChange}
+                                        required
+                                        message-when-value-missing={lifecycleStageError}
+                                    ></lightning-combobox>
+                                    <template if:true={lifecycleStageError}>
+                                        <div class="slds-m-top_x-small">
+                                            <div class="slds-text-body_small slds-text-color_error">
+                                                {lifecycleStageError}
+                                            </div>
                                         </div>
-                                    </div>
+                                    </template>
+                                    
+                                    <lightning-combobox
+                                        label="Schedule Frequency"
+                                        value={scheduleFrequency}
+                                        options={scheduleFrequencyOptions}
+                                        onchange={handleScheduleFrequencyChange}
+                                        required
+                                    ></lightning-combobox>
                                 </div>
-                                <template if:true={executionTimeError}>
-                                    <div class="slds-m-top_x-small">
-                                        <div class="slds-text-body_small slds-text-color_error">
-                                            {executionTimeError}
+                                
+                                <div class="slds-col slds-size_1-of-2">
+                                    <lightning-input
+                                        type="checkbox"
+                                        label="Active"
+                                        checked={isActive}
+                                        onchange={handleIsActiveChange}
+                                    ></lightning-input>
+                                    
+                                    <template if:true={showExecutionTime}>
+                                        <div class="execution-time-container">
+                                            <div class="execution-time-row">
+                                                <lightning-input
+                                                    type="datetime-local"
+                                                    label="Execution Time"
+                                                    value={executionTime}
+                                                    onchange={handleExecutionTimeChange}
+                                                    required={showExecutionTime}
+                                                    message-when-value-missing={executionTimeError}
+                                                    class="execution-time-input"
+                                                ></lightning-input>
+                                                <div class="timezone-info">
+                                                    <span class="slds-text-body_small slds-text-color_weak">
+                                                        Timezone: {userTimezone}
+                                                    </span>
+                                                </div>
+                                            </div>
                                         </div>
-                                    </div>
-                                </template>
-                            </template>
-                            
-                            <lightning-textarea
-                                label="Description"
-                                value={description}
-                                onchange={handleDescriptionChange}
-                            ></lightning-textarea>
+                                        <template if:true={executionTimeError}>
+                                            <div class="slds-m-top_x-small">
+                                                <div class="slds-text-body_small slds-text-color_error">
+                                                    {executionTimeError}
+                                                </div>
+                                            </div>
+                                        </template>
+                                    </template>
+                                    
+                                    <lightning-textarea
+                                        label="Description"
+                                        value={description}
+                                        onchange={handleDescriptionChange}
+                                    ></lightning-textarea>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- Agent and Agency Filtering -->
-                    <div class="slds-m-top_medium slds-border_top slds-p-top_medium">
-                        <h3 class="slds-text-heading_small">Agent & Agency Filtering</h3>
+                    <!-- Agent and Agency Filtering Box -->
+                    <div class="modal-section-box">
+                        <div class="section-header">
+                            <lightning-icon icon-name="utility:people" size="small" class="section-icon"></lightning-icon>
+                            <h3 class="slds-text-heading_small">Agent & Agency Filtering</h3>
+                        </div>
+                        <div class="section-content">
                         <div class="slds-grid slds-gutters">
                             <div class="slds-col slds-size_1-of-2">
                                 <div class="slds-m-bottom_medium">
@@ -210,13 +221,16 @@
                                 </div>
                             </div>
                         </div>
+                        </div>
                     </div>
 
-
-
-                    <!-- Communication Type Toggles -->
-                    <div class="slds-m-top_medium slds-border_top slds-p-top_medium">
-                        <h3 class="slds-text-heading_small">Communication Types</h3>
+                    <!-- Communication Type Toggles Box -->
+                    <div class="modal-section-box">
+                        <div class="section-header">
+                            <lightning-icon icon-name="utility:message" size="small" class="section-icon"></lightning-icon>
+                            <h3 class="slds-text-heading_small">Communication Types</h3>
+                        </div>
+                        <div class="section-content">
                         <div class="communication-type-buttons">
                             <button 
                                 class={emailButtonClass}
@@ -411,13 +425,16 @@
                                 </div>
                             </div>
                         </template>
+                        </div>
                     </div>
 
-
-
-                    <!-- Condition Builder -->
-                    <div class="slds-m-top_medium slds-border_top slds-p-top_medium">
-                        <h3 class="slds-text-heading_small">Build Conditions</h3>
+                    <!-- Condition Builder Box -->
+                    <div class="modal-section-box">
+                        <div class="section-header">
+                            <lightning-icon icon-name="utility:filter" size="small" class="section-icon"></lightning-icon>
+                            <h3 class="slds-text-heading_small">Build Conditions</h3>
+                        </div>
+                        <div class="section-content">
                         <template for:each={conditionRows} for:item="row" for:index="index">
                             <div key={row.id} class="condition-row">
                                 <div class="field-selector">
@@ -572,10 +589,8 @@
                                 </template>
                             </div>
                         </div>
+                        </div>
                     </div>
-
-
-
 
                 </div>
 
