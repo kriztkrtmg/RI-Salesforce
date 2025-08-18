@@ -1,27 +1,29 @@
 <template>
-    <lightning-card title="Add state login">
+    <lightning-card title={title}>
         <div class="slds-p-around_medium">
-            <!-- LOB Selection -->
-            <div class="slds-m-bottom_medium">
-                <div class="slds-form-element" data-field="lob">
-                    <div class="slds-form-element__control">
-                        <lightning-combobox
-                            id="lobSelector"
-                            name="lobSelector"
-                            label="Select LOB"
-                            placeholder="Choose LOB to add"
-                            options={availableLobOptions}
-                            value={selectedLob}
-                            onchange={handleLobChange}
-                            required>
-                        </lightning-combobox>
-                    </div>
-                    <div class="slds-form-element__help slds-hide" data-error="lob">Please select a LOB</div>
-                </div>
-            </div>
 
-            <!-- State Selection -->
-             <template if:true={isLoginSet}>
+             <template if:true={renderLobAndStateSelector}>
+                
+                <!-- LOB Selection -->
+                <div class="slds-m-bottom_medium">
+                    <div class="slds-form-element" data-field="lob">
+                        <div class="slds-form-element__control">
+                            <lightning-combobox
+                                id="lobSelector"
+                                name="lobSelector"
+                                label="Select LOB"
+                                placeholder="Choose LOB to add"
+                                options={availableLobOptions}
+                                value={selectedLob}
+                                onchange={handleLobChange}
+                                required>
+                            </lightning-combobox>
+                        </div>
+                        <div class="slds-form-element__help slds-hide" data-error="lob">Please select a LOB</div>
+                    </div>
+                </div>
+
+                <!-- State Selection -->
                 <div class="slds-m-bottom_medium">
                     <div class="slds-form-element" data-field="state">
                         <div class="slds-form-element__control">

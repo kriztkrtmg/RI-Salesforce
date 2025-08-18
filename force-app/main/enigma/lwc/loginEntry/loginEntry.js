@@ -20,13 +20,31 @@ export default class LoginEntry extends LightningElement {
         this.updateLabels();
     }
 
-    @track selectedLob = 'All';
+    @track selectedLob = '';
     @track selectedState = '';
     @track username = '';
     @track password = '';
     @track subcode = '';
     @track isEditMode = false; // Track if we're in edit mode
     
+    get title() {
+        if(this.isLoginSet){
+            return this.isEditMode ? 
+            (this.isDefaultCredentialEditMode ? 'Update Default login' : 'Update state login') 
+            : 'Add state login';
+        } else {
+            return 'Add Default login';
+        }
+    }
+
+    get isDefaultCredentialEditMode() {
+        return this.isEditMode && this.editData.isDefault;
+    }
+
+    get renderLobAndStateSelector() {
+        return !this.isDefaultCredentialEditMode && this.isLoginSet;
+    }
+
     // Watchers for combobox values
     get lobSelectorValueWatcher() {
         return this.selectedLob;
@@ -84,7 +102,7 @@ export default class LoginEntry extends LightningElement {
     @track hasGeneralError = false;
     @track generalErrorMessage = '';
     // Dynamic options for LOB and states
-    @track allLobOptions = [{label: 'All', value: 'All'}];
+    @track allLobOptions = [];
     @track allStateOptions = [];
     
     // Internal properties to store picklist data
@@ -134,11 +152,7 @@ export default class LoginEntry extends LightningElement {
                 label: item.label,
                 value: item.value
             }));
-            if(this.isLoginSet){
-                this.allStateOptions = this._stateOptionsFromPicklist;
-            } else {
-                this.allStateOptions = [ {label: 'All', value: 'All'}, ...this._stateOptionsFromPicklist];
-            }
+            this.allStateOptions = this._stateOptionsFromPicklist;
             console.log('Updated allStateOptions:', JSON.stringify(this.allStateOptions));
             console.log('allStateOptions length:', this.allStateOptions.length);
             this.__statePicklistLogged = true;
@@ -150,11 +164,7 @@ export default class LoginEntry extends LightningElement {
                 label: item.label,
                 value: item.value
             }));
-            if(this.isLoginSet){
-                this.allLobOptions = this._lobOptionsFromPicklist;
-            } else {
-                this.allLobOptions = [ {label: 'All', value: 'All'}, ...this._lobOptionsFromPicklist];
-            }
+            this.allLobOptions = this._lobOptionsFromPicklist;
             console.log('Updated allLobOptions:', JSON.stringify(this.allLobOptions));
             this.__policyTypePicklistLogged = true;
         }
@@ -284,7 +294,7 @@ export default class LoginEntry extends LightningElement {
             }
         } else {
             // For Enigma flow, use default values
-            this.selectedLob = 'All';
+            this.selectedLob = '';
             this.selectedState = '';
         }
         
@@ -448,7 +458,7 @@ export default class LoginEntry extends LightningElement {
         let hasErrors = false;
 
         // Check if we are in default mode
-        const isDefault = this.selectedLob === 'All' || this.selectedState === 'All';
+        const isDefault = !this.isLoginSet || this.isDefaultCredentialEditMode;
 
         // Validate basic fields
         if (!this.username || this.username.trim() === '') {
