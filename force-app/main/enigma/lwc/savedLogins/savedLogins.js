@@ -39,7 +39,7 @@ export default class SavedLogins extends LightningElement {
                 this.logins = result.map(credential => ({
                     id: credential.recordIds ? credential.recordIds.join(', ') : '',
                     username: credential.username || '',
-                    password: credential.password ? 'xxxxxxxxxx' : '', // Mask password for display
+                    password: credential.password ? credential.password : '',
                     originalPassword: credential.password || '', // Store original password for editing
                     state: credential.states ? credential.states.join(', ') : '',
                     lobs: credential.policyTypes ? credential.policyTypes.join(', ') : '',

@@ -74,7 +74,7 @@ public with sharing class RI_EnigmaServiceHelper {
     public static RI_EnigmaCredentialPayload buildCredentialPayload(Agent_Carrier_Credential__c cred) {
         RI_EnigmaCredentialPayload payload = new RI_EnigmaCredentialPayload();
         payload.username = cred.Username__c;
-        payload.password = cred.Password__c;
+        payload.password = RI_QuotingCredsHelper.decryptAndDecodePassword(cred.Password__c);
         payload.subcode = cred.Sub_Code__c;
         payload.agentId = cred.Agent__c;
         payload.carrierCode = cred.Carrier_Code__c;
