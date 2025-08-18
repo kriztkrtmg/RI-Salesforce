@@ -77,6 +77,10 @@ public with sharing class RI_SubmissionFieldMapper {
         account.Name = accountData.companyName;
         account.Company__c = accountData.companyName;
 
+        if (String.isNotBlank(accountData.dbaName)) {
+            account.VRNA__D_B_A__c = accountData.dbaName;
+        }
+
         if (String.isNotBlank(accountData.dateBusinessStarted)) {
             account.VRNA__Date_Business_Started__c = Date.valueOf(accountData.dateBusinessStarted);
         }

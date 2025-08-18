@@ -78,6 +78,15 @@
                 ></lightning-input>
 
                 <lightning-input
+                    data-id="dbaName"
+                    label="DBA Name"
+                    name="dbaName"
+                    value={accountData.dbaName}
+                    onchange={handleAccountFieldChange}
+                    placeholder="Enter DBA Name"
+                ></lightning-input>
+
+                <lightning-input
                     data-id="dateBusinessStarted"
                     label="Date Business Started"
                     name="dateBusinessStarted"

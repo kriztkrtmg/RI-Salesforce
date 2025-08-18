@@ -92,6 +92,12 @@ public class RI_QuickSubmissionCAOPayload {
         public String companyName { get; set; }
 
         /**
+         * @description DBA name
+         */
+        @AuraEnabled
+        public String dbaName { get; set; }
+
+        /**
          * @description Date business started
          */
         @AuraEnabled
