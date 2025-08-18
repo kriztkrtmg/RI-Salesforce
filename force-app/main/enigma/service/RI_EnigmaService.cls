@@ -55,7 +55,7 @@ public interface RI_EnigmaService {
      * @throws AuraHandledException if the record ID is null/empty.
      */
     void deleteCredential(String recordId);
-    
+
     /**
      * @description Gets credentials for third party integration.
      * @param requestPayload The request payload containing filter criteria.
@@ -70,5 +70,13 @@ public interface RI_EnigmaService {
      * @return Set<String> Set of carrier codes that have existing credentials.
      */
     Set<String> getCarrierCodesThatHaveCredentials(RI_EnigmaRequestPayload requestQuery);
+
+
+    /**
+     * @description Checks if a credential exists for a state and LOB.
+     * @param payload The credential payload to check.
+     * @return Boolean True if a credential exists for the state and LOB, false otherwise.
+     */
+    Boolean credentialExistsForStateAndLob(RI_EnigmaCredentialPayload payload);
 
 } 

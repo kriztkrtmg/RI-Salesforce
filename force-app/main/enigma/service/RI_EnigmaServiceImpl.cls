@@ -239,6 +239,16 @@ public with sharing class RI_EnigmaServiceImpl implements RI_EnigmaService{
     }
 
     /**
+     * @description Checks if a credential exists for a state and LOB.
+     * @param payload The credential payload to check.
+     * @return Boolean True if a credential exists for the state and LOB, false otherwise.
+     */
+    public Boolean credentialExistsForStateAndLob(RI_EnigmaCredentialPayload payload) {
+        checkCredentialDmlPermissions();
+        return RI_AgentCarrierCredentialRepo.credentialExistsForStateAndLob(payload);
+    }
+
+    /**
      * @description Checks if the running user has permission to perform DML on Agent_Carrier_Credential__c.
      * @throws AuraHandledException if permissions are insufficient.
      */

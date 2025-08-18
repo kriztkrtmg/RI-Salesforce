@@ -112,4 +112,17 @@ public with sharing class RI_AgentCarrierCredentialRepo {
         credential.Is_Deleted__c = true;
         update credential;
     }
+
+    /**
+     * @description Checks if a credential exists for a state and LOB.
+     * @param payload The credential payload to check.
+     * @return Boolean True if a credential exists for the state and LOB, false otherwise.
+     */
+    public static Boolean credentialExistsForStateAndLob(RI_EnigmaCredentialPayload payload) {
+        return [
+            SELECT COUNT()
+            FROM Agent_Carrier_Credential__c
+            WHERE Agent__c = :payload.agentId AND Carrier_Code__c = :payload.carrierCode AND State__c IN :payload.states  AND Policy_Type__c IN :payload.policyTypes AND Is_Deleted__c = false
+        ] > 0;
+    }
 }

@@ -1,8 +1,10 @@
 import { LightningElement, track, api, wire } from 'lwc';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { getPicklistValues, getObjectInfo } from 'lightning/uiObjectInfoApi';
 import getLabels from '@salesforce/apex/RI_EnigmaController.getLabels';
 import saveCredential from '@salesforce/apex/RI_EnigmaController.saveCredential';
 import editCredential from '@salesforce/apex/RI_EnigmaController.editCredential';
+import credentialExistsForStateAndLob from '@salesforce/apex/RI_EnigmaController.credentialExistsForStateAndLob';
 
 export default class LoginEntry extends LightningElement {
     _selectedCarrier = null;
@@ -444,7 +446,7 @@ export default class LoginEntry extends LightningElement {
         }
     }
 
-    handleSave() {
+    async handleSave() {
         console.log('handleSave - selectedCarrier:', this._selectedCarrier);
         console.log('handleSave - agentId:', this.agentId);
         console.log('handleSave - selectedLob:', this.selectedLob);
@@ -500,7 +502,6 @@ export default class LoginEntry extends LightningElement {
         }
 
         // Create a single credential payload
-
         const payload = {
             username: this.username || '',
             password: this.password || '',
@@ -517,6 +518,12 @@ export default class LoginEntry extends LightningElement {
         console.log('handleSave - payload:', payload);
 
         try {
+            const credentialExists = await credentialExistsForStateAndLob({payload: payload});
+            if(credentialExists){
+                this.showErrorMessage('Error', 'Credential already exists for this state and LOB');
+                return;
+            }
+
             const savePromise = this.isEditMode 
                 ? editCredential({payload: payload}) 
                 : saveCredential({payload: payload});
@@ -691,5 +698,23 @@ export default class LoginEntry extends LightningElement {
         } catch (error) {
             console.error('Error clearing validation errors:', error);
         }
+    }
+
+    showSuccessMessage(title, message) {
+        const toast = new ShowToastEvent({
+            title: title,
+            message: message,
+            variant: 'success'
+        });
+        this.dispatchEvent(toast);
+    }
+    
+    showErrorMessage(title, message) {
+        const toast = new ShowToastEvent({
+            title: title,
+            message: message,
+            variant: 'error'
+        });
+        this.dispatchEvent(toast);
     }
 }

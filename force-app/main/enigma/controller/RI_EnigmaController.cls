@@ -103,4 +103,20 @@ public with sharing class RI_EnigmaController {
             throw new AuraHandledException('Error deleting credential: ' + e.getMessage());
         }
     }
+
+    /**
+     * @description Checks if a credential exists for a state and LOB.
+     * @param payload The credential payload to check.
+     * @return Boolean True if a credential exists for the state and LOB, false otherwise.
+     */
+    @AuraEnabled
+    public static Boolean credentialExistsForStateAndLob(RI_EnigmaCredentialPayload payload) {
+        try {
+            return ENIGMA_SERVICE.credentialExistsForStateAndLob(payload);
+        } catch (Exception e) {
+            Logger.error('RI_EnigmaController.credentialExistsForStateAndLob: Error checking if credential exists for state and LOB: ' + e.getMessage());
+            Logger.saveLog();
+            throw new AuraHandledException('Error checking if credential exists for state and LOB: ' + e.getMessage());
+        }
+    }
 }
