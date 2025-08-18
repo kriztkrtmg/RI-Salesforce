@@ -77,7 +77,7 @@ public with sharing class RI_UserHelper {
                 return 'User'; // Default fallback
             }
         } catch (Exception e) {
-            Logger.error('Error getting user role: ' + e.getMessage());
+            System.debug('Error getting user role: ' + e.getMessage());
             return 'User'; // Default fallback
         }
     }

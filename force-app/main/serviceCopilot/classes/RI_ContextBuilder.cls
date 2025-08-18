@@ -16,7 +16,6 @@ public with sharing class RI_ContextBuilder {
 
     private Id accountId;
     private Set<Id> policyIds;
-    private Id taskId;
     private Set<Id> allRelatedIds;
 
     // Context data - using lazy loading
@@ -74,7 +73,6 @@ public with sharing class RI_ContextBuilder {
     }
 
     private void initializeFromTask(Id taskId) {
-        this.taskId = taskId;
         Task task = getRelatedRecordForTask(taskId);
 
         String whatIdType = task.WhatId.getSObjectType().getDescribe().getName();
@@ -115,7 +113,7 @@ public with sharing class RI_ContextBuilder {
     /**
      * @description Gets policy IDs for an account.
      * @param accountId The account ID.
-     * @return List<Id> List of policy IDs.
+     * @return Set<Id> Set of policy IDs.
      */
     private Set<Id> getPolicyIdsForAccount(Id accountId) {
         List<VRNA__Policy__c> policies = [SELECT Id FROM VRNA__Policy__c WHERE VRNA__Account__c = :accountId];
@@ -147,7 +145,7 @@ public with sharing class RI_ContextBuilder {
             this.emailData = getEmailData();
             this.smsData = getSMSData();
         } catch (Exception e) {
-            Logger.error('Error building context: ' + e.getMessage());
+            System.debug('Error building context: ' + e.getMessage());
             throw e;
         }
     }
@@ -156,7 +154,7 @@ public with sharing class RI_ContextBuilder {
      * @description Gets account data.
      * @return Account The account data.
      */
-    private Account getAccountData() {
+    public Account getAccountData() {
         return [
             SELECT
                 Name,
@@ -251,7 +249,7 @@ public with sharing class RI_ContextBuilder {
      * @description Gets policy data.
      * @return List<VRNA__Policy__c> The policy data.
      */
-    private List<VRNA__Policy__c> getPolicyData() {
+    public List<VRNA__Policy__c> getPolicyData() {
         return [
             SELECT
                 VRNA__Account_Manager__r.Name,
@@ -350,7 +348,7 @@ public with sharing class RI_ContextBuilder {
      * @description Gets call log data for the last 7 days.
      * @return List<Call_Log__c> The call log data.
      */
-    private List<Call_Log__c> getCallLogData() {
+    public List<Call_Log__c> getCallLogData() {
         Set<Id> callLogIds = getCallLogIds();
         return [
             SELECT
@@ -384,7 +382,7 @@ public with sharing class RI_ContextBuilder {
      * @description Gets open tasks data.
      * @return List<Task> The open tasks data.
      */
-    private List<Task> getOpenTasksData() {
+    public List<Task> getOpenTasksData() {
         return [
             SELECT
                 WhatId,
@@ -409,8 +407,7 @@ public with sharing class RI_ContextBuilder {
      * @description Gets email data for the last 7 days.
      * @return List<EmailMessage> The email data.
      */
-    private List<EmailMessage> getEmailData() {
-        Date sevenDaysAgo = Date.today().addDays(-7);
+    public List<EmailMessage> getEmailData() {
         return [
             SELECT
                 CreatedDate,
@@ -434,8 +431,7 @@ public with sharing class RI_ContextBuilder {
      * @description Gets SMS data for the last 7 days.
      * @return List<Event> The SMS data.
      */
-    private List<Event> getSMSData() {
-        Date sevenDaysAgo = Date.today().addDays(-7);
+    public List<Event> getSMSData() {
         return [
             SELECT Subject, Description, ActivityDate, Owner.Name
             FROM Event
@@ -454,7 +450,7 @@ public with sharing class RI_ContextBuilder {
         for (Call_Log_Junction__c callLogJunction : [
             SELECT Call_Log__c
             FROM Call_Log_Junction__c
-            WHERE Account__c IN :accountId
+            WHERE Account__c = :accountId
         ]) {
             callLogIds.add(callLogJunction.Call_Log__c);
         }
@@ -466,83 +462,11 @@ public with sharing class RI_ContextBuilder {
     // ========================================
 
     /**
-     * @description Gets the account ID.
-     * @return String The account ID.
-     */
-    public String getAccountId() {
-        return this.accountId;
-    }
-
-    /**
-     * @description Gets the policy IDs.
-     * @return List<String> The policy IDs.
-     */
-    public List<String> getPolicyIds() {
-        return this.policyIds;
-    }
-
-    /**
-     * @description Gets the task ID.
-     * @return String The task ID.
-     */
-    public String getTaskId() {
-        return this.taskId;
-    }
-
-    /**
      * @description Gets the user role.
      * @return String The user role.
      */
     public String getUserRole() {
         return this.userRole;
-    }
-
-    /**
-     * @description Gets the account data.
-     * @return Account The account data.
-     */
-    public Account getAccountData() {
-        return this.accountData;
-    }
-
-    /**
-     * @description Gets the policy data.
-     * @return List<VRNA__Policy__c> The policy data.
-     */
-    public List<VRNA__Policy__c> getPolicyData() {
-        return this.policyData;
-    }
-
-    /**
-     * @description Gets the call log data.
-     * @return List<Call_Log__c> The call log data.
-     */
-    public List<Call_Log__c> getCallLogData() {
-        return this.callLogData;
-    }
-
-    /**
-     * @description Gets the open tasks data.
-     * @return List<Task> The open tasks data.
-     */
-    public List<Task> getOpenTasksData() {
-        return this.openTasksData;
-    }
-
-    /**
-     * @description Gets the email data.
-     * @return List<EmailMessage> The email data.
-     */
-    public List<EmailMessage> getEmailData() {
-        return this.emailData;
-    }
-
-    /**
-     * @description Gets the SMS data.
-     * @return List<Event> The SMS data.
-     */
-    public List<Event> getSMSData() {
-        return this.smsData;
     }
 
     /**

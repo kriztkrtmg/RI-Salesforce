@@ -62,7 +62,7 @@ public without sharing class RI_AIEmailComposerPayloadBuilder {
      */
     private void addPolicyContext(RI_AIEmailComposerPayload payload) {
         if (contextBuilder.hasPolicyData()) {
-            payload.addContextObject('policy', contextBuilder.getPolicyData()[0]);
+            payload.addContextObject('policy', contextBuilder.getPolicyData());
         }
     }
 
@@ -72,7 +72,7 @@ public without sharing class RI_AIEmailComposerPayloadBuilder {
      */
     private void addAccountContext(RI_AIEmailComposerPayload payload) {
         if (contextBuilder.hasAccountData()) {
-            payload.addContextObject('account', contextBuilder.getAccountData()[0]);
+            payload.addContextObject('account', contextBuilder.getAccountData());
         }
     }
 
@@ -82,7 +82,7 @@ public without sharing class RI_AIEmailComposerPayloadBuilder {
      */
     private void addOpenTasksContext(RI_AIEmailComposerPayload payload) {
         if (contextBuilder.hasTaskData()) {
-            payload.addContextObject('tasks', contextBuilder.getTaskData());
+            payload.addContextObject('tasks', contextBuilder.getOpenTasksData());
         }
     }
 
