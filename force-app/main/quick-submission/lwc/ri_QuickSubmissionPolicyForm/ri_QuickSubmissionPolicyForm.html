@@ -13,6 +13,20 @@
                 required
                 message-when-value-missing="Policy / Coverage Type is required"
             ></lightning-combobox>
+       
+            <lightning-record-picker
+                name="carrier"
+                data-id="carrier"
+                label="Carrier"
+                placeholder="Search Carrier .."
+                object-api-name="Account"
+                filter={carrierFilter}
+                value={policyData.carrier}
+                onchange={handleCarrierSelectChange}
+                required
+                message-when-value-missing="Carrier is required"
+            ></lightning-record-picker>
+
             <lightning-input
                 data-id="effectiveDate"
                 label="Effective Date"
@@ -49,6 +63,17 @@
             ></lightning-input>
 
             <lightning-input
+                data-id="policyNumber"
+                label="Policy Number"
+                name="policyNumber"
+                value={policyData.policyNumber}
+                onchange={handleFieldChange}
+                required
+                message-when-value-missing="Policy Number is required"
+                placeholder="Enter policy number..."
+            ></lightning-input>
+
+            <lightning-input
                 data-id="premium"
                 label="Premium"
                 name="premium"
@@ -62,18 +87,6 @@
                 message-when-value-missing="Premium is required"
             ></lightning-input>
             
-            <lightning-record-picker
-                name="carrier"
-                data-id="carrier"
-                label="Carrier"
-                placeholder="Search Carrier .."
-                object-api-name="Account"
-                filter={carrierFilter}
-                value={policyData.carrier}
-                onchange={handleCarrierSelectChange}
-                required
-                message-when-value-missing="Carrier is required"
-            ></lightning-record-picker>
 
             <div class="full-width">
                 <lightning-textarea

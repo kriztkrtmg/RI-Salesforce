@@ -86,6 +86,7 @@ public with sharing class RI_QuickSubmissionService {
     ) {
         policy.VRNA__Account__c = account.Id;
         policy.VRNA__Policy_Type__c = policyData.policyCoverageType;
+        policy.VRNA__Policy_Number__c = policyData.policyNumber;
         policy.VRNA__Issuing_Carrier__c = policyData.carrier;
 
         if (String.isNotBlank(policyData.effectiveDate)) {

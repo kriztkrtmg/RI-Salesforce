@@ -191,6 +191,12 @@ public class RI_QuickSubmissionCAOPayload {
         public String policyCoverageType { get; set; }
 
         /**
+         * @description Policy number
+         */
+        @AuraEnabled
+        public String policyNumber { get; set; }
+
+        /**
          * @description Carrier
          */
         @AuraEnabled

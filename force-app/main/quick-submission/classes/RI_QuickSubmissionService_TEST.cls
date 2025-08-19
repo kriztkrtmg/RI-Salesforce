@@ -59,12 +59,14 @@ private class RI_QuickSubmissionService_TEST {
                 VRNA__Expiration_Date__c,
                 VRNA__Initial_Premium_Amount__c,
                 VRNA__Issuing_Carrier__c,
+                VRNA__Policy_Number__c,
                 Policy_Term__c
             FROM VRNA__Policy__c
             WHERE VRNA__Account__c = :account.Id
             LIMIT 1
         ];
         System.assertEquals('Flood', policy.VRNA__Policy_Type__c, 'Policy type should match');
+        System.assertEquals('POL-12345678', policy.VRNA__Policy_Number__c, 'Policy number should match');
         System.assertEquals('Proposal', policy.VRNA__Status__c, 'Policy status should be Won');
         System.assertEquals(Date.valueOf('2025-08-01'), policy.VRNA__Effective_Date__c, 'Effective date should match');
         System.assertEquals(
@@ -135,12 +137,14 @@ private class RI_QuickSubmissionService_TEST {
                 Date_Bound__c,
                 VRNA__Initial_Premium_Amount__c,
                 VRNA__Issuing_Carrier__c,
+                VRNA__Policy_Number__c,
                 Policy_Term__c
             FROM VRNA__Policy__c
             WHERE VRNA__Account__c = :accounts[0].Id
         ];
         System.assertEquals(1, policies.size(), 'One policy should be created');
         System.assertEquals('General Liability', policies[0].VRNA__Policy_Type__c, 'Policy type should match');
+        System.assertEquals('POL-87654321', policies[0].VRNA__Policy_Number__c, 'Policy number should match');
         System.assertEquals('Proposal', policies[0].VRNA__Status__c, 'Policy status should be Won');
         System.assertEquals(
             Date.valueOf('2024-02-01'),
@@ -193,12 +197,14 @@ private class RI_QuickSubmissionService_TEST {
                 VRNA__Expiration_Date__c,
                 VRNA__Initial_Premium_Amount__c,
                 VRNA__Issuing_Carrier__c,
+                VRNA__Policy_Number__c,
                 Policy_Term__c
             FROM VRNA__Policy__c
             WHERE VRNA__Account__c = :account.Id
         ];
         System.assertEquals(1, policies.size(), 'One policy should be created');
         System.assertEquals('Accident', policies[0].VRNA__Policy_Type__c, 'Policy type should match');
+        System.assertEquals('POL-11223344', policies[0].VRNA__Policy_Number__c, 'Policy number should match');
         System.assertEquals('Proposal', policies[0].VRNA__Status__c, 'Policy status should be Won');
         System.assertEquals(
             Date.valueOf('2025-08-01'),
@@ -240,6 +246,7 @@ private class RI_QuickSubmissionService_TEST {
 
         RI_QuickSubmissionCAOPayload.PolicyDetails policyDetails = new RI_QuickSubmissionCAOPayload.PolicyDetails();
         policyDetails.policyCoverageType = 'Flood';
+        policyDetails.policyNumber = 'POL-12345678';
         policyDetails.carrier = carrierAcc.Id;
         policyDetails.effectiveDate = '2025-08-01';
         policyDetails.expirationDate = '2027-01-01';
@@ -282,6 +289,7 @@ private class RI_QuickSubmissionService_TEST {
 
         RI_QuickSubmissionCAOPayload.PolicyDetails policyDetails = new RI_QuickSubmissionCAOPayload.PolicyDetails();
         policyDetails.policyCoverageType = 'General Liability';
+        policyDetails.policyNumber = 'POL-87654321';
         policyDetails.effectiveDate = '2024-02-01';
         policyDetails.expirationDate = '2025-02-01';
         policyDetails.policyBoundDate = '2024-01-15';
@@ -305,6 +313,7 @@ private class RI_QuickSubmissionService_TEST {
 
         RI_QuickSubmissionCAOPayload.PolicyDetails policyDetails = new RI_QuickSubmissionCAOPayload.PolicyDetails();
         policyDetails.policyCoverageType = 'Accident';
+        policyDetails.policyNumber = 'POL-11223344';
         policyDetails.carrier = carrierAcc.Id;
         policyDetails.effectiveDate = '2025-08-01';
         policyDetails.expirationDate = '2027-01-01';

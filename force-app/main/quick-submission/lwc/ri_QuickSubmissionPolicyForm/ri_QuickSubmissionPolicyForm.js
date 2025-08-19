@@ -5,6 +5,7 @@ export default class Ri_QuickSubmissionPolicyForm extends LightningElement {
 
     @track policyData = {
         policyCoverageType: '',
+        policyNumber: '',
         carrier: '',
         effectiveDate: '',
         expirationDate: '',
