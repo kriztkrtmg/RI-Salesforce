@@ -95,7 +95,14 @@
         </div>
 
         <div class="bottom-navigation">
-            <button class="next-button" onclick={handleNext}>Next</button>
+            <template if:false={isLoading}>
+                <button class="next-button" onclick={handleNext}>Next</button>
+            </template>
+            <template if:true={isLoading}>
+                <button class="next-button" disabled>
+                    Processing...
+                </button>
+            </template>
         </div>
     </div>
 
