@@ -1,0 +1,130 @@
+/* Modal Section Box Styles */
+.modal-section-box {
+    background: #ffffff;
+    border: 1px solid #dddbda;
+    border-radius: 0.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+}
+
+.section-header {
+    background: #f8f9fa;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid #dddbda;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.section-icon {
+    --sds-c-icon-color-foreground-default: #706e6b;
+}
+
+.section-header h3 {
+    margin: 0;
+    font-weight: 600;
+    color: #3e3e3c;
+    flex: 1;
+}
+
+.section-content {
+    padding: 1.5rem;
+    transition: all 0.3s ease-in-out;
+    overflow: hidden;
+    max-height: 2000px;
+    opacity: 1;
+}
+
+.section-content.collapsed {
+    max-height: 0;
+    opacity: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+/* Accordion Header Styles */
+.accordion-header {
+    cursor: pointer;
+    transition: background-color 0.2s ease-in-out;
+    position: relative;
+}
+
+.accordion-header:hover {
+    background: #eef1f6;
+}
+
+.accordion-header:active {
+    background: #e1e5eb;
+}
+
+.accordion-icon {
+    margin-left: auto;
+    transition: transform 0.3s ease-in-out;
+    --sds-c-icon-color-foreground-default: #706e6b;
+}
+
+/* Communication Type Buttons */
+.communication-type-buttons {
+    display: flex;
+    gap: 1rem;
+    margin-top: 0.5rem;
+}
+
+.communication-type-button {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    border: 2px solid #dddbda;
+    border-radius: 0.5rem;
+    background: white;
+    color: #706e6b;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+    min-width: 100px;
+    justify-content: center;
+}
+
+.communication-type-button:hover {
+    border-color: #bee6fb;
+    color: #bee6fb;
+    background: #f3f2f2;
+}
+
+.communication-type-button.active {
+    border-color: #bee6fb;
+    background: #bee6fb;
+    color: white;
+}
+
+.communication-type-button.active:hover {
+    background: #bee6fb;
+    border-color: #bee6fb;
+}
+
+/* Template Selection Container */
+.template-selection-container {
+    position: relative;
+}
+
+.template-field-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.5rem;
+}
+
+.template-combobox {
+    flex: 1;
+}
+
+.preview-icon-button {
+    margin-bottom: 0.5rem;
+    color: #0176d3;
+    transition: color 0.2s ease;
+}
+
+.preview-icon-button:hover {
+    color: #014486;
+}

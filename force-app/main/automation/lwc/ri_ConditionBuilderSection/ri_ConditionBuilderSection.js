@@ -1,0 +1,184 @@
+import { LightningElement, track, api } from 'lwc';
+
+export default class RI_ConditionBuilderSection extends LightningElement {
+    @api whereClause = '';
+    @api conditionValidationMessage = '';
+    @api conditionValidationVariant = '';
+    @api isValidatingCondition = false;
+    @api policyFieldOptions = [];
+    @api conditionRows = [
+        { id: Date.now(), field: '', dataType: 'String', inputType: 'text', operator: '=', value: '', isBoolean: false, isPicklist: false, picklistValues: [], isDate: false, dynamicDays: '', showDynamicDays: false, isMultiSelect: false, isUserField: false, isLookup: false, lookupObject: null, selectedUsers: null, selectedLookupRecords: null, operatorOptions: [
+            { label: '=', value: '=' },
+            { label: '!=', value: '!=' },
+            { label: 'LIKE', value: 'LIKE' },
+            { label: 'NOT LIKE', value: 'NOT LIKE' }
+        ], logicalOperator: 'AND' }
+    ];
+    
+    @api dateLiteralOptions = [];
+    @api logicalOperatorOptions = [];
+    @api userFilters = [];
+    
+    @track isExpanded = false;
+    
+    get accordionIcon() {
+        return this.isExpanded ? 'utility:chevrondown' : 'utility:chevronright';
+    }
+    
+    get contentClass() {
+        return this.isExpanded ? 'section-content expanded' : 'section-content collapsed';
+    }
+    
+    get conditionValidationClass() {
+        return this.conditionValidationVariant === 'error' ? 'slds-text-color_error' : 'slds-text-color_success';
+    }
+    
+    handleToggle() {
+        this.isExpanded = !this.isExpanded;
+    }
+    
+    handleConditionFieldChange(event) {
+        this.dispatchEvent(new CustomEvent('conditionfieldchange', {
+            detail: { 
+                id: event.target.dataset.id,
+                value: event.detail.value 
+            }
+        }));
+    }
+    
+    handleConditionOperatorChange(event) {
+        this.dispatchEvent(new CustomEvent('conditionoperatorchange', {
+            detail: { 
+                id: event.target.dataset.id,
+                value: event.detail.value 
+            }
+        }));
+    }
+    
+    handleConditionValueChange(event) {
+        this.dispatchEvent(new CustomEvent('conditionvaluechange', {
+            detail: { 
+                id: event.target.dataset.id,
+                value: event.detail.value || event.detail.checked 
+            }
+        }));
+    }
+    
+    handleDateLiteralChange(event) {
+        this.dispatchEvent(new CustomEvent('dateliteralchange', {
+            detail: { 
+                id: event.target.dataset.id,
+                value: event.detail.value 
+            }
+        }));
+    }
+    
+    handleDynamicDaysChange(event) {
+        this.dispatchEvent(new CustomEvent('dynamicdayschange', {
+            detail: { 
+                id: event.target.dataset.id,
+                value: event.detail.value 
+            }
+        }));
+    }
+    
+    handleLogicalOperatorChange(event) {
+        this.dispatchEvent(new CustomEvent('logicaloperatorchange', {
+            detail: { 
+                id: event.target.dataset.id,
+                value: event.detail.value 
+            }
+        }));
+    }
+    
+    handleAddPicklistValueToCondition(event) {
+        const rowId = event.target.dataset.id;
+        
+        this.dispatchEvent(new CustomEvent('addpicklistvaluetocondition', {
+            detail: { 
+                id: rowId,
+                value: event.detail.value 
+            }
+        }));
+    }
+    
+    handleRemovePicklistValueFromCondition(event) {
+        this.dispatchEvent(new CustomEvent('removepicklistvaluefromcondition', {
+            detail: { 
+                id: event.target.dataset.id,
+                picklistValue: event.target.dataset.picklistValue 
+            }
+        }));
+    }
+    
+    handleAddUserToCondition(event) {
+        const rowId = event.target.dataset.id;
+        
+        this.dispatchEvent(new CustomEvent('addusertocondition', {
+            detail: { 
+                id: rowId,
+                user: event.detail.value 
+            }
+        }));
+        
+        // Clear the record picker after selection using data-id
+        setTimeout(() => {
+            const picker = this.template.querySelector(`lightning-record-picker[data-id="${rowId}"]`);
+            if (picker && picker.clearSelection) {
+                picker.clearSelection();
+            }
+        }, 100);
+    }
+    
+    handleRemoveUserFromCondition(event) {
+        this.dispatchEvent(new CustomEvent('removeuserfromcondition', {
+            detail: { 
+                id: event.target.dataset.id,
+                userId: event.target.dataset.userId 
+            }
+        }));
+    }
+    
+    handleAddLookupRecordToCondition(event) {
+        const rowId = event.target.dataset.id;
+        
+        this.dispatchEvent(new CustomEvent('addlookuprecordtocondition', {
+            detail: { 
+                id: rowId,
+                recordId: event.detail.recordId,
+                value: event.detail.value 
+            }
+        }));
+        
+        // Clear the record picker after selection using data-id
+        setTimeout(() => {
+            const picker = this.template.querySelector(`lightning-record-picker[data-id="${rowId}"]`);
+            if (picker && picker.clearSelection) {
+                picker.clearSelection();
+            }
+        }, 100);
+    }
+    
+    handleRemoveLookupRecordFromCondition(event) {
+        this.dispatchEvent(new CustomEvent('removelookuprecordfromcondition', {
+            detail: { 
+                id: event.target.dataset.id,
+                recordId: event.target.dataset.recordId 
+            }
+        }));
+    }
+    
+    addConditionRow() {
+        this.dispatchEvent(new CustomEvent('addconditionrow'));
+    }
+    
+    removeConditionRow(event) {
+        this.dispatchEvent(new CustomEvent('removeconditionrow', {
+            detail: { id: event.target.dataset.id }
+        }));
+    }
+    
+    handleValidateCondition() {
+        this.dispatchEvent(new CustomEvent('validatecondition'));
+    }
+}

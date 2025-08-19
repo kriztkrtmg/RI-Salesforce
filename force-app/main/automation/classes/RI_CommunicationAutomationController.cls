@@ -109,7 +109,7 @@ public with sharing class RI_CommunicationAutomationController {
                 Lifecycle_Stage__c = automationData.lifecycleStage,
                 Schedule_Frequency__c = automationData.scheduleFrequency,
                 Execution_Time__c = parsedExecutionTime,
-                Is_Active__c = automationData.isActive,
+                Is_Active__c = Boolean.valueOf(automationData.isActive),
                 Description__c = automationData.description,
                 Where_Clause__c = automationData.whereClause
             );
@@ -404,7 +404,7 @@ public with sharing class RI_CommunicationAutomationController {
             existingAutomation.Execution_Time__c = automationData.scheduleFrequency == 'Daily'
                 ? parseDateTime(automationData.executionTime)
                 : existingAutomation.Execution_Time__c;
-            existingAutomation.Is_Active__c = automationData.isActive;
+            existingAutomation.Is_Active__c = Boolean.valueOf(automationData.isActive);
             existingAutomation.Description__c = automationData.description;
             existingAutomation.Where_Clause__c = automationData.whereClause;
 
@@ -1362,6 +1362,7 @@ public with sharing class RI_CommunicationAutomationController {
                 'VRNA__Policy_Type__c',
                 'VRNA__Department__c',
                 'VRNA__Branch__c',
+                'VRNA__Agency__c',
                 'RecordTypeId',
                 'VRNA__Policy_Issuing_State_picklist__c',
                 'VRNA__Cancellation_Date__c',
@@ -1457,6 +1458,21 @@ public with sharing class RI_CommunicationAutomationController {
                     ];
                     for (RecordType rt : recordTypes) {
                         picklistValues.add(new Map<String, String>{ 'label' => rt.Name, 'value' => rt.Id });
+                    }
+                } else if (fieldName == 'VRNA__Agency__c') {
+                    typeLabel = 'Picklist';
+                    inputType = 'picklist';
+                    // Get agency values from existing Policy records
+                    List<AggregateResult> agencies = [
+                        SELECT VRNA__Agency__c
+                        FROM VRNA__Policy__c
+                        WHERE VRNA__Agency__c != NULL
+                        GROUP BY VRNA__Agency__c
+                        ORDER BY VRNA__Agency__c
+                    ];
+                    for (AggregateResult agency : agencies) {
+                        String agencyName = (String) agency.get('VRNA__Agency__c');
+                        picklistValues.add(new Map<String, String>{ 'label' => agencyName, 'value' => agencyName });
                     }
                 }
 

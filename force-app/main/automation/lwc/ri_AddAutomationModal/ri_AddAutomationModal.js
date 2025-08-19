@@ -41,7 +41,12 @@ export default class RI_AddAutomationModal extends LightningElement {
     @track showTemplatePreviewModal = false;
     @track selectedTemplatePreview = null;
     @track conditionRows = [
-        { id: Date.now(), field: '', dataType: 'String', inputType: 'text', operator: '=', value: '', isBoolean: false, isPicklist: false, picklistValues: [], isDate: false, dynamicDays: '', showDynamicDays: false, isMultiSelect: false, isUserField: false, selectedUsers: null, operatorOptions: [], logicalOperator: 'AND' }
+        { id: Date.now(), field: '', dataType: 'String', inputType: 'text', operator: '=', value: '', isBoolean: false, isPicklist: false, picklistValues: [], isDate: false, dynamicDays: '', showDynamicDays: false, isMultiSelect: false, isUserField: false, isLookup: false, lookupObject: null, selectedUsers: null, selectedLookupRecords: null, operatorOptions: [
+            { label: '=', value: '=' },
+            { label: '!=', value: '!=' },
+            { label: 'LIKE', value: 'LIKE' },
+            { label: 'NOT LIKE', value: 'NOT LIKE' }
+        ], logicalOperator: 'AND' }
     ];
     
     // Communication type toggles
@@ -222,6 +227,12 @@ export default class RI_AddAutomationModal extends LightningElement {
             console.log('Loading automation data for ID:', this.editingAutomationId);
             const automationData = await loadAutomation({ automationId: this.editingAutomationId });
             console.log('Loaded automation data:', automationData);
+            
+            // Ensure field options are loaded before populating form
+            await this.loadPolicyFields();
+            await this.loadAgentOptions();
+            await this.loadAgencyOptions();
+            
             await this.populateFormWithAutomationData(automationData);
         } catch (error) {
             console.error('Error loading automation data:', error);
@@ -235,6 +246,11 @@ export default class RI_AddAutomationModal extends LightningElement {
             console.log('Loading automation data for cloning ID:', this.editingAutomationId);
             const automationData = await loadAutomation({ automationId: this.editingAutomationId });
             console.log('Loaded automation data for cloning:', automationData);
+            
+            // Ensure field options are loaded before populating form
+            await this.loadPolicyFields();
+            await this.loadAgentOptions();
+            await this.loadAgencyOptions();
             
             // Modify the data for cloning
             const clonedData = {
@@ -284,10 +300,8 @@ export default class RI_AddAutomationModal extends LightningElement {
     async populateFormWithAutomationData(automationData) {
         console.log('Populating form with data:', automationData);
         
-        // Load field options first to ensure picklist values are available
-        await this.loadPolicyFields();
-        await this.loadAgentOptions();
-        await this.loadAgencyOptions();
+        // Field options should already be loaded by the calling method
+        console.log('Current policyFieldOptions length:', this.policyFieldOptions?.length || 0);
         
         // Basic automation fields
         this.automationName = automationData.automationName || '';
@@ -300,13 +314,37 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.whereClause = automationData.whereClause || '';
 
         // Parse whereClause into condition rows for the condition builder
-        this.parseWhereClauseToConditionRows(automationData.whereClause);
+        console.log('About to call parseWhereClauseToConditionRows with:', automationData.whereClause);
+        console.log('Field options available:', this.policyFieldOptions?.length || 0);
+        
+        if (this.policyFieldOptions && this.policyFieldOptions.length > 0) {
+            this.parseWhereClauseToConditionRows(automationData.whereClause);
+            console.log('After parseWhereClauseToConditionRows, conditionRows:', this.conditionRows);
+        } else {
+            console.log('Field options not available yet, skipping parsing');
+            // Set a default condition row
+            this.conditionRows = [
+                { id: Date.now(), field: '', dataType: 'String', inputType: 'text', operator: '=', value: '', isBoolean: false, isPicklist: false, picklistValues: [], isDate: false, dynamicDays: '', showDynamicDays: false, isMultiSelect: false, isUserField: false, isLookup: false, lookupObject: null, selectedUsers: null, selectedLookupRecords: null, selectedPicklistValueIds: [], selectedPicklistValues: [], selectedPicklistValue: '', operatorOptions: this.getOperatorOptionsForField('String', false), logicalOperator: 'AND' }
+            ];
+        }
         
         // Update condition rows with proper field metadata (picklist values, etc.)
+        console.log('About to call updateConditionRowsWithFieldMetadata');
         this.updateConditionRowsWithFieldMetadata();
+        console.log('After updateConditionRowsWithFieldMetadata, conditionRows:', this.conditionRows);
+        
+        // If we skipped parsing earlier due to missing field options, try again now
+        if (this.policyFieldOptions && this.policyFieldOptions.length > 0 && automationData.whereClause && this.conditionRows.length === 1 && !this.conditionRows[0].field) {
+            console.log('Retrying parsing now that field options are available');
+            this.parseWhereClauseToConditionRows(automationData.whereClause);
+            this.updateConditionRowsWithFieldMetadata();
+            console.log('After retry parsing, conditionRows:', this.conditionRows);
+        }
         
         // Sync the whereClause display after parsing
+        console.log('About to call syncConditionFromRows');
         this.syncConditionFromRows();
+        console.log('After syncConditionFromRows, whereClause:', this.whereClause);
 
         // Communication type toggles
         this.enableEmail = automationData.enableEmail || false;
@@ -362,9 +400,14 @@ export default class RI_AddAutomationModal extends LightningElement {
                         dataType: fieldMeta.dataType,
                         inputType: fieldMeta.inputType,
                         isBoolean: fieldMeta.dataType === 'Boolean',
-                        isPicklist: fieldMeta.dataType === 'Picklist',
+                        isPicklist: fieldMeta.dataType === 'Picklist' || fieldMeta.dataType === 'Record Type',
+                        isUserField: fieldMeta.isUserField || false,
+                        isLookup: fieldMeta.dataType === 'Lookup' || fieldMeta.dataType === 'Reference',
+                        lookupObject: fieldMeta.lookupObject || fieldMeta.referenceTo,
                         picklistValues: fieldMeta.picklistValues || [],
-                        isDate: fieldMeta.dataType === 'Date' || fieldMeta.dataType === 'DateTime'
+                        isDate: fieldMeta.dataType === 'Date' || fieldMeta.dataType === 'DateTime',
+                        // Preserve multi-select state based on operator
+                        isMultiSelect: (row.operator === 'IN' || row.operator === 'NOT IN')
                     };
                 }
             }
@@ -376,25 +419,38 @@ export default class RI_AddAutomationModal extends LightningElement {
 
     // Parse whereClause into condition rows for the condition builder
     parseWhereClauseToConditionRows(whereClause) {
-        if (!whereClause || whereClause.trim() === '') {
-            // Reset to default condition row
-            this.conditionRows = [
-                { id: Date.now(), field: '', dataType: 'String', inputType: 'text', operator: '=', value: '', isBoolean: false, isPicklist: false, picklistValues: [], isDate: false, dynamicDays: '', showDynamicDays: false, isMultiSelect: false, isUserField: false, selectedUsers: null, selectedPicklistValueIds: [], selectedPicklistValues: [], selectedPicklistValue: '', operatorOptions: this.getOperatorOptionsForField('String', false), logicalOperator: 'AND' }
-            ];
-            return;
-        }
+        try {
+            console.log('=== STARTING PARSE ===');
+            console.log('Input whereClause:', whereClause);
+            
+            if (!whereClause || whereClause.trim() === '') {
+                console.log('Empty whereClause, setting default condition row');
+                // Reset to default condition row
+                this.conditionRows = [
+                    { id: Date.now(), field: '', dataType: 'String', inputType: 'text', operator: '=', value: '', isBoolean: false, isPicklist: false, picklistValues: [], isDate: false, dynamicDays: '', showDynamicDays: false, isMultiSelect: false, isUserField: false, isLookup: false, lookupObject: null, selectedUsers: null, selectedLookupRecords: null, selectedPicklistValueIds: [], selectedPicklistValues: [], selectedPicklistValue: '', operatorOptions: this.getOperatorOptionsForField('String', false), logicalOperator: 'AND' }
+                ];
+                return;
+            }
 
         console.log('Parsing whereClause:', whereClause);
+        console.log('Available policyFieldOptions:', this.policyFieldOptions);
+        console.log('policyFieldOptions length:', this.policyFieldOptions?.length || 0);
+        console.log('policyFieldOptions content:', JSON.stringify(this.policyFieldOptions));
         
         // Enhanced parsing for common patterns
         const conditions = [];
         const parts = whereClause.split(' AND ');
+        console.log('Split parts:', parts);
         
         parts.forEach((part, index) => {
-            // Skip if it's just an ID condition (for record-specific automations)
-            if (part.includes("Id = '") && part.includes("'")) {
-                return;
-            }
+            try {
+                console.log(`Processing part ${index}:`, part);
+                
+                // Skip if it's just an ID condition (for record-specific automations)
+                if (part.includes("Id = '") && part.includes("'")) {
+                    console.log('Skipping ID condition part');
+                    return;
+                }
             
             // Handle different patterns
             let match = null;
@@ -406,23 +462,122 @@ export default class RI_AddAutomationModal extends LightningElement {
             let isBoolean = false;
             let isDate = false;
             
-            // Pattern 1: field__c = 'value'
-            match = part.match(/(\w+__c)\s*([=<>!]+)\s*['"]?([^'"]*)['"]?/);
-            if (match) {
-                [, field, operator, value] = match;
+            // Pattern 1: field__c IN ('value1', 'value2', 'value3')
+            console.log('Testing IN pattern for part:', part);
+            console.log('Part contains IN:', part.includes(' IN '));
+            console.log('Part contains NOT IN:', part.includes(' NOT IN '));
+            console.log('Part length:', part.length);
+            console.log('Part characters:', Array.from(part).map(c => c.charCodeAt(0)));
+            
+            // Simple string parsing approach - no regex match arrays
+            if (part.includes(' IN ') || part.includes(' NOT IN ')) {
+                console.log('IN/NOT IN pattern detected, parsing manually');
                 
-                // Determine data type based on field name or value
+                // Find the field name (everything before " IN (" or " NOT IN (" with flexible spacing)
+                const inPattern = /\s+IN\s*\(/;
+                const notInPattern = /\s+NOT\s+IN\s*\(/;
+                
+                // Also try a more flexible pattern for NOT IN
+                const notInPatternFlexible = /\s+NOT\s+IN\s*\(/i;
+                
+                console.log('Testing inPattern:', inPattern, 'against part:', part);
+                console.log('Testing notInPattern:', notInPattern, 'against part:', part);
+                
+                const inMatch = part.match(inPattern);
+                const notInMatch = part.match(notInPattern);
+                
+                console.log('inMatch result:', inMatch);
+                console.log('notInMatch result:', notInMatch);
+                
+                if (inMatch) {
+                    const inIndex = part.indexOf(inMatch[0]);
+                    field = part.substring(0, inIndex).trim();
+                    operator = 'IN';
+                    console.log('Extracted field:', field, 'operator:', operator);
+                } else if (notInMatch) {
+                    const notInIndex = part.indexOf(notInMatch[0]);
+                    field = part.substring(0, notInIndex).trim();
+                    operator = 'NOT IN';
+                    console.log('Extracted field:', field, 'operator:', operator);
+                } else {
+                    console.error('No IN or NOT IN pattern found in part:', part);
+                    console.error('Available patterns tested:');
+                    console.error('- IN pattern:', inPattern);
+                    console.error('- NOT IN pattern:', notInPattern);
+                    
+                    // Fallback: try to extract field name manually
+                    console.log('Attempting fallback parsing...');
+                    const words = part.split(/\s+/);
+                    console.log('Split words:', words);
+                    
+                    // Look for a field name pattern (ends with __c)
+                    for (let i = 0; i < words.length; i++) {
+                        if (words[i].endsWith('__c')) {
+                            field = words[i];
+                            if (i + 1 < words.length && words[i + 1] === 'IN') {
+                                operator = 'IN';
+                            } else if (i + 2 < words.length && words[i + 1] === 'NOT' && words[i + 2] === 'IN') {
+                                operator = 'NOT IN';
+                            }
+                            console.log('Fallback extracted field:', field, 'operator:', operator);
+                            break;
+                        }
+                    }
+                    
+                    if (!field) {
+                        console.error('Could not extract field name from part:', part);
+                        return;
+                    }
+                }
+                
+                // Find the values between parentheses
+                const startParen = part.indexOf('(');
+                const endParen = part.lastIndexOf(')');
+                
+                if (startParen !== -1 && endParen !== -1 && endParen > startParen) {
+                    const valuesString = part.substring(startParen + 1, endParen);
+                    console.log('Extracted values string:', valuesString);
+                    
+                    // Split by comma and clean up quotes
+                    const values = valuesString.split(',').map(v => v.trim().replace(/'/g, '').replace(/"/g, ''));
+                    value = values.join(',');
+                    
+                    console.log('Parsed values:', values);
+                    console.log('Final value:', value);
+                } else {
+                    console.error('No parentheses found in part:', part);
+                    return;
+                }
+                
+
+                
+                // Determine data type based on field name
                 if (field.toLowerCase().includes('date') || field.toLowerCase().includes('time')) {
                     dataType = 'Date';
                     inputType = 'date';
                     isDate = true;
-                } else if (value.toLowerCase() === 'true' || value.toLowerCase() === 'false') {
-                    dataType = 'Boolean';
-                    inputType = 'checkbox';
-                    isBoolean = true;
-                } else if (value === 'null') {
-                    dataType = 'String';
-                    inputType = 'text';
+                }
+            }
+            
+            // Pattern 2: field__c = 'value'
+            if (!match) {
+                match = part.match(/(\w+__c)\s*([=<>!]+)\s*['"]?([^'"]*)['"]?/);
+                if (match) {
+                    [, field, operator, value] = match;
+                    
+                    // Determine data type based on field name or value
+                    if (field.toLowerCase().includes('date') || field.toLowerCase().includes('time')) {
+                        dataType = 'Date';
+                        inputType = 'date';
+                        isDate = true;
+                    } else if (value.toLowerCase() === 'true' || value.toLowerCase() === 'false') {
+                        dataType = 'Boolean';
+                        inputType = 'checkbox';
+                        isBoolean = true;
+                    } else if (value === 'null') {
+                        dataType = 'String';
+                        inputType = 'text';
+                    }
                 }
             }
             
@@ -447,41 +602,154 @@ export default class RI_AddAutomationModal extends LightningElement {
             }
             
             if (field) {
-                conditions.push({
+                console.log('Field found:', field, 'operator:', operator, 'value:', value);
+                // Get field metadata to determine proper field type and properties
+                console.log('Looking for field:', field, 'in policyFieldOptions');
+                console.log('policyFieldOptions array:', this.policyFieldOptions);
+                console.log('policyFieldOptions length:', this.policyFieldOptions?.length || 0);
+                
+                try {
+                    const fieldMeta = this.policyFieldOptions.find(f => f.value === field);
+                    console.log('Found fieldMeta:', fieldMeta);
+                    
+                    if (!fieldMeta) {
+                        console.error('Field metadata not found for field:', field);
+                        return; // Skip this part if field metadata is not found
+                    }
+                    
+                    let isPicklist = false;
+                    let isUserField = false;
+                    let isLookup = false;
+                    let lookupObject = null;
+                    let picklistValues = [];
+                    let selectedUsers = null;
+                    let selectedLookupRecords = null;
+                    let selectedPicklistValueIds = [];
+                    let selectedPicklistValues = [];
+                    let isMultiSelect = false;
+                
+                if (fieldMeta) {
+                    isPicklist = fieldMeta.dataType === 'Picklist' || fieldMeta.dataType === 'Record Type';
+                    isUserField = fieldMeta.isUserField || false;
+                    isLookup = fieldMeta.dataType === 'Lookup' || fieldMeta.dataType === 'Reference';
+                    lookupObject = fieldMeta.lookupObject || fieldMeta.referenceTo;
+                    picklistValues = fieldMeta.picklistValues || [];
+                    
+                    // Determine if it's multi-select based on operator
+                    isMultiSelect = (operator === 'IN' || operator === 'NOT IN');
+                    
+                    // Handle different field types for value parsing
+                    if (isUserField) {
+                        // For user fields, parse the value as user IDs
+                        if (value && value !== 'null') {
+                            // For IN clauses, value is already parsed as comma-separated
+                            const userIds = value.split(',').map(v => v.trim());
+                            selectedUsers = userIds.map(id => ({ id: id, name: `User ${id.substring(0, 8)}...` }));
+                            // Fetch actual user names asynchronously
+                            userIds.forEach((userId, idx) => {
+                                this.fetchUserNameForCondition(userId, conditions.length);
+                            });
+                        } else {
+                            selectedUsers = [];
+                        }
+                    } else if (isLookup) {
+                        // For lookup fields, parse the value as record IDs
+                        if (value && value !== 'null') {
+                            // For IN clauses, value is already parsed as comma-separated
+                            const recordIds = value.split(',').map(v => v.trim());
+                            selectedLookupRecords = recordIds.map(id => ({ id: id, name: `Record ${id.substring(0, 8)}...` }));
+                            // Fetch actual record names asynchronously
+                            recordIds.forEach((recordId, idx) => {
+                                this.fetchLookupRecordNameForCondition(recordId, conditions.length);
+                            });
+                        } else {
+                            selectedLookupRecords = [];
+                        }
+                    } else if (isPicklist) {
+                        // For picklist fields, parse the value as picklist values
+                        if (value && value !== 'null') {
+                            // For IN clauses, value is already parsed as comma-separated
+                            const picklistValues = value.split(',').map(v => v.trim());
+                            console.log('Parsing picklist values for field:', field, 'values:', picklistValues);
+                            selectedPicklistValueIds = picklistValues;
+                            selectedPicklistValues = picklistValues.map(pv => {
+                                const option = fieldMeta.picklistValues.find(opt => opt.value === pv);
+                                console.log('Found option for value:', pv, 'option:', option);
+                                return {
+                                    value: pv,
+                                    label: option ? option.label : pv
+                                };
+                            });
+                            console.log('Final selectedPicklistValues:', selectedPicklistValues);
+                        } else {
+                            selectedPicklistValueIds = [];
+                            selectedPicklistValues = [];
+                        }
+                    }
+                }
+                
+                const conditionRow = {
                     id: Date.now() + index,
                     field: field,
-                    dataType: dataType,
-                    inputType: inputType,
+                    dataType: fieldMeta ? fieldMeta.dataType : dataType,
+                    inputType: fieldMeta ? fieldMeta.inputType : inputType,
                     operator: operator,
                     value: value,
                     isBoolean: isBoolean,
-                    isPicklist: false,
-                    picklistValues: [],
+                    isPicklist: isPicklist,
+                    picklistValues: picklistValues,
                     isDate: isDate,
                     dynamicDays: '',
                     showDynamicDays: false,
-                    isMultiSelect: false,
-                    isUserField: false,
-                    selectedUsers: null,
-                    selectedPicklistValueIds: [],
-                    selectedPicklistValues: [],
+                    isMultiSelect: isMultiSelect,
+                    isUserField: isUserField,
+                    isLookup: isLookup,
+                    lookupObject: lookupObject,
+                    selectedUsers: selectedUsers,
+                    selectedLookupRecords: selectedLookupRecords,
+                    selectedPicklistValueIds: selectedPicklistValueIds,
+                    selectedPicklistValues: selectedPicklistValues,
                     selectedPicklistValue: '',
-                    operatorOptions: this.getOperatorOptionsForField(dataType, false),
+                    operatorOptions: this.getOperatorOptionsForField(fieldMeta ? fieldMeta.dataType : dataType, isMultiSelect),
                     logicalOperator: index === 0 ? 'AND' : 'AND'
-                });
+                };
+                
+                console.log('Created condition row for field:', field, 'conditionRow:', conditionRow);
+                conditions.push(conditionRow);
+                } catch (fieldError) {
+                    console.error('Error processing field metadata for field:', field, 'error:', fieldError);
+                }
+            } else {
+                console.log('No field found for part:', part);
+            }
+
+            } catch (error) {
+                console.error('Error processing part:', part, 'error:', error);
+                console.error('Error message:', error.message);
+                console.error('Error stack:', error.stack);
             }
         });
         
+        console.log('Total conditions found:', conditions.length);
         if (conditions.length > 0) {
             this.conditionRows = conditions;
+            console.log('Set conditionRows to parsed conditions:', this.conditionRows);
         } else {
             // Fallback to default
             this.conditionRows = [
-                { id: Date.now(), field: '', dataType: 'String', inputType: 'text', operator: '=', value: '', isBoolean: false, isPicklist: false, picklistValues: [], isDate: false, dynamicDays: '', showDynamicDays: false, logicalOperator: 'AND' }
+                { id: Date.now(), field: '', dataType: 'String', inputType: 'text', operator: '=', value: '', isBoolean: false, isPicklist: false, picklistValues: [], isDate: false, dynamicDays: '', showDynamicDays: false, isMultiSelect: false, isUserField: false, isLookup: false, lookupObject: null, selectedUsers: null, selectedLookupRecords: null, selectedPicklistValueIds: [], selectedPicklistValues: [], selectedPicklistValue: '', operatorOptions: this.getOperatorOptionsForField('String', false), logicalOperator: 'AND' }
             ];
+            console.log('Set conditionRows to default (no conditions found)');
         }
         
-        console.log('Parsed condition rows:', this.conditionRows);
+        console.log('Final parsed condition rows:', this.conditionRows);
+    } catch (error) {
+        console.error('Error in parseWhereClauseToConditionRows:', error);
+        // Set default condition row on error
+        this.conditionRows = [
+            { id: Date.now(), field: '', dataType: 'String', inputType: 'text', operator: '=', value: '', isBoolean: false, isPicklist: false, picklistValues: [], isDate: false, dynamicDays: '', showDynamicDays: false, isMultiSelect: false, isUserField: false, isLookup: false, lookupObject: null, selectedUsers: null, selectedLookupRecords: null, selectedPicklistValueIds: [], selectedPicklistValues: [], selectedPicklistValue: '', operatorOptions: this.getOperatorOptionsForField('String', false), logicalOperator: 'AND' }
+        ];
+    }
     }
 
 
@@ -615,52 +883,7 @@ export default class RI_AddAutomationModal extends LightningElement {
         return this.expandedSections[sectionName] ? 'utility:chevrondown' : 'utility:chevronright';
     }
 
-    // Specific toggle handlers
-    handleBasicInfoToggle() {
-        this.toggleSection('basicInfo');
-    }
 
-
-
-    handleCommunicationTypesToggle() {
-        this.toggleSection('communicationTypes');
-    }
-
-    handleConditionBuilderToggle() {
-        this.toggleSection('conditionBuilder');
-    }
-
-    // Icon getters for each section
-    get basicInfoIcon() {
-        return this.getSectionIcon('basicInfo');
-    }
-
-
-
-    get communicationTypesIcon() {
-        return this.getSectionIcon('communicationTypes');
-    }
-
-    get conditionBuilderIcon() {
-        return this.getSectionIcon('conditionBuilder');
-    }
-
-    // Content class getters
-    get basicInfoContentClass() {
-        return `section-content ${this.expandedSections.basicInfo ? 'expanded' : ''}`;
-    }
-
-
-
-
-
-    get communicationTypesContentClass() {
-        return `section-content ${this.expandedSections.communicationTypes ? 'expanded' : ''}`;
-    }
-
-    get conditionBuilderContentClass() {
-        return `section-content ${this.expandedSections.conditionBuilder ? 'expanded' : ''}`;
-    }
 
     get emailTemplateOptions() {
         return [
@@ -676,18 +899,7 @@ export default class RI_AddAutomationModal extends LightningElement {
         return this.isSaving ? 'Saving...' : 'Save Automation';
     }
 
-    // Communication type button classes
-    get emailButtonClass() {
-        return this.enableEmail ? 'comm-button email-button active' : 'comm-button email-button';
-    }
 
-    get smsButtonClass() {
-        return this.enableSMS ? 'comm-button sms-button active' : 'comm-button sms-button';
-    }
-
-    get taskButtonClass() {
-        return this.enableTask ? 'comm-button task-button active' : 'comm-button task-button';
-    }
 
     get isTemplateSelected() {
         return this.emailTemplateId && this.emailTemplateId.trim() !== '';
@@ -837,13 +1049,16 @@ export default class RI_AddAutomationModal extends LightningElement {
                 this.conditionValidationVariant = 'success';
                 const count = typeof result.recordCount === 'number' ? result.recordCount : 0;
                 this.conditionValidationMessage = `Condition is valid. ${count} record(s) found.`;
+                this.showToast('Condition Valid', `Condition is valid. ${count} record(s) found.`, 'success');
             } else {
                 this.conditionValidationVariant = 'error';
                 this.conditionValidationMessage = result && result.message ? result.message : 'Invalid condition.';
+                this.showToast('Condition Invalid', result && result.message ? result.message : 'Invalid condition.', 'error');
             }
         } catch (e) {
             this.conditionValidationVariant = 'error';
             this.conditionValidationMessage = e.body?.message || e.message || 'Invalid condition.';
+            this.showToast('Condition Error', e.body?.message || e.message || 'Invalid condition.', 'error');
         } finally {
             this.isValidatingCondition = false;
         }
@@ -1482,6 +1697,16 @@ export default class RI_AddAutomationModal extends LightningElement {
         }
     }
 
+    // Show toast notification
+    showToast(title, message, variant = 'info') {
+        const evt = new ShowToastEvent({
+            title: title,
+            message: message,
+            variant: variant
+        });
+        this.dispatchEvent(evt);
+    }
+
     // Form validation
     validateForm() {
         // Clear previous errors
@@ -1495,35 +1720,49 @@ export default class RI_AddAutomationModal extends LightningElement {
         };
 
         let hasErrors = false;
+        const errorMessages = [];
 
         if (!this.lifecycleStage) {
             this.fieldErrors.lifecycleStage = 'Lifecycle Stage is required.';
+            errorMessages.push('• Lifecycle Stage is required');
             hasErrors = true;
         }
 
         if (this.scheduleFrequency === 'Daily' && !this.executionTime) {
             this.fieldErrors.executionTime = 'Execution Time is required for Daily frequency.';
+            errorMessages.push('• Execution Time is required for Daily frequency');
             hasErrors = true;
         }
 
         if (!this.enableEmail && !this.enableSMS && !this.enableTask) {
             this.fieldErrors.communicationTypes = 'At least one communication type must be enabled.';
+            errorMessages.push('• At least one communication type must be enabled');
             hasErrors = true;
         }
 
         if (this.enableEmail && !this.emailTemplateId) {
             this.fieldErrors.emailTemplate = 'Email Template is required when Email is enabled.';
+            errorMessages.push('• Email Template is required when Email is enabled');
             hasErrors = true;
         }
 
         if (this.enableSMS && !this.smsTemplate) {
             this.fieldErrors.smsTemplate = 'SMS Template is required when SMS is enabled.';
+            errorMessages.push('• SMS Template is required when SMS is enabled');
             hasErrors = true;
         }
 
         if (this.enableTask && !this.taskSubject) {
             this.fieldErrors.taskSubject = 'Task Subject is required when Task is enabled.';
+            errorMessages.push('• Task Subject is required when Task is enabled');
             hasErrors = true;
+        }
+
+        // Show toast with all errors if there are any
+        if (hasErrors) {
+            const errorTitle = 'Validation Errors';
+            const errorMessage = 'Please fix the following issues:\n' + errorMessages.join('\n');
+            this.showToast(errorTitle, errorMessage, 'error');
         }
 
         return hasErrors;
@@ -1861,7 +2100,7 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.taskDescription = '';
 
         this.conditionRows = [
-            { id: Date.now(), field: '', dataType: 'String', inputType: 'text', operator: '=', value: '', isBoolean: false, isPicklist: false, picklistValues: [], isDate: false, dynamicDays: '', showDynamicDays: false, isMultiSelect: false, isUserField: false, selectedUsers: null, selectedPicklistValueIds: [], selectedPicklistValues: [], selectedPicklistValue: '', operatorOptions: this.getOperatorOptionsForField('String', false), logicalOperator: 'AND' }
+            { id: Date.now(), field: '', dataType: 'String', inputType: 'text', operator: '=', value: '', isBoolean: false, isPicklist: false, picklistValues: [], isDate: false, dynamicDays: '', showDynamicDays: false, isMultiSelect: false, isUserField: false, isLookup: false, lookupObject: null, selectedUsers: null, selectedLookupRecords: null, selectedPicklistValueIds: [], selectedPicklistValues: [], selectedPicklistValue: '', operatorOptions: this.getOperatorOptionsForField('String', false), logicalOperator: 'AND' }
         ];
         
         // Reset accordion state
@@ -1903,22 +2142,43 @@ export default class RI_AddAutomationModal extends LightningElement {
                     label: 'Account Manager',
                     dataType: 'Lookup',
                     inputType: 'multiselect',
-                    isMultiSelect: true,
-                    isUserField: true
+                    isUserField: true,
+                    lookupObject: 'User'
                 },
                 'VRNA__Primary_Producer__c': {
                     label: 'Primary Producer',
                     dataType: 'Lookup',
                     inputType: 'multiselect',
-                    isMultiSelect: true,
-                    isUserField: true
+                    isUserField: true,
+                    lookupObject: 'User'
                 },
                 'Customer_Service_Representative__c': {
                     label: 'CSR',
                     dataType: 'Lookup',
                     inputType: 'multiselect',
-                    isMultiSelect: true,
-                    isUserField: true
+                    isUserField: true,
+                    lookupObject: 'User'
+                }
+            };
+            
+            // Update existing fields that should be lookup fields (non-User)
+            const lookupFieldConfigs = {
+                'VRNA__Account__c': {
+                    label: 'Account',
+                    dataType: 'Lookup',
+                    inputType: 'multiselect',
+                    isLookup: true,
+                    lookupObject: 'Account'
+                }
+            };
+            
+            // Update existing fields that should be picklist fields
+            const picklistFieldConfigs = {
+                'VRNA__Agency__c': {
+                    label: 'Agency',
+                    dataType: 'Picklist',
+                    inputType: 'multiselect',
+                    isPicklist: true
                 }
             };
             
@@ -1927,6 +2187,24 @@ export default class RI_AddAutomationModal extends LightningElement {
                 const userConfig = userFieldConfigs[field.value];
                 if (userConfig) {
                     return { ...field, ...userConfig };
+                }
+                return field;
+            });
+            
+            // Update existing fields with lookup field configuration
+            this.policyFieldOptions = this.policyFieldOptions.map(field => {
+                const lookupConfig = lookupFieldConfigs[field.value];
+                if (lookupConfig) {
+                    return { ...field, ...lookupConfig };
+                }
+                return field;
+            });
+            
+            // Update existing fields with picklist field configuration
+            this.policyFieldOptions = this.policyFieldOptions.map(field => {
+                const picklistConfig = picklistFieldConfigs[field.value];
+                if (picklistConfig) {
+                    return { ...field, ...picklistConfig };
                 }
                 return field;
             });
@@ -1941,8 +2219,29 @@ export default class RI_AddAutomationModal extends LightningElement {
                     });
                 }
             });
+            
+            // Add any missing lookup fields
+            Object.entries(lookupFieldConfigs).forEach(([fieldValue, config]) => {
+                if (!existingFieldValues.includes(fieldValue)) {
+                    this.policyFieldOptions.push({
+                        value: fieldValue,
+                        ...config
+                    });
+                }
+            });
+            
+            // Add any missing picklist fields
+            Object.entries(picklistFieldConfigs).forEach(([fieldValue, config]) => {
+                if (!existingFieldValues.includes(fieldValue)) {
+                    this.policyFieldOptions.push({
+                        value: fieldValue,
+                        ...config
+                    });
+                }
+            });
         } catch (error) {
             console.error('Error loading policy fields:', error);
+            this.showToast('Error', 'Failed to load field options. Please refresh the page and try again.', 'error');
         }
     }
 
@@ -1971,6 +2270,7 @@ export default class RI_AddAutomationModal extends LightningElement {
             this.agentOptions = agents;
         } catch (error) {
             console.error('Error loading agent options:', error);
+            this.showToast('Error', 'Failed to load agent options. Please refresh the page and try again.', 'error');
         }
     }
 
@@ -1981,6 +2281,7 @@ export default class RI_AddAutomationModal extends LightningElement {
             this.agencyOptions = agencies;
         } catch (error) {
             console.error('Error loading agency options:', error);
+            this.showToast('Error', 'Failed to load agency options. Please refresh the page and try again.', 'error');
         }
     }
 
@@ -2006,7 +2307,10 @@ export default class RI_AddAutomationModal extends LightningElement {
             showDynamicDays: false,
             isMultiSelect: false,
             isUserField: false,
+            isLookup: false,
+            lookupObject: null,
             selectedUsers: null,
+            selectedLookupRecords: null,
             selectedPicklistValueIds: [],
             selectedPicklistValues: [],
             selectedPicklistValue: '',
@@ -2020,7 +2324,7 @@ export default class RI_AddAutomationModal extends LightningElement {
         // Prevent event from bubbling up to accordion header
         event.stopPropagation();
         
-        const rowId = event.currentTarget.dataset.id;
+        const rowId = event.detail.id;
         const copy = this.conditionRows.filter(r => String(r.id) !== String(rowId));
         this.conditionRows = copy.length > 0 ? copy : [{ 
             id: Date.now(), 
@@ -2037,7 +2341,10 @@ export default class RI_AddAutomationModal extends LightningElement {
             showDynamicDays: false,
             isMultiSelect: false,
             isUserField: false,
+            isLookup: false,
+            lookupObject: null,
             selectedUsers: null,
+            selectedLookupRecords: null,
             operatorOptions: this.getOperatorOptionsForField('String', false),
             logicalOperator: 'AND'
         }];
@@ -2045,7 +2352,7 @@ export default class RI_AddAutomationModal extends LightningElement {
     }
 
     handleConditionFieldChange(event) {
-        const rowId = event.currentTarget.dataset.id;
+        const rowId = event.detail.id;
         const copy = [...this.conditionRows];
         const idx = copy.findIndex(r => String(r.id) === String(rowId));
         if (idx !== -1) {
@@ -2061,22 +2368,43 @@ export default class RI_AddAutomationModal extends LightningElement {
                 copy[idx].isPicklist = fieldMeta.dataType === 'Picklist' || fieldMeta.dataType === 'Record Type';
                 copy[idx].isDate = fieldMeta.dataType === 'Date';
                 copy[idx].isUserField = fieldMeta.isUserField || false;
+                copy[idx].isLookup = fieldMeta.dataType === 'Lookup' || fieldMeta.dataType === 'Reference';
+                copy[idx].lookupObject = fieldMeta.referenceTo || fieldMeta.lookupObject;
+                
+                // For user fields, ensure lookupObject is set to 'User'
+                if (fieldMeta.isUserField) {
+                    copy[idx].lookupObject = 'User';
+                }
                 // For user fields, enable multi-select based on current operator
                 if (fieldMeta.isUserField) {
+                    copy[idx].isMultiSelect = (copy[idx].operator === 'IN' || copy[idx].operator === 'NOT IN');
+                } else if (fieldMeta.dataType === 'Lookup' || fieldMeta.dataType === 'Reference') {
+                    // For lookup fields, enable multi-select based on current operator
                     copy[idx].isMultiSelect = (copy[idx].operator === 'IN' || copy[idx].operator === 'NOT IN');
                 } else {
                     copy[idx].isMultiSelect = fieldMeta.isMultiSelect || false;
                 }
                 copy[idx].selectedUsers = fieldMeta.isUserField ? [] : null;
+                copy[idx].selectedLookupRecords = (fieldMeta.dataType === 'Lookup' || fieldMeta.dataType === 'Reference') ? [] : null;
                 copy[idx].selectedPicklistValueIds = [];
                 copy[idx].selectedPicklistValues = [];
                 copy[idx].selectedPicklistValue = '';
                 copy[idx].operatorOptions = this.getOperatorOptionsForField(fieldMeta.dataType, copy[idx].isMultiSelect);
                 console.log('Field change - Field:', fieldMeta.label, 'DataType:', fieldMeta.dataType, 'isMultiSelect:', copy[idx].isMultiSelect, 'isUserField:', copy[idx].isUserField, 'OperatorOptions:', copy[idx].operatorOptions);
-                // For picklist fields (but not user fields), only enable multi-select if the current operator is IN or NOT IN
-                if (copy[idx].isPicklist && !copy[idx].isUserField && (copy[idx].operator === 'IN' || copy[idx].operator === 'NOT IN')) {
-                    copy[idx].isMultiSelect = true;
+                
+                // Reset operator to the first available operator
+                if (copy[idx].operatorOptions && copy[idx].operatorOptions.length > 0) {
+                    copy[idx].operator = copy[idx].operatorOptions[0].value;
+                }
+                
+                // Update isMultiSelect based on the reset operator
+                if (fieldMeta.isUserField) {
+                    copy[idx].isMultiSelect = (copy[idx].operator === 'IN' || copy[idx].operator === 'NOT IN');
+                } else if (fieldMeta.dataType === 'Lookup' || fieldMeta.dataType === 'Reference') {
+                    copy[idx].isMultiSelect = (copy[idx].operator === 'IN' || copy[idx].operator === 'NOT IN');
                 } else if (copy[idx].isPicklist && !copy[idx].isUserField) {
+                    copy[idx].isMultiSelect = (copy[idx].operator === 'IN' || copy[idx].operator === 'NOT IN');
+                } else {
                     copy[idx].isMultiSelect = false;
                 }
                 // Reset value when field changes
@@ -2092,11 +2420,23 @@ export default class RI_AddAutomationModal extends LightningElement {
                 copy[idx].isDate = false;
                 copy[idx].isMultiSelect = false;
                 copy[idx].isUserField = false;
+                copy[idx].isLookup = false;
+                copy[idx].lookupObject = null;
                 copy[idx].selectedUsers = null;
+                copy[idx].selectedLookupRecords = null;
                 copy[idx].selectedPicklistValueIds = [];
                 copy[idx].selectedPicklistValues = [];
                 copy[idx].selectedPicklistValue = '';
                 copy[idx].operatorOptions = this.getOperatorOptionsForField('String', false);
+                
+                // Reset operator to the first available operator
+                if (copy[idx].operatorOptions && copy[idx].operatorOptions.length > 0) {
+                    copy[idx].operator = copy[idx].operatorOptions[0].value;
+                }
+                
+                // Update isMultiSelect based on the reset operator (default to false for String fields)
+                copy[idx].isMultiSelect = false;
+                
                 copy[idx].value = '';
                 copy[idx].dynamicDays = '';
                 copy[idx].showDynamicDays = false;
@@ -2107,7 +2447,7 @@ export default class RI_AddAutomationModal extends LightningElement {
     }
 
     handleConditionOperatorChange(event) {
-        const rowId = event.currentTarget.dataset.id;
+        const rowId = event.detail.id;
         const copy = [...this.conditionRows];
         const idx = copy.findIndex(r => String(r.id) === String(rowId));
         if (idx !== -1) {
@@ -2143,13 +2483,26 @@ export default class RI_AddAutomationModal extends LightningElement {
                 copy[idx].selectedPicklistValue = '';
                 copy[idx].value = '';
             }
+            // For lookup fields (but not user fields), automatically enable multi-select when IN/NOT IN operators are selected
+            else if (copy[idx].isLookup && !copy[idx].isUserField && (newOperator === 'IN' || newOperator === 'NOT IN')) {
+                copy[idx].isMultiSelect = true;
+                copy[idx].selectedLookupRecords = copy[idx].selectedLookupRecords || [];
+                copy[idx].value = '';
+            } else if (copy[idx].isLookup && !copy[idx].isUserField && (newOperator === '=' || newOperator === '!=')) {
+                copy[idx].isMultiSelect = false;
+                // Keep only the first record for single-select
+                if (copy[idx].selectedLookupRecords && copy[idx].selectedLookupRecords.length > 1) {
+                    copy[idx].selectedLookupRecords = [copy[idx].selectedLookupRecords[0]];
+                }
+                copy[idx].value = '';
+            }
         }
         this.conditionRows = copy;
         this.syncConditionFromRows();
     }
 
     handleConditionValueChange(event) {
-        const rowId = event.currentTarget.dataset.id;
+        const rowId = event.detail.id;
         const copy = [...this.conditionRows];
         const idx = copy.findIndex(r => String(r.id) === String(rowId));
         if (idx !== -1) {
@@ -2166,7 +2519,7 @@ export default class RI_AddAutomationModal extends LightningElement {
     }
 
     handleDateLiteralChange(event) {
-        const rowId = event.currentTarget.dataset.id;
+        const rowId = event.detail.id;
         const selectedValue = event.detail.value;
         const copy = [...this.conditionRows];
         const idx = copy.findIndex(r => String(r.id) === String(rowId));
@@ -2186,7 +2539,7 @@ export default class RI_AddAutomationModal extends LightningElement {
     }
 
     handleDynamicDaysChange(event) {
-        const rowId = event.currentTarget.dataset.id;
+        const rowId = event.detail.id;
         const days = event.detail.value;
         const copy = [...this.conditionRows];
         const idx = copy.findIndex(r => String(r.id) === String(rowId));
@@ -2208,7 +2561,7 @@ export default class RI_AddAutomationModal extends LightningElement {
     }
 
     handleLogicalOperatorChange(event) {
-        const rowId = event.currentTarget.dataset.id;
+        const rowId = event.detail.id;
         const value = event.detail.value;
         const copy = [...this.conditionRows];
         const rowIndex = copy.findIndex(r => String(r.id) === String(rowId));
@@ -2222,7 +2575,7 @@ export default class RI_AddAutomationModal extends LightningElement {
 
     // Multi-select user field handlers
     handleAddUserToCondition(event) {
-        const rowId = event.currentTarget.dataset.id;
+        const rowId = event.detail.id;
         const copy = [...this.conditionRows];
         const idx = copy.findIndex(r => String(r.id) === String(rowId));
         
@@ -2301,26 +2654,137 @@ export default class RI_AddAutomationModal extends LightningElement {
             
             this.conditionRows = copy;
             this.syncConditionFromRows();
-            
-            // Clear the record picker selection
-            setTimeout(() => {
-                const picker = this.template.querySelector(`lightning-record-picker[data-id="${rowId}"]`);
-                if (picker) {
-                    picker.clearSelection();
-                }
-            }, 100);
         }
     }
 
     handleRemoveUserFromCondition(event) {
-        const rowId = event.currentTarget.dataset.id;
-        const userId = event.currentTarget.dataset.userId;
+        const rowId = event.detail.id;
+        const userId = event.detail.userId;
         const copy = [...this.conditionRows];
         const idx = copy.findIndex(r => String(r.id) === String(rowId));
         
         if (idx !== -1) {
             console.log('Removing user with ID:', userId);
             copy[idx].selectedUsers = copy[idx].selectedUsers.filter(user => user.id !== userId);
+            copy[idx].value = '';
+            
+            this.conditionRows = copy;
+            this.syncConditionFromRows();
+        }
+    }
+    
+    handleAddLookupRecordToCondition(event) {
+        const rowId = event.detail.id;
+        const copy = [...this.conditionRows];
+        const idx = copy.findIndex(r => String(r.id) === String(rowId));
+        
+        if (idx !== -1) {
+            
+            // Handle user fields differently
+            if (copy[idx].isUserField) {
+                this.handleAddUserToCondition(event);
+                return;
+            }
+            
+            // Handle the recordId structure
+            if (event.detail.recordId) {
+                const recordId = event.detail.recordId;
+                console.log('Selected recordId:', recordId);
+                
+                // Ensure selectedLookupRecords is initialized
+                if (!copy[idx].selectedLookupRecords) {
+                    copy[idx].selectedLookupRecords = [];
+                }
+                
+                // Check if record is already added
+                if (!copy[idx].selectedLookupRecords.find(record => record.id === recordId)) {
+                    // Add the record immediately with temporary name
+                    const newRecord = {
+                        id: recordId,
+                        name: `Record ${recordId.substring(0, 8)}...`
+                    };
+                    
+                    // For single-select mode (= or !=), replace the existing record
+                    if (!copy[idx].isMultiSelect) {
+                        copy[idx].selectedLookupRecords = [newRecord];
+                        console.log('Single-select mode: Replaced record with:', newRecord);
+                    } else {
+                        copy[idx].selectedLookupRecords = [...copy[idx].selectedLookupRecords, newRecord];
+                        console.log('Multi-select mode: Added record:', newRecord);
+                    }
+                    
+                    // Update the condition value
+                    copy[idx].value = copy[idx].selectedLookupRecords.map(record => record.id).join(';');
+                    
+                    this.conditionRows = copy;
+                    this.syncConditionFromRows();
+                    
+                    // Fetch the actual record name asynchronously
+                    this.fetchLookupRecordNameForCondition(recordId, idx);
+                }
+            }
+            
+            // Also handle the value array if it exists
+            const selectedRecords = event.detail.value || [];
+            console.log('selectedRecords:', selectedRecords);
+            
+            // Ensure selectedLookupRecords is initialized
+            if (!copy[idx].selectedLookupRecords) {
+                copy[idx].selectedLookupRecords = [];
+            }
+            
+            if (selectedRecords.length > 0) {
+                // For single-select mode, only process the first record
+                const recordsToProcess = copy[idx].isMultiSelect ? selectedRecords : [selectedRecords[0]];
+                
+                recordsToProcess.forEach(record => {
+                    console.log('Processing record:', record);
+                    
+                    // Try different ways to get the record name and ID
+                    const recordName = record.fields?.Name?.value || record.Name || record.label || record.displayValue || 'Unknown Record';
+                    const recordId = record.Id || record.value || record.recordId;
+                    
+                    console.log('recordName:', recordName, 'recordId:', recordId);
+                    
+                    if (recordId && !copy[idx].selectedLookupRecords.find(record => record.id === recordId)) {
+                        const newRecord = {
+                            id: recordId,
+                            name: recordName
+                        };
+                        
+                        // For single-select mode (= or !=), replace the existing record
+                        if (!copy[idx].isMultiSelect) {
+                            copy[idx].selectedLookupRecords = [newRecord];
+                            console.log('Single-select mode: Replaced record with:', newRecord);
+                        } else {
+                            // For multi-select mode (IN or NOT IN), add to the list
+                            copy[idx].selectedLookupRecords = [...copy[idx].selectedLookupRecords, newRecord];
+                            console.log('Multi-select mode: Added record to list:', copy[idx].selectedLookupRecords);
+                        }
+                        console.log('Added to selectedLookupRecords:', copy[idx].selectedLookupRecords);
+                    } else {
+                        console.log('Record already exists in selection');
+                    }
+                });
+            }
+            
+            // Update the condition value
+            copy[idx].value = copy[idx].selectedLookupRecords.map(record => record.id).join(';');
+            
+            this.conditionRows = copy;
+            this.syncConditionFromRows();
+        }
+    }
+    
+    handleRemoveLookupRecordFromCondition(event) {
+        const rowId = event.detail.id;
+        const recordId = event.detail.recordId;
+        const copy = [...this.conditionRows];
+        const idx = copy.findIndex(r => String(r.id) === String(rowId));
+        
+        if (idx !== -1) {
+            console.log('Removing lookup record with ID:', recordId);
+            copy[idx].selectedLookupRecords = copy[idx].selectedLookupRecords.filter(record => record.id !== recordId);
             copy[idx].value = '';
             
             this.conditionRows = copy;
@@ -2358,10 +2822,48 @@ export default class RI_AddAutomationModal extends LightningElement {
             console.error('Error fetching user name for condition:', error);
         }
     }
+    
+    // Fetch lookup record name for condition rows
+    async fetchLookupRecordNameForCondition(recordId, rowIndex) {
+        try {
+            console.log(`Fetching lookup record name for ${recordId} in condition row ${rowIndex}`);
+            
+            // Check if getRecordName is available
+            if (typeof getRecordName !== 'function') {
+                console.error('getRecordName is not available');
+                return;
+            }
+            
+            // Get the lookup object from the condition row
+            const lookupObject = this.conditionRows[rowIndex].lookupObject;
+            if (!lookupObject) {
+                console.error('No lookup object found for condition row');
+                return;
+            }
+            
+            // Use the existing getRecordName method
+            const recordName = await getRecordName({ recordId: recordId, targetObject: lookupObject });
+            console.log('Fetched recordName:', recordName);
+            
+            if (recordName && recordName.trim() !== '') {
+                // Update the record with the actual name
+                const copy = [...this.conditionRows];
+                const recordIndex = copy[rowIndex].selectedLookupRecords.findIndex(record => record.id === recordId);
+                if (recordIndex !== -1) {
+                    copy[rowIndex].selectedLookupRecords[recordIndex].name = recordName;
+                    this.conditionRows = copy;
+                }
+            } else {
+                console.log(`No recordName returned for recordId ${recordId} - keeping fallback name`);
+            }
+        } catch (error) {
+            console.error('Error fetching lookup record name for condition:', error);
+        }
+    }
 
     // Handle adding picklist value to condition
     handleAddPicklistValueToCondition(event) {
-        const rowId = event.currentTarget.dataset.id;
+        const rowId = event.detail.id;
         const selectedValue = event.detail.value;
         const copy = [...this.conditionRows];
         const idx = copy.findIndex(r => String(r.id) === String(rowId));
@@ -2391,13 +2893,16 @@ export default class RI_AddAutomationModal extends LightningElement {
             
             // Clear the combobox selection
             copy[idx].selectedPicklistValue = '';
+            
+            this.conditionRows = copy;
+            this.syncConditionFromRows();
         }
     }
 
     // Handle removing picklist value from condition
     handleRemovePicklistValueFromCondition(event) {
-        const rowId = event.currentTarget.dataset.id;
-        const picklistValue = event.currentTarget.dataset.picklistValue;
+        const rowId = event.detail.id;
+        const picklistValue = event.detail.picklistValue;
         const copy = [...this.conditionRows];
         const idx = copy.findIndex(r => String(r.id) === String(rowId));
         
@@ -2616,6 +3121,34 @@ export default class RI_AddAutomationModal extends LightningElement {
                         valForSoql = "''"; // Empty string for no selection
                     }
                 }
+            } else if (row.isPicklist && (op === 'IN' || op === 'NOT IN')) {
+                if (row.selectedPicklistValues && row.selectedPicklistValues.length > 0) {
+                    // Format picklist values for IN/NOT IN operators
+                    const picklistValues = row.selectedPicklistValues.map(pv => `'${pv.value}'`).join(',');
+                    valForSoql = `(${picklistValues})`;
+                } else {
+                    // Empty selection - for IN, this means no records match
+                    // For NOT IN, this means all records match
+                    if (op === 'IN') {
+                        valForSoql = "('')"; // No records will match
+                    } else {
+                        valForSoql = "('')"; // All records will match (NOT IN empty set)
+                    }
+                }
+            } else if (row.isLookup && (op === 'IN' || op === 'NOT IN')) {
+                if (row.selectedLookupRecords && row.selectedLookupRecords.length > 0) {
+                    // Format lookup record IDs for IN/NOT IN operators
+                    const recordIds = row.selectedLookupRecords.map(record => `'${record.id}'`).join(',');
+                    valForSoql = `(${recordIds})`;
+                } else {
+                    // Empty selection - for IN, this means no records match
+                    // For NOT IN, this means all records match
+                    if (op === 'IN') {
+                        valForSoql = "('')"; // No records will match
+                    } else {
+                        valForSoql = "('')"; // All records will match (NOT IN empty set)
+                    }
+                }
             } else if ((typeLabel === 'Lookup' || typeLabel === 'Picklist' || typeLabel === 'Record Type') && (op === 'IN' || op === 'NOT IN')) {
                 if (rawVal && rawVal.trim() !== '') {
                     // For lookup/picklist fields, the value should be comma-separated quoted values
@@ -2659,7 +3192,7 @@ export default class RI_AddAutomationModal extends LightningElement {
                 }
             } else if (needsQuotes) {
                 valForSoql = `'${valForSoql}'`;
-            } else if (typeLabel === 'Boolean') {
+            } else if (typeLabel === 'Boolean' || typeLabel === 'Checkbox') {
                 // Handle boolean values properly
                 // Convert to string and normalize
                 const boolValue = String(valForSoql).toLowerCase();
