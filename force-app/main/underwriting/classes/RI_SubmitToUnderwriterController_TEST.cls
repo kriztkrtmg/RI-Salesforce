@@ -207,7 +207,8 @@ private class RI_SubmitToUnderwriterController_TEST {
             data.put('numberOfLocations', 2);
             data.put('dba', 'Test DBA');
             data.put('federalTaxID', '12-3456789');
-            RI_SubmitToUnderwriterController.saveUnderwriterInfo(data);
+            Id submissionId = RI_SubmitToUnderwriterController.saveUnderwriterInfo(data);
+            System.assertNotEquals(null, submissionId, 'Should return a submission ID');
             Test.stopTest();
 
             // Then
@@ -373,7 +374,8 @@ private class RI_SubmitToUnderwriterController_TEST {
 
             // When
             Test.startTest();
-            RI_SubmitToUnderwriterController.saveUnderwriterInfo(data);
+            Id submissionId = RI_SubmitToUnderwriterController.saveUnderwriterInfo(data);
+            System.assertNotEquals(null, submissionId, 'Should return a submission ID');
             Test.stopTest();
 
             // Then
@@ -901,7 +903,8 @@ private class RI_SubmitToUnderwriterController_TEST {
 
             // When
             Test.startTest();
-            RI_SubmitToUnderwriterController.saveUnderwriterInfo(data);
+            Id submissionId = RI_SubmitToUnderwriterController.saveUnderwriterInfo(data);
+            System.assertNotEquals(null, submissionId, 'Should return a submission ID');
             Test.stopTest();
 
             // Then

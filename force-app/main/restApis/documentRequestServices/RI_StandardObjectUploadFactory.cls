@@ -68,11 +68,13 @@ public with sharing class RI_StandardObjectUploadFactory {
 
         Task selectedTask = tasks[0];
         Id relatedId = selectedTask.WhatId;
+        Id taskId = requestBody.parentId;
 
         Schema.SObjectType sObjectType = relatedId.getSObjectType();
         String objectApiName = getObjectApiName(sObjectType);
 
         RI_VDocUploadFileRequest uploadRequest = new RI_VDocUploadFileRequest();
+        requestBody.parentId = relatedId;
         switch on objectApiName {
             when 'Account' {
                 uploadRequest = createAccountUploadRequest(requestBody, user);
@@ -103,7 +105,7 @@ public with sharing class RI_StandardObjectUploadFactory {
         if (uploadRequest == null) {
             setErrorResponse('Unsupported object type: ' + objectApiName + ' for Task ID: ' + requestBody.parentId);
         }
-        uploadRequest.taskId = requestBody.parentId;
+        uploadRequest.taskId = taskId;
         return uploadRequest;
     }
 
