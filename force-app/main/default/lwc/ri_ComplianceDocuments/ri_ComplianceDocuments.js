@@ -227,7 +227,7 @@ export default class Ri_ComplianceDocuments extends LightningElement {
       
       // Additional metadata
       uploadedFile: null,
-      date: doc.requestDate
+      date: this.formatDateForDisplay(doc.requestDate)
     }));
 
     const manualDocs = this.manualUploadedDocuments.map(doc => ({

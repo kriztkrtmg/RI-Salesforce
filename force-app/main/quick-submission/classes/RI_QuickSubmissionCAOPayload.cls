@@ -209,6 +209,12 @@ public class RI_QuickSubmissionCAOPayload {
         public String expirationDate { get; set; }
 
         /**
+         * @description Policy bound date
+         */
+        @AuraEnabled
+        public String policyBoundDate { get; set; }
+
+        /**
          * @description Premium
          */
         @AuraEnabled
@@ -219,11 +225,5 @@ public class RI_QuickSubmissionCAOPayload {
          */
         @AuraEnabled
         public String wonQuoteOtherDetails { get; set; }
-
-        /**
-         * @description Policy term
-         */
-        @AuraEnabled
-        public String policyTerm { get; set; }
     }
 }
