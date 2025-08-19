@@ -1,7 +1,8 @@
 import { LightningElement, track, api } from "lwc";
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
+import { NavigationMixin } from 'lightning/navigation';
 
-export default class Ri_Quick_Submission extends LightningElement {
+export default class Ri_Quick_Submission extends NavigationMixin(LightningElement) {
     @api recordId;
     
     @track currentStepIndex = 0;
@@ -44,10 +45,6 @@ export default class Ri_Quick_Submission extends LightningElement {
         return this.currentStepIndex === 2;
     }
 
-    get isStepThankYou() {
-        return this.currentStepIndex === 3;
-    }
-
     handleCAOComplete(event) {
         this.account = event.detail.account;
         this.policy = event.detail.policy;
@@ -69,7 +66,20 @@ export default class Ri_Quick_Submission extends LightningElement {
         this.policy = policy;
         this.documents = documents;
 
-        this.currentStepIndex = 3;
+        this.showToast("Success", "Policy submitted successfully.", "success");
+
+        this.navigateToPolicyPage();
+    }
+
+    navigateToPolicyPage() {
+        this[NavigationMixin.Navigate]({
+            type: 'standard__recordPage',
+            attributes: {
+                recordId: this.policy.Id,
+                objectApiName: 'VRNA__Policy__c',
+                actionName: 'view'
+            }
+        });
     }
 
     handleBackClick() {
