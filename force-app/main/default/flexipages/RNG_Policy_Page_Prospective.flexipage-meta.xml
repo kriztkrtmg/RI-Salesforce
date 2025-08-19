@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <FlexiPage xmlns="http://soap.sforce.com/2006/04/metadata">
     <flexiPageRegions>
         <itemInstances>
@@ -184,7 +184,7 @@
                             </visibilityRule>
                         </valueListItems>
                         <valueListItems>
-                            <value>VRNA__Policy__c.Remarket</value>
+                            <value>VRNA__Policy__c.Quote_Assist</value>
                             <visibilityRule>
                                 <booleanFilter>1 AND 2 AND (3 OR 4 OR 5 OR 6)</booleanFilter>
                                 <criteria>
@@ -1099,6 +1099,16 @@
                         <rightValue>No</rightValue>
                     </criteria>
                 </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Quote_Specialist__c</fieldItem>
+                <identifier>RecordQuote_Specialist_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -3775,6 +3785,16 @@
                         <rightValue>Agency</rightValue>
                     </criteria>
                 </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Quote_Specialist__c</fieldItem>
+                <identifier>RecordQuote_Specialist_cField2</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>

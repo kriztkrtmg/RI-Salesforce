@@ -7587,6 +7587,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>VRNA__Policy__c.Quote_Specialist__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>VRNA__Policy__c.Remarketing_Specialist__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -8068,6 +8073,16 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Task.Failure_Reason__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Task.Support_Type__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Task.Carriers_Requested__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
