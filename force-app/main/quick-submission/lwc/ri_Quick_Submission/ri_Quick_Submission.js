@@ -10,6 +10,7 @@ export default class Ri_Quick_Submission extends LightningElement {
     @track account = null;
     @track policy = null;
     @track billingData = null;
+    @track documents = null;
 
     get currentStep() {
         return this.allSteps[this.currentStepIndex];
@@ -43,6 +44,10 @@ export default class Ri_Quick_Submission extends LightningElement {
         return this.currentStepIndex === 2;
     }
 
+    get isStepThankYou() {
+        return this.currentStepIndex === 3;
+    }
+
     handleCAOComplete(event) {
         this.account = event.detail.account;
         this.policy = event.detail.policy;
@@ -59,23 +64,12 @@ export default class Ri_Quick_Submission extends LightningElement {
     }
     
     handleDocumentsComplete(event) {
-        const documentsData = event.detail;
-        
-        this.isLoading = true;
-        
-        setTimeout(() => {
-            this.isLoading = false;
-            this.showToast("Success", "Quick Submission completed successfully!", "success");
-            
-            this.dispatchEvent(new CustomEvent('submissioncomplete', {
-                detail: {
-                    account: this.account,
-                    policy: this.policy,
-                    billingData: this.billingData,
-                    documentsData: documentsData
-                }
-            }));
-        }, 2000);
+        const { policy, documents } = event.detail;
+
+        this.policy = policy;
+        this.documents = documents;
+
+        this.currentStepIndex = 3;
     }
 
     handleBackClick() {

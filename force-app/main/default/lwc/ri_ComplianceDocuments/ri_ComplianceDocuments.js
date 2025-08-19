@@ -625,16 +625,28 @@ export default class Ri_ComplianceDocuments extends LightningElement {
     const validation = this.validateRequiredDocuments();
     
     if (validation.isValid) {
-      await this.handlePendingComplianceQuestions();
+      try {
+        // Handle compliance questions first
+        await this.handlePendingComplianceQuestions();
+        
+        // Update policy status to 'Written (Sold)'
+        await this.updatePolicyStatusToWrittenSold();
+        
+        this.dispatchEvent(new CustomEvent('documentscomplete', {
+          detail: {
+            policy: this.policy,
+            documents: this.allDocumentTypes.filter(doc => doc.uploadedFile).map(doc => ({
+              docId: doc.uploadedFile.docId,
+              genCode: doc.genCode,
+              documentName: doc.name
+            })),
 
-      this.dispatchEvent(new CustomEvent('documentscomplete', {
-        detail: {
-          documents: this.allDocumentTypes,
-          uploadedDocuments: this.uploadedDocuments,
-          requestedDocuments: Array.from(this.requestedDocuments),
-          validation: validation
-        }
-      }));
+          }
+        }));
+      } catch (error) {
+        console.error('Error updating policy:', error);
+        this.showToast('Error', 'Failed to submit policy: ' + (error.body?.message || error.message), 'error');
+      }
     } else {
       this.showToast('Error', validation.message, 'error');
     }
@@ -771,5 +783,27 @@ export default class Ri_ComplianceDocuments extends LightningElement {
   
     // Close the modal after successful upload
     this.handleCloseUploadModal();
+  }
+
+  /**
+   * Updates the policy status to 'Written (Sold)' after compliance documents are provided
+   */
+  async updatePolicyStatusToWrittenSold() {
+    try {
+      const fields = { 
+        Id: this.policy.Id,
+        VRNA__Status__c: 'Written (Sold)'
+      };
+      
+      await updateRecord({ fields });
+      
+      // Update the local policy object to reflect the status change
+      this.policy = { ...this.policy, VRNA__Status__c: 'Written (Sold)' };
+      
+      this.showToast('Success', 'Policy submitted successfully', 'success');
+      
+    } catch (error) {
+      throw error; // Re-throw to be handled by the calling method
+    }
   }
 }

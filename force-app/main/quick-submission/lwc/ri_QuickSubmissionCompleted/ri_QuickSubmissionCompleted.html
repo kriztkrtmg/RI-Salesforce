@@ -1,0 +1,39 @@
+<template>
+    <div class="thank-you-container">
+        <div class="success-section">
+            <h1 class="success-title">
+                Your policy has been submitted
+                <span class="success-highlight">successfully!</span>
+            </h1>
+            <p class="info-text">
+                Once you create an account, you cannot change the insurance type.
+            </p>
+        </div>
+
+        <div class="main-content">
+            <div class="content-box">
+                <h2 class="content-title">Thank you for submitting your policy!</h2>
+
+                <div class="navigation-links">
+                    <div class="nav-link-item">
+                        <a href={accountUrl} class="nav-link">
+                            <span class="nav-link-text">View Account</span>
+                        </a>
+                    </div>
+
+                    <div class="nav-link-item">
+                        <a href={policyUrl} class="nav-link">
+                            <span class="nav-link-text">View Policy</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bottom-navigation">
+            <button class="back-home-button" onclick={handleBackToHome}>
+                Start over
+            </button>
+        </div>
+    </div>
+</template>
