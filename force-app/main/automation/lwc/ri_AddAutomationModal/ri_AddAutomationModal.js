@@ -41,7 +41,7 @@ export default class RI_AddAutomationModal extends LightningElement {
     @track showTemplatePreviewModal = false;
     @track selectedTemplatePreview = null;
     @track conditionRows = [
-        { id: Date.now(), field: '', dataType: 'String', inputType: 'text', operator: '=', value: '', isBoolean: false, isPicklist: false, picklistValues: [], isDate: false, dynamicDays: '', showDynamicDays: false, logicalOperator: 'AND' }
+        { id: Date.now(), field: '', dataType: 'String', inputType: 'text', operator: '=', value: '', isBoolean: false, isPicklist: false, picklistValues: [], isDate: false, dynamicDays: '', showDynamicDays: false, isMultiSelect: false, isUserField: false, selectedUsers: null, operatorOptions: [], logicalOperator: 'AND' }
     ];
     
     // Communication type toggles
@@ -76,11 +76,21 @@ export default class RI_AddAutomationModal extends LightningElement {
     @track duplicateCheckResult = null;
     @track recordName = '';
 
-    // Agent and Agency filtering
+    // Primary Producer and Agency filtering
     @track includedAgentPills = [];
+    
+
     
     // User timezone
     @track userTimezone = '';
+    
+    // Simple accordion state
+    @track expandedSections = {
+        basicInfo: false,
+        agentFiltering: false,
+        communicationTypes: false,
+        conditionBuilder: false
+    };
     @track excludedAgentPills = [];
     @track includedAgencyPills = [];
     @track excludedAgencyPills = [];
@@ -91,6 +101,7 @@ export default class RI_AddAutomationModal extends LightningElement {
     @track selectedIncludedAgency = '';
     @track selectedExcludedAgency = '';
     
+
 
 
     // Modal title based on mode
@@ -114,6 +125,60 @@ export default class RI_AddAutomationModal extends LightningElement {
             }
         ];
     }
+
+    // Account Manager filter
+    get accountManagerFilter() {
+        return [
+            {
+                fieldPath: 'IsActive',
+                operator: 'eq',
+                value: true
+            },
+            {
+                fieldPath: 'VRNA__Account_Manager__c',
+                operator: 'eq',
+                value: true
+            }
+        ];
+    }
+
+    // Primary Producer filter
+    get primaryProducerFilter() {
+        return [
+            {
+                fieldPath: 'IsActive',
+                operator: 'eq',
+                value: true
+            },
+            {
+                fieldPath: 'VRNA__Producer__c',
+                operator: 'eq',
+                value: true
+            }
+        ];
+    }
+
+    // CSR filter
+    get csrFilter() {
+        return [
+            {
+                fieldPath: 'IsActive',
+                operator: 'eq',
+                value: true
+            },
+            {
+                fieldPath: 'CSR__c',
+                operator: 'eq',
+                value: true
+            }
+        ];
+    }
+
+
+
+
+
+
 
     // Watcher for edit mode - use a more reliable approach
     renderedCallback() {
@@ -275,8 +340,9 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.taskAssigneeField = automationData.taskAssigneeField || '';
         this.taskDescription = automationData.taskDescription || '';
 
-        // Agent and Agency filtering
+        // Primary Producer and Agency filtering
         await this.populateAgentAgencyFilters(automationData);
+
         
         console.log('Form populated. Current values:', {
             automationName: this.automationName,
@@ -320,7 +386,7 @@ export default class RI_AddAutomationModal extends LightningElement {
         if (!whereClause || whereClause.trim() === '') {
             // Reset to default condition row
             this.conditionRows = [
-                { id: Date.now(), field: '', dataType: 'String', inputType: 'text', operator: '=', value: '', isBoolean: false, isPicklist: false, picklistValues: [], isDate: false, dynamicDays: '', showDynamicDays: false, logicalOperator: 'AND' }
+                { id: Date.now(), field: '', dataType: 'String', inputType: 'text', operator: '=', value: '', isBoolean: false, isPicklist: false, picklistValues: [], isDate: false, dynamicDays: '', showDynamicDays: false, isMultiSelect: false, isUserField: false, selectedUsers: null, selectedPicklistValueIds: [], selectedPicklistValues: [], selectedPicklistValue: '', operatorOptions: this.getOperatorOptionsForField('String', false), logicalOperator: 'AND' }
             ];
             return;
         }
@@ -401,6 +467,13 @@ export default class RI_AddAutomationModal extends LightningElement {
                     isDate: isDate,
                     dynamicDays: '',
                     showDynamicDays: false,
+                    isMultiSelect: false,
+                    isUserField: false,
+                    selectedUsers: null,
+                    selectedPicklistValueIds: [],
+                    selectedPicklistValues: [],
+                    selectedPicklistValue: '',
+                    operatorOptions: this.getOperatorOptionsForField(dataType, false),
                     logicalOperator: index === 0 ? 'AND' : 'AND'
                 });
             }
@@ -418,7 +491,7 @@ export default class RI_AddAutomationModal extends LightningElement {
         console.log('Parsed condition rows:', this.conditionRows);
     }
 
-    // Populate agent and agency filters
+    // Populate primary producer and agency filters
     async populateAgentAgencyFilters(automationData) {
         console.log('Populating agent/agency filters with data:', {
             includedAgents: automationData.includedAgents,
@@ -427,7 +500,7 @@ export default class RI_AddAutomationModal extends LightningElement {
             excludedAgencies: automationData.excludedAgencies
         });
         
-        // Parse included agents and fetch names
+        // Parse included primary producers and fetch names
         if (automationData.includedAgents) {
             // Parse comma-separated values, handling single quotes
             const agentIds = automationData.includedAgents
@@ -447,7 +520,7 @@ export default class RI_AddAutomationModal extends LightningElement {
             await new Promise(resolve => setTimeout(resolve, 100));
         }
 
-        // Parse excluded agents and fetch names
+        // Parse excluded primary producers and fetch names
         if (automationData.excludedAgents) {
             // Parse comma-separated values, handling single quotes
             const agentIds = automationData.excludedAgents
@@ -497,7 +570,7 @@ export default class RI_AddAutomationModal extends LightningElement {
             }));
         }
         
-        console.log('Agent/Agency filters populated:', {
+        console.log('Primary Producer/Agency filters populated:', {
             includedAgentPills: this.includedAgentPills,
             excludedAgentPills: this.excludedAgentPills,
             includedAgencyPills: this.includedAgencyPills,
@@ -505,9 +578,9 @@ export default class RI_AddAutomationModal extends LightningElement {
         });
     }
 
-    // Fetch agent names using existing method
+    // Fetch primary producer names using existing method
     async fetchAgentNames(agentIds, type) {
-        console.log(`Fetching agent names for ${type} agents:`, agentIds);
+        console.log(`Fetching primary producer names for ${type} primary producers:`, agentIds);
         
         // Use the existing fetchUserName method for each agent ID
         for (const agentId of agentIds) {
@@ -520,9 +593,10 @@ export default class RI_AddAutomationModal extends LightningElement {
             }
         }
         
-        console.log(`Completed fetching names for ${type} agents`);
+        console.log(`Completed fetching names for ${type} primary producers`);
         console.log(`Final ${type} pills:`, type === 'included' ? this.includedAgentPills : this.excludedAgentPills);
     }
+
 
 
     
@@ -637,6 +711,72 @@ export default class RI_AddAutomationModal extends LightningElement {
             { label: 'Specific User', value: 'Specific User' },
             { label: 'Queue', value: 'Queue' }
         ];
+    }
+
+    // Simple accordion methods
+    toggleSection(sectionName) {
+        this.expandedSections[sectionName] = !this.expandedSections[sectionName];
+    }
+
+    isSectionExpanded(sectionName) {
+        return this.expandedSections[sectionName];
+    }
+
+    getSectionIcon(sectionName) {
+        return this.expandedSections[sectionName] ? 'utility:chevrondown' : 'utility:chevronright';
+    }
+
+    // Specific toggle handlers
+    handleBasicInfoToggle() {
+        this.toggleSection('basicInfo');
+    }
+
+    handleAgentFilteringToggle() {
+        this.toggleSection('agentFiltering');
+    }
+
+    handleCommunicationTypesToggle() {
+        this.toggleSection('communicationTypes');
+    }
+
+    handleConditionBuilderToggle() {
+        this.toggleSection('conditionBuilder');
+    }
+
+    // Icon getters for each section
+    get basicInfoIcon() {
+        return this.getSectionIcon('basicInfo');
+    }
+
+    get agentFilteringIcon() {
+        return this.getSectionIcon('agentFiltering');
+    }
+
+    get communicationTypesIcon() {
+        return this.getSectionIcon('communicationTypes');
+    }
+
+    get conditionBuilderIcon() {
+        return this.getSectionIcon('conditionBuilder');
+    }
+
+    // Content class getters
+    get basicInfoContentClass() {
+        return `section-content ${this.expandedSections.basicInfo ? 'expanded' : ''}`;
+    }
+
+    get agentFilteringContentClass() {
+        return `section-content ${this.expandedSections.agentFiltering ? 'expanded' : ''}`;
+    }
+
+
+
+    get communicationTypesContentClass() {
+        return `section-content ${this.expandedSections.communicationTypes ? 'expanded' : ''}`;
+    }
+
+    get conditionBuilderContentClass() {
+        return `section-content ${this.expandedSections.conditionBuilder ? 'expanded' : ''}`;
     }
 
     get emailTemplateOptions() {
@@ -785,7 +925,12 @@ export default class RI_AddAutomationModal extends LightningElement {
     }
 
     // Validate condition button
-    async handleValidateCondition() {
+    async handleValidateCondition(event) {
+        // Prevent event from bubbling up to accordion header
+        if (event) {
+            event.stopPropagation();
+        }
+        
         this.conditionValidationMessage = '';
         this.conditionValidationVariant = '';
         this.isValidatingCondition = true;
@@ -800,7 +945,7 @@ export default class RI_AddAutomationModal extends LightningElement {
                 }
             }
 
-            // Get the formatted agent and agency strings (already formatted with quotes)
+            // Get the formatted primary producer and agency strings (already formatted with quotes)
             const includedAgents = this.getFormattedIncludedAgents();
             const excludedAgents = this.getFormattedExcludedAgents();
             const includedAgencies = this.getFormattedIncludedAgencies();
@@ -844,7 +989,7 @@ export default class RI_AddAutomationModal extends LightningElement {
                 }
             }
 
-            // Get the formatted agent and agency strings (already formatted with quotes)
+            // Get the formatted primary producer and agency strings (already formatted with quotes)
             const includedAgents = this.getFormattedIncludedAgents();
             const excludedAgents = this.getFormattedExcludedAgents();
             const includedAgencies = this.getFormattedIncludedAgencies();
@@ -877,7 +1022,7 @@ export default class RI_AddAutomationModal extends LightningElement {
         }
     }
 
-    // Helper methods to get formatted agent and agency strings
+    // Helper methods to get formatted primary producer and agency strings
     getFormattedIncludedAgents() {
         return this.includedAgentPills.map(pill => `'${pill.id}'`).join(',');
     }
@@ -894,6 +1039,8 @@ export default class RI_AddAutomationModal extends LightningElement {
         return this.excludedAgencyPills.map(pill => `'${pill.name}'`).join(',');
     }
 
+
+
     // Computed class for validation message color
     get conditionValidationClass() {
         if (!this.conditionValidationMessage) {
@@ -906,6 +1053,8 @@ export default class RI_AddAutomationModal extends LightningElement {
 
     // Event handlers for communication type toggles
     handleEmailToggle(event) {
+        // Prevent event from bubbling up to accordion header
+        event.stopPropagation();
         this.enableEmail = !this.enableEmail;
         // Clear communication types error when any type is toggled
         if (this.fieldErrors.communicationTypes) {
@@ -914,6 +1063,8 @@ export default class RI_AddAutomationModal extends LightningElement {
     }
 
     handleSMSToggle(event) {
+        // Prevent event from bubbling up to accordion header
+        event.stopPropagation();
         this.enableSMS = !this.enableSMS;
         // Clear communication types error when any type is toggled
         if (this.fieldErrors.communicationTypes) {
@@ -922,6 +1073,8 @@ export default class RI_AddAutomationModal extends LightningElement {
     }
 
     handleTaskToggle(event) {
+        // Prevent event from bubbling up to accordion header
+        event.stopPropagation();
         this.enableTask = !this.enableTask;
         // Clear communication types error when any type is toggled
         if (this.fieldErrors.communicationTypes) {
@@ -938,7 +1091,12 @@ export default class RI_AddAutomationModal extends LightningElement {
         }
     }
 
-    async handlePreviewTemplate() {
+    async handlePreviewTemplate(event) {
+        // Prevent event from bubbling up to accordion header
+        if (event) {
+            event.stopPropagation();
+        }
+        
         if (!this.emailTemplateId) {
             this.showToast('Error', 'Please select a template first', 'error');
             return;
@@ -1251,6 +1409,280 @@ export default class RI_AddAutomationModal extends LightningElement {
         console.log('After removal:', this.excludedAgencyPills);
     }
 
+    // Account Manager handlers
+    handleAddIncludedAccountManager(event) {
+        console.log('handleAddIncludedAccountManager event:', event.detail);
+        
+        // Handle the recordId structure
+        if (event.detail.recordId) {
+            const userId = event.detail.recordId;
+            console.log('Selected userId:', userId);
+            
+            // Check if user is already added
+            if (!this.includedAccountManagerPills.find(pill => pill.id === userId)) {
+                // Add the pill immediately with temporary name
+                const newPill = {
+                    id: userId,
+                    name: `User ${userId.substring(0, 8)}...`
+                };
+                
+                this.includedAccountManagerPills = [...this.includedAccountManagerPills, newPill];
+                console.log('Added to includedAccountManagerPills:', this.includedAccountManagerPills);
+                
+                // Fetch the actual user name
+                this.fetchAccountManagerName(userId, 'included');
+            }
+        }
+        
+        // Also handle the value array if it exists
+        const selectedRecords = event.detail.value || [];
+        console.log('selectedRecords:', selectedRecords);
+        
+        if (selectedRecords.length > 0) {
+            selectedRecords.forEach(user => {
+                console.log('Processing user:', user);
+                
+                // Try different ways to get the user name and ID
+                const userName = user.fields?.Name?.value || user.Name || user.label || user.displayValue || 'Unknown User';
+                const userId = user.Id || user.value || user.recordId;
+                
+                console.log('userName:', userName, 'userId:', userId);
+                
+                if (userId && !this.includedAccountManagerPills.find(pill => pill.id === userId)) {
+                    this.includedAccountManagerPills = [...this.includedAccountManagerPills, {
+                        id: userId,
+                        name: userName
+                    }];
+                    console.log('Added to includedAccountManagerPills:', this.includedAccountManagerPills);
+                }
+            });
+        }
+        
+        // Clear the record picker selection
+        this.selectedIncludedAccountManagers = [];
+        
+        // Force clear the record picker component after a brief delay to ensure DOM update
+        setTimeout(() => {
+            const picker = this.template.querySelector('lightning-record-picker[data-id="includedAccountManagerPicker"]');
+            if (picker) {
+                picker.clearSelection();
+            }
+        }, 100);
+    }
+
+    handleRemoveIncludedAccountManager(event) {
+        const accountManagerId = event.currentTarget.dataset.id;
+        console.log('Removing included account manager with ID:', accountManagerId);
+        console.log('Current included account manager pills:', this.includedAccountManagerPills);
+        this.includedAccountManagerPills = this.includedAccountManagerPills.filter(pill => pill.id !== accountManagerId);
+        console.log('After removal:', this.includedAccountManagerPills);
+    }
+
+    handleAddExcludedAccountManager(event) {
+        console.log('handleAddExcludedAccountManager event:', event.detail);
+        
+        // Handle the recordId structure
+        if (event.detail.recordId) {
+            const userId = event.detail.recordId;
+            console.log('Selected userId:', userId);
+            
+            // Check if user is already added
+            if (!this.excludedAccountManagerPills.find(pill => pill.id === userId)) {
+                // Add the pill immediately with temporary name
+                const newPill = {
+                    id: userId,
+                    name: `User ${userId.substring(0, 8)}...`
+                };
+                
+                this.excludedAccountManagerPills = [...this.excludedAccountManagerPills, newPill];
+                console.log('Added to excludedAccountManagerPills:', this.excludedAccountManagerPills);
+                
+                // Fetch the actual user name
+                this.fetchAccountManagerName(userId, 'excluded');
+            }
+        }
+        
+        // Also handle the value array if it exists
+        const selectedRecords = event.detail.value || [];
+        console.log('selectedRecords:', selectedRecords);
+        
+        if (selectedRecords.length > 0) {
+            selectedRecords.forEach(user => {
+                console.log('Processing user:', user);
+                
+                // Try different ways to get the user name and ID
+                const userName = user.fields?.Name?.value || user.Name || user.label || user.displayValue || 'Unknown User';
+                const userId = user.Id || user.value || user.recordId;
+                
+                console.log('userName:', userName, 'userId:', userId);
+                
+                if (userId && !this.excludedAccountManagerPills.find(pill => pill.id === userId)) {
+                    this.excludedAccountManagerPills = [...this.excludedAccountManagerPills, {
+                        id: userId,
+                        name: userName
+                    }];
+                    console.log('Added to excludedAccountManagerPills:', this.excludedAccountManagerPills);
+                }
+            });
+        }
+        
+        // Clear the record picker selection
+        this.selectedExcludedAccountManagers = [];
+        
+        // Force clear the record picker component after a brief delay to ensure DOM update
+        setTimeout(() => {
+            const picker = this.template.querySelector('lightning-record-picker[data-id="excludedAccountManagerPicker"]');
+            if (picker) {
+                picker.clearSelection();
+            }
+        }, 100);
+    }
+
+    handleRemoveExcludedAccountManager(event) {
+        const accountManagerId = event.currentTarget.dataset.id;
+        console.log('Removing excluded account manager with ID:', accountManagerId);
+        console.log('Current excluded account manager pills:', this.excludedAccountManagerPills);
+        this.excludedAccountManagerPills = this.excludedAccountManagerPills.filter(pill => pill.id !== accountManagerId);
+        console.log('After removal:', this.excludedAccountManagerPills);
+    }
+
+    // CSR handlers
+    handleAddIncludedCSR(event) {
+        console.log('handleAddIncludedCSR event:', event.detail);
+        
+        // Handle the recordId structure
+        if (event.detail.recordId) {
+            const userId = event.detail.recordId;
+            console.log('Selected userId:', userId);
+            
+            // Check if user is already added
+            if (!this.includedCSRPills.find(pill => pill.id === userId)) {
+                // Add the pill immediately with temporary name
+                const newPill = {
+                    id: userId,
+                    name: `User ${userId.substring(0, 8)}...`
+                };
+                
+                this.includedCSRPills = [...this.includedCSRPills, newPill];
+                console.log('Added to includedCSRPills:', this.includedCSRPills);
+                
+                // Fetch the actual user name
+                this.fetchCSRName(userId, 'included');
+            }
+        }
+        
+        // Also handle the value array if it exists
+        const selectedRecords = event.detail.value || [];
+        console.log('selectedRecords:', selectedRecords);
+        
+        if (selectedRecords.length > 0) {
+            selectedRecords.forEach(user => {
+                console.log('Processing user:', user);
+                
+                // Try different ways to get the user name and ID
+                const userName = user.fields?.Name?.value || user.Name || user.label || user.displayValue || 'Unknown User';
+                const userId = user.Id || user.value || user.recordId;
+                
+                console.log('userName:', userName, 'userId:', userId);
+                
+                if (userId && !this.includedCSRPills.find(pill => pill.id === userId)) {
+                    this.includedCSRPills = [...this.includedCSRPills, {
+                        id: userId,
+                        name: userName
+                    }];
+                    console.log('Added to includedCSRPills:', this.includedCSRPills);
+                }
+            });
+        }
+        
+        // Clear the record picker selection
+        this.selectedIncludedCSRs = [];
+        
+        // Force clear the record picker component after a brief delay to ensure DOM update
+        setTimeout(() => {
+            const picker = this.template.querySelector('lightning-record-picker[data-id="includedCSRPicker"]');
+            if (picker) {
+                picker.clearSelection();
+            }
+        }, 100);
+    }
+
+    handleRemoveIncludedCSR(event) {
+        const csrId = event.currentTarget.dataset.id;
+        console.log('Removing included CSR with ID:', csrId);
+        console.log('Current included CSR pills:', this.includedCSRPills);
+        this.includedCSRPills = this.includedCSRPills.filter(pill => pill.id !== csrId);
+        console.log('After removal:', this.includedCSRPills);
+    }
+
+    handleAddExcludedCSR(event) {
+        console.log('handleAddExcludedCSR event:', event.detail);
+        
+        // Handle the recordId structure
+        if (event.detail.recordId) {
+            const userId = event.detail.recordId;
+            console.log('Selected userId:', userId);
+            
+            // Check if user is already added
+            if (!this.excludedCSRPills.find(pill => pill.id === userId)) {
+                // Add the pill immediately with temporary name
+                const newPill = {
+                    id: userId,
+                    name: `User ${userId.substring(0, 8)}...`
+                };
+                
+                this.excludedCSRPills = [...this.excludedCSRPills, newPill];
+                console.log('Added to excludedCSRPills:', this.excludedCSRPills);
+                
+                // Fetch the actual user name
+                this.fetchCSRName(userId, 'excluded');
+            }
+        }
+        
+        // Also handle the value array if it exists
+        const selectedRecords = event.detail.value || [];
+        console.log('selectedRecords:', selectedRecords);
+        
+        if (selectedRecords.length > 0) {
+            selectedRecords.forEach(user => {
+                console.log('Processing user:', user);
+                
+                // Try different ways to get the user name and ID
+                const userName = user.fields?.Name?.value || user.Name || user.label || user.displayValue || 'Unknown User';
+                const userId = user.Id || user.value || user.recordId;
+                
+                console.log('userName:', userName, 'userId:', userId);
+                
+                if (userId && !this.excludedCSRPills.find(pill => pill.id === userId)) {
+                    this.excludedCSRPills = [...this.excludedCSRPills, {
+                        id: userId,
+                        name: userName
+                    }];
+                    console.log('Added to excludedCSRPills:', this.excludedCSRPills);
+                }
+            });
+        }
+        
+        // Clear the record picker selection
+        this.selectedExcludedCSRs = [];
+        
+        // Force clear the record picker component after a brief delay to ensure DOM update
+        setTimeout(() => {
+            const picker = this.template.querySelector('lightning-record-picker[data-id="excludedCSRPicker"]');
+            if (picker) {
+                picker.clearSelection();
+            }
+        }, 100);
+    }
+
+    handleRemoveExcludedCSR(event) {
+        const csrId = event.currentTarget.dataset.id;
+        console.log('Removing excluded CSR with ID:', csrId);
+        console.log('Current excluded CSR pills:', this.excludedCSRPills);
+        this.excludedCSRPills = this.excludedCSRPills.filter(pill => pill.id !== csrId);
+        console.log('After removal:', this.excludedCSRPills);
+    }
+
     // Fetch user name from User object
     async fetchUserName(userId, type) {
         try {
@@ -1325,6 +1757,146 @@ export default class RI_AddAutomationModal extends LightningElement {
                 if (pillIndex !== -1) {
                     this.excludedAgentPills[pillIndex].name = fallbackName;
                     this.excludedAgentPills = [...this.excludedAgentPills];
+                }
+            }
+        }
+    }
+
+    // Fetch account manager name from User object
+    async fetchAccountManagerName(userId, type) {
+        try {
+            console.log(`Fetching account manager name for ${userId}, type: ${type}`);
+            
+            // Check if getRecordName is available
+            if (typeof getRecordName !== 'function') {
+                console.error('getRecordName is not available');
+                return;
+            }
+            
+            // Use the existing getRecordName method
+            const userName = await getRecordName({ recordId: userId, targetObject: 'User' });
+            console.log('Fetched account manager name:', userName);
+            
+            if (userName && userName.trim() !== '') {
+                // Update the pill with the actual name
+                if (type === 'included') {
+                    const pillIndex = this.includedAccountManagerPills.findIndex(pill => pill.id === userId);
+                    if (pillIndex !== -1) {
+                        this.includedAccountManagerPills[pillIndex].name = userName;
+                        this.includedAccountManagerPills = [...this.includedAccountManagerPills]; // Force re-render
+                        console.log('Updated included account manager pill name:', this.includedAccountManagerPills[pillIndex]);
+                    }
+                } else if (type === 'excluded') {
+                    const pillIndex = this.excludedAccountManagerPills.findIndex(pill => pill.id === userId);
+                    if (pillIndex !== -1) {
+                        this.excludedAccountManagerPills[pillIndex].name = userName;
+                        this.excludedAccountManagerPills = [...this.excludedAccountManagerPills]; // Force re-render
+                        console.log('Updated excluded account manager pill name:', this.excludedAccountManagerPills[pillIndex]);
+                    }
+                }
+            } else {
+                console.log(`No userName returned for account manager ${userId} - setting fallback name`);
+                // Set a fallback name if no name is returned
+                const fallbackName = `User (${userId.substring(0, 8)}...)`;
+                if (type === 'included') {
+                    const pillIndex = this.includedAccountManagerPills.findIndex(pill => pill.id === userId);
+                    if (pillIndex !== -1) {
+                        this.includedAccountManagerPills[pillIndex].name = fallbackName;
+                        this.includedAccountManagerPills = [...this.includedAccountManagerPills];
+                    }
+                } else if (type === 'excluded') {
+                    const pillIndex = this.excludedAccountManagerPills.findIndex(pill => pill.id === userId);
+                    if (pillIndex !== -1) {
+                        this.excludedAccountManagerPills[pillIndex].name = fallbackName;
+                        this.excludedAccountManagerPills = [...this.excludedAccountManagerPills];
+                    }
+                }
+            }
+        } catch (error) {
+            console.error('Error fetching account manager name:', error);
+            // Set a fallback name on error
+            const fallbackName = `Error (${userId.substring(0, 8)}...)`;
+            if (type === 'included') {
+                const pillIndex = this.includedAccountManagerPills.findIndex(pill => pill.id === userId);
+                if (pillIndex !== -1) {
+                    this.includedAccountManagerPills[pillIndex].name = fallbackName;
+                    this.includedAccountManagerPills = [...this.includedAccountManagerPills];
+                }
+            } else if (type === 'excluded') {
+                const pillIndex = this.excludedAccountManagerPills.findIndex(pill => pill.id === userId);
+                if (pillIndex !== -1) {
+                    this.excludedAccountManagerPills[pillIndex].name = fallbackName;
+                    this.excludedAccountManagerPills = [...this.excludedAccountManagerPills];
+                }
+            }
+        }
+    }
+
+    // Fetch CSR name from User object
+    async fetchCSRName(userId, type) {
+        try {
+            console.log(`Fetching CSR name for ${userId}, type: ${type}`);
+            
+            // Check if getRecordName is available
+            if (typeof getRecordName !== 'function') {
+                console.error('getRecordName is not available');
+                return;
+            }
+            
+            // Use the existing getRecordName method
+            const userName = await getRecordName({ recordId: userId, targetObject: 'User' });
+            console.log('Fetched CSR name:', userName);
+            
+            if (userName && userName.trim() !== '') {
+                // Update the pill with the actual name
+                if (type === 'included') {
+                    const pillIndex = this.includedCSRPills.findIndex(pill => pill.id === userId);
+                    if (pillIndex !== -1) {
+                        this.includedCSRPills[pillIndex].name = userName;
+                        this.includedCSRPills = [...this.includedCSRPills]; // Force re-render
+                        console.log('Updated included CSR pill name:', this.includedCSRPills[pillIndex]);
+                    }
+                } else if (type === 'excluded') {
+                    const pillIndex = this.excludedCSRPills.findIndex(pill => pill.id === userId);
+                    if (pillIndex !== -1) {
+                        this.excludedCSRPills[pillIndex].name = userName;
+                        this.excludedCSRPills = [...this.excludedCSRPills]; // Force re-render
+                        console.log('Updated excluded CSR pill name:', this.excludedCSRPills[pillIndex]);
+                    }
+                }
+            } else {
+                console.log(`No userName returned for CSR ${userId} - setting fallback name`);
+                // Set a fallback name if no name is returned
+                const fallbackName = `User (${userId.substring(0, 8)}...)`;
+                if (type === 'included') {
+                    const pillIndex = this.includedCSRPills.findIndex(pill => pill.id === userId);
+                    if (pillIndex !== -1) {
+                        this.includedCSRPills[pillIndex].name = fallbackName;
+                        this.includedCSRPills = [...this.includedCSRPills];
+                    }
+                } else if (type === 'excluded') {
+                    const pillIndex = this.excludedCSRPills.findIndex(pill => pill.id === userId);
+                    if (pillIndex !== -1) {
+                        this.excludedCSRPills[pillIndex].name = fallbackName;
+                        this.excludedCSRPills = [...this.includedCSRPills];
+                    }
+                }
+            }
+        } catch (error) {
+            console.error('Error fetching CSR name:', error);
+            // Set a fallback name on error
+            const fallbackName = `Error (${userId.substring(0, 8)}...)`;
+            if (type === 'included') {
+                const pillIndex = this.includedCSRPills.findIndex(pill => pill.id === userId);
+                if (pillIndex !== -1) {
+                    this.includedCSRPills[pillIndex].name = fallbackName;
+                    this.includedCSRPills = [...this.includedCSRPills];
+                }
+            } else if (type === 'excluded') {
+                const pillIndex = this.excludedCSRPills.findIndex(pill => pill.id === userId);
+                if (pillIndex !== -1) {
+                    this.excludedCSRPills[pillIndex].name = fallbackName;
+                    this.excludedCSRPills = [...this.excludedCSRPills];
                 }
             }
         }
@@ -1655,6 +2227,42 @@ export default class RI_AddAutomationModal extends LightningElement {
         }, 300); // Match the CSS transition duration
     }
 
+    // Accordion toggle methods
+    toggleBasicInfo() {
+        this.accordionState.basicInfo = !this.accordionState.basicInfo;
+        this.toggleAccordionSection('basicInfo');
+    }
+
+    toggleAgentFiltering() {
+        this.accordionState.agentFiltering = !this.accordionState.agentFiltering;
+        this.toggleAccordionSection('agentFiltering');
+    }
+
+    toggleCommunicationTypes() {
+        this.accordionState.communicationTypes = !this.accordionState.communicationTypes;
+        this.toggleAccordionSection('communicationTypes');
+    }
+
+    toggleConditionBuilder() {
+        this.accordionState.conditionBuilder = !this.accordionState.conditionBuilder;
+        this.toggleAccordionSection('conditionBuilder');
+    }
+
+    toggleAccordionSection(sectionName) {
+        const content = this.template.querySelector(`[data-section="${sectionName}"]`);
+        const header = content?.previousElementSibling;
+        
+        if (content && header) {
+            if (this.accordionState[sectionName]) {
+                content.classList.remove('collapsed');
+                header.classList.remove('collapsed');
+            } else {
+                content.classList.add('collapsed');
+                header.classList.add('collapsed');
+            }
+        }
+    }
+
     resetForm() {
         this.automationName = '';
         this.targetObject = 'VRNA__Policy__c';
@@ -1694,8 +2302,16 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.selectedIncludedAgency = '';
         this.selectedExcludedAgency = '';
         this.conditionRows = [
-            { id: Date.now(), field: '', dataType: 'String', inputType: 'text', operator: '=', value: '', isBoolean: false, isPicklist: false, picklistValues: [], isDate: false, dynamicDays: '', showDynamicDays: false, logicalOperator: 'AND' }
+            { id: Date.now(), field: '', dataType: 'String', inputType: 'text', operator: '=', value: '', isBoolean: false, isPicklist: false, picklistValues: [], isDate: false, dynamicDays: '', showDynamicDays: false, isMultiSelect: false, isUserField: false, selectedUsers: null, selectedPicklistValueIds: [], selectedPicklistValues: [], selectedPicklistValue: '', operatorOptions: this.getOperatorOptionsForField('String', false), logicalOperator: 'AND' }
         ];
+        
+        // Reset accordion state
+        this.accordionState = {
+            basicInfo: true,
+            agentFiltering: true,
+            communicationTypes: true,
+            conditionBuilder: true
+        };
         
         // Reset editing flag
         this._hasLoadedForEditing = false;
@@ -1722,6 +2338,51 @@ export default class RI_AddAutomationModal extends LightningElement {
     async loadPolicyFields() {
         try {
             this.policyFieldOptions = await getPolicyFieldOptions();
+            
+            // Update existing fields that should be user fields
+            const userFieldConfigs = {
+                'VRNA__Account_Manager__c': {
+                    label: 'Account Manager',
+                    dataType: 'Lookup',
+                    inputType: 'multiselect',
+                    isMultiSelect: true,
+                    isUserField: true
+                },
+                'VRNA__Primary_Producer__c': {
+                    label: 'Primary Producer',
+                    dataType: 'Lookup',
+                    inputType: 'multiselect',
+                    isMultiSelect: true,
+                    isUserField: true
+                },
+                'Customer_Service_Representative__c': {
+                    label: 'CSR',
+                    dataType: 'Lookup',
+                    inputType: 'multiselect',
+                    isMultiSelect: true,
+                    isUserField: true
+                }
+            };
+            
+            // Update existing fields with user field configuration
+            this.policyFieldOptions = this.policyFieldOptions.map(field => {
+                const userConfig = userFieldConfigs[field.value];
+                if (userConfig) {
+                    return { ...field, ...userConfig };
+                }
+                return field;
+            });
+            
+            // Add any missing user fields
+            const existingFieldValues = this.policyFieldOptions.map(f => f.value);
+            Object.entries(userFieldConfigs).forEach(([fieldValue, config]) => {
+                if (!existingFieldValues.includes(fieldValue)) {
+                    this.policyFieldOptions.push({
+                        value: fieldValue,
+                        ...config
+                    });
+                }
+            });
         } catch (error) {
             console.error('Error loading policy fields:', error);
         }
@@ -1766,7 +2427,12 @@ export default class RI_AddAutomationModal extends LightningElement {
     }
 
     // Condition builder handlers
-    addConditionRow() {
+    addConditionRow(event) {
+        // Prevent event from bubbling up to accordion header
+        if (event) {
+            event.stopPropagation();
+        }
+        
         const newRow = { 
             id: Date.now() + Math.floor(Math.random() * 1000), 
             field: '', 
@@ -1780,12 +2446,22 @@ export default class RI_AddAutomationModal extends LightningElement {
             isDate: false,
             dynamicDays: '',
             showDynamicDays: false,
+            isMultiSelect: false,
+            isUserField: false,
+            selectedUsers: null,
+            selectedPicklistValueIds: [],
+            selectedPicklistValues: [],
+            selectedPicklistValue: '',
+            operatorOptions: this.getOperatorOptionsForField('String', false),
             logicalOperator: 'AND'
         };
         this.conditionRows = [...this.conditionRows, newRow];
     }
 
     removeConditionRow(event) {
+        // Prevent event from bubbling up to accordion header
+        event.stopPropagation();
+        
         const rowId = event.currentTarget.dataset.id;
         const copy = this.conditionRows.filter(r => String(r.id) !== String(rowId));
         this.conditionRows = copy.length > 0 ? copy : [{ 
@@ -1801,6 +2477,10 @@ export default class RI_AddAutomationModal extends LightningElement {
             isDate: false,
             dynamicDays: '',
             showDynamicDays: false,
+            isMultiSelect: false,
+            isUserField: false,
+            selectedUsers: null,
+            operatorOptions: this.getOperatorOptionsForField('String', false),
             logicalOperator: 'AND'
         }];
         this.syncConditionFromRows();
@@ -1814,6 +2494,7 @@ export default class RI_AddAutomationModal extends LightningElement {
             const selected = event.detail.value;
             copy[idx].field = selected;
             const fieldMeta = this.policyFieldOptions.find(f => f.value === selected);
+            console.log('Field selection - Selected:', selected, 'FieldMeta:', fieldMeta);
             if (fieldMeta) {
                 copy[idx].dataType = fieldMeta.dataType;
                 copy[idx].inputType = fieldMeta.inputType;
@@ -1821,6 +2502,25 @@ export default class RI_AddAutomationModal extends LightningElement {
                 copy[idx].isBoolean = fieldMeta.dataType === 'Boolean';
                 copy[idx].isPicklist = fieldMeta.dataType === 'Picklist' || fieldMeta.dataType === 'Record Type';
                 copy[idx].isDate = fieldMeta.dataType === 'Date';
+                copy[idx].isUserField = fieldMeta.isUserField || false;
+                // For user fields, enable multi-select based on current operator
+                if (fieldMeta.isUserField) {
+                    copy[idx].isMultiSelect = (copy[idx].operator === 'IN' || copy[idx].operator === 'NOT IN');
+                } else {
+                    copy[idx].isMultiSelect = fieldMeta.isMultiSelect || false;
+                }
+                copy[idx].selectedUsers = fieldMeta.isUserField ? [] : null;
+                copy[idx].selectedPicklistValueIds = [];
+                copy[idx].selectedPicklistValues = [];
+                copy[idx].selectedPicklistValue = '';
+                copy[idx].operatorOptions = this.getOperatorOptionsForField(fieldMeta.dataType, copy[idx].isMultiSelect);
+                console.log('Field change - Field:', fieldMeta.label, 'DataType:', fieldMeta.dataType, 'isMultiSelect:', copy[idx].isMultiSelect, 'isUserField:', copy[idx].isUserField, 'OperatorOptions:', copy[idx].operatorOptions);
+                // For picklist fields (but not user fields), only enable multi-select if the current operator is IN or NOT IN
+                if (copy[idx].isPicklist && !copy[idx].isUserField && (copy[idx].operator === 'IN' || copy[idx].operator === 'NOT IN')) {
+                    copy[idx].isMultiSelect = true;
+                } else if (copy[idx].isPicklist && !copy[idx].isUserField) {
+                    copy[idx].isMultiSelect = false;
+                }
                 // Reset value when field changes
                 copy[idx].value = fieldMeta.dataType === 'Boolean' ? false : '';
                 copy[idx].dynamicDays = '';
@@ -1832,6 +2532,13 @@ export default class RI_AddAutomationModal extends LightningElement {
                 copy[idx].isBoolean = false;
                 copy[idx].isPicklist = false;
                 copy[idx].isDate = false;
+                copy[idx].isMultiSelect = false;
+                copy[idx].isUserField = false;
+                copy[idx].selectedUsers = null;
+                copy[idx].selectedPicklistValueIds = [];
+                copy[idx].selectedPicklistValues = [];
+                copy[idx].selectedPicklistValue = '';
+                copy[idx].operatorOptions = this.getOperatorOptionsForField('String', false);
                 copy[idx].value = '';
                 copy[idx].dynamicDays = '';
                 copy[idx].showDynamicDays = false;
@@ -1846,7 +2553,38 @@ export default class RI_AddAutomationModal extends LightningElement {
         const copy = [...this.conditionRows];
         const idx = copy.findIndex(r => String(r.id) === String(rowId));
         if (idx !== -1) {
-            copy[idx].operator = event.detail.value;
+            const newOperator = event.detail.value;
+            copy[idx].operator = newOperator;
+            
+            // For user fields, automatically enable/disable multi-select based on operator
+            if (copy[idx].isUserField) {
+                if (newOperator === 'IN' || newOperator === 'NOT IN') {
+                    copy[idx].isMultiSelect = true;
+                    copy[idx].selectedUsers = copy[idx].selectedUsers || [];
+                    copy[idx].value = '';
+                } else if (newOperator === '=' || newOperator === '!=') {
+                    copy[idx].isMultiSelect = false;
+                    // Keep only the first user for single-select
+                    if (copy[idx].selectedUsers && copy[idx].selectedUsers.length > 1) {
+                        copy[idx].selectedUsers = [copy[idx].selectedUsers[0]];
+                    }
+                    copy[idx].value = '';
+                }
+            }
+            // For picklist fields (but not user fields), automatically enable multi-select when IN/NOT IN operators are selected
+            else if (copy[idx].isPicklist && (newOperator === 'IN' || newOperator === 'NOT IN')) {
+                copy[idx].isMultiSelect = true;
+                copy[idx].selectedPicklistValueIds = [];
+                copy[idx].selectedPicklistValues = [];
+                copy[idx].selectedPicklistValue = '';
+                copy[idx].value = '';
+            } else if (copy[idx].isPicklist && (newOperator === '=' || newOperator === '!=')) {
+                copy[idx].isMultiSelect = false;
+                copy[idx].selectedPicklistValueIds = [];
+                copy[idx].selectedPicklistValues = [];
+                copy[idx].selectedPicklistValue = '';
+                copy[idx].value = '';
+            }
         }
         this.conditionRows = copy;
         this.syncConditionFromRows();
@@ -1924,12 +2662,210 @@ export default class RI_AddAutomationModal extends LightningElement {
         }
     }
 
+    // Multi-select user field handlers
+    handleAddUserToCondition(event) {
+        const rowId = event.currentTarget.dataset.id;
+        const copy = [...this.conditionRows];
+        const idx = copy.findIndex(r => String(r.id) === String(rowId));
+        
+        if (idx !== -1) {
+            console.log('handleAddUserToCondition event:', event.detail);
+            
+            // Handle the recordId structure
+            if (event.detail.recordId) {
+                const userId = event.detail.recordId;
+                console.log('Selected userId:', userId);
+                
+                // Check if user is already added
+                if (!copy[idx].selectedUsers.find(user => user.id === userId)) {
+                    // Add the user immediately with temporary name
+                    const newUser = {
+                        id: userId,
+                        name: `User ${userId.substring(0, 8)}...`
+                    };
+                    
+                    // For single-select mode (= or !=), replace the existing user
+                    if (!copy[idx].isMultiSelect) {
+                        copy[idx].selectedUsers = [newUser];
+                        console.log('Single-select mode: Replaced user with:', newUser);
+                    } else {
+                        // For multi-select mode (IN or NOT IN), add to the list
+                        copy[idx].selectedUsers = [...copy[idx].selectedUsers, newUser];
+                        console.log('Multi-select mode: Added user to list:', copy[idx].selectedUsers);
+                    }
+                    console.log('Added to selectedUsers:', copy[idx].selectedUsers);
+                    
+                    // Fetch the actual user name
+                    this.fetchUserNameForCondition(userId, idx);
+                } else {
+                    console.log('User already exists in selection');
+                }
+            }
+            
+            // Also handle the value array if it exists
+            const selectedRecords = event.detail.value || [];
+            console.log('selectedRecords:', selectedRecords);
+            
+            if (selectedRecords.length > 0) {
+                selectedRecords.forEach(user => {
+                    console.log('Processing user:', user);
+                    
+                    // Try different ways to get the user name and ID
+                    const userName = user.fields?.Name?.value || user.Name || user.label || user.displayValue || 'Unknown User';
+                    const userId = user.Id || user.value || user.recordId;
+                    
+                    console.log('userName:', userName, 'userId:', userId);
+                    
+                    if (userId && !copy[idx].selectedUsers.find(user => user.id === userId)) {
+                        const newUser = {
+                            id: userId,
+                            name: userName
+                        };
+                        
+                        // For single-select mode (= or !=), replace the existing user
+                        if (!copy[idx].isMultiSelect) {
+                            copy[idx].selectedUsers = [newUser];
+                            console.log('Single-select mode: Replaced user with:', newUser);
+                        } else {
+                            // For multi-select mode (IN or NOT IN), add to the list
+                            copy[idx].selectedUsers = [...copy[idx].selectedUsers, newUser];
+                            console.log('Multi-select mode: Added user to list:', copy[idx].selectedUsers);
+                        }
+                        console.log('Added to selectedUsers:', copy[idx].selectedUsers);
+                    } else {
+                        console.log('User already exists in selection');
+                    }
+                });
+            }
+            
+            // Update the condition value (keep empty for user fields - IDs are handled in backend)
+            copy[idx].value = '';
+            
+            this.conditionRows = copy;
+            this.syncConditionFromRows();
+            
+            // Clear the record picker selection
+            setTimeout(() => {
+                const picker = this.template.querySelector(`lightning-record-picker[data-id="${rowId}"]`);
+                if (picker) {
+                    picker.clearSelection();
+                }
+            }, 100);
+        }
+    }
+
+    handleRemoveUserFromCondition(event) {
+        const rowId = event.currentTarget.dataset.id;
+        const userId = event.currentTarget.dataset.userId;
+        const copy = [...this.conditionRows];
+        const idx = copy.findIndex(r => String(r.id) === String(rowId));
+        
+        if (idx !== -1) {
+            console.log('Removing user with ID:', userId);
+            copy[idx].selectedUsers = copy[idx].selectedUsers.filter(user => user.id !== userId);
+            copy[idx].value = '';
+            
+            this.conditionRows = copy;
+            this.syncConditionFromRows();
+        }
+    }
+
+    // Fetch user name for condition rows
+    async fetchUserNameForCondition(userId, rowIndex) {
+        try {
+            console.log(`Fetching user name for ${userId} in condition row ${rowIndex}`);
+            
+            // Check if getRecordName is available
+            if (typeof getRecordName !== 'function') {
+                console.error('getRecordName is not available');
+                return;
+            }
+            
+            // Use the existing getRecordName method
+            const userName = await getRecordName({ recordId: userId, targetObject: 'User' });
+            console.log('Fetched userName:', userName);
+            
+            if (userName && userName.trim() !== '') {
+                // Update the user with the actual name
+                const copy = [...this.conditionRows];
+                const userIndex = copy[rowIndex].selectedUsers.findIndex(user => user.id === userId);
+                if (userIndex !== -1) {
+                    copy[rowIndex].selectedUsers[userIndex].name = userName;
+                    this.conditionRows = copy;
+                }
+            } else {
+                console.log(`No userName returned for userId ${userId} - keeping fallback name`);
+            }
+        } catch (error) {
+            console.error('Error fetching user name for condition:', error);
+        }
+    }
+
+    // Handle adding picklist value to condition
+    handleAddPicklistValueToCondition(event) {
+        const rowId = event.currentTarget.dataset.id;
+        const selectedValue = event.detail.value;
+        const copy = [...this.conditionRows];
+        const idx = copy.findIndex(r => String(r.id) === String(rowId));
+        
+        if (idx !== -1 && selectedValue) {
+            console.log('handleAddPicklistValueToCondition event:', event.detail);
+            
+            // Find the picklist option
+            const option = copy[idx].picklistValues.find(opt => opt.value === selectedValue);
+            
+            if (option && !copy[idx].selectedPicklistValues.find(pv => pv.value === selectedValue)) {
+                // Add the picklist value
+                const newPicklistValue = {
+                    value: selectedValue,
+                    label: option.label
+                };
+                
+                copy[idx].selectedPicklistValues = [...copy[idx].selectedPicklistValues, newPicklistValue];
+                copy[idx].selectedPicklistValueIds = copy[idx].selectedPicklistValues.map(pv => pv.value);
+                
+                // Update the condition value
+                copy[idx].value = copy[idx].selectedPicklistValues.map(pv => `'${pv.value}'`).join(',');
+                
+                this.conditionRows = copy;
+                this.syncConditionFromRows();
+            }
+            
+            // Clear the combobox selection
+            copy[idx].selectedPicklistValue = '';
+        }
+    }
+
+    // Handle removing picklist value from condition
+    handleRemovePicklistValueFromCondition(event) {
+        const rowId = event.currentTarget.dataset.id;
+        const picklistValue = event.currentTarget.dataset.picklistValue;
+        const copy = [...this.conditionRows];
+        const idx = copy.findIndex(r => String(r.id) === String(rowId));
+        
+        if (idx !== -1) {
+            console.log('Removing picklist value:', picklistValue);
+            
+            // Remove from selected values
+            copy[idx].selectedPicklistValueIds = copy[idx].selectedPicklistValueIds.filter(v => v !== picklistValue);
+            copy[idx].selectedPicklistValues = copy[idx].selectedPicklistValues.filter(pv => pv.value !== picklistValue);
+            
+            // Update the condition value
+            copy[idx].value = copy[idx].selectedPicklistValues.map(pv => `'${pv.value}'`).join(',');
+            
+            this.conditionRows = copy;
+            this.syncConditionFromRows();
+        }
+    }
+
 
 
     get operatorOptions() {
         return [
             { label: '=', value: '=' },
             { label: '!=', value: '!=' },
+            { label: 'IN', value: 'IN' },
+            { label: 'NOT IN', value: 'NOT IN' },
             { label: 'LIKE', value: 'LIKE' },
             { label: 'NOT LIKE', value: 'NOT LIKE' },
             { label: '>', value: '>' },
@@ -1937,6 +2873,72 @@ export default class RI_AddAutomationModal extends LightningElement {
             { label: '>=', value: '>=' },
             { label: '<=', value: '<=' }
         ];
+    }
+
+    // Get operator options based on field type
+    getOperatorOptionsForField(fieldType, isMultiSelect) {
+        // For lookup fields, always include = and != regardless of multi-select
+        if (fieldType === 'Lookup') {
+            return [
+                { label: '=', value: '=' },
+                { label: '!=', value: '!=' },
+                { label: 'IN', value: 'IN' },
+                { label: 'NOT IN', value: 'NOT IN' }
+            ];
+        }
+        
+        if (isMultiSelect) {
+            return [
+                { label: 'IN', value: 'IN' },
+                { label: 'NOT IN', value: 'NOT IN' }
+            ];
+        }
+        
+        switch (fieldType) {
+            case 'Boolean':
+                return [
+                    { label: '=', value: '=' },
+                    { label: '!=', value: '!=' }
+                ];
+            case 'Date':
+            case 'DateTime':
+                return [
+                    { label: '=', value: '=' },
+                    { label: '!=', value: '!=' },
+                    { label: '>', value: '>' },
+                    { label: '<', value: '<' },
+                    { label: '>=', value: '>=' },
+                    { label: '<=', value: '<=' }
+                ];
+            case 'Number':
+            case 'Currency':
+            case 'Double':
+            case 'Integer':
+                return [
+                    { label: '=', value: '=' },
+                    { label: '!=', value: '!=' },
+                    { label: '>', value: '>' },
+                    { label: '<', value: '<' },
+                    { label: '>=', value: '>=' },
+                    { label: '<=', value: '<=' }
+                ];
+            case 'Lookup':
+            case 'Picklist':
+            case 'Record Type':
+                return [
+                    { label: '=', value: '=' },
+                    { label: '!=', value: '!=' },
+                    { label: 'IN', value: 'IN' },
+                    { label: 'NOT IN', value: 'NOT IN' }
+                ];
+            default:
+                return [
+                    { label: '=', value: '=' },
+                    { label: '!=', value: '!=' },
+                    { label: 'LIKE', value: 'LIKE' },
+                    { label: 'NOT LIKE', value: 'NOT LIKE' }
+                ];
+        }
     }
 
     get dateLiteralOptions() {
@@ -2031,7 +3033,50 @@ export default class RI_AddAutomationModal extends LightningElement {
             const needsQuotes = (typeLabel === 'String' || typeLabel === 'Picklist' || typeLabel === 'Record Type' || typeLabel === 'Email' || typeLabel === 'Phone');
 
             let valForSoql = rawVal;
-            if (op === 'LIKE' || op === 'NOT LIKE') {
+            
+            // Handle user fields
+            if (row.isUserField) {
+                if (op === 'IN' || op === 'NOT IN') {
+                    if (row.selectedUsers && row.selectedUsers.length > 0) {
+                        // Format user IDs for IN/NOT IN operators
+                        const userIds = row.selectedUsers.map(user => `'${user.id}'`).join(',');
+                        valForSoql = `(${userIds})`;
+                    } else {
+                        // Empty selection - for IN, this means no records match
+                        // For NOT IN, this means all records match
+                        if (op === 'IN') {
+                            valForSoql = "('')"; // No records will match
+                        } else {
+                            valForSoql = "('')"; // All records will match (NOT IN empty set)
+                        }
+                    }
+                } else if (op === '=' || op === '!=') {
+                    if (row.selectedUsers && row.selectedUsers.length > 0) {
+                        // Use the first user for single-select operators
+                        valForSoql = `'${row.selectedUsers[0].id}'`;
+                    } else {
+                        valForSoql = "''"; // Empty string for no selection
+                    }
+                }
+            } else if ((typeLabel === 'Lookup' || typeLabel === 'Picklist' || typeLabel === 'Record Type') && (op === 'IN' || op === 'NOT IN')) {
+                if (rawVal && rawVal.trim() !== '') {
+                    // For lookup/picklist fields, the value should be comma-separated quoted values
+                    // If it's not already formatted as a list, treat it as a single value
+                    if (rawVal.includes(',')) {
+                        valForSoql = `(${rawVal})`;
+                    } else {
+                        valForSoql = `('${rawVal}')`;
+                    }
+                } else {
+                    // Empty selection - for IN, this means no records match
+                    // For NOT IN, this means all records match
+                    if (op === 'IN') {
+                        valForSoql = "('')"; // No records will match
+                    } else {
+                        valForSoql = "('')"; // All records will match (NOT IN empty set)
+                    }
+                }
+            } else if (op === 'LIKE' || op === 'NOT LIKE') {
                 if (needsQuotes) {
                     if (!valForSoql.includes('%')) {
                         valForSoql = `%${valForSoql}%`;
@@ -2120,10 +3165,38 @@ export default class RI_AddAutomationModal extends LightningElement {
                     modal.classList.add('slds-fade-in-open');
                 }
             }, 10);
+            
+            // Initialize accordion state when modal opens
+            this.initializeAccordionState();
         } else {
             // Remove attribute to restore body scroll
             this.template.host.removeAttribute('data-modal-open');
         }
+    }
+
+    // Initialize accordion state
+    initializeAccordionState() {
+        // Ensure all sections are expanded by default
+        this.accordionState = {
+            basicInfo: true,
+            agentFiltering: true,
+            communicationTypes: true,
+            conditionBuilder: true
+        };
+        
+        // Remove any collapsed classes that might be present
+        setTimeout(() => {
+            const accordionContents = this.template.querySelectorAll('.accordion-content');
+            const accordionHeaders = this.template.querySelectorAll('.accordion-header');
+            
+            accordionContents.forEach(content => {
+                content.classList.remove('collapsed');
+            });
+            
+            accordionHeaders.forEach(header => {
+                header.classList.remove('collapsed');
+            });
+        }, 50);
     }
 
     calculateDateFromToday(daysToAdd) {

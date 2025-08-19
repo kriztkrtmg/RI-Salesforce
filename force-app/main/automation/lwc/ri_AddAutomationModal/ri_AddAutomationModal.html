@@ -13,11 +13,12 @@
                 <div class="slds-modal__content slds-p-around_medium">
                     <!-- Basic Configuration Box -->
                     <div class="modal-section-box">
-                        <div class="section-header">
+                        <div class="section-header accordion-header" onclick={handleBasicInfoToggle}>
                             <lightning-icon icon-name="utility:settings" size="small" class="section-icon"></lightning-icon>
                             <h3 class="slds-text-heading_small">Basic Information</h3>
+                            <lightning-icon icon-name={basicInfoIcon} size="small" class="accordion-icon"></lightning-icon>
                         </div>
-                        <div class="section-content">
+                        <div class={basicInfoContentClass} data-section="basicInfo">
                             <div class="slds-grid slds-gutters">
                                 <div class="slds-col slds-size_1-of-2">
                                     <lightning-combobox
@@ -101,15 +102,16 @@
 
                     <!-- Agent and Agency Filtering Box -->
                     <div class="modal-section-box">
-                        <div class="section-header">
+                        <div class="section-header accordion-header" onclick={handleAgentFilteringToggle}>
                             <lightning-icon icon-name="utility:people" size="small" class="section-icon"></lightning-icon>
-                            <h3 class="slds-text-heading_small">Agent & Agency Filtering</h3>
+                            <h3 class="slds-text-heading_small">Primary Producer & Agency Filtering</h3>
+                            <lightning-icon icon-name={agentFilteringIcon} size="small" class="accordion-icon"></lightning-icon>
                         </div>
-                        <div class="section-content">
+                        <div class={agentFilteringContentClass} data-section="agentFiltering">
                         <div class="slds-grid slds-gutters">
                             <div class="slds-col slds-size_1-of-2">
                                 <div class="slds-m-bottom_medium">
-                                    <label class="slds-form-element__label">Included Agents</label>
+                                    <label class="slds-form-element__label">Included Primary Producers</label>
                                     <div class="agent-pills-container">
                                         <template for:each={includedAgentPills} for:item="pill" for:index="index">
                                             <span key={pill.id} class="slds-pill slds-m-around_xx-small">
@@ -126,8 +128,8 @@
                                         </template>
                                     </div>
                                     <lightning-record-picker
-                                        label="Search and add agents..."
-                                        placeholder="Search and add agents..."
+                                        label="Search and add primary producers..."
+                                        placeholder="Search and add primary producers..."
                                         object-api-name="User"
                                         onchange={handleAddIncludedAgent}
                                         filters={userFilters}
@@ -166,7 +168,7 @@
                             
                             <div class="slds-col slds-size_1-of-2">
                                 <div class="slds-m-bottom_medium">
-                                    <label class="slds-form-element__label">Excluded Agents</label>
+                                    <label class="slds-form-element__label">Excluded Primary Producers</label>
                                     <div class="agent-pills-container">
                                         <template for:each={excludedAgentPills} for:item="pill" for:index="index">
                                             <span key={pill.id} class="slds-pill slds-m-around_xx-small">
@@ -183,8 +185,8 @@
                                         </template>
                                     </div>
                                     <lightning-record-picker
-                                        label="Search and add agents..."
-                                        placeholder="Search and add agents..."
+                                        label="Search and add primary producers..."
+                                        placeholder="Search and add primary producers..."
                                         object-api-name="User"
                                         onchange={handleAddExcludedAgent}
                                         filters={userFilters}
@@ -224,13 +226,16 @@
                         </div>
                     </div>
 
+
+
                     <!-- Communication Type Toggles Box -->
                     <div class="modal-section-box">
-                        <div class="section-header">
+                        <div class="section-header accordion-header" onclick={handleCommunicationTypesToggle}>
                             <lightning-icon icon-name="utility:message" size="small" class="section-icon"></lightning-icon>
                             <h3 class="slds-text-heading_small">Communication Types</h3>
+                            <lightning-icon icon-name={communicationTypesIcon} size="small" class="accordion-icon"></lightning-icon>
                         </div>
-                        <div class="section-content">
+                        <div class={communicationTypesContentClass} data-section="communicationTypes">
                         <div class="communication-type-buttons">
                             <button 
                                 class={emailButtonClass}
@@ -430,11 +435,12 @@
 
                     <!-- Condition Builder Box -->
                     <div class="modal-section-box">
-                        <div class="section-header">
+                        <div class="section-header accordion-header" onclick={handleConditionBuilderToggle}>
                             <lightning-icon icon-name="utility:filter" size="small" class="section-icon"></lightning-icon>
                             <h3 class="slds-text-heading_small">Build Conditions</h3>
+                            <lightning-icon icon-name={conditionBuilderIcon} size="small" class="accordion-icon"></lightning-icon>
                         </div>
-                        <div class="section-content">
+                        <div class={conditionBuilderContentClass} data-section="conditionBuilder">
                         <template for:each={conditionRows} for:item="row" for:index="index">
                             <div key={row.id} class="condition-row">
                                 <div class="field-selector">
@@ -452,7 +458,7 @@
                                         label="Operator"
                                         data-id={row.id}
                                         value={row.operator}
-                                        options={operatorOptions}
+                                        options={row.operatorOptions}
                                         placeholder="Op"
                                         onchange={handleConditionOperatorChange}
                                     ></lightning-combobox>
@@ -469,17 +475,48 @@
                                         ></lightning-input>
                                     </template>
                                     
-                                    <!-- Picklist field - show combobox -->
-                                    <template if:true={row.isPicklist}>
-                                        <lightning-combobox
-                                            label="Value"
-                                            data-id={row.id}
-                                            value={row.value}
-                                            options={row.picklistValues}
-                                            placeholder="Select value"
-                                            onchange={handleConditionValueChange}
-                                        ></lightning-combobox>
-                                    </template>
+                                                                           <!-- Picklist field - show combobox or multi-select -->
+                                       <template if:true={row.isPicklist}>
+                                           <template if:true={row.isMultiSelect}>
+                                               <div class="multiselect-container">
+                                                   <label class="slds-form-element__label">Value</label>
+                                                   <div class="user-pills-container">
+                                                       <template for:each={row.selectedPicklistValues} for:item="pill" for:index="index">
+                                                           <span key={pill.value} class="slds-pill slds-m-around_xx-small">
+                                                               <span class="slds-pill__label">{pill.label}</span>
+                                                               <lightning-button-icon
+                                                                   icon-name="utility:close"
+                                                                   variant="bare"
+                                                                   size="small"
+                                                                   onclick={handleRemovePicklistValueFromCondition}
+                                                                   data-id={row.id}
+                                                                   data-picklist-value={pill.value}
+                                                                   class="slds-pill__remove"
+                                                               ></lightning-button-icon>
+                                                           </span>
+                                                       </template>
+                                                   </div>
+                                                   <lightning-combobox
+                                                       placeholder="Search and add values..."
+                                                       options={row.picklistValues}
+                                                       value={row.selectedPicklistValue}
+                                                       onchange={handleAddPicklistValueToCondition}
+                                                       class="slds-m-top_x-small"
+                                                       data-id={row.id}
+                                                   ></lightning-combobox>
+                                               </div>
+                                           </template>
+                                           <template if:false={row.isMultiSelect}>
+                                               <lightning-combobox
+                                                   label="Value"
+                                                   data-id={row.id}
+                                                   value={row.value}
+                                                   options={row.picklistValues}
+                                                   placeholder="Select value"
+                                                   onchange={handleConditionValueChange}
+                                               ></lightning-combobox>
+                                           </template>
+                                       </template>
                                     
                                     <!-- Date field - show date input with dynamic options -->
                                     <template if:true={row.isDate}>
@@ -516,18 +553,52 @@
                                         </div>
                                     </template>
                                     
+                                    <!-- User fields (both single and multi-select) -->
+                                    <template if:true={row.isUserField}>
+                                        <div class="multiselect-container">
+                                            <div class="user-pills-container">
+                                                <template for:each={row.selectedUsers} for:item="user" for:index="userIndex">
+                                                    <span key={user.id} class="slds-pill slds-m-around_xx-small">
+                                                        <span class="slds-pill__label">{user.name}</span>
+                                                        <lightning-button-icon
+                                                            icon-name="utility:close"
+                                                            variant="bare"
+                                                            size="small"
+                                                            onclick={handleRemoveUserFromCondition}
+                                                            data-id={row.id}
+                                                            data-user-id={user.id}
+                                                            class="slds-pill__remove"
+                                                        ></lightning-button-icon>
+                                                    </span>
+                                                </template>
+                                            </div>
+                                            <lightning-record-picker
+                                                label="Search and select user..."
+                                                placeholder="Search and select user..."
+                                                object-api-name="User"
+                                                onchange={handleAddUserToCondition}
+                                                filters={userFilters}
+                                                data-id={row.id}
+                                            ></lightning-record-picker>
+                                        </div>
+                                    </template>
+                                    
                                     <!-- Regular input fields -->
                                     <template if:false={row.isBoolean}>
                                         <template if:false={row.isPicklist}>
                                             <template if:false={row.isDate}>
-                                                <lightning-input
-                                                    label="Value"
-                                                    type={row.inputType}
-                                                    data-id={row.id}
-                                                    value={row.value}
-                                                    onchange={handleConditionValueChange}
-                                                    placeholder="Value"
-                                                ></lightning-input>
+                                                <template if:false={row.isMultiSelect}>
+                                                    <template if:false={row.isUserField}>
+                                                        <lightning-input
+                                                            label="Value"
+                                                            type={row.inputType}
+                                                            data-id={row.id}
+                                                            value={row.value}
+                                                            onchange={handleConditionValueChange}
+                                                            placeholder="Value"
+                                                        ></lightning-input>
+                                                    </template>
+                                                </template>
                                             </template>
                                         </template>
                                     </template>

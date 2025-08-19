@@ -223,18 +223,10 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
             }
         });
         
-        // Return only groups that have automations or when no filters are applied
-        const hasActiveFilters = this.searchTerm || this.selectedFilters.length > 0;
-        
-        if (hasActiveFilters) {
-            // When filters are applied, only show lifecycle sections that have automations
-            return lifecycleOrder
-                .map(lifecycle => groups[lifecycle])
-                .filter(group => group.automations.length > 0);
-        } else {
-            // When no filters are applied, show all lifecycle sections (even empty ones)
-            return lifecycleOrder.map(lifecycle => groups[lifecycle]);
-        }
+        // Return only groups that have automations (remove stages with 0 counts)
+        return lifecycleOrder
+            .map(lifecycle => groups[lifecycle])
+            .filter(group => group.automations.length > 0);
     }
 
     // Get lifecycle stages from picklist values

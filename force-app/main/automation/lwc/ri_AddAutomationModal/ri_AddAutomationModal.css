@@ -556,8 +556,92 @@
     margin: 0;
     font-weight: 600;
     color: #3e3e3c;
+    flex: 1;
 }
 
 .section-content {
     padding: 1.5rem;
+    transition: all 0.3s ease-in-out;
+    overflow: hidden;
+    max-height: 2000px;
+    opacity: 1;
+}
+
+.section-content[data-section="basicInfo"]:not(.expanded),
+.section-content[data-section="agentFiltering"]:not(.expanded),
+.section-content[data-section="communicationTypes"]:not(.expanded),
+.section-content[data-section="conditionBuilder"]:not(.expanded) {
+    max-height: 0;
+    opacity: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+/* Accordion Header Styles */
+.accordion-header {
+    cursor: pointer;
+    transition: background-color 0.2s ease-in-out;
+    position: relative;
+}
+
+.accordion-header:hover {
+    background: #eef1f6;
+}
+
+.accordion-header:active {
+    background: #e1e5eb;
+}
+
+.accordion-icon {
+    margin-left: auto;
+    transition: transform 0.3s ease-in-out;
+    --sds-c-icon-color-foreground-default: #706e6b;
+}
+
+/* Multi-select user field styles */
+.multiselect-container {
+    width: 100%;
+}
+
+.user-pills-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+    min-height: 2rem;
+    padding: 0.5rem;
+    border: 1px solid #dddbda;
+    border-radius: 0.25rem;
+    background: #f8f9fa;
+}
+
+.user-pills-container .slds-pill {
+    background: #bee6fb;
+    color: #16325c;
+    border: none;
+    font-size: 0.75rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.user-pills-container .slds-pill .slds-pill__label {
+    color: #16325c;
+    font-weight: 500;
+}
+
+.user-pills-container .slds-pill .slds-pill__remove {
+    background: transparent;
+    border: none;
+    color: #16325c;
+    cursor: pointer;
+    padding: 0;
+    margin-left: 0.25rem;
+}
+
+.user-pills-container .slds-pill .slds-pill__remove:hover {
+    background: rgba(22, 50, 92, 0.1);
+    border-radius: 0.125rem;
 }
