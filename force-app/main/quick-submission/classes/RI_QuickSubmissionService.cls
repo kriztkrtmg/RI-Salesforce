@@ -64,9 +64,9 @@ public with sharing class RI_QuickSubmissionService {
         policy.Approval_Status__c = 'Approved';
 
         if (department == 'Commercial') {
-            policy.RecordTypeId = RI_Constants.POLICY_COMMERCIAL_RT_ID;
+            policy.RecordTypeId = RI_Utils.getRecordTypeIdByDevName('VRNA__Policy__c', 'Prospective_P_C');
         } else {
-            policy.RecordTypeId = RI_Constants.POLICY_PERSONAL_RT_ID;
+            policy.RecordTypeId = RI_Utils.getRecordTypeIdByDevName('VRNA__Policy__c', 'Prospective_PL');
         }
         policy.VRNA__Primary_Producer__c = UserInfo.getUserId();
 
