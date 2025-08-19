@@ -17,7 +17,6 @@ public with sharing class RI_QuoteAssistController {
     private static final String QUOTE_ASSIST_TYPE = 'Quote Assist Request';
     private static final Integer SLA_HOURS = 24;
 
-    @AuraEnabled
     /**
      * @description Creates a Quote Assist task for a policy
      * @param policyId The ID of the policy to create a task for
@@ -28,6 +27,7 @@ public with sharing class RI_QuoteAssistController {
      * @param fileDataJson JSON string containing document IDs
      * @return The ID of the created task
      */
+    @AuraEnabled
     public static Id processQuoteAssist(
         String policyId,
         String quoteSpecialistId,
@@ -145,25 +145,8 @@ public with sharing class RI_QuoteAssistController {
      */
     private static void removeExistingTasks(Id policyId, Id targetRecordId) {
         if (Schema.sObjectType.Task.isAccessible() && Schema.sObjectType.Task.isUpdateable()) {
-            // Get the policy to check if it's a Written record type
-            VRNA__Policy__c policy = getPolicyDetails(policyId);
-
             // For Written policies, we need to check both the original policy and any remarket shells
             Set<Id> recordIdsToCheck = new Set<Id>{ policyId, targetRecordId };
-
-            // If this is a Written policy and we're creating a new remarket shell,
-            // also check for existing remarket shells that might have tasks
-            if (policy.RecordType.DeveloperName.startsWith('Written_')) {
-                List<VRNA__Policy__c> existingRemarketShells = [
-                    SELECT Id
-                    FROM VRNA__Policy__c
-                    WHERE VRNA__Prior_Expired_Policy__c = :policyId AND RecordType.DeveloperName LIKE 'Remarket%'
-                ];
-                for (VRNA__Policy__c shell : existingRemarketShells) {
-                    recordIdsToCheck.add(shell.Id);
-                }
-            }
-
             List<Task> existingTasks = [
                 SELECT Id, Status
                 FROM Task
