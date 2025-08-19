@@ -584,9 +584,9 @@ private class RI_ServiceCopilotPayloadBuilder_TEST {
 
         // Then
         System.assertNotEquals(null, payload, 'Payload should not be null');
-        System.assertEquals('', payload.user_intent, 'User intent should be empty string when null');
+        System.assertEquals(null, payload.user_intent, 'User intent should be null when null');
         System.assertNotEquals(null, payload.user_role, 'User role should not be null');
-        System.assertEquals('', payload.triggered_from, 'Triggered from should be empty string when null');
-        System.assertEquals(false, payload.isValid(), 'Payload should be invalid with empty user intent');
+        System.assertEquals(null, payload.triggered_from, 'Triggered from should be null when null');
+        System.assertEquals(false, payload.isValid(), 'Payload should be invalid with null user intent');
     }
 }
