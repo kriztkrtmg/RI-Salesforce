@@ -1403,6 +1403,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Hurricane</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>HRA</fullName>
             <default>false</default>
         </values>
