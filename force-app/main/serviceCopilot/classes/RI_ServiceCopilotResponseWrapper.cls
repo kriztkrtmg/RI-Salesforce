@@ -1,7 +1,7 @@
 /**
  * @description Wrapper class for the Service Copilot response.
  */
-@SuppressWarnings('PMD.FieldNamingConventions')
+@SuppressWarnings('PMD.FieldNamingConventions, PMD.VariableNamingConventions')
 public class RI_ServiceCopilotResponseWrapper {
     /**
      * @description The AI generated summary.

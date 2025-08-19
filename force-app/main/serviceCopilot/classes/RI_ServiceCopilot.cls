@@ -1,7 +1,7 @@
 /**
  * @description Apex class for Service Copilot AI assistance.
  */
-@SuppressWarnings('PMD.PropertyNamingConventions')
+@SuppressWarnings('PMD.PropertyNamingConventions, PMD.VariableNamingConventions')
 public with sharing class RI_ServiceCopilot {
     /**
      * @description Response object for Service Copilot AI assistance.

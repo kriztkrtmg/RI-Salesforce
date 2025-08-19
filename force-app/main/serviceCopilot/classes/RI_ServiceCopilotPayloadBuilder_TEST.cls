@@ -494,7 +494,7 @@ private class RI_ServiceCopilotPayloadBuilder_TEST {
         // Given
         String userIntent = 'Analyze customer account';
         String triggeredFrom = 'Account';
-        String recordId = '001000000000000'; // Invalid ID
+        String recordId = RI_TestUtility.getFakeId(Schema.Account.SObjectType); // Invalid ID
 
         // When
         Test.startTest();

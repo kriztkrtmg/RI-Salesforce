@@ -219,7 +219,7 @@ private class RI_ContextBuilder_TEST {
     @IsTest
     static void testContextBuilderWithInvalidRecordId() {
         // Given
-        String invalidRecordId = '001000000000000'; // Invalid ID format
+        String invalidRecordId = RI_TestUtility.getFakeId(Schema.Account.SObjectType); // Invalid ID format
 
         // When
         Test.startTest();
@@ -482,7 +482,7 @@ private class RI_ContextBuilder_TEST {
     @IsTest
     static void testContextBuilderWithInvalidAccountId() {
         // Given - Use an invalid account ID that will cause SOQL exceptions
-        String invalidAccountId = '001000000000000'; // Invalid ID format
+        String invalidAccountId = RI_TestUtility.getFakeId(Schema.Account.SObjectType); // Invalid ID format
 
         // When - This should trigger exception handling in initializeFromAccount
         Test.startTest();
