@@ -248,8 +248,16 @@ private class RI_LinkedPolicySummaryController_TEST {
             System.assertEquals(policy.Id, result.id, 'Policy ID should match');
 
             // Verify exact counts based on test data created in setup
-            System.assertEquals(1, result.receivedQuoteCounts, 'Should have 1 quotes (Status = Received from Carrier)');
-            System.assertEquals(1, result.proposalCount, 'Should have 1 proposal (Status = Proposed to Insured)');
+            System.assertEquals(
+                3,
+                result.receivedQuoteCounts,
+                'Should have 3 quotes (all records for policy in Proposed Carrier)'
+            );
+            System.assertEquals(
+                2,
+                result.proposalCount,
+                'Should have 2 proposal (Status = Proposed to Insured + Won + Rejected by Insured)'
+            );
             System.assertEquals(2, result.documentRequestNewCount, 'Should have 2 New document requests');
             System.assertEquals(1, result.documentRequestSentCount, 'Should have 1 Sent document request');
             System.assertEquals(1, result.documentRequestErrorCount, 'Should have 1 Error document request');

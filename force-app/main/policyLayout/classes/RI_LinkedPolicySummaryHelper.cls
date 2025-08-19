@@ -32,21 +32,32 @@ public with sharing class RI_LinkedPolicySummaryHelper {
     /**
      * @description : Get the proposal counts for the given policy ids
      * @param policyIds The set of policy ids
-     * @param status The status of the proposal
+     * @param statusList The set of status of the proposal
      * @return Map<Id, Integer> The map of policy id to the count
      */
-    public static Map<Id, Integer> getProposalCounts(Set<Id> policyIds, String status) {
+    public static Map<Id, Integer> getProposalCounts(Set<Id> policyIds, Set<String> statusList) {
         Map<Id, Integer> result = new Map<Id, Integer>();
         if (policyIds.isEmpty() || !Schema.sObjectType.Proposed_Carrier__c.isAccessible()) {
             return result;
         }
-        for (AggregateResult ar : [
-            SELECT Policy__c, COUNT(Id) cnt
-            FROM Proposed_Carrier__c
-            WHERE Policy__c IN :policyIds AND Status__c = :status
-            GROUP BY Policy__c
-        ]) {
-            result.put((Id) ar.get('Policy__c'), (Integer) ar.get('cnt'));
+        if (statusList.isEmpty()) {
+            for (AggregateResult ar : [
+                SELECT Policy__c, COUNT(Id) cnt
+                FROM Proposed_Carrier__c
+                WHERE Policy__c IN :policyIds
+                GROUP BY Policy__c
+            ]) {
+                result.put((Id) ar.get('Policy__c'), (Integer) ar.get('cnt'));
+            }
+        } else {
+            for (AggregateResult ar : [
+                SELECT Policy__c, COUNT(Id) cnt
+                FROM Proposed_Carrier__c
+                WHERE Policy__c IN :policyIds AND Status__c IN :statusList
+                GROUP BY Policy__c
+            ]) {
+                result.put((Id) ar.get('Policy__c'), (Integer) ar.get('cnt'));
+            }
         }
         return result;
     }
