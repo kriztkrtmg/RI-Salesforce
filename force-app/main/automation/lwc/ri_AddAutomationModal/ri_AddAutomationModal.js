@@ -182,7 +182,6 @@ export default class RI_AddAutomationModal extends LightningElement {
     renderedCallback() {
         // Check if we need to load automation data for editing
         if (this.showModal && this.isEditing && this.editingAutomationId && !this._hasLoadedForEditing) {
-            console.log('Rendered callback - loading automation for editing:', this.editingAutomationId);
             this._hasLoadedForEditing = true;
             // Use setTimeout to ensure the modal is fully rendered
             setTimeout(() => {
@@ -205,7 +204,6 @@ export default class RI_AddAutomationModal extends LightningElement {
     @api
     loadAutomationData() {
         if (this.isEditing && this.editingAutomationId) {
-            console.log('loadAutomationData called - loading automation for editing:', this.editingAutomationId);
             this.loadAutomationForEditing();
         }
     }
@@ -214,7 +212,6 @@ export default class RI_AddAutomationModal extends LightningElement {
     @api
     loadAutomationDataForCloning() {
         if (this.editingAutomationId) {
-            console.log('loadAutomationDataForCloning called - loading automation for cloning:', this.editingAutomationId);
             this.loadAutomationForCloning();
         }
     }
@@ -224,9 +221,7 @@ export default class RI_AddAutomationModal extends LightningElement {
     // Load automation data for editing
     async loadAutomationForEditing() {
         try {
-            console.log('Loading automation data for ID:', this.editingAutomationId);
             const automationData = await loadAutomation({ automationId: this.editingAutomationId });
-            console.log('Loaded automation data:', automationData);
             
             // Ensure field options are loaded before populating form
             await this.loadPolicyFields();
@@ -243,9 +238,7 @@ export default class RI_AddAutomationModal extends LightningElement {
     // Load automation data for cloning
     async loadAutomationForCloning() {
         try {
-            console.log('Loading automation data for cloning ID:', this.editingAutomationId);
             const automationData = await loadAutomation({ automationId: this.editingAutomationId });
-            console.log('Loaded automation data for cloning:', automationData);
             
             // Ensure field options are loaded before populating form
             await this.loadPolicyFields();
@@ -260,7 +253,6 @@ export default class RI_AddAutomationModal extends LightningElement {
                 whereClause: this.removeRecordIdFromWhereClause(automationData.whereClause) // Remove record-specific conditions
             };
             
-            console.log('Modified data for cloning:', clonedData);
             await this.populateFormWithAutomationData(clonedData);
         } catch (error) {
             console.error('Error loading automation data for cloning:', error);
@@ -274,7 +266,6 @@ export default class RI_AddAutomationModal extends LightningElement {
             return '';
         }
         
-        console.log('Original where clause:', whereClause);
         
         // Remove "Id = 'recordId'" patterns
         let cleanedClause = whereClause.replace(/Id\s*=\s*'[^']*'/gi, '');
@@ -292,16 +283,13 @@ export default class RI_AddAutomationModal extends LightningElement {
         // Clean up extra whitespace
         cleanedClause = cleanedClause.trim();
         
-        console.log('Cleaned where clause for cloning:', cleanedClause);
         return cleanedClause;
     }
 
     // Populate form with automation data
     async populateFormWithAutomationData(automationData) {
-        console.log('Populating form with data:', automationData);
         
         // Field options should already be loaded by the calling method
-        console.log('Current policyFieldOptions length:', this.policyFieldOptions?.length || 0);
         
         // Basic automation fields
         this.automationName = automationData.automationName || '';
@@ -314,14 +302,10 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.whereClause = automationData.whereClause || '';
 
         // Parse whereClause into condition rows for the condition builder
-        console.log('About to call parseWhereClauseToConditionRows with:', automationData.whereClause);
-        console.log('Field options available:', this.policyFieldOptions?.length || 0);
         
         if (this.policyFieldOptions && this.policyFieldOptions.length > 0) {
             this.parseWhereClauseToConditionRows(automationData.whereClause);
-            console.log('After parseWhereClauseToConditionRows, conditionRows:', this.conditionRows);
         } else {
-            console.log('Field options not available yet, skipping parsing');
             // Set a default condition row
             this.conditionRows = [
                 { id: Date.now(), field: '', dataType: 'String', inputType: 'text', operator: '=', value: '', isBoolean: false, isPicklist: false, picklistValues: [], isDate: false, dynamicDays: '', showDynamicDays: false, isMultiSelect: false, isUserField: false, isLookup: false, lookupObject: null, selectedUsers: null, selectedLookupRecords: null, selectedPicklistValueIds: [], selectedPicklistValues: [], selectedPicklistValue: '', operatorOptions: this.getOperatorOptionsForField('String', false), logicalOperator: 'AND' }
@@ -329,22 +313,16 @@ export default class RI_AddAutomationModal extends LightningElement {
         }
         
         // Update condition rows with proper field metadata (picklist values, etc.)
-        console.log('About to call updateConditionRowsWithFieldMetadata');
         this.updateConditionRowsWithFieldMetadata();
-        console.log('After updateConditionRowsWithFieldMetadata, conditionRows:', this.conditionRows);
         
         // If we skipped parsing earlier due to missing field options, try again now
         if (this.policyFieldOptions && this.policyFieldOptions.length > 0 && automationData.whereClause && this.conditionRows.length === 1 && !this.conditionRows[0].field) {
-            console.log('Retrying parsing now that field options are available');
             this.parseWhereClauseToConditionRows(automationData.whereClause);
             this.updateConditionRowsWithFieldMetadata();
-            console.log('After retry parsing, conditionRows:', this.conditionRows);
         }
         
         // Sync the whereClause display after parsing
-        console.log('About to call syncConditionFromRows');
         this.syncConditionFromRows();
-        console.log('After syncConditionFromRows, whereClause:', this.whereClause);
 
         // Communication type toggles
         this.enableEmail = automationData.enableEmail || false;
@@ -372,17 +350,6 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.taskDescription = automationData.taskDescription || '';
 
         // Primary Producer and Agency filtering
-        
-
-        
-        console.log('Form populated. Current values:', {
-            automationName: this.automationName,
-            lifecycleStage: this.lifecycleStage,
-            enableEmail: this.enableEmail,
-            enableSMS: this.enableSMS,
-            enableTask: this.enableTask,
-            whereClause: this.whereClause
-        });
     }
 
     // Update condition rows with proper field metadata (picklist values, etc.)
@@ -414,17 +381,13 @@ export default class RI_AddAutomationModal extends LightningElement {
             return row;
         });
         
-        console.log('Updated condition rows with field metadata:', this.conditionRows);
     }
 
     // Parse whereClause into condition rows for the condition builder
     parseWhereClauseToConditionRows(whereClause) {
         try {
-            console.log('=== STARTING PARSE ===');
-            console.log('Input whereClause:', whereClause);
             
             if (!whereClause || whereClause.trim() === '') {
-                console.log('Empty whereClause, setting default condition row');
                 // Reset to default condition row
                 this.conditionRows = [
                     { id: Date.now(), field: '', dataType: 'String', inputType: 'text', operator: '=', value: '', isBoolean: false, isPicklist: false, picklistValues: [], isDate: false, dynamicDays: '', showDynamicDays: false, isMultiSelect: false, isUserField: false, isLookup: false, lookupObject: null, selectedUsers: null, selectedLookupRecords: null, selectedPicklistValueIds: [], selectedPicklistValues: [], selectedPicklistValue: '', operatorOptions: this.getOperatorOptionsForField('String', false), logicalOperator: 'AND' }
@@ -432,23 +395,16 @@ export default class RI_AddAutomationModal extends LightningElement {
                 return;
             }
 
-        console.log('Parsing whereClause:', whereClause);
-        console.log('Available policyFieldOptions:', this.policyFieldOptions);
-        console.log('policyFieldOptions length:', this.policyFieldOptions?.length || 0);
-        console.log('policyFieldOptions content:', JSON.stringify(this.policyFieldOptions));
         
         // Enhanced parsing for common patterns
         const conditions = [];
         const parts = whereClause.split(' AND ');
-        console.log('Split parts:', parts);
         
         parts.forEach((part, index) => {
             try {
-                console.log(`Processing part ${index}:`, part);
                 
                 // Skip if it's just an ID condition (for record-specific automations)
                 if (part.includes("Id = '") && part.includes("'")) {
-                    console.log('Skipping ID condition part');
                     return;
                 }
             
@@ -463,15 +419,9 @@ export default class RI_AddAutomationModal extends LightningElement {
             let isDate = false;
             
             // Pattern 1: field__c IN ('value1', 'value2', 'value3')
-            console.log('Testing IN pattern for part:', part);
-            console.log('Part contains IN:', part.includes(' IN '));
-            console.log('Part contains NOT IN:', part.includes(' NOT IN '));
-            console.log('Part length:', part.length);
-            console.log('Part characters:', Array.from(part).map(c => c.charCodeAt(0)));
             
             // Simple string parsing approach - no regex match arrays
             if (part.includes(' IN ') || part.includes(' NOT IN ')) {
-                console.log('IN/NOT IN pattern detected, parsing manually');
                 
                 // Find the field name (everything before " IN (" or " NOT IN (" with flexible spacing)
                 const inPattern = /\s+IN\s*\(/;
@@ -480,35 +430,22 @@ export default class RI_AddAutomationModal extends LightningElement {
                 // Also try a more flexible pattern for NOT IN
                 const notInPatternFlexible = /\s+NOT\s+IN\s*\(/i;
                 
-                console.log('Testing inPattern:', inPattern, 'against part:', part);
-                console.log('Testing notInPattern:', notInPattern, 'against part:', part);
-                
                 const inMatch = part.match(inPattern);
                 const notInMatch = part.match(notInPattern);
-                
-                console.log('inMatch result:', inMatch);
-                console.log('notInMatch result:', notInMatch);
                 
                 if (inMatch) {
                     const inIndex = part.indexOf(inMatch[0]);
                     field = part.substring(0, inIndex).trim();
                     operator = 'IN';
-                    console.log('Extracted field:', field, 'operator:', operator);
                 } else if (notInMatch) {
                     const notInIndex = part.indexOf(notInMatch[0]);
                     field = part.substring(0, notInIndex).trim();
                     operator = 'NOT IN';
-                    console.log('Extracted field:', field, 'operator:', operator);
                 } else {
                     console.error('No IN or NOT IN pattern found in part:', part);
-                    console.error('Available patterns tested:');
-                    console.error('- IN pattern:', inPattern);
-                    console.error('- NOT IN pattern:', notInPattern);
                     
                     // Fallback: try to extract field name manually
-                    console.log('Attempting fallback parsing...');
                     const words = part.split(/\s+/);
-                    console.log('Split words:', words);
                     
                     // Look for a field name pattern (ends with __c)
                     for (let i = 0; i < words.length; i++) {
@@ -519,7 +456,6 @@ export default class RI_AddAutomationModal extends LightningElement {
                             } else if (i + 2 < words.length && words[i + 1] === 'NOT' && words[i + 2] === 'IN') {
                                 operator = 'NOT IN';
                             }
-                            console.log('Fallback extracted field:', field, 'operator:', operator);
                             break;
                         }
                     }
@@ -536,14 +472,10 @@ export default class RI_AddAutomationModal extends LightningElement {
                 
                 if (startParen !== -1 && endParen !== -1 && endParen > startParen) {
                     const valuesString = part.substring(startParen + 1, endParen);
-                    console.log('Extracted values string:', valuesString);
                     
                     // Split by comma and clean up quotes
                     const values = valuesString.split(',').map(v => v.trim().replace(/'/g, '').replace(/"/g, ''));
                     value = values.join(',');
-                    
-                    console.log('Parsed values:', values);
-                    console.log('Final value:', value);
                 } else {
                     console.error('No parentheses found in part:', part);
                     return;
@@ -602,15 +534,10 @@ export default class RI_AddAutomationModal extends LightningElement {
             }
             
             if (field) {
-                console.log('Field found:', field, 'operator:', operator, 'value:', value);
                 // Get field metadata to determine proper field type and properties
-                console.log('Looking for field:', field, 'in policyFieldOptions');
-                console.log('policyFieldOptions array:', this.policyFieldOptions);
-                console.log('policyFieldOptions length:', this.policyFieldOptions?.length || 0);
                 
                 try {
                     const fieldMeta = this.policyFieldOptions.find(f => f.value === field);
-                    console.log('Found fieldMeta:', fieldMeta);
                     
                     if (!fieldMeta) {
                         console.error('Field metadata not found for field:', field);
@@ -670,17 +597,14 @@ export default class RI_AddAutomationModal extends LightningElement {
                         if (value && value !== 'null') {
                             // For IN clauses, value is already parsed as comma-separated
                             const picklistValues = value.split(',').map(v => v.trim());
-                            console.log('Parsing picklist values for field:', field, 'values:', picklistValues);
                             selectedPicklistValueIds = picklistValues;
                             selectedPicklistValues = picklistValues.map(pv => {
                                 const option = fieldMeta.picklistValues.find(opt => opt.value === pv);
-                                console.log('Found option for value:', pv, 'option:', option);
                                 return {
                                     value: pv,
                                     label: option ? option.label : pv
                                 };
                             });
-                            console.log('Final selectedPicklistValues:', selectedPicklistValues);
                         } else {
                             selectedPicklistValueIds = [];
                             selectedPicklistValues = [];
@@ -714,13 +638,11 @@ export default class RI_AddAutomationModal extends LightningElement {
                     logicalOperator: index === 0 ? 'AND' : 'AND'
                 };
                 
-                console.log('Created condition row for field:', field, 'conditionRow:', conditionRow);
                 conditions.push(conditionRow);
                 } catch (fieldError) {
                     console.error('Error processing field metadata for field:', field, 'error:', fieldError);
                 }
             } else {
-                console.log('No field found for part:', part);
             }
 
             } catch (error) {
@@ -730,19 +652,15 @@ export default class RI_AddAutomationModal extends LightningElement {
             }
         });
         
-        console.log('Total conditions found:', conditions.length);
         if (conditions.length > 0) {
             this.conditionRows = conditions;
-            console.log('Set conditionRows to parsed conditions:', this.conditionRows);
         } else {
             // Fallback to default
             this.conditionRows = [
                 { id: Date.now(), field: '', dataType: 'String', inputType: 'text', operator: '=', value: '', isBoolean: false, isPicklist: false, picklistValues: [], isDate: false, dynamicDays: '', showDynamicDays: false, isMultiSelect: false, isUserField: false, isLookup: false, lookupObject: null, selectedUsers: null, selectedLookupRecords: null, selectedPicklistValueIds: [], selectedPicklistValues: [], selectedPicklistValue: '', operatorOptions: this.getOperatorOptionsForField('String', false), logicalOperator: 'AND' }
             ];
-            console.log('Set conditionRows to default (no conditions found)');
         }
         
-        console.log('Final parsed condition rows:', this.conditionRows);
     } catch (error) {
         console.error('Error in parseWhereClauseToConditionRows:', error);
         // Set default condition row on error
@@ -1283,12 +1201,10 @@ export default class RI_AddAutomationModal extends LightningElement {
 
     // Account Manager handlers
     handleAddIncludedAccountManager(event) {
-        console.log('handleAddIncludedAccountManager event:', event.detail);
         
         // Handle the recordId structure
         if (event.detail.recordId) {
             const userId = event.detail.recordId;
-            console.log('Selected userId:', userId);
             
             // Check if user is already added
             if (!this.includedAccountManagerPills.find(pill => pill.id === userId)) {
@@ -1299,7 +1215,6 @@ export default class RI_AddAutomationModal extends LightningElement {
                 };
                 
                 this.includedAccountManagerPills = [...this.includedAccountManagerPills, newPill];
-                console.log('Added to includedAccountManagerPills:', this.includedAccountManagerPills);
                 
                 // Fetch the actual user name
                 this.fetchAccountManagerName(userId, 'included');
@@ -1308,24 +1223,20 @@ export default class RI_AddAutomationModal extends LightningElement {
         
         // Also handle the value array if it exists
         const selectedRecords = event.detail.value || [];
-        console.log('selectedRecords:', selectedRecords);
         
         if (selectedRecords.length > 0) {
             selectedRecords.forEach(user => {
-                console.log('Processing user:', user);
                 
                 // Try different ways to get the user name and ID
                 const userName = user.fields?.Name?.value || user.Name || user.label || user.displayValue || 'Unknown User';
                 const userId = user.Id || user.value || user.recordId;
                 
-                console.log('userName:', userName, 'userId:', userId);
                 
                 if (userId && !this.includedAccountManagerPills.find(pill => pill.id === userId)) {
                     this.includedAccountManagerPills = [...this.includedAccountManagerPills, {
                         id: userId,
                         name: userName
                     }];
-                    console.log('Added to includedAccountManagerPills:', this.includedAccountManagerPills);
                 }
             });
         }
@@ -1344,19 +1255,14 @@ export default class RI_AddAutomationModal extends LightningElement {
 
     handleRemoveIncludedAccountManager(event) {
         const accountManagerId = event.currentTarget.dataset.id;
-        console.log('Removing included account manager with ID:', accountManagerId);
-        console.log('Current included account manager pills:', this.includedAccountManagerPills);
         this.includedAccountManagerPills = this.includedAccountManagerPills.filter(pill => pill.id !== accountManagerId);
-        console.log('After removal:', this.includedAccountManagerPills);
     }
 
     handleAddExcludedAccountManager(event) {
-        console.log('handleAddExcludedAccountManager event:', event.detail);
         
         // Handle the recordId structure
         if (event.detail.recordId) {
             const userId = event.detail.recordId;
-            console.log('Selected userId:', userId);
             
             // Check if user is already added
             if (!this.excludedAccountManagerPills.find(pill => pill.id === userId)) {
@@ -1367,7 +1273,6 @@ export default class RI_AddAutomationModal extends LightningElement {
                 };
                 
                 this.excludedAccountManagerPills = [...this.excludedAccountManagerPills, newPill];
-                console.log('Added to excludedAccountManagerPills:', this.excludedAccountManagerPills);
                 
                 // Fetch the actual user name
                 this.fetchAccountManagerName(userId, 'excluded');
@@ -1376,24 +1281,20 @@ export default class RI_AddAutomationModal extends LightningElement {
         
         // Also handle the value array if it exists
         const selectedRecords = event.detail.value || [];
-        console.log('selectedRecords:', selectedRecords);
         
         if (selectedRecords.length > 0) {
             selectedRecords.forEach(user => {
-                console.log('Processing user:', user);
                 
                 // Try different ways to get the user name and ID
                 const userName = user.fields?.Name?.value || user.Name || user.label || user.displayValue || 'Unknown User';
                 const userId = user.Id || user.value || user.recordId;
                 
-                console.log('userName:', userName, 'userId:', userId);
                 
                 if (userId && !this.excludedAccountManagerPills.find(pill => pill.id === userId)) {
                     this.excludedAccountManagerPills = [...this.excludedAccountManagerPills, {
                         id: userId,
                         name: userName
                     }];
-                    console.log('Added to excludedAccountManagerPills:', this.excludedAccountManagerPills);
                 }
             });
         }
@@ -1412,20 +1313,15 @@ export default class RI_AddAutomationModal extends LightningElement {
 
     handleRemoveExcludedAccountManager(event) {
         const accountManagerId = event.currentTarget.dataset.id;
-        console.log('Removing excluded account manager with ID:', accountManagerId);
-        console.log('Current excluded account manager pills:', this.excludedAccountManagerPills);
         this.excludedAccountManagerPills = this.excludedAccountManagerPills.filter(pill => pill.id !== accountManagerId);
-        console.log('After removal:', this.excludedAccountManagerPills);
     }
 
     // CSR handlers
     handleAddIncludedCSR(event) {
-        console.log('handleAddIncludedCSR event:', event.detail);
         
         // Handle the recordId structure
         if (event.detail.recordId) {
             const userId = event.detail.recordId;
-            console.log('Selected userId:', userId);
             
             // Check if user is already added
             if (!this.includedCSRPills.find(pill => pill.id === userId)) {
@@ -1436,7 +1332,6 @@ export default class RI_AddAutomationModal extends LightningElement {
                 };
                 
                 this.includedCSRPills = [...this.includedCSRPills, newPill];
-                console.log('Added to includedCSRPills:', this.includedCSRPills);
                 
                 // Fetch the actual user name
                 this.fetchCSRName(userId, 'included');
@@ -1445,24 +1340,20 @@ export default class RI_AddAutomationModal extends LightningElement {
         
         // Also handle the value array if it exists
         const selectedRecords = event.detail.value || [];
-        console.log('selectedRecords:', selectedRecords);
         
         if (selectedRecords.length > 0) {
             selectedRecords.forEach(user => {
-                console.log('Processing user:', user);
                 
                 // Try different ways to get the user name and ID
                 const userName = user.fields?.Name?.value || user.Name || user.label || user.displayValue || 'Unknown User';
                 const userId = user.Id || user.value || user.recordId;
                 
-                console.log('userName:', userName, 'userId:', userId);
                 
                 if (userId && !this.includedCSRPills.find(pill => pill.id === userId)) {
                     this.includedCSRPills = [...this.includedCSRPills, {
                         id: userId,
                         name: userName
                     }];
-                    console.log('Added to includedCSRPills:', this.includedCSRPills);
                 }
             });
         }
@@ -1481,19 +1372,14 @@ export default class RI_AddAutomationModal extends LightningElement {
 
     handleRemoveIncludedCSR(event) {
         const csrId = event.currentTarget.dataset.id;
-        console.log('Removing included CSR with ID:', csrId);
-        console.log('Current included CSR pills:', this.includedCSRPills);
         this.includedCSRPills = this.includedCSRPills.filter(pill => pill.id !== csrId);
-        console.log('After removal:', this.includedCSRPills);
     }
 
     handleAddExcludedCSR(event) {
-        console.log('handleAddExcludedCSR event:', event.detail);
         
         // Handle the recordId structure
         if (event.detail.recordId) {
             const userId = event.detail.recordId;
-            console.log('Selected userId:', userId);
             
             // Check if user is already added
             if (!this.excludedCSRPills.find(pill => pill.id === userId)) {
@@ -1504,7 +1390,6 @@ export default class RI_AddAutomationModal extends LightningElement {
                 };
                 
                 this.excludedCSRPills = [...this.excludedCSRPills, newPill];
-                console.log('Added to excludedCSRPills:', this.excludedCSRPills);
                 
                 // Fetch the actual user name
                 this.fetchCSRName(userId, 'excluded');
@@ -1513,24 +1398,20 @@ export default class RI_AddAutomationModal extends LightningElement {
         
         // Also handle the value array if it exists
         const selectedRecords = event.detail.value || [];
-        console.log('selectedRecords:', selectedRecords);
         
         if (selectedRecords.length > 0) {
             selectedRecords.forEach(user => {
-                console.log('Processing user:', user);
                 
                 // Try different ways to get the user name and ID
                 const userName = user.fields?.Name?.value || user.Name || user.label || user.displayValue || 'Unknown User';
                 const userId = user.Id || user.value || user.recordId;
                 
-                console.log('userName:', userName, 'userId:', userId);
                 
                 if (userId && !this.excludedCSRPills.find(pill => pill.id === userId)) {
                     this.excludedCSRPills = [...this.excludedCSRPills, {
                         id: userId,
                         name: userName
                     }];
-                    console.log('Added to excludedCSRPills:', this.excludedCSRPills);
                 }
             });
         }
@@ -1549,10 +1430,7 @@ export default class RI_AddAutomationModal extends LightningElement {
 
     handleRemoveExcludedCSR(event) {
         const csrId = event.currentTarget.dataset.id;
-        console.log('Removing excluded CSR with ID:', csrId);
-        console.log('Current excluded CSR pills:', this.excludedCSRPills);
         this.excludedCSRPills = this.excludedCSRPills.filter(pill => pill.id !== csrId);
-        console.log('After removal:', this.excludedCSRPills);
     }
 
 
@@ -1560,7 +1438,6 @@ export default class RI_AddAutomationModal extends LightningElement {
     // Fetch account manager name from User object
     async fetchAccountManagerName(userId, type) {
         try {
-            console.log(`Fetching account manager name for ${userId}, type: ${type}`);
             
             // Check if getRecordName is available
             if (typeof getRecordName !== 'function') {
@@ -1570,7 +1447,6 @@ export default class RI_AddAutomationModal extends LightningElement {
             
             // Use the existing getRecordName method
             const userName = await getRecordName({ recordId: userId, targetObject: 'User' });
-            console.log('Fetched account manager name:', userName);
             
             if (userName && userName.trim() !== '') {
                 // Update the pill with the actual name
@@ -1579,18 +1455,15 @@ export default class RI_AddAutomationModal extends LightningElement {
                     if (pillIndex !== -1) {
                         this.includedAccountManagerPills[pillIndex].name = userName;
                         this.includedAccountManagerPills = [...this.includedAccountManagerPills]; // Force re-render
-                        console.log('Updated included account manager pill name:', this.includedAccountManagerPills[pillIndex]);
                     }
                 } else if (type === 'excluded') {
                     const pillIndex = this.excludedAccountManagerPills.findIndex(pill => pill.id === userId);
                     if (pillIndex !== -1) {
                         this.excludedAccountManagerPills[pillIndex].name = userName;
                         this.excludedAccountManagerPills = [...this.excludedAccountManagerPills]; // Force re-render
-                        console.log('Updated excluded account manager pill name:', this.excludedAccountManagerPills[pillIndex]);
                     }
                 }
             } else {
-                console.log(`No userName returned for account manager ${userId} - setting fallback name`);
                 // Set a fallback name if no name is returned
                 const fallbackName = `User (${userId.substring(0, 8)}...)`;
                 if (type === 'included') {
@@ -1630,7 +1503,6 @@ export default class RI_AddAutomationModal extends LightningElement {
     // Fetch CSR name from User object
     async fetchCSRName(userId, type) {
         try {
-            console.log(`Fetching CSR name for ${userId}, type: ${type}`);
             
             // Check if getRecordName is available
             if (typeof getRecordName !== 'function') {
@@ -1640,7 +1512,6 @@ export default class RI_AddAutomationModal extends LightningElement {
             
             // Use the existing getRecordName method
             const userName = await getRecordName({ recordId: userId, targetObject: 'User' });
-            console.log('Fetched CSR name:', userName);
             
             if (userName && userName.trim() !== '') {
                 // Update the pill with the actual name
@@ -1649,18 +1520,15 @@ export default class RI_AddAutomationModal extends LightningElement {
                     if (pillIndex !== -1) {
                         this.includedCSRPills[pillIndex].name = userName;
                         this.includedCSRPills = [...this.includedCSRPills]; // Force re-render
-                        console.log('Updated included CSR pill name:', this.includedCSRPills[pillIndex]);
                     }
                 } else if (type === 'excluded') {
                     const pillIndex = this.excludedCSRPills.findIndex(pill => pill.id === userId);
                     if (pillIndex !== -1) {
                         this.excludedCSRPills[pillIndex].name = userName;
                         this.excludedCSRPills = [...this.excludedCSRPills]; // Force re-render
-                        console.log('Updated excluded CSR pill name:', this.excludedCSRPills[pillIndex]);
                     }
                 }
             } else {
-                console.log(`No userName returned for CSR ${userId} - setting fallback name`);
                 // Set a fallback name if no name is returned
                 const fallbackName = `User (${userId.substring(0, 8)}...)`;
                 if (type === 'included') {
@@ -1912,7 +1780,6 @@ export default class RI_AddAutomationModal extends LightningElement {
     async checkForDuplicates() {
         this.isCheckingDuplicates = true;
         try {
-            console.log('Checking for duplicates...');
             const result = await checkDuplicateAutomation({
                 targetObject: this.targetObject,
                 whereClause: this.whereClause,
@@ -1923,7 +1790,6 @@ export default class RI_AddAutomationModal extends LightningElement {
                 excludeAutomationId: this.isEditing ? this.editingAutomationId : null,
 
             });
-            console.log('Duplicate check completed:', result);
             return result;
         } catch (error) {
             console.error('Error checking for duplicates:', error);
@@ -2359,7 +2225,6 @@ export default class RI_AddAutomationModal extends LightningElement {
             const selected = event.detail.value;
             copy[idx].field = selected;
             const fieldMeta = this.policyFieldOptions.find(f => f.value === selected);
-            console.log('Field selection - Selected:', selected, 'FieldMeta:', fieldMeta);
             if (fieldMeta) {
                 copy[idx].dataType = fieldMeta.dataType;
                 copy[idx].inputType = fieldMeta.inputType;
@@ -2390,7 +2255,6 @@ export default class RI_AddAutomationModal extends LightningElement {
                 copy[idx].selectedPicklistValues = [];
                 copy[idx].selectedPicklistValue = '';
                 copy[idx].operatorOptions = this.getOperatorOptionsForField(fieldMeta.dataType, copy[idx].isMultiSelect);
-                console.log('Field change - Field:', fieldMeta.label, 'DataType:', fieldMeta.dataType, 'isMultiSelect:', copy[idx].isMultiSelect, 'isUserField:', copy[idx].isUserField, 'OperatorOptions:', copy[idx].operatorOptions);
                 
                 // Reset operator to the first available operator
                 if (copy[idx].operatorOptions && copy[idx].operatorOptions.length > 0) {
@@ -2509,7 +2373,6 @@ export default class RI_AddAutomationModal extends LightningElement {
             // Handle checkbox values differently
             if (copy[idx].isBoolean) {
                 copy[idx].value = event.detail.checked;
-                console.log('Boolean field changed:', copy[idx].field, 'Value:', copy[idx].value, 'Type:', typeof copy[idx].value);
             } else {
                 copy[idx].value = event.detail.value;
             }
@@ -2580,12 +2443,10 @@ export default class RI_AddAutomationModal extends LightningElement {
         const idx = copy.findIndex(r => String(r.id) === String(rowId));
         
         if (idx !== -1) {
-            console.log('handleAddUserToCondition event:', event.detail);
             
             // Handle the recordId structure
             if (event.detail.recordId) {
                 const userId = event.detail.recordId;
-                console.log('Selected userId:', userId);
                 
                 // Check if user is already added
                 if (!copy[idx].selectedUsers.find(user => user.id === userId)) {
@@ -2598,34 +2459,27 @@ export default class RI_AddAutomationModal extends LightningElement {
                     // For single-select mode (= or !=), replace the existing user
                     if (!copy[idx].isMultiSelect) {
                         copy[idx].selectedUsers = [newUser];
-                        console.log('Single-select mode: Replaced user with:', newUser);
                     } else {
                         // For multi-select mode (IN or NOT IN), add to the list
                         copy[idx].selectedUsers = [...copy[idx].selectedUsers, newUser];
-                        console.log('Multi-select mode: Added user to list:', copy[idx].selectedUsers);
                     }
-                    console.log('Added to selectedUsers:', copy[idx].selectedUsers);
                     
                     // Fetch the actual user name
                     this.fetchUserNameForCondition(userId, idx);
                 } else {
-                    console.log('User already exists in selection');
                 }
             }
             
             // Also handle the value array if it exists
             const selectedRecords = event.detail.value || [];
-            console.log('selectedRecords:', selectedRecords);
             
             if (selectedRecords.length > 0) {
                 selectedRecords.forEach(user => {
-                    console.log('Processing user:', user);
                     
                     // Try different ways to get the user name and ID
                     const userName = user.fields?.Name?.value || user.Name || user.label || user.displayValue || 'Unknown User';
                     const userId = user.Id || user.value || user.recordId;
                     
-                    console.log('userName:', userName, 'userId:', userId);
                     
                     if (userId && !copy[idx].selectedUsers.find(user => user.id === userId)) {
                         const newUser = {
@@ -2636,15 +2490,11 @@ export default class RI_AddAutomationModal extends LightningElement {
                         // For single-select mode (= or !=), replace the existing user
                         if (!copy[idx].isMultiSelect) {
                             copy[idx].selectedUsers = [newUser];
-                            console.log('Single-select mode: Replaced user with:', newUser);
                         } else {
                             // For multi-select mode (IN or NOT IN), add to the list
                             copy[idx].selectedUsers = [...copy[idx].selectedUsers, newUser];
-                            console.log('Multi-select mode: Added user to list:', copy[idx].selectedUsers);
                         }
-                        console.log('Added to selectedUsers:', copy[idx].selectedUsers);
                     } else {
-                        console.log('User already exists in selection');
                     }
                 });
             }
@@ -2664,7 +2514,6 @@ export default class RI_AddAutomationModal extends LightningElement {
         const idx = copy.findIndex(r => String(r.id) === String(rowId));
         
         if (idx !== -1) {
-            console.log('Removing user with ID:', userId);
             copy[idx].selectedUsers = copy[idx].selectedUsers.filter(user => user.id !== userId);
             copy[idx].value = '';
             
@@ -2689,7 +2538,6 @@ export default class RI_AddAutomationModal extends LightningElement {
             // Handle the recordId structure
             if (event.detail.recordId) {
                 const recordId = event.detail.recordId;
-                console.log('Selected recordId:', recordId);
                 
                 // Ensure selectedLookupRecords is initialized
                 if (!copy[idx].selectedLookupRecords) {
@@ -2707,10 +2555,8 @@ export default class RI_AddAutomationModal extends LightningElement {
                     // For single-select mode (= or !=), replace the existing record
                     if (!copy[idx].isMultiSelect) {
                         copy[idx].selectedLookupRecords = [newRecord];
-                        console.log('Single-select mode: Replaced record with:', newRecord);
                     } else {
                         copy[idx].selectedLookupRecords = [...copy[idx].selectedLookupRecords, newRecord];
-                        console.log('Multi-select mode: Added record:', newRecord);
                     }
                     
                     // Update the condition value
@@ -2726,7 +2572,6 @@ export default class RI_AddAutomationModal extends LightningElement {
             
             // Also handle the value array if it exists
             const selectedRecords = event.detail.value || [];
-            console.log('selectedRecords:', selectedRecords);
             
             // Ensure selectedLookupRecords is initialized
             if (!copy[idx].selectedLookupRecords) {
@@ -2738,13 +2583,11 @@ export default class RI_AddAutomationModal extends LightningElement {
                 const recordsToProcess = copy[idx].isMultiSelect ? selectedRecords : [selectedRecords[0]];
                 
                 recordsToProcess.forEach(record => {
-                    console.log('Processing record:', record);
                     
                     // Try different ways to get the record name and ID
                     const recordName = record.fields?.Name?.value || record.Name || record.label || record.displayValue || 'Unknown Record';
                     const recordId = record.Id || record.value || record.recordId;
                     
-                    console.log('recordName:', recordName, 'recordId:', recordId);
                     
                     if (recordId && !copy[idx].selectedLookupRecords.find(record => record.id === recordId)) {
                         const newRecord = {
@@ -2755,15 +2598,11 @@ export default class RI_AddAutomationModal extends LightningElement {
                         // For single-select mode (= or !=), replace the existing record
                         if (!copy[idx].isMultiSelect) {
                             copy[idx].selectedLookupRecords = [newRecord];
-                            console.log('Single-select mode: Replaced record with:', newRecord);
                         } else {
                             // For multi-select mode (IN or NOT IN), add to the list
                             copy[idx].selectedLookupRecords = [...copy[idx].selectedLookupRecords, newRecord];
-                            console.log('Multi-select mode: Added record to list:', copy[idx].selectedLookupRecords);
                         }
-                        console.log('Added to selectedLookupRecords:', copy[idx].selectedLookupRecords);
                     } else {
-                        console.log('Record already exists in selection');
                     }
                 });
             }
@@ -2783,7 +2622,6 @@ export default class RI_AddAutomationModal extends LightningElement {
         const idx = copy.findIndex(r => String(r.id) === String(rowId));
         
         if (idx !== -1) {
-            console.log('Removing lookup record with ID:', recordId);
             copy[idx].selectedLookupRecords = copy[idx].selectedLookupRecords.filter(record => record.id !== recordId);
             copy[idx].value = '';
             
@@ -2795,7 +2633,6 @@ export default class RI_AddAutomationModal extends LightningElement {
     // Fetch user name for condition rows
     async fetchUserNameForCondition(userId, rowIndex) {
         try {
-            console.log(`Fetching user name for ${userId} in condition row ${rowIndex}`);
             
             // Check if getRecordName is available
             if (typeof getRecordName !== 'function') {
@@ -2805,7 +2642,6 @@ export default class RI_AddAutomationModal extends LightningElement {
             
             // Use the existing getRecordName method
             const userName = await getRecordName({ recordId: userId, targetObject: 'User' });
-            console.log('Fetched userName:', userName);
             
             if (userName && userName.trim() !== '') {
                 // Update the user with the actual name
@@ -2816,7 +2652,6 @@ export default class RI_AddAutomationModal extends LightningElement {
                     this.conditionRows = copy;
                 }
             } else {
-                console.log(`No userName returned for userId ${userId} - keeping fallback name`);
             }
         } catch (error) {
             console.error('Error fetching user name for condition:', error);
@@ -2826,7 +2661,6 @@ export default class RI_AddAutomationModal extends LightningElement {
     // Fetch lookup record name for condition rows
     async fetchLookupRecordNameForCondition(recordId, rowIndex) {
         try {
-            console.log(`Fetching lookup record name for ${recordId} in condition row ${rowIndex}`);
             
             // Check if getRecordName is available
             if (typeof getRecordName !== 'function') {
@@ -2843,7 +2677,6 @@ export default class RI_AddAutomationModal extends LightningElement {
             
             // Use the existing getRecordName method
             const recordName = await getRecordName({ recordId: recordId, targetObject: lookupObject });
-            console.log('Fetched recordName:', recordName);
             
             if (recordName && recordName.trim() !== '') {
                 // Update the record with the actual name
@@ -2854,7 +2687,6 @@ export default class RI_AddAutomationModal extends LightningElement {
                     this.conditionRows = copy;
                 }
             } else {
-                console.log(`No recordName returned for recordId ${recordId} - keeping fallback name`);
             }
         } catch (error) {
             console.error('Error fetching lookup record name for condition:', error);
@@ -2869,7 +2701,6 @@ export default class RI_AddAutomationModal extends LightningElement {
         const idx = copy.findIndex(r => String(r.id) === String(rowId));
         
         if (idx !== -1 && selectedValue) {
-            console.log('handleAddPicklistValueToCondition event:', event.detail);
             
             // Find the picklist option
             const option = copy[idx].picklistValues.find(opt => opt.value === selectedValue);
@@ -2907,7 +2738,6 @@ export default class RI_AddAutomationModal extends LightningElement {
         const idx = copy.findIndex(r => String(r.id) === String(rowId));
         
         if (idx !== -1) {
-            console.log('Removing picklist value:', picklistValue);
             
             // Remove from selected values
             copy[idx].selectedPicklistValueIds = copy[idx].selectedPicklistValueIds.filter(v => v !== picklistValue);

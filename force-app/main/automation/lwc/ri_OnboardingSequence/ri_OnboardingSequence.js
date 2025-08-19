@@ -62,21 +62,13 @@ export default class RiOnboardingSequence extends LightningElement {
         this.loading = true;
         this.error = null;
 
-        console.log('Loading automations for recordId:', this.recordId);
 
         getRecordAutomations({ recordId: this.recordId })
             .then(result => {
-                console.log('Automations result:', result);
-                console.log('Result type:', typeof result);
-                console.log('Result length:', result ? result.length : 'null');
                 if (result && result.length > 0) {
-                    console.log('First automation:', result[0]);
-                    console.log('First automation keys:', Object.keys(result[0]));
                 } else {
-                    console.log('No automations found for this record');
                 }
                 this.automations = result || [];
-                console.log('Set automations to:', this.automations);
                 this.processAutomations();
                 this.loading = false;
             })
@@ -98,11 +90,9 @@ export default class RiOnboardingSequence extends LightningElement {
             return;
         }
 
-        console.log('Processing automations:', this.automations);
 
         this.automations.forEach(automation => {
             try {
-                console.log('Processing automation:', automation);
                 
                 // Handle null or invalid execution time
                 let executionDate = null;
@@ -133,8 +123,6 @@ export default class RiOnboardingSequence extends LightningElement {
                     formattedExecutionDateTime = automation.formattedExecutionDate;
                 }
                 
-                console.log('Formatted execution date/time:', formattedExecutionDateTime);
-                console.log('Execution date object:', executionDate);
                 
                 // Create a new object with computed properties
                 const enhancedAutomation = {
@@ -145,7 +133,6 @@ export default class RiOnboardingSequence extends LightningElement {
                     displayDescription: automation.description || automation.appliesTo || 'No description'
                 };
                 
-                console.log('Enhanced automation:', enhancedAutomation);
                 this.allAutomations.push(enhancedAutomation);
             } catch (error) {
                 console.error('Error processing automation:', automation, error);
@@ -161,7 +148,6 @@ export default class RiOnboardingSequence extends LightningElement {
             }
         });
         
-        console.log('All automations:', this.allAutomations);
     }
 
 
