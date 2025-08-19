@@ -6,7 +6,7 @@ import startAutomation from '@salesforce/apex/RI_CommunicationAutomationControll
 import stopAutomation from '@salesforce/apex/RI_CommunicationAutomationController.stopAutomation';
 import deleteAutomation from '@salesforce/apex/RI_CommunicationAutomationController.deleteAutomation';
 import getAutomationRecords from '@salesforce/apex/RI_CommunicationAutomationController.getAutomationRecords';
-import testAgentAgencyFilter from '@salesforce/apex/RI_CommunicationAutomationController.testAgentAgencyFilter';
+
 import getAutomationRecordCounts from '@salesforce/apex/RI_CommunicationAutomationController.getAutomationRecordCounts';
 import getAutomationSummaryCounts from '@salesforce/apex/RI_CommunicationAutomationController.getAutomationSummaryCounts';
 
@@ -516,18 +516,7 @@ export default class RI_CommunicationAutomationLayout extends LightningElement {
         await this.loadAllAutomations();
     }
 
-    // Test agent/agency filter for debugging
-    async testAgentAgencyFilter(event) {
-        const automationId = event.currentTarget.dataset.id;
-        try {
-            const result = await testAgentAgencyFilter({ automationId: automationId });
-            console.log('Agent/Agency Filter Test Result:', result);
-            this.showToast('Debug Info', result, 'info');
-        } catch (error) {
-            console.error('Error testing agent/agency filter:', error);
-            this.showToast('Error', error.body?.message || 'Failed to test filter', 'error');
-        }
-    }
+
 
     // Helper methods
     getTargetObjectLabel(targetObjectValue) {

@@ -64,16 +64,6 @@ public with sharing class RI_CommunicationAutomationController {
         public String taskAssigneeField { get; set; }
         @AuraEnabled
         public String taskDescription { get; set; }
-
-        // Agent and Agency filtering
-        @AuraEnabled
-        public String includedAgents { get; set; }
-        @AuraEnabled
-        public String excludedAgents { get; set; }
-        @AuraEnabled
-        public String includedAgencies { get; set; }
-        @AuraEnabled
-        public String excludedAgencies { get; set; }
     }
 
     /**
@@ -121,11 +111,7 @@ public with sharing class RI_CommunicationAutomationController {
                 Execution_Time__c = parsedExecutionTime,
                 Is_Active__c = automationData.isActive,
                 Description__c = automationData.description,
-                Where_Clause__c = automationData.whereClause,
-                Included_Agents__c = automationData.includedAgents,
-                Excluded_Agents__c = automationData.excludedAgents,
-                Included_Agencies__c = automationData.includedAgencies,
-                Excluded_Agencies__c = automationData.excludedAgencies
+                Where_Clause__c = automationData.whereClause
             );
 
             System.debug('Automation record before insert - Is_Active__c: ' + automation.Is_Active__c);
@@ -244,10 +230,6 @@ public with sharing class RI_CommunicationAutomationController {
                     Is_Active__c,
                     Description__c,
                     Where_Clause__c,
-                    Included_Agents__c,
-                    Excluded_Agents__c,
-                    Included_Agencies__c,
-                    Excluded_Agencies__c,
                     (
                         SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
                         FROM Email_Automations__r
@@ -301,10 +283,6 @@ public with sharing class RI_CommunicationAutomationController {
             data.taskPriority = '';
             data.taskAssigneeType = '';
             data.taskAssigneeField = '';
-            data.includedAgents = '';
-            data.excludedAgents = '';
-            data.includedAgencies = '';
-            data.excludedAgencies = '';
 
             // If automation is found, populate the data
             if (!automations.isEmpty()) {
@@ -320,10 +298,6 @@ public with sharing class RI_CommunicationAutomationController {
                 data.isActive = automation.Is_Active__c;
                 data.description = automation.Description__c;
                 data.whereClause = automation.Where_Clause__c;
-                data.includedAgents = automation.Included_Agents__c;
-                data.excludedAgents = automation.Excluded_Agents__c;
-                data.includedAgencies = automation.Included_Agencies__c;
-                data.excludedAgencies = automation.Excluded_Agencies__c;
 
                 // Email configuration
                 if (!automation.Email_Automations__r.isEmpty()) {
@@ -435,10 +409,6 @@ public with sharing class RI_CommunicationAutomationController {
             existingAutomation.Where_Clause__c = automationData.whereClause;
 
             // Update agent and agency filters
-            existingAutomation.Included_Agents__c = automationData.includedAgents;
-            existingAutomation.Excluded_Agents__c = automationData.excludedAgents;
-            existingAutomation.Included_Agencies__c = automationData.includedAgencies;
-            existingAutomation.Excluded_Agencies__c = automationData.excludedAgencies;
 
             update existingAutomation;
 
@@ -852,16 +822,7 @@ public with sharing class RI_CommunicationAutomationController {
 
             // Get all active automations with their where clauses and agent/agency filters
             List<Communication_Automation__c> automations = [
-                SELECT
-                    Id,
-                    Name,
-                    Target_Object__c,
-                    Where_Clause__c,
-                    Is_Active__c,
-                    Included_Agents__c,
-                    Excluded_Agents__c,
-                    Included_Agencies__c,
-                    Excluded_Agencies__c
+                SELECT Id, Name, Target_Object__c, Where_Clause__c, Is_Active__c
                 FROM Communication_Automation__c
                 WHERE Is_Active__c = TRUE
             ];
@@ -934,51 +895,6 @@ public with sharing class RI_CommunicationAutomationController {
         } catch (Exception e) {
             System.debug('Error getting automation summary counts: ' + e.getMessage());
             throw new AuraHandledException('Error getting summary counts: ' + e.getMessage());
-        }
-    }
-
-    /**
-     * @description Test method to verify agent/agency filter logic
-     * @param automationId The automation ID to test
-     * @return String Debug information about the filter
-     */
-    @AuraEnabled
-    public static String testAgentAgencyFilter(String automationId) {
-        try {
-            Communication_Automation__c automation = [
-                SELECT
-                    Id,
-                    Name,
-                    Target_Object__c,
-                    Where_Clause__c,
-                    Is_Active__c,
-                    Included_Agents__c,
-                    Excluded_Agents__c,
-                    Included_Agencies__c,
-                    Excluded_Agencies__c
-                FROM Communication_Automation__c
-                WHERE Id = :automationId
-            ];
-
-            String agentAgencyFilter = buildAgentAgencyFilterForCount(automation);
-            Integer recordCount = getRecordCountForAutomation(automation);
-
-            return 'Automation: ' +
-                automation.Name +
-                '\nIncluded Agents: ' +
-                automation.Included_Agents__c +
-                '\nExcluded Agents: ' +
-                automation.Excluded_Agents__c +
-                '\nIncluded Agencies: ' +
-                automation.Included_Agencies__c +
-                '\nExcluded Agencies: ' +
-                automation.Excluded_Agencies__c +
-                '\nAgent/Agency Filter: ' +
-                agentAgencyFilter +
-                '\nRecord Count: ' +
-                recordCount;
-        } catch (Exception e) {
-            return 'Error: ' + e.getMessage();
         }
     }
 
@@ -1111,15 +1027,7 @@ public with sharing class RI_CommunicationAutomationController {
             Integer limitSize = (maxRecords == null || maxRecords <= 0 || maxRecords > 1000) ? 200 : maxRecords;
 
             Communication_Automation__c automation = [
-                SELECT
-                    Id,
-                    Name,
-                    Target_Object__c,
-                    Where_Clause__c,
-                    Included_Agents__c,
-                    Excluded_Agents__c,
-                    Included_Agencies__c,
-                    Excluded_Agencies__c
+                SELECT Id, Name, Target_Object__c, Where_Clause__c
                 FROM Communication_Automation__c
                 WHERE Id = :automationId
                 LIMIT 1
@@ -1158,9 +1066,6 @@ public with sharing class RI_CommunicationAutomationController {
                 whereClause = processDynamicDates(whereClause);
             }
 
-            // Build agent and agency filter
-            String agentAgencyFilter = buildAgentAgencyFilterForCount(automation);
-
             String soql = 'SELECT ' + selectFields + ' FROM ' + targetObject;
 
             List<String> conditions = new List<String>();
@@ -1168,11 +1073,6 @@ public with sharing class RI_CommunicationAutomationController {
             // Add the main where clause if it exists
             if (String.isNotBlank(whereClause)) {
                 conditions.add('(' + whereClause + ')');
-            }
-
-            // Add agent and agency filter if it exists
-            if (String.isNotBlank(agentAgencyFilter)) {
-                conditions.add('(' + agentAgencyFilter + ')');
             }
 
             // Combine all conditions
@@ -1243,9 +1143,6 @@ public with sharing class RI_CommunicationAutomationController {
             whereClause = processDynamicDates(whereClause);
             System.debug('Processed Where Clause: ' + whereClause);
 
-            // Build agent and agency filter
-            String agentAgencyFilter = buildAgentAgencyFilterForCount(automation);
-
             // Build the count query
             String countQuery = 'SELECT COUNT() FROM ' + targetObject;
 
@@ -1255,12 +1152,6 @@ public with sharing class RI_CommunicationAutomationController {
             if (String.isNotBlank(whereClause)) {
                 conditions.add('(' + whereClause + ')');
                 System.debug('Added main where clause: ' + whereClause);
-            }
-
-            // Add agent and agency filter if it exists
-            if (String.isNotBlank(agentAgencyFilter)) {
-                conditions.add('(' + agentAgencyFilter + ')');
-                System.debug('Added agent/agency filter: ' + agentAgencyFilter);
             }
 
             // Combine all conditions
@@ -1299,45 +1190,6 @@ public with sharing class RI_CommunicationAutomationController {
             System.debug('Error executing count query for automation ' + automation.Name + ': ' + e.getMessage());
             throw e;
         }
-    }
-
-    /**
-     * @description Builds agent and agency filter for record count queries
-     * @param automation The automation record with agent/agency filter fields
-     * @return String The agent and agency filter condition
-     */
-    private static String buildAgentAgencyFilterForCount(Communication_Automation__c automation) {
-        List<String> conditions = new List<String>();
-
-        System.debug('Building agent/agency filter for automation: ' + automation.Name);
-        System.debug('Included_Agents__c: ' + automation.Included_Agents__c);
-        System.debug('Excluded_Agents__c: ' + automation.Excluded_Agents__c);
-        System.debug('Included_Agencies__c: ' + automation.Included_Agencies__c);
-        System.debug('Excluded_Agencies__c: ' + automation.Excluded_Agencies__c);
-
-        // Handle included agents (already formatted with quotes from JS)
-        if (String.isNotBlank(automation.Included_Agents__c)) {
-            conditions.add('VRNA__Primary_Producer__c IN (' + automation.Included_Agents__c + ')');
-        }
-
-        // Handle excluded agents (already formatted with quotes from JS)
-        if (String.isNotBlank(automation.Excluded_Agents__c)) {
-            conditions.add('VRNA__Primary_Producer__c NOT IN (' + automation.Excluded_Agents__c + ')');
-        }
-
-        // Handle included agencies (already formatted with quotes from JS)
-        if (String.isNotBlank(automation.Included_Agencies__c)) {
-            conditions.add('VRNA__Agency__c IN (' + automation.Included_Agencies__c + ')');
-        }
-
-        // Handle excluded agencies (already formatted with quotes from JS)
-        if (String.isNotBlank(automation.Excluded_Agencies__c)) {
-            conditions.add('VRNA__Agency__c NOT IN (' + automation.Excluded_Agencies__c + ')');
-        }
-
-        String result = String.join(conditions, ' AND ');
-        System.debug('Generated agent/agency filter: ' + result);
-        return result;
     }
 
     /**
@@ -1447,14 +1299,7 @@ public with sharing class RI_CommunicationAutomationController {
      * @param excludedAgencies Comma-separated list of excluded agencies
      */
     @AuraEnabled
-    public static ConditionValidationResult validateCondition(
-        String targetObject,
-        String whereClause,
-        String includedAgents,
-        String excludedAgents,
-        String includedAgencies,
-        String excludedAgencies
-    ) {
+    public static ConditionValidationResult validateCondition(String targetObject, String whereClause) {
         try {
             if (String.isBlank(targetObject)) {
                 return new ConditionValidationResult(false, 'Please select a Target Object first.', null);
@@ -1479,19 +1324,6 @@ public with sharing class RI_CommunicationAutomationController {
                 whereConditions.add('(' + whereClause + ')');
             }
 
-            // Add agent and agency filtering for Policy objects
-            if (targetObject == 'VRNA__Policy__c') {
-                String agentAgencyFilter = buildAgentAgencyFilterForValidation(
-                    includedAgents,
-                    excludedAgents,
-                    includedAgencies,
-                    excludedAgencies
-                );
-                if (String.isNotBlank(agentAgencyFilter)) {
-                    whereConditions.add('(' + agentAgencyFilter + ')');
-                }
-            }
-
             // Combine all conditions
             if (!whereConditions.isEmpty()) {
                 countQuery += ' WHERE ' + String.join(whereConditions, ' AND ');
@@ -1502,45 +1334,6 @@ public with sharing class RI_CommunicationAutomationController {
         } catch (Exception e) {
             return new ConditionValidationResult(false, 'Invalid condition: ' + e.getMessage(), null);
         }
-    }
-
-    /**
-     * @description Builds the agent and agency filtering conditions for validation
-     * @param includedAgents Comma-separated list of included agents (already formatted with quotes)
-     * @param excludedAgents Comma-separated list of excluded agents (already formatted with quotes)
-     * @param includedAgencies Comma-separated list of included agencies (already formatted with quotes)
-     * @param excludedAgencies Comma-separated list of excluded agencies (already formatted with quotes)
-     * @return String The SOQL filter conditions for agents and agencies
-     */
-    private static String buildAgentAgencyFilterForValidation(
-        String includedAgents,
-        String excludedAgents,
-        String includedAgencies,
-        String excludedAgencies
-    ) {
-        List<String> conditions = new List<String>();
-
-        // Handle included agents (already formatted with quotes from JS)
-        if (String.isNotBlank(includedAgents)) {
-            conditions.add('VRNA__Primary_Producer__c IN (' + includedAgents + ')');
-        }
-
-        // Handle excluded agents (already formatted with quotes from JS)
-        if (String.isNotBlank(excludedAgents)) {
-            conditions.add('VRNA__Primary_Producer__c NOT IN (' + excludedAgents + ')');
-        }
-
-        // Handle included agencies (already formatted with quotes from JS)
-        if (String.isNotBlank(includedAgencies)) {
-            conditions.add('VRNA__Agency__c IN (' + includedAgencies + ')');
-        }
-
-        // Handle excluded agencies (already formatted with quotes from JS)
-        if (String.isNotBlank(excludedAgencies)) {
-            conditions.add('VRNA__Agency__c NOT IN (' + excludedAgencies + ')');
-        }
-
-        return String.join(conditions, ' AND ');
     }
 
     /**
@@ -1811,11 +1604,7 @@ public with sharing class RI_CommunicationAutomationController {
         Boolean enableEmail,
         Boolean enableSMS,
         Boolean enableTask,
-        String excludeAutomationId,
-        String includedAgents,
-        String excludedAgents,
-        String includedAgencies,
-        String excludedAgencies
+        String excludeAutomationId
     ) {
         try {
             System.debug('=== CHECKING FOR DUPLICATE AUTOMATION ===');
@@ -1825,10 +1614,6 @@ public with sharing class RI_CommunicationAutomationController {
             System.debug('Enable Email: ' + enableEmail);
             System.debug('Enable SMS: ' + enableSMS);
             System.debug('Enable Task: ' + enableTask);
-            System.debug('Included Agents: ' + includedAgents);
-            System.debug('Excluded Agents: ' + excludedAgents);
-            System.debug('Included Agencies: ' + includedAgencies);
-            System.debug('Excluded Agencies: ' + excludedAgencies);
 
             if (String.isBlank(targetObject) || String.isBlank(whereClause)) {
                 throw new AuraHandledException('Target Object and Where Clause are required for duplicate checking');
@@ -1841,7 +1626,6 @@ public with sharing class RI_CommunicationAutomationController {
             // Build the query to find existing automations with their communication types and agent/agency filters
             String query =
                 'SELECT Id, Name, Target_Object__c, Lifecycle_Stage__c, Where_Clause__c, Is_Active__c, CreatedDate, ' +
-                'Included_Agents__c, Excluded_Agents__c, Included_Agencies__c, Excluded_Agencies__c, ' +
                 '(SELECT Id FROM Email_Automations__r), ' +
                 '(SELECT Id FROM SMS_Automations__r), ' +
                 '(SELECT Id FROM Task_Automations__r) ' +
@@ -1877,24 +1661,11 @@ public with sharing class RI_CommunicationAutomationController {
                         Boolean hasSMS = !automation.SMS_Automations__r.isEmpty();
                         Boolean hasTask = !automation.Task_Automations__r.isEmpty();
 
-                        // Check if agent and agency filters match
-                        Boolean agentsMatch = compareAgentAgencyFilters(
-                            automation.Included_Agents__c,
-                            automation.Excluded_Agents__c,
-                            automation.Included_Agencies__c,
-                            automation.Excluded_Agencies__c,
-                            includedAgents,
-                            excludedAgents,
-                            includedAgencies,
-                            excludedAgencies
-                        );
-
-                        // Only consider it a duplicate if ALL communication types AND agent/agency filters match
+                        // Only consider it a duplicate if ALL communication types match
                         Boolean isDuplicate =
                             (hasEmail == enableEmail) &&
                             (hasSMS == enableSMS) &&
-                            (hasTask == enableTask) &&
-                            agentsMatch;
+                            (hasTask == enableTask);
 
                         if (isDuplicate) {
                             Map<String, Object> duplicateInfo = new Map<String, Object>();
@@ -1989,94 +1760,6 @@ public with sharing class RI_CommunicationAutomationController {
             System.debug('Stack trace: ' + e.getStackTraceString());
             return '';
         }
-    }
-
-    /**
-     * @description Compares agent and agency filters for duplicate checking
-     * @param existingIncludedAgents The existing included agents
-     * @param existingExcludedAgents The existing excluded agents
-     * @param existingIncludedAgencies The existing included agencies
-     * @param existingExcludedAgencies The existing excluded agencies
-     * @param newIncludedAgents The new included agents
-     * @param newExcludedAgents The new excluded agents
-     * @param newIncludedAgencies The new included agencies
-     * @param newExcludedAgencies The new excluded agencies
-     * @return Boolean True if the filters match, false otherwise
-     */
-    private static Boolean compareAgentAgencyFilters(
-        String existingIncludedAgents,
-        String existingExcludedAgents,
-        String existingIncludedAgencies,
-        String existingExcludedAgencies,
-        String newIncludedAgents,
-        String newExcludedAgents,
-        String newIncludedAgencies,
-        String newExcludedAgencies
-    ) {
-        try {
-            // Normalize the agent and agency strings for comparison
-            String normalizedExistingIncludedAgents = normalizeAgentAgencyString(existingIncludedAgents);
-            String normalizedExistingExcludedAgents = normalizeAgentAgencyString(existingExcludedAgents);
-            String normalizedExistingIncludedAgencies = normalizeAgentAgencyString(existingIncludedAgencies);
-            String normalizedExistingExcludedAgencies = normalizeAgentAgencyString(existingExcludedAgencies);
-
-            String normalizedNewIncludedAgents = normalizeAgentAgencyString(newIncludedAgents);
-            String normalizedNewExcludedAgents = normalizeAgentAgencyString(newExcludedAgents);
-            String normalizedNewIncludedAgencies = normalizeAgentAgencyString(newIncludedAgencies);
-            String normalizedNewExcludedAgencies = normalizeAgentAgencyString(newExcludedAgencies);
-
-            // Compare all filters
-            Boolean agentsMatch =
-                normalizedExistingIncludedAgents.equalsIgnoreCase(normalizedNewIncludedAgents) &&
-                normalizedExistingExcludedAgents.equalsIgnoreCase(normalizedNewExcludedAgents);
-
-            Boolean agenciesMatch =
-                normalizedExistingIncludedAgencies.equalsIgnoreCase(normalizedNewIncludedAgencies) &&
-                normalizedExistingExcludedAgencies.equalsIgnoreCase(normalizedNewExcludedAgencies);
-
-            System.debug(
-                'Agent comparison - Existing: ' +
-                    normalizedExistingIncludedAgents +
-                    ' vs New: ' +
-                    normalizedNewIncludedAgents
-            );
-            System.debug(
-                'Agency comparison - Existing: ' +
-                    normalizedExistingIncludedAgencies +
-                    ' vs New: ' +
-                    normalizedNewIncludedAgencies
-            );
-            System.debug('Agents match: ' + agentsMatch + ', Agencies match: ' + agenciesMatch);
-
-            return agentsMatch && agenciesMatch;
-        } catch (Exception e) {
-            System.debug('Error comparing agent/agency filters: ' + e.getMessage());
-            return false;
-        }
-    }
-
-    /**
-     * @description Normalizes agent/agency strings for comparison by sorting and removing duplicates
-     * @param agentAgencyString The agent/agency string to normalize
-     * @return String The normalized string
-     */
-    private static String normalizeAgentAgencyString(String agentAgencyString) {
-        if (String.isBlank(agentAgencyString)) {
-            return '';
-        }
-
-        // Split by comma, trim each item, and filter out empty strings
-        List<String> items = new List<String>();
-        for (String item : agentAgencyString.split(',')) {
-            String trimmed = item.trim().replaceAll('^[\'"]|[\'"]$', ''); // Remove quotes
-            if (String.isNotBlank(trimmed)) {
-                items.add(trimmed);
-            }
-        }
-
-        // Sort and join back
-        items.sort();
-        return String.join(items, ',');
     }
 
     /**

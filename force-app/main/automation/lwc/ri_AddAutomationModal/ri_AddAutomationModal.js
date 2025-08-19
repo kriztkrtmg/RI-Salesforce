@@ -77,7 +77,7 @@ export default class RI_AddAutomationModal extends LightningElement {
     @track recordName = '';
 
     // Primary Producer and Agency filtering
-    @track includedAgentPills = [];
+
     
 
     
@@ -91,15 +91,8 @@ export default class RI_AddAutomationModal extends LightningElement {
         communicationTypes: false,
         conditionBuilder: false
     };
-    @track excludedAgentPills = [];
-    @track includedAgencyPills = [];
-    @track excludedAgencyPills = [];
-    @track agentOptions = [];
-    @track agencyOptions = [];
-    @track selectedIncludedAgents = [];
-    @track selectedExcludedAgents = [];
-    @track selectedIncludedAgency = '';
-    @track selectedExcludedAgency = '';
+
+
     
 
 
@@ -341,7 +334,7 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.taskDescription = automationData.taskDescription || '';
 
         // Primary Producer and Agency filtering
-        await this.populateAgentAgencyFilters(automationData);
+        
 
         
         console.log('Form populated. Current values:', {
@@ -491,111 +484,7 @@ export default class RI_AddAutomationModal extends LightningElement {
         console.log('Parsed condition rows:', this.conditionRows);
     }
 
-    // Populate primary producer and agency filters
-    async populateAgentAgencyFilters(automationData) {
-        console.log('Populating agent/agency filters with data:', {
-            includedAgents: automationData.includedAgents,
-            excludedAgents: automationData.excludedAgents,
-            includedAgencies: automationData.includedAgencies,
-            excludedAgencies: automationData.excludedAgencies
-        });
-        
-        // Parse included primary producers and fetch names
-        if (automationData.includedAgents) {
-            // Parse comma-separated values, handling single quotes
-            const agentIds = automationData.includedAgents
-                .split(',')
-                .map(agent => agent.trim().replace(/^'|'$/g, '')) // Remove leading/trailing single quotes
-                .filter(agent => agent && agent.length > 0);
-            
-            console.log('Parsed included agent IDs:', agentIds);
-            
-            this.includedAgentPills = agentIds.map(agentId => ({
-                id: agentId,
-                name: `Loading...` // Show loading state initially
-            }));
-            // Fetch agent names immediately and wait for completion
-            await this.fetchAgentNames(agentIds, 'included');
-            // Small delay to ensure UI updates
-            await new Promise(resolve => setTimeout(resolve, 100));
-        }
 
-        // Parse excluded primary producers and fetch names
-        if (automationData.excludedAgents) {
-            // Parse comma-separated values, handling single quotes
-            const agentIds = automationData.excludedAgents
-                .split(',')
-                .map(agent => agent.trim().replace(/^'|'$/g, '')) // Remove leading/trailing single quotes
-                .filter(agent => agent && agent.length > 0);
-            
-            console.log('Parsed excluded agent IDs:', agentIds);
-            
-            this.excludedAgentPills = agentIds.map(agentId => ({
-                id: agentId,
-                name: `Loading...` // Show loading state initially
-            }));
-            // Fetch agent names immediately and wait for completion
-            await this.fetchAgentNames(agentIds, 'excluded');
-            // Small delay to ensure UI updates
-            await new Promise(resolve => setTimeout(resolve, 100));
-        }
-
-        // Parse included agencies (stored as names, not IDs)
-        if (automationData.includedAgencies) {
-            const agencyNames = automationData.includedAgencies
-                .split(',')
-                .map(agency => agency.trim().replace(/^'|'$/g, '')) // Remove leading/trailing single quotes
-                .filter(agency => agency && agency.length > 0);
-            
-            console.log('Parsed included agency names:', agencyNames);
-            
-            this.includedAgencyPills = agencyNames.map((agencyName, index) => ({
-                id: `agency_${Date.now()}_${index}`,
-                name: agencyName
-            }));
-        }
-
-        // Parse excluded agencies (stored as names, not IDs)
-        if (automationData.excludedAgencies) {
-            const agencyNames = automationData.excludedAgencies
-                .split(',')
-                .map(agency => agency.trim().replace(/^'|'$/g, '')) // Remove leading/trailing single quotes
-                .filter(agency => agency && agency.length > 0);
-            
-            console.log('Parsed excluded agency names:', agencyNames);
-            
-            this.excludedAgencyPills = agencyNames.map((agencyName, index) => ({
-                id: `agency_${Date.now()}_${index}`,
-                name: agencyName
-            }));
-        }
-        
-        console.log('Primary Producer/Agency filters populated:', {
-            includedAgentPills: this.includedAgentPills,
-            excludedAgentPills: this.excludedAgentPills,
-            includedAgencyPills: this.includedAgencyPills,
-            excludedAgencyPills: this.excludedAgencyPills
-        });
-    }
-
-    // Fetch primary producer names using existing method
-    async fetchAgentNames(agentIds, type) {
-        console.log(`Fetching primary producer names for ${type} primary producers:`, agentIds);
-        
-        // Use the existing fetchUserName method for each agent ID
-        for (const agentId of agentIds) {
-            console.log(`About to fetch userName for ${agentId} in ${type}`);
-            try {
-                await this.fetchUserName(agentId, type);
-                console.log(`Successfully fetched userName for ${agentId}`);
-            } catch (error) {
-                console.error(`Error fetching userName for ${agentId}:`, error);
-            }
-        }
-        
-        console.log(`Completed fetching names for ${type} primary producers`);
-        console.log(`Final ${type} pills:`, type === 'included' ? this.includedAgentPills : this.excludedAgentPills);
-    }
 
 
 
@@ -731,9 +620,7 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.toggleSection('basicInfo');
     }
 
-    handleAgentFilteringToggle() {
-        this.toggleSection('agentFiltering');
-    }
+
 
     handleCommunicationTypesToggle() {
         this.toggleSection('communicationTypes');
@@ -748,9 +635,7 @@ export default class RI_AddAutomationModal extends LightningElement {
         return this.getSectionIcon('basicInfo');
     }
 
-    get agentFilteringIcon() {
-        return this.getSectionIcon('agentFiltering');
-    }
+
 
     get communicationTypesIcon() {
         return this.getSectionIcon('communicationTypes');
@@ -765,9 +650,7 @@ export default class RI_AddAutomationModal extends LightningElement {
         return `section-content ${this.expandedSections.basicInfo ? 'expanded' : ''}`;
     }
 
-    get agentFilteringContentClass() {
-        return `section-content ${this.expandedSections.agentFiltering ? 'expanded' : ''}`;
-    }
+
 
 
 
@@ -945,19 +828,9 @@ export default class RI_AddAutomationModal extends LightningElement {
                 }
             }
 
-            // Get the formatted primary producer and agency strings (already formatted with quotes)
-            const includedAgents = this.getFormattedIncludedAgents();
-            const excludedAgents = this.getFormattedExcludedAgents();
-            const includedAgencies = this.getFormattedIncludedAgencies();
-            const excludedAgencies = this.getFormattedExcludedAgencies();
-
             const result = await validateCondition({ 
                 targetObject: this.targetObject, 
-                whereClause: finalWhereClause,
-                includedAgents: includedAgents,
-                excludedAgents: excludedAgents,
-                includedAgencies: includedAgencies,
-                excludedAgencies: excludedAgencies
+                whereClause: finalWhereClause
             });
             
             if (result && result.success) {
@@ -989,19 +862,9 @@ export default class RI_AddAutomationModal extends LightningElement {
                 }
             }
 
-            // Get the formatted primary producer and agency strings (already formatted with quotes)
-            const includedAgents = this.getFormattedIncludedAgents();
-            const excludedAgents = this.getFormattedExcludedAgents();
-            const includedAgencies = this.getFormattedIncludedAgencies();
-            const excludedAgencies = this.getFormattedExcludedAgencies();
-
             const result = await validateCondition({ 
                 targetObject: this.targetObject, 
-                whereClause: finalWhereClause,
-                includedAgents: includedAgents,
-                excludedAgents: excludedAgents,
-                includedAgencies: includedAgencies,
-                excludedAgencies: excludedAgencies
+                whereClause: finalWhereClause
             });
             
             // Update the validation message and variant for consistency
@@ -1022,22 +885,7 @@ export default class RI_AddAutomationModal extends LightningElement {
         }
     }
 
-    // Helper methods to get formatted primary producer and agency strings
-    getFormattedIncludedAgents() {
-        return this.includedAgentPills.map(pill => `'${pill.id}'`).join(',');
-    }
 
-    getFormattedExcludedAgents() {
-        return this.excludedAgentPills.map(pill => `'${pill.id}'`).join(',');
-    }
-
-    getFormattedIncludedAgencies() {
-        return this.includedAgencyPills.map(pill => `'${pill.name}'`).join(',');
-    }
-
-    getFormattedExcludedAgencies() {
-        return this.excludedAgencyPills.map(pill => `'${pill.name}'`).join(',');
-    }
 
 
 
@@ -1214,200 +1062,9 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.taskDescription = event.detail.value;
     }
 
-    // Agent and Agency handling methods
-    handleAddIncludedAgent(event) {
-        console.log('handleAddIncludedAgent event:', event.detail);
-        
-        // Handle the recordId structure
-        if (event.detail.recordId) {
-            const userId = event.detail.recordId;
-            console.log('Selected userId:', userId);
-            
-            // Check if user is already added
-            if (!this.includedAgentPills.find(pill => pill.id === userId)) {
-                // Add the pill immediately with temporary name
-                const newPill = {
-                    id: userId,
-                    name: `User ${userId.substring(0, 8)}...`
-                };
-                
-                this.includedAgentPills = [...this.includedAgentPills, newPill];
-                console.log('Added to includedAgentPills:', this.includedAgentPills);
-                
-                // Fetch the actual user name
-                this.fetchUserName(userId, 'included');
-            }
-        }
-        
-        // Also handle the value array if it exists
-        const selectedRecords = event.detail.value || [];
-        console.log('selectedRecords:', selectedRecords);
-        
-        if (selectedRecords.length > 0) {
-            selectedRecords.forEach(user => {
-                console.log('Processing user:', user);
-                
-                // Try different ways to get the user name and ID
-                const userName = user.fields?.Name?.value || user.Name || user.label || user.displayValue || 'Unknown User';
-                const userId = user.Id || user.value || user.recordId;
-                
-                console.log('userName:', userName, 'userId:', userId);
-                
-                if (userId && !this.includedAgentPills.find(pill => pill.id === userId)) {
-                    this.includedAgentPills = [...this.includedAgentPills, {
-                        id: userId,
-                        name: userName
-                    }];
-                    console.log('Added to includedAgentPills:', this.includedAgentPills);
-                }
-            });
-        }
-        
-        // Clear the record picker selection
-        this.selectedIncludedAgents = [];
-        
-        // Force clear the record picker component after a brief delay to ensure DOM update
-        setTimeout(() => {
-            const picker = this.template.querySelector('lightning-record-picker[data-id="includedAgentPicker"]');
-            if (picker) {
-                picker.clearSelection();
-            }
-        }, 100);
-    }
 
-    handleRemoveIncludedAgent(event) {
-        const agentId = event.currentTarget.dataset.id;
-        console.log('Removing included agent with ID:', agentId);
-        console.log('Current included agent pills:', this.includedAgentPills);
-        this.includedAgentPills = this.includedAgentPills.filter(pill => pill.id !== agentId);
-        console.log('After removal:', this.includedAgentPills);
-    }
 
-    handleAddExcludedAgent(event) {
-        console.log('handleAddExcludedAgent event:', event.detail);
-        
-        // Handle the recordId structure
-        if (event.detail.recordId) {
-            const userId = event.detail.recordId;
-            console.log('Selected userId:', userId);
-            
-            // Check if user is already added
-            if (!this.excludedAgentPills.find(pill => pill.id === userId)) {
-                // Add the pill immediately with temporary name
-                const newPill = {
-                    id: userId,
-                    name: `User ${userId.substring(0, 8)}...`
-                };
-                
-                this.excludedAgentPills = [...this.excludedAgentPills, newPill];
-                console.log('Added to excludedAgentPills:', this.excludedAgentPills);
-                
-                // Fetch the actual user name
-                this.fetchUserName(userId, 'excluded');
-            }
-        }
-        
-        // Also handle the value array if it exists
-        const selectedRecords = event.detail.value || [];
-        console.log('selectedRecords:', selectedRecords);
-        
-        if (selectedRecords.length > 0) {
-            selectedRecords.forEach(user => {
-                console.log('Processing user:', user);
-                
-                // Try different ways to get the user name and ID
-                const userName = user.fields?.Name?.value || user.Name || user.label || user.displayValue || 'Unknown User';
-                const userId = user.Id || user.value || user.recordId;
-                
-                console.log('userName:', userName, 'userId:', userId);
-                
-                if (userId && !this.excludedAgentPills.find(pill => pill.id === userId)) {
-                    this.excludedAgentPills = [...this.excludedAgentPills, {
-                        id: userId,
-                        name: userName
-                    }];
-                    console.log('Added to excludedAgentPills:', this.excludedAgentPills);
-                }
-            });
-        }
-        
-        // Clear the record picker selection
-        this.selectedExcludedAgents = [];
-        
-        // Force clear the record picker component after a brief delay to ensure DOM update
-        setTimeout(() => {
-            const picker = this.template.querySelector('lightning-record-picker[data-id="excludedAgentPicker"]');
-            if (picker) {
-                picker.clearSelection();
-            }
-        }, 100);
-    }
 
-    handleRemoveExcludedAgent(event) {
-        const agentId = event.currentTarget.dataset.id;
-        console.log('Removing excluded agent with ID:', agentId);
-        console.log('Current excluded agent pills:', this.excludedAgentPills);
-        this.excludedAgentPills = this.excludedAgentPills.filter(pill => pill.id !== agentId);
-        console.log('After removal:', this.excludedAgentPills);
-    }
-
-    handleAddIncludedAgency(event) {
-        const selectedAgency = event.detail.value;
-        if (selectedAgency && !this.includedAgencyPills.find(pill => pill.name === selectedAgency)) {
-            this.includedAgencyPills = [...this.includedAgencyPills, {
-                id: `agency_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
-                name: selectedAgency
-            }];
-        }
-        
-        // Clear the picklist field
-        this.selectedIncludedAgency = '';
-        
-        // Force clear the combobox component after a brief delay to ensure DOM update
-        setTimeout(() => {
-            const combobox = this.template.querySelector('lightning-combobox[data-id="includedAgencyCombobox"]');
-            if (combobox) {
-                combobox.value = '';
-            }
-        }, 100);
-    }
-
-    handleRemoveIncludedAgency(event) {
-        const agencyId = event.currentTarget.dataset.id;
-        console.log('Removing included agency with ID:', agencyId);
-        console.log('Current included agency pills:', this.includedAgencyPills);
-        this.includedAgencyPills = this.includedAgencyPills.filter(pill => pill.id !== agencyId);
-        console.log('After removal:', this.includedAgencyPills);
-    }
-
-    handleAddExcludedAgency(event) {
-        const selectedAgency = event.detail.value;
-        if (selectedAgency && !this.excludedAgencyPills.find(pill => pill.name === selectedAgency)) {
-            this.excludedAgencyPills = [...this.excludedAgencyPills, {
-                id: `agency_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
-                name: selectedAgency
-            }];
-        }
-        
-        // Clear the picklist field
-        this.selectedExcludedAgency = '';
-        
-        // Force clear the combobox component after a brief delay to ensure DOM update
-        setTimeout(() => {
-            const combobox = this.template.querySelector('lightning-combobox[data-id="excludedAgencyCombobox"]');
-            if (combobox) {
-                combobox.value = '';
-            }
-        }, 100);
-    }
-
-    handleRemoveExcludedAgency(event) {
-        const agencyId = event.currentTarget.dataset.id;
-        console.log('Removing excluded agency with ID:', agencyId);
-        console.log('Current excluded agency pills:', this.excludedAgencyPills);
-        this.excludedAgencyPills = this.excludedAgencyPills.filter(pill => pill.id !== agencyId);
-        console.log('After removal:', this.excludedAgencyPills);
-    }
 
     // Account Manager handlers
     handleAddIncludedAccountManager(event) {
@@ -1683,84 +1340,7 @@ export default class RI_AddAutomationModal extends LightningElement {
         console.log('After removal:', this.excludedCSRPills);
     }
 
-    // Fetch user name from User object
-    async fetchUserName(userId, type) {
-        try {
-            console.log(`Fetching user name for ${userId}, type: ${type}`);
-            
-            // Check if getRecordName is available
-            if (typeof getRecordName !== 'function') {
-                console.error('getRecordName is not available');
-                return;
-            }
-            
-            // Test with a simple call first
-            console.log('About to call getRecordName with:', { recordId: userId, targetObject: 'User' });
-            
-            // Use the existing getRecordName method
-            const userName = await getRecordName({ recordId: userId, targetObject: 'User' });
-            console.log('Fetched userName:', userName);
-            
-            if (userName && userName.trim() !== '') {
-                // Update the pill with the actual name
-                if (type === 'included') {
-                    const pillIndex = this.includedAgentPills.findIndex(pill => pill.id === userId);
-                    console.log(`Looking for pill with id ${userId} in included pills:`, this.includedAgentPills);
-                    if (pillIndex !== -1) {
-                        this.includedAgentPills[pillIndex].name = userName;
-                        this.includedAgentPills = [...this.includedAgentPills]; // Force re-render
-                        console.log('Updated included pill name:', this.includedAgentPills[pillIndex]);
-                    } else {
-                        console.error(`Pill not found for userId ${userId} in included pills`);
-                    }
-                } else if (type === 'excluded') {
-                    const pillIndex = this.excludedAgentPills.findIndex(pill => pill.id === userId);
-                    console.log(`Looking for pill with id ${userId} in excluded pills:`, this.excludedAgentPills);
-                    if (pillIndex !== -1) {
-                        this.excludedAgentPills[pillIndex].name = userName;
-                        this.excludedAgentPills = [...this.excludedAgentPills]; // Force re-render
-                        console.log('Updated excluded pill name:', this.excludedAgentPills[pillIndex]);
-                    } else {
-                        console.error(`Pill not found for userId ${userId} in excluded pills`);
-                    }
-                }
-            } else {
-                console.log(`No userName returned for userId ${userId} - setting fallback name`);
-                // Set a fallback name if no name is returned
-                const fallbackName = `User (${userId.substring(0, 8)}...)`;
-                if (type === 'included') {
-                    const pillIndex = this.includedAgentPills.findIndex(pill => pill.id === userId);
-                    if (pillIndex !== -1) {
-                        this.includedAgentPills[pillIndex].name = fallbackName;
-                        this.includedAgentPills = [...this.includedAgentPills];
-                    }
-                } else if (type === 'excluded') {
-                    const pillIndex = this.excludedAgentPills.findIndex(pill => pill.id === userId);
-                    if (pillIndex !== -1) {
-                        this.excludedAgentPills[pillIndex].name = fallbackName;
-                        this.excludedAgentPills = [...this.excludedAgentPills];
-                    }
-                }
-            }
-        } catch (error) {
-            console.error('Error fetching user name:', error);
-            // Set a fallback name on error
-            const fallbackName = `Error (${userId.substring(0, 8)}...)`;
-            if (type === 'included') {
-                const pillIndex = this.includedAgentPills.findIndex(pill => pill.id === userId);
-                if (pillIndex !== -1) {
-                    this.includedAgentPills[pillIndex].name = fallbackName;
-                    this.includedAgentPills = [...this.includedAgentPills];
-                }
-            } else if (type === 'excluded') {
-                const pillIndex = this.excludedAgentPills.findIndex(pill => pill.id === userId);
-                if (pillIndex !== -1) {
-                    this.excludedAgentPills[pillIndex].name = fallbackName;
-                    this.excludedAgentPills = [...this.excludedAgentPills];
-                }
-            }
-        }
-    }
+
 
     // Fetch account manager name from User object
     async fetchAccountManagerName(userId, type) {
@@ -2035,11 +1615,7 @@ export default class RI_AddAutomationModal extends LightningElement {
                 isActive: this.isActive,
                 description: this.description,
                 whereClause: finalWhereClause,
-                // Agent and Agency filters
-                includedAgents: this.getFormattedIncludedAgents(),
-                excludedAgents: this.getFormattedExcludedAgents(),
-                includedAgencies: this.getFormattedIncludedAgencies(),
-                excludedAgencies: this.getFormattedExcludedAgencies(),
+
                 enableEmail: this.enableEmail,
                 emailTemplateId: this.emailTemplateId,
                 emailSenderType: this.emailSenderType,
@@ -2106,10 +1682,7 @@ export default class RI_AddAutomationModal extends LightningElement {
                 enableSMS: this.enableSMS,
                 enableTask: this.enableTask,
                 excludeAutomationId: this.isEditing ? this.editingAutomationId : null,
-                includedAgents: this.getFormattedIncludedAgents(),
-                excludedAgents: this.getFormattedExcludedAgents(),
-                includedAgencies: this.getFormattedIncludedAgencies(),
-                excludedAgencies: this.getFormattedExcludedAgencies()
+
             });
             console.log('Duplicate check completed:', result);
             return result;
@@ -2127,7 +1700,7 @@ export default class RI_AddAutomationModal extends LightningElement {
         const duplicateCount = duplicateCheck.duplicateCount;
         const duplicates = duplicateCheck.duplicates;
         
-        let message = `Found ${duplicateCount} existing automation${duplicateCount > 1 ? 's' : ''} with the same condition, communication types, and agent/agency filters:\n\n`;
+        let message = `Found ${duplicateCount} existing automation${duplicateCount > 1 ? 's' : ''} with the same condition and communication types:\n\n`;
         
         duplicates.forEach((duplicate, index) => {
             message += `${index + 1}. ${duplicate.name} (${duplicate.lifecycleStage})\n`;
@@ -2177,11 +1750,7 @@ export default class RI_AddAutomationModal extends LightningElement {
                 isActive: this.isActive,
                 description: this.description,
                 whereClause: finalWhereClause,
-                // Agent and Agency filters
-                includedAgents: this.getFormattedIncludedAgents(),
-                excludedAgents: this.getFormattedExcludedAgents(),
-                includedAgencies: this.getFormattedIncludedAgencies(),
-                excludedAgencies: this.getFormattedExcludedAgencies(),
+
                 enableEmail: this.enableEmail,
                 emailTemplateId: this.emailTemplateId,
                 emailSenderType: this.emailSenderType,
@@ -2233,10 +1802,7 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.toggleAccordionSection('basicInfo');
     }
 
-    toggleAgentFiltering() {
-        this.accordionState.agentFiltering = !this.accordionState.agentFiltering;
-        this.toggleAccordionSection('agentFiltering');
-    }
+
 
     toggleCommunicationTypes() {
         this.accordionState.communicationTypes = !this.accordionState.communicationTypes;
@@ -2293,14 +1859,7 @@ export default class RI_AddAutomationModal extends LightningElement {
         this.taskAssigneeType = 'Record Owner';
         this.taskAssigneeField = '';
         this.taskDescription = '';
-        this.includedAgentPills = [];
-        this.excludedAgentPills = [];
-        this.includedAgencyPills = [];
-        this.excludedAgencyPills = [];
-        this.selectedIncludedAgents = [];
-        this.selectedExcludedAgents = [];
-        this.selectedIncludedAgency = '';
-        this.selectedExcludedAgency = '';
+
         this.conditionRows = [
             { id: Date.now(), field: '', dataType: 'String', inputType: 'text', operator: '=', value: '', isBoolean: false, isPicklist: false, picklistValues: [], isDate: false, dynamicDays: '', showDynamicDays: false, isMultiSelect: false, isUserField: false, selectedUsers: null, selectedPicklistValueIds: [], selectedPicklistValues: [], selectedPicklistValue: '', operatorOptions: this.getOperatorOptionsForField('String', false), logicalOperator: 'AND' }
         ];
@@ -2308,7 +1867,6 @@ export default class RI_AddAutomationModal extends LightningElement {
         // Reset accordion state
         this.accordionState = {
             basicInfo: true,
-            agentFiltering: true,
             communicationTypes: true,
             conditionBuilder: true
         };

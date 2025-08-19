@@ -535,10 +535,6 @@ public with sharing class RI_OnboardingSequenceController {
                     Next_Execution_Time__c,
                     Description__c,
                     Where_Clause__c,
-                    Included_Agents__c,
-                    Excluded_Agents__c,
-                    Included_Agencies__c,
-                    Excluded_Agencies__c,
                     (
                         SELECT Id, Email_Template__c, Sender_Type__c, Recipient_Type__c, Contact_Field__c
                         FROM Email_Automations__r
@@ -608,12 +604,7 @@ public with sharing class RI_OnboardingSequenceController {
                 Next_Execution_Time__c = executionTime, // Set next execution time to the same as execution time
                 Is_Active__c = true,
                 Description__c = automationDescription,
-                Where_Clause__c = recordSpecificWhereClause,
-                // Remove agent/agency filters for record-specific automation
-                Included_Agents__c = null,
-                Excluded_Agents__c = null,
-                Included_Agencies__c = null,
-                Excluded_Agencies__c = null
+                Where_Clause__c = recordSpecificWhereClause
             );
 
             try {
