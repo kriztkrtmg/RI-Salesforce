@@ -5,8 +5,8 @@ private class RI_QuickSubmissionService_TEST {
     @TestSetup
     static void setupTestData() {
         User user = RI_TestUtility.createUser('Jing', 'Pinbei', profileId);
-        user.Username = 'jing.pinbei@yopmail.com';
-        user.Email = 'jing.pinbei@yopmail.com';
+        user.Username = 'renegade.test@yopmail.com';
+        user.Email = 'renegade.test@yopmail.com';
         user.Id = null;
         insert user;
     }
@@ -72,6 +72,7 @@ private class RI_QuickSubmissionService_TEST {
             policy.VRNA__Expiration_Date__c,
             'Expiration date should match'
         );
+        System.assertEquals(Date.valueOf('2025-07-15'), policy.Date_Bound__c, 'Policy bound date should match');
     }
 
     @isTest
@@ -131,6 +132,7 @@ private class RI_QuickSubmissionService_TEST {
                 VRNA__Status__c,
                 VRNA__Effective_Date__c,
                 VRNA__Expiration_Date__c,
+                Date_Bound__c,
                 VRNA__Initial_Premium_Amount__c,
                 VRNA__Issuing_Carrier__c,
                 Policy_Term__c
@@ -150,6 +152,7 @@ private class RI_QuickSubmissionService_TEST {
             policies[0].VRNA__Expiration_Date__c,
             'Expiration date should match'
         );
+        System.assertEquals(Date.valueOf('2024-01-15'), policies[0].Date_Bound__c, 'Policy bound date should match');
         System.assertEquals(5000, policies[0].VRNA__Initial_Premium_Amount__c, 'Premium should match');
     }
 
@@ -211,7 +214,7 @@ private class RI_QuickSubmissionService_TEST {
     }
 
     static User getTestUser() {
-        User testUser = [SELECT Id FROM User WHERE Username = 'jing.pinbei@yopmail.com' LIMIT 1];
+        User testUser = [SELECT Id FROM User WHERE Username = 'renegade.test@yopmail.com' LIMIT 1];
         return testUser;
     }
 
@@ -240,6 +243,7 @@ private class RI_QuickSubmissionService_TEST {
         policyDetails.carrier = carrierAcc.Id;
         policyDetails.effectiveDate = '2025-08-01';
         policyDetails.expirationDate = '2027-01-01';
+        policyDetails.policyBoundDate = '2025-07-15';
         policyDetails.premium = '1200';
         policyDetails.wonQuoteOtherDetails = 'Test details';
 
@@ -280,6 +284,7 @@ private class RI_QuickSubmissionService_TEST {
         policyDetails.policyCoverageType = 'General Liability';
         policyDetails.effectiveDate = '2024-02-01';
         policyDetails.expirationDate = '2025-02-01';
+        policyDetails.policyBoundDate = '2024-01-15';
         policyDetails.premium = '5000';
         policyDetails.wonQuoteOtherDetails = 'Commercial policy details';
         policyDetails.carrier = carrierAcc.Id;
@@ -303,6 +308,7 @@ private class RI_QuickSubmissionService_TEST {
         policyDetails.carrier = carrierAcc.Id;
         policyDetails.effectiveDate = '2025-08-01';
         policyDetails.expirationDate = '2027-01-01';
+        policyDetails.policyBoundDate = '2025-07-15';
         policyDetails.premium = '2000';
         policyDetails.wonQuoteOtherDetails = 'Existing Account Policy Details';
 

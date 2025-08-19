@@ -61,6 +61,7 @@ public with sharing class RI_QuickSubmissionService {
 
         policy.VRNA__Department__c = department;
         policy.VRNA__Status__c = 'Proposal';
+        policy.Approval_Status__c = 'Approved';
 
         if (department == 'Commercial') {
             policy.RecordTypeId = RI_Constants.POLICY_COMMERCIAL_RT_ID;
@@ -93,6 +94,9 @@ public with sharing class RI_QuickSubmissionService {
         if (String.isNotBlank(policyData.expirationDate)) {
             policy.VRNA__Expiration_Date__c = Date.valueOf(policyData.expirationDate);
         }
+        if (String.isNotBlank(policyData.policyBoundDate)) {
+            policy.Date_Bound__c = Date.valueOf(policyData.policyBoundDate);
+        }
         if (String.isNotBlank(policyData.premium)) {
             policy.VRNA__Initial_Premium_Amount__c = Decimal.valueOf(policyData.premium);
         }
@@ -100,12 +104,7 @@ public with sharing class RI_QuickSubmissionService {
             policy.Please_provide_more_detail__c = policyData.wonQuoteOtherDetails;
         }
 
-        if (policy.VRNA__Effective_Date__c != null && policy.VRNA__Expiration_Date__c != null) {
-            policy.Policy_Term__c = calculatePolicyTerm(
-                policy.VRNA__Effective_Date__c,
-                policy.VRNA__Expiration_Date__c
-            );
-        }
+        policy.Policy_Term__c = calculatePolicyTerm(policy.VRNA__Effective_Date__c, policy.VRNA__Expiration_Date__c);
 
         if (String.isNotBlank(account.VRNA__Account_Manager__c)) {
             policy.VRNA__Account_Manager__c = account.VRNA__Account_Manager__c;
@@ -124,7 +123,7 @@ public with sharing class RI_QuickSubmissionService {
      */
     private static String calculatePolicyTerm(Date effectiveDate, Date expirationDate) {
         if (effectiveDate == null || expirationDate == null || effectiveDate >= expirationDate) {
-            return null;
+            return 'Other';
         }
 
         Integer months = effectiveDate.monthsBetween(expirationDate);
