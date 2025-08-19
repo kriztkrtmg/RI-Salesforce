@@ -206,6 +206,10 @@
             <fullName>Producer</fullName>
             <default>false</default>
         </values>
+        <values>
+            <fullName>Internal Audit Queue</fullName>
+            <default>false</default>
+        </values>
     </picklistValues>
     <picklistValues>
         <picklist>Status</picklist>
