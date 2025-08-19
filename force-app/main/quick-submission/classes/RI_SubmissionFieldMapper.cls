@@ -73,7 +73,7 @@ public with sharing class RI_SubmissionFieldMapper {
     private static void mapCommercialAccountFields(Account account, RI_QuickSubmissionCAOPayload caoPayload) {
         RI_QuickSubmissionCAOPayload.AccountDetails accountData = caoPayload.accountDetails;
 
-        account.RecordTypeId = RI_Constants.BUSINESS_ACCOUNT_SUSPECT_PROSPECT_RT_ID;
+        account.RecordTypeId = RI_Utils.getRecordTypeIdByDevName('Account', 'Business_Account_Suspect_Prospect');
         account.Name = accountData.companyName;
         account.Company__c = accountData.companyName;
 
@@ -110,7 +110,7 @@ public with sharing class RI_SubmissionFieldMapper {
     private static void mapPersonalAccountFields(Account account, RI_QuickSubmissionCAOPayload caoPayload) {
         RI_QuickSubmissionCAOPayload.AccountDetails accountData = caoPayload.accountDetails;
 
-        account.RecordTypeId = RI_Constants.INDIVIDUAL_ACCOUNT_SUSPECT_PROSPECT_RT_ID;
+        account.RecordTypeId = RI_Utils.getRecordTypeIdByDevName('Account', 'Individual_Account_Suspect_Prospect');
         account.Name = String.isNotBlank(accountData.firstName) && String.isNotBlank(accountData.lastName)
             ? accountData.firstName + ' ' + accountData.lastName
             : accountData.firstName;
