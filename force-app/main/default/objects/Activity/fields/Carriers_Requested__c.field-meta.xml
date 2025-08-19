@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Carriers_Requested__c</fullName>
+    <description>A list of carriers requested to quote for the policy requiring Quote Assist.</description>
+    <externalId>false</externalId>
+    <label>Carriers Requested</label>
+    <required>false</required>
+    <type>TextArea</type>
+</CustomField>
