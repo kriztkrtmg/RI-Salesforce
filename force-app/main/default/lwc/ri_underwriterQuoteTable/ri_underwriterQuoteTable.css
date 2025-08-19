@@ -1,0 +1,9 @@
+/* Custom styling for the underwriter quote table component */
+.slds-card__body {
+    min-height: 200px;
+}
+
+.slds-illustration {
+    padding: 2rem;
+    text-align: center;
+} 
