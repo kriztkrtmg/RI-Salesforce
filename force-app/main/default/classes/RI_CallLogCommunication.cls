@@ -22,6 +22,9 @@ public with sharing class RI_CallLogCommunication {
         // Map Call_Log Ids to Account and Contact for communication
         Map<Id, Id> callLogToAccountMap = getCallLogToAccountMap(callLogs);
         Map<Id, Id> accountToContactMap = getAccountToContactMap(callLogToAccountMap);
+        Map<Id, Id> filteredAccountToContactMap = RI_CallLogCommunicationFilter.filterAccountToContactMap(
+            accountToContactMap
+        );
 
         List<Messaging.SingleEmailMessage> emailsToSend = new List<Messaging.SingleEmailMessage>();
         List<TwilioSF.TwilioSendSMS.SmsDetail> smsMessagesToSend = new List<TwilioSF.TwilioSendSMS.SmsDetail>();
@@ -33,10 +36,10 @@ public with sharing class RI_CallLogCommunication {
             for (Call_Log__c record : callLogs) {
                 if (
                     callLogToAccountMap.containsKey(record.Id) &&
-                    accountToContactMap.containsKey(callLogToAccountMap.get(record.Id))
+                    filteredAccountToContactMap.containsKey(callLogToAccountMap.get(record.Id))
                 ) {
                     Id accountId = callLogToAccountMap.get(record.Id);
-                    Id contactId = accountToContactMap.get(accountId);
+                    Id contactId = filteredAccountToContactMap.get(accountId);
 
                     try {
                         // Build email, SMS, and SMS event payloads
@@ -134,7 +137,10 @@ public with sharing class RI_CallLogCommunication {
             for (Contact contact : [
                 SELECT Id, AccountId, Email
                 FROM Contact
-                WHERE AccountId IN :callLogToAccountMap.values() AND Email != NULL
+                WHERE
+                    AccountId IN :callLogToAccountMap.values()
+                    AND Email != NULL
+                    AND Account.Agency__c != 'Renegade Insurance'
             ]) {
                 if (!accountToContactMap.containsKey(contact.AccountId)) {
                     accountToContactMap.put(contact.AccountId, contact.Id);

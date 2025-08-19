@@ -2,58 +2,12 @@
  * @description       : Service class for Task SLA-related operations.
  * @author            : Kishan
  * @group             : Task Trigger Services
- * @last modified on  : 08-05-2025
- * @last modified by  : Kishan
+ * @last modified on  : 13-08-2025
+ * @last modified by  : Prakash
  **/
 
 public with sharing class TFS_TaskSLAService {
-    // SLA configuration maps
-    private static final Map<String, Integer> MANUAL_TASK_HOURS = new Map<String, Integer>{
-        'Cross-sell' => 16,
-        'Document Collection' => 16,
-        'Internal Audit' => 16,
-        'Premium Audit' => 16,
-        'Win Back' => 16,
-        'Carrier Notifications' => 8,
-        'Claim' => 8,
-        'Loss Runs' => 8,
-        'Remarket Request' => 8,
-        'Renewal' => 8,
-        'Non Renewal' => 8,
-        'Change Request' => 2
-    };
-
-    private static final Set<String> MANUAL_5PM_TASKS = new Set<String>{
-        'Billing',
-        'Cancellation',
-        'Certificates',
-        'Mortgagee Change',
-        'Policy Related Query',
-        'Policy Payment Inquiry',
-        'Save Cancellation'
-    };
-
-    private static final Map<String, Integer> SERVICE_TASK_HOURS = new Map<String, Integer>{
-        'Carrier Underwriting Memos' => 8,
-        'Claim' => 8,
-        'Remarket Request' => 8,
-        'Change Request' => 2,
-        'Inspection Related' => 24
-    };
-
-    private static final Set<String> SERVICE_5PM_TASKS = new Set<String>{
-        'Billing Inquiry',
-        'Cancellation',
-        'Certificates',
-        'Mortgagee Change',
-        'Policy Related Query',
-        'Policy Payment Inquiry',
-        'Renewal Query',
-        'ID Cards / Proof of Insurance',
-        'New Policy Inquiry',
-        'General Inquiry'
-    };
-
+    
     /**
      * @description Update assignee change date on task insert
      * @param newTasks List of Task records to update
@@ -123,150 +77,31 @@ public with sharing class TFS_TaskSLAService {
     private static void updateTaskSLA(Task task, Map<Id, SObject> oldTasksMap) {
         String taskType = task.Type != null ? task.Type.trim() : '';
         String srType = task.Service_Request_Type__c != null ? task.Service_Request_Type__c.trim() : '';
-        DateTime startTime = getStartTime(task, oldTasksMap);
+        DateTime startTime = TFS_SLACalculator.getStartTime(task, oldTasksMap);
 
-        DateTime slaDate = calculateSLADate(taskType, srType, startTime);
+        DateTime slaDate = TFS_SLACalculator.calculateSLADate(taskType, srType, startTime);
 
         if (slaDate != null) {
             task.SLA_1__c = slaDate;
         } else if (oldTasksMap != null && ((Task) oldTasksMap.get(task.Id)).SLA_1__c != null) {
             task.SLA_1__c = null;
         }
+
+        // Set Activity Date for specified service request types based on 3PM cutoff logic
+        Date activityDate = TFS_SLACalculator.calculateActivityDateForTask(task, oldTasksMap);
+        if (activityDate != null) {
+            task.ActivityDate = activityDate;
+        }
     }
 
     /**
-     * @description Get start time for SLA calculation
-     * @param task Task record
-     * @param oldTasksMap Map of old Task records by Id
-     * @return DateTime Start time for SLA calculation
-     */
-    private static DateTime getStartTime(Task task, Map<Id, SObject> oldTasksMap) {
-        if (task.CreatedDate != null) {
-            return task.CreatedDate;
-        }
-        if (oldTasksMap != null && oldTasksMap.get(task.Id) != null) {
-            return ((Task) oldTasksMap.get(task.Id)).CreatedDate;
-        }
-        return System.now();
-    }
-
-    /**
-     * @description Calculate SLA date based on task type and service request type
-     * @param taskType Task type
-     * @param srType Service request type
-     * @param startTime Start time for calculation
-     * @return DateTime SLA due date or null if no SLA applies
-     */
-    private static DateTime calculateSLADate(String taskType, String srType, DateTime startTime) {
-        if (MANUAL_TASK_HOURS.containsKey(taskType)) {
-            return calculateTaskSL1(startTime, MANUAL_TASK_HOURS.get(taskType), false);
-        }
-        if (MANUAL_5PM_TASKS.contains(taskType)) {
-            return calculateTaskSL1(startTime, 0, true);
-        }
-        if (SERVICE_TASK_HOURS.containsKey(srType)) {
-            return calculateTaskSL1(startTime, SERVICE_TASK_HOURS.get(srType), false);
-        }
-        if (SERVICE_5PM_TASKS.contains(srType)) {
-            return calculateTaskSL1(startTime, 0, true);
-        }
-        return null;
-    }
-
-    /**
-     * @description Calculate SLA1 due date for a task
+     * @description Calculate SLA1 due date for a task (public method for external use)
      * @param startDateTime Start date time for SLA calculation
      * @param slaHours Number of SLA hours
      * @param isFivePMTask Whether this is a 5PM task
      * @return DateTime SLA due date
      */
     public static DateTime calculateTaskSL1(DateTime startDateTime, Decimal slaHours, Boolean isFivePMTask) {
-        DateTime adjustedStart = adjustToWorkingHours(startDateTime);
-
-        if (isFivePMTask) {
-            return calculateFivePMSLA(adjustedStart);
-        }
-
-        return calculateStandardSLA(adjustedStart, slaHours);
-    }
-
-    /**
-     * @description Adjust start time to working hours
-     * @param startTime Original start time
-     * @return DateTime Adjusted start time within working hours
-     */
-    private static DateTime adjustToWorkingHours(DateTime startTime) {
-        DateTime workStart = DateTime.newInstance(startTime.date(), Time.newInstance(9, 0, 0, 0));
-        DateTime workEnd = DateTime.newInstance(startTime.date(), Time.newInstance(17, 0, 0, 0));
-
-        if (startTime < workStart) {
-            return workStart;
-        }
-        if (startTime >= workEnd) {
-            Date nextDay = RI_Utils.getNextWorkingDay(startTime.date()).date();
-            return DateTime.newInstance(nextDay, Time.newInstance(9, 0, 0, 0));
-        }
-        return startTime;
-    }
-
-    /**
-     * @description Calculate SLA for 5PM tasks
-     * @param startTime Start time for calculation
-     * @return DateTime SLA due date
-     */
-    private static DateTime calculateFivePMSLA(DateTime startTime) {
-        DateTime threePM = DateTime.newInstance(startTime.date(), Time.newInstance(15, 0, 0, 0));
-
-        if (startTime < threePM) {
-            return DateTime.newInstance(startTime.date(), Time.newInstance(17, 0, 0, 0));
-        }
-
-        Date nextDay = RI_Utils.getNextWorkingDay(startTime.date()).date();
-        return DateTime.newInstance(nextDay, Time.newInstance(17, 0, 0, 0));
-    }
-
-    /**
-     * @description Calculate SLA for standard tasks
-     * @param startTime Start time for calculation
-     * @param slaHours Number of SLA hours
-     * @return DateTime SLA due date
-     */
-    private static DateTime calculateStandardSLA(DateTime startTime, Decimal slaHours) {
-        Long remainingMinutes = Math.round(slaHours * 60);
-        DateTime currentTime = startTime;
-
-        while (remainingMinutes > 0) {
-            Integer minutesLeft = (17 * 60) - (currentTime.hour() * 60 + currentTime.minute());
-
-            if (minutesLeft >= remainingMinutes) {
-                currentTime = currentTime.addMinutes(remainingMinutes.intValue());
-                remainingMinutes = 0;
-            } else {
-                remainingMinutes -= minutesLeft;
-                Date nextDay = RI_Utils.getNextWorkingDay(currentTime.date()).date();
-                currentTime = DateTime.newInstance(nextDay, Time.newInstance(9, 0, 0, 0));
-            }
-        }
-
-        if (RI_Utils.isWeekend(currentTime.date())) {
-            currentTime = DateTime.newInstance(
-                RI_Utils.getNextWorkingDay(currentTime.date()).date(),
-                currentTime.time()
-            );
-        }
-
-        return currentTime;
-    }
-
-    /**
-     * @description Batch update SLA1 for tasks (legacy method for backward compatibility)
-     * @param taskToIterate List of Task records to update
-     */
-    public static void batchUpdateSLA1ForTask(List<Task> taskToIterate) {
-        for (Task task : taskToIterate) {
-            if (shouldUpdateSLA(task, null)) {
-                updateTaskSLA(task, null);
-            }
-        }
+        return TFS_SLACalculator.calculateTaskSL1(startDateTime, slaHours, isFivePMTask);
     }
 }
