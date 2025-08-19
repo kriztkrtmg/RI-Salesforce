@@ -276,7 +276,9 @@ export default class RI_QuickSubmissionBilling extends LightningElement {
         return true;
     }
 
-    async handleSaveAndContinue() {
+    async handleSaveAndContinue(event) {
+        event.preventDefault();
+
         if (this.isLoading) {
             return;
         }

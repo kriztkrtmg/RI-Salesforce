@@ -1,5 +1,5 @@
 <template>
-    <form onsubmit={handleSubmit}>
+    <form id="cao-form" onsubmit={handleSubmit}>
         <div class="form-container">
             <div class="form-section">
                 <h2>Please fill in the submission details!</h2>
@@ -27,21 +27,15 @@
                     ></c-ri-_-quick-submission-commercial-form>
                 </template>
             </div>
-
-            <div class="form-actions">
-                <lightning-button
-                    label="Continue"
-                    type="submit"
-                    variant="brand"
-                    disabled={isLoading}
-                ></lightning-button>
-            </div>
-
+        </div>
+        <div class="bottom-navigation">
+            <template if:false={isLoading}>
+                <button class="next-button" type="submit" form="cao-form">Continue</button>
+            </template>
             <template if:true={isLoading}>
-                <lightning-spinner
-                    alternative-text="Processing..."
-                    size="medium"
-                ></lightning-spinner>
+                <button class="next-button" disabled>
+                    Processing...
+                </button>
             </template>
         </div>
     </form>
