@@ -86,6 +86,37 @@ export default class Ri_ComplianceDocuments extends LightningElement {
     };
   }
 
+  commonPersonalRequiredDocuments = ["Signed Application"];
+  commonCommercialRequiredDocuments = ["Signed Application", "Policy Binder", "Quote Proposal"];
+  commonTruckingRequiredDocuments = ["Signed Application", "FEIN/MC/DOT numbers", "Quote Proposal", "Policy Binder"];
+  commonTruckingRequiredDocuments = ["Signed Application", "FEIN/MC/DOT numbers", "Quote Proposal", "Policy Binder"];
+  
+  requiredDocumentsMap = {
+    // Personal
+    "Personal Auto": ["Proof of Prior"],
+    "Homeowners": ["Proof of New Purchase"],
+    "Condo": ["Proof of New Purchase"],
+    "Condominium": ["Proof of New Purchase"],
+    "Dwelling Fire": ["Proof of New Purchase"],
+    "Wind": ["Diligent Effort Form"],
+    "Individual Life": ["Beneficiary Form"],
+    "Life": ["Beneficiary Information", "Tax Form"],
+
+    // Commercial
+    "Worker's Compensation": ["Signed Officer Include/Exclude Form"],
+  }
+
+  getRequiredDocuments(department,policyType) {
+    switch(department) {
+      case "Personal":
+        return [...this.commonPersonalRequiredDocuments, ...(this.requiredDocumentsMap[policyType] ?? [])];
+      case "Commercial":
+        return [...this.commonCommercialRequiredDocuments, ...this.requiredDocumentsMap[policyType]??[]];
+      case "Trucking":
+        return this.commonTruckingRequiredDocuments;
+    }
+  }
+
   // Get document requirements based on department and policy type
   @wire(getDocumentMapperByDepartmentByPolicyType, {
     sObjectType: "VRNA__Policy__c",
@@ -101,7 +132,7 @@ export default class Ri_ComplianceDocuments extends LightningElement {
           name: docMapper.Document_Label__c,
           genCode: docMapper.VDocs_GenCode__c, // VDocs document type code
           description: docMapper.Description__c,
-          isRequired: this.isRequiredDocument(docMapper.Document_Label__c),
+          isRequired: this.isRequiredDocument(docMapper.Document_Label__c, this.policy.VRNA__Department__c, this.policy.VRNA__Policy_Type__c),
           complianceField: docMapper.Corresponding_Field_API_Name__c,
           // Using a random UUID to avoid duplicate IDs in individual rows
           _tempId: crypto.randomUUID()
@@ -620,10 +651,8 @@ export default class Ri_ComplianceDocuments extends LightningElement {
     }
   }
 
-  isRequiredDocument(documentName) {
-    // This will be expanded based on policy/coverage type requirements
-    // This method can be enhanced later to check specific policy types
-    const requiredDocuments = ['Signed Application'];
+  isRequiredDocument(documentName, department, policyType) {
+    const requiredDocuments = this.getRequiredDocuments(department, policyType);
     return requiredDocuments.includes(documentName);
   }
 
