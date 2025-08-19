@@ -1,5 +1,5 @@
 <template>
-    <form onsubmit={handleSubmit}>
+    <form id="account-selection-form" onsubmit={handleSubmit}>
         <div class="form-container">
             <div class="form-section">
                 <div class="form-row">
@@ -85,21 +85,15 @@
                     department={department}
                 ></c-ri-_-quick-submission-policy-form>
             </div>
-
-            <div class="form-actions">
-                <lightning-button
-                    label="Continue"
-                    type="submit"
-                    variant="brand"
-                    disabled={isLoading}
-                ></lightning-button>
-            </div>
-
+        </div>
+        <div class="bottom-navigation">
+            <template if:false={isLoading}>
+                <button class="next-button" type="submit">Continue</button>
+            </template>
             <template if:true={isLoading}>
-                <lightning-spinner
-                    alternative-text="Processing..."
-                    size="medium"
-                ></lightning-spinner>
+                <button class="next-button" disabled>
+                    Processing...
+                </button>
             </template>
         </div>
     </form>

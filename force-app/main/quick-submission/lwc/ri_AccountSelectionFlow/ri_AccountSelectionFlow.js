@@ -61,7 +61,6 @@ export default class RiAccountSelectionFlow extends LightningElement {
     wiredAccount({ data, error }) {
         if (data) {
             this.accountDetails = this.processAccountData(data);
-            console.log('accountDetails', this.accountDetails);
         } else if (error) {
             console.error('Error fetching account:', error);
             this.accountDetails = null;

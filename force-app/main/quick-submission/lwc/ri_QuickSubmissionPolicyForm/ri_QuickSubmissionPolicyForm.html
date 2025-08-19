@@ -63,6 +63,8 @@
             ></lightning-input>
             
             <lightning-record-picker
+                name="carrier"
+                data-id="carrier"
                 label="Carrier"
                 placeholder="Search Carrier .."
                 object-api-name="Account"
@@ -70,15 +72,14 @@
                 value={policyData.carrier}
                 onchange={handleCarrierSelectChange}
                 required
-                data-id="carrier"
                 message-when-value-missing="Carrier is required"
             ></lightning-record-picker>
 
             <div class="full-width">
                 <lightning-textarea
+                    name="wonQuoteOtherDetails"
                     data-id="wonQuoteOtherDetails"
                     label="Won Quote Other Details"
-                    name="wonQuoteOtherDetails"
                     value={policyData.wonQuoteOtherDetails}
                     onchange={handleFieldChange}
                     rows="3"
