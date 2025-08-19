@@ -24,6 +24,11 @@
                 <default>false</default>
                 <label>CSR</label>
             </value>
+            <value>
+                <fullName>Internal Audit Queue</fullName>
+                <default>false</default>
+                <label>Internal Audit Queue</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>
