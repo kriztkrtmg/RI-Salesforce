@@ -6909,6 +6909,9 @@
                         <valueListItems>
                             <value>Comments__c</value>
                         </valueListItems>
+                        <valueListItems>
+                            <value>Billing_Carrier__c</value>
+                        </valueListItems>
                     </valueList>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
