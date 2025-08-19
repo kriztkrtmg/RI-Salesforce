@@ -113,7 +113,6 @@ private class RI_ServiceCopilot_TEST {
         testAccount.VRNA__Active__c = 'Yes';
         insert testAccount;
         testAccountId = testAccount.Id;
-        System.debug('Setup - testAccountId: [' + testAccountId + ']');
 
         // Create test policy using RI_TestUtility with minimal additional fields
         VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Active', false);
@@ -125,7 +124,6 @@ private class RI_ServiceCopilot_TEST {
         testPolicy.VRNA__Account__c = testAccount.Id;
         insert testPolicy;
         testPolicyId = testPolicy.Id;
-        System.debug('Setup - testPolicyId: [' + testPolicyId + ']');
 
         // Create test task
         Task testTask = RI_TestUtility.createTask(testPolicy.Id);
@@ -135,7 +133,6 @@ private class RI_ServiceCopilot_TEST {
         testTask.Type = 'Call';
         insert testTask;
         testTaskId = testTask.Id;
-        System.debug('Setup - testTaskId: [' + testTaskId + ']');
     }
 
     @IsTest
@@ -334,8 +331,6 @@ private class RI_ServiceCopilot_TEST {
         String recordId = testAccount.Id;
 
         // When
-        System.debug('Test - recordId: [' + recordId + ']');
-        System.debug('Test - recordId is null: ' + (recordId == null));
         Test.startTest();
         RI_ServiceCopilot.logFeedback(content, feedbackType, recordId);
         Test.stopTest();

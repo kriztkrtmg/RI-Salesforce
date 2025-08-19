@@ -43,7 +43,7 @@ public with sharing class RI_ContextBuilder {
         try {
             // Failsafe check for null or blank recordId
             if (String.isBlank(recordId)) {
-                System.debug('ContextBuilder: recordId is null or blank, initializing with empty context');
+                Logger.error('ContextBuilder: recordId is null or blank, initializing with empty context');
                 return;
             }
 
@@ -62,7 +62,7 @@ public with sharing class RI_ContextBuilder {
                 }
             }
         } catch (Exception e) {
-            System.debug('ContextBuilder: Error initializing context: ' + e.getMessage());
+            Logger.error('ContextBuilder: Error initializing context: ' + e.getMessage());
             // Initialize with empty context to prevent null pointer exceptions
         }
     }
@@ -74,7 +74,7 @@ public with sharing class RI_ContextBuilder {
             this.allRelatedIds = new Set<Id>{ accountId };
             this.allRelatedIds.addAll(this.policyIds);
         } catch (Exception e) {
-            System.debug('ContextBuilder: Error initializing from account: ' + e.getMessage());
+            Logger.error('ContextBuilder: Error initializing from account: ' + e.getMessage());
             // Initialize with empty context
             this.accountId = accountId;
             this.policyIds = new Set<Id>();
@@ -89,7 +89,7 @@ public with sharing class RI_ContextBuilder {
             this.policyIds = new Set<Id>{ policyId };
             this.allRelatedIds = this.policyIds;
         } catch (Exception e) {
-            System.debug('ContextBuilder: Error initializing from policy: ' + e.getMessage());
+            Logger.error('ContextBuilder: Error initializing from policy: ' + e.getMessage());
             // Initialize with empty context
             this.policyIds = new Set<Id>{ policyId };
             this.allRelatedIds = this.policyIds;
@@ -104,10 +104,10 @@ public with sharing class RI_ContextBuilder {
                 String whatIdType = task.WhatId.getSObjectType().getDescribe().getName();
                 initializeFromRelatedRecord(task.WhatId, whatIdType);
             } else {
-                System.debug('ContextBuilder: Task has no WhatId, initializing with empty context');
+                Logger.error('ContextBuilder: Task has no WhatId, initializing with empty context');
             }
         } catch (Exception e) {
-            System.debug('ContextBuilder: Error initializing from task: ' + e.getMessage());
+            Logger.error('ContextBuilder: Error initializing from task: ' + e.getMessage());
             // Initialize with empty context
         }
     }
@@ -157,7 +157,7 @@ public with sharing class RI_ContextBuilder {
             }
             return policyIds;
         } catch (Exception e) {
-            System.debug('ContextBuilder: Error getting policy IDs for account: ' + e.getMessage());
+            Logger.error('ContextBuilder: Error getting policy IDs for account: ' + e.getMessage());
             return new Set<Id>();
         }
     }
@@ -171,7 +171,7 @@ public with sharing class RI_ContextBuilder {
         try {
             return [SELECT Id, VRNA__Account__c FROM VRNA__Policy__c WHERE Id = :policyId LIMIT 1];
         } catch (Exception e) {
-            System.debug('ContextBuilder: Error getting account for policy: ' + e.getMessage());
+            Logger.error('ContextBuilder: Error getting account for policy: ' + e.getMessage());
             throw e; // Re-throw as this is critical for policy initialization
         }
     }
@@ -188,7 +188,7 @@ public with sharing class RI_ContextBuilder {
             this.emailData = getEmailData();
             this.smsData = getSMSData();
         } catch (Exception e) {
-            System.debug('ContextBuilder: Error building context: ' + e.getMessage());
+            Logger.error('ContextBuilder: Error building context: ' + e.getMessage());
             // Initialize with empty data to prevent null pointer exceptions
             this.accountData = null;
             this.policyData = null;
@@ -293,7 +293,7 @@ public with sharing class RI_ContextBuilder {
             ];
             return accounts.isEmpty() ? null : accounts[0];
         } catch (Exception e) {
-            System.debug('ContextBuilder: Error getting account data: ' + e.getMessage());
+            Logger.error('ContextBuilder: Error getting account data: ' + e.getMessage());
             return null;
         }
     }

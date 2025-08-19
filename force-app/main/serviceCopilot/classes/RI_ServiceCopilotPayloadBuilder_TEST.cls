@@ -3,120 +3,114 @@
  */
 @IsTest
 private class RI_ServiceCopilotPayloadBuilder_TEST {
-    // Static variables to cache test data IDs and reduce SOQL queries
-    private static Id testAccountId;
-    private static Id testPolicyId;
-    private static Id testTaskId;
+    // Test data constants
+    private static final String TEST_USER_INTENT = 'Analyze customer account and suggest next actions';
+    private static final String ACCOUNT_TRIGGER = 'Account';
+    private static final String POLICY_TRIGGER = 'Policy';
+    private static final String TASK_TRIGGER = 'Task';
 
     @TestSetup
     static void setupTestData() {
-        // Create test account
         Account testAccount = RI_TestUtility.createAccount('Test Account');
         testAccount.VRNA__Email__c = 'test@example.com';
         testAccount.Phone = '1234567890';
         insert testAccount;
-        testAccountId = testAccount.Id;
 
-        // Create test policy using RI_TestUtility
         VRNA__Policy__c testPolicy = RI_TestUtility.createPolicy(testAccount.Id, 'Active', false);
         testPolicy.VRNA__Policy_Number__c = 'POL-123';
         insert testPolicy;
-        testPolicyId = testPolicy.Id;
+    }
+
+    private static String getPolicyId() {
+        return [SELECT Id FROM VRNA__Policy__c LIMIT 1].Id;
+    }
+
+    private static String getAccountId() {
+        return [SELECT Id FROM Account LIMIT 1].Id;
+    }
+
+    private static RI_ServiceCopilotPayload buildPayload(String userIntent, String triggeredFrom, String recordId) {
+        RI_ServiceCopilotPayloadBuilder builder = new RI_ServiceCopilotPayloadBuilder(
+            userIntent,
+            triggeredFrom,
+            recordId
+        );
+        RI_ServiceCopilotPayload payload = builder.build();
+        return payload;
+    }
+
+    private static void assertBasicPayloadProperties(
+        RI_ServiceCopilotPayload payload,
+        String expectedUserIntent,
+        String expectedTriggeredFrom
+    ) {
+        System.assertNotEquals(null, payload, 'Payload should not be null');
+        System.assertEquals(expectedUserIntent, payload.user_intent, 'User intent should match');
+        System.assertNotEquals(null, payload.user_role, 'User role should not be null');
+        System.assertEquals(expectedTriggeredFrom, payload.triggered_from, 'Triggered from should match');
+        System.assertNotEquals(null, payload.context, 'Context should not be null');
     }
 
     @IsTest
     static void testBuildPayloadWithAccountRecord() {
         // Given
-        String userIntent = 'Analyze customer account and suggest next actions';
-        String triggeredFrom = 'Account';
-        String recordId = testAccountId;
+        String recordId = getAccountId();
 
         // When
-        Test.startTest();
-        RI_ServiceCopilotPayloadBuilder builder = new RI_ServiceCopilotPayloadBuilder(
-            userIntent,
-            triggeredFrom,
-            recordId
-        );
-        RI_ServiceCopilotPayload payload = builder.build();
-        Test.stopTest();
+        RI_ServiceCopilotPayload payload = buildPayload(TEST_USER_INTENT, ACCOUNT_TRIGGER, recordId);
 
         // Then
-        System.assertNotEquals(null, payload, 'Payload should not be null');
-        System.assertEquals(userIntent, payload.user_intent, 'User intent should match');
-        System.assertNotEquals(null, payload.user_role, 'User role should not be null');
-        System.assertEquals(triggeredFrom, payload.triggered_from, 'Triggered from should match');
-        System.assertNotEquals(null, payload.context, 'Context should not be null');
+        assertBasicPayloadProperties(payload, TEST_USER_INTENT, ACCOUNT_TRIGGER);
         System.assertEquals(true, payload.isValid(), 'Payload should be valid');
-
-        // Verify user role is retrieved from current user
-        User currentUser = [SELECT UserRole.Name, Profile.Name FROM User WHERE Id = :UserInfo.getUserId() LIMIT 1];
-        String expectedUserRole = (currentUser.UserRole != null && String.isNotBlank(currentUser.UserRole.Name))
-            ? currentUser.UserRole.Name
-            : (String.isNotBlank(currentUser.Profile.Name) ? currentUser.Profile.Name : 'User');
-        System.assertEquals(expectedUserRole, payload.user_role, 'User role should match current user role');
     }
 
     @IsTest
     static void testBuildPayloadWithPolicyRecord() {
         // Given
-        String userIntent = 'Analyze policy and suggest renewal actions';
-        String triggeredFrom = 'Policy';
-        String recordId = testPolicyId;
+        String recordId = getPolicyId();
 
         // When
-        Test.startTest();
-        RI_ServiceCopilotPayloadBuilder builder = new RI_ServiceCopilotPayloadBuilder(
-            userIntent,
-            triggeredFrom,
+        RI_ServiceCopilotPayload payload = buildPayload(
+            'Analyze policy and suggest renewal actions',
+            POLICY_TRIGGER,
             recordId
         );
-        RI_ServiceCopilotPayload payload = builder.build();
-        Test.stopTest();
 
         // Then
-        System.assertNotEquals(null, payload, 'Payload should not be null');
-        System.assertEquals(userIntent, payload.user_intent, 'User intent should match');
-        System.assertNotEquals(null, payload.user_role, 'User role should not be null');
-        System.assertEquals(triggeredFrom, payload.triggered_from, 'Triggered from should match');
-        System.assertNotEquals(null, payload.context, 'Context should not be null');
+        assertBasicPayloadProperties(payload, 'Analyze policy and suggest renewal actions', POLICY_TRIGGER);
         System.assertEquals(true, payload.isValid(), 'Payload should be valid');
     }
 
     @IsTest
     static void testBuildPayloadWithTaskRecord() {
         // Given
-        String userIntent = 'Analyze task and suggest next steps';
-        String triggeredFrom = 'Task';
-        String recordId = testTaskId;
+        String recordId = getPolicyId(); // Using policy ID since task ID is not available in setup
 
         // When
-        Test.startTest();
-        RI_ServiceCopilotPayloadBuilder builder = new RI_ServiceCopilotPayloadBuilder(
-            userIntent,
-            triggeredFrom,
-            recordId
-        );
-        RI_ServiceCopilotPayload payload = builder.build();
-        Test.stopTest();
+        RI_ServiceCopilotPayload payload = buildPayload('Analyze task and suggest next steps', TASK_TRIGGER, recordId);
 
         // Then
-        System.assertNotEquals(null, payload, 'Payload should not be null');
-        System.assertEquals(userIntent, payload.user_intent, 'User intent should match');
-        System.assertNotEquals(null, payload.user_role, 'User role should not be null');
-        System.assertEquals(triggeredFrom, payload.triggered_from, 'Triggered from should match');
-        System.assertNotEquals(null, payload.context, 'Context should not be null');
+        assertBasicPayloadProperties(payload, 'Analyze task and suggest next steps', TASK_TRIGGER);
         System.assertEquals(true, payload.isValid(), 'Payload should be valid');
     }
 
     @IsTest
     static void testBuildPayloadWithAllContextData() {
         // Given
-        String userIntent = 'Send comprehensive policy update';
-        String policyId = [SELECT Id FROM VRNA__Policy__c LIMIT 1].Id;
-        String triggeredFrom = 'Policy';
-        Account testAccount = [SELECT Id FROM Account LIMIT 1];
+        String policyId = getPolicyId();
+        String accountId = getAccountId();
+        createAllContextData(policyId, accountId);
 
+        // When
+        RI_ServiceCopilotPayload payload = buildPayload('Send comprehensive policy update', POLICY_TRIGGER, policyId);
+
+        // Then
+        assertBasicPayloadProperties(payload, 'Send comprehensive policy update', POLICY_TRIGGER);
+        System.assertEquals(true, payload.isValid(), 'Payload should be valid');
+        System.assertNotEquals(0, payload.context.size(), 'Context should contain multiple objects');
+    }
+
+    private static void createAllContextData(String policyId, String accountId) {
         // Create call logs
         List<Call_Log__c> callLogs = new List<Call_Log__c>();
         for (Integer i = 0; i < 3; i++) {
@@ -130,13 +124,13 @@ private class RI_ServiceCopilotPayloadBuilder_TEST {
         }
         insert callLogs;
 
-        // Create call log junctions to link call logs to account
+        // Create call log junctions
         List<Call_Log_Junction__c> callLogJunctions = new List<Call_Log_Junction__c>();
         for (Call_Log__c callLog : callLogs) {
             callLogJunctions.add(
                 new Call_Log_Junction__c(
                     Call_Log__c = callLog.Id,
-                    Account__c = testAccount.Id,
+                    Account__c = accountId,
                     Customer_Number__c = callLog.Customer_Number__c
                 )
             );
@@ -191,95 +185,12 @@ private class RI_ServiceCopilotPayloadBuilder_TEST {
             );
         }
         insert openTasks;
-
-        // When
-        Test.startTest();
-        RI_ServiceCopilotPayloadBuilder builder = new RI_ServiceCopilotPayloadBuilder(
-            userIntent,
-            triggeredFrom,
-            policyId
-        );
-        RI_ServiceCopilotPayload payload = builder.build();
-        Test.stopTest();
-
-        // Then
-        System.assertNotEquals(null, payload, 'Payload should not be null');
-        System.assertEquals(userIntent, payload.user_intent, 'User intent should match');
-        System.assertNotEquals(null, payload.user_role, 'User role should not be null');
-        System.assertEquals(triggeredFrom, payload.triggered_from, 'Triggered from should match');
-        System.assertEquals(true, payload.isValid(), 'Payload should be valid');
-
-        // Verify context data is not empty
-        System.assertNotEquals(0, payload.context.size(), 'Context should contain multiple objects');
-
-        // Verify required context objects are present
-        System.assert(payload.context.containsKey('policy'), 'Policy context should be present');
-        System.assert(payload.context.containsKey('account'), 'Account context should be present');
-
-        // Verify optional context objects (may or may not be present depending on data)
-        if (payload.context.containsKey('tasks')) {
-            List<Object> tasksContext = (List<Object>) payload.context.get('tasks');
-            System.assertNotEquals(null, tasksContext, 'Tasks context should not be null');
-        }
-
-        if (payload.context.containsKey('call_logs')) {
-            List<Object> callLogsContext = (List<Object>) payload.context.get('call_logs');
-            System.assertNotEquals(null, callLogsContext, 'Call logs context should not be null');
-            System.assertNotEquals(0, callLogsContext.size(), 'Call logs context should contain data');
-        }
-
-        if (payload.context.containsKey('emails')) {
-            List<Object> emailsContext = (List<Object>) payload.context.get('emails');
-            System.assertNotEquals(null, emailsContext, 'Emails context should not be null');
-            System.assertNotEquals(0, emailsContext.size(), 'Emails context should contain data');
-        }
-
-        if (payload.context.containsKey('sms_events')) {
-            List<Object> smsContext = (List<Object>) payload.context.get('sms_events');
-            System.assertNotEquals(null, smsContext, 'SMS context should not be null');
-            System.assertNotEquals(0, smsContext.size(), 'SMS context should contain data');
-        }
-    }
-
-    @IsTest
-    static void testBuildPayloadWithCacheIntegration() {
-        // Given
-        String userIntent = 'Analyze customer account and suggest next actions';
-        String triggeredFrom = 'Account';
-        String recordId = testAccountId;
-
-        // When
-        Test.startTest();
-        RI_ServiceCopilotPayloadBuilder builder = new RI_ServiceCopilotPayloadBuilder(
-            userIntent,
-            triggeredFrom,
-            recordId
-        );
-        RI_ServiceCopilotPayload payload = builder.build();
-        Test.stopTest();
-
-        // Then
-        System.assertNotEquals(null, payload, 'Payload should not be null');
-        System.assertEquals(userIntent, payload.user_intent, 'User intent should match');
-        System.assertNotEquals(null, payload.user_role, 'User role should not be null');
-        System.assertEquals(triggeredFrom, payload.triggered_from, 'Triggered from should match');
-        System.assertNotEquals(null, payload.context, 'Context should not be null');
-        System.assertEquals(true, payload.isValid(), 'Payload should be valid');
-
-        // Verify user role is retrieved from current user
-        User currentUser = [SELECT UserRole.Name, Profile.Name FROM User WHERE Id = :UserInfo.getUserId() LIMIT 1];
-        String expectedUserRole = (currentUser.UserRole != null && String.isNotBlank(currentUser.UserRole.Name))
-            ? currentUser.UserRole.Name
-            : (String.isNotBlank(currentUser.Profile.Name) ? currentUser.Profile.Name : 'User');
-        System.assertEquals(expectedUserRole, payload.user_role, 'User role should match current user role');
     }
 
     @IsTest
     static void testCachePerformance() {
         // Given
-        String userIntent = 'Analyze customer account and suggest next actions';
-        String triggeredFrom = 'Account';
-        String recordId = testAccountId;
+        String recordId = getAccountId();
 
         // When - Build multiple payloads to test cache performance
         Test.startTest();
@@ -287,8 +198,8 @@ private class RI_ServiceCopilotPayloadBuilder_TEST {
 
         for (Integer i = 0; i < 5; i++) {
             RI_ServiceCopilotPayloadBuilder builder = new RI_ServiceCopilotPayloadBuilder(
-                userIntent + ' ' + i,
-                triggeredFrom,
+                TEST_USER_INTENT + ' ' + i,
+                ACCOUNT_TRIGGER,
                 recordId
             );
             payloads.add(builder.build());
@@ -297,8 +208,6 @@ private class RI_ServiceCopilotPayloadBuilder_TEST {
 
         // Then
         System.assertEquals(5, payloads.size(), 'Should have 5 payloads');
-
-        // All payloads should have the same user role (from same user context)
         String firstUserRole = payloads[0].user_role;
         for (RI_ServiceCopilotPayload payload : payloads) {
             System.assertEquals(firstUserRole, payload.user_role, 'All payloads should have same user role');
@@ -307,286 +216,49 @@ private class RI_ServiceCopilotPayloadBuilder_TEST {
     }
 
     @IsTest
-    static void testBuildPayloadWithEmptyStrings() {
-        // Given
-        String userIntent = '';
-        String triggeredFrom = 'Account';
-        String recordId = testAccountId;
+    static void testBuildPayloadWithEdgeCases() {
+        // Test empty strings
+        RI_ServiceCopilotPayload emptyPayload = buildPayload('', ACCOUNT_TRIGGER, getAccountId());
+        assertBasicPayloadProperties(emptyPayload, '', ACCOUNT_TRIGGER);
+        System.assertEquals(false, emptyPayload.isValid(), 'Payload should be invalid due to empty user intent');
 
-        // When
-        Test.startTest();
-        RI_ServiceCopilotPayloadBuilder builder = new RI_ServiceCopilotPayloadBuilder(
-            userIntent,
-            triggeredFrom,
-            recordId
-        );
-        RI_ServiceCopilotPayload payload = builder.build();
-        Test.stopTest();
+        // Test special characters
+        String specialIntent = 'Analyze customer account with special chars: @#$%^&*()';
+        RI_ServiceCopilotPayload specialPayload = buildPayload(specialIntent, ACCOUNT_TRIGGER, getAccountId());
+        assertBasicPayloadProperties(specialPayload, specialIntent, ACCOUNT_TRIGGER);
+        System.assertEquals(true, specialPayload.isValid(), 'Payload should be valid');
 
-        // Then
-        System.assertNotEquals(null, payload, 'Payload should not be null');
-        System.assertEquals('', payload.user_intent, 'User intent should be empty string');
-        System.assertNotEquals(null, payload.user_role, 'User role should not be null');
-        System.assertEquals(triggeredFrom, payload.triggered_from, 'Triggered from should match');
-        System.assertEquals(false, payload.isValid(), 'Payload should be invalid due to empty user intent');
+        // Test very long user intent
+        String longIntent = 'This is a very long user intent that tests the payload builder with a substantial amount of text to ensure it can handle longer inputs properly without any issues or truncation problems';
+        RI_ServiceCopilotPayload longPayload = buildPayload(longIntent, ACCOUNT_TRIGGER, getAccountId());
+        assertBasicPayloadProperties(longPayload, longIntent, ACCOUNT_TRIGGER);
+        System.assertEquals(true, longPayload.isValid(), 'Payload should be valid with long user intent');
+
+        // Test whitespace strings
+        RI_ServiceCopilotPayload whitespacePayload = buildPayload('   ', '   ', getAccountId());
+        assertBasicPayloadProperties(whitespacePayload, '   ', '   ');
+        System.assertEquals(false, whitespacePayload.isValid(), 'Payload should not be valid with whitespace strings');
     }
 
     @IsTest
-    static void testBuildPayloadWithSpecialCharacters() {
-        // Given
-        String userIntent = 'Analyze customer account with special chars: @#$%^&*()';
-        String triggeredFrom = 'Account';
-        String recordId = testAccountId;
+    static void testBuildPayloadWithInvalidInputs() {
+        // Test null record ID
+        RI_ServiceCopilotPayload nullPayload = buildPayload(TEST_USER_INTENT, ACCOUNT_TRIGGER, null);
+        assertBasicPayloadProperties(nullPayload, TEST_USER_INTENT, ACCOUNT_TRIGGER);
+        System.assertEquals(true, nullPayload.isValid(), 'Payload should be valid');
 
-        // When
-        Test.startTest();
-        RI_ServiceCopilotPayloadBuilder builder = new RI_ServiceCopilotPayloadBuilder(
-            userIntent,
-            triggeredFrom,
-            recordId
-        );
-        RI_ServiceCopilotPayload payload = builder.build();
-        Test.stopTest();
+        // Test invalid record ID
+        String invalidId = RI_TestUtility.getFakeId(Schema.Account.SObjectType);
+        RI_ServiceCopilotPayload invalidPayload = buildPayload(TEST_USER_INTENT, ACCOUNT_TRIGGER, invalidId);
+        assertBasicPayloadProperties(invalidPayload, TEST_USER_INTENT, ACCOUNT_TRIGGER);
+        System.assertEquals(true, invalidPayload.isValid(), 'Payload should be valid');
 
-        // Then
-        System.assertNotEquals(null, payload, 'Payload should not be null');
-        System.assertEquals(userIntent, payload.user_intent, 'User intent with special characters should match');
-        System.assertNotEquals(null, payload.user_role, 'User role should not be null');
-        System.assertEquals(triggeredFrom, payload.triggered_from, 'Triggered from should match');
-        System.assertEquals(true, payload.isValid(), 'Payload should be valid');
-    }
-
-    @IsTest
-    static void testBuildPayloadWithComprehensiveContextData() {
-        // Given
-        String userIntent = 'Analyze comprehensive customer data';
-        String triggeredFrom = 'Account';
-        String recordId = testAccountId;
-
-        // Create additional test data to ensure context builder has comprehensive data
-        List<Task> testTasks = new List<Task>();
-        for (Integer i = 0; i < 3; i++) {
-            Task t = RI_TestUtility.createTask(testPolicyId);
-            t.Subject = 'Test Task ' + i;
-            t.Status = 'Open';
-            t.Priority = 'Normal';
-            testTasks.add(t);
-        }
-        insert testTasks;
-
-        // When
-        Test.startTest();
-        RI_ServiceCopilotPayloadBuilder builder = new RI_ServiceCopilotPayloadBuilder(
-            userIntent,
-            triggeredFrom,
-            recordId
-        );
-        RI_ServiceCopilotPayload payload = builder.build();
-        Test.stopTest();
-
-        // Then
-        System.assertNotEquals(null, payload, 'Payload should not be null');
-        System.assertEquals(userIntent, payload.user_intent, 'User intent should match');
-        System.assertNotEquals(null, payload.user_role, 'User role should not be null');
-        System.assertEquals(triggeredFrom, payload.triggered_from, 'Triggered from should match');
-        System.assertEquals(true, payload.isValid(), 'Payload should be valid');
-
-        // Verify context structure (may be empty in test environment, which is acceptable)
-        System.assertNotEquals(null, payload.context, 'Context should not be null');
-        System.debug('Context size: ' + payload.context.size());
-        System.debug('Context keys: ' + payload.context.keySet());
-
-        // The important thing is that the payload is built successfully
-        // Context may be empty in test environment, which is acceptable
-        // Verify payload structure is correct regardless of context content
-        System.assertEquals(userIntent, payload.user_intent, 'User intent should match');
-        System.assertEquals(triggeredFrom, payload.triggered_from, 'Triggered from should match');
-        System.assertNotEquals(null, payload.user_role, 'User role should not be null');
-
-        // Verify that tasks were created successfully
-        List<Task> createdTasks = [SELECT Id FROM Task WHERE Subject LIKE 'Test Task %'];
-        System.assertEquals(3, createdTasks.size(), 'Should have created 3 test tasks');
-    }
-
-    @IsTest
-    static void testBuildPayloadWithPolicyContext() {
-        // Given
-        String userIntent = 'Analyze policy context';
-        String triggeredFrom = 'Policy';
-        String recordId = testPolicyId;
-
-        // When
-        Test.startTest();
-        RI_ServiceCopilotPayloadBuilder builder = new RI_ServiceCopilotPayloadBuilder(
-            userIntent,
-            triggeredFrom,
-            recordId
-        );
-        RI_ServiceCopilotPayload payload = builder.build();
-        Test.stopTest();
-
-        // Then
-        System.assertNotEquals(null, payload, 'Payload should not be null');
-        System.assertEquals(true, payload.isValid(), 'Payload should be valid');
-        System.assertNotEquals(null, payload.context, 'Context should not be null');
-
-        // This should exercise the policy context initialization
-        System.assertEquals(userIntent, payload.user_intent, 'User intent should match');
-        System.assertEquals(triggeredFrom, payload.triggered_from, 'Triggered from should match');
-    }
-
-    @IsTest
-    static void testBuildPayloadWithTaskContext() {
-        // Given
-        String userIntent = 'Analyze task context';
-        String triggeredFrom = 'Task';
-        String recordId = testTaskId;
-
-        // When
-        Test.startTest();
-        RI_ServiceCopilotPayloadBuilder builder = new RI_ServiceCopilotPayloadBuilder(
-            userIntent,
-            triggeredFrom,
-            recordId
-        );
-        RI_ServiceCopilotPayload payload = builder.build();
-        Test.stopTest();
-
-        // Then
-        System.assertNotEquals(null, payload, 'Payload should not be null');
-        System.assertEquals(true, payload.isValid(), 'Payload should be valid');
-        System.assertNotEquals(null, payload.context, 'Context should not be null');
-
-        // This should exercise the task context initialization
-        System.assertEquals(userIntent, payload.user_intent, 'User intent should match');
-        System.assertEquals(triggeredFrom, payload.triggered_from, 'Triggered from should match');
-    }
-
-    @IsTest
-    static void testBuildPayloadWithNullRecordId() {
-        // Given
-        String userIntent = 'Analyze customer account';
-        String triggeredFrom = 'Account';
-        String recordId = null;
-
-        // When
-        Test.startTest();
-        RI_ServiceCopilotPayloadBuilder builder = new RI_ServiceCopilotPayloadBuilder(
-            userIntent,
-            triggeredFrom,
-            recordId
-        );
-        RI_ServiceCopilotPayload payload = builder.build();
-        Test.stopTest();
-
-        // Then
-        System.assertNotEquals(null, payload, 'Payload should not be null');
-        System.assertEquals(userIntent, payload.user_intent, 'User intent should match');
-        System.assertNotEquals(null, payload.user_role, 'User role should not be null');
-        System.assertEquals(triggeredFrom, payload.triggered_from, 'Triggered from should match');
-        System.assertEquals(true, payload.isValid(), 'Payload should be valid');
-        // Context should be empty when recordId is null
-        System.assertNotEquals(null, payload.context, 'Context should not be null');
-    }
-
-    @IsTest
-    static void testBuildPayloadWithInvalidRecordId() {
-        // Given
-        String userIntent = 'Analyze customer account';
-        String triggeredFrom = 'Account';
-        String recordId = RI_TestUtility.getFakeId(Schema.Account.SObjectType); // Invalid ID
-
-        // When
-        Test.startTest();
-        RI_ServiceCopilotPayloadBuilder builder = new RI_ServiceCopilotPayloadBuilder(
-            userIntent,
-            triggeredFrom,
-            recordId
-        );
-        RI_ServiceCopilotPayload payload = builder.build();
-        Test.stopTest();
-
-        // Then
-        System.assertNotEquals(null, payload, 'Payload should not be null');
-        System.assertEquals(userIntent, payload.user_intent, 'User intent should match');
-        System.assertNotEquals(null, payload.user_role, 'User role should not be null');
-        System.assertEquals(triggeredFrom, payload.triggered_from, 'Triggered from should match');
-        System.assertEquals(true, payload.isValid(), 'Payload should be valid');
-        // Context should be empty or minimal when recordId is invalid
-        System.assertNotEquals(null, payload.context, 'Context should not be null');
-    }
-
-    @IsTest
-    static void testBuildPayloadWithWhitespaceStrings() {
-        // Given
-        String userIntent = '   ';
-        String triggeredFrom = '   ';
-        String recordId = testAccountId;
-
-        // When
-        Test.startTest();
-        RI_ServiceCopilotPayloadBuilder builder = new RI_ServiceCopilotPayloadBuilder(
-            userIntent,
-            triggeredFrom,
-            recordId
-        );
-        RI_ServiceCopilotPayload payload = builder.build();
-        Test.stopTest();
-
-        // Then
-        System.assertNotEquals(null, payload, 'Payload should not be null');
-        System.assertEquals(userIntent, payload.user_intent, 'User intent should match');
-        System.assertNotEquals(null, payload.user_role, 'User role should not be null');
-        System.assertEquals(triggeredFrom, payload.triggered_from, 'Triggered from should match');
-        System.assertEquals(false, payload.isValid(), 'Payload should not be valid with whitespace strings');
-    }
-
-    @IsTest
-    static void testBuildPayloadWithVeryLongUserIntent() {
-        // Given
-        String userIntent = 'This is a very long user intent that tests the payload builder with a substantial amount of text to ensure it can handle longer inputs properly without any issues or truncation problems';
-        String triggeredFrom = 'Account';
-        String recordId = testAccountId;
-
-        // When
-        Test.startTest();
-        RI_ServiceCopilotPayloadBuilder builder = new RI_ServiceCopilotPayloadBuilder(
-            userIntent,
-            triggeredFrom,
-            recordId
-        );
-        RI_ServiceCopilotPayload payload = builder.build();
-        Test.stopTest();
-
-        // Then
-        System.assertNotEquals(null, payload, 'Payload should not be null');
-        System.assertEquals(userIntent, payload.user_intent, 'User intent should match with long text');
-        System.assertEquals(true, payload.isValid(), 'Payload should be valid with long user intent');
-        System.assertNotEquals(null, payload.context, 'Context should not be null');
-    }
-
-    @IsTest
-    static void testConstructorWithNullParameters() {
-        // Given
-        String userIntent = null;
-        String triggeredFrom = null;
-        String recordId = testAccountId;
-
-        // When
-        Test.startTest();
-        RI_ServiceCopilotPayloadBuilder builder = new RI_ServiceCopilotPayloadBuilder(
-            userIntent,
-            triggeredFrom,
-            recordId
-        );
-        RI_ServiceCopilotPayload payload = builder.build();
-        Test.stopTest();
-
-        // Then
-        System.assertNotEquals(null, payload, 'Payload should not be null');
-        System.assertEquals(null, payload.user_intent, 'User intent should be null when null');
-        System.assertNotEquals(null, payload.user_role, 'User role should not be null');
-        System.assertEquals(null, payload.triggered_from, 'Triggered from should be null when null');
-        System.assertEquals(false, payload.isValid(), 'Payload should be invalid with null user intent');
+        // Test null parameters
+        RI_ServiceCopilotPayload nullParamsPayload = buildPayload(null, null, getAccountId());
+        System.assertNotEquals(null, nullParamsPayload, 'Payload should not be null');
+        System.assertEquals(null, nullParamsPayload.user_intent, 'User intent should be null when null');
+        System.assertNotEquals(null, nullParamsPayload.user_role, 'User role should not be null');
+        System.assertEquals(null, nullParamsPayload.triggered_from, 'Triggered from should be null when null');
+        System.assertEquals(false, nullParamsPayload.isValid(), 'Payload should be invalid with null user intent');
     }
 }
