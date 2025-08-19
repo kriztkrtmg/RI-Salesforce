@@ -17,7 +17,7 @@
                 ></c-ri-_-quick-submission-billing>
             </template>
 
-            <!-- Step 3: Documents -->
+            <!-- Step 3: Documents-->
             <template if:true={isStepDocuments}>
                 <c-ri-_-quick-submission-documents
                     account={account}
@@ -25,14 +25,6 @@
                     ondocumentscomplete={handleDocumentsComplete}
                     onback={handleBackClick}
                 ></c-ri-_-quick-submission-documents>
-            </template>
-
-            <!-- Step 4: Thank You -->
-            <template if:true={isStepThankYou}>
-                <c-ri-_-quick-submission-completed
-                    account={account}
-                    policy={policy}
-                ></c-ri-_-quick-submission-completed>
             </template>
         </div>
 
